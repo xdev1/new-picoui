@@ -1,0 +1,26 @@
+{
+  "name": "picoui",
+  "version": "0.0.1-SNAPSHOT",
+  "private": true,
+  "description": "pico:ui: UI elements for any stack.",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/picoui"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @local/picoui --",
+    "build": "npm run build -w @local/picoui",
+    "typecheck": "npm run typecheck -w @local/picoui",
+    "test": "npm test -w @local/picoui",
+    "test:browser": "npm run test:browser -w @local/picoui",
+    "format": "biome check --write && npm run format -w @local/picoui",
+    "format:check": "biome check && npm run format:check -w @local/picoui"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.15"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

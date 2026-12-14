@@ -1,0 +1,123 @@
+/* The demo's look of the menus: the menu only places the popup (its own CSS sets the position, `margin: 0` and
+   `max-height: 100%`). */
+.menu-demo__examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 1.5rem;
+}
+
+.menu-demo__example {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.menu-demo__icon-button {
+  display: grid;
+  place-items: center;
+  padding-inline: 0.375rem;
+
+  & svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.menu-demo__area {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  min-height: 8rem;
+  padding: 1rem;
+  border: 1px dashed var(--ui-color-border);
+  border-radius: var(--ui-radius-lg);
+  color: var(--ui-color-muted);
+  font-size: var(--ui-font-size-sm);
+  text-align: center;
+  user-select: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--ui-color-accent);
+    outline-offset: 2px;
+  }
+}
+
+.menu-demo__popup {
+  min-width: 12rem;
+  max-height: min(20rem, 100%);
+  margin: 4px;
+  padding: 3px;
+  overflow-y: auto;
+  overscroll-behavior: none;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-sm);
+  background-color: var(--ui-color-field);
+  color: var(--ui-color-field-text);
+  box-shadow: var(--ui-shadow-md);
+  font-size: var(--ui-font-size-sm);
+  line-height: 1.4;
+  outline: none;
+
+  /* A submenu next to its item: its first item level with it. */
+  &[data-placement^='right'] {
+    margin: -4px 2px;
+  }
+}
+
+.menu-demo__item {
+  display: grid;
+  grid-template-columns: 1rem 1fr auto;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.25em 0.5em 0.25em 0.25em;
+  border-radius: var(--ui-radius-sm);
+  cursor: pointer;
+  user-select: none;
+
+  &[data-active] {
+    background-color: var(--ui-color-hover);
+  }
+
+  /* The keyboard's highlight is a ring too, while the popup has the focus from the keyboard. */
+  .menu-demo__popup:focus-visible &[data-active] {
+    outline: 2px solid var(--ui-color-accent);
+    outline-offset: -2px;
+  }
+
+  &[data-danger] {
+    color: var(--ui-color-danger);
+  }
+
+  &[aria-disabled='true'] {
+    color: var(--ui-color-muted);
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  &[aria-expanded='true'] {
+    background-color: var(--ui-color-hover);
+  }
+}
+
+.menu-demo__check,
+.menu-demo__end {
+  display: grid;
+  place-items: center;
+
+  & svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.menu-demo__end {
+  color: var(--ui-color-muted);
+  font-size: 0.85em;
+}
+
+.menu-demo__separator {
+  height: 1px;
+  margin: 3px -3px;
+  background-color: var(--ui-color-border);
+}

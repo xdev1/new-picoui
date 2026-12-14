@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Design language</title>
+    <link rel="stylesheet" href="design-language.css">
+    <style>
+      /* Only what this page needs beyond design-language.css: no text selection, the scheme and accent switches without
+         script, and the tokens' swatches. */
+      :root {
+        user-select: none;
+      }
+
+      :root:has(#scheme option[value='light']:checked) {
+        color-scheme: light;
+      }
+
+      :root:has(#scheme option[value='dark']:checked) {
+        color-scheme: dark;
+      }
+
+      /* Other accents to try (indigo first); the master's is neutral, so "Neutral" needs no rule. */
+      :root:has(#accent option[value='blue']:checked) {
+        --ui-color-accent: light-dark(#0a5cc2, #78b0ff);
+      }
+
+      :root:has(#accent option[value='indigo']:checked) {
+        --ui-color-accent: light-dark(#4263eb, #91a7ff);
+      }
+
+      :root:has(#accent option[value='violet']:checked) {
+        --ui-color-accent: light-dark(#7048e8, #b197fc);
+      }
+
+      /* Controls that belong together, closer than a toolbar's. */
+      .design-language-demo__group {
+        display: flex;
+        gap: 0.25rem;
+        align-items: center;
+      }
+
+      /* Each variant in a row, enabled and disabled; the buttons of a column as wide as each other. */
+      .design-language-demo__buttons {
+        display: grid;
+        grid-template-columns: repeat(2, max-content);
+        gap: 0.5rem;
+      }
+
+      .design-language-demo__tokens {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+        gap: 0.75rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .design-language-demo__token {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+        font-family: var(--ui-font-mono);
+        font-size: var(--ui-font-size-sm);
+      }
+
+      .design-language-demo__swatch {
+        flex: none;
+        width: 2.5rem;
+        height: 2.5rem;
+        border: 1px solid var(--ui-color-divider);
+        border-radius: var(--ui-radius-lg);
+        background: var(--ui-color-field);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="ui-page ui-stack">
+      <header class="ui-page__header">
+        <h1 class="ui-page__title">Design language</h1>
+        <div class="ui-page__actions ui-toolbar">
+          <label class="ui-field">
+            Color scheme
+            <select class="ui-select" id="scheme">
+              <option value="">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </label>
+          <label class="ui-field">
+            Accent
+            <select class="ui-select" id="accent">
+              <option value="blue">Blue</option>
+              <option value="indigo" selected>Indigo</option>
+              <option value="violet">Violet</option>
+              <option value="neutral">Neutral</option>
+            </select>
+          </label>
+        </div>
+      </header>
+      <p class="ui-note">Every class and token of <code>design-language.css</code>, the master in this folder.</p>
+
+      <nav class="ui-tabs" aria-label="Topics">
+        <button class="ui-tabs__tab" type="button" aria-selected="true">Text inputs</button>
+        <button class="ui-tabs__tab" type="button" aria-selected="false">Buttons</button>
+        <button class="ui-tabs__tab" type="button" aria-selected="false">Selects</button>
+        <button class="ui-tabs__tab" type="button" aria-selected="false">Checkboxes and radios</button>
+        <button class="ui-tabs__tab" type="button" aria-selected="false">Tabs</button>
+        <button class="ui-tabs__tab" type="button" aria-selected="false">Text</button>
+        <button class="ui-tabs__tab" type="button" aria-selected="false">Tokens</button>
+      </nav>
+
+      <section class="ui-tabs__panel ui-stack">
+        <h2 class="ui-heading">A field</h2>
+        <label class="ui-field">
+          Label
+          <input class="ui-input" type="text" placeholder="Files">
+        </label>
+
+        <h2 class="ui-heading">A stacked field</h2>
+        <label class="ui-field ui-field--stacked">
+          Max files
+          <input class="ui-input" type="number" value="10">
+        </label>
+
+        <h2 class="ui-heading">Disabled</h2>
+        <label class="ui-field">
+          Name
+          <input class="ui-input" type="text" value="Read only" disabled>
+        </label>
+
+        <h2 class="ui-heading">Beside a select and a button</h2>
+        <div class="design-language-demo__group">
+          <input class="ui-input" type="search" placeholder="Search">
+          <select class="ui-select">
+            <option>All</option>
+            <option>Images</option>
+          </select>
+          <button class="ui-button ui-button--primary" type="button">Search</button>
+        </div>
+      </section>
+
+      <section class="ui-tabs__panel ui-stack" hidden>
+        <h2 class="ui-heading">Variants</h2>
+        <div class="design-language-demo__buttons">
+          <button class="ui-button ui-button--primary" type="button">Primary</button>
+          <button class="ui-button ui-button--primary" type="button" disabled>Primary (disabled)</button>
+          <button class="ui-button" type="button">Secondary</button>
+          <button class="ui-button" type="button" disabled>Secondary (disabled)</button>
+          <button class="ui-button ui-button--danger" type="button">Danger</button>
+          <button class="ui-button ui-button--danger" type="button" disabled>Danger (disabled)</button>
+          <button class="ui-button ui-button--subtle" type="button">Subtle</button>
+          <button class="ui-button ui-button--subtle" type="button" disabled>Subtle (disabled)</button>
+          <button class="ui-button ui-button--link" type="button">Link</button>
+          <button class="ui-button ui-button--link" type="button" disabled>Link (disabled)</button>
+        </div>
+        <h2 class="ui-heading">Sizes</h2>
+        <div class="ui-toolbar">
+          <button class="ui-button ui-button--small" type="button">Small</button>
+          <button class="ui-button" type="button">Medium</button>
+          <button class="ui-button ui-button--large" type="button">Large</button>
+        </div>
+      </section>
+
+      <section class="ui-tabs__panel ui-stack" hidden>
+        <h2 class="ui-heading">A field</h2>
+        <label class="ui-field">
+          Language
+          <select class="ui-select">
+            <option>English</option>
+            <option>Deutsch</option>
+            <option>Français</option>
+          </select>
+        </label>
+
+        <h2 class="ui-heading">A stacked field</h2>
+        <label class="ui-field ui-field--stacked">
+          Density
+          <select class="ui-select">
+            <option>Compact</option>
+            <option selected>Normal</option>
+            <option>Comfortable</option>
+          </select>
+        </label>
+
+        <h2 class="ui-heading">A label above a control</h2>
+        <div class="ui-stack ui-stack--tight">
+          <label class="ui-label" for="placement">Placement</label>
+          <select class="ui-select" id="placement">
+            <option>Top end</option>
+            <option>Bottom end</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="ui-tabs__panel ui-stack" hidden>
+        <div class="ui-toolbar">
+          <label class="ui-field"><input class="ui-checkbox" type="checkbox" checked> Checked</label>
+          <label class="ui-field"><input class="ui-checkbox" type="checkbox"> Unchecked</label>
+          <label class="ui-field"><input class="ui-checkbox" type="checkbox" disabled> Disabled</label>
+        </div>
+        <div class="ui-toolbar">
+          <label class="ui-field"><input class="ui-radio" type="radio" name="size" checked> Small</label>
+          <label class="ui-field"><input class="ui-radio" type="radio" name="size"> Medium</label>
+          <label class="ui-field"><input class="ui-radio" type="radio" name="size" disabled> Large</label>
+        </div>
+      </section>
+
+      <section class="ui-tabs__panel ui-stack" hidden>
+        <h2 class="ui-heading">Tabs</h2>
+        <div class="ui-stack">
+          <nav class="ui-tabs" aria-label="Example">
+            <button class="ui-tabs__tab" type="button" aria-selected="true">General</button>
+            <button class="ui-tabs__tab" type="button" aria-selected="false">Advanced</button>
+            <button class="ui-tabs__tab" type="button" aria-selected="false">About</button>
+          </nav>
+          <p class="ui-tabs__panel ui-note">The general settings.</p>
+          <p class="ui-tabs__panel ui-note" hidden>The advanced settings.</p>
+          <p class="ui-tabs__panel ui-note" hidden>About this page.</p>
+        </div>
+
+        <h2 class="ui-heading">Split with vertical tabs</h2>
+        <div class="ui-split">
+          <nav class="ui-tabs ui-tabs--vertical ui-split__side" aria-label="Settings">
+            <button class="ui-tabs__tab" type="button" aria-selected="true">General</button>
+            <button class="ui-tabs__tab" type="button" aria-selected="false">Advanced</button>
+          </nav>
+          <section class="ui-tabs__panel ui-split__main ui-stack">
+            <p class="ui-note">The general settings, beside the side column.</p>
+          </section>
+          <section class="ui-tabs__panel ui-split__main ui-stack" hidden>
+            <p class="ui-note">The advanced settings, beside the side column.</p>
+          </section>
+        </div>
+      </section>
+
+      <section class="ui-tabs__panel ui-stack" hidden>
+        <p class="ui-note">A note: small, muted text that explains what is around it.</p>
+        <p>A result, muted and monospace: <output class="ui-result">{ "files": 3 }</output></p>
+      </section>
+
+      <section class="ui-tabs__panel ui-stack" hidden>
+        <h2 class="ui-heading">Colors</h2>
+        <ul class="design-language-demo__tokens">
+          <li class="design-language-demo__token"><span class="design-language-demo__swatch" style="background: var(--ui-color-background)"></span>--ui-color-background</li>
+          <li class="design-language-demo__token"><span class="design-language-demo__swatch" style="background: var(--ui-color-text)"></span>--ui-color-text</li>
+          <li class="design-language-demo__token"><span class="design-language-demo__swatch" style="background: var(--ui-color-muted)"></span>--ui-color-muted</li>
+          <li class="design-language-demo__token"><span class="design-language-demo__swatch" style="background: var(--ui-color-field)"></span>--ui-color-field</li>
+          <li class="design-language-demo__token"><span class="design-language-demo__swatch" style="background: var(--ui-color-field-text)"></span>--ui-color-field-text</li>
+          <li class="design-language-demo__token"><span class="design-language-demo__swatch" style="background: var(--ui-color-border)"></span>--ui-color-border</li>
+          <li class="design-language-demo__token"><span class="design-language-demo__swatch" style="background: var(--ui-color-divider)"></span>--ui-color-divider</li>
+          <li class="design-language-demo__token"><span class="design-language-demo__swatch" style="background: var(--ui-color-hover)"></span>--ui-color-hover</li>
+          <li class="design-language-demo__token"><span class="design-language-demo__swatch" style="background: var(--ui-color-active)"></span>--ui-color-active</li>
+          <li class="design-language-demo__token"><span class="design-language-demo__swatch" style="background: var(--ui-color-subtle)"></span>--ui-color-subtle</li>
+          <li class="design-language-demo__token"><span class="design-language-demo__swatch" style="background: var(--ui-color-accent)"></span>--ui-color-accent</li>
+          <li class="design-language-demo__token"><span class="design-language-demo__swatch" style="background: var(--ui-color-on-accent)"></span>--ui-color-on-accent</li>
+          <li class="design-language-demo__token"><span class="design-language-demo__swatch" style="background: var(--ui-color-danger)"></span>--ui-color-danger</li>
+          <li class="design-language-demo__token"><span class="design-language-demo__swatch" style="background: var(--ui-color-info)"></span>--ui-color-info</li>
+          <li class="design-language-demo__token"><span class="design-language-demo__swatch" style="background: var(--ui-color-success)"></span>--ui-color-success</li>
+          <li class="design-language-demo__token"><span class="design-language-demo__swatch" style="background: var(--ui-color-warning)"></span>--ui-color-warning</li>
+          <li class="design-language-demo__token"><span class="design-language-demo__swatch" style="background: var(--ui-color-focus-subtle)"></span>--ui-color-focus-subtle</li>
+        </ul>
+
+        <h2 class="ui-heading">Shadows, radii and fonts</h2>
+        <ul class="design-language-demo__tokens">
+          <li class="design-language-demo__token"><span class="design-language-demo__swatch" style="box-shadow: var(--ui-shadow-sm)"></span>--ui-shadow-sm</li>
+          <li class="design-language-demo__token"><span class="design-language-demo__swatch" style="box-shadow: var(--ui-shadow-md)"></span>--ui-shadow-md</li>
+          <li class="design-language-demo__token"><span class="design-language-demo__swatch" style="border-color: var(--ui-color-border); border-radius: var(--ui-radius-sm)"></span>--ui-radius-sm</li>
+          <li class="design-language-demo__token"><span class="design-language-demo__swatch" style="border-color: var(--ui-color-border); border-radius: var(--ui-radius-md)"></span>--ui-radius-md</li>
+          <li class="design-language-demo__token"><span class="design-language-demo__swatch" style="border-color: var(--ui-color-border); border-radius: var(--ui-radius-lg)"></span>--ui-radius-lg</li>
+          <li class="design-language-demo__token" style="font-size: var(--ui-font-size-xs)">--ui-font-size-xs</li>
+          <li class="design-language-demo__token" style="font-size: var(--ui-font-size-sm)">--ui-font-size-sm</li>
+          <li class="design-language-demo__token" style="font-size: var(--ui-font-size-md)">--ui-font-size-md</li>
+          <li class="design-language-demo__token" style="font-family: var(--ui-font-sans)">--ui-font-sans</li>
+          <li class="design-language-demo__token" style="font-family: var(--ui-font-mono)">--ui-font-mono</li>
+        </ul>
+      </section>
+    </main>
+
+    <!-- Switches the tabs: a click selects a tab and shows its panel (the `.ui-tabs__panel` siblings of its `.ui-tabs`,
+         in the same order). A small stand-in for ui.ts, so the page needs nothing but design-language.css. -->
+    <script>
+      for (const tablist of document.querySelectorAll('.ui-tabs')) {
+        const tabs = [...tablist.querySelectorAll('.ui-tabs__tab')];
+        const panels = [...tablist.parentElement.children].filter((child) => child.classList.contains('ui-tabs__panel'));
+
+        tablist.setAttribute('role', 'tablist');
+
+        for (const [index, tab] of tabs.entries()) {
+          tab.setAttribute('role', 'tab');
+          // For the CSS: the bold label reserves its width.
+          tab.dataset.label = tab.textContent.trim();
+          tab.addEventListener('click', () => {
+            for (const [other, otherTab] of tabs.entries()) {
+              otherTab.setAttribute('aria-selected', String(other === index));
+
+              if (panels[other] !== undefined) {
+                panels[other].hidden = other !== index;
+              }
+            }
+          });
+        }
+      }
+    </script>
+  </body>
+</html>

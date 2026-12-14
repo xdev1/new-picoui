@@ -1,0 +1,278 @@
+/* The demo fills the window: it gives the cockpit its height. */
+.ui-demo {
+  display: block;
+  height: 100dvh;
+}
+
+/* A page of the demo, as high as the cockpit's content: its navigation as a sidebar of the full height, its content
+   beside it; only the content scrolls. In a narrow window the navigation above it. */
+.ui-demo__page {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  height: 100%;
+}
+
+.ui-demo__page[hidden] {
+  display: none;
+}
+
+/* The sidebar: the page's title on top (the nav tree's slot), the tree below (its list reaches into the padding). */
+.ui-demo__nav {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0.75rem;
+  border-inline-end: 1px solid var(--ui-color-divider);
+  background: var(--ui-color-subtle);
+}
+
+.ui-demo__tree {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.ui-demo__title {
+  margin: 0.25rem 0 0.75rem;
+  padding-inline: 0.5rem;
+  font-size: 1.125rem;
+}
+
+.ui-demo__content {
+  min-height: 0;
+  padding: 1.5rem 2rem 3rem;
+  overflow: auto;
+  overscroll-behavior: none;
+}
+
+/* A section the navigation scrolls to: some air above its heading. */
+.ui-demo__content :is(.ui-demo__heading, .ui-heading) {
+  scroll-margin-top: 1.5rem;
+}
+
+@media (width < 48rem) {
+  .ui-demo__page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .ui-demo__nav {
+    max-height: 40dvh;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--ui-color-divider);
+  }
+}
+
+/* The accent of the settings menu ("Accent color"): the design language's token, so every element of the default theme
+   follows; lighter on a dark ground. */
+:root[data-accent='blue'] {
+  --ui-color-accent: light-dark(#228be6, color-mix(in oklab, #228be6 60%, white));
+}
+
+:root[data-accent='indigo'] {
+  --ui-color-accent: light-dark(#4c6ef5, color-mix(in oklab, #4c6ef5 60%, white));
+}
+
+:root[data-accent='violet'] {
+  --ui-color-accent: light-dark(#7950f2, color-mix(in oklab, #7950f2 60%, white));
+}
+
+:root[data-accent='grape'] {
+  --ui-color-accent: light-dark(#be4bdb, color-mix(in oklab, #be4bdb 60%, white));
+}
+
+:root[data-accent='pink'] {
+  --ui-color-accent: light-dark(#e64980, color-mix(in oklab, #e64980 60%, white));
+}
+
+:root[data-accent='red'] {
+  --ui-color-accent: light-dark(#fa5252, color-mix(in oklab, #fa5252 60%, white));
+}
+
+:root[data-accent='orange'] {
+  --ui-color-accent: light-dark(#fd7e14, color-mix(in oklab, #fd7e14 60%, white));
+}
+
+:root[data-accent='teal'] {
+  --ui-color-accent: light-dark(#12b886, color-mix(in oklab, #12b886 60%, white));
+}
+
+:root[data-accent='green'] {
+  --ui-color-accent: light-dark(#40c057, color-mix(in oklab, #40c057 60%, white));
+}
+
+:root[data-accent='cyan'] {
+  --ui-color-accent: light-dark(#15aabf, color-mix(in oklab, #15aabf 60%, white));
+}
+
+/* The context menu's area. */
+.ui-demo__area {
+  display: grid;
+  place-items: center;
+  min-height: 6rem;
+  padding: 1rem;
+  border: 1px dashed var(--ui-color-border);
+  border-radius: var(--ui-radius-lg);
+  color: var(--ui-color-muted);
+  text-align: center;
+  user-select: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--ui-color-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* The demo's layout; the fields' look is their own. */
+.ui-demo__form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1rem;
+  max-width: 24rem;
+}
+
+/* A fieldset in a form layout is a section of it (no box): its legend a heading across both columns. */
+/* Its own display would win over the layout's (a page's styles beat `::slotted`). */
+[labels^='aside'] > .ui-demo__fieldset {
+  display: contents;
+}
+
+[labels^='aside'] > .ui-demo__fieldset > legend {
+  grid-column: 1 / -1;
+  padding: 0;
+  font-weight: 600;
+}
+
+/* With the labels beside the fields: wider by the label column. */
+.ui-demo__form:has(> [labels^='aside']) {
+  max-width: 32rem;
+}
+
+.ui-demo__fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-sm);
+}
+
+/* The text field's slot `start`: how the search matches, a subtle select field named only for assistive tech, a line
+   after it. */
+.ui-demo__match {
+  align-self: stretch;
+  justify-content: center;
+  border-inline-end: 1px solid var(--ui-color-border);
+}
+
+.ui-demo__match::part(label) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A demo's settings: select fields and switches in a row, the labels above the selects. A select always has a value
+   (`required`, so no clear button): its mark says nothing here. */
+.ui-demo__settings {
+  align-items: end;
+}
+
+.ui-demo__setting {
+  width: 11rem;
+}
+
+.ui-demo__setting::part(required-mark) {
+  display: none;
+}
+
+.ui-demo__result:empty {
+  display: none;
+}
+
+/* A kind of field inside a tab's form (the choices: Select, Combo, Autocomplete), its note right below. */
+.ui-demo__heading {
+  margin: 0.5rem 0 -0.5rem;
+  font-size: var(--ui-font-size-md, 1rem);
+}
+
+.ui-demo__heading:first-child {
+  margin-top: 0;
+}
+
+/* The upload manager's table: a low limit, so its rows scroll (the table's own limit is 40rem). */
+.upload-manager-demo__manager::part(table) {
+  max-height: 20rem;
+}
+
+/* The status view's frame: a line around it; as a screen, a fixed height (the screen fills its container). */
+.status-view-demo__frame {
+  overflow: auto;
+  overscroll-behavior: none;
+  border: 1px solid var(--ui-color-divider, light-dark(#dee2e6, #424242));
+  border-radius: 6px;
+
+  &[data-screen] {
+    height: 35rem;
+  }
+}
+
+/* The login's frame: a line around it and a fixed height (the login fills the window by itself). */
+.login-demo__frame {
+  overflow: auto;
+  overscroll-behavior: none;
+  height: 42rem;
+  border: 1px solid var(--ui-color-divider, light-dark(#dee2e6, #424242));
+  border-radius: 6px;
+}
+
+.login-demo__login {
+  min-height: 100%;
+}
+
+/* The nav tree's frame: like a sidebar, so high that its list scrolls. */
+.nav-tree-demo__sidebar {
+  display: flex;
+  flex-direction: column;
+  width: 16.25rem;
+  height: 26rem;
+  padding: 0.75rem;
+  border: 1px solid var(--ui-color-divider, light-dark(#dee2e6, #424242));
+  border-radius: 6px;
+  background: light-dark(#f8f9fa, #1a1a1a);
+  color: light-dark(#1a1a1a, #f1f3f5);
+
+  &[data-dark] {
+    color-scheme: dark;
+  }
+}
+
+/* The top bar's frame: the bar over a made-up page; its width switchable, so entries go into "More". */
+.top-bar-demo__frame {
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--ui-color-divider, light-dark(#dee2e6, #424242));
+  border-radius: 6px;
+}
+
+.top-bar-demo__page {
+  display: grid;
+  place-items: center;
+  height: 22rem;
+  color: var(--ui-color-muted, light-dark(#666, #bbb));
+}
+
+/* The cockpit's frame: it gives the height (the cockpit fills it); its width switchable, for the drawer. */
+.cockpit-demo__frame {
+  max-width: 100%;
+  height: 34rem;
+  overflow: hidden;
+  border: 1px solid var(--ui-color-divider, light-dark(#dee2e6, #424242));
+  border-radius: 6px;
+}
+
+.cockpit-demo__page {
+  padding: 1.5rem;
+}

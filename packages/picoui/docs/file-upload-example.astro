@@ -1,0 +1,40 @@
+---
+// A live file upload element on the documentation site (`docs/index.mdx`): its attributes as props, the made-up
+// upload of `fake-upload.ts`, its files' statuses below it.
+type Props = Record<string, string | boolean | number>;
+---
+
+<figure class="file-upload-example">
+  <docs-file-upload {...Astro.props}></docs-file-upload>
+  <figcaption>items: <code class="file-upload-example__items">[]</code></figcaption>
+</figure>
+
+<script>
+  import type { FileUploadElement } from '@local/picoui/file-upload';
+  import { createFileUploadClass } from '@local/picoui/file-upload';
+
+  import { fakeUpload } from './fake-upload';
+
+  class DocsFileUpload extends createFileUploadClass() {}
+
+  customElements.get('docs-file-upload') ?? customElements.define('docs-file-upload', DocsFileUpload);
+
+  for (const figure of document.querySelectorAll<HTMLElement>('.file-upload-example')) {
+    const upload = figure.querySelector<FileUploadElement & HTMLElement>('docs-file-upload')!;
+    const output = figure.querySelector('.file-upload-example__items')!;
+
+    upload.upload = fakeUpload;
+    upload.addEventListener('change', () => {
+      output.textContent = `[${upload.items.map((item) => `${item.file.name}: ${item.status}`).join(', ')}]`;
+    });
+  }
+</script>
+
+<style>
+  .file-upload-example {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 1rem 0;
+  }
+</style>

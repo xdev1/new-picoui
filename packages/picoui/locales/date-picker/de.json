@@ -1,0 +1,17 @@
+{
+  "timeFrom": "Von",
+  "timeTo": "Bis",
+  "time": "Zeit",
+  "timeHour": "Stunde",
+  "timeMinute": "Minute",
+  "timeMeridiem": "AM/PM",
+  "navPreviousMonth": "Vorheriger Monat",
+  "navNextMonth": "Nächster Monat",
+  "navPreviousYear": "Vorheriges Jahr",
+  "navNextYear": "Nächstes Jahr",
+  "navPreviousDecade": "Vorheriges Jahrzehnt",
+  "navNextDecade": "Nächstes Jahrzehnt",
+  "navPreviousCentury": "Vorheriges Jahrhundert",
+  "navNextCentury": "Nächstes Jahrhundert",
+  "weekNumberHeader": "Woche"
+}

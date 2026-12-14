@@ -1,0 +1,26 @@
+import type { MenuEntry } from './menu.js';
+
+export type { TopBarAction, TopBarUser };
+
+/**
+ * A button at the end of the top bar: an icon with a tooltip. With `menu` it opens that menu, else a click calls
+ * `onSelect`.
+ */
+type TopBarAction = {
+  id: string;
+  /** The tooltip and the name for assistive tech. */
+  label: string;
+  /** A CSS image (`url(…)` of an SVG), drawn as a mask in the text color. */
+  icon: string;
+  onSelect?: () => void;
+  menu?: readonly MenuEntry[];
+};
+
+/** The signed-in user of the top bar: an avatar at its end (the picture, else the name's initials). */
+type TopBarUser = {
+  name: string;
+  /** A second line (e.g. a role, an email address), on top of the user's menu. */
+  detail?: string;
+  /** The URL of a picture. */
+  avatar?: string;
+};

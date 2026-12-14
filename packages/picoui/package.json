@@ -1,0 +1,228 @@
+{
+  "name": "@local/picoui",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The repository's UI elements for any stack: form-associated fields, buttons and menus in the design language's look, one provider for their theme and texts, with React wrappers.",
+  "license": "MIT",
+  "sideEffects": [
+    "./src/main/ui/*.ts",
+    "./dist/all.js",
+    "./dist/text-field.js",
+    "./dist/textarea-field.js",
+    "./dist/email-field.js",
+    "./dist/password-field.js",
+    "./dist/number-field.js",
+    "./dist/select-field.js",
+    "./dist/combo-field.js",
+    "./dist/autocomplete-field.js",
+    "./dist/date-field.js",
+    "./dist/checkbox.js",
+    "./dist/switch.js",
+    "./dist/checkbox-group.js",
+    "./dist/radio-group.js",
+    "./dist/button.js",
+    "./dist/menu-button.js",
+    "./dist/context-menu.js",
+    "./dist/data-table.js",
+    "./dist/upload-manager.js",
+    "./dist/form-layout.js",
+    "./dist/form-section.js",
+    "./dist/status-view.js",
+    "./dist/login.js",
+    "./dist/nav-tree.js",
+    "./dist/top-bar.js",
+    "./dist/cockpit.js",
+    "./dist/tabs.js",
+    "./dist/app-root.js",
+    "*.css"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "source": "./src/main/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "source": "./src/main/react/index.ts",
+      "default": "./dist/react.js"
+    },
+    "./themes": {
+      "source": "./src/main/themes/index.ts",
+      "default": "./dist/themes.js"
+    },
+    "./all": {
+      "source": "./src/main/ui/index.ts",
+      "default": "./dist/all.js"
+    },
+    "./text-field": {
+      "source": "./src/main/ui/text-field.ts",
+      "default": "./dist/text-field.js"
+    },
+    "./textarea-field": {
+      "source": "./src/main/ui/textarea-field.ts",
+      "default": "./dist/textarea-field.js"
+    },
+    "./email-field": {
+      "source": "./src/main/ui/email-field.ts",
+      "default": "./dist/email-field.js"
+    },
+    "./password-field": {
+      "source": "./src/main/ui/password-field.ts",
+      "default": "./dist/password-field.js"
+    },
+    "./number-field": {
+      "source": "./src/main/ui/number-field.ts",
+      "default": "./dist/number-field.js"
+    },
+    "./select-field": {
+      "source": "./src/main/ui/select-field.ts",
+      "default": "./dist/select-field.js"
+    },
+    "./combo-field": {
+      "source": "./src/main/ui/combo-field.ts",
+      "default": "./dist/combo-field.js"
+    },
+    "./autocomplete-field": {
+      "source": "./src/main/ui/autocomplete-field.ts",
+      "default": "./dist/autocomplete-field.js"
+    },
+    "./date-field": {
+      "source": "./src/main/ui/date-field.ts",
+      "default": "./dist/date-field.js"
+    },
+    "./checkbox": {
+      "source": "./src/main/ui/checkbox.ts",
+      "default": "./dist/checkbox.js"
+    },
+    "./switch": {
+      "source": "./src/main/ui/switch.ts",
+      "default": "./dist/switch.js"
+    },
+    "./checkbox-group": {
+      "source": "./src/main/ui/checkbox-group.ts",
+      "default": "./dist/checkbox-group.js"
+    },
+    "./radio-group": {
+      "source": "./src/main/ui/radio-group.ts",
+      "default": "./dist/radio-group.js"
+    },
+    "./button": {
+      "source": "./src/main/ui/button.ts",
+      "default": "./dist/button.js"
+    },
+    "./menu-button": {
+      "source": "./src/main/ui/menu-button.ts",
+      "default": "./dist/menu-button.js"
+    },
+    "./data-table": {
+      "source": "./src/main/ui/data-table.ts",
+      "default": "./dist/data-table.js"
+    },
+    "./upload-manager": {
+      "source": "./src/main/ui/upload-manager.ts",
+      "default": "./dist/upload-manager.js"
+    },
+    "./context-menu": {
+      "source": "./src/main/ui/context-menu.ts",
+      "default": "./dist/context-menu.js"
+    },
+    "./form-layout": {
+      "source": "./src/main/ui/form-layout.ts",
+      "default": "./dist/form-layout.js"
+    },
+    "./form-section": {
+      "source": "./src/main/ui/form-section.ts",
+      "default": "./dist/form-section.js"
+    },
+    "./status-view": {
+      "source": "./src/main/ui/status-view.ts",
+      "default": "./dist/status-view.js"
+    },
+    "./login": {
+      "source": "./src/main/ui/login.ts",
+      "default": "./dist/login.js"
+    },
+    "./nav-tree": {
+      "source": "./src/main/ui/nav-tree.ts",
+      "default": "./dist/nav-tree.js"
+    },
+    "./top-bar": {
+      "source": "./src/main/ui/top-bar.ts",
+      "default": "./dist/top-bar.js"
+    },
+    "./cockpit": {
+      "source": "./src/main/ui/cockpit.ts",
+      "default": "./dist/cockpit.js"
+    },
+    "./tabs": {
+      "source": "./src/main/ui/tabs.ts",
+      "default": "./dist/tabs.js"
+    },
+    "./app-root": {
+      "source": "./src/main/ui/app-root.ts",
+      "default": "./dist/app-root.js"
+    },
+    "./file-upload": {
+      "source": "./src/main/components/file-upload/index.ts",
+      "default": "./dist/file-upload.js"
+    },
+    "./file-upload/react": {
+      "source": "./src/main/components/file-upload/react/index.ts",
+      "default": "./dist/file-upload-react.js"
+    },
+    "./file-upload/themes": {
+      "source": "./src/main/components/file-upload/themes/index.ts",
+      "default": "./dist/file-upload-themes.js"
+    },
+    "./date-picker": {
+      "source": "./src/main/components/date-field/date-picker/index.ts",
+      "default": "./dist/date-picker.js"
+    },
+    "./locales/*.json": "./locales/*.json"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.scripts.json",
+    "test": "vitest run --project jsdom --project server",
+    "test:browser": "vitest run --project browser",
+    "test:watch": "vitest",
+    "format": "dprint fmt",
+    "format:check": "dprint check",
+    "loc": "node scripts/loc.ts",
+    "loc:files": "node scripts/loc.ts --files"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^24.13.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/sloc": "^0.2.3",
+    "@vitejs/plugin-react": "^6.1.1",
+    "@vitest/browser-playwright": "^5.0.1",
+    "@vitest/coverage-v8": "^5.0.1",
+    "dprint": "^0.57.4",
+    "jsdom": "30.1.0",
+    "playwright": "1.63.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "sloc": "^0.3.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.0",
+    "vitest": "^5.0.1"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "customElements": ".generated/custom-elements.json"
+}

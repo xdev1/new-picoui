@@ -1,0 +1,137 @@
+export { SCREEN_CSS };
+
+// A screen with a card (the status view's `screen` layout): the screen fills its container (at least its height), the
+// card (with the hint below it, `.column`) a bit above the middle, like the dialogs: three rows, the free space split
+// 40/60 above and below it. In the card, the brand (a logo, the app's name, a line below it), the content, the footer
+// below a line. The placeholders are the package's theme's.
+const SCREEN_CSS = /* css */ `
+  .screen {
+    display: grid;
+    grid-template-rows: minmax(2rem, 2fr) auto minmax(1rem, 3fr);
+    justify-items: center;
+    box-sizing: border-box;
+    min-height: 100%;
+    padding: env(safe-area-inset-top) max(1rem, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+      max(1rem, env(safe-area-inset-left));
+    background: var(--param-highlight-background-color);
+  }
+
+  .screen > .column {
+    display: grid;
+    grid-row: 2;
+    justify-items: center;
+    gap: 1rem;
+  }
+
+  .screen .card {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    box-sizing: border-box;
+    width: min(27.5rem, calc(100vw - 2rem));
+    padding: 2rem;
+    border: 1px solid var(--param-divider-color);
+    border-radius: var(--param-popup-border-radius);
+    background: var(--param-background-color);
+    box-shadow: 0 1px 3px light-dark(rgb(0 0 0 / 10%), rgb(0 0 0 / 45%));
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  .brand[hidden],
+  .logo[hidden],
+  .footer[hidden] {
+    display: none;
+  }
+
+  .logo {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    color: var(--param-accent-color);
+  }
+
+  ::slotted([slot='logo']) {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  /* The app's name is the small line on top; the view's heading leads. */
+  .title {
+    margin: 0;
+    font-size: var(--param-large-font-size);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .subtitle {
+    margin: 0.125rem 0 0;
+    color: var(--param-muted-text-color);
+    font-size: var(--param-small-font-size);
+  }
+
+  .subtitle:empty {
+    display: none;
+  }
+
+  /* Below a line: e.g. the way to another view, centered. */
+  .footer {
+    padding-top: 1rem;
+    border-top: 1px solid var(--param-divider-color);
+    text-align: center;
+  }
+
+  ::slotted([slot='hint']) {
+    color: var(--param-muted-text-color);
+    font-size: var(--param-small-font-size);
+    text-align: center;
+  }
+
+  /* Short (a phone in landscape, a small window): less room above and inside the card. */
+  @media (max-height: 40rem) {
+    .screen {
+      grid-template-rows: minmax(1rem, 2fr) auto minmax(1rem, 3fr);
+    }
+
+    .screen .card {
+      padding: 1.5rem;
+    }
+  }
+
+  /* Narrow (a phone): the card is the whole screen, edge to edge, from the top, without its frame. */
+  @media (max-width: 30rem) {
+    .screen {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto;
+      align-content: start;
+      justify-items: stretch;
+      padding-top: 0;
+      padding-inline: 0;
+      background: var(--param-background-color);
+    }
+
+    .screen > .column {
+      grid-row: auto;
+      justify-items: stretch;
+      gap: 0;
+    }
+
+    .screen .card {
+      width: 100%;
+      padding: 2rem max(1.5rem, env(safe-area-inset-left)) 1.5rem;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    ::slotted([slot='hint']) {
+      padding: 0 1.5rem 1rem;
+    }
+  }
+`;

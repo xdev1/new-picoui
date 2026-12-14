@@ -1,0 +1,27 @@
+import { render } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+
+import type { MenuButtonElement, MenuEntry } from '../../main/index.js';
+import { MenuButton } from '../../main/react/index.js';
+
+const ITEMS: readonly MenuEntry[] = [{ label: 'Edit' }];
+
+describe('MenuButton', () => {
+  it('sets its props as the element\'s properties, a prop that goes back to its default', () => {
+    const { container, rerender } = render(
+      <MenuButton variant="primary" placement="top-end" items={ITEMS}>Actions</MenuButton>,
+    );
+    const element = container.firstElementChild as MenuButtonElement;
+
+    expect(element.localName).toMatch(/^internal-menu-button-\d+$/);
+    expect([element.variant, element.placement, element.items, element.textContent]).toEqual([
+      'primary',
+      'top-end',
+      ITEMS,
+      'Actions',
+    ]);
+
+    rerender(<MenuButton>Actions</MenuButton>);
+    expect([element.variant, element.placement, element.items]).toEqual(['secondary', 'bottom-start', []]);
+  });
+});

@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+
+import { AppRootElement, ButtonElement, DateFieldElement, TextFieldElement } from '../../main/index.js';
+
+const TAGS = [
+  'ui-text-field',
+  'ui-textarea-field',
+  'ui-email-field',
+  'ui-password-field',
+  'ui-number-field',
+  'ui-select-field',
+  'ui-combo-field',
+  'ui-autocomplete-field',
+  'ui-date-field',
+  'ui-checkbox',
+  'ui-switch',
+  'ui-checkbox-group',
+  'ui-radio-group',
+  'ui-button',
+  'ui-menu-button',
+  'ui-context-menu',
+  'ui-form-layout',
+  'ui-form-section',
+  'ui-tabs',
+  'ui-tab',
+  'ui-tab-panel',
+  'ui-data-table',
+  'ui-upload-manager',
+  'ui-status-view',
+  'ui-login',
+  'ui-nav-tree',
+  'ui-top-bar',
+  'ui-cockpit',
+  'ui-app-root',
+];
+
+describe('@local/picoui/all', () => {
+  it('registers every element under its ui-* tag, and skips a tag that is taken', async () => {
+    class OwnButton extends HTMLElement {}
+
+    customElements.define('ui-button', OwnButton);
+    await import('../../main/ui/index.js');
+
+    for (const tag of TAGS) {
+      expect(customElements.get(tag), tag).toBeDefined();
+    }
+
+    expect(customElements.get('ui-button')).toBe(OwnButton);
+    expect(document.createElement('ui-text-field')).toBeInstanceOf(TextFieldElement);
+    expect(document.createElement('ui-date-field')).toBeInstanceOf(DateFieldElement);
+    expect(document.createElement('ui-app-root')).toBeInstanceOf(AppRootElement);
+    expect(document.createElement('ui-button')).not.toBeInstanceOf(ButtonElement);
+  });
+
+  it('registers a subclass, so the app can still register the class itself', () => {
+    expect(customElements.get('ui-text-field')).not.toBe(TextFieldElement);
+    expect(() => customElements.define('app-text-field', TextFieldElement)).not.toThrow();
+  });
+});

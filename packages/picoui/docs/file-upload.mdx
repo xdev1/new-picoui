@@ -1,0 +1,120 @@
+---
+title: File upload
+description: A file upload custom element, with a React component, without a framework.
+---
+
+import ApiReference from '@docs/ApiReference.astro';
+import FileUploadExample from './file-upload-example.astro';
+import { FileUploadReactExample } from './file-upload-react-example';
+
+A file upload as a custom element: a drop area with "Browse", the list of files with their progress, status and
+actions, and the uploads themselves, through a function of the app. It is a form field too. A React component wraps it.
+
+<FileUploadExample multiple previews />
+
+- No runtime dependencies, no framework; React only for the optional `/react` entry.
+- It never talks to a server itself: the app's `upload` function does, once per file.
+- A form field: its value is what the uploads returned (e.g. the server's ids), with validity like `<input>`'s.
+- Keyboard and screen readers; English and German texts, any other through the app's i18n.
+
+The examples here upload nothing: their `upload` only makes up the progress.
+
+## Quick start
+
+The app makes its own element class and registers it under a tag of its choice:
+
+```ts
+import { createFileUploadClass } from '@local/picoui/file-upload';
+
+class AcmeUpload extends createFileUploadClass() {}
+
+customElements.define('acme-upload', AcmeUpload);
+```
+
+```html
+<form>
+  <acme-upload name="attachments" multiple required></acme-upload>
+</form>
+```
+
+```ts
+const upload = document.querySelector<AcmeUpload>('acme-upload')!;
+
+upload.upload = async ({ file, signal, onProgress }) => {
+  const response = await fetch('/api/files', { method: 'POST', body: file, signal });
+
+  onProgress(1);
+
+  return (await response.json()).id; // the file's form value
+};
+```
+
+## Uploading
+
+- `upload({ file, signal, onProgress })` is called once per file. Its promise's string becomes the file's `result` and
+  its form value; a rejected promise marks the file as failed (the user can retry it).
+- `signal` aborts when the user stops or removes the file, or when the element leaves the page.
+- `onProgress(fraction)` takes a number from 0 to 1.
+- At most `max-parallel` uploads run at a time (3 by default); the others wait. With `manual-upload`, files wait until
+  the user starts them ("Upload all", or each row's button).
+- With `remove-done`, an uploaded file leaves the list by itself after a moment (it fades out after 2 s); failed,
+  stopped and rejected ones stay. For an app that shows the uploaded files elsewhere (e.g. a table below).
+
+<FileUploadExample multiple manual-upload />
+
+## Limits
+
+`accept` (like a file input's: `.pdf, image/*`), `max-file-size` (bytes) and `max-files`. A file that breaks one is
+shown as rejected, with the reason, and is never uploaded. The limits are shown as hints in the drop area.
+
+<FileUploadExample multiple accept="image/*" max-files="3" previews />
+
+## In a form
+
+`name` and `required` like an input's. The form gets one entry per finished file (its upload's result). The element is
+invalid while a file is still uploading or has failed, and with `required` until a file is done; its message shows
+below it, not in the browser's bubble. `form.reset()` empties it.
+
+## Look
+
+The look is a theme in the class config: a plain object of CSS values, from a ready one.
+
+```ts
+import { createFileUploadTheme } from '@local/picoui/file-upload/themes';
+
+class AcmeUpload extends createFileUploadClass({ theme: createFileUploadTheme({ progressColor: 'teal' }) }) {}
+```
+
+The package has its default theme; one for a UI library comes with that library's kit (Mantine's:
+`createMantineFileUploadTheme()` of `@local/mantine-kit/themes`), or the app maps the values itself. Extra CSS for the
+shadow root: `styles`. From the page: the CSS parts (`acme-upload::part(dropzone)`) and the slots (`prompt`, `icon`,
+`limits`, `label`, `error`). `density` gives the rows more or less room; `dropzone-position` (`dropzonePosition`) puts the dropzone below the list (`bottom`, the default) or above it (`top`).
+
+## React
+
+```tsx
+import { createFileUploadComponent } from '@local/picoui/file-upload/react';
+
+const FileUpload = createFileUploadComponent();
+
+<FileUpload multiple upload={upload} label="Attachments" onChange={(items) => …} />;
+```
+
+<FileUploadReactExample client:visible />
+
+One prop per property, the slots as `ReactNode` props, `onChange(items)`, and `ref` to the element. The element is made
+and registered on the first mount; on the server the component renders a placeholder of its height.
+
+## Languages
+
+Without an adapter, English and `en-US` formatting. With one, the app's locale and texts:
+`createFileUploadClass({ i18n })`, or `createFileUploadComponent({ useI18n })` in React. The translations are
+MessageFormat 2 messages (`@local/picoui/locales/file-upload/de.json`), under the namespace `fileUpload`.
+
+## API
+
+<ApiReference
+  package="picoui"
+  elements={['FileUploadElement']}
+  entries={['./file-upload', './file-upload/react', './file-upload/themes']}
+/>

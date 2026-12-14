@@ -1,0 +1,254 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import { h } from '../../../main/components/dialogs/dom.js';
+import type { AppRootElement as AppRootType } from '../../../main/index.js';
+import { AppRootElement, createDialogsController } from '../../../main/index.js';
+import { createUiTheme } from '../../../main/themes/index.js';
+import { button, click, closed, dialogHost, nativeDialog, openDialog, showing, slotText } from './helpers.js';
+
+if (!customElements.get('test-dialogs-provider')) {
+  customElements.define('test-dialogs-provider', class extends AppRootElement {});
+}
+
+describe('dialog options', () => {
+  it('maximizable: the button toggles data-maximized', async () => {
+    const result = createDialogsController().info({ content: 'x', maximizable: true });
+
+    await openDialog();
+    const maximize = dialogHost()!.shadowRoot.querySelector<HTMLElement>('.maximize-button')!;
+    expect(maximize.getAttribute('aria-label')).toBe('Maximize');
+
+    maximize.click();
+    await vi.waitFor(() => expect(dialogHost()!.hasAttribute('data-maximized')).toBe(true));
+    expect(maximize.getAttribute('aria-label')).toBe('Restore');
+    maximize.click();
+    await vi.waitFor(() => expect(dialogHost()!.hasAttribute('data-maximized')).toBe(false));
+
+    await click('OK');
+    await result;
+  });
+
+  it('details: collapsed below the content, opened by its toggle', async () => {
+    const result = createDialogsController().error({
+      content: 'Save failed.',
+      details: 'HTTP 500\nInternal Server Error',
+    });
+
+    await openDialog();
+    const details = dialogHost()!.shadowRoot.querySelector<HTMLDetailsElement>('details.details')!;
+    expect(details.hidden).toBe(false);
+    expect(details.open).toBe(false);
+    expect(details.querySelector('summary')!.textContent!.trim()).toBe('Details');
+    expect(slotText('details')).toBe('HTTP 500\nInternal Server Error');
+
+    const toggle = details.querySelector('summary')!;
+    toggle.click();
+    expect(details.open).toBe(true);
+    expect(details.hasAttribute('data-expanded')).toBe(true);
+
+    // Closing: still open while its height animates away, then closed.
+    toggle.click();
+    expect(details.hasAttribute('data-expanded')).toBe(false);
+    expect(details.open).toBe(true);
+    await vi.waitFor(() => expect(details.open).toBe(false));
+
+    await click('OK');
+    await result;
+  });
+
+  it('details: copied as text, markup also as HTML', async () => {
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+    const write = vi.spyOn(navigator.clipboard, 'write').mockResolvedValue();
+    const dialogs = createDialogsController();
+    const copyButton = () => dialogHost()!.shadowRoot.querySelector<HTMLElement>('.details-copy')!;
+
+    const text = dialogs.error({ content: 'x', details: 'line 1\nline 2' });
+    await openDialog();
+    dialogHost()!.shadowRoot.querySelector('summary')!.click();
+    expect(copyButton().textContent!.trim()).toBe('Copy');
+    copyButton().click();
+    await vi.waitFor(() => expect(copyButton().textContent!.trim()).toBe('Copied'));
+    expect(writeText).toHaveBeenCalledWith('line 1\nline 2');
+    await click('OK');
+    await text;
+    await closed();
+
+    const markup = dialogs.warn({ content: 'x', details: h('ul', null, h('li', null, 'a'), h('li', null, 'b')) });
+    await openDialog();
+    dialogHost()!.shadowRoot.querySelector('summary')!.click();
+    copyButton().click();
+    await vi.waitFor(() => expect(write).toHaveBeenCalledOnce());
+    const item = write.mock.calls[0]![0][0]!;
+    expect(item.types).toEqual(['text/plain', 'text/html']);
+    expect(await (await item.getType('text/plain')).text()).toBe('a\nb');
+    expect(await (await item.getType('text/html')).text()).toBe('<ul><li>a</li><li>b</li></ul>');
+    await click('OK');
+    await markup;
+
+    writeText.mockRestore();
+    write.mockRestore();
+  });
+
+  it('details: hidden without any, and never in a form', async () => {
+    const dialogs = createDialogsController();
+    const message = dialogs.info({ content: 'x' });
+
+    await openDialog();
+    expect(dialogHost()!.shadowRoot.querySelector<HTMLDetailsElement>('details.details')!.hidden).toBe(true);
+    await click('OK');
+    await message;
+
+    const form = dialogs.form({ content: h('input', { name: 'x' }) });
+    await openDialog();
+    form.update({ details: 'ignored' });
+    await vi.waitFor(() => expect(slotText('details')).toBe(''));
+    expect(dialogHost()!.shadowRoot.querySelector<HTMLDetailsElement>('details.details')!.hidden).toBe(true);
+    form.abort();
+    await form;
+  });
+
+  it('details: the next dialog of a scope starts with them closed', async () => {
+    using scope = createDialogsController().scope();
+    const first = scope.warn({ content: 'First', details: 'a' });
+
+    await openDialog();
+    const details = (): HTMLDetailsElement =>
+      dialogHost()!.shadowRoot.querySelector<HTMLDetailsElement>('details.details')!;
+    details().querySelector('summary')!.click();
+    expect(details().open).toBe(true);
+    await click('OK');
+    await first;
+
+    const second = scope.warn({ content: 'Second', details: 'b' });
+    await showing('Second');
+    expect(details().open).toBe(false);
+    await click('OK');
+    await second;
+  });
+
+  it('surface drawer: at the inline end, full height', async () => {
+    const result = createDialogsController().info({ content: 'x', surface: 'drawer' });
+
+    const dialog = await openDialog();
+    await vi.waitFor(() => {
+      const box = dialog.getBoundingClientRect();
+      expect(Math.round(box.right)).toBe(document.documentElement.clientWidth);
+      expect(Math.round(box.height)).toBe(innerHeight);
+    });
+    await click('OK');
+    await result;
+  });
+
+  it('icons: the controller\'s policy, overridden per dialog', async () => {
+    const dialogs = createDialogsController({ icons: (type) => type === 'error' });
+    const hasIcon = () => (dialogHost()?.querySelector('[slot="icon"]')?.childNodes.length ?? 0) > 0;
+
+    const first = dialogs.error({ content: 'x' });
+    await openDialog();
+    expect(hasIcon()).toBe(true);
+    await click('OK');
+    await first;
+
+    const second = dialogs.info({ content: 'x', icon: h('i', null, '!') });
+    await openDialog();
+    await vi.waitFor(() => expect(dialogHost()?.querySelector('[slot="icon"]')?.textContent).toBe('!'));
+    await click('OK');
+    await second;
+  });
+
+  it('icons: on by default for messages and questions, none in a form; off with icons: false', async () => {
+    const hasIcon = () => (dialogHost()?.querySelector('[slot="icon"]')?.childNodes.length ?? 0) > 0;
+    const dialogs = createDialogsController();
+
+    const message = dialogs.warn({ content: 'x' });
+    await openDialog();
+    expect(hasIcon()).toBe(true);
+    await click('OK');
+    await message;
+    await closed();
+
+    const input = dialogs.form({ content: h('input', { name: 'x' }) });
+    await openDialog();
+    expect(hasIcon()).toBe(false);
+    await click('Cancel');
+    await input;
+    await closed();
+
+    const plain = createDialogsController({ icons: false }).confirm({ content: 'x' });
+    await openDialog();
+    expect(hasIcon()).toBe(false);
+    await click('Cancel');
+    await plain;
+  });
+
+  it('styles: scoped to the content', async () => {
+    const result = createDialogsController().confirm({
+      content: h('p', { class: 'x' }, 'x'),
+      styles: '.x { color: rgb(4, 5, 6); }',
+    });
+
+    await openDialog();
+    expect(getComputedStyle(dialogHost()!.querySelector('.x')!).color).toBe('rgb(4, 5, 6)');
+    await click('Cancel');
+    await result;
+  });
+
+  it('the provider\'s theme: the dialog and its buttons have it, and follow its change', async () => {
+    const provider = document.createElement('test-dialogs-provider') as AppRootType;
+    provider.theme = createUiTheme({ accentColor: 'rgb(1, 2, 3)', backgroundColor: 'rgb(7, 8, 9)' });
+    document.body.append(provider);
+
+    const result = createDialogsController().confirm({ content: 'x' });
+
+    await openDialog();
+    expect(provider.querySelector('[id^="internal-dialog-"]')).not.toBeNull();
+    const inner = () => button('OK').shadowRoot!.querySelector('button')!;
+    expect(getComputedStyle(inner()).backgroundColor).toBe('rgb(1, 2, 3)');
+    expect(getComputedStyle(nativeDialog()!).backgroundColor).toBe('rgb(7, 8, 9)');
+
+    provider.theme = createUiTheme({ accentColor: 'rgb(3, 2, 1)', backgroundColor: 'rgb(9, 8, 7)' });
+    await vi.waitFor(() => expect(getComputedStyle(nativeDialog()!).backgroundColor).toBe('rgb(9, 8, 7)'));
+    expect(getComputedStyle(inner()).backgroundColor).toBe('rgb(3, 2, 1)');
+
+    await click('Cancel');
+    await result;
+    await closed();
+    provider.remove();
+  });
+
+  it('without a mountTarget: the first shown provider of the page, else the body', async () => {
+    const hidden = document.createElement('div');
+    hidden.hidden = true;
+    hidden.append(document.createElement('test-dialogs-provider'));
+    document.body.append(hidden);
+
+    const first = createDialogsController().info({ content: 'x' });
+    await openDialog();
+    expect(document.querySelector('body > [id^="internal-dialog-"]')).not.toBeNull();
+    await click('OK');
+    await first;
+    await closed();
+
+    const provider = document.createElement('test-dialogs-provider');
+    document.body.append(provider);
+
+    const second = createDialogsController().info({ content: 'x' });
+    await openDialog();
+    expect(provider.querySelector(':scope > [id^="internal-dialog-"]')).not.toBeNull();
+    await click('OK');
+    await second;
+  });
+
+  it('mountTarget: the dialog\'s container goes there', async () => {
+    const target = document.createElement('div');
+    document.body.append(target);
+    const result = createDialogsController({ mountTarget: () => target }).info({
+      content: 'x',
+    });
+
+    await openDialog();
+    expect(target.querySelector('[id^="internal-dialog-"]')).not.toBeNull();
+    await click('OK');
+    await result;
+  });
+});

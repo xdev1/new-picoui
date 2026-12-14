@@ -1,0 +1,44 @@
+export type { UiTheme };
+
+/**
+ * The look of the forms' fields: one theme for all of them, CSS values. The default (`createUiTheme()`) reads the
+ * design language's `--ui-*` tokens, each with its own value as the fallback.
+ */
+type UiTheme = {
+  /** The text around the controls: labels, the checkboxes' labels. */
+  textColor: string;
+  /** Descriptions, placeholders, icons, the options' second lines. */
+  mutedTextColor: string;
+  /** The page behind a popup (what a pressed accent mixes with). */
+  backgroundColor: string;
+  /** Inputs, selects, popups and secondary buttons. */
+  fieldBackgroundColor: string;
+  fieldTextColor: string;
+  /** The frame of the controls and popups. */
+  borderColor: string;
+  /** Lighter lines (between the date picker's sheets). */
+  dividerColor: string;
+  /** A hovered button, option or day. */
+  hoverBackgroundColor: string;
+  /** A pressed button. */
+  activeBackgroundColor: string;
+  /** A soft mark (the date picker's highlighted days). */
+  highlightBackgroundColor: string;
+  /** Primary buttons, checked boxes, chosen days, focus rings. */
+  accentColor: string;
+  /** Text and marks on the accent. */
+  accentTextColor: string;
+  /** Messages, the required mark, invalid frames, danger buttons. */
+  dangerColor: string;
+  /** Controls: inputs, selects, checkboxes' corners aside. */
+  borderRadius: string;
+  buttonBorderRadius: string;
+  popupBorderRadius: string;
+  popupBoxShadow: string;
+  /** The controls' text. */
+  fontSize: string;
+  /** Descriptions, messages, small buttons. */
+  smallFontSize: string;
+  /** Large buttons. */
+  largeFontSize: string;
+};

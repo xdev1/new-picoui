@@ -1,0 +1,314 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import { foldersOf, groupsOf } from '../../../main/components/nav-tree/groups.js';
+import type { AppRootElement as AppRootType, NavTreeItem, NavTreeNavigateDetail } from '../../../main/index.js';
+import { AppRootElement, NavTreeElement } from '../../../main/index.js';
+
+customElements.define('test-nav-tree', class extends NavTreeElement {});
+customElements.define('test-nav-tree-provider', class extends AppRootElement {});
+
+const ITEMS: readonly NavTreeItem[] = [
+  { id: 'home', label: 'Home', href: '#home', description: 'The start page' },
+  { id: 'employees', label: 'Employees', href: '#employees', group: 'People', icon: 'url("e.svg")' },
+  { id: 'teams', label: 'Teams', href: '#teams', group: 'People', folder: 'Structure' },
+  { id: 'sites', label: 'Sites', href: '#sites', group: 'People', folder: 'Structure' },
+  {
+    id: 'invoices',
+    label: 'Invoices',
+    href: '#invoices',
+    group: 'Finance',
+    badge: { text: '3', tone: 'danger', label: '3 open' },
+  },
+];
+
+// Lets the scheduled render (a microtask) and a `slotchange` happen.
+const settle = () => new Promise((resolve) => setTimeout(resolve));
+
+async function mount(set: (tree: NavTreeElement) => void = () => {}, html = ''): Promise<NavTreeElement> {
+  const tree = document.createElement('test-nav-tree') as NavTreeElement;
+
+  tree.items = ITEMS;
+  set(tree);
+  tree.innerHTML = html;
+  document.body.append(tree);
+  await settle();
+
+  return tree;
+}
+
+const all = (tree: NavTreeElement, selector: string) => [...tree.shadowRoot!.querySelectorAll<HTMLElement>(selector)];
+const one = (tree: NavTreeElement, selector: string) => tree.shadowRoot!.querySelector<HTMLElement>(selector)!;
+const texts = (tree: NavTreeElement, selector: string) => all(tree, selector).map((each) => each.textContent);
+const link = (tree: NavTreeElement, id: string) => one(tree, `.item[href="#${id}"]`);
+
+const key = (target: HTMLElement, name: string) =>
+  target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, composed: true, cancelable: true }));
+
+describe('the grouping', () => {
+  it('groups and folders in the order of their first item, those without a name first', () => {
+    expect(groupsOf(ITEMS).map((group) => [group.name, group.items.length])).toEqual([['', 1], ['People', 3], [
+      'Finance',
+      1,
+    ]]);
+
+    const { loose, folders } = foldersOf(ITEMS.filter((item) => item.group === 'People'));
+
+    expect(loose.map((item) => item.id)).toEqual(['employees']);
+    expect(folders.map((folder) => [folder.name, folder.items.length])).toEqual([['Structure', 2]]);
+    expect(foldersOf([])).toEqual({ loose: [], folders: [] });
+  });
+});
+
+describe('the nav tree', () => {
+  it('shows the groups as headings, the folders with a count, the items as links', async () => {
+    const tree = await mount();
+
+    expect(texts(tree, '.section-label')).toEqual(['People', 'Finance']);
+    expect(texts(tree, '.item-label')).toEqual(['Home', 'Employees', 'Teams', 'Sites', 'Invoices']);
+    expect(one(tree, '.folder-name').textContent).toBe('Structure');
+    expect(one(tree, '.folder-count').textContent).toBe('2');
+    expect(link(tree, 'home').title).toBe('The start page');
+    expect(link(tree, 'employees').querySelector<HTMLElement>('.icon')!.style.maskImage).toContain('e.svg');
+    expect(link(tree, 'invoices').querySelector('.badge')!.textContent).toBe('3');
+    expect(link(tree, 'invoices').querySelector('.badge')!.getAttribute('aria-hidden')).toBe('true');
+    expect(link(tree, 'invoices').querySelector('.badge-label')!.textContent).toBe('3 open');
+  });
+
+  it('marks the active item and the marked ones', async () => {
+    const tree = await mount((each) => {
+      each.active = 'teams';
+      each.marked = ['home'];
+    });
+
+    expect(all(tree, '[aria-current="page"]').map((each) => each.getAttribute('href'))).toEqual(['#teams']);
+    expect(link(tree, 'home').querySelector('.dot')).not.toBeNull();
+    expect(link(tree, 'teams').querySelector('.dot')).toBeNull();
+
+    tree.active = 'home';
+    await settle();
+    expect(all(tree, '[aria-current="page"]').map((each) => each.getAttribute('href'))).toEqual(['#home']);
+  });
+
+  it('a plain click fires navigate, which a router cancels; a modified click is the browser\'s', async () => {
+    const tree = await mount();
+    const details: NavTreeNavigateDetail[] = [];
+
+    tree.addEventListener('navigate', (event) => {
+      details.push((event as CustomEvent<NavTreeNavigateDetail>).detail);
+      event.preventDefault();
+    });
+
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true, composed: true });
+
+    link(tree, 'teams').dispatchEvent(click);
+    expect(details).toEqual([{ id: 'teams', href: '#teams' }]);
+    expect(click.defaultPrevented).toBe(true);
+
+    const modified = new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, ctrlKey: true });
+
+    // jsdom would navigate; the tree itself must not prevent it.
+    tree.shadowRoot!.addEventListener('click', (event) => {
+      expect(event.defaultPrevented).toBe(false);
+      event.preventDefault();
+    }, { once: true });
+    link(tree, 'teams').dispatchEvent(modified);
+    expect(details).toHaveLength(1);
+  });
+
+  it('a folder closes and opens; closed, its items are inert', async () => {
+    const tree = await mount();
+    const toggle = one(tree, '.folder-toggle');
+    const box = () => toggle.closest('li')!.querySelector('.collapse')!;
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(box().hasAttribute('inert')).toBe(false);
+
+    toggle.click();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(box().hasAttribute('inert')).toBe(true);
+    expect(box().getAttribute('aria-hidden')).toBe('true');
+    expect(box().hasAttribute('data-open')).toBe(false);
+
+    toggle.click();
+    expect(box().hasAttribute('inert')).toBe(false);
+  });
+
+  it('collapsible groups: toggles with a count, "Other" for the items without a group', async () => {
+    const tree = await mount((each) => {
+      each.collapsibleGroups = true;
+    });
+
+    expect(texts(tree, '.group-name')).toEqual(['Other', 'People', 'Finance']);
+    expect(texts(tree, '.group-count')).toEqual(['1', '3', '1']);
+    expect(all(tree, '.group-toggle').map((each) => each.getAttribute('aria-expanded'))).toEqual([
+      'true',
+      'true',
+      'true',
+    ]);
+
+    all(tree, '.group-toggle')[1]!.click();
+    expect(all(tree, '.group-toggle').map((each) => each.getAttribute('aria-expanded'))).toEqual([
+      'true',
+      'false',
+      'true',
+    ]);
+  });
+
+  it('many items: only the active item\'s group and the one without a name start open', async () => {
+    const many: NavTreeItem[] = Array.from({ length: 40 }, (_unused, index) => ({
+      id: `i${index}`,
+      label: `Item ${index}`,
+      href: `#i${index}`,
+      ...(index === 0 ? {} : { group: `Group ${index % 3}` }),
+    }));
+
+    const tree = await mount((each) => {
+      each.items = many;
+      each.collapsibleGroups = true;
+      each.active = 'i4';
+    });
+
+    expect(texts(tree, '.group-name')).toEqual(['Other', 'Group 1', 'Group 2', 'Group 0']);
+    expect(all(tree, '.group-toggle').map((each) => each.getAttribute('aria-expanded'))).toEqual([
+      'true',
+      'true',
+      'false',
+      'false',
+    ]);
+  });
+
+  it('group-display="select": one group at a time, following the active item and the field', async () => {
+    const tree = await mount((each) => {
+      each.groupDisplay = 'select';
+    });
+    const select = () =>
+      one(tree, '.group-select') as HTMLElement & { value: string; options: readonly { label: string }[] };
+
+    expect(select().options.map((option) => option.label)).toEqual(['Other', 'People', 'Finance']);
+    expect(texts(tree, '.item-label')).toEqual(['Home']);
+    expect(all(tree, '.section-label')).toHaveLength(0);
+
+    tree.active = 'invoices';
+    await settle();
+    expect(texts(tree, '.item-label')).toEqual(['Invoices']);
+    expect(select().value).toBe('group:Finance');
+
+    select().value = 'group:People';
+    select().dispatchEvent(new Event('change', { bubbles: true }));
+    expect(texts(tree, '.item-label')).toEqual(['Employees', 'Teams', 'Sites']);
+  });
+
+  it('the arrow keys move between the links and toggles, and work as in a tree', async () => {
+    const tree = await mount();
+    const focused = () => tree.shadowRoot!.activeElement;
+    const toggle = one(tree, '.folder-toggle');
+
+    link(tree, 'home').focus();
+    key(link(tree, 'home'), 'ArrowDown');
+    expect(focused()).toBe(link(tree, 'employees'));
+    key(link(tree, 'employees'), 'ArrowDown');
+    expect(focused()).toBe(toggle);
+    key(toggle, 'End');
+    expect(focused()).toBe(link(tree, 'invoices'));
+    key(link(tree, 'invoices'), 'Home');
+    expect(focused()).toBe(link(tree, 'home'));
+
+    // At an end the key is left to the host.
+    const up = new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, composed: true, cancelable: true });
+
+    link(tree, 'home').dispatchEvent(up);
+    expect(up.defaultPrevented).toBe(false);
+
+    // Left on an item: to its folder's toggle; Left there closes it, Right opens it, Right again goes in.
+    link(tree, 'sites').focus();
+    key(link(tree, 'sites'), 'ArrowLeft');
+    expect(focused()).toBe(toggle);
+    key(toggle, 'ArrowLeft');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+
+    // Closed, its items are skipped.
+    key(toggle, 'ArrowDown');
+    expect(focused()).toBe(link(tree, 'invoices'));
+
+    toggle.focus();
+    key(toggle, 'ArrowRight');
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    key(toggle, 'ArrowRight');
+    expect(focused()).toBe(link(tree, 'teams'));
+  });
+
+  it('a row with a menu: this package\'s menu button and context menu with its entries', async () => {
+    const onSelect = vi.fn();
+    const menu = [{ label: 'Rename', onSelect }];
+
+    const tree = await mount((each) => {
+      each.items = [{ id: 'a', label: 'Alpha', href: '#a', menu }, { id: 'b', label: 'Beta', href: '#b', menu: [] }];
+      each.folders = [];
+    });
+    const rows = all(tree, '.row');
+    const button = one(tree, '.row-menu') as HTMLElement & { items: unknown; placement: string };
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.querySelector('.item')!.getAttribute('href')).toBe('#a');
+    expect(button.items).toEqual(menu);
+    expect(button.placement).toBe('bottom-end');
+    expect(button.getAttribute('aria-label')).toBe('Actions for Alpha');
+    expect(button.getAttribute('tabindex')).toBe('-1');
+    expect((rows[0]!.parentElement as HTMLElement & { items: unknown }).items).toEqual(menu);
+  });
+
+  it('a folder\'s icon and menu from folders, by its name and group', async () => {
+    const tree = await mount((each) => {
+      each.folders = [
+        { name: 'Structure', group: 'Finance', icon: 'url("wrong.svg")' },
+        { name: 'Structure', group: 'People', icon: 'url("f.svg")', menu: [{ label: 'New team' }] },
+      ];
+    });
+    const toggle = one(tree, '.folder-toggle');
+
+    expect(toggle.querySelector<HTMLElement>('.icon')!.style.maskImage).toContain('f.svg');
+    expect(toggle.parentElement!.classList.contains('row')).toBe(true);
+    expect(toggle.parentElement!.querySelector('.row-menu')!.getAttribute('aria-label')).toBe('Actions for Structure');
+  });
+
+  it('the slots top and bottom have room only with content', async () => {
+    const tree = await mount(() => {}, '<strong slot="top">Navigation</strong>');
+
+    expect(one(tree, '.top').hidden).toBe(false);
+    expect(one(tree, '.bottom').hidden).toBe(true);
+  });
+
+  it('invalid attributes are the defaults, invalid properties throw', async () => {
+    const tree = await mount((each) => {
+      each.setAttribute('density', 'tiny');
+      each.setAttribute('group-display', 'tabs');
+    });
+
+    expect(tree.density).toBe('normal');
+    expect(tree.groupDisplay).toBe('sections');
+    expect(() => {
+      tree.density = 'tiny' as 'compact';
+    }).toThrow(RangeError);
+    expect(() => {
+      tree.groupDisplay = 'tabs' as 'select';
+    }).toThrow(RangeError);
+  });
+
+  it('its texts in the provider\'s language', async () => {
+    const provider = document.createElement('test-nav-tree-provider') as AppRootType;
+
+    provider.i18n = {
+      currentLocale: () => 'de',
+      translate: (namespace, name) => (namespace === 'ui' && name === 'navTreeOther' ? 'Weitere' : null),
+    };
+
+    const tree = document.createElement('test-nav-tree') as NavTreeElement;
+
+    tree.items = ITEMS;
+    tree.collapsibleGroups = true;
+    provider.append(tree);
+    document.body.append(provider);
+    await settle();
+    expect(texts(tree, '.group-name')[0]).toBe('Weitere');
+  });
+});

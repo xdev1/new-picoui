@@ -1,0 +1,90 @@
+.data-table-demo__settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: end;
+}
+
+/* A table with a height of its own: its rows scroll, its header and footer stay. */
+.data-table-demo__table {
+  height: 34rem;
+}
+
+.data-table-demo__table--auto {
+  height: auto;
+}
+
+.data-table-demo__person {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.data-table-demo__avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--ui-color-accent, #555) 15%, transparent);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.data-table-demo__person-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.data-table-demo__person-text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.data-table-demo__email {
+  color: var(--ui-color-muted, #666);
+  font-size: 0.75rem;
+}
+
+.data-table-demo__status {
+  padding: 0.1em 0.6em;
+  border-radius: 1em;
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 0.75rem;
+}
+
+.data-table-demo__status[data-active] {
+  color: light-dark(#18794e, #4cc38a);
+}
+
+.data-table-demo__status:not([data-active]) {
+  color: var(--ui-color-muted, #666);
+}
+
+.data-table-demo__detail {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.15rem 1rem;
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.data-table-demo__detail dt {
+  color: var(--ui-color-muted, #666);
+}
+
+.data-table-demo__detail dd {
+  margin: 0;
+}
+
+.data-table-demo__log {
+  max-height: 8rem;
+  overflow-y: auto;
+  overscroll-behavior: none;
+  white-space: pre-line;
+}

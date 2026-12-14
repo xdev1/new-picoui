@@ -1,0 +1,43 @@
+import { constant } from '../main/components/shared/utils.js';
+import { ICONS, icon } from './top-bar/data.js';
+
+export { PAGE_ICONS };
+
+const FRAME = `<rect x='4' y='4' width='16' height='16' rx='2'/>`;
+
+const CALENDAR = `<rect x='4' y='5' width='16' height='16' rx='2'/><path d='M16 3v4M8 3v4M4 11h16'/>`;
+
+// The icons of the demo's pages, by their ids: in the cockpit's menus and on the start page's cards. The demo's own
+// line icons (plain shapes, drawn like Tabler's), and two of the top bar's demo.
+const PAGE_ICONS = constant({
+  'inputs': icon(`<rect x='3' y='7' width='18' height='10' rx='2'/><path d='M7 10.5v3'/>`),
+  'choices': icon(`<rect x='3' y='7' width='18' height='10' rx='2'/><path d='M13 11l2 2l2-2'/>`),
+  'date-field': icon(CALENDAR),
+  'checkbox': icon(`${FRAME}<path d='M9 12l2 2l4-4'/>`),
+  'switch': icon(`<rect x='2' y='7' width='20' height='10' rx='5'/><circle cx='16' cy='12' r='2'/>`),
+  'checkbox-group': icon(
+    `<path d='M3.5 5.5l1.5 1.5l2.5-2.5M3.5 11.5l1.5 1.5l2.5-2.5M3.5 17.5l1.5 1.5l2.5-2.5M11 6h9M11 12h9M11 18h9'/>`,
+  ),
+  'radio-group': icon(`<circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='3'/>`),
+  'buttons': icon(`<rect x='3' y='7' width='18' height='10' rx='5'/><path d='M9 12h6'/>`),
+  'tabs': icon(
+    `<path d='M3 9h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 9V7a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M11 7h4a2 2 0 0 1 2 2'/>`,
+  ),
+  'form-layout': icon(
+    `<path d='M3 8h4M3 16h4'/><rect x='10' y='5' width='11' height='6' rx='1.5'/><rect x='10' y='13' width='11' height='6' rx='1.5'/>`,
+  ),
+  'data-table': icon(`<rect x='3' y='4' width='18' height='16' rx='2'/><path d='M3 10h18M10 4v16'/>`),
+  'date-picker': icon(`${CALENDAR}<path d='M8 15h2v2H8z'/>`),
+  'file-upload': icon(`<path d='M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 9l5-5l5 5M12 4v12'/>`),
+  'upload-manager': ICONS.folder,
+  'status-view': icon(`<circle cx='12' cy='12' r='9'/><path d='M12 8v4M12 16h.01'/>`),
+  'login': icon(
+    `<rect x='5' y='11' width='14' height='10' rx='2'/><path d='M8 11V7a4 4 0 0 1 8 0v4'/><circle cx='12' cy='16' r='1'/>`,
+  ),
+  'nav-tree': icon(`${FRAME}<path d='M9 4v16'/>`),
+  'top-bar': icon(`${FRAME}<path d='M4 9h16'/>`),
+  'cockpit': icon(`${FRAME}<path d='M4 9h16M9 9v11'/>`),
+  'dialogs': icon(`<rect x='3' y='5' width='18' height='14' rx='2'/><path d='M3 9h18M13 15h4'/>`),
+  'toasts': ICONS.bell,
+  'menus': icon(`<path d='M4 6h16M4 12h16M4 18h16'/>`),
+});

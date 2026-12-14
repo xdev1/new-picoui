@@ -1,0 +1,262 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { selectColumnEditor, textColumnEditor } from '../../../main/index.js';
+import type { Person } from './fixture.js';
+import {
+  click,
+  find,
+  inside,
+  mountTable,
+  PEOPLE,
+  peopleSource,
+  placed,
+  rowKeys,
+  settle,
+  texts,
+  typeInto,
+} from './fixture.js';
+
+const COLUMNS = [
+  { key: 'name' as const, edit: textColumnEditor() },
+  { key: 'city' as const, edit: selectColumnEditor({ options: ['Berlin', 'Paris'] }) },
+  { key: 'age' as const },
+];
+
+const FIRST = PEOPLE[0] as Person;
+
+afterEach(() => document.body.replaceChildren());
+
+describe('editing a row', () => {
+  it('opens a form below the row with a field per editable column', async () => {
+    const { table, controller } = await mountTable<Person>({
+      source: peopleSource().source,
+      columns: COLUMNS,
+      saveRow: () => {},
+    });
+
+    controller.editRow(FIRST);
+    await settle();
+
+    const form = find(table, '[data-edit-form]');
+
+    expect(form.dataset['rowKey']).toBe('p1');
+    expect([...form.querySelectorAll<HTMLElement>('[data-edit-key]')].map((field) => field.dataset['editKey']))
+      .toEqual(['name', 'city']);
+    expect(find<HTMLInputElement>(form, '[data-edit-key="name"] .data-table__editor').value).toBe('Person 01');
+    expect(find<HTMLInputElement>(form, '[data-edit-key="city"] .data-table__editor').value).toBe('Berlin');
+  });
+
+  it('saves the draft, shows the saved row and closes the form', async () => {
+    const saveRow = vi.fn((_row: Person, draft: Person) => ({ ...draft, age: 99 }));
+    const { table, controller } = await mountTable<Person>({
+      source: peopleSource().source,
+      columns: COLUMNS,
+      saveRow,
+    });
+
+    controller.editRow(FIRST);
+    await settle();
+    await typeInto(find(table, '[data-edit-key="name"] .data-table__editor'), 'Renamed');
+    await click(find(table, '[data-edit-save]'));
+
+    expect(saveRow).toHaveBeenCalledWith(FIRST, { ...FIRST, name: 'Renamed' });
+    expect(inside(table).querySelector('[data-edit-form]')).toBeNull();
+    expect(texts(table, '[role="row"][data-row-key="p1"] .data-table__cell:not([data-actions])')).toEqual([
+      'Renamed',
+      'Berlin',
+      '99',
+    ]);
+  });
+
+  it('drops the draft on Cancel and on Escape', async () => {
+    const saveRow = vi.fn();
+    const { table, controller } = await mountTable<Person>({
+      source: peopleSource().source,
+      columns: COLUMNS,
+      saveRow,
+    });
+
+    controller.editRow(FIRST);
+    await settle();
+    await typeInto(find(table, '[data-edit-key="name"] .data-table__editor'), 'Renamed');
+    await click(find(table, '[data-edit-cancel]'));
+
+    expect(inside(table).querySelector('[data-edit-form]')).toBeNull();
+    expect(texts(table, '[role="row"][data-row-key="p1"] .data-table__cell')[0]).toBe('Person 01');
+
+    controller.editRow(FIRST);
+    await settle();
+    find(table, '[data-edit-form]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await settle();
+
+    expect(inside(table).querySelector('[data-edit-form]')).toBeNull();
+    expect(saveRow).not.toHaveBeenCalled();
+  });
+
+  it('saves on Enter in a text input', async () => {
+    const saveRow = vi.fn();
+    const { table, controller } = await mountTable<Person>({
+      source: peopleSource().source,
+      columns: COLUMNS,
+      saveRow,
+    });
+
+    controller.editRow(FIRST);
+    await settle();
+
+    const field = find(table, '[data-edit-key="name"] .data-table__editor');
+    const input = find(field.shadowRoot!, 'input');
+
+    await typeInto(field, 'Renamed');
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, composed: true, cancelable: true }),
+    );
+    await settle();
+
+    expect(saveRow).toHaveBeenCalledOnce();
+  });
+
+  it('closes without a save when nothing was changed', async () => {
+    const saveRow = vi.fn();
+    const { table, controller } = await mountTable<Person>({
+      source: peopleSource().source,
+      columns: COLUMNS,
+      saveRow,
+    });
+
+    controller.editRow(FIRST);
+    await settle();
+    await click(find(table, '[data-edit-save]'));
+
+    expect(saveRow).not.toHaveBeenCalled();
+    expect(inside(table).querySelector('[data-edit-form]')).toBeNull();
+  });
+
+  it('keeps the form with the message of a failed save', async () => {
+    const { table, controller } = await mountTable<Person>({
+      source: peopleSource().source,
+      columns: COLUMNS,
+      saveRow: () => Promise.reject(new Error('The name is taken')),
+    });
+
+    controller.editRow(FIRST);
+    await settle();
+    await typeInto(find(table, '[data-edit-key="name"] .data-table__editor'), 'Renamed');
+    await click(find(table, '[data-edit-save]'));
+
+    expect(find(table, '[data-edit-form] [role="alert"]').textContent).toBe('The name is taken');
+  });
+
+  it('has a select editor that cannot be cleared, and takes an option for the empty value', async () => {
+    const saveRow = vi.fn();
+
+    const { table, controller } = await mountTable<Person>({
+      source: peopleSource().source,
+      columns: [{
+        key: 'city',
+        edit: selectColumnEditor({ options: [{ value: '', label: 'Unknown' }, 'Berlin', 'Paris'] }),
+      }],
+      saveRow,
+    });
+
+    controller.editRow(FIRST);
+    await settle();
+
+    const select = find<HTMLElement & { value: string; values: readonly string[]; required: boolean }>(
+      table,
+      '[data-edit-key="city"] .data-table__editor',
+    );
+
+    expect(select.required).toBe(true);
+    expect(select.shadowRoot!.querySelector('[part="required-mark"]')).not.toBeNull();
+
+    select.values = [''];
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    await settle();
+
+    expect(
+      find<HTMLElement & { values: readonly string[] }>(table, '[data-edit-key="city"] .data-table__editor').values,
+    )
+      .toEqual(['']);
+
+    await click(find(table, '[data-edit-save]'));
+
+    expect(saveRow).toHaveBeenCalledWith(FIRST, { ...FIRST, city: '' });
+  });
+
+  it('has a field for an edit field that is no column', async () => {
+    const { table, controller } = await mountTable<Person>({
+      source: peopleSource().source,
+      columns: [{ key: 'name' }],
+      editFields: [{ key: 'city', label: 'Town', edit: textColumnEditor() }],
+      saveRow: () => {},
+    });
+
+    controller.editRow(FIRST);
+    await settle();
+
+    expect(find<HTMLInputElement & { label: string }>(table, '[data-edit-key="city"] .data-table__editor').label).toBe(
+      'Town',
+    );
+  });
+
+  it('takes an editor of the app: a node, told the changes', async () => {
+    const saveRow = vi.fn();
+
+    const { table, controller } = await mountTable<Person>({
+      source: peopleSource().source,
+      columns: [{
+        key: 'age',
+        edit: ({ value, change }) => {
+          const input = document.createElement('input');
+
+          input.type = 'number';
+          input.value = String(value);
+          input.addEventListener('input', () => change({ age: Number(input.value) }));
+
+          return input;
+        },
+      }],
+      saveRow,
+    });
+
+    controller.editRow(FIRST);
+    await settle();
+
+    const input = placed<HTMLInputElement>(table, '[data-edit-key="age"]', 'input');
+
+    input.value = '41';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await settle();
+
+    expect(placed(table, '[data-edit-key="age"]', 'input')).toBe(input);
+
+    await click(find(table, '[data-edit-save]'));
+
+    expect(saveRow).toHaveBeenCalledWith(FIRST, { ...FIRST, age: 41 });
+  });
+});
+
+describe('adding a row', () => {
+  it('opens the form above the rows, and shows the created row first', async () => {
+    const createRow = vi.fn((draft: Person) => ({ ...draft, id: 'new' }));
+    const { table, controller } = await mountTable<Person>({
+      source: peopleSource().source,
+      columns: COLUMNS,
+      createRow,
+    }, { 'page-size': '5' });
+
+    controller.addRow({ id: '', name: '', age: 30, city: 'Paris' });
+    await settle();
+
+    expect(find(table, '[data-edit-form]').compareDocumentPosition(find(table, '[role="row"][data-row-key="p1"]')))
+      .toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+
+    await typeInto(find(table, '[data-edit-key="name"] .data-table__editor'), 'Newcomer');
+    await click(find(table, '[data-edit-save]'));
+
+    expect(createRow).toHaveBeenCalledWith({ id: '', name: 'Newcomer', age: 30, city: 'Paris' });
+    expect(rowKeys(table)[0]).toBe('new');
+    expect(inside(table).querySelector('[data-edit-form]')).toBeNull();
+  });
+});

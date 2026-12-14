@@ -1,0 +1,48 @@
+import type { UiTheme } from '../api/theme.js';
+import { constant } from '../components/shared/utils.js';
+
+export { createUiTheme, DEFAULT_THEME };
+
+// The design language's token with its own value as the fallback: the page's look where the page has the design
+// language, the same look without it. A change of a token's value is made in `design-language.css` first, then here.
+const ui = (token: string, fallback: string) => `var(--ui-${token}, ${fallback})`;
+
+// The default theme, used when the config has none. Internal: an app starts from `createUiTheme({ … })`.
+const DEFAULT_THEME = constant<UiTheme>({
+  textColor: ui('color-text', 'CanvasText'),
+  mutedTextColor: ui('color-muted', 'light-dark(#666, #bbb)'),
+  backgroundColor: ui('color-background', 'Canvas'),
+  fieldBackgroundColor: ui('color-field', 'light-dark(#fff, #111)'),
+  fieldTextColor: ui('color-field-text', 'light-dark(#111, #f5f5f5)'),
+  borderColor: ui('color-border', 'light-dark(#b2b8be, #696a6c)'),
+  dividerColor: ui('color-divider', 'light-dark(#dee2e6, #424242)'),
+  hoverBackgroundColor: ui('color-hover', 'light-dark(#f5f5f5, #1d1d1d)'),
+  activeBackgroundColor: ui('color-active', 'light-dark(#e9ecef, #262626)'),
+  highlightBackgroundColor: ui('color-subtle', 'light-dark(#f7f7f7, #1a1a1a)'),
+  accentColor: ui('color-accent', 'light-dark(#1a1a1a, #f0f0f0)'),
+  accentTextColor: ui('color-on-accent', 'light-dark(#fff, #111)'),
+  dangerColor: ui('color-danger', 'light-dark(#b3141f, #ff6b63)'),
+  borderRadius: ui('radius-sm', '2px'),
+  buttonBorderRadius: ui('radius-md', '5px'),
+  popupBorderRadius: ui('radius-lg', '6px'),
+  popupBoxShadow: ui('shadow-md', '0 4px 12px light-dark(rgb(0 0 0 / 15%), rgb(0 0 0 / 60%))'),
+  fontSize: ui('font-size-sm', '0.875rem'),
+  smallFontSize: ui('font-size-xs', '0.75rem'),
+  largeFontSize: ui('font-size-md', '1rem'),
+});
+
+/**
+ * The default theme (the design language's look: its `--ui-*` tokens, with their values as fallbacks) with the given
+ * keys on top (an `undefined` key hides nothing): a new object each call.
+ */
+function createUiTheme(theme: Partial<UiTheme> = {}): UiTheme {
+  const result = { ...DEFAULT_THEME };
+
+  for (const [key, value] of Object.entries(theme)) {
+    if (value !== undefined) {
+      result[key as keyof UiTheme] = value;
+    }
+  }
+
+  return result;
+}

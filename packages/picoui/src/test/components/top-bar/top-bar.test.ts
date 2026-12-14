@@ -1,0 +1,248 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import type { AppRootElement as AppRootType, NavTreeItem, NavTreeNavigateDetail } from '../../../main/index.js';
+import { AppRootElement, TopBarElement } from '../../../main/index.js';
+
+customElements.define('test-top-bar', class extends TopBarElement {});
+customElements.define('test-top-bar-provider', class extends AppRootElement {});
+
+const ITEMS: readonly NavTreeItem[] = [
+  { id: 'home', label: 'Home', href: '#home', description: 'The start page', icon: 'url("h.svg")' },
+  { id: 'files', label: 'Files', href: '#files', group: 'Administration', description: 'Storages and files' },
+  { id: 'users', label: 'Users', href: '#users', group: 'Administration', folder: 'Access' },
+  {
+    id: 'roles',
+    label: 'Roles',
+    href: '#roles',
+    group: 'Administration',
+    folder: 'Access',
+    badge: { text: '2', tone: 'danger' },
+  },
+  { id: 'reports', label: 'Reports', href: '#reports', group: 'Reports' },
+  { id: 'archive', label: 'Archive', href: '#archive', folder: 'Old' },
+];
+
+// Lets the scheduled render (a microtask) and a `slotchange` happen.
+const settle = () => new Promise((resolve) => setTimeout(resolve));
+
+async function mount(set: (bar: TopBarElement) => void = () => {}, html = ''): Promise<TopBarElement> {
+  const bar = document.createElement('test-top-bar') as TopBarElement;
+
+  bar.items = ITEMS;
+  set(bar);
+  bar.innerHTML = html;
+  document.body.append(bar);
+  await settle();
+
+  return bar;
+}
+
+const all = (bar: TopBarElement, selector: string) => [...bar.shadowRoot!.querySelectorAll<HTMLElement>(selector)];
+const one = (bar: TopBarElement, selector: string) => bar.shadowRoot!.querySelector<HTMLElement>(selector)!;
+const texts = (bar: TopBarElement, selector: string) => all(bar, selector).map((each) => each.textContent);
+const entry = (bar: TopBarElement, label: string) => all(bar, '.tab').find((tab) => tab.textContent === label)!;
+
+const key = (target: HTMLElement, name: string) =>
+  target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, composed: true, cancelable: true }));
+
+describe('the top bar', () => {
+  it('the line: the items without a group as links, their folders and the groups as menu entries', async () => {
+    const bar = await mount();
+
+    expect(texts(bar, '.tab')).toEqual(['Home', 'Old', 'Administration', 'Reports']);
+    expect(entry(bar, 'Home').getAttribute('href')).toBe('#home');
+    expect(entry(bar, 'Home').title).toBe('The start page');
+    expect(entry(bar, 'Home').querySelector<HTMLElement>('.icon')!.style.maskImage).toContain('h.svg');
+    expect(entry(bar, 'Administration').getAttribute('aria-expanded')).toBe('false');
+    expect(one(bar, '.entries').getAttribute('aria-label')).toBe('Menu');
+    expect(one(bar, '[data-pane-menu]')).toBeNull();
+  });
+
+  it('the brand only with a headline, the logo only when slotted', async () => {
+    const bar = await mount();
+
+    expect(one(bar, '.brand').hidden).toBe(true);
+
+    bar.headline = 'Back Office';
+    bar.subheadline = 'Acme';
+    bar.innerHTML = '<svg slot="logo"></svg>';
+    await settle();
+    expect(one(bar, '.brand').hidden).toBe(false);
+    expect(one(bar, '.title').textContent).toBe('Back Office');
+    expect(one(bar, '.subtitle').textContent).toBe('Acme');
+    expect(one(bar, '.logo').hidden).toBe(false);
+  });
+
+  it('marks the active item, and the entry of the group that has it', async () => {
+    const bar = await mount((each) => {
+      each.active = 'home';
+    });
+
+    expect(entry(bar, 'Home').getAttribute('aria-current')).toBe('page');
+    expect(entry(bar, 'Administration').hasAttribute('aria-current')).toBe(false);
+
+    bar.active = 'roles';
+    await settle();
+    expect(entry(bar, 'Home').hasAttribute('aria-current')).toBe(false);
+    expect(entry(bar, 'Administration').getAttribute('aria-current')).toBe('true');
+  });
+
+  it('a group opens a two-pane menu: "General" and its folders, the active item\'s pane shown', async () => {
+    const bar = await mount((each) => {
+      each.active = 'roles';
+      each.folders = [{ name: 'Access', group: 'Administration', icon: 'url("a.svg")' }];
+    });
+
+    entry(bar, 'Administration').click();
+    expect(entry(bar, 'Administration').getAttribute('aria-expanded')).toBe('true');
+    expect(one(bar, '[data-pane-menu]').getAttribute('aria-label')).toBe('Administration');
+    expect(one(bar, '[data-pane-menu]').hasAttribute('data-popover-open')).toBe(true);
+    expect(texts(bar, '.pane-tab-label')).toEqual(['General', 'Access']);
+    expect(all(bar, '.pane-tab').map((tab) => tab.getAttribute('aria-selected'))).toEqual(['false', 'true']);
+    expect(all(bar, '.pane-tab')[1]!.querySelector<HTMLElement>('.icon')!.style.maskImage).toContain('a.svg');
+    expect(texts(bar, '.pane[data-shown] .pane-item-label')).toEqual(['Users', 'Roles']);
+    expect(one(bar, '.pane[data-shown] [aria-current="page"]').getAttribute('href')).toBe('#roles');
+    expect(one(bar, '.pane[data-shown] .badge').textContent).toBe('2');
+    expect(one(bar, '.pane:not([data-shown])').hasAttribute('inert')).toBe(true);
+
+    all(bar, '.pane-tab')[0]!.click();
+    expect(texts(bar, '.pane[data-shown] .pane-item-label')).toEqual(['Files']);
+    expect(one(bar, '.pane[data-shown] .pane-item-description').textContent).toBe('Storages and files');
+
+    entry(bar, 'Administration').click();
+    expect(one(bar, '[data-pane-menu]')).toBeNull();
+  });
+
+  it('a menu of one pane has no folders on the left; a folder\'s menu no heading of its own name', async () => {
+    const bar = await mount();
+
+    entry(bar, 'Reports').click();
+    expect(all(bar, '.pane-tab')).toHaveLength(0);
+    expect(all(bar, '.pane-heading')).toHaveLength(0);
+    expect(texts(bar, '.pane-item-label')).toEqual(['Reports']);
+
+    entry(bar, 'Old').click();
+    expect(texts(bar, '.pane-item-label')).toEqual(['Archive']);
+    expect(all(bar, '.pane-heading')).toHaveLength(0);
+  });
+
+  it('a click on an item fires navigate and closes the menu; a router cancels it', async () => {
+    const bar = await mount();
+    const details: NavTreeNavigateDetail[] = [];
+
+    bar.addEventListener('navigate', (event) => {
+      details.push((event as CustomEvent<NavTreeNavigateDetail>).detail);
+      event.preventDefault();
+    });
+
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true, composed: true });
+
+    entry(bar, 'Home').dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+
+    entry(bar, 'Reports').click();
+    one(bar, '.pane-item').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true }));
+    expect(details).toEqual([{ id: 'home', href: '#home' }, { id: 'reports', href: '#reports' }]);
+    expect(one(bar, '[data-pane-menu]')).toBeNull();
+  });
+
+  it('the keys: Left and Right in the line, Down into a menu, the arrows in it, Escape back', async () => {
+    const bar = await mount();
+    const focused = () => bar.shadowRoot!.activeElement;
+
+    entry(bar, 'Home').focus();
+    key(entry(bar, 'Home'), 'ArrowRight');
+    expect(focused()).toBe(entry(bar, 'Old'));
+    key(entry(bar, 'Old'), 'End');
+    expect(focused()).toBe(entry(bar, 'Reports'));
+    key(entry(bar, 'Reports'), 'ArrowLeft');
+    expect(focused()).toBe(entry(bar, 'Administration'));
+
+    key(entry(bar, 'Administration'), 'ArrowDown');
+    expect(focused()).toBe(all(bar, '.pane-tab')[0]);
+    key(all(bar, '.pane-tab')[0]!, 'ArrowDown');
+    expect(focused()).toBe(all(bar, '.pane-tab')[1]);
+    expect(texts(bar, '.pane[data-shown] .pane-item-label')).toEqual(['Users', 'Roles']);
+    key(all(bar, '.pane-tab')[1]!, 'ArrowRight');
+    expect(focused()!.textContent).toBe('Users');
+    key(focused() as HTMLElement, 'ArrowDown');
+    expect(focused()!.textContent).toBe('Roles2');
+    key(focused() as HTMLElement, 'ArrowLeft');
+    expect(focused()).toBe(all(bar, '.pane-tab')[1]);
+
+    key(focused() as HTMLElement, 'Escape');
+    expect(one(bar, '[data-pane-menu]')).toBeNull();
+    expect(focused()).toBe(entry(bar, 'Administration'));
+  });
+
+  it('a pointer down outside closes the menu, one on an entry does not', async () => {
+    const bar = await mount();
+
+    entry(bar, 'Reports').click();
+    entry(bar, 'Reports').dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }));
+    expect(one(bar, '[data-pane-menu]')).not.toBeNull();
+
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }));
+    expect(one(bar, '[data-pane-menu]')).toBeNull();
+  });
+
+  it('the actions: a button that calls onSelect, or a menu button with the menu', async () => {
+    const onSelect = vi.fn();
+    const menu = [{ label: 'Dark' }];
+
+    const bar = await mount((each) => {
+      each.actions = [
+        { id: 'bell', label: 'Notifications', icon: 'url("b.svg")', onSelect },
+        { id: 'settings', label: 'Settings', icon: 'url("s.svg")', menu },
+      ];
+    });
+    const [bell, settings] = all(bar, '.action') as [HTMLElement, HTMLElement & { items: unknown }];
+
+    expect(bell.getAttribute('aria-label')).toBe('Notifications');
+    expect(bell.title).toBe('Notifications');
+    expect(bell.querySelector<HTMLElement>('.action-icon')!.style.maskImage).toContain('b.svg');
+    bell.click();
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(settings.items).toEqual(menu);
+  });
+
+  it('the user: the initials or the picture; with a menu a button, the name as its heading', async () => {
+    const bar = await mount((each) => {
+      each.user = { name: 'Anna Schmidt', detail: 'Administrator' };
+    });
+
+    expect(one(bar, '.avatar').textContent).toBe('AS');
+    expect(one(bar, '.user').getAttribute('role')).toBe('img');
+    expect(one(bar, '.user').getAttribute('aria-label')).toBe('Anna Schmidt');
+
+    const signOut = { label: 'Sign out' };
+
+    bar.user = { name: 'Anna Schmidt', avatar: 'anna.png' };
+    bar.userMenu = [{ label: 'Profile' }, { items: [signOut] }];
+    await settle();
+
+    const button = one(bar, '.user') as HTMLElement & { items: unknown };
+
+    expect(one(bar, 'img.avatar').getAttribute('src')).toBe('anna.png');
+    expect(button.getAttribute('aria-label')).toBe('Account: Anna Schmidt');
+    expect(button.items).toEqual([{ label: 'Anna Schmidt', items: [{ label: 'Profile' }] }, { items: [signOut] }]);
+  });
+
+  it('its texts in the provider\'s language', async () => {
+    const provider = document.createElement('test-top-bar-provider') as AppRootType;
+
+    provider.i18n = {
+      currentLocale: () => 'de',
+      translate: (namespace, name) => (namespace === 'ui' && name === 'topBarGeneral' ? 'Allgemein' : null),
+    };
+
+    const bar = document.createElement('test-top-bar') as TopBarElement;
+
+    bar.items = ITEMS;
+    provider.append(bar);
+    document.body.append(provider);
+    await settle();
+    entry(bar, 'Administration').click();
+    expect(texts(bar, '.pane-tab-label')).toEqual(['Allgemein', 'Access']);
+  });
+});

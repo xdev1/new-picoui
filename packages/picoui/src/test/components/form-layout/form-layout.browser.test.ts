@@ -1,0 +1,100 @@
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { CheckboxElement, FormLayoutElement, FormSectionElement, TextFieldElement } from '../../../main/index.js';
+
+customElements.define('browser-form-layout', class extends FormLayoutElement {});
+customElements.define('browser-layout-text-field', class extends TextFieldElement {});
+customElements.define('browser-layout-checkbox', class extends CheckboxElement {});
+customElements.define('browser-form-section', class extends FormSectionElement {});
+
+afterEach(() => {
+  document.body.replaceChildren();
+});
+
+function frame(): Promise<void> {
+  return new Promise((resolve) => requestAnimationFrame(() => resolve()));
+}
+
+function mount(): { layout: FormLayoutElement; name: Element; note: Element; nested: Element; check: Element } {
+  document.body.innerHTML = `
+    <browser-form-layout labels="aside" style="width: 600px">
+      <browser-layout-text-field id="name" label="Name"></browser-layout-text-field>
+      <fieldset><legend>More</legend><browser-layout-text-field id="note" label="Note"></browser-layout-text-field></fieldset>
+      <div><browser-layout-text-field id="nested" label="Nested"></browser-layout-text-field></div>
+      <browser-layout-checkbox id="check" label="News"></browser-layout-checkbox>
+    </browser-form-layout>
+  `;
+
+  const get = (id: string) => document.getElementById(id)!;
+
+  return {
+    layout: document.querySelector('browser-form-layout')!,
+    name: get('name'),
+    note: get('note'),
+    nested: get('nested'),
+    check: get('check'),
+  };
+}
+
+const left = (element: Element, part: string) =>
+  element.shadowRoot!.querySelector(`[part~="${part}"]`)!.getBoundingClientRect().left;
+
+describe('the form layout in the browser', () => {
+  it('puts the labels of its fields and of a fieldset\'s fields beside them, in one column', async () => {
+    const { name, note, nested, check } = mount();
+
+    await frame();
+
+    expect(name.matches(':state(labels-aside)')).toBe(true);
+    expect(note.matches(':state(labels-aside)')).toBe(true);
+    expect(nested.matches(':state(labels-aside)')).toBe(false);
+    expect(check.matches(':state(aside-control)')).toBe(true);
+    expect(left(note, 'input')).toBe(left(name, 'input'));
+    expect(left(name, 'input')).toBeGreaterThan(left(name, 'label'));
+  });
+
+  it('puts the labels above where it is narrow, and with labels above', async () => {
+    const { layout, name } = mount();
+
+    (layout as HTMLElement).style.width = '200px';
+    await frame();
+    await frame();
+    expect(name.matches(':state(labels-aside)')).toBe(false);
+
+    (layout as HTMLElement).style.width = '600px';
+    await frame();
+    await frame();
+    expect(name.matches(':state(labels-aside)')).toBe(true);
+
+    layout.labels = 'above';
+    expect(name.matches(':state(labels-aside)')).toBe(false);
+  });
+
+  it('aligns the labels to the start with aside-start', async () => {
+    const { layout, name } = mount();
+
+    layout.labels = 'aside-start';
+    await frame();
+    expect(name.matches(':state(labels-start)')).toBe(true);
+  });
+
+  it('lines up the fields of a form section, also in a disabled fieldset, which disables them', async () => {
+    document.body.innerHTML = `
+      <browser-form-layout labels="aside" style="width: 600px">
+        <browser-layout-text-field id="name" label="Name"></browser-layout-text-field>
+        <browser-form-section heading="Address"><browser-layout-text-field id="city" label="A long label"></browser-layout-text-field></browser-form-section>
+        <fieldset disabled><browser-form-section heading="Account"><browser-layout-text-field id="account" label="Account"></browser-layout-text-field></browser-form-section></fieldset>
+      </browser-form-layout>
+    `;
+    await frame();
+
+    const get = (id: string) => document.getElementById(id)!;
+
+    expect(get('city').matches(':state(labels-aside)')).toBe(true);
+    expect(get('account').matches(':state(labels-aside)')).toBe(true);
+    expect(left(get('name'), 'input')).toBe(left(get('city'), 'input'));
+    expect(left(get('account'), 'input')).toBe(left(get('city'), 'input'));
+    expect(get('account').matches(':disabled')).toBe(true);
+    expect(get('city').matches(':disabled')).toBe(false);
+  });
+});

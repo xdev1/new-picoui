@@ -1,0 +1,148 @@
+/* The demo page of the date picker. The page itself is styled by the design language in `ui/ui.css`; this file only
+   has what is specific to this demo. */
+
+.date-picker-demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 2rem;
+}
+
+.date-picker-demo__main {
+  flex: 0 1 24rem;
+}
+
+.date-picker-demo__main[data-max-sheet-count="2"] {
+  flex-basis: 42rem;
+}
+
+.date-picker-demo__main[data-max-sheet-count="3"] {
+  flex-basis: 60rem;
+}
+
+/* The picker sizes itself; this only gives it the card. */
+.date-picker-demo__picker {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--ui-color-divider);
+  border-radius: var(--ui-radius-lg);
+  padding: 1rem;
+}
+
+.date-picker-demo__selection {
+  margin: 1rem 0 0;
+  font-size: var(--ui-font-size-sm);
+  color: var(--ui-color-muted);
+
+  & strong {
+    color: var(--ui-color-text);
+    font-weight: 600;
+  }
+}
+
+/* Wide enough for the longest calendar size. */
+.date-picker-demo__controls {
+  flex: 1 1 26rem;
+  max-width: 34rem;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+}
+
+/* A label and its control: the label in the first column, right-aligned, the control in the second. */
+.date-picker-demo__row {
+  display: contents;
+}
+
+.date-picker-demo__label {
+  font-weight: 600;
+  text-align: end;
+}
+
+/* The checkboxes, each with its label after it: in the controls' column, in two columns. */
+.date-picker-demo__checks {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 1rem;
+}
+
+.date-picker-demo__check[hidden] {
+  display: none;
+}
+
+.date-picker-demo-date-field {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  box-sizing: border-box;
+  padding-inline-end: 0.375em;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-color-field);
+  color: var(--ui-color-field-text);
+  font-weight: 400;
+
+  &:focus-within {
+    outline: 2px solid var(--ui-color-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* As high as a text field. */
+.date-picker-demo-date-field__input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.375em 0 0.375em 0.625em;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.125rem;
+  cursor: pointer;
+  outline: none;
+}
+
+.date-picker-demo-date-field__button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-color-muted);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--ui-color-hover);
+    color: var(--ui-color-field-text);
+  }
+
+  & svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* Placed by script below the field (see `date-field.ts`). */
+.date-picker-demo-date-field__popup {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-color-background);
+  color: var(--ui-color-text);
+  box-shadow: var(--ui-shadow-md);
+  font-weight: 400;
+
+  & .date-picker-demo-date-field__picker {
+    width: 18rem;
+  }
+}

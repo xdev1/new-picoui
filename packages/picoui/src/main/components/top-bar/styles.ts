@@ -1,0 +1,519 @@
+import type { UiTheme } from '../../api/theme.js';
+import { BADGE_CSS, svgUrl } from '../nav-tree/styles.js';
+import { themedStyleSheet } from '../shared/stylesheet.js';
+
+export { topBarStyleSheet };
+
+// Tabler's `chevron-right` (MIT).
+const CHEVRON = svgUrl(`<path d='m9 6 6 6-6 6'/>`, '2.25');
+
+// The top bar's CSS, in its shadow root. Always a dark surface (`color-scheme: dark`): the theme's `light-dark()`
+// values give their dark side, also in its menus and in what the app puts into its slots. Its ground is its own (the
+// theme has no key for a dark surface).
+const TOP_BAR_CSS = /* css */ `
+  :host {
+    display: block;
+    font-size: var(--param-font-size);
+  }
+
+  :host([hidden]) {
+    display: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  button {
+    font: inherit;
+  }
+
+  [hidden] {
+    display: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--param-accent-color);
+    outline-offset: -2px;
+  }
+
+  .bar {
+    color-scheme: dark;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .line {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    height: 3.25rem;
+    padding: 0 0.625rem 0 1rem;
+    background: #272a2f;
+    color: var(--param-text-color);
+    font-size: calc(var(--param-font-size) * 13 / 14);
+  }
+
+  /* The brand: the logo, then the title and the subtitle side by side on one baseline, then a thin divider before
+     the entries; the subtitle is cut first when there is no room. */
+  .brand {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    max-width: 22.5rem;
+    margin-inline-end: 0.5rem;
+    overflow: hidden;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a.brand {
+    border-radius: var(--param-button-border-radius);
+    cursor: pointer;
+  }
+
+  .logo {
+    display: grid;
+    flex: none;
+    place-items: center;
+    color: var(--param-accent-color);
+  }
+
+  .logo ::slotted(*) {
+    display: block;
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .brand-text {
+    display: flex;
+    align-items: baseline;
+    gap: 0.625rem;
+    min-width: 0;
+    padding-inline-end: 1.25rem;
+    border-inline-end: 1px solid color-mix(in srgb, var(--param-muted-text-color) 50%, transparent);
+  }
+
+  .title,
+  .subtitle {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .title {
+    flex: 0 1 auto;
+    font-size: calc(var(--param-font-size) * 15 / 14);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .subtitle {
+    flex: 0 1000 auto;
+    color: var(--param-muted-text-color);
+  }
+
+  /* The entries. Those that do not fit wrap into a second row, which is cut off (counted, and listed in "More"). */
+  .entries {
+    display: flex;
+    flex: 1;
+    align-self: stretch;
+    min-width: 0;
+  }
+
+  .entry-list {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    list-style: none;
+  }
+
+  .entry-list > li {
+    display: flex;
+    flex: none;
+    height: 100%;
+  }
+
+  /* What does not fit is listed in "More": not shown, not reachable (it still wraps, so it is counted). */
+  .entry-list > li[data-overflowing] {
+    visibility: hidden;
+  }
+
+  .tab {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.375rem;
+    height: 100%;
+    padding: 0 0.75rem;
+    border: 0;
+    background: transparent;
+    color: var(--param-muted-text-color);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 120ms, color 120ms;
+  }
+
+  .tab:hover,
+  .tab[aria-expanded='true'] {
+    background: var(--param-hover-background-color);
+    color: var(--param-text-color);
+  }
+
+  /* The line under the chosen entry. */
+  .tab::after {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0;
+    left: 0.5rem;
+    height: 2px;
+    border-radius: 2px 2px 0 0;
+    background: transparent;
+    content: '';
+  }
+
+  /* The active item and the group that has it: bright, bold, underlined in the accent. */
+  .tab[aria-current] {
+    color: var(--param-text-color);
+    font-weight: 600;
+  }
+
+  .tab[aria-current]::after {
+    background: var(--param-accent-color);
+  }
+
+  .icon {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    background: var(--param-accent-color);
+    mask: center / 1.1em no-repeat;
+  }
+
+  .chevron {
+    flex: none;
+    width: 1em;
+    height: 1em;
+    background: currentColor;
+    mask: ${CHEVRON} center / contain no-repeat;
+    rotate: 90deg;
+    transition: rotate 150ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .tab[aria-expanded='true'] > .chevron {
+    rotate: -90deg;
+  }
+
+  /* "More": this package's menu button, in the look of an entry. */
+  .more {
+    display: flex;
+    flex: none;
+    height: 100%;
+  }
+
+  .more::part(button) {
+    height: 100%;
+    padding: 0 0.75rem;
+    border-radius: 0;
+    color: var(--param-muted-text-color);
+    font-size: inherit;
+    font-weight: 500;
+  }
+
+  .more[data-current]::part(button) {
+    color: var(--param-text-color);
+    font-weight: 600;
+  }
+
+  /* The end of the line: the app's slot, the actions, the user. */
+  .end {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .action::part(button) {
+    width: 2rem;
+    height: 2rem;
+    min-height: 0;
+    padding: 0;
+    color: var(--param-muted-text-color);
+  }
+
+  .action:hover::part(button) {
+    color: var(--param-text-color);
+  }
+
+  .action-icon {
+    display: block;
+    width: 1.25rem;
+    height: 1.25rem;
+    background: currentColor;
+    mask: center / contain no-repeat;
+  }
+
+  .user {
+    display: grid;
+    flex: none;
+    place-items: center;
+    margin-inline-start: 0.375rem;
+  }
+
+  .user::part(button) {
+    min-height: 0;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  /* The menu buttons' popups, in the look of the two-pane menus: the bar's ground, a line on top, square corners,
+     the shadow downwards, touching the line (the margin: from the button's bottom to the line's). A submenu beside
+     its parent, with a line around it. */
+  .more::part(menu),
+  .action::part(menu),
+  .user::part(menu) {
+    margin: 0;
+    border: 0;
+    border-top: 1px solid var(--param-divider-color);
+    border-radius: 0;
+    background-color: #272a2f;
+    box-shadow: 0 12px 32px rgb(0 0 0 / 24%);
+  }
+
+  .action::part(menu) {
+    margin-block-start: 0.625rem;
+  }
+
+  .user::part(menu) {
+    margin-block-start: 0.6875rem;
+  }
+
+  .more::part(submenu),
+  .action::part(submenu),
+  .user::part(submenu) {
+    margin: -4px 2px;
+    border: 1px solid var(--param-divider-color);
+  }
+
+  .avatar {
+    display: grid;
+    place-items: center;
+    width: 1.875rem;
+    height: 1.875rem;
+    border-radius: 50%;
+    object-fit: cover;
+    background: color-mix(in srgb, var(--param-accent-color) 35%, #272a2f);
+    color: #fff;
+    font-size: calc(var(--param-small-font-size) * 0.92);
+    font-weight: 650;
+    letter-spacing: 0.02em;
+  }
+
+  /* A two-pane menu, below its entry (a popover in the top layer, placed by anchor positioning: the entry's start
+     edge, the bar's bottom): the bar's ground, a line on top, square corners, the shadow downwards. The folders on
+     the left, the items of the shown one on the right; all right panes in one grid cell, so the menu keeps the height
+     of the tallest. */
+  .pane-menu {
+    position: fixed;
+    inset: auto;
+    top: anchor(bottom);
+    left: anchor(left);
+    display: flex;
+    max-width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 3.25rem - 3rem);
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-top: 1px solid var(--param-divider-color);
+    background: #272a2f;
+    color: var(--param-text-color);
+    color-scheme: dark;
+    box-shadow: 0 12px 32px rgb(0 0 0 / 24%);
+    font-size: calc(var(--param-font-size) * 13 / 14);
+    position-try-fallbacks: --top-bar-pane-menu-end;
+    transition: opacity 150ms, translate 150ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  @starting-style {
+    .pane-menu {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+
+  @position-try --top-bar-pane-menu-end {
+    right: anchor(right);
+    left: auto;
+  }
+
+  .pane-tabs {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 2px;
+    width: 13rem;
+    padding: 0.375rem;
+    overflow: auto;
+    overscroll-behavior: none;
+    border-inline-end: 1px solid var(--param-divider-color);
+  }
+
+  /* A folder: its icon, its name, a chevron; the shown one tinted, the active item's in the accent. */
+  .pane-tab {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.125rem;
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    border-radius: var(--param-button-border-radius);
+    background: transparent;
+    color: inherit;
+    font-weight: 500;
+    text-align: start;
+    cursor: pointer;
+    transition: background-color 120ms;
+  }
+
+  .pane-tab:hover,
+  .pane-tab[aria-selected='true'] {
+    background: color-mix(in srgb, var(--param-text-color) 9%, transparent);
+  }
+
+  .pane-tab[data-current] {
+    color: var(--param-accent-color);
+    font-weight: 600;
+  }
+
+  .pane-tab > .chevron {
+    margin-inline-start: auto;
+    color: var(--param-muted-text-color);
+    font-size: 0.85em;
+    rotate: none;
+  }
+
+  .pane-tab-label {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .pane-stack {
+    display: grid;
+    width: 20rem;
+    overflow: auto;
+    overscroll-behavior: none;
+  }
+
+  .pane {
+    grid-area: 1 / 1;
+    padding: 0.375rem;
+  }
+
+  .pane:not([data-shown]) {
+    visibility: hidden;
+  }
+
+  /* A folder's heading (a menu of one pane). */
+  .pane-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.375rem 0;
+    padding: 0 0.5rem;
+    color: var(--param-muted-text-color);
+    font-size: calc(var(--param-small-font-size) * 0.85);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .pane-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* An item: its icon, its label and its description below it (at most two lines); the active one in the accent. */
+  .pane-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    padding: 0.5rem;
+    border-radius: var(--param-button-border-radius);
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 120ms;
+  }
+
+  .pane-item:hover {
+    background: color-mix(in srgb, var(--param-text-color) 9%, transparent);
+  }
+
+  .pane-item[aria-current='page'] {
+    background: color-mix(in srgb, var(--param-accent-color) 11%, transparent);
+  }
+
+  .pane-item[aria-current='page'] .pane-item-label {
+    color: var(--param-accent-color);
+    font-weight: 600;
+  }
+
+  .pane-item-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .pane-item-label {
+    font-weight: 500;
+    line-height: 1.25rem;
+  }
+
+  .pane-item-description {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--param-muted-text-color);
+    font-size: calc(var(--param-small-font-size) * 0.95);
+    line-height: 1.35;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+${BADGE_CSS}
+  .tab > .badge {
+    margin-inline-start: 0.125rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tab,
+    .chevron,
+    .pane-menu,
+    .pane-tab,
+    .pane-item {
+      transition: none;
+    }
+  }
+`;
+
+function topBarStyleSheet(theme: UiTheme): CSSStyleSheet {
+  return themedStyleSheet(TOP_BAR_CSS, theme);
+}

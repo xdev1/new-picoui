@@ -1,0 +1,291 @@
+export { BASE_CSS };
+
+// The root, the toolbar (the heading, the bar, the selection bar, the pills) and what the parts share (buttons,
+// dividers, badges, the tooltip). The selectors are nested in the root's (see `stylesheet.ts`).
+const BASE_CSS = /* css */ `
+  & {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-height: 100%;
+    color: var(--param-text-color);
+    font-size: var(--param-font-size);
+    line-height: 1.4;
+  }
+
+  /* A select editor is required only to have no clear button: no mark beside the other editors' labels. */
+  .data-table__editor::part(required-mark) {
+    display: none;
+  }
+
+  /* The label of a field that is named but shows none (the search box), and the text of a row's checkbox: for
+     assistive technology only. */
+  .data-table__unlabeled::part(label),
+  .data-table__check::part(text) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .data-table__check {
+    display: inline-flex;
+  }
+
+  .data-table__check::part(label) {
+    display: flex;
+    column-gap: 0;
+  }
+
+  .data-table__spacer {
+    flex: 1;
+  }
+
+  .data-table__divider {
+    flex: none;
+    align-self: center;
+    width: 1px;
+    height: 1.25em;
+    background-color: var(--param-divider-color);
+  }
+
+  .data-table__badge {
+    min-width: 1.5em;
+    padding: 0 0.4em;
+    border-radius: 1em;
+    background-color: var(--param-accent-color);
+    color: var(--param-accent-text-color);
+    font-size: var(--param-small-font-size);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  .data-table__error {
+    color: var(--param-danger-color);
+    font-size: var(--param-small-font-size);
+  }
+
+  /* An icon-only button of the table: square. */
+  .data-table__icon-button::part(button),
+  .data-table__action[data-icon-only]::part(button) {
+    padding: 0.43em;
+  }
+
+  .data-table__action[data-danger][variant='subtle']::part(button) {
+    color: var(--param-danger-color);
+  }
+
+  [data-busy] .data-table__icon {
+    animation: data-table-spin 0.9s linear infinite;
+  }
+
+  .data-table__action-label {
+    white-space: nowrap;
+  }
+
+  .data-table__toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-block-end: 0.5rem;
+
+    &:empty {
+      display: none;
+    }
+
+    &[data-blocked] {
+      opacity: 0.5;
+    }
+  }
+
+  .data-table__title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5em;
+    font-size: var(--param-large-font-size);
+    font-weight: 600;
+  }
+
+  .data-table__title-total,
+  .data-table__subtitle {
+    color: var(--param-muted-text-color);
+    font-size: var(--param-font-size);
+    font-weight: 400;
+  }
+
+  .data-table__bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    min-height: 2.25rem;
+    user-select: none;
+
+    /* The selection bar fades in, in the bar's place. */
+    &[data-mode='selection'] {
+      animation: data-table-fade-in 0.15s;
+    }
+  }
+
+  .data-table__bar-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+
+    &[inert] {
+      opacity: 0.5;
+    }
+  }
+
+  .data-table__search {
+    flex: 1;
+    min-width: 6rem;
+    max-width: 18rem;
+  }
+
+  .data-table__search-icon {
+    display: inline-flex;
+    padding-inline-start: 0.5em;
+    color: var(--param-muted-text-color);
+  }
+
+  .data-table__filter-button-group {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .data-table__filter-button[data-active] .data-table__icon {
+    color: var(--param-accent-color);
+  }
+
+  .data-table__selection-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.25em 0.75em;
+    border: 0;
+    border-radius: 1em;
+    background-color: color-mix(in srgb, var(--param-accent-color) 12%, var(--param-background-color));
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--param-accent-color) 20%, var(--param-background-color));
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--param-accent-color);
+      outline-offset: 2px;
+    }
+  }
+
+  .data-table__pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+
+    &[inert] {
+      opacity: 0.5;
+    }
+  }
+
+  .data-table__pill {
+    display: inline-flex;
+    align-items: stretch;
+    max-width: 100%;
+    border: 1px solid var(--param-divider-color);
+    border-radius: 1em;
+    background-color: var(--param-highlight-background-color);
+    font-size: var(--param-small-font-size);
+  }
+
+  .data-table__pill-main,
+  .data-table__pill-remove {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    min-width: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+
+  .data-table__pill-main {
+    padding: 0.15em 0.2em 0.15em 0.7em;
+    border-radius: 1em 0 0 1em;
+  }
+
+  .data-table__pill-remove {
+    padding: 0 0.5em 0 0.3em;
+    border-radius: 0 1em 1em 0;
+    color: var(--param-muted-text-color);
+  }
+
+  button.data-table__pill-main,
+  .data-table__pill-remove {
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--param-active-background-color);
+      color: var(--param-text-color);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--param-accent-color);
+      outline-offset: 1px;
+    }
+  }
+
+  .data-table__pill-label {
+    color: var(--param-muted-text-color);
+    white-space: nowrap;
+  }
+
+  .data-table__pill-value {
+    display: inline-flex;
+    gap: 0.15em;
+    min-width: 0;
+    font-weight: 600;
+
+    & [data-boxed] {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .data-table__pill-more {
+    color: var(--param-muted-text-color);
+  }
+
+  /* The table's tooltip: one for all its controls, placed by script. */
+  .data-table__tooltip {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: 0.25em 0.6em;
+    border: 0;
+    border-radius: var(--param-border-radius);
+    background-color: var(--param-text-color);
+    color: var(--param-background-color);
+    font-size: var(--param-small-font-size);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .data-table__live-region {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+`;
