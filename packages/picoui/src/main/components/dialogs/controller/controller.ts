@@ -960,7 +960,7 @@ function createDialogScope(
     let iterating = false;
 
     const formFlow = createFormFlow({
-      guardClose: formConfig(spec).guardClose === true,
+      guardClose: () => formConfig(spec).guardClose === true,
       queue,
       isIterating: () => iterating,
       settle: (result) => settlement.settle(result),

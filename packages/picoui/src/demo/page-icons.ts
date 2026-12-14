@@ -1,7 +1,7 @@
 import { constant } from '../main/components/shared/utils.js';
 import { ICONS, icon } from './top-bar/data.js';
 
-export { PAGE_ICONS };
+export { GROUP_ICONS, PAGE_ICONS };
 
 const FRAME = `<rect x='4' y='4' width='16' height='16' rx='2'/>`;
 
@@ -37,7 +37,20 @@ const PAGE_ICONS = constant({
   'nav-tree': icon(`${FRAME}<path d='M9 4v16'/>`),
   'top-bar': icon(`${FRAME}<path d='M4 9h16'/>`),
   'cockpit': icon(`${FRAME}<path d='M4 9h16M9 9v11'/>`),
+  'app-frame': icon(`${FRAME}<path d='M4 9h16M7 13h5'/>`),
+  'page-header': icon(`<path d='M4 7h10M4 12h6M17 6v6M14 9h6M4 18h16'/>`),
   'dialogs': icon(`<rect x='3' y='5' width='18' height='14' rx='2'/><path d='M3 9h18M13 15h4'/>`),
   'toasts': ICONS.bell,
   'menus': icon(`<path d='M4 6h16M4 12h16M4 18h16'/>`),
+});
+
+// The icons of the pages' groups, by their names: on the top bar's entries. Tabler's `forms`, `database`,
+// `app-window` and `stack-2` (MIT), simplified.
+const GROUP_ICONS = constant({
+  'Fields': icon(`<rect x='3' y='4' width='18' height='6' rx='2'/><rect x='3' y='14' width='18' height='6' rx='2'/>`),
+  'Data': icon(
+    `<ellipse cx='12' cy='6' rx='8' ry='3'/><path d='M4 6v6a8 3 0 0 0 16 0V6M4 12v6a8 3 0 0 0 16 0v-6'/>`,
+  ),
+  'App frame': icon(`<rect x='3' y='5' width='18' height='14' rx='2'/><path d='M3 9h18M6 7h.01M9 7h.01'/>`),
+  'Overlays': icon(`<path d='M12 4l-8 4l8 4l8-4zM4 12l8 4l8-4M4 16l8 4l8-4'/>`),
 });

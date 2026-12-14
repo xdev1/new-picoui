@@ -8,7 +8,6 @@ import { constant } from '../components/shared/utils.js';
 import type { AnyTableController, TableControllerOptions as ElementTableControllerOptions } from '../index.js';
 import { createDataTableController, DataTableElement } from '../index.js';
 import type { DataTableProps, TableController, TableControllerOptions } from './api/index.js';
-import { useProvidedConfig } from './app-root.js';
 import { assignRef } from './assign-ref.js';
 import { changedOptions, createOptionsConverter } from './data-table-options.js';
 
@@ -86,8 +85,6 @@ function DataTable<Row>(props: DataTableProps<Row>): ReactNode {
   const { ref, id, className, style, lang, controller } = props;
   const [element, setElement] = useState<DataTableElement | null>(null);
   const applied = useRef<{ element: DataTableElement | null; values: Partial<Record<string, unknown>> }>(null);
-
-  useProvidedConfig(element);
 
   // The slots the table has for the app's content: a change renders at once (before the browser paints).
   const subscribe = useCallback((listener: () => void) => {

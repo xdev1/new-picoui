@@ -40,37 +40,55 @@ async function mount(set: (bar: TopBarElement) => void = () => {}, html = ''): P
 const all = (bar: TopBarElement, selector: string) => [...bar.shadowRoot!.querySelectorAll<HTMLElement>(selector)];
 const one = (bar: TopBarElement, selector: string) => bar.shadowRoot!.querySelector<HTMLElement>(selector)!;
 const texts = (bar: TopBarElement, selector: string) => all(bar, selector).map((each) => each.textContent);
+// The mask of an entry's own icon.
+const iconOf = (tab: HTMLElement) =>
+  [...tab.children].find((child): child is HTMLElement => child.classList.contains('icon'))?.style.maskImage;
+
 const entry = (bar: TopBarElement, label: string) => all(bar, '.tab').find((tab) => tab.textContent === label)!;
 
 const key = (target: HTMLElement, name: string) =>
   target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, composed: true, cancelable: true }));
 
 describe('the top bar', () => {
-  it('the line: the items without a group as links, their folders and the groups as menu entries', async () => {
+  it('the line: the items without a group as buttons, their folders and the groups as menu entries', async () => {
     const bar = await mount();
 
     expect(texts(bar, '.tab')).toEqual(['Home', 'Old', 'Administration', 'Reports']);
-    expect(entry(bar, 'Home').getAttribute('href')).toBe('#home');
+    // A button, not a link: no URL in the browser's status line.
+    expect([entry(bar, 'Home').localName, entry(bar, 'Home').hasAttribute('href')]).toEqual(['button', false]);
     expect(entry(bar, 'Home').title).toBe('The start page');
     expect(entry(bar, 'Home').querySelector<HTMLElement>('.icon')!.style.maskImage).toContain('h.svg');
     expect(entry(bar, 'Administration').getAttribute('aria-expanded')).toBe('false');
+    expect(all(bar, '.tab').map((tab) => iconOf(tab) !== undefined)).toEqual([true, false, false, false]);
+  });
+
+  it('a menu entry has an icon: a group\'s from groups, a folder\'s from folders', async () => {
+    const bar = await mount((each) => {
+      each.groups = [{ name: 'Administration', icon: 'url("g.svg")' }, { name: 'Unknown', icon: 'url("u.svg")' }];
+      each.folders = [{ name: 'Old', icon: 'url("o.svg")' }];
+    });
+
+    expect(iconOf(entry(bar, 'Administration'))).toContain('g.svg');
+    expect(iconOf(entry(bar, 'Old'))).toContain('o.svg');
+    expect(iconOf(entry(bar, 'Reports'))).toBeUndefined();
+    expect(texts(bar, '.tab')).toEqual(['Home', 'Old', 'Administration', 'Reports']);
     expect(one(bar, '.entries').getAttribute('aria-label')).toBe('Menu');
     expect(one(bar, '[data-pane-menu]')).toBeNull();
   });
 
-  it('the brand only with a headline, the logo only when slotted', async () => {
+  it('the brand only with a headline, with the default logo as the fallback of the slot `logo`', async () => {
     const bar = await mount();
 
     expect(one(bar, '.brand').hidden).toBe(true);
 
     bar.headline = 'Back Office';
     bar.subheadline = 'Acme';
-    bar.innerHTML = '<svg slot="logo"></svg>';
     await settle();
     expect(one(bar, '.brand').hidden).toBe(false);
     expect(one(bar, '.title').textContent).toBe('Back Office');
     expect(one(bar, '.subtitle').textContent).toBe('Acme');
     expect(one(bar, '.logo').hidden).toBe(false);
+    expect(one(bar, '.logo slot[name="logo"] > .default-logo')).not.toBeNull();
   });
 
   it('marks the active item, and the entry of the group that has it', async () => {
@@ -101,7 +119,8 @@ describe('the top bar', () => {
     expect(all(bar, '.pane-tab').map((tab) => tab.getAttribute('aria-selected'))).toEqual(['false', 'true']);
     expect(all(bar, '.pane-tab')[1]!.querySelector<HTMLElement>('.icon')!.style.maskImage).toContain('a.svg');
     expect(texts(bar, '.pane[data-shown] .pane-item-label')).toEqual(['Users', 'Roles']);
-    expect(one(bar, '.pane[data-shown] [aria-current="page"]').getAttribute('href')).toBe('#roles');
+    expect(one(bar, '.pane[data-shown] [aria-current="page"] .pane-item-label').textContent).toBe('Roles');
+    expect(one(bar, '.pane[data-shown] [aria-current="page"]').localName).toBe('button');
     expect(one(bar, '.pane[data-shown] .badge').textContent).toBe('2');
     expect(one(bar, '.pane:not([data-shown])').hasAttribute('inert')).toBe(true);
 
@@ -126,23 +145,21 @@ describe('the top bar', () => {
     expect(all(bar, '.pane-heading')).toHaveLength(0);
   });
 
-  it('a click on an item fires navigate and closes the menu; a router cancels it', async () => {
+  it('a click on an item fires navigate and closes the menu; one that nobody canceled is opened by script', async () => {
     const bar = await mount();
     const details: NavTreeNavigateDetail[] = [];
 
-    bar.addEventListener('navigate', (event) => {
-      details.push((event as CustomEvent<NavTreeNavigateDetail>).detail);
-      event.preventDefault();
-    });
+    bar.addEventListener('navigate', (event) => details.push((event as CustomEvent<NavTreeNavigateDetail>).detail));
 
-    const click = new MouseEvent('click', { bubbles: true, cancelable: true, composed: true });
+    entry(bar, 'Home').click();
+    expect(location.hash).toBe('#home');
 
-    entry(bar, 'Home').dispatchEvent(click);
-    expect(click.defaultPrevented).toBe(true);
-
+    // A router cancels it and navigates itself.
+    bar.addEventListener('navigate', (event) => event.preventDefault());
     entry(bar, 'Reports').click();
-    one(bar, '.pane-item').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true }));
+    one(bar, '.pane-item').click();
     expect(details).toEqual([{ id: 'home', href: '#home' }, { id: 'reports', href: '#reports' }]);
+    expect(location.hash).toBe('#home');
     expect(one(bar, '[data-pane-menu]')).toBeNull();
   });
 

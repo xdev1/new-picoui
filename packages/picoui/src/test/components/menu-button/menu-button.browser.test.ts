@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest';
+
+import type { MenuEntry } from '../../../main/index.js';
+import { MenuButtonElement } from '../../../main/index.js';
+
+customElements.define('test-browser-menu-button', class extends MenuButtonElement {});
+
+const frames = (count = 3) =>
+  new Promise<void>((resolve) => {
+    const step = (left: number) => (left === 0 ? resolve() : requestAnimationFrame(() => step(left - 1)));
+
+    step(count);
+  });
+
+const itemsOf = (count: number): readonly MenuEntry[] =>
+  Array.from({ length: count }, (_unused, index) => ({ label: `Item ${index}` }));
+
+// A menu button at `top` (a CSS length) of the window, its menu open.
+async function open(top: string, count: number): Promise<{ button: DOMRect; popup: HTMLElement }> {
+  const field = document.createElement('test-browser-menu-button') as MenuButtonElement;
+
+  field.textContent = 'Actions';
+  field.items = itemsOf(count);
+  field.style.cssText = `position: fixed; inset: ${top} auto auto 1rem;`;
+  document.body.replaceChildren(field);
+  field.shadowRoot!.querySelector<HTMLButtonElement>('.button')!.click();
+  await frames();
+
+  return {
+    button: field.getBoundingClientRect(),
+    popup: field.shadowRoot!.querySelector<HTMLElement>('[data-menu-popup]')!,
+  };
+}
+
+describe('the menu button\'s popup in the browser', () => {
+  it('opens below its button, as high as its items', async () => {
+    const { button, popup } = await open('1rem', 3);
+    const box = popup.getBoundingClientRect();
+
+    expect(box.top).toBeGreaterThanOrEqual(button.bottom);
+    expect(popup.scrollHeight).toBe(popup.clientHeight);
+  });
+
+  it('opens above a button at the window\'s bottom, when it fits there', async () => {
+    const { button, popup } = await open('calc(100dvh - 3rem)', 3);
+    const box = popup.getBoundingClientRect();
+
+    expect(box.bottom).toBeLessThanOrEqual(button.top);
+    expect(popup.scrollHeight).toBe(popup.clientHeight);
+  });
+
+  // `max-height: stretch` cuts it; a browser without it shows the popup past the window's edge.
+  it.runIf(CSS.supports('max-height', 'stretch'))(
+    'is cut to its room and scrolls when it fits on no side, on the side with room for some items',
+    async () => {
+      const below = await open('1rem', 200);
+      const boxBelow = below.popup.getBoundingClientRect();
+
+      expect(boxBelow.top).toBeGreaterThanOrEqual(below.button.bottom);
+      expect(boxBelow.bottom).toBeLessThanOrEqual(window.innerHeight);
+      expect(below.popup.scrollHeight).toBeGreaterThan(below.popup.clientHeight);
+
+      const above = await open('calc(100dvh - 3rem)', 200);
+      const boxAbove = above.popup.getBoundingClientRect();
+
+      expect(boxAbove.top).toBeGreaterThanOrEqual(0);
+      expect(boxAbove.bottom).toBeLessThanOrEqual(above.button.top);
+      expect(above.popup.scrollHeight).toBeGreaterThan(above.popup.clientHeight);
+    },
+  );
+});

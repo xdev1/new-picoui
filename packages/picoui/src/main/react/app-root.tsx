@@ -1,39 +1,70 @@
 import type { ReactNode } from 'react';
-import { createContext, createElement, useContext, useLayoutEffect, useMemo, useRef } from 'react';
+import { createElement, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 
 import { createRegistry } from '../components/shared/registry.js';
-import type { UiContextValue } from '../components/shared/ui-context.js';
-import { askUiConfig, ContextRequestEvent, uiContext } from '../components/shared/ui-context.js';
 import type { UiTheme } from '../index.js';
 import { AppRootElement } from '../index.js';
 import type { AppRootProps } from './api/index.js';
+import type { PortalEntry } from './content-portals.js';
+import type { Overlays } from './overlays.js';
+import { createOverlays, OverlaysContext } from './overlays.js';
 
-export { AppRoot, useProvidedConfig };
-
-// The provider's values in the React tree: they reach a field across a portal, which the DOM's request does not.
-const UiReactContext = createContext<UiContextValue | null>(null);
+export { AppRoot };
 
 const tagOf = createRegistry('app-root', () => class extends AppRootElement {});
 
+// No dialogs and toasts of its own (an `AppRoot` inside another): nothing to render.
+const NO_ENTRIES: readonly PortalEntry[] = [];
+const noEntries = (): readonly PortalEntry[] => NO_ENTRIES;
+const neverChanges = (): () => void => () => {};
+
 /**
- * The i18n adapter and the theme of the fields inside: an internal provider element (`AppRootElement`), so the
- * fields follow a change in place, and React's context, so they get them across a portal too. A prop left out is the
- * outer provider's; without any provider, English texts and the default theme. On the server only its children.
+ * The i18n adapter and the theme of the elements inside: an internal provider element (`AppRootElement`), which they
+ * ask, and whose changes they follow in place. A prop left out is the outer provider's (an `AppRoot`'s, or a
+ * provider element's around the React root); without any provider, English texts and the default theme. On the
+ * server only its children.
+ *
+ * The outermost one also has the app's dialogs and toasts (`useDialogs()`, `useToasts()`), mounted in its element,
+ * and renders their React content.
  */
-function AppRoot({ i18n, theme, children }: AppRootProps): ReactNode {
-  const outer = useContext(UiReactContext);
+function AppRoot({ i18n, theme, dialogs, children }: AppRootProps): ReactNode {
+  const outerOverlays = useContext(OverlaysContext);
   const look = useSameTheme(theme);
-  const adapter = i18n ?? outer?.i18n;
-  const inherited = look ?? outer?.theme;
-  const value = useMemo(() => ({ i18n: adapter, theme: inherited }), [adapter, inherited]);
-  const provided = createElement(UiReactContext.Provider, { value }, children);
+  const element = useRef<HTMLElement | null>(null);
+  const dialogsConfig = useRef(dialogs);
+
+  const [own] = useState<Overlays | null>(() =>
+    outerOverlays === null ? createOverlays(() => element.current, () => dialogsConfig.current) : null
+  );
+  const overlays = outerOverlays ?? own;
+  const entries = useSyncExternalStore(
+    own?.portals.subscribe ?? neverChanges,
+    own?.portals.snapshot ?? noEntries,
+    noEntries,
+  );
+
+  // Read by the controller when a dialog opens: a new object on every render is no change.
+  useLayoutEffect(() => {
+    dialogsConfig.current = dialogs;
+  });
+
+  // Dialogs still open have nobody to answer them, and the toasts' stack is outside React's tree.
+  useEffect(() => () => own?.dispose(), [own]);
+
+  const provided = createElement(
+    OverlaysContext.Provider,
+    { value: overlays },
+    children,
+    ...entries.map((entry) => createPortal(entry.node, entry.container, String(entry.id))),
+  );
 
   if (typeof customElements === 'undefined') {
     return provided;
   }
 
-  // React sets them as the element's properties, before it is connected (so the fields get them at once).
-  return createElement(tagOf(), { i18n: i18n ?? null, theme: look ?? null }, provided);
+  // React sets them as the element's properties, before it is connected (so the elements inside get them at once).
+  return createElement(tagOf(), { ref: element, i18n: i18n ?? null, theme: look ?? null }, provided);
 }
 
 // The theme as last given while its values stay the same (a theme made in a render is no change).
@@ -45,30 +76,4 @@ function useSameTheme(theme: UiTheme | undefined): UiTheme | undefined {
   }
 
   return last.current;
-}
-
-// A field component's element answers its own request from React's provider (when there is one), and asks again
-// once mounted and after every change: across a portal the first request, on connect, reached no provider.
-function useProvidedConfig(element: HTMLElement | null): void {
-  const value = useContext(UiReactContext);
-
-  useLayoutEffect(() => {
-    if (element === null || value === null) {
-      return;
-    }
-
-    const answer = (event: Event) => {
-      if (
-        event instanceof ContextRequestEvent && event.context === uiContext && event.contextTarget === element
-      ) {
-        event.stopPropagation();
-        event.callback(value, () => {});
-      }
-    };
-
-    element.addEventListener('context-request', answer);
-    (element as HTMLElement & { [askUiConfig]: () => void })[askUiConfig]();
-
-    return () => element.removeEventListener('context-request', answer);
-  }, [element, value]);
 }

@@ -1,0 +1,338 @@
+import { createContext, useContext, useState } from 'react';
+import type { Root } from 'react-dom/client';
+import { createRoot } from 'react-dom/client';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import type { TextFieldElement } from '../../main/index.js';
+import type { AppRootProps, DialogFormResult, DialogsController, ToastsController } from '../../main/react/index.js';
+import { AppRoot, DialogForm, TextField, useDialogs, useToasts } from '../../main/react/index.js';
+import { click, closed, dialogHost, form, noteText, openDialog } from '../components/dialogs/helpers.js';
+
+const Company = createContext('none');
+
+let root: Root | null = null;
+
+afterEach(() => {
+  root?.unmount();
+  root = null;
+  document.body.replaceChildren();
+});
+
+type Controllers = { dialogs: DialogsController; toasts: ToastsController };
+
+type GrabProps = {
+  into: Partial<Controllers>;
+};
+
+function Grab({ into }: GrabProps) {
+  into.dialogs = useDialogs();
+  into.toasts = useToasts();
+
+  return null;
+}
+
+// An app in an `AppRoot`, with a context of its own; its dialogs and toasts.
+async function mount(dialogs?: AppRootProps['dialogs']): Promise<Controllers> {
+  const into: Partial<Controllers> = {};
+  const host = document.createElement('div');
+
+  document.body.append(host);
+  root = createRoot(host);
+
+  root.render(
+    <Company value="Acme">
+      <AppRoot dialogs={dialogs}>
+        <Grab into={into} />
+      </AppRoot>
+    </Company>,
+  );
+
+  await vi.waitFor(() => expect(into.dialogs).toBeDefined());
+
+  return into as Controllers;
+}
+
+function Counter() {
+  const company = useContext(Company);
+  const [count, setCount] = useState(0);
+
+  return (
+    <button type="button" className="counter" onClick={() => setCount(count + 1)}>
+      {company} {count}
+    </button>
+  );
+}
+
+type NameFormProps = {
+  save: (name: string) => Promise<DialogFormResult>;
+};
+
+// A form that validates and saves itself: its state is its own, the error at its field.
+function NameForm({ save }: NameFormProps) {
+  const [name, setName] = useState('');
+  const [error, setError] = useState('');
+
+  const confirm = async (): Promise<DialogFormResult> => {
+    if (name === '') {
+      setError('A name, please.');
+
+      return { ok: false };
+    }
+
+    return save(name);
+  };
+
+  return (
+    <DialogForm confirm={confirm} dirty={() => name !== ''}>
+      <TextField
+        className="name"
+        label="Name"
+        required
+        value={name}
+        error={error}
+        onChange={(value) => {
+          setName(value);
+          setError('');
+        }}
+      />
+    </DialogForm>
+  );
+}
+
+// Whether an element is inside the `AppRoot`'s provider element.
+function inAppRoot(element: Element): boolean {
+  for (let each: Element | null = element; each !== null; each = each.parentElement) {
+    if (each.localName.startsWith('internal-app-root-')) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+const counter = () => document.querySelector<HTMLButtonElement>('.counter');
+
+const toastTexts = () =>
+  [...document.querySelectorAll('.toasts-container [data-id]')].map((toast) => toast.textContent);
+
+describe('the dialogs and toasts of an AppRoot', () => {
+  it('a hook outside an AppRoot throws', () => {
+    const host = document.createElement('div');
+    const errors: unknown[] = [];
+
+    root = createRoot(host, { onUncaughtError: (error) => errors.push(error) });
+    root.render(<Grab into={{}} />);
+
+    return vi.waitFor(() => expect(String(errors[0])).toContain('useDialogs() must be used inside an <AppRoot>'));
+  });
+
+  it('a dialog is mounted in the AppRoot, with React content in the app\'s tree that keeps its state', async () => {
+    const { dialogs } = await mount();
+    const handle = dialogs.confirm({ title: <em className="title">Sure?</em>, content: <Counter /> });
+
+    await openDialog();
+    await vi.waitFor(() => expect(counter()?.textContent).toBe('Acme 0'));
+    expect(inAppRoot(dialogHost()!)).toBe(true);
+    expect(document.querySelector('.title')!.textContent).toBe('Sure?');
+
+    counter()!.click();
+    await vi.waitFor(() => expect(counter()!.textContent).toBe('Acme 1'));
+
+    // Another title: the content stays, with its state.
+    handle.update({ title: 'Really?' });
+    await vi.waitFor(() => expect(document.querySelector('.title')).toBeNull());
+    expect(counter()!.textContent).toBe('Acme 1');
+
+    await click('OK');
+    expect((await handle).canceled).toBe(false);
+    await closed();
+    // Its content goes with it.
+    await vi.waitFor(() => expect(counter()).toBeNull(), { timeout: 3000 });
+  });
+
+  it('a form dialog of this package\'s React fields answers with their data', async () => {
+    const { dialogs } = await mount();
+    const handle = dialogs.form({
+      title: 'New board',
+      content: <TextField name="name" label="Name" defaultValue="Audit" />,
+    });
+
+    await openDialog();
+    await vi.waitFor(() => expect(document.querySelector('[name="name"]')).not.toBeNull());
+    await click('OK');
+
+    const answer = await handle;
+
+    expect(answer.canceled).toBe(false);
+
+    if (!answer.canceled) {
+      expect(answer.data.string('name')).toBe('Audit');
+    }
+  });
+
+  it('a scope\'s dialogs take React content too', async () => {
+    const { dialogs } = await mount();
+
+    using scope = dialogs.scope();
+    const handle = scope.info({ content: <Counter /> });
+
+    await openDialog();
+    await vi.waitFor(() => expect(counter()?.textContent).toBe('Acme 0'));
+    await click('OK');
+    await handle;
+  });
+
+  it('a toast with React content, replaced by its result', async () => {
+    const { toasts } = await mount();
+    const toast = toasts.loading({ message: <Counter />, actions: [{ label: <b>Undo</b> }] });
+
+    await vi.waitFor(() => expect(counter()?.textContent).toBe('Acme 0'));
+    expect(inAppRoot(document.querySelector('.toasts-container')!)).toBe(true);
+    expect(toastTexts()[0]).toContain('Undo');
+
+    toast.set({ type: 'success', message: 'Saved' });
+    await vi.waitFor(() => expect(toastTexts().join()).toContain('Saved'));
+    await vi.waitFor(() => expect(counter()).toBeNull(), { timeout: 3000 });
+
+    toasts.info('Plain');
+    await vi.waitFor(() => expect(toastTexts().join()).toContain('Plain'));
+  });
+
+  it('unmounting the AppRoot aborts an open dialog and removes the toasts', async () => {
+    const { dialogs, toasts } = await mount();
+    const handle = dialogs.confirm({ content: <Counter /> });
+
+    toasts.info('Still here');
+    await openDialog();
+    root!.unmount();
+    root = null;
+
+    expect(await handle).toEqual({ canceled: true, aborted: true });
+    expect(document.querySelector('.toasts-container')).toBeNull();
+  });
+
+  it('the dialogs prop is the controller\'s config: an opt-out store', async () => {
+    const kept = new Map([['trash', 'confirm']]);
+    const { dialogs } = await mount({
+      optOutStore: {
+        get: (key) => kept.get(key),
+        set: (key, action) => void kept.set(key, action),
+        remove: (key) => void kept.delete(key),
+      },
+    });
+
+    // Answered from the store, without a dialog.
+    const answer = await dialogs.confirm({ content: 'Move to the trash?', optOutKey: 'trash' });
+
+    expect(answer.canceled).toBe(false);
+    expect(document.querySelector('dialog[open]')).toBeNull();
+
+    await dialogs.optIn('trash');
+    expect(kept.has('trash')).toBe(false);
+  });
+
+  it('a DialogForm confirms its dialog: invalid, a failed save, saved', async () => {
+    const { dialogs } = await mount();
+    const saved: string[] = [];
+
+    const handle = dialogs.form({
+      title: 'New board',
+      content: (
+        <NameForm
+          save={async (name) => {
+            saved.push(name);
+
+            return name === 'taken' ? { ok: false, error: 'The name is taken.' } : { ok: true };
+          }}
+        />
+      ),
+    });
+
+    await openDialog();
+
+    const field = await vi.waitFor(() => {
+      const found = document.querySelector<TextFieldElement>('.name');
+
+      expect(found).not.toBeNull();
+
+      return found!;
+    });
+
+    // The form validates itself: the dialog's form does not.
+    await vi.waitFor(() => expect(form()!.noValidate).toBe(true));
+
+    // Not valid: open, no note, the form's own error, the focus on the field.
+    field.blur();
+    await click('OK');
+    await vi.waitFor(() => expect(field.error).toBe('A name, please.'));
+    await vi.waitFor(() => expect(field.matches(':focus-within')).toBe(true));
+    expect(noteText()).toBe('');
+    expect(saved).toEqual([]);
+    expect(handle.pending).toBe(true);
+
+    const type = async (text: string): Promise<void> => {
+      const input = field.shadowRoot!.querySelector('input')!;
+
+      input.value = text;
+      input.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }));
+      await vi.waitFor(() => expect(field.value).toBe(text));
+    };
+
+    // A failed save: its message as the dialog's note.
+    await type('taken');
+    await click('OK');
+    await vi.waitFor(() => expect(noteText()).toBe('The name is taken.'));
+    expect(handle.pending).toBe(true);
+
+    // Changes: a request to close asks first.
+    await click('Cancel');
+    await click('Keep editing');
+    expect(handle.pending).toBe(true);
+
+    await type('free');
+    await click('OK');
+
+    const answer = await handle;
+
+    expect(answer.canceled).toBe(false);
+    expect(saved).toEqual(['taken', 'free']);
+    await closed();
+  });
+
+  it('a DialogForm without changes closes at once; with changes, after "Discard"', async () => {
+    const { dialogs } = await mount();
+    const save = async (): Promise<DialogFormResult> => ({ ok: true });
+
+    const clean = dialogs.form({ content: <NameForm save={save} /> });
+
+    await openDialog();
+    await vi.waitFor(() => expect(form()!.noValidate).toBe(true));
+    await click('Cancel');
+    expect(await clean).toEqual({ canceled: true, aborted: false });
+    await closed();
+
+    const changed = dialogs.form({ content: <NameForm save={save} /> });
+
+    await openDialog();
+    await vi.waitFor(() => expect(form()!.noValidate).toBe(true));
+
+    const input = document.querySelector<HTMLElement>('.name')!.shadowRoot!.querySelector('input')!;
+
+    input.value = 'x';
+    input.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }));
+    await vi.waitFor(() => expect(document.querySelector<TextFieldElement>('.name')!.value).toBe('x'));
+    await click('Cancel');
+    await click('Discard');
+    expect(await changed).toEqual({ canceled: true, aborted: false });
+  });
+
+  it('a DialogForm outside a form dialog throws', () => {
+    const host = document.createElement('div');
+    const errors: unknown[] = [];
+
+    root = createRoot(host, { onUncaughtError: (error) => errors.push(error) });
+    root.render(<DialogForm confirm={() => ({ ok: true })} />);
+
+    return vi.waitFor(() => expect(String(errors[0])).toContain('<DialogForm> is only for the content'));
+  });
+});

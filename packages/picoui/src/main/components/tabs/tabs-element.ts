@@ -1,7 +1,6 @@
 import type { TabsAlign, TabsOrientation } from '../../index.js';
 import { checkedValue, enumAttribute } from '../shared/attributes.js';
 import { UiConfigLink } from '../shared/ui-config.js';
-import { askUiConfig } from '../shared/ui-context.js';
 import { constant } from '../shared/utils.js';
 import { tabsStyleSheet } from './styles.js';
 import { syncTabs } from './tab-channel.js';
@@ -134,11 +133,6 @@ class TabsElement extends HTMLElement {
 
   disconnectedCallback(): void {
     this.#link.disconnect();
-  }
-
-  /** Internal: asks the provider again. */
-  [askUiConfig](): void {
-    this.#link.ask();
   }
 
   /** Internal: a tab or a panel changed. */

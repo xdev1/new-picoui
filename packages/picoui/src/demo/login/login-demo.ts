@@ -24,10 +24,6 @@ const HTML = /* html */ `
         heading="Sign in"
         submit-label="Sign in"
       >
-        <svg slot="logo" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/>
-          <rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>
-        </svg>
         <form class="ui-stack" novalidate>
           <ui-text-field name="username" label="User name" autocomplete="username" required></ui-text-field>
           <ui-password-field name="password" label="Password" autocomplete="current-password" required></ui-password-field>

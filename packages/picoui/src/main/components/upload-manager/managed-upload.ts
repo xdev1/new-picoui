@@ -24,6 +24,7 @@ function fileUploadThemeOf(theme: UiTheme): FileUploadTheme {
     dragOverBackgroundColor: `color-mix(in srgb, ${theme.accentColor} 10%, transparent)`,
     dragOverBorderColor: theme.accentColor,
     focusRingColor: theme.accentColor,
+    focusRingOffset: theme.focusRingOffset,
     fontSize: theme.fontSize,
     iconButtonColor: theme.mutedTextColor,
     mutedTextColor: theme.mutedTextColor,

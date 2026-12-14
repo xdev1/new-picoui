@@ -44,6 +44,8 @@ const config = defineConfig({
         'nav-tree': 'src/main/ui/nav-tree.ts',
         'top-bar': 'src/main/ui/top-bar.ts',
         cockpit: 'src/main/ui/cockpit.ts',
+        'app-frame': 'src/main/ui/app-frame.ts',
+        'page-header': 'src/main/ui/page-header.ts',
         'tabs': 'src/main/ui/tabs.ts',
         'ui-app-root': 'src/main/ui/app-root.ts',
         'file-upload': 'src/main/components/file-upload/index.ts',

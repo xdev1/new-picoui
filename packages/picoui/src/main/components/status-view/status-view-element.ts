@@ -8,7 +8,6 @@ import { SCREEN_CSS } from '../shared/screen-styles.js';
 import { themedStyleSheet } from '../shared/stylesheet.js';
 import { createLocalizer } from '../shared/texts.js';
 import { UiConfigLink } from '../shared/ui-config.js';
-import { askUiConfig } from '../shared/ui-context.js';
 import { constant } from '../shared/utils.js';
 
 export { StatusViewElement };
@@ -233,7 +232,7 @@ function iconOf(kind: Preset): SVGSVGElement {
  *
  * @slot - The app's extras, below the message (e.g. an error id).
  * @slot icon - In place of the kind's icon (an SVG in `currentColor`, drawn in the accent).
- * @slot logo - With the brand (only with `headline`).
+ * @slot logo - With the brand (only with `headline`), in place of the default logo (four squares).
  * @slot footer - Below a line, centered.
  * @slot hint - A small note at the end; below the card on a screen.
  * @event action - Its button was clicked (bubbling).
@@ -303,6 +302,7 @@ class StatusViewElement extends HTMLElement {
     this.#icon.setAttribute('aria-hidden', 'true');
     this.#icon.append(this.#iconSlot);
     this.#logo.setAttribute('aria-hidden', 'true');
+    this.#logoSlot.append(elementOf('span', 'default-logo'));
     this.#logo.append(this.#logoSlot);
     this.#brand.append(this.#logo, elementOf('div', '', this.#title, this.#subtitle));
     this.#status.append(this.#icon, this.#heading, this.#message, slotOf());
@@ -317,7 +317,7 @@ class StatusViewElement extends HTMLElement {
     );
     root.append(this.#root);
 
-    for (const each of [this.#iconSlot, this.#footerSlot, this.#logoSlot]) {
+    for (const each of [this.#iconSlot, this.#footerSlot]) {
       each.addEventListener('slotchange', () => this.#render());
     }
 
@@ -406,11 +406,6 @@ class StatusViewElement extends HTMLElement {
     this.#render();
   }
 
-  /** Internal: React's provider asks again (see `askUiConfig`). */
-  [askUiConfig](): void {
-    this.#link.ask();
-  }
-
   #render(): void {
     const text = createLocalizer(this.#link.i18n);
     const kind = this.kind;
@@ -422,7 +417,6 @@ class StatusViewElement extends HTMLElement {
     this.#brand.hidden = this.headline === '';
     this.#title.textContent = this.headline;
     this.#subtitle.textContent = this.subheadline;
-    this.#logo.hidden = !isFilled(this.#logoSlot);
     this.#status.dataset['kind'] = kind;
 
     // The kind's icon is the slot's fallback: the app's own replaces it.

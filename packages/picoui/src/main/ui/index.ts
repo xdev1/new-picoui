@@ -25,4 +25,6 @@ import './login.js';
 import './nav-tree.js';
 import './top-bar.js';
 import './cockpit.js';
+import './app-frame.js';
+import './page-header.js';
 import './app-root.js';

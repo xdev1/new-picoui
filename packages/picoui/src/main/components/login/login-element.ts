@@ -7,7 +7,6 @@ import { SCREEN_CSS } from '../shared/screen-styles.js';
 import { themedStyleSheet } from '../shared/stylesheet.js';
 import { createLocalizer } from '../shared/texts.js';
 import { UiConfigLink } from '../shared/ui-config.js';
-import { askUiConfig } from '../shared/ui-context.js';
 
 export { LoginElement };
 
@@ -152,7 +151,7 @@ function spinner(): HTMLElement {
  * ```
  *
  * @slot - The view: the app's form (the submit button submits it), notes.
- * @slot logo - With the brand (only with `headline`).
+ * @slot logo - With the brand (only with `headline`), in place of the default logo (four squares).
  * @slot footer - Below a line, centered (e.g. "Not yet registered? Create an account").
  * @slot hint - A small note below the card.
  * @customElement
@@ -224,6 +223,7 @@ class LoginElement extends HTMLElement {
     this.#heading.setAttribute('aria-level', '2');
     this.#alert.setAttribute('role', 'alert');
     this.#logo.setAttribute('aria-hidden', 'true');
+    this.#logoSlot.append(elementOf('span', 'default-logo'));
     this.#logo.append(this.#logoSlot);
     this.#brand.append(this.#logo, elementOf('div', '', this.#title, this.#subtitle));
     this.#footer.append(this.#footerSlot);
@@ -251,7 +251,7 @@ class LoginElement extends HTMLElement {
       ),
     );
 
-    for (const slot of [this.#logoSlot, this.#content, this.#footerSlot]) {
+    for (const slot of [this.#content, this.#footerSlot]) {
       slot.addEventListener('slotchange', () => this.#render());
     }
 
@@ -358,11 +358,6 @@ class LoginElement extends HTMLElement {
     this.#render();
   }
 
-  /** Internal: React's provider asks again (see `askUiConfig`). */
-  [askUiConfig](): void {
-    this.#link.ask();
-  }
-
   // A property set before the element was upgraded is an own property of the instance that hides our accessor.
   #upgradeProperty(property: string): void {
     if (Object.hasOwn(this, property)) {
@@ -441,7 +436,6 @@ class LoginElement extends HTMLElement {
     this.#brand.hidden = this.headline === '';
     this.#title.textContent = this.headline;
     this.#subtitle.textContent = this.subheadline;
-    this.#logo.hidden = !isFilled(this.#logoSlot);
     this.#heading.textContent = this.heading;
     this.#alert.textContent = this.error;
     this.#submit.hidden = this.submitLabel === '';

@@ -2,7 +2,6 @@ import type { UiTheme } from '../../api/theme.js';
 import { formSection } from '../shared/form-layout-channel.js';
 import { themedStyleSheet } from '../shared/stylesheet.js';
 import { UiConfigLink } from '../shared/ui-config.js';
-import { askUiConfig } from '../shared/ui-context.js';
 
 export { FormSectionElement };
 
@@ -113,11 +112,6 @@ class FormSectionElement extends HTMLElement {
 
   attributeChangedCallback(): void {
     this.#render();
-  }
-
-  /** Internal: React's provider asks again (see `askUiConfig`). */
-  [askUiConfig](): void {
-    this.#link.ask();
   }
 
   /** Internal: the mark of a section, which passes the form layout on to its fields. */

@@ -1,5 +1,6 @@
 import type { UiTheme } from '../../api/theme.js';
 import { BADGE_CSS, svgUrl } from '../nav-tree/styles.js';
+import { DEFAULT_LOGO_CSS } from '../shared/logo.js';
 import { themedStyleSheet } from '../shared/stylesheet.js';
 
 export { topBarStyleSheet };
@@ -68,11 +69,14 @@ const TOP_BAR_CSS = /* css */ `
     margin-inline-end: 0.5rem;
     overflow: hidden;
     color: inherit;
-    text-decoration: none;
   }
 
-  a.brand {
+  button.brand {
+    padding: 0;
+    border: 0;
     border-radius: var(--param-button-border-radius);
+    background: none;
+    text-align: start;
     cursor: pointer;
   }
 
@@ -83,12 +87,13 @@ const TOP_BAR_CSS = /* css */ `
     color: var(--param-accent-color);
   }
 
-  .logo ::slotted(*) {
+  .logo ::slotted(*),
+  .default-logo {
     display: block;
     width: 1.5rem;
     height: 1.5rem;
   }
-
+${DEFAULT_LOGO_CSS}
   .brand-text {
     display: flex;
     align-items: baseline;
@@ -161,7 +166,6 @@ const TOP_BAR_CSS = /* css */ `
     background: transparent;
     color: var(--param-muted-text-color);
     font-weight: 500;
-    text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
     transition: background-color 120ms, color 120ms;
@@ -293,12 +297,10 @@ const TOP_BAR_CSS = /* css */ `
     box-shadow: 0 12px 32px rgb(0 0 0 / 24%);
   }
 
-  .action::part(menu) {
-    margin-block-start: 0.625rem;
-  }
-
+  /* Both buttons are 2rem high (the user's: the avatar and the button's border). */
+  .action::part(menu),
   .user::part(menu) {
-    margin-block-start: 0.6875rem;
+    margin-block-start: 0.625rem;
   }
 
   .more::part(submenu),
@@ -454,10 +456,13 @@ const TOP_BAR_CSS = /* css */ `
     display: flex;
     align-items: flex-start;
     gap: 0.625rem;
+    width: 100%;
     padding: 0.5rem;
+    border: 0;
     border-radius: var(--param-button-border-radius);
+    background: none;
     color: inherit;
-    text-decoration: none;
+    text-align: start;
     cursor: pointer;
     transition: background-color 120ms;
   }

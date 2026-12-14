@@ -20,6 +20,7 @@ const DEFAULT_THEME = constant<UiTheme>({
   activeBackgroundColor: ui('color-active', 'light-dark(#e9ecef, #262626)'),
   highlightBackgroundColor: ui('color-subtle', 'light-dark(#f7f7f7, #1a1a1a)'),
   accentColor: ui('color-accent', 'light-dark(#1a1a1a, #f0f0f0)'),
+  focusRingOffset: '1px',
   accentTextColor: ui('color-on-accent', 'light-dark(#fff, #111)'),
   dangerColor: ui('color-danger', 'light-dark(#b3141f, #ff6b63)'),
   borderRadius: ui('radius-sm', '2px'),

@@ -24,7 +24,7 @@ const TEXT_FIELD_CSS = /* css */ `
 
     &:focus-visible {
       outline: 2px solid var(--param-accent-color);
-      outline-offset: 2px;
+      outline-offset: var(--param-focus-ring-offset);
     }
 
     &:disabled {
@@ -66,7 +66,7 @@ const TEXT_FIELD_CSS = /* css */ `
 
     &:focus-within {
       outline: 2px solid var(--param-accent-color);
-      outline-offset: 2px;
+      outline-offset: var(--param-focus-ring-offset);
     }
 
     &:has(.input:disabled) {

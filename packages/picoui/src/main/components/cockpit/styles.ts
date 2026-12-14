@@ -1,5 +1,6 @@
 import type { UiTheme } from '../../api/theme.js';
 import { svgUrl } from '../nav-tree/styles.js';
+import { DEFAULT_LOGO_CSS } from '../shared/logo.js';
 import { themedStyleSheet } from '../shared/stylesheet.js';
 
 export { cockpitStyleSheet };
@@ -28,13 +29,17 @@ const COCKPIT_CSS = /* css */ `
     box-sizing: border-box;
   }
 
+  button {
+    font: inherit;
+  }
+
   [hidden] {
     display: none;
   }
 
   :focus-visible {
     outline: 2px solid var(--param-accent-color);
-    outline-offset: 2px;
+    outline-offset: var(--param-focus-ring-offset);
   }
 
   .frame {
@@ -99,19 +104,23 @@ const COCKPIT_CSS = /* css */ `
     color: var(--param-text-color);
   }
 
-  .task-link {
+  .task-button {
     display: flex;
     flex: 1 1 auto;
     align-items: center;
     gap: 0.5rem;
     min-width: 0;
     height: 100%;
+    padding-block: 0;
     padding-inline: 0.75rem 0.25rem;
+    border: 0;
+    background: none;
     color: inherit;
-    text-decoration: none;
+    text-align: start;
+    cursor: pointer;
   }
 
-  .task-link:focus-visible {
+  .task-button:focus-visible {
     outline-offset: -2px;
   }
 
@@ -221,7 +230,28 @@ const COCKPIT_CSS = /* css */ `
     overflow: hidden;
     border-bottom: 1px solid var(--param-divider-color);
     color: inherit;
-    text-decoration: none;
+  }
+
+  /* The brand as the button to the start page: the logo and the texts in it, laid out like the brand's. */
+  .brand-button {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    /* Room for its focus ring, inside the brand (which cuts what is outside). */
+    margin: -0.25rem;
+    padding: 0.25rem;
+    border: 0;
+    border-radius: var(--param-button-border-radius);
+    background: none;
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .brand-button:focus-visible {
+    outline-offset: -2px;
   }
 
   .logo {
@@ -231,12 +261,13 @@ const COCKPIT_CSS = /* css */ `
     color: var(--param-accent-color);
   }
 
-  .logo ::slotted(*) {
+  .logo ::slotted(*),
+  .default-logo {
     display: block;
     width: 1.5rem;
     height: 1.5rem;
   }
-
+${DEFAULT_LOGO_CSS}
   .brand-text {
     display: flex;
     flex-direction: column;
@@ -380,7 +411,9 @@ const COCKPIT_CSS = /* css */ `
     mask: center / contain no-repeat;
   }
 
+  /* The button that opens the drawer, in the accent: the head line's mark, which has no logo. */
   .action-icon[data-icon='menu'] {
+    background: var(--param-accent-color);
     mask-image: ${MENU};
   }
 
@@ -408,9 +441,50 @@ const COCKPIT_CSS = /* css */ `
     color: inherit;
     font-size: calc(var(--param-font-size) * 15 / 14);
     font-weight: 600;
-    text-decoration: none;
     white-space: nowrap;
     text-overflow: ellipsis;
+  }
+
+  /* What is pinned, at the head line's end: the groups (their icons in the accent), the actions, the user. */
+  .head-pinned {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.125rem;
+  }
+
+  .head-pinned:empty {
+    display: none;
+  }
+
+  .pinned-group .action-icon {
+    background: var(--param-accent-color);
+  }
+
+  .pinned-initials {
+    color: var(--param-accent-color);
+    font-size: var(--param-small-font-size);
+    font-weight: 650;
+    letter-spacing: 0.02em;
+  }
+
+  .pinned-user {
+    display: flex;
+    margin-inline-start: 0.25rem;
+  }
+
+  .pinned-user::part(button) {
+    min-height: 0;
+    padding: 0.125rem;
+    border-radius: 50%;
+  }
+
+  button.head-title {
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: start;
+    cursor: pointer;
   }
 
   /* The drawer: a modal dialog at the start edge, as high as the window; it slides in. */
@@ -540,13 +614,15 @@ const COCKPIT_CSS = /* css */ `
     display: flex;
     align-items: flex-start;
     gap: 0.75rem;
+    width: 100%;
     height: 100%;
     padding: 0.875rem;
     border: 1px solid var(--param-divider-color);
     border-radius: var(--param-popup-border-radius);
     background: var(--param-field-background-color);
     color: inherit;
-    text-decoration: none;
+    text-align: start;
+    cursor: pointer;
     transition: border-color 120ms, box-shadow 120ms;
   }
 

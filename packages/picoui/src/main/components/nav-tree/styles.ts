@@ -192,9 +192,11 @@ const NAV_TREE_CSS = /* css */ `
     width: 100%;
     min-height: 2.25rem;
     padding: 0.25rem 0.5rem 0.25rem 0.375rem;
+    border: 0;
     border-radius: var(--param-button-border-radius);
+    background: none;
     color: inherit;
-    text-decoration: none;
+    text-align: start;
     cursor: pointer;
     transition: background-color 120ms;
   }

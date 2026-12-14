@@ -1,8 +1,10 @@
+import { DEFAULT_LOGO_CSS } from './logo.js';
+
 export { SCREEN_CSS };
 
 // A screen with a card (the status view's `screen` layout): the screen fills its container (at least its height), the
 // card (with the hint below it, `.column`) a bit above the middle, like the dialogs: three rows, the free space split
-// 40/60 above and below it. In the card, the brand (a logo, the app's name, a line below it), the content, the footer
+// 40/60 above and below it. In the card, the brand (the logo, the app's name, a line below it), the content, the footer
 // below a line. The placeholders are the package's theme's.
 const SCREEN_CSS = /* css */ `
   .screen {
@@ -43,7 +45,6 @@ const SCREEN_CSS = /* css */ `
   }
 
   .brand[hidden],
-  .logo[hidden],
   .footer[hidden] {
     display: none;
   }
@@ -57,11 +58,12 @@ const SCREEN_CSS = /* css */ `
     color: var(--param-accent-color);
   }
 
-  ::slotted([slot='logo']) {
+  ::slotted([slot='logo']),
+  .default-logo {
     width: 1.75rem;
     height: 1.75rem;
   }
-
+${DEFAULT_LOGO_CSS}
   /* The app's name is the small line on top; the view's heading leads. */
   .title {
     margin: 0;

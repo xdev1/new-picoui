@@ -1,13 +1,18 @@
 import type { ReactNode } from 'react';
-import { createElement, useLayoutEffect, useState } from 'react';
+import { createElement } from 'react';
 
 import { createRegistry } from '../components/shared/registry.js';
+import { constant } from '../components/shared/utils.js';
 import { FormSectionElement } from '../index.js';
 import type { FormSectionProps } from './api/index.js';
-import { useProvidedConfig } from './app-root.js';
-import { assignRef } from './assign-ref.js';
+import { useUiElement } from './use-ui-element.js';
 
 export { FormSection };
+
+// The props that become properties of the element, with the value for "not set".
+const PROPERTY_DEFAULTS = constant(
+  { heading: '' } as const satisfies Partial<Record<keyof FormSectionElement, unknown>>,
+);
 
 const tagOf = createRegistry('form-section', () => class extends FormSectionElement {});
 
@@ -17,28 +22,13 @@ const tagOf = createRegistry('form-section', () => class extends FormSectionElem
  * (`internal-form-section-1`, …); on the server it renders only its children.
  */
 function FormSection(props: FormSectionProps): ReactNode {
-  const { ref, id, className, style, lang, heading, actions, children } = props;
-  const [element, setElement] = useState<FormSectionElement | null>(null);
+  const { actions, children } = props;
 
-  useProvidedConfig(element);
-
-  useLayoutEffect(() => {
-    if (element !== null && element.heading !== (heading ?? '')) {
-      element.heading = heading ?? '';
-    }
+  const render = useUiElement<FormSectionElement>(tagOf, props, {
+    properties: PROPERTY_DEFAULTS,
+    // The server has no custom elements: the fields without their section.
+    server: children,
   });
 
-  useLayoutEffect(() => (element === null ? undefined : assignRef(ref, element)), [element, ref]);
-
-  // The server has no custom elements: the fields without their section.
-  if (typeof customElements === 'undefined') {
-    return children;
-  }
-
-  return createElement(
-    tagOf(),
-    { ref: setElement, id, className, style, lang },
-    actions === undefined ? null : createElement('span', { slot: 'actions' }, actions),
-    children,
-  );
+  return render(actions === undefined ? null : createElement('span', { slot: 'actions' }, actions), children);
 }

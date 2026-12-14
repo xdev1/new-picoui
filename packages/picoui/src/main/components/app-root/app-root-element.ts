@@ -98,13 +98,16 @@ class AppRootElement extends HTMLElement {
   }
 
   connectedCallback(): void {
+    // Known as a provider first: its own request must not go to the page's provider (it may be that one), and the
+    // elements it announces itself to ask the page's.
+    providerConnected(this);
+
     this.#endOuter = requestUiConfig(this, (outer) => {
       this.#outer = outer;
       this.#notify();
     });
 
     announceAppRoot(this);
-    providerConnected(this);
   }
 
   disconnectedCallback(): void {

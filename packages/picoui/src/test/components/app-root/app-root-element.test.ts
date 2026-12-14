@@ -75,6 +75,41 @@ describe('AppRootElement', () => {
     expect(shown(field)).toBe('1 234,5');
   });
 
+  it('an element outside every provider takes the page\'s: the first in the document that is in no other', () => {
+    document.body.replaceChildren();
+
+    const page = provider();
+    const inner = provider();
+    const second = provider();
+    const outside = fieldWith(1234.5);
+
+    page.i18n = GERMAN;
+    inner.i18n = FRENCH;
+    second.i18n = FRENCH;
+    page.append(inner);
+    // The field first: it asks again when a provider comes.
+    document.body.append(outside);
+    expect(shown(outside)).toBe('1,234.5');
+
+    document.body.append(page, second);
+    expect(shown(outside)).toBe('1.234,5');
+
+    // It follows the page's provider.
+    page.i18n = FRENCH;
+    expect(shown(outside)).toBe('1\u202f234,5');
+
+    // A provider outside every other is a root: it takes nothing from the page's.
+    const root = provider();
+    const rooted = fieldWith(1234.5);
+
+    root.theme = ROUND;
+    root.append(rooted);
+    document.body.append(root);
+    expect(shown(rooted)).toBe('1,234.5');
+
+    document.body.replaceChildren();
+  });
+
   it('reaches fields in shadow roots', () => {
     const outer = provider();
     const host = document.createElement('div');

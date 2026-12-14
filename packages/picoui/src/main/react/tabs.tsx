@@ -1,13 +1,19 @@
 import type { ReactNode } from 'react';
-import { createElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { createRegistry } from '../components/shared/registry.js';
+import { constant } from '../components/shared/utils.js';
 import { TabElement, TabPanelElement, TabsElement } from '../index.js';
 import type { TabPanelProps, TabProps, TabsProps } from './api/index.js';
-import { useProvidedConfig } from './app-root.js';
-import { assignRef } from './assign-ref.js';
+import { setChanged, useUiElement } from './use-ui-element.js';
 
 export { Tab, TabPanel, Tabs };
+
+// The props of the tabs that become properties of the element, with the value for "not set".
+const PROPERTY_DEFAULTS = constant(
+  { orientation: 'horizontal', tabAlign: null, label: '' } as const satisfies Partial<
+    Record<keyof TabsElement, unknown>
+  >,
+);
 
 const tabsTagOf = createRegistry('tabs', () => class extends TabsElement {});
 
@@ -21,87 +27,34 @@ const tabPanelTagOf = createRegistry('tab-panel', () => class extends TabPanelEl
  * client, under tags of their own (`internal-tabs-1`, …); on the server it renders nothing.
  */
 function Tabs(props: TabsProps): ReactNode {
-  const { ref, id, className, style, lang, children, value, orientation, tabAlign, label, onChange } = props;
-  const [element, setElement] = useState<TabsElement | null>(null);
-  const onChangeRef = useRef(onChange);
+  const { value, onChange } = props;
 
-  onChangeRef.current = onChange;
-  useProvidedConfig(element);
-
-  useLayoutEffect(() => {
-    if (element === null) {
-      return;
-    }
-
-    if (element.orientation !== (orientation ?? 'horizontal')) {
-      element.orientation = orientation ?? 'horizontal';
-    }
-
-    if (element.tabAlign !== (tabAlign ?? null)) {
-      element.tabAlign = tabAlign ?? null;
-    }
-
-    if (element.label !== (label ?? '')) {
-      element.label = label ?? '';
-    }
-
-    if (value !== undefined && element.value !== value) {
-      element.value = value;
-    }
+  const render = useUiElement<TabsElement>(tabsTagOf, props, {
+    properties: PROPERTY_DEFAULTS,
+    // Controlled only with a value.
+    sync: (element) => {
+      if (value !== undefined) {
+        setChanged(element, 'value', value);
+      }
+    },
+    events: { change: (element) => onChange?.(element.value) },
   });
 
-  useEffect(() => {
-    if (element === null) {
-      return;
-    }
-
-    const listener = () => onChangeRef.current?.(element.value);
-
-    element.addEventListener('change', listener);
-
-    return () => element.removeEventListener('change', listener);
-  }, [element]);
-
-  useLayoutEffect(() => (element === null ? undefined : assignRef(ref, element)), [element, ref]);
-
-  // The server has no custom elements: nothing to render there.
-  if (typeof customElements === 'undefined') {
-    return null;
-  }
-
-  return createElement(tabsTagOf(), { ref: setElement, id, className, style, lang }, children);
+  return render(props.children);
 }
 
 /** A tab of `Tabs` (`TabElement`): its content is its label, its `value` names its `TabPanel`. */
-function Tab({ ref, id, className, style, lang, value, disabled, children }: TabProps): ReactNode {
-  const [element, setElement] = useState<TabElement | null>(null);
+function Tab(props: TabProps): ReactNode {
+  const render = useUiElement<TabElement>(tabTagOf, props, {
+    hostProps: { value: props.value, disabled: props.disabled === true },
+  });
 
-  useLayoutEffect(() => (element === null ? undefined : assignRef(ref, element)), [element, ref]);
-
-  if (typeof customElements === 'undefined') {
-    return null;
-  }
-
-  return createElement(tabTagOf(), {
-    ref: setElement,
-    id,
-    className,
-    style,
-    lang,
-    value,
-    disabled: disabled === true,
-  }, children);
+  return render(props.children);
 }
 
 /** The content of a tab of `Tabs` (`TabPanelElement`), paired with its `Tab` by `value`; only the selected one shows. */
-function TabPanel({ ref, id, className, style, lang, value, children }: TabPanelProps): ReactNode {
-  const [element, setElement] = useState<TabPanelElement | null>(null);
+function TabPanel(props: TabPanelProps): ReactNode {
+  const render = useUiElement<TabPanelElement>(tabPanelTagOf, props, { hostProps: { value: props.value } });
 
-  useLayoutEffect(() => (element === null ? undefined : assignRef(ref, element)), [element, ref]);
-
-  if (typeof customElements === 'undefined') {
-    return null;
-  }
-
-  return createElement(tabPanelTagOf(), { ref: setElement, id, className, style, lang, value }, children);
+  return render(props.children);
 }

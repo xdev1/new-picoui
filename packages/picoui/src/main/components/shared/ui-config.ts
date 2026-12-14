@@ -53,14 +53,6 @@ class UiConfigLink {
     this.#endTexts = undefined;
   }
 
-  // Asks again while connected (a provider the request did not reach: React's, across a portal).
-  ask(): void {
-    if (this.#host !== undefined) {
-      this.#endRequest?.();
-      this.#request(this.#host);
-    }
-  }
-
   #request(host: Element): void {
     this.#endRequest = requestUiConfig(host, (value) => {
       const i18n = value.i18n;

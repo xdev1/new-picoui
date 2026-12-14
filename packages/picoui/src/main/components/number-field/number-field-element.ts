@@ -5,7 +5,6 @@ import type { LabelsPlacement } from '../shared/form-layout-channel.js';
 import { labelsOfParent, NO_LAYOUT, showLabels, syncLabels } from '../shared/form-layout-channel.js';
 import { createLocalizer, FALLBACK_LOCALE } from '../shared/texts.js';
 import { UiConfigLink } from '../shared/ui-config.js';
-import { askUiConfig } from '../shared/ui-context.js';
 import { formatNumber, isNumberDraft, parseNumber } from './locale-number.js';
 import { numberFieldStyleSheet } from './styles.js';
 
@@ -398,11 +397,6 @@ class NumberFieldElement extends HTMLElement {
     showLabels(this.#internals, NO_LAYOUT);
     this.#link.disconnect();
     this.#stopRepeat();
-  }
-
-  /** Internal: asks the provider again. */
-  [askUiConfig](): void {
-    this.#link.ask();
   }
 
   get #i18n(): I18nAdapter | undefined {

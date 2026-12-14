@@ -76,7 +76,7 @@ const CSS = /* css */ `
 
     &:focus-visible {
       outline: 2px solid var(--param-accent-color);
-      outline-offset: 2px;
+      outline-offset: var(--param-focus-ring-offset);
     }
 
     &:disabled {
@@ -179,7 +179,7 @@ const CSS = /* css */ `
 
     &:focus-visible {
       outline: 2px solid var(--param-accent-color);
-      outline-offset: 2px;
+      outline-offset: var(--param-focus-ring-offset);
     }
 
     &:disabled {
@@ -248,7 +248,7 @@ const CSS = /* css */ `
 
       &:has(:focus-visible) {
         outline: 2px solid var(--param-accent-color);
-        outline-offset: 2px;
+        outline-offset: var(--param-focus-ring-offset);
         position: relative;
       }
 

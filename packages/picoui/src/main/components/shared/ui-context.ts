@@ -3,7 +3,6 @@ import type { I18nAdapter, UiTheme } from '../../index.js';
 export type { UiContextValue };
 export {
   announceAppRoot,
-  askUiConfig,
   ContextRequestEvent,
   overlayTarget,
   providerConnected,
@@ -24,12 +23,8 @@ type UiContextCallback = (value: UiContextValue, unsubscribe: () => void) => voi
 // `context-provider`). Internal: only this package's provider answers it.
 const uiContext = Symbol('ui');
 
-// The method of every field and the button that asks the provider again (`[askUiConfig]()`), for React's provider
-// across a portal (the DOM's request does not reach it). Internal: no entry exports it.
-const askUiConfig = Symbol('askUiConfig');
-
 // The connected provider elements: an overlay (a dialog) that the app gives no place goes into the page's provider, so
-// it has the page's theme and texts.
+// it has the page's theme and texts; and an element outside every provider asks the page's.
 const providers = new Set<Element>();
 
 function providerConnected(provider: Element): void {
@@ -46,6 +41,11 @@ function providerDisconnected(provider: Element): void {
  * one (a closed tab's): a dialog in it would not show, even in the top layer.
  */
 function overlayTarget(): ParentNode {
+  return pageProvider() ?? document.body;
+}
+
+// The page's provider: the first in the document that is in no other provider and is shown.
+function pageProvider(): Element | undefined {
   const inDocument = [...providers].filter((provider) => provider.getRootNode() === document && isShown(provider));
 
   const outermost = inDocument.filter(
@@ -54,7 +54,7 @@ function overlayTarget(): ParentNode {
 
   outermost.sort((a, b) => ((a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0 ? -1 : 1));
 
-  return outermost[0] ?? document.body;
+  return outermost[0];
 }
 
 // Whether no element around it (or itself) is `display: none`. Not `checkVisibility()`: a provider has no box
@@ -103,17 +103,26 @@ class ContextProviderEvent extends Event {
 /**
  * Asks the nearest provider for the config, and follows its changes: `callback` is called at once (with `{}` when no
  * provider answers) and again on every change. Returns the function that ends it (on disconnect).
+ *
+ * An element outside every provider (in a portal of the app's framework, appended to the body) asks the page's
+ * provider: so an app with one provider has one look and one language, wherever its elements are in the document.
+ * Not a provider itself: one outside every other is a root, and inherits nothing.
  */
 function requestUiConfig(host: Element, callback: (value: UiContextValue) => void): () => void {
   let unsubscribe: (() => void) | undefined;
 
   const request = () => {
-    host.dispatchEvent(
-      new ContextRequestEvent(uiContext, host, (value, end) => {
-        unsubscribe = end;
-        callback(value);
-      }),
-    );
+    const event = new ContextRequestEvent(uiContext, host, (value, end) => {
+      unsubscribe = end;
+      callback(value);
+    });
+
+    host.dispatchEvent(event);
+
+    if (unsubscribe === undefined && !providers.has(host)) {
+      // The page's provider answers a request that reaches it, whoever asks.
+      pageProvider()?.dispatchEvent(event);
+    }
   };
 
   request();

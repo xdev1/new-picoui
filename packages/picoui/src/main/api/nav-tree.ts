@@ -5,19 +5,20 @@ export type {
   NavTreeBadgeTone,
   NavTreeDensity,
   NavTreeFolder,
+  NavTreeGroup,
   NavTreeGroupDisplay,
   NavTreeItem,
   NavTreeNavigateDetail,
 };
 
-/** An entry of the nav tree: a link. */
+/** An entry of the nav tree: an item that leads to `href`. */
 type NavTreeItem = {
   id: string;
   label: string;
   href: string;
   /** A CSS image (`url(…)` of an SVG), drawn as a mask in the accent; without one, no icon. */
   icon?: string;
-  /** The tooltip (the link's `title`). */
+  /** The tooltip (the item's `title`). */
   description?: string;
   /** The heading it is under; the items without one come first. */
   group?: string;
@@ -41,6 +42,21 @@ type NavTreeFolder = {
   icon?: string;
   /** Its menu, like an item's. */
   menu?: readonly MenuEntry[];
+};
+
+/**
+ * What a group has besides its items, found by its `name` (the items' `group`): its icon in the top bar, and whether
+ * the cockpit's narrow layout keeps it at hand.
+ */
+type NavTreeGroup = {
+  name: string;
+  /** A CSS image, like an item's. */
+  icon?: string;
+  /**
+   * In the cockpit's narrow layout: a button in its head line (the icon, else the name's initials) with a menu of
+   * the group's items. The group stays in the drawer's navigation.
+   */
+  pinned?: boolean;
 };
 
 /**
@@ -68,5 +84,5 @@ type NavTreeGroupDisplay = 'sections' | 'select';
 /** The rows' height and the gaps. */
 type NavTreeDensity = 'compact' | 'normal' | 'comfortable';
 
-/** The detail of `navigate`: the item, and its link. */
+/** The detail of `navigate`: the item, and its `href`. */
 type NavTreeNavigateDetail = { id: string; href: string };

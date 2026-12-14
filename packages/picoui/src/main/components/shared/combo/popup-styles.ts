@@ -83,7 +83,7 @@ function cssValues(theme: ComboTheme): Readonly<Record<string, string>> {
 // room beside the anchor; it scrolls. The selection mark: two layers, each an icon as a mask in its color, the
 // secondary one (`::before`) behind the main one (`::after`). The listbox says the mode (`aria-multiselectable`).
 const CSS = /* css */ `
-  max-height: min(var(--param-max-height), 100%);
+  max-height: var(--param-max-height);
   margin-block: 4px;
   padding: 3px;
   overflow-y: auto;

@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import type { CockpitCloseDetail, NavTreeElement, NavTreeItem, NavTreeNavigateDetail } from '../../../main/index.js';
+import type {
+  CockpitCloseDetail,
+  ContextMenuElement,
+  MenuItem,
+  NavTreeElement,
+  NavTreeGroup,
+  NavTreeItem,
+  NavTreeNavigateDetail,
+} from '../../../main/index.js';
 import { CockpitElement, TopBarElement } from '../../../main/index.js';
 
 customElements.define('test-cockpit', class extends CockpitElement {});
@@ -12,6 +20,8 @@ const ITEMS: readonly NavTreeItem[] = [
   { id: 'users', label: 'Users', href: '#users', group: 'Administration', folder: 'Access' },
   { id: 'roles', label: 'Roles', href: '#roles', group: 'Administration', folder: 'Access' },
 ];
+
+const GROUPS: readonly NavTreeGroup[] = [{ name: 'Administration', icon: 'url("g.svg")' }];
 
 // Lets the scheduled render (a microtask) and a `slotchange` happen.
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -57,6 +67,7 @@ describe('the cockpit', () => {
     const cockpit = await mount((each) => {
       each.subheadline = 'Acme';
       each.active = 'roles';
+      each.groups = GROUPS;
       each.user = user;
     }, '<svg slot="logo"></svg><span slot="end">End</span><main>Page</main>');
     const bar = one<TopBarElement>(cockpit, '.bar');
@@ -65,13 +76,15 @@ describe('the cockpit', () => {
     expect(bar).toBeInstanceOf(TopBarElement);
     expect([bar.headline, bar.subheadline, bar.active, bar.startHref]).toEqual(['Back Office', 'Acme', 'roles', '']);
     expect(bar.items).toEqual(ITEMS);
+    expect(bar.groups).toEqual(GROUPS);
     expect(bar.user).toBe(user);
     // The app's slots are passed on to the bar.
     expect([...bar.children].map((child) => [child.localName, child.slot])).toEqual([['slot', 'logo'], [
       'slot',
       'end',
     ]]);
-    expect(bar.shadowRoot!.querySelector<HTMLElement>('.logo')!.hidden).toBe(false);
+    // The passed-on slot has the default logo: the bar's own fallback does not show behind an assigned slot.
+    expect(bar.querySelector('slot[slot="logo"] > .default-logo')).not.toBeNull();
     expect(one<HTMLSlotElement>(cockpit, '.content > slot').hidden).toBe(false);
     expect(one(cockpit, '.start')).toBeNull();
   });
@@ -125,7 +138,8 @@ describe('the cockpit', () => {
     expect(texts(cockpit, '.start-heading')).toEqual(['Administration', 'Access']);
     expect(all(cockpit, '.start-heading .icon')).toHaveLength(1);
     expect(texts(cockpit, '.card-label')).toEqual(['Home', 'File Center', 'Users', 'Roles']);
-    expect(one(cockpit, '.card').getAttribute('href')).toBe('#home');
+    // Buttons, not links: no URL in the browser's status line.
+    expect([one(cockpit, '.card').localName, one(cockpit, '.card').hasAttribute('href')]).toEqual(['button', false]);
     expect(one(cockpit, '.card .icon').style.maskImage).toContain('h.svg');
     expect(all(cockpit, '.card-icon').map((icon) => icon.textContent)).toEqual(['', 'FC', 'US', 'RO']);
     expect(texts(cockpit, '.card-description')).toEqual(['Storages and files']);
@@ -170,15 +184,13 @@ describe('the cockpit', () => {
       each.startHref = '#start';
     });
     const details = navigations(cockpit);
-    const event = click();
 
-    all(cockpit, '.card')[1]!.dispatchEvent(event);
-    expect(event.defaultPrevented).toBe(true);
+    all(cockpit, '.card')[1]!.click();
 
     one(cockpit, '.start-filter').dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
     );
-    one<TopBarElement>(cockpit, '.bar').shadowRoot!.querySelector('a.brand')!.dispatchEvent(click());
+    one<TopBarElement>(cockpit, '.bar').shadowRoot!.querySelector('button.brand')!.dispatchEvent(click());
 
     expect(details).toEqual([
       { id: 'files', href: '#files' },
@@ -187,19 +199,19 @@ describe('the cockpit', () => {
     ]);
   });
 
-  it('the sidebar\'s brand is a link to the start page only with one', async () => {
+  it('the sidebar\'s brand is a button to the start page only with one', async () => {
     const cockpit = await mount((each) => {
       each.nav = 'side';
     });
 
-    expect(one(cockpit, '.brand-link')).toBeNull();
+    expect(one(cockpit, '.brand-button')).toBeNull();
 
     cockpit.startPage = true;
     await settle();
 
     const details = navigations(cockpit);
 
-    one(cockpit, '.brand-link').dispatchEvent(click());
+    one(cockpit, '.brand-button').dispatchEvent(click());
     expect(details).toEqual([{ id: '', href: '#' }]);
   });
 });
@@ -220,7 +232,8 @@ describe('the cockpit\'s taskbar', () => {
     expect(bar.getAttribute('aria-label')).toBe('Open pages');
     // An id of no item is not shown.
     expect(texts(cockpit, '.task-label')).toEqual(['Users', 'Home']);
-    expect(all(cockpit, '.task-link').map((each) => each.getAttribute('href'))).toEqual(['#users', '#home']);
+    // Buttons, not links: no URL in the browser's status line.
+    expect(all(cockpit, '.task-button').map((each) => each.localName)).toEqual(['button', 'button']);
     // The icon, else the label's initials.
     expect(texts(cockpit, '.task-initials')).toEqual(['US']);
     expect(all(cockpit, '.task-icon')).toHaveLength(1);
@@ -236,7 +249,7 @@ describe('the cockpit\'s taskbar', () => {
       each.active = 'home';
     });
 
-    const links = () => all(cockpit, '.task-link');
+    const links = () => all(cockpit, '.task-button');
 
     expect(all(cockpit, '.task').map((each) => each.hasAttribute('data-active'))).toEqual([false, true]);
     expect(links().map((each) => each.getAttribute('aria-current'))).toEqual([null, 'page']);
@@ -259,7 +272,7 @@ describe('the cockpit\'s taskbar', () => {
       closed.push((event as CustomEvent<CockpitCloseDetail>).detail.id);
     });
 
-    const [users, home] = all(cockpit, '.task-link');
+    const [users, home] = all(cockpit, '.task-button');
 
     users!.dispatchEvent(click());
     expect(details).toEqual([{ id: 'users', href: '#users' }]);
@@ -279,7 +292,7 @@ describe('the cockpit\'s taskbar', () => {
       each.open = ['users', 'home', 'files'];
       each.active = 'users';
     });
-    const links = all(cockpit, '.task-link');
+    const links = all(cockpit, '.task-button');
     const focused = () => links.indexOf(cockpit.shadowRoot!.activeElement as HTMLElement);
 
     const press = (key: string) =>
@@ -313,14 +326,47 @@ describe('the cockpit\'s taskbar', () => {
       cockpit.active = 'users';
     });
 
-    const home = all(cockpit, '.task-link')[1]!;
+    const home = all(cockpit, '.task-button')[1]!;
 
     home.focus();
     home.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true, cancelable: true }));
     await settle();
 
     expect(texts(cockpit, '.task-label')).toEqual(['Users']);
-    expect(cockpit.shadowRoot!.activeElement).toBe(one(cockpit, '.task-link'));
+    expect(cockpit.shadowRoot!.activeElement).toBe(one(cockpit, '.task-button'));
+  });
+
+  it('a task has a context menu: Close, Close others, Close to the right, Close all; the active task is closed last', async () => {
+    const cockpit = await mount((each) => {
+      each.open = ['users', 'home', 'files'];
+      each.active = 'users';
+    });
+    const closed: string[] = [];
+
+    cockpit.addEventListener('close', (event) => closed.push((event as CustomEvent<CockpitCloseDetail>).detail.id));
+
+    const menus = () =>
+      all(cockpit, '.task').map((task) => (task.parentElement as ContextMenuElement).items as readonly MenuItem[]);
+    const labels = () => menus().map((menu) => menu.map((item) => item.label));
+    const choose = (task: number, label: string) => menus()[task]!.find((item) => item.label === label)!.onSelect!();
+
+    // An entry that would close nothing more than "Close" is left out.
+    expect(labels()).toEqual([
+      ['Close', 'Close others', 'Close to the right', 'Close all'],
+      ['Close', 'Close others', 'Close to the right', 'Close all'],
+      ['Close', 'Close others', 'Close all'],
+    ]);
+    expect(menus()[0]!.every((item) => item.icon?.startsWith('url('))).toBe(true);
+
+    choose(1, 'Close');
+    choose(1, 'Close others');
+    choose(0, 'Close to the right');
+    choose(1, 'Close all');
+    expect(closed).toEqual(['home', 'files', 'users', 'home', 'files', 'home', 'files', 'users']);
+
+    cockpit.open = ['home'];
+    await settle();
+    expect(labels()).toEqual([['Close']]);
   });
 
   it('nav="side": the open items are marked in the nav tree', async () => {
@@ -333,8 +379,8 @@ describe('the cockpit\'s taskbar', () => {
   });
 });
 
-describe('the top bar\'s start link', () => {
-  it('the brand is a link only with startHref', async () => {
+describe('the top bar\'s start button', () => {
+  it('the brand is a button only with startHref: navigate, and opened by script when nobody cancels it', async () => {
     const bar = document.createElement('test-cockpit-top-bar') as TopBarElement;
 
     bar.headline = 'Back Office';
@@ -344,6 +390,23 @@ describe('the top bar\'s start link', () => {
 
     bar.startHref = '#start';
     await settle();
-    expect(bar.shadowRoot!.querySelector('.brand')!.getAttribute('href')).toBe('#start');
+
+    const brand = bar.shadowRoot!.querySelector<HTMLElement>('.brand')!;
+    const details: NavTreeNavigateDetail[] = [];
+
+    bar.addEventListener('navigate', (event) => details.push((event as CustomEvent<NavTreeNavigateDetail>).detail));
+
+    // A button, not a link: no URL in the browser's status line.
+    expect([brand.localName, brand.hasAttribute('href')]).toEqual(['button', false]);
+
+    brand.click();
+    expect(details).toEqual([{ id: '', href: '#start' }]);
+    expect(location.hash).toBe('#start');
+
+    bar.addEventListener('navigate', (event) => event.preventDefault());
+    bar.startHref = '#other';
+    await settle();
+    bar.shadowRoot!.querySelector<HTMLElement>('.brand')!.click();
+    expect(location.hash).toBe('#start');
   });
 });

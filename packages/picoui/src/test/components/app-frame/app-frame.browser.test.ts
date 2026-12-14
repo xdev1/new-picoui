@@ -1,0 +1,107 @@
+import { describe, expect, it } from 'vitest';
+
+import { AppFrameElement } from '../../../main/index.js';
+
+customElements.define('test-browser-app-frame', class extends AppFrameElement {});
+
+const frames = (count = 3) =>
+  new Promise<void>((resolve) => {
+    const step = (left: number) => (left === 0 ? resolve() : requestAnimationFrame(() => step(left - 1)));
+
+    step(count);
+  });
+
+async function mount(width: string, crumbs = true): Promise<AppFrameElement> {
+  const frame = document.createElement('test-browser-app-frame') as AppFrameElement;
+
+  frame.style.width = width;
+  frame.heading = 'Board Manager';
+  frame.active = 'boards';
+  frame.back = {};
+
+  frame.modules = [
+    { id: 'overview', label: 'Overview', href: '#/' },
+    { id: 'boards', label: 'Boards', href: '#/boards' },
+  ];
+
+  frame.crumbs = crumbs
+    ? [{ label: 'Boards', href: '#/boards' }, { label: 'Supervisory Board' }, { label: 'Meeting' }]
+    : [];
+
+  frame.innerHTML = '<svg slot="icon"></svg><main>Content</main>';
+  document.body.replaceChildren(frame);
+  await frames();
+
+  return frame;
+}
+
+const shown = (frame: AppFrameElement, selector: string) =>
+  [...frame.shadowRoot!.querySelectorAll<HTMLElement>(selector)].filter((element) => element.checkVisibility());
+
+describe('the app frame\'s header, by its own width', () => {
+  it('wide: the tabs, Back and Forward, the whole breadcrumb', async () => {
+    const frame = await mount('1000px');
+
+    expect(shown(frame, '.tab')).toHaveLength(2);
+    expect(shown(frame, '.modules-menu')).toHaveLength(0);
+    expect(shown(frame, '.step')).toHaveLength(2);
+    expect(shown(frame, '.crumb').map((crumb) => crumb.textContent)).toEqual([
+      'Home',
+      'Boards',
+      'Supervisory Board',
+      'Meeting',
+    ]);
+  });
+
+  it('narrow: the modules as one menu; narrower, no Back and Forward', async () => {
+    const narrow = await mount('800px');
+
+    expect(shown(narrow, '.tab')).toHaveLength(0);
+    expect(shown(narrow, '.modules-menu')).toHaveLength(1);
+    expect(shown(narrow, '.step')).toHaveLength(2);
+
+    const narrower = await mount('620px');
+
+    expect(shown(narrower, '.step')).toHaveLength(0);
+    expect(shown(narrower, '.title')).toHaveLength(1);
+  });
+
+  it('a phone: one row with the crumb before the current one and the current page', async () => {
+    const frame = await mount('400px');
+    const crumbs = shown(frame, '.crumb');
+
+    expect(crumbs.map((crumb) => crumb.textContent)).toEqual(['Supervisory Board', 'Meeting']);
+    expect(shown(frame, '.title, .tile')).toHaveLength(0);
+    expect(shown(frame, '.modules-menu')).toHaveLength(1);
+    expect(shown(frame, '.modules-label')).toHaveLength(0);
+
+    // One row: the crumbs beside the modules' menu.
+    const top = (selector: string) => shown(frame, selector)[0]!.getBoundingClientRect();
+
+    expect(
+      Math.abs(
+        top('.crumb').top + top('.crumb').height / 2 - (top('.modules-menu').top + top('.modules-menu').height / 2),
+      ),
+    )
+      .toBeLessThan(4);
+  });
+
+  it('a phone, on the start page: the icon and the title, no breadcrumb', async () => {
+    const frame = await mount('400px', false);
+
+    expect(shown(frame, '.title, .tile')).toHaveLength(2);
+    expect(shown(frame, '.crumb')).toHaveLength(0);
+  });
+
+  it('the content fills the rest of the frame\'s height', async () => {
+    const frame = await mount('1000px');
+
+    frame.style.height = '400px';
+    await frames();
+
+    const main = frame.querySelector('main')!.getBoundingClientRect();
+
+    expect(Math.round(main.bottom)).toBe(Math.round(frame.getBoundingClientRect().bottom));
+    expect(main.height).toBeGreaterThan(250);
+  });
+});

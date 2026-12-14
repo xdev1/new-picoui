@@ -20,6 +20,7 @@ type ToastTheme = {
   closeButtonColor: string;
   closeButtonHoverColor: string;
   closeButtonHoverBackgroundColor: string;
+  focusRingOffset: string;
   // The text on a solid toast, for every type.
   solidTextColor: string;
   // The card of a dark toast.
@@ -61,6 +62,7 @@ function toastThemeOf(theme: UiTheme): ToastTheme {
       closeButtonColor: theme.mutedTextColor,
       closeButtonHoverColor: theme.fieldTextColor,
       closeButtonHoverBackgroundColor: theme.hoverBackgroundColor,
+      focusRingOffset: theme.focusRingOffset,
       solidTextColor: '#ffffff',
       darkBackgroundColor: '#1f2937',
       darkTextColor: '#f9fafb',
@@ -85,6 +87,7 @@ const DEFAULT_TOAST_THEME: ToastTheme = toastThemeOf({
   activeBackgroundColor: 'Canvas',
   highlightBackgroundColor: 'Canvas',
   accentColor: 'CanvasText',
+  focusRingOffset: '1px',
   accentTextColor: 'Canvas',
   dangerColor: 'light-dark(#b3141f, #ff6b63)',
   borderRadius: '2px',

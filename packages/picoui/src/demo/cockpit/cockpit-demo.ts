@@ -1,6 +1,7 @@
 import type { AppRootElement, CockpitElement, NavTreeNavigateDetail } from '../../main/index.js';
 import { demoI18nAdapter } from '../i18n.js';
-import { FOLDERS, ICONS, ITEMS, LOGO } from '../top-bar/data.js';
+import { signOut } from '../sign-out.js';
+import { FOLDERS, GROUPS, ICONS, ITEMS } from '../top-bar/data.js';
 
 export { CockpitDemo };
 
@@ -58,14 +59,31 @@ class CockpitDemo extends HTMLElement {
     provider.i18n = demoI18nAdapter;
     cockpit.items = ITEMS;
     cockpit.folders = FOLDERS;
-    cockpit.user = { name: 'Anna Schmidt', detail: 'Administrator' };
+    cockpit.groups = GROUPS;
+    cockpit.user = { name: 'Anna Schmidt', detail: 'Administrator', pinned: true };
     cockpit.userMenu = [
-      { label: 'Profile', onSelect: () => log('Profile') },
-      { items: [{ label: 'Sign out', onSelect: () => log('Sign out') }] },
+      { label: 'Profile', icon: ICONS.user, onSelect: () => log('Profile') },
+      { items: [{ label: 'Sign out', icon: ICONS.logout, onSelect: () => leave() }] },
     ];
+
+    const leave = (): void => {
+      log('Signed out');
+      signOut(cockpit, {
+        headline: 'Back Office',
+        subheadline: 'Acme Corporate',
+        loginClass: 'cockpit-demo__login',
+        onSignIn: () => log('Signed in'),
+      });
+    };
     cockpit.actions = [
       { id: 'notifications', label: 'Notifications', icon: ICONS.bell, onSelect: () => log('Notifications') },
-      { id: 'settings', label: 'Settings', icon: ICONS.settings, menu: [{ label: 'Preferences' }, { label: 'About' }] },
+      {
+        id: 'settings',
+        label: 'Settings',
+        icon: ICONS.settings,
+        menu: [{ label: 'Preferences' }, { label: 'About' }],
+        pinned: true,
+      },
     ];
 
     // The made-up router: the page of the active item.
@@ -77,7 +95,7 @@ class CockpitDemo extends HTMLElement {
 
       const shown = ITEMS.find((each) => each.id === cockpit.active);
 
-      cockpit.innerHTML = `${LOGO}${data.has('end') ? END : ''}<div class="cockpit-demo__page"><h2>${
+      cockpit.innerHTML = `${data.has('end') ? END : ''}<div class="cockpit-demo__page"><h2>${
         shown?.label ?? ''
       }</h2><p>${shown?.description ?? 'The page of this item.'}</p></div>`;
     };

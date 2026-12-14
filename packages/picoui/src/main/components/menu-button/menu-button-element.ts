@@ -7,7 +7,6 @@ import { createPopupMenu } from '../shared/menu/create-popup-menu.js';
 import type { PopupMenu } from '../shared/menu/types.js';
 import { menuThemeOf } from '../shared/menu-theme.js';
 import { UiConfigLink } from '../shared/ui-config.js';
-import { askUiConfig } from '../shared/ui-context.js';
 import { constant } from '../shared/utils.js';
 
 export { MenuButtonElement };
@@ -72,6 +71,7 @@ class MenuButtonElement extends HTMLElement {
     const chevron = document.createElement('span');
 
     chevron.className = 'chevron';
+    chevron.setAttribute('part', 'chevron');
     chevron.innerHTML = CHEVRON_ICON;
     this.#button.append(document.createElement('slot'), chevron);
     this.#container = document.createElement('div');
@@ -149,11 +149,6 @@ class MenuButtonElement extends HTMLElement {
   disconnectedCallback(): void {
     this.#link.disconnect();
     this.#menu.close(false);
-  }
-
-  /** Internal: asks the provider again. */
-  [askUiConfig](): void {
-    this.#link.ask();
   }
 
   attributeChangedCallback(name: string): void {

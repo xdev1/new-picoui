@@ -5,13 +5,18 @@ import type {
   CockpitCloseDetail,
   CockpitNav,
   MenuEntry,
+  MenuItem,
+  MenuPlacement,
+  MenuSection,
   NavTreeFolder,
+  NavTreeGroup,
   NavTreeItem,
   NavTreeNavigateDetail,
   TopBarAction,
   TopBarUser,
 } from '../../index.js';
 import { ButtonElement } from '../button/button-element.js';
+import { ContextMenuElement } from '../context-menu/context-menu-element.js';
 import { MenuButtonElement } from '../menu-button/menu-button-element.js';
 import { foldersOf, groupsOf } from '../nav-tree/groups.js';
 import { NavTreeElement } from '../nav-tree/nav-tree-element.js';
@@ -20,7 +25,6 @@ import { isFilled } from '../shared/elements.js';
 import { createRegistry } from '../shared/registry.js';
 import { createLocalizer } from '../shared/texts.js';
 import { UiConfigLink } from '../shared/ui-config.js';
-import { askUiConfig } from '../shared/ui-context.js';
 import { constant } from '../shared/utils.js';
 import type { VElement } from '../shared/vdom/types.js';
 import { h, render } from '../shared/vdom/vdom.js';
@@ -28,6 +32,7 @@ import { TextFieldElement } from '../text-field/text-field-element.js';
 import { TopBarElement } from '../top-bar/top-bar-element.js';
 import { initialsOf, userMenuOf } from '../top-bar/user.js';
 import { cockpitStyleSheet } from './styles.js';
+import { taskMenuOf } from './task-menu.js';
 
 export { CockpitElement };
 
@@ -40,6 +45,7 @@ const topBarTag = createRegistry('cockpit-top-bar', () => class extends TopBarEl
 const navTreeTag = createRegistry('cockpit-nav-tree', () => class extends NavTreeElement {});
 const buttonTag = createRegistry('cockpit-button', () => class extends ButtonElement {});
 const menuButtonTag = createRegistry('cockpit-menu-button', () => class extends MenuButtonElement {});
+const contextMenuTag = createRegistry('cockpit-context-menu', () => class extends ContextMenuElement {});
 const textFieldTag = createRegistry('cockpit-text-field', () => class extends TextFieldElement {});
 
 // A section of the start page: the items without a group (no heading), a group's items without a folder (the group's
@@ -51,13 +57,15 @@ type Localizer = ReturnType<typeof createLocalizer>;
 /**
  * The frame of an app: its navigation (a top bar, or a sidebar with a nav tree; in a narrow window a drawer), the
  * app's content (the default slot) beside it, and a start page of the navigation's items as cards. One set of data
- * for all of them (`items`, `folders`, `active`; `actions`, `user`, `userMenu`).
+ * for all of them (`items`, `folders`, `groups`, `active`; `actions`, `user`, `userMenu`).
  *
- * It fills its container (the app gives the height, e.g. `100dvh`); only the content scrolls. It never changes the
- * URL or `active` itself: a plain click on an item, a card or the brand fires the cancelable `navigate`
- * (`NavTreeNavigateDetail`, bubbling, composed; the brand's with the id `''`), which the app's router answers.
+ * It fills its container (the app gives the height, e.g. `100dvh`); only the content scrolls. It never changes
+ * `active` itself: a click on an item, a card, a task or the brand (buttons, not links) fires the cancelable
+ * `navigate` (`NavTreeNavigateDetail`, bubbling, composed; the brand's with the id `''`), which the app's router
+ * cancels and answers; else the cockpit opens the `href` by script.
  *
- * With open items (`open`), a taskbar below the content: a task per open item (a click fires `navigate`) with a close
+ * With open items (`open`), a taskbar below the content: a task per open item (a click fires `navigate`) with a
+ * context menu (Close, Close others, Close to the right, Close all: a `close` per closed task) and a close
  * button, which fires `close` (`CockpitCloseDetail`, bubbling, composed); the app removes the item from `open`.
  *
  * The app registers it under a tag of its choice:
@@ -66,7 +74,7 @@ type Localizer = ReturnType<typeof createLocalizer>;
  * ```
  *
  * @slot - The app's content.
- * @slot logo - Before the headline.
+ * @slot logo - Before the headline, in place of the default logo (four squares).
  * @slot end - The app's own in the navigation: in the top bar before the actions, in the sidebar above its foot.
  * @customElement
  */
@@ -82,6 +90,7 @@ class CockpitElement extends HTMLElement {
   #items: readonly NavTreeItem[] = [];
 
   #folders: readonly NavTreeFolder[] = [];
+  #groups: readonly NavTreeGroup[] = [];
 
   #actions: readonly TopBarAction[] = [];
 
@@ -104,8 +113,6 @@ class CockpitElement extends HTMLElement {
   #drawerOpen = false;
 
   #filter = '';
-
-  #hasLogo = false;
 
   #hasEnd = false;
 
@@ -147,7 +154,7 @@ class CockpitElement extends HTMLElement {
       }
     });
 
-    for (const property of ['items', 'folders', 'actions', 'user', 'userMenu', 'open'] as const) {
+    for (const property of ['items', 'folders', 'groups', 'actions', 'user', 'userMenu', 'open'] as const) {
       this.#upgradeProperty(property);
     }
 
@@ -192,6 +199,16 @@ class CockpitElement extends HTMLElement {
     this.#schedule();
   }
 
+  /** The groups' icons, by their name: the top bar's. */
+  get groups(): readonly NavTreeGroup[] {
+    return this.#groups;
+  }
+
+  set groups(value: readonly NavTreeGroup[]) {
+    this.#groups = Object.freeze([...value]);
+    this.#schedule();
+  }
+
   /** The id of the active item; `''` (the default): none (with `startPage`: the start page shows). */
   get active(): string {
     return this.getAttribute('active') ?? '';
@@ -212,7 +229,7 @@ class CockpitElement extends HTMLElement {
 
   /**
    * The start page (the attribute `start-page`): while no item is active, the items as cards (with a filter) in
-   * place of the app's content, and the brand is a link to it (`startHref`).
+   * place of the app's content, and the brand is a button that leads to it (`startHref`).
    */
   get startPage(): boolean {
     return this.hasAttribute('start-page');
@@ -222,7 +239,7 @@ class CockpitElement extends HTMLElement {
     this.toggleAttribute('start-page', value);
   }
 
-  /** The link of the brand with a start page (the attribute `start-href`, `#` by default). */
+  /** Where the brand leads with a start page (the attribute `start-href`, `#` by default). */
   get startHref(): string {
     return this.getAttribute('start-href') ?? '#';
   }
@@ -295,11 +312,6 @@ class CockpitElement extends HTMLElement {
     this.#schedule();
   }
 
-  /** Internal: React's provider asks again (see `askUiConfig`). */
-  [askUiConfig](): void {
-    this.#link.ask();
-  }
-
   // A property set before the element was upgraded is an own property of the instance that hides our accessor.
   #upgradeProperty(property: string): void {
     if (Object.hasOwn(this, property)) {
@@ -321,16 +333,13 @@ class CockpitElement extends HTMLElement {
     }
   }
 
-  // A plain click (no modifier, the main button) fires `navigate`; canceled, the browser does not follow the link.
-  #click(event: MouseEvent, id: string, href: string): void {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-      return;
-    }
-
+  // A click on a card, a task or the brand (buttons, not links: no URL in the browser's status line) fires
+  // `navigate`; when nobody canceled it, the item is opened by script.
+  #go(id: string, href: string): void {
     const detail: NavTreeNavigateDetail = { id, href };
 
-    if (!this.dispatchEvent(new CustomEvent('navigate', { detail, bubbles: true, composed: true, cancelable: true }))) {
-      event.preventDefault();
+    if (this.dispatchEvent(new CustomEvent('navigate', { detail, bubbles: true, composed: true, cancelable: true }))) {
+      window.location.assign(href);
     }
   }
 
@@ -347,7 +356,7 @@ class CockpitElement extends HTMLElement {
   // The taskbar's keys: Left and Right (the other way round right-to-left), Home and End move between the tasks,
   // Delete closes the focused one.
   #taskKey(event: KeyboardEvent): void {
-    const links = [...this.#root.querySelectorAll<HTMLElement>('.task-link')];
+    const links = [...this.#root.querySelectorAll<HTMLElement>('.task-button')];
     const index = links.indexOf(this.shadowRoot!.activeElement as HTMLElement);
 
     if (index === -1) {
@@ -378,7 +387,7 @@ class CockpitElement extends HTMLElement {
   #syncTaskbar(tasks: readonly NavTreeItem[]): void {
     if (this.#focusTask) {
       this.#focusTask = false;
-      this.#root.querySelector<HTMLElement>('.task-link[tabindex="0"]')?.focus();
+      this.#root.querySelector<HTMLElement>('.task-button[tabindex="0"]')?.focus();
     }
 
     const shown = `${this.active}\n${tasks.map((task) => task.id).join('\n')}`;
@@ -466,8 +475,9 @@ class CockpitElement extends HTMLElement {
     this.#syncTaskbar(tasks);
   }
 
-  // The taskbar: a task per open item (its icon, else its initials; its label; a close button). A toolbar with one
-  // tab stop: the active task's, else the first's.
+  // The taskbar: a task per open item (its icon, else its initials; its label; a close button), in this package's
+  // context menu (the right click, the ContextMenu key and Shift+F10 on a task: `taskMenuOf`). A toolbar with one tab
+  // stop: the active task's, else the first's.
   #taskbar(tasks: readonly NavTreeItem[], text: Localizer): VElement {
     const stop = tasks.some((task) => task.id === this.active) ? this.active : tasks[0]!.id;
 
@@ -479,40 +489,51 @@ class CockpitElement extends HTMLElement {
         aria-label={text('cockpitOpenItems', null)}
         onkeydown={(event: KeyboardEvent) => this.#taskKey(event)}
       >
-        {tasks.map((task) => (
-          <div class="task" key={task.id} data-active={task.id === this.active ? '' : undefined}>
-            <a
-              class="task-link"
-              href={task.href}
-              title={task.label}
-              data-id={task.id}
-              tabindex={task.id === stop ? '0' : '-1'}
-              aria-current={task.id === this.active ? 'page' : undefined}
-              onclick={(event: MouseEvent) => this.#click(event, task.id, task.href)}
-              onauxclick={(event: MouseEvent) => {
-                // A middle click closes the task (it opens no new tab).
-                if (event.button === 1) {
-                  event.preventDefault();
-                  this.#close(task.id);
+        {tasks.map((task) =>
+          h(
+            contextMenuTag(),
+            {
+              key: task.id,
+              items: taskMenuOf(tasks, task.id, this.active, text, (ids) => {
+                for (const id of ids) {
+                  this.#close(id);
                 }
-              }}
-            >
-              {task.icon === undefined
-                ? <span class="task-initials" aria-hidden="true">{initialsOf(task.label)}</span>
-                : <span class="task-icon" style={`mask-image: ${task.icon}`} aria-hidden="true" />}
-              <span class="task-label">{task.label}</span>
-            </a>
-            <button
-              class="task-close"
-              type="button"
-              tabindex="-1"
-              aria-label={text('cockpitClose', { label: task.label })}
-              onclick={() => this.#close(task.id)}
-            >
-              <span class="action-icon" data-icon="close" aria-hidden="true" />
-            </button>
-          </div>
-        ))}
+              }),
+            },
+            <div class="task" data-active={task.id === this.active ? '' : undefined}>
+              <button
+                class="task-button"
+                type="button"
+                title={task.label}
+                data-id={task.id}
+                tabindex={task.id === stop ? '0' : '-1'}
+                aria-current={task.id === this.active ? 'page' : undefined}
+                onclick={() => this.#go(task.id, task.href)}
+                onauxclick={(event: MouseEvent) => {
+                  // A middle click closes the task.
+                  if (event.button === 1) {
+                    event.preventDefault();
+                    this.#close(task.id);
+                  }
+                }}
+              >
+                {task.icon === undefined
+                  ? <span class="task-initials" aria-hidden="true">{initialsOf(task.label)}</span>
+                  : <span class="task-icon" style={`mask-image: ${task.icon}`} aria-hidden="true" />}
+                <span class="task-label">{task.label}</span>
+              </button>
+              <button
+                class="task-close"
+                type="button"
+                tabindex="-1"
+                aria-label={text('cockpitClose', { label: task.label })}
+                onclick={() => this.#close(task.id)}
+              >
+                <span class="action-icon" data-icon="close" aria-hidden="true" />
+              </button>
+            </div>,
+          )
+        )}
       </div>
     );
   }
@@ -530,17 +551,30 @@ class CockpitElement extends HTMLElement {
         startHref: this.startPage ? this.startHref : '',
         items: this.#items,
         folders: this.#folders,
+        groups: this.#groups,
         actions: this.#actions,
         user: this.#user,
         userMenu: this.#userMenu,
       },
-      <slot name="logo" slot="logo" />,
+      // With the default logo: an assigned slot hides the bar's own fallback, also when it is empty.
+      <slot name="logo" slot="logo">
+        <span class="default-logo" />
+      </slot>,
       <slot name="end" slot="end" />,
     );
   }
 
-  // The narrow layout's head line: the button of the drawer, the app's name.
+  // The narrow layout's head line: the button of the drawer, the app's name, and what is pinned (`pinned`): the
+  // groups (a menu of their items each), the actions and the user.
   #head(text: Localizer): VElement {
+    const user = this.#user;
+
+    const pinned = [
+      ...this.#groups.filter((group) => group.pinned === true).map((group) => this.#pinnedGroup(group)),
+      ...this.#actions.filter((action) => action.pinned === true).map((action) => this.#action(action, 'bottom-end')),
+      user?.pinned === true ? this.#pinnedUser(user, text) : null,
+    ];
+
     return (
       <header class="head" key="head">
         {h(
@@ -557,33 +591,93 @@ class CockpitElement extends HTMLElement {
         )}
         {this.startPage
           ? (
-            <a
-              class="head-title"
-              href={this.startHref}
-              onclick={(event: MouseEvent) => this.#click(event, '', this.startHref)}
-            >
+            <button class="head-title" type="button" onclick={() => this.#go('', this.startHref)}>
               {this.headline}
-            </a>
+            </button>
           )
           : <span class="head-title">{this.headline}</span>}
+        <div class="head-pinned">{pinned}</div>
       </header>
     );
+  }
+
+  // A pinned group in the head line: its icon (else its name's initials), and a menu of its items: those without a
+  // folder first, then a section per folder. None for a group without items.
+  #pinnedGroup(group: NavTreeGroup): VElement | null {
+    const items = this.#items.filter((item) => item.group === group.name);
+
+    if (items.length === 0) {
+      return null;
+    }
+
+    const { loose, folders } = foldersOf(items);
+
+    const entriesOf = (list: readonly NavTreeItem[]): MenuItem[] =>
+      list.map((item) => ({
+        label: item.label,
+        ...(item.icon === undefined ? {} : { icon: item.icon }),
+        onSelect: () => this.#go(item.id, item.href),
+      }));
+
+    const menu: MenuSection[] = [
+      ...(loose.length === 0 ? [] : [{ items: entriesOf(loose) }]),
+      ...folders.map((folder) => ({ label: folder.name, items: entriesOf(folder.items) })),
+    ];
+
+    return h(
+      menuButtonTag(),
+      {
+        key: `group-${group.name}`,
+        class: 'action pinned-group',
+        variant: 'subtle',
+        placement: 'bottom-end',
+        chevronless: true,
+        title: group.name,
+        'aria-label': group.name,
+        items: menu,
+      },
+      group.icon === undefined
+        ? <span class="pinned-initials" aria-hidden="true">{initialsOf(group.name)}</span>
+        : <span class="action-icon" style={`mask-image: ${group.icon}`} aria-hidden="true" />,
+    );
+  }
+
+  // The pinned user in the head line: only the avatar; with a menu a button that opens it.
+  #pinnedUser(user: TopBarUser, text: Localizer): VElement {
+    const avatar = user.avatar === undefined
+      ? <span class="avatar" aria-hidden="true">{initialsOf(user.name)}</span>
+      : <img class="avatar" src={user.avatar} alt="" />;
+
+    return this.#userMenu.length === 0
+      ? <span class="pinned-user" title={user.name}>{avatar}</span>
+      : h(
+        menuButtonTag(),
+        {
+          key: 'user',
+          class: 'pinned-user',
+          variant: 'subtle',
+          placement: 'bottom-end',
+          chevronless: true,
+          title: user.name,
+          'aria-label': text('topBarAccount', { name: user.name }),
+          items: userMenuOf(user, this.#userMenu),
+        },
+        avatar,
+      );
   }
 
   // The sidebar (`nav="side"`, and the drawer's content): the brand, the nav tree, the app's slot `end`, and a foot
   // with the user and the actions.
   #sidebar(text: Localizer, drawer: boolean): VElement {
-    const user = this.#user;
+    // What is pinned is in the narrow layout's head line, not in its drawer.
+    const user = drawer && this.#user?.pinned === true ? null : this.#user;
+    const actions = drawer ? this.#actions.filter((action) => action.pinned !== true) : this.#actions;
 
     const brand = [
-      <span class="logo" aria-hidden="true" hidden={!this.#hasLogo}>
-        <slot
-          name="logo"
-          onslotchange={(event: Event) => {
-            this.#hasLogo = isFilled(event.target as HTMLSlotElement);
-            this.#render();
-          }}
-        />
+      <span class="logo" aria-hidden="true">
+        <slot name="logo">
+          <span class="default-logo" />
+        </slot>
       </span>,
       <span class="brand-text">
         <span class="title">{this.headline}</span>
@@ -610,14 +704,9 @@ class CockpitElement extends HTMLElement {
         <div class="brand" hidden={this.headline === '' && !drawer}>
           {this.startPage
             ? (
-              <a
-                class="brand-link"
-                style="display: contents; color: inherit; text-decoration: none"
-                href={this.startHref}
-                onclick={(event: MouseEvent) => this.#click(event, '', this.startHref)}
-              >
+              <button class="brand-button" type="button" onclick={() => this.#go('', this.startHref)}>
                 {brand}
-              </a>
+              </button>
             )
             : brand}
           {close}
@@ -641,10 +730,10 @@ class CockpitElement extends HTMLElement {
             }}
           />
         </div>
-        {user === null && this.#actions.length === 0 ? null : (
+        {user === null && actions.length === 0 ? null : (
           <div class="sidebar-foot">
             {user === null ? null : this.#userRow(user, text)}
-            <div class="actions">{this.#actions.map((action) => this.#action(action))}</div>
+            <div class="actions">{actions.map((action) => this.#action(action, 'top-end'))}</div>
           </div>
         )}
       </aside>
@@ -677,7 +766,7 @@ class CockpitElement extends HTMLElement {
     );
   }
 
-  #action(action: TopBarAction): VElement {
+  #action(action: TopBarAction, placement: MenuPlacement): VElement {
     const icon = <span class="action-icon" style={`mask-image: ${action.icon}`} aria-hidden="true" />;
     const props = {
       key: action.id,
@@ -689,7 +778,7 @@ class CockpitElement extends HTMLElement {
 
     return action.menu === undefined
       ? h(buttonTag(), { ...props, type: 'button', onclick: () => action.onSelect?.() }, icon)
-      : h(menuButtonTag(), { ...props, placement: 'top-end', chevronless: true, items: action.menu }, icon);
+      : h(menuButtonTag(), { ...props, placement, chevronless: true, items: action.menu }, icon);
   }
 
   // The sections of the start page whose items match the filter (every word in the label, the description, the group
@@ -773,11 +862,7 @@ class CockpitElement extends HTMLElement {
             <ul class="cards">
               {section.items.map((item) => (
                 <li key={item.id}>
-                  <a
-                    class="card"
-                    href={item.href}
-                    onclick={(event: MouseEvent) => this.#click(event, item.id, item.href)}
-                  >
+                  <button class="card" type="button" onclick={() => this.#go(item.id, item.href)}>
                     <span class="card-icon" data-icon={item.icon === undefined ? undefined : ''} aria-hidden="true">
                       {item.icon === undefined
                         ? initialsOf(item.label)
@@ -789,7 +874,7 @@ class CockpitElement extends HTMLElement {
                         ? null
                         : <span class="card-description">{item.description}</span>}
                     </span>
-                  </a>
+                  </button>
                 </li>
               ))}
             </ul>

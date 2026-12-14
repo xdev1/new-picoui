@@ -18,7 +18,7 @@ const DEFAULT_THEME = constant<FileUploadTheme>({
   dragOverBackgroundColor: 'color-mix(in srgb, light-dark(#1a1a1a, #f0f0f0) 10%, transparent)',
   dragOverBorderColor: 'light-dark(#1a1a1a, #f0f0f0)',
   focusRingColor: 'light-dark(#1a1a1a, #f0f0f0)',
-  focusRingOffset: '2px',
+  focusRingOffset: '1px',
   focusRingWidth: '2px',
   fontFamily: 'inherit',
   fontSize: '0.875rem',

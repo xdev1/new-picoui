@@ -1,3 +1,4 @@
+import { AppFrameElement } from './components/app-frame/app-frame-element.js';
 import { AppRootElement } from './components/app-root/app-root-element.js';
 import { AutocompleteFieldElement } from './components/autocomplete-field/autocomplete-field-element.js';
 import { ButtonElement } from './components/button/button-element.js';
@@ -42,6 +43,7 @@ import { LoginElement } from './components/login/login-element.js';
 import { MenuButtonElement } from './components/menu-button/menu-button-element.js';
 import { NavTreeElement } from './components/nav-tree/nav-tree-element.js';
 import { NumberFieldElement } from './components/number-field/number-field-element.js';
+import { PageHeaderElement } from './components/page-header/page-header-element.js';
 import { PasswordFieldElement } from './components/password-field/password-field-element.js';
 import { RadioGroupElement } from './components/radio-group/radio-group-element.js';
 import { SelectFieldElement } from './components/select-field/select-field-element.js';
@@ -57,6 +59,7 @@ import { createToastsController } from './components/toasts/controller.js';
 import { TopBarElement } from './components/top-bar/top-bar-element.js';
 import { UploadManagerElement } from './components/upload-manager/upload-manager-element.js';
 
+export type * from './api/app-frame.js';
 export type * from './api/base.js';
 export type * from './api/cockpit.js';
 export type * from './api/data-table/index.js';
@@ -72,6 +75,7 @@ export type * from './api/top-bar.js';
 export type * from './api/upload-manager/upload-manager.js';
 export type { DatePickerSelectionMode } from './components/date-field/date-picker/index.js';
 export {
+  AppFrameElement,
   AppRootElement,
   AutocompleteFieldElement,
   autocompleteFilter,
@@ -109,6 +113,7 @@ export {
   NumberFieldElement,
   numberRangeFilter,
   oneOf,
+  PageHeaderElement,
   PasswordFieldElement,
   pagingOf,
   RadioGroupElement,

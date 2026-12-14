@@ -69,7 +69,7 @@ function markCss(theme: MenuTheme, prefix: (typeof MARKS)[number]['prefix'], sel
 // A child menu (a submenu, an item menu) opens beside its item, like a desktop's menus: on its right, its first item
 // level with the item, else on its left; else upwards, its last item level with it, on the right, else on the left;
 // only without room on both sides below the item, else above it, its end at the item's end (over the parent's
-// items). In this order (`position-try-order: normal`), not by the most room. Global names (`@position-try` is not
+// items); with room nowhere, beside its item and cut to its room (the placement's `--menu-popup-squeeze`). Global names (`@position-try` is not
 // nested), the same for every theme.
 const POSITION_TRIES = /* css */ `
   @position-try --menu-popup-up {
@@ -103,7 +103,7 @@ const POSITION_TRIES = /* css */ `
 // parent's item. The focus is on the popup: the highlighted item shows it while it came from the keyboard.
 const CSS = /* css */ `
   min-width: var(--param-min-width);
-  max-height: min(var(--param-max-height), 100%);
+  max-height: var(--param-max-height);
   margin: 4px;
   padding: 3px;
   overflow-y: auto;
@@ -130,7 +130,8 @@ const CSS = /* css */ `
       --menu-popup-up,
       --menu-popup-up flip-inline,
       --menu-popup-below,
-      --menu-popup-above;
+      --menu-popup-above,
+      --menu-popup-squeeze;
   }
 
   &[data-sheet] {

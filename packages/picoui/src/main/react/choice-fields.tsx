@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { createElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import type { ChoiceFieldBase } from '../components/shared/choice-field-base.js';
 import { createRegistry } from '../components/shared/registry.js';
@@ -13,9 +12,8 @@ import type {
   FieldBinding,
   SelectFieldProps,
 } from './api/index.js';
-import { useProvidedConfig } from './app-root.js';
-import { assignRef } from './assign-ref.js';
 import { bindingCommonProps, withBinding } from './bind.js';
+import { setChanged, useUiElement } from './use-ui-element.js';
 
 export { AutocompleteField, ComboField, SelectField };
 
@@ -31,8 +29,6 @@ const PROPERTY_DEFAULTS = constant({
   multiple: false,
   maxChips: Infinity,
 });
-
-const PROPERTIES = constant(Object.keys(PROPERTY_DEFAULTS) as readonly (keyof typeof PROPERTY_DEFAULTS)[]);
 
 /**
  * The React component of the select field (`SelectFieldElement`), with the adapter and the theme of the nearest `AppRoot`. Its
@@ -90,73 +86,28 @@ function createChoiceFieldComponent<E extends ChoiceFieldBase, P extends ChoiceF
 
     const props = withBinding(given, given.bind && choiceBindingProps<P>(given.bind));
 
-    const { ref, id, className, style, lang, onChange, onBlur } = props;
-    const [element, setElement] = useState<E | null>(null);
+    const { onChange, onBlur } = props;
 
-    useProvidedConfig(element);
-    const handlers = useRef({ onChange, onBlur });
+    const render = useUiElement<E>(tagOf, props, {
+      properties: PROPERTY_DEFAULTS,
+      // The kind's before the values: the options that give the values their labels.
+      sync: (element) => {
+        setOwn(element, props);
 
-    useLayoutEffect(() => {
-      handlers.current = { onChange, onBlur };
-    });
+        const values = props.values
+          ?? (props.value === undefined ? undefined : props.value === '' ? [] : [props.value]);
 
-    // Only the properties that changed; the kind's first (the options before the values that need their labels).
-    useLayoutEffect(() => {
-      if (element === null) {
-        return;
-      }
-
-      setOwn(element, props);
-
-      for (const property of PROPERTIES) {
-        const next = props[property] ?? PROPERTY_DEFAULTS[property];
-
-        if (element[property] !== next) {
-          Reflect.set(element, property, next);
+        if (values !== undefined && !sameStrings(element.values, values)) {
+          element.values = values;
         }
-      }
-
-      const values = props.values ?? (props.value === undefined ? undefined : props.value === '' ? [] : [props.value]);
-
-      if (values !== undefined && !sameStrings(element.values, values)) {
-        element.values = values;
-      }
+      },
+      events: { change: (element) => onChange?.(element.values), focusout: () => onBlur?.() },
     });
 
-    useEffect(() => {
-      if (element === null) {
-        return;
-      }
-
-      const change = () => handlers.current.onChange?.(element.values);
-      const blur = () => handlers.current.onBlur?.();
-
-      element.addEventListener('change', change);
-      element.addEventListener('focusout', blur);
-
-      return () => {
-        element.removeEventListener('change', change);
-        element.removeEventListener('focusout', blur);
-      };
-    }, [element]);
-
-    useLayoutEffect(() => (element === null ? undefined : assignRef(ref, element)), [element, ref]);
-
-    // The server has no custom elements: nothing to render there.
-    if (typeof customElements === 'undefined') {
-      return null;
-    }
-
-    return createElement(tagOf(), { ref: setElement, id, className, style, lang });
+    return render();
   }
 
   return ChoiceField;
-}
-
-function setChanged<E extends object, K extends keyof E>(element: E, property: K, value: E[K]): void {
-  if (element[property] !== value) {
-    element[property] = value;
-  }
 }
 
 function sameStrings(a: readonly string[], b: readonly string[]): boolean {

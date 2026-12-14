@@ -17,7 +17,6 @@ import { isFilled } from '../shared/elements.js';
 import { createRegistry } from '../shared/registry.js';
 import { createLocalizer } from '../shared/texts.js';
 import { UiConfigLink } from '../shared/ui-config.js';
-import { askUiConfig } from '../shared/ui-context.js';
 import { constant } from '../shared/utils.js';
 import type { VElement } from '../shared/vdom/types.js';
 import { h, render } from '../shared/vdom/vdom.js';
@@ -53,11 +52,12 @@ const collapse = (open: boolean, content: VElement) => (
 
 /**
  * A navigation tree (a sidebar's middle part): the groups as headings, the folders (collapsible, with an icon and a
- * count, their items along a guide line), the items as links (icon, label, the active one marked). No landmark of its
+ * count, their items along a guide line), the items as buttons (icon, label, the active one marked). No landmark of its
  * own: the app wraps it in a `<nav>`.
  *
- * A plain click on an item fires the cancelable `navigate` (`NavTreeNavigateDetail`, bubbling, composed): a router
- * cancels it and navigates itself; else the browser follows the link. Middle and modified clicks stay the browser's.
+ * A click on an item fires the cancelable `navigate` (`NavTreeNavigateDetail`, bubbling, composed): a router cancels
+ * it and navigates itself; else the tree opens the item's `href` by script. The items are buttons, not links: the
+ * browser shows no URL in its status line for them.
  *
  * With a height from the app (a flex item, or `height`), only the list scrolls; without one, the tree is as tall as
  * its content.
@@ -121,7 +121,7 @@ class NavTreeElement extends HTMLElement {
     this.#render();
   }
 
-  /** The links, in their order; the groups and folders in the order of their first item. */
+  /** The items, in their order; the groups and folders in the order of their first item. */
   get items(): readonly NavTreeItem[] {
     return this.#items;
   }
@@ -211,11 +211,6 @@ class NavTreeElement extends HTMLElement {
     this.#schedule();
   }
 
-  /** Internal: React's provider asks again (see `askUiConfig`). */
-  [askUiConfig](): void {
-    this.#link.ask();
-  }
-
   // A property set before the element was upgraded is an own property of the instance that hides our accessor.
   #upgradeProperty(property: string): void {
     if (Object.hasOwn(this, property)) {
@@ -242,26 +237,23 @@ class NavTreeElement extends HTMLElement {
     this.#render();
   }
 
-  // A plain click (no modifier, the main button) fires `navigate`; canceled, the browser does not follow the link.
-  #click(event: MouseEvent, item: NavTreeItem): void {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-      return;
-    }
-
+  // A click on an item (a button, not a link: no URL in the browser's status line) fires `navigate`; when nobody
+  // canceled it, the item is opened by script.
+  #go(item: NavTreeItem): void {
     const detail: NavTreeNavigateDetail = { id: item.id, href: item.href };
 
-    if (!this.dispatchEvent(new CustomEvent('navigate', { detail, bubbles: true, composed: true, cancelable: true }))) {
-      event.preventDefault();
+    if (this.dispatchEvent(new CustomEvent('navigate', { detail, bubbles: true, composed: true, cancelable: true }))) {
+      window.location.assign(item.href);
     }
   }
 
-  // The links and the toggles that are shown (not those of a closed group or folder), in their order.
+  // The items and the toggles that are shown (not those of a closed group or folder), in their order.
   #targets(): HTMLElement[] {
     return [...this.#root.querySelectorAll<HTMLElement>('.item, .group-toggle, .folder-toggle')]
       .filter((target) => target.closest('[inert]') === null);
   }
 
-  // Up and Down (Home, End) move between the links and the toggles. At an end the key is left alone (not prevented),
+  // Up and Down (Home, End) move between the items and the toggles. At an end the key is left alone (not prevented),
   // so a host can go on.
   #onKeyDown(event: KeyboardEvent): void {
     if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
@@ -467,25 +459,25 @@ class NavTreeElement extends HTMLElement {
   }
 
   #item(item: NavTreeItem, actionsFor: (label: string) => string): VElement {
-    const link = (
-      <a
+    const button = (
+      <button
         class="item"
-        href={item.href}
+        type="button"
         aria-current={item.id === this.active ? 'page' : undefined}
         title={item.description}
-        onclick={(event: MouseEvent) => this.#click(event, item)}
+        onclick={() => this.#go(item)}
       >
         {iconOf(item.icon)}
         <span class="item-label">{item.label}</span>
         {this.#marked.includes(item.id) ? <span class="dot" aria-hidden="true" /> : null}
         {badgeOf(item.badge)}
-      </a>
+      </button>
     );
 
-    return hasEntries(item.menu) ? this.#row(item.menu, actionsFor(item.label), link) : link;
+    return hasEntries(item.menu) ? this.#row(item.menu, actionsFor(item.label), button) : button;
   }
 
-  // A row with a menu: the link or the folder's toggle, and this package's menu button (a ⋯, no tab stop: one per row
+  // A row with a menu: the item's button or the folder's toggle, and this package's menu button (a ⋯, no tab stop: one per row
   // would be too many) at its end, inside this package's context menu (the right click, the ContextMenu key and
   // Shift+F10 on the row).
   #row(menu: readonly MenuEntry[], label: string, content: VElement): VElement {

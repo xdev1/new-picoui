@@ -4,6 +4,7 @@
 import type {
   MenuEntry,
   NavTreeFolder,
+  NavTreeGroup,
   NavTreeItem,
   NavTreeNavigateDetail,
   TopBarAction,
@@ -13,11 +14,9 @@ import { ButtonElement } from '../button/button-element.js';
 import { MenuButtonElement } from '../menu-button/menu-button-element.js';
 import { foldersOf, groupsOf } from '../nav-tree/groups.js';
 import { badgeOf, iconOf } from '../nav-tree/parts.js';
-import { isFilled } from '../shared/elements.js';
 import { createRegistry } from '../shared/registry.js';
 import { createLocalizer } from '../shared/texts.js';
 import { UiConfigLink } from '../shared/ui-config.js';
-import { askUiConfig } from '../shared/ui-context.js';
 import type { VElement } from '../shared/vdom/types.js';
 import { h, render } from '../shared/vdom/vdom.js';
 import { topBarStyleSheet } from './styles.js';
@@ -28,10 +27,17 @@ export { TopBarElement };
 // A pane of a two-pane menu: a folder (`key` its name), or a group's items without a folder (`key` '', "General").
 type Pane = { key: string; label: string | undefined; icon: string | undefined; items: readonly NavTreeItem[] };
 
-// An entry of the line: an item (a link), or a menu (a group, or a folder of the items without a group).
+// An entry of the line: an item (a button), or a menu (a group, or a folder of the items without a group).
 type Entry =
   | { kind: 'item'; key: string; item: NavTreeItem }
-  | { kind: 'menu'; key: string; label: string; panes: readonly Pane[]; items: readonly NavTreeItem[] };
+  | {
+    kind: 'menu';
+    key: string;
+    label: string;
+    icon: string | undefined;
+    panes: readonly Pane[];
+    items: readonly NavTreeItem[];
+  };
 
 // A mouse on its way from a folder to the right pane does not switch the pane.
 const PANE_HOVER_DELAY = 120;
@@ -44,18 +50,20 @@ const idPart = (text: string) => text.replace(/[^a-z0-9]+/gi, '-');
 /**
  * A top bar: a dark line with the brand (the slot `logo`, `headline`, `subheadline`), the navigation, the app's own
  * content (the slot `end`), the actions and the user. The navigation is the nav tree's data (`items`, `folders`,
- * `active`): the items without a group are entries of the line (links), each group an entry that opens a two-pane
- * menu (its folders on the left, the shown one's items on the right); what does not fit is in "More".
+ * `active`): the items without a group are entries of the line (buttons), each group an entry that opens a two-pane
+ * menu (its folders on the left, the shown one's items on the right; its icon from `groups`); what does not fit is
+ * in "More".
  *
- * A plain click on an item fires the cancelable `navigate` (`NavTreeNavigateDetail`, bubbling, composed): a router
- * cancels it and navigates itself; else the browser follows the link.
+ * A click on an item fires the cancelable `navigate` (`NavTreeNavigateDetail`, bubbling, composed): a router cancels
+ * it and navigates itself; else the bar opens the item's `href` by script. The items are buttons, not links: the
+ * browser shows no URL in its status line for them.
  *
  * The app registers it under a tag of its choice:
  * ```html
  * <app-top-bar headline="Back Office" active="employees"></app-top-bar>
  * ```
  *
- * @slot logo - Before the headline (only with `headline`).
+ * @slot logo - Before the headline (only with `headline`), in place of the default logo (four squares).
  * @slot end - After the navigation, before the actions and the user.
  * @customElement
  */
@@ -71,6 +79,7 @@ class TopBarElement extends HTMLElement {
   #items: readonly NavTreeItem[] = [];
 
   #folders: readonly NavTreeFolder[] = [];
+  #groups: readonly NavTreeGroup[] = [];
 
   #actions: readonly TopBarAction[] = [];
 
@@ -87,8 +96,6 @@ class TopBarElement extends HTMLElement {
   #paneShown: string | undefined;
 
   #paneTimer: ReturnType<typeof setTimeout> | undefined;
-
-  #hasLogo = false;
 
   #scheduled = false;
 
@@ -111,7 +118,7 @@ class TopBarElement extends HTMLElement {
     root.append(this.#root);
     this.#resizes = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(() => this.#measure());
 
-    for (const property of ['items', 'folders', 'actions', 'user', 'userMenu'] as const) {
+    for (const property of ['items', 'folders', 'groups', 'actions', 'user', 'userMenu'] as const) {
       this.#upgradeProperty(property);
     }
 
@@ -137,8 +144,8 @@ class TopBarElement extends HTMLElement {
   }
 
   /**
-   * The link of the brand (the attribute `start-href`), e.g. to the app's start page: a plain click fires `navigate`
-   * with the id `''`; `''` (the default): the brand is no link.
+   * Where the brand leads (the attribute `start-href`), e.g. the app's start page: the brand is a button whose click
+   * fires `navigate` with the id `''` (not canceled: opened by script); `''` (the default): the brand is no button.
    */
   get startHref(): string {
     return this.getAttribute('start-href') ?? '';
@@ -168,6 +175,16 @@ class TopBarElement extends HTMLElement {
 
   set folders(value: readonly NavTreeFolder[]) {
     this.#folders = Object.freeze([...value]);
+    this.#schedule();
+  }
+
+  /** The groups' icons, by their name: before the name of a group's entry of the line. */
+  get groups(): readonly NavTreeGroup[] {
+    return this.#groups;
+  }
+
+  set groups(value: readonly NavTreeGroup[]) {
+    this.#groups = Object.freeze([...value]);
     this.#schedule();
   }
 
@@ -227,11 +244,6 @@ class TopBarElement extends HTMLElement {
     this.#schedule();
   }
 
-  /** Internal: React's provider asks again (see `askUiConfig`). */
-  [askUiConfig](): void {
-    this.#link.ask();
-  }
-
   // A property set before the element was upgraded is an own property of the instance that hides our accessor.
   #upgradeProperty(property: string): void {
     if (Object.hasOwn(this, property)) {
@@ -275,6 +287,7 @@ class TopBarElement extends HTMLElement {
             kind: 'menu',
             key: `folder:${pane.key}`,
             label: pane.key,
+            icon: pane.icon,
             panes: [pane],
             items: pane.items,
           })),
@@ -288,18 +301,22 @@ class TopBarElement extends HTMLElement {
         ...folderPanes,
       ];
 
-      return [{ kind: 'menu', key: `group:${group.name}`, label: group.name, panes, items: group.items }];
+      return [{
+        kind: 'menu',
+        key: `group:${group.name}`,
+        label: group.name,
+        icon: this.#groups.find((each) => each.name === group.name)?.icon,
+        panes,
+        items: group.items,
+      }];
     });
   }
 
-  // A plain click (no modifier, the main button) fires `navigate`; canceled, the browser does not follow the link.
-  #click(event: MouseEvent, item: NavTreeItem): void {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-      return;
-    }
-
-    if (!this.#navigate(item)) {
-      event.preventDefault();
+  // A click on an item or the brand (buttons, not links: no URL in the browser's status line) and a choice in
+  // "More": fires `navigate`; when nobody canceled it, the item is opened by script.
+  #open(item: NavTreeItem): void {
+    if (this.#navigate(item)) {
+      window.location.assign(item.href);
     }
 
     this.#toggle(undefined);
@@ -475,24 +492,20 @@ class TopBarElement extends HTMLElement {
       >
         <div class="line">
           {h(
-            this.startHref === '' ? 'div' : 'a',
+            this.startHref === '' ? 'div' : 'button',
             {
               class: 'brand',
-              key: this.startHref === '' ? 'brand' : 'brand-link',
+              key: this.startHref === '' ? 'brand' : 'brand-button',
               hidden: this.headline === '',
-              href: this.startHref === '' ? undefined : this.startHref,
+              type: this.startHref === '' ? undefined : 'button',
               onclick: this.startHref === ''
                 ? undefined
-                : (event: MouseEvent) => this.#click(event, { id: '', label: this.headline, href: this.startHref }),
+                : () => this.#open({ id: '', label: this.headline, href: this.startHref }),
             },
-            <span class="logo" aria-hidden="true" hidden={!this.#hasLogo}>
-              <slot
-                name="logo"
-                onslotchange={(event: Event) => {
-                  this.#hasLogo = isFilled(event.target as HTMLSlotElement);
-                  this.#render();
-                }}
-              />
+            <span class="logo" aria-hidden="true">
+              <slot name="logo">
+                <span class="default-logo" />
+              </slot>
             </span>,
             <span class="brand-text">
               <span class="title">{this.headline}</span>
@@ -533,17 +546,17 @@ class TopBarElement extends HTMLElement {
       const { item } = entry;
 
       return (
-        <a
+        <button
           class="tab"
-          href={item.href}
+          type="button"
           aria-current={item.id === active ? 'page' : undefined}
           title={item.description}
-          onclick={(event: MouseEvent) => this.#click(event, item)}
+          onclick={() => this.#open(item)}
         >
           {iconOf(item.icon)}
           <span>{item.label}</span>
           {badgeOf(item.badge)}
-        </a>
+        </button>
       );
     }
 
@@ -573,6 +586,7 @@ class TopBarElement extends HTMLElement {
           }
         }}
       >
+        {iconOf(entry.icon)}
         <span>{entry.label}</span>
         <span class="chevron" aria-hidden="true" />
       </button>
@@ -584,11 +598,7 @@ class TopBarElement extends HTMLElement {
     const itemOf = (item: NavTreeItem) => ({
       label: item.label,
       ...(item.icon === undefined ? {} : { icon: item.icon }),
-      onSelect: () => {
-        if (this.#navigate(item)) {
-          window.location.assign(item.href);
-        }
-      },
+      onSelect: () => this.#open(item),
     });
 
     const items: MenuEntry[] = entries.map((entry) =>
@@ -717,11 +727,11 @@ class TopBarElement extends HTMLElement {
               <ul class="pane-list">
                 {pane.items.map((item) => (
                   <li key={item.id}>
-                    <a
+                    <button
                       class="pane-item"
-                      href={item.href}
+                      type="button"
                       aria-current={item.id === active ? 'page' : undefined}
-                      onclick={(event: MouseEvent) => this.#click(event, item)}
+                      onclick={() => this.#open(item)}
                     >
                       {iconOf(item.icon)}
                       <span class="pane-item-text">
@@ -731,7 +741,7 @@ class TopBarElement extends HTMLElement {
                           : <span class="pane-item-description">{item.description}</span>}
                       </span>
                       {badgeOf(item.badge)}
-                    </a>
+                    </button>
                   </li>
                 ))}
               </ul>

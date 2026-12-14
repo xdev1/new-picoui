@@ -1,13 +1,11 @@
 import type { ReactNode } from 'react';
-import { createElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { createRegistry } from '../components/shared/registry.js';
 import { constant } from '../components/shared/utils.js';
 import { DateFieldElement } from '../index.js';
 import type { DateFieldProps } from './api/index.js';
-import { useProvidedConfig } from './app-root.js';
-import { assignRef } from './assign-ref.js';
 import { bindingCommonProps, withBinding } from './bind.js';
+import { setChanged, useUiElement } from './use-ui-element.js';
 
 export { DateField };
 
@@ -29,8 +27,6 @@ const PROPERTY_DEFAULTS = constant(
   } as const satisfies Partial<Record<keyof DateFieldElement, unknown>>,
 );
 
-const PROPERTIES = constant(Object.keys(PROPERTY_DEFAULTS) as readonly (keyof typeof PROPERTY_DEFAULTS)[]);
-
 const tagOf = createRegistry('date-field', () => class extends DateFieldElement {});
 
 /**
@@ -45,58 +41,18 @@ function DateField(given: DateFieldProps): ReactNode {
     bind && { ...bindingCommonProps(bind), value: bind.value, onChange: bind.onChange },
   );
 
-  const { ref, id, className, style, lang, value, onChange, onBlur } = props;
-  const [element, setElement] = useState<DateFieldElement | null>(null);
+  const { value, onChange, onBlur } = props;
 
-  useProvidedConfig(element);
-  const handlers = useRef({ onChange, onBlur });
-
-  useLayoutEffect(() => {
-    handlers.current = { onChange, onBlur };
-  });
-
-  // Only the properties that changed.
-  useLayoutEffect(() => {
-    if (element === null) {
-      return;
-    }
-
-    for (const property of PROPERTIES) {
-      const next = props[property] ?? PROPERTY_DEFAULTS[property];
-
-      if (element[property] !== next) {
-        Reflect.set(element, property, next);
+  const render = useUiElement<DateFieldElement>(tagOf, props, {
+    properties: PROPERTY_DEFAULTS,
+    // Controlled only with a value.
+    sync: (element) => {
+      if (value !== undefined) {
+        setChanged(element, 'value', value);
       }
-    }
-
-    if (value !== undefined && element.value !== value) {
-      element.value = value;
-    }
+    },
+    events: { change: (element) => onChange?.(element.value), focusout: () => onBlur?.() },
   });
 
-  useEffect(() => {
-    if (element === null) {
-      return;
-    }
-
-    const change = () => handlers.current.onChange?.(element.value);
-    const blur = () => handlers.current.onBlur?.();
-
-    element.addEventListener('change', change);
-    element.addEventListener('focusout', blur);
-
-    return () => {
-      element.removeEventListener('change', change);
-      element.removeEventListener('focusout', blur);
-    };
-  }, [element]);
-
-  useLayoutEffect(() => (element === null ? undefined : assignRef(ref, element)), [element, ref]);
-
-  // The server has no custom elements: nothing to render there.
-  if (typeof customElements === 'undefined') {
-    return null;
-  }
-
-  return createElement(tagOf(), { ref: setElement, id, className, style, lang });
+  return render();
 }

@@ -714,8 +714,10 @@ interface FormAttempt<A extends string = never> {
    * attempt.reject("The name is taken.");
    * attempt.reject({ message: "The name is taken.", title: "Not saved" });
    * ```
+   *
+   * Without a note it only stays open: for a form that shows its errors at its fields.
    */
-  reject(note: string | { message: string; title?: string }): void;
+  reject(note?: string | { message: string; title?: string }): void;
   /** Ask a question in place of the dialog's content before deciding (see {@link FormAskConfig}). */
   ask<A extends string = never>(config: FormAskConfig<A>): Promise<FormAskResult<A>>;
   /**

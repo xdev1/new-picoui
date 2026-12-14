@@ -6,7 +6,6 @@ import { labelsOfParent, NO_LAYOUT, showLabels, syncLabels } from './form-layout
 import { textFieldStyleSheet } from './text-field-styles.js';
 import { createLocalizer } from './texts.js';
 import { UiConfigLink } from './ui-config.js';
-import { askUiConfig } from './ui-context.js';
 
 export type { TextFieldKind };
 export { readMaxRows, readRows, TextFieldBase };
@@ -393,11 +392,6 @@ class TextFieldBase extends HTMLElement {
   disconnectedCallback(): void {
     showLabels(this.#internals, NO_LAYOUT);
     this.#link.disconnect();
-  }
-
-  /** Internal: asks the provider again. */
-  [askUiConfig](): void {
-    this.#link.ask();
   }
 
   get #i18n(): I18nAdapter | undefined {

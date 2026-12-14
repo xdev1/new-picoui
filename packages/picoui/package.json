@@ -32,6 +32,8 @@
     "./dist/nav-tree.js",
     "./dist/top-bar.js",
     "./dist/cockpit.js",
+    "./dist/app-frame.js",
+    "./dist/page-header.js",
     "./dist/tabs.js",
     "./dist/app-root.js",
     "*.css"
@@ -154,6 +156,14 @@
       "source": "./src/main/ui/cockpit.ts",
       "default": "./dist/cockpit.js"
     },
+    "./app-frame": {
+      "source": "./src/main/ui/app-frame.ts",
+      "default": "./dist/app-frame.js"
+    },
+    "./page-header": {
+      "source": "./src/main/ui/page-header.ts",
+      "default": "./dist/page-header.js"
+    },
     "./tabs": {
       "source": "./src/main/ui/tabs.ts",
       "default": "./dist/tabs.js"
@@ -214,10 +224,14 @@
     "vitest": "^5.0.1"
   },
   "peerDependencies": {
-    "react": ">=19"
+    "react": ">=19",
+    "react-dom": ">=19"
   },
   "peerDependenciesMeta": {
     "react": {
+      "optional": true
+    },
+    "react-dom": {
       "optional": true
     }
   },

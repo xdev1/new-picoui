@@ -87,6 +87,3 @@ Open; nothing of it is decided.
 - The upload manager: to move out of the package (an application feature, see "Later" in the package's `AGENTS.md`).
 - The React components of the status view, the login, the nav tree, the top bar and the cockpit.
 - The pinned `jsdom`: a test setup that works with the current one.
-- Whether a React `AppRoot` without a `theme` takes the theme of a provider element (`<ui-app-root>`) around its
-  React root: it does not (its components answer from React's context), so the demo hands its React roots the theme
-  itself. An app normally has only one app root.

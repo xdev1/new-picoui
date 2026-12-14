@@ -14,13 +14,6 @@ const KINDS: readonly StatusViewKind[] = [
   'default',
 ];
 
-const LOGO = /* html */ `
-  <svg slot="logo" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/>
-    <rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>
-  </svg>
-`;
-
 const HTML = /* html */ `
   <p class="ui-note">
     <code>&lt;ui-status-view&gt;</code>: why there is nothing (else) to show, inline in a page or as a screen of its
@@ -89,7 +82,7 @@ class StatusViewDemo extends HTMLElement {
       view.subheadline = data.has('brand') ? 'Acme Corporate' : '';
       view.heading = data.has('texts') ? 'No employees yet' : '';
       view.message = data.has('texts') ? 'Add the first one with "New employee".' : '';
-      view.innerHTML = (data.has('brand') ? LOGO : '') + (data.has('extras') ? EXTRAS : '');
+      view.innerHTML = data.has('extras') ? EXTRAS : '';
     };
 
     switches.addEventListener('change', apply);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { NavTreeItem } from '../../../main/index.js';
+import type { MenuEntry, MenuItem, MenuSection, NavTreeItem } from '../../../main/index.js';
 import { CockpitElement } from '../../../main/index.js';
 
 customElements.define('test-browser-cockpit', class extends CockpitElement {});
@@ -42,6 +42,58 @@ describe('the cockpit in the browser', () => {
     expect(getComputedStyle(one(cockpit, '.sidebar')).colorScheme).toBe('dark');
   });
 
+  it('narrow: what is pinned is in the head line, and not in the drawer', async () => {
+    const chosen: string[] = [];
+
+    const cockpit = await mount('24rem', (each) => {
+      each.groups = [{ name: 'Administration', pinned: true }];
+      each.actions = [
+        { id: 'help', label: 'Help', icon: 'none', pinned: true },
+        { id: 'settings', label: 'Settings', icon: 'none' },
+      ];
+      each.user = { name: 'Anna Schmidt', pinned: true };
+      each.userMenu = [{ label: 'Sign out' }];
+    });
+
+    cockpit.addEventListener('navigate', (event) => {
+      event.preventDefault();
+      chosen.push((event as CustomEvent<{ id: string }>).detail.id);
+    });
+
+    const pinned = [...one(cockpit, '.head-pinned').children] as (HTMLElement & { items?: readonly MenuEntry[] })[];
+
+    expect(pinned.map((each) => each.getAttribute('aria-label'))).toEqual([
+      'Administration',
+      'Help',
+      'Account: Anna Schmidt',
+    ]);
+    expect(pinned[0]!.textContent).toBe('AD');
+
+    const [section] = pinned[0]!.items as readonly MenuSection[];
+
+    expect(section!.items.map((item) => item.label)).toEqual(['Users']);
+    (section!.items[0] as MenuItem).onSelect!();
+    expect(chosen).toEqual(['users']);
+
+    one(cockpit, '.head .icon-button').click();
+    await wait();
+
+    const foot = one(cockpit, '.drawer .sidebar-foot');
+
+    expect(foot.querySelector('.user')).toBeNull();
+    expect([...foot.querySelectorAll('.action')].map((action) => action.getAttribute('aria-label'))).toEqual([
+      'Settings',
+    ]);
+
+    // Wide again: everything in the sidebar.
+    cockpit.style.width = '60rem';
+    cockpit.nav = 'side';
+    await wait();
+    expect(cockpit.shadowRoot!.querySelector('.head-pinned')).toBeNull();
+    expect(one(cockpit, '.sidebar-foot .user')).not.toBeNull();
+    expect(cockpit.shadowRoot!.querySelectorAll('.sidebar-foot .action')).toHaveLength(2);
+  });
+
   it('narrow: a head line, and the navigation as a modal drawer that a choice closes', async () => {
     const cockpit = await mount('24rem', (each) => {
       each.nav = 'side';
@@ -62,7 +114,7 @@ describe('the cockpit in the browser', () => {
 
     const tree = one(cockpit, '.drawer .tree');
 
-    tree.shadowRoot!.querySelector<HTMLElement>('a[href="#users"]')!.click();
+    [...tree.shadowRoot!.querySelectorAll<HTMLElement>('.item')].find((item) => item.textContent === 'Users')!.click();
     await wait();
     expect(drawer.open).toBe(false);
 

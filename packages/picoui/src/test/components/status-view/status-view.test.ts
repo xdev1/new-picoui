@@ -87,7 +87,7 @@ describe('the status view', () => {
     expect(part(view, '.heading').getAttribute('role')).toBe('heading');
   });
 
-  it('the brand only with a headline; the logo, the footer and an own icon only when slotted', async () => {
+  it('the brand only with a headline, with the default logo or a slotted one; the footer and an own icon only when slotted', async () => {
     const view = mount(
       { headline: 'Back Office', subheadline: 'Acme' },
       '<svg slot="icon"></svg><svg slot="logo"></svg><a slot="footer" href="#">Sign in</a>',
@@ -97,13 +97,13 @@ describe('the status view', () => {
     expect(part(view, '.brand').hidden).toBe(false);
     expect(textOf(view, '.title')).toBe('Back Office');
     expect(textOf(view, '.subtitle')).toBe('Acme');
-    expect(part(view, '.logo').hidden).toBe(false);
+    expect(part(view, '.logo slot[name="logo"] > .default-logo')).not.toBeNull();
     expect(part(view, '.footer').hidden).toBe(false);
     expect(part(view, '.status-icon').hidden).toBe(false);
 
     view.replaceChildren();
     await settle();
-    expect(part(view, '.logo').hidden).toBe(true);
+    expect(part(view, '.logo').hidden).toBe(false);
     expect(part(view, '.footer').hidden).toBe(true);
     expect(part(view, '.status-icon').hidden).toBe(true);
   });

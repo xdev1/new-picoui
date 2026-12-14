@@ -1,18 +1,22 @@
 import type { ReactNode } from 'react';
-import { createElement, useLayoutEffect, useState } from 'react';
 
 import { createRegistry } from '../components/shared/registry.js';
 import { constant } from '../components/shared/utils.js';
 import type { MenuEntry } from '../index.js';
 import { ContextMenuElement } from '../index.js';
 import type { ContextMenuProps } from './api/index.js';
-import { useProvidedConfig } from './app-root.js';
-import { assignRef } from './assign-ref.js';
+import type { HostProps } from './use-ui-element.js';
+import { useUiElement } from './use-ui-element.js';
 
 export { ContextMenu };
 
 // No items: one array, so an unchanged prop is no change.
 const NO_ITEMS = constant<readonly MenuEntry[]>([]);
+
+// The props that become properties of the element, with the value for "not set".
+const PROPERTY_DEFAULTS = constant(
+  { items: NO_ITEMS, disabled: false } as const satisfies Partial<Record<keyof ContextMenuElement, unknown>>,
+);
 
 const tagOf = createRegistry('context-menu', () => class extends ContextMenuElement {});
 
@@ -22,32 +26,11 @@ const tagOf = createRegistry('context-menu', () => class extends ContextMenuElem
  * own (`internal-context-menu-1`, …); on the server it renders only its children.
  */
 function ContextMenu({ ref, items, disabled, children }: ContextMenuProps): ReactNode {
-  const [element, setElement] = useState<ContextMenuElement | null>(null);
-
-  useProvidedConfig(element);
-
-  useLayoutEffect(() => {
-    if (element === null) {
-      return;
-    }
-
-    const nextItems = items ?? NO_ITEMS;
-
-    if (element.items !== nextItems) {
-      element.items = nextItems;
-    }
-
-    if (element.disabled !== (disabled ?? false)) {
-      element.disabled = disabled ?? false;
-    }
+  const render = useUiElement<ContextMenuElement>(tagOf, { ref, items, disabled } as HostProps<ContextMenuElement>, {
+    properties: PROPERTY_DEFAULTS,
+    // The server has no custom elements: the content without its menu.
+    server: children,
   });
 
-  useLayoutEffect(() => (element === null ? undefined : assignRef(ref, element)), [element, ref]);
-
-  // The server has no custom elements: the content without its menu.
-  if (typeof customElements === 'undefined') {
-    return children;
-  }
-
-  return createElement(tagOf(), { ref: setElement }, children);
+  return render(children);
 }

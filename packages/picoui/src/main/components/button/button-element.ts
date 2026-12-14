@@ -2,7 +2,6 @@ import type { ButtonSize, ButtonType, ButtonVariant } from '../../index.js';
 import { checkedValue, enumAttribute } from '../shared/attributes.js';
 import { buttonStyleSheet } from '../shared/button-styles.js';
 import { UiConfigLink } from '../shared/ui-config.js';
-import { askUiConfig } from '../shared/ui-context.js';
 import { constant } from '../shared/utils.js';
 
 export { BUTTON_SIZES, BUTTON_VARIANTS, ButtonElement };
@@ -143,11 +142,6 @@ class ButtonElement extends HTMLElement {
 
   disconnectedCallback(): void {
     this.#link.disconnect();
-  }
-
-  /** Internal: asks the provider again. */
-  [askUiConfig](): void {
-    this.#link.ask();
   }
 
   attributeChangedCallback(): void {

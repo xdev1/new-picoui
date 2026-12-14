@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client';
 
 import { constant } from '../../main/components/shared/utils.js';
 import type { ComboFieldElement, TextFieldElement } from '../../main/index.js';
-import type { FieldBinding, UiTheme } from '../../main/react/index.js';
+import type { FieldBinding } from '../../main/react/index.js';
 import {
   AppRoot,
   AutocompleteField,
@@ -45,7 +45,6 @@ import {
 import type { DemoNote, DemoTabId } from '../content.js';
 import { noteHtml } from '../content.js';
 import { selectNameOnFocus } from '../file-name.js';
-import { demoI18nAdapter } from '../i18n.js';
 import type { DemoView } from '../menus.js';
 import { actionItems, exportItems, viewItems } from '../menus.js';
 
@@ -488,21 +487,14 @@ function formEntries(data: FormData): Record<string, unknown> {
 
 // A field page's React side, in a root of its own.
 type ReactDemo = {
-  /** The root's theme (the page's theme switch); `undefined`: the default. */
-  setTheme: (theme: UiTheme | undefined) => void;
   unmount: () => void;
 };
 
-// A field page's React side inside an `AppRoot` with the demo's adapter and the page's theme: a React `AppRoot` does
-// not take the theme of a provider element around its root.
-function mountReactDemo(container: HTMLElement, tab: DemoTabId, theme: UiTheme | undefined): ReactDemo {
+// A field page's React side inside an `AppRoot` without props: the adapter and the theme are the page's provider's.
+function mountReactDemo(container: HTMLElement, tab: DemoTabId): ReactDemo {
   const root = createRoot(container);
 
-  const render = (look: UiTheme | undefined) => {
-    root.render(<AppRoot i18n={demoI18nAdapter} theme={look}>{TAB_CONTENT[tab]()}</AppRoot>);
-  };
+  root.render(<AppRoot>{TAB_CONTENT[tab]()}</AppRoot>);
 
-  render(theme);
-
-  return { setTheme: render, unmount: () => root.unmount() };
+  return { unmount: () => root.unmount() };
 }

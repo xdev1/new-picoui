@@ -9,7 +9,6 @@ import type { LabelsPlacement } from './form-layout-channel.js';
 import { labelsOfParent, NO_LAYOUT, showLabels, syncLabels } from './form-layout-channel.js';
 import { createLocalizer } from './texts.js';
 import { UiConfigLink } from './ui-config.js';
-import { askUiConfig } from './ui-context.js';
 
 export type { ChoiceKind };
 export { CHOICE, ChoiceFieldBase };
@@ -398,11 +397,6 @@ abstract class ChoiceFieldBase extends HTMLElement {
     this.#link.disconnect();
     this.#combo?.destroy();
     this.#combo = undefined;
-  }
-
-  /** Internal: asks the provider again. */
-  [askUiConfig](): void {
-    this.#link.ask();
   }
 
   get #i18n(): I18nAdapter | undefined {

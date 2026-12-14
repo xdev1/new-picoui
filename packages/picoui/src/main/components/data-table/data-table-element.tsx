@@ -13,7 +13,6 @@ import type {
 } from '../../api/data-table/index.js';
 import { checkedValue, enumAttribute } from '../shared/attributes.js';
 import { UiConfigLink } from '../shared/ui-config.js';
-import { askUiConfig } from '../shared/ui-context.js';
 import { constant } from '../shared/utils.js';
 import { h, render } from '../shared/vdom/vdom.js';
 import type { ControllerLink } from './controller.js';
@@ -338,11 +337,6 @@ class DataTableElement extends HTMLElement {
 
   attributeChangedCallback(): void {
     this.#requestRender();
-  }
-
-  /** Internal: asks the provider again. */
-  [askUiConfig](): void {
-    this.#link.ask();
   }
 
   /** Internal: the slots of a host's own content that the table has now (see `slot-channel.ts`). */

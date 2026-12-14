@@ -227,6 +227,13 @@ const EN = {
   navTreeGroup: (_params: null) => 'Group',
   navTreeActionsFor: ({ label }: { label: string }) => `Actions for ${label}`,
   // The top bar: its navigation's name, the entry of what does not fit, a group's items without a folder, the avatar.
+  appFrameModules: (_params: null) => 'Modules',
+  appFrameBreadcrumb: (_params: null) => 'Breadcrumb',
+  appFrameHome: (_params: null) => 'Home',
+  appFrameBack: (_params: null) => 'Back',
+  appFrameForward: (_params: null) => 'Forward',
+  appFrameBackTo: ({ page }: { page: string }) => `Back to ${page}`,
+  appFrameForwardTo: ({ page }: { page: string }) => `Forward to ${page}`,
   topBarNavigation: (_params: null) => 'Menu',
   topBarMore: (_params: null) => 'More',
   topBarGeneral: (_params: null) => 'General',
@@ -237,7 +244,11 @@ const EN = {
   cockpitCloseNavigation: (_params: null) => 'Close menu',
   cockpitFilter: (_params: null) => 'Filter',
   cockpitNoMatches: (_params: null) => 'Nothing matches your search.',
-  // The cockpit's taskbar: its name, a task's close button.
+  // The cockpit's taskbar: its name, a task's close button, the entries of a task's context menu.
   cockpitOpenItems: (_params: null) => 'Open pages',
   cockpitClose: ({ label }: { label: string }) => `Close ${label}`,
+  cockpitTaskClose: (_params: null) => 'Close',
+  cockpitTaskCloseOthers: (_params: null) => 'Close others',
+  cockpitTaskCloseRight: (_params: null) => 'Close to the right',
+  cockpitTaskCloseAll: (_params: null) => 'Close all',
 };

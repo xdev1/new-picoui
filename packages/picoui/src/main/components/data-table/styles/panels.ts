@@ -122,7 +122,7 @@ const PANELS_CSS = /* css */ `
 
     &:focus-visible {
       outline: 2px solid var(--param-accent-color);
-      outline-offset: 2px;
+      outline-offset: var(--param-focus-ring-offset);
     }
   }
 

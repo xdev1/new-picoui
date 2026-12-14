@@ -195,6 +195,13 @@
   "navTreeOther": "Weitere",
   "navTreeGroup": "Gruppe",
   "navTreeActionsFor": "Aktionen für {$label}",
+  "appFrameModules": "Module",
+  "appFrameBreadcrumb": "Brotkrumen",
+  "appFrameHome": "Start",
+  "appFrameBack": "Zurück",
+  "appFrameForward": "Vorwärts",
+  "appFrameBackTo": "Zurück zu {$page}",
+  "appFrameForwardTo": "Vorwärts zu {$page}",
   "topBarNavigation": "Menü",
   "topBarMore": "Mehr",
   "topBarGeneral": "Allgemein",
@@ -205,5 +212,9 @@
   "cockpitFilter": "Filter",
   "cockpitNoMatches": "Nichts passt zu Ihrer Suche.",
   "cockpitOpenItems": "Geöffnete Seiten",
-  "cockpitClose": "{$label} schließen"
+  "cockpitClose": "{$label} schließen",
+  "cockpitTaskClose": "Schließen",
+  "cockpitTaskCloseOthers": "Andere schließen",
+  "cockpitTaskCloseRight": "Rechts davon schließen",
+  "cockpitTaskCloseAll": "Alle schließen"
 }

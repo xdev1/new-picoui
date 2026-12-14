@@ -77,7 +77,7 @@ const ITEMS: readonly NavTreeItem[] = [
 
 const HTML = /* html */ `
   <p class="ui-note">
-    <code>&lt;ui-nav-tree&gt;</code>: groups, folders and their items as links. A click fires <code>navigate</code>,
+    <code>&lt;ui-nav-tree&gt;</code>: groups, folders and their items. A click fires <code>navigate</code>,
     which a router cancels (here a made-up one: the item becomes the active one). The arrow keys move through it.
   </p>
   <form class="ui-toolbar ui-demo__settings" data-switches>

@@ -1,14 +1,12 @@
 import type { CSSProperties, ReactNode, Ref } from 'react';
-import { createElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { createRegistry } from '../components/shared/registry.js';
 import { constant } from '../components/shared/utils.js';
 import type { FieldOption } from '../index.js';
 import { CheckboxElement, CheckboxGroupElement, RadioGroupElement, SwitchElement } from '../index.js';
 import type { CheckboxGroupProps, CheckboxProps, FieldBinding, RadioGroupProps, SwitchProps } from './api/index.js';
-import { useProvidedConfig } from './app-root.js';
-import { assignRef } from './assign-ref.js';
 import { bindingCommonProps, withBinding } from './bind.js';
+import { setChanged, useUiElement } from './use-ui-element.js';
 
 export { Checkbox, CheckboxGroup, RadioGroup, Switch };
 
@@ -21,8 +19,6 @@ const PROPERTY_DEFAULTS = constant({
   required: false,
   disabled: false,
 });
-
-const PROPERTIES = constant(Object.keys(PROPERTY_DEFAULTS) as readonly (keyof typeof PROPERTY_DEFAULTS)[]);
 
 // No options: one array, so an unchanged prop is no change.
 const NO_OPTIONS = constant<readonly FieldOption[]>([]);
@@ -156,67 +152,18 @@ function createCheckFieldComponent<
         && ({ ...bindingCommonProps(bind), ...kind.bindingValue(bind.value), onChange: bind.onChange } as Partial<P>),
     );
 
-    const { ref, id, className, style, lang, onChange, onBlur } = props;
-    const [element, setElement] = useState<E | null>(null);
+    const { onChange, onBlur } = props;
 
-    useProvidedConfig(element);
-    const handlers = useRef({ onChange, onBlur });
-
-    useLayoutEffect(() => {
-      handlers.current = { onChange, onBlur };
+    const render = useUiElement<E>(tagOf, props, {
+      properties: PROPERTY_DEFAULTS,
+      sync: (element) => kind.setOwn(element, props),
+      events: { change: (element) => onChange?.(kind.valueOf(element)), focusout: () => onBlur?.() },
     });
 
-    // Only the properties that changed.
-    useLayoutEffect(() => {
-      if (element === null) {
-        return;
-      }
-
-      kind.setOwn(element, props);
-
-      for (const property of PROPERTIES) {
-        const next = props[property] ?? PROPERTY_DEFAULTS[property];
-
-        if (element[property] !== next) {
-          Reflect.set(element, property, next);
-        }
-      }
-    });
-
-    useEffect(() => {
-      if (element === null) {
-        return;
-      }
-
-      const change = () => handlers.current.onChange?.(kind.valueOf(element));
-      const blur = () => handlers.current.onBlur?.();
-
-      element.addEventListener('change', change);
-      element.addEventListener('focusout', blur);
-
-      return () => {
-        element.removeEventListener('change', change);
-        element.removeEventListener('focusout', blur);
-      };
-    }, [element]);
-
-    useLayoutEffect(() => (element === null ? undefined : assignRef(ref, element)), [element, ref]);
-
-    // The server has no custom elements: nothing to render there.
-    if (typeof customElements === 'undefined') {
-      return null;
-    }
-
-    return createElement(tagOf(), { ref: setElement, id, className, style, lang });
+    return render();
   }
 
   return CheckField;
-}
-
-function setChanged<E extends object, K extends keyof E>(element: E, property: K, value: E[K]): void {
-  if (element[property] !== value) {
-    element[property] = value;
-  }
 }
 
 function sameStrings(a: readonly string[], b: readonly string[]): boolean {

@@ -26,6 +26,8 @@ type UiTheme = {
   highlightBackgroundColor: string;
   /** Primary buttons, checked boxes, chosen days, focus rings. */
   accentColor: string;
+  /** From a control's edge to its focus ring (a ring inside a control, e.g. a row's or a tab's, has none). */
+  focusRingOffset: string;
   /** Text and marks on the accent. */
   accentTextColor: string;
   /** Messages, the required mark, invalid frames, danger buttons. */

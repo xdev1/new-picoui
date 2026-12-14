@@ -10,6 +10,7 @@ import type {
 import { createUiTheme } from '../main/themes/index.js';
 // Every element under the design language's prefix (`<ui-text-field>`, …).
 import '../main/ui/index.js';
+import { AppFrameDemo } from './app-frame/app-frame-demo.js';
 import { CockpitDemo } from './cockpit/cockpit-demo.js';
 import type { DemoTabId } from './content.js';
 import { DEMO_TABS } from './content.js';
@@ -17,6 +18,7 @@ import { DataTableDemo } from './data-table/data-table-demo.js';
 import { DataTableReactDemo } from './data-table/data-table-react-demo.js';
 import { DatePickerDemo } from './date-picker/date-picker-demo.js';
 import './demo.css';
+
 import type { DemoPage } from './demo-page.js';
 import { createDemoPage } from './demo-page.js';
 import { DialogsDemo } from './dialogs/dialogs-demo.js';
@@ -27,12 +29,19 @@ import { demoI18nAdapter } from './i18n.js';
 import { LoginDemo } from './login/login-demo.js';
 import { MenuDemo } from './menu/menu-demo.js';
 import { NavTreeDemo } from './nav-tree/nav-tree-demo.js';
-import { PAGE_ICONS } from './page-icons.js';
+import { PageHeaderDemo } from './page-header/page-header-demo.js';
+import { GROUP_ICONS, PAGE_ICONS } from './page-icons.js';
+import { AppFrameReactDemo } from './react/app-frame-react-demo.js';
+import { DialogsReactDemo } from './react/dialogs-react-demo.js';
+import { MenusReactDemo } from './react/menus-react-demo.js';
+import { PageHeaderReactDemo } from './react/page-header-react-demo.js';
 import type { ReactDemo } from './react/react-demo.js';
 import { mountReactDemo } from './react/react-demo.js';
+import { ToastsReactDemo } from './react/toasts-react-demo.js';
+import { signOut } from './sign-out.js';
 import { StatusViewDemo } from './status-view/status-view-demo.js';
 import { ToastsDemo } from './toasts/toasts-demo.js';
-import { ICONS, LOGO } from './top-bar/data.js';
+import { ICONS } from './top-bar/data.js';
 import { TopBarDemo } from './top-bar/top-bar-demo.js';
 import { UploadManagerDemo } from './upload-manager/upload-manager-demo.js';
 
@@ -43,6 +52,7 @@ const ROUND_THEME = createUiTheme({
   borderRadius: '8px',
   buttonBorderRadius: '999px',
   popupBorderRadius: '10px',
+  focusRingOffset: '2px',
 });
 
 const FIELDS_GROUP = 'Fields';
@@ -113,6 +123,20 @@ const COMPONENT_PAGES = constant([
     tag: 'ui-cockpit-demo',
   },
   {
+    id: 'app-frame',
+    title: 'App frame',
+    group: 'App frame',
+    description: 'The header of an app: its modules as tabs, the breadcrumb',
+    tag: 'ui-app-frame-demo',
+  },
+  {
+    id: 'page-header',
+    title: 'Page header',
+    group: 'App frame',
+    description: 'A page\'s title with its badges, subtitle and actions',
+    tag: 'ui-page-header-demo',
+  },
+  {
     id: 'dialogs',
     title: 'Dialogs',
     group: 'Overlays',
@@ -139,6 +163,11 @@ const COMPONENT_PAGES = constant([
 const REACT_DEMOS: Readonly<Record<string, string>> = constant({
   'data-table': 'ui-data-table-react-demo',
   'file-upload': 'ui-file-upload-react-demo',
+  'dialogs': 'ui-dialogs-react-demo',
+  'toasts': 'ui-toasts-react-demo',
+  'app-frame': 'ui-app-frame-react-demo',
+  'page-header': 'ui-page-header-react-demo',
+  'menus': 'ui-menus-react-demo',
 });
 
 // The React side of a component without a React component yet.
@@ -161,9 +190,16 @@ const demoClasses: Readonly<Record<string, CustomElementConstructor>> = {
   'ui-nav-tree-demo': NavTreeDemo,
   'ui-top-bar-demo': TopBarDemo,
   'ui-cockpit-demo': CockpitDemo,
+  'ui-app-frame-demo': AppFrameDemo,
+  'ui-app-frame-react-demo': AppFrameReactDemo,
+  'ui-page-header-demo': PageHeaderDemo,
+  'ui-page-header-react-demo': PageHeaderReactDemo,
   'ui-dialogs-demo': DialogsDemo,
+  'ui-dialogs-react-demo': DialogsReactDemo,
   'ui-toasts-demo': ToastsDemo,
+  'ui-toasts-react-demo': ToastsReactDemo,
   'ui-menu-demo': MenuDemo,
+  'ui-menus-react-demo': MenusReactDemo,
 };
 
 // The cockpit's navigation: a page's id is the first segment of its hash (`#inputs`).
@@ -234,7 +270,7 @@ type DemoSettings = Record<(typeof SETTINGS)[number]['key'] | 'accent', string>;
 // The frame: the page's provider around the cockpit.
 const HTML = `
   <ui-app-root>
-    <ui-cockpit nav="top" start-page headline="pico:ui" subheadline="Components Demo">${LOGO}</ui-cockpit>
+    <ui-cockpit nav="top" start-page headline="pico:ui" subheadline="Components Demo"></ui-cockpit>
   </ui-app-root>
 `;
 
@@ -270,13 +306,26 @@ class UiDemo extends HTMLElement {
 
     provider.i18n = demoI18nAdapter;
     cockpit.items = ITEMS;
+    cockpit.groups = Object.entries(GROUP_ICONS).map(([name, icon]) => ({ name, icon }));
 
-    // A made-up user, at the bar's very end: the avatar opens the menu; its entries do nothing here.
-    cockpit.user = { name: 'Anna Schmidt', detail: 'Administrator' };
-    cockpit.userMenu = [{ label: 'Profile' }, { items: [{ label: 'Sign out' }] }];
+    // A made-up user, at the bar's very end: the avatar opens the menu. "Profile" does nothing here, "Sign out" shows
+    // a made-up login in the cockpit's place.
+    cockpit.user = { name: 'Anna Schmidt', detail: 'Administrator', pinned: true };
+    cockpit.userMenu = [
+      { label: 'Profile', icon: ICONS.user },
+      {
+        items: [
+          {
+            label: 'Sign out',
+            icon: ICONS.logout,
+            onSelect: () => signOut(cockpit, { headline: 'pico:ui', subheadline: 'Components Demo' }),
+          },
+        ],
+      },
+    ];
 
     // The language and the color scheme are the page's (`<html>`), the theme the page's provider's: so every page of
-    // the demo follows, also the dialogs. The React roots get the theme themselves. The menu's state is the demo's:
+    // the demo follows, also the dialogs and the React roots. The menu's state is the demo's:
     // new items for each choice.
     const applySettings = (settings: DemoSettings): void => {
       // Only a new language: setting the same one again would still report a change to the demo's adapter (it
@@ -291,10 +340,6 @@ class UiDemo extends HTMLElement {
       this.#theme = settings.theme === 'round' ? ROUND_THEME : null;
       provider.theme = this.#theme;
 
-      for (const each of this.#pages.values()) {
-        each.reactDemo?.setTheme(this.#theme ?? undefined);
-      }
-
       const radioItems = (key: keyof DemoSettings, choices: readonly { value: string; label: string }[]) =>
         choices.map((choice) => ({
           label: choice.label,
@@ -306,8 +351,8 @@ class UiDemo extends HTMLElement {
       const menu = SETTINGS.map(({ key, label, choices }) => ({ label, items: radioItems(key, choices) }));
 
       cockpit.actions = [
-        { id: 'accent', label: 'Accent color', icon: ICONS.palette, menu: radioItems('accent', ACCENTS) },
-        { id: 'settings', label: 'Settings', icon: ICONS.settings, menu },
+        { id: 'accent', label: 'Accent color', icon: ICONS.palette, menu: radioItems('accent', ACCENTS), pinned: true },
+        { id: 'settings', label: 'Settings', icon: ICONS.settings, menu, pinned: true },
       ];
     };
 
@@ -425,7 +470,7 @@ class UiDemo extends HTMLElement {
       const reactRoot = page.side('react').querySelector<HTMLElement>('[data-react]')!;
 
       setupFieldPage(id, page.side('vanilla'));
-      reactDemo = mountReactDemo(reactRoot, id, this.#theme ?? undefined);
+      reactDemo = mountReactDemo(reactRoot, id);
       cleanups.push(reactDemo.unmount);
     }
 

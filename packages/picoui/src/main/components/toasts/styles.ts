@@ -137,7 +137,6 @@ const containerStyles = css`
 
 .toasts-container [data-id] [slot="action"]::part(button):focus-visible {
   outline: 2px solid currentColor;
-  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -167,6 +166,10 @@ const themedStyles = (theme: ToastTheme): string =>
 @scope {
   :scope [data-id] [slot="action"]::part(button) {
     color: ${theme.infoAccentColor};
+  }
+
+  :scope [data-id] [slot="action"]::part(button):focus-visible {
+    outline-offset: ${theme.focusRingOffset};
   }
 
   :scope [data-id][type="success"] [slot="action"]::part(button) {

@@ -5,7 +5,6 @@ import type { LabelsPlacement } from '../shared/form-layout-channel.js';
 import { labelsOfParent, NO_LAYOUT, showLabels, syncLabels } from '../shared/form-layout-channel.js';
 import { createLocalizer, FALLBACK_LOCALE } from '../shared/texts.js';
 import { UiConfigLink } from '../shared/ui-config.js';
-import { askUiConfig } from '../shared/ui-context.js';
 import { constant } from '../shared/utils.js';
 import type { DatePicker, DatePickerSelectionMode } from './date-picker/index.js';
 import { createDatePicker } from './date-picker/index.js';
@@ -447,11 +446,6 @@ class DateFieldElement extends HTMLElement {
   disconnectedCallback(): void {
     showLabels(this.#internals, NO_LAYOUT);
     this.#link.disconnect();
-  }
-
-  /** Internal: asks the provider again. */
-  [askUiConfig](): void {
-    this.#link.ask();
   }
 
   get #i18n(): I18nAdapter | undefined {

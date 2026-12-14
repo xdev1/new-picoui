@@ -36,9 +36,9 @@ describe('createMenuTheme', () => {
     );
   });
 
-  it('gives a child menu its places in order: beside its item on either side, only then below and above it', () => {
+  it('gives a child menu its places in order: beside its item on either side, only then below and above it, at last cut to its room', () => {
     expect(css({})).toContain(
-      `&[data-child][data-placement='right-start'] { position-area: span-block-end inline-end; position-try-order: normal; position-try-fallbacks: flip-inline, --menu-popup-up, --menu-popup-up flip-inline, --menu-popup-below, --menu-popup-above; }`,
+      `&[data-child][data-placement='right-start'] { position-area: span-block-end inline-end; position-try-order: normal; position-try-fallbacks: flip-inline, --menu-popup-up, --menu-popup-up flip-inline, --menu-popup-below, --menu-popup-above, --menu-popup-squeeze; }`,
     );
     expect(css({})).toContain('@position-try --menu-popup-below { position-area: block-end span-inline-start;');
   });

@@ -191,7 +191,7 @@ file upload's own.
         - `textColor` (default: inherited from the page), `mutedTextColor` (the hints, the size, the status text).
         - `borderColor` (the frame, the preview dialog), `dividerColor` (the lines between the rows and below the
           list).
-        - `focusRingColor`, `focusRingWidth` (default `2px`), `focusRingOffset` (default `2px`; the close button of
+        - `focusRingColor`, `focusRingWidth` (default `2px`), `focusRingOffset` (default `1px`; the close button of
           the preview dialog keeps its ring inside, at minus the width). No radius: an outline follows the element's
           `border-radius`.
         - `dragOverBorderColor` and `dragOverBackgroundColor`: the whole frame (`root`, the drop target) while files

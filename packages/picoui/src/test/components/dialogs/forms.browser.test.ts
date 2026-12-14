@@ -140,6 +140,32 @@ describe('form dialogs', () => {
 });
 
 describe('iterated forms', () => {
+  it('reject() without a note keeps the dialog open and shows nothing', async () => {
+    const handle = controller().form({ content: fields('x') });
+    await openDialog();
+
+    let attempts = 0;
+    const loop = (async () => {
+      for await (const attempt of handle) {
+        attempts += 1;
+        if (attempts === 1) {
+          attempt.reject();
+        } else {
+          attempt.accept();
+        }
+      }
+    })();
+
+    await click('OK');
+    await vi.waitFor(() => expect(attempts).toBe(1));
+    expect(noteText()).toBe('');
+    expect(handle.pending).toBe(true);
+
+    await click('OK');
+    expect((await handle).canceled).toBe(false);
+    await loop;
+  });
+
   it('reject() keeps the dialog open with a note; accept() closes it', async () => {
     const handle = controller().form({ content: fields('taken') });
     await openDialog();

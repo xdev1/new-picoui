@@ -2,7 +2,7 @@
 
 `@local/picoui`: the repository's UI elements for any stack, one provider (`<ui-app-root>`: the theme, the
 texts) for all of them: form-associated custom elements (the text, textarea, email, password and number fields, the button, the menu button, the select, combo and autocomplete fields,
-the date field, the checkbox, the switch, the checkbox and radio groups), the tabs, the context menu, the form layout, the form section, the status view, the login, the nav tree, the top bar and the cockpit, in the design language's look, and their React wrappers (`/react`);
+the date field, the checkbox, the switch, the checkbox and radio groups), the tabs, the context menu, the form layout, the form section, the status view, the login, the nav tree, the top bar, the cockpit, the app frame and the page header, in the design language's look, and their React wrappers (`/react`);
 the data table, built from these elements (see "The data table"); the upload manager, built from the data table, the
 file upload, the dialogs and the toasts (see "The upload manager"); the dialogs and the toasts, with these elements as their buttons
 (see "The dialogs", "The toasts");
@@ -62,7 +62,7 @@ This package's own rules:
   `<ui-email-field>`, `<ui-password-field>`, `<ui-number-field>`,
   `<ui-select-field>`, `<ui-combo-field>`, `<ui-option>`, `<ui-autocomplete-field>`, `<ui-date-field>`, `<ui-checkbox>`, `<ui-switch>`,
   `<ui-checkbox-group>`, `<ui-radio-group>`, `<ui-button>`, `<ui-menu-button>`, `<ui-context-menu>`, `<ui-form-layout>`, `<ui-form-section>`, `<ui-tabs>`, `<ui-tab>`, `<ui-tab-panel>`,
-  `<ui-data-table>`, `<ui-upload-manager>`, `<ui-status-view>`, `<ui-login>`, `<ui-nav-tree>`, `<ui-top-bar>`, `<ui-cockpit>`, `<ui-app-root>`.
+  `<ui-data-table>`, `<ui-upload-manager>`, `<ui-status-view>`, `<ui-login>`, `<ui-nav-tree>`, `<ui-top-bar>`, `<ui-cockpit>`, `<ui-app-frame>`, `<ui-page-header>`, `<ui-app-root>`.
 - `@local/picoui/<element>` (`text-field`, …, `tabs` (the three tab elements), `select-field` and `combo-field` (each with `<ui-option>`), `ui-app-root`): only that one, and the provider (it configures
   every field); each imports its element's module, not the main entry, so a page loads only what it uses.
 - Each registers a subclass (the app may still register the class itself), and skips a tag that is taken (a second
@@ -72,7 +72,7 @@ This package's own rules:
 ## Theme
 
 - `UiTheme` (`api/theme.ts`): one theme for every field, CSS values (colors, radii, the popup's shadow, three text
-  sizes). `createUiTheme(theme?)` of the entry `@local/picoui/themes`: the default with the given keys on top.
+  sizes, `focusRingOffset`: from a control's edge to its focus ring, `1px`; a ring inside a control has none). `createUiTheme(theme?)` of the entry `@local/picoui/themes`: the default with the given keys on top.
 - The stylesheets' placeholders `var(--param-…)` are the theme's keys in kebab case (`--param-border-color`); an
   unknown one throws. One stylesheet per source and theme (`components/shared/stylesheet.ts`, `themedStyleSheet`), shared by the
   fields of that theme.
@@ -123,7 +123,10 @@ This package's own rules:
     (`iconOf`, `badgeOf`: shared with the top bar), `styles.ts` (with `BADGE_CSS`; see "The nav tree").
   - `top-bar/`: `top-bar-element.tsx`, `user.ts` (`initialsOf`, `userMenuOf`: shared with the cockpit), `styles.ts`
     (see "The top bar").
-  - `cockpit/`: `cockpit-element.tsx`, `styles.ts` (see "The cockpit").
+  - `cockpit/`: `cockpit-element.tsx`, `task-menu.ts` (`taskMenuOf`: a task's context menu), `styles.ts` (see
+    "The cockpit").
+  - `app-frame/`: `app-frame-element.tsx`, `styles.ts` (see "The app frame").
+  - `page-header/`: only the element (see "The page header").
   - `shared/`: the code of several components, never of one, and it never imports a component's folder; public or
     internal is decided by the entries' exports (`createMenu()` of `menu/` is public), not by the folder:
     - `utils.ts` (`constant`; `react/` and `themes/` use it too).
@@ -137,9 +140,13 @@ This package's own rules:
       `stream()`, which the tests' readers need).
     - `screen-styles.ts` (`SCREEN_CSS`, internal: a screen with a card, the brand, the footer and the hint; the status
       view's `screen` layout and the login).
+    - `logo.ts` (`DEFAULT_LOGO_CSS`, internal: the default logo, four squares, two of them lighter, as a mask in
+      the accent; `<span class="default-logo">` is the fallback of the slot `logo` in the top bar, the cockpit, the
+      login and the status view; the cockpit gives it to the slot it passes on to its top bar, whose own fallback
+      does not show behind an assigned slot).
     - `elements.ts` (`elementOf()`, `slotOf()`, `isFilled()`: building a static shadow DOM by hand).
     - `texts.ts` (the localizer), `stylesheet.ts` (`themedStyleSheet`), `ui-context.ts` (the context
-      protocol: `requestUiConfig`, the internal key; the React components use it too), `ui-config.ts`
+      protocol: `requestUiConfig`, the internal key), `ui-config.ts`
       (`UiConfigLink`: an element's adapter and theme, from the provider, and their changes).
     - `field-parts.ts`: what every field has (the label, the description, the message: `FieldParts`; the
       user-invalid rule: `UserInvalid`; the focus on the first invalid field of a submit: `takeFocus`; their CSS).
@@ -171,22 +178,31 @@ This package's own rules:
 - `src/main/themes/`: `index.ts` (the entry `@local/picoui/themes`), `default.ts` (`createUiTheme`, the internal
   `DEFAULT_THEME`).
 - `src/main/texts/en.ts`: the English texts (the master); the MF2 messages in `locales/en.json` and `de.json`.
-- `src/main/api/`: `nav-tree.ts` (`NavTreeItem`, `NavTreeFolder`, `NavTreeBadge`, `NavTreeBadgeTone`,
-  `NavTreeGroupDisplay`, `NavTreeDensity`, `NavTreeNavigateDetail`), `top-bar.ts` (`TopBarAction`, `TopBarUser`), `cockpit.ts` (`CockpitNav`, `CockpitCloseDetail`), `menu.ts` (`Menu`, `MenuConfig`, `MenuSettings`, `MenuState`, `MenuHandle`, `MenuPlacement`,
+- `src/main/api/`: `nav-tree.ts` (`NavTreeItem`, `NavTreeFolder`, `NavTreeGroup`, `NavTreeBadge`, `NavTreeBadgeTone`,
+  `NavTreeGroupDisplay`, `NavTreeDensity`, `NavTreeNavigateDetail`), `app-frame.ts` (`AppFrameLink`, `AppFrameFolder`,
+  `AppFrameModule`, `AppFrameCrumb`, `AppFrameStep`, `AppFrameNavigateDetail`), `top-bar.ts` (`TopBarAction`, `TopBarUser`), `cockpit.ts` (`CockpitNav`, `CockpitCloseDetail`), `menu.ts` (`Menu`, `MenuConfig`, `MenuSettings`, `MenuState`, `MenuHandle`, `MenuPlacement`,
   `MenuEntry`, `MenuItem`, `MenuSection`, `SubmenuItem`), `base.ts` (`ButtonType`, `ButtonVariant`, `ButtonSize`,
   `FieldOption`, `FieldOptionLoader`, `FormLayoutLabels`, `OptionsOrientation`, `RadioGroupAppearance`, `SelectFieldVariant`, `TabsOrientation`, `TabsAlign`),
   `i18n.ts` (a verbatim copy of `frontend/i18n.md`'s types), `texts.ts`, `theme.ts` (`UiTheme`).
 - `src/main/react/`: the React add-on, in one piece (removable as a whole): `ui-app-root.tsx` (`AppRoot`),
   `text-field.tsx` (the four fields of text), `number-field.tsx`, `button.tsx`, `choice-fields.tsx`, `date-field.tsx`,
   `check-fields.tsx`, `menu-button.tsx`, `context-menu.tsx`, `form-layout.tsx`, `form-section.tsx`, `tabs.tsx`,
+  `app-frame.tsx`, `page-header.tsx`,
   `data-table.tsx` (`DataTable`, `useDataTableController`), `data-table-options.ts` (the hook's options as the
   element's controller takes them), `bind.ts` (`withBinding`: a binding's props beneath the given ones),
-  `assign-ref.ts`, `api/` (its API types, a file per topic: `elements.ts`, `data-table.ts`).
+  `use-ui-element.ts` (`useUiElement`: what every component of an element does), `assign-ref.ts`,
+  `overlays.ts` (`useDialogs`, `useToasts`: the controllers with React content), `content-portals.ts` (the React
+  content of their places), `api/` (its API types, a file per topic: `elements.ts`, `data-table.ts`).
 
 ## The provider (decided)
 
 - The only way to give the fields an adapter and a theme: no class config, no page-wide default. Without a provider,
-  English texts and the default theme; an overlay outside the page's provider (appended to `body`) has one of its own.
+  English texts and the default theme.
+- An element outside every provider asks the page's provider (the first in the document that is in no other and is
+  shown; the dialogs' and toasts' default place): content in a portal of the app's framework (appended to `body`)
+  has the app's look and language. So an app with one provider is one look, wherever its elements are; with nested
+  providers, such an element has the page's, not the nearest one's in the framework's tree. A provider outside
+  every other is a root: it takes nothing from the page's.
 - `AppRootElement` (registered by the app; `display: contents`, its content in a slot): `i18n: I18nAdapter |
   null` and `theme: UiTheme | null`, properties only. `null` (the default): the outer provider's, else none. The theme is compared by its values (a new object with the
   same values changes nothing), the adapter by its identity (a language switch is its `onChange`).
@@ -353,7 +369,7 @@ This package's own rules:
 - Disabled: no click (also not one on its content), an open menu closes. Disconnected: the menu closes.
 - `chevronless` (an attribute): no chevron, for an icon-only menu button (⋯), which the host's `aria-label` names (it
   goes to the inner button).
-- Parts: `button`; `menu` (every popup of its menu) and `submenu` (a child's popup, also a `menu`; the popup menu
+- Parts: `button`; `chevron` (a host hides it, e.g. for an icon-only button in a narrow layout); `menu` (every popup of its menu) and `submenu` (a child's popup, also a `menu`; the popup menu
   sets both, so the context menu has them too): a host gives the popups a look of its own, e.g. the top bar's.
 
 ## The context menu (decided)
@@ -436,8 +452,8 @@ This package's own rules:
   there is nothing (else) to show, inline in a page (an empty list, no results, a panel without access) or as a
   screen of its own (not found, no access, an expired session, maintenance, an error). One element for both: the
   layout only decides the frame.
-- Every part only when given: the brand (`headline`, `subheadline`, the slot `logo`; only with `headline`, no logo
-  of the package's own), the icon (the kind's or the slot `icon`'s; its ground only with one), the heading and the
+- Every part only when given: the brand (`headline`, `subheadline`, the slot `logo`, else the default logo; only with
+  `headline`), the icon (the kind's or the slot `icon`'s; its ground only with one), the heading and the
   message (the kind's or the app's: `heading`, `message`), the app's extras (the default slot), the button
   (`actionLabel`, `action-label`), the footer (the slot `footer`, below a line), the hint (the slot `hint`). Without
   a kind and texts: nothing.
@@ -464,8 +480,7 @@ This package's own rules:
   logins differ too much for built-in fields (SSO only, a tenant, a second factor).
 - The app's form uses this package's fields (`autocomplete="username"`, `"current-password"`): inputs in open shadow
   roots, which password managers are expected to handle; no light DOM workaround for them.
-- Attributes: `headline`, `subheadline` (the brand, only with `headline`; the slot `logo`, no logo of the package's
-  own), `heading` (the view's), `submit-label`, `submitting`, `error`.
+- Attributes: `headline`, `subheadline` (the brand, only with `headline`; the slot `logo`, else the default logo), `heading` (the view's), `submit-label`, `submitting`, `error`.
 - The submit button (`submitLabel`; none when empty): this package's primary button (`internal-login-button-<n>`, the
   part `submit`), as wide as the card. It calls `requestSubmit()` on the app's form (the first `<form>` in the default
   slot, slotted or inside a slotted element); the form has no submit button of its own. Enter submits too: this
@@ -487,7 +502,7 @@ This package's own rules:
 
 - `NavTreeElement` (`<ui-nav-tree>`), after `@local/cockpit`'s nav tree (that package stays as it is): the navigation
   tree of a sidebar: the groups as headings, the folders (collapsible, with an icon and a count, their items along a
-  guide line), the items as links. No landmark of its own: the app wraps it in a `<nav>`. No resizing, no rail, no
+  guide line), the items as buttons. No landmark of its own: the app wraps it in a `<nav>`. No resizing, no rail, no
   search.
 - Rendered with `shared/vdom/` (JSX, like the data table) into its shadow root.
 - `items` (`NavTreeItem`: `id`, `label`, `href`, `icon?`, `description?` the tooltip, `group?`, `folder?`, `menu?`,
@@ -496,9 +511,12 @@ This package's own rules:
   `collapsible-groups`, `group-display`, `density`. Invalid attributes are the default, invalid properties throw.
 - The order: the groups and the folders by their first item; the items without a group first (a line in place of
   their heading), a group's items without a folder before its folders (`groups.ts`).
-- A plain click on an item fires the cancelable `navigate` (`NavTreeNavigateDetail`: `id`, `href`; bubbling,
-  composed): a router cancels it and navigates itself, else the browser follows the link. Middle and modified clicks
-  stay the browser's. The tree never changes the URL or `active` itself.
+- A click on an item fires the cancelable `navigate` (`NavTreeNavigateDetail`: `id`, `href`; bubbling, composed): a
+  router cancels it and navigates itself, else the item is opened by script (`location.assign()`). The tree never
+  changes `active` itself.
+- Nothing that navigates is a link (`<a href>`), in the nav tree, the top bar and the cockpit alike (the items, the
+  cards, the tasks, the brand): they are buttons, so the browser shows no URL in its status line (at the window's
+  bottom, over a taskbar). So no "open in a new tab" and no "copy link" from the navigation.
 - An icon is a CSS image drawn as a mask in its row's text color (the active item's: the accent), like the menus' and the data table's (not SVG markup).
 - `collapsible-groups`: the group headings are toggles with a count ("Other", `navTreeOther`, for the items without
   a group). Open by default: the active item's group, the one without a name, and all while there are at most 30
@@ -518,7 +536,7 @@ This package's own rules:
 - A badge (`NavTreeBadge`: `text`, `tone`, `label`) at the end of a row: `neutral` muted text, the other tones a
   pill (`info` the accent, `danger` the danger color; `warning` and `success` fixed, the design language's status
   colors), without text a dot; a `label` is read in place of the visible badge.
-- Keys: Up and Down (Home, End) move between the links and toggles shown (not the menu buttons); at an end the key
+- Keys: Up and Down (Home, End) move between the items and toggles shown (not the menu buttons); at an end the key
   is left to the host. Right and Left as in a tree (the other way round right-to-left): on a closed toggle Right
   opens, Left goes to the parent's toggle; on an open one Right goes to its first item, Left closes; on an item Left
   goes to its folder's or group's toggle.
@@ -541,9 +559,10 @@ This package's own rules:
   with `shared/vdom/` (JSX) into its shadow root.
 - The navigation is the nav tree's data (`items`, `folders`, `active`; `NavTreeItem`), so an app shows the same
   navigation as a tree or as a bar:
-  - An item without a group: an entry of the line, a link (icon, label, badge; its `description` the tooltip).
-  - A group: an entry (its name, a chevron) that opens a two-pane menu.
-  - A folder of the items without a group: an entry with a menu of one pane.
+  - An item without a group: an entry of the line, a button (icon, label, badge; its `description` the tooltip).
+  - A group: an entry (its icon, its name, a chevron) that opens a two-pane menu. The icon from `groups`
+    (`NavTreeGroup`: `name`, `icon?`; found by its name), in the accent like the items'; without one, none.
+  - A folder of the items without a group: an entry with a menu of one pane, with the folder's icon (`folders`).
   - The active item's entry (`aria-current="page"`) and the entry of the group that has it (`aria-current="true"`):
     bright, bold, underlined in the accent.
   - An item's `menu` and a folder's `menu` are the nav tree's only.
@@ -553,7 +572,7 @@ This package's own rules:
   one pane: only the right side, with the folder's name as its heading (not when it is the entry's own name).
   - Shown when it opens: the active item's folder, else the first. A mouse over a folder shows it after 120 ms (on
     its way to the right pane it does not switch); a click or the focus at once.
-  - The disclosure pattern of site navigation (WAI), its own code (not `createMenu()`: links in a tablist and its
+  - The disclosure pattern of site navigation (WAI), its own code (not `createMenu()`: buttons in a tablist and its
     tabpanel are no menu items): the entries are buttons with `aria-expanded`. A click opens and closes; while one is
     open, a mouse over another entry switches to it; no opening on hover alone. Closed by choosing an item, Escape
     (the focus back on the entry), a pointer down outside the menu and the entries, and the focus leaving the bar.
@@ -563,13 +582,13 @@ This package's own rules:
 - "More" (`topBarMore`): the entries that do not fit. The list wraps into a second row that is cut off; the wrapped
   entries are counted after each render and on a resize (a `ResizeObserver`), not shown and inert, and listed in this
   package's menu button at the end of the line (a group's items under its name).
-- A plain click on an item fires the cancelable `navigate` (`NavTreeNavigateDetail`), like the nav tree's; an item of
-  "More" that nobody canceled is opened by script (`location.assign()`).
+- A click on an item (also one of "More") fires the cancelable `navigate` (`NavTreeNavigateDetail`), like the nav
+  tree's; one that nobody canceled is opened by script (`location.assign()`).
 - Keys: Left and Right (Home, End) between the entries that fit and "More"; Down on a group opens its menu and goes
   into it; in the menu Up and Down (Home, End) in a pane, Right into the items, Left back to the folder.
-- The brand (only with `headline`): the slot `logo` (in the accent), the headline and the `subheadline` beside it on
-  one baseline (cut first), then a thin divider. With `startHref` (`start-href`; `''`: none) it is a link, whose
-  plain click fires `navigate` with the id `''`.
+- The brand (only with `headline`): the logo (in the accent; the slot `logo`, else the default logo), the headline and the `subheadline` beside it on
+  one baseline (cut first), then a thin divider. With `startHref` (`start-href`; `''`: none) it is a button, whose
+  click fires `navigate` with the id `''`; one that nobody canceled is opened by script.
 - The end of the line: the slot `end` (the app's own), then `actions` (`TopBarAction`: an icon button of this
   package with a tooltip; with `menu` a menu button, else `onSelect`), then `user` (`TopBarUser`: the picture, else
   the name's initials; `null`: none) with `userMenu` (a menu button; the name and the `detail` are the heading of its
@@ -586,15 +605,15 @@ This package's own rules:
 - Texts: `topBarNavigation` (the navigation's name), `topBarMore`, `topBarGeneral`, `topBarAccount` (`{ name }`).
 - Tests: `src/test/components/top-bar/` (`top-bar.test.ts`; `top-bar.browser.test.ts`: "More" and the popover need
   layout). Demo: the page "Top bar" (`src/demo/top-bar/top-bar-demo.ts`, `TopBarDemo`: a made-up router, the bar's
-  width switchable, switches for the brand, the actions, the user and the slot `end`).
+  width switchable, switches for the brand, an own logo, the actions, the user and the slot `end`).
 
 ## The cockpit (decided)
 
 - `CockpitElement` (`<ui-cockpit>`), after `@local/cockpit` (that package stays as it is), with fewer features: the
   frame of an app: its navigation, the app's content (the default slot) and a start page. Rendered with
   `shared/vdom/` (JSX) into its shadow root.
-- One set of data for all its parts: `items`, `folders`, `active` (the nav tree's), `headline`, `subheadline`,
-  `actions`, `user`, `userMenu` (the top bar's); the slots `logo` and `end`.
+- One set of data for all its parts: `items`, `folders`, `active` (the nav tree's), `groups`, `headline`,
+  `subheadline`, `actions`, `user`, `userMenu` (the top bar's); the slots `logo` and `end`.
 - `nav` (`CockpitNav`; an invalid attribute is `top`, an invalid property throws):
   - `top` (the default): this package's top bar (`internal-cockpit-top-bar-<n>`) over the content, the app's slots
     passed on to it (a `<slot>` in each of its slots).
@@ -602,14 +621,20 @@ This package's own rules:
     (the headline above the subheadline), this package's nav tree (`internal-cockpit-nav-tree-<n>`; it scrolls), the
     slot `end`, and a foot with the user (the avatar, the name, the `detail`; with `userMenu` a menu button that opens
     upwards) and the actions.
-  - Narrower than 720px (its own width, a `ResizeObserver`), whatever `nav`: a dark head line (a ☰ button, the
-    headline) over the content, and the sidebar as a drawer: a modal `<dialog>` at the start edge that slides in
+  - Narrower than 720px (its own width, a `ResizeObserver`), whatever `nav`: a dark head line (a ☰ button in the
+    accent, the headline) over the content, and the sidebar as a drawer: a modal `<dialog>` at the start edge that slides in
     (none with reduced motion), with a close button in its brand line. Closed by a choice (`navigate`), the close
     button, Escape and a click on the backdrop.
+    - What the app pins (`pinned: true`) is at the head line's end, at hand without the drawer: a group
+      (`NavTreeGroup`: a button with its icon in the accent, else its name's initials, and this package's menu of its
+      items, those without a folder first, then a section per folder; the group stays in the drawer's tree), an
+      action (`TopBarAction`) and the user (`TopBarUser`: only the avatar, with `userMenu` a menu button). A pinned
+      action and the pinned user are not in the drawer's foot then. Outside the narrow layout `pinned` does
+      nothing.
 - It fills its container (`height: 100%`; the app gives the height, `100dvh` for the window); only the content
   scrolls (`overscroll-behavior: none`), on the theme's `backgroundColor`.
 - The start page (`startPage`, `start-page`): while `active` is `''`, in place of the app's content (the slot stays,
-  hidden): the headline as its title with the subheadline, a filter, and the items as cards (a link each: the icon on
+  hidden): the headline as its title with the subheadline, a filter, and the items as cards (a button each: the icon on
   a light ground of the accent, else the label's initials in a frame; the label; the description of at most two
   lines), in the nav tree's order: the items without a group first (no heading), then a group's items without a
   folder (the group's name), then each folder (its name and icon). At most `67.5rem` wide, cards of at least `15rem`.
@@ -617,21 +642,28 @@ This package's own rules:
     assistive tech): every word must be in the label, the description, the group or the folder; sections without a
     match go, "Nothing matches your search." (`cockpitNoMatches`) when none is left. Enter opens the first card,
     Escape clears it, Down goes to the first card. It is emptied when an item becomes active.
-  - With a start page the brand (the top bar's, the sidebar's, the head line's) is a link to it (`startHref`,
-    `start-href`, `#` by default): a plain click fires `navigate` with the id `''`.
+  - With a start page the brand (the top bar's, the sidebar's, the head line's) is a button that leads to it
+    (`startHref`, `start-href`, `#` by default): a click fires `navigate` with the id `''`.
   - Built in, not an element of its own: the app writes nothing for it and gives its data once.
-- The cockpit never changes the URL or `active` itself, and loads nothing: a plain click on an item, a card or the
-  brand fires the cancelable `navigate` (`NavTreeNavigateDetail`), the app's router sets `active` and the content.
+- The cockpit never changes `active` itself, and loads nothing: a click on an item, a card, a task or the brand
+  fires the cancelable `navigate` (`NavTreeNavigateDetail`), the app's router sets `active` and the content; one
+  that nobody canceled is opened by script (`location.assign()`). All of them are buttons (see "The nav tree").
 - The taskbar: with open items (`open`: their ids, in the taskbar's order; a property, `[]` by default; an id of no
   item is not shown), a bar below the content (`2.75rem`, on `hoverBackgroundColor`, a line on top), in both `nav`s,
   not in the narrow layout.
   - The open items are the app's, like `active`: it adds an item it opened and removes one on `close`
     (`CockpitCloseDetail`: `id`; bubbling, composed, not cancelable). The cockpit opens and closes nothing itself.
-  - A task: a link (the item's icon in the accent, else its label's initials in a frame; the label, cut with an
-    ellipsis, in full as its tooltip) whose plain click fires `navigate`, and a close button (×, "Close {label}":
+  - A task: a button (the item's icon in the accent, else its label's initials in a frame; the label, cut with an
+    ellipsis, in full as its tooltip) whose click fires `navigate`, and a close button (×, "Close {label}":
     on the active task, under the pointer and with the focus in the task; always without hover). At most `12.5rem`
     wide, at least `6rem`: then the bar scrolls sideways (`overscroll-behavior-x: none`), the active task kept in
     view.
+  - A task's context menu (this package's context menu element around it, `internal-cockpit-context-menu-<n>`: the
+    right click, the ContextMenu key and Shift+F10 on a task; `task-menu.ts`: `taskMenuOf`): Close, Close others,
+    Close to the right, Close all, each with an icon (Close: Tabler's ×; the others the package's own, in the line
+    icons' style: a task as a small upright tab, an × for what goes). An entry that would close nothing more than
+    "Close" is left out. Each closed task is a `close`, in the taskbar's order with the active one last: the app
+    shows another item only once. No ⋯ button (the tasks are narrow).
   - The active task like a tab hanging from the content: the content's ground, a line in the accent on top,
     `aria-current="page"`.
   - A toolbar (`role="toolbar"`, "Open pages") with one tab stop (the active task, else the first): Left and Right
@@ -641,11 +673,79 @@ This package's own rules:
   - `nav="side"`: the open items are the nav tree's `marked` (a dot after their labels).
 - Not in it: a search panel, an app switcher, a rail, a bottom bar, loading of apps, settings menus.
 - Texts: `cockpitNavigation`, `cockpitOpenNavigation`, `cockpitCloseNavigation`, `cockpitFilter`, `cockpitNoMatches`,
-  `cockpitOpenItems`, `cockpitClose` (`{ label }`).
+  `cockpitOpenItems`, `cockpitClose` (`{ label }`), `cockpitTaskClose`, `cockpitTaskCloseOthers`,
+  `cockpitTaskCloseRight`, `cockpitTaskCloseAll`.
 - Tests: `src/test/components/cockpit/` (`cockpit.test.ts`; `cockpit.browser.test.ts`: the narrow layout and the
   drawer need layout). Demo: the page "Cockpit" (`src/demo/cockpit/cockpit-demo.ts`, `CockpitDemo`: a made-up router;
   `nav`, the width, the start page and the slot `end` switchable; its data shared with the top bar's demo,
   `src/demo/top-bar/data.ts`).
+
+## The app frame (decided)
+
+- `AppFrameElement` (`<ui-app-frame>`), after the app frame of `@local/cockpit` (that package stays as it is), with
+  fewer features: the frame of one app (a micro-app in a page, or in a cockpit's content): its header, and the app's
+  content (the default slot) below it. Rendered with `shared/vdom/` (JSX) into its shadow root.
+- The header's line: the app's icon (the slot `icon`, on a tile in the accent; no tile without one), its title
+  (`heading`, an `h1`), its modules as tabs, the slot `end`, Back and Forward. Below it the breadcrumb. A light
+  surface (the theme's `backgroundColor`, a line below the line); not selectable. Sticky: in a frame as high as its
+  content the header stays on top.
+- The modules (`modules`: `AppFrameModule`, a link `AppFrameLink`: `id`, `label`, `href`, `icon?`, or a folder
+  `AppFrameFolder`: `id`, `label`, `icon?`, `children`, links only: two levels at most), `active` the current one's
+  id (also a folder's link): a button each (`aria-current="page"`: in the accent, a line on the header's line); a
+  folder this package's menu button (`internal-app-frame-menu-button-<n>`) of its links as radio items, current
+  while it holds the active one. An icon is a CSS image drawn as a mask, like the nav tree's.
+- The title's switcher (`switcher`: `AppFrameLink`s, `activeSwitcherItem`, the attribute `active-switcher-item`):
+  with entries the title is a menu button of the apps as radio items, this one checked; without, text.
+- The breadcrumb: "Home" (`appFrameHome`; it leads to `homeHref`, `home-href`, `/` by default), then `crumbs`
+  (`AppFrameCrumb`: `label`, `href?`); the last one is the current page (text, `aria-current="page"`; on the app's
+  start page, without crumbs, "Home" is). The slot `crumb-<index>` replaces a crumb's label (a framework's content:
+  a name that is loaded).
+- Back and Forward (`back`, `forward`: `AppFrameStep | null`, `{ page? }`; `null`: not possible, the button
+  disabled; both `null`, the default: no buttons): this package's button (`internal-app-frame-button-<n>`), named
+  "Back" or "Back to {page}" (also its tooltip).
+- It never changes the URL itself. A click on a module, a crumb, "Home" or an entry of the switcher fires the
+  cancelable `navigate` (`AppFrameNavigateDetail`: `href`; bubbling, composed): a router cancels it and navigates
+  itself, else the page is opened by script (`location.assign()`). Back and Forward fire the cancelable `back` and
+  `forward`; not canceled, a step in the browser's history. All of them are buttons (see "The nav tree").
+- By the header's own width (container queries, `app-frame-header`; no script): below `56rem` the tabs are one menu
+  button (the current module's label, else "Modules"; a folder's links under its label); below `40rem` no Back and
+  Forward; below `37.5rem` (a phone) one row: below the app's start page (`data-crumbs`) the crumb before the
+  current one ("‹ Boards", at most 40% of the row; "Home" below a module's start) and the current page in place of
+  the icon and the title, the modules' menu as an icon, no breadcrumb line; on the start page the icon and the
+  title. The breadcrumb's own crumbs are shown in the row (the header's line `display: contents`), so a crumb's slot
+  is used once.
+- The content: `1rem` below the header, filling the rest of the frame (`height: 100%`: the app gives the height);
+  each slotted child grows and scrolls itself.
+- Not in it: the modules as a tree beside the content with a rail (`nav="tree"`), a link to a cockpit around it, a
+  description in the switcher's entries, the names of the pages of Back and Forward as slots.
+- Texts: `appFrameModules`, `appFrameBreadcrumb`, `appFrameHome`, `appFrameBack`, `appFrameForward`,
+  `appFrameBackTo` (`{ page }`), `appFrameForwardTo` (`{ page }`).
+- React: `AppFrame` (`heading`, `modules`, `active`, `homeHref`, `switcher`, `activeSwitcherItem`, `back`,
+  `forward`, `children`, `ref`; `icon` and `end`: a `ReactNode` in a `<span slot>`; `crumbs`: the React entry's
+  `AppFrameCrumb`, its `label` a `ReactNode`: a text is the element's, anything else in the crumb's slot).
+  `onNavigate(href)`, `onBack()`, `onForward()`: the app's router; with one, the element's event is canceled. On
+  the server only its children.
+- Tests: `src/test/components/app-frame/` (`app-frame.test.ts`; `app-frame.browser.test.ts`: the header by its
+  width), `src/test/react/app-frame.test.tsx`. Demo: the page "App frame" (`src/demo/app-frame/app-frame-demo.ts`,
+  `AppFrameDemo`: a made-up router with a history; the width, the icon, the switcher, Back and Forward and the slot
+  `end` switchable; its React side `src/demo/react/app-frame-react-demo.tsx`; both share `data.ts`).
+
+## The page header (decided)
+
+- `PageHeaderElement` (`<ui-page-header>`), after `@local/app-kit`'s `PageHeader`: the header of a page: its title
+  (`heading`, an `h2`, the part `heading`) with its badges after it (the slot `badges`, e.g. a status), its subtitle
+  below, muted (`subheading`, the part `subheading`), and its actions at the end of the line (the slot `actions`,
+  e.g. buttons). Each part only when given. A static shadow DOM, a block (the part `header`).
+- `heading` and `subheading` are texts (attributes, reflected); what is more than a text is the app's, in the slots.
+- In a narrow header the actions wrap below the title (a flex row that wraps: no script, no query). Not selectable,
+  like the toolbars. The look from the package's theme, no keys of its own; no texts.
+- A page of a record (the header, tabs, the record's fields, "Edit" and "Delete") is a composition of the app's,
+  not an element here.
+- React: `PageHeader` (`heading`, `subheading`, `badges` and `actions`: a `ReactNode` in a `<span slot>` each,
+  `ref`); on the server nothing.
+- Tests: `src/test/components/page-header/page-header.test.ts`, `src/test/react/page-header.test.tsx`. Demo: the
+  page "Page header" (`src/demo/page-header/page-header-demo.ts`, `PageHeaderDemo`; its React side
+  `src/demo/react/page-header-react-demo.tsx`).
 
 ## The choice fields (decided)
 
@@ -723,7 +823,7 @@ headless (the client renders the popup from the state). Internal: the choice fie
     a stylesheet per theme (its `var(--param-…)` replaced, no custom properties), adopted into the popup's
     document or shadow root, scoped to `.combo-popup[data-theme='n']` (the container gets the class and the theme's
     number, so popups with different themes share a document). The container has the look: border, background,
-    shadow, `padding: 3px`, `margin-block: 4px`, its own `maxHeight` (within the room beside the anchor), scrolling
+    shadow, `padding: 3px`, `margin-block: 4px`, its own `maxHeight`, scrolling
     (`overscroll-behavior: none`). BEM inside: `combo-popup__listbox`, `__group`, `__group-label`, `__option`,
     `__selection-mark`, `__option-content`, `__status`.
   - An option's look: `optionActive…` (highlighted), `optionSelected…` (picked: background, text color, font
@@ -756,9 +856,9 @@ headless (the client renders the popup from the state). Internal: the choice fie
 - The popup: the container becomes a `popover="manual"` in the top layer (never clipped, also inside a dialog),
   marked `data-combo-popup`, placed by CSS anchor positioning: the anchor gets an inline `anchor-name`, the popup
   `position-anchor` (a name per combo, only known at run time; inline, in the anchor's tree, since the names are
-  tree-scoped). The combo's only CSS (`:where()`, so the client overrides any of it): below the anchor, above it where
-  there is more room (`position-try-order: most-height`), at least as wide, `max-height: 100%` of its room,
-  `margin: 0`, `inset: auto`; hidden when the anchor scrolls out of view. The look (border, background, padding,
+  tree-scoped). The combo's only CSS (`:where()`, so the client overrides any of it): below the anchor, above it when
+  it does not fit there, at least as wide, cut to its room only when it fits on no side (the menu's rule, see "The
+  menu"; `--combo-popup-fit`, `--combo-popup-squeeze`), `margin: 0`, `inset: auto`; hidden when the anchor scrolls out of view. The look (border, background, padding,
   scrolling, its own `max-height`, `margin-block`) is `comboPopup()`'s, or a headless client's.
 - Items: any type `T`. An array (filtered by `filter`, at once; default: the label contains the text, any case) or a
   source `(query, { signal }) => T[] | Promise<T[]>`, which filters itself: called with `''` on opening (the old
@@ -847,15 +947,21 @@ itself. Or, headless, the client renders items of any type from the menu's state
 - The popup: a `popover="manual"` in the top layer, marked `data-menu-popup`, placed by CSS anchor positioning (the
   anchor gets an inline `anchor-name`, added to a list it may have, e.g. a tooltip's; the popup `position-anchor`).
   `data-placement` (`MenuPlacement`): `bottom-start` (the default), `bottom-end`, `top-start`, `top-end`, `right-start`,
-  `right-end`; the CSS (`:where()`, so the client overrides any of it) flips it where there is no room, `max-height:
-  100%` of its room, `margin: 0`, `inset: auto`; hidden when the anchor scrolls out of view. The look is the popup
-  menu's, or a headless client's (also its gap, `margin`, and a bottom sheet).
+  `right-end`; the CSS (`:where()`, so the client overrides any of it) flips it where there is no room, `margin: 0`,
+  `inset: auto`; hidden when the anchor scrolls out of view. The look is the popup menu's, or a headless client's
+  (also its gap, `margin`, its own `max-height`, its scrolling, and a bottom sheet).
+  - The first place that holds the whole popup, in the tries' order (`position-try-order: normal`): the placement,
+    then its flips. Only when none does, the popup is cut to its room (`max-height: stretch`, which counts its
+    margin; it scrolls): on the first side with room for a few items (`--menu-popup-fit`: at least `10em`), else on
+    the placement's side whatever its room (`--menu-popup-squeeze`).
+  - No `max-height: 100%` on the popup itself, and not by the most room (`most-height`): a browser then lays the
+    popup out in a room of a few pixels too, and keeps the width of the scrollbar it has there.
 - A child menu of the popup menu (a submenu, an item menu; `data-child` on its popup) opens beside its item, like a
   desktop's menus: on its right, its first item level with the item, else on its left (a menu at the window's end
   edge); else upwards, its last item level with it, on the right, else on the left; only without room on both sides
   below the item, else above it, its end at the item's end, over the parent's items (`--menu-popup-up`, `-below`,
-  `-above`: global `@position-try` names, the same for every theme). In this order (`position-try-order: normal`),
-  not by the most room. So it works in a narrow window too. A headless client keeps the core's flips (`:where()`)
+  `-above`: global `@position-try` names, the same for every theme); with room nowhere, beside its item and cut to
+  its room (`--menu-popup-squeeze`). So it works in a narrow window too. A headless client keeps the core's flips (`:where()`)
   or writes its own.
 - A popup at another element's edge (a flyout touching the sidebar's right edge, a dropdown whose top is the bottom
   of a toolbar): no setting, the client's CSS. The placement rules are `:where()`, so the client names its element
@@ -907,7 +1013,7 @@ itself. Or, headless, the client renders items of any type from the menu's state
     the popups' document or shadow root, scoped to `.menu-popup[data-theme='n']` (each popup gets the class and the
     theme's number, so menus with different themes share a document). The popup: border, background, shadow, `margin:
     4px` (a submenu, `right-…`: `-4px 2px`, its first item level with its parent's), `padding: 3px`, `minWidth`,
-    its own `maxHeight` (within its room), scrolling (`overscroll-behavior: none`). The highlighted item shows a ring
+    its own `maxHeight`, scrolling (`overscroll-behavior: none`). The highlighted item shows a ring
     while the popup has the focus from the keyboard (`:focus-visible`, `itemFocusRingColor`). The danger color is the
     login's error color, the design language has none.
   - The marks of checkbox and radio items (`checkboxMark…`, `radioMark…`; `…Unchecked…` for an unchecked item, e.g. an
@@ -1005,20 +1111,31 @@ itself. Or, headless, the client renders items of any type from the menu's state
   a prop too (the element's).
 
 - The components are plain exports (`TextField`, `TextareaField`, `EmailField`, `PasswordField`, `NumberField`, `SelectField`, `ComboField`, `AutocompleteField`,
-  `DateField`, `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`, `Button`, `MenuButton`, `ContextMenu`, `FormLayout`, `FormSection`, `Tabs`, `Tab`, `TabPanel`), no
+  `DateField`, `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`, `Button`, `MenuButton`, `ContextMenu`, `FormLayout`, `FormSection`, `Tabs`, `Tab`, `TabPanel`, `AppFrame`, `PageHeader`), no
   factories. `<AppRoot i18n theme>`
   renders an internal provider element (`internal-app-root-<n>`) with them as its properties (React sets them
-  before the element is connected, so the fields get them at once), and sets a React context with them; a change
-  applies in place, nothing remounts. A prop left out is the outer provider's; without any provider, English and the
-  default theme. The theme is kept while its values stay the same. On the server it renders only its children.
-- Across a portal (the field elsewhere in the DOM, below the provider in React): each component answers its own
-  element's request from the React context, and asks it again once mounted and after every change (an internal
-  method, `[askUiConfig]()`, which no entry exports): the first request, on connect, came before React's effects.
-  Outside a portal it gets the same objects, so nothing changes; in a portal the field switches once, before the
-  first paint. Without React's provider the component does not answer: a provider element above its React root
-  counts.
+  before the element is connected, so the fields get them at once); a change
+  applies in place, nothing remounts. A prop left out is the outer provider's (an `AppRoot`'s, or a provider
+  element's around the React root); without any provider, English and the default theme. The theme is kept while its values stay the same. On the server it renders only its children.
+- No React context for the adapter and the theme: the components' elements ask the provider element, like every
+  element. A field in a portal outside it (`createPortal` to `body`) asks the page's provider (see "The provider").
 - Each component registers one subclass of its element on its first render on the client, under the first free tag
   of `internal-text-field-<n>`. On the server it renders nothing.
+- Every component of an element (not `AppRoot`, not `DataTable`) is written on one hook, `useUiElement(tagOf, props,
+  options)` (internal), so it shows only what is its own:
+  - The hook: the element under its tag, the provider's config, the app's `ref`, `id`, `className`, `style`, `lang`,
+    and the server's output (`server`; nothing by default).
+  - `properties`: a table of the props that become properties, each with its value for "not set", set in the table's
+    order, only where changed.
+  - `sync(element)`: what the table cannot say, after its properties: a value only when given (controlled), one
+    property before another (the options before the values).
+  - `events`: the element's events by name; the listener of the last render is called, with the element and the
+    event.
+  - `hostProps`: props React sets itself (`onClick`, a tab's `value`).
+  - The component's own stays in it: `bind` before the hook, a slot's wrapper (`start`, `actions`) in what it
+    renders.
+  - No generic wrapper function (props to properties by an `in` test, like `@lit/react`'s `createComponent`): the
+    components' API is React's (`onChange(value)`, `value` and `defaultValue`, `bind`), not the elements'.
 - `SelectField` also `variant`. `SelectField`, `ComboField`, `AutocompleteField`: the common props (`name`, `label`, `description`, `placeholder`,
   `required`, `disabled`, `multiple`, `maxChips`), `values` (or `value`) set when given and different, the kind's own first
   (`options`; `load`, `minQueryLength`, `selectedOptions`), so the values find their labels; `onChange(values)` on
@@ -1031,6 +1148,62 @@ itself. Or, headless, the client renders items of any type from the menu's state
   `CheckboxGroup`: `options`, `orientation`, `values` (when given); `onChange(values)`. `RadioGroup`: `options`,
   `orientation`, `appearance`, `value` (when given); `onChange(value)`. `onBlur()`, `ref`.
 - `DataTable` and `useDataTableController()`: see "The data table", "React".
+- The dialogs and the toasts: `useDialogs()` and `useToasts()`, the controllers of the app's `AppRoot` (the
+  outermost one; an `AppRoot` inside it uses the same). No providers of their own, and no controller for the app to
+  make: outside an `AppRoot` the hooks throw.
+  ```tsx
+  const dialogs = useDialogs();
+  const answer = await dialogs.confirm({
+    critical: true,
+    content: (
+      <>
+        Delete <b>{board.name}</b>?
+      </>
+    ),
+  });
+  ```
+  - The elements' controllers (`createDialogsController()`, `createToastsController()`), mounted in the `AppRoot`'s
+    provider element, so they have its theme and texts; made with the first dialog or toast, ended with the
+    `AppRoot` (open dialogs aborted, the stack removed). The same methods, handles and answers.
+  - Content is anything React renders (`ReactNode`: a dialog's `title`, `subtitle`, `icon`, `intro`, `content`,
+    `outro`, `details`, also in `update()`; a toast's `title`, `icon`, `message` and its actions' `label`s). A text
+    (or a number) is the element's own; for anything else the element gets an empty container (`display:
+    contents`), which the `AppRoot` renders the content into through a portal (`react-dom`'s `createPortal`): the
+    app's context reaches it, it keeps its state while the dialog is open, and a form's content is this package's
+    React fields. The same place keeps its container, so an `update()` of another place leaves it alone.
+  - The content of a dialog or toast goes once its container left the document (looked at twice a second, only
+    while there is content): a dialog that closes still shows it.
+  - Its types: the React entry's own where the content differs (`DialogContent`, `DialogViewConfig`, `DialogConfig`,
+    `ConfirmDialogConfig`, `PromptDialogConfig`, `FormDialogConfig`, `ProgressDialogConfig`,
+    `ProgressDialogViewConfig`, `DialogHandle`, `FormDialogHandle`, `ProgressDialogHandle`, `DialogsController`,
+    `DialogScope`; `ToastContent`, `ToastAction`, `ToastOptions`, `ToastSpec`, `ToastHandle`, `ToastsController`,
+    without `destroy()`; `DialogFormProps`, `DialogFormConfirm`, `DialogFormResult`), the main entry's for the rest
+    (the answers, the buttons, `FormDialogData`).
+  - `DialogForm` (`confirm`, `dirty`, `children`; `dialog-form.ts`): in the content of a form dialog, for a form
+    that confirms its dialog itself: its state is in the content (a form engine's hook), the handle with the loop
+    has the caller. It renders only its children (the dialog has the `<form>`); outside a form dialog's content it
+    throws.
+    ```tsx
+    <DialogForm confirm={form.requestSubmit} dirty={form.isDirty}>
+      <TextField bind={form.field.name} />
+    </DialogForm>;
+    ```
+    - `confirm()` (`DialogFormConfirm`), run when the user confirms, gives a `DialogFormResult`: `{ ok: true }` (the
+      dialog closes as confirmed), `{ ok: false }` (it stays, the focus on the form's first invalid field), `{ ok:
+      false, error }` (it stays, with `error` as its note). The button spins meanwhile. One that throws: the dialog
+      stays, the error is reported (`reportError`).
+    - `dirty()`: with changes, a request to close asks first (the dialogs' discard question).
+    - With one, `dialogs.form()` runs the handle's loop itself (the app does not iterate it then), the dialog's form
+      has `novalidate` (the form validates itself) and `guardClose`: the React part sets both on the dialog's
+      config, which the controller reads where it uses them.
+  - The dialogs' config: the `AppRoot`'s prop `dialogs` (`DialogsControllerConfig` without `mountTarget`: `icons`,
+    `nativeValidation`, `disableInvalidConfirm`, `optOutStore`), the outermost one's; read live, so a new value
+    counts for the next dialog. The toasts' is `toasts.configure()`.
+  - Tests: `src/test/react/overlays.browser.test.tsx`. Demo: the React sides of the pages "Dialogs", "Toasts" and
+    "Menus" (`src/demo/react/dialogs-react-demo.tsx`, `toasts-react-demo.tsx`, `menus-react-demo.tsx`; each a
+    React root in an `AppRoot`, `react-root-element.tsx`), with the Vanilla sides' examples. The menus' sheets, a
+    theme of a menu's own and own rendering have no React component, so only the Vanilla side shows them. The
+    dialogs' React side has one example more: "A form that confirms itself" (`DialogForm`).
 - `MenuButton`: `variant`, `size`, `placement`, `disabled`, `items` (a new array is a change; none: no items),
   `children` its content; `ref` the element. The React entry exports the menu's types too.
 - `Button`: `type`, `variant`, `size`, `disabled` as properties, `children` its content, `onClick` React's own (the
@@ -1044,8 +1217,8 @@ itself. Or, headless, the client renders items of any type from the menu's state
 ## Stack
 
 - TypeScript (strict), Vite (library mode), vanilla DOM, no runtime dependencies (Temporal for the date picker: Node 26
-  or newer for its server rendering, `engines`); React an optional peer (`/react`,
-  `/file-upload/react`).
+  or newer for its server rendering, `engines`); React an optional peer (`react` and `react-dom`: `/react`,
+  `/file-upload/react`; `react-dom` for the portals of the dialogs' and toasts' content).
 - Tests: Vitest; jsdom (`npm test`; `setup.ts` stubs `setFormValue` and `setValidity`: jsdom has no form association)
   and Chromium (`npm run test:browser`, `*.browser.test.ts`: the form's data, submit, reset, a disabled fieldset), and
   plain Node (`*.server.test.tsx`: the file upload's React wrapper on the server); `npm test` runs `jsdom` and `server`.
@@ -1060,9 +1233,10 @@ itself. Or, headless, the client renders items of any type from the menu's state
 - `src/demo/ui-demo.ts` (`UiDemo`, a light DOM element, exported and not registered; `main.ts` registers it as
   `<ui-demo>`, the page's only content): this package's cockpit around a page per component, in the page's
   `<ui-app-root>` with the demo's adapter, as high as the window.
-  - `<ui-cockpit nav="top" start-page>`, with the logo of the top bar's demo (`top-bar/data.ts`: `LOGO`): its items
+  - `<ui-cockpit nav="top" start-page>`, with the default logo: its items
     are the pages, in four groups (an entry with a menu each); the start page shows them as cards (an item's
-    `description`). Each has an icon (`page-icons.ts`: `PAGE_ICONS`, the demo's own line icons, by the page's id).
+    `description`). Each has an icon (`page-icons.ts`: `PAGE_ICONS`, the demo's own line icons, by the page's id), and so has
+    each group (`GROUP_ICONS`, by its name: the cockpit's `groups`).
     - "Fields", the field pages (`content.ts`: `DEMO_TABS`): Inputs, Choices, Date field, Checkbox, Switch, Checkbox
       group, Radio group, Buttons, Tabs, Form layout.
     - "Data": "Data table" (`data-table/data-table-demo.ts`, `DataTableDemo`, `<ui-data-table-demo>`, see "The data
@@ -1073,7 +1247,8 @@ itself. Or, headless, the client renders items of any type from the menu's state
       "Login" (`login/login-demo.ts`, `LoginDemo`, `<ui-login-demo>`), "Nav tree" (`nav-tree/nav-tree-demo.ts`,
       `NavTreeDemo`, `<ui-nav-tree-demo>`), "Top bar" (`top-bar/top-bar-demo.ts`, `TopBarDemo`,
       `<ui-top-bar-demo>`), "Cockpit" (`cockpit/cockpit-demo.ts`, `CockpitDemo`, `<ui-cockpit-demo>`: a cockpit of
-      its own in a frame); see their sections.
+      its own in a frame), "App frame" (`app-frame/app-frame-demo.ts`, `AppFrameDemo`, `<ui-app-frame-demo>`), "Page header"
+      (`page-header/page-header-demo.ts`, `PageHeaderDemo`, `<ui-page-header-demo>`); see their sections.
     - "Overlays": "Dialogs" (`dialogs/dialogs-demo.ts`, `DialogsDemo`, `<ui-dialogs-demo>`: messages, questions, a
       prompt, forms with this package's fields, a save that may fail, "Create another", a drawer, progress, a scope),
       "Toasts" (`toasts/toasts-demo.ts`, `ToastsDemo`, `<ui-toasts-demo>`: the types, a title, an action, a loading
@@ -1098,7 +1273,7 @@ itself. Or, headless, the client renders items of any type from the menu's state
       sections (its headings, `.ui-demo__heading` and `.ui-heading`, which a choice scrolls to; fewer than two: no
       parts). The active item is the chosen one: it does not follow the scrolling.
     - A component's page: its demo's element on "Vanilla"; on "React" the element of its React demo
-      (`REACT_DEMOS`: the data table's, the file upload's), else a status view ("No React component yet").
+      (`REACT_DEMOS`: the data table's, the file upload's, the dialogs', the toasts', the menus', the app frame's, the page header's), else a status view ("No React component yet").
   - The pages made are the cockpit's open items (`open`): a task each in its taskbar. Its `close` removes the page
     (a field page's React root unmounted), so what was typed on it is gone; closing the shown one shows the one
     used before it, after the last one the start page.
@@ -1109,12 +1284,14 @@ itself. Or, headless, the client renders items of any type from the menu's state
   - The settings, in the menu of a cockpit's action (a gear; `actions`), a section of radio items each (new
     items for each choice): the language and the color scheme (`<html lang>`,
     `data-scheme`), and the theme (Default, Round): the page's `<ui-app-root>`, so every page of the demo, the
-    dialogs and the toasts change in place. The React roots get the theme themselves: a React `AppRoot` does not
-    take the theme of a provider element around its root. Before the gear an action of its own, "Accent color" (a
+    dialogs and the toasts change in place. The React roots' `AppRoot`s have no props: they take both from the page's
+    provider. Before the gear an action of its own, "Accent color" (a
     palette; its menu ten colors as radio items, violet at the start): `data-accent` on `<html>`, for which `demo.css` sets the design language's `--ui-color-accent` (lighter
     on a dark ground); the default theme reads that token, so no new theme.
   - At the bar's very end a made-up user (`user`, `userMenu`): the avatar with the name's initials, its menu
-    "Profile" and "Sign out", which do nothing.
+    "Profile" (does nothing) and "Sign out", each with an icon. "Sign out" is a made-up one (`sign-out.ts`:
+    `signOut()`, also the "Sign out" of the top bar's and the cockpit's demo): this package's login in the app's
+    place (the app `hidden`, so it keeps its state), and any input signs in again.
 - The demos' controls are this package's elements, never native ones: a demo's settings are select fields with
   option elements and switches in a form (`ui-demo__settings`, `ui-demo__setting`: `demo.css`; read as `FormData`),
   its buttons `<ui-button>`. Except the date picker's demo (`date-picker/`: that folder uses
@@ -1122,8 +1299,8 @@ itself. Or, headless, the client renders items of any type from the menu's state
   a plain `<button>`).
 - A field page's two sides: "Vanilla", the elements of `@local/picoui/all` (`<ui-text-field>`, …,
   `<ui-button>`; `field-pages.ts`: the markup of each page, and what a script gives it), and "React", the React
-  wrappers (`react/react-demo.tsx`: a React root per page, inside a `AppRoot` with the demo's adapter;
-  `mountReactDemo`: `setTheme`, `unmount`).
+  wrappers (`react/react-demo.tsx`: a React root per page, inside an `AppRoot` without props;
+  `mountReactDemo`: `unmount`).
 - Both sides always show the same content: the same fields (names, labels, descriptions, values, limits), notes and
   results; only the note's element or component name differs (`<ui-text-field>`, `TextField`). The pages and the
   notes are shared (`content.ts`: `DEMO_TABS`, `noteHtml(note, page)`); the fields are each side's markup, and a
@@ -1159,7 +1336,7 @@ as it is), without its layer for any stack: the dialogs are this package's, in i
   (questions), `prompt` (one text: a form dialog with a text field of this package, `internal-dialogs-text-field-<n>`,
   as wide as the dialog, focused and its text selected; `label`, `value`, `placeholder`, `required`, `maxLength`; the answer's `value` the
   text; other fields or a check of the text: `form`), `form` (its content in a `<form>`; the answer's `data` a `FormDialogData`; `for await` its handle to
-  accept or reject each submit, `reject(message)` keeps it open with a note; `ask()`, `askDiscard()`, `guardClose`,
+  accept or reject each submit, `reject(message)` keeps it open with a note, `reject()` without one; `ask()`, `askDiscard()`, `guardClose`,
   `createAnother`, `validate`, `disableInvalidConfirm`), `progress` (`update`, `signal`, `using`), `scope()` (several
   dialogs on one modal surface), `abortAll()`, `optIn(key)`. A dialog never rejects: canceled and aborted are answers.
 - Its config (`DialogsControllerConfig`, all optional): `mountTarget`, `icons` (the header icons: on by default, the
@@ -1484,16 +1661,19 @@ manager, its tests and its demo so far.
 - The ARIA of a menu item with an item menu: nothing tells assistive tech that → opens a menu (not
   `aria-haspopup`: the item's own action is not to open it). To be decided with the data table.
 - The option element: content of the app's in an option (icons, markup; the list is in the field's shadow root).
-- The dialogs and the toasts: their React parts (content as React nodes, a provider's mount point, a `Form`
-  component).
+- The dialogs and the toasts in React: props for the toasts' config; `DialogForm`'s `valid` (a Confirm that looks disabled while the form is invalid); flows (a form
+  dialog then a toast, a confirmation that runs a change then a toast).
 - The toasts behind an open dialog: the stack lies behind a modal dialog's backdrop and is inert there (an "Undo"
   cannot be clicked). Possible: the stack as a popover in the top layer; to be checked in the browser.
-- The status view, the login, the nav tree, the top bar and the cockpit: their React components; the data table's
+- The status view, the login, the nav tree, the top bar and the cockpit: their React components (the app frame has
+  one); the data table's
   empty and failed states on the status view.
 - The cockpit: menus of the start page's cards (an item's `menu`); the sidebar collapsed to a rail.
-- The cockpit's taskbar: reordering the tasks by dragging; a task's context menu (Close others, Close to the right,
-  Close all); the open items marked in the top bar's menus; the bar in the narrow layout.
+- The cockpit's taskbar: reordering the tasks by dragging; the open items marked in the top bar's menus; the bar in the narrow layout.
 - The top bar: a phone layout.
+- The app frame: the modules as a tree beside the content, collapsible to a rail (`nav="tree"`). Open: the tree as
+  this package's nav tree (it shows the items without a folder before the folders, another order than the tabs') or
+  a list of the frame's own.
 - The nav tree: inline actions of a row (a menu's entries as icon buttons before the ⋯), when an app needs them.
 - The upload manager: its React component; `@local/xwiki-ui` and `@local/app-kit` on it.
 - The upload manager's place: it is an application feature (a domain, a fixed composition), not a UI element, and

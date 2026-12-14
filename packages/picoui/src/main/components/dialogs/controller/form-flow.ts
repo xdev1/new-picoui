@@ -39,8 +39,8 @@ interface FormFlow {
 }
 
 interface FormFlowOptions {
-  /** The caller decides about closing (FormDialogConfig.guardClose). */
-  guardClose: boolean;
+  /** The caller decides about closing (FormDialogConfig.guardClose), asked at each request to close. */
+  guardClose: () => boolean;
   queue: AttemptQueue;
   /** Whether the caller has started a `for await`. */
   isIterating: () => boolean;
@@ -80,6 +80,8 @@ function createFormFlow({ guardClose, queue, isIterating, settle, askDiscard }: 
         },
         reject(note) {
           stopSpinner();
+          // Without a note: only kept open (the form shows its errors at its fields).
+          if (note === undefined) return;
           const { message, title } = typeof note === 'string' ? { message: note, title: undefined } : note;
           raiseNote({ title, message, tone: 'error' });
         },
@@ -87,7 +89,7 @@ function createFormFlow({ guardClose, queue, isIterating, settle, askDiscard }: 
     },
 
     cancel(stopSpinner, ask) {
-      const guarded = guardClose && isIterating();
+      const guarded = guardClose() && isIterating();
       if (!guarded) {
         dismiss();
         return;

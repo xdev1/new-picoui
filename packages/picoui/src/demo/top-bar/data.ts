@@ -1,6 +1,6 @@
-import type { NavTreeFolder, NavTreeItem } from '../../main/index.js';
+import type { NavTreeFolder, NavTreeGroup, NavTreeItem } from '../../main/index.js';
 
-export { FOLDERS, ICONS, ITEMS, icon, LOGO };
+export { FOLDERS, GROUPS, ICONS, ITEMS, icon };
 
 // A line icon as a CSS image, from the content of its SVG (24 by 24).
 const icon = (path: string) =>
@@ -29,6 +29,10 @@ const ICONS = {
   ),
   palette: icon(
     `<path d='M12 21a9 9 0 0 1 0-18c4.97 0 9 3.582 9 8c0 1.06-.474 2.078-1.318 2.828S17.693 15 16.5 15H14a2 2 0 0 0-1 3.75A1.3 1.3 0 0 1 12 21'/><path d='M7.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0-2 0M15.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0-2 0'/>`,
+  ),
+  user: icon(`<path d='M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2'/>`),
+  logout: icon(
+    `<path d='M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2'/><path d='M9 12h12l-3-3m0 6l3-3'/>`,
   ),
   bell: icon(
     `<path d='M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6M9 17v1a3 3 0 0 0 6 0v-1'/>`,
@@ -94,9 +98,9 @@ const FOLDERS: readonly NavTreeFolder[] = [
   { name: 'Settings', group: 'Administration', icon: ICONS.settings },
 ];
 
-const LOGO = /* html */ `
-  <svg slot="logo" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/>
-    <rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>
-  </svg>
-`;
+const GROUPS: readonly NavTreeGroup[] = [
+  // Pinned: in the cockpit's narrow layout, a button of its head line.
+  { name: 'Administration', icon: ICONS.settings, pinned: true },
+  { name: 'Reports', icon: ICONS.file },
+  { name: 'Internals', icon: ICONS.board },
+];

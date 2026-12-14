@@ -1,14 +1,13 @@
 import type { ReactNode } from 'react';
-import { createElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createElement } from 'react';
 
 import { createRegistry } from '../components/shared/registry.js';
 import type { TextFieldBase } from '../components/shared/text-field-base.js';
 import { constant } from '../components/shared/utils.js';
 import { EmailFieldElement, PasswordFieldElement, TextareaFieldElement, TextFieldElement } from '../index.js';
 import type { EmailFieldProps, PasswordFieldProps, TextareaFieldProps, TextFieldProps } from './api/index.js';
-import { useProvidedConfig } from './app-root.js';
-import { assignRef } from './assign-ref.js';
 import { bindingCommonProps, withBinding } from './bind.js';
+import { setChanged, useUiElement } from './use-ui-element.js';
 
 export { EmailField, PasswordField, TextareaField, TextField };
 
@@ -34,8 +33,6 @@ const PROPERTY_DEFAULTS = constant(
     maxLength: Infinity,
   } as const satisfies Partial<Record<keyof TextFieldBase, unknown>>,
 );
-
-const PROPERTIES = constant(Object.keys(PROPERTY_DEFAULTS) as readonly (keyof typeof PROPERTY_DEFAULTS)[]);
 
 /**
  * The React component of the text field (`TextFieldElement`), with the adapter and the theme of the nearest `AppRoot`. Its
@@ -122,69 +119,24 @@ function useTextField<E extends TextFieldBase, P extends TextKindProps<E>>(
     },
   );
 
-  const { ref, id, className, style, lang, value, autoComplete, onChange, onBlur } = props;
-  const [element, setElement] = useState<E | null>(null);
+  const { value, autoComplete, onChange, onBlur } = props;
 
-  useProvidedConfig(element);
-  const handlers = useRef({ onChange, onBlur });
+  const render = useUiElement<E>(tagOf, props, {
+    properties: PROPERTY_DEFAULTS,
+    sync: (element) => {
+      setOwn(element, given);
+      setChanged(element, 'autocomplete', autoComplete ?? 'off');
 
-  useLayoutEffect(() => {
-    handlers.current = { onChange, onBlur };
-  });
-
-  // Only the properties that changed.
-  useLayoutEffect(() => {
-    if (element === null) {
-      return;
-    }
-
-    for (const property of PROPERTIES) {
-      const next = props[property] ?? PROPERTY_DEFAULTS[property];
-
-      if (element[property] !== next) {
-        Reflect.set(element, property, next);
+      // Controlled only with a value.
+      if (value !== undefined) {
+        setChanged(element, 'value', value);
       }
-    }
-
-    setOwn(element, given);
-
-    if (element.autocomplete !== (autoComplete ?? 'off')) {
-      element.autocomplete = autoComplete ?? 'off';
-    }
-
-    if (value !== undefined && element.value !== value) {
-      element.value = value;
-    }
+    },
+    events: { input: (element) => onChange?.(element.value), focusout: () => onBlur?.() },
   });
-
-  useEffect(() => {
-    if (element === null) {
-      return;
-    }
-
-    const input = () => handlers.current.onChange?.(element.value);
-    const blur = () => handlers.current.onBlur?.();
-
-    element.addEventListener('input', input);
-    element.addEventListener('focusout', blur);
-
-    return () => {
-      element.removeEventListener('input', input);
-      element.removeEventListener('focusout', blur);
-    };
-  }, [element]);
-
-  useLayoutEffect(() => (element === null ? undefined : assignRef(ref, element)), [element, ref]);
-
-  // The server has no custom elements: nothing to render there.
-  if (typeof customElements === 'undefined') {
-    return null;
-  }
 
   // The slot `start` (only the text field has it): a wrapper of the app's nodes, so they are one slotted element.
-  const start = given.start === undefined || given.start === null
-    ? null
-    : createElement('span', { slot: 'start' }, given.start);
-
-  return createElement(tagOf(), { ref: setElement, id, className, style, lang }, start);
+  return render(
+    given.start === undefined || given.start === null ? null : createElement('span', { slot: 'start' }, given.start),
+  );
 }

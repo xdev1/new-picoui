@@ -1,6 +1,10 @@
 import type { CSSProperties, MouseEvent, ReactNode, Ref } from 'react';
 
 import type {
+  AppFrameElement,
+  AppFrameLink,
+  AppFrameModule,
+  AppFrameStep,
   AutocompleteFieldElement,
   ButtonElement,
   ButtonSize,
@@ -12,6 +16,7 @@ import type {
   ContextMenuElement,
   DateFieldElement,
   DatePickerSelectionMode,
+  DialogsControllerConfig,
   EmailFieldElement,
   FieldOption,
   FieldOptionLoader,
@@ -24,6 +29,7 @@ import type {
   MenuPlacement,
   NumberFieldElement,
   OptionsOrientation,
+  PageHeaderElement,
   PasswordFieldElement,
   RadioGroupAppearance,
   RadioGroupElement,
@@ -41,6 +47,8 @@ import type {
 } from '../../index.js';
 
 export type {
+  AppFrameCrumb,
+  AppFrameProps,
   AppRootProps,
   AutocompleteFieldProps,
   ButtonProps,
@@ -56,6 +64,7 @@ export type {
   FormSectionProps,
   MenuButtonProps,
   NumberFieldProps,
+  PageHeaderProps,
   PasswordFieldProps,
   RadioGroupProps,
   SelectFieldProps,
@@ -80,6 +89,12 @@ type AppRootProps = {
    * when left out, else the design language's. Compared by its values: a new object with the same values is no change.
    */
   theme?: UiTheme;
+  /**
+   * The config of the dialogs (`useDialogs()`): the header icons, the forms' validation, the store of the answers the
+   * user opted out of. Of the outermost `AppRoot`; read when a dialog opens, so a new object on every render is no
+   * change.
+   */
+  dialogs?: Omit<DialogsControllerConfig, 'mountTarget'>;
   children?: ReactNode;
 };
 
@@ -268,6 +283,68 @@ type FormLayoutProps = {
   labels?: FormLayoutLabels;
   /** The fields (only direct children are laid out), and anything else, which spans both columns. */
   children?: ReactNode;
+};
+
+/** A crumb of the app frame's breadcrumb; its label is anything React renders (a name that is loaded). */
+type AppFrameCrumb = {
+  label: ReactNode;
+  href?: string;
+};
+
+/** The props of the app frame; `heading` to `forward` set the element's properties of the same names. */
+type AppFrameProps = {
+  ref?: Ref<AppFrameElement>;
+  id?: string;
+  className?: string;
+  style?: CSSProperties;
+  lang?: string;
+  /** The app's icon, on a tile before the title (in a `<span slot="icon">`). */
+  icon?: ReactNode;
+  /** The app's title. */
+  heading?: string;
+  /** The app's modules: tabs of the header; a folder is a tab with a menu. */
+  modules?: readonly AppFrameModule[];
+  /** The id of the current module. */
+  active?: string;
+  /** Where "Home", the breadcrumb's first entry, leads; `/` by default. */
+  homeHref?: string;
+  /** The breadcrumb after "Home"; the last one is the current page. */
+  crumbs?: readonly AppFrameCrumb[];
+  /** The other apps the title switches to, with this one. */
+  switcher?: readonly AppFrameLink[];
+  /** The id of the switcher's entry of this app. */
+  activeSwitcherItem?: string;
+  /** Back in the history is possible; `null` or left out: not. */
+  back?: AppFrameStep | null;
+  /** Forward in the history is possible; `null` or left out: not. */
+  forward?: AppFrameStep | null;
+  /** At the end of the header's line, e.g. a user menu (in a `<span slot="end">`). */
+  end?: ReactNode;
+  /** The app's router navigates to `href`; without it the browser opens the page. */
+  onNavigate?: (href: string) => void;
+  /** The app's router goes back; without it the browser's history does. */
+  onBack?: () => void;
+  /** The app's router goes forward; without it the browser's history does. */
+  onForward?: () => void;
+  /** The app's content, below the header. */
+  children?: ReactNode;
+};
+
+/** The props of the page header. */
+type PageHeaderProps = {
+  ref?: Ref<PageHeaderElement>;
+  id?: string;
+  className?: string;
+  style?: CSSProperties;
+  lang?: string;
+  /** The page's title. */
+  heading?: string;
+  /** Below the title, muted. */
+  subheading?: string;
+  /** After the title, e.g. a status (in a `<span slot="badges">`). */
+  badges?: ReactNode;
+  /** At the end of the line, e.g. `Button`s (in a `<span slot="actions">`). */
+  actions?: ReactNode;
 };
 
 /** The props of the form section. */

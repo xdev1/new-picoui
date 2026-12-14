@@ -3,7 +3,6 @@ import { createPopupMenu } from '../shared/menu/create-popup-menu.js';
 import type { PopupMenu } from '../shared/menu/types.js';
 import { menuThemeOf } from '../shared/menu-theme.js';
 import { UiConfigLink } from '../shared/ui-config.js';
-import { askUiConfig } from '../shared/ui-context.js';
 
 export { ContextMenuElement };
 
@@ -93,11 +92,6 @@ class ContextMenuElement extends HTMLElement {
   disconnectedCallback(): void {
     this.#link.disconnect();
     this.#menu.close(false);
-  }
-
-  /** Internal: asks the provider again. */
-  [askUiConfig](): void {
-    this.#link.ask();
   }
 
   attributeChangedCallback(): void {

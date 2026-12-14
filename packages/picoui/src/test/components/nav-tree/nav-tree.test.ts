@@ -39,7 +39,12 @@ async function mount(set: (tree: NavTreeElement) => void = () => {}, html = ''):
 const all = (tree: NavTreeElement, selector: string) => [...tree.shadowRoot!.querySelectorAll<HTMLElement>(selector)];
 const one = (tree: NavTreeElement, selector: string) => tree.shadowRoot!.querySelector<HTMLElement>(selector)!;
 const texts = (tree: NavTreeElement, selector: string) => all(tree, selector).map((each) => each.textContent);
-const link = (tree: NavTreeElement, id: string) => one(tree, `.item[href="#${id}"]`);
+// The button of an item of `ITEMS`, found by its label.
+const link = (tree: NavTreeElement, id: string) => {
+  const label = ITEMS.find((item) => item.id === id)!.label;
+
+  return all(tree, '.item').find((each) => each.querySelector('.item-label')!.textContent === label)!;
+};
 
 const key = (target: HTMLElement, name: string) =>
   target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, composed: true, cancelable: true }));
@@ -60,13 +65,17 @@ describe('the grouping', () => {
 });
 
 describe('the nav tree', () => {
-  it('shows the groups as headings, the folders with a count, the items as links', async () => {
+  it('shows the groups as headings, the folders with a count, the items as buttons', async () => {
     const tree = await mount();
 
     expect(texts(tree, '.section-label')).toEqual(['People', 'Finance']);
     expect(texts(tree, '.item-label')).toEqual(['Home', 'Employees', 'Teams', 'Sites', 'Invoices']);
     expect(one(tree, '.folder-name').textContent).toBe('Structure');
     expect(one(tree, '.folder-count').textContent).toBe('2');
+    // Buttons, not links: no URL in the browser's status line.
+    expect(all(tree, '.item').map((each) => [each.localName, each.hasAttribute('href')])).toEqual(
+      ITEMS.map(() => ['button', false]),
+    );
     expect(link(tree, 'home').title).toBe('The start page');
     expect(link(tree, 'employees').querySelector<HTMLElement>('.icon')!.style.maskImage).toContain('e.svg');
     expect(link(tree, 'invoices').querySelector('.badge')!.textContent).toBe('3');
@@ -80,39 +89,30 @@ describe('the nav tree', () => {
       each.marked = ['home'];
     });
 
-    expect(all(tree, '[aria-current="page"]').map((each) => each.getAttribute('href'))).toEqual(['#teams']);
+    expect(texts(tree, '[aria-current="page"] .item-label')).toEqual(['Teams']);
     expect(link(tree, 'home').querySelector('.dot')).not.toBeNull();
     expect(link(tree, 'teams').querySelector('.dot')).toBeNull();
 
     tree.active = 'home';
     await settle();
-    expect(all(tree, '[aria-current="page"]').map((each) => each.getAttribute('href'))).toEqual(['#home']);
+    expect(texts(tree, '[aria-current="page"] .item-label')).toEqual(['Home']);
   });
 
-  it('a plain click fires navigate, which a router cancels; a modified click is the browser\'s', async () => {
+  it('a click fires navigate; an item that nobody canceled is opened by script', async () => {
     const tree = await mount();
     const details: NavTreeNavigateDetail[] = [];
 
-    tree.addEventListener('navigate', (event) => {
-      details.push((event as CustomEvent<NavTreeNavigateDetail>).detail);
-      event.preventDefault();
-    });
+    tree.addEventListener('navigate', (event) => details.push((event as CustomEvent<NavTreeNavigateDetail>).detail));
 
-    const click = new MouseEvent('click', { bubbles: true, cancelable: true, composed: true });
-
-    link(tree, 'teams').dispatchEvent(click);
+    link(tree, 'teams').click();
     expect(details).toEqual([{ id: 'teams', href: '#teams' }]);
-    expect(click.defaultPrevented).toBe(true);
+    expect(location.hash).toBe('#teams');
 
-    const modified = new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, ctrlKey: true });
-
-    // jsdom would navigate; the tree itself must not prevent it.
-    tree.shadowRoot!.addEventListener('click', (event) => {
-      expect(event.defaultPrevented).toBe(false);
-      event.preventDefault();
-    }, { once: true });
-    link(tree, 'teams').dispatchEvent(modified);
-    expect(details).toHaveLength(1);
+    // A router cancels it and navigates itself.
+    tree.addEventListener('navigate', (event) => event.preventDefault());
+    link(tree, 'sites').click();
+    expect(details).toHaveLength(2);
+    expect(location.hash).toBe('#teams');
   });
 
   it('a folder closes and opens; closed, its items are inert', async () => {
@@ -198,7 +198,7 @@ describe('the nav tree', () => {
     expect(texts(tree, '.item-label')).toEqual(['Employees', 'Teams', 'Sites']);
   });
 
-  it('the arrow keys move between the links and toggles, and work as in a tree', async () => {
+  it('the arrow keys move between the items and toggles, and work as in a tree', async () => {
     const tree = await mount();
     const focused = () => tree.shadowRoot!.activeElement;
     const toggle = one(tree, '.folder-toggle');
@@ -249,7 +249,7 @@ describe('the nav tree', () => {
     const button = one(tree, '.row-menu') as HTMLElement & { items: unknown; placement: string };
 
     expect(rows).toHaveLength(1);
-    expect(rows[0]!.querySelector('.item')!.getAttribute('href')).toBe('#a');
+    expect(rows[0]!.querySelector('.item-label')!.textContent).toBe('Alpha');
     expect(button.items).toEqual(menu);
     expect(button.placement).toBe('bottom-end');
     expect(button.getAttribute('aria-label')).toBe('Actions for Alpha');

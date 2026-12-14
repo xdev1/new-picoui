@@ -14,6 +14,8 @@ type TopBarAction = {
   icon: string;
   onSelect?: () => void;
   menu?: readonly MenuEntry[];
+  /** In the cockpit's narrow layout: in its head line, not in the drawer. */
+  pinned?: boolean;
 };
 
 /** The signed-in user of the top bar: an avatar at its end (the picture, else the name's initials). */
@@ -23,4 +25,6 @@ type TopBarUser = {
   detail?: string;
   /** The URL of a picture. */
   avatar?: string;
+  /** In the cockpit's narrow layout: the avatar (with the user's menu) in its head line, not in the drawer. */
+  pinned?: boolean;
 };
