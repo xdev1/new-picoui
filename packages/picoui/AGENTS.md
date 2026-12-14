@@ -72,7 +72,7 @@ This package's own rules:
 ## Theme
 
 - `UiTheme` (`api/theme.ts`): one theme for every field, CSS values (colors, radii, the popup's shadow, three text
-  sizes, `focusRingOffset`: from a control's edge to its focus ring, `1px`; a ring inside a control has none). `createUiTheme(theme?)` of the entry `@local/picoui/themes`: the default with the given keys on top.
+  sizes, `focusRingOffset`: from a control's edge to its focus ring, `-1px`: the ring covers the border; a ring inside a control has none; a control filled in the ring's color keeps a gap of `1px` whatever the theme's offset, else the ring would not show: a primary or danger button, a checked box, radio or switch, a chosen segment). `createUiTheme(theme?)` of the entry `@local/picoui/themes`: the default with the given keys on top.
 - The stylesheets' placeholders `var(--param-…)` are the theme's keys in kebab case (`--param-border-color`); an
   unknown one throws. One stylesheet per source and theme (`components/shared/stylesheet.ts`, `themedStyleSheet`), shared by the
   fields of that theme.
@@ -536,6 +536,9 @@ This package's own rules:
   cards, the tasks, the brand): they are buttons, so the browser shows no URL in its status line (at the window's
   bottom, over a taskbar). So no "open in a new tab" and no "copy link" from the navigation.
 - An icon is a CSS image drawn as a mask in its row's text color (the active item's: the accent), like the menus' and the data table's (not SVG markup).
+- A folder's items hang on its guide line: a short branch (`1px`, the divider color) from the line to each item,
+  none for the active one (its mark is on the line, `2px` from its highlight); the items `2.125rem` high, a bit
+  lower than those outside a folder (a `density` and a touch screen set their own).
 - `collapsible-groups`: the group headings are toggles with a count ("Other", `navTreeOther`, for the items without
   a group). Open by default: the active item's group, the one without a name, and all while there are at most 30
   items. Folders are always collapsible, open by default. Open and closed are kept while the element lives, nothing
@@ -558,7 +561,11 @@ This package's own rules:
   is left to the host. Right and Left as in a tree (the other way round right-to-left): on a closed toggle Right
   opens, Left goes to the parent's toggle; on an open one Right goes to its first item, Left closes; on an item Left
   goes to its folder's or group's toggle.
-- Slots `top` and `bottom` (a title, a filter; links, a user row): fixed above and below the list, their room only
+- `headline` (an attribute; `''`: none): a row on top, a plain text (no heading: the tree does not know its level in
+  the page), with the slot `headline-icon` before it (an `<svg>`, an image; in the accent, `1.25rem`, its room only
+  with content: single icons are slots, the rows' icons CSS images). With a headline, a line below the fixed head
+  (the headline, the slot `top`, the group select), `0.75rem` out on both sides like the list.
+- Slots `top` and `bottom` (a filter; links, a user row): fixed above and below the list, their room only
   with content. With a height from the app (a flex item, or `height`), only the list scrolls
   (`overscroll-behavior: none`); without one, the tree is as tall as its content. The list reaches `0.75rem` out on
   both sides (the app's padding), so the active item's mark is not cut off.

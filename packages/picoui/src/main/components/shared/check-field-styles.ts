@@ -79,6 +79,11 @@ const CSS = /* css */ `
       outline-offset: var(--param-focus-ring-offset);
     }
 
+    /* A fill in the ring's color: the ring at a gap, whatever the theme's offset. */
+    &:is(:checked, :indeterminate):focus-visible {
+      outline-offset: 1px;
+    }
+
     &:disabled {
       opacity: 0.5;
       cursor: default;
@@ -182,6 +187,11 @@ const CSS = /* css */ `
       outline-offset: var(--param-focus-ring-offset);
     }
 
+    /* A fill in the ring's color: the ring at a gap, whatever the theme's offset. */
+    &:is(:checked, :indeterminate):focus-visible {
+      outline-offset: 1px;
+    }
+
     &:disabled {
       opacity: 0.5;
       cursor: default;
@@ -250,6 +260,10 @@ const CSS = /* css */ `
         outline: 2px solid var(--param-accent-color);
         outline-offset: var(--param-focus-ring-offset);
         position: relative;
+      }
+
+      &:has(:checked):has(:focus-visible) {
+        outline-offset: 1px;
       }
 
       &:has(:disabled) {

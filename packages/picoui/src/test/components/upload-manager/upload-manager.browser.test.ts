@@ -461,7 +461,7 @@ describe('the provider', () => {
     const listeners = new Set<() => void>();
     let language = 'en';
 
-    provider.theme = createUiTheme({ borderColor: 'rgb(1, 2, 3)' });
+    provider.theme = createUiTheme({ dividerColor: 'rgb(1, 2, 3)' });
     provider.i18n = {
       currentLocale: () => language,
       translate: (namespace, key) => (namespace === 'ui' && language === 'de' ? (GERMAN[key] ?? null) : null),
@@ -482,7 +482,7 @@ describe('the provider', () => {
     const border = () => getComputedStyle(uploadOf(manager)!.shadowRoot!.querySelector('.root')!).borderTopColor;
 
     expect(border()).toBe('rgb(1, 2, 3)');
-    provider.theme = createUiTheme({ borderColor: 'rgb(3, 2, 1)' });
+    provider.theme = createUiTheme({ dividerColor: 'rgb(3, 2, 1)' });
     await vi.waitFor(() => expect(border()).toBe('rgb(3, 2, 1)'));
 
     expect(textOf(manager)).toContain('Name');

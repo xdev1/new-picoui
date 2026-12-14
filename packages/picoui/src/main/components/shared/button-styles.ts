@@ -77,6 +77,11 @@ const BUTTON_CSS = /* css */ `
     &:active:not(:disabled) {
       background-color: color-mix(in srgb, var(--param-accent-color) 72%, var(--param-background-color));
     }
+
+    /* A fill in the ring's color: the ring at a gap, whatever the theme's offset. */
+    &:focus-visible {
+      outline-offset: 1px;
+    }
   }
 
   /* A destructive main action: filled in the danger color, its ring too (an accent ring next to red looks foreign). */
@@ -95,6 +100,7 @@ const BUTTON_CSS = /* css */ `
 
     &:focus-visible {
       outline-color: var(--param-danger-color);
+      outline-offset: 1px;
     }
   }
 

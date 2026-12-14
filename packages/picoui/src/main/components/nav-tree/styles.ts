@@ -105,8 +105,9 @@ const NAV_TREE_CSS = /* css */ `
     display: none;
   }
 
-  /* The fixed parts around the list: the slot "top" and the group select above it, the slot "bottom" below it. With a
-     height from the host, only the list scrolls between them; without one, the tree is as tall as its content. */
+  /* The fixed parts around the list: the head above it (the headline, the slot "top", the group select), the slot
+     "bottom" below it. With a height from the host, only the list scrolls between them; without one, the tree is as
+     tall as its content. */
   .layout {
     display: flex;
     flex: 1 1 auto;
@@ -114,9 +115,51 @@ const NAV_TREE_CSS = /* css */ `
     min-height: 0;
   }
 
-  .top,
+  .head,
   .bottom {
     flex: none;
+  }
+
+  /* With a headline: a line below the head, reaching 0.75rem out on both sides (the host's padding) like the list. */
+  .head[data-headline] {
+    margin: 0 -0.75rem 0.75rem;
+    padding-inline: 0.75rem;
+    border-bottom: 1px solid var(--param-divider-color);
+  }
+
+  .headline {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2rem;
+    margin-bottom: 0.75rem;
+    padding-inline: 0.5rem;
+    font-size: calc(var(--param-font-size) * 1.15);
+    font-weight: 600;
+  }
+
+  .headline-icon {
+    display: flex;
+    flex: none;
+    color: var(--param-accent-color);
+  }
+
+  .headline-icon ::slotted(*) {
+    display: block;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  /* Their own display would show them. */
+  .headline[hidden],
+  .headline-icon[hidden] {
+    display: none;
+  }
+
+  .headline-text {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   .top {
@@ -198,11 +241,13 @@ const NAV_TREE_CSS = /* css */ `
     color: inherit;
     text-align: start;
     cursor: pointer;
-    transition: background-color 120ms;
+    transition: background-color 120ms, color 120ms;
   }
 
+  /* Under the pointer: its ground, and its text (with its icon) in the accent. */
   .item:hover {
     background: var(--param-hover-background-color);
+    color: var(--param-accent-color);
   }
 
   .item[aria-current='page'] {
@@ -373,14 +418,47 @@ const NAV_TREE_CSS = /* css */ `
   .folder-list {
     margin-block: 1px 0.25rem;
     margin-inline-start: 0.875rem;
-    padding-inline-start: 0.375rem;
+    padding-inline-start: 0.75rem;
     border-inline-start: 1px solid var(--param-divider-color);
+  }
+
+  /* A branch from the guide line to each item; none for the active one, which has its mark there. */
+  .folder-list > li {
+    position: relative;
+  }
+
+  .folder-list > li::before {
+    position: absolute;
+    top: 50%;
+    inset-inline-start: -0.75rem;
+    width: 0.625rem;
+    height: 1px;
+    background: var(--param-divider-color);
+    content: '';
+  }
+
+  .folder-list > li:has(.item[aria-current='page'])::before {
+    content: none;
+  }
+
+  /* A folder's items: a bit lower than the items outside one (the density's and a touch screen's heights win). */
+  .folder-list .item {
+    min-height: 2.125rem;
+    padding-block: 0.1875rem;
+  }
+
+  /* The active item reaches back over the branch's room, up to the guide line's gap, its label in line with the
+     others'. */
+  .folder-list .item[aria-current='page'] {
+    width: calc(100% + 0.5rem);
+    margin-inline-start: -0.5rem;
+    padding-inline-start: 0.875rem;
   }
 
   .folder-list .item[aria-current='page']::before {
     top: 0.375rem;
     bottom: 0.375rem;
-    inset-inline-start: -0.4375rem;
+    inset-inline-start: -0.3125rem;
   }
 
   /* The group select, fixed above the list: this package's select field, its label only for assistive tech (a field
@@ -415,6 +493,10 @@ ${BADGE_CSS}
   /* Its button lies over it: the row keeps its hover. */
   .row:hover > :is(.item, .folder-toggle) {
     background: var(--param-hover-background-color);
+  }
+
+  .row:hover > .item {
+    color: var(--param-accent-color);
   }
 
   .row-menu {

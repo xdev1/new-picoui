@@ -278,6 +278,32 @@ describe('the nav tree', () => {
     expect(one(tree, '.bottom').hidden).toBe(true);
   });
 
+  it('the headline: a row on top and a line below the head, the icon\'s room only with content', async () => {
+    const plain = await mount();
+
+    expect(one(plain, '.headline').hidden).toBe(true);
+    expect(one(plain, '.head').hasAttribute('data-headline')).toBe(false);
+
+    const tree = await mount((each) => {
+      each.headline = 'Back Office';
+    });
+
+    expect(tree.getAttribute('headline')).toBe('Back Office');
+    expect(one(tree, '.headline').hidden).toBe(false);
+    expect(one(tree, '.headline-text').textContent).toBe('Back Office');
+    expect(one(tree, '.head').hasAttribute('data-headline')).toBe(true);
+    expect(one(tree, '.headline-icon').hidden).toBe(true);
+
+    tree.innerHTML = '<svg slot="headline-icon"></svg>';
+    await settle();
+    expect(one(tree, '.headline-icon').hidden).toBe(false);
+
+    tree.headline = '';
+    await settle();
+    expect(one(tree, '.headline').hidden).toBe(true);
+    expect(one(tree, '.head').hasAttribute('data-headline')).toBe(false);
+  });
+
   it('invalid attributes are the defaults, invalid properties throw', async () => {
     const tree = await mount((each) => {
       each.setAttribute('density', 'tiny');

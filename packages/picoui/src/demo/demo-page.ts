@@ -6,7 +6,7 @@ export type { DemoPage, DemoPageConfig };
 export { createDemoPage };
 
 // A page of the demo: a navigation at its start edge (a sidebar as high as the page: this package's nav tree, the
-// page's title in its slot `top`), and beside it the page's two sides, of which one shows and scrolls: "Vanilla"
+// page's title its headline, the page's icon before it), and beside it the page's two sides, of which one shows and scrolls: "Vanilla"
 // (the custom elements) and "React".
 //
 // - A side with parts has a folder in the navigation, its parts the folder's items; else it is an item itself (beside
@@ -52,6 +52,8 @@ type DemoPageConfig = {
   id: string;
   /** The page's title, above the navigation. */
   title: string;
+  /** The page's icon before the title: a CSS image; without one, none. */
+  icon?: string;
   /** The content of the two sides, as markup. */
   vanilla: string;
   react: string;
@@ -77,9 +79,7 @@ function createDemoPage(config: DemoPageConfig): DemoPage {
 
   element.innerHTML = `
     <nav class="ui-demo__nav" aria-label="${config.title}">
-      <ui-nav-tree class="ui-demo__tree">
-        <h1 slot="top" class="ui-demo__title">${config.title}</h1>
-      </ui-nav-tree>
+      <ui-nav-tree class="ui-demo__tree" headline="${config.title}"></ui-nav-tree>
     </nav>
     <div class="ui-demo__content">
       <div class="ui-demo__side ui-stack" data-side="vanilla">${config.vanilla}</div>
@@ -88,6 +88,16 @@ function createDemoPage(config: DemoPageConfig): DemoPage {
   `;
 
   const tree = element.querySelector<NavTreeElement>('ui-nav-tree')!;
+
+  if (config.icon !== undefined) {
+    const titleIcon = document.createElement('span');
+
+    titleIcon.slot = 'headline-icon';
+    titleIcon.className = 'ui-demo__title-icon';
+    titleIcon.style.maskImage = config.icon;
+    tree.append(titleIcon);
+  }
+
   const content = element.querySelector<HTMLElement>('.ui-demo__content')!;
   const sideOf = (side: DemoSide) => element.querySelector<HTMLElement>(`[data-side="${side}"]`)!;
 

@@ -8,7 +8,7 @@ export { createFileUploadTheme, DEFAULT_THEME };
 // Internal: an app starts from `createFileUploadTheme({ progressColor: '…' })`.
 const DEFAULT_THEME = constant<FileUploadTheme>({
   badgeIconColor: '#fff',
-  borderColor: 'light-dark(#b2b8be, #696a6c)',
+  borderColor: 'light-dark(#dee2e6, #424242)',
   borderRadius: '4px',
   buttonBorderColor: 'light-dark(#b2b8be, #696a6c)',
   buttonBorderRadius: '5px',

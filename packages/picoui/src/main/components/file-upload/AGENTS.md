@@ -189,7 +189,7 @@ file upload's own.
         shares a value with a plain JS variable. Semantic tokens fit a larger component (the data table); here the
         concrete ones stay few.
         - `textColor` (default: inherited from the page), `mutedTextColor` (the hints, the size, the status text).
-        - `borderColor` (the frame, the preview dialog), `dividerColor` (the lines between the rows and below the
+        - `borderColor` (the frame, the preview dialog; the divider's value by default), `dividerColor` (the lines between the rows and below the
           list).
         - `focusRingColor`, `focusRingWidth` (default `2px`), `focusRingOffset` (default `1px`; the close button of
           the preview dialog keeps its ring inside, at minus the width). No radius: an outline follows the element's

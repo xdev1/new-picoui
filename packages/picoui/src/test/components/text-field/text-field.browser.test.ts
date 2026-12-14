@@ -90,7 +90,7 @@ describe('TextFieldElement with a theme', () => {
     expect(getComputedStyle(frame).borderTopLeftRadius).toBe('7px');
   });
 
-  it('the focus ring at the offset of the theme, 1px by default', () => {
+  it('the focus ring at the offset of the theme, -1px by default', () => {
     const offsetIn = (html: string): string => {
       document.body.innerHTML = html;
 
@@ -104,6 +104,6 @@ describe('TextFieldElement with a theme', () => {
     expect(offsetIn('<browser-themed-provider><browser-text-field></browser-text-field></browser-themed-provider>'))
       .toBe('3px');
     // Without a provider on the page: the default theme.
-    expect(offsetIn('<browser-text-field></browser-text-field>')).toBe('1px');
+    expect(offsetIn('<browser-text-field></browser-text-field>')).toBe('-1px');
   });
 });

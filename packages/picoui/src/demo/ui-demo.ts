@@ -508,6 +508,7 @@ class UiDemo extends HTMLElement {
     const page = createDemoPage({
       id: item.id,
       title: item.label,
+      ...(item.icon === undefined ? {} : { icon: item.icon }),
       vanilla: component === undefined
         ? `<p class="ui-note">${VANILLA_NOTE}</p>${fieldPageHtml(item.id as DemoTabId)}`
         : `<${component.tag}></${component.tag}>`,

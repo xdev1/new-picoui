@@ -46,10 +46,10 @@
   min-height: 0;
 }
 
-.ui-demo__title {
-  margin: 0.25rem 0 0.75rem;
-  padding-inline: 0.5rem;
-  font-size: 1.125rem;
+/* The page's icon before the tree's headline: a CSS image as a mask, in the color the tree gives it. */
+.ui-demo__title-icon {
+  background: currentColor;
+  mask: center / contain no-repeat;
 }
 
 .ui-demo__content {

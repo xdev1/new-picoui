@@ -90,6 +90,7 @@ const HTML = /* html */ `
     <ui-switch name="collapsible" label="collapsible-groups"></ui-switch>
     <ui-switch name="marked" label="marked"></ui-switch>
     <ui-switch name="menus" label="menus" checked></ui-switch>
+    <ui-switch name="headline" label="headline" checked></ui-switch>
     <ui-switch name="slots" label="top and bottom" checked></ui-switch>
     <ui-switch name="dark" label="dark"></ui-switch>
   </form>
@@ -102,8 +103,16 @@ const HTML = /* html */ `
 `;
 
 const SLOTS = /* html */ `
-  <strong slot="top">Back Office</strong>
+  <em slot="top">Human resources</em>
   <a slot="bottom" href="#nav-tree">Help</a>
+`;
+
+// The headline's icon: Tabler's `building` (MIT), drawn in the color the tree gives it.
+const HEADLINE_ICON = /* html */ `
+  <svg slot="headline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M3 21h18M9 8h1M9 12h1M9 16h1M14 8h1M14 12h1M14 16h1M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16" />
+  </svg>
 `;
 
 // The demo of the nav tree, as a light DOM custom element without attributes, so a page can show it alone or together
@@ -153,7 +162,8 @@ class NavTreeDemo extends HTMLElement {
       tree.density = data.get('density') as NavTreeElement['density'];
       tree.collapsibleGroups = data.has('collapsible');
       tree.marked = data.has('marked') ? ['time', 'files'] : [];
-      tree.innerHTML = data.has('slots') ? SLOTS : '';
+      tree.headline = data.has('headline') ? 'Back Office' : '';
+      tree.innerHTML = (data.has('headline') ? HEADLINE_ICON : '') + (data.has('slots') ? SLOTS : '');
       sidebar.toggleAttribute('data-dark', data.has('dark'));
     };
 

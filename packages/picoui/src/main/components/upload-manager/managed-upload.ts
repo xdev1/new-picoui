@@ -14,7 +14,7 @@ type ManagedUpload = FileUploadElement & { goHome: (() => void) | null; clearFil
 // ring's size stay the file upload's own.
 function fileUploadThemeOf(theme: UiTheme): FileUploadTheme {
   return createFileUploadTheme({
-    borderColor: theme.borderColor,
+    borderColor: theme.dividerColor,
     borderRadius: theme.popupBorderRadius,
     buttonBorderColor: theme.borderColor,
     buttonBorderRadius: theme.buttonBorderRadius,

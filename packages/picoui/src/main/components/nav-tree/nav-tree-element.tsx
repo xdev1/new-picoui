@@ -67,12 +67,13 @@ const collapse = (open: boolean, content: VElement) => (
  * <nav><app-nav-tree active="employees"></app-nav-tree></nav>
  * ```
  *
- * @slot top - Fixed above the list (e.g. a title, a filter).
+ * @slot headline-icon - Before the headline (e.g. an `<svg>`), in the accent; its room only with content.
+ * @slot top - Fixed above the list, below the headline (e.g. a filter).
  * @slot bottom - Fixed below the list (e.g. links, a user row).
  * @customElement
  */
 class NavTreeElement extends HTMLElement {
-  static readonly observedAttributes = ['active', 'collapsible-groups', 'group-display', 'density'];
+  static readonly observedAttributes = ['headline', 'active', 'collapsible-groups', 'group-display', 'density'];
 
   readonly #link: UiConfigLink;
 
@@ -89,6 +90,8 @@ class NavTreeElement extends HTMLElement {
   #open: Record<string, boolean> = {};
 
   #chosen: string | undefined;
+
+  #hasHeadlineIcon = false;
 
   #hasTop = false;
 
@@ -139,6 +142,18 @@ class NavTreeElement extends HTMLElement {
   set folders(value: readonly NavTreeFolder[]) {
     this.#folders = Object.freeze([...value]);
     this.#schedule();
+  }
+
+  /**
+   * The headline on top (the attribute `headline`), with the slot `headline-icon` before it and a line between the
+   * fixed parts on top and the list; `''` (the default): none of them.
+   */
+  get headline(): string {
+    return this.getAttribute('headline') ?? '';
+  }
+
+  set headline(value: string) {
+    this.setAttribute('headline', value);
   }
 
   /** The id of the active item (`aria-current="page"`); `''` (the default): none. */
@@ -319,7 +334,9 @@ class NavTreeElement extends HTMLElement {
   #onSlotChange(event: Event): void {
     const slot = event.target as HTMLSlotElement;
 
-    if (slot.name === 'top') {
+    if (slot.name === 'headline-icon') {
+      this.#hasHeadlineIcon = isFilled(slot);
+    } else if (slot.name === 'top') {
       this.#hasTop = isFilled(slot);
     } else {
       this.#hasBottom = isFilled(slot);
@@ -403,12 +420,22 @@ class NavTreeElement extends HTMLElement {
       );
     }
 
+    const { headline } = this;
+
     render(
       <div class="layout" onkeydown={(event: KeyboardEvent) => this.#onKeyDown(event)}>
-        <div class="top" hidden={!this.#hasTop}>
-          <slot name="top" onslotchange={(event: Event) => this.#onSlotChange(event)} />
+        <div class="head" data-headline={headline === '' ? undefined : ''}>
+          <div class="headline" hidden={headline === ''}>
+            <span class="headline-icon" hidden={!this.#hasHeadlineIcon}>
+              <slot name="headline-icon" onslotchange={(event: Event) => this.#onSlotChange(event)} />
+            </span>
+            <span class="headline-text">{headline}</span>
+          </div>
+          <div class="top" hidden={!this.#hasTop}>
+            <slot name="top" onslotchange={(event: Event) => this.#onSlotChange(event)} />
+          </div>
+          {select}
         </div>
-        {select}
         <div class="scroll">{tree}</div>
         <div class="bottom" hidden={!this.#hasBottom}>
           <slot name="bottom" onslotchange={(event: Event) => this.#onSlotChange(event)} />
