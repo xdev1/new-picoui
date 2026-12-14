@@ -24,6 +24,7 @@ import './status-view.js';
 import './login.js';
 import './nav-tree.js';
 import './top-bar.js';
+import './tree-view.js';
 import './cockpit.js';
 import './app-frame.js';
 import './page-header.js';

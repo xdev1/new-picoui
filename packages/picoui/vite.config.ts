@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { tanstackRouterGenerator } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
@@ -7,8 +9,26 @@ import { defineConfig } from 'vitest/config';
 // (`@local/picoui/all`, `@local/picoui/<element>`), and the file upload's three (`@local/picoui/file-upload`,
 // `/file-upload/react`, `/file-upload/themes`) and the date picker's (`@local/picoui/date-picker`). React stays
 // outside the build.
+// The demo's app with file-based routes (TanStack Router): its `routes/` and its `tsr.config.json`, which both the
+// CLI (`npm run routes`, before the typecheck) and this plugin read, so both generate the same tree. Only the
+// generator, before React's plugin: the full plugin adds HMR code to each route file.
+const ROUTED_APP = './src/demo/react/board-manager';
+
+const routes = JSON.parse(readFileSync(`${ROUTED_APP}/tsr.config.json`, 'utf8')) as {
+  routesDirectory: string;
+  generatedRouteTree: string;
+};
+
 const config = defineConfig({
-  plugins: [react()],
+  plugins: [
+    tanstackRouterGenerator({
+      ...routes,
+      target: 'react',
+      routesDirectory: `${ROUTED_APP}/${routes.routesDirectory}`,
+      generatedRouteTree: `${ROUTED_APP}/${routes.generatedRouteTree}`,
+    }),
+    react(),
+  ],
   build: {
     // Only the latest Chrome, Edge, Firefox and Safari: modern CSS (e.g. `light-dark()`) stays as it is.
     target: 'es2024',
@@ -47,6 +67,7 @@ const config = defineConfig({
         'app-frame': 'src/main/ui/app-frame.ts',
         'page-header': 'src/main/ui/page-header.ts',
         'tabs': 'src/main/ui/tabs.ts',
+        'tree-view': 'src/main/ui/tree-view.ts',
         'ui-app-root': 'src/main/ui/app-root.ts',
         'file-upload': 'src/main/components/file-upload/index.ts',
         'file-upload-react': 'src/main/components/file-upload/react/index.ts',

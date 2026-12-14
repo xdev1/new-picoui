@@ -30,6 +30,7 @@ const TAGS = [
   'ui-login',
   'ui-nav-tree',
   'ui-top-bar',
+  'ui-tree-view',
   'ui-cockpit',
   'ui-app-frame',
   'ui-page-header',

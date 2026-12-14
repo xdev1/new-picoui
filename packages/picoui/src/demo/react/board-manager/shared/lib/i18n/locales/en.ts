@@ -1,0 +1,337 @@
+export { en };
+
+// The English texts (the default and the fallback). The structure is the type of every other language, the texts
+// MessageFormat 2 messages (a plural: `.input {$count :number} .match $count one {{…}} * {{…}}`): a missing text is an error of `tsc` (see `de.ts`, `index.ts`).
+const en = {
+  // The labels of the forms (form-validation: `labels: '<form>'`, keys like `person.email`).
+  organization: {
+    name: 'Name',
+    description: 'Description',
+    street: 'Street',
+    zipCode: 'ZIP code',
+    city: 'City',
+    country: 'Country',
+    website: 'Website',
+  },
+  person: { name: 'Name', email: 'Email', organizationId: 'Organization' },
+  board: { name: 'Name', description: 'Description' },
+  meeting: { boardId: 'Board', title: 'Title', date: 'Date', time: 'Time', location: 'Location' },
+  agendaItem: {
+    title: 'Title',
+    sectionId: 'Section',
+    presenterId: 'Presenter',
+    duration: 'Duration (minutes)',
+    description: 'Description',
+  },
+  document: { name: 'Name' },
+  upload: { files: 'Files' },
+  member: { personId: 'Person', role: 'Role' },
+  minutes: { minutes: 'Minutes', decision: 'Decision' },
+
+  // Words used everywhere.
+  common: {
+    none: '(none)',
+    close: 'Close',
+    open: 'Open',
+    edit: 'Edit',
+    delete: 'Delete',
+    save: 'Save',
+    create: 'Create',
+    add: 'Add',
+    remove: 'Remove',
+    cannotBeUndone: 'This cannot be undone.',
+    yes: 'Yes',
+    no: 'No',
+  },
+  // The roles and the states of a meeting: the stored values (English, the keys of the filters and the server) are the
+  // keys, so `t(`roles.${role}`)` gives the text to show.
+  roles: {
+    Chair: 'Chair',
+    'Vice chair': 'Vice chair',
+    Secretary: 'Secretary',
+    Member: 'Member',
+  },
+  statuses: {
+    Planned: 'Planned',
+    Held: 'Held',
+    Cancelled: 'Cancelled',
+  },
+  // The texts of the forms (their labels are above: `organization`, `person`, ...).
+  forms: {
+    defaultLocation: 'Board room, headquarters',
+    minutesDescription: 'What was presented and discussed.',
+    decisionDescription: 'Leave it empty if nothing was decided.',
+    memberSearch: 'Search by name or organization',
+  },
+  // The messages of the schemas and of the fake server (an `AppError` has the key and its values).
+  errors: {
+    organizationNameTaken: 'There is already an organization with this name',
+    urlInvalid: 'Not a valid URL',
+    nameRequired: 'The name is required.',
+    organizationExists: 'There is already an organization "{$name}".',
+    websiteInvalid: 'The website is not a valid URL.',
+    nameEmpty: 'The name must not be empty.',
+    documentMissing: 'The document does not exist anymore.',
+  },
+
+  // Boards (the list, a board's page, its members). Plurals: `one` is a single one (with its name), `other` the
+  // selected ones (with their number).
+  boards: {
+    listSubtitle: 'The boards and committees. Open one for its meetings and members.',
+    meetingsSubtitle: 'Open a meeting for its agenda, minutes and documents.',
+    columns: {
+      board: 'Board',
+      description: 'Description',
+      chair: 'Chair',
+      members: 'Members',
+      meetings: 'Meetings',
+      nextMeeting: 'Next meeting',
+      person: 'Person',
+      role: 'Role',
+      organization: 'Organization',
+      email: 'Email',
+      memberSince: 'Member since',
+    },
+    overview: { name: 'Name' },
+    new: 'New board',
+    created: 'Board created',
+    editTitle: 'Edit board',
+    saved: '"{$name}" saved',
+    deleteTitle: '.input {$count :number} .match $count one {{Delete board}} * {{Delete boards}}',
+    deleteContent:
+      '.input {$count :number} .match $count one {{Delete "{$name}", including its meetings ({$meetings}), agendas, minutes and documents?\nThis cannot be undone.}} * {{Delete the {$count} selected boards, including their meetings ({$meetings}), agendas, minutes and documents?\nThis cannot be undone.}}',
+    deleted: '.input {$count :number} .match $count one {{"{$name}" deleted}} * {{{$count} boards deleted}}',
+    addMember: 'Add member',
+    allAreMembers: 'Everyone is a member of this board already.',
+    memberAdded: 'Member added',
+    changeRole: 'Change role',
+    roleOf: 'Role of {$name}',
+    roleChanged: 'Role changed',
+    removeTitle: '.input {$count :number} .match $count one {{Remove member}} * {{Remove members}}',
+    removeContent:
+      '.input {$count :number} .match $count one {{Remove {$name} from "{$board}"?}} * {{Remove the {$count} selected members from "{$board}"?}}',
+    removed: '.input {$count :number} .match $count one {{"{$name}" removed}} * {{{$count} members removed}}',
+  },
+
+  members: {
+    listSubtitle:
+      'Everyone who can be on a board. Add them to a board, or remove them from one, on the page of the board.',
+    columns: {
+      person: 'Person',
+      organization: 'Organization',
+      email: 'Email',
+      boards: 'Boards',
+      roles: 'Roles',
+      board: 'Board',
+      role: 'Role',
+      since: 'Since',
+      name: 'Name',
+    },
+    new: 'New member',
+    created: 'Member created',
+    editTitle: 'Edit member',
+    saved: 'Member saved',
+    deleteTitle: '.input {$count :number} .match $count one {{Delete member}} * {{Delete members}}',
+    deleteQuestion:
+      '.input {$count :number} .match $count one {{Delete "{$name}"?}} * {{Delete the {$count} selected members?}}',
+    alsoRemoved:
+      '.input {$count :number} .match $count one {{This also removes them from {$count} board.}} * {{This also removes them from {$count} boards.}}',
+    deleted: '.input {$count :number} .match $count one {{"{$name}" deleted}} * {{{$count} members deleted}}',
+    openBoard: 'Open board',
+    boardsSubtitle: 'The boards of this member. Memberships are changed on the page of a board.',
+    meetingsSubtitle: 'The meetings of the boards of {$name}, the latest first.',
+  },
+
+  organizations: {
+    listSubtitle: 'The organizations the members belong to. Open one for its address and its people.',
+    columns: {
+      organization: 'Organization',
+      description: 'Description',
+      city: 'City',
+      country: 'Country',
+      website: 'Website',
+      members: 'Members',
+    },
+    overview: { name: 'Name', zipCity: 'ZIP code, city', people: 'People' },
+    people: 'People',
+    peopleSubtitle: 'The people of {$name}. A new one belongs to it.',
+    new: 'New organization',
+    created: 'Organization created',
+    editTitle: 'Edit organization',
+    saved: '"{$name}" saved',
+    deleteTitle: '.input {$count :number} .match $count one {{Delete organization}} * {{Delete organizations}}',
+    deleteQuestion:
+      '.input {$count :number} .match $count one {{Delete "{$name}"?}} * {{Delete the {$count} selected organizations?}}',
+    leaves:
+      '.input {$count :number} .match $count one {{This leaves {$count} person without an organization.}} * {{This leaves {$count} people without an organization.}}',
+    deleted: '.input {$count :number} .match $count one {{"{$name}" deleted}} * {{{$count} organizations deleted}}',
+    opensInNewTab: '(opens in a new tab)',
+  },
+
+  meetings: {
+    listSubtitle: 'The meetings of all boards, the latest first. Filter by board, status or date.',
+    columns: {
+      date: 'Date',
+      meeting: 'Meeting',
+      board: 'Board',
+      location: 'Location',
+      status: 'Status',
+      minutes: 'Minutes',
+      items: 'Items',
+      documents: 'Documents',
+    },
+    minutesApproved: 'Minutes approved',
+    minutesDraft: 'Minutes draft',
+    minutesApprovedBadge: 'Approved',
+    minutesDraftBadge: 'Draft',
+    new: 'New meeting',
+    created: 'Meeting created',
+    editTitle: 'Edit meeting',
+    saved: 'Meeting saved',
+    cancel: 'Cancel meeting',
+    cannotCancel: '"{$title}" is {$status}.\nOnly a planned meeting can be cancelled.',
+    cancelContent: 'Cancel "{$title}" on {$date}?',
+    keep: 'Keep',
+    cancelled: '"{$title}" cancelled',
+    deleteTitle: '.input {$count :number} .match $count one {{Delete meeting}} * {{Delete meetings}}',
+    deleteContent:
+      '.input {$count :number} .match $count one {{Delete "{$name}", with the agenda, the minutes and the documents?\nThis cannot be undone.}} * {{Delete the {$count} selected meetings, with the agendas, the minutes and the documents?\nThis cannot be undone.}}',
+    deleted: '.input {$count :number} .match $count one {{"{$name}" deleted}} * {{{$count} meetings deleted}}',
+    // A meeting's page.
+    tabs: { agenda: 'Agenda', minutes: 'Minutes', documents: 'Documents' },
+    durationMin: '{$count} min',
+    approveTitle: 'Approve minutes',
+    approveContent: 'Approve the minutes of "{$title}"?\nThey are final then.',
+    approve: 'Approve',
+    markHeldTitle: 'Mark as held',
+    markHeldContent: 'Mark "{$title}" as held?\nThen its minutes can be approved.',
+    markHeldDone: '"{$title}" held',
+    overview: {
+      title: 'Title',
+      board: 'Board',
+      dateTime: 'Date, time',
+      location: 'Location',
+      status: 'Status',
+      agenda: 'Agenda',
+      documents: 'Documents',
+    },
+    agendaItems: '.input {$count :number} .match $count one {{{$count} item}} * {{{$count} items}}',
+    inSections: '.input {$count :number} .match $count one {{in {$count} section}} * {{in {$count} sections}}',
+    // The agenda.
+    agenda: {
+      title: 'Agenda',
+      subtitleGrouped: 'Drag items by their handle, also into another section. Double click an item for its minutes.',
+      subtitle: 'Drag items by their handle. Double click an item for its minutes.',
+      columns: { item: 'Item', presenter: 'Presenter', duration: 'Duration', minutes: 'Minutes' },
+      addItem: 'Add item',
+      newItem: 'New agenda item',
+      itemAdded: 'Agenda item added',
+      editItem: 'Edit agenda item',
+      itemSaved: 'Agenda item saved',
+      minutesSaved: 'Minutes saved',
+      deleteTitle: '.input {$count :number} .match $count one {{Delete agenda item}} * {{Delete agenda items}}',
+      deleteContent:
+        '.input {$count :number} .match $count one {{Delete "{$name}", with its minutes?\nThis cannot be undone.}} * {{Delete the {$count} selected agenda items, with their minutes?\nThis cannot be undone.}}',
+      deleted: '.input {$count :number} .match $count one {{"{$name}" deleted}} * {{{$count} agenda items deleted}}',
+      other: 'Other',
+      decision: 'Decision: {$decision}',
+      noMinutesYet: 'No minutes recorded yet.',
+    },
+    sections: {
+      title: 'Sections',
+      manage: 'Manage sections',
+      add: 'Add section',
+      apply: 'Apply',
+      saved: 'Sections saved',
+      name: 'Name',
+      none: 'No sections',
+    },
+    // The minutes as one document.
+    minutesView: {
+      cancelled: 'The meeting was cancelled: there are no minutes.',
+      planned: 'The minutes are recorded per agenda item ("Minutes" in the agenda), during or after the meeting.',
+      title: 'Minutes of the {$title}',
+      members: 'Members: {$names}',
+      approved: 'Approved',
+      draft: 'Draft: not approved yet',
+      none: '(No minutes.)',
+      deleted: '(deleted)',
+    },
+    documents: {
+      title: 'Documents',
+      subtitle: 'The files for this meeting: reports, proposals, presentations. Double click one to download it.',
+      columns: { document: 'Document', type: 'Type', size: 'Size', user: 'Uploaded by', uploaded: 'Uploaded' },
+      upload: 'Upload',
+      uploadTitle: 'Upload documents',
+      uploaded: '.input {$count :number} .match $count one {{"{$name}" uploaded}} * {{{$count} documents uploaded}}',
+      download: 'Download',
+      notAvailable: 'Downloading is not available in this demo.\nThere is no real content behind the documents.',
+      rename: 'Rename',
+      renameTitle: 'Rename document',
+      renamed: '"{$name}" renamed',
+      deleteTip: 'Delete document',
+      deleteTitle: '.input {$count :number} .match $count one {{Delete document}} * {{Delete documents}}',
+      deleteContent:
+        '.input {$count :number} .match $count one {{Delete "{$name}"?\nThis cannot be undone.}} * {{Delete the {$count} selected documents?\nThis cannot be undone.}}',
+      deleted: '.input {$count :number} .match $count one {{"{$name}" deleted}} * {{{$count} documents deleted}}',
+    },
+  },
+
+  // The shell: the app frame (its own texts, Back and Forward, the breadcrumb's Home: the package's).
+  shell: {
+    appName: 'Board Manager',
+    overview: 'Overview',
+  },
+  // The names of the modules (the menu, the breadcrumb, the start page), and of one of each (a crumb before its name
+  // is known).
+  modules: {
+    boards: 'Boards',
+    meetings: 'Meetings',
+    members: 'Members',
+    organizations: 'Organizations',
+  },
+  entities: {
+    board: 'Board',
+    meeting: 'Meeting',
+    member: 'Member',
+    organization: 'Organization',
+  },
+
+  home: {
+    title: 'Overview',
+    intro:
+      'Boards and committees, their meetings, agendas and minutes. All data is made up and lives in this page only.',
+    boards:
+      '.input {$count :number} .match $count one {{{$count} board or committee}} * {{{$count} boards and committees}}',
+    meetings: '{$planned} planned, {$total} in all',
+    people: '.input {$count :number} .match $count one {{{$count} person}} * {{{$count} people}}',
+    organizations: '.input {$count :number} .match $count one {{{$count} organization}} * {{{$count} organizations}}',
+    tabUpNext: 'Up next',
+    tabAttention: 'Attention',
+    attention: {
+      overdue: 'Overdue meetings',
+      overdueHint: 'Planned, but the date has passed: held or cancelled?',
+      noUpcoming: 'Boards without a planned meeting',
+      noUpcomingHint: 'Nothing is planned for them.',
+      noChair: 'Boards without a chair',
+      noChairHint: 'No member has the role Chair.',
+      noOrganization: 'People without an organization',
+      noOrganizationHint: 'Not assigned to any organization.',
+      allGood: 'Nothing to do.',
+      more: 'and {$count} more',
+    },
+    nextMeetings: 'Next meetings',
+    noPlannedMeetings: 'No planned meetings.',
+    minutesToApprove: 'Minutes to approve',
+    allMinutesApproved: 'All minutes are approved.',
+  },
+
+  notFound: {
+    page: 'This page does not exist, or it has been deleted.',
+    board: 'This board does not exist, or it has been deleted.',
+    meeting: 'This meeting does not exist, or it has been deleted.',
+    member: 'This member does not exist, or it has been deleted.',
+    organization: 'This organization does not exist, or it has been deleted.',
+    goHome: 'Go to the home page',
+  },
+} as const;

@@ -10,6 +10,7 @@ import type {
 import { createUiTheme } from '../main/themes/index.js';
 // Every element under the design language's prefix (`<ui-text-field>`, …).
 import '../main/ui/index.js';
+
 import { AppFrameDemo } from './app-frame/app-frame-demo.js';
 import { CockpitDemo } from './cockpit/cockpit-demo.js';
 import type { DemoTabId } from './content.js';
@@ -17,6 +18,8 @@ import { DEMO_TABS } from './content.js';
 import { DataTableDemo } from './data-table/data-table-demo.js';
 import { DataTableReactDemo } from './data-table/data-table-react-demo.js';
 import { DatePickerDemo } from './date-picker/date-picker-demo.js';
+import { BoardManagerDemo } from './react/board-manager/app/board-manager-demo.js';
+import { FileCenterDemo } from './react/file-center/app/file-center-demo.js';
 import './demo.css';
 
 import type { DemoPage } from './demo-page.js';
@@ -38,21 +41,31 @@ import { PageHeaderReactDemo } from './react/page-header-react-demo.js';
 import type { ReactDemo } from './react/react-demo.js';
 import { mountReactDemo } from './react/react-demo.js';
 import { ToastsReactDemo } from './react/toasts-react-demo.js';
+import { TreeViewReactDemo } from './react/tree-view-react-demo.js';
 import { signOut } from './sign-out.js';
 import { StatusViewDemo } from './status-view/status-view-demo.js';
 import { ToastsDemo } from './toasts/toasts-demo.js';
 import { ICONS } from './top-bar/data.js';
 import { TopBarDemo } from './top-bar/top-bar-demo.js';
+import { TreeViewDemo } from './tree-view/tree-view-demo.js';
 import { UploadManagerDemo } from './upload-manager/upload-manager-demo.js';
 
 export { UiDemo };
 
 // The theme switch's other theme: rounder fields and round buttons.
-const ROUND_THEME = createUiTheme({
+const ROUND_LOOK = constant({
   borderRadius: '8px',
   buttonBorderRadius: '999px',
   popupBorderRadius: '10px',
   focusRingOffset: '2px',
+});
+
+// The themes of the settings, by the theme and the fields' messages (`<theme>/<messages>`), each made once: a
+// stylesheet is kept per theme object. The start's choices need none: the default theme.
+const THEMES = constant({
+  'default/inline': createUiTheme({ errorPlacement: 'inline' }),
+  'round/overlay': createUiTheme(ROUND_LOOK),
+  'round/inline': createUiTheme({ ...ROUND_LOOK, errorPlacement: 'inline' }),
 });
 
 const FIELDS_GROUP = 'Fields';
@@ -86,6 +99,13 @@ const COMPONENT_PAGES = constant([
     group: 'Data',
     description: 'The files of one place, with upload, rename and download',
     tag: 'ui-upload-manager-demo',
+  },
+  {
+    id: 'tree-view',
+    title: 'Tree view',
+    group: 'Data',
+    description: 'A tree of nodes of any depth, one of them selected',
+    tag: 'ui-tree-view-demo',
   },
   {
     id: 'status-view',
@@ -159,6 +179,25 @@ const COMPONENT_PAGES = constant([
   },
 ]);
 
+// The pages of a whole app each: the app's element (registered as `<ui-…-demo>`) is the page, without the sides of a
+// component's page. The app has the hash after its id (`#board-manager/boards/b1`: its router's).
+const APP_PAGES = constant([
+  {
+    id: 'board-manager',
+    title: 'Board manager',
+    group: 'Apps',
+    description: 'A whole app: boards, meetings, agendas, minutes, members',
+    tag: 'ui-board-manager-demo',
+  },
+  {
+    id: 'file-center',
+    title: 'File center',
+    group: 'Apps',
+    description: 'A whole app: storages, folders and files, favorites, a trash',
+    tag: 'ui-file-center-demo',
+  },
+]);
+
 // The React side of the component pages that have one, by the page's id: the tag of its demo's element.
 const REACT_DEMOS: Readonly<Record<string, string>> = constant({
   'data-table': 'ui-data-table-react-demo',
@@ -167,6 +206,7 @@ const REACT_DEMOS: Readonly<Record<string, string>> = constant({
   'toasts': 'ui-toasts-react-demo',
   'app-frame': 'ui-app-frame-react-demo',
   'page-header': 'ui-page-header-react-demo',
+  'tree-view': 'ui-tree-view-react-demo',
   'menus': 'ui-menus-react-demo',
 });
 
@@ -194,18 +234,23 @@ const demoClasses: Readonly<Record<string, CustomElementConstructor>> = {
   'ui-app-frame-react-demo': AppFrameReactDemo,
   'ui-page-header-demo': PageHeaderDemo,
   'ui-page-header-react-demo': PageHeaderReactDemo,
+  'ui-tree-view-demo': TreeViewDemo,
+  'ui-tree-view-react-demo': TreeViewReactDemo,
   'ui-dialogs-demo': DialogsDemo,
   'ui-dialogs-react-demo': DialogsReactDemo,
   'ui-toasts-demo': ToastsDemo,
   'ui-toasts-react-demo': ToastsReactDemo,
   'ui-menu-demo': MenuDemo,
   'ui-menus-react-demo': MenusReactDemo,
+  'ui-board-manager-demo': BoardManagerDemo,
+  'ui-file-center-demo': FileCenterDemo,
 };
 
 // The cockpit's navigation: a page's id is the first segment of its hash (`#inputs`).
 const ITEMS: readonly NavTreeItem[] = constant([
   ...DEMO_TABS.map((tab) => ({ ...tab, group: FIELDS_GROUP })),
   ...COMPONENT_PAGES,
+  ...APP_PAGES,
 ].map(({ id, title, group, description }) => ({
   id,
   label: title,
@@ -247,6 +292,11 @@ const SETTINGS = constant([
     key: 'theme',
     label: 'Theme',
     choices: [{ value: 'default', label: 'Default' }, { value: 'round', label: 'Round' }],
+  },
+  {
+    key: 'messages',
+    label: 'Field messages',
+    choices: [{ value: 'overlay', label: 'Below the field' }, { value: 'inline', label: 'In the flow' }],
   },
 ]);
 
@@ -337,7 +387,7 @@ class UiDemo extends HTMLElement {
       document.documentElement.dataset['scheme'] = settings.scheme;
       // The accent is the page's token (`--ui-color-accent`), which the default theme reads: no new theme.
       document.documentElement.dataset['accent'] = settings.accent;
-      this.#theme = settings.theme === 'round' ? ROUND_THEME : null;
+      this.#theme = (THEMES as Record<string, UiTheme>)[`${settings.theme}/${settings.messages}`] ?? null;
       provider.theme = this.#theme;
 
       const radioItems = (key: keyof DemoSettings, choices: readonly { value: string; label: string }[]) =>
@@ -356,7 +406,7 @@ class UiDemo extends HTMLElement {
       ];
     };
 
-    applySettings({ language: 'en-US', scheme: 'system', theme: 'default', accent: 'violet' });
+    applySettings({ language: 'en-US', scheme: 'system', theme: 'default', messages: 'overlay', accent: 'violet' });
 
     // The page of the hash; `fromHash`: the hash also says what is chosen on it (a load, back and forward), else the
     // page keeps its choice.
@@ -444,6 +494,12 @@ class UiDemo extends HTMLElement {
   }
 
   #createPage(cockpit: CockpitElement, item: NavTreeItem): OpenPage {
+    const app = APP_PAGES.find((each) => each.id === item.id);
+
+    if (app !== undefined) {
+      return this.#createAppPage(cockpit, app);
+    }
+
     const component = COMPONENT_PAGES.find((each) => each.id === item.id);
     const reactTag = REACT_DEMOS[item.id];
     const cleanups: (() => void)[] = [];
@@ -491,13 +547,36 @@ class UiDemo extends HTMLElement {
 
     return open;
   }
+
+  // An app's page: only its element, as high as the cockpit's content. The hash after the page's id is the app's own
+  // (it mirrors its routes there, and reads them from it), so the page neither chooses from it nor changes it.
+  #createAppPage(cockpit: CockpitElement, app: (typeof APP_PAGES)[number]): OpenPage {
+    const element = document.createElement('section');
+
+    element.className = 'ui-demo__app';
+    // The app writes its route into the hash when this element is shown again.
+    element.dataset['hashSegment'] = app.id;
+    element.append(document.createElement(app.tag));
+    cockpit.append(element);
+
+    const open: OpenPage = {
+      element,
+      page: { choose: () => {}, hash: () => location.hash },
+      reactDemo: undefined,
+      close: () => element.remove(),
+    };
+
+    this.#pages.set(app.id, open);
+
+    return open;
+  }
 }
 
-// An open page of the demo: its element in the cockpit, a field page's React side, and what closes it (its cleanups,
-// then the element is removed).
+// An open page of the demo: its element in the cockpit, what is chosen on it (`choose`, `hash`), a field page's React
+// side, and what closes it (its cleanups, then the element is removed).
 type OpenPage = {
   element: HTMLElement;
-  page: DemoPage;
+  page: Pick<DemoPage, 'choose' | 'hash'>;
   reactDemo: ReactDemo | undefined;
   close: () => void;
 };

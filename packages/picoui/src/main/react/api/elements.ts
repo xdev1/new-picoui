@@ -43,6 +43,8 @@ import type {
   TabsOrientation,
   TextareaFieldElement,
   TextFieldElement,
+  TreeViewElement,
+  TreeViewNode,
   UiTheme,
 } from '../../index.js';
 
@@ -74,6 +76,7 @@ export type {
   TabsProps,
   TextareaFieldProps,
   TextFieldProps,
+  TreeViewProps,
 };
 
 /** The props of `AppRoot`. */
@@ -220,6 +223,27 @@ type ButtonProps = {
   children?: ReactNode;
   /** A click; not while disabled. Canceling it (`preventDefault()`) keeps the form from being submitted or reset. */
   onClick?: (event: MouseEvent<ButtonElement>) => void;
+};
+
+/** The props of `TreeView`; each sets the element's property of the same name. */
+type TreeViewProps = {
+  ref?: Ref<TreeViewElement>;
+  id?: string;
+  className?: string;
+  style?: CSSProperties;
+  lang?: string;
+  /** The tree's nodes. */
+  nodes: readonly TreeViewNode[];
+  /** The selected node's id; left out, the element keeps the user's choice. */
+  selected?: string;
+  /** The ids of the expanded nodes; left out, the element keeps what the user expanded. */
+  expanded?: readonly string[];
+  /** The tree's name for a screen reader, e.g. `'Folders'`. */
+  label?: string;
+  /** The user chose a node. */
+  onSelect?: (id: string) => void;
+  /** The user expanded or collapsed a node: the ids of the expanded nodes now. */
+  onToggle?: (expanded: readonly string[]) => void;
 };
 
 /** The props of `Tabs`; each sets the element's property of the same name. */

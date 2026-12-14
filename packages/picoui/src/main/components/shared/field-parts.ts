@@ -1,5 +1,7 @@
+import type { ErrorPlacement } from '../../index.js';
+
 export type { FieldValidity };
-export { FIELD_PARTS_CSS, FieldParts, setAttribute, takeFocus, UserInvalid };
+export { FIELD_PARTS_CSS, FieldMessage, FieldParts, setAttribute, takeFocus, UserInvalid };
 
 /**
  * A field's first error: its flags and message; `shown` for the app's `error`, which shows at once (not after the
@@ -44,6 +46,65 @@ const FIELD_PARTS_CSS = /* css */ `
     font-size: var(--param-small-font-size);
   }
 
+  /* The place of an overlay message, right below the field: only with the theme's overlay messages. */
+  .error-anchor {
+    display: none;
+  }
+
+  /* The theme's overlay messages: a badge right below the field, over what follows (a message moves no field), on
+     the danger color, with an arrow pointing at the field. A popover in the top layer (\`FieldMessage\`: shown while
+     the focus is in the field), so no container cuts it off (a dialog's body, a scrolling form); placed by CSS anchor
+     positioning at its place in the field (\`.error-anchor\`: no height, the gap before it taken back; with the labels
+     aside, below the control). The anchor's name is the shadow tree's own. */
+  @supports (--param-error-placement: overlay) {
+    .error-anchor {
+      display: block;
+      height: 0;
+      margin-top: -0.25rem;
+      anchor-name: --field-error;
+    }
+
+    :host(:state(labels-aside)) .error-anchor {
+      grid-row: 3;
+      grid-column: 2;
+      margin-top: 0;
+    }
+
+    .error[popover] {
+      position-anchor: --field-error;
+      inset: auto;
+      top: anchor(bottom);
+      inset-inline-start: anchor(start);
+      box-sizing: border-box;
+      width: max-content;
+      /* A narrow field's message may be wider than the field: a short text stays on one line. */
+      max-width: max(anchor-size(width), 14rem);
+      margin: 0.45em 0 0;
+      padding: 0.35em 0.65em;
+      border: 0;
+      border-radius: var(--param-border-radius);
+      background: var(--param-danger-color);
+      color: var(--param-accent-text-color);
+      font-weight: 500;
+      line-height: 1.35;
+      box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
+      /* Gone with a field that is scrolled out of view. */
+      position-visibility: anchors-visible;
+    }
+
+    .error[popover]::before {
+      content: '';
+      display: inline-block;
+      width: 1.05em;
+      height: 1.05em;
+      margin-inline-end: 0.5em;
+      vertical-align: -0.2em;
+      background-color: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M18 11l-6-6-6 6'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+    }
+  }
+
   /* In a form layout with the labels aside: a subgrid of its two columns, the label in the first (on the control's
      baseline, kept also when empty, so the control stays in the second), the description and the message below the
      control. */
@@ -84,6 +145,58 @@ const FIELD_PARTS_CSS = /* css */ `
   }
 `;
 
+/**
+ * Where a field's message (its element with the part `error`) shows, by the theme's `errorPlacement`: `inline`, in
+ * the flow as it is; `overlay`, as a popover in the top layer while the message is not empty and the focus is in the
+ * field, anchored at its place in the field (an element before it: `.error-anchor`).
+ */
+class FieldMessage {
+  readonly #error: HTMLElement;
+
+  readonly #placement: () => ErrorPlacement;
+
+  #wired = false;
+
+  /** `placement`: the theme's, asked each time (the provider may change the theme). */
+  constructor(error: HTMLElement, placement: () => ErrorPlacement) {
+    this.#error = error;
+    this.#placement = placement;
+  }
+
+  /** After a render of the field (the message's text and `hidden` are set), and when the focus enters or leaves. */
+  sync(): void {
+    const error = this.#error;
+    const root = error.getRootNode();
+
+    // No Popover API: a test's DOM.
+    if (!(root instanceof ShadowRoot) || typeof error.togglePopover !== 'function') {
+      return;
+    }
+
+    if (!this.#wired) {
+      this.#wired = true;
+      error.before(element('div', { class: 'error-anchor' }));
+      root.addEventListener('focusin', () => this.sync());
+      root.addEventListener('focusout', () => this.sync());
+    }
+
+    if (this.#placement() !== 'overlay') {
+      // Back in the flow (it also closes an open one).
+      error.popover = null;
+
+      return;
+    }
+
+    error.popover = 'manual';
+
+    const show = !error.hidden && root.host.matches(':focus-within');
+
+    if (show !== error.matches(':popover-open')) {
+      error.togglePopover(show);
+    }
+  }
+}
+
 /** The label, the description and the message of a field, in its shadow root (the parts `label`, `description`, `error`). */
 class FieldParts {
   readonly label: HTMLLabelElement;
@@ -96,7 +209,10 @@ class FieldParts {
 
   readonly #requiredMark: HTMLSpanElement;
 
-  constructor() {
+  readonly #message: FieldMessage;
+
+  /** `placement`: the theme's `errorPlacement`, asked each time. */
+  constructor(placement: () => ErrorPlacement) {
     this.label = element('label', { class: 'label', part: 'label', for: 'control' });
     this.#labelText = element('span', {});
     this.#requiredMark = element('span', { class: 'required-mark', part: 'required-mark', 'aria-hidden': 'true' });
@@ -104,6 +220,7 @@ class FieldParts {
     this.label.append(this.#labelText, this.#requiredMark);
     this.description = element('div', { class: 'description', part: 'description', id: 'description' });
     this.error = element('div', { class: 'error', part: 'error', id: 'error' });
+    this.#message = new FieldMessage(this.error, placement);
   }
 
   /** An empty label, description or message is not shown. */
@@ -115,6 +232,7 @@ class FieldParts {
     this.description.hidden = parts.description === '';
     this.error.textContent = parts.message;
     this.error.hidden = parts.message === '';
+    this.#message.sync();
   }
 
   /** The control's `aria-describedby`: the description and the message, where shown; `null` for none. */

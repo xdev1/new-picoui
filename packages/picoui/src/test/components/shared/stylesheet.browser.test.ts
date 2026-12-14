@@ -14,6 +14,17 @@ describe('themedStyleSheet', () => {
     expect(themedStyleSheet('.a { color: var(--param-accent-color); }', createUiTheme())).not.toBe(sheet);
   });
 
+  it('keeps a block of a choice only for the theme with that value', () => {
+    const css = '@supports (--param-error-placement: overlay) { .a { color: red; } }';
+    const ruleOf = (sheet: CSSStyleSheet) => sheet.cssRules[0] as CSSMediaRule;
+
+    expect(ruleOf(themedStyleSheet(css, createUiTheme())).conditionText).toBe('all');
+    expect(ruleOf(themedStyleSheet(css, createUiTheme({ errorPlacement: 'inline' }))).conditionText).toBe('not all');
+    expect(() => themedStyleSheet('@supports (--param-eror-placement: overlay) {}', createUiTheme())).toThrow(
+      'Unknown theme value: --param-eror-placement',
+    );
+  });
+
   it('throws on an unknown placeholder', () => {
     expect(() => themedStyleSheet('.a { color: var(--param-acent-color); }', createUiTheme())).toThrow(
       'Unknown theme value: --param-acent-color',

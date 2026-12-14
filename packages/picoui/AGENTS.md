@@ -2,7 +2,7 @@
 
 `@local/picoui`: the repository's UI elements for any stack, one provider (`<ui-app-root>`: the theme, the
 texts) for all of them: form-associated custom elements (the text, textarea, email, password and number fields, the button, the menu button, the select, combo and autocomplete fields,
-the date field, the checkbox, the switch, the checkbox and radio groups), the tabs, the context menu, the form layout, the form section, the status view, the login, the nav tree, the top bar, the cockpit, the app frame and the page header, in the design language's look, and their React wrappers (`/react`);
+the date field, the checkbox, the switch, the checkbox and radio groups), the tabs, the context menu, the form layout, the form section, the status view, the login, the nav tree, the top bar, the cockpit, the app frame, the page header and the tree view, in the design language's look, and their React wrappers (`/react`);
 the data table, built from these elements (see "The data table"); the upload manager, built from the data table, the
 file upload, the dialogs and the toasts (see "The upload manager"); the dialogs and the toasts, with these elements as their buttons
 (see "The dialogs", "The toasts");
@@ -62,7 +62,7 @@ This package's own rules:
   `<ui-email-field>`, `<ui-password-field>`, `<ui-number-field>`,
   `<ui-select-field>`, `<ui-combo-field>`, `<ui-option>`, `<ui-autocomplete-field>`, `<ui-date-field>`, `<ui-checkbox>`, `<ui-switch>`,
   `<ui-checkbox-group>`, `<ui-radio-group>`, `<ui-button>`, `<ui-menu-button>`, `<ui-context-menu>`, `<ui-form-layout>`, `<ui-form-section>`, `<ui-tabs>`, `<ui-tab>`, `<ui-tab-panel>`,
-  `<ui-data-table>`, `<ui-upload-manager>`, `<ui-status-view>`, `<ui-login>`, `<ui-nav-tree>`, `<ui-top-bar>`, `<ui-cockpit>`, `<ui-app-frame>`, `<ui-page-header>`, `<ui-app-root>`.
+  `<ui-data-table>`, `<ui-upload-manager>`, `<ui-status-view>`, `<ui-login>`, `<ui-nav-tree>`, `<ui-top-bar>`, `<ui-cockpit>`, `<ui-app-frame>`, `<ui-page-header>`, `<ui-tree-view>`, `<ui-app-root>`.
 - `@local/picoui/<element>` (`text-field`, …, `tabs` (the three tab elements), `select-field` and `combo-field` (each with `<ui-option>`), `ui-app-root`): only that one, and the provider (it configures
   every field); each imports its element's module, not the main entry, so a page loads only what it uses.
 - Each registers a subclass (the app may still register the class itself), and skips a tag that is taken (a second
@@ -78,6 +78,21 @@ This package's own rules:
   fields of that theme.
 - The combo's popup theme and the date picker's theme are made from it (`popupThemeOf`, `pickerThemeOf`), one per
   theme.
+- A choice between layouts is an enum of the theme, not a CSS value: `errorPlacement` (`ErrorPlacement`): `overlay`
+  (the default: a field's message as a badge on the danger color with `accentTextColor` right below the field, so
+  no field moves; an arrow points at the field; shown only while the focus is in the field, else the invalid frame
+  alone marks it, so a form that fails focuses its first invalid field; with the labels aside, below the control) or
+  `inline` (a text in the danger color, in the flow). In every field (`shared/field-parts.ts`); not the file upload,
+  which has its own theme.
+  - The overlay message is a `popover="manual"` in the top layer, so no container cuts it off (a dialog's body, a
+    scrolling form): `FieldMessage` shows it while the message is not empty and the focus is in the field, and takes
+    the attribute away for `inline`. Placed by CSS anchor positioning at an empty element before it (`.error-anchor`,
+    made by `FieldMessage`; its `anchor-name` is the shadow tree's own, no custom property); gone with a field
+    scrolled out of view (`position-visibility`). Every field's parts get the theme's placement as a function
+    (`new FieldParts(() => theme.errorPlacement)`; the checkbox its own `FieldMessage`).
+  - Its rules are a block `@supports (--param-error-placement: overlay) { … }` in the stylesheet source: valid CSS
+    for the tooling, decided by `themedStyleSheet` before the browser sees it (`@media all` or `@media not all`); no
+    custom property, no `if()` or style query at run time.
 - The theme of a field is its provider's (see "The provider"), the default without one.
 - A switch of the look at run time also works by CSS alone: a theme's values may follow the page (`light-dark()`, the
   page's tokens), with no new theme.
@@ -127,6 +142,7 @@ This package's own rules:
     "The cockpit").
   - `app-frame/`: `app-frame-element.tsx`, `styles.ts` (see "The app frame").
   - `page-header/`: only the element (see "The page header").
+  - `tree-view/`: only the element (see "The tree view").
   - `shared/`: the code of several components, never of one, and it never imports a component's folder; public or
     internal is decided by the entries' exports (`createMenu()` of `menu/` is public), not by the folder:
     - `utils.ts` (`constant`; `react/` and `themes/` use it too).
@@ -178,7 +194,7 @@ This package's own rules:
 - `src/main/themes/`: `index.ts` (the entry `@local/picoui/themes`), `default.ts` (`createUiTheme`, the internal
   `DEFAULT_THEME`).
 - `src/main/texts/en.ts`: the English texts (the master); the MF2 messages in `locales/en.json` and `de.json`.
-- `src/main/api/`: `nav-tree.ts` (`NavTreeItem`, `NavTreeFolder`, `NavTreeGroup`, `NavTreeBadge`, `NavTreeBadgeTone`,
+- `src/main/api/`: `tree-view.ts` (`TreeViewNode`, `TreeViewSelectDetail`), `nav-tree.ts` (`NavTreeItem`, `NavTreeFolder`, `NavTreeGroup`, `NavTreeBadge`, `NavTreeBadgeTone`,
   `NavTreeGroupDisplay`, `NavTreeDensity`, `NavTreeNavigateDetail`), `app-frame.ts` (`AppFrameLink`, `AppFrameFolder`,
   `AppFrameModule`, `AppFrameCrumb`, `AppFrameStep`, `AppFrameNavigateDetail`), `top-bar.ts` (`TopBarAction`, `TopBarUser`), `cockpit.ts` (`CockpitNav`, `CockpitCloseDetail`), `menu.ts` (`Menu`, `MenuConfig`, `MenuSettings`, `MenuState`, `MenuHandle`, `MenuPlacement`,
   `MenuEntry`, `MenuItem`, `MenuSection`, `SubmenuItem`), `base.ts` (`ButtonType`, `ButtonVariant`, `ButtonSize`,
@@ -187,7 +203,7 @@ This package's own rules:
 - `src/main/react/`: the React add-on, in one piece (removable as a whole): `ui-app-root.tsx` (`AppRoot`),
   `text-field.tsx` (the four fields of text), `number-field.tsx`, `button.tsx`, `choice-fields.tsx`, `date-field.tsx`,
   `check-fields.tsx`, `menu-button.tsx`, `context-menu.tsx`, `form-layout.tsx`, `form-section.tsx`, `tabs.tsx`,
-  `app-frame.tsx`, `page-header.tsx`,
+  `app-frame.tsx`, `page-header.tsx`, `tree-view.tsx`,
   `data-table.tsx` (`DataTable`, `useDataTableController`), `data-table-options.ts` (the hook's options as the
   element's controller takes them), `bind.ts` (`withBinding`: a binding's props beneath the given ones),
   `use-ui-element.ts` (`useUiElement`: what every component of an element does), `assign-ref.ts`,
@@ -337,6 +353,8 @@ This package's own rules:
   `primary`, `danger`, `subtle`, `link`; `size`: `small`, `medium` (the default), `large` (only the text size, the
   padding in `em` follows it). A missing or invalid attribute is the default; an invalid property throws a
   `RangeError`. `disabled`; `form`, `labels`.
+- `link`: a text in the accent without padding, background or border, never underlined; under the pointer its
+  letters get a stroke (bolder, the same width), pressed a darker accent.
 - No adapter in its config: it has no texts; a provider gives it only the theme. Its React component registers one class (`internal-button-<n>`).
 - Form-associated: `submit` calls the form's `requestSubmit()` (so the form's fields are validated), `reset` its
   `reset()`; after the click's whole dispatch (a task), so a listener anywhere on the way (also React's on its root)
@@ -685,7 +703,7 @@ This package's own rules:
 - `AppFrameElement` (`<ui-app-frame>`), after the app frame of `@local/cockpit` (that package stays as it is), with
   fewer features: the frame of one app (a micro-app in a page, or in a cockpit's content): its header, and the app's
   content (the default slot) below it. Rendered with `shared/vdom/` (JSX) into its shadow root.
-- The header's line: the app's icon (the slot `icon`, on a tile in the accent; no tile without one), its title
+- The header's line: the app's icon (the slot `icon`, in the accent, no ground), its title
   (`heading`, an `h1`), its modules as tabs, the slot `end`, Back and Forward. Below it the breadcrumb. A light
   surface (the theme's `backgroundColor`, a line below the line); not selectable. Sticky: in a frame as high as its
   content the header stays on top.
@@ -746,6 +764,31 @@ This package's own rules:
 - Tests: `src/test/components/page-header/page-header.test.ts`, `src/test/react/page-header.test.tsx`. Demo: the
   page "Page header" (`src/demo/page-header/page-header-demo.ts`, `PageHeaderDemo`; its React side
   `src/demo/react/page-header-react-demo.tsx`).
+
+## The tree view (decided)
+
+- `TreeViewElement` (`<ui-tree-view>`): a tree of nodes of any depth, one of them selected: folders, categories, an
+  outline. Not the nav tree, which is a navigation of links in groups and folders.
+- `nodes` (a property: `TreeViewNode` with `id`, `label`, `icon` (a CSS image, drawn as a mask), `disabled`,
+  `children`), `selected` (an attribute, reflected; `''`: none), `expanded` (a property: the ids of the expanded
+  nodes; set: exactly these), `label` (the tree's name for assistive tech).
+- The user: a click on a node (Enter, Space) fires `select` (`detail.id`, cancelable) and selects it; a click on the
+  selected node expands or collapses it, like its chevron, and fires `toggle` (the app reads `expanded`). A disabled
+  node is not selected, and still expands.
+- The element keeps which nodes are expanded, and expands the path to the selected node whenever that one or the
+  nodes change (so it shows); the user may collapse it again.
+- ARIA's tree: `role="tree"`, a node an `<li role="treeitem">` (`aria-level`, `aria-selected`, `aria-expanded` only
+  with children, `aria-disabled`) with its row and, while expanded, its children's `<ul role="group">`. One tab stop
+  (the node focused last, else the selected one, else the first); the arrows up and down through the nodes that
+  show, right expands or moves to the first child, left collapses or moves to the parent, Home and End.
+- A render builds the list anew and gives the focus back to its node. The look from the package's theme, no keys of
+  its own; no texts. The part `tree`.
+- React: `TreeView` (`nodes`, `label`, `selected` and `expanded` controlled only when given, `onSelect(id)`,
+  `onToggle(expanded)`, `ref`); on the server nothing.
+- Tests: `src/test/components/tree-view/tree-view.test.ts`, `src/test/react/tree-view.test.tsx`. Demo: the page
+  "Tree view" in "Data" (`src/demo/tree-view/tree-view-demo.ts`, `TreeViewDemo`; its React side
+  `src/demo/react/tree-view-react-demo.tsx`; both share `data.ts`); the file center's side tree and Move dialog.
+- Later, not in it: see "Later".
 
 ## The choice fields (decided)
 
@@ -1234,7 +1277,7 @@ itself. Or, headless, the client renders items of any type from the menu's state
   `<ui-demo>`, the page's only content): this package's cockpit around a page per component, in the page's
   `<ui-app-root>` with the demo's adapter, as high as the window.
   - `<ui-cockpit nav="top" start-page>`, with the default logo: its items
-    are the pages, in four groups (an entry with a menu each); the start page shows them as cards (an item's
+    are the pages, in five groups (an entry with a menu each); the start page shows them as cards (an item's
     `description`). Each has an icon (`page-icons.ts`: `PAGE_ICONS`, the demo's own line icons, by the page's id), and so has
     each group (`GROUP_ICONS`, by its name: the cockpit's `groups`).
     - "Fields", the field pages (`content.ts`: `DEMO_TABS`): Inputs, Choices, Date field, Checkbox, Switch, Checkbox
@@ -1242,7 +1285,8 @@ itself. Or, headless, the client renders items of any type from the menu's state
     - "Data": "Data table" (`data-table/data-table-demo.ts`, `DataTableDemo`, `<ui-data-table-demo>`, see "The data
       table"), "Date picker" (`date-picker/`, `<ui-date-picker-demo>`, see its spec), "File upload" (`file-upload/`,
       `<ui-file-upload-demo>`, see its spec), "Upload manager" (`upload-manager/upload-manager-demo.ts`,
-      `UploadManagerDemo`, `<ui-upload-manager-demo>`, see "The upload manager").
+      `UploadManagerDemo`, `<ui-upload-manager-demo>`, see "The upload manager"), "Tree view"
+      (`tree-view/tree-view-demo.ts`, `TreeViewDemo`, `<ui-tree-view-demo>`, see "The tree view").
     - "App frame": "Status view" (`status-view/status-view-demo.ts`, `StatusViewDemo`, `<ui-status-view-demo>`),
       "Login" (`login/login-demo.ts`, `LoginDemo`, `<ui-login-demo>`), "Nav tree" (`nav-tree/nav-tree-demo.ts`,
       `NavTreeDemo`, `<ui-nav-tree-demo>`), "Top bar" (`top-bar/top-bar-demo.ts`, `TopBarDemo`,
@@ -1255,6 +1299,11 @@ itself. Or, headless, the client renders items of any type from the menu's state
       toast, a promise; the config as a settings form), "Menus" (`menu/menu-demo.ts`, `MenuDemo`, `<ui-menu-demo>`:
       menu buttons, submenus, sheets, a theme of its own, a context menu, and "Own rendering", the headless
       `createMenu()`).
+    - "Apps": "Board manager" (`react/board-manager/`, `BoardManagerDemo`, `<ui-board-manager-demo>`) and "File
+      center" (`react/file-center/`, `FileCenterDemo`, `<ui-file-center-demo>`): a whole app each, see "The board
+      manager" and "The file center" below. An app's page is only its element (`APP_PAGES`; no sides, no navigation of the
+      page), and the hash after its id is the app's own (`#board-manager/boards/b1`): the page neither chooses from
+      it nor changes it.
   - The router is the demo's: the cockpit's `navigate` (only its own: the demos inside fire it too, and it bubbles)
     is canceled and the hash set (`pushState`); the hash's first segment is the page (`#inputs`; none: the start
     page), which sets `active`.
@@ -1283,7 +1332,8 @@ itself. Or, headless, the client renders items of any type from the menu's state
     the cockpit keeps what the page had.
   - The settings, in the menu of a cockpit's action (a gear; `actions`), a section of radio items each (new
     items for each choice): the language and the color scheme (`<html lang>`,
-    `data-scheme`), and the theme (Default, Round): the page's `<ui-app-root>`, so every page of the demo, the
+    `data-scheme`), and the theme (Default, Round) with the fields' messages (below the field, in the flow:
+    `errorPlacement`): the page's `<ui-app-root>`, so every page of the demo, the
     dialogs and the toasts change in place. The React roots' `AppRoot`s have no props: they take both from the page's
     provider. Before the gear an action of its own, "Accent color" (a
     palette; its menu ten colors as radio items, violet at the start): `data-accent` on `<html>`, for which `demo.css` sets the design language's `--ui-color-accent` (lighter
@@ -1318,6 +1368,73 @@ itself. Or, headless, the client renders items of any type from the menu's state
   username's error). `i18n.ts`: the demo's
   adapter, the page's `<html lang>` with German texts written out.
 - `npm run dev` inside the package, or in the repository's root.
+
+### The board manager
+
+A whole React app on this package (`src/demo/react/board-manager/`): boards and committees, their meetings, agendas,
+minutes and documents, on a fake server in memory. It shows the package's parts working together, and what an app
+adds itself.
+
+- Its architecture is an app's, not a demo page's: `domain/` (types and rules, no UI), `infra/in-memory/` (the fake
+  server: repositories on a Zustand store, seeded), `features/<feature>/` (its data hooks on TanStack Query, its
+  flows, its tables), `routes/` (TanStack Router's file routes; a route file exports `Route`), `shared/` (the forms,
+  the i18n, the layout parts), `app/` (the services, the router, the app's element).
+- The apps' kit (`src/demo/react/kit/`, beside the apps, which share it): what an app needs on top of this package,
+  the apps' own code and no part of the package: `AppRoot` (the
+  package's root with the adapter of the app's i18next, the saved filters' store, the tables' defaults), `AppFrame`
+  (the package's app frame on the router: the modules' hrefs, the active module, the crumbs of the routes'
+  `staticData.crumb`, Back and Forward), the routes mirrored in the hash (`mirrorInHash`), `RecordPage` (the page
+  header, tabs, a record's fields with "Edit" and "Delete"), `StatusView` (the `<ui-status-view>` element in React),
+  `useForm` (a form engine with Zod, whose `field` has the fields' bindings and whose `DialogForm` is the package's),
+  `useFlows` (a form dialog then a toast; a confirmation that runs a change then a toast), `DataTable` (the
+  controller's options and the component's settings as props of one component, with the app's defaults;
+  `useDataTableController()` a remote control without options), `useTableActions` (New, Open, Edit, Delete),
+  `useQuerySource` and `useFindSource` (a table's source through TanStack Query), `useSavedTableFilters`, `FileUpload`
+  (the file upload with the app's texts).
+- Its texts: the app's own i18next instance with MessageFormat 2 (`shared/lib/i18n/`, English and German, following
+  `<html lang>`), with the package's translations as it ships them (`locales/`: `ui`, `datePicker`, `fileUpload`) and
+  the form engine's (the kit's `locales/`, `formValidation`).
+- Its layout: plain elements with the app's
+  CSS on the design language's tokens (`shared/ui/layout.tsx`: `Stack`, `Group`, `Grid`, `Text`, `Title`, `Badge`,
+  `Paper`, `Avatar`, `Anchor`; `app/board-manager.css`, the block `board-manager`; the kit's `kit.css`, the block
+  `app-kit`). An icon is given once as its paths (`shared/shared.tsx`): as content (`appIcons`) and as a CSS image
+  (`ICON_IMAGES`: the app frame's modules, the tables' actions).
+- The minutes of an agenda item are a plain text (a textarea field), shown with their line breaks.
+- It has no theme of its own: the page's provider's reaches it, so it follows the demo's settings.
+- The route tree is generated from `routes/` into the package's `.generated/board-manager/route-tree.ts`
+  (`tsr.config.json` beside the routes): by `npm run routes` (the first step of `npm run typecheck`) and by the
+  generator of TanStack Router's Vite plugin (`vite.config.ts`; only the generator: the full plugin adds HMR code to
+  each route file).
+- In `src/demo/react/`, like every React demo: a `.tsx` file outside a `react/` folder is the internal vdom's (the
+  pragmas' test).
+- The router's types (`Register`, in the app's `app/router-types.ts`) are the app's own: the package's check leaves
+  those files out (`tsconfig.json`: the routes untyped there), and each app has a `tsconfig.json` that checks it with
+  its own router (a step each of `npm run typecheck`). So two apps with routers live in one package.
+- The demo's dependencies for it (`devDependencies`): `@tanstack/react-router`, `@tanstack/react-query`,
+  `@tanstack/router-cli` and `@tanstack/router-plugin` (the route tree), `zustand`, `zod`, `i18next`, `i18next-mf2`,
+  `react-i18next`. None of them is used by the library.
+
+### The file center
+
+A second whole React app (`src/demo/react/file-center/`): storages, folders and files like a file manager, with
+favorites, the recent files and a trash, on a fake server in memory. Built like the board manager, on the same kit.
+
+- Its architecture: `domain/` (folders, files, queries, the repository interfaces), `infra/in-memory/` (the fake
+  server, seeded), `features/browser/` (the folders and files: the service, the flows, the tables' parts; its
+  `index.ts` is the only import path for the other features), `features/home|recent|favorites|trash/`, `shared/`
+  (the icons, the formatting, the i18n), `app/` (the wiring, the routes, the app's element).
+- Its routes are made in code (`app/router.tsx`), not from files: no generated tree.
+- The module "Files": the folder tree beside the open folder's table (gone in a narrow app); the breadcrumb is the
+  folder's path (the app frame's `crumbs`).
+- The folder trees (the side tree, the Move dialog's) are the package's tree view (`TreeView`), their nodes made
+  from the folders (`toTreeNodes`). The side tree's expanded nodes are the app's state: what the user expanded, and
+  always the path to the open folder. In the Move dialog the folders that cannot be chosen are disabled nodes.
+- Its dialogs' forms are the package's `DialogForm` with their own state (a name, a target folder), without the
+  kit's form engine: one field each.
+- English only: its texts are in its code, its i18next instance (the building blocks' texts) stays English.
+- Its layout: plain elements with the app's CSS on the design language's tokens (`app/file-center.css`, the block
+  `file-center`); a share is a `<progress>`. Its icons like the board manager's (`shared/ui/icons.tsx`: `appIcons`,
+  `ICON_IMAGES`), with filled ones (a table's folder, a favorite's star) as content only.
 
 ## The dialogs (decided)
 
@@ -1356,9 +1473,12 @@ as it is), without its layer for any stack: the dialogs are this package's, in i
     `dialogLabelClose`, …).
 - Its controls are this package's elements under internal tags (`internal-dialogs-button-<n>`,
   `internal-dialogs-checkbox-<n>`; the dialog itself `internal-dialogs-dialog-<n>`): the action buttons (`primary`,
-  `secondary`, `danger`), the close and maximize buttons (`subtle`), the footer's checkbox (the opt-out, "Create
-  another"). The dialog adds only a button's spinner (`data-loading`) and, for an invalid form's Confirm,
-  `aria-disabled`.
+  `secondary`, `danger`; an own button also `link`, a tertiary action), the close and maximize buttons (`subtle`),
+  the footer's checkbox (the opt-out, "Create another"). The dialog adds only a button's spinner (`data-loading`)
+  and, for an invalid form's Confirm, `aria-disabled`.
+- The footer's line: the checkbox at its start, then the link buttons, the other buttons at its end (Cancel, the
+  own ones, No, the primary one last). So a tertiary action never stands between the answers.
+  A link button has the other buttons' padding (their height, room to click) but not their least width.
 - No replacing of its parts (no render overrides) and no wrapper around the content: an app styles through the
   provider's theme, and puts what it wants into the content.
 - Content (`DialogContent`: a string or a node; `title`, `subtitle`, `icon`, `intro`, `content`, `outro`,
@@ -1658,6 +1778,14 @@ manager, its tests and its demo so far.
 
 ## Later
 
+- The tree view, what it does not have yet:
+  - Type-ahead (a typed letter moves to the next node that starts with it), `*` (expands the siblings).
+  - The children of a node loaded when it is expanded first (a large tree), with its loading and error state.
+  - A node's menu (a ⋯ button, the right click), like the nav tree's items.
+  - A badge or a count at the end of a node's row.
+  - Several selected nodes (with checkboxes); moving nodes by drag and drop.
+  - Right to left: the arrows left and right swapped.
+  - A render that keeps the nodes' elements (now the list is built anew: fine for some hundred nodes).
 - The ARIA of a menu item with an item menu: nothing tells assistive tech that → opens a menu (not
   `aria-haspopup`: the item's own action is not to open it). To be decided with the data table.
 - The option element: content of the app's in an option (icons, markup; the list is in the field's shadow root).
@@ -1671,6 +1799,10 @@ manager, its tests and its demo so far.
 - The cockpit: menus of the start page's cards (an item's `menu`); the sidebar collapsed to a rail.
 - The cockpit's taskbar: reordering the tasks by dragging; the open items marked in the top bar's menus; the bar in the narrow layout.
 - The top bar: a phone layout.
+- The page header: a subtitle that is more than a text (the board manager's meeting page has a link in it, shown as
+  a line of its own below the header).
+- The data table's React side: the action's `icon` is a CSS image (a string), not a `ReactNode`; the board manager
+  keeps each icon in both forms.
 - The app frame: the modules as a tree beside the content, collapsible to a rail (`nav="tree"`). Open: the tree as
   this package's nav tree (it shows the items without a folder before the folders, another order than the tabs') or
   a list of the frame's own.

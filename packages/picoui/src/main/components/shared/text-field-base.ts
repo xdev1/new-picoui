@@ -64,7 +64,7 @@ class TextFieldBase extends HTMLElement {
 
   readonly #link: UiConfigLink;
 
-  readonly #parts = new FieldParts();
+  readonly #parts = new FieldParts(() => this.#link.theme.errorPlacement);
 
   readonly #kind: TextFieldKind;
 

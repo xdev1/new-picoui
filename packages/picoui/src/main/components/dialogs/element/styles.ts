@@ -703,6 +703,15 @@ const DIALOG_CSS = /* css */ `
     padding: 0.8em 1.5em;
   }
 
+  /* A link button (a tertiary action) at the start of the line, after the checkbox; the room
+     between it and the other buttons. Several: in their order, the first at the very start. */
+  .dialog-content .footer .action-button[variant='link'] {
+    order: 1;
+  }
+  .dialog-content .footer .action-button[variant='link']:not([variant='link'] ~ *) {
+    margin-inline-end: auto;
+  }
+
   /* The buttons are the package's (their look: the theme's); the dialog adds only their spinner. */
   .action-button {
     position: relative;
@@ -711,6 +720,12 @@ const DIALOG_CSS = /* css */ `
   .action-button::part(button) {
     min-width: 5em;
     padding: 0.5em 1.25em;
+  }
+
+  /* A link button keeps the padding (the others' height and baseline, room to click), not the least width: its
+     focus ring fits its text. */
+  .action-button[variant='link']::part(button) {
+    min-width: 0;
   }
 
   .action-button .spinner {

@@ -1,13 +1,24 @@
-// Lines of code per part of the project (`npm run loc`). With `--files`, one row per file (`npm run loc:files`).
+// Lines of code per part of the project (`npm run loc`), a table each for the library, its components, the board
+// demo's apps and the whole project (with the apps' kit as a part of its own). With `--files`, one row per file (`npm run loc:files`).
 import { readdirSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import sloc from 'sloc';
 
 type Row = { name: string; files: number; source: number; comment: number; total: number };
 
+// The demo's whole apps, each in a folder of its own.
+const APPS = [
+  { name: 'board manager', path: 'src/demo/react/board-manager/' },
+  { name: 'file center', path: 'src/demo/react/file-center/' },
+] as const;
+
+const APP_KIT = 'src/demo/react/kit/';
+
 // The parts, in order. Every file belongs to the first part that matches it.
 const PARTS = [
   { name: 'tests', matches: (path: string) => path.startsWith('src/test/') },
+  ...APPS.map((app) => ({ name: app.name, matches: (path: string) => path.startsWith(app.path) })),
+  { name: 'app kit', matches: (path: string) => path.startsWith(APP_KIT) },
   { name: 'demo', matches: (path: string) => path.startsWith('src/demo/') },
   { name: 'api', matches: (path: string) => path.startsWith('src/main/api/') || path === 'src/main/index.ts' },
   { name: 'combo', matches: (path: string) => path.startsWith('src/main/components/shared/combo/') },
@@ -22,9 +33,9 @@ const PARTS = [
   },
   { name: 'registered (ui-*)', matches: (path: string) => path.startsWith('src/main/ui/') },
   { name: 'react', matches: (path: string) => path.startsWith('src/main/react/') },
-] as const;
+];
 
-const NOT_LIBRARY = ['tests', 'demo', 'other'];
+const NOT_LIBRARY: readonly string[] = ['tests', ...APPS.map((app) => app.name), 'app kit', 'demo', 'other'];
 
 const files = readdirSync('src', { recursive: true, encoding: 'utf8' })
   .map((path) => join('src', path))
@@ -46,15 +57,7 @@ const partOf = (path: string) => PARTS.find((part) => part.matches(path))?.name 
 
 const library = stats.filter((item) => !NOT_LIBRARY.includes(partOf(item.path)));
 
-const rows = process.argv.includes('--files')
-  ? [...stats.map((item) => sum(item.path, [item])), sum('all', stats)]
-  : [
-    ...PARTS.map((part) => sum(part.name, stats.filter((item) => partOf(item.path) === part.name))),
-    sum('other', stats.filter((item) => partOf(item.path) === 'other')),
-    sum('library (without tests and demo)', library),
-    sum('library without react', library.filter((item) => partOf(item.path) !== 'react')),
-    sum('all', stats),
-  ].filter((row) => row.files > 0);
+const partRow = (name: string) => sum(name, stats.filter((item) => partOf(item.path) === name));
 
 const table = (items: readonly Row[]) =>
   console.table(
@@ -63,7 +66,9 @@ const table = (items: readonly Row[]) =>
     ),
   );
 
-table(rows);
+if (process.argv.includes('--files')) {
+  table([...stats.map((item) => sum(item.path, [item])), sum('all', stats)]);
+}
 
 const COMPONENTS = 'src/main/components/';
 
@@ -78,8 +83,15 @@ function componentOf(path: string): string {
   return NESTED.includes(folder) && sub !== undefined && rest.length > 0 ? `${folder}/${sub}` : folder;
 }
 
-// A second table: the library's code per component (without its tests, demo, API types and React wrapper).
 if (!process.argv.includes('--files')) {
+  // The library by its parts.
+  table([
+    ...PARTS.filter((part) => !NOT_LIBRARY.includes(part.name)).map((part) => partRow(part.name)),
+    sum('library without react', library.filter((item) => partOf(item.path) !== 'react')),
+    sum('library', library),
+  ].filter((row) => row.files > 0));
+
+  // The library's code per component (without its API types and React wrapper).
   const components = stats.filter((item) => item.path.startsWith(COMPONENTS));
   const names = [...new Set(components.map((item) => componentOf(item.path)))].sort();
 
@@ -87,4 +99,43 @@ if (!process.argv.includes('--files')) {
     ...names.map((name) => sum(name, components.filter((item) => componentOf(item.path) === name))),
     sum('all components', components),
   ]);
+
+  // An app without its fake server (`infra/`: no part of the app's client), and that server.
+  const appParts = APPS.map((app) => {
+    const all = stats.filter((item) => item.path.startsWith(app.path));
+    const isInfra = (path: string) => path.startsWith(`${app.path}infra/`);
+
+    return {
+      ...app,
+      all,
+      client: all.filter((item) => !isInfra(item.path)),
+      infra: all.filter((item) => isInfra(item.path)),
+    };
+  });
+
+  // Each app by its folders, its fake server on its own.
+  for (const { name, path, all, client, infra } of appParts) {
+    const folders = [...new Set(client.map((item) => item.path.slice(path.length).split('/')[0] ?? ''))].sort();
+
+    table([
+      ...folders.map((folder) => sum(folder, client.filter((item) => item.path.startsWith(`${path}${folder}/`)))),
+      sum(`${name} (without infra)`, client),
+      sum('infra', infra),
+      sum(name, all),
+    ]);
+  }
+
+  // The whole project.
+  table([
+    sum('library', library),
+    partRow('tests'),
+    partRow('demo'),
+    ...appParts.flatMap(({ name, client, infra }) => [
+      sum(`${name} (without infra)`, client),
+      sum(`${name} infra`, infra),
+    ]),
+    partRow('app kit'),
+    partRow('other'),
+    sum('all', stats),
+  ].filter((row) => row.files > 0));
 }

@@ -113,14 +113,13 @@ const BUTTON_CSS = /* css */ `
     }
   }
 
-  /* Like a link: the text's color, no padding, background or border; hovered, the accent and a stroke around the
-     letters (bold without widening); pressed, a darker accent (towards the text's color). Its ring further out, as it
-     has no padding. */
+  /* Like a link: the accent, no padding, background or border; hovered, a stroke around the letters (bold without
+     widening); pressed, a darker accent (towards the text's color). Its ring further out, as it has no padding. */
   :host([variant='link']) .button {
     padding: 0;
     border-color: transparent;
     border-radius: 0;
-    color: var(--param-text-color);
+    color: var(--param-accent-color);
 
     &,
     &:hover:not(:disabled),
@@ -129,7 +128,6 @@ const BUTTON_CSS = /* css */ `
     }
 
     &:hover:not(:disabled) {
-      color: var(--param-accent-color);
       -webkit-text-stroke: 0.04em currentColor;
     }
 

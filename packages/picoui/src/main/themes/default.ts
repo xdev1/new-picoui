@@ -23,6 +23,7 @@ const DEFAULT_THEME = constant<UiTheme>({
   focusRingOffset: '1px',
   accentTextColor: ui('color-on-accent', 'light-dark(#fff, #111)'),
   dangerColor: ui('color-danger', 'light-dark(#b3141f, #ff6b63)'),
+  errorPlacement: 'overlay',
   borderRadius: ui('radius-sm', '2px'),
   buttonBorderRadius: ui('radius-md', '5px'),
   popupBorderRadius: ui('radius-lg', '6px'),
@@ -37,13 +38,7 @@ const DEFAULT_THEME = constant<UiTheme>({
  * keys on top (an `undefined` key hides nothing): a new object each call.
  */
 function createUiTheme(theme: Partial<UiTheme> = {}): UiTheme {
-  const result = { ...DEFAULT_THEME };
+  const given = Object.entries(theme).filter(([, value]) => value !== undefined);
 
-  for (const [key, value] of Object.entries(theme)) {
-    if (value !== undefined) {
-      result[key as keyof UiTheme] = value;
-    }
-  }
-
-  return result;
+  return { ...DEFAULT_THEME, ...Object.fromEntries(given) };
 }

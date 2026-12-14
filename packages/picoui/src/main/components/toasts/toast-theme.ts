@@ -90,6 +90,7 @@ const DEFAULT_TOAST_THEME: ToastTheme = toastThemeOf({
   focusRingOffset: '1px',
   accentTextColor: 'Canvas',
   dangerColor: 'light-dark(#b3141f, #ff6b63)',
+  errorPlacement: 'inline',
   borderRadius: '2px',
   buttonBorderRadius: '5px',
   popupBorderRadius: '6px',

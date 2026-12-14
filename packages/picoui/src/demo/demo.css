@@ -16,6 +16,21 @@
   display: none;
 }
 
+/* A whole app as a page: its element as high as the cockpit's content. */
+.ui-demo__app {
+  height: 100%;
+  padding-inline: 1rem;
+
+  & > * {
+    display: block;
+    height: 100%;
+  }
+}
+
+.ui-demo__app[hidden] {
+  display: none;
+}
+
 /* The sidebar: the page's title on top (the nav tree's slot), the tree below (its list reaches into the padding). */
 .ui-demo__nav {
   display: flex;
@@ -287,6 +302,15 @@
   gap: 0.5rem;
   overflow: auto;
   overscroll-behavior: none;
+}
+
+/* The tree view's frame: a side column's width. */
+.tree-view-demo__frame {
+  width: 18rem;
+  max-width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--ui-color-divider, light-dark(#dee2e6, #424242));
+  border-radius: 6px;
 }
 
 /* The page header's frame: its width switchable, for the actions that wrap. */

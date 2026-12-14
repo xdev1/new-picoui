@@ -67,7 +67,7 @@ class NumberFieldElement extends HTMLElement {
 
   readonly #link: UiConfigLink;
 
-  readonly #parts = new FieldParts();
+  readonly #parts = new FieldParts(() => this.#link.theme.errorPlacement);
 
   readonly #input: HTMLInputElement;
 

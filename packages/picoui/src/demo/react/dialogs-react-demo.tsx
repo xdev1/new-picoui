@@ -123,7 +123,12 @@ function Dialogs() {
         }),
       ),
     decide: async () =>
-      show(await dialogs.decide({ content: 'Save your changes before closing?', buttons: { later: 'Ask later' } })),
+      show(
+        await dialogs.decide({
+          content: 'Save your changes before closing?',
+          buttons: { later: { text: 'Ask later', variant: 'link' } },
+        }),
+      ),
     optOut: async () => show(await dialogs.confirm({ content: 'Archive this message?', optOutKey: 'demo-archive' })),
     optIn: async () => {
       await dialogs.optIn('demo-archive');

@@ -44,7 +44,7 @@ const isFolder = (module: AppFrameModule): module is AppFrameFolder => 'children
  * ```
  *
  * @slot - The app's content, below the header; it fills the rest and scrolls itself.
- * @slot icon - The app's icon, on a tile in the accent before the title.
+ * @slot icon - The app's icon, in the accent before the title.
  * @slot end - At the end of the header's line, before Back and Forward (a user menu).
  * @slot crumb-<index> - In place of the label of the crumb at that index (a name that is loaded).
  * @customElement
@@ -66,7 +66,7 @@ class AppFrameElement extends HTMLElement {
 
   #forward: AppFrameStep | null = null;
 
-  // Whether the slot `icon` has content: its tile only then.
+  // Whether the slot `icon` has content: its place only then.
   #hasIcon = false;
 
   #scheduled = false;

@@ -39,6 +39,7 @@ import { useDialogs, useToasts } from './overlays.js';
 import { PageHeader } from './page-header.js';
 import { Tab, TabPanel, Tabs } from './tabs.js';
 import { EmailField, PasswordField, TextareaField, TextField } from './text-field.js';
+import { TreeView } from './tree-view.js';
 
 export type {
   AppFrameFolder,
@@ -143,6 +144,7 @@ export {
   Tabs,
   TextareaField,
   TextField,
+  TreeView,
   textColumnEditor,
   textFilter,
   useDataTableController,

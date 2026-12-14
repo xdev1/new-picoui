@@ -54,7 +54,7 @@ abstract class ChoiceFieldBase extends HTMLElement {
 
   readonly #kind: ChoiceKind;
 
-  readonly #parts = new FieldParts();
+  readonly #parts = new FieldParts(() => this.#link.theme.errorPlacement);
 
   readonly #userInvalid = new UserInvalid(() => this.#internals.form?.noValidate === true);
 

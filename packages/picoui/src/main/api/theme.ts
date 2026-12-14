@@ -1,4 +1,10 @@
-export type { UiTheme };
+export type { ErrorPlacement, UiTheme };
+
+/**
+ * Where a field's message shows: `inline` below the field, in the form's flow (the fields below move down), or
+ * `overlay`, a badge right below the field, over what follows (no field moves).
+ */
+type ErrorPlacement = 'inline' | 'overlay';
 
 /**
  * The look of the forms' fields: one theme for all of them, CSS values. The default (`createUiTheme()`) reads the
@@ -32,6 +38,12 @@ type UiTheme = {
   accentTextColor: string;
   /** Messages, the required mark, invalid frames, danger buttons. */
   dangerColor: string;
+  /**
+   * Where a field's message shows: `overlay` (the default: a badge on the danger color right below the field, in the
+   * top layer, with an arrow pointing at the field, shown while the focus is in the field) or `inline` (its text in
+   * the danger color, in the flow).
+   */
+  errorPlacement: ErrorPlacement;
   /** Controls: inputs, selects, checkboxes' corners aside. */
   borderRadius: string;
   buttonBorderRadius: string;

@@ -74,6 +74,8 @@ All in the root; they run the package's.
 - `npm run build`: typecheck and build the library into `packages/picoui/dist/`.
 - `npm run typecheck`, `npm test` (jsdom and plain Node), `npm run test:browser` (Chromium, by Playwright).
 - `npm run format`: Biome's organize imports, then dprint; `npm run format:check`: both checks.
+- `npm run loc`: the lines of code, a table each for the library, its components, each of the demo's apps and the whole
+  project; `npm run loc:files`: one row per file.
 
 ## TODO
 

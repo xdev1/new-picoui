@@ -125,6 +125,32 @@ describe('confirm and decide', () => {
     expect(await result).toEqual({ canceled: false, action: 'draft', data: undefined });
   });
 
+  it('a link button stands at the start of the footer, the other buttons at its end', async () => {
+    const result = controller().decide({
+      content: '?',
+      buttons: { later: { text: 'Ask later', variant: 'link' }, compare: 'Show changes' },
+    });
+
+    await openDialog();
+    const left = (label: string) => button(label).getBoundingClientRect().left;
+    const footer = button('Yes').parentElement!.getBoundingClientRect();
+
+    expect(left('Ask later')).toBeLessThan(left('Cancel'));
+    expect(left('Cancel')).toBeLessThan(left('Show changes'));
+    expect(left('Show changes')).toBeLessThan(left('No'));
+    expect(left('No')).toBeLessThan(left('Yes'));
+    // The link at the very start, the primary button at the very end.
+    expect(left('Ask later') - footer.left).toBeLessThan(30);
+    expect(footer.right - button('Yes').getBoundingClientRect().right).toBeLessThan(30);
+    // As high as the other buttons, only as wide as its text and padding.
+    const inner = (label: string) => button(label).shadowRoot!.querySelector('button')!.getBoundingClientRect();
+
+    expect(inner('Ask later').height).toBeCloseTo(inner('Cancel').height, 0);
+    expect(getComputedStyle(button('Ask later').shadowRoot!.querySelector('button')!).minWidth).toBe('0px');
+    await click('Ask later');
+    expect(await result).toMatchObject({ action: 'later' });
+  });
+
   it('decide: Cancel, the own buttons, No, Yes', async () => {
     const result = controller().decide({ content: '?', buttons: { compare: 'Show changes' } });
 

@@ -1,7 +1,7 @@
 import type { I18nAdapter } from '../../index.js';
 import { checkFieldStyleSheet } from './check-field-styles.js';
 import type { FieldValidity } from './field-parts.js';
-import { setAttribute, takeFocus, UserInvalid } from './field-parts.js';
+import { FieldMessage, setAttribute, takeFocus, UserInvalid } from './field-parts.js';
 import type { LabelsPlacement } from './form-layout-channel.js';
 import { labelsOfParent, NO_LAYOUT, showLabels, syncLabels } from './form-layout-channel.js';
 import { createLocalizer } from './texts.js';
@@ -49,6 +49,8 @@ class CheckboxBase extends HTMLElement {
   readonly #description: HTMLSpanElement;
 
   readonly #error: HTMLDivElement;
+
+  readonly #message: FieldMessage;
 
   #checked = false;
 
@@ -103,6 +105,7 @@ class CheckboxBase extends HTMLElement {
     this.#error = element('div', 'error indented');
     this.#error.id = 'error';
     this.#error.setAttribute('part', 'error');
+    this.#message = new FieldMessage(this.#error, () => this.#link.theme.errorPlacement);
 
     labelLine.append(this.#labelText, this.#requiredMark);
     text.append(labelLine, this.#description);
@@ -364,6 +367,7 @@ class CheckboxBase extends HTMLElement {
     this.#description.hidden = this.description === '';
     this.#error.textContent = message;
     this.#error.hidden = message === '';
+    this.#message.sync();
     this.#input.checked = this.#checked;
     this.#input.indeterminate = this.#indeterminate;
     this.#input.disabled = this.#isDisabled();

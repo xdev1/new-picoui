@@ -5,9 +5,25 @@ export { themedStyleSheet };
 // One stylesheet per source and theme, shared by every field of that theme.
 const sheets = new WeakMap<UiTheme, Map<string, CSSStyleSheet>>();
 
+// A theme's key by its placeholder's name (`border-color` is `borderColor`). An unknown one throws: a typo would else
+// go unnoticed.
+function keyOf(name: string, theme: UiTheme): keyof UiTheme {
+  const key = name.replaceAll(/-([a-z])/g, (_match, letter: string) => letter.toUpperCase());
+
+  if (!(key in theme)) {
+    throw new Error(`Unknown theme value: --param-${name}`);
+  }
+
+  return key as keyof UiTheme;
+}
+
 /**
  * A stylesheet source with the theme's values put into its `var(--param-…)` placeholders (`--param-border-color` is
- * `borderColor`): no custom property at run time. An unknown placeholder throws: a typo would else go unnoticed.
+ * `borderColor`): no custom property at run time. An unknown placeholder throws.
+ *
+ * Rules for one value of a choice of the theme (an enum, e.g. `errorPlacement`) are in a block
+ * `@supports (--param-error-placement: overlay) { … }`: valid CSS for the tooling, decided here, before the browser
+ * sees it (the block applies always, or never).
  */
 function themedStyleSheet(css: string, theme: UiTheme): CSSStyleSheet {
   let byCss = sheets.get(theme);
@@ -21,18 +37,12 @@ function themedStyleSheet(css: string, theme: UiTheme): CSSStyleSheet {
 
   if (sheet === undefined) {
     sheet = new CSSStyleSheet();
-    sheet.replaceSync(css.replaceAll(/var\(--param-([a-z-]+)\)/g, (_, name: string) => {
-      const key = name.replaceAll(
-        /-([a-z])/g,
-        (_match, letter: string) => letter.toUpperCase(),
-      ) as keyof UiTheme;
+    const decided = css.replaceAll(
+      /@supports \(--param-([a-z-]+): ([a-z-]+)\)/g,
+      (_, name: string, value: string) => (theme[keyOf(name, theme)] === value ? '@media all' : '@media not all'),
+    );
 
-      if (!(key in theme)) {
-        throw new Error(`Unknown theme value: --param-${name}`);
-      }
-
-      return theme[key];
-    }));
+    sheet.replaceSync(decided.replaceAll(/var\(--param-([a-z-]+)\)/g, (_, name: string) => theme[keyOf(name, theme)]));
     byCss.set(css, sheet);
   }
 

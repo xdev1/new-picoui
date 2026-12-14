@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { page } from 'vitest/browser';
 
 import type { DialogOptOutStore } from '../../../main/index.js';
 import { createDialogsController } from '../../../main/index.js';
@@ -37,6 +38,35 @@ function checkOptOut(): void {
 }
 
 describe('opt-out (Don\'t ask again)', () => {
+  it('a link button follows the checkbox, before the other buttons', async () => {
+    const dialogs = createDialogsController({ optOutStore: memoryStore() });
+    const result = dialogs.decide({
+      content: 'Save?',
+      optOutKey: 'link',
+      width: 'wide',
+      buttons: { later: { text: 'Ask later', variant: 'link' } },
+    });
+
+    await openDialog();
+    const link = dialogHost()!.shadowRoot.querySelector<HTMLElement>('.action-button[variant="link"]')!
+      .getBoundingClientRect();
+    const others = [...dialogHost()!.shadowRoot.querySelectorAll<HTMLElement>('.action-button:not([variant="link"])')];
+
+    // On one line where the dialog is wide enough (else the checkbox is above the buttons): then right after it.
+    await page.viewport(900, 700);
+    await tick();
+    const checkBox = optOut().getBoundingClientRect();
+    const beside = dialogHost()!.shadowRoot.querySelector<HTMLElement>('.action-button[variant="link"]')!
+      .getBoundingClientRect();
+
+    expect(beside.top).toBeLessThan(checkBox.bottom);
+    expect(beside.left).toBeGreaterThanOrEqual(checkBox.right);
+    expect(beside.left - checkBox.right).toBeLessThan(40);
+    expect(Math.min(...others.map((el) => el.getBoundingClientRect().left))).toBeGreaterThan(link.right);
+    await click('Ask later');
+    await result;
+  });
+
   it('checked, the answer is kept, and the next call resolves with it without a dialog', async () => {
     const store = memoryStore();
     const dialogs = createDialogsController({ optOutStore: store });

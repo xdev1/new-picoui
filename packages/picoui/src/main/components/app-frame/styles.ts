@@ -73,16 +73,12 @@ const APP_FRAME_CSS = /* css */ `
     border-bottom: 1px solid var(--param-divider-color);
   }
 
-  /* The app's icon, on a tile in the accent. */
+  /* The app's icon, in the accent. */
   .tile {
     display: grid;
     flex: none;
     place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: var(--param-border-radius);
-    background: var(--param-accent-color);
-    color: var(--param-accent-text-color);
+    color: var(--param-accent-color);
   }
 
   .tile[hidden] {
@@ -91,8 +87,8 @@ const APP_FRAME_CSS = /* css */ `
 
   .tile ::slotted(*) {
     display: block;
-    width: 1.125rem;
-    height: 1.125rem;
+    width: 1.5rem;
+    height: 1.5rem;
   }
 
   .title {
