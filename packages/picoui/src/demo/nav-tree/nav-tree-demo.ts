@@ -107,13 +107,10 @@ const SLOTS = /* html */ `
   <a slot="bottom" href="#nav-tree">Help</a>
 `;
 
-// The headline's icon: Tabler's `building` (MIT), drawn in the color the tree gives it.
-const HEADLINE_ICON = /* html */ `
-  <svg slot="headline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M3 21h18M9 8h1M9 12h1M9 16h1M14 8h1M14 12h1M14 16h1M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16" />
-  </svg>
-`;
+// The headline's icon: Tabler's `building` (MIT).
+const HEADLINE_ICON = icon(
+  `<path d='M3 21h18M9 8h1M9 12h1M9 16h1M14 8h1M14 12h1M14 16h1M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16'/>`,
+);
 
 // The demo of the nav tree, as a light DOM custom element without attributes, so a page can show it alone or together
 // with the demos of other components. Exported and not registered: the page registers it under a tag name of its
@@ -163,7 +160,8 @@ class NavTreeDemo extends HTMLElement {
       tree.collapsibleGroups = data.has('collapsible');
       tree.marked = data.has('marked') ? ['time', 'files'] : [];
       tree.headline = data.has('headline') ? 'Back Office' : '';
-      tree.innerHTML = (data.has('headline') ? HEADLINE_ICON : '') + (data.has('slots') ? SLOTS : '');
+      tree.headlineIcon = data.has('headline') ? HEADLINE_ICON : '';
+      tree.innerHTML = data.has('slots') ? SLOTS : '';
       sidebar.toggleAttribute('data-dark', data.has('dark'));
     };
 

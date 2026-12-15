@@ -139,6 +139,17 @@ const DIALOG_CSS = /* css */ `
     min-width: 26em;
   }
 
+  /* A progress dialog: a bit wider, so its bar is no stub. */
+  :host([data-dialog-type="progress"]) dialog {
+    min-width: min(calc(100dvw - 4em), 26em);
+  }
+
+  /* With details (technical text: a response, a stack trace): wider, so their lines break less. Before the
+     drawer's and the named widths' rules, which win. */
+  dialog:has(.details:not([hidden])) {
+    min-width: min(calc(100dvw - 4em), 28em);
+  }
+
   /* ---- Drawer surface ------------------------------------------------------
      Same modal <dialog> as the centered surface, for every dialog type — only the geometry changes, so the focus
      trap, inert background, Escape handling and ::backdrop all keep working untouched.
@@ -486,11 +497,16 @@ const DIALOG_CSS = /* css */ `
     flex-direction: column;
     gap: 0.4em;
   }
-  .progress-part[hidden],
-  .progress-status[hidden] {
+  .progress-part[hidden] {
     display: none;
   }
+  /* The status keeps its line also without a text: the dialog does not grow when the first one comes. */
+  .progress-status[hidden] {
+    display: block;
+    visibility: hidden;
+  }
   .progress-status {
+    min-height: 1lh;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -710,6 +726,18 @@ const DIALOG_CSS = /* css */ `
   }
   .dialog-content .footer .action-button[variant='link']:not([variant='link'] ~ *) {
     margin-inline-end: auto;
+  }
+
+  /* A dialog as wide as its buttons leaves no room there: a least distance, more than the buttons' own gap (an
+     empty item between the two kinds: it comes last, so in the reversed row before the other buttons). Such a
+     dialog may be a bit wider than the others, so four buttons and the distance fit. */
+  .dialog-content .footer .action-buttons:has(.action-button[variant='link'])::after {
+    flex: none;
+    width: 1.2em;
+    content: '';
+  }
+  dialog:has(.action-button[variant='link']) {
+    max-width: min(calc(100dvw - 4em), 29em);
   }
 
   /* The buttons are the package's (their look: the theme's); the dialog adds only their spinner. */

@@ -237,6 +237,21 @@ function Dialogs() {
         }),
       );
     },
+    scopeWait: async () => {
+      // A scope before its first dialog: the page is blocked at once, a spinner shows while the work takes long.
+      using scope = dialogs.scope();
+
+      await wait(1500);
+
+      const answer = await scope.confirm({ content: '3 of the 248 rows have no email. Import them anyway?' });
+
+      // The work after the answer, still in the scope: the spinner again.
+      if (!answer.canceled) {
+        await wait(1000);
+      }
+
+      show(answer);
+    },
   };
 
   const button = (action: keyof typeof actions, label: string, subtle = false) => (
@@ -285,6 +300,7 @@ function Dialogs() {
         <div className="ui-toolbar">
           {button('progress', 'Progress')}
           {button('scope', 'Confirm, work, done')}
+          {button('scopeWait', 'Work, then ask')}
         </div>
       </div>
       <output className="ui-result">{result}</output>

@@ -138,21 +138,17 @@ const NAV_TREE_CSS = /* css */ `
     font-weight: 600;
   }
 
+  /* The headline's icon: the app's CSS image as a mask in the accent. */
   .headline-icon {
-    display: flex;
     flex: none;
-    color: var(--param-accent-color);
-  }
-
-  .headline-icon ::slotted(*) {
-    display: block;
     width: 1.25rem;
     height: 1.25rem;
+    background: var(--param-accent-color);
+    mask: center / contain no-repeat;
   }
 
-  /* Their own display would show them. */
-  .headline[hidden],
-  .headline-icon[hidden] {
+  /* Its own display would show it. */
+  .headline[hidden] {
     display: none;
   }
 
@@ -418,14 +414,30 @@ const NAV_TREE_CSS = /* css */ `
   .folder-list {
     margin-block: 1px 0.25rem;
     margin-inline-start: 0.875rem;
-    padding-inline-start: 0.75rem;
-    border-inline-start: 1px solid var(--param-divider-color);
+    padding-inline-start: calc(0.75rem + 1px);
   }
 
-  /* A branch from the guide line to each item; none for the active one, which has its mark there. */
+  /* The guide line, a piece per item (over the list's gap to the next one): it ends at the last item's branch. */
   .folder-list > li {
     position: relative;
   }
+
+  .folder-list > li::after {
+    position: absolute;
+    top: 0;
+    bottom: -1px;
+    inset-inline-start: calc(-0.75rem - 1px);
+    width: 1px;
+    background: var(--param-divider-color);
+    content: '';
+  }
+
+  /* Down to the branch's lower edge: the corner is closed. */
+  .folder-list > li:last-child::after {
+    bottom: calc(50% - 1px);
+  }
+
+  /* A branch from the guide line to each item; none for the active one, which has its mark there. */
 
   .folder-list > li::before {
     position: absolute;

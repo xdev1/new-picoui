@@ -22,7 +22,7 @@ const DEFAULT_THEME = constant<UiTheme>({
   accentColor: ui('color-accent', 'light-dark(#1a1a1a, #f0f0f0)'),
   focusRingOffset: '-1px',
   accentTextColor: ui('color-on-accent', 'light-dark(#fff, #111)'),
-  dangerColor: ui('color-danger', 'light-dark(#b3141f, #ff6b63)'),
+  dangerColor: ui('color-danger', 'light-dark(#c50f1f, #dc626d)'),
   errorPlacement: 'overlay',
   borderRadius: ui('radius-sm', '2px'),
   buttonBorderRadius: ui('radius-md', '5px'),

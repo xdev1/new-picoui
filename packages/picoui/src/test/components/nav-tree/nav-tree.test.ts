@@ -278,7 +278,7 @@ describe('the nav tree', () => {
     expect(one(tree, '.bottom').hidden).toBe(true);
   });
 
-  it('the headline: a row on top and a line below the head, the icon\'s room only with content', async () => {
+  it('the headline: a row on top and a line below the head, its icon only when given', async () => {
     const plain = await mount();
 
     expect(one(plain, '.headline').hidden).toBe(true);
@@ -292,11 +292,13 @@ describe('the nav tree', () => {
     expect(one(tree, '.headline').hidden).toBe(false);
     expect(one(tree, '.headline-text').textContent).toBe('Back Office');
     expect(one(tree, '.head').hasAttribute('data-headline')).toBe(true);
-    expect(one(tree, '.headline-icon').hidden).toBe(true);
+    expect(tree.headlineIcon).toBe('');
+    expect(tree.shadowRoot!.querySelector('.headline-icon')).toBeNull();
 
-    tree.innerHTML = '<svg slot="headline-icon"></svg>';
+    tree.headlineIcon = 'url("icon.svg")';
     await settle();
-    expect(one(tree, '.headline-icon').hidden).toBe(false);
+    expect(tree.getAttribute('headline-icon')).toBe('url("icon.svg")');
+    expect(one(tree, '.headline-icon').style.maskImage).toBe('url("icon.svg")');
 
     tree.headline = '';
     await settle();

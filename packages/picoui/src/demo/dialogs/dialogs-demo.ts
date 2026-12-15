@@ -39,6 +39,7 @@ const HTML = /* html */ `
     <div class="ui-toolbar">
       <ui-button type="button" data-dialog="progress">Progress</ui-button>
       <ui-button type="button" data-dialog="scope">Confirm, work, done</ui-button>
+      <ui-button type="button" data-dialog="scopeWait">Work, then ask</ui-button>
     </div>
   </div>
   </app-root>
@@ -202,6 +203,21 @@ class DialogsDemo extends HTMLElement {
 
         await wait(1200);
         show(await scope.success({ content: '248 rows were imported.' }));
+      },
+      scopeWait: async () => {
+        // A scope before its first dialog: the page is blocked at once, a spinner shows while the work takes long.
+        using scope = dialogs.scope();
+
+        await wait(1500);
+
+        const answer = await scope.confirm({ content: '3 of the 248 rows have no email. Import them anyway?' });
+
+        // The work after the answer, still in the scope: the spinner again.
+        if (!answer.canceled) {
+          await wait(1000);
+        }
+
+        show(answer);
       },
     };
 

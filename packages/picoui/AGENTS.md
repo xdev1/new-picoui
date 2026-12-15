@@ -81,7 +81,8 @@ This package's own rules:
 - A choice between layouts is an enum of the theme, not a CSS value: `errorPlacement` (`ErrorPlacement`): `overlay`
   (the default: a field's message as a badge on the danger color with `accentTextColor` right below the field, so
   no field moves; an arrow points at the field; shown only while the focus is in the field, else the invalid frame
-  alone marks it, so a form that fails focuses its first invalid field; with the labels aside, below the control) or
+  alone marks it, so a form that fails focuses its first invalid field; with the labels aside, right below the control, over
+  its description) or
   `inline` (a text in the danger color, in the flow). In every field (`shared/field-parts.ts`); not the file upload,
   which has its own theme.
   - The overlay message is a `popover="manual"` in the top layer, so no container cuts it off (a dialog's body, a
@@ -536,8 +537,8 @@ This package's own rules:
   cards, the tasks, the brand): they are buttons, so the browser shows no URL in its status line (at the window's
   bottom, over a taskbar). So no "open in a new tab" and no "copy link" from the navigation.
 - An icon is a CSS image drawn as a mask in its row's text color (the active item's: the accent), like the menus' and the data table's (not SVG markup).
-- A folder's items hang on its guide line: a short branch (`1px`, the divider color) from the line to each item,
-  none for the active one (its mark is on the line, `2px` from its highlight); the items `2.125rem` high, a bit
+- A folder's items hang on its guide line, which ends at the last item's branch: a short branch (`1px`, the divider
+  color) from the line to each item, none for the active one (its mark is on the line, `2px` from its highlight); the items `2.125rem` high, a bit
   lower than those outside a folder (a `density` and a touch screen set their own).
 - `collapsible-groups`: the group headings are toggles with a count ("Other", `navTreeOther`, for the items without
   a group). Open by default: the active item's group, the one without a name, and all while there are at most 30
@@ -562,8 +563,8 @@ This package's own rules:
   opens, Left goes to the parent's toggle; on an open one Right goes to its first item, Left closes; on an item Left
   goes to its folder's or group's toggle.
 - `headline` (an attribute; `''`: none): a row on top, a plain text (no heading: the tree does not know its level in
-  the page), with the slot `headline-icon` before it (an `<svg>`, an image; in the accent, `1.25rem`, its room only
-  with content: single icons are slots, the rows' icons CSS images). With a headline, a line below the fixed head
+  the page), with `headline-icon` before it (an attribute, `headlineIcon`: a CSS image like the rows' icons, drawn as
+  a mask in the accent, `1.25rem`; `''`: none). With a headline, a line below the fixed head
   (the headline, the slot `top`, the group select), `0.75rem` out on both sides like the list.
 - Slots `top` and `bottom` (a filter; links, a user row): fixed above and below the list, their room only
   with content. With a height from the app (a flex item, or `height`), only the list scrolls
@@ -679,7 +680,7 @@ This package's own rules:
   - The open items are the app's, like `active`: it adds an item it opened and removes one on `close`
     (`CockpitCloseDetail`: `id`; bubbling, composed, not cancelable). The cockpit opens and closes nothing itself.
   - A task: a button (the item's icon in the accent, else its label's initials in a frame; the label, cut with an
-    ellipsis, in full as its tooltip) whose click fires `navigate`, and a close button (×, "Close {label}":
+    ellipsis; no tooltip) whose click fires `navigate`, and a close button (×, "Close {label}":
     on the active task, under the pointer and with the focus in the task; always without hover). At most `12.5rem`
     wide, at least `6rem`: then the bar scrolls sideways (`overscroll-behavior-x: none`), the active task kept in
     view.
@@ -1301,7 +1302,8 @@ itself. Or, headless, the client renders items of any type from the menu's state
       its own in a frame), "App frame" (`app-frame/app-frame-demo.ts`, `AppFrameDemo`, `<ui-app-frame-demo>`), "Page header"
       (`page-header/page-header-demo.ts`, `PageHeaderDemo`, `<ui-page-header-demo>`); see their sections.
     - "Overlays": "Dialogs" (`dialogs/dialogs-demo.ts`, `DialogsDemo`, `<ui-dialogs-demo>`: messages, questions, a
-      prompt, forms with this package's fields, a save that may fail, "Create another", a drawer, progress, a scope),
+      prompt, forms with this package's fields, a save that may fail, "Create another", a drawer, progress, a scope,
+      a scope that works before its first dialog),
       "Toasts" (`toasts/toasts-demo.ts`, `ToastsDemo`, `<ui-toasts-demo>`: the types, a title, an action, a loading
       toast, a promise; the config as a settings form), "Menus" (`menu/menu-demo.ts`, `MenuDemo`, `<ui-menu-demo>`:
       menu buttons, submenus, sheets, a theme of its own, a context menu, and "Own rendering", the headless
@@ -1475,7 +1477,8 @@ as it is), without its layer for any stack: the dialogs are this package's, in i
     first dialog opens.
   - The look from the package's theme (`UiTheme`), no tokens of its own: the surface `backgroundColor` with
     `popupBorderRadius` and the text color, the note and the details on the theme's colors, the progress bar and the
-    spinner in the accent. The widths are fixed (`30em`, `48em`, `64em`).
+    spinner in the accent. The widths are fixed (`30em`, `48em`, `64em`). A dialog with details is at least `28em` wide (else `22em`). A progress dialog is at least `26em` wide, and its
+    status has its line also while empty (no growing with the first status).
   - The texts: the keys `dialog…` of the namespace `ui` (`dialogButtonOk`, `dialogTitleConfirm`,
     `dialogLabelClose`, …).
 - Its controls are this package's elements under internal tags (`internal-dialogs-button-<n>`,
@@ -1486,6 +1489,8 @@ as it is), without its layer for any stack: the dialogs are this package's, in i
 - The footer's line: the checkbox at its start, then the link buttons, the other buttons at its end (Cancel, the
   own ones, No, the primary one last). So a tertiary action never stands between the answers.
   A link button has the other buttons' padding (their height, room to click) but not their least width.
+  Between the link buttons and the others at least `2em` (the buttons' own gap is `0.4em`); a dialog with a link
+  button is at most `29em` wide (else `26em`), so four buttons fit with it.
 - No replacing of its parts (no render overrides) and no wrapper around the content: an app styles through the
   provider's theme, and puts what it wants into the content.
 - Content (`DialogContent`: a string or a node; `title`, `subtitle`, `icon`, `intro`, `content`, `outro`,

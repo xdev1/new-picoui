@@ -67,13 +67,19 @@ const collapse = (open: boolean, content: VElement) => (
  * <nav><app-nav-tree active="employees"></app-nav-tree></nav>
  * ```
  *
- * @slot headline-icon - Before the headline (e.g. an `<svg>`), in the accent; its room only with content.
  * @slot top - Fixed above the list, below the headline (e.g. a filter).
  * @slot bottom - Fixed below the list (e.g. links, a user row).
  * @customElement
  */
 class NavTreeElement extends HTMLElement {
-  static readonly observedAttributes = ['headline', 'active', 'collapsible-groups', 'group-display', 'density'];
+  static readonly observedAttributes = [
+    'headline',
+    'headline-icon',
+    'active',
+    'collapsible-groups',
+    'group-display',
+    'density',
+  ];
 
   readonly #link: UiConfigLink;
 
@@ -90,8 +96,6 @@ class NavTreeElement extends HTMLElement {
   #open: Record<string, boolean> = {};
 
   #chosen: string | undefined;
-
-  #hasHeadlineIcon = false;
 
   #hasTop = false;
 
@@ -145,8 +149,8 @@ class NavTreeElement extends HTMLElement {
   }
 
   /**
-   * The headline on top (the attribute `headline`), with the slot `headline-icon` before it and a line between the
-   * fixed parts on top and the list; `''` (the default): none of them.
+   * The headline on top (the attribute `headline`), with `headlineIcon` before it and a line between the fixed parts
+   * on top and the list; `''` (the default): none of them.
    */
   get headline(): string {
     return this.getAttribute('headline') ?? '';
@@ -154,6 +158,18 @@ class NavTreeElement extends HTMLElement {
 
   set headline(value: string) {
     this.setAttribute('headline', value);
+  }
+
+  /**
+   * The icon before the headline (the attribute `headline-icon`): a CSS image (`url(…)` of an SVG), drawn as a mask
+   * in the accent; `''` (the default): none.
+   */
+  get headlineIcon(): string {
+    return this.getAttribute('headline-icon') ?? '';
+  }
+
+  set headlineIcon(value: string) {
+    this.setAttribute('headline-icon', value);
   }
 
   /** The id of the active item (`aria-current="page"`); `''` (the default): none. */
@@ -334,9 +350,7 @@ class NavTreeElement extends HTMLElement {
   #onSlotChange(event: Event): void {
     const slot = event.target as HTMLSlotElement;
 
-    if (slot.name === 'headline-icon') {
-      this.#hasHeadlineIcon = isFilled(slot);
-    } else if (slot.name === 'top') {
+    if (slot.name === 'top') {
       this.#hasTop = isFilled(slot);
     } else {
       this.#hasBottom = isFilled(slot);
@@ -420,15 +434,15 @@ class NavTreeElement extends HTMLElement {
       );
     }
 
-    const { headline } = this;
+    const { headline, headlineIcon } = this;
 
     render(
       <div class="layout" onkeydown={(event: KeyboardEvent) => this.#onKeyDown(event)}>
         <div class="head" data-headline={headline === '' ? undefined : ''}>
           <div class="headline" hidden={headline === ''}>
-            <span class="headline-icon" hidden={!this.#hasHeadlineIcon}>
-              <slot name="headline-icon" onslotchange={(event: Event) => this.#onSlotChange(event)} />
-            </span>
+            {headlineIcon === ''
+              ? null
+              : <span class="headline-icon" style={`mask-image: ${headlineIcon}`} aria-hidden="true" />}
             <span class="headline-text">{headline}</span>
           </div>
           <div class="top" hidden={!this.#hasTop}>

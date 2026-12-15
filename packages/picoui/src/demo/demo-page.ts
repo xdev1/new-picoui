@@ -90,12 +90,7 @@ function createDemoPage(config: DemoPageConfig): DemoPage {
   const tree = element.querySelector<NavTreeElement>('ui-nav-tree')!;
 
   if (config.icon !== undefined) {
-    const titleIcon = document.createElement('span');
-
-    titleIcon.slot = 'headline-icon';
-    titleIcon.className = 'ui-demo__title-icon';
-    titleIcon.style.maskImage = config.icon;
-    tree.append(titleIcon);
+    tree.headlineIcon = config.icon;
   }
 
   const content = element.querySelector<HTMLElement>('.ui-demo__content')!;

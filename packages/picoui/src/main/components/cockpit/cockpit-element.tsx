@@ -504,7 +504,6 @@ class CockpitElement extends HTMLElement {
               <button
                 class="task-button"
                 type="button"
-                title={task.label}
                 data-id={task.id}
                 tabindex={task.id === stop ? '0' : '-1'}
                 aria-current={task.id === this.active ? 'page' : undefined}

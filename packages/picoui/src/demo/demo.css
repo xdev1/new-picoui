@@ -46,12 +46,6 @@
   min-height: 0;
 }
 
-/* The page's icon before the tree's headline: a CSS image as a mask, in the color the tree gives it. */
-.ui-demo__title-icon {
-  background: currentColor;
-  mask: center / contain no-repeat;
-}
-
 .ui-demo__content {
   min-height: 0;
   padding: 1.5rem 2rem 3rem;

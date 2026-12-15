@@ -55,7 +55,7 @@ const FIELD_PARTS_CSS = /* css */ `
      the danger color, with an arrow pointing at the field. A popover in the top layer (\`FieldMessage\`: shown while
      the focus is in the field), so no container cuts it off (a dialog's body, a scrolling form); placed by CSS anchor
      positioning at its place in the field (\`.error-anchor\`: no height, the gap before it taken back; with the labels
-     aside, below the control). The anchor's name is the shadow tree's own. */
+     aside, right below the control, over the description). The anchor's name is the shadow tree's own. */
   @supports (--param-error-placement: overlay) {
     .error-anchor {
       display: block;
@@ -64,8 +64,9 @@ const FIELD_PARTS_CSS = /* css */ `
       anchor-name: --field-error;
     }
 
+    /* In a row of its own between the control and the description: the message lies over the description. */
     :host(:state(labels-aside)) .error-anchor {
-      grid-row: 3;
+      grid-row: 2;
       grid-column: 2;
       margin-top: 0;
     }
@@ -79,7 +80,7 @@ const FIELD_PARTS_CSS = /* css */ `
       width: max-content;
       /* A narrow field's message may be wider than the field: a short text stays on one line. */
       max-width: max(anchor-size(width), 14rem);
-      margin: 0.45em 0 0;
+      margin: 2px 0 0;
       padding: 0.35em 0.65em;
       border: 0;
       border-radius: var(--param-border-radius);
@@ -90,6 +91,11 @@ const FIELD_PARTS_CSS = /* css */ `
       box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
       /* Gone with a field that is scrolled out of view. */
       position-visibility: anchors-visible;
+    }
+
+    /* The same gap with the labels aside (the inline message's margin there would win). */
+    :host(:state(labels-aside)) .error[popover] {
+      margin-top: 2px;
     }
 
     .error[popover]::before {
@@ -133,13 +139,13 @@ const FIELD_PARTS_CSS = /* css */ `
   }
 
   :host(:state(labels-aside)) .description {
-    grid-row: 2;
+    grid-row: 3;
     grid-column: 2;
     margin-top: 0.25rem;
   }
 
   :host(:state(labels-aside)) .error {
-    grid-row: 3;
+    grid-row: 4;
     grid-column: 2;
     margin-top: 0.25rem;
   }
