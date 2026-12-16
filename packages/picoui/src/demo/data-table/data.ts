@@ -1,5 +1,9 @@
+import { constant } from '../../main/components/shared/utils.js';
+import type { RowPage, RowQuery } from '../../main/index.js';
+import { localPage } from '../../main/index.js';
+
 export type { Employee, Task };
-export { DEPARTMENTS, EMPLOYEES, STATUSES, TASKS, wait };
+export { departments, employees, loadEmployees, newEmployee, statuses, tasks };
 
 type Employee = {
   id: string;
@@ -16,13 +20,26 @@ type Employee = {
 
 type Task = { id: string; title: string; status: string; owner: string; estimate: number };
 
-const DEPARTMENTS = ['Engineering', 'Design', 'Sales', 'Support', 'Finance'];
+const departments = constant(['Engineering', 'Design', 'Sales', 'Support', 'Finance']);
 
-const STATUSES = ['Backlog', 'In progress', 'Review', 'Done'];
+const statuses = constant(['Backlog', 'In progress', 'Review', 'Done']);
 
-const FIRST_NAMES = ['Ada', 'Ben', 'Clara', 'David', 'Eva', 'Finn', 'Greta', 'Hugo', 'Ines', 'Jonas', 'Kira', 'Liam'];
+const firstNames = constant([
+  'Ada',
+  'Ben',
+  'Clara',
+  'David',
+  'Eva',
+  'Finn',
+  'Greta',
+  'Hugo',
+  'Ines',
+  'Jonas',
+  'Kira',
+  'Liam',
+]);
 
-const LAST_NAMES = [
+const lastNames = constant([
   'Abel',
   'Brandt',
   'Conrad',
@@ -35,14 +52,14 @@ const LAST_NAMES = [
   'Keller',
   'Lorenz',
   'Maurer',
-];
+]);
 
-const CITIES = ['Berlin', 'Hamburg', 'Munich', 'Cologne', 'Vienna', 'Zurich'];
+const cities = constant(['Berlin', 'Hamburg', 'Munich', 'Cologne', 'Vienna', 'Zurich']);
 
 // Made-up people, the same on every load: each value follows from the index.
-const EMPLOYEES: Employee[] = Array.from({ length: 137 }, (_, index) => {
-  const first = FIRST_NAMES[index % FIRST_NAMES.length] ?? '';
-  const last = LAST_NAMES[(index * 7 + Math.floor(index / 12)) % LAST_NAMES.length] ?? '';
+const employees: readonly Employee[] = Array.from({ length: 137 }, (_, index) => {
+  const first = firstNames[index % firstNames.length] ?? '';
+  const last = lastNames[(index * 7 + Math.floor(index / 12)) % lastNames.length] ?? '';
   const month = String((index * 5) % 12 + 1).padStart(2, '0');
   const day = String((index * 11) % 28 + 1).padStart(2, '0');
 
@@ -50,19 +67,19 @@ const EMPLOYEES: Employee[] = Array.from({ length: 137 }, (_, index) => {
     id: `e${index + 1}`,
     name: `${first} ${last}`,
     email: `${first}.${last}@example.com`.toLowerCase(),
-    department: DEPARTMENTS[(index * 3) % DEPARTMENTS.length] ?? '',
-    city: CITIES[(index * 5) % CITIES.length] ?? '',
-    manager: `${FIRST_NAMES[(index + 4) % FIRST_NAMES.length]} ${LAST_NAMES[index % LAST_NAMES.length]}`,
+    department: departments[(index * 3) % departments.length] ?? '',
+    city: cities[(index * 5) % cities.length] ?? '',
+    manager: `${firstNames[(index + 4) % firstNames.length]} ${lastNames[index % lastNames.length]}`,
     started: `${2015 + (index * 3) % 11}-${month}-${day}`,
     salary: 42000 + ((index * 1373) % 60) * 1000,
     active: index % 6 !== 0,
     notes: index % 4 === 0
       ? ''
-      : `Joined the ${DEPARTMENTS[(index * 3) % DEPARTMENTS.length]} team in ${CITIES[(index * 5) % CITIES.length]}.`,
+      : `Joined the ${departments[(index * 3) % departments.length]} team in ${cities[(index * 5) % cities.length]}.`,
   };
 });
 
-const TASK_TITLES = [
+const titles = constant([
   'Write the release notes',
   'Review the pull requests',
   'Plan the next sprint',
@@ -75,24 +92,42 @@ const TASK_TITLES = [
   'Prepare the demo',
   'Translate the texts',
   'Archive old projects',
-];
+]);
 
-const TASKS: Task[] = TASK_TITLES.map((title, index) => ({
+const tasks: readonly Task[] = titles.map((title, index) => ({
   id: `t${index + 1}`,
   title,
-  status: STATUSES[index % 3] ?? '',
-  owner: `${FIRST_NAMES[index % FIRST_NAMES.length]} ${LAST_NAMES[index % LAST_NAMES.length]}`,
+  status: statuses[index % 3] ?? '',
+  owner: `${firstNames[index % firstNames.length]} ${lastNames[index % lastNames.length]}`,
   estimate: (index % 5) + 1,
 }));
 
-// A made-up server's delay; rejects when the load is aborted meanwhile.
-function wait(ms: number, signal?: AbortSignal): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(resolve, ms);
+// The start values of a new employee.
+function newEmployee(): Employee {
+  return {
+    id: crypto.randomUUID(),
+    name: '',
+    email: '',
+    department: departments[0],
+    city: '',
+    manager: '',
+    started: '2026-01-01',
+    salary: 50000,
+    active: true,
+    notes: '',
+  };
+}
 
-    signal?.addEventListener('abort', () => {
-      clearTimeout(timer);
-      reject(new DOMException('Aborted', 'AbortError'));
-    });
-  });
+const ANSWER_MS = 350;
+
+// A made-up server: a page of the employees after a moment; a search for "fail" fails.
+async function loadEmployees(query: RowQuery, signal: AbortSignal): Promise<RowPage<Employee>> {
+  await new Promise((resolve) => setTimeout(resolve, ANSWER_MS));
+  signal.throwIfAborted();
+
+  if (query.search === 'fail') {
+    throw new Error('The server did not answer.');
+  }
+
+  return localPage(employees, query, { search: ['name', 'email', 'city'] });
 }

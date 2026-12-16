@@ -13,13 +13,6 @@ import { createUiTheme } from '../main/themes/index.js';
 import '../main/ui/index.js';
 
 import { ApiReference } from './api/api-reference.js';
-import { AppFrameDemo } from './app-frame/app-frame-demo.js';
-import { CockpitDemo } from './cockpit/cockpit-demo.js';
-import type { DemoTabId } from './content.js';
-import { DEMO_TABS } from './content.js';
-import { DataTableDemo } from './data-table/data-table-demo.js';
-import { DataTableReactDemo } from './data-table/data-table-react-demo.js';
-import { DatePickerDemo } from './date-picker/date-picker-demo.js';
 import { BoardManagerDemo } from './react/board-manager/app/board-manager-demo.js';
 import { FileCenterDemo } from './react/file-center/app/file-center-demo.js';
 import type { DemoStack } from './stack.js';
@@ -28,28 +21,10 @@ import './demo.css';
 
 import type { DemoPage } from './demo-page.js';
 import { createDemoPage } from './demo-page.js';
-import { fieldPageHtml, setupFieldPage } from './field-pages.js';
-import { FileUploadDemo } from './file-upload/file-upload-demo.js';
-import { FileUploadReactDemo } from './file-upload/file-upload-react-demo.js';
 import { demoI18nAdapter } from './i18n.js';
-import { LoginDemo } from './login/login-demo.js';
-import { MenuDemo } from './menu/menu-demo.js';
-import { NavTreeDemo } from './nav-tree/nav-tree-demo.js';
+import { icons } from './icons.js';
 import { GROUP_ICONS, PAGE_ICONS } from './page-icons.js';
-import { AppFrameReactDemo } from './react/app-frame-react-demo.js';
-import { CockpitReactDemo } from './react/cockpit-react-demo.js';
 import { ExamplePage, hasExamples } from './react/example-page.js';
-import { LoginReactDemo } from './react/login-react-demo.js';
-import { MenusReactDemo } from './react/menus-react-demo.js';
-import { NavTreeReactDemo } from './react/nav-tree-react-demo.js';
-import type { ReactDemo } from './react/react-demo.js';
-import { mountReactDemo } from './react/react-demo.js';
-import { StatusViewReactDemo } from './react/status-view-react-demo.js';
-import { TopBarReactDemo } from './react/top-bar-react-demo.js';
-import { StatusViewDemo } from './status-view/status-view-demo.js';
-import { ICONS } from './top-bar/data.js';
-import { TopBarDemo } from './top-bar/top-bar-demo.js';
-import { UploadManagerDemo } from './upload-manager/upload-manager-demo.js';
 
 export { UiDemo };
 
@@ -69,122 +44,182 @@ const THEMES = constant({
   'round/inline': createUiTheme({ ...ROUND_LOOK, errorPlacement: 'inline' }),
 });
 
-const FIELDS_GROUP = 'Fields';
-
-// The pages of a component each, after the field pages: the demo's element (registered as `<ui-…-demo>`) is the page,
-// or `ui-example-page`, a page written in Markdown (both stacks).
+// The pages of the components, each written in Markdown (`src/demo/**/<id>.md`).
 const COMPONENT_PAGES = constant([
+  {
+    id: 'inputs',
+    title: 'Inputs',
+    group: 'Fields',
+    description: 'The text, textarea, email, password and number fields',
+  },
+  {
+    id: 'choices',
+    title: 'Choices',
+    group: 'Fields',
+    description: 'The select, combo and autocomplete fields',
+  },
+  {
+    id: 'date-field',
+    title: 'Date field',
+    group: 'Fields',
+    description: 'A field for every mode of the date picker',
+  },
+  {
+    id: 'checkbox',
+    title: 'Checkbox',
+    group: 'Fields',
+    description: 'One box with its label',
+  },
+  {
+    id: 'switch',
+    title: 'Switch',
+    group: 'Fields',
+    description: 'The checkbox as a switch',
+  },
+  {
+    id: 'checkbox-group',
+    title: 'Checkbox group',
+    group: 'Fields',
+    description: 'A checkbox per option',
+  },
+  {
+    id: 'radio-group',
+    title: 'Radio group',
+    group: 'Fields',
+    description: 'A radio button per option, also segmented',
+  },
+  {
+    id: 'buttons',
+    title: 'Buttons',
+    group: 'Fields',
+    description: 'The button in its variants and sizes',
+  },
+  {
+    id: 'tabs',
+    title: 'Tabs',
+    group: 'Fields',
+    description: 'A row or a column of tabs with their panels',
+  },
+  {
+    id: 'form-layout',
+    title: 'Form layout',
+    group: 'Fields',
+    description: 'Labels above or aside, and form sections',
+  },
   {
     id: 'data-table',
     title: 'Data table',
     group: 'Data',
     description: 'Paging, filters, actions, editing, groups',
-    tag: 'ui-data-table-demo',
   },
   {
     id: 'date-picker',
     title: 'Date picker',
     group: 'Data',
     description: 'The calendar behind the date field',
-    tag: 'ui-date-picker-demo',
   },
   {
     id: 'file-upload',
     title: 'File upload',
     group: 'Data',
     description: 'A dropzone with the list of its files',
-    tag: 'ui-file-upload-demo',
   },
   {
     id: 'upload-manager',
     title: 'Upload manager',
     group: 'Data',
     description: 'The files of one place, with upload, rename and download',
-    tag: 'ui-upload-manager-demo',
   },
   {
     id: 'tree-view',
     title: 'Tree view',
     group: 'Data',
     description: 'A tree of nodes of any depth, one of them selected',
-    tag: 'ui-example-page',
   },
   {
     id: 'badge',
     title: 'Badge',
     group: 'Data',
     description: 'A short text in a pill, e.g. a status',
-    tag: 'ui-example-page',
   },
   {
     id: 'status-view',
     title: 'Status view',
     group: 'App frame',
     description: 'Why there is nothing to show: empty, not found, an error',
-    tag: 'ui-status-view-demo',
   },
   {
     id: 'login',
     title: 'Login',
     group: 'App frame',
     description: 'The login screen around the app\'s form',
-    tag: 'ui-login-demo',
   },
   {
     id: 'nav-tree',
     title: 'Nav tree',
     group: 'App frame',
     description: 'The navigation of a sidebar: groups, folders, items',
-    tag: 'ui-nav-tree-demo',
   },
   {
     id: 'top-bar',
     title: 'Top bar',
     group: 'App frame',
     description: 'The same navigation as one dark line',
-    tag: 'ui-top-bar-demo',
   },
   {
     id: 'cockpit',
     title: 'Cockpit',
     group: 'App frame',
     description: 'The frame of an app, like the one around this demo',
-    tag: 'ui-cockpit-demo',
   },
   {
     id: 'app-frame',
     title: 'App frame',
     group: 'App frame',
     description: 'The header of an app: its modules as tabs, the breadcrumb',
-    tag: 'ui-app-frame-demo',
   },
   {
     id: 'page-header',
     title: 'Page header',
     group: 'App frame',
     description: 'A page\'s title with its badges, subtitle and actions',
-    tag: 'ui-example-page',
   },
   {
     id: 'dialogs',
     title: 'Dialogs',
     group: 'Overlays',
     description: 'Messages, questions, forms and progress as promises',
-    tag: 'ui-example-page',
   },
   {
     id: 'toasts',
     title: 'Toasts',
     group: 'Overlays',
     description: 'Short notes that go by themselves',
-    tag: 'ui-example-page',
   },
   {
     id: 'menus',
     title: 'Menus',
     group: 'Overlays',
-    description: 'Menu buttons, submenus, sheets, a context menu',
-    tag: 'ui-menu-demo',
+    description: 'Menu buttons, submenus, item menus, a context menu',
+  },
+]);
+
+// The guides: pages written in Markdown without a reference, the same for every stack (`stack`: the one of their
+// examples).
+const GUIDE_PAGES = constant([
+  {
+    id: 'vue',
+    title: 'Vue',
+    group: 'Guides',
+    description: 'The custom elements in a Vue app, without wrappers',
+    stack: 'vue',
+  },
+  {
+    id: 'angular',
+    title: 'Angular',
+    group: 'Guides',
+    description: 'The custom elements in an Angular app, without wrappers',
+    stack: 'angular',
   },
 ]);
 
@@ -207,19 +242,6 @@ const APP_PAGES = constant([
   },
 ]);
 
-// The React side of the component pages that have one, by the page's id: the tag of its demo's element.
-const REACT_DEMOS: Readonly<Record<string, string>> = constant({
-  'data-table': 'ui-data-table-react-demo',
-  'file-upload': 'ui-file-upload-react-demo',
-  'status-view': 'ui-status-view-react-demo',
-  'login': 'ui-login-react-demo',
-  'nav-tree': 'ui-nav-tree-react-demo',
-  'top-bar': 'ui-top-bar-react-demo',
-  'cockpit': 'ui-cockpit-react-demo',
-  'app-frame': 'ui-app-frame-react-demo',
-  'menus': 'ui-menus-react-demo',
-});
-
 // The React side of a component without a React component yet.
 const NO_REACT = `
   <ui-status-view kind="empty" heading="No React component yet"
@@ -227,43 +249,23 @@ const NO_REACT = `
   </ui-status-view>
 `;
 
-// The demos' classes by the tags of `COMPONENT_PAGES`; each is registered as a subclass.
+// The classes of the pages' elements by their tags; each is registered as a subclass.
 const demoClasses: Readonly<Record<string, CustomElementConstructor>> = {
   'ui-api-reference': ApiReference,
   'ui-example-page': ExamplePage,
-  'ui-data-table-demo': DataTableDemo,
-  'ui-data-table-react-demo': DataTableReactDemo,
-  'ui-date-picker-demo': DatePickerDemo,
-  'ui-file-upload-demo': FileUploadDemo,
-  'ui-file-upload-react-demo': FileUploadReactDemo,
-  'ui-upload-manager-demo': UploadManagerDemo,
-  'ui-status-view-demo': StatusViewDemo,
-  'ui-status-view-react-demo': StatusViewReactDemo,
-  'ui-login-demo': LoginDemo,
-  'ui-login-react-demo': LoginReactDemo,
-  'ui-nav-tree-demo': NavTreeDemo,
-  'ui-nav-tree-react-demo': NavTreeReactDemo,
-  'ui-top-bar-demo': TopBarDemo,
-  'ui-top-bar-react-demo': TopBarReactDemo,
-  'ui-cockpit-demo': CockpitDemo,
-  'ui-cockpit-react-demo': CockpitReactDemo,
-  'ui-app-frame-demo': AppFrameDemo,
-  'ui-app-frame-react-demo': AppFrameReactDemo,
-  'ui-menu-demo': MenuDemo,
-  'ui-menus-react-demo': MenusReactDemo,
   'ui-board-manager-demo': BoardManagerDemo,
   'ui-file-center-demo': FileCenterDemo,
 };
 
 // A stack's side of a page written in Markdown.
-function examplesHtml(page: string, stack: DemoStack): string {
+function examplesHtml(page: string, stack: DemoStack | 'vue' | 'angular'): string {
   return `<ui-example-page page="${page}" stack="${stack}"></ui-example-page>`;
 }
 
 // The cockpit's navigation: a page's id is the first segment of its hash (`#inputs`).
 const ITEMS: readonly NavTreeItem[] = constant([
-  ...DEMO_TABS.map((tab) => ({ ...tab, group: FIELDS_GROUP })),
   ...COMPONENT_PAGES,
+  ...GUIDE_PAGES,
   ...APP_PAGES,
 ].map(({ id, title, group, description }) => ({
   id,
@@ -273,18 +275,6 @@ const ITEMS: readonly NavTreeItem[] = constant([
   group,
   description,
 })));
-
-const VANILLA_NOTE = `
-  The elements registered by <code>@local/picoui/all</code> (<code>&lt;ui-text-field&gt;</code>, …), each in a plain
-  <code>&lt;form&gt;</code>: submit it empty to see the messages; the language follows the page. All inside the page's
-  <code>&lt;ui-app-root&gt;</code> with the demo's adapter: its <code>theme</code> changes every field in place.
-`;
-
-const REACT_NOTE = `
-  <code>TextField</code>, <code>SelectField</code>, …, <code>Button</code> inside a
-  <code>AppRoot i18n={…}</code>: they register their own classes (<code>&lt;internal-text-field-1&gt;</code>,
-  <code>&lt;internal-button-1&gt;</code>, …).
-`;
 
 // The page's settings, each a section of radio items in the menu of the top bar's settings action; the first choice
 // is the start.
@@ -392,8 +382,6 @@ class UiDemo extends HTMLElement {
   readonly #pages = new Map<string, OpenPage>();
   // The ids of the open pages in the order they were shown last, the latest at the end.
   #used: string[] = [];
-  // The theme of the React sides of the field pages.
-  #theme: UiTheme | null = null;
   #cleanups: (() => void)[] = [];
 
   connectedCallback(): void {
@@ -412,7 +400,7 @@ class UiDemo extends HTMLElement {
     provider.i18n = demoI18nAdapter;
     cockpit.items = ITEMS;
 
-    // The demo's stack, in the top bar: shown with a component's page (not the start page, not an app).
+    // The demo's stack, in the top bar: shown with a component's page (not the start page, not a guide, not an app).
     const stackSwitch = createStackSwitch();
 
     cockpit.append(stackSwitch);
@@ -434,8 +422,7 @@ class UiDemo extends HTMLElement {
       document.documentElement.dataset['scheme'] = settings.scheme;
       // The accent is the page's token (`--ui-color-accent`), which the default theme reads: no new theme.
       document.documentElement.dataset['accent'] = settings.accent;
-      this.#theme = (THEMES as Record<string, UiTheme>)[`${settings.theme}/${settings.messages}`] ?? null;
-      provider.theme = this.#theme;
+      provider.theme = (THEMES as Record<string, UiTheme>)[`${settings.theme}/${settings.messages}`] ?? null;
 
       const radioItems = (key: keyof DemoSettings, choices: readonly { value: string; label: string }[]) =>
         choices.map((choice) => ({
@@ -453,8 +440,8 @@ class UiDemo extends HTMLElement {
       const menu = SETTINGS.map(({ key, label, choices }) => ({ label, items: radioItems(key, choices) }));
 
       cockpit.actions = [
-        { id: 'accent', label: 'Accent color', icon: ICONS.palette, menu: radioItems('accent', ACCENTS), pinned: true },
-        { id: 'settings', label: 'Settings', icon: ICONS.settings, menu, pinned: true },
+        { id: 'accent', label: 'Accent color', icon: icons.palette, menu: radioItems('accent', ACCENTS), pinned: true },
+        { id: 'settings', label: 'Settings', icon: icons.settings, menu, pinned: true },
       ];
     };
 
@@ -473,7 +460,7 @@ class UiDemo extends HTMLElement {
 
       cockpit.active = item?.id ?? '';
       cockpit.open = [...this.#pages.keys()];
-      stackSwitch.hidden = page === undefined || APP_PAGES.some((each) => each.id === id);
+      stackSwitch.hidden = page === undefined || [...GUIDE_PAGES, ...APP_PAGES].some((each) => each.id === id);
 
       if (item !== undefined) {
         this.#used = [...this.#used.filter((each) => each !== id), id];
@@ -514,7 +501,7 @@ class UiDemo extends HTMLElement {
       }
     });
 
-    // The cockpit's own choices only: the demos inside it (the nav tree's, the top bar's, the cockpit's) fire
+    // The cockpit's own choices only: the examples inside it (the nav tree's, the top bar's, the cockpit's) fire
     // `navigate` too, and it bubbles.
     cockpit.addEventListener('navigate', (event) => {
       if (event.target !== cockpit) {
@@ -553,57 +540,47 @@ class UiDemo extends HTMLElement {
       return this.#createAppPage(cockpit, app);
     }
 
-    const component = COMPONENT_PAGES.find((each) => each.id === item.id);
-    const reactTag = REACT_DEMOS[item.id];
-    const markdown = hasExamples(item.id);
-    const cleanups: (() => void)[] = [];
-    let reactDemo: ReactDemo | undefined;
+    const guide = GUIDE_PAGES.find((each) => each.id === item.id);
+
+    if (guide !== undefined) {
+      return this.#createGuidePage(cockpit, item, guide);
+    }
 
     const page = createDemoPage({
       id: item.id,
       title: item.label,
       ...(item.icon === undefined ? {} : { icon: item.icon }),
-      vanilla: component === undefined
-        ? `<p class="ui-note">${VANILLA_NOTE}</p>${fieldPageHtml(item.id as DemoTabId)}`
-        : markdown
-        ? examplesHtml(item.id, 'vanilla')
-        : `<${component.tag}></${component.tag}>`,
-      react: component === undefined
-        ? `<p class="ui-note">${REACT_NOTE}</p><div data-react></div>`
-        : markdown
-        ? examplesHtml(item.id, 'react')
-        : reactTag === undefined
-        ? NO_REACT
-        : `<${reactTag}></${reactTag}>`,
+      vanilla: examplesHtml(item.id, 'vanilla'),
+      react: hasExamples(item.id, 'react') ? examplesHtml(item.id, 'react') : NO_REACT,
       api: `<ui-api-reference page="${item.id}"></ui-api-reference>`,
     });
 
-    cockpit.append(page.element);
-    cleanups.push(page.destroy);
+    return this.#open(cockpit, item.id, page);
+  }
 
-    if (component === undefined) {
-      const id = item.id as DemoTabId;
-      const reactRoot = page.side('react').querySelector<HTMLElement>('[data-react]')!;
+  #createGuidePage(cockpit: CockpitElement, item: NavTreeItem, guide: (typeof GUIDE_PAGES)[number]): OpenPage {
+    const page = createDemoPage({
+      id: item.id,
+      title: item.label,
+      ...(item.icon === undefined ? {} : { icon: item.icon }),
+      vanilla: examplesHtml(guide.id, guide.stack),
+    });
 
-      setupFieldPage(id, page.side('vanilla'));
-      reactDemo = mountReactDemo(reactRoot, id);
-      cleanups.push(reactDemo.unmount);
-    }
+    return this.#open(cockpit, item.id, page);
+  }
 
+  #open(cockpit: CockpitElement, id: string, page: DemoPage): OpenPage {
     const open: OpenPage = {
       element: page.element,
       page,
-      reactDemo,
       close: () => {
-        for (const cleanup of cleanups) {
-          cleanup();
-        }
-
+        page.destroy();
         page.element.remove();
       },
     };
 
-    this.#pages.set(item.id, open);
+    cockpit.append(page.element);
+    this.#pages.set(id, open);
 
     return open;
   }
@@ -622,7 +599,6 @@ class UiDemo extends HTMLElement {
     const open: OpenPage = {
       element,
       page: { choose: () => {}, hash: () => location.hash },
-      reactDemo: undefined,
       close: () => element.remove(),
     };
 
@@ -632,12 +608,11 @@ class UiDemo extends HTMLElement {
   }
 }
 
-// An open page of the demo: its element in the cockpit, what is chosen on it (`choose`, `hash`), a field page's React
-// side, and what closes it (its cleanups, then the element is removed).
+// An open page of the demo: its element in the cockpit, what is chosen on it (`choose`, `hash`), and what closes
+// it.
 type OpenPage = {
   element: HTMLElement;
   page: Pick<DemoPage, 'choose' | 'hash'>;
-  reactDemo: ReactDemo | undefined;
   close: () => void;
 };
 

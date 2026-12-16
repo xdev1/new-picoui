@@ -1,0 +1,266 @@
+# Login
+
+The login screen of an app: its brand, the app's form, the submit button and the buttons of identity providers. What
+signing in means is the app's.
+
+## Form
+
+The app's `<form>` is the content. The button of the login (`submit-label`) submits it, and so does Enter in a field.
+
+```html example
+<div class="app-window">
+  <ui-login headline="Back Office" subheadline="Acme Corporate" heading="Sign in" submit-label="Sign in">
+    <form class="app-form">
+      <ui-text-field name="username" label="User name" autocomplete="username" required></ui-text-field>
+      <ui-password-field
+        name="password"
+        label="Password"
+        autocomplete="current-password"
+        required
+      ></ui-password-field>
+    </form>
+  </ui-login>
+</div>
+<p>Signed in: <output>nobody</output></p>
+```
+
+```ts example
+import '@local/picoui/login';
+import '@local/picoui/password-field';
+import '@local/picoui/text-field';
+
+const form = document.querySelector('form')!;
+const output = document.querySelector('output')!;
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  output.value = String(new FormData(form).get('username'));
+});
+```
+
+```tsx example
+import type { FormEvent } from 'react';
+import { useState } from 'react';
+
+import { Login, PasswordField, TextField } from '@local/picoui/react';
+
+function Example() {
+  const [user, setUser] = useState('nobody');
+
+  const signIn = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setUser(String(new FormData(event.currentTarget).get('username')));
+  };
+
+  return (
+    <>
+      <div className="app-window">
+        <Login headline="Back Office" subheadline="Acme Corporate" heading="Sign in" submitLabel="Sign in">
+          <form className="app-form" onSubmit={signIn}>
+            <TextField name="username" label="User name" autoComplete="username" required />
+            <PasswordField name="password" label="Password" autoComplete="current-password" required />
+          </form>
+        </Login>
+      </div>
+      <p>
+        Signed in: <output>{user}</output>
+      </p>
+    </>
+  );
+}
+```
+
+## Progress and error
+
+While the app signs in, `submitting` shows a spinner in the button. The `error` says above the button why it failed. Here
+it always does.
+
+```html example
+<div class="app-window">
+  <ui-login headline="Back Office" heading="Sign in" submit-label="Sign in">
+    <form class="app-form">
+      <ui-text-field name="username" label="User name" value="anna"></ui-text-field>
+      <ui-password-field name="password" label="Password" value="secret"></ui-password-field>
+    </form>
+  </ui-login>
+</div>
+```
+
+```ts example
+import '@local/picoui/login';
+import '@local/picoui/password-field';
+import '@local/picoui/text-field';
+
+import { signIn } from './server.js';
+
+const login = document.querySelector('ui-login')!;
+
+document.querySelector('form')!.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  login.error = '';
+  login.submitting = true;
+
+  try {
+    await signIn();
+  } catch {
+    login.error = 'Wrong user name or password.';
+  } finally {
+    login.submitting = false;
+  }
+});
+```
+
+```tsx example
+import type { FormEvent } from 'react';
+import { useState } from 'react';
+
+import { Login, PasswordField, TextField } from '@local/picoui/react';
+
+import { signIn } from './server.js';
+
+function Example() {
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setError('');
+    setSubmitting(true);
+
+    try {
+      await signIn();
+    } catch {
+      setError('Wrong user name or password.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="app-window">
+      <Login headline="Back Office" heading="Sign in" submitLabel="Sign in" submitting={submitting} error={error}>
+        <form className="app-form" onSubmit={submit}>
+          <TextField name="username" label="User name" defaultValue="anna" />
+          <PasswordField name="password" label="Password" defaultValue="secret" />
+        </form>
+      </Login>
+    </div>
+  );
+}
+```
+
+## Identity providers
+
+Each of the `providers` is a button, which calls `signInWith` with its id. While the promise is pending, the button has a
+spinner; the message of a rejected one shows as the error. "Acme ID" fails here.
+
+```html example
+<div class="app-window">
+  <ui-login headline="Back Office" heading="Sign in"></ui-login>
+</div>
+<p>Signed in with: <output>nothing yet</output></p>
+```
+
+```ts example
+import '@local/picoui/login';
+
+import { acmeIcon, signInWith } from './server.js';
+
+const login = document.querySelector('ui-login')!;
+const output = document.querySelector('output')!;
+
+login.providers = [
+  { id: 'sso', label: 'SSO' },
+  { id: 'acme', label: 'Acme ID', icon: acmeIcon },
+];
+
+login.signInWith = async (providerId) => {
+  await signInWith(providerId);
+  output.value = providerId;
+};
+```
+
+```tsx example
+import { useState } from 'react';
+
+import type { LoginProvider } from '@local/picoui/react';
+import { Login } from '@local/picoui/react';
+
+import { acmeIcon, signInWith } from './server.js';
+
+const providers: LoginProvider[] = [
+  { id: 'sso', label: 'SSO' },
+  { id: 'acme', label: 'Acme ID', icon: acmeIcon },
+];
+
+function Example() {
+  const [provider, setProvider] = useState('nothing yet');
+
+  const signIn = async (providerId: string) => {
+    await signInWith(providerId);
+    setProvider(providerId);
+  };
+
+  return (
+    <>
+      <div className="app-window">
+        <Login headline="Back Office" heading="Sign in" providers={providers} signInWith={signIn} />
+      </div>
+      <p>
+        Signed in with: <output>{provider}</output>
+      </p>
+    </>
+  );
+}
+```
+
+## Logo, footer and hint
+
+The slot `logo` replaces the default logo beside the `headline`. The `footer` is below a line, the `hint` below the card.
+
+```html example
+<div class="app-window">
+  <ui-login headline="Back Office" heading="Reset the password" submit-label="Send the link">
+    <svg slot="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M8 15.5l4-7.5l4 7.5" />
+    </svg>
+    <form class="app-form">
+      <ui-email-field name="email" label="Email" required></ui-email-field>
+    </form>
+    <span slot="footer">Not yet registered? Ask your administrator.</span>
+    <span slot="hint">Version 1.2.3</span>
+  </ui-login>
+</div>
+```
+
+```ts example
+import '@local/picoui/email-field';
+import '@local/picoui/login';
+
+document.querySelector('form')!.addEventListener('submit', (event) => event.preventDefault());
+```
+
+```tsx example
+import { EmailField, Login } from '@local/picoui/react';
+
+<div className="app-window">
+  <Login
+    headline="Back Office"
+    heading="Reset the password"
+    submitLabel="Send the link"
+    logo={
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M8 15.5l4-7.5l4 7.5" />
+      </svg>
+    }
+    footer="Not yet registered? Ask your administrator."
+    hint="Version 1.2.3"
+  >
+    <form className="app-form" onSubmit={(event) => event.preventDefault()}>
+      <EmailField name="email" label="Email" required />
+    </form>
+  </Login>
+</div>;
+```

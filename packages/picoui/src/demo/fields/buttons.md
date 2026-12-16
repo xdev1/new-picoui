@@ -1,0 +1,183 @@
+# Buttons
+
+The button of forms and toolbars. A button with a menu is on the page "Menus".
+
+## Variants
+
+`primary` is the main action of a view, at most one; `danger` takes its place where it destroys something. `subtle` is a
+quiet button, `link` one that reads like a link in a text.
+
+```html example
+<ui-button type="button" variant="primary">Primary</ui-button>
+<ui-button type="button">Secondary</ui-button>
+<ui-button type="button" variant="danger">Danger</ui-button>
+<ui-button type="button" variant="subtle">Subtle</ui-button>
+<ui-button type="button" variant="link">Link</ui-button>
+```
+
+```tsx example
+import { Button } from '@local/picoui/react';
+
+<>
+  <Button type="button" variant="primary">Primary</Button> <Button type="button">Secondary</Button>{' '}
+  <Button type="button" variant="danger">Danger</Button> <Button type="button" variant="subtle">Subtle</Button>{' '}
+  <Button type="button" variant="link">Link</Button>
+</>;
+```
+
+## Sizes
+
+The `size` is the size of the text, which the padding follows.
+
+```html example
+<ui-button type="button" size="small">Small</ui-button>
+<ui-button type="button">Medium</ui-button>
+<ui-button type="button" size="large">Large</ui-button>
+```
+
+```tsx example
+import { Button } from '@local/picoui/react';
+
+<>
+  <Button type="button" size="small">Small</Button> <Button type="button">Medium</Button>{' '}
+  <Button type="button" size="large">Large</Button>
+</>;
+```
+
+## Disabled
+
+A `disabled` button has no click and no focus.
+
+```html example
+<ui-button type="button" variant="primary" disabled>Primary</ui-button>
+<ui-button type="button" disabled>Secondary</ui-button>
+<ui-button type="button" variant="subtle" disabled>Subtle</ui-button>
+```
+
+```tsx example
+import { Button } from '@local/picoui/react';
+
+<>
+  <Button type="button" variant="primary" disabled>Primary</Button> <Button type="button" disabled>Secondary</Button>
+  {' '}
+  <Button type="button" variant="subtle" disabled>Subtle</Button>
+</>;
+```
+
+## Icon
+
+An icon is content like the text. A button with nothing else has its name in the `aria-label`.
+
+```html example
+<ui-button type="button">
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+  New
+</ui-button>
+<ui-button type="button" aria-label="New">
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+</ui-button>
+```
+
+```tsx example
+import { Button } from '@local/picoui/react';
+
+function PlusIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="16"
+      height="16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+function Example() {
+  return (
+    <>
+      <Button type="button">
+        <PlusIcon /> New
+      </Button>{' '}
+      <Button type="button" aria-label="New">
+        <PlusIcon />
+      </Button>
+    </>
+  );
+}
+```
+
+## In a form
+
+Without a `type`, the button submits its form, as a `<button>` does. `reset` resets it, `button` does neither.
+
+```html example
+<form class="app-form">
+  <ui-text-field name="name" label="Name" value="Ada" required></ui-text-field>
+  <div>
+    <ui-button variant="primary">Submit</ui-button>
+    <ui-button type="reset">Reset</ui-button>
+    <ui-button type="button" data-count>Count</ui-button>
+  </div>
+</form>
+<p>Submitted: <output>nothing yet</output></p>
+```
+
+```ts example
+import '@local/picoui/button';
+import '@local/picoui/text-field';
+
+const form = document.querySelector('form')!;
+const output = document.querySelector('output')!;
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  output.value = String(new FormData(form).get('name'));
+});
+
+document.querySelector('[data-count]')!.addEventListener('click', () => {
+  output.value = `nothing, but ${String(new FormData(form).get('name')).length} characters`;
+});
+```
+
+```tsx example
+import type { FormEvent } from 'react';
+import { useState } from 'react';
+
+import { Button, TextField } from '@local/picoui/react';
+
+function Example() {
+  const [name, setName] = useState('Ada');
+  const [submitted, setSubmitted] = useState('nothing yet');
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    setSubmitted(name);
+  };
+
+  return (
+    <>
+      <form className="app-form" onSubmit={submit}>
+        <TextField name="name" label="Name" value={name} onChange={setName} required />
+        <div>
+          <Button variant="primary">Submit</Button> <Button type="reset">Reset</Button>{' '}
+          <Button type="button" onClick={() => setSubmitted(`nothing, but ${name.length} characters`)}>
+            Count
+          </Button>
+        </div>
+      </form>
+      <p>
+        Submitted: <output>{submitted}</output>
+      </p>
+    </>
+  );
+}
+```

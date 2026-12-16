@@ -379,7 +379,7 @@ This package's own rules:
   `disabled`, `readOnly` (`readonly`), `minLength` (`0`: none), `maxLength` (`Infinity`: none; the user cannot type
   more); a negative limit throws a `RangeError`. `form`, `labels`, `validity`, `validationMessage`, `willValidate`,
   `checkValidity()`, `reportValidity()`, `setCustomValidity()`, `setSelectionRange(start, end)` (e.g. a file's name
-  without its extension; the demo's "File name").
+  without its extension; the demo's "Selecting the text").
 - `autocomplete`: `off` by default in all four fields of text (also the email and the password field), and for an
   empty attribute: business forms do not want the browser's old entries. Suggestions only with a value the app gives
   (`on`, `name`, `email`, `current-password`, `new-password`, …); a login form gives `current-password`, or a
@@ -623,9 +623,7 @@ This package's own rules:
 - React: `StatusView` (its props as properties; `icon`, `logo`, `footer`, `hint`: a `ReactNode` in a `<span slot>`
   each; `children` the extras; `onAction()`, `ref`); on the server nothing.
 - Tests: `src/test/components/status-view/status-view.test.ts`, `src/test/react/app-frame-family.test.tsx`. Demo: the page "Status view"
-  (`src/demo/status-view/status-view-demo.ts`, `StatusViewDemo`: the kind, the layout, the button, the brand, own
-  texts, the extras; the screen in a frame of `35rem`; its React side
-  `src/demo/react/status-view-react-demo.tsx`).
+  (`src/demo/status-view/status-view.md`, see "Pages written in Markdown").
 
 ## The login (decided)
 
@@ -652,9 +650,8 @@ This package's own rules:
 - Texts: `loginContinueWith` (`{ provider }`), `loginOr`, `loginProviderFailed`.
 - React: `Login` (its props as properties, also `providers` and `signInWith`; `logo`, `footer`, `hint` in a
   `<span slot>` each; `children` the app's form; `ref`); on the server nothing.
-- Tests: `src/test/components/login/login.test.ts`, `src/test/react/app-frame-family.test.tsx`. Demo: the page "Login" (`src/demo/login/login-demo.ts`,
-  `LoginDemo`: a made-up sign in; the password `wrong` and the provider "Acme ID" fail; in a frame of `42rem`; its React side
-  `src/demo/react/login-react-demo.tsx`).
+- Tests: `src/test/components/login/login.test.ts`, `src/test/react/app-frame-family.test.tsx`. Demo: the page "Login" (`src/demo/login/login.md`,
+  see "Pages written in Markdown"; its made-up server `server.ts`: `signIn()` and the provider "Acme ID" always fail).
 
 ## The nav tree (decided)
 
@@ -716,9 +713,7 @@ This package's own rules:
 - React: `NavTree` (its props as properties; `top`, `bottom` in a `<span slot>` each; `onNavigate(id, href)`: the
   app's router, with it the element's `navigate` is canceled; `ref`); on the server nothing.
 - Tests: `src/test/components/nav-tree/nav-tree.test.ts`, `src/test/react/app-frame-family.test.tsx`. Demo: the page "Nav tree"
-  (`src/demo/nav-tree/nav-tree-demo.ts`, `NavTreeDemo`: a sidebar-like frame so high that the list scrolls, a
-  made-up router, switches for every setting and a dark surface; its React side
-  `src/demo/react/nav-tree-react-demo.tsx`; both share `data.ts`).
+  (`src/demo/nav-tree/nav-tree.md`, see "Pages written in Markdown"; its `data.ts`).
 
 ## The top bar (decided)
 
@@ -774,9 +769,7 @@ This package's own rules:
 - React: `TopBar` (its props as properties; `logo`, `end` in a `<span slot>` each; `onNavigate(id, href)` like the
   nav tree's; `ref`); on the server nothing.
 - Tests: `src/test/react/app-frame-family.test.tsx`, `src/test/components/top-bar/` (`top-bar.test.ts`; `top-bar.browser.test.ts`: "More" and the popover need
-  layout). Demo: the page "Top bar" (`src/demo/top-bar/top-bar-demo.ts`, `TopBarDemo`: a made-up router, the bar's
-  width switchable, switches for the brand, an own logo, the actions, the user and the slot `end`; its React side
-  `src/demo/react/top-bar-react-demo.tsx`).
+  layout). Demo: the page "Top bar" (`src/demo/top-bar/top-bar.md`, see "Pages written in Markdown").
 
 ## The cockpit (decided)
 
@@ -849,9 +842,7 @@ This package's own rules:
 - React: `Cockpit` (its props as properties; `logo`, `end` in a `<span slot>` each; `children` the app's content;
   `onNavigate(id, href)` like the nav tree's, `onClose(id)` on `close`; `ref`); on the server only its children.
 - Tests: `src/test/react/app-frame-family.test.tsx`, `src/test/components/cockpit/` (`cockpit.test.ts`; `cockpit.browser.test.ts`: the narrow layout and the
-  drawer need layout). Demo: the page "Cockpit" (`src/demo/cockpit/cockpit-demo.ts`, `CockpitDemo`: a made-up router;
-  `nav`, the width, the start page and the slot `end` switchable; its React side
-  `src/demo/react/cockpit-react-demo.tsx`; their data shared with the top bar's demos, `src/demo/top-bar/data.ts`).
+  drawer need layout). Demo: the page "Cockpit" (`src/demo/cockpit/cockpit.md`, see "Pages written in Markdown").
 
 ## The app frame (decided)
 
@@ -899,9 +890,8 @@ This package's own rules:
   `onNavigate(href)`, `onBack()`, `onForward()`: the app's router; with one, the element's event is canceled. On
   the server only its children.
 - Tests: `src/test/components/app-frame/` (`app-frame.test.ts`; `app-frame.browser.test.ts`: the header by its
-  width), `src/test/react/app-frame.test.tsx`. Demo: the page "App frame" (`src/demo/app-frame/app-frame-demo.ts`,
-  `AppFrameDemo`: a made-up router with a history; the width, the icon, the switcher, Back and Forward and the slot
-  `end` switchable; its React side `src/demo/react/app-frame-react-demo.tsx`; both share `data.ts`).
+  width), `src/test/react/app-frame.test.tsx`. Demo: the page "App frame" (`src/demo/app-frame/app-frame.md`,
+  see "Pages written in Markdown"; its `data.ts`).
 
 ## The page header (decided)
 
@@ -1400,9 +1390,8 @@ itself. Or, headless, the client renders items of any type from the menu's state
     `nativeValidation`, `disableInvalidConfirm`, `optOutStore`), the outermost one's; read live, so a new value
     counts for the next dialog. The toasts' is `toasts.configure()`.
   - Tests: `src/test/react/overlays.browser.test.tsx`. Demo: the page "Dialogs" (its view "Form component": `DialogForm`),
-    the page "Toasts", and the React side of the page "Menus" (`src/demo/react/menus-react-demo.tsx`; a React root in
-    an `AppRoot`, `react-root-element.tsx`), with the Vanilla side's examples. The menus' sheets, a theme of a menu's own and own rendering have no React component, so only the
-    Vanilla side shows them.
+    the page "Toasts" and the page "Menus". The menus' sheets, a theme of a menu's own, own rendering and a button
+    without the chevron have no React component, so only the Web Components show them.
 - `MenuButton`: `variant`, `size`, `placement`, `disabled`, `items` (a new array is a change; none: no items),
   `children` its content; `ref` the element. The React entry exports the menu's types too.
 - `Button`: `type`, `variant`, `size`, `disabled` as properties, `children` its content, `onClick` React's own (the
@@ -1458,32 +1447,19 @@ itself. Or, headless, the client renders items of any type from the menu's state
   `<ui-demo>`, the page's only content): this package's cockpit around a page per component, in the page's
   `<ui-app-root>` with the demo's adapter, as high as the window.
   - `<ui-cockpit nav="top" start-page>`, with the default logo: its items
-    are the pages, in five groups (an entry with a menu each); the start page shows them as cards (an item's
+    are the pages, in six groups (an entry with a menu each); the start page shows them as cards (an item's
     `description`). Each has an icon (`page-icons.ts`: `PAGE_ICONS`, the demo's own line icons, by the page's id), and so has
     each group (`GROUP_ICONS`, by its name: the cockpit's `groups`).
-    - "Fields", the field pages (`content.ts`: `DEMO_TABS`): Inputs, Choices, Date field, Checkbox, Switch, Checkbox
-      group, Radio group, Buttons, Tabs, Form layout.
-    - "Data": "Data table" (`data-table/data-table-demo.ts`, `DataTableDemo`, `<ui-data-table-demo>`, see "The data
-      table"), "Date picker" (`date-picker/`, `<ui-date-picker-demo>`, see its spec), "File upload" (`file-upload/`,
-      `<ui-file-upload-demo>`, see its spec), "Upload manager" (`upload-manager/upload-manager-demo.ts`,
-      `UploadManagerDemo`, `<ui-upload-manager-demo>`, see "The upload manager"), "Tree view"
-      (`tree-view/tree-view.md`, see "Pages written in Markdown"), "Badge" (`badge/badge.md`, the same).
-    - "App frame": "Status view" (`status-view/status-view-demo.ts`, `StatusViewDemo`, `<ui-status-view-demo>`),
-      "Login" (`login/login-demo.ts`, `LoginDemo`, `<ui-login-demo>`), "Nav tree" (`nav-tree/nav-tree-demo.ts`,
-      `NavTreeDemo`, `<ui-nav-tree-demo>`), "Top bar" (`top-bar/top-bar-demo.ts`, `TopBarDemo`,
-      `<ui-top-bar-demo>`), "Cockpit" (`cockpit/cockpit-demo.ts`, `CockpitDemo`, `<ui-cockpit-demo>`: a cockpit of
-      its own in a frame), "App frame" (`app-frame/app-frame-demo.ts`, `AppFrameDemo`, `<ui-app-frame-demo>`), "Page header"
-      (`page-header/page-header.md`, see "Pages written in Markdown"); see their sections.
-    - "Overlays": "Dialogs" (`dialogs/dialogs.md`, see "Pages written in Markdown"),
-      "Toasts" (`toasts/toasts.md`, the same), "Menus" (`menu/menu-demo.ts`, `MenuDemo`, `<ui-menu-demo>`:
-      menu buttons, submenus, sheets, a theme of its own, a context menu, and "Own rendering", the headless
-      `createMenu()`).
+    - "Fields", "Data", "App frame" and "Overlays": a page per component or per family of them (`COMPONENT_PAGES`),
+      each written in Markdown (see "Pages written in Markdown").
+    - "Guides": "Vue" (`vue/vue.md`, see "The Vue guide") and "Angular" (`angular/angular.md`, see "The Angular guide"): pages of examples without a reference, the same for every
+      stack (`GUIDE_PAGES`).
     - "Apps": "Board manager" (`react/board-manager/`, `BoardManagerDemo`, `<ui-board-manager-demo>`) and "File
       center" (`react/file-center/`, `FileCenterDemo`, `<ui-file-center-demo>`): a whole app each, see "The board
       manager" and "The file center" below. An app's page is only its element (`APP_PAGES`; no sides, no navigation of the
       page), and the hash after its id is the app's own (`#board-manager/boards/b1`): the page neither chooses from
       it nor changes it.
-  - The router is the demo's: the cockpit's `navigate` (only its own: the demos inside fire it too, and it bubbles)
+  - The router is the demo's: the cockpit's `navigate` (only its own: the examples inside fire it too, and it bubbles)
     is canceled and the hash set (`pushState`); the hash's first segment is the page (`#inputs`; none: the start
     page), which sets `active`.
   - A page (`demo-page.ts`: `createDemoPage()`, a `<section>` in the cockpit's default slot, as high as the
@@ -1495,7 +1471,7 @@ itself. Or, headless, the client renders items of any type from the menu's state
     - The stack (`stack.ts`: `currentStack()`, `chooseStack()`, `onStackChange()`): "Web Components" (the elements
       of `@local/picoui/all`) or "React" (the React components), for every page at once: the examples and the
       reference of that stack. Chosen in the cockpit's top bar (its slot `end`: this package's radio group, segmented;
-      shown with a component's page, not on the start page or an app's page); in the URL's query (`?stack=react`, none
+      shown with a component's page, not on the start page, a guide or an app's page); in the URL's query (`?stack=react`, none
       for the custom elements: a link opens with it; replaced, no entry of the history). Another stack shows the same
       side at the same part, at its first one when it has no such part.
     - Each side has its icon, on its folder or its item (`CONTENT_ICONS`): the examples' by the stack, angle brackets
@@ -1524,16 +1500,16 @@ itself. Or, headless, the client renders items of any type from the menu's state
       (beside a side with parts: a folder of one item, "Overview", since the tree shows items without a folder
       first).
     - A side's parts, read from its content (again whenever it changes: a React side renders later): its views
-      (elements with `data-view`, named by `data-label`: one shows at a time; the data table's examples), else its
-      sections (its headings, `.ui-demo__heading` and `.ui-heading`, which a choice scrolls to; fewer than two: no
-      parts). The active item is the chosen one: it does not follow the scrolling.
-    - A component's page: its demo's element as the custom elements' examples; as React's the element of its React demo
-      (`REACT_DEMOS`: the data table's, the file upload's, the menus', the status view's, the login's, the nav tree's, the top bar's, the cockpit's, the app frame's), else a status view ("No React component yet").
+      (elements with `data-view`, named by `data-label`: one shows at a time; the examples), else its
+      sections (its headings, `.ui-heading`, which a choice scrolls to; fewer than two: no
+      parts; the reference). The active item is the chosen one: it does not follow the scrolling.
+    - A component's page: its examples of each stack (`<ui-example-page>`); without React examples (the date picker,
+      the upload manager) a status view as React's ("No React component yet").
   - The pages made are the cockpit's open items (`open`): a task each in its taskbar. Its `close` removes the page
-    (a field page's React root unmounted), so what was typed on it is gone; closing the shown one shows the one
+    (its React roots unmounted), so what was typed on it is gone; closing the shown one shows the one
     used before it, after the last one the start page.
   - The hash's next segments are what is chosen on the page: `api` for that side, then the side's part; the first of
-    each is left out (`#inputs`, `#inputs/textarea`, `#buttons/api`, `#data-table/tasks`); the stack is the query's. A choice in
+    each is left out (`#inputs`, `#inputs/textarea`, `#buttons/api`, `#data-table/groups`); the stack is the query's. A choice in
     a page's navigation is a new entry of the history; back, forward and a load choose from the hash; a choice in
     the cockpit keeps what the page had.
   - The settings, in the menu of a cockpit's action (a gear; `actions`), a section of radio items each (new
@@ -1547,42 +1523,22 @@ itself. Or, headless, the client renders items of any type from the menu's state
   - Both menus' choices are kept across visits in `localStorage` (`picoui-demo-settings`, one JSON object), applied
     before the cockpit's first render; a missing or unknown value is the setting's start. Not in the URL, unlike the
     stack: they are the user's preferences, not part of a link.
-  - No user in its bar: the demo has no sign in. The top bar's and the cockpit's demos have one, whose "Sign out"
-    is a made-up one (`sign-out.ts`: `signOut()`): this package's login in the app's place (the app `hidden`, so it
-    keeps its state), and any input signs in again.
-- The demos' controls are this package's elements, never native ones: a demo's settings are select fields with
-  option elements and switches in a form (`ui-demo__settings`, `ui-demo__setting`: `demo.css`; read as `FormData`),
-  its buttons `<ui-button>`. Except the date picker's demo (`date-picker/`: that folder uses
-  nothing of the rest of the package) and the menu demo's triggers (the menu's trigger is an element of the client:
-  a plain `<button>`).
-- A field page's examples of each stack: the custom elements', the elements of `@local/picoui/all` (`<ui-text-field>`, …,
-  `<ui-button>`; `field-pages.ts`: the markup of each page, and what a script gives it), and React's, the React
-  wrappers (`react/react-demo.tsx`: a React root per page, inside an `AppRoot` without props;
-  `mountReactDemo`: `unmount`).
-- Both stacks always show the same content: the same fields (names, labels, descriptions, values, limits), notes and
-  results; only the note's element or component name differs (`<ui-text-field>`, `TextField`). The pages and the
-  notes are shared (`content.ts`: `DEMO_TABS`, `noteHtml(note, page)`); the fields are each side's markup, and a
-  change of one side's fields is made on the other in the same step. What a side does by its own means looks the
-  same (the username's error: a script for the custom elements, `bind` in React).
-- The field pages: Inputs (Text field, Textarea, Email, Password, Number field), Choices (Select, Combo,
-  Autocomplete), Date field, Checkbox, Switch, Checkbox group, Radio group, Buttons, Tabs (the same tabs as a row, a
-  row at the end and a column; the last choice below), Form layout (fields with their labels aside, in form
-  sections, one with an action and one in a disabled fieldset).
-  Inputs, Choices and Date field in a form layout with the labels aside (their forms wider: `32rem`, not `24rem`).
-  A page with several kinds has a heading and a note per kind. Each page is a form of its own with Submit and Reset
-  and its submitted data below; the Buttons page shows every variant in every size, and disabled, then the menu
-  buttons and a context menu's area (`menus.ts`: their items; what is chosen shown below).
-- The choices: `choices.ts` (made-up options, people loaded after 400 ms, "fail" fails; the team's start, the
-  username's error). `i18n.ts`: the demo's
-  adapter, the page's `<html lang>` with German texts written out.
+  - No user in its bar: the demo has no sign in.
+- `i18n.ts`: the demo's adapter, the page's `<html lang>` with German texts written out. `icons.ts` (`icons`,
+  `icon()`): the line icons that the frame, the examples and the two apps share.
+- `demo.css`: only the demo's frame. `ui/ui.css`: the design language's tokens, and the few blocks the frame uses.
 - `npm run dev` inside the package, or in the repository's root.
 
 ### Pages written in Markdown
 
-A component's examples as one file, `src/demo/<component>/<component>.md` (its name is the page's id): the text, and
-small named examples of both stacks beside each other. So far the page header's, the tree view's, the badge's,
-the dialogs' and the toasts'.
+The examples of every component's page as one file, `src/demo/<component>/<page>.md` (its name is the page's id; the
+field pages, the buttons, the tabs and the form layout: `src/demo/fields/`): the text, and small named examples of both
+stacks beside each other. The two guides too.
 
+- An example shows one thing, with as little else as it needs; it has no settings to switch, another setting is another
+  example. Both stacks show the same content, with the same names, values and results.
+- The controls in an example are this package's elements (`<ui-button>`, `<ui-select-field>`), never native ones, except
+  the triggers of a menu with own rendering (elements of the client).
 - `# …` is the page's title, the introduction below it. Each `## …` starts a view: an item of the page's navigation,
   one shown at a time, the title and the introduction above each. Two views of one name are an error.
 - An example: a code block ` ```html example `, and right after it ` ```tsx example ` (without `example` a
@@ -1592,25 +1548,58 @@ the dialogs' and the toasts'.
   - The `tsx` block: its imports (`@local/picoui/react`), then one JSX expression (the script makes it a component;
     the semicolon dprint puts after it is not shown), or a `function Example()`.
   - An element that takes data or has events: a ` ```ts example ` block between the two, the markup's script. It runs
-    with `document` as the place of its own markup (`querySelector`, `querySelectorAll`), so the source is an app's
-    and still finds its own elements on a page of several examples. It imports the elements it uses
+    with `document` as the place of its own markup (`querySelector`, `querySelectorAll`; `createElement` is the
+    page's), so the source is an app's and still finds its own elements on a page of several examples. It imports the elements it uses
     (`@local/picoui/tree-view`), which also gives their types.
   - What only one stack has is marked `only` (` ```tsx example only `): the other stack has no such view.
   - DOM nodes for a property (a dialog's content): a `<template>` in the markup, cloned by the script.
   - A React example with an `AppRoot` of its own (for its `dialogs`) gets none around it.
   - A relative import (`./data.js`) is one beside the `.md` file. Data goes there when it is long or in several
-    examples; the first example has its data inline, so the source shows its shape.
+    examples; the first example has its data inline, so the source shows its shape. A made-up server is `server.ts`.
+  - An element the app makes with a factory (the file upload) is registered once beside the page
+    (`file-upload/app-file-upload.ts`); the introduction shows how.
   - What an example needs of the app's own look is a class named in its source (`app-…`), styled in
     `example-page.css`: nothing styled that the source does not show.
 - The texts are shared by the stacks: they name what both have (`badges`), not a slot or a prop.
 - `scripts/examples.ts` writes `pages.ts` (`examplePages`: the texts as HTML, the sources), a `.tsx` file per React
   example and a `.setup.ts` file per script, so `tsc` checks each. Their types: `src/demo/example-block.ts`. While `npm run dev` runs, a plugin of `vite.config.ts` does it again for a changed
   `.md` file.
+- The sources and the text's code blocks have their syntax highlighted there too (`highlight()`: Shiki, a dev
+  dependency; the themes `github-light` and `github-dark` by `light-dark()`, so they follow the color scheme): the
+  browser gets HTML, no highlighter.
 - `src/demo/react/example-page.tsx` (`ExamplePage`, `<ui-example-page page="…" stack="…">`): the page; a React root per
-  example, inside an `AppRoot` without props. `hasExamples(page)`: whether a page is written in Markdown
-  (`ui-demo.ts` then shows it for both stacks).
+  example, inside an `AppRoot` without props. `hasExamples(page, stack)`: whether a page has any of
+  that stack.
 - Tests: `src/test/scripts/examples.test.ts`, `src/test/demo/example-page.browser.test.ts` (every example of every
   page runs in both stacks).
+
+### The Vue guide
+
+- Vue uses the custom elements directly: no Vue wrappers in the package, and Vue is no third stack of the demo (its
+  examples would be the markup's again, with `:` and `@`). The guide shows only where Vue differs: the setup,
+  `v-model`, numbers, objects and events, slots, dialogs, a form.
+- `src/demo/vue/vue.md`, a page written in Markdown whose examples are ` ```vue example ` blocks: a single-file
+  component each, on its own (no other stack beside it), written as a `.vue` file into `.generated/examples/vue/`. No
+  relative imports in them.
+- They run (`<ui-example-page stack="vue">`, an app each: `vue/mount-vue-example.ts`), but `tsc` does not read
+  `.vue` files (`vue/vue-files.d.ts`): the browser test drives them instead.
+- A number field needs a directive, not `:value` or `v-model`: Vue sets `0` for a bound `null` while the property is a
+  number, and `v-model` sets `''`, which the field refuses.
+- `vue` and `@vitejs/plugin-vue` are dev dependencies, for the demo only: the library has no Vue in it.
+
+### The Angular guide
+
+- Like the Vue guide: Angular uses the custom elements directly, no Angular wrappers in the package, no stack of the
+  demo. It shows the setup, properties and events, objects, slots, dialogs and forms.
+- `src/demo/angular/angular.md`, its examples ` ```angular-ts example ` blocks: a module each with a component
+  `class Example`, on its own. `tsc` checks their classes, not their templates; the browser test drives them.
+- They run (`<ui-example-page stack="angular">`, an app each: `angular/mount-angular-example.ts`) compiled in the
+  browser (JIT, `@angular/compiler`): none of Angular's build tools, which need a TypeScript of their own. So no signal
+  inputs or queries (`input()`, `viewChild()`) in an example: JIT knows them only with a transform of those tools.
+- Angular is loaded with the page's first example (`load`), its compiler first: its packages need it when evaluated.
+- The decorators are lowered by Oxc in their legacy form (`vite.config.ts`): no browser has them yet.
+- Its forms need a `ControlValueAccessor`: one directive for every field (`value` or `checked`), in the guide's example.
+- `@angular/core`, `common`, `compiler`, `forms`, `platform-browser` and `rxjs` are dev dependencies, for the demo only.
 
 ### The board manager
 
@@ -1837,8 +1826,8 @@ The files of one place (a page, a record): `UploadManagerElement` (`<ui-upload-m
   `format.ts` (sizes, dates). The API types: `src/main/api/upload-manager/upload-manager.ts`.
 - Tests: `src/test/components/upload-manager/` (`upload-manager.browser.test.ts`: the dialogs, the toasts and the
   archives need a browser; `uploaded-files.test.ts`). Demo: the page "Upload manager"
-  (`src/demo/upload-manager/`, `UploadManagerDemo`, with a made-up service whose behavior is switchable; its
-  table limited to `20rem` by the part `table`, `demo.css`, so its rows scroll).
+  (`src/demo/upload-manager/upload-manager.md`, see "Pages written in Markdown"; its made-up service `server.ts`; its tables limited
+  to `20rem` by the part `table`, so their rows scroll).
 
 ## The data table (decided)
 
@@ -1968,14 +1957,8 @@ manager, its tests and its demo so far.
 - The table as a CSS grid (`role="table"`): the rows are subgrids, the header and the meta columns (handle, selection,
   details) sticky, the action column sticky at the end; the widths of resized columns inline.
 - The header has no band: the plain surface (`backgroundColor`, opaque for the scrolled rows), a line below it.
-- Demo: `src/demo/data-table/` (`DataTableDemo`): its examples are views of its page (`data-view`: one at a time,
-  chosen in the page's navigation, `#data-table/tasks`; alone on a page all of them show): "Employees" (a made-up server with a delay; every filter, saved
-  filters, details, a column group, actions, editing; the element's attributes as a settings form), "Tasks" (groups,
-  reordering, a group action), "Plain" (a source and columns).
-  - Its React side (`data-table-react-demo.ts`, `DataTableReactDemo`; `react/react-demo.tsx`: a React root without an
-    `AppRoot`, so its tables take the theme and the texts of the page's provider): the same three examples with
-    `DataTable` and `useDataTableController()`, the name, the status and the details as React components. What both
-    sides share (icons, the saved filters, the formats): `content.ts`.
+- Demo: the page "Data table" (`src/demo/data-table/data-table.md`, see "Pages written in Markdown"): a view per
+  topic. Its `data.ts`: the rows, and the made-up server's functions (`localPage()` over them, with a delay).
 - Tests: `src/test/components/data-table/` (`fixture.ts`: a table in the document with a made-up source, its helpers
   search the shadow root, `placed()` the app's content of a place; a file per topic; `core/` for the logic;
   `slots.browser.test.ts`: the cost of slots; `slot-channel.test.ts`: the slots of a host's own content). The React

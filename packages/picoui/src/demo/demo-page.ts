@@ -1,8 +1,8 @@
 import { constant } from '../main/components/shared/utils.js';
 import type { NavTreeElement, NavTreeItem, NavTreeNavigateDetail } from '../main/index.js';
+import { icon } from './icons.js';
 import type { DemoStack } from './stack.js';
 import { currentStack, onStackChange } from './stack.js';
-import { icon } from './top-bar/data.js';
 
 export type { DemoPage, DemoPageConfig };
 export { createDemoPage };
@@ -15,11 +15,13 @@ export { createDemoPage };
 // - A side with parts has a folder in the navigation, its parts the folder's items; else it is an item itself (beside
 //   a side with parts: a folder of one item, "Overview").
 //   - Views (elements with `data-view`, their name in `data-label`): one shows at a time, the chosen one.
-//   - Else sections: the side's headings (`.ui-demo__heading`, `.ui-heading`), which a choice scrolls to. Fewer
+//   - Else sections: the side's headings (`.ui-heading`), which a choice scrolls to. Fewer
 //     than two: no parts.
 //   - Read from the side's content, again whenever it changes (a React side renders later).
 // - The hash's segments after the page's: `api` for that side, then the part; the first of each is left out
 //   (`#inputs`, `#inputs/textarea`, `#inputs/api`). The stack is the URL's query's.
+// - A page without React examples is the same for every stack (the Vue guide); one without a reference has only the
+//   side "Examples".
 // - A change of the stack shows the same side of the other stack, at the same part; at its first one when it has no
 //   such part (the chosen one is kept: the change back shows it again).
 
@@ -65,10 +67,12 @@ type DemoPageConfig = {
   title: string;
   /** The page's icon before the title: a CSS image; without one, none. */
   icon?: string;
-  /** The contents, as markup: the examples of each stack, and the reference. */
+  /** The custom elements' examples, as markup; without `react`, the examples of every stack. */
   vanilla: string;
-  react: string;
-  api: string;
+  /** The React examples, as markup. */
+  react?: string;
+  /** The reference, as markup; left out, the page has none. */
+  api?: string;
 };
 
 type DemoPage = {
@@ -95,8 +99,8 @@ function createDemoPage(config: DemoPageConfig): DemoPage {
     </nav>
     <div class="ui-demo__content">
       <div class="ui-demo__side ui-stack" data-side="vanilla">${config.vanilla}</div>
-      <div class="ui-demo__side ui-stack" data-side="react" hidden>${config.react}</div>
-      <div class="ui-demo__side ui-stack" data-side="api" hidden>${config.api}</div>
+      <div class="ui-demo__side ui-stack" data-side="react" hidden>${config.react ?? ''}</div>
+      <div class="ui-demo__side ui-stack" data-side="api" hidden>${config.api ?? ''}</div>
     </div>
   `;
 
@@ -107,7 +111,11 @@ function createDemoPage(config: DemoPageConfig): DemoPage {
   }
 
   const content = element.querySelector<HTMLElement>('.ui-demo__content')!;
-  const contentOf = (side: DemoSide): DemoContent => side === 'api' ? 'api' : currentStack();
+  const sides = SIDES.filter((side) => side !== 'api' || config.api !== undefined);
+
+  const contentOf = (side: DemoSide): DemoContent =>
+    side === 'api' ? 'api' : config.react === undefined ? 'vanilla' : currentStack();
+
   const elementOf = (content: DemoContent) => element.querySelector<HTMLElement>(`[data-side="${content}"]`)!;
   const sideOf = (side: DemoSide) => elementOf(contentOf(side));
   const iconOf = (side: DemoSide) => CONTENT_ICONS[contentOf(side)];
@@ -131,7 +139,7 @@ function createDemoPage(config: DemoPageConfig): DemoPage {
       }));
     }
 
-    const headings = [...root.querySelectorAll<HTMLElement>('.ui-demo__heading, .ui-heading')]
+    const headings = [...root.querySelectorAll<HTMLElement>('.ui-heading')]
       .filter((heading) => (heading.textContent ?? '').trim() !== '');
 
     return headings.length < 2 ? [] : headings.map((heading) => {
@@ -205,14 +213,14 @@ function createDemoPage(config: DemoPageConfig): DemoPage {
 
   // The navigation again when the sides' parts changed.
   const refresh = (): void => {
-    const folders = SIDES.some((side) => partsOf(side).length > 0);
-    const items = SIDES.flatMap((side) => itemsOf(side, folders));
+    const folders = sides.some((side) => partsOf(side).length > 0);
+    const items = sides.flatMap((side) => itemsOf(side, folders));
     // The stack too: its folders' icons.
     const key = JSON.stringify([currentStack(), items]);
 
     if (key !== itemsKey) {
       itemsKey = key;
-      tree.folders = SIDES.map((side) => ({ name: SIDE_LABELS[side], icon: iconOf(side) }));
+      tree.folders = sides.map((side) => ({ name: SIDE_LABELS[side], icon: iconOf(side) }));
       tree.items = items;
       show(pending);
     }
@@ -259,7 +267,7 @@ function createDemoPage(config: DemoPageConfig): DemoPage {
     element,
     side: elementOf,
     choose: (segments) => {
-      const side = sideOfSegment(segments[0]);
+      const side = config.api === undefined ? 'examples' : sideOfSegment(segments[0]);
 
       choose(side, segments[side === 'api' ? 1 : 0] ?? '', true);
     },

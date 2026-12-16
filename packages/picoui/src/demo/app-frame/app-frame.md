@@ -1,0 +1,343 @@
+# App frame
+
+The frame of an app inside a larger one: a header with its title, its modules as tabs and a breadcrumb, and the app's
+content below. It fills its container, whose height the app gives.
+
+## Modules
+
+The `modules` are the tabs: a link each, or a folder of links (`children`), a tab with a menu. A click fires `navigate`
+(React: `onNavigate`); the app's router takes the `href` and sets the `active` module.
+
+```html example
+<div class="app-window app-window--padded">
+  <ui-app-frame heading="Board Manager" active="overview">
+    <main class="app-page">/</main>
+  </ui-app-frame>
+</div>
+```
+
+```ts example
+import '@local/picoui/app-frame';
+
+import { modules, moduleOf } from './data.js';
+
+const frame = document.querySelector('ui-app-frame')!;
+const page = document.querySelector('main')!;
+
+frame.modules = modules;
+
+frame.addEventListener('navigate', (event) => {
+  event.preventDefault();
+  frame.active = moduleOf(event.detail.href);
+  page.textContent = event.detail.href;
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { AppFrame } from '@local/picoui/react';
+
+import { modules, moduleOf } from './data.js';
+
+function Example() {
+  const [href, setHref] = useState('/');
+
+  return (
+    <div className="app-window app-window--padded">
+      <AppFrame heading="Board Manager" modules={modules} active={moduleOf(href)} onNavigate={setHref}>
+        <main className="app-page">{href}</main>
+      </AppFrame>
+    </div>
+  );
+}
+```
+
+## Breadcrumb
+
+The `crumbs` follow "Home", which leads to `home-href`; the last one is the current page. Without any, it is the app's
+start page: only "Home".
+
+```html example
+<div class="app-window app-window--padded">
+  <ui-app-frame heading="Board Manager" active="boards">
+    <main class="app-page">/boards/supervisory/meeting</main>
+  </ui-app-frame>
+</div>
+```
+
+```ts example
+import '@local/picoui/app-frame';
+
+import { crumbsOf, modules, moduleOf } from './data.js';
+
+const frame = document.querySelector('ui-app-frame')!;
+const page = document.querySelector('main')!;
+
+frame.modules = modules;
+frame.crumbs = crumbsOf('/boards/supervisory/meeting');
+
+frame.addEventListener('navigate', (event) => {
+  const { href } = event.detail;
+
+  event.preventDefault();
+  frame.active = moduleOf(href);
+  frame.crumbs = crumbsOf(href);
+  page.textContent = href;
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { AppFrame } from '@local/picoui/react';
+
+import { crumbsOf, modules, moduleOf } from './data.js';
+
+function Example() {
+  const [href, setHref] = useState('/boards/supervisory/meeting');
+
+  return (
+    <div className="app-window app-window--padded">
+      <AppFrame
+        heading="Board Manager"
+        modules={modules}
+        active={moduleOf(href)}
+        crumbs={crumbsOf(href)}
+        onNavigate={setHref}
+      >
+        <main className="app-page">{href}</main>
+      </AppFrame>
+    </div>
+  );
+}
+```
+
+## Back and Forward
+
+`back` and `forward` say whether there is a step in the history, and to which `page`. The events `back` and `forward`
+(React: `onBack`, `onForward`) take it. With both `null`, there are no such buttons.
+
+```html example
+<div class="app-window app-window--padded">
+  <ui-app-frame heading="Board Manager">
+    <main class="app-page"></main>
+  </ui-app-frame>
+</div>
+```
+
+```ts example
+import '@local/picoui/app-frame';
+
+import { modules, moduleOf } from './data.js';
+
+const frame = document.querySelector('ui-app-frame')!;
+const page = document.querySelector('main')!;
+
+let history = ['/', '/boards', '/meetings'];
+let index = 1;
+
+function show() {
+  const back = history[index - 1];
+  const forward = history[index + 1];
+
+  frame.active = moduleOf(history[index]!);
+  frame.back = back === undefined ? null : { page: back };
+  frame.forward = forward === undefined ? null : { page: forward };
+  page.textContent = history[index]!;
+}
+
+frame.modules = modules;
+
+frame.addEventListener('navigate', (event) => {
+  event.preventDefault();
+  history = [...history.slice(0, index + 1), event.detail.href];
+  index++;
+  show();
+});
+
+frame.addEventListener('back', (event) => {
+  event.preventDefault();
+  index--;
+  show();
+});
+
+frame.addEventListener('forward', (event) => {
+  event.preventDefault();
+  index++;
+  show();
+});
+
+show();
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { AppFrame } from '@local/picoui/react';
+
+import { modules, moduleOf } from './data.js';
+
+function Example() {
+  const [history, setHistory] = useState(['/', '/boards', '/meetings']);
+  const [index, setIndex] = useState(1);
+
+  const href = history[index]!;
+  const back = history[index - 1];
+  const forward = history[index + 1];
+
+  return (
+    <div className="app-window app-window--padded">
+      <AppFrame
+        heading="Board Manager"
+        modules={modules}
+        active={moduleOf(href)}
+        back={back === undefined ? null : { page: back }}
+        forward={forward === undefined ? null : { page: forward }}
+        onNavigate={(next) => {
+          setHistory([...history.slice(0, index + 1), next]);
+          setIndex(index + 1);
+        }}
+        onBack={() => setIndex(index - 1)}
+        onForward={() => setIndex(index + 1)}
+      >
+        <main className="app-page">{href}</main>
+      </AppFrame>
+    </div>
+  );
+}
+```
+
+## Icon, switcher and end
+
+The slot `icon` is before the title. With a `switcher` the title is a menu of the other apps. The slot `end` is at the
+end of the line, e.g. for a user menu.
+
+```html example
+<div class="app-window app-window--padded">
+  <ui-app-frame heading="Board Manager" active-switcher-item="board-manager">
+    <svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <rect x="4" y="4" width="16" height="16" rx="2" />
+      <path d="M4 9h8M12 15h8M12 4v16" />
+    </svg>
+    <ui-button slot="end" size="small">Feedback</ui-button>
+    <main class="app-page">/</main>
+  </ui-app-frame>
+</div>
+```
+
+```ts example
+import '@local/picoui/app-frame';
+import '@local/picoui/button';
+
+const frame = document.querySelector('ui-app-frame')!;
+const page = document.querySelector('main')!;
+
+frame.switcher = [
+  { id: 'board-manager', label: 'Board Manager', href: '/' },
+  { id: 'human-resources', label: 'Human Resources', href: '/human-resources' },
+  { id: 'time-tracker', label: 'Time Tracker', href: '/time-tracker' },
+];
+
+frame.addEventListener('navigate', (event) => {
+  event.preventDefault();
+  page.textContent = event.detail.href;
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import type { AppFrameLink } from '@local/picoui/react';
+import { AppFrame, Button } from '@local/picoui/react';
+
+const switcher: AppFrameLink[] = [
+  { id: 'board-manager', label: 'Board Manager', href: '/' },
+  { id: 'human-resources', label: 'Human Resources', href: '/human-resources' },
+  { id: 'time-tracker', label: 'Time Tracker', href: '/time-tracker' },
+];
+
+function Example() {
+  const [href, setHref] = useState('/');
+
+  return (
+    <div className="app-window app-window--padded">
+      <AppFrame
+        heading="Board Manager"
+        switcher={switcher}
+        activeSwitcherItem="board-manager"
+        onNavigate={setHref}
+        icon={
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="16" rx="2" />
+            <path d="M4 9h8M12 15h8M12 4v16" />
+          </svg>
+        }
+        end={<Button size="small">Feedback</Button>}
+      >
+        <main className="app-page">{href}</main>
+      </AppFrame>
+    </div>
+  );
+}
+```
+
+## Narrow
+
+In a narrow frame the modules are one menu. On a phone the header is one row, and the page before the current one takes
+the place of the breadcrumb.
+
+```html example
+<div class="app-window app-window--padded" style="width: 24rem">
+  <ui-app-frame heading="Board Manager" active="boards">
+    <main class="app-page">/boards/supervisory</main>
+  </ui-app-frame>
+</div>
+```
+
+```ts example
+import '@local/picoui/app-frame';
+
+import { crumbsOf, modules, moduleOf } from './data.js';
+
+const frame = document.querySelector('ui-app-frame')!;
+const page = document.querySelector('main')!;
+
+frame.modules = modules;
+frame.crumbs = crumbsOf('/boards/supervisory');
+
+frame.addEventListener('navigate', (event) => {
+  const { href } = event.detail;
+
+  event.preventDefault();
+  frame.active = moduleOf(href);
+  frame.crumbs = crumbsOf(href);
+  page.textContent = href;
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { AppFrame } from '@local/picoui/react';
+
+import { crumbsOf, modules, moduleOf } from './data.js';
+
+function Example() {
+  const [href, setHref] = useState('/boards/supervisory');
+
+  return (
+    <div className="app-window app-window--padded" style={{ width: '24rem' }}>
+      <AppFrame
+        heading="Board Manager"
+        modules={modules}
+        active={moduleOf(href)}
+        crumbs={crumbsOf(href)}
+        onNavigate={setHref}
+      >
+        <main className="app-page">{href}</main>
+      </AppFrame>
+    </div>
+  );
+}
+```

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { tanstackRouterGenerator } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
+import vue from '@vitejs/plugin-vue';
 import { playwright } from '@vitest/browser-playwright';
 import type { Plugin } from 'vite';
 import { defaultClientConditions } from 'vite';
@@ -46,6 +47,8 @@ const config = defineConfig({
   // The package's own name (`@local/picoui/react`, in the demo's examples) is its source, not `dist/`: as for `tsc`
   // (`customConditions`).
   resolve: { conditions: ['source', ...defaultClientConditions] },
+  // The decorators of the demo's Angular guide: no browser has them yet, and Oxc lowers only this form.
+  oxc: { decorator: { legacy: true } },
   plugins: [
     tanstackRouterGenerator({
       ...routes,
@@ -54,6 +57,8 @@ const config = defineConfig({
       generatedRouteTree: `${ROUTED_APP}/${routes.generatedRouteTree}`,
     }),
     react(),
+    // The demo's Vue guide: the `ui-…` tags are custom elements, not Vue components.
+    vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('ui-') } } }),
     examples,
   ],
   build: {

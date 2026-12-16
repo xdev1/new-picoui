@@ -1,0 +1,138 @@
+# Tabs
+
+A row or a column of tabs, and the panel of the selected one. The arrow keys move between the tabs.
+
+## Tabs and panels
+
+A tab and its panel have the same `value`. The first tab is selected, unless `value` names another; a `disabled` one is
+skipped. A hidden panel keeps its content, e.g. what was typed.
+
+```html example
+<ui-tabs label="Settings">
+  <ui-tab value="account">Account</ui-tab>
+  <ui-tab value="security">Security</ui-tab>
+  <ui-tab value="billing" disabled>Billing</ui-tab>
+  <ui-tab-panel value="account">
+    <ui-text-field label="Display name" value="Ada"></ui-text-field>
+  </ui-tab-panel>
+  <ui-tab-panel value="security">Two-factor authentication is on.</ui-tab-panel>
+  <ui-tab-panel value="billing">Invoices</ui-tab-panel>
+</ui-tabs>
+```
+
+```tsx example
+import { Tab, TabPanel, Tabs, TextField } from '@local/picoui/react';
+
+<Tabs label="Settings">
+  <Tab value="account">Account</Tab>
+  <Tab value="security">Security</Tab>
+  <Tab value="billing" disabled>Billing</Tab>
+  <TabPanel value="account">
+    <TextField label="Display name" defaultValue="Ada" />
+  </TabPanel>
+  <TabPanel value="security">Two-factor authentication is on.</TabPanel>
+  <TabPanel value="billing">Invoices</TabPanel>
+</Tabs>;
+```
+
+## Selected tab
+
+`change` fires when the user selects a tab; the `value` is the selected one's, also set by the app.
+
+```html example
+<ui-tabs label="Report" value="chart">
+  <ui-tab value="table">Table</ui-tab>
+  <ui-tab value="chart">Chart</ui-tab>
+  <ui-tab-panel value="table">A table</ui-tab-panel>
+  <ui-tab-panel value="chart">A chart</ui-tab-panel>
+</ui-tabs>
+<p>Selected: <output>chart</output></p>
+```
+
+```ts example
+import '@local/picoui/tabs';
+
+const tabs = document.querySelector('ui-tabs')!;
+const output = document.querySelector('output')!;
+
+tabs.addEventListener('change', () => {
+  output.value = tabs.value;
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { Tab, TabPanel, Tabs } from '@local/picoui/react';
+
+function Example() {
+  const [view, setView] = useState('chart');
+
+  return (
+    <>
+      <Tabs label="Report" value={view} onChange={setView}>
+        <Tab value="table">Table</Tab>
+        <Tab value="chart">Chart</Tab>
+        <TabPanel value="table">A table</TabPanel>
+        <TabPanel value="chart">A chart</TabPanel>
+      </Tabs>
+      <p>
+        Selected: <output>{view}</output>
+      </p>
+    </>
+  );
+}
+```
+
+## At the end
+
+With `tab-align="end"`, the tabs are at the end of their row.
+
+```html example
+<ui-tabs label="Report" tab-align="end">
+  <ui-tab value="table">Table</ui-tab>
+  <ui-tab value="chart">Chart</ui-tab>
+  <ui-tab-panel value="table">A table</ui-tab-panel>
+  <ui-tab-panel value="chart">A chart</ui-tab-panel>
+</ui-tabs>
+```
+
+```tsx example
+import { Tab, TabPanel, Tabs } from '@local/picoui/react';
+
+<Tabs label="Report" tabAlign="end">
+  <Tab value="table">Table</Tab>
+  <Tab value="chart">Chart</Tab>
+  <TabPanel value="table">A table</TabPanel>
+  <TabPanel value="chart">A chart</TabPanel>
+</Tabs>;
+```
+
+## Vertical
+
+With `orientation="vertical"`, the tabs are a column beside the panel. Their labels are next to it; `tab-align="start"`
+puts them at the start of the column.
+
+```html example
+<ui-tabs label="Settings" orientation="vertical">
+  <ui-tab value="account">Account</ui-tab>
+  <ui-tab value="security">Security</ui-tab>
+  <ui-tab value="team">Team</ui-tab>
+  <ui-tab-panel value="account">The account of Ada</ui-tab-panel>
+  <ui-tab-panel value="security">Two-factor authentication is on.</ui-tab-panel>
+  <ui-tab-panel value="team">Five members</ui-tab-panel>
+</ui-tabs>
+```
+
+```tsx example
+import { Tab, TabPanel, Tabs } from '@local/picoui/react';
+
+<Tabs label="Settings" orientation="vertical">
+  <Tab value="account">Account</Tab>
+  <Tab value="security">Security</Tab>
+  <Tab value="team">Team</Tab>
+  <TabPanel value="account">The account of Ada</TabPanel>
+  <TabPanel value="security">Two-factor authentication is on.</TabPanel>
+  <TabPanel value="team">Five members</TabPanel>
+</Tabs>;
+```

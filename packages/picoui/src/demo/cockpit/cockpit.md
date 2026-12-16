@@ -1,0 +1,430 @@
+# Cockpit
+
+The frame of an app: its navigation, and the app's content beside it. It fills its container, whose height the app gives,
+and only the content scrolls. The frame around this demo is a cockpit too.
+
+## Top navigation
+
+The navigation is a top bar over the content, from the items of the nav tree. A click fires `navigate` (React:
+`onNavigate`); the app's router takes it, sets the `active` item and shows its page.
+
+```html example
+<div class="app-window">
+  <ui-cockpit headline="Back Office" subheadline="Acme Corporate" active="home">
+    <main class="app-page">Home</main>
+  </ui-cockpit>
+</div>
+```
+
+```ts example
+import '@local/picoui/cockpit';
+
+import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
+
+const cockpit = document.querySelector('ui-cockpit')!;
+const page = document.querySelector('main')!;
+
+cockpit.items = navItems;
+cockpit.folders = navFolders;
+cockpit.groups = navGroups;
+
+cockpit.addEventListener('navigate', (event) => {
+  event.preventDefault();
+  cockpit.active = event.detail.id;
+  page.textContent = navItems.find((item) => item.id === event.detail.id)?.label ?? '';
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { Cockpit } from '@local/picoui/react';
+
+import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
+
+function Example() {
+  const [active, setActive] = useState('home');
+
+  return (
+    <div className="app-window">
+      <Cockpit
+        headline="Back Office"
+        subheadline="Acme Corporate"
+        items={navItems}
+        folders={navFolders}
+        groups={navGroups}
+        active={active}
+        onNavigate={setActive}
+      >
+        <main className="app-page">{navItems.find((item) => item.id === active)?.label}</main>
+      </Cockpit>
+    </div>
+  );
+}
+```
+
+## Sidebar
+
+`nav="side"` is the same navigation as a sidebar with a nav tree.
+
+```html example
+<div class="app-window">
+  <ui-cockpit nav="side" headline="Back Office" subheadline="Acme Corporate" active="home">
+    <main class="app-page">Home</main>
+  </ui-cockpit>
+</div>
+```
+
+```ts example
+import '@local/picoui/cockpit';
+
+import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
+
+const cockpit = document.querySelector('ui-cockpit')!;
+const page = document.querySelector('main')!;
+
+cockpit.items = navItems;
+cockpit.folders = navFolders;
+cockpit.groups = navGroups;
+
+cockpit.addEventListener('navigate', (event) => {
+  event.preventDefault();
+  cockpit.active = event.detail.id;
+  page.textContent = navItems.find((item) => item.id === event.detail.id)?.label ?? '';
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { Cockpit } from '@local/picoui/react';
+
+import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
+
+function Example() {
+  const [active, setActive] = useState('home');
+
+  return (
+    <div className="app-window">
+      <Cockpit
+        nav="side"
+        headline="Back Office"
+        subheadline="Acme Corporate"
+        items={navItems}
+        folders={navFolders}
+        groups={navGroups}
+        active={active}
+        onNavigate={setActive}
+      >
+        <main className="app-page">{navItems.find((item) => item.id === active)?.label}</main>
+      </Cockpit>
+    </div>
+  );
+}
+```
+
+## Narrow
+
+Narrower than 720 pixels, the navigation is a drawer, whatever `nav` says. What is `pinned` (a group, an action, the
+user) stays in the head line.
+
+```html example
+<div class="app-window" style="width: 24rem">
+  <ui-cockpit headline="Back Office" subheadline="Acme Corporate" active="home">
+    <main class="app-page">Home</main>
+  </ui-cockpit>
+</div>
+```
+
+```ts example
+import '@local/picoui/cockpit';
+
+import { icons } from '../icons.js';
+import { navFolders, navItems } from '../nav-tree/data.js';
+
+const cockpit = document.querySelector('ui-cockpit')!;
+const page = document.querySelector('main')!;
+
+cockpit.items = navItems;
+cockpit.folders = navFolders;
+cockpit.groups = [{ name: 'Administration', icon: icons.settings, pinned: true }];
+cockpit.user = { name: 'Anna Schmidt', pinned: true };
+
+cockpit.addEventListener('navigate', (event) => {
+  event.preventDefault();
+  cockpit.active = event.detail.id;
+  page.textContent = navItems.find((item) => item.id === event.detail.id)?.label ?? '';
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import type { NavTreeGroup } from '@local/picoui/react';
+import { Cockpit } from '@local/picoui/react';
+
+import { icons } from '../icons.js';
+import { navFolders, navItems } from '../nav-tree/data.js';
+
+const groups: NavTreeGroup[] = [{ name: 'Administration', icon: icons.settings, pinned: true }];
+
+function Example() {
+  const [active, setActive] = useState('home');
+
+  return (
+    <div className="app-window" style={{ width: '24rem' }}>
+      <Cockpit
+        headline="Back Office"
+        subheadline="Acme Corporate"
+        items={navItems}
+        folders={navFolders}
+        groups={groups}
+        user={{ name: 'Anna Schmidt', pinned: true }}
+        active={active}
+        onNavigate={setActive}
+      >
+        <main className="app-page">{navItems.find((item) => item.id === active)?.label}</main>
+      </Cockpit>
+    </div>
+  );
+}
+```
+
+## Start page
+
+With `start-page`, the cockpit shows the items as cards with a filter while none is active. The brand leads back to it:
+it fires `navigate` with an empty id.
+
+```html example
+<div class="app-window">
+  <ui-cockpit headline="Back Office" subheadline="Acme Corporate" start-page>
+    <main class="app-page"></main>
+  </ui-cockpit>
+</div>
+```
+
+```ts example
+import '@local/picoui/cockpit';
+
+import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
+
+const cockpit = document.querySelector('ui-cockpit')!;
+const page = document.querySelector('main')!;
+
+cockpit.items = navItems;
+cockpit.folders = navFolders;
+cockpit.groups = navGroups;
+
+cockpit.addEventListener('navigate', (event) => {
+  event.preventDefault();
+  cockpit.active = event.detail.id;
+  page.textContent = navItems.find((item) => item.id === event.detail.id)?.label ?? '';
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { Cockpit } from '@local/picoui/react';
+
+import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
+
+function Example() {
+  const [active, setActive] = useState('');
+
+  return (
+    <div className="app-window">
+      <Cockpit
+        headline="Back Office"
+        subheadline="Acme Corporate"
+        startPage
+        items={navItems}
+        folders={navFolders}
+        groups={navGroups}
+        active={active}
+        onNavigate={setActive}
+      >
+        <main className="app-page">{navItems.find((item) => item.id === active)?.label}</main>
+      </Cockpit>
+    </div>
+  );
+}
+```
+
+## Actions and user
+
+The `actions`, the `user` with the `userMenu` and the slot `end` are those of the top bar; a sidebar has them too.
+
+```html example
+<div class="app-window">
+  <ui-cockpit headline="Back Office">
+    <ui-button slot="end" size="small">Feedback</ui-button>
+    <main class="app-page">Chosen: <output>nothing yet</output></main>
+  </ui-cockpit>
+</div>
+```
+
+```ts example
+import '@local/picoui/button';
+import '@local/picoui/cockpit';
+
+import { icons } from '../icons.js';
+
+const cockpit = document.querySelector('ui-cockpit')!;
+const output = document.querySelector('output')!;
+
+const choose = (text: string) => () => {
+  output.value = text;
+};
+
+cockpit.actions = [
+  { id: 'notifications', label: 'Notifications', icon: icons.bell, onSelect: choose('Notifications') },
+];
+
+cockpit.user = { name: 'Anna Schmidt', detail: 'Administrator' };
+
+cockpit.userMenu = [
+  { label: 'Profile', icon: icons.user, onSelect: choose('Profile') },
+  { items: [{ label: 'Sign out', icon: icons.logout, onSelect: choose('Sign out') }] },
+];
+```
+
+```tsx example
+import { useState } from 'react';
+
+import type { MenuEntry, TopBarAction } from '@local/picoui/react';
+import { Button, Cockpit } from '@local/picoui/react';
+
+import { icons } from '../icons.js';
+
+function Example() {
+  const [chosen, setChosen] = useState('nothing yet');
+
+  const actions: TopBarAction[] = [
+    {
+      id: 'notifications',
+      label: 'Notifications',
+      icon: icons.bell,
+      onSelect: () => setChosen('Notifications'),
+    },
+  ];
+
+  const userMenu: MenuEntry[] = [
+    { label: 'Profile', icon: icons.user, onSelect: () => setChosen('Profile') },
+    { items: [{ label: 'Sign out', icon: icons.logout, onSelect: () => setChosen('Sign out') }] },
+  ];
+
+  return (
+    <div className="app-window">
+      <Cockpit
+        headline="Back Office"
+        actions={actions}
+        user={{ name: 'Anna Schmidt', detail: 'Administrator' }}
+        userMenu={userMenu}
+        end={<Button size="small">Feedback</Button>}
+      >
+        <main className="app-page">
+          Chosen: <output>{chosen}</output>
+        </main>
+      </Cockpit>
+    </div>
+  );
+}
+```
+
+## Open items
+
+The items in `open` are tasks of a taskbar below the content. Closing one fires `close` (React: `onClose`), and the app
+takes it out of `open`. A right click on a task also closes the others.
+
+```html example
+<div class="app-window">
+  <ui-cockpit headline="Back Office" active="home" start-page>
+    <main class="app-page">Home</main>
+  </ui-cockpit>
+</div>
+```
+
+```ts example
+import '@local/picoui/cockpit';
+
+import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
+
+const cockpit = document.querySelector('ui-cockpit')!;
+const page = document.querySelector('main')!;
+
+function show(id: string) {
+  cockpit.active = id;
+  page.textContent = navItems.find((item) => item.id === id)?.label ?? '';
+
+  if (id !== '' && !cockpit.open.includes(id)) {
+    cockpit.open = [...cockpit.open, id];
+  }
+}
+
+cockpit.items = navItems;
+cockpit.folders = navFolders;
+cockpit.groups = navGroups;
+cockpit.open = ['home', 'time'];
+
+cockpit.addEventListener('navigate', (event) => {
+  event.preventDefault();
+  show(event.detail.id);
+});
+
+cockpit.addEventListener('close', (event) => {
+  cockpit.open = cockpit.open.filter((id) => id !== event.detail.id);
+
+  if (cockpit.active === event.detail.id) {
+    show(cockpit.open.at(-1) ?? '');
+  }
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { Cockpit } from '@local/picoui/react';
+
+import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
+
+type Tasks = {
+  active: string;
+  open: readonly string[];
+};
+
+function Example() {
+  const [{ active, open }, setTasks] = useState<Tasks>({ active: 'home', open: ['home', 'time'] });
+
+  const show = (id: string) =>
+    setTasks((tasks) => ({
+      active: id,
+      open: id === '' || tasks.open.includes(id) ? tasks.open : [...tasks.open, id],
+    }));
+
+  const close = (id: string) =>
+    setTasks((tasks) => {
+      const left = tasks.open.filter((each) => each !== id);
+
+      return { active: tasks.active === id ? left.at(-1) ?? '' : tasks.active, open: left };
+    });
+
+  return (
+    <div className="app-window">
+      <Cockpit
+        headline="Back Office"
+        startPage
+        items={navItems}
+        folders={navFolders}
+        groups={navGroups}
+        active={active}
+        open={open}
+        onNavigate={show}
+        onClose={close}
+      >
+        <main className="app-page">{navItems.find((item) => item.id === active)?.label}</main>
+      </Cockpit>
+    </div>
+  );
+}
+```

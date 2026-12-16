@@ -13,7 +13,7 @@ const manifest = manifestJson as unknown as ManifestPackage;
 const react = reactJson as unknown as ReactReference;
 
 // The elements a page of the demo shows, by the page's id: the tags of `@local/picoui/all`. A page without one shows
-// no element (functions: the dialogs, the toasts, the menu, the date picker).
+// no element (functions: the dialogs, the toasts, the date picker).
 const pageTags: Readonly<Record<string, readonly string[]>> = constant({
   'inputs': ['ui-text-field', 'ui-textarea-field', 'ui-email-field', 'ui-password-field', 'ui-number-field'],
   'choices': ['ui-select-field', 'ui-combo-field', 'ui-autocomplete-field', 'ui-option'],
@@ -22,7 +22,7 @@ const pageTags: Readonly<Record<string, readonly string[]>> = constant({
   'switch': ['ui-switch'],
   'checkbox-group': ['ui-checkbox-group'],
   'radio-group': ['ui-radio-group'],
-  'buttons': ['ui-button', 'ui-menu-button', 'ui-context-menu'],
+  'buttons': ['ui-button'],
   'tabs': ['ui-tabs', 'ui-tab', 'ui-tab-panel'],
   'form-layout': ['ui-form-layout', 'ui-form-section'],
   'data-table': ['ui-data-table'],
@@ -36,6 +36,7 @@ const pageTags: Readonly<Record<string, readonly string[]>> = constant({
   'cockpit': ['ui-cockpit'],
   'app-frame': ['ui-app-frame'],
   'page-header': ['ui-page-header'],
+  'menus': ['ui-menu-button', 'ui-context-menu'],
 });
 
 // The React components a page shows, by the page's id, each with the tag of its element (whose declarations describe
@@ -58,7 +59,7 @@ const pageComponents: Readonly<Record<string, Readonly<Record<string, string>>>>
   'switch': { Switch: 'ui-switch' },
   'checkbox-group': { CheckboxGroup: 'ui-checkbox-group' },
   'radio-group': { RadioGroup: 'ui-radio-group' },
-  'buttons': { Button: 'ui-button', MenuButton: 'ui-menu-button', ContextMenu: 'ui-context-menu' },
+  'buttons': { Button: 'ui-button' },
   'tabs': { Tabs: 'ui-tabs', Tab: 'ui-tab', TabPanel: 'ui-tab-panel' },
   'form-layout': { FormLayout: 'ui-form-layout', FormSection: 'ui-form-section' },
   'data-table': { DataTable: 'ui-data-table' },
@@ -71,6 +72,7 @@ const pageComponents: Readonly<Record<string, Readonly<Record<string, string>>>>
   'cockpit': { Cockpit: 'ui-cockpit' },
   'app-frame': { AppFrame: 'ui-app-frame' },
   'page-header': { PageHeader: 'ui-page-header' },
+  'menus': { MenuButton: 'ui-menu-button', ContextMenu: 'ui-context-menu' },
 });
 
 /** The React components a page shows, each with its element's tag; none for a page without them. */

@@ -105,14 +105,8 @@ This repository's rules for it:
     placeholders, filled by `getStyleText`).
 - `themes/default.ts`: `createDatePickerTheme` and the default theme (internal `DEFAULT_THEME`).
 - `picker/`: `createDatePicker` (the properties, their checks, the render scheduling, the shadow root).
-- `src/demo/date-picker/` (of the package): `date-picker-demo.ts` (`DatePickerDemo`, a light DOM element, exported and not registered): the picker as a card with its value below, the controls in a column beside it, their
-  labels right-aligned before them (native selects and checkboxes, the checkboxes in two columns; the weekend and week options only for the modes made of days). The min. and max. dates are
-  date fields of the demo (`date-field.ts`, `DemoDateField`, registered as `<date-picker-demo-date-field>`): a
-  read-only text box and a button that open this picker in a popover; not in a `<label>` (a click in the popup would
-  reach the label, which clicks the input again). Its "Locale"
-  select overrides the page's language for the picker (the demo's adapter, `setDemoLocale`; `ar-SA` right to left).
-  The "Date picker" tab of the package's demo (`npm run dev` inside the package, `<ui-date-picker-demo>`); on
-  the root page under Internals › Data › "Date picker".
+- `src/demo/date-picker/` (of the package): the demo, the page "Date picker": `date-picker.md` (see "Pages written in
+  Markdown" in the package's `AGENTS.md`), a view per topic; its `data.ts` has the selection modes.
 
 ## Behavior (decided)
 
@@ -129,8 +123,7 @@ This repository's rules for it:
   the design language's (`createDatePickerTheme()`; one of its own: `createDatePickerTheme({ cellSelectedBackgroundColor:
   … })`). Script puts its values into the stylesheet's `var(--param-…)` placeholders (`cell-selected-background-color`
   is `cellSelectedBackgroundColor`): the picker defines and reads no custom properties. One stylesheet per theme and
-  `styles` text, shared (`adoptedStyleSheets`). Only in the config: a new theme is a new picker (the demo's "Theme"
-  select does that). The rounded fill of a cell is its `::before` (`buttonBorderRadius`); where two filled cells touch,
+  `styles` text, shared (`adoptedStyleSheets`). Only in the config: a new theme is a new picker. The rounded fill of a cell is its `::before` (`buttonBorderRadius`); where two filled cells touch,
   the joined-edge classes square the shared corners of that layer.
 - `update(properties)`: changes properties, an `undefined` changes nothing. An invalid one throws a `RangeError` (also
   in the config): a selection mode or calendar size not known, a minute step not a whole number from 1 to 60, a min. or

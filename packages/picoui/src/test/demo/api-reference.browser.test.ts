@@ -27,11 +27,7 @@ describe('ApiReference', () => {
     const reference = mount('buttons');
     const text = reference.textContent ?? '';
 
-    expect(textsOf(reference, '.api-reference__tag code')).toEqual([
-      '<ui-button>',
-      '<ui-menu-button>',
-      '<ui-context-menu>',
-    ]);
+    expect(textsOf(reference, '.api-reference__tag code')).toEqual(['<ui-button>']);
     expect(textsOf(reference, 'h3').slice(0, 3)).toEqual(['Properties4', 'Slots1', 'Parts1']);
     expect(textsOf(reference.querySelector('.api-reference__hero')!, '.api-reference__badge')).toEqual([
       'Form-associated',
@@ -50,12 +46,20 @@ describe('ApiReference', () => {
     expect(reference.querySelector('.api-reference__missing')).toBeNull();
   });
 
+  it('shows every element and every component of a page', () => {
+    const reference = mount('menus');
+
+    expect(textsOf(reference, '.api-reference__tag code')).toEqual(['<ui-menu-button>', '<ui-context-menu>']);
+    chooseStack('react');
+    expect(textsOf(reference, '.api-reference__tag code')).toEqual(['<MenuButton>', '<ContextMenu>']);
+  });
+
   it('shows the React components\' props with React as the stack, the descriptions of its element\'s properties where it has none', () => {
     const reference = mount('buttons');
 
     chooseStack('react');
 
-    expect(textsOf(reference, '.api-reference__tag code')).toEqual(['<Button>', '<MenuButton>', '<ContextMenu>']);
+    expect(textsOf(reference, '.api-reference__tag code')).toEqual(['<Button>']);
     expect(reference.querySelector('.api-reference__missing')).toBeNull();
 
     const button = reference.querySelector('.api-reference__hero')!;

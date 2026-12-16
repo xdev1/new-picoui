@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 
 import { constant } from '../../../../../main/components/shared/utils.js';
-import { icon } from '../../../../top-bar/data.js';
+import { icon } from '../../../../icons.js';
 import type { FileKind } from '../../domain/index.js';
 
 export { appIcons, ICON_IMAGES, kindIcon };

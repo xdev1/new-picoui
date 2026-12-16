@@ -1,4 +1,6 @@
+import type { Type } from '@angular/core';
 import type { ComponentType } from 'react';
+import type { Component } from 'vue';
 
 import type { TextBlock, ViewBlock } from '../../scripts/examples.js';
 
@@ -8,9 +10,12 @@ export type { ExampleBlock, ExampleDocument, ExamplePages };
 
 /**
  * The `document` of an example's script: the place its markup is in, so the same source finds its own elements on a
- * page of several examples.
+ * page of several examples. `createElement` is the page's.
  */
-type ExampleDocument = Pick<Document, 'querySelector' | 'querySelectorAll'>;
+type ExampleDocument = Pick<Document, 'createElement' | 'querySelector' | 'querySelectorAll'>;
+
+/** An example's sources as the HTML of a `<code>` each, their syntax highlighted: what the page shows. */
+type HighlightedSources = readonly string[];
 
 /**
  * A part of a page: the start of a view, a piece of its text, or an example with the source and what runs of each
@@ -23,18 +28,32 @@ type ExampleBlock =
     readonly kind: 'example';
     /** Left out for an example of React only. */
     readonly vanilla?: {
-      /** The custom elements' markup: what runs and what is shown. */
+      /** The custom elements' markup: what runs. */
       readonly html: string;
       /** The markup's script; left out for markup that needs none. */
       readonly script?: {
         readonly code: string;
         readonly setup: (document: ExampleDocument) => void;
       };
+      readonly highlighted: HighlightedSources;
     };
     /** Left out for an example of the custom elements only. */
     readonly react?: {
       readonly code: string;
+      readonly highlighted: HighlightedSources;
       readonly component: ComponentType;
+    };
+    /** Only in the Vue guide, whose examples have no other stack. */
+    readonly vue?: {
+      readonly code: string;
+      readonly highlighted: HighlightedSources;
+      readonly component: Component;
+    };
+    /** Only in the Angular guide, whose examples have no other stack. */
+    readonly angular?: {
+      readonly code: string;
+      readonly highlighted: HighlightedSources;
+      readonly load: () => Promise<Type<unknown>>;
     };
   };
 

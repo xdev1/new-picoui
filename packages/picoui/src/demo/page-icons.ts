@@ -1,5 +1,5 @@
 import { constant } from '../main/components/shared/utils.js';
-import { ICONS, icon } from './top-bar/data.js';
+import { icon, icons } from './icons.js';
 
 export { GROUP_ICONS, PAGE_ICONS };
 
@@ -8,7 +8,7 @@ const FRAME = `<rect x='4' y='4' width='16' height='16' rx='2'/>`;
 const CALENDAR = `<rect x='4' y='5' width='16' height='16' rx='2'/><path d='M16 3v4M8 3v4M4 11h16'/>`;
 
 // The icons of the demo's pages, by their ids: in the cockpit's menus and on the start page's cards. The demo's own
-// line icons (plain shapes, drawn like Tabler's), and two of the top bar's demo.
+// line icons (plain shapes, drawn like Tabler's), two of them shared with the examples (`icons.ts`).
 const PAGE_ICONS = constant({
   'inputs': icon(`<rect x='3' y='7' width='18' height='10' rx='2'/><path d='M7 10.5v3'/>`),
   'choices': icon(`<rect x='3' y='7' width='18' height='10' rx='2'/><path d='M13 11l2 2l2-2'/>`),
@@ -29,7 +29,7 @@ const PAGE_ICONS = constant({
   'data-table': icon(`<rect x='3' y='4' width='18' height='16' rx='2'/><path d='M3 10h18M10 4v16'/>`),
   'date-picker': icon(`${CALENDAR}<path d='M8 15h2v2H8z'/>`),
   'file-upload': icon(`<path d='M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 9l5-5l5 5M12 4v12'/>`),
-  'upload-manager': ICONS.folder,
+  'upload-manager': icons.folder,
   'tree-view': icon(`<path d='M9 6h11M12 12h8M15 18h5M5 6v.01M8 12v.01M11 18v.01'/>`),
   'badge': icon(`<rect x='3' y='8' width='18' height='8' rx='4'/><path d='M8 12h8'/>`),
   'status-view': icon(`<circle cx='12' cy='12' r='9'/><path d='M12 8v4M12 16h.01'/>`),
@@ -42,8 +42,10 @@ const PAGE_ICONS = constant({
   'app-frame': icon(`${FRAME}<path d='M4 9h16M7 13h5'/>`),
   'page-header': icon(`<path d='M4 7h10M4 12h6M17 6v6M14 9h6M4 18h16'/>`),
   'dialogs': icon(`<rect x='3' y='5' width='18' height='14' rx='2'/><path d='M3 9h18M13 15h4'/>`),
-  'toasts': ICONS.bell,
+  'toasts': icons.bell,
   'menus': icon(`<path d='M4 6h16M4 12h16M4 18h16'/>`),
+  'vue': icon(`<path d='M2 4h4l6 10.5L18 4h4L12 21zM8 4l4 7l4-7'/>`),
+  'angular': icon(`<path d='M12 3l8.5 3l-1.5 11l-7 4l-7-4L3.5 6zM8.5 15.5L12 7l3.5 8.5M9.8 12.5h4.4'/>`),
   'board-manager': icon(`<path d='M3 4h18M4 4v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4M12 16v4M9 20h6M8 12l3-3l2 2l3-3'/>`),
   'file-center': icon(
     `<path d='M9 3h3l2 2h5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2M17 16v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2'/>`,
@@ -51,7 +53,7 @@ const PAGE_ICONS = constant({
 });
 
 // The icons of the pages' groups, by their names: on the top bar's entries. Tabler's `forms`, `database`,
-// `app-window`, `stack-2` and `apps` (MIT), simplified.
+// `app-window`, `stack-2`, `book` and `apps` (MIT), simplified.
 const GROUP_ICONS = constant({
   'Fields': icon(`<rect x='3' y='4' width='18' height='6' rx='2'/><rect x='3' y='14' width='18' height='6' rx='2'/>`),
   'Data': icon(
@@ -59,6 +61,9 @@ const GROUP_ICONS = constant({
   ),
   'App frame': icon(`<rect x='3' y='5' width='18' height='14' rx='2'/><path d='M3 9h18M6 7h.01M9 7h.01'/>`),
   'Overlays': icon(`<path d='M12 4l-8 4l8 4l8-4zM4 12l8 4l8-4M4 16l8 4l8-4'/>`),
+  'Guides': icon(
+    `<path d='M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0M3 6v13M12 6v13M21 6v13'/>`,
+  ),
   'Apps': icon(
     `<rect x='4' y='4' width='6' height='6' rx='1'/><rect x='14' y='4' width='6' height='6' rx='1'/><rect x='4' y='14' width='6' height='6' rx='1'/><rect x='14' y='14' width='6' height='6' rx='1'/>`,
   ),

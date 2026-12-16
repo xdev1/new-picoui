@@ -85,27 +85,16 @@ All in the root; they run the package's.
 
 ## TODO
 
-High priority, to finish first: the upgrade of the whole demo.
+High priority:
 
-- The goal: every component's page is one Markdown file, with small named examples of both stacks, one view at a time,
-  the source by a button (the package's `AGENTS.md`, "Pages written in Markdown"). One page at a time; with each, its
-  old demo files and their CSS go, and every example is tried in both stacks.
-- The pages:
-  - [x] Overlays: dialogs, toasts
-  - [ ] Overlays: menus
-  - [ ] Data: data table (first to discuss: how to show its long sources), date picker, file upload, upload manager
-  - [x] Data: tree view, badge
-  - [x] App frame: page header
-  - [ ] App frame: status view, login, nav tree, top bar, cockpit, app frame
-  - [ ] Fields: all field pages (`field-pages.ts`, `react/react-demo.tsx`; first to discuss: how they are split)
-  - The two apps (board manager, file center) stay as they are.
-- [ ] The API side of the pages (details to discuss): the fields of object types (`TreeViewNode`), functions (dialogs,
-  toasts), the React props' defaults, `::part(…)`, backticks as code, the undocumented props of `DataTable`, the pages
-  without a reference (see below).
+- [ ] The API side of the demo's pages (details to discuss): the fields of object types (`TreeViewNode`), functions
+  (dialogs, toasts), the React props' defaults, `::part(…)`, backticks as code, the undocumented props of `DataTable`,
+  the pages without a reference (see below).
 - [ ] The stack switch's open details (see "The demo's stack" below).
-- [ ] Small repairs: `</app-root>` in the old demos (should be `</ui-app-root>`; a page's move to Markdown fixes its
-  own); the unused `typedoc.json`, `custom-elements-manifest.config.mjs` and `customElements` in `package.json`.
-- [ ] At the end: delete `PLAN.md`, and what only the old demos used (`demo.css`, `REACT_DEMOS`, the React roots).
+- [ ] A bug of the React wrappers (`react/use-ui-element.ts`): the app's `ref` is still `null` in its first effects,
+  since the wrapper gives the element after a second render. `useEffect(() => ref.current!.focus(), [])` throws.
+- [ ] Small repairs: the unused `typedoc.json`, `custom-elements-manifest.config.mjs` and `customElements` in
+  `package.json`.
 
 Important, decided:
 
@@ -117,17 +106,33 @@ Important, decided:
 
 Open; nothing of it is decided.
 
-- The demo's two stacks: each page's demo is written twice (markup and React); a change of one side must be made on
+- The demo's two stacks: each example is written twice (markup and React); a change of one side must be made on
   the other. A way to share more of them.
 - The pages without a reference: the data table, the upload manager, the file upload, `<ui-app-root>` (each not yet
   on the component library).
-- The new React demos (status view, login, nav tree, top bar, cockpit): not yet checked in the browser.
+- No React component for: the date picker, the upload manager, a menu button without its chevron, a menu's sheets, a
+  menu's own theme and own rendering.
 - The demo's stack (the top bar's switch, "Web Components" or "React", for the whole demo): details to discuss.
   - Comparing the two stacks: no longer side by side in the sidebar, only by the switch.
   - The switch among the global settings, far from the content: a newcomer may not find it.
-  - Pages without React components with React chosen: a status view on both sides, or the switch hidden there.
+  - Pages without React components with React chosen: a status view as now, or the switch hidden there.
   - The hash links with `react` (`#inputs/react/textarea`) stop working.
   - A global state that the pages, the reference and the top bar follow.
+- Vue wrappers (`@local/picoui/vue`): whether Vue is an officially supported stack, or only
+  possible (the elements used directly, as the demo's Vue guide shows).
+  - For them: internal tags like the React wrappers' (no collision of two versions on one page), auto-import, each
+    component registers itself, typed props and events, `v-model` everywhere (also checkboxes and number fields), no
+    `isCustomElement`.
+  - Most by one shared factory, a line per component; the slots, the dialogs, the toasts and the data table need more.
+    A second public API to test and document.
+- Angular wrappers (typed components and directives), a package of their own: they need Angular's compiler and package
+  format, which the demo's Angular guide (the elements used directly) does not.
+  - For them: completion and type checks in templates (`$event` too, no `CUSTOM_ELEMENTS_SCHEMA`), `[(value)]`, Angular's
+    forms without an adapter of the app's, `<ng-template>` as content (the data table's cells, the dialogs).
+  - To try first: whether Angular's compiler works beside this repository's TypeScript version.
+  - `injectDialogs()` (the dialogs with a text, an `<ng-template>` or a component as content, destroyed with the
+    dialog): a plain function, so it needs no compiler and can be an entry of this package
+    (`@local/picoui/angular`), also without the wrappers. Proposed.
 - To ask the user (likely yes): an exception to the rule against custom properties (`frontend/css.md`) for
   `--datepicker-*`, set by the date field's themed CSS on its popover and read by a fixed theme of the date picker:
   no translation of the package's theme into the picker's at run time, and no `host.theme` in the date field.

@@ -4,6 +4,10 @@ import { createRoot } from 'react-dom/client';
 
 import { examplePages } from '../../../.generated/examples/pages.js';
 import { AppRoot } from '../../main/react/index.js';
+import { mountAngularExample } from '../angular/mount-angular-example.js';
+import type { ExampleDocument } from '../example-block.js';
+import type { DemoStack } from '../stack.js';
+import { mountVueExample } from '../vue/mount-vue-example.js';
 import './example-page.css';
 
 export { ExamplePage, hasExamples };
@@ -12,13 +16,13 @@ export { ExamplePage, hasExamples };
 // element: its text, and each example running, with its source below it, which a button shows. Each `##` part
 // is a view (`data-view`), which the demo's page shows one at a time; the title and the introduction stay above them.
 // Its attributes: `page` (the page's id, the
-// name of its file) and `stack` (`react`: the React examples, a root each inside an `AppRoot` without props; else the
-// custom elements'). Exported and not registered: the page registers it under a tag of its choice.
+// name of its file) and `stack` (`react`: the React examples, a root each inside an `AppRoot` without props; `vue` and
+// `angular`: the guides', an app each; else the custom elements'). Exported and not registered: the page registers it under a tag of its choice.
 class ExamplePage extends HTMLElement {
   #unmounts: (() => void)[] = [];
 
   connectedCallback(): void {
-    const react = this.getAttribute('stack') === 'react';
+    const stack = this.getAttribute('stack');
 
     this.classList.add('example-page');
     this.replaceChildren();
@@ -40,18 +44,28 @@ class ExamplePage extends HTMLElement {
         this.append(view);
       } else if (block.kind === 'text') {
         target.insertAdjacentHTML('beforeend', block.html);
-      } else if (react && block.react !== undefined) {
-        const { example, preview } = exampleOf([block.react.code]);
+      } else if (stack === 'react' && block.react !== undefined) {
+        const { example, preview } = exampleOf(block.react.highlighted);
 
         target.append(example);
         this.#unmounts.push(mount(preview, block.react.component, block.react.code.includes('<AppRoot')));
-      } else if (!react && block.vanilla !== undefined) {
-        const { html, script } = block.vanilla;
-        const { example, preview } = exampleOf(script === undefined ? [html] : [html, script.code]);
+      } else if (stack === 'vue' && block.vue !== undefined) {
+        const { example, preview } = exampleOf(block.vue.highlighted);
+
+        target.append(example);
+        this.#unmounts.push(mountVueExample(preview, block.vue.component));
+      } else if (stack === 'angular' && block.angular !== undefined) {
+        const { example, preview } = exampleOf(block.angular.highlighted);
+
+        target.append(example);
+        this.#unmounts.push(mountAngularExample(preview, block.angular.load));
+      } else if (!['react', 'vue', 'angular'].includes(stack ?? '') && block.vanilla !== undefined) {
+        const { html, script, highlighted } = block.vanilla;
+        const { example, preview } = exampleOf(highlighted);
 
         target.append(example);
         preview.innerHTML = html;
-        script?.setup(preview);
+        script?.setup(documentOf(preview));
       } else {
         otherStack.add(target);
       }
@@ -71,13 +85,22 @@ class ExamplePage extends HTMLElement {
   }
 }
 
-// Whether a page is written in Markdown.
-function hasExamples(page: string): boolean {
-  return examplePages[page] !== undefined;
+// Whether a page has examples of a stack.
+function hasExamples(page: string, stack: DemoStack): boolean {
+  return examplePages[page]?.some((block) => block.kind === 'example' && block[stack] !== undefined) === true;
+}
+
+// What an example's script has as its `document`.
+function documentOf(preview: HTMLElement): ExampleDocument {
+  return {
+    createElement: document.createElement.bind(document),
+    querySelector: preview.querySelector.bind(preview),
+    querySelectorAll: preview.querySelectorAll.bind(preview),
+  };
 }
 
 // An example's frame: the place it runs in, a bar with the button that shows and hides its source, and its sources
-// below (the markup and its script), hidden at first.
+// below (the markup and its script; as highlighted HTML), hidden at first.
 function exampleOf(sources: readonly string[]): { example: HTMLElement; preview: HTMLElement } {
   const example = document.createElement('div');
   const preview = document.createElement('div');
@@ -106,12 +129,12 @@ function exampleOf(sources: readonly string[]): { example: HTMLElement; preview:
   return { example, preview };
 }
 
-function codeOf(source: string): HTMLElement {
+function codeOf(highlighted: string): HTMLElement {
   const pre = document.createElement('pre');
   const code = document.createElement('code');
 
   pre.className = 'example-page__code';
-  code.textContent = source;
+  code.innerHTML = highlighted;
   pre.append(code);
 
   return pre;

@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { exampleModule, pagesModule, parsePage, scriptModule } from '../../../scripts/examples.js';
+import {
+  angularModule,
+  exampleModule,
+  highlight,
+  pagesModule,
+  parsePage,
+  scriptModule,
+} from '../../../scripts/examples.js';
 
 const block = (language: string, code: string): string => `\`\`\`${language}\n${code}\n\`\`\`\n`;
 
@@ -64,10 +71,25 @@ describe('parsePage', () => {
     expect(() => parsePage(`## Icon\n\n${html}\n${tsx}`, 'tag.md')).toThrow('tag.md, "icon"');
   });
 
+  it('takes a Vue example on its own', () => {
+    const vue = block('vue example', '<template>\n  <ui-tag />\n</template>');
+    const blocks = parsePage(`## Icon\n\n${vue}\n${vue}`, 'tag.md').slice(2);
+
+    expect(blocks).toEqual([
+      { kind: 'example', id: 'icon', vue: '<template>\n  <ui-tag />\n</template>' },
+      { kind: 'example', id: 'icon--2', vue: '<template>\n  <ui-tag />\n</template>' },
+    ]);
+
+    const module = pagesModule({ tag: blocks });
+
+    expect(module).toContain('import Example2 from \'./tag/icon--2.vue\';');
+    expect(module).toContain('component: Example2 }');
+  });
+
   it('only shows a code block without the mark', () => {
     const [text, ...others] = parsePage(block('html', '<b>'), 'tag.md');
 
-    expect(text).toEqual({ kind: 'text', html: expect.stringContaining('&lt;b&gt;') });
+    expect(text).toEqual({ kind: 'text', html: expect.stringMatching(/^<pre class="example-page__snippet"><code>/) });
     expect(others).toEqual([]);
   });
 
@@ -101,6 +123,19 @@ describe('exampleModule', () => {
   });
 });
 
+describe('angularModule', () => {
+  it('exports the component of an Angular example, which is one on its own', () => {
+    const code = 'import { Component } from \'@angular/core\';\n\n@Component({})\nclass Example {}';
+    const blocks = parsePage(`## Icon\n\n${block('angular-ts example', code)}`, 'tag.md').slice(2);
+    const load = 'load: () => import(\'./tag/icon.js\').then((module) => module.Example)';
+
+    expect(blocks).toEqual([{ kind: 'example', id: 'icon', angular: code }]);
+    expect(pagesModule({ tag: blocks })).toContain(load);
+    expect(angularModule(code, 'tag.md')).toContain('export { Example };\n\n@Component({})\nclass Example {}');
+    expect(() => angularModule('class Other {}', 'tag.md')).toThrow('tag.md');
+  });
+});
+
 describe('scriptModule', () => {
   it('makes the script a function of its document, its relative imports those beside the page\'s file', () => {
     const script = 'import \'@local/picoui/button\';\n\nimport { rows } from \'./data.js\';\n\nshow(rows);';
@@ -118,6 +153,36 @@ describe('pagesModule', () => {
     const module = pagesModule({ tag: parsePage(`## Icon\n\n${exampleMarkdown}`, 'tag.md') });
 
     expect(module).toContain('import { Example as Example1 } from \'./tag/icon.js\';');
-    expect(module).toContain('vanilla: { html: "<ui-tag></ui-tag>" }, react: { code: "<Tag />", component: Example1 }');
+    expect(module).toContain(
+      `vanilla: { html: "<ui-tag></ui-tag>", highlighted: [${
+        JSON.stringify(highlight('<ui-tag></ui-tag>', 'html'))
+      }] }`,
+    );
+    expect(module).toContain('react: { code: "<Tag />", highlighted: [');
+  });
+});
+
+describe('highlight', () => {
+  const textOf = (html: string): string => {
+    const code = document.createElement('code');
+
+    code.innerHTML = html;
+
+    return code.textContent;
+  };
+
+  it.each(['html', 'ts', 'tsx', 'vue', 'angular-ts'])(
+    'colors a source of "%s" for both schemes, its text unchanged',
+    (language) => {
+      const source = '<script setup lang="ts">\nconst a = \'<b> & c\';\n\n</script>';
+      const html = highlight(source, language);
+
+      expect(textOf(html)).toBe(source);
+      expect(html).toContain('light-dark(');
+    },
+  );
+
+  it('only escapes a source of another language', () => {
+    expect(textOf(highlight('a < b', 'unknown'))).toBe('a < b');
   });
 });

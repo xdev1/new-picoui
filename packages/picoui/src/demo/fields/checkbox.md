@@ -1,0 +1,158 @@
+# Checkbox
+
+One box with its label, for a yes or no in a form.
+
+## States
+
+The `label` is beside it, a `description` below the label. It is off at the start, or `checked`; a `disabled` one cannot be
+changed.
+
+```html example
+<form class="app-form">
+  <ui-checkbox name="first" label="Newsletter" description="Once a month, no more" checked></ui-checkbox>
+  <ui-checkbox name="second" label="Share it with the team"></ui-checkbox>
+  <ui-checkbox name="third" label="Not available" disabled></ui-checkbox>
+</form>
+```
+
+```tsx example
+import { Checkbox } from '@local/picoui/react';
+
+<form className="app-form">
+  <Checkbox name="first" label="Newsletter" description="Once a month, no more" defaultChecked />
+  <Checkbox name="second" label="Share it with the team" />
+  <Checkbox name="third" label="Not available" disabled />
+</form>;
+```
+
+## Value
+
+`change` fires when the user switches it; `checked` is its state. In React, `onChange` gets the state.
+
+```html example
+<ui-checkbox label="Newsletter"></ui-checkbox>
+<p>It is <output>off</output>.</p>
+```
+
+```ts example
+import '@local/picoui/checkbox';
+
+const field = document.querySelector('ui-checkbox')!;
+const output = document.querySelector('output')!;
+
+field.addEventListener('change', () => {
+  output.value = field.checked ? 'on' : 'off';
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { Checkbox } from '@local/picoui/react';
+
+function Example() {
+  const [checked, setChecked] = useState(false);
+
+  return (
+    <>
+      <Checkbox label="Newsletter" checked={checked} onChange={setChecked} />
+      <p>
+        It is <output>{checked ? 'on' : 'off'}</output>.
+      </p>
+    </>
+  );
+}
+```
+
+## In a form
+
+A `required` one must be on to submit the form. The form gets its `value` under the `name` while it is on (`on`, unless
+the app gives another one), and nothing while it is off.
+
+```html example
+<form class="app-form">
+  <ui-checkbox name="consent" value="given" label="I accept the terms" required></ui-checkbox>
+  <div>
+    <ui-button variant="primary">Submit</ui-button>
+    <ui-button type="reset">Reset</ui-button>
+  </div>
+</form>
+<p>Submitted: <output>nothing yet</output></p>
+```
+
+```ts example
+import '@local/picoui/button';
+import '@local/picoui/checkbox';
+
+const form = document.querySelector('form')!;
+const output = document.querySelector('output')!;
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  output.value = JSON.stringify(Object.fromEntries(new FormData(form)));
+});
+```
+
+```tsx example
+import type { FormEvent } from 'react';
+import { useState } from 'react';
+
+import { Button, Checkbox } from '@local/picoui/react';
+
+function Example() {
+  const [submitted, setSubmitted] = useState('nothing yet');
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSubmitted(JSON.stringify(Object.fromEntries(new FormData(event.currentTarget))));
+  };
+
+  return (
+    <>
+      <form className="app-form" onSubmit={submit}>
+        <Checkbox name="consent" value="given" label="I accept the terms" required />
+        <div>
+          <Button variant="primary">Submit</Button> <Button type="reset">Reset</Button>
+        </div>
+      </form>
+      <p>
+        Submitted: <output>{submitted}</output>
+      </p>
+    </>
+  );
+}
+```
+
+## Some of them
+
+A checkbox for a whole list is `indeterminate` while only some of it is checked: a dash in the box. It is only a look,
+`checked` stays.
+
+```html example only
+<ui-checkbox label="All days" data-all></ui-checkbox>
+<ui-checkbox label="Saturday" checked data-day></ui-checkbox>
+<ui-checkbox label="Sunday" data-day></ui-checkbox>
+```
+
+```ts example
+import type { CheckboxElement } from '@local/picoui';
+import '@local/picoui/checkbox';
+
+const all = document.querySelector<CheckboxElement>('[data-all]')!;
+const days = [...document.querySelectorAll<CheckboxElement>('[data-day]')];
+
+function show() {
+  all.checked = days.every((day) => day.checked);
+  all.indeterminate = !all.checked && days.some((day) => day.checked);
+}
+
+days.forEach((day) => day.addEventListener('change', show));
+
+all.addEventListener('change', () => {
+  days.forEach((day) => {
+    day.checked = all.checked;
+  });
+});
+
+show();
+```

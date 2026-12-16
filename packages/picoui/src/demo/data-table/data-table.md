@@ -1,0 +1,962 @@
+# Data table
+
+Rows from a source, a page at a time: with search, sorting, filters, actions, editing and groups, each only when it is
+asked for. The columns and the rest of a table's parts are in its controller, its look is in the attributes.
+
+## Source and columns
+
+The least a table needs: a `source` and `columns`. `localSource()` is one over a list. A column shows the field of its
+`key`, which also gives the header.
+
+```html example
+<ui-data-table page-size="5"></ui-data-table>
+```
+
+```ts example
+import { createDataTableController, localSource } from '@local/picoui';
+import '@local/picoui/data-table';
+
+import { employees } from './data.js';
+
+document.querySelector('ui-data-table')!.controller = createDataTableController({
+  source: localSource(employees, { search: [] }),
+  columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
+});
+```
+
+```tsx example
+import { DataTable, localSource, useDataTableController } from '@local/picoui/react';
+
+import { employees } from './data.js';
+
+const source = localSource(employees, { search: [] });
+
+function Example() {
+  const controller = useDataTableController({
+    source,
+    columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
+  });
+
+  return <DataTable controller={controller} pageSize={5} />;
+}
+```
+
+## Cells
+
+A column's `render` gives a cell its content: a text or a node. The `header`, the `width` (a share of the free room, or
+a CSS length) and the `align` are its own too.
+
+```html example
+<ui-data-table page-size="5"></ui-data-table>
+```
+
+```ts example
+import { createDataTableController, localSource } from '@local/picoui';
+import '@local/picoui/badge';
+import '@local/picoui/data-table';
+
+import { employees } from './data.js';
+
+document.querySelector('ui-data-table')!.controller = createDataTableController({
+  source: localSource(employees, { search: [] }),
+  columns: [
+    { key: 'name', width: 2 },
+    { key: 'salary', header: 'Salary (EUR)', align: 'end', render: ({ salary }) => salary.toLocaleString() },
+    {
+      key: 'active',
+      header: 'Status',
+      width: '8rem',
+      render: ({ active }) => {
+        const badge = document.createElement('ui-badge');
+
+        badge.tone = active ? 'success' : 'neutral';
+        badge.textContent = active ? 'Active' : 'Inactive';
+
+        return badge;
+      },
+    },
+  ],
+});
+```
+
+```tsx example
+import { Badge, DataTable, localSource, useDataTableController } from '@local/picoui/react';
+
+import { employees } from './data.js';
+
+const source = localSource(employees, { search: [] });
+
+function Example() {
+  const controller = useDataTableController({
+    source,
+    columns: [
+      { key: 'name', width: 2 },
+      { key: 'salary', header: 'Salary (EUR)', align: 'end', render: ({ salary }) => salary.toLocaleString() },
+      {
+        key: 'active',
+        header: 'Status',
+        width: '8rem',
+        render: ({ active }) => <Badge tone={active ? 'success' : 'neutral'}>{active ? 'Active' : 'Inactive'}</Badge>,
+      },
+    ],
+  });
+
+  return <DataTable controller={controller} pageSize={5} />;
+}
+```
+
+## Search and sorting
+
+`searchable` shows the search field; the source says which fields it looks in. The header of a `sortable` column sorts.
+A `title` is above the table; `reloadable` and `show-total` add a button and the number of rows.
+
+```html example
+<ui-data-table searchable reloadable show-total page-size="5"></ui-data-table>
+```
+
+```ts example
+import { createDataTableController, localSource } from '@local/picoui';
+import '@local/picoui/data-table';
+
+import { employees } from './data.js';
+
+document.querySelector('ui-data-table')!.controller = createDataTableController({
+  title: 'Employees',
+  source: localSource(employees, { search: ['name', 'city'] }),
+  defaultSort: { key: 'name', direction: 'asc' },
+  columns: [
+    { key: 'name', sortable: true },
+    { key: 'department', sortable: true },
+    { key: 'city', sortable: true },
+  ],
+});
+```
+
+```tsx example
+import { DataTable, localSource, useDataTableController } from '@local/picoui/react';
+
+import { employees } from './data.js';
+
+const source = localSource(employees, { search: ['name', 'city'] });
+
+function Example() {
+  const controller = useDataTableController({
+    title: 'Employees',
+    source,
+    defaultSort: { key: 'name', direction: 'asc' },
+    columns: [
+      { key: 'name', sortable: true },
+      { key: 'department', sortable: true },
+      { key: 'city', sortable: true },
+    ],
+  });
+
+  return <DataTable controller={controller} searchable reloadable showTotal pageSize={5} />;
+}
+```
+
+## Server
+
+A `source` can be any function: it gets the page, the search, the sorting and the filters as a query, and returns the
+rows with their total. Here a made-up server does it with `localPage()`; a search for "fail" fails.
+
+```html example
+<ui-data-table searchable page-size="5"></ui-data-table>
+```
+
+```ts example
+import { createDataTableController } from '@local/picoui';
+import '@local/picoui/data-table';
+
+import { loadEmployees } from './data.js';
+
+document.querySelector('ui-data-table')!.controller = createDataTableController({
+  source: (query, signal) => loadEmployees(query, signal),
+  columns: [
+    { key: 'name', sortable: true },
+    { key: 'department', sortable: true },
+    { key: 'city', sortable: true },
+  ],
+});
+```
+
+```tsx example
+import { DataTable, useDataTableController } from '@local/picoui/react';
+
+import { loadEmployees } from './data.js';
+
+function Example() {
+  const controller = useDataTableController({
+    source: loadEmployees,
+    columns: [
+      { key: 'name', sortable: true },
+      { key: 'department', sortable: true },
+      { key: 'city', sortable: true },
+    ],
+  });
+
+  return <DataTable controller={controller} searchable pageSize={5} />;
+}
+```
+
+## Filters
+
+The `filters` are in a drawer, which a button of the toolbar opens. Each one's key is the field of the row it filters by.
+
+```html example
+<ui-data-table page-size="5"></ui-data-table>
+```
+
+```ts example
+import {
+  booleanFilter,
+  createDataTableController,
+  dateRangeFilter,
+  localSource,
+  numberRangeFilter,
+  selectFilter,
+  textFilter,
+} from '@local/picoui';
+import '@local/picoui/data-table';
+
+import { departments, employees } from './data.js';
+
+document.querySelector('ui-data-table')!.controller = createDataTableController({
+  source: localSource(employees, { search: [] }),
+  columns: [{ key: 'name' }, { key: 'department' }, { key: 'started' }, { key: 'salary' }],
+  filters: {
+    name: textFilter({ matchModes: true }),
+    department: selectFilter({ options: departments, multiple: true }),
+    started: dateRangeFilter(),
+    salary: numberRangeFilter(),
+    active: { label: 'Active', filter: booleanFilter() },
+  },
+});
+```
+
+```tsx example
+import {
+  booleanFilter,
+  DataTable,
+  dateRangeFilter,
+  localSource,
+  numberRangeFilter,
+  selectFilter,
+  textFilter,
+  useDataTableController,
+} from '@local/picoui/react';
+
+import { departments, employees } from './data.js';
+
+const source = localSource(employees, { search: [] });
+
+function Example() {
+  const controller = useDataTableController({
+    source,
+    columns: [{ key: 'name' }, { key: 'department' }, { key: 'started' }, { key: 'salary' }],
+    filters: {
+      name: textFilter({ matchModes: true }),
+      department: selectFilter({ options: departments, multiple: true }),
+      started: dateRangeFilter(),
+      salary: numberRangeFilter(),
+      active: { label: 'Active', filter: booleanFilter() },
+    },
+  });
+
+  return <DataTable controller={controller} pageSize={5} />;
+}
+```
+
+## Saved filters
+
+With `savedFilters`, the user can save the filters under a name. Where they are stored is the app's: here only in memory.
+
+```html example
+<ui-data-table page-size="5"></ui-data-table>
+```
+
+```ts example
+import type { SavedFilter } from '@local/picoui';
+import { createDataTableController, localSource, selectFilter } from '@local/picoui';
+import '@local/picoui/data-table';
+
+import { departments, employees } from './data.js';
+
+const table = document.querySelector('ui-data-table')!;
+
+function show(items: readonly SavedFilter[]) {
+  table.savedFilters = {
+    items,
+    save: async (name, filters) => show([...items, { id: crypto.randomUUID(), name, filters }]),
+    remove: (id) => show(items.filter((item) => item.id !== id)),
+  };
+}
+
+show([{ id: 'builders', name: 'Who builds it', filters: { department: ['Engineering', 'Design'] } }]);
+
+table.controller = createDataTableController({
+  source: localSource(employees, { search: [] }),
+  columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
+  filters: { department: selectFilter({ options: departments, multiple: true }) },
+});
+```
+
+```tsx example
+import { useMemo, useState } from 'react';
+
+import type { SavedFilter, SavedFilters } from '@local/picoui/react';
+import { DataTable, localSource, selectFilter, useDataTableController } from '@local/picoui/react';
+
+import { departments, employees } from './data.js';
+
+const source = localSource(employees, { search: [] });
+
+function Example() {
+  const [items, setItems] = useState<readonly SavedFilter[]>([
+    { id: 'builders', name: 'Who builds it', filters: { department: ['Engineering', 'Design'] } },
+  ]);
+
+  const savedFilters = useMemo<SavedFilters>(
+    () => ({
+      items,
+      save: async (name, filters) => setItems([...items, { id: crypto.randomUUID(), name, filters }]),
+      remove: (id) => setItems(items.filter((item) => item.id !== id)),
+    }),
+    [items],
+  );
+
+  const controller = useDataTableController({
+    source,
+    columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
+    filters: { department: selectFilter({ options: departments, multiple: true }) },
+  });
+
+  return <DataTable controller={controller} savedFilters={savedFilters} pageSize={5} />;
+}
+```
+
+## Actions
+
+A `generalAction()` is a button of the toolbar, a `singleRowAction()` one at the end of each row; the `default` one is
+also a double click on the row. An entry of the type `menu` has more of them.
+
+```html example
+<ui-data-table page-size="5"></ui-data-table>
+<p>Chosen: <output>nothing yet</output></p>
+```
+
+```ts example
+import { createDataTableController, generalAction, localSource, singleRowAction } from '@local/picoui';
+import '@local/picoui/data-table';
+
+import { icons } from '../icons.js';
+import type { Employee } from './data.js';
+import { employees } from './data.js';
+
+const output = document.querySelector('output')!;
+
+const choose = (text: string) => {
+  output.value = text;
+};
+
+document.querySelector('ui-data-table')!.controller = createDataTableController({
+  source: localSource(employees, { search: [] }),
+  columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
+  actions: [
+    generalAction('export', () => choose('Export'), { label: 'Export' }),
+    singleRowAction('edit', (row: Employee) => choose(`Edit ${row.name}`), {
+      icon: icons.edit,
+      tip: 'Edit',
+      default: true,
+    }),
+    {
+      type: 'menu',
+      key: 'more',
+      icon: icons.dots,
+      tip: 'More',
+      chevron: false,
+      actions: [
+        singleRowAction('copy', (row: Employee) => choose(`Copy ${row.name}`), { label: 'Copy' }),
+        { type: 'separator' },
+        singleRowAction('delete', (row: Employee) => choose(`Delete ${row.name}`), {
+          label: 'Delete',
+          variant: 'danger',
+        }),
+      ],
+    },
+  ],
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { DataTable, generalAction, localSource, singleRowAction, useDataTableController } from '@local/picoui/react';
+
+import { icons } from '../icons.js';
+import type { Employee } from './data.js';
+import { employees } from './data.js';
+
+const source = localSource(employees, { search: [] });
+
+function Example() {
+  const [chosen, setChosen] = useState('nothing yet');
+
+  const controller = useDataTableController({
+    source,
+    columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
+    actions: [
+      generalAction('export', () => setChosen('Export'), { label: 'Export' }),
+      singleRowAction('edit', (row: Employee) => setChosen(`Edit ${row.name}`), {
+        icon: icons.edit,
+        tip: 'Edit',
+        default: true,
+      }),
+      {
+        type: 'menu',
+        key: 'more',
+        icon: icons.dots,
+        tip: 'More',
+        chevron: false,
+        actions: [
+          singleRowAction('copy', (row: Employee) => setChosen(`Copy ${row.name}`), { label: 'Copy' }),
+          { type: 'separator' },
+          singleRowAction('delete', (row: Employee) => setChosen(`Delete ${row.name}`), {
+            label: 'Delete',
+            variant: 'danger',
+          }),
+        ],
+      },
+    ],
+  });
+
+  return (
+    <>
+      <DataTable controller={controller} pageSize={5} />
+      <p>
+        Chosen: <output>{chosen}</output>
+      </p>
+    </>
+  );
+}
+```
+
+## Selection
+
+A table with a `multiRowAction()` has a checkbox per row. The action is for the selected ones; afterwards the app loads
+the table again.
+
+```html example
+<ui-data-table page-size="5"></ui-data-table>
+```
+
+```ts example
+import type { TableController } from '@local/picoui';
+import { createDataTableController, localSource, multiRowAction } from '@local/picoui';
+import '@local/picoui/data-table';
+
+import type { Employee } from './data.js';
+import { employees } from './data.js';
+
+let rows = employees;
+
+const sourceOf = (list: readonly Employee[]) => localSource(list, { search: [] });
+
+const controller: TableController<Employee> = createDataTableController({
+  source: sourceOf(rows),
+  columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
+  actions: [
+    multiRowAction(
+      'delete',
+      (selected: readonly Employee[]) => {
+        rows = rows.filter((row) => !selected.includes(row));
+        controller.update({ source: sourceOf(rows) });
+        controller.reload();
+      },
+      { label: 'Delete', variant: 'danger' },
+    ),
+  ],
+});
+
+document.querySelector('ui-data-table')!.controller = controller;
+```
+
+```tsx example
+import { useRef } from 'react';
+
+import type { RowQuery, TableController } from '@local/picoui/react';
+import { DataTable, localPage, multiRowAction, useDataTableController } from '@local/picoui/react';
+
+import type { Employee } from './data.js';
+import { employees } from './data.js';
+
+function Example() {
+  const rows = useRef<readonly Employee[]>(employees);
+
+  const controller: TableController<Employee> = useDataTableController({
+    source: async (query: RowQuery) => localPage(rows.current, query, { search: [] }),
+    columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
+    actions: [
+      multiRowAction(
+        'delete',
+        (selected: readonly Employee[]) => {
+          rows.current = rows.current.filter((row) => !selected.includes(row));
+          controller.reload();
+        },
+        { label: 'Delete', variant: 'danger' },
+      ),
+    ],
+  });
+
+  return <DataTable controller={controller} pageSize={5} />;
+}
+```
+
+## Details
+
+`renderDetail` gives a row more to show, which the user unfolds below it. A row without details has no chevron.
+
+```html example
+<ui-data-table page-size="5"></ui-data-table>
+```
+
+```ts example
+import { createDataTableController, localSource } from '@local/picoui';
+import '@local/picoui/data-table';
+
+import { employees } from './data.js';
+
+document.querySelector('ui-data-table')!.controller = createDataTableController({
+  source: localSource(employees, { search: [] }),
+  columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
+  renderDetail: ({ notes }) => notes,
+});
+```
+
+```tsx example
+import { DataTable, localSource, useDataTableController } from '@local/picoui/react';
+
+import { employees } from './data.js';
+
+const source = localSource(employees, { search: [] });
+
+function Example() {
+  const controller = useDataTableController({
+    source,
+    columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
+    renderDetail: ({ notes }) => notes && <em>{notes}</em>,
+  });
+
+  return <DataTable controller={controller} pageSize={5} />;
+}
+```
+
+## Editing
+
+A column with an `edit` is a field of the edit form, and `editFields` are fields that are no columns. `editRow()` opens
+the form for a row, `addRow()` for a new one; `saveRow` and `createRow` save it. A thrown error shows in the form.
+
+```html example
+<ui-data-table page-size="5"></ui-data-table>
+```
+
+```ts example
+import type { RowQuery, TableController } from '@local/picoui';
+import {
+  createDataTableController,
+  dateColumnEditor,
+  generalAction,
+  localPage,
+  selectColumnEditor,
+  singleRowAction,
+  textColumnEditor,
+} from '@local/picoui';
+import '@local/picoui/data-table';
+
+import { icons } from '../icons.js';
+import type { Employee } from './data.js';
+import { departments, employees, newEmployee } from './data.js';
+
+let rows = employees;
+
+function check({ name }: Employee) {
+  if (name.trim() === '') {
+    throw new Error('The name must not be empty.');
+  }
+}
+
+const controller: TableController<Employee> = createDataTableController({
+  source: async (query: RowQuery) => localPage(rows, query, { search: [] }),
+  columns: [
+    { key: 'name', edit: textColumnEditor() },
+    { key: 'department', edit: selectColumnEditor({ options: departments }) },
+    { key: 'started', edit: dateColumnEditor() },
+  ],
+  editFields: [{ key: 'email', label: 'Email', edit: textColumnEditor() }],
+  saveRow: async (row, draft) => {
+    check(draft);
+    rows = rows.map((each) => (each.id === row.id ? draft : each));
+
+    return draft;
+  },
+  createRow: async (draft) => {
+    check(draft);
+    rows = [draft, ...rows];
+
+    return draft;
+  },
+  actions: [
+    generalAction('new', () => controller.addRow(newEmployee()), { label: 'New employee', variant: 'primary' }),
+    singleRowAction('edit', (row: Employee) => controller.editRow(row), {
+      icon: icons.edit,
+      tip: 'Edit',
+      default: true,
+    }),
+  ],
+});
+
+document.querySelector('ui-data-table')!.controller = controller;
+```
+
+```tsx example
+import { useRef } from 'react';
+
+import type { RowQuery, TableController } from '@local/picoui/react';
+import {
+  DataTable,
+  dateColumnEditor,
+  generalAction,
+  localPage,
+  selectColumnEditor,
+  singleRowAction,
+  textColumnEditor,
+  useDataTableController,
+} from '@local/picoui/react';
+
+import { icons } from '../icons.js';
+import type { Employee } from './data.js';
+import { departments, employees, newEmployee } from './data.js';
+
+function check({ name }: Employee) {
+  if (name.trim() === '') {
+    throw new Error('The name must not be empty.');
+  }
+}
+
+function Example() {
+  const rows = useRef<readonly Employee[]>(employees);
+
+  const controller: TableController<Employee> = useDataTableController({
+    source: async (query: RowQuery) => localPage(rows.current, query, { search: [] }),
+    columns: [
+      { key: 'name', edit: textColumnEditor() },
+      { key: 'department', edit: selectColumnEditor({ options: departments }) },
+      { key: 'started', edit: dateColumnEditor() },
+    ],
+    editFields: [{ key: 'email', label: 'Email', edit: textColumnEditor() }],
+    saveRow: async (row, draft) => {
+      check(draft);
+      rows.current = rows.current.map((each) => (each.id === row.id ? draft : each));
+
+      return draft;
+    },
+    createRow: async (draft) => {
+      check(draft);
+      rows.current = [draft, ...rows.current];
+
+      return draft;
+    },
+    actions: [
+      generalAction('new', () => controller.addRow(newEmployee()), { label: 'New employee', variant: 'primary' }),
+      singleRowAction('edit', (row: Employee) => controller.editRow(row), {
+        icon: icons.edit,
+        tip: 'Edit',
+        default: true,
+      }),
+    ],
+  });
+
+  return <DataTable controller={controller} pageSize={5} />;
+}
+```
+
+## Columns of the user
+
+A `hideable` column can be hidden in the column menu, a `hidden` one is at the start. A header over several columns is
+an entry with `columns` of its own. The user changes a column's width at the edge of its header.
+
+```html example
+<ui-data-table page-size="5"></ui-data-table>
+```
+
+```ts example
+import { createDataTableController, localSource } from '@local/picoui';
+import '@local/picoui/data-table';
+
+import { employees } from './data.js';
+
+document.querySelector('ui-data-table')!.controller = createDataTableController({
+  source: localSource(employees, { search: [] }),
+  columns: [
+    { key: 'name', width: 2 },
+    { key: 'city', hideable: true },
+    { header: 'Contract', columns: [{ key: 'started', hideable: true }, { key: 'salary', hideable: true }] },
+    { key: 'manager', hideable: true, hidden: true },
+  ],
+});
+```
+
+```tsx example
+import { DataTable, localSource, useDataTableController } from '@local/picoui/react';
+
+import { employees } from './data.js';
+
+const source = localSource(employees, { search: [] });
+
+function Example() {
+  const controller = useDataTableController({
+    source,
+    columns: [
+      { key: 'name', width: 2 },
+      { key: 'city', hideable: true },
+      { header: 'Contract', columns: [{ key: 'started', hideable: true }, { key: 'salary', hideable: true }] },
+      { key: 'manager', hideable: true, hidden: true },
+    ],
+  });
+
+  return <DataTable controller={controller} pageSize={5} />;
+}
+```
+
+## Groups
+
+`groupBy` puts the rows under a header per group, which collapses. The source keeps a group's rows together, in the order
+of `groupOrder`. With `selectable-groups` a group has a checkbox, and a `groupAction()` is a button of its header.
+
+```html example
+<ui-data-table selectable-groups footer="never" page-size="100"></ui-data-table>
+<p>Chosen: <output>nothing yet</output></p>
+```
+
+```ts example
+import { createDataTableController, groupAction, localSource, multiRowAction } from '@local/picoui';
+import '@local/picoui/data-table';
+
+import { icons } from '../icons.js';
+import type { Task } from './data.js';
+import { statuses, tasks } from './data.js';
+
+const output = document.querySelector('output')!;
+
+document.querySelector('ui-data-table')!.controller = createDataTableController({
+  source: localSource(tasks, { search: [], groupBy: 'status', groupOrder: statuses }),
+  columns: [{ key: 'title', width: 2 }, { key: 'owner' }],
+  groupBy: 'status',
+  actions: [
+    groupAction(
+      'add',
+      (group) => {
+        output.value = `A new task in ${group.key}`;
+      },
+      { icon: icons.plus, tip: 'New task' },
+    ),
+    multiRowAction(
+      'done',
+      (rows: readonly Task[]) => {
+        output.value = `${rows.length} done`;
+      },
+      { label: 'Mark as done' },
+    ),
+  ],
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { DataTable, groupAction, localSource, multiRowAction, useDataTableController } from '@local/picoui/react';
+
+import { icons } from '../icons.js';
+import type { Task } from './data.js';
+import { statuses, tasks } from './data.js';
+
+const source = localSource(tasks, { search: [], groupBy: 'status', groupOrder: statuses });
+
+function Example() {
+  const [chosen, setChosen] = useState('nothing yet');
+
+  const controller = useDataTableController({
+    source,
+    columns: [{ key: 'title', width: 2 }, { key: 'owner' }],
+    groupBy: 'status',
+    actions: [
+      groupAction('add', (group) => setChosen(`A new task in ${group.key}`), {
+        icon: icons.plus,
+        tip: 'New task',
+      }),
+      multiRowAction('done', (rows: readonly Task[]) => setChosen(`${rows.length} done`), {
+        label: 'Mark as done',
+      }),
+    ],
+  });
+
+  return (
+    <>
+      <DataTable controller={controller} selectableGroups footer="never" pageSize={100} />
+      <p>
+        Chosen: <output>{chosen}</output>
+      </p>
+    </>
+  );
+}
+```
+
+## Moving rows
+
+With `reorder`, the user moves a row by its handle, or with Alt and the arrow keys. The app gets the row and its new
+neighbors, and saves the order.
+
+```html example
+<ui-data-table footer="never" page-size="100"></ui-data-table>
+<p>Moved: <output>nothing yet</output></p>
+```
+
+```ts example
+import { createDataTableController, localSource } from '@local/picoui';
+import '@local/picoui/data-table';
+
+import type { Task } from './data.js';
+import { tasks } from './data.js';
+
+const output = document.querySelector('output')!;
+
+document.querySelector('ui-data-table')!.controller = createDataTableController<Task>({
+  source: localSource(tasks, { search: [] }),
+  columns: [{ key: 'title', width: 2 }, { key: 'owner' }],
+  reorder: ({ row, after }) => {
+    output.value = after ? `${row.title}, after: ${after.title}` : `${row.title}, to the start`;
+  },
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { DataTable, localSource, useDataTableController } from '@local/picoui/react';
+
+import type { Task } from './data.js';
+import { tasks } from './data.js';
+
+const source = localSource(tasks, { search: [] });
+
+function Example() {
+  const [moved, setMoved] = useState('nothing yet');
+
+  const controller = useDataTableController<Task>({
+    source,
+    columns: [{ key: 'title', width: 2 }, { key: 'owner' }],
+    reorder: ({ row, after }) => setMoved(after ? `${row.title}, after: ${after.title}` : `${row.title}, to the start`),
+  });
+
+  return (
+    <>
+      <DataTable controller={controller} footer="never" pageSize={100} />
+      <p>
+        Moved: <output>{moved}</output>
+      </p>
+    </>
+  );
+}
+```
+
+## Look
+
+The `density` is the height of the rows, `striped` tints every other one. The pager can be in the toolbar. A table with a
+height of its own scrolls its rows, and its header and footer stay.
+
+```html example
+<ui-data-table
+  density="compact"
+  striped
+  show-total
+  pager-position="toolbar"
+  page-size="25"
+  style="height: 20rem"
+></ui-data-table>
+```
+
+```ts example
+import { createDataTableController, localSource } from '@local/picoui';
+import '@local/picoui/data-table';
+
+import { employees } from './data.js';
+
+document.querySelector('ui-data-table')!.controller = createDataTableController({
+  source: localSource(employees, { search: [] }),
+  columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
+});
+```
+
+```tsx example
+import { DataTable, localSource, useDataTableController } from '@local/picoui/react';
+
+import { employees } from './data.js';
+
+const source = localSource(employees, { search: [] });
+
+function Example() {
+  const controller = useDataTableController({
+    source,
+    columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
+  });
+
+  return (
+    <DataTable
+      controller={controller}
+      density="compact"
+      striped
+      showTotal
+      pagerPosition="toolbar"
+      pageSize={25}
+      style={{ height: '20rem' }}
+    />
+  );
+}
+```
+
+## Cards
+
+In a narrow place, the rows are cards. The `layout` decides it: by the width (`auto`), always a table, or always cards.
+
+```html example
+<ui-data-table layout="cards" page-size="3"></ui-data-table>
+```
+
+```ts example
+import { createDataTableController, localSource } from '@local/picoui';
+import '@local/picoui/data-table';
+
+import { employees } from './data.js';
+
+document.querySelector('ui-data-table')!.controller = createDataTableController({
+  source: localSource(employees, { search: [] }),
+  columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
+});
+```
+
+```tsx example
+import { DataTable, localSource, useDataTableController } from '@local/picoui/react';
+
+import { employees } from './data.js';
+
+const source = localSource(employees, { search: [] });
+
+function Example() {
+  const controller = useDataTableController({
+    source,
+    columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
+  });
+
+  return <DataTable controller={controller} layout="cards" pageSize={3} />;
+}
+```

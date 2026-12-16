@@ -80,7 +80,7 @@ file upload's own.
     itself.
   - An entry for i18next: not here (a tier-1 package names no i18n library, `i18n.md`); an adapter over the app's
     i18next for every tier-1 package belongs to `@local/mantine-kit`.
-  - The demo's `acme-upload` is `createFileUploadTheme({ … })`.
+  - The demo's `app-invoice-upload` has one of `createFileUploadTheme({ … })`.
 - `src/test/components/file-upload/`: the tests, in the folders of what they test.
   - `core/accept.test.ts`, `themes/themes.test.ts`, `texts/texts.test.ts` (the JSON's keys and placeholders against
     the master, the English functions).
@@ -89,23 +89,9 @@ file upload's own.
   - `react/create-file-upload-component.test.tsx` (jsdom), `react/create-file-upload-component.server.test.tsx`
     (Node).
   - picoui's `src/test/setup.ts` has its polyfills too (popover, modal dialogs, `URL.createObjectURL`).
-- `src/demo/file-upload/`: the demo, the page "File upload" of picoui's demo (`<ui-file-upload-demo>`).
-  - `file-upload-demo.ts`: the custom element's demo as a light DOM custom element (see "Demo element" below), the
-    "Vanilla" side of its page; `file-upload-react-demo.ts` (`FileUploadReactDemo`, `<ui-file-upload-react-demo>`):
-    the React component's, the "React" side (its React root lives while it is connected). The custom element's
-    demo, plain HTML and TypeScript: the switches of the component
-    (the behavior of the fake server, accept, max. file size, max. files, parallel uploads, multiple, manual upload,
-    previews, remove done, density, dropzone, required, disabled), below them two elements side by side (default look with a `<label for>` of the
-    page, and `acme-upload` with its own theme, styles, a `::part()` rule, a `prompt` slot and its own label), each in
-    a `<form>` (`name="attachments"`) with a line with the state of its list and a submit that shows what the form
-    sends. The fake server (`upload.ts`) answers with an id. `format.ts`: the state line and the sent values.
-  - `react/react-demo.tsx`: the React side (`mountReactDemo(container)`, returns the unmount). Two columns, each with its
-    own language (a React context read by `useI18n`, adapter `createLocaleI18n`), a `required` switch and a
-    `<form>` whose submit shows the `FormData`. The second one has a JSX label and fills the `prompt` slot.
-  - `demo.css`: only what is specific to this demo.
-- Its design language is picoui's demo's (`src/demo/ui/ui.css`); its switches and buttons are picoui's elements
-  (`<ui-select-field>` with `<ui-option>`, `<ui-switch>`, `<ui-button>`; on the React side `SelectField`,
-  `Switch`, `Button`), never native controls.
+- `src/demo/file-upload/`: the demo, the page "File upload" of picoui's demo: `file-upload.md` (see "Pages written in
+  Markdown" in the package's `AGENTS.md`), a view per topic, in both stacks. `app-file-upload.ts` registers the two
+  elements of its examples (`app-file-upload`, `app-invoice-upload`), `server.ts` is the made-up server.
 
 ## Code rules
 
@@ -151,8 +137,7 @@ file upload's own.
     removed from the page.
   - `onProgress` takes a fraction from 0 to 1.
   - Chunking, retries, resuming and headers are the business of the app's function (e.g. inside a helper).
-- The component is a vanilla Custom Element (no Lit, no other framework). The demo is vanilla too, except its React
-  tab.
+- The component is a vanilla Custom Element (no Lit, no other framework).
   - Shadow DOM (open). Styling from outside with `::part()` (plus the `theme` and `styles` config, see below), and
     `<slot>`s where the app can put its own content.
   - Slots (each with default content, replaced only when the app fills it): `icon` (the icon of the drop area),
@@ -222,29 +207,6 @@ file upload's own.
   - Tests: Vitest + jsdom with `@testing-library/dom`, queries inside the shadow DOM via `within(el.shadowRoot)`. Small
     polyfills in `src/test/setup.ts` where jsdom lacks something (e.g. popover). Switch to the Vitest browser mode only if
     jsdom gets in the way too often.
-  - Demo: plain HTML and TypeScript (no framework, except the React side). The feature switches are picoui's select fields and
-    switches, they set attributes and properties on the elements. The page is styled by the design
-    language in `src/demo/ui/`, not by the component. Below each element, its state line (listens to `change`, reads
-    `items`). The language switch (English, German) sets `<html lang>`; both classes get the demo's `I18nAdapter`
-    (`src/demo/file-upload/i18n.ts`: German texts, locale from `<html lang>`, watched with a `MutationObserver`). The
-    React side's columns have a fixed locale each (the same file, a `hook` adapter).
-  - Demo element (decided): the demo is a light DOM custom element without attributes, so a "meta demo" can combine the
-    demos of several components (e.g. with vertical tabs on the left). Rules, for this demo and the demos of other
-    components:
-    - A class extending `HTMLElement`, exported and never registered: the page registers it under a tag name of its
-      choice (picoui's demo as `ui-file-upload-demo`, the root page as `file-upload-demo`).
-    - Light DOM, no shadow root: the design language and the page reach into it.
-    - Global switches (language, color scheme: they change `<html>`) belong to the page, not to the demo. A demo only has
-      the switches of its own component.
-    - No fixed ids: ids are generated per instance (the demo may be on a page twice). Page hooks are `data-*` attributes or classes inside the demo, queried within the element.
-    - Connect: mounting (e.g. React); disconnect: its cleanup. The markup is rendered once.
-    - The components under test are registered once (a guard), with fixed tag names.
-    - Its CSS (`demo.css`) is global (light DOM), so every rule is specific to the demo's own content (its components,
-      their parts), never a change of the design language.
-    - Its two sides are two elements (`FileUploadDemo`, `FileUploadReactDemo`): picoui's demo shows one at a
-      time and keeps the chosen one in the URL hash (`#file-upload/react`).
-    - The meta demo is the repository's root page: it imports the demo element by a relative path
-      (`../packages/picoui/src/demo/file-upload/file-upload-demo.js`), so the file name and the export must stay stable.
   - Entries: `@local/picoui/file-upload`; the React wrapper is `@local/picoui/file-upload/react`.
   - React wrapper: `createFileUploadComponent(config)` returns a React component. Its types come from
     the subpath (`FileUploadComponentConfig`, `FileUploadProps`, with all of the main entry's).
@@ -304,7 +266,7 @@ file upload's own.
     with "Browse", the part `dropzone`) is: below the list (`bottom`, the default) or above it; the attribute
     `dropzone-position`, reflected, and the React prop. A missing or invalid attribute is `bottom`, an invalid
     property throws a `RangeError`. On `root` as `data-dropzone-position`; only CSS (the grid's areas, the list's line
-    on the dropzone's side), the DOM order and so the Tab order stay. In the demo: the "Dropzone" switch.
+    on the dropzone's side), the DOM order and so the Tab order stay. In the demo: the view "Layout".
   - A plain `change` event (like `<input>`, bubbling): it only says that the list changed (see `change` below). The app
     reads the list from the read-only property `items` (`readonly FileItem[]`, not `files`, to avoid confusion with
     `input.files`). The `change` event of the inner `<input>` stays inside the shadow DOM.
@@ -412,7 +374,7 @@ These are the first proposals behind `src/main/components/file-upload/api/` and 
   on its row, opacity in 300 ms, `LEAVE_TIME`; at once with `prefers-reduced-motion`) and leaves the list like a click
   on its remove button (`change`, the focus as for a removed row, its form value goes). `error`, `aborted` and
   `rejected` files stay (the user retries or removes them). Only while on the page; switched off, the waiting ones
-  stay. The element's own timers (no store option: the store has no time). Demo: the "Remove done" switch.
+  stay. The element's own timers (no store option: the store has no time). Demo: the view "Layout".
 - `change` event: fired whenever anything in the list changes (also progress), and not on connect or when only an option
   changes. The app reads `items`, e.g. to enable a "Save" button once every file is `done`.
   - There is no settable file list for now.

@@ -1,5 +1,5 @@
 import { constant } from '../../../../main/components/shared/utils.js';
-import { icon } from '../../../top-bar/data.js';
+import { icon } from '../../../icons.js';
 import type { LocaleFormatter } from '../../kit/index.js';
 
 export { appIcons, formatSize, ICON_IMAGES, PAGE_SIZE_OPTIONS };

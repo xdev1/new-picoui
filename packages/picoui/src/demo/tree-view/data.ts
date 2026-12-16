@@ -1,6 +1,6 @@
 import { constant } from '../../main/components/shared/utils.js';
 import type { TreeViewNode } from '../../main/index.js';
-import { icon } from '../top-bar/data.js';
+import { icon } from '../icons.js';
 
 export { folderIcon, folderIds, folders, storageIcon };
 

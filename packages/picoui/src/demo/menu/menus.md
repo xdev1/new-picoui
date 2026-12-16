@@ -1,0 +1,439 @@
+# Menus
+
+A button with a menu, and the context menu of an area. The entries are data (`items`), not markup: actions, checkbox and
+radio items, sections and submenus. With the keyboard, ↓ opens a menu, typing jumps to an item, Escape closes it.
+
+## Actions
+
+An item has a `label` and what it does (`onSelect`), and may have an `icon`, a `shortcut` (only shown) and the look of a
+`danger`. An entry with `items` is a section, separated by a line, with a `label` or without.
+
+```html example
+<ui-menu-button>Actions</ui-menu-button>
+<p>Chosen: <output>nothing yet</output></p>
+```
+
+```ts example
+import '@local/picoui/menu-button';
+
+import { icons } from '../icons.js';
+
+const output = document.querySelector('output')!;
+
+const choose = (text: string) => () => {
+  output.value = text;
+};
+
+document.querySelector('ui-menu-button')!.items = [
+  { label: 'Edit', icon: icons.edit, shortcut: 'E', onSelect: choose('Edit') },
+  { label: 'Duplicate', icon: icons.copy, shortcut: 'Ctrl D', onSelect: choose('Duplicate') },
+  {
+    label: 'Organize',
+    items: [
+      { label: 'Archive', disabled: true },
+      { label: 'Move to…', onSelect: choose('Move to…') },
+    ],
+  },
+  { items: [{ label: 'Delete', icon: icons.trash, danger: true, onSelect: choose('Delete') }] },
+];
+```
+
+```tsx example
+import { useState } from 'react';
+
+import type { MenuEntry } from '@local/picoui/react';
+import { MenuButton } from '@local/picoui/react';
+
+import { icons } from '../icons.js';
+
+function Example() {
+  const [chosen, setChosen] = useState('nothing yet');
+
+  const items: MenuEntry[] = [
+    { label: 'Edit', icon: icons.edit, shortcut: 'E', onSelect: () => setChosen('Edit') },
+    { label: 'Duplicate', icon: icons.copy, shortcut: 'Ctrl D', onSelect: () => setChosen('Duplicate') },
+    {
+      label: 'Organize',
+      items: [
+        { label: 'Archive', disabled: true },
+        { label: 'Move to…', onSelect: () => setChosen('Move to…') },
+      ],
+    },
+    { items: [{ label: 'Delete', icon: icons.trash, danger: true, onSelect: () => setChosen('Delete') }] },
+  ];
+
+  return (
+    <>
+      <MenuButton items={items}>Actions</MenuButton>
+      <p>
+        Chosen: <output>{chosen}</output>
+      </p>
+    </>
+  );
+}
+```
+
+## The button
+
+`variant` and `size` are those of the plain button. The `placement` says where the menu opens; it flips where
+there is no room.
+
+```html example
+<ui-menu-button variant="primary">Primary</ui-menu-button>
+<ui-menu-button size="small">Small</ui-menu-button>
+<ui-menu-button variant="subtle" placement="bottom-end">At the end</ui-menu-button>
+<ui-menu-button disabled>Disabled</ui-menu-button>
+```
+
+```ts example
+import '@local/picoui/menu-button';
+
+for (const button of document.querySelectorAll('ui-menu-button')) {
+  button.items = [{ label: 'Settings' }, { label: 'Keyboard shortcuts' }, { label: 'About' }];
+}
+```
+
+```tsx example
+import type { MenuEntry } from '@local/picoui/react';
+import { MenuButton } from '@local/picoui/react';
+
+const items: MenuEntry[] = [{ label: 'Settings' }, { label: 'Keyboard shortcuts' }, { label: 'About' }];
+
+function Example() {
+  return (
+    <>
+      <MenuButton items={items} variant="primary">Primary</MenuButton>{' '}
+      <MenuButton items={items} size="small">Small</MenuButton>{' '}
+      <MenuButton items={items} variant="subtle" placement="bottom-end">At the end</MenuButton>{' '}
+      <MenuButton items={items} disabled>Disabled</MenuButton>
+    </>
+  );
+}
+```
+
+## Icon only
+
+`chevronless` leaves out the chevron, e.g. for a ⋯ at the end of a row. The `aria-label` names the button.
+
+```html example only
+<ui-menu-button chevronless variant="subtle" aria-label="More actions">⋯</ui-menu-button>
+```
+
+```ts example
+import '@local/picoui/menu-button';
+
+document.querySelector('ui-menu-button')!.items = [{ label: 'Rename' }, { label: 'Delete', danger: true }];
+```
+
+## Checkbox and radio items
+
+An item of the `kind` `checkbox` or `radio` keeps the menu open. What is `checked` belongs to the app: it gives the menu
+new items after a choice.
+
+```html example
+<ui-menu-button>View</ui-menu-button>
+```
+
+```ts example
+import '@local/picoui/menu-button';
+
+const button = document.querySelector('ui-menu-button')!;
+
+let grid = true;
+let sort = 'Name';
+
+function render() {
+  button.items = [
+    {
+      label: 'Show',
+      items: [
+        {
+          label: 'Grid',
+          kind: 'checkbox',
+          checked: grid,
+          onSelect: () => {
+            grid = !grid;
+            render();
+          },
+        },
+      ],
+    },
+    {
+      label: 'Sort by',
+      items: ['Name', 'Date', 'Size'].map((label) => ({
+        label,
+        kind: 'radio' as const,
+        checked: sort === label,
+        onSelect: () => {
+          sort = label;
+          render();
+        },
+      })),
+    },
+  ];
+}
+
+render();
+```
+
+```tsx example
+import { useState } from 'react';
+
+import type { MenuEntry } from '@local/picoui/react';
+import { MenuButton } from '@local/picoui/react';
+
+function Example() {
+  const [grid, setGrid] = useState(true);
+  const [sort, setSort] = useState('Name');
+
+  const items: MenuEntry[] = [
+    {
+      label: 'Show',
+      items: [{ label: 'Grid', kind: 'checkbox', checked: grid, onSelect: () => setGrid(!grid) }],
+    },
+    {
+      label: 'Sort by',
+      items: ['Name', 'Date', 'Size'].map((label) => ({
+        label,
+        kind: 'radio',
+        checked: sort === label,
+        onSelect: () => setSort(label),
+      })),
+    },
+  ];
+
+  return <MenuButton items={items}>View</MenuButton>;
+}
+```
+
+## Submenus
+
+An item with a `submenu` opens it, by a click or with →. The `detail` is a muted text before the arrow, e.g. the current
+choice. Submenus can be nested.
+
+```html example
+<ui-menu-button>Share</ui-menu-button>
+<p>Chosen: <output>nothing yet</output></p>
+```
+
+```ts example
+import '@local/picoui/menu-button';
+
+const output = document.querySelector('output')!;
+
+const choose = (text: string) => () => {
+  output.value = text;
+};
+
+document.querySelector('ui-menu-button')!.items = [
+  { label: 'Copy link', onSelect: choose('Copy link') },
+  {
+    label: 'Export as',
+    detail: 'PDF',
+    submenu: [
+      { label: 'PDF', onSelect: choose('PDF') },
+      {
+        label: 'Spreadsheet',
+        submenu: [
+          { label: 'Excel', onSelect: choose('Excel') },
+          { label: 'CSV', onSelect: choose('CSV') },
+        ],
+      },
+    ],
+  },
+];
+```
+
+```tsx example
+import { useState } from 'react';
+
+import type { MenuEntry } from '@local/picoui/react';
+import { MenuButton } from '@local/picoui/react';
+
+function Example() {
+  const [chosen, setChosen] = useState('nothing yet');
+
+  const items: MenuEntry[] = [
+    { label: 'Copy link', onSelect: () => setChosen('Copy link') },
+    {
+      label: 'Export as',
+      detail: 'PDF',
+      submenu: [
+        { label: 'PDF', onSelect: () => setChosen('PDF') },
+        {
+          label: 'Spreadsheet',
+          submenu: [
+            { label: 'Excel', onSelect: () => setChosen('Excel') },
+            { label: 'CSV', onSelect: () => setChosen('CSV') },
+          ],
+        },
+      ],
+    },
+  ];
+
+  return (
+    <>
+      <MenuButton items={items}>Share</MenuButton>
+      <p>
+        Chosen: <output>{chosen}</output>
+      </p>
+    </>
+  );
+}
+```
+
+## Item menus
+
+An item can do something itself and also have a `menu` of its own: the ⋯ at its end, → or Shift+F10 opens it.
+
+```html example
+<ui-menu-button>Apps</ui-menu-button>
+<p>Chosen: <output>nothing yet</output></p>
+```
+
+```ts example
+import '@local/picoui/menu-button';
+
+const output = document.querySelector('output')!;
+
+const choose = (text: string) => () => {
+  output.value = text;
+};
+
+document.querySelector('ui-menu-button')!.items = ['Human Resources', 'Time Tracker'].map((app) => ({
+  label: app,
+  onSelect: choose(`Open ${app}`),
+  menu: [
+    { label: 'Open in a new tab', onSelect: choose(`Open ${app} in a new tab`) },
+    { label: 'Pin', onSelect: choose(`Pin ${app}`) },
+  ],
+}));
+```
+
+```tsx example
+import { useState } from 'react';
+
+import type { MenuEntry } from '@local/picoui/react';
+import { MenuButton } from '@local/picoui/react';
+
+function Example() {
+  const [chosen, setChosen] = useState('nothing yet');
+
+  const items: MenuEntry[] = ['Human Resources', 'Time Tracker'].map((app) => ({
+    label: app,
+    onSelect: () => setChosen(`Open ${app}`),
+    menu: [
+      { label: 'Open in a new tab', onSelect: () => setChosen(`Open ${app} in a new tab`) },
+      { label: 'Pin', onSelect: () => setChosen(`Pin ${app}`) },
+    ],
+  }));
+
+  return (
+    <>
+      <MenuButton items={items}>Apps</MenuButton>
+      <p>
+        Chosen: <output>{chosen}</output>
+      </p>
+    </>
+  );
+}
+```
+
+## Context menu
+
+The context menu wraps its area. A right click opens it at the pointer, the context menu key or Shift+F10 at the focused
+element.
+
+```html example
+<ui-context-menu>
+  <div class="app-area" tabindex="0">Right click here</div>
+</ui-context-menu>
+<p>Chosen: <output>nothing yet</output></p>
+```
+
+```ts example
+import '@local/picoui/context-menu';
+
+const output = document.querySelector('output')!;
+
+const choose = (text: string) => () => {
+  output.value = text;
+};
+
+document.querySelector('ui-context-menu')!.items = [
+  { label: 'Cut', shortcut: 'Ctrl X', onSelect: choose('Cut') },
+  { label: 'Copy', shortcut: 'Ctrl C', onSelect: choose('Copy') },
+  { label: 'Paste', shortcut: 'Ctrl V', disabled: true },
+];
+```
+
+```tsx example
+import { useState } from 'react';
+
+import type { MenuEntry } from '@local/picoui/react';
+import { ContextMenu } from '@local/picoui/react';
+
+function Example() {
+  const [chosen, setChosen] = useState('nothing yet');
+
+  const items: MenuEntry[] = [
+    { label: 'Cut', shortcut: 'Ctrl X', onSelect: () => setChosen('Cut') },
+    { label: 'Copy', shortcut: 'Ctrl C', onSelect: () => setChosen('Copy') },
+    { label: 'Paste', shortcut: 'Ctrl V', disabled: true },
+  ];
+
+  return (
+    <>
+      <ContextMenu items={items}>
+        <div className="app-area" tabIndex={0}>Right click here</div>
+      </ContextMenu>
+      <p>
+        Chosen: <output>{chosen}</output>
+      </p>
+    </>
+  );
+}
+```
+
+## Own rendering
+
+`createMenu()` is the behavior without a look: it opens and places the popup, has the keyboard and the focus, and says
+which item is highlighted. The popup, its items and their look are the app's.
+
+```html example only
+<button type="button">Share</button>
+<div class="app-menu">
+  <div role="menuitem">Copy link</div>
+  <div role="menuitem">Send by email</div>
+  <div role="menuitem">Print</div>
+</div>
+<p>Chosen: <output>nothing yet</output></p>
+```
+
+```ts example
+import { createMenu } from '@local/picoui';
+
+const output = document.querySelector('output')!;
+const items = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+
+const menu = createMenu({
+  triggerElement: document.querySelector('button')!,
+  popupContainer: document.querySelector<HTMLElement>('.app-menu')!,
+  items,
+  getLabel: (item) => item.textContent,
+  onSelect: (item) => {
+    output.value = item.textContent;
+  },
+  render: (state) => {
+    items.forEach((item, index) => {
+      item.id = state.itemId(index);
+      item.toggleAttribute('data-active', index === state.activeIndex);
+    });
+  },
+});
+
+items.forEach((item, index) => {
+  item.addEventListener('pointermove', () => menu.highlight(index));
+  item.addEventListener('click', () => menu.select(index));
+});
+```
