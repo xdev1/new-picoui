@@ -31,6 +31,7 @@ const PAGE_ICONS = constant({
   'file-upload': icon(`<path d='M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 9l5-5l5 5M12 4v12'/>`),
   'upload-manager': ICONS.folder,
   'tree-view': icon(`<path d='M9 6h11M12 12h8M15 18h5M5 6v.01M8 12v.01M11 18v.01'/>`),
+  'badge': icon(`<rect x='3' y='8' width='18' height='8' rx='4'/><path d='M8 12h8'/>`),
   'status-view': icon(`<circle cx='12' cy='12' r='9'/><path d='M12 8v4M12 16h.01'/>`),
   'login': icon(
     `<rect x='5' y='11' width='14' height='10' rx='2'/><path d='M8 11V7a4 4 0 0 1 8 0v4'/><circle cx='12' cy='16' r='1'/>`,

@@ -14,6 +14,7 @@ import type {
 } from '../index.js';
 import { CockpitElement } from '../index.js';
 import type { CockpitProps } from './api/index.js';
+import { rowSlot } from './row-slot.js';
 import { useUiElement } from './use-ui-element.js';
 
 export { Cockpit };
@@ -79,7 +80,7 @@ function Cockpit(props: CockpitProps): ReactNode {
 
   return render(
     logo === undefined ? null : createElement('span', { slot: 'logo', key: 'logo' }, logo),
-    end === undefined ? null : createElement('span', { slot: 'end', key: 'end' }, end),
+    rowSlot('end', end),
     children,
   );
 }

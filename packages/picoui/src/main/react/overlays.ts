@@ -37,6 +37,9 @@ const DIALOG_METHODS = ['info', 'success', 'warn', 'error', 'confirm', 'decide',
 
 const TOAST_TYPES = ['info', 'success', 'warn', 'error', 'loading'] as const;
 
+// How many frames a `DialogForm` has to render its errors, for the focus on the first invalid field.
+const MOST_ERROR_FRAMES = 10;
+
 const OverlaysContext = createContext<Overlays | null>(null);
 
 /**
@@ -236,8 +239,7 @@ function createDialogFormLink(): DialogFormLink {
       attempt.reject(result.error);
     } else {
       attempt.reject();
-      // Once the form has rendered its errors.
-      requestAnimationFrame(() => focusFirstInvalid(formOf(elementConfig)));
+      focusFirstInvalid(formOf(elementConfig));
     }
   };
 
@@ -292,15 +294,20 @@ function createDialogFormLink(): DialogFormLink {
   };
 }
 
-// The first field of the form that is invalid (a fieldset is invalid with its fields).
-function focusFirstInvalid(form: HTMLFormElement | null): void {
-  const invalid = [...(form?.elements ?? [])].find(
-    (element) => !(element instanceof HTMLFieldSetElement) && element.matches(':invalid'),
-  );
+// The focus on the first invalid field of the form, once the form has rendered its errors: React may do so some frames
+// later, so each of the next `frames` is tried. (A fieldset is invalid with its fields: not the fieldset.)
+function focusFirstInvalid(form: HTMLFormElement | null, frames = MOST_ERROR_FRAMES): void {
+  requestAnimationFrame(() => {
+    const invalid = [...(form?.elements ?? [])].find(
+      (element) => !(element instanceof HTMLFieldSetElement) && element.matches(':invalid'),
+    );
 
-  if (invalid instanceof HTMLElement) {
-    invalid.focus();
-  }
+    if (invalid instanceof HTMLElement) {
+      invalid.focus();
+    } else if (form?.isConnected === true && frames > 1) {
+      focusFirstInvalid(form, frames - 1);
+    }
+  });
 }
 
 // A dialog's config or patch with a container in each place that has React content, which `wrap` may wrap.

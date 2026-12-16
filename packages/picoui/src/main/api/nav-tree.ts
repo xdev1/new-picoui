@@ -1,3 +1,4 @@
+import type { BadgeTone } from './base.js';
 import type { MenuEntry } from './menu.js';
 
 export type {
@@ -59,11 +60,8 @@ type NavTreeGroup = {
   pinned?: boolean;
 };
 
-/**
- * `neutral`: muted text only; the others a pill in their color: `info` the accent, `danger` the danger color,
- * `warning` and `success` the design language's status colors.
- */
-type NavTreeBadgeTone = 'neutral' | 'info' | 'warning' | 'danger' | 'success';
+/** The badge's tones (`BadgeTone`), except that `neutral` is muted text only, without a pill. */
+type NavTreeBadgeTone = BadgeTone;
 
 /**
  * A badge of an item: `text` (e.g. `'3'`, `'New'`; without one, a dot in its tone), `tone` (`neutral` by default),

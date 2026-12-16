@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
-import { createElement } from 'react';
 
 import { createRegistry } from '../components/shared/registry.js';
 import { constant } from '../components/shared/utils.js';
 import { FormSectionElement } from '../index.js';
 import type { FormSectionProps } from './api/index.js';
+import { rowSlot } from './row-slot.js';
 import { useUiElement } from './use-ui-element.js';
 
 export { FormSection };
@@ -30,5 +30,5 @@ function FormSection(props: FormSectionProps): ReactNode {
     server: children,
   });
 
-  return render(actions === undefined ? null : createElement('span', { slot: 'actions' }, actions), children);
+  return render(rowSlot('actions', actions), children);
 }

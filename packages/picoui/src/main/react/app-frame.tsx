@@ -11,6 +11,7 @@ import type {
 } from '../index.js';
 import { AppFrameElement } from '../index.js';
 import type { AppFrameProps } from './api/index.js';
+import { rowSlot } from './row-slot.js';
 import { useUiElement } from './use-ui-element.js';
 
 export { AppFrame };
@@ -88,7 +89,7 @@ function AppFrame(props: AppFrameProps): ReactNode {
 
   return render(
     icon === undefined ? null : createElement('span', { slot: 'icon', key: 'icon' }, icon),
-    end === undefined ? null : createElement('span', { slot: 'end', key: 'end' }, end),
+    rowSlot('end', end),
     ...crumbs.map(({ label }, index) =>
       typeof label === 'string' || typeof label === 'number'
         ? null

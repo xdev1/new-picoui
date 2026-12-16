@@ -22,12 +22,12 @@ import { DataTableReactDemo } from './data-table/data-table-react-demo.js';
 import { DatePickerDemo } from './date-picker/date-picker-demo.js';
 import { BoardManagerDemo } from './react/board-manager/app/board-manager-demo.js';
 import { FileCenterDemo } from './react/file-center/app/file-center-demo.js';
+import type { DemoStack } from './stack.js';
 import { chooseStack, currentStack, onStackChange } from './stack.js';
 import './demo.css';
 
 import type { DemoPage } from './demo-page.js';
 import { createDemoPage } from './demo-page.js';
-import { DialogsDemo } from './dialogs/dialogs-demo.js';
 import { fieldPageHtml, setupFieldPage } from './field-pages.js';
 import { FileUploadDemo } from './file-upload/file-upload-demo.js';
 import { FileUploadReactDemo } from './file-upload/file-upload-react-demo.js';
@@ -35,26 +35,20 @@ import { demoI18nAdapter } from './i18n.js';
 import { LoginDemo } from './login/login-demo.js';
 import { MenuDemo } from './menu/menu-demo.js';
 import { NavTreeDemo } from './nav-tree/nav-tree-demo.js';
-import { PageHeaderDemo } from './page-header/page-header-demo.js';
 import { GROUP_ICONS, PAGE_ICONS } from './page-icons.js';
 import { AppFrameReactDemo } from './react/app-frame-react-demo.js';
 import { CockpitReactDemo } from './react/cockpit-react-demo.js';
-import { DialogsReactDemo } from './react/dialogs-react-demo.js';
+import { ExamplePage, hasExamples } from './react/example-page.js';
 import { LoginReactDemo } from './react/login-react-demo.js';
 import { MenusReactDemo } from './react/menus-react-demo.js';
 import { NavTreeReactDemo } from './react/nav-tree-react-demo.js';
-import { PageHeaderReactDemo } from './react/page-header-react-demo.js';
 import type { ReactDemo } from './react/react-demo.js';
 import { mountReactDemo } from './react/react-demo.js';
 import { StatusViewReactDemo } from './react/status-view-react-demo.js';
-import { ToastsReactDemo } from './react/toasts-react-demo.js';
 import { TopBarReactDemo } from './react/top-bar-react-demo.js';
-import { TreeViewReactDemo } from './react/tree-view-react-demo.js';
 import { StatusViewDemo } from './status-view/status-view-demo.js';
-import { ToastsDemo } from './toasts/toasts-demo.js';
 import { ICONS } from './top-bar/data.js';
 import { TopBarDemo } from './top-bar/top-bar-demo.js';
-import { TreeViewDemo } from './tree-view/tree-view-demo.js';
 import { UploadManagerDemo } from './upload-manager/upload-manager-demo.js';
 
 export { UiDemo };
@@ -77,7 +71,8 @@ const THEMES = constant({
 
 const FIELDS_GROUP = 'Fields';
 
-// The pages of a component each, after the field pages: the demo's element (registered as `<ui-…-demo>`) is the page.
+// The pages of a component each, after the field pages: the demo's element (registered as `<ui-…-demo>`) is the page,
+// or `ui-example-page`, a page written in Markdown (both stacks).
 const COMPONENT_PAGES = constant([
   {
     id: 'data-table',
@@ -112,7 +107,14 @@ const COMPONENT_PAGES = constant([
     title: 'Tree view',
     group: 'Data',
     description: 'A tree of nodes of any depth, one of them selected',
-    tag: 'ui-tree-view-demo',
+    tag: 'ui-example-page',
+  },
+  {
+    id: 'badge',
+    title: 'Badge',
+    group: 'Data',
+    description: 'A short text in a pill, e.g. a status',
+    tag: 'ui-example-page',
   },
   {
     id: 'status-view',
@@ -161,21 +163,21 @@ const COMPONENT_PAGES = constant([
     title: 'Page header',
     group: 'App frame',
     description: 'A page\'s title with its badges, subtitle and actions',
-    tag: 'ui-page-header-demo',
+    tag: 'ui-example-page',
   },
   {
     id: 'dialogs',
     title: 'Dialogs',
     group: 'Overlays',
     description: 'Messages, questions, forms and progress as promises',
-    tag: 'ui-dialogs-demo',
+    tag: 'ui-example-page',
   },
   {
     id: 'toasts',
     title: 'Toasts',
     group: 'Overlays',
     description: 'Short notes that go by themselves',
-    tag: 'ui-toasts-demo',
+    tag: 'ui-example-page',
   },
   {
     id: 'menus',
@@ -209,16 +211,12 @@ const APP_PAGES = constant([
 const REACT_DEMOS: Readonly<Record<string, string>> = constant({
   'data-table': 'ui-data-table-react-demo',
   'file-upload': 'ui-file-upload-react-demo',
-  'dialogs': 'ui-dialogs-react-demo',
-  'toasts': 'ui-toasts-react-demo',
   'status-view': 'ui-status-view-react-demo',
   'login': 'ui-login-react-demo',
   'nav-tree': 'ui-nav-tree-react-demo',
   'top-bar': 'ui-top-bar-react-demo',
   'cockpit': 'ui-cockpit-react-demo',
   'app-frame': 'ui-app-frame-react-demo',
-  'page-header': 'ui-page-header-react-demo',
-  'tree-view': 'ui-tree-view-react-demo',
   'menus': 'ui-menus-react-demo',
 });
 
@@ -232,6 +230,7 @@ const NO_REACT = `
 // The demos' classes by the tags of `COMPONENT_PAGES`; each is registered as a subclass.
 const demoClasses: Readonly<Record<string, CustomElementConstructor>> = {
   'ui-api-reference': ApiReference,
+  'ui-example-page': ExamplePage,
   'ui-data-table-demo': DataTableDemo,
   'ui-data-table-react-demo': DataTableReactDemo,
   'ui-date-picker-demo': DatePickerDemo,
@@ -250,19 +249,16 @@ const demoClasses: Readonly<Record<string, CustomElementConstructor>> = {
   'ui-cockpit-react-demo': CockpitReactDemo,
   'ui-app-frame-demo': AppFrameDemo,
   'ui-app-frame-react-demo': AppFrameReactDemo,
-  'ui-page-header-demo': PageHeaderDemo,
-  'ui-page-header-react-demo': PageHeaderReactDemo,
-  'ui-tree-view-demo': TreeViewDemo,
-  'ui-tree-view-react-demo': TreeViewReactDemo,
-  'ui-dialogs-demo': DialogsDemo,
-  'ui-dialogs-react-demo': DialogsReactDemo,
-  'ui-toasts-demo': ToastsDemo,
-  'ui-toasts-react-demo': ToastsReactDemo,
   'ui-menu-demo': MenuDemo,
   'ui-menus-react-demo': MenusReactDemo,
   'ui-board-manager-demo': BoardManagerDemo,
   'ui-file-center-demo': FileCenterDemo,
 };
+
+// A stack's side of a page written in Markdown.
+function examplesHtml(page: string, stack: DemoStack): string {
+  return `<ui-example-page page="${page}" stack="${stack}"></ui-example-page>`;
+}
 
 // The cockpit's navigation: a page's id is the first segment of its hash (`#inputs`).
 const ITEMS: readonly NavTreeItem[] = constant([
@@ -559,6 +555,7 @@ class UiDemo extends HTMLElement {
 
     const component = COMPONENT_PAGES.find((each) => each.id === item.id);
     const reactTag = REACT_DEMOS[item.id];
+    const markdown = hasExamples(item.id);
     const cleanups: (() => void)[] = [];
     let reactDemo: ReactDemo | undefined;
 
@@ -568,9 +565,13 @@ class UiDemo extends HTMLElement {
       ...(item.icon === undefined ? {} : { icon: item.icon }),
       vanilla: component === undefined
         ? `<p class="ui-note">${VANILLA_NOTE}</p>${fieldPageHtml(item.id as DemoTabId)}`
+        : markdown
+        ? examplesHtml(item.id, 'vanilla')
         : `<${component.tag}></${component.tag}>`,
       react: component === undefined
         ? `<p class="ui-note">${REACT_NOTE}</p><div data-react></div>`
+        : markdown
+        ? examplesHtml(item.id, 'react')
         : reactTag === undefined
         ? NO_REACT
         : `<${reactTag}></${reactTag}>`,
@@ -650,7 +651,7 @@ function createStackSwitch(): RadioGroupElement {
   group.setAttribute('appearance', 'segmented');
   group.setAttribute('aria-label', 'The stack');
   group.options = [
-    { value: 'vanilla', label: 'Custom elements' },
+    { value: 'vanilla', label: 'Web Components' },
     { value: 'react', label: 'React' },
   ];
   group.value = currentStack();

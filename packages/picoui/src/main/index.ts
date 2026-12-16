@@ -1,6 +1,7 @@
 import { AppFrameElement } from './components/app-frame/app-frame-element.js';
 import { AppRootElement } from './components/app-root/app-root-element.js';
 import { AutocompleteFieldElement } from './components/autocomplete-field/autocomplete-field-element.js';
+import { BadgeElement } from './components/badge/badge-element.js';
 import { ButtonElement } from './components/button/button-element.js';
 import { CheckboxElement } from './components/checkbox/checkbox-element.js';
 import { CheckboxGroupElement } from './components/checkbox-group/checkbox-group-element.js';
@@ -81,6 +82,7 @@ export {
   AppRootElement,
   AutocompleteFieldElement,
   autocompleteFilter,
+  BadgeElement,
   ButtonElement,
   booleanFilter,
   CheckboxElement,

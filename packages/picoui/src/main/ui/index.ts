@@ -12,6 +12,7 @@ import './checkbox.js';
 import './switch.js';
 import './checkbox-group.js';
 import './radio-group.js';
+import './badge.js';
 import './button.js';
 import './menu-button.js';
 import './context-menu.js';

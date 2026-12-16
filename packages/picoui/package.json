@@ -20,6 +20,7 @@
     "./dist/switch.js",
     "./dist/checkbox-group.js",
     "./dist/radio-group.js",
+    "./dist/badge.js",
     "./dist/button.js",
     "./dist/menu-button.js",
     "./dist/context-menu.js",
@@ -109,6 +110,10 @@
       "source": "./src/main/ui/radio-group.ts",
       "default": "./dist/radio-group.js"
     },
+    "./badge": {
+      "source": "./src/main/ui/badge.ts",
+      "default": "./dist/badge.js"
+    },
     "./button": {
       "source": "./src/main/ui/button.ts",
       "default": "./dist/button.js"
@@ -196,17 +201,18 @@
     "./locales/*.json": "./locales/*.json"
   },
   "scripts": {
-    "dev": "npm run elements && vite",
+    "dev": "npm run elements && npm run examples && vite",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
     "routes": "cd src/demo/react/board-manager && tsr generate",
-    "typecheck": "npm run routes && npm run elements && tsc --noEmit && tsc --noEmit -p src/demo/react/board-manager && tsc --noEmit -p src/demo/react/file-center && tsc --noEmit -p tsconfig.scripts.json",
+    "typecheck": "npm run routes && npm run elements && npm run examples && tsc --noEmit && tsc --noEmit -p src/demo/react/board-manager && tsc --noEmit -p src/demo/react/file-center && tsc --noEmit -p tsconfig.scripts.json",
     "test": "vitest run --project jsdom --project server",
-    "test:browser": "npm run elements && vitest run --project browser",
+    "test:browser": "npm run elements && npm run examples && vitest run --project browser",
     "test:watch": "vitest",
     "format": "dprint fmt",
     "format:check": "dprint check",
     "elements": "node scripts/elements.ts",
+    "examples": "node scripts/examples.ts",
     "loc": "node scripts/loc.ts",
     "loc:files": "node scripts/loc.ts --files"
   },
@@ -228,6 +234,7 @@
     "i18next": "^26.7.2",
     "i18next-mf2": "^2.1.1",
     "jsdom": "30.1.0",
+    "marked": "^18.4.1",
     "playwright": "1.63.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",

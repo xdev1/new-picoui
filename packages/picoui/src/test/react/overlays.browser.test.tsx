@@ -99,6 +99,23 @@ function NameForm({ save }: NameFormProps) {
   );
 }
 
+// A form that is valid for the browser and shows its own error some frames after its `confirm`.
+function LateErrorForm() {
+  const [error, setError] = useState('');
+
+  const confirm = (): DialogFormResult => {
+    setTimeout(() => setError('Too short.'), 50);
+
+    return { ok: false };
+  };
+
+  return (
+    <DialogForm confirm={confirm}>
+      <TextField className="late" label="Name" defaultValue="Al" error={error} />
+    </DialogForm>
+  );
+}
+
 // Whether an element is inside the `AppRoot`'s provider element.
 function inAppRoot(element: Element): boolean {
   for (let each: Element | null = element; each !== null; each = each.parentElement) {
@@ -229,6 +246,17 @@ describe('the dialogs and toasts of an AppRoot', () => {
 
     await dialogs.optIn('trash');
     expect(kept.has('trash')).toBe(false);
+  });
+
+  it('a DialogForm\'s invalid field gets the focus, also when React renders its error some frames later', async () => {
+    const { dialogs } = await mount();
+    const handle = dialogs.form({ title: 'New board', content: <LateErrorForm /> });
+
+    await openDialog();
+    await vi.waitFor(() => expect(form()!.noValidate).toBe(true));
+    await click('OK');
+    await vi.waitFor(() => expect(document.querySelector('.late')!.matches(':focus-within')).toBe(true));
+    expect(handle.pending).toBe(true);
   });
 
   it('a DialogForm confirms its dialog: invalid, a failed save, saved', async () => {

@@ -2,7 +2,11 @@ import { readFileSync } from 'node:fs';
 import { tanstackRouterGenerator } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
+import type { Plugin } from 'vite';
+import { defaultClientConditions } from 'vite';
 import { defineConfig } from 'vitest/config';
+
+import { writeExamples } from './scripts/examples.js';
 
 // `vite` serves the demo (index.html), `vite build` builds the library: the main entry (src/main/index.ts), the
 // React wrappers (src/main/react/index.ts, the subpath `@local/picoui/react`), the themes, and the registering entries
@@ -19,7 +23,29 @@ const routes = JSON.parse(readFileSync(`${ROUTED_APP}/tsr.config.json`, 'utf8'))
   generatedRouteTree: string;
 };
 
+// The demo's pages written in Markdown: their modules again (`npm run examples`) when one changes, so the running demo
+// shows it. A mistake in one is logged, not the end of the server.
+const examples: Plugin = {
+  name: 'examples',
+  configureServer(server) {
+    server.watcher.on('all', (_event, path) => {
+      if (!path.endsWith('.md')) {
+        return;
+      }
+
+      try {
+        writeExamples(import.meta.dirname);
+      } catch (error) {
+        server.config.logger.error(String(error), { timestamp: true });
+      }
+    });
+  },
+};
+
 const config = defineConfig({
+  // The package's own name (`@local/picoui/react`, in the demo's examples) is its source, not `dist/`: as for `tsc`
+  // (`customConditions`).
+  resolve: { conditions: ['source', ...defaultClientConditions] },
   plugins: [
     tanstackRouterGenerator({
       ...routes,
@@ -28,6 +54,7 @@ const config = defineConfig({
       generatedRouteTree: `${ROUTED_APP}/${routes.generatedRouteTree}`,
     }),
     react(),
+    examples,
   ],
   build: {
     // Only the latest Chrome, Edge, Firefox and Safari: modern CSS (e.g. `light-dark()`) stays as it is.
@@ -52,6 +79,7 @@ const config = defineConfig({
         'switch': 'src/main/ui/switch.ts',
         'checkbox-group': 'src/main/ui/checkbox-group.ts',
         'radio-group': 'src/main/ui/radio-group.ts',
+        'badge': 'src/main/ui/badge.ts',
         'button': 'src/main/ui/button.ts',
         'menu-button': 'src/main/ui/menu-button.ts',
         'context-menu': 'src/main/ui/context-menu.ts',

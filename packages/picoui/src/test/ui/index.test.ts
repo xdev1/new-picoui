@@ -16,6 +16,7 @@ const TAGS = [
   'ui-switch',
   'ui-checkbox-group',
   'ui-radio-group',
+  'ui-badge',
   'ui-button',
   'ui-menu-button',
   'ui-context-menu',

@@ -1,3 +1,4 @@
+import { badgeCss } from '../shared/badge-styles.js';
 import type { ThemedStyles } from '../shared/component.js';
 import { themedStyles } from '../shared/stylesheet.js';
 
@@ -19,6 +20,8 @@ const DOTS = svgUrl(
 
 // The badges of the navigation elements (the nav tree's rows, the top bar's entries): `badgeOf()` of `parts.tsx`.
 const BADGE_CSS = /* css */ `
+  ${badgeCss}
+
   /* A badge: at the end of its row or entry. */
   .badge {
     flex: none;
@@ -26,14 +29,9 @@ const BADGE_CSS = /* css */ `
     height: 1.125rem;
     margin-inline-start: auto;
     padding: 0 0.375rem;
-    border-radius: 999px;
-    background: var(--param-accent-color);
-    color: var(--param-accent-text-color);
     font-size: calc(var(--param-small-font-size) * 0.92);
-    font-weight: 600;
     line-height: 1.125rem;
     text-align: center;
-    white-space: nowrap;
   }
 
   .badge[data-tone='neutral'] {
@@ -42,20 +40,6 @@ const BADGE_CSS = /* css */ `
     background: none;
     color: var(--param-muted-text-color);
     font-weight: 500;
-  }
-
-  .badge[data-tone='danger'] {
-    background: var(--param-danger-color);
-  }
-
-  .badge[data-tone='warning'] {
-    background: light-dark(#b35c00, #ffb35c);
-    color: light-dark(#fff, #1a1a1a);
-  }
-
-  .badge[data-tone='success'] {
-    background: light-dark(#2b8a3e, #69db7c);
-    color: light-dark(#fff, #1a1a1a);
   }
 
   .badge[data-dot] {

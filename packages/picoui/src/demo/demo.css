@@ -309,42 +309,6 @@
   overscroll-behavior: none;
 }
 
-/* The tree view's frame: a side column's width. */
-.tree-view-demo__frame {
-  width: 18rem;
-  max-width: 100%;
-  padding: 0.5rem;
-  border: 1px solid var(--ui-color-divider, light-dark(#dee2e6, #424242));
-  border-radius: 6px;
-}
-
-/* The page header's frame: its width switchable, for the actions that wrap. */
-.page-header-demo__frame {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  max-width: 100%;
-  padding: 1rem;
-  border: 1px solid var(--ui-color-divider, light-dark(#dee2e6, #424242));
-  border-radius: 6px;
-}
-
-/* A badge of the app's own, in the header's slot. */
-.page-header-demo__badge {
-  padding: 0.0625rem 0.5rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ui-color-success, light-dark(#2f9e44, #51cf66)) 18%, transparent);
-  color: var(--ui-color-success, light-dark(#2b8a3e, #69db7c));
-  font-size: var(--ui-font-size-sm, 0.8125rem);
-  font-weight: 600;
-}
-
-/* The slots' wrappers of the React component: a row like the elements themselves. */
-.page-header-demo__frame span[slot='actions'] {
-  display: flex;
-  gap: 0.5rem;
-}
-
 /* The cockpit's frame: it gives the height (the cockpit fills it); its width switchable, for the drawer. */
 .cockpit-demo__frame {
   max-width: 100%;

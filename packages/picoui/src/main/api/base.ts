@@ -1,4 +1,5 @@
 export type {
+  BadgeTone,
   ButtonSize,
   ButtonType,
   ButtonVariant,
@@ -66,6 +67,12 @@ type RadioGroupAppearance = 'radios' | 'segmented';
  * a form (a page size, a view's setting): no frame, a background only under the pointer, as wide as its value.
  */
 type SelectFieldVariant = 'default' | 'subtle';
+
+/**
+ * The color of a badge, by what it says: `neutral` (the default) gray, `info` the accent, `danger` the danger color,
+ * `success` and `warning` the design language's status colors.
+ */
+type BadgeTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 
 /** What a button does in its form: submits it (the default, like a `<button>`), resets it, or nothing. */
 type ButtonType = 'submit' | 'reset' | 'button';

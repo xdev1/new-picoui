@@ -18,7 +18,9 @@ describe('FormSection', () => {
     expect(ref.current).toBe(section);
     expect(section.localName).toMatch(/^internal-form-section-\d+$/);
     expect(section.heading).toBe('Address');
-    expect(section.innerHTML).toBe('<span slot="actions"><button type="button">Copy</button></span><p>Fields</p>');
+    expect(section.innerHTML).toBe(
+      '<span slot="actions" style="display: contents;"><button type="button">Copy</button></span><p>Fields</p>',
+    );
 
     rerender(
       <FormSection>

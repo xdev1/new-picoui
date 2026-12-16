@@ -78,10 +78,34 @@ All in the root; they run the package's.
 - `npm run format`: Biome's organize imports, then dprint; `npm run format:check`: both checks.
 - `npm run elements`: the reference of the elements built on the component library, from what their classes declare:
   their Custom Elements Manifest and a Markdown page, into the package's `.generated/elements/`.
+- `npm run examples`: the demo's pages written in Markdown, into the package's `.generated/examples/` (`npm run dev`,
+  `typecheck` and `test:browser` run it first).
 - `npm run loc`: the lines of code, a table each for the library, its components, each of the demo's apps and the whole
   project; `npm run loc:files`: one row per file.
 
 ## TODO
+
+High priority, to finish first: the upgrade of the whole demo.
+
+- The goal: every component's page is one Markdown file, with small named examples of both stacks, one view at a time,
+  the source by a button (the package's `AGENTS.md`, "Pages written in Markdown"). One page at a time; with each, its
+  old demo files and their CSS go, and every example is tried in both stacks.
+- The pages:
+  - [x] Overlays: dialogs, toasts
+  - [ ] Overlays: menus
+  - [ ] Data: data table (first to discuss: how to show its long sources), date picker, file upload, upload manager
+  - [x] Data: tree view, badge
+  - [x] App frame: page header
+  - [ ] App frame: status view, login, nav tree, top bar, cockpit, app frame
+  - [ ] Fields: all field pages (`field-pages.ts`, `react/react-demo.tsx`; first to discuss: how they are split)
+  - The two apps (board manager, file center) stay as they are.
+- [ ] The API side of the pages (details to discuss): the fields of object types (`TreeViewNode`), functions (dialogs,
+  toasts), the React props' defaults, `::part(…)`, backticks as code, the undocumented props of `DataTable`, the pages
+  without a reference (see below).
+- [ ] The stack switch's open details (see "The demo's stack" below).
+- [ ] Small repairs: `</app-root>` in the old demos (should be `</ui-app-root>`; a page's move to Markdown fixes its
+  own); the unused `typedoc.json`, `custom-elements-manifest.config.mjs` and `customElements` in `package.json`.
+- [ ] At the end: delete `PLAN.md`, and what only the old demos used (`demo.css`, `REACT_DEMOS`, the React roots).
 
 Important, decided:
 
@@ -98,7 +122,7 @@ Open; nothing of it is decided.
 - The pages without a reference: the data table, the upload manager, the file upload, `<ui-app-root>` (each not yet
   on the component library).
 - The new React demos (status view, login, nav tree, top bar, cockpit): not yet checked in the browser.
-- The demo's stack (the top bar's switch, "Custom elements" or "React", for the whole demo): details to discuss.
+- The demo's stack (the top bar's switch, "Web Components" or "React", for the whole demo): details to discuss.
   - Comparing the two stacks: no longer side by side in the sidebar, only by the switch.
   - The switch among the global settings, far from the content: a newcomer may not find it.
   - Pages without React components with React chosen: a status view on both sides, or the switch hidden there.

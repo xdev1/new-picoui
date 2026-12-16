@@ -82,6 +82,7 @@ const pageHeaderCss = /* css */ `
  * The app registers it under a tag of its choice:
  * ```html
  * <app-page-header heading="Supervisory Board" subheading="Acme AG">
+ *   <app-badge slot="badges" tone="success">Active</app-badge>
  *   <app-button slot="actions">Edit</app-button>
  * </app-page-header>
  * ```
@@ -105,7 +106,7 @@ class PageHeaderElement extends component({
   },
   styles: themedStyles(pageHeaderCss),
   slots: {
-    badges: 'After the title (e.g. a status).',
+    badges: 'After the title (e.g. a status, as badges).',
     actions: 'At the end of the line (e.g. buttons); in a narrow header below the title.',
   },
   parts: {

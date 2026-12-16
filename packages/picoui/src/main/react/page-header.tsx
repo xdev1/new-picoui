@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
-import { createElement } from 'react';
 
 import { createRegistry } from '../components/shared/registry.js';
 import { constant } from '../components/shared/utils.js';
 import { PageHeaderElement } from '../index.js';
 import type { PageHeaderProps } from './api/index.js';
+import { rowSlot } from './row-slot.js';
 import { useUiElement } from './use-ui-element.js';
 
 export { PageHeader };
@@ -26,7 +26,7 @@ function PageHeader(props: PageHeaderProps): ReactNode {
   const render = useUiElement<PageHeaderElement>(tagOf, props, { properties: PROPERTY_DEFAULTS });
 
   return render(
-    badges === undefined ? null : createElement('span', { slot: 'badges', key: 'badges' }, badges),
-    actions === undefined ? null : createElement('span', { slot: 'actions', key: 'actions' }, actions),
+    rowSlot('badges', badges),
+    rowSlot('actions', actions),
   );
 }

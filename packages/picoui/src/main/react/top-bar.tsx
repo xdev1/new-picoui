@@ -13,6 +13,7 @@ import type {
 } from '../index.js';
 import { TopBarElement } from '../index.js';
 import type { TopBarProps } from './api/index.js';
+import { rowSlot } from './row-slot.js';
 import { useUiElement } from './use-ui-element.js';
 
 export { TopBar };
@@ -71,6 +72,6 @@ function TopBar(props: TopBarProps): ReactNode {
 
   return render(
     logo === undefined ? null : createElement('span', { slot: 'logo', key: 'logo' }, logo),
-    end === undefined ? null : createElement('span', { slot: 'end', key: 'end' }, end),
+    rowSlot('end', end),
   );
 }

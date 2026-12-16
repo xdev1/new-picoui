@@ -6,6 +6,8 @@ import type {
   AppFrameModule,
   AppFrameStep,
   AutocompleteFieldElement,
+  BadgeElement,
+  BadgeTone,
   ButtonElement,
   ButtonSize,
   ButtonType,
@@ -69,6 +71,7 @@ export type {
   AppFrameProps,
   AppRootProps,
   AutocompleteFieldProps,
+  BadgeProps,
   ButtonProps,
   CheckboxGroupProps,
   CheckboxProps,
@@ -222,6 +225,18 @@ type NumberFieldProps = {
   bind?: FieldBinding<number | null>;
 };
 
+/** The props of the badge; a prop without a note of its own sets the element's property of the same name. */
+type BadgeProps = {
+  ref?: Ref<BadgeElement>;
+  id?: string;
+  className?: string;
+  style?: CSSProperties;
+  lang?: string;
+  tone?: BadgeTone;
+  /** The content: a short text, icons. */
+  children?: ReactNode;
+};
+
 /** The props of the button; a prop without a note of its own sets the element's property of the same name. */
 type ButtonProps = {
   ref?: Ref<ButtonElement>;
@@ -360,7 +375,7 @@ type PageHeaderProps = {
   lang?: string;
   heading?: string;
   subheading?: string;
-  /** After the title, e.g. a status (in a `<span slot="badges">`). */
+  /** After the title, e.g. a status: `Badge`s (in a `<span slot="badges">`). */
   badges?: ReactNode;
   /** At the end of the line, e.g. `Button`s (in a `<span slot="actions">`). */
   actions?: ReactNode;

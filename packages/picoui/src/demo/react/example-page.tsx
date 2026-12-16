@@ -1,0 +1,135 @@
+import type { ComponentType } from 'react';
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+
+import { examplePages } from '../../../.generated/examples/pages.js';
+import { AppRoot } from '../../main/react/index.js';
+import './example-page.css';
+
+export { ExamplePage, hasExamples };
+
+// A page written in Markdown (`src/demo/**/*.md`, made into modules by `npm run examples`), as a light DOM custom
+// element: its text, and each example running, with its source below it, which a button shows. Each `##` part
+// is a view (`data-view`), which the demo's page shows one at a time; the title and the introduction stay above them.
+// Its attributes: `page` (the page's id, the
+// name of its file) and `stack` (`react`: the React examples, a root each inside an `AppRoot` without props; else the
+// custom elements'). Exported and not registered: the page registers it under a tag of its choice.
+class ExamplePage extends HTMLElement {
+  #unmounts: (() => void)[] = [];
+
+  connectedCallback(): void {
+    const react = this.getAttribute('stack') === 'react';
+
+    this.classList.add('example-page');
+    this.replaceChildren();
+
+    // Where the blocks go: the page itself, then the view begun last.
+    let target: HTMLElement = this;
+    // The views with an example that this stack does not have.
+    const otherStack = new Set<HTMLElement>();
+
+    for (const block of examplePages[this.getAttribute('page') ?? ''] ?? []) {
+      if (block.kind === 'view') {
+        const view = document.createElement('section');
+
+        view.dataset['view'] = block.id;
+        view.dataset['label'] = block.label;
+        // The first one, until the page chooses.
+        view.hidden = target !== this;
+        target = view;
+        this.append(view);
+      } else if (block.kind === 'text') {
+        target.insertAdjacentHTML('beforeend', block.html);
+      } else if (react && block.react !== undefined) {
+        const { example, preview } = exampleOf([block.react.code]);
+
+        target.append(example);
+        this.#unmounts.push(mount(preview, block.react.component, block.react.code.includes('<AppRoot')));
+      } else if (!react && block.vanilla !== undefined) {
+        const { html, script } = block.vanilla;
+        const { example, preview } = exampleOf(script === undefined ? [html] : [html, script.code]);
+
+        target.append(example);
+        preview.innerHTML = html;
+        script?.setup(preview);
+      } else {
+        otherStack.add(target);
+      }
+    }
+
+    // A view with examples of the other stack only is none of this one's.
+    for (const view of otherStack) {
+      if (view !== this && view.querySelector('.example-page__example') === null) {
+        view.remove();
+      }
+    }
+  }
+
+  disconnectedCallback(): void {
+    this.#unmounts.forEach((unmount) => unmount());
+    this.#unmounts = [];
+  }
+}
+
+// Whether a page is written in Markdown.
+function hasExamples(page: string): boolean {
+  return examplePages[page] !== undefined;
+}
+
+// An example's frame: the place it runs in, a bar with the button that shows and hides its source, and its sources
+// below (the markup and its script), hidden at first.
+function exampleOf(sources: readonly string[]): { example: HTMLElement; preview: HTMLElement } {
+  const example = document.createElement('div');
+  const preview = document.createElement('div');
+  const bar = document.createElement('div');
+  const button = document.createElement('ui-button');
+  const source = document.createElement('div');
+
+  const showSource = (shown: boolean): void => {
+    source.hidden = !shown;
+    button.textContent = shown ? 'Hide code' : 'Show code';
+  };
+
+  example.className = 'example-page__example';
+  preview.className = 'example-page__preview';
+  bar.className = 'example-page__bar';
+  button.type = 'button';
+  button.variant = 'subtle';
+  button.size = 'small';
+  button.addEventListener('click', () => showSource(source.hidden !== false));
+  source.className = 'example-page__source';
+  source.append(...sources.map(codeOf));
+  showSource(false);
+  bar.append(button);
+  example.append(preview, bar, source);
+
+  return { example, preview };
+}
+
+function codeOf(source: string): HTMLElement {
+  const pre = document.createElement('pre');
+  const code = document.createElement('code');
+
+  pre.className = 'example-page__code';
+  code.textContent = source;
+  pre.append(code);
+
+  return pre;
+}
+
+// `ownRoot`: the example has an `AppRoot` itself (which must be the outermost one for its dialogs' config).
+function mount(container: HTMLElement, Example: ComponentType, ownRoot: boolean): () => void {
+  const root = createRoot(container);
+
+  root.render(
+    <StrictMode>
+      {ownRoot ? <Example /> : (
+        <AppRoot>
+          <Example />
+        </AppRoot>
+      )}
+    </StrictMode>,
+  );
+
+  return () => root.unmount();
+}

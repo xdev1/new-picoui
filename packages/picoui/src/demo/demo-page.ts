@@ -20,7 +20,8 @@ export { createDemoPage };
 //   - Read from the side's content, again whenever it changes (a React side renders later).
 // - The hash's segments after the page's: `api` for that side, then the part; the first of each is left out
 //   (`#inputs`, `#inputs/textarea`, `#inputs/api`). The stack is the URL's query's.
-// - A change of the stack shows the same side of the other stack, at its first part.
+// - A change of the stack shows the same side of the other stack, at the same part; at its first one when it has no
+//   such part (the chosen one is kept: the change back shows it again).
 
 const SIDES = constant(['examples', 'api']);
 
@@ -246,9 +247,8 @@ function createDemoPage(config: DemoPageConfig): DemoPage {
     history.pushState(null, '', `${location.pathname}${location.search}${hashOf(chosen.side, chosen.part)}`);
   });
 
-  // Another stack: the same side, at its first part.
+  // Another stack: the same side and part; its first part when it has no such one.
   const unsubscribe = onStackChange(() => {
-    chosen = { side: chosen.side, part: '' };
     refresh();
     show(true);
   });

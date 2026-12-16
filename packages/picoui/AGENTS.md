@@ -61,7 +61,7 @@ This package's own rules:
 - `@local/picoui/all`: all of them under the design language's prefix: `<ui-text-field>`, `<ui-textarea-field>`,
   `<ui-email-field>`, `<ui-password-field>`, `<ui-number-field>`,
   `<ui-select-field>`, `<ui-combo-field>`, `<ui-option>`, `<ui-autocomplete-field>`, `<ui-date-field>`, `<ui-checkbox>`, `<ui-switch>`,
-  `<ui-checkbox-group>`, `<ui-radio-group>`, `<ui-button>`, `<ui-menu-button>`, `<ui-context-menu>`, `<ui-form-layout>`, `<ui-form-section>`, `<ui-tabs>`, `<ui-tab>`, `<ui-tab-panel>`,
+  `<ui-checkbox-group>`, `<ui-radio-group>`, `<ui-badge>`, `<ui-button>`, `<ui-menu-button>`, `<ui-context-menu>`, `<ui-form-layout>`, `<ui-form-section>`, `<ui-tabs>`, `<ui-tab>`, `<ui-tab-panel>`,
   `<ui-data-table>`, `<ui-upload-manager>`, `<ui-status-view>`, `<ui-login>`, `<ui-nav-tree>`, `<ui-top-bar>`, `<ui-cockpit>`, `<ui-app-frame>`, `<ui-page-header>`, `<ui-tree-view>`, `<ui-app-root>`.
 - `@local/picoui/<element>` (`text-field`, …, `tabs` (the three tab elements), `select-field` and `combo-field` (each with `<ui-option>`), `ui-app-root`): only that one, and the provider (it configures
   every field); each imports its element's module, not the main entry, so a page loads only what it uses.
@@ -118,7 +118,7 @@ This package's own rules:
   element in `<component>-element.ts`; its tests in the same folder under `src/test/components/` (a test of several
   components in `src/test/components/` itself: `check-fields.test.ts`, `choice-fields.test.ts`, `text-kinds.browser.test.ts`).
   - `text-field/`, `textarea-field/`, `email-field/`, `password-field/`, `select-field/`, `combo-field/`,
-    `autocomplete-field/`, `checkbox/`, `switch/`, `checkbox-group/`, `radio-group/`, `button/`, `menu-button/`,
+    `autocomplete-field/`, `checkbox/`, `switch/`, `checkbox-group/`, `radio-group/`, `badge/`, `button/`, `menu-button/`,
     `context-menu/`, `form-layout/`, `form-section/`, `ui-app-root/`: only the element.
   - `field-option/`: only the element (the select and the combo field's option as markup, see "The choice fields").
   - `number-field/`: also `styles.ts` (the text field's CSS and the step buttons), `locale-number.ts` (`parseNumber`,
@@ -147,6 +147,8 @@ This package's own rules:
   - `shared/`: the code of several components, never of one, and it never imports a component's folder; public or
     internal is decided by the entries' exports (`createMenu()` of `menu/` is public), not by the folder:
     - `utils.ts` (`constant`; `react/` and `themes/` use it too).
+    - `badge-styles.ts` (`badgeCss`, internal: a badge's pill and the colors of its tones; the badge's, the nav tree's
+      and the top bar's).
     - `registry.ts` (`createRegistry`: this package's elements under internal tags, `internal-<name>-<n>`; the React
       components' and the data table's).
     - `vdom/`: a virtual DOM, internal (`h`, `render` with keyed children, `Fragment`, `renderToString`; see "The data
@@ -486,6 +488,21 @@ This package's own rules:
 - `aria-disabled="true"`: only the look of a disabled button; it keeps the focus and its click (a dialog's Confirm
   of an invalid form: the click shows what is missing).
 
+## The badge (decided)
+
+- `BadgeElement` (`<ui-badge>`): a short text in a pill, e.g. a record's status. Its content is the default slot (a
+  text, icons).
+- `tone` (an attribute, reflected): `neutral` (the default: gray, the theme's active background), `info` (the accent),
+  `success`, `warning` (fixed, the design language's status colors), `danger` (the danger color). An invalid attribute
+  is the default, an invalid property throws a `RangeError`.
+- Only a display: no click, no remove button, no role. The text says what the tone means, not the color alone.
+- The pill and the tones are the nav tree's badges' too (`shared/badge-styles.ts`), whose `neutral` is muted text
+  without a pill. The choice fields' chips (removable values) are something else.
+- The part `badge`. The look from the package's theme, no keys of its own; no texts.
+- React: `Badge` (`tone`, `children`, `ref`); on the server nothing.
+- Tests: `src/test/components/badge/badge.test.ts`, `src/test/react/badge.test.tsx`. Demo: the page "Badge" in "Data"
+  (`src/demo/badge/badge.md`, see "Pages written in Markdown"), and in the page header's.
+
 ## The menu button (decided)
 
 - `MenuButtonElement`: the button's look (`variant`, `size`, `disabled`, its content in the slot) with a chevron at
@@ -679,7 +696,7 @@ This package's own rules:
   ContextMenu key, Shift+F10). No menus of its own, and no inline actions.
 - A badge (`NavTreeBadge`: `text`, `tone`, `label`) at the end of a row: `neutral` muted text, the other tones a
   pill (`info` the accent, `danger` the danger color; `warning` and `success` fixed, the design language's status
-  colors), without text a dot; a `label` is read in place of the visible badge.
+  colors; the same pill as the badge element's, `shared/badge-styles.ts`), without text a dot; a `label` is read in place of the visible badge.
 - Keys: Up and Down (Home, End) move between the items and toggles shown (not the menu buttons); at an end the key
   is left to the host. Right and Left as in a tree (the other way round right-to-left): on a closed toggle Right
   opens, Left goes to the parent's toggle; on an open one Right goes to its first item, Left closes; on an item Left
@@ -889,8 +906,8 @@ This package's own rules:
 ## The page header (decided)
 
 - `PageHeaderElement` (`<ui-page-header>`), after `@local/app-kit`'s `PageHeader`: the header of a page: its title
-  (`heading`, an `h2`, the part `heading`) with its badges after it (the slot `badges`, e.g. a status), its subtitle
-  below, muted (`subheading`, the part `subheading`), and its actions at the end of the line (the slot `actions`,
+  (`heading`, an `h2`, the part `heading`) with its badges after it (the slot `badges`, e.g. a status in a
+  `<ui-badge>`), its subtitle below, muted (`subheading`, the part `subheading`), and its actions at the end of the line (the slot `actions`,
   e.g. buttons). Each part only when given. A block (the part `header`).
 - `heading` and `subheading` are texts (attributes, reflected); what is more than a text is the app's, in the slots.
 - In a narrow header the actions wrap below the title (a flex row that wraps: no script, no query). Not selectable,
@@ -899,9 +916,12 @@ This package's own rules:
   not an element here.
 - React: `PageHeader` (`heading`, `subheading`, `badges` and `actions`: a `ReactNode` in a `<span slot>` each,
   `ref`); on the server nothing.
+  - A slot that is a row of the element (`badges`, `actions`; the form section's `actions`; `end` of the top bar, the
+    cockpit and the app frame) gets its content by `rowSlot` (`react/row-slot.ts`): the `<span slot>` has no box of its
+    own (`display: contents`), so the content's parts are the row's items, with its gap, like the element's own
+    children.
 - Tests: `src/test/components/page-header/page-header.test.ts`, `src/test/react/page-header.test.tsx`. Demo: the
-  page "Page header" (`src/demo/page-header/page-header-demo.ts`, `PageHeaderDemo`; its React side
-  `src/demo/react/page-header-react-demo.tsx`).
+  page "Page header" (`src/demo/page-header/page-header.md`, see "Pages written in Markdown").
 
 ## The tree view (decided)
 
@@ -924,8 +944,7 @@ This package's own rules:
 - React: `TreeView` (`nodes`, `label`, `selected` and `expanded` controlled only when given, `onSelect(id)`,
   `onToggle(expanded)`, `ref`); on the server nothing.
 - Tests: `src/test/components/tree-view/tree-view.test.ts`, `src/test/react/tree-view.test.tsx`. Demo: the page
-  "Tree view" in "Data" (`src/demo/tree-view/tree-view-demo.ts`, `TreeViewDemo`; its React side
-  `src/demo/react/tree-view-react-demo.tsx`; both share `data.ts`); the file center's side tree and Move dialog.
+  "Tree view" in "Data" (`src/demo/tree-view/tree-view.md`, see "Pages written in Markdown"; its `data.ts`); the file center's side tree and Move dialog.
 - Later, not in it: see "Later".
 
 ## The choice fields (decided)
@@ -1292,7 +1311,7 @@ itself. Or, headless, the client renders items of any type from the menu's state
   a prop too (the element's).
 
 - The components are plain exports (`TextField`, `TextareaField`, `EmailField`, `PasswordField`, `NumberField`, `SelectField`, `ComboField`, `AutocompleteField`,
-  `DateField`, `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`, `Button`, `MenuButton`, `ContextMenu`, `FormLayout`, `FormSection`, `Tabs`, `Tab`, `TabPanel`, `StatusView`, `Login`, `NavTree`, `TopBar`, `Cockpit`, `AppFrame`, `PageHeader`), no
+  `DateField`, `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`, `Badge`, `Button`, `MenuButton`, `ContextMenu`, `FormLayout`, `FormSection`, `Tabs`, `Tab`, `TabPanel`, `StatusView`, `Login`, `NavTree`, `TopBar`, `Cockpit`, `AppFrame`, `PageHeader`), no
   factories. `<AppRoot i18n theme>`
   renders an internal provider element (`internal-app-root-<n>`) with them as its properties (React sets them
   before the element is connected, so the fields get them at once); a change
@@ -1380,11 +1399,10 @@ itself. Or, headless, the client renders items of any type from the menu's state
   - The dialogs' config: the `AppRoot`'s prop `dialogs` (`DialogsControllerConfig` without `mountTarget`: `icons`,
     `nativeValidation`, `disableInvalidConfirm`, `optOutStore`), the outermost one's; read live, so a new value
     counts for the next dialog. The toasts' is `toasts.configure()`.
-  - Tests: `src/test/react/overlays.browser.test.tsx`. Demo: the React sides of the pages "Dialogs", "Toasts" and
-    "Menus" (`src/demo/react/dialogs-react-demo.tsx`, `toasts-react-demo.tsx`, `menus-react-demo.tsx`; each a
-    React root in an `AppRoot`, `react-root-element.tsx`), with the Vanilla sides' examples. The menus' sheets, a
-    theme of a menu's own and own rendering have no React component, so only the Vanilla side shows them. The
-    dialogs' React side has one example more: "A form that confirms itself" (`DialogForm`).
+  - Tests: `src/test/react/overlays.browser.test.tsx`. Demo: the page "Dialogs" (its view "Form component": `DialogForm`),
+    the page "Toasts", and the React side of the page "Menus" (`src/demo/react/menus-react-demo.tsx`; a React root in
+    an `AppRoot`, `react-root-element.tsx`), with the Vanilla side's examples. The menus' sheets, a theme of a menu's own and own rendering have no React component, so only the
+    Vanilla side shows them.
 - `MenuButton`: `variant`, `size`, `placement`, `disabled`, `items` (a new array is a change; none: no items),
   `children` its content; `ref` the element. The React entry exports the menu's types too.
 - `Button`: `type`, `variant`, `size`, `disabled` as properties, `children` its content, `onClick` React's own (the
@@ -1427,6 +1445,11 @@ itself. Or, headless, the client renders items of any type from the menu's state
     one, from its JSDoc tags.
   - The script has no relative import and runs only as the command (`import.meta.main`), so its test imports its
     functions: `src/test/scripts/elements.test.ts` (`elementsManifest`, `elementsMarkdown`, `elementTypes`).
+- `npm run examples` (`scripts/examples.ts`): the demo's pages written in Markdown, made into modules
+  (`.generated/examples/`), see "Pages written in Markdown". Run before `npm run dev`, `typecheck` (so `build`) and
+  `test:browser`. `marked` (a dev dependency) renders the Markdown there, in Node, never in the browser.
+- `vite.config.ts` resolves with the condition `source` (like `tsconfig.json`): the package's own name
+  (`@local/picoui/react`, in the examples) is its source, not `dist/`, so no element exists twice.
 - `.npmrc`, `.editorconfig`, dprint (`dprint.json`) as in the other packages. License: MIT.
 
 ## Demo
@@ -1444,18 +1467,15 @@ itself. Or, headless, the client renders items of any type from the menu's state
       table"), "Date picker" (`date-picker/`, `<ui-date-picker-demo>`, see its spec), "File upload" (`file-upload/`,
       `<ui-file-upload-demo>`, see its spec), "Upload manager" (`upload-manager/upload-manager-demo.ts`,
       `UploadManagerDemo`, `<ui-upload-manager-demo>`, see "The upload manager"), "Tree view"
-      (`tree-view/tree-view-demo.ts`, `TreeViewDemo`, `<ui-tree-view-demo>`, see "The tree view").
+      (`tree-view/tree-view.md`, see "Pages written in Markdown"), "Badge" (`badge/badge.md`, the same).
     - "App frame": "Status view" (`status-view/status-view-demo.ts`, `StatusViewDemo`, `<ui-status-view-demo>`),
       "Login" (`login/login-demo.ts`, `LoginDemo`, `<ui-login-demo>`), "Nav tree" (`nav-tree/nav-tree-demo.ts`,
       `NavTreeDemo`, `<ui-nav-tree-demo>`), "Top bar" (`top-bar/top-bar-demo.ts`, `TopBarDemo`,
       `<ui-top-bar-demo>`), "Cockpit" (`cockpit/cockpit-demo.ts`, `CockpitDemo`, `<ui-cockpit-demo>`: a cockpit of
       its own in a frame), "App frame" (`app-frame/app-frame-demo.ts`, `AppFrameDemo`, `<ui-app-frame-demo>`), "Page header"
-      (`page-header/page-header-demo.ts`, `PageHeaderDemo`, `<ui-page-header-demo>`); see their sections.
-    - "Overlays": "Dialogs" (`dialogs/dialogs-demo.ts`, `DialogsDemo`, `<ui-dialogs-demo>`: messages, questions, a
-      prompt, forms with this package's fields, a save that may fail, "Create another", a drawer, progress, a scope,
-      a scope that works before its first dialog),
-      "Toasts" (`toasts/toasts-demo.ts`, `ToastsDemo`, `<ui-toasts-demo>`: the types, a title, an action, a loading
-      toast, a promise; the config as a settings form), "Menus" (`menu/menu-demo.ts`, `MenuDemo`, `<ui-menu-demo>`:
+      (`page-header/page-header.md`, see "Pages written in Markdown"); see their sections.
+    - "Overlays": "Dialogs" (`dialogs/dialogs.md`, see "Pages written in Markdown"),
+      "Toasts" (`toasts/toasts.md`, the same), "Menus" (`menu/menu-demo.ts`, `MenuDemo`, `<ui-menu-demo>`:
       menu buttons, submenus, sheets, a theme of its own, a context menu, and "Own rendering", the headless
       `createMenu()`).
     - "Apps": "Board manager" (`react/board-manager/`, `BoardManagerDemo`, `<ui-board-manager-demo>`) and "File
@@ -1472,12 +1492,12 @@ itself. Or, headless, the client renders items of any type from the menu's state
     - Its navigation at its start edge: a sidebar as high as the page (this package's nav tree, the page's title in
       its slot `top`); beside it the page's two sides, "Examples" and "API" (the reference), of which one shows and
       scrolls, each of the demo's stack. In a narrow window the navigation above them.
-    - The stack (`stack.ts`: `currentStack()`, `chooseStack()`, `onStackChange()`): "Custom elements" (the elements
+    - The stack (`stack.ts`: `currentStack()`, `chooseStack()`, `onStackChange()`): "Web Components" (the elements
       of `@local/picoui/all`) or "React" (the React components), for every page at once: the examples and the
       reference of that stack. Chosen in the cockpit's top bar (its slot `end`: this package's radio group, segmented;
       shown with a component's page, not on the start page or an app's page); in the URL's query (`?stack=react`, none
       for the custom elements: a link opens with it; replaced, no entry of the history). Another stack shows the same
-      side, at its first part.
+      side at the same part, at its first one when it has no such part.
     - Each side has its icon, on its folder or its item (`CONTENT_ICONS`): the examples' by the stack, angle brackets
       or React's logo (Remix Icon's `reactjs-fill`, Apache License 2.0); the reference an open book.
     - The API side (`api/api-reference.ts`, `ApiReference`, `<ui-api-reference page="…">`): generated from what the
@@ -1508,8 +1528,7 @@ itself. Or, headless, the client renders items of any type from the menu's state
       sections (its headings, `.ui-demo__heading` and `.ui-heading`, which a choice scrolls to; fewer than two: no
       parts). The active item is the chosen one: it does not follow the scrolling.
     - A component's page: its demo's element as the custom elements' examples; as React's the element of its React demo
-      (`REACT_DEMOS`: the data table's, the file upload's, the dialogs', the toasts', the menus', the status view's, the login's, the nav tree's, the top bar's, the cockpit's, the app frame's, the page
-      header's, the tree view's), else a status view ("No React component yet").
+      (`REACT_DEMOS`: the data table's, the file upload's, the menus', the status view's, the login's, the nav tree's, the top bar's, the cockpit's, the app frame's), else a status view ("No React component yet").
   - The pages made are the cockpit's open items (`open`): a task each in its taskbar. Its `close` removes the page
     (a field page's React root unmounted), so what was typed on it is gone; closing the shown one shows the one
     used before it, after the last one the start page.
@@ -1557,6 +1576,41 @@ itself. Or, headless, the client renders items of any type from the menu's state
   username's error). `i18n.ts`: the demo's
   adapter, the page's `<html lang>` with German texts written out.
 - `npm run dev` inside the package, or in the repository's root.
+
+### Pages written in Markdown
+
+A component's examples as one file, `src/demo/<component>/<component>.md` (its name is the page's id): the text, and
+small named examples of both stacks beside each other. So far the page header's, the tree view's, the badge's,
+the dialogs' and the toasts'.
+
+- `# …` is the page's title, the introduction below it. Each `## …` starts a view: an item of the page's navigation,
+  one shown at a time, the title and the introduction above each. Two views of one name are an error.
+- An example: a code block ` ```html example `, and right after it ` ```tsx example ` (without `example` a
+  block is only shown). The page runs the one of the demo's stack and shows its source
+  below it by a button ("Show code"), closed at first, per example; a long one scrolls (at most `30rem` high). One
+  without the other ends the command with an error.
+  - The `tsx` block: its imports (`@local/picoui/react`), then one JSX expression (the script makes it a component;
+    the semicolon dprint puts after it is not shown), or a `function Example()`.
+  - An element that takes data or has events: a ` ```ts example ` block between the two, the markup's script. It runs
+    with `document` as the place of its own markup (`querySelector`, `querySelectorAll`), so the source is an app's
+    and still finds its own elements on a page of several examples. It imports the elements it uses
+    (`@local/picoui/tree-view`), which also gives their types.
+  - What only one stack has is marked `only` (` ```tsx example only `): the other stack has no such view.
+  - DOM nodes for a property (a dialog's content): a `<template>` in the markup, cloned by the script.
+  - A React example with an `AppRoot` of its own (for its `dialogs`) gets none around it.
+  - A relative import (`./data.js`) is one beside the `.md` file. Data goes there when it is long or in several
+    examples; the first example has its data inline, so the source shows its shape.
+  - What an example needs of the app's own look is a class named in its source (`app-…`), styled in
+    `example-page.css`: nothing styled that the source does not show.
+- The texts are shared by the stacks: they name what both have (`badges`), not a slot or a prop.
+- `scripts/examples.ts` writes `pages.ts` (`examplePages`: the texts as HTML, the sources), a `.tsx` file per React
+  example and a `.setup.ts` file per script, so `tsc` checks each. Their types: `src/demo/example-block.ts`. While `npm run dev` runs, a plugin of `vite.config.ts` does it again for a changed
+  `.md` file.
+- `src/demo/react/example-page.tsx` (`ExamplePage`, `<ui-example-page page="…" stack="…">`): the page; a React root per
+  example, inside an `AppRoot` without props. `hasExamples(page)`: whether a page is written in Markdown
+  (`ui-demo.ts` then shows it for both stacks).
+- Tests: `src/test/scripts/examples.test.ts`, `src/test/demo/example-page.browser.test.ts` (every example of every
+  page runs in both stacks).
 
 ### The board manager
 
@@ -1685,8 +1739,8 @@ as it is), without its layer for any stack: the dialogs are this package's, in i
 - Its code keeps the long comments of where it comes from: they explain the timing of the animations, the focus and
   the form flow.
 - Tests: `src/test/components/dialogs/` in the browser (`*.browser.test.ts`: a modal `<dialog>`, the animations, the
-  form's validity), `form-data.test.ts` in jsdom. Demo: the page "Dialogs" (`src/demo/dialogs/dialogs-demo.ts`,
-  `DialogsDemo`).
+  form's validity), `form-data.test.ts` in jsdom. Demo: the page "Dialogs" (`src/demo/dialogs/dialogs.md`,
+  see "Pages written in Markdown"; its made-up server `server.ts`).
 
 ## The toasts (decided)
 
@@ -1726,8 +1780,8 @@ for any stack: the toasts are this package's, in its theme, texts and elements.
   `styles.ts` (the stack's), `renderer.ts` (the views into the stack), `spec.ts` (a toast's view, internal),
   `toast-theme.ts`, `placement.ts`, `view.ts`, `icons.ts`, `icon-shapes.ts`, `texts.ts`, `css.ts`. The API types:
   `src/main/api/toasts/toast.ts`.
-- Tests: `src/test/components/toasts/toasts.browser.test.ts` (the Web Animations API and real focus). Demo: the tab
-  "Toasts" (`src/demo/toasts/toasts-demo.ts`, `ToastsDemo`).
+- Tests: `src/test/components/toasts/toasts.browser.test.ts` (the Web Animations API and real focus). Demo: the page
+  "Toasts" (`src/demo/toasts/toasts.md`, see "Pages written in Markdown").
 
 ## The upload manager (decided)
 

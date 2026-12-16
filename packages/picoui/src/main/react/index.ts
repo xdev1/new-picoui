@@ -24,6 +24,7 @@ import {
 import { FormDialogData } from '../components/dialogs/form-data.js';
 import { AppFrame } from './app-frame.js';
 import { AppRoot } from './app-root.js';
+import { Badge } from './badge.js';
 import { Button } from './button.js';
 import { Checkbox, CheckboxGroup, RadioGroup, Switch } from './check-fields.js';
 import { AutocompleteField, ComboField, SelectField } from './choice-fields.js';
@@ -104,12 +105,14 @@ export type {
   ToastType,
 } from '../api/toasts/toast.js';
 export type * from '../api/top-bar.js';
+export type * from '../api/tree-view.js';
 export type * from './api/index.js';
 export {
   AppFrame,
   AppRoot,
   AutocompleteField,
   autocompleteFilter,
+  Badge,
   Button,
   booleanFilter,
   Checkbox,
