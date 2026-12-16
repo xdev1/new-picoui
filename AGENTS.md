@@ -55,6 +55,8 @@ The rules of this repository on top of them:
 - Pinned test tools (`packages/picoui/package.json`):
   - `jsdom` `30.1.0`: a later one does not focus an element with a `popover` attribute (it has no Popover API to
     show it), so the menus' tests fail.
+  - `typescript` `7.1.1-rc`: the first version with the compiler's API (`typescript/sync`), which the elements'
+    reference reads the props' types with; the release candidate until 7.1 is released.
   - `playwright` `1.63.0`: the version whose Chromium is installed; a newer one needs `npx playwright install`.
 
 ## Layout
@@ -74,18 +76,41 @@ All in the root; they run the package's.
 - `npm run build`: typecheck and build the library into `packages/picoui/dist/`.
 - `npm run typecheck`, `npm test` (jsdom and plain Node), `npm run test:browser` (Chromium, by Playwright).
 - `npm run format`: Biome's organize imports, then dprint; `npm run format:check`: both checks.
+- `npm run elements`: the reference of the elements built on the component library, from what their classes declare:
+  their Custom Elements Manifest and a Markdown page, into the package's `.generated/elements/`.
 - `npm run loc`: the lines of code, a table each for the library, its components, each of the demo's apps and the whole
   project; `npm run loc:files`: one row per file.
 
 ## TODO
 
+Important, decided:
+
+- The constants' names (`common/typescript.md`, "Constants"): new files follow the rule; the existing code does not
+  yet. To rename, in one mechanical step: every object and array constant at the top level of a module, every source
+  text there (CSS, SVG, markup: `SCREEN_CSS`, `CLEAR_ICON`) and every static field, from CONSTANT_CASE to camelCase
+  (`OBSERVED_ATTRIBUTES`, `DEFAULT_THEME`, the texts' `EN`), also in
+  the examples of the instruction files (`frontend/i18n.md`) and in the `AGENTS.md` files that name them.
+
 Open; nothing of it is decided.
 
+- The demo's two stacks: each page's demo is written twice (markup and React); a change of one side must be made on
+  the other. A way to share more of them.
+- The pages without a reference: the data table, the upload manager, the file upload, `<ui-app-root>` (each not yet
+  on the component library).
+- The new React demos (status view, login, nav tree, top bar, cockpit): not yet checked in the browser.
+- The demo's stack (the top bar's switch, "Custom elements" or "React", for the whole demo): details to discuss.
+  - Comparing the two stacks: no longer side by side in the sidebar, only by the switch.
+  - The switch among the global settings, far from the content: a newcomer may not find it.
+  - Pages without React components with React chosen: a status view on both sides, or the switch hidden there.
+  - The hash links with `react` (`#inputs/react/textarea`) stop working.
+  - A global state that the pages, the reference and the top bar follow.
+- To ask the user (likely yes): an exception to the rule against custom properties (`frontend/css.md`) for
+  `--datepicker-*`, set by the date field's themed CSS on its popover and read by a fixed theme of the date picker:
+  no translation of the package's theme into the picker's at run time, and no `host.theme` in the date field.
 - The package's `AGENTS.md` files still name the packages the elements were forked from (`@local/cockpit`,
   `@local/dialogs`, `@local/toasts`, `@local/upload-manager`, `@local/data-table`, `@local/archive`, `@local/vdom`)
   and, in a few places, a root page with other demos: to be reworded for this repository.
 - The package's `description`.
 - The documentation site: the package's pages are in `packages/picoui/docs/`, the site that builds them is not here.
 - The upload manager: to move out of the package (an application feature, see "Later" in the package's `AGENTS.md`).
-- The React components of the status view, the login, the nav tree, the top bar and the cockpit.
 - The pinned `jsdom`: a test setup that works with the current one.

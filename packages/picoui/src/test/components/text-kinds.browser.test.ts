@@ -42,22 +42,23 @@ describe('the textarea, the password field and the switch in a form', () => {
       '<browser-textarea-field rows="2" max-rows="4" style="width: 300px"></browser-textarea-field>';
 
     const field = document.querySelector<TextareaFieldElement>('browser-textarea-field')!;
-    const textarea = field.shadowRoot!.querySelector('textarea')!;
-    const two = textarea.offsetHeight;
+    // Through the shadow root each time: reading it runs a pending render.
+    const textarea = () => field.shadowRoot!.querySelector('textarea')!;
+    const two = textarea().offsetHeight;
 
     field.value = 'one\ntwo\nthree';
-    const three = textarea.offsetHeight;
+    const three = textarea().offsetHeight;
 
     field.value = 'one\ntwo\nthree\nfour\nfive\nsix';
-    const most = textarea.offsetHeight;
+    const most = textarea().offsetHeight;
 
     expect(three).toBeGreaterThan(two);
     expect(most).toBeGreaterThan(three);
-    expect(textarea.hasAttribute('data-scrolls')).toBe(true);
+    expect(textarea().hasAttribute('data-scrolls')).toBe(true);
 
     field.value = '';
-    expect(textarea.offsetHeight).toBe(two);
-    expect(textarea.hasAttribute('data-scrolls')).toBe(false);
+    expect(textarea().offsetHeight).toBe(two);
+    expect(textarea().hasAttribute('data-scrolls')).toBe(false);
   });
 
   it('stops a submit with an email field that holds no address (typeMismatch)', () => {

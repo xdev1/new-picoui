@@ -1,9 +1,9 @@
-import type { UiTheme } from '../../api/theme.js';
 import { BADGE_CSS, svgUrl } from '../nav-tree/styles.js';
+import type { ThemedStyles } from '../shared/component.js';
 import { DEFAULT_LOGO_CSS } from '../shared/logo.js';
-import { themedStyleSheet } from '../shared/stylesheet.js';
+import { themedStyles } from '../shared/stylesheet.js';
 
-export { topBarStyleSheet };
+export { topBarStyles };
 
 // Tabler's `chevron-right` (MIT).
 const CHEVRON = svgUrl(`<path d='m9 6 6 6-6 6'/>`, '2.25');
@@ -519,6 +519,4 @@ ${BADGE_CSS}
   }
 `;
 
-function topBarStyleSheet(theme: UiTheme): CSSStyleSheet {
-  return themedStyleSheet(TOP_BAR_CSS, theme);
-}
+const topBarStyles: ThemedStyles = themedStyles(TOP_BAR_CSS);

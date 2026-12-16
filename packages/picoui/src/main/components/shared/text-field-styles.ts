@@ -1,8 +1,8 @@
-import type { UiTheme } from '../../api/theme.js';
+import type { ThemedStyles } from './component.js';
 import { FIELD_PARTS_CSS } from './field-parts.js';
-import { themedStyleSheet } from './stylesheet.js';
+import { themedStyles } from './stylesheet.js';
 
-export { TEXT_FIELD_CSS, textFieldStyleSheet };
+export { TEXT_FIELD_CSS, textFieldStyles };
 
 // The input's look, the design language's `.ui-input` (the label, the description and the message:
 // `FIELD_PARTS_CSS`), read from its `--ui-*` tokens, each with its default as the fallback (`withUiFallbacks`).
@@ -190,7 +190,5 @@ const TEXT_FIELD_CSS = /* css */ `
   }
 `;
 
-// One stylesheet per theme, shared by its fields.
-function textFieldStyleSheet(theme: UiTheme): CSSStyleSheet {
-  return themedStyleSheet(FIELD_PARTS_CSS + TEXT_FIELD_CSS, theme);
-}
+// The fields of text's stylesheet: the field parts' and their own.
+const textFieldStyles: ThemedStyles = themedStyles(FIELD_PARTS_CSS + TEXT_FIELD_CSS);

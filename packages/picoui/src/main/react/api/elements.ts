@@ -12,6 +12,8 @@ import type {
   ButtonVariant,
   CheckboxElement,
   CheckboxGroupElement,
+  CockpitElement,
+  CockpitNav,
   ComboFieldElement,
   ContextMenuElement,
   DateFieldElement,
@@ -24,9 +26,17 @@ import type {
   FormLayoutLabels,
   FormSectionElement,
   I18nAdapter,
+  LoginElement,
+  LoginProvider,
   MenuButtonElement,
   MenuEntry,
   MenuPlacement,
+  NavTreeDensity,
+  NavTreeElement,
+  NavTreeFolder,
+  NavTreeGroup,
+  NavTreeGroupDisplay,
+  NavTreeItem,
   NumberFieldElement,
   OptionsOrientation,
   PageHeaderElement,
@@ -35,6 +45,9 @@ import type {
   RadioGroupElement,
   SelectFieldElement,
   SelectFieldVariant,
+  StatusViewElement,
+  StatusViewKind,
+  StatusViewLayout,
   SwitchElement,
   TabElement,
   TabPanelElement,
@@ -43,6 +56,9 @@ import type {
   TabsOrientation,
   TextareaFieldElement,
   TextFieldElement,
+  TopBarAction,
+  TopBarElement,
+  TopBarUser,
   TreeViewElement,
   TreeViewNode,
   UiTheme,
@@ -57,6 +73,7 @@ export type {
   CheckboxGroupProps,
   CheckboxProps,
   ChoiceFieldProps,
+  CockpitProps,
   ComboFieldProps,
   ContextMenuProps,
   DateFieldProps,
@@ -64,18 +81,22 @@ export type {
   FieldBinding,
   FormLayoutProps,
   FormSectionProps,
+  LoginProps,
   MenuButtonProps,
+  NavTreeProps,
   NumberFieldProps,
   PageHeaderProps,
   PasswordFieldProps,
   RadioGroupProps,
   SelectFieldProps,
+  StatusViewProps,
   SwitchProps,
   TabPanelProps,
   TabProps,
   TabsProps,
   TextareaFieldProps,
   TextFieldProps,
+  TopBarProps,
   TreeViewProps,
 };
 
@@ -125,7 +146,7 @@ type FieldBinding<V> = {
   maxLength?: number;
 };
 
-/** The props of the text field; each sets the element's property of the same name. */
+/** The props of the text field; a prop without a note of its own sets the element's property of the same name. */
 type TextFieldProps<E extends HTMLElement = TextFieldElement> = {
   ref?: Ref<E>;
   id?: string;
@@ -151,11 +172,9 @@ type TextFieldProps<E extends HTMLElement = TextFieldElement> = {
   onChange?: (value: string) => void;
   /** The field lost the focus. */
   onBlur?: () => void;
-  /** The form's message, shown at once (the element's `error`); `''` or none: no error. */
   error?: string;
-  /** The binding to a field of the app's form. */
+  /** The binding to a field of the app's form: its value, its change, its blur, its error and its limits. */
   bind?: FieldBinding<string>;
-  /** A clear button while it has a value (the text field only). */
   clearable?: boolean;
   /** Before the text, inside the input's frame (the slot `start`; the text field only). */
   start?: ReactNode;
@@ -169,13 +188,11 @@ type PasswordFieldProps = Omit<TextFieldProps<PasswordFieldElement>, 'clearable'
 
 /** The props of the textarea field: the text field's (without its own), and its lines. */
 type TextareaFieldProps = Omit<TextFieldProps<TextareaFieldElement>, 'clearable' | 'start'> & {
-  /** The least number of lines: `2` by default. */
   rows?: number;
-  /** The most lines before it scrolls: none by default. */
   maxRows?: number;
 };
 
-/** The props of the number field; each sets the element's property of the same name. */
+/** The props of the number field; a prop without a note of its own sets the element's property of the same name. */
 type NumberFieldProps = {
   ref?: Ref<NumberFieldElement>;
   id?: string;
@@ -195,26 +212,23 @@ type NumberFieldProps = {
   readOnly?: boolean;
   min?: number;
   max?: number;
-  /** The step of the step buttons (shown only with one), ArrowUp and ArrowDown; without one, the arrows step by 1. */
   step?: number;
   /** Every change of the value by the user (`null` while the text is empty or no number). */
   onChange?: (value: number | null) => void;
   /** The field lost the focus. */
   onBlur?: () => void;
-  /** The form's message, shown at once (the element's `error`); `''` or none: no error. */
   error?: string;
   /** The binding to a field of the app's form. */
   bind?: FieldBinding<number | null>;
 };
 
-/** The props of the button; each sets the element's property of the same name. */
+/** The props of the button; a prop without a note of its own sets the element's property of the same name. */
 type ButtonProps = {
   ref?: Ref<ButtonElement>;
   id?: string;
   className?: string;
   style?: CSSProperties;
   lang?: string;
-  /** `submit` by default, like a `<button>`. */
   type?: ButtonType;
   variant?: ButtonVariant;
   size?: ButtonSize;
@@ -225,20 +239,18 @@ type ButtonProps = {
   onClick?: (event: MouseEvent<ButtonElement>) => void;
 };
 
-/** The props of `TreeView`; each sets the element's property of the same name. */
+/** The props of `TreeView`; a prop without a note of its own sets the element's property of the same name. */
 type TreeViewProps = {
   ref?: Ref<TreeViewElement>;
   id?: string;
   className?: string;
   style?: CSSProperties;
   lang?: string;
-  /** The tree's nodes. */
   nodes: readonly TreeViewNode[];
   /** The selected node's id; left out, the element keeps the user's choice. */
   selected?: string;
   /** The ids of the expanded nodes; left out, the element keeps what the user expanded. */
   expanded?: readonly string[];
-  /** The tree's name for a screen reader, e.g. `'Folders'`. */
   label?: string;
   /** The user chose a node. */
   onSelect?: (id: string) => void;
@@ -246,7 +258,7 @@ type TreeViewProps = {
   onToggle?: (expanded: readonly string[]) => void;
 };
 
-/** The props of `Tabs`; each sets the element's property of the same name. */
+/** The props of `Tabs`; a prop without a note of its own sets the element's property of the same name. */
 type TabsProps = {
   ref?: Ref<TabsElement>;
   id?: string;
@@ -255,11 +267,8 @@ type TabsProps = {
   lang?: string;
   /** The selected tab's value; left out, the element keeps the user's choice (at first the first enabled tab). */
   value?: string;
-  /** `horizontal` by default: a row of tabs above the panel. */
   orientation?: TabsOrientation;
-  /** The side the tabs hug; left out, `start` for a row, `end` for a column. */
   tabAlign?: TabsAlign;
-  /** The tablist's name for a screen reader, e.g. `'Settings'`. */
   label?: string;
   /** The `Tab`s and the `TabPanel`s. */
   children?: ReactNode;
@@ -300,10 +309,6 @@ type FormLayoutProps = {
   className?: string;
   style?: CSSProperties;
   lang?: string;
-  /**
-   * Where the fields' labels go: `above` (the default); `aside` beside them, in a column as wide as the longest,
-   * aligned to its end; `aside-start` aligned to its start. Above them where the layout is narrow.
-   */
   labels?: FormLayoutLabels;
   /** The fields (only direct children are laid out), and anything else, which spans both columns. */
   children?: ReactNode;
@@ -324,23 +329,15 @@ type AppFrameProps = {
   lang?: string;
   /** The app's icon, on a tile before the title (in a `<span slot="icon">`). */
   icon?: ReactNode;
-  /** The app's title. */
   heading?: string;
-  /** The app's modules: tabs of the header; a folder is a tab with a menu. */
   modules?: readonly AppFrameModule[];
-  /** The id of the current module. */
   active?: string;
-  /** Where "Home", the breadcrumb's first entry, leads; `/` by default. */
   homeHref?: string;
   /** The breadcrumb after "Home"; the last one is the current page. */
   crumbs?: readonly AppFrameCrumb[];
-  /** The other apps the title switches to, with this one. */
   switcher?: readonly AppFrameLink[];
-  /** The id of the switcher's entry of this app. */
   activeSwitcherItem?: string;
-  /** Back in the history is possible; `null` or left out: not. */
   back?: AppFrameStep | null;
-  /** Forward in the history is possible; `null` or left out: not. */
   forward?: AppFrameStep | null;
   /** At the end of the header's line, e.g. a user menu (in a `<span slot="end">`). */
   end?: ReactNode;
@@ -361,9 +358,7 @@ type PageHeaderProps = {
   className?: string;
   style?: CSSProperties;
   lang?: string;
-  /** The page's title. */
   heading?: string;
-  /** Below the title, muted. */
   subheading?: string;
   /** After the title, e.g. a status (in a `<span slot="badges">`). */
   badges?: ReactNode;
@@ -378,7 +373,6 @@ type FormSectionProps = {
   className?: string;
   style?: CSSProperties;
   lang?: string;
-  /** The section's heading, also its name for assistive tech. */
   heading?: string;
   /** The section's actions at the end of its header (e.g. a `Button`), in a `<span slot="actions">`. */
   actions?: ReactNode;
@@ -389,15 +383,13 @@ type FormSectionProps = {
 /** The props of the context menu of its children. */
 type ContextMenuProps = {
   ref?: Ref<ContextMenuElement>;
-  /** The menu's entries; none: the browser's own menu shows. A new array is a change. */
   items?: readonly MenuEntry[];
-  /** A disabled context menu does not open (the browser's own shows). */
   disabled?: boolean;
   /** The area whose context menu it is. */
   children?: ReactNode;
 };
 
-/** The props of the menu button; each sets the element's property of the same name. */
+/** The props of the menu button; a prop without a note of its own sets the element's property of the same name. */
 type MenuButtonProps = {
   ref?: Ref<MenuButtonElement>;
   id?: string;
@@ -407,19 +399,14 @@ type MenuButtonProps = {
   variant?: ButtonVariant;
   size?: ButtonSize;
   disabled?: boolean;
-  /** Where the menu opens: `bottom-start` by default. */
   placement?: MenuPlacement;
-  /**
-   * The menu's entries (actions with their `onSelect`, checkbox and radio items, sections, submenus). A
-   * new array is a change: keep it the same while nothing changes, or let it change (the menu takes it at once).
-   */
   items?: readonly MenuEntry[];
   /** The button's content: text, icons (the chevron is its own). */
   children?: ReactNode;
 };
 
 /**
- * The props the select, combo and autocomplete fields share; each sets the element's property of the same name. With
+ * The props the select, combo and autocomplete fields share; a prop without a note of its own sets the element's property of the same name. With
  * a binding, `multiple` must match its value: set for an array, not for a string.
  */
 type ChoiceFieldProps<E extends HTMLElement> = ChoiceFieldCommonProps<E> & ChoiceFieldBinding;
@@ -454,7 +441,6 @@ type ChoiceFieldCommonProps<E extends HTMLElement> = {
   placeholder?: string;
   required?: boolean;
   disabled?: boolean;
-  /** With `multiple`: how many values show as chips, the rest as `+N`; `0` the values as text. All by default. */
   maxChips?: number;
   /** The values; set whenever they change (not set: the field keeps the user's picks). */
   values?: readonly string[];
@@ -464,14 +450,12 @@ type ChoiceFieldCommonProps<E extends HTMLElement> = {
   onChange?: (values: readonly string[]) => void;
   /** The field lost the focus. */
   onBlur?: () => void;
-  /** The form's message, shown at once (the element's `error`); `''` or none: no error. */
   error?: string;
 };
 
 /** The props of the select field. */
 type SelectFieldProps = ChoiceFieldProps<SelectFieldElement> & {
   options: readonly FieldOption[];
-  /** Its look: a form field (the default), or `subtle`: a quiet control without a frame, as wide as its value. */
   variant?: SelectFieldVariant;
 };
 
@@ -484,11 +468,10 @@ type ComboFieldProps = ChoiceFieldProps<ComboFieldElement> & {
 type AutocompleteFieldProps = ChoiceFieldProps<AutocompleteFieldElement> & {
   load: FieldOptionLoader;
   minQueryLength?: number;
-  /** The values with their labels (the options come and go); in place of `values`. */
   selectedOptions?: readonly FieldOption[];
 };
 
-/** The props of the date field; each sets the element's property of the same name. */
+/** The props of the date field; a prop without a note of its own sets the element's property of the same name. */
 type DateFieldProps = {
   ref?: Ref<DateFieldElement>;
   id?: string;
@@ -501,13 +484,9 @@ type DateFieldProps = {
   placeholder?: string;
   required?: boolean;
   disabled?: boolean;
-  /** What is picked: `date` by default. */
   selectionMode?: DatePickerSelectionMode;
-  /** The first selectable day (`2026-01-01`). */
   minDate?: string;
-  /** The last selectable day (`2026-12-31`). */
   maxDate?: string;
-  /** The most calendar sheets side by side, from 1 to 3; `1` by default. */
   maxSheetCount?: number;
   /** The picker's text; set whenever it changes (not set: the field keeps the user's value). */
   value?: string;
@@ -515,13 +494,12 @@ type DateFieldProps = {
   onChange?: (value: string) => void;
   /** The field lost the focus. */
   onBlur?: () => void;
-  /** The form's message, shown at once (the element's `error`); `''` or none: no error. */
   error?: string;
   /** The binding to a field of the app's form. */
   bind?: FieldBinding<string>;
 };
 
-/** The props of the checkbox; each sets the element's property of the same name. */
+/** The props of the checkbox; a prop without a note of its own sets the element's property of the same name. */
 type CheckboxProps<E extends HTMLElement = CheckboxElement> = {
   ref?: Ref<E>;
   id?: string;
@@ -543,7 +521,6 @@ type CheckboxProps<E extends HTMLElement = CheckboxElement> = {
   onChange?: (checked: boolean) => void;
   /** The box lost the focus. */
   onBlur?: () => void;
-  /** The form's message, shown at once (the element's `error`); `''` or none: no error. */
   error?: string;
   /** The binding to a field of the app's form. */
   bind?: FieldBinding<boolean>;
@@ -552,7 +529,7 @@ type CheckboxProps<E extends HTMLElement = CheckboxElement> = {
 /** The props of the switch: the checkbox's (`checked`: on). */
 type SwitchProps = CheckboxProps<SwitchElement>;
 
-/** The props the two groups share; each sets the element's property of the same name. */
+/** The props the two groups share; a prop without a note of its own sets the element's property of the same name. */
 type OptionGroupProps<E> = {
   ref?: Ref<E>;
   id?: string;
@@ -565,11 +542,9 @@ type OptionGroupProps<E> = {
   required?: boolean;
   disabled?: boolean;
   options?: readonly FieldOption[];
-  /** `vertical` (the default) or `horizontal`. */
   orientation?: OptionsOrientation;
   /** The focus left the group. */
   onBlur?: () => void;
-  /** The form's message, shown at once (the element's `error`); `''` or none: no error. */
   error?: string;
 };
 
@@ -585,7 +560,6 @@ type CheckboxGroupProps = OptionGroupProps<CheckboxGroupElement> & {
 
 /** The props of the radio group. */
 type RadioGroupProps = OptionGroupProps<RadioGroupElement> & {
-  /** `radios` (the default) or `segmented`. */
   appearance?: RadioGroupAppearance;
   /** The chosen option's value (`''` for none); set whenever it changes (not set: the group keeps the user's choice). */
   value?: string;
@@ -593,4 +567,144 @@ type RadioGroupProps = OptionGroupProps<RadioGroupElement> & {
   onChange?: (value: string) => void;
   /** The binding to a field of the app's form. */
   bind?: FieldBinding<string>;
+};
+
+/** The props of the status view; a prop without a note of its own sets the element's property of the same name. */
+type StatusViewProps = {
+  ref?: Ref<StatusViewElement>;
+  id?: string;
+  className?: string;
+  style?: CSSProperties;
+  lang?: string;
+  layout?: StatusViewLayout;
+  kind?: StatusViewKind;
+  headline?: string;
+  subheadline?: string;
+  heading?: string;
+  message?: string;
+  actionLabel?: string;
+  /** In place of the kind's icon (in a `<span slot="icon">`). */
+  icon?: ReactNode;
+  /** In place of the default logo, with the brand (in a `<span slot="logo">`). */
+  logo?: ReactNode;
+  /** Below a line, centered (in a `<span slot="footer">`). */
+  footer?: ReactNode;
+  /** A small note at the end (in a `<span slot="hint">`). */
+  hint?: ReactNode;
+  /** The app's extras, below the message (e.g. an error id). */
+  children?: ReactNode;
+  /** Its button was clicked. */
+  onAction?: () => void;
+};
+
+/** The props of the login; a prop without a note of its own sets the element's property of the same name. */
+type LoginProps = {
+  ref?: Ref<LoginElement>;
+  id?: string;
+  className?: string;
+  style?: CSSProperties;
+  lang?: string;
+  headline?: string;
+  subheadline?: string;
+  heading?: string;
+  submitLabel?: string;
+  submitting?: boolean;
+  error?: string;
+  providers?: readonly LoginProvider[];
+  signInWith?: (providerId: string) => void | Promise<void>;
+  /** In place of the default logo, with the brand (in a `<span slot="logo">`). */
+  logo?: ReactNode;
+  /** Below a line, centered (in a `<span slot="footer">`). */
+  footer?: ReactNode;
+  /** A small note below the card (in a `<span slot="hint">`). */
+  hint?: ReactNode;
+  /** The view: the app's form (the submit button submits it), notes. */
+  children?: ReactNode;
+};
+
+/** The props of the nav tree; a prop without a note of its own sets the element's property of the same name. */
+type NavTreeProps = {
+  ref?: Ref<NavTreeElement>;
+  id?: string;
+  className?: string;
+  style?: CSSProperties;
+  lang?: string;
+  items?: readonly NavTreeItem[];
+  folders?: readonly NavTreeFolder[];
+  headline?: string;
+  headlineIcon?: string;
+  active?: string;
+  marked?: readonly string[];
+  collapsibleGroups?: boolean;
+  groupDisplay?: NavTreeGroupDisplay;
+  density?: NavTreeDensity;
+  /** Fixed above the list, below the headline, e.g. a filter (in a `<span slot="top">`). */
+  top?: ReactNode;
+  /** Fixed below the list, e.g. links (in a `<span slot="bottom">`). */
+  bottom?: ReactNode;
+  /** The app's router: the user chose an item. With it, the element's `navigate` is canceled (no page load). */
+  onNavigate?: (id: string, href: string) => void;
+};
+
+/** The props of the top bar; a prop without a note of its own sets the element's property of the same name. */
+type TopBarProps = {
+  ref?: Ref<TopBarElement>;
+  id?: string;
+  className?: string;
+  style?: CSSProperties;
+  lang?: string;
+  headline?: string;
+  subheadline?: string;
+  startHref?: string;
+  items?: readonly NavTreeItem[];
+  folders?: readonly NavTreeFolder[];
+  groups?: readonly NavTreeGroup[];
+  active?: string;
+  actions?: readonly TopBarAction[];
+  user?: TopBarUser | null;
+  userMenu?: readonly MenuEntry[];
+  /** In place of the default logo, before the headline (in a `<span slot="logo">`). */
+  logo?: ReactNode;
+  /** After the navigation, before the actions and the user (in a `<span slot="end">`). */
+  end?: ReactNode;
+  /**
+   * The app's router: the user chose an item, or the brand (the id `''`). With it, the element's `navigate` is
+   * canceled (no page load).
+   */
+  onNavigate?: (id: string, href: string) => void;
+};
+
+/** The props of the cockpit; a prop without a note of its own sets the element's property of the same name. */
+type CockpitProps = {
+  ref?: Ref<CockpitElement>;
+  id?: string;
+  className?: string;
+  style?: CSSProperties;
+  lang?: string;
+  headline?: string;
+  subheadline?: string;
+  items?: readonly NavTreeItem[];
+  folders?: readonly NavTreeFolder[];
+  groups?: readonly NavTreeGroup[];
+  active?: string;
+  nav?: CockpitNav;
+  startPage?: boolean;
+  startHref?: string;
+  actions?: readonly TopBarAction[];
+  user?: TopBarUser | null;
+  userMenu?: readonly MenuEntry[];
+  open?: readonly string[];
+  /** In place of the default logo, before the headline (in a `<span slot="logo">`). */
+  logo?: ReactNode;
+  /** The app's own in the navigation (in a `<span slot="end">`). */
+  end?: ReactNode;
+  /** The app's content. */
+  children?: ReactNode;
+  /**
+   * The app's router: the user chose an item, a card, a task or the brand (the id `''`). With it, the element's
+   * `navigate` is canceled (no page load).
+   */
+  onNavigate?: (id: string, href: string) => void;
+  /** The user closed a task: the app removes its id from `open`. */
+  onClose?: (id: string) => void;
 };

@@ -13,14 +13,15 @@ function mount(html: string): EmailFieldElement {
 describe('EmailFieldElement', () => {
   it('has an email input, an envelope at its end, and autocomplete off by default', () => {
     const field = mount('<plain-email-field label="Email"></plain-email-field>');
-    const input = field.shadowRoot!.querySelector('input')!;
+    // Through the shadow root each time: reading it runs a pending render.
+    const input = () => field.shadowRoot!.querySelector('input')!;
 
-    expect(input.type).toBe('email');
-    expect(input.getAttribute('autocomplete')).toBe('off');
+    expect(input().type).toBe('email');
+    expect(input().getAttribute('autocomplete')).toBe('off');
     expect(field.shadowRoot!.querySelector('.end-icon svg')).not.toBeNull();
 
     field.autocomplete = 'email';
-    expect(input.getAttribute('autocomplete')).toBe('email');
+    expect(input().getAttribute('autocomplete')).toBe('email');
   });
 
   it('checks the address, after valueMissing, and drops the spaces at its ends', () => {

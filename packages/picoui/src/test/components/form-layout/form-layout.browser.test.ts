@@ -67,6 +67,8 @@ describe('the form layout in the browser', () => {
     expect(name.matches(':state(labels-aside)')).toBe(true);
 
     layout.labels = 'above';
+    // Reading the shadow root runs the batched render.
+    void layout.shadowRoot;
     expect(name.matches(':state(labels-aside)')).toBe(false);
   });
 

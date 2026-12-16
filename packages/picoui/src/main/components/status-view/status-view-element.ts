@@ -1,13 +1,11 @@
-import type { UiTheme } from '../../api/theme.js';
 import type { StatusViewKind, StatusViewLayout, UiTextKey } from '../../index.js';
 import { ButtonElement } from '../button/button-element.js';
-import { checkedValue, enumAttribute } from '../shared/attributes.js';
+import { component, createHost } from '../shared/component.js';
 import { elementOf, isFilled, slotOf } from '../shared/elements.js';
 import { createRegistry } from '../shared/registry.js';
 import { SCREEN_CSS } from '../shared/screen-styles.js';
-import { themedStyleSheet } from '../shared/stylesheet.js';
+import { themedStyles } from '../shared/stylesheet.js';
 import { createLocalizer } from '../shared/texts.js';
-import { UiConfigLink } from '../shared/ui-config.js';
 import { constant } from '../shared/utils.js';
 
 export { StatusViewElement };
@@ -74,7 +72,7 @@ const KIND_TEXTS = constant(
 
 // The status (the icon on a light ground of the accent, an error's in the danger color; the heading and the message,
 // centered), inline (no background of its own) or on a screen (`SCREEN_CSS`: a card, the brand, the footer, the hint).
-const STATUS_VIEW_CSS = /* css */ `
+const statusViewCss = /* css */ `
   :host {
     display: block;
     color: var(--param-text-color);
@@ -196,9 +194,7 @@ const STATUS_VIEW_CSS = /* css */ `
   }
 ${SCREEN_CSS}`;
 
-function statusViewStyleSheet(theme: UiTheme): CSSStyleSheet {
-  return themedStyleSheet(STATUS_VIEW_CSS, theme);
-}
+const statusViewStyles = themedStyles(statusViewCss);
 
 const buttonTag = createRegistry('status-view-button', () => class extends ButtonElement {});
 
@@ -229,27 +225,76 @@ function iconOf(kind: Preset): SVGSVGElement {
  * ```html
  * <app-status-view kind="no-results" action-label="Clear filters"></app-status-view>
  * ```
- *
- * @slot - The app's extras, below the message (e.g. an error id).
- * @slot icon - In place of the kind's icon (an SVG in `currentColor`, drawn in the accent).
- * @slot logo - With the brand (only with `headline`), in place of the default logo (four squares).
- * @slot footer - Below a line, centered.
- * @slot hint - A small note at the end; below the card on a screen.
- * @event action - Its button was clicked (bubbling).
- * @customElement
  */
-class StatusViewElement extends HTMLElement {
-  static readonly observedAttributes = [
-    'layout',
-    'kind',
-    'headline',
-    'subheadline',
-    'heading',
-    'message',
-    'action-label',
-  ];
-
-  readonly #link: UiConfigLink;
+class StatusViewElement extends component({
+  description:
+    'Why there is nothing (else) to show, inline in a page or as a screen of its own: an empty list, no results, not found, no access, an expired session, maintenance, an error.',
+  props: {
+    layout: {
+      type: String,
+      default: 'inline' as StatusViewLayout,
+      check: (value) => LAYOUTS.includes(value),
+      attr: { reflected: true },
+      description:
+        '`inline`: inside a page, without a background of its own; `screen`: a card on a screen of its own, filling its container (the app gives the height).',
+    },
+    kind: {
+      type: String,
+      default: 'default' as StatusViewKind,
+      check: (value) => KINDS.includes(value),
+      attr: { reflected: true },
+      description: 'A preset: its icon, its heading and its message; `default`: none, only what the app gives.',
+    },
+    headline: {
+      type: String,
+      default: '',
+      attr: { reflected: true },
+      description: 'The brand: the app\'s name above the status, with `subheadline` and the slot `logo`; `\'\'`: none.',
+    },
+    subheadline: {
+      type: String,
+      default: '',
+      attr: { reflected: true },
+      description: 'The line below the app\'s name (only with `headline`).',
+    },
+    heading: {
+      type: String,
+      default: '',
+      attr: { reflected: true },
+      description: 'In place of the kind\'s heading; `\'\'`: the kind\'s.',
+    },
+    message: {
+      type: String,
+      default: '',
+      attr: { reflected: true },
+      description: 'In place of the kind\'s message; `\'\'`: the kind\'s.',
+    },
+    actionLabel: {
+      type: String,
+      default: '',
+      attr: { reflected: true },
+      description: 'The button below the message (e.g. "Back to start"); `\'\'`: none.',
+    },
+  },
+  styles: statusViewStyles,
+  slots: {
+    '': 'The app\'s extras, below the message (e.g. an error id).',
+    'icon': 'In place of the kind\'s icon (an SVG in `currentColor`, drawn in the accent).',
+    'logo': 'With the brand (only with `headline`), in place of the default logo.',
+    'footer': 'Below a line, centered.',
+    'hint': 'A small note at the end; below the card on a screen.',
+  },
+  parts: {
+    action: 'The button.',
+  },
+  events: {
+    action: {
+      type: Event,
+      description: 'Its button was clicked.',
+    },
+  },
+}) {
+  readonly #host = createHost(this);
 
   readonly #root = elementOf('div', 'inline');
 
@@ -282,17 +327,9 @@ class StatusViewElement extends HTMLElement {
   constructor() {
     super();
 
-    this.#link = new UiConfigLink({
-      config: () => {
-        this.shadowRoot!.adoptedStyleSheets = [statusViewStyleSheet(this.#link.theme)];
-        this.#render();
-      },
-      texts: () => this.#render(),
-    });
+    // The host made the shadow root for the stylesheet.
+    const root = this.shadowRoot!;
 
-    const root = this.attachShadow({ mode: 'open' });
-
-    root.adoptedStyleSheets = [statusViewStyleSheet(this.#link.theme)];
     this.#action = document.createElement(buttonTag()) as ButtonElement;
     this.#action.className = 'action';
     this.#action.type = 'button';
@@ -318,96 +355,14 @@ class StatusViewElement extends HTMLElement {
     root.append(this.#root);
 
     for (const each of [this.#iconSlot, this.#footerSlot]) {
-      each.addEventListener('slotchange', () => this.#render());
+      each.addEventListener('slotchange', () => this.#host.requestUpdate());
     }
 
-    this.#render();
-  }
-
-  /**
-   * `inline` (the default): inside a page, without a background of its own; `screen`: a card on a screen of its own,
-   * filling its container (the app gives the height: `100dvh` for the whole window). The attribute `layout`,
-   * reflected; an invalid attribute is `inline`, an invalid property throws a `RangeError`.
-   */
-  get layout(): StatusViewLayout {
-    return enumAttribute(this.getAttribute('layout'), LAYOUTS, 'inline');
-  }
-
-  set layout(value: StatusViewLayout) {
-    this.setAttribute('layout', checkedValue(value, LAYOUTS, 'layout'));
-  }
-
-  /**
-   * A preset: its icon, its heading and its message; `default` (the default): none, only what the app gives. The
-   * attribute `kind`; an invalid attribute is `default`, an invalid property throws a `RangeError`.
-   */
-  get kind(): StatusViewKind {
-    return enumAttribute(this.getAttribute('kind'), KINDS, 'default');
-  }
-
-  set kind(value: StatusViewKind) {
-    this.setAttribute('kind', checkedValue(value, KINDS, 'kind'));
-  }
-
-  /** The brand: the app's name above the status, with `subheadline` and the slot `logo`; `''` (the default): none. */
-  get headline(): string {
-    return this.getAttribute('headline') ?? '';
-  }
-
-  set headline(value: string) {
-    this.setAttribute('headline', value);
-  }
-
-  /** The line below the app's name (only with `headline`). */
-  get subheadline(): string {
-    return this.getAttribute('subheadline') ?? '';
-  }
-
-  set subheadline(value: string) {
-    this.setAttribute('subheadline', value);
-  }
-
-  /** In place of the kind's heading; `''` (the default): the kind's. */
-  get heading(): string {
-    return this.getAttribute('heading') ?? '';
-  }
-
-  set heading(value: string) {
-    this.setAttribute('heading', value);
-  }
-
-  /** In place of the kind's message; `''` (the default): the kind's. */
-  get message(): string {
-    return this.getAttribute('message') ?? '';
-  }
-
-  set message(value: string) {
-    this.setAttribute('message', value);
-  }
-
-  /** The button below the message (the attribute `action-label`, e.g. "Back to start"); `''` (the default): none. */
-  get actionLabel(): string {
-    return this.getAttribute('action-label') ?? '';
-  }
-
-  set actionLabel(value: string) {
-    this.setAttribute('action-label', value);
-  }
-
-  connectedCallback(): void {
-    this.#link.connect(this);
-  }
-
-  disconnectedCallback(): void {
-    this.#link.disconnect();
-  }
-
-  attributeChangedCallback(): void {
-    this.#render();
+    this.#host.addController({ hostUpdate: () => this.#render() });
   }
 
   #render(): void {
-    const text = createLocalizer(this.#link.i18n);
+    const text = createLocalizer(this.#host.i18n);
     const kind = this.kind;
     const screen = this.layout === 'screen';
     const texts = kind === 'default' ? undefined : KIND_TEXTS[kind];

@@ -108,16 +108,20 @@ describe('DateFieldElement', () => {
     expect(footer.hidden).toBe(true);
 
     field.selectionMode = 'dateRange';
+    // Reading the shadow root runs the batched render.
+    void field.shadowRoot;
     expect(footer.hidden).toBe(false);
     expect(picked.textContent).toBe('');
     expect(clear.hidden).toBe(true);
 
     field.value = '2026-12-04';
+    void field.shadowRoot;
     expect(picked.textContent).toBe('Dec 4, 2026 – …');
     expect(clear.hidden).toBe(false);
     expect(clear.textContent).toBe('Clear');
 
     field.value = '2026-12-01,2026-12-14';
+    void field.shadowRoot;
     expect(picked.textContent!.replaceAll(/\s/g, ' ')).toBe('Dec 1 – 14, 2026');
 
     field.addEventListener('change', changes);

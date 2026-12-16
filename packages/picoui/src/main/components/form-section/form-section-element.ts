@@ -1,13 +1,12 @@
-import type { UiTheme } from '../../api/theme.js';
+import { component, createHost } from '../shared/component.js';
 import { formSection } from '../shared/form-layout-channel.js';
-import { themedStyleSheet } from '../shared/stylesheet.js';
-import { UiConfigLink } from '../shared/ui-config.js';
+import { themedStyles } from '../shared/stylesheet.js';
 
 export { FormSectionElement };
 
 // Without a box of its own (`display: contents`): its header and its fields are items of the form layout's grid (or of
 // any form's flow), so the fields line up with the layout's others. The header spans both columns.
-const FORM_SECTION_CSS = /* css */ `
+const formSectionCss = /* css */ `
   :host {
     display: contents;
   }
@@ -40,10 +39,6 @@ const FORM_SECTION_CSS = /* css */ `
   }
 `;
 
-function formSectionStyleSheet(theme: UiTheme): CSSStyleSheet {
-  return themedStyleSheet(FORM_SECTION_CSS, theme);
-}
-
 /**
  * A section of a form: a heading (`heading`) with the section's actions at its end (the slot `actions`, e.g. a
  * button), above its fields (the default slot). It has no box, so in a form layout its fields line up with the
@@ -55,12 +50,30 @@ function formSectionStyleSheet(theme: UiTheme): CSSStyleSheet {
  * <app-form-section heading="Address"><app-text-field label="City"></app-text-field></app-form-section>
  * ```
  */
-class FormSectionElement extends HTMLElement {
-  static readonly observedAttributes = ['heading'];
+class FormSectionElement extends component({
+  description:
+    'A section of a form: a heading with its actions, above its fields. No box: in a form layout its fields line up with the layout\'s others.',
+  props: {
+    heading: {
+      type: String,
+      default: '',
+      attr: { reflected: true },
+      description: 'The heading, also its name for assistive tech; `\'\'`: no header (unless it has actions).',
+    },
+  },
+  styles: themedStyles(formSectionCss),
+  slots: {
+    '': 'The section\'s fields.',
+    'actions': 'Its actions, at the end of the header (e.g. a small subtle button).',
+  },
+  parts: {
+    header: 'The header: the heading and the actions, a line below.',
+    heading: 'The heading.',
+  },
+}) {
+  readonly #host = createHost(this);
 
   readonly #internals: ElementInternals;
-
-  readonly #link: UiConfigLink;
 
   readonly #header: HTMLDivElement;
 
@@ -71,11 +84,6 @@ class FormSectionElement extends HTMLElement {
 
     this.#internals = this.attachInternals();
     this.#internals.role = 'group';
-    this.#link = new UiConfigLink({ config: () => this.#applyTheme(), texts: () => {} });
-
-    const root = this.attachShadow({ mode: 'open' });
-
-    root.adoptedStyleSheets = [formSectionStyleSheet(this.#link.theme)];
     this.#header = document.createElement('div');
     this.#header.className = 'header';
     this.#header.setAttribute('part', 'header');
@@ -87,31 +95,11 @@ class FormSectionElement extends HTMLElement {
 
     actions.name = 'actions';
     actions.className = 'actions';
-    actions.addEventListener('slotchange', () => this.#render());
+    actions.addEventListener('slotchange', () => this.#host.requestUpdate());
     this.#header.append(this.#heading, actions);
-    root.append(this.#header, document.createElement('slot'));
-    this.#render();
-  }
-
-  /** The section's heading, also its name for assistive tech; `''` (the default): no header (unless it has actions). */
-  get heading(): string {
-    return this.getAttribute('heading') ?? '';
-  }
-
-  set heading(value: string) {
-    this.setAttribute('heading', value);
-  }
-
-  connectedCallback(): void {
-    this.#link.connect(this);
-  }
-
-  disconnectedCallback(): void {
-    this.#link.disconnect();
-  }
-
-  attributeChangedCallback(): void {
-    this.#render();
+    // The host made the shadow root for the stylesheet.
+    this.shadowRoot!.append(this.#header, document.createElement('slot'));
+    this.#host.addController({ hostUpdate: () => this.#render() });
   }
 
   /** Internal: the mark of a section, which passes the form layout on to its fields. */
@@ -123,9 +111,5 @@ class FormSectionElement extends HTMLElement {
     this.#heading.textContent = heading;
     this.#internals.ariaLabel = heading === '' ? null : heading;
     this.#header.hidden = heading === '' && !this.querySelector(':scope > [slot="actions"]');
-  }
-
-  #applyTheme(): void {
-    this.shadowRoot!.adoptedStyleSheets = [formSectionStyleSheet(this.#link.theme)];
   }
 }

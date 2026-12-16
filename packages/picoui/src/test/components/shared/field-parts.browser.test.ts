@@ -59,6 +59,8 @@ describe('a field in a form with novalidate', () => {
 
     field.error = 'Required.';
 
+    // Reading the shadow root runs the pending render.
+    void field.shadowRoot;
     expect(input.getAttribute('aria-invalid')).toBe('true');
     expect(message.hidden).toBe(false);
     expect(message.textContent).toBe('Required.');
@@ -75,6 +77,8 @@ describe('a field in a form with novalidate', () => {
     input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
     input.dispatchEvent(new FocusEvent('blur'));
 
+    // Reading the shadow root runs the pending render.
+    void field.shadowRoot;
     expect(field.validity.badInput).toBe(true);
     expect(input.getAttribute('aria-invalid')).toBe('true');
     expect(message.hidden).toBe(false);
@@ -92,6 +96,8 @@ describe('the message of a field by the theme\'s errorPlacement', () => {
 
     root.theme = createUiTheme(theme);
 
+    // Reading the shadow root runs the pending render: the field as it shows.
+    void field.shadowRoot;
     const empty = field.getBoundingClientRect().height;
 
     field.error = 'Taken already.';
@@ -147,6 +153,8 @@ describe('the message of a field by the theme\'s errorPlacement', () => {
     field.focus();
     field.error = '';
 
+    // Reading the shadow root runs the pending render.
+    void field.shadowRoot;
     expect(message.matches(':popover-open')).toBe(false);
   });
 });

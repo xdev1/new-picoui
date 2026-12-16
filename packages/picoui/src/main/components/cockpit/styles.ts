@@ -1,9 +1,9 @@
-import type { UiTheme } from '../../api/theme.js';
 import { svgUrl } from '../nav-tree/styles.js';
+import type { ThemedStyles } from '../shared/component.js';
 import { DEFAULT_LOGO_CSS } from '../shared/logo.js';
-import { themedStyleSheet } from '../shared/stylesheet.js';
+import { themedStyles } from '../shared/stylesheet.js';
 
-export { cockpitStyleSheet };
+export { cockpitStyles };
 
 // Tabler's `menu-2` and `x` (MIT).
 const MENU = svgUrl(`<path d='M4 6h16M4 12h16M4 18h16'/>`, '2');
@@ -693,6 +693,4 @@ ${DEFAULT_LOGO_CSS}
   }
 `;
 
-function cockpitStyleSheet(theme: UiTheme): CSSStyleSheet {
-  return themedStyleSheet(COCKPIT_CSS, theme);
-}
+const cockpitStyles: ThemedStyles = themedStyles(COCKPIT_CSS);

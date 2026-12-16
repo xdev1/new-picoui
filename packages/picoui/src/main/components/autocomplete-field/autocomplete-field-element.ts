@@ -1,68 +1,108 @@
 import type { FieldOption, FieldOptionLoader } from '../../index.js';
-import { CHOICE, ChoiceFieldBase } from '../shared/choice-field-base.js';
+import {
+  ChoiceFieldController,
+  choiceFieldAccessors,
+  choiceFieldEvents,
+  choiceFieldParts,
+  choiceFieldProps,
+} from '../shared/choice-field-controller.js';
+import { choiceFieldStyles } from '../shared/choice-field-styles.js';
+import { faceComponent } from '../shared/component.js';
+import type { LabelsPlacement } from '../shared/form-layout-channel.js';
+import { syncLabels } from '../shared/form-layout-channel.js';
 
 export { AutocompleteFieldElement };
 
-const DEFAULT_MIN_QUERY_LENGTH = 1;
-
 /**
- * An autocomplete field: one value, or several with `multiple` (as chips), of options loaded while typing (`load`,
- * after a short pause; a newer text aborts the older load). The list says "Loading…", "No matches" or that the load
- * failed. A field that is not `required` has a button that clears it.
+ * An autocomplete: one value, or several with `multiple` (as chips), of options loaded while the user types
+ * (`load(query, signal)`). Its list is the combo's (`../shared/combo/`).
  *
- * Its options come and go, so a value set by the app needs its label: set `selectedOptions` (the values with their
- * labels) rather than `values`.
- *
- * Like the select field otherwise (see `SelectFieldElement`).
- *
- * The app registers it under a tag of its choice; its adapter and theme come from the nearest
- * `AppRootElement` (none: English, the default theme):
  * ```ts
  * customElements.define('app-autocomplete-field', AutocompleteFieldElement);
  * ```
- *
- * Events: `input` and `change` on every pick and removal by the user.
  */
-class AutocompleteFieldElement extends ChoiceFieldBase {
-  #load: FieldOptionLoader | null = null;
-
-  #minQueryLength = DEFAULT_MIN_QUERY_LENGTH;
+class AutocompleteFieldElement extends faceComponent({
+  description:
+    'An autocomplete: one value, or several with `multiple`, as chips, of options loaded while the user types. Form-associated.',
+  props: {
+    ...choiceFieldProps,
+    load: {
+      type: Function,
+      default: null as FieldOptionLoader | null,
+      description: 'Loads the options for the typed text (`signal`: aborted by the next query); `null`: no options.',
+    },
+    minQueryLength: {
+      type: Number,
+      default: 1,
+      check: (value) => value >= 0,
+      description: 'The least length of the typed text before options are loaded; `0` loads on opening.',
+    },
+  },
+  styles: choiceFieldStyles,
+  parts: choiceFieldParts,
+  events: choiceFieldEvents,
+  observedAttributes: ['value'],
+  accessors: {
+    ...choiceFieldAccessors,
+    selectedOptions: {
+      ...choiceFieldAccessors['selectedOptions']!,
+      description:
+        'The options of the values; set them to set the values with their labels (a value alone shows as its label).',
+    },
+  },
+  delegatesFocus: true,
+}) {
+  readonly #field = new ChoiceFieldController(this, 'autocomplete');
 
   constructor() {
-    super('autocomplete');
-    this[CHOICE].setItems((query, { signal }) => this.#load?.(query, signal) ?? []);
-    this[CHOICE].setMinQueryLength(DEFAULT_MIN_QUERY_LENGTH);
+    super();
+    this.#field.setItems((query, { signal }) => this.load?.(query, signal) ?? []);
   }
 
-  /** Loads the options for the typed text; `null`: no options. */
-  get load(): FieldOptionLoader | null {
-    return this.#load;
+  /** The first value, `''` for none; setting it sets `values` (`''`: none). */
+  get value(): string {
+    return this.values[0] ?? '';
   }
 
-  set load(load: FieldOptionLoader | null) {
-    this.#load = load;
+  set value(value: string) {
+    this.values = value === '' ? [] : [String(value)];
   }
 
-  /** The least length of the typed text before options are loaded: `1` by default; `0` loads on opening. */
-  get minQueryLength(): number {
-    return this.#minQueryLength;
+  /** The options of the values; set them to set the values with their labels (a value alone shows as its label). */
+  get selectedOptions(): readonly FieldOption[] {
+    return this.#field.selectedOptions;
   }
 
-  set minQueryLength(length: number) {
-    if (!(length >= 0)) {
-      throw new RangeError(`The minQueryLength must not be negative: ${length}`);
+  set selectedOptions(options: readonly FieldOption[]) {
+    this.#field.selectedOptions = options;
+  }
+
+  /** An error of the app (e.g. the server's), shown before the field's own; `''` removes it. */
+  setCustomValidity(message: string): void {
+    this.#field.setCustomValidity(message);
+  }
+
+  /** Whether the field is valid; fires `invalid` if not, but shows nothing. */
+  override checkValidity(): boolean {
+    return this.#field.quietly(() => super.checkValidity());
+  }
+
+  /** A form's reset: the values the app set last. */
+  override formResetCallback(): void {
+    this.#field.reset(() => super.formResetCallback());
+  }
+
+  // The attribute `value` sets the value like the property (a field written as markup); not written back.
+  override attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null): void {
+    super.attributeChangedCallback(name, oldValue, newValue);
+
+    if (name === 'value' && oldValue !== newValue) {
+      this.value = newValue ?? '';
     }
-
-    this.#minQueryLength = length;
-    this[CHOICE].setMinQueryLength(length);
   }
 
-  /** The options of the values; set them to set values with their labels (a value alone would show as its label). */
-  override get selectedOptions(): readonly FieldOption[] {
-    return super.selectedOptions;
-  }
-
-  override set selectedOptions(options: readonly FieldOption[]) {
-    this[CHOICE].setSelectedOptions(options);
+  /** Internal: its form layout's placement of the label changed. */
+  [syncLabels](placement: LabelsPlacement): void {
+    this.#field.syncLabels(placement);
   }
 }

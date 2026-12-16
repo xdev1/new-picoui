@@ -284,6 +284,8 @@ describe('the select field\'s variant', () => {
     expect(sizer.textContent).toBe('Pick one');
 
     field.value = '50';
+    // Reading the shadow root runs the batched render.
+    void field.shadowRoot;
 
     expect(sizer.textContent).toBe('50 per page');
     expect(sizer.getAttribute('aria-hidden')).toBe('true');

@@ -1,30 +1,17 @@
-import type { I18nAdapter } from '../../index.js';
+import { createHost, faceComponent } from '../shared/component.js';
 import type { FieldValidity } from '../shared/field-parts.js';
 import { FieldParts, setAttribute, takeFocus, UserInvalid } from '../shared/field-parts.js';
+import { fieldProps, placeholderProp } from '../shared/field-props.js';
 import type { LabelsPlacement } from '../shared/form-layout-channel.js';
 import { labelsOfParent, NO_LAYOUT, showLabels, syncLabels } from '../shared/form-layout-channel.js';
 import { createLocalizer, FALLBACK_LOCALE } from '../shared/texts.js';
-import { UiConfigLink } from '../shared/ui-config.js';
 import { constant } from '../shared/utils.js';
 import type { DatePicker, DatePickerSelectionMode } from './date-picker/index.js';
 import { createDatePicker } from './date-picker/index.js';
 import { formatDateValue } from './format-date-value.js';
-import { dateFieldStyleSheet, pickerThemeOf } from './styles.js';
+import { dateFieldStyles, pickerThemeOf } from './styles.js';
 
 export { DateFieldElement };
-
-const OBSERVED_ATTRIBUTES = [
-  'error',
-  'label',
-  'description',
-  'placeholder',
-  'required',
-  'disabled',
-  'selection-mode',
-  'min-date',
-  'max-date',
-  'max-sheet-count',
-];
 
 const SELECTION_MODES = constant(
   [
@@ -72,41 +59,102 @@ const CLEAR_ICON =
 // The date picker's least width of a sheet (its `SHEET_WIDTH_EM`, internal there).
 const SHEET_WIDTH_EM = 17.5;
 
+// Each field's rule of its value (what does not fit the mode is left out): its picker's, in the field's mode.
+const valueRules = new WeakMap<HTMLElement, (value: string) => string>();
+
 // Each field's anchor name (the popover is placed at its button); unique on the page.
 let anchorCount = 0;
 
 /**
  * A date field: a button with the value in the locale ("Dec 4, 2026", "Week 49, 2026", "Dec 1 – 14, 2026"), which
- * opens the date picker (`@local/picoui/date-picker`) in a popover. Every mode of the picker (`selectionMode`: dates, weeks,
- * months, quarters, years, times; one, several or a range); its value is the picker's text (`2026-12-04`, `2026-W49`,
- * `2026-12-01,2026-12-14`), also in the form.
+ * opens the date picker (`@local/picoui/date-picker`) in a popover. Every mode of the picker (`selectionMode`: dates,
+ * weeks, months, quarters, years, times; one, several or a range); its value is the picker's text (`2026-12-04`,
+ * `2026-W49`, `2026-12-01,2026-12-14`), also in the form.
  *
  * A single mode closes the popover on the pick, a range with its end; several values and times keep it open (a click
  * outside or Escape closes it). A field that is not `required` has a button that clears it.
  *
- * Like the text field: a label, a description, the message after the user-invalid rule, form-associated (a form's
- * reset goes back to the value the app set last).
- *
- * The app registers it under a tag of its choice; its adapter and theme come from the nearest
- * `AppRootElement` (none: English, the default theme):
  * ```ts
  * customElements.define('app-date-field', DateFieldElement);
  * ```
- *
- * Events: `input` and `change` on every change of the value by the user.
  */
-class DateFieldElement extends HTMLElement {
-  static readonly formAssociated = true;
+class DateFieldElement extends faceComponent({
+  description:
+    'A date field: a button with the value in the locale, which opens the date picker in a popover; every mode of the picker. Form-associated.',
+  props: {
+    ...fieldProps,
+    required: {
+      ...fieldProps.required,
+      description: 'Whether a value is needed; a required field has no clear button.',
+    },
+    value: {
+      type: String,
+      default: '',
+      normalize: (value, element) => valueRules.get(element)?.(value) ?? value,
+      attr: {},
+      description:
+        'The picker\'s text: `2026-12-04`, `2026-W49`, `2026-12`, `2026-Q4`, `2026`, `14:30`, `2026-12-04T14:30`; several comma-separated, a range its two ends; `\'\'` for none. What does not fit the mode is left out. A form\'s reset goes back to the value the app set last.',
+    },
+    placeholder: {
+      ...placeholderProp,
+      description: 'Shown while there is no value.',
+    },
+    selectionMode: {
+      type: String,
+      default: 'date' as DatePickerSelectionMode,
+      check: (value) => (SELECTION_MODES as readonly string[]).includes(value),
+      attr: { reflected: true },
+      description: 'What is picked: a date, several, a range; of days, weeks, months, quarters, years or times.',
+    },
+    minDate: {
+      type: String,
+      default: '',
+      check: (value) => value === '' || isDay(value),
+      attr: { reflected: true },
+      description: 'The first selectable day (`2026-01-01`); `\'\'` for none.',
+    },
+    maxDate: {
+      type: String,
+      default: '',
+      check: (value) => value === '' || isDay(value),
+      attr: { reflected: true },
+      description: 'The last selectable day (`2026-12-31`); `\'\'` for none.',
+    },
+    maxSheetCount: {
+      type: Number,
+      default: 1,
+      check: (value) => isSheetCount(value),
+      attr: { reflected: true },
+      description: 'The most calendar sheets side by side (consecutive months, years, …), from 1 to 3, as many as fit.',
+    },
+  },
+  styles: dateFieldStyles,
+  parts: {
+    'label': 'The label.',
+    'required-mark': 'The mark of a required field, in the label.',
+    'description': 'The note below the label.',
+    'frame': 'The frame around the button, the clear button and the icon.',
+    'input': 'The button that shows the value and opens the picker.',
+    'popup': 'The popover with the picker.',
+    'footer': 'A range\'s footer in the popover: what is picked so far, and Clear.',
+    'error': 'The message of its first error.',
+  },
+  events: {
+    input: {
+      type: Event,
+      description: 'The user picked or cleared a value.',
+    },
+    change: {
+      type: Event,
+      description: 'The user picked or cleared a value.',
+    },
+  },
+}) {
+  readonly #host = createHost(this, undefined, () => this.#validity());
 
-  static readonly observedAttributes = OBSERVED_ATTRIBUTES;
+  readonly #parts = new FieldParts(() => this.#host.theme.errorPlacement);
 
-  readonly #internals: ElementInternals;
-
-  readonly #link: UiConfigLink;
-
-  readonly #parts = new FieldParts(() => this.#link.theme.errorPlacement);
-
-  readonly #userInvalid = new UserInvalid(() => this.#internals.form?.noValidate === true);
+  readonly #userInvalid = new UserInvalid(() => this.#host.internals.form?.noValidate === true);
 
   readonly #frame: HTMLDivElement;
 
@@ -131,12 +179,17 @@ class DateFieldElement extends HTMLElement {
 
   #picker: DatePicker;
 
-  // The value the app set last: a form's reset goes back to it.
-  #defaultValue = '';
+  // The provider's theme and adapter the picker was made with, and the settings it was given last.
+  #pickerConfig: readonly unknown[];
+
+  #pickerSettings: readonly unknown[];
+
+  // The value the app set last (a form's reset goes back to it), and the user's last one.
+  #appValue = '';
+
+  #userValue: string | undefined;
 
   #customMessage = '';
-
-  #formDisabled = false;
 
   // `checkValidity()` fires `invalid` too, but shows nothing (like the browser's).
   #quiet = false;
@@ -144,16 +197,7 @@ class DateFieldElement extends HTMLElement {
   constructor() {
     super();
 
-    this.#link = new UiConfigLink({ config: () => this.#configure(), texts: () => this.#retranslate() });
-
-    const theme = this.#link.theme;
-
-    this.#internals = this.attachInternals();
-
-    const root = this.attachShadow({ mode: 'open', delegatesFocus: true });
     const anchor = `--date-field-${++anchorCount}`;
-
-    root.adoptedStyleSheets = [dateFieldStyleSheet(theme)];
 
     this.#frame = element('div', 'frame');
     this.#frame.setAttribute('part', 'frame');
@@ -176,7 +220,6 @@ class DateFieldElement extends HTMLElement {
     this.#clear.innerHTML = CLEAR_ICON;
 
     this.#icon = element('span', 'calendar-icon');
-    this.#showIcon();
     this.#frame.append(this.#button, this.#clear, this.#icon);
 
     this.#popup = element('div', 'popup');
@@ -196,11 +239,24 @@ class DateFieldElement extends HTMLElement {
     this.#footer.append(this.#picked, this.#clearRange);
     this.#popup.append(this.#calendar, this.#footer);
     this.#parts.label.querySelector('span')!.id = 'label-text';
-    root.append(this.#parts.label, this.#parts.description, this.#frame, this.#parts.error, this.#popup);
+    // The host made the shadow root for the stylesheet.
+    this.shadowRoot!.append(this.#parts.label, this.#parts.description, this.#frame, this.#parts.error, this.#popup);
 
-    this.#picker = this.#createPicker('');
-
+    this.#pickerConfig = this.#configOfPicker();
+    this.#pickerSettings = this.#settingsOfPicker();
+    this.#picker = this.#createPicker(this.value);
     this.#picker.render(this.#calendar);
+    this.#syncValue();
+
+    valueRules.set(this, (value) => {
+      this.#syncPicker();
+
+      if (this.#picker.value !== value) {
+        this.#picker.value = value;
+      }
+
+      return this.#picker.value;
+    });
 
     this.#button.addEventListener('click', () => this.#toggle());
     this.#button.addEventListener('keydown', (event) => {
@@ -212,19 +268,15 @@ class DateFieldElement extends HTMLElement {
 
     this.#button.addEventListener('blur', () => {
       if (!this.#isOpen() && this.#userInvalid.blur()) {
-        this.#render();
+        this.#host.requestUpdate();
       }
     });
 
     // A press keeps the focus where it is.
     this.#clear.addEventListener('pointerdown', (event) => event.preventDefault());
-    this.#clear.addEventListener('click', () => {
-      this.#picker.value = '';
-      this.#userChange('');
-    });
+    this.#clear.addEventListener('click', () => this.#userChange(''));
 
     this.#clearRange.addEventListener('click', () => {
-      this.#picker.value = '';
       this.#userChange('');
       this.#close();
     });
@@ -241,7 +293,7 @@ class DateFieldElement extends HTMLElement {
         }
 
         if (this.#userInvalid.blur()) {
-          this.#render();
+          this.#host.requestUpdate();
         }
       }
     });
@@ -254,278 +306,123 @@ class DateFieldElement extends HTMLElement {
 
       event.preventDefault();
       this.#userInvalid.report();
-      this.#render();
+      this.#host.requestUpdate();
       takeFocus(this.#button);
     });
-  }
 
-  /**
-   * The picker's text: `2026-12-04`, `2026-W49`, `2026-12`, `2026-Q4`, `2026`, `14:30`, `2026-12-04T14:30`; several
-   * comma-separated, a range its two ends; `''` for none. What does not fit the mode is left out. Setting it is no
-   * change by the user.
-   */
-  get value(): string {
-    return this.#picker.value;
-  }
-
-  set value(value: string) {
-    this.#picker.value = String(value);
-    this.#defaultValue = this.#picker.value;
-    this.#render();
-  }
-
-  /** What is picked (the date picker's modes): `date` by default (also for a missing or invalid attribute). */
-  get selectionMode(): DatePickerSelectionMode {
-    const mode = this.getAttribute('selection-mode');
-
-    return SELECTION_MODES.includes(mode as DatePickerSelectionMode) ? mode as DatePickerSelectionMode : 'date';
-  }
-
-  set selectionMode(mode: DatePickerSelectionMode) {
-    if (!SELECTION_MODES.includes(mode)) {
-      throw new RangeError(`Invalid selectionMode: ${String(mode)} (one of ${SELECTION_MODES.join(', ')})`);
-    }
-
-    this.setAttribute('selection-mode', mode);
-  }
-
-  /** The first selectable day (`2026-01-01`); `''` for none (also for an invalid attribute). */
-  get minDate(): string {
-    return dateAttribute(this.getAttribute('min-date'));
-  }
-
-  set minDate(date: string) {
-    this.#setDate('min-date', date);
-  }
-
-  /** The last selectable day (`2026-12-31`); `''` for none (also for an invalid attribute). */
-  get maxDate(): string {
-    return dateAttribute(this.getAttribute('max-date'));
-  }
-
-  set maxDate(date: string) {
-    this.#setDate('max-date', date);
-  }
-
-  /**
-   * The most calendar sheets side by side (consecutive months, years, …), from 1 to 3, as many as fit: `1` by default
-   * (also for a missing or invalid attribute); anything else throws a `RangeError`.
-   */
-  get maxSheetCount(): number {
-    const count = Number(this.getAttribute('max-sheet-count'));
-
-    return isSheetCount(count) ? count : 1;
-  }
-
-  set maxSheetCount(count: number) {
-    if (!isSheetCount(count)) {
-      throw new RangeError(`Invalid maxSheetCount: ${String(count)} (a whole number from 1 to 3)`);
-    }
-
-    this.setAttribute('max-sheet-count', String(count));
-  }
-
-  get name(): string {
-    return this.getAttribute('name') ?? '';
-  }
-
-  set name(value: string) {
-    this.setAttribute('name', value);
-  }
-
-  /** The label above the field; none when empty. */
-  get label(): string {
-    return this.getAttribute('label') ?? '';
-  }
-
-  set label(value: string) {
-    this.setAttribute('label', value);
-  }
-
-  /**
-   * An error of the app's form (e.g. its schema's or the server's), shown at once, not after the user-invalid rule;
-   * it counts as a custom error (an invalid form is not submitted) until set to `''`. The attribute `error`.
-   */
-  get error(): string {
-    return this.getAttribute('error') ?? '';
-  }
-
-  set error(value: string) {
-    this.setAttribute('error', value);
-  }
-
-  /** A note between the label and the field; none when empty. */
-  get description(): string {
-    return this.getAttribute('description') ?? '';
-  }
-
-  set description(value: string) {
-    this.setAttribute('description', value);
-  }
-
-  /** Shown while there is no value. */
-  get placeholder(): string {
-    return this.getAttribute('placeholder') ?? '';
-  }
-
-  set placeholder(value: string) {
-    this.setAttribute('placeholder', value);
-  }
-
-  /** A value is needed; a required field has no clear button. */
-  get required(): boolean {
-    return this.hasAttribute('required');
-  }
-
-  set required(value: boolean) {
-    this.toggleAttribute('required', Boolean(value));
-  }
-
-  get disabled(): boolean {
-    return this.hasAttribute('disabled');
-  }
-
-  set disabled(value: boolean) {
-    this.toggleAttribute('disabled', Boolean(value));
-  }
-
-  get form(): HTMLFormElement | null {
-    return this.#internals.form;
-  }
-
-  get labels(): NodeList {
-    return this.#internals.labels;
-  }
-
-  get validity(): ValidityState {
-    return this.#internals.validity;
-  }
-
-  /** The message of the field's error, in the adapter's language; `''` when valid. */
-  get validationMessage(): string {
-    return this.#validity()?.message ?? '';
-  }
-
-  get willValidate(): boolean {
-    return this.#internals.willValidate;
-  }
-
-  /** Whether the field is valid; fires `invalid` if not, but shows nothing. */
-  checkValidity(): boolean {
-    this.#quiet = true;
-
-    try {
-      return this.#internals.checkValidity();
-    } finally {
-      this.#quiet = false;
-    }
-  }
-
-  /** Whether the field is valid; if not, shows its message and takes the focus. */
-  reportValidity(): boolean {
-    return this.#internals.reportValidity();
+    this.#host.addController({
+      hostConnected: () => showLabels(this.#host.internals, labelsOfParent(this)),
+      hostDisconnected: () => showLabels(this.#host.internals, NO_LAYOUT),
+      hostUpdate: () => this.#render(),
+    });
   }
 
   /** An error of the app (e.g. the server's), shown before the field's own; `''` removes it. */
   setCustomValidity(message: string): void {
     this.#customMessage = String(message);
-    this.#render();
+    this.#host.requestUpdate();
+  }
+
+  /** Whether the field is valid; fires `invalid` if not, but shows nothing. */
+  override checkValidity(): boolean {
+    this.#quiet = true;
+
+    try {
+      return super.checkValidity();
+    } finally {
+      this.#quiet = false;
+    }
+  }
+
+  /** A form's reset: the value the app set last, the message forgotten. */
+  override formResetCallback(): void {
+    this.#noteAppValue();
+    super.formResetCallback();
+    this.value = this.#appValue;
+    this.#userInvalid.reset();
+    this.#host.requestUpdate();
   }
 
   /** Internal: its form layout's placement of the label changed. */
   [syncLabels](placement: LabelsPlacement): void {
-    showLabels(this.#internals, placement);
+    showLabels(this.#host.internals, placement);
   }
 
-  connectedCallback(): void {
-    showLabels(this.#internals, labelsOfParent(this));
-    this.#link.connect(this);
-    this.#render();
+  #configOfPicker(): readonly unknown[] {
+    return [this.#host.theme, this.#host.i18n];
   }
 
-  disconnectedCallback(): void {
-    showLabels(this.#internals, NO_LAYOUT);
-    this.#link.disconnect();
-  }
-
-  get #i18n(): I18nAdapter | undefined {
-    return this.#link.i18n;
-  }
-
-  // A provider's new adapter or theme: the look anew, and a new picker (it takes them only when made).
-  #configure(): void {
-    this.shadowRoot!.adoptedStyleSheets = [dateFieldStyleSheet(this.#link.theme)];
-    const value = this.#picker.value;
-
-    this.#picker.destroy();
-    this.#picker = this.#createPicker(value);
-    this.#picker.render(this.#calendar);
-    this.#render();
-  }
-
-  #retranslate(): void {
-    this.#render();
+  #settingsOfPicker(): readonly unknown[] {
+    return [this.selectionMode, this.minDate, this.maxDate, this.maxSheetCount];
   }
 
   // The picker with the field's properties.
   #createPicker(value: string): DatePicker {
-    return createDatePicker({
+    const picker = createDatePicker({
       highlightCurrent: true,
       selectionMode: this.selectionMode,
       minDate: plainDate(this.minDate),
       maxDate: plainDate(this.maxDate),
       maxSheetCount: this.maxSheetCount,
       value,
-      theme: pickerThemeOf(this.#link.theme),
-      i18n: this.#i18n,
+      theme: pickerThemeOf(this.#host.theme),
+      i18n: this.#host.i18n,
       onChange: (value) => this.#userChange(value),
     });
+
+    return picker;
+  }
+
+  // The picker as the provider and the properties say: made anew for another theme or adapter (it takes them only
+  // when made), else given the changed settings. Also before a value is read in the mode.
+  #syncPicker(): void {
+    const config = this.#configOfPicker();
+    const settings = this.#settingsOfPicker();
+
+    if (!same(config, this.#pickerConfig)) {
+      this.#pickerConfig = config;
+      this.#pickerSettings = settings;
+      this.#picker.destroy();
+      this.#picker = this.#createPicker(this.value);
+      this.#picker.render(this.#calendar);
+    } else if (!same(settings, this.#pickerSettings)) {
+      this.#pickerSettings = settings;
+      this.#picker.update({
+        selectionMode: this.selectionMode,
+        minDate: plainDate(this.minDate),
+        maxDate: plainDate(this.maxDate),
+        maxSheetCount: this.maxSheetCount,
+      });
+    }
+  }
+
+  // The value as the picker reads it in its mode (another mode leaves out what does not fit it).
+  #syncValue(): void {
+    if (this.#picker.value !== this.value) {
+      this.#picker.value = this.value;
+    }
+
+    if (this.#picker.value !== this.value) {
+      this.value = this.#picker.value;
+    }
+  }
+
+  // A value that is not the user's was set by the app: a reset goes back to it.
+  #noteAppValue(): void {
+    if (this.#userValue === undefined || this.value !== this.#userValue) {
+      this.#appValue = this.value;
+      this.#userValue = undefined;
+    }
   }
 
   // What opens: the time modes' popup a clock, every other mode's a calendar.
   #showIcon(): void {
     const mode = this.selectionMode;
+    const icon = mode === 'time' ? CLOCK_ICON : mode === 'timeRange' ? TIME_RANGE_ICON : CALENDAR_ICON;
 
-    this.#icon.innerHTML = mode === 'time' ? CLOCK_ICON : mode === 'timeRange' ? TIME_RANGE_ICON : CALENDAR_ICON;
-  }
-
-  attributeChangedCallback(name: string): void {
-    if (name === 'selection-mode') {
-      this.#picker.update({ selectionMode: this.selectionMode });
-      this.#showIcon();
-    } else if (name === 'min-date' || name === 'max-date') {
-      this.#picker.update({ minDate: plainDate(this.minDate), maxDate: plainDate(this.maxDate) });
-    } else if (name === 'max-sheet-count') {
-      this.#picker.update({ maxSheetCount: this.maxSheetCount });
-      this.#sizeCalendar();
+    if (this.#icon.innerHTML !== icon) {
+      this.#icon.innerHTML = icon;
     }
-
-    this.#render();
-  }
-
-  formResetCallback(): void {
-    this.#picker.value = this.#defaultValue;
-    this.#userInvalid.reset();
-    this.#render();
-  }
-
-  formDisabledCallback(disabled: boolean): void {
-    this.#formDisabled = disabled;
-    this.#render();
-  }
-
-  #setDate(attribute: string, date: string): void {
-    if (date === '') {
-      this.removeAttribute(attribute);
-
-      return;
-    }
-
-    if (dateAttribute(date) === '') {
-      throw new RangeError(`Invalid ${attribute}: ${date} (a day like 2026-12-04, or '' for none)`);
-    }
-
-    this.setAttribute(attribute, date);
   }
 
   // The picker shows as many sheets as its width takes, and a popover is only as wide as its content: so the width of
@@ -537,7 +434,7 @@ class DateFieldElement extends HTMLElement {
   }
 
   #isDisabled(): boolean {
-    return this.disabled || this.#formDisabled;
+    return this.disabled || this.#host.formDisabled;
   }
 
   // Without the Popover API (a test's DOM) never open.
@@ -565,10 +462,13 @@ class DateFieldElement extends HTMLElement {
     }
   }
 
-  // A change in the picker (or the clear button): the field's events; done with one pick or a range's end.
+  // A change in the picker (or a clear button): the field's events; done with one pick or a range's end.
   #userChange(value: string): void {
+    this.#noteAppValue();
+    this.value = value;
+    this.#userValue = this.value;
     this.#userInvalid.edit();
-    this.#render();
+    this.#host.requestUpdate();
     this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
     this.dispatchEvent(new Event('change', { bubbles: true }));
 
@@ -577,13 +477,17 @@ class DateFieldElement extends HTMLElement {
     }
   }
 
+  #locale(): string {
+    return this.#host.i18n?.currentLocale() ?? FALLBACK_LOCALE;
+  }
+
   // Only in a range mode; the Clear button only while something is picked.
   #renderFooter(value: string, locale: string): void {
     const mode = this.selectionMode;
 
     this.#footer.hidden = !mode.endsWith('Range');
     this.#picked.textContent = pickedText(value, mode, locale);
-    this.#clearRange.textContent = createLocalizer(this.#i18n)('clearValue', null);
+    this.#clearRange.textContent = createLocalizer(this.#host.i18n)('clearValue', null);
     this.#clearRange.hidden = value === '';
   }
 
@@ -601,17 +505,21 @@ class DateFieldElement extends HTMLElement {
     }
 
     if (this.required && this.value === '') {
-      return { flags: { valueMissing: true }, message: createLocalizer(this.#i18n)('valueMissing', null) };
+      return { flags: { valueMissing: true }, message: createLocalizer(this.#host.i18n)('valueMissing', null) };
     }
 
     return undefined;
   }
 
   #render(): void {
+    this.#syncPicker();
+    this.#syncValue();
+    this.#noteAppValue();
+
     const validity = this.#validity();
     const disabled = this.#isDisabled();
     const value = this.value;
-    const locale = this.#i18n?.currentLocale() ?? FALLBACK_LOCALE;
+    const locale = this.#locale();
 
     this.#parts.render({
       label: this.label,
@@ -620,11 +528,13 @@ class DateFieldElement extends HTMLElement {
       message: this.#userInvalid.message(validity),
     });
 
+    this.#showIcon();
+    this.#sizeCalendar();
     this.#text.textContent = value === '' ? this.placeholder : formatDateValue(value, this.selectionMode, locale);
     this.#text.className = value === '' ? 'placeholder' : '';
     this.#button.disabled = disabled;
     this.#clear.hidden = this.required || disabled || value === '';
-    this.#clear.setAttribute('aria-label', createLocalizer(this.#i18n)('clearValue', null));
+    this.#clear.setAttribute('aria-label', createLocalizer(this.#host.i18n)('clearValue', null));
     this.#renderFooter(value, locale);
     this.#frame.toggleAttribute('data-disabled', disabled);
     this.#frame.toggleAttribute('data-invalid', this.#userInvalid.marked(validity));
@@ -635,10 +545,11 @@ class DateFieldElement extends HTMLElement {
     if (disabled && this.#isOpen()) {
       this.#popup.hidePopover();
     }
-
-    this.#internals.setFormValue(value);
-    this.#internals.setValidity(validity?.flags ?? {}, validity?.message, this.#button);
   }
+}
+
+function same(before: readonly unknown[], after: readonly unknown[]): boolean {
+  return before.every((each, index) => each === after[index]);
 }
 
 // What a range's footer shows: the range, or its start alone while the end is still to come ("Dec 4, 2026 – …").
@@ -667,16 +578,12 @@ function isSheetCount(count: number): boolean {
   return Number.isInteger(count) && count >= 1 && count <= 3;
 }
 
-// A day like `2026-12-04`, else `''`.
-function dateAttribute(value: string | null): string {
-  if (value === null) {
-    return '';
-  }
-
+// A day like `2026-12-04`.
+function isDay(value: string): boolean {
   try {
-    return Temporal.PlainDate.from(value, { overflow: 'reject' }).toString() === value ? value : '';
+    return Temporal.PlainDate.from(value, { overflow: 'reject' }).toString() === value;
   } catch {
-    return '';
+    return false;
   }
 }
 

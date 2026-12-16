@@ -1,9 +1,9 @@
-import type { UiTheme } from '../../api/theme.js';
+import type { ThemedStyles } from '../shared/component.js';
 import { FIELD_PARTS_CSS } from '../shared/field-parts.js';
-import { themedStyleSheet } from '../shared/stylesheet.js';
+import { themedStyles } from '../shared/stylesheet.js';
 import { TEXT_FIELD_CSS } from '../shared/text-field-styles.js';
 
-export { numberFieldStyleSheet };
+export { numberFieldStyles };
 
 // The text field's input, and the step buttons at its end (with a step): inside the input's frame, which leaves them
 // room.
@@ -59,7 +59,5 @@ const CSS = /* css */ `
   }
 `;
 
-// One stylesheet per theme, shared by its fields.
-function numberFieldStyleSheet(theme: UiTheme): CSSStyleSheet {
-  return themedStyleSheet(FIELD_PARTS_CSS + TEXT_FIELD_CSS + CSS, theme);
-}
+// The text field's stylesheet and the step buttons.
+const numberFieldStyles: ThemedStyles = themedStyles(FIELD_PARTS_CSS + TEXT_FIELD_CSS + CSS);

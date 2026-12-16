@@ -42,18 +42,19 @@ describe('CheckboxElement', () => {
 
   it('is indeterminate by the property only, until the user\'s next change', () => {
     const box = mount<CheckboxElement>('<plain-checkbox label="All"></plain-checkbox>');
-    const input = inputsOf(box)[0]!;
+    // Through the shadow root each time: reading it runs a pending render.
+    const input = () => inputsOf(box)[0]!;
 
     box.indeterminate = true;
 
-    expect(input.indeterminate).toBe(true);
-    expect(input.getAttribute('aria-checked') ?? 'mixed').toBe('mixed');
+    expect(input().indeterminate).toBe(true);
+    expect(input().getAttribute('aria-checked') ?? 'mixed').toBe('mixed');
     expect(box.checked).toBe(false);
 
-    input.click();
+    input().click();
 
     expect(box.indeterminate).toBe(false);
-    expect(input.indeterminate).toBe(false);
+    expect(input().indeterminate).toBe(false);
     expect(box.checked).toBe(true);
   });
 
@@ -132,7 +133,7 @@ describe('RadioGroupElement', () => {
     expect(changes).toHaveBeenCalledOnce();
 
     group.value = '';
-    expect(inputs.every((input) => !input.checked)).toBe(true);
+    expect(inputsOf(group).every((input) => !input.checked)).toBe(true);
   });
 
   it('keeps its inputs when the same options are set again, and takes other ones', () => {
@@ -153,12 +154,13 @@ describe('RadioGroupElement', () => {
 
   it('lays out its options vertically by default, or horizontally', () => {
     const group = mount<RadioGroupElement>('<plain-radio-group orientation="diagonal"></plain-radio-group>');
-    const list = group.shadowRoot!.querySelector<HTMLElement>('[part="options"]')!;
+    // Through the shadow root: reading it runs a pending render.
+    const list = () => group.shadowRoot!.querySelector<HTMLElement>('[part="options"]')!;
 
     expect(group.orientation).toBe('vertical');
 
     group.orientation = 'horizontal';
-    expect(list.dataset['orientation']).toBe('horizontal');
+    expect(list().dataset['orientation']).toBe('horizontal');
     expect(() => {
       group.orientation = 'diagonal' as 'vertical';
     }).toThrow(RangeError);
@@ -168,15 +170,16 @@ describe('RadioGroupElement', () => {
 describe('the radio group segmented', () => {
   it('is radios by default; segmented marks its options, its radios still the browser group', () => {
     const group = mount<RadioGroupElement>('<plain-radio-group appearance="nonsense"></plain-radio-group>');
-    const options = group.shadowRoot!.querySelector<HTMLElement>('[part="options"]')!;
+    // Through the shadow root: reading it runs a pending render.
+    const options = () => group.shadowRoot!.querySelector<HTMLElement>('[part="options"]')!;
 
     group.options = OPTIONS;
     expect(group.appearance).toBe('radios');
-    expect(options.dataset['appearance']).toBe('default');
+    expect(options().dataset['appearance']).toBe('default');
 
     group.appearance = 'segmented';
     expect(group.getAttribute('appearance')).toBe('segmented');
-    expect(options.dataset['appearance']).toBe('segmented');
+    expect(options().dataset['appearance']).toBe('segmented');
 
     inputsOf(group)[1]!.click();
     expect(group.value).toBe('b');

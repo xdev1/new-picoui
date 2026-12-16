@@ -15,22 +15,22 @@ function mount(html: string): PageHeaderElement {
 }
 
 const part = (header: PageHeaderElement, name: string) =>
-  header.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`)!;
+  header.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`);
 
 describe('PageHeaderElement', () => {
-  it('shows its heading (an h2) and its subheading, and reflects them', () => {
+  it('shows its heading (an h2) and its subheading, each only when given, and reflects them', () => {
     const header = mount('<plain-page-header heading="Supervisory Board" subheading="Acme AG"></plain-page-header>');
 
-    expect(part(header, 'heading').localName).toBe('h2');
-    expect(part(header, 'heading').textContent).toBe('Supervisory Board');
-    expect(part(header, 'subheading').textContent).toBe('Acme AG');
+    expect(part(header, 'heading')?.localName).toBe('h2');
+    expect(part(header, 'heading')?.textContent).toBe('Supervisory Board');
+    expect(part(header, 'subheading')?.textContent).toBe('Acme AG');
 
     header.heading = 'Advisory Board';
     header.subheading = '';
 
     expect(header.getAttribute('heading')).toBe('Advisory Board');
-    expect(part(header, 'heading').textContent).toBe('Advisory Board');
-    expect(part(header, 'subheading').hidden).toBe(true);
+    expect(part(header, 'heading')?.textContent).toBe('Advisory Board');
+    expect(part(header, 'subheading')).toBeNull();
   });
 
   it('has neither without the attributes', () => {
@@ -38,8 +38,8 @@ describe('PageHeaderElement', () => {
 
     expect(header.heading).toBe('');
     expect(header.subheading).toBe('');
-    expect(part(header, 'heading').hidden).toBe(true);
-    expect(part(header, 'subheading').hidden).toBe(true);
+    expect(part(header, 'heading')).toBeNull();
+    expect(part(header, 'subheading')).toBeNull();
   });
 
   it('has slots for the badges, after the heading, and the actions, at the end', () => {
@@ -49,6 +49,6 @@ describe('PageHeaderElement', () => {
 
     expect(badges.previousElementSibling).toBe(part(header, 'heading'));
     expect(actions.parentElement).toBe(part(header, 'header'));
-    expect(part(header, 'header').lastElementChild).toBe(actions);
+    expect(part(header, 'header')?.lastElementChild).toBe(actions);
   });
 });

@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 
-import type { ChoiceFieldBase } from '../components/shared/choice-field-base.js';
 import { createRegistry } from '../components/shared/registry.js';
 import { constant } from '../components/shared/utils.js';
 import type { FieldOption } from '../index.js';
@@ -70,7 +69,10 @@ const AutocompleteField: (props: AutocompleteFieldProps) => ReactNode = createCh
 
 // What the three components share: the registry, the common props, the values, the events, the ref. `setOwn` sets
 // the props of the kind.
-function createChoiceFieldComponent<E extends ChoiceFieldBase, P extends ChoiceFieldProps<E>>(
+function createChoiceFieldComponent<
+  E extends SelectFieldElement | ComboFieldElement | AutocompleteFieldElement,
+  P extends ChoiceFieldProps<E>,
+>(
   name: string,
   classOf: () => CustomElementConstructor,
   setOwn: (element: E, props: P) => void,

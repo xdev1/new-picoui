@@ -1,14 +1,13 @@
-import type { UiTheme } from '../../api/theme.js';
 import type { TreeViewNode, TreeViewSelectDetail } from '../../api/tree-view.js';
+import { component, createHost } from '../shared/component.js';
 import { elementOf } from '../shared/elements.js';
-import { themedStyleSheet } from '../shared/stylesheet.js';
-import { UiConfigLink } from '../shared/ui-config.js';
+import { themedStyles } from '../shared/stylesheet.js';
 
 export { TreeViewElement };
 
 // A node is a row (its chevron, its icon, its label), with the list of its children below it, indented. The chevron
 // is Tabler's `chevron-right` (MIT), turned while the node is expanded.
-const TREE_VIEW_CSS = /* css */ `
+const treeViewCss = /* css */ `
   :host {
     display: block;
     color: var(--param-text-color);
@@ -114,9 +113,7 @@ const TREE_VIEW_CSS = /* css */ `
   }
 `;
 
-function treeViewStyleSheet(theme: UiTheme): CSSStyleSheet {
-  return themedStyleSheet(TREE_VIEW_CSS, theme);
-}
+const treeViewStyles = themedStyles(treeViewCss);
 
 /**
  * A tree of nodes of any depth (`nodes`), one of them selected (`selected`): folders, categories, an outline. A click
@@ -135,22 +132,55 @@ function treeViewStyleSheet(theme: UiTheme): CSSStyleSheet {
  * tree.nodes = [{ id: 'marketing', label: 'Marketing', children: [{ id: 'logos', label: 'Logos' }] }];
  * tree.addEventListener('select', (event) => open(event.detail.id));
  * ```
- *
- * @fires select - The user chose a node (`detail.id`); cancelable.
- * @fires toggle - The user expanded or collapsed a node; `expanded` has the new list.
- * @csspart tree - The list of the top nodes.
- * @customElement
  */
-class TreeViewElement extends HTMLElement {
-  static readonly observedAttributes = ['selected', 'label'];
-
-  readonly #link: UiConfigLink;
+class TreeViewElement extends component({
+  description: 'A tree of nodes of any depth, one of them selected: folders, categories, an outline.',
+  props: {
+    nodes: {
+      type: Array,
+      default: [] as readonly TreeViewNode[],
+      description: 'The tree\'s nodes (`children` of any depth, `icon` a CSS image, `disabled`); `[]`: an empty tree.',
+    },
+    selected: {
+      type: String,
+      default: '',
+      attr: { reflected: true },
+      description: 'The selected node\'s id; `\'\'`: none. The path to it expands whenever it or the nodes change.',
+    },
+    expanded: {
+      type: Array,
+      default: [] as readonly string[],
+      normalize: (ids) => [...new Set(ids.map(String))],
+      description: 'The ids of the expanded nodes. Set: exactly these (`[]` collapses all).',
+    },
+    label: {
+      type: String,
+      default: '',
+      attr: { reflected: true },
+      description: 'The tree\'s name for assistive tech, e.g. `\'Folders\'`; `\'\'`: none.',
+    },
+  },
+  styles: treeViewStyles,
+  parts: {
+    tree: 'The list of the top nodes.',
+  },
+  events: {
+    select: {
+      type: CustomEvent<TreeViewSelectDetail>,
+      description: 'The user chose a node (`detail.id`); canceled, it is not selected.',
+    },
+    toggle: {
+      type: Event,
+      description: 'The user expanded or collapsed a node; `expanded` has the new list.',
+    },
+  },
+}) {
+  readonly #host = createHost(this);
 
   readonly #tree: HTMLUListElement;
 
-  #nodes: readonly TreeViewNode[] = [];
-
-  readonly #expanded = new Set<string>();
+  // The selected node and the nodes the path to it was expanded for.
+  #revealed: readonly unknown[] = [];
 
   // The node with the tab stop: the last one focused, else the selected one, else the first.
   #current = '';
@@ -158,11 +188,9 @@ class TreeViewElement extends HTMLElement {
   constructor() {
     super();
 
-    this.#link = new UiConfigLink({ config: () => this.#applyTheme(), texts: () => {} });
+    // The host made the shadow root for the stylesheet.
+    const root = this.shadowRoot!;
 
-    const root = this.attachShadow({ mode: 'open' });
-
-    root.adoptedStyleSheets = [treeViewStyleSheet(this.#link.theme)];
     this.#tree = document.createElement('ul');
     this.#tree.setAttribute('role', 'tree');
     this.#tree.setAttribute('part', 'tree');
@@ -170,83 +198,11 @@ class TreeViewElement extends HTMLElement {
     this.#tree.addEventListener('keydown', (event) => this.#onKeyDown(event));
     this.#tree.addEventListener('focusin', (event) => this.#onFocusIn(event));
     root.append(this.#tree);
-    this.#render();
-  }
-
-  /** The tree's nodes; `[]` (the default): an empty tree. */
-  get nodes(): readonly TreeViewNode[] {
-    return this.#nodes;
-  }
-
-  set nodes(value: readonly TreeViewNode[]) {
-    this.#nodes = value;
-    this.#reveal(this.selected);
-    this.#render();
-  }
-
-  /** The selected node's id; `''` (the default): none. */
-  get selected(): string {
-    return this.getAttribute('selected') ?? '';
-  }
-
-  set selected(value: string) {
-    this.setAttribute('selected', value);
-  }
-
-  /** The ids of the expanded nodes. Set: exactly these (`[]` collapses all). */
-  get expanded(): readonly string[] {
-    return [...this.#expanded];
-  }
-
-  set expanded(value: readonly string[]) {
-    this.#expanded.clear();
-
-    for (const id of value) {
-      this.#expanded.add(id);
-    }
-
-    this.#render();
-  }
-
-  /** The tree's name for assistive tech, e.g. `'Folders'`; `''` (the default): none. */
-  get label(): string {
-    return this.getAttribute('label') ?? '';
-  }
-
-  set label(value: string) {
-    this.setAttribute('label', value);
-  }
-
-  connectedCallback(): void {
-    this.#link.connect(this);
-    this.#upgradeProperty('nodes');
-    this.#upgradeProperty('expanded');
-  }
-
-  disconnectedCallback(): void {
-    this.#link.disconnect();
-  }
-
-  attributeChangedCallback(name: string): void {
-    if (name === 'selected') {
-      this.#reveal(this.selected);
-    }
-
-    this.#render();
-  }
-
-  // A property set before the element was upgraded is an own property of the instance that hides our accessor.
-  #upgradeProperty(name: 'nodes' | 'expanded'): void {
-    if (Object.hasOwn(this, name)) {
-      const value = this[name];
-
-      Reflect.deleteProperty(this, name);
-      Reflect.set(this, name, value);
-    }
+    this.#host.addController({ hostUpdate: () => this.#render() });
   }
 
   // The nodes above a node, from the top; `undefined` for an unknown node.
-  #pathTo(id: string, nodes = this.#nodes, path: readonly string[] = []): readonly string[] | undefined {
+  #pathTo(id: string, nodes = this.nodes, path: readonly string[] = []): readonly string[] | undefined {
     for (const node of nodes) {
       if (node.id === id) {
         return path;
@@ -262,14 +218,24 @@ class TreeViewElement extends HTMLElement {
     return undefined;
   }
 
-  // Expands the nodes above a node, so it shows.
-  #reveal(id: string): void {
-    for (const above of this.#pathTo(id) ?? []) {
-      this.#expanded.add(above);
+  // Expands the nodes above the selected node, so it shows, whenever it or the nodes changed.
+  #reveal(): void {
+    const revealed = [this.selected, this.nodes];
+
+    if (revealed.every((each, index) => each === this.#revealed[index])) {
+      return;
+    }
+
+    this.#revealed = revealed;
+
+    const path = this.#pathTo(this.selected) ?? [];
+
+    if (path.some((id) => !this.expanded.includes(id))) {
+      this.expanded = [...this.expanded, ...path];
     }
   }
 
-  #find(id: string, nodes = this.#nodes): TreeViewNode | undefined {
+  #find(id: string, nodes = this.nodes): TreeViewNode | undefined {
     for (const node of nodes) {
       const found = node.id === id ? node : this.#find(id, node.children ?? []);
 
@@ -282,10 +248,10 @@ class TreeViewElement extends HTMLElement {
   }
 
   // The nodes that show, in their order: a node's children only while it is expanded.
-  #visible(nodes = this.#nodes): TreeViewNode[] {
+  #visible(nodes = this.nodes): TreeViewNode[] {
     return nodes.flatMap((node) => [
       node,
-      ...(this.#expanded.has(node.id) ? this.#visible(node.children ?? []) : []),
+      ...(this.expanded.includes(node.id) ? this.#visible(node.children ?? []) : []),
     ]);
   }
 
@@ -296,6 +262,8 @@ class TreeViewElement extends HTMLElement {
   }
 
   #render(): void {
+    this.#reveal();
+
     const visible = this.#visible();
     const selected = this.selected;
     const focused = this.shadowRoot!.activeElement !== null;
@@ -311,7 +279,7 @@ class TreeViewElement extends HTMLElement {
       this.#tree.setAttribute('aria-label', this.label);
     }
 
-    this.#tree.replaceChildren(...this.#items(this.#nodes, 1, selected));
+    this.#tree.replaceChildren(...this.#items(this.nodes, 1, selected));
 
     if (focused) {
       this.#item(this.#current)?.focus();
@@ -321,7 +289,7 @@ class TreeViewElement extends HTMLElement {
   #items(nodes: readonly TreeViewNode[], level: number, selected: string): HTMLLIElement[] {
     return nodes.map((node) => {
       const children = node.children ?? [];
-      const expanded = this.#expanded.has(node.id);
+      const expanded = this.expanded.includes(node.id);
       const toggle = elementOf('span', 'toggle');
       const label = elementOf('span', 'label');
       const row = elementOf('div', 'row', toggle);
@@ -367,18 +335,12 @@ class TreeViewElement extends HTMLElement {
   }
 
   // Expands or collapses a node by the user.
-  #toggle(node: TreeViewNode, expand = !this.#expanded.has(node.id)): void {
-    if ((node.children ?? []).length === 0 || expand === this.#expanded.has(node.id)) {
+  #toggle(node: TreeViewNode, expand = !this.expanded.includes(node.id)): void {
+    if ((node.children ?? []).length === 0 || expand === this.expanded.includes(node.id)) {
       return;
     }
 
-    if (expand) {
-      this.#expanded.add(node.id);
-    } else {
-      this.#expanded.delete(node.id);
-    }
-
-    this.#render();
+    this.expanded = expand ? [...this.expanded, node.id] : this.expanded.filter((id) => id !== node.id);
     this.dispatchEvent(new Event('toggle', { bubbles: true, composed: true }));
   }
 
@@ -451,7 +413,7 @@ class TreeViewElement extends HTMLElement {
     const visible = this.#visible();
     const index = visible.indexOf(node);
     const children = node.children ?? [];
-    const expanded = this.#expanded.has(node.id);
+    const expanded = this.expanded.includes(node.id);
 
     switch (event.key) {
       case 'ArrowDown':
@@ -491,9 +453,5 @@ class TreeViewElement extends HTMLElement {
     }
 
     event.preventDefault();
-  }
-
-  #applyTheme(): void {
-    this.shadowRoot!.adoptedStyleSheets = [treeViewStyleSheet(this.#link.theme)];
   }
 }

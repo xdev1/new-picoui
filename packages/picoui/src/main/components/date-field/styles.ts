@@ -1,10 +1,11 @@
 import type { UiTheme } from '../../api/theme.js';
+import type { ThemedStyles } from '../shared/component.js';
 import { FIELD_PARTS_CSS } from '../shared/field-parts.js';
-import { themedStyleSheet } from '../shared/stylesheet.js';
+import { themedStyles } from '../shared/stylesheet.js';
 import type { DatePickerTheme } from './date-picker/index.js';
 import { createDatePickerTheme } from './date-picker/index.js';
 
-export { dateFieldStyleSheet, pickerThemeOf };
+export { dateFieldStyles, pickerThemeOf };
 
 // The field: a button in the design language's `.ui-input` look with the value (or the placeholder), the clear button
 // and the calendar icon; the popover with the date picker, placed at the button by anchor positioning (its name set
@@ -210,7 +211,5 @@ function pickerThemeOf(theme: UiTheme): DatePickerTheme {
   return pickerTheme;
 }
 
-// One stylesheet per theme, shared by its fields.
-function dateFieldStyleSheet(theme: UiTheme): CSSStyleSheet {
-  return themedStyleSheet(FIELD_PARTS_CSS + CSS, theme);
-}
+// The date field's stylesheet: the field parts' and its own.
+const dateFieldStyles: ThemedStyles = themedStyles(FIELD_PARTS_CSS + CSS);

@@ -5,12 +5,14 @@ import type {
   CockpitElement,
   NavTreeItem,
   NavTreeNavigateDetail,
+  RadioGroupElement,
   UiTheme,
 } from '../main/index.js';
 import { createUiTheme } from '../main/themes/index.js';
 // Every element under the design language's prefix (`<ui-text-field>`, …).
 import '../main/ui/index.js';
 
+import { ApiReference } from './api/api-reference.js';
 import { AppFrameDemo } from './app-frame/app-frame-demo.js';
 import { CockpitDemo } from './cockpit/cockpit-demo.js';
 import type { DemoTabId } from './content.js';
@@ -20,6 +22,7 @@ import { DataTableReactDemo } from './data-table/data-table-react-demo.js';
 import { DatePickerDemo } from './date-picker/date-picker-demo.js';
 import { BoardManagerDemo } from './react/board-manager/app/board-manager-demo.js';
 import { FileCenterDemo } from './react/file-center/app/file-center-demo.js';
+import { chooseStack, currentStack, onStackChange } from './stack.js';
 import './demo.css';
 
 import type { DemoPage } from './demo-page.js';
@@ -35,14 +38,18 @@ import { NavTreeDemo } from './nav-tree/nav-tree-demo.js';
 import { PageHeaderDemo } from './page-header/page-header-demo.js';
 import { GROUP_ICONS, PAGE_ICONS } from './page-icons.js';
 import { AppFrameReactDemo } from './react/app-frame-react-demo.js';
+import { CockpitReactDemo } from './react/cockpit-react-demo.js';
 import { DialogsReactDemo } from './react/dialogs-react-demo.js';
+import { LoginReactDemo } from './react/login-react-demo.js';
 import { MenusReactDemo } from './react/menus-react-demo.js';
+import { NavTreeReactDemo } from './react/nav-tree-react-demo.js';
 import { PageHeaderReactDemo } from './react/page-header-react-demo.js';
 import type { ReactDemo } from './react/react-demo.js';
 import { mountReactDemo } from './react/react-demo.js';
+import { StatusViewReactDemo } from './react/status-view-react-demo.js';
 import { ToastsReactDemo } from './react/toasts-react-demo.js';
+import { TopBarReactDemo } from './react/top-bar-react-demo.js';
 import { TreeViewReactDemo } from './react/tree-view-react-demo.js';
-import { signOut } from './sign-out.js';
 import { StatusViewDemo } from './status-view/status-view-demo.js';
 import { ToastsDemo } from './toasts/toasts-demo.js';
 import { ICONS } from './top-bar/data.js';
@@ -204,6 +211,11 @@ const REACT_DEMOS: Readonly<Record<string, string>> = constant({
   'file-upload': 'ui-file-upload-react-demo',
   'dialogs': 'ui-dialogs-react-demo',
   'toasts': 'ui-toasts-react-demo',
+  'status-view': 'ui-status-view-react-demo',
+  'login': 'ui-login-react-demo',
+  'nav-tree': 'ui-nav-tree-react-demo',
+  'top-bar': 'ui-top-bar-react-demo',
+  'cockpit': 'ui-cockpit-react-demo',
   'app-frame': 'ui-app-frame-react-demo',
   'page-header': 'ui-page-header-react-demo',
   'tree-view': 'ui-tree-view-react-demo',
@@ -219,6 +231,7 @@ const NO_REACT = `
 
 // The demos' classes by the tags of `COMPONENT_PAGES`; each is registered as a subclass.
 const demoClasses: Readonly<Record<string, CustomElementConstructor>> = {
+  'ui-api-reference': ApiReference,
   'ui-data-table-demo': DataTableDemo,
   'ui-data-table-react-demo': DataTableReactDemo,
   'ui-date-picker-demo': DatePickerDemo,
@@ -226,10 +239,15 @@ const demoClasses: Readonly<Record<string, CustomElementConstructor>> = {
   'ui-file-upload-react-demo': FileUploadReactDemo,
   'ui-upload-manager-demo': UploadManagerDemo,
   'ui-status-view-demo': StatusViewDemo,
+  'ui-status-view-react-demo': StatusViewReactDemo,
   'ui-login-demo': LoginDemo,
+  'ui-login-react-demo': LoginReactDemo,
   'ui-nav-tree-demo': NavTreeDemo,
+  'ui-nav-tree-react-demo': NavTreeReactDemo,
   'ui-top-bar-demo': TopBarDemo,
+  'ui-top-bar-react-demo': TopBarReactDemo,
   'ui-cockpit-demo': CockpitDemo,
+  'ui-cockpit-react-demo': CockpitReactDemo,
   'ui-app-frame-demo': AppFrameDemo,
   'ui-app-frame-react-demo': AppFrameReactDemo,
   'ui-page-header-demo': PageHeaderDemo,
@@ -300,7 +318,8 @@ const SETTINGS = constant([
   },
 ]);
 
-// The accent colors, a submenu of the settings (their colors: `demo.css`, by `data-accent`); the start is violet.
+// The accent colors, the menu of the top bar's accent action (their colors: `demo.css`, by `data-accent`); the start
+// is violet.
 const ACCENTS = constant([
   { value: 'blue', label: 'Blue' },
   { value: 'indigo', label: 'Indigo' },
@@ -317,6 +336,45 @@ const ACCENTS = constant([
 // The chosen value of each setting.
 type DemoSettings = Record<(typeof SETTINGS)[number]['key'] | 'accent', string>;
 
+// The key of the settings in the browser's `localStorage`: the user's own preferences, kept across visits (not in the
+// URL, unlike the stack: a link does not carry them).
+const SETTINGS_KEY = 'picoui-demo-settings';
+
+// The settings saved last; a missing or unknown value is the setting's start.
+function loadSettings(): DemoSettings {
+  let saved: Partial<Record<string, unknown>> = {};
+
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}');
+
+    if (typeof parsed === 'object' && parsed !== null) {
+      saved = parsed as Partial<Record<string, unknown>>;
+    }
+  } catch {
+    // Unreadable or no storage: the starts.
+  }
+
+  const pick = (key: string, choices: readonly { value: string }[], start: string): string => {
+    const value = saved[key];
+
+    return choices.some((choice) => choice.value === value) ? (value as string) : start;
+  };
+
+  const settings = Object.fromEntries(
+    SETTINGS.map(({ key, choices }) => [key, pick(key, choices, choices[0].value)]),
+  ) as Omit<DemoSettings, 'accent'>;
+
+  return { ...settings, accent: pick('accent', ACCENTS, 'violet') };
+}
+
+function saveSettings(settings: DemoSettings): void {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  } catch {
+    // No storage: the choice holds for this visit.
+  }
+}
+
 // The frame: the page's provider around the cockpit.
 const HTML = `
   <ui-app-root>
@@ -328,7 +386,8 @@ const HTML = `
 // around a page per component. Exported and not registered: the page registers it under a tag name of its choice.
 //
 // - The hash names the page (`#inputs`; none: the cockpit's start page), then what is chosen on it (`demo-page.ts`:
-//   its side and the side's part, `#inputs/react/textarea`).
+//   its side and the side's part, `#inputs/textarea`, `#inputs/api`). The stack is the query's (`?stack=react`,
+//   `stack.ts`), chosen in the top bar.
 // - A page is made when it is shown first, and stays: what was typed on it is still there after a visit elsewhere.
 // - The pages made are the cockpit's open items (`open`): a task each in its taskbar. Closing one (`close`) removes
 //   the page, with what was typed on it; closing the shown one shows the one used before it, else the start page.
@@ -356,23 +415,15 @@ class UiDemo extends HTMLElement {
 
     provider.i18n = demoI18nAdapter;
     cockpit.items = ITEMS;
-    cockpit.groups = Object.entries(GROUP_ICONS).map(([name, icon]) => ({ name, icon }));
 
-    // A made-up user, at the bar's very end: the avatar opens the menu. "Profile" does nothing here, "Sign out" shows
-    // a made-up login in the cockpit's place.
-    cockpit.user = { name: 'Anna Schmidt', detail: 'Administrator', pinned: true };
-    cockpit.userMenu = [
-      { label: 'Profile', icon: ICONS.user },
-      {
-        items: [
-          {
-            label: 'Sign out',
-            icon: ICONS.logout,
-            onSelect: () => signOut(cockpit, { headline: 'pico:ui', subheadline: 'Components Demo' }),
-          },
-        ],
-      },
-    ];
+    // The demo's stack, in the top bar: shown with a component's page (not the start page, not an app).
+    const stackSwitch = createStackSwitch();
+
+    cockpit.append(stackSwitch);
+    this.#cleanups.push(onStackChange(() => {
+      stackSwitch.value = currentStack();
+    }));
+    cockpit.groups = Object.entries(GROUP_ICONS).map(([name, icon]) => ({ name, icon }));
 
     // The language and the color scheme are the page's (`<html>`), the theme the page's provider's: so every page of
     // the demo follows, also the dialogs and the React roots. The menu's state is the demo's:
@@ -395,7 +446,12 @@ class UiDemo extends HTMLElement {
           label: choice.label,
           kind: 'radio' as const,
           checked: settings[key] === choice.value,
-          onSelect: () => applySettings({ ...settings, [key]: choice.value }),
+          onSelect: () => {
+            const chosen = { ...settings, [key]: choice.value };
+
+            saveSettings(chosen);
+            applySettings(chosen);
+          },
         }));
 
       const menu = SETTINGS.map(({ key, label, choices }) => ({ label, items: radioItems(key, choices) }));
@@ -406,7 +462,7 @@ class UiDemo extends HTMLElement {
       ];
     };
 
-    applySettings({ language: 'en-US', scheme: 'system', theme: 'default', messages: 'overlay', accent: 'violet' });
+    applySettings(loadSettings());
 
     // The page of the hash; `fromHash`: the hash also says what is chosen on it (a load, back and forward), else the
     // page keeps its choice.
@@ -421,6 +477,7 @@ class UiDemo extends HTMLElement {
 
       cockpit.active = item?.id ?? '';
       cockpit.open = [...this.#pages.keys()];
+      stackSwitch.hidden = page === undefined || APP_PAGES.some((each) => each.id === id);
 
       if (item !== undefined) {
         this.#used = [...this.#used.filter((each) => each !== id), id];
@@ -517,6 +574,7 @@ class UiDemo extends HTMLElement {
         : reactTag === undefined
         ? NO_REACT
         : `<${reactTag}></${reactTag}>`,
+      api: `<ui-api-reference page="${item.id}"></ui-api-reference>`,
     });
 
     cockpit.append(page.element);
@@ -581,3 +639,22 @@ type OpenPage = {
   reactDemo: ReactDemo | undefined;
   close: () => void;
 };
+
+// The switch of the demo's stack (`stack.ts`), for the cockpit's top bar (its slot `end`): this package's radio group,
+// segmented.
+function createStackSwitch(): RadioGroupElement {
+  const group = document.createElement('ui-radio-group') as RadioGroupElement;
+
+  group.slot = 'end';
+  group.className = 'ui-demo__stack';
+  group.setAttribute('appearance', 'segmented');
+  group.setAttribute('aria-label', 'The stack');
+  group.options = [
+    { value: 'vanilla', label: 'Custom elements' },
+    { value: 'react', label: 'React' },
+  ];
+  group.value = currentStack();
+  group.addEventListener('change', () => chooseStack(group.value === 'react' ? 'react' : 'vanilla'));
+
+  return group;
+}

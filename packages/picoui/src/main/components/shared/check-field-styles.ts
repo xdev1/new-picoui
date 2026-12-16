@@ -1,8 +1,9 @@
 import type { UiTheme } from '../../api/theme.js';
+import type { ThemedStyles } from './component.js';
 import { FIELD_PARTS_CSS } from './field-parts.js';
-import { themedStyleSheet } from './stylesheet.js';
+import { themedStyleSheet, themedStyles } from './stylesheet.js';
 
-export { checkFieldStyleSheet };
+export { checkFieldStyleSheet, checkFieldStyles };
 
 // The checkbox, the radio and the switch drawn by us, the same in every browser (the design language's `.ui-checkbox` and
 // `.ui-radio`): a square or a circle with the border of the controls; checked, filled in the accent color with the
@@ -295,3 +296,6 @@ const CSS = /* css */ `
 function checkFieldStyleSheet(theme: UiTheme): CSSStyleSheet {
   return themedStyleSheet(FIELD_PARTS_CSS + CSS, theme);
 }
+
+// As a component's styles.
+const checkFieldStyles: ThemedStyles = themedStyles(FIELD_PARTS_CSS + CSS);

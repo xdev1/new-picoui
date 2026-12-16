@@ -1,8 +1,9 @@
 import type { MenuEntry } from '../../api/menu.js';
+import { component, createHost } from '../shared/component.js';
 import { createPopupMenu } from '../shared/menu/create-popup-menu.js';
 import type { PopupMenu } from '../shared/menu/types.js';
 import { menuThemeOf } from '../shared/menu-theme.js';
-import { UiConfigLink } from '../shared/ui-config.js';
+import { themedStyles } from '../shared/stylesheet.js';
 
 export { ContextMenuElement };
 
@@ -10,10 +11,7 @@ export { ContextMenuElement };
 const CORNER_OFFSET = 8;
 
 // The element adds no box of its own: its content keeps its layout.
-const CONTEXT_MENU_CSS = ':host { display: contents; }';
-
-// One stylesheet for every context menu, made on first use (not on import: no DOM on the server).
-let styleSheet: CSSStyleSheet | undefined;
+const contextMenuCss = ':host { display: contents; }';
 
 /**
  * A context menu of its content (the area it wraps): a right click inside opens it at the pointer, the ContextMenu
@@ -29,32 +27,52 @@ let styleSheet: CSSStyleSheet | undefined;
  * <app-context-menu><div class="file-list">…</div></app-context-menu>
  * ```
  */
-class ContextMenuElement extends HTMLElement {
-  static readonly observedAttributes = ['disabled'];
-
-  readonly #link: UiConfigLink;
+class ContextMenuElement extends component({
+  description:
+    'A context menu of its content: a right click inside opens it at the pointer, the ContextMenu key or Shift+F10 at the focused element\'s corner.',
+  props: {
+    items: {
+      type: Array,
+      default: [] as readonly MenuEntry[],
+      description:
+        'The menu\'s entries (the menu button\'s); none: the browser\'s own menu shows. Per clicked element: the app\'s `contextmenu` listener on it sets them.',
+    },
+    disabled: {
+      type: Boolean,
+      default: false,
+      attr: { reflected: true },
+      description: 'Whether it does not open (the browser\'s own menu shows); an open one closes.',
+    },
+  },
+  styles: themedStyles(contextMenuCss),
+  slots: {
+    '': 'The area whose context menu it is; no box of its own.',
+  },
+  parts: {
+    menu: 'Every popup of its menu.',
+    submenu: 'A submenu\'s or an item menu\'s popup (also a `menu`).',
+  },
+}) {
+  readonly #host = createHost(this);
 
   readonly #container: HTMLDivElement;
 
   #menu: PopupMenu;
 
-  #items: readonly MenuEntry[] = [];
+  // The provider's theme, adapter and language the menu was made with (it takes them only when made), and the
+  // items it was given last.
+  #menuConfig: readonly unknown[];
+
+  #menuItems: readonly MenuEntry[];
 
   constructor() {
     super();
 
-    this.#link = new UiConfigLink({ config: () => this.#rebuild(), texts: () => this.#rebuild() });
-
-    const root = this.attachShadow({ mode: 'open' });
-
-    if (styleSheet === undefined) {
-      styleSheet = new CSSStyleSheet();
-      styleSheet.replaceSync(CONTEXT_MENU_CSS);
-    }
-
-    root.adoptedStyleSheets = [styleSheet];
     this.#container = document.createElement('div');
-    root.append(document.createElement('slot'), this.#container);
+    // The host made the shadow root for the stylesheet.
+    this.shadowRoot!.append(document.createElement('slot'), this.#container);
+    this.#menuConfig = this.#configOfMenu();
+    this.#menuItems = this.items;
     this.#menu = this.#createMenu();
 
     this.addEventListener('contextmenu', (event) => this.#onContextMenu(event));
@@ -64,40 +82,17 @@ class ContextMenuElement extends HTMLElement {
         this.#open(event, undefined);
       }
     });
-  }
 
-  /** The menu's entries (`MenuEntry`); none by default (the browser's own menu shows). A change applies at once. */
-  get items(): readonly MenuEntry[] {
-    return this.#items;
-  }
+    this.#host.addController({
+      hostDisconnected: () => this.#menu.close(false),
+      hostUpdate: () => {
+        this.#syncMenu();
 
-  set items(items: readonly MenuEntry[]) {
-    this.#items = items;
-    this.#menu.update({ items });
-  }
-
-  /** A disabled context menu does not open (the browser's own shows); an open one closes. */
-  get disabled(): boolean {
-    return this.hasAttribute('disabled');
-  }
-
-  set disabled(value: boolean) {
-    this.toggleAttribute('disabled', Boolean(value));
-  }
-
-  connectedCallback(): void {
-    this.#link.connect(this);
-  }
-
-  disconnectedCallback(): void {
-    this.#link.disconnect();
-    this.#menu.close(false);
-  }
-
-  attributeChangedCallback(): void {
-    if (this.disabled) {
-      this.#menu.close(false);
-    }
+        if (this.disabled) {
+          this.#menu.close(false);
+        }
+      },
+    });
   }
 
   // A right click has a pointer (`button` 2); the ContextMenu key fires it too, without one: at the corner.
@@ -106,9 +101,12 @@ class ContextMenuElement extends HTMLElement {
   }
 
   #open(event: Event, point: { x: number; y: number } | undefined): void {
-    if (event.defaultPrevented || this.disabled || this.#items.length === 0) {
+    if (event.defaultPrevented || this.disabled || this.items.length === 0) {
       return;
     }
+
+    // The items an app's listener set on the way, at once.
+    this.#syncMenu();
 
     event.preventDefault();
 
@@ -125,18 +123,31 @@ class ContextMenuElement extends HTMLElement {
     this.#menu.openAt(rtl ? box.right - CORNER_OFFSET : box.left + CORNER_OFFSET, box.top + CORNER_OFFSET, 'first');
   }
 
-  // A provider's new theme or adapter: the menu made anew (it takes both only when made).
-  #rebuild(): void {
-    this.#menu.destroy();
-    this.#menu = this.#createMenu();
+  #configOfMenu(): readonly unknown[] {
+    return [this.#host.theme, this.#host.i18n, this.#host.i18n?.currentLocale()];
+  }
+
+  // The menu made anew for another theme, adapter or language, else given new items.
+  #syncMenu(): void {
+    const config = this.#configOfMenu();
+
+    if (config.some((each, index) => each !== this.#menuConfig[index])) {
+      this.#menuConfig = config;
+      this.#menuItems = this.items;
+      this.#menu.destroy();
+      this.#menu = this.#createMenu();
+    } else if (this.items !== this.#menuItems) {
+      this.#menuItems = this.items;
+      this.#menu.update({ items: this.items });
+    }
   }
 
   #createMenu(): PopupMenu {
     return createPopupMenu({
       container: this.#container,
-      items: this.#items,
-      theme: menuThemeOf(this.#link.theme),
-      i18n: this.#link.i18n,
+      items: this.items,
+      theme: menuThemeOf(this.#host.theme),
+      i18n: this.#host.i18n,
     });
   }
 }

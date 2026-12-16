@@ -1,4 +1,13 @@
-import { TextFieldBase } from '../shared/text-field-base.js';
+import { faceComponent } from '../shared/component.js';
+import type { LabelsPlacement } from '../shared/form-layout-channel.js';
+import { syncLabels } from '../shared/form-layout-channel.js';
+import {
+  TextFieldController,
+  textFieldEvents,
+  textFieldParts,
+  textFieldProps,
+} from '../shared/text-field-controller.js';
+import { textFieldStyles } from '../shared/text-field-styles.js';
 
 export { TextFieldElement };
 
@@ -23,8 +32,65 @@ export { TextFieldElement };
  *
  * @slot start - Before the text, inside the input's frame.
  */
-class TextFieldElement extends TextFieldBase {
-  constructor() {
-    super('text');
+class TextFieldElement extends faceComponent({
+  description: 'A field of one line of text, with its label, description and message. Form-associated.',
+  props: {
+    ...textFieldProps,
+    clearable: {
+      type: Boolean,
+      default: false,
+      attr: { reflected: true },
+      description:
+        'A clear button at the input\'s end while it has a value (not while it is required, disabled or read-only).',
+    },
+  },
+  styles: textFieldStyles,
+  slots: {
+    start: 'Before the text, inside the frame (a select of how the text matches, a currency).',
+  },
+  parts: {
+    ...textFieldParts,
+    frame: 'The frame around the slot `start`, the input and the clear button.',
+  },
+  events: textFieldEvents,
+}) {
+  readonly #field = new TextFieldController(this, 'text');
+
+  /** The value of a new field and after a form's reset: the attribute `value`. */
+  get defaultValue(): string {
+    return this.#field.defaultValue;
+  }
+
+  set defaultValue(value: string) {
+    this.#field.defaultValue = value;
+  }
+
+  /** An error of the app (e.g. the server's), shown before the field's own; `''` removes it. */
+  setCustomValidity(message: string): void {
+    this.#field.setCustomValidity(message);
+  }
+
+  /** Selects the text from `start` to `end`, like an `<input>`'s (e.g. a file's name without its extension). */
+  setSelectionRange(start: number, end: number): void {
+    this.#field.setSelectionRange(start, end);
+  }
+
+  /** Whether the field is valid; fires `invalid` if not, but shows nothing. */
+  override checkValidity(): boolean {
+    return this.#field.quietly(() => super.checkValidity());
+  }
+
+  override formResetCallback(): void {
+    super.formResetCallback();
+    this.#field.reset();
+  }
+
+  formStateRestoreCallback(state: unknown): void {
+    this.#field.restore(state);
+  }
+
+  /** Internal: its form layout's placement of the label changed. */
+  [syncLabels](placement: LabelsPlacement): void {
+    this.#field.syncLabels(placement);
   }
 }

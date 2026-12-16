@@ -12,18 +12,17 @@ import type {
 import { ContextMenuElement } from '../context-menu/context-menu-element.js';
 import { MenuButtonElement } from '../menu-button/menu-button-element.js';
 import { SelectFieldElement } from '../select-field/select-field-element.js';
-import { checkedValue, enumAttribute } from '../shared/attributes.js';
+import { component, createHost } from '../shared/component.js';
 import { isFilled } from '../shared/elements.js';
 import { createRegistry } from '../shared/registry.js';
 import { createLocalizer } from '../shared/texts.js';
-import { UiConfigLink } from '../shared/ui-config.js';
 import { constant } from '../shared/utils.js';
 import type { VElement } from '../shared/vdom/types.js';
-import { h, render } from '../shared/vdom/vdom.js';
+import { h } from '../shared/vdom/vdom.js';
 import type { NavGroup } from './groups.js';
 import { foldersOf, groupsOf } from './groups.js';
 import { badgeOf, iconOf } from './parts.js';
-import { navTreeStyleSheet } from './styles.js';
+import { navTreeStyles } from './styles.js';
 
 export { NavTreeElement };
 
@@ -66,30 +65,86 @@ const collapse = (open: boolean, content: VElement) => (
  * ```html
  * <nav><app-nav-tree active="employees"></app-nav-tree></nav>
  * ```
- *
- * @slot top - Fixed above the list, below the headline (e.g. a filter).
- * @slot bottom - Fixed below the list (e.g. links, a user row).
- * @customElement
  */
-class NavTreeElement extends HTMLElement {
-  static readonly observedAttributes = [
-    'headline',
-    'headline-icon',
-    'active',
-    'collapsible-groups',
-    'group-display',
-    'density',
-  ];
+class NavTreeElement extends component({
+  description:
+    'The navigation tree of a sidebar: the groups as headings, the folders (collapsible, with an icon and a count), the items as buttons.',
+  props: {
+    items: {
+      type: Array,
+      default: [] as readonly NavTreeItem[],
+      description: 'The items, in their order; the groups and folders in the order of their first item.',
+    },
+    folders: {
+      type: Array,
+      default: [] as readonly NavTreeFolder[],
+      description: 'The folders\' icons and menus, by their name and group.',
+    },
+    headline: {
+      type: String,
+      default: '',
+      attr: { reflected: true },
+      description:
+        'The headline on top, with `headlineIcon` before it and a line between the fixed parts on top and the list; `\'\'`: none of them.',
+    },
+    headlineIcon: {
+      type: String,
+      default: '',
+      attr: { reflected: true },
+      description:
+        'The icon before the headline: a CSS image (`url(…)` of an SVG), drawn as a mask in the accent; `\'\'`: none.',
+    },
+    active: {
+      type: String,
+      default: '',
+      attr: { reflected: true },
+      description: 'The id of the active item (`aria-current="page"`); `\'\'`: none. The tree never changes it itself.',
+    },
+    marked: {
+      type: Array,
+      default: [] as readonly string[],
+      description: 'The ids of the items with a dot after their label (e.g. what is open).',
+    },
+    collapsibleGroups: {
+      type: Boolean,
+      default: false,
+      attr: { reflected: true },
+      description:
+        'The group headings are toggles with a count. Open by default: the active item\'s group, the items without a group, and every group while there are at most 30 items.',
+    },
+    groupDisplay: {
+      type: String,
+      default: 'sections' as NavTreeGroupDisplay,
+      check: (value) => GROUP_DISPLAYS.includes(value),
+      attr: { reflected: true },
+      description:
+        '`sections`: every group under its heading; `select`: one group at a time, chosen in a select on top, following the active item.',
+    },
+    density: {
+      type: String,
+      default: 'normal' as NavTreeDensity,
+      check: (value) => DENSITIES.includes(value),
+      attr: { reflected: true },
+      description: 'The rows\' height and the gaps; a touch screen has rows of `2.75rem` whatever the density.',
+    },
+  },
+  styles: navTreeStyles,
+  slots: {
+    top: 'Fixed above the list, below the headline (e.g. a filter).',
+    bottom: 'Fixed below the list (e.g. links, a user row).',
+  },
+  events: {
+    navigate: {
+      type: CustomEvent<NavTreeNavigateDetail>,
+      description:
+        'The user chose an item (`detail.id`, `detail.href`); not canceled, the tree opens its `href` by script.',
+    },
+  },
+}) {
+  readonly #host = createHost(this, () => this.#render());
 
-  readonly #link: UiConfigLink;
-
-  readonly #root: HTMLElement;
-
-  #items: readonly NavTreeItem[] = [];
-
-  #folders: readonly NavTreeFolder[] = [];
-
-  #marked: readonly string[] = [];
+  // The active item the select's group followed last.
+  #followed = '';
 
   // What the user chose, while the element lives: the groups and folders opened or closed (by `group` and
   // `group/folder`), and the group shown with `group-display="select"` (else the active item's).
@@ -101,171 +156,9 @@ class NavTreeElement extends HTMLElement {
 
   #hasBottom = false;
 
-  #scheduled = false;
-
-  constructor() {
-    super();
-
-    this.#link = new UiConfigLink({
-      config: () => {
-        this.shadowRoot!.adoptedStyleSheets = [navTreeStyleSheet(this.#link.theme)];
-        this.#render();
-      },
-      texts: () => this.#render(),
-    });
-
-    const root = this.attachShadow({ mode: 'open' });
-
-    root.adoptedStyleSheets = [navTreeStyleSheet(this.#link.theme)];
-    this.#root = document.createElement('div');
-    this.#root.style.display = 'contents';
-    root.append(this.#root);
-
-    for (const property of ['items', 'folders', 'marked'] as const) {
-      this.#upgradeProperty(property);
-    }
-
-    this.#render();
-  }
-
-  /** The items, in their order; the groups and folders in the order of their first item. */
-  get items(): readonly NavTreeItem[] {
-    return this.#items;
-  }
-
-  set items(value: readonly NavTreeItem[]) {
-    this.#items = Object.freeze([...value]);
-    this.#schedule();
-  }
-
-  /** The folders' icons and menus, by their name and group. */
-  get folders(): readonly NavTreeFolder[] {
-    return this.#folders;
-  }
-
-  set folders(value: readonly NavTreeFolder[]) {
-    this.#folders = Object.freeze([...value]);
-    this.#schedule();
-  }
-
-  /**
-   * The headline on top (the attribute `headline`), with `headlineIcon` before it and a line between the fixed parts
-   * on top and the list; `''` (the default): none of them.
-   */
-  get headline(): string {
-    return this.getAttribute('headline') ?? '';
-  }
-
-  set headline(value: string) {
-    this.setAttribute('headline', value);
-  }
-
-  /**
-   * The icon before the headline (the attribute `headline-icon`): a CSS image (`url(…)` of an SVG), drawn as a mask
-   * in the accent; `''` (the default): none.
-   */
-  get headlineIcon(): string {
-    return this.getAttribute('headline-icon') ?? '';
-  }
-
-  set headlineIcon(value: string) {
-    this.setAttribute('headline-icon', value);
-  }
-
-  /** The id of the active item (`aria-current="page"`); `''` (the default): none. */
-  get active(): string {
-    return this.getAttribute('active') ?? '';
-  }
-
-  set active(value: string) {
-    this.setAttribute('active', value);
-  }
-
-  /** The ids of the items with a dot after their label (e.g. what is open). */
-  get marked(): readonly string[] {
-    return this.#marked;
-  }
-
-  set marked(value: readonly string[]) {
-    this.#marked = Object.freeze([...value]);
-    this.#schedule();
-  }
-
-  /**
-   * The group headings are toggles with a count (the attribute `collapsible-groups`). Open by default: the active
-   * item's group, the items without a group, and every group while there are at most 30 items.
-   */
-  get collapsibleGroups(): boolean {
-    return this.hasAttribute('collapsible-groups');
-  }
-
-  set collapsibleGroups(value: boolean) {
-    this.toggleAttribute('collapsible-groups', value);
-  }
-
-  /** The attribute `group-display` (`sections` by default). With `select`, the chosen group follows the active item. */
-  get groupDisplay(): NavTreeGroupDisplay {
-    return enumAttribute(this.getAttribute('group-display'), GROUP_DISPLAYS, 'sections');
-  }
-
-  set groupDisplay(value: NavTreeGroupDisplay) {
-    this.setAttribute('group-display', checkedValue(value, GROUP_DISPLAYS, 'groupDisplay'));
-  }
-
-  /** The rows' height and the gaps: `compact`, `normal` (the default), `comfortable`. */
-  get density(): NavTreeDensity {
-    return enumAttribute(this.getAttribute('density'), DENSITIES, 'normal');
-  }
-
-  set density(value: NavTreeDensity) {
-    this.setAttribute('density', checkedValue(value, DENSITIES, 'density'));
-  }
-
-  connectedCallback(): void {
-    this.#link.connect(this);
-  }
-
-  disconnectedCallback(): void {
-    this.#link.disconnect();
-  }
-
-  attributeChangedCallback(name: string): void {
-    // A new active item in another group: the select shows its group.
-    if (name === 'active') {
-      const item = this.#items.find((each) => each.id === this.active);
-
-      if (item !== undefined) {
-        this.#chosen = item.group ?? '';
-      }
-    }
-
-    this.#schedule();
-  }
-
-  // A property set before the element was upgraded is an own property of the instance that hides our accessor.
-  #upgradeProperty(property: string): void {
-    if (Object.hasOwn(this, property)) {
-      const value: unknown = Reflect.get(this, property);
-
-      Reflect.deleteProperty(this, property);
-      Reflect.set(this, property, value);
-    }
-  }
-
-  // One render for the changes of a task's step (several properties set in a row).
-  #schedule(): void {
-    if (!this.#scheduled) {
-      this.#scheduled = true;
-      queueMicrotask(() => {
-        this.#scheduled = false;
-        this.#render();
-      });
-    }
-  }
-
   #setOpen(key: string, open: boolean): void {
     this.#open = { ...this.#open, [key]: open };
-    this.#render();
+    this.#host.requestUpdate();
   }
 
   // A click on an item (a button, not a link: no URL in the browser's status line) fires `navigate`; when nobody
@@ -280,7 +173,7 @@ class NavTreeElement extends HTMLElement {
 
   // The items and the toggles that are shown (not those of a closed group or folder), in their order.
   #targets(): HTMLElement[] {
-    return [...this.#root.querySelectorAll<HTMLElement>('.item, .group-toggle, .folder-toggle')]
+    return [...this.shadowRoot!.querySelectorAll<HTMLElement>('.item, .group-toggle, .folder-toggle')]
       .filter((target) => target.closest('[inert]') === null);
   }
 
@@ -356,14 +249,25 @@ class NavTreeElement extends HTMLElement {
       this.#hasBottom = isFilled(slot);
     }
 
-    this.#render();
+    this.#host.requestUpdate();
   }
 
-  #render(): void {
-    const text = createLocalizer(this.#link.i18n);
+  #render(): VElement {
+    // A new active item in another group: the select shows its group.
+    if (this.active !== this.#followed) {
+      this.#followed = this.active;
+
+      const item = this.items.find((each) => each.id === this.active);
+
+      if (item !== undefined) {
+        this.#chosen = item.group ?? '';
+      }
+    }
+
+    const text = createLocalizer(this.#host.i18n);
     const other = text('navTreeOther', null);
-    const groups = groupsOf(this.#items);
-    const activeGroup = this.#items.find((item) => item.id === this.active)?.group ?? '';
+    const groups = groupsOf(this.items);
+    const activeGroup = this.items.find((item) => item.id === this.active)?.group ?? '';
     const actionsFor = (label: string) => text('navTreeActionsFor', { label });
     let select: VElement | null = null;
     let tree: VElement;
@@ -383,7 +287,7 @@ class NavTreeElement extends HTMLElement {
         value: GROUP_VALUE_PREFIX + chosen.name,
         onchange: (event: Event) => {
           this.#chosen = (event.currentTarget as SelectFieldElement).value.slice(GROUP_VALUE_PREFIX.length);
-          this.#render();
+          this.#host.requestUpdate();
         },
       });
 
@@ -411,7 +315,7 @@ class NavTreeElement extends HTMLElement {
             }
 
             const open = this.#open[group.name]
-              ?? (this.#items.length <= MANY || group.name === activeGroup || group.name === '');
+              ?? (this.items.length <= MANY || group.name === activeGroup || group.name === '');
 
             return (
               <div class="group" key={`group:${group.name}`} data-items="">
@@ -436,7 +340,7 @@ class NavTreeElement extends HTMLElement {
 
     const { headline, headlineIcon } = this;
 
-    render(
+    return (
       <div class="layout" onkeydown={(event: KeyboardEvent) => this.#onKeyDown(event)}>
         <div class="head" data-headline={headline === '' ? undefined : ''}>
           <div class="headline" hidden={headline === ''}>
@@ -454,8 +358,7 @@ class NavTreeElement extends HTMLElement {
         <div class="bottom" hidden={!this.#hasBottom}>
           <slot name="bottom" onslotchange={(event: Event) => this.#onSlotChange(event)} />
         </div>
-      </div>,
-      this.#root,
+      </div>
     );
   }
 
@@ -470,7 +373,7 @@ class NavTreeElement extends HTMLElement {
         const key = `${group.name}/${folder.name}`;
         const open = this.#open[key] ?? true;
 
-        const { icon, menu } = this.#folders.find((each) =>
+        const { icon, menu } = this.folders.find((each) =>
           each.name === folder.name && (each.group ?? '') === group.name
         ) ?? {};
 
@@ -510,7 +413,7 @@ class NavTreeElement extends HTMLElement {
       >
         {iconOf(item.icon)}
         <span class="item-label">{item.label}</span>
-        {this.#marked.includes(item.id) ? <span class="dot" aria-hidden="true" /> : null}
+        {this.marked.includes(item.id) ? <span class="dot" aria-hidden="true" /> : null}
         {badgeOf(item.badge)}
       </button>
     );

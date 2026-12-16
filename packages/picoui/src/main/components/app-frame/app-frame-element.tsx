@@ -13,12 +13,12 @@ import type {
 import { ButtonElement } from '../button/button-element.js';
 import { MenuButtonElement } from '../menu-button/menu-button-element.js';
 import { iconOf } from '../nav-tree/parts.js';
+import { component, createHost } from '../shared/component.js';
 import { createRegistry } from '../shared/registry.js';
 import { createLocalizer } from '../shared/texts.js';
-import { UiConfigLink } from '../shared/ui-config.js';
 import type { VElement } from '../shared/vdom/types.js';
-import { h, render } from '../shared/vdom/vdom.js';
-import { appFrameStyleSheet } from './styles.js';
+import { h } from '../shared/vdom/vdom.js';
+import { appFrameStyles } from './styles.js';
 
 export { AppFrameElement };
 
@@ -42,181 +42,90 @@ const isFolder = (module: AppFrameModule): module is AppFrameFolder => 'children
  * ```html
  * <app-frame heading="Board Manager" active="boards"><main>…</main></app-frame>
  * ```
- *
- * @slot - The app's content, below the header; it fills the rest and scrolls itself.
- * @slot icon - The app's icon, in the accent before the title.
- * @slot end - At the end of the header's line, before Back and Forward (a user menu).
- * @slot crumb-<index> - In place of the label of the crumb at that index (a name that is loaded).
- * @customElement
  */
-class AppFrameElement extends HTMLElement {
-  static readonly observedAttributes = ['heading', 'active', 'home-href', 'active-switcher-item'];
-
-  readonly #link: UiConfigLink;
-
-  readonly #root: HTMLElement;
-
-  #modules: readonly AppFrameModule[] = [];
-
-  #crumbs: readonly AppFrameCrumb[] = [];
-
-  #switcher: readonly AppFrameLink[] = [];
-
-  #back: AppFrameStep | null = null;
-
-  #forward: AppFrameStep | null = null;
+class AppFrameElement extends component({
+  description:
+    'The frame of one app: its header (the icon, the title, the modules as tabs, Back and Forward, the breadcrumb) and the app\'s content below it.',
+  props: {
+    heading: {
+      type: String,
+      default: '',
+      attr: { reflected: true },
+      description: 'The app\'s title, after its icon; `\'\'`: none.',
+    },
+    active: {
+      type: String,
+      default: '',
+      attr: { reflected: true },
+      description: 'The id of the current module (a link, also one of a folder); `\'\'`: none.',
+    },
+    homeHref: {
+      type: String,
+      default: '/',
+      attr: { reflected: true },
+      description: 'Where "Home", the breadcrumb\'s first entry, leads.',
+    },
+    modules: {
+      type: Array,
+      default: [] as readonly AppFrameModule[],
+      description: 'The app\'s modules: tabs of the header\'s line; a folder is a tab with a menu.',
+    },
+    crumbs: {
+      type: Array,
+      default: [] as readonly AppFrameCrumb[],
+      description: 'The breadcrumb after "Home"; the last one is the current page. `[]`: the app\'s start page.',
+    },
+    switcher: {
+      type: Array,
+      default: [] as readonly AppFrameLink[],
+      description:
+        'The other apps the title switches to, with this one (`activeSwitcherItem`); `[]`: the title is text.',
+    },
+    activeSwitcherItem: {
+      type: String,
+      default: '',
+      attr: { reflected: true },
+      description: 'The id of the switcher\'s entry of this app; `\'\'`: none.',
+    },
+    back: {
+      type: Object,
+      default: null as AppFrameStep | null,
+      description:
+        'Back in the history is possible (its `page` in the tooltip); `null`: not, the button is disabled. With `back` and `forward` both `null`, neither button.',
+    },
+    forward: {
+      type: Object,
+      default: null as AppFrameStep | null,
+      description: 'Forward in the history is possible; `null`: not.',
+    },
+  },
+  styles: appFrameStyles,
+  slots: {
+    '': 'The app\'s content, below the header; it fills the rest and scrolls itself.',
+    'icon': 'The app\'s icon, in the accent before the title.',
+    'end': 'At the end of the header\'s line, before Back and Forward (a user menu).',
+    'crumb-<index>': 'In place of the label of the crumb at that index (a name that is loaded).',
+  },
+  events: {
+    navigate: {
+      type: CustomEvent<AppFrameNavigateDetail>,
+      description:
+        'The user chose a module, a crumb, "Home" or an entry of the switcher (`detail.href`); not canceled, it is opened by script.',
+    },
+    back: {
+      type: Event,
+      description: 'The user clicked Back; not canceled, a step back in the browser\'s history.',
+    },
+    forward: {
+      type: Event,
+      description: 'The user clicked Forward; not canceled, a step forward in the browser\'s history.',
+    },
+  },
+}) {
+  readonly #host = createHost(this, () => this.#render());
 
   // Whether the slot `icon` has content: its place only then.
   #hasIcon = false;
-
-  #scheduled = false;
-
-  constructor() {
-    super();
-
-    this.#link = new UiConfigLink({
-      config: () => {
-        this.shadowRoot!.adoptedStyleSheets = [appFrameStyleSheet(this.#link.theme)];
-        this.#render();
-      },
-      texts: () => this.#render(),
-    });
-
-    const root = this.attachShadow({ mode: 'open' });
-
-    root.adoptedStyleSheets = [appFrameStyleSheet(this.#link.theme)];
-    this.#root = document.createElement('div');
-    this.#root.style.display = 'contents';
-    root.append(this.#root);
-
-    for (const property of ['modules', 'crumbs', 'switcher', 'back', 'forward'] as const) {
-      this.#upgradeProperty(property);
-    }
-
-    this.#render();
-  }
-
-  /** The app's title, after its icon; `''`: none. */
-  get heading(): string {
-    return this.getAttribute('heading') ?? '';
-  }
-
-  set heading(value: string) {
-    this.setAttribute('heading', value);
-  }
-
-  /** The id of the current module (a link, also one of a folder); `''`: none. */
-  get active(): string {
-    return this.getAttribute('active') ?? '';
-  }
-
-  set active(value: string) {
-    this.setAttribute('active', value);
-  }
-
-  /** Where "Home", the breadcrumb's first entry, leads (the attribute `home-href`); `/` by default. */
-  get homeHref(): string {
-    return this.getAttribute('home-href') ?? '/';
-  }
-
-  set homeHref(value: string) {
-    this.setAttribute('home-href', value);
-  }
-
-  /** The app's modules: tabs of the header's line; a folder is a tab with a menu. */
-  get modules(): readonly AppFrameModule[] {
-    return this.#modules;
-  }
-
-  set modules(value: readonly AppFrameModule[]) {
-    this.#modules = value;
-    this.#schedule();
-  }
-
-  /** The breadcrumb after "Home"; the last one is the current page. `[]`: the app's start page. */
-  get crumbs(): readonly AppFrameCrumb[] {
-    return this.#crumbs;
-  }
-
-  set crumbs(value: readonly AppFrameCrumb[]) {
-    this.#crumbs = value;
-    this.#schedule();
-  }
-
-  /** The other apps the title switches to, with this one (`activeSwitcherItem`); `[]`: the title is text. */
-  get switcher(): readonly AppFrameLink[] {
-    return this.#switcher;
-  }
-
-  set switcher(value: readonly AppFrameLink[]) {
-    this.#switcher = value;
-    this.#schedule();
-  }
-
-  /** The id of the switcher's entry of this app (the attribute `active-switcher-item`); `''`: none. */
-  get activeSwitcherItem(): string {
-    return this.getAttribute('active-switcher-item') ?? '';
-  }
-
-  set activeSwitcherItem(value: string) {
-    this.setAttribute('active-switcher-item', value);
-  }
-
-  /**
-   * Back in the history is possible (its `page` in the tooltip); `null` (the default): not, the button is disabled.
-   * With `back` and `forward` both `null`, the frame shows neither button.
-   */
-  get back(): AppFrameStep | null {
-    return this.#back;
-  }
-
-  set back(value: AppFrameStep | null) {
-    this.#back = value;
-    this.#schedule();
-  }
-
-  /** Forward in the history is possible; `null` (the default): not. */
-  get forward(): AppFrameStep | null {
-    return this.#forward;
-  }
-
-  set forward(value: AppFrameStep | null) {
-    this.#forward = value;
-    this.#schedule();
-  }
-
-  connectedCallback(): void {
-    this.#link.connect(this);
-  }
-
-  disconnectedCallback(): void {
-    this.#link.disconnect();
-  }
-
-  attributeChangedCallback(): void {
-    this.#schedule();
-  }
-
-  // A property set before the element was upgraded is an own property of the instance that hides our accessor.
-  #upgradeProperty(property: string): void {
-    if (Object.hasOwn(this, property)) {
-      const value: unknown = Reflect.get(this, property);
-
-      Reflect.deleteProperty(this, property);
-      Reflect.set(this, property, value);
-    }
-  }
-
-  // One render for the changes of a task's step (several properties set in a row).
-  #schedule(): void {
-    if (!this.#scheduled) {
-      this.#scheduled = true;
-      queueMicrotask(() => {
-        this.#scheduled = false;
-        this.#render();
-      });
-    }
-  }
 
   // Buttons, not links (no URL in the browser's status line): fires `navigate`; when nobody canceled it, the page
   // is opened by script.
@@ -235,14 +144,14 @@ class AppFrameElement extends HTMLElement {
     }
   }
 
-  #render(): void {
-    const text = createLocalizer(this.#link.i18n);
+  #render(): VElement {
+    const text = createLocalizer(this.#host.i18n);
     const active = this.active;
-    const steps = this.#back !== null || this.#forward !== null;
+    const steps = this.back !== null || this.forward !== null;
 
-    render(
+    return (
       <div class="frame">
-        <header class="header" data-crumbs={this.#crumbs.length > 0 ? '' : undefined}>
+        <header class="header" data-crumbs={this.crumbs.length > 0 ? '' : undefined}>
           <div class="bar">
             <div class="line">
               <span class="tile" hidden={!this.#hasIcon} aria-hidden="true">
@@ -253,16 +162,16 @@ class AppFrameElement extends HTMLElement {
 
                     if (filled !== this.#hasIcon) {
                       this.#hasIcon = filled;
-                      this.#render();
+                      this.#host.requestUpdate();
                     }
                   }}
                 />
               </span>
               {this.#title()}
-              {this.#modules.length === 0 ? null : (
+              {this.modules.length === 0 ? null : (
                 <nav class="modules" aria-label={text('appFrameModules', null)}>
                   <ul class="tabs">
-                    {this.#modules.map((module) => <li key={module.id}>{this.#tab(module, active)}</li>)}
+                    {this.modules.map((module) => <li key={module.id}>{this.#tab(module, active)}</li>)}
                   </ul>
                   {this.#modulesMenu(active, text('appFrameModules', null))}
                 </nav>
@@ -274,17 +183,17 @@ class AppFrameElement extends HTMLElement {
               {steps
                 ? (
                   <div class="steps">
-                    {this.#stepButton('back', this.#back, text)}
-                    {this.#stepButton('forward', this.#forward, text)}
+                    {this.#stepButton('back', this.back, text)}
+                    {this.#stepButton('forward', this.forward, text)}
                   </div>
                 )
                 : null}
             </div>
             <nav class="crumbs" aria-label={text('appFrameBreadcrumb', null)}>
               <ol>
-                <li>{this.#crumb(text('appFrameHome', null), this.homeHref, this.#crumbs.length === 0, undefined)}</li>
-                {this.#crumbs.map((crumb, index) => (
-                  <li>{this.#crumb(crumb.label, crumb.href, index === this.#crumbs.length - 1, index)}</li>
+                <li>{this.#crumb(text('appFrameHome', null), this.homeHref, this.crumbs.length === 0, undefined)}</li>
+                {this.crumbs.map((crumb, index) => (
+                  <li>{this.#crumb(crumb.label, crumb.href, index === this.crumbs.length - 1, index)}</li>
                 ))}
               </ol>
             </nav>
@@ -293,8 +202,7 @@ class AppFrameElement extends HTMLElement {
         <div class="content">
           <slot />
         </div>
-      </div>,
-      this.#root,
+      </div>
     );
   }
 
@@ -306,13 +214,13 @@ class AppFrameElement extends HTMLElement {
       return null;
     }
 
-    if (this.#switcher.length === 0) {
+    if (this.switcher.length === 0) {
       return <h1 class="title">{heading}</h1>;
     }
 
     const current = this.activeSwitcherItem;
 
-    const items: MenuEntry[] = this.#switcher.map((app) => ({
+    const items: MenuEntry[] = this.switcher.map((app) => ({
       label: app.label,
       ...(app.icon === undefined ? {} : { icon: app.icon }),
       kind: 'radio',
@@ -369,10 +277,10 @@ class AppFrameElement extends HTMLElement {
   // The modules of a narrow frame: one menu button (the current module's label, else "Modules"), a folder's links
   // under its label.
   #modulesMenu(active: string, label: string): VElement {
-    const links = this.#modules.flatMap((module) => (isFolder(module) ? module.children : [module]));
+    const links = this.modules.flatMap((module) => (isFolder(module) ? module.children : [module]));
     const current = links.find((link) => link.id === active);
 
-    const items: MenuEntry[] = this.#modules.map((module) =>
+    const items: MenuEntry[] = this.modules.map((module) =>
       isFolder(module)
         ? { label: module.label, items: module.children.map((child) => this.#menuItem(child, active)) }
         : this.#menuItem(module, active)

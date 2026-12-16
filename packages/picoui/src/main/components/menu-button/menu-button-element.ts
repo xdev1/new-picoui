@@ -1,12 +1,11 @@
 import type { MenuEntry, MenuPlacement } from '../../api/menu.js';
 import type { ButtonSize, ButtonVariant } from '../../index.js';
 import { BUTTON_SIZES, BUTTON_VARIANTS } from '../button/button-element.js';
-import { checkedValue, enumAttribute } from '../shared/attributes.js';
-import { menuButtonStyleSheet } from '../shared/button-styles.js';
+import { menuButtonStyles } from '../shared/button-styles.js';
+import { component, createHost } from '../shared/component.js';
 import { createPopupMenu } from '../shared/menu/create-popup-menu.js';
 import type { PopupMenu } from '../shared/menu/types.js';
 import { menuThemeOf } from '../shared/menu-theme.js';
-import { UiConfigLink } from '../shared/ui-config.js';
 import { constant } from '../shared/utils.js';
 
 export { MenuButtonElement };
@@ -31,38 +30,88 @@ const CHEVRON_ICON =
  * `items` (`MenuEntry`: actions with their `onSelect`, checkbox and radio items, sections, submenus), placed
  * by `placement`. Not form-associated: it submits nothing.
  *
- * Its parts: `button`, `menu` (every popup of its menu) and `submenu` (a submenu's or an item menu's popup).
- *
  * The app registers it under a tag of its choice; its adapter and theme come from the nearest
  * `AppRootElement` (none: English, the default theme):
  * ```ts
  * customElements.define('app-menu-button', MenuButtonElement);
  * ```
  */
-class MenuButtonElement extends HTMLElement {
-  static readonly observedAttributes = ['disabled', 'placement', 'aria-label'];
-
-  readonly #link: UiConfigLink;
+class MenuButtonElement extends component({
+  description:
+    'A button with a menu: the button\'s look with a chevron at its end; a click, Enter, Space or ↓ opens its menu, ↑ at its last item.',
+  props: {
+    items: {
+      type: Array,
+      default: [] as readonly MenuEntry[],
+      description:
+        'The menu\'s entries: actions with their `onSelect`, checkbox and radio items, sections, submenus. A change applies at once, also to an open menu.',
+    },
+    placement: {
+      type: String,
+      default: 'bottom-start' as MenuPlacement,
+      check: (value) => PLACEMENTS.includes(value),
+      attr: { reflected: true },
+      description: 'Where the menu opens; it flips where there is no room.',
+    },
+    variant: {
+      type: String,
+      default: 'secondary' as ButtonVariant,
+      check: (value) => BUTTON_VARIANTS.includes(value),
+      attr: { reflected: true },
+      description: 'The look, the button\'s.',
+    },
+    size: {
+      type: String,
+      default: 'medium' as ButtonSize,
+      check: (value) => BUTTON_SIZES.includes(value),
+      attr: { reflected: true },
+      description: 'The size: the text size, which the padding follows.',
+    },
+    chevronless: {
+      type: Boolean,
+      default: false,
+      attr: { reflected: true },
+      description: 'No chevron at its end (a ⋯ or icon-only menu button, named by the host\'s `aria-label`).',
+    },
+    disabled: {
+      type: Boolean,
+      default: false,
+      attr: { reflected: true },
+      description: 'Whether it is off: no click, and an open menu closes.',
+    },
+  },
+  styles: menuButtonStyles,
+  delegatesFocus: true,
+  observedAttributes: ['aria-label'],
+  slots: {
+    '': 'The button\'s content: text, icons.',
+  },
+  parts: {
+    button: 'The native button inside.',
+    chevron: 'The chevron at its end (a host hides it, e.g. for an icon-only button in a narrow layout).',
+    menu: 'Every popup of its menu.',
+    submenu: 'A submenu\'s or an item menu\'s popup (also a `menu`).',
+  },
+}) {
+  readonly #host = createHost(this);
 
   readonly #button: HTMLButtonElement;
 
   readonly #container: HTMLDivElement;
 
-  #sheet: CSSStyleSheet;
-
   #menu: PopupMenu;
 
-  #items: readonly MenuEntry[] = [];
+  // The provider's theme, adapter and language the menu was made with (it takes them only when made), and the
+  // settings it was given last.
+  #menuConfig: readonly unknown[];
+
+  #menuItems: readonly MenuEntry[];
+
+  #menuPlacement: MenuPlacement;
 
   constructor() {
     super();
 
-    this.#link = new UiConfigLink({ config: () => this.#configure(), texts: () => this.#rebuild() });
-
-    const root = this.attachShadow({ mode: 'open', delegatesFocus: true });
-
-    this.#sheet = menuButtonStyleSheet(this.#link.theme);
-    root.adoptedStyleSheets = [this.#sheet];
     this.#button = document.createElement('button');
     this.#button.className = 'button';
     this.#button.type = 'button';
@@ -75,7 +124,11 @@ class MenuButtonElement extends HTMLElement {
     chevron.innerHTML = CHEVRON_ICON;
     this.#button.append(document.createElement('slot'), chevron);
     this.#container = document.createElement('div');
-    root.append(this.#button, this.#container);
+    // The host made the shadow root for the stylesheet.
+    this.shadowRoot!.append(this.#button, this.#container);
+    this.#menuConfig = this.#configOfMenu();
+    this.#menuItems = this.items;
+    this.#menuPlacement = this.placement;
     this.#menu = this.#createMenu();
 
     // A disabled button's click goes nowhere, also one on its content (light DOM).
@@ -85,75 +138,30 @@ class MenuButtonElement extends HTMLElement {
         event.stopImmediatePropagation();
       }
     }, { capture: true });
+
+    this.#host.addController({
+      hostDisconnected: () => this.#menu.close(false),
+      hostUpdate: () => this.#render(),
+    });
   }
 
-  /** The menu's entries (`MenuEntry`); none by default. A change applies at once, also to an open menu. */
-  get items(): readonly MenuEntry[] {
-    return this.#items;
+  #configOfMenu(): readonly unknown[] {
+    return [this.#host.theme, this.#host.i18n, this.#host.i18n?.currentLocale()];
   }
 
-  set items(items: readonly MenuEntry[]) {
-    this.#items = items;
-    this.#menu.update({ items });
-  }
+  #render(): void {
+    const config = this.#configOfMenu();
 
-  /** Where the menu opens: `bottom-start` (the default; also for a missing or invalid attribute). */
-  get placement(): MenuPlacement {
-    return enumAttribute(this.getAttribute('placement'), PLACEMENTS, 'bottom-start');
-  }
-
-  set placement(value: MenuPlacement) {
-    this.setAttribute('placement', checkedValue(value, PLACEMENTS, 'placement'));
-  }
-
-  /** The look: `secondary` (the default; also for a missing or invalid attribute). */
-  get variant(): ButtonVariant {
-    return enumAttribute(this.getAttribute('variant'), BUTTON_VARIANTS, 'secondary');
-  }
-
-  set variant(value: ButtonVariant) {
-    this.setAttribute('variant', checkedValue(value, BUTTON_VARIANTS, 'variant'));
-  }
-
-  /** The size: `medium` (the default; also for a missing or invalid attribute). */
-  get size(): ButtonSize {
-    return enumAttribute(this.getAttribute('size'), BUTTON_SIZES, 'medium');
-  }
-
-  set size(value: ButtonSize) {
-    this.setAttribute('size', checkedValue(value, BUTTON_SIZES, 'size'));
-  }
-
-  /** No chevron at its end (a "⋯" or icon-only menu, where it would say "more" twice). The attribute `chevronless`. */
-  get chevronless(): boolean {
-    return this.hasAttribute('chevronless');
-  }
-
-  set chevronless(value: boolean) {
-    this.toggleAttribute('chevronless', Boolean(value));
-  }
-
-  /** A disabled menu button cannot be opened; an open menu closes. */
-  get disabled(): boolean {
-    return this.hasAttribute('disabled');
-  }
-
-  set disabled(value: boolean) {
-    this.toggleAttribute('disabled', Boolean(value));
-  }
-
-  connectedCallback(): void {
-    this.#link.connect(this);
-  }
-
-  disconnectedCallback(): void {
-    this.#link.disconnect();
-    this.#menu.close(false);
-  }
-
-  attributeChangedCallback(name: string): void {
-    if (name === 'placement') {
-      this.#menu.update({ placement: this.placement });
+    if (config.some((each, index) => each !== this.#menuConfig[index])) {
+      this.#menuConfig = config;
+      this.#menuItems = this.items;
+      this.#menuPlacement = this.placement;
+      this.#menu.destroy();
+      this.#menu = this.#createMenu();
+    } else if (this.items !== this.#menuItems || this.placement !== this.#menuPlacement) {
+      this.#menuItems = this.items;
+      this.#menuPlacement = this.placement;
+      this.#menu.update({ items: this.items, placement: this.placement });
     }
 
     this.#button.disabled = this.disabled;
@@ -172,29 +180,14 @@ class MenuButtonElement extends HTMLElement {
     }
   }
 
-  // A provider's new theme or adapter: the stylesheet, and the menu made anew (it takes both only when made).
-  #configure(): void {
-    const root = this.shadowRoot!;
-    const old = this.#sheet;
-
-    this.#sheet = menuButtonStyleSheet(this.#link.theme);
-    root.adoptedStyleSheets = [this.#sheet, ...root.adoptedStyleSheets.filter((sheet) => sheet !== old)];
-    this.#rebuild();
-  }
-
-  #rebuild(): void {
-    this.#menu.destroy();
-    this.#menu = this.#createMenu();
-  }
-
   #createMenu(): PopupMenu {
     return createPopupMenu({
       container: this.#container,
       triggerElement: this.#button,
-      items: this.#items,
+      items: this.items,
       placement: this.placement,
-      theme: menuThemeOf(this.#link.theme),
-      i18n: this.#link.i18n,
+      theme: menuThemeOf(this.#host.theme),
+      i18n: this.#host.i18n,
     });
   }
 }

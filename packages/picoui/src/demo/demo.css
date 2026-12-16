@@ -31,6 +31,17 @@
   display: none;
 }
 
+/* The switch of the demo's stack in the cockpit's top bar: as wide as its segments, in the middle of the bar's
+   height. */
+.ui-demo__stack {
+  align-self: center;
+  width: max-content;
+}
+
+.ui-demo__stack[hidden] {
+  display: none;
+}
+
 /* The sidebar: the page's title on top (the nav tree's slot), the tree below (its list reaches into the padding). */
 .ui-demo__nav {
   display: flex;

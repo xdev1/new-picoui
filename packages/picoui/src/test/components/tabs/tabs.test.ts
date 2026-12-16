@@ -19,10 +19,22 @@ const HTML = `
   </plain-tabs>
 `;
 
+// Runs the batched renders of the tabs and their tabs and panels (reading an element's shadow root does): the tabs
+// and the panels first, they tell their owner.
+function settle(tabs: TabsElement): void {
+  for (const element of [...tabs.querySelectorAll('*'), tabs]) {
+    void element.shadowRoot;
+  }
+}
+
 function mount(html = HTML): TabsElement {
   document.body.innerHTML = html;
 
-  return document.querySelector<TabsElement>('plain-tabs')!;
+  const tabs = document.querySelector<TabsElement>('plain-tabs')!;
+
+  settle(tabs);
+
+  return tabs;
 }
 
 const tabOf = (tabs: TabsElement, value: string) =>
@@ -121,6 +133,7 @@ describe('TabsElement', () => {
     const tabs = mount();
 
     tabs.value = 'team';
+    settle(tabs);
     expect(panelOf(tabs, 'team').hidden).toBe(false);
 
     tabOf(tabs, 'team').remove();
@@ -153,6 +166,7 @@ describe('TabsElement', () => {
     expect(tabs.dataset['align']).toBe('start');
 
     tabs.orientation = 'vertical';
+    settle(tabs);
     expect(tabs.dataset['align']).toBe('end');
 
     tabs.tabAlign = 'start';
@@ -191,9 +205,11 @@ describe('TabsElement', () => {
     const tabs = mount();
 
     tabOf(tabs, 'billing').disabled = false;
+    settle(tabs);
     expect(tabOf(tabs, 'billing').getAttribute('aria-disabled')).toBe('false');
 
     tabOf(tabs, 'account').value = 'profile';
+    settle(tabs);
     expect(tabOf(tabs, 'profile').getAttribute('aria-controls')).toBeNull();
   });
 });

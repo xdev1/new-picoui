@@ -1,7 +1,8 @@
 import type { FormLayoutLabels } from '../../api/base.js';
-import { checkedValue, enumAttribute } from '../shared/attributes.js';
+import { component, createHost } from '../shared/component.js';
 import type { LabelsPlacement } from '../shared/form-layout-channel.js';
 import { childrenOfLayout, labelsOf, NO_LAYOUT, syncLabels } from '../shared/form-layout-channel.js';
+import { themedStyles } from '../shared/stylesheet.js';
 import { constant } from '../shared/utils.js';
 
 export { FormLayoutElement };
@@ -13,7 +14,7 @@ const MIN_ASIDE_WIDTH_EM = 20;
 
 // A grid of one column; with the labels aside two, the first as wide as the longest label. Its fields place
 // themselves (a subgrid of both columns, a checkbox in the second); any other child spans both.
-const FORM_LAYOUT_CSS = /* css */ `
+const formLayoutCss = /* css */ `
   :host {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -40,9 +41,6 @@ const FORM_LAYOUT_CSS = /* css */ `
   }
 `;
 
-// One stylesheet for every form layout, made on first use (not on import: no DOM on the server).
-let styleSheet: CSSStyleSheet | undefined;
-
 type LabelsChild = Element & { [syncLabels]?: (placement: LabelsPlacement) => void };
 
 /**
@@ -58,8 +56,25 @@ type LabelsChild = Element & { [syncLabels]?: (placement: LabelsPlacement) => vo
  * <app-form-layout labels="aside"><app-text-field label="Name"></app-text-field></app-form-layout>
  * ```
  */
-class FormLayoutElement extends HTMLElement {
-  static readonly observedAttributes = ['labels'];
+class FormLayoutElement extends component({
+  description:
+    'A form\'s layout: its fields one below the other, their labels above them or aside, in a column of their own.',
+  props: {
+    labels: {
+      type: String,
+      default: 'above' as FormLayoutLabels,
+      check: (value) => LABELS.includes(value),
+      attr: { reflected: true },
+      description:
+        'Where the fields\' labels go: above them, or aside in a column as wide as the longest label, aligned to its end (`aside`) or its start (`aside-start`). Narrower than 20em, above.',
+    },
+  },
+  styles: themedStyles(formLayoutCss),
+  slots: {
+    '': 'The fields, and the sections (`<fieldset>`, form sections) whose fields it lays out too.',
+  },
+}) {
+  readonly #host = createHost(this);
 
   readonly #internals: ElementInternals;
 
@@ -74,19 +89,11 @@ class FormLayoutElement extends HTMLElement {
 
     this.#internals = this.attachInternals();
 
-    const root = this.attachShadow({ mode: 'open' });
-
-    if (styleSheet === undefined) {
-      styleSheet = new CSSStyleSheet();
-      styleSheet.replaceSync(FORM_LAYOUT_CSS);
-    }
-
-    root.adoptedStyleSheets = [styleSheet];
-
     const slot = document.createElement('slot');
 
     slot.addEventListener('slotchange', () => this.#sync(true));
-    root.append(slot);
+    // The host made the shadow root for the stylesheet.
+    this.shadowRoot!.append(slot);
 
     this.#resize = typeof ResizeObserver === 'undefined'
       ? undefined
@@ -99,28 +106,12 @@ class FormLayoutElement extends HTMLElement {
           this.#sync(false);
         }
       });
-  }
 
-  /** Where the fields' labels go: `above` (the default; also for a missing or invalid attribute), `aside`, `aside-start`. */
-  get labels(): FormLayoutLabels {
-    return enumAttribute(this.getAttribute('labels'), LABELS, 'above');
-  }
-
-  set labels(value: FormLayoutLabels) {
-    this.setAttribute('labels', checkedValue(value, LABELS, 'labels'));
-  }
-
-  connectedCallback(): void {
-    this.#resize?.observe(this);
-    this.#sync(false);
-  }
-
-  disconnectedCallback(): void {
-    this.#resize?.disconnect();
-  }
-
-  attributeChangedCallback(): void {
-    this.#sync(false);
+    this.#host.addController({
+      hostConnected: () => this.#resize?.observe(this),
+      hostDisconnected: () => this.#resize?.disconnect(),
+      hostUpdate: () => this.#sync(false),
+    });
   }
 
   /** Internal: the placement for a child connected later. */

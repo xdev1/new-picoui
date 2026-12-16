@@ -39,19 +39,27 @@
   `from './api/index.js'`. It works with every setup (a bundler, `tsc` emitting files, Node's ESM,
   `moduleResolution: nodenext`); without an extension only with a bundler. Not for imports with their own extension
   (`./styles.css`, `?inline`).
-- Constants (Google's Java style guide, made checkable): every fixed value of data at the top level of a module is a
-  constant, named in CONSTANT_CASE.
-  - Numbers, strings and booleans as they are; objects and arrays (lookup tables, lists, a default theme) through the
+- Constants: a number, a boolean or a short string (an id, a key, a name) with a fixed value at the top level of a
+  module is named in CONSTANT_CASE. Nothing else is.
+  - A source text (a stylesheet's CSS, an SVG, markup: code of another language, not a value) is camelCase:
+    ```ts
+    const ERROR_ID = 'error';
+    const textFieldCss = `
+      .input { border: 1px solid var(--param-border-color); }
+    `;
+    const clearIcon = '<svg viewBox="0 0 24 24">…</svg>';
+    ```
+  - Objects and arrays of fixed data there (lookup tables, lists, a default theme) are camelCase, made through the
     package's `constant(…)` (in its `utils.ts`): it freezes the value deeply, and its type is that of the literal (like
-    `as const`, which it makes unneeded, except before a `satisfies`, which drops the literal types). So the name
-    never claims more than the code enforces.
+    `as const`, which it makes unneeded, except before a `satisfies`, which drops the literal types).
     ```ts
     const DEFAULT_PAGE_SIZE = 50;
-    const DEFAULT_PAGE_SIZES = constant([25, 50, 100, 200, 500]);
-    const STATUS_ICONS = constant({ ready: 'file', done: 'done' } as const satisfies Record<Status, Icon>);
+    const defaultPageSizes = constant([25, 50, 100, 200, 500]);
+    const statusIcons = constant({ ready: 'file', done: 'done' } as const satisfies Record<Status, Icon>);
     ```
-  - camelCase for the rest: functions (also as a `const`), symbols (used like names), objects with behavior (an
-    adapter, a context, a DOM element), local variables.
+  - camelCase for the rest too: functions (also as a `const`), symbols (used like names), objects with behavior (an
+    adapter, a context, a DOM element), local variables (also one that never changes), and class fields, also
+    `static readonly` ones (like the browser's own: `formAssociated`, `observedAttributes`).
 - "Not set" (a missing value) in plain objects (configs, items) and React props: an optional field, left out
   (`maxFiles?: number`), so `undefined`. `null` there only for an argument that is always passed and explicitly has no
   value (`params` of the i18n adapter's `translate`).

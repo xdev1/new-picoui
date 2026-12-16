@@ -27,18 +27,23 @@ import { AppRoot } from './app-root.js';
 import { Button } from './button.js';
 import { Checkbox, CheckboxGroup, RadioGroup, Switch } from './check-fields.js';
 import { AutocompleteField, ComboField, SelectField } from './choice-fields.js';
+import { Cockpit } from './cockpit.js';
 import { ContextMenu } from './context-menu.js';
 import { DataTable, useDataTableController } from './data-table.js';
 import { DateField } from './date-field.js';
 import { DialogForm } from './dialog-form.js';
 import { FormLayout } from './form-layout.js';
 import { FormSection } from './form-section.js';
+import { Login } from './login.js';
 import { MenuButton } from './menu-button.js';
+import { NavTree } from './nav-tree.js';
 import { NumberField } from './number-field.js';
 import { useDialogs, useToasts } from './overlays.js';
 import { PageHeader } from './page-header.js';
+import { StatusView } from './status-view.js';
 import { Tab, TabPanel, Tabs } from './tabs.js';
 import { EmailField, PasswordField, TextareaField, TextField } from './text-field.js';
+import { TopBar } from './top-bar.js';
 import { TreeView } from './tree-view.js';
 
 export type {
@@ -49,6 +54,7 @@ export type {
   AppFrameStep,
 } from '../api/app-frame.js';
 export type * from '../api/base.js';
+export type * from '../api/cockpit.js';
 export type * from '../api/data-table/actions.js';
 export type { BuiltInColumnEditor, BuiltInFilter } from '../api/data-table/columns.js';
 export type { TableText } from '../api/data-table/content.js';
@@ -87,6 +93,7 @@ export type {
 } from '../api/dialogs/dialog.js';
 export type * from '../api/i18n.js';
 export type { MenuEntry, MenuItem, MenuPlacement, MenuSection, SubmenuItem } from '../api/menu.js';
+export type * from '../api/nav-tree.js';
 export type * from '../api/theme.js';
 export type {
   ToastAppearance,
@@ -96,6 +103,7 @@ export type {
   ToastsControllerConfig,
   ToastType,
 } from '../api/toasts/toast.js';
+export type * from '../api/top-bar.js';
 export type * from './api/index.js';
 export {
   AppFrame,
@@ -106,6 +114,7 @@ export {
   booleanFilter,
   Checkbox,
   CheckboxGroup,
+  Cockpit,
   ComboField,
   ContextMenu,
   criteriaOf,
@@ -121,11 +130,13 @@ export {
   generalAction,
   groupAction,
   inDateRange,
+  Login,
   localPage,
   localSource,
   MenuButton,
   matchesText,
   multiRowAction,
+  NavTree,
   NumberField,
   numberRangeFilter,
   oneOf,
@@ -134,6 +145,7 @@ export {
   pagingOf,
   RadioGroup,
   SelectField,
+  StatusView,
   Switch,
   selectColumnEditor,
   selectFilter,
@@ -144,6 +156,7 @@ export {
   Tabs,
   TextareaField,
   TextField,
+  TopBar,
   TreeView,
   textColumnEditor,
   textFilter,

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { createElement } from 'react';
 
 import { createRegistry } from '../components/shared/registry.js';
-import type { TextFieldBase } from '../components/shared/text-field-base.js';
+import type { TextFieldElementType } from '../components/shared/text-field-controller.js';
 import { constant } from '../components/shared/utils.js';
 import { EmailFieldElement, PasswordFieldElement, TextareaFieldElement, TextFieldElement } from '../index.js';
 import type { EmailFieldProps, PasswordFieldProps, TextareaFieldProps, TextFieldProps } from './api/index.js';
@@ -31,7 +31,7 @@ const PROPERTY_DEFAULTS = constant(
     readOnly: false,
     minLength: 0,
     maxLength: Infinity,
-  } as const satisfies Partial<Record<keyof TextFieldBase, unknown>>,
+  } as const satisfies Partial<Record<keyof TextFieldElementType | 'defaultValue', unknown>>,
 );
 
 /**
@@ -91,7 +91,7 @@ const TextareaField: (props: TextareaFieldProps) => ReactNode = createTextCompon
 });
 
 // A component of one of the fields of text; `setOwn` sets the kind's own props, only where changed.
-function createTextComponent<E extends TextFieldBase, P extends TextKindProps<E>>(
+function createTextComponent<E extends TextFieldElementType, P extends TextKindProps<E>>(
   name: string,
   classOf: () => CustomElementConstructor,
   setOwn: (element: E, props: P) => void,
@@ -101,7 +101,7 @@ function createTextComponent<E extends TextFieldBase, P extends TextKindProps<E>
   return (given) => useTextField(tagOf, given, setOwn);
 }
 
-function useTextField<E extends TextFieldBase, P extends TextKindProps<E>>(
+function useTextField<E extends TextFieldElementType, P extends TextKindProps<E>>(
   tagOf: () => string,
   given: P,
   setOwn: (element: E, props: P) => void,

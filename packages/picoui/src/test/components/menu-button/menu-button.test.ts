@@ -19,6 +19,8 @@ describe('MenuButtonElement', () => {
     expect(field.hasAttribute('chevronless')).toBe(true);
 
     field.removeAttribute('aria-label');
+    // Reading the shadow root runs the batched render.
+    void field.shadowRoot;
 
     expect(button.hasAttribute('aria-label')).toBe(false);
   });
@@ -61,6 +63,7 @@ describe('MenuButtonElement', () => {
     expect(field.getAttribute('placement')).toBe('bottom-end');
 
     field.disabled = true;
+    void field.shadowRoot;
     expect(button.disabled).toBe(true);
   });
 

@@ -104,37 +104,39 @@ describe('NumberFieldElement', () => {
 
   it('shows the step buttons only with a step, off at their limits', () => {
     const field = mount('<plain-number-field min="0" max="1"></plain-number-field>');
-    const steps = field.shadowRoot!.querySelector<HTMLElement>('.steps')!;
-    const [down, up] = [...steps.querySelectorAll('button')];
+    // Through the shadow root each time: reading it runs a pending render.
+    const steps = () => field.shadowRoot!.querySelector<HTMLElement>('.steps')!;
+    const down = () => steps().querySelectorAll('button')[0]!;
+    const up = () => steps().querySelectorAll('button')[1]!;
 
     expect(field.step).toBeNull();
-    expect(steps.hidden).toBe(true);
+    expect(steps().hidden).toBe(true);
 
     field.step = 0.5;
     field.value = 1;
 
-    expect(steps.hidden).toBe(false);
-    expect(down!.getAttribute('aria-label')).toBe('Decrease');
-    expect(up!.disabled).toBe(true);
+    expect(steps().hidden).toBe(false);
+    expect(down().getAttribute('aria-label')).toBe('Decrease');
+    expect(up().disabled).toBe(true);
 
-    down!.dispatchEvent(new PointerEvent('pointerdown', { button: 0, bubbles: true, cancelable: true }));
-    down!.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    down().dispatchEvent(new PointerEvent('pointerdown', { button: 0, bubbles: true, cancelable: true }));
+    down().dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
 
     expect(field.value).toBe(0.5);
-    expect(up!.disabled).toBe(false);
+    expect(up().disabled).toBe(false);
 
     // A screen reader's click (no pointer).
-    down!.dispatchEvent(new MouseEvent('click', { detail: 0, bubbles: true }));
+    down().dispatchEvent(new MouseEvent('click', { detail: 0, bubbles: true }));
 
     expect(field.value).toBe(0);
-    expect(down!.disabled).toBe(true);
+    expect(down().disabled).toBe(true);
 
     field.readOnly = true;
-    expect(up!.disabled).toBe(true);
+    expect(up().disabled).toBe(true);
 
     field.step = null;
     expect(field.hasAttribute('step')).toBe(false);
-    expect(steps.hidden).toBe(true);
+    expect(steps().hidden).toBe(true);
   });
 
   it('repeats a step while its button is held', () => {

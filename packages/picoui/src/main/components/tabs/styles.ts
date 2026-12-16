@@ -1,7 +1,7 @@
-import type { UiTheme } from '../../api/theme.js';
-import { themedStyleSheet } from '../shared/stylesheet.js';
+import type { ThemedStyles } from '../shared/component.js';
+import { themedStyles } from '../shared/stylesheet.js';
 
-export { tabsStyleSheet };
+export { tabsStyles };
 
 // The tabs: the tablist (a row with a divider below, or a column with one at its end) and the panels. The tabs and
 // the panels are the element's children, styled through `::slotted`. The selected tab is marked by a line in the
@@ -121,7 +121,5 @@ const TABS_CSS = /* css */ `
   }
 `;
 
-// One stylesheet per theme, shared by its tabs.
-function tabsStyleSheet(theme: UiTheme): CSSStyleSheet {
-  return themedStyleSheet(TABS_CSS, theme);
-}
+// The tablist, and the tabs and panels through `::slotted`.
+const tabsStyles: ThemedStyles = themedStyles(TABS_CSS);

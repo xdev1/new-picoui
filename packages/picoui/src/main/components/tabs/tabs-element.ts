@@ -1,8 +1,7 @@
 import type { TabsAlign, TabsOrientation } from '../../index.js';
-import { checkedValue, enumAttribute } from '../shared/attributes.js';
-import { UiConfigLink } from '../shared/ui-config.js';
+import { component, createHost } from '../shared/component.js';
 import { constant } from '../shared/utils.js';
-import { tabsStyleSheet } from './styles.js';
+import { tabsStyles } from './styles.js';
 import { syncTabs } from './tab-channel.js';
 import { TabElement } from './tab-element.js';
 import { TabPanelElement } from './tab-panel-element.js';
@@ -33,21 +32,64 @@ let nextPair = 0;
  * </app-tabs>
  * ```
  */
-class TabsElement extends HTMLElement {
-  static readonly observedAttributes = ['value', 'orientation', 'tab-align', 'label'];
-
-  readonly #link: UiConfigLink;
+class TabsElement extends component({
+  description:
+    'Tabs: its tab children make the tablist, its panel children the panels, paired by their `value`; only the selected tab\'s panel shows.',
+  props: {
+    orientation: {
+      type: String,
+      default: 'horizontal' as TabsOrientation,
+      check: (value) => ORIENTATIONS.includes(value),
+      attr: { reflected: true },
+      description: 'A row of tabs above the panel, or a column beside it.',
+    },
+    tabAlign: {
+      type: String,
+      default: null as TabsAlign | null,
+      check: (value) => ALIGNS.includes(value),
+      attr: { reflected: true },
+      description:
+        'The side the tabs hug: a row at its start or end, a column\'s labels at theirs. `null`: `start` for a row, `end` for a column (next to the panel).',
+    },
+    label: {
+      type: String,
+      default: '',
+      attr: { reflected: true },
+      description: 'The tablist\'s name for assistive tech (e.g. `\'Settings\'`); `\'\'` for none.',
+    },
+  },
+  styles: tabsStyles,
+  observedAttributes: ['value'],
+  accessors: {
+    value: {
+      type: String,
+      attribute: 'value',
+      description:
+        'The selected tab\'s value: the attribute\'s while it names a tab, else the first enabled tab\'s (the attribute stays: a tab that comes later is still found). `\'\'` without tabs.',
+    },
+  },
+  slots: {
+    '': 'The tabs (`TabElement`).',
+    'panel': 'The panels (`TabPanelElement`): each sets its slot itself.',
+  },
+  parts: {
+    tablist: 'The tablist: the row or column of tabs.',
+    panels: 'The box of the panels.',
+  },
+  events: {
+    change: {
+      type: Event,
+      description: 'The user chose another tab.',
+    },
+  },
+}) {
+  readonly #host = createHost(this);
 
   readonly #tablist: HTMLElement;
 
   constructor() {
     super();
 
-    this.#link = new UiConfigLink({ config: () => this.#configure(), texts: () => {} });
-
-    const root = this.attachShadow({ mode: 'open' });
-
-    root.adoptedStyleSheets = [tabsStyleSheet(this.#link.theme)];
     this.#tablist = document.createElement('div');
     this.#tablist.className = 'tablist';
     this.#tablist.setAttribute('role', 'tablist');
@@ -64,7 +106,8 @@ class TabsElement extends HTMLElement {
     panelsSlot.addEventListener('slotchange', () => this.#sync());
     this.#tablist.append(tabsSlot);
     panels.append(panelsSlot);
-    root.append(this.#tablist, panels);
+    // The host made the shadow root for the stylesheet.
+    this.shadowRoot!.append(this.#tablist, panels);
 
     this.addEventListener('click', (event) => {
       const tab = this.#tabOf(event.target);
@@ -75,6 +118,7 @@ class TabsElement extends HTMLElement {
     });
 
     this.addEventListener('keydown', (event) => this.#onKeyDown(event));
+    this.#host.addController({ hostUpdate: () => this.#sync() });
   }
 
   /**
@@ -89,64 +133,9 @@ class TabsElement extends HTMLElement {
     this.setAttribute('value', value);
   }
 
-  /** `horizontal` (the default; also for a missing or invalid attribute): a row of tabs above the panel. */
-  get orientation(): TabsOrientation {
-    return enumAttribute(this.getAttribute('orientation'), ORIENTATIONS, 'horizontal');
-  }
-
-  set orientation(value: TabsOrientation) {
-    this.setAttribute('orientation', checkedValue(value, ORIENTATIONS, 'orientation'));
-  }
-
-  /**
-   * The side the tabs hug (the attribute `tab-align`): a row of tabs at its start or end, the labels of a column at
-   * their start or end. `null` (no attribute, or an invalid one): `start` for a row, `end` for a column (next to the
-   * panel).
-   */
-  get tabAlign(): TabsAlign | null {
-    const value = this.getAttribute('tab-align');
-
-    return ALIGNS.includes(value as TabsAlign) ? value as TabsAlign : null;
-  }
-
-  set tabAlign(value: TabsAlign | null) {
-    if (value === null) {
-      this.removeAttribute('tab-align');
-    } else {
-      this.setAttribute('tab-align', checkedValue(value, ALIGNS, 'tabAlign'));
-    }
-  }
-
-  /** The tablist's name for a screen reader (e.g. `'Settings'`); `''` for none. */
-  get label(): string {
-    return this.getAttribute('label') ?? '';
-  }
-
-  set label(value: string) {
-    this.setAttribute('label', value);
-  }
-
-  connectedCallback(): void {
-    this.#link.connect(this);
-    this.#sync();
-  }
-
-  disconnectedCallback(): void {
-    this.#link.disconnect();
-  }
-
   /** Internal: a tab or a panel changed. */
   [syncTabs](): void {
     this.#sync();
-  }
-
-  attributeChangedCallback(): void {
-    this.#sync();
-  }
-
-  // A provider's new theme.
-  #configure(): void {
-    this.shadowRoot!.adoptedStyleSheets = [tabsStyleSheet(this.#link.theme)];
   }
 
   // The tab the attribute names, else the first enabled one (no `change`: the user chose nothing).
@@ -226,6 +215,8 @@ class TabsElement extends HTMLElement {
     }
 
     this.value = tab.value;
+    // At once, not at the batched render: the chosen tab is the tab stop when it takes the focus.
+    this.#sync();
     this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
   }
 

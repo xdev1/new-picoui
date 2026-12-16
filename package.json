@@ -16,6 +16,7 @@
     "test:browser": "npm run test:browser -w @local/picoui",
     "format": "biome check --write && npm run format -w @local/picoui",
     "format:check": "biome check && npm run format:check -w @local/picoui",
+    "elements": "npm run elements -w @local/picoui",
     "loc": "npm run loc -w @local/picoui",
     "loc:files": "npm run loc:files -w @local/picoui"
   },

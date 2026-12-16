@@ -1,0 +1,136 @@
+import { act, render } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+
+import type {
+  CockpitElement,
+  LoginElement,
+  NavTreeElement,
+  StatusViewElement,
+  TopBarElement,
+} from '../../main/index.js';
+import type { NavTreeItem } from '../../main/react/index.js';
+import { Cockpit, Login, NavTree, StatusView, TopBar } from '../../main/react/index.js';
+
+const ITEMS: readonly NavTreeItem[] = [
+  { id: 'home', label: 'Home', href: '/' },
+  { id: 'employees', label: 'Employees', href: '/employees', group: 'People' },
+];
+
+const settle = () => new Promise((resolve) => setTimeout(resolve));
+
+// A click on a button in an element's shadow root, by its text.
+function clickOn(element: HTMLElement, selector: string, text: string): void {
+  const button = [...element.shadowRoot!.querySelectorAll<HTMLElement>(selector)].find((each) =>
+    each.textContent?.includes(text)
+  );
+
+  button!.click();
+}
+
+describe('StatusView', () => {
+  it('sets the element\'s properties, renders the slots and the extras, and calls onAction', async () => {
+    const onAction = vi.fn();
+    const { container } = render(
+      <StatusView kind="no-results" actionLabel="Clear filters" hint={<b>Hint</b>} onAction={onAction}>
+        <code>E-42</code>
+      </StatusView>,
+    );
+
+    await act(settle);
+
+    const view = container.firstElementChild as StatusViewElement;
+
+    expect(view.kind).toBe('no-results');
+    expect(view.layout).toBe('inline');
+    expect([...view.children].map((child) => child.slot)).toEqual(['hint', '']);
+
+    view.shadowRoot!.querySelector<HTMLElement>('[part="action"]')!.click();
+    expect(onAction).toHaveBeenCalledOnce();
+  });
+});
+
+describe('Login', () => {
+  it('sets the element\'s properties and renders the app\'s form', async () => {
+    const signInWith = vi.fn();
+    const { container } = render(
+      <Login
+        heading="Sign in"
+        submitLabel="Sign in"
+        providers={[{ id: 'acme', label: 'Acme ID' }]}
+        signInWith={signInWith}
+      >
+        <form />
+      </Login>,
+    );
+
+    await act(settle);
+
+    const login = container.firstElementChild as LoginElement;
+
+    expect(login.heading).toBe('Sign in');
+    expect(login.providers).toEqual([{ id: 'acme', label: 'Acme ID' }]);
+    expect(login.signInWith).toBe(signInWith);
+    expect(login.querySelector('form')).not.toBeNull();
+  });
+});
+
+describe('NavTree', () => {
+  it('sets the element\'s properties; onNavigate is the app\'s router', async () => {
+    const onNavigate = vi.fn();
+    const { container } = render(<NavTree items={ITEMS} active="home" onNavigate={onNavigate} top={<b>Top</b>} />);
+
+    await act(settle);
+
+    const tree = container.firstElementChild as NavTreeElement;
+
+    expect(tree.items).toBe(ITEMS);
+    expect(tree.active).toBe('home');
+    expect(tree.querySelector('[slot="top"]')!.textContent).toBe('Top');
+
+    clickOn(tree, '.item', 'Employees');
+    expect(onNavigate).toHaveBeenCalledWith('employees', '/employees');
+  });
+});
+
+describe('TopBar', () => {
+  it('sets the element\'s properties; onNavigate is the app\'s router', async () => {
+    const onNavigate = vi.fn();
+    const { container } = render(<TopBar headline="Back Office" items={ITEMS} onNavigate={onNavigate} />);
+
+    await act(settle);
+
+    const bar = container.firstElementChild as TopBarElement;
+
+    expect(bar.headline).toBe('Back Office');
+    expect(bar.items).toBe(ITEMS);
+
+    clickOn(bar, '.tab', 'Home');
+    expect(onNavigate).toHaveBeenCalledWith('home', '/');
+  });
+});
+
+describe('Cockpit', () => {
+  it('sets the element\'s properties, renders the content; onNavigate and onClose are the app\'s', async () => {
+    const onNavigate = vi.fn();
+    const onClose = vi.fn();
+    const { container } = render(
+      <Cockpit headline="Back Office" items={ITEMS} open={['home']} startPage onNavigate={onNavigate} onClose={onClose}>
+        <main>Content</main>
+      </Cockpit>,
+    );
+
+    await act(settle);
+
+    const cockpit = container.firstElementChild as CockpitElement;
+
+    expect(cockpit.headline).toBe('Back Office');
+    expect(cockpit.startPage).toBe(true);
+    expect(cockpit.querySelector('main')!.textContent).toBe('Content');
+
+    clickOn(cockpit, '.card', 'Employees');
+    expect(onNavigate).toHaveBeenCalledWith('employees', '/employees');
+
+    cockpit.shadowRoot!.querySelector<HTMLElement>('.task-close')!.click();
+    expect(onClose).toHaveBeenCalledWith('home');
+  });
+});

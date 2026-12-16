@@ -220,16 +220,17 @@ describe('TextFieldElement', () => {
     document.body.innerHTML = '<plain-text-field autocomplete=""></plain-text-field>';
 
     const field = document.querySelector<TextFieldElement>('plain-text-field')!;
-    const input = field.shadowRoot!.querySelector('input')!;
+    // Through the shadow root each time: reading it runs a pending render.
+    const input = () => field.shadowRoot!.querySelector('input')!;
 
     expect(field.autocomplete).toBe('off');
-    expect(input.getAttribute('autocomplete')).toBe('off');
+    expect(input().getAttribute('autocomplete')).toBe('off');
 
     field.autocomplete = 'name';
-    expect(input.getAttribute('autocomplete')).toBe('name');
+    expect(input().getAttribute('autocomplete')).toBe('name');
 
     field.removeAttribute('autocomplete');
-    expect(input.getAttribute('autocomplete')).toBe('off');
+    expect(input().getAttribute('autocomplete')).toBe('off');
   });
 
   it('selects a part of its text', () => {

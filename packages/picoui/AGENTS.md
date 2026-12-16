@@ -142,7 +142,7 @@ This package's own rules:
   - `cockpit/`: `cockpit-element.tsx`, `task-menu.ts` (`taskMenuOf`: a task's context menu), `styles.ts` (see
     "The cockpit").
   - `app-frame/`: `app-frame-element.tsx`, `styles.ts` (see "The app frame").
-  - `page-header/`: only the element (see "The page header").
+  - `page-header/`: only the element (`page-header-element.tsx`; see "The page header").
   - `tree-view/`: only the element (see "The tree view").
   - `shared/`: the code of several components, never of one, and it never imports a component's folder; public or
     internal is decided by the entries' exports (`createMenu()` of `menu/` is public), not by the folder:
@@ -162,23 +162,138 @@ This package's own rules:
       login and the status view; the cockpit gives it to the slot it passes on to its top bar, whose own fallback
       does not show behind an assigned slot).
     - `elements.ts` (`elementOf()`, `slotOf()`, `isFilled()`: building a static shadow DOM by hand).
+    - `component.ts`: the base of the elements, in one file, internal; with `vdom/` the whole component library. The
+      elements are built on it, except the data table, the upload manager, the file upload and the provider
+      (`AppRootElement`).
+      - `component({ props, styles })` and `faceComponent({ … })` give the class an element extends (the second
+        a form-associated one, with the form members of its internals); the classes behind them (`Component`,
+        `FaceComponent`) are exported as types only: an element's declarations name them, nobody extends them.
+      - The props table: per prop a plain object, `{ type, default, attr }`, always on several lines, each of the
+        three on its own (never one line per prop: a wider type makes it unreadable):
+        ```ts
+        props: {
+          label: {
+            type: String,
+            default: '',
+            attr: { reflected: true },
+          },
+          items: {
+            type: Array,
+            default: [] as readonly MenuEntry[],
+          },
+        },
+        ```
+        - `type`: `String`, `Number`, `Boolean`, `Array`, `Object` or `Function`; it must fit the default (a `tsc`
+          error else). Setting a value that is not of the type throws a `TypeError`; `null` only fits a prop
+          whose default it is.
+        - `default`: the value at the start, and the prop's TypeScript type (a cast for a wider one: `[] as
+          readonly Item[]`, `null as Loader | null`).
+        - `normalize` (optional): the value as it is stored, from what was set or the attribute says, before `check`
+          (the email field's address without the spaces at its ends); called with the value and the element (a rule
+          that depends on another prop: the date field's value in its mode); not asked for `null`.
+        - `check` (optional): whether a value of the type is a valid one (one of a set, within a range):
+          `check: (value) => value >= 1`. An invalid property throws a `RangeError`, an invalid attribute is the
+          default; not asked for `null`.
+        - `attr` (only a string, a number or a boolean has one; left out: a property only): `{}` for an attribute
+          named by the key in kebab-case, `name` for another one, `reflected: true` to write the property back.
+        - The property is the store: the attribute sets it (removed, or a text that is no number: the default; an
+          attribute never throws), and a reflected one is written back (`false`, `null` and a number that is not
+          finite remove it). A default is not reflected. A property set before the element was defined is taken
+          over.
+      - A form-associated element's state (its props `value`, `values`, `checked`, where it has them) behaves
+        like a native control's: the attribute is the start value (so `attr: {}`, not reflected), which sets the
+        property until the user or a script set it; a form's reset goes back to it (no attribute: the default) and
+        lets the attribute count again. The base does it (`formResetCallback`): an element writes no reset, one
+        with more to reset overrides it and calls `super`. `host.formDisabled`: a disabled fieldset around the
+        element, kept by the base; a change renders.
+      - A form-associated element's form value and validity: the base keeps its internals up to date, at every
+        change (not at the batched render), and before its validity members are read. The form value is its state
+        props': `checked` submits `value` (else `on`) while checked, `values` an entry each under `name`, `value`
+        itself (`''` for `null`). The validity is the element's: `createHost(this, render, validate)`, `validate`
+        giving its first error (`FormValidity`: the flags and the message; `undefined`: valid).
+      - What a class says about itself is data in its config, never a comment (a JSDoc tag): per prop a
+        `description`, a further line of its object; for the class its `description`, and `slots` and `parts`, each
+        a map of the name to its description (the default slot's name is `''`). A new prop, slot, part or event is
+        declared there in the same step.
+      - The React props: a prop that sets the element's property of the same name has no TSDoc of its own (the API
+        reference takes the element's description); only a React-only prop has one (`onChange`, `bind`, `children`).
+        An element moved onto the component library gets its descriptions, and its React component's React-only
+        props their TSDoc, in the same step.
+        ```ts
+        slots: {
+          '': 'The content.',
+          actions: 'Buttons at the end of the header.',
+        },
+        ```
+      - The events table (`events`): per event the element fires itself a plain object, like a prop's on several
+        lines: its `type`, the event's class with a detail's type as its type argument (`Event`,
+        `CustomEvent<PanelToggleDetail>`: a value, no cast), and its `description`.
+        ```ts
+        events: {
+          toggle: {
+            type: CustomEvent<PanelToggleDetail>,
+            description: 'Fired when the user opens or closes it.',
+          },
+        },
+        ```
+        - The element's `addEventListener` and `removeEventListener` are typed by it (`EventListeners`): a listener
+          of `toggle` gets the `CustomEvent<PanelToggleDetail>`. A declared event of a name the DOM has too
+          (`toggle`, `change`) has the declared type.
+        - The element still dispatches its events itself; the table does not fire them.
+      - `declarationOf(Class)`: all of it as one object (`ComponentDeclaration`: the props with the word of their
+        type, their default, attribute and description; the slots, the parts, the events; whether it is
+        form-associated), also for a subclass (the class registered under a tag); `undefined` for a class that is no
+        component. The elements' reference is written from it (`npm run elements`, see "Stack").
+      - `observedAttributes` of the config: attributes of the host that are no props, whose change renders (the
+        ARIA attributes the button hands on to its inner button, read in its render; the choice fields' and the
+        tabs' `value`, the start value of an accessor).
+      - `accessors` of the config: what a class declares beside its props, for its reference only: a getter (and
+        setter) of its own that cannot be a prop (TypeScript forbids an accessor over a prop): a value derived from
+        the props (the choice fields' `value` over `values`, `selectedOptions`; a tab's `selected`), or one that
+        reads its children (an option's `label`). Per accessor `{ type, nullable?, attribute?, description }`
+        (`AccessorDefinition`); in `declarationOf` among the props, without a default, not reflected.
+      - `delegatesFocus` of the config: the shadow root's (the fields, the menu button).
+      - `styles`: a `ThemedStyles`, from `css` or from a source made of several (`themedStyles(source)` of
+        `stylesheet.ts`).
+      - `css`: a tagged template of a stylesheet source (`ThemedStyles`), another one's source put in by `${…}`;
+        the class's `styles` are adopted into the shadow root with the provider's theme, again when it changes.
+      - `createHost(this, render)`: the element's host (`ComponentHost`: Lit's `ReactiveControllerHost`, and
+        `element`, `theme`, `i18n`; a form-associated element's `FaceHost` also its `internals`), kept as its
+        `#host`, for its reactive controllers (`ReactiveController`, Lit's interface) and its render (JSX, into the
+        shadow root). Renders are batched: all changes of a tick (a prop, the provider's, a `requestUpdate()`) give
+        one, in a microtask; `updateComplete` resolves after it. Reading the element's `shadowRoot` runs a
+        pending render first (like reading `offsetWidth` applies a pending layout), so who looks inside the element
+        sees what its props say: a test awaits nothing. An error of a render or of a controller's hook is
+        reported like one nobody caught (`reportError()`), not thrown at who asked for the update or read the
+        shadow root; the element keeps what it showed and renders again with its next change.
+      - Its tests: `src/test/components/shared/component.test.tsx`, and `component.browser.test.tsx` (the
+        stylesheet in the shadow root and a real form: jsdom has neither).
     - `texts.ts` (the localizer), `stylesheet.ts` (`themedStyleSheet`), `ui-context.ts` (the context
       protocol: `requestUiConfig`, the internal key), `ui-config.ts`
       (`UiConfigLink`: an element's adapter and theme, from the provider, and their changes).
     - `field-parts.ts`: what every field has (the label, the description, the message: `FieldParts`; the
       user-invalid rule: `UserInvalid`; the focus on the first invalid field of a submit: `takeFocus`; their CSS).
-    - `text-field-base.ts` (the internal base of the four fields of text, by its kind: `text`, `email`, `password`,
-      `textarea`), `text-field-styles.ts` (with the textarea, and what sits at the input's end: the password's
+    - `text-field-controller.ts` (what the four fields of text share, by their kind: `text`, `email`, `password`,
+      `textarea`; no base class): `textFieldProps`, `textFieldParts` and `textFieldEvents`, which each kind's
+      `faceComponent()` spreads and adds its own to (the text field `clearable`, the slot `start` and the part
+      `frame`; the textarea `rows` and `maxRows`; the email field its `value` with `normalize`), and
+      `TextFieldController`, a reactive controller each kind keeps as its `#field` (the shadow DOM, the typing, the
+      validity, the user-invalid rule, the form layout's labels; its render imperative, in `hostUpdate`); the members
+      that are no props call it. `text-field-styles.ts` (`textFieldStyles`) (with the textarea, and what sits at the input's end: the password's
       button, the email's envelope).
-    - `choice-field-base.ts` (the internal base of the three choice fields; they give it their items through the
-      symbol `CHOICE`, which no entry exports), `list-choice-field-base.ts` (on top of it, the select and the combo
-      field's: their `options`, from the property or their option elements), `option-channel.ts` (what a field and
+    - `field-props.ts` (`fieldProps`: the props every field has, `name`, `label`, `description`, `required`,
+      `disabled`, `error`; `placeholderProp`, `readOnlyProp`).
+    - `choice-field-controller.ts` (what the three choice fields share; no base class): `choiceFieldProps`,
+      `choiceFieldParts`, `choiceFieldEvents`, `choiceFieldAccessors`, and `ChoiceFieldController`, a reactive
+      controller each keeps (the combo, the chips, the values the app or the user set, the validity; the popup made
+      anew with the provider's theme or adapter); `ListOptions` (the select and the combo field's `options`, from
+      the property or their option elements), `option-channel.ts` (what a field and
       its option elements say to each other), `choice-field-styles.ts` (the frame, the chips, the combo's popup
       theme).
-    - `checkbox-base.ts` (the internal base of the checkbox and the switch, by its kind), `option-group-base.ts` (the
-      internal base of the two groups; they reach their values through the symbol `GROUP`, which no entry exports),
+    - `checkbox-controller.ts` (the checkbox's and the switch's props, parts, events and `CheckboxController`, by its
+      kind), `option-group-controller.ts` (the two groups' and `OptionGroupController`),
       `check-field-styles.ts` (the design language's `.ui-checkbox` and `.ui-radio`, the switch, the options).
-    - `button-styles.ts` (the button, and the menu button's chevron), `attributes.ts` (enum attributes),
+    - `button-styles.ts` (the button: `buttonStyles`, a `css` source; and the menu button's chevron), `attributes.ts` (enum attributes),
       `menu-theme.ts` (the popup menu's theme from the package's theme: the menu button's and the context menu's),
       `form-layout-channel.ts` (the form layout's placement of the labels, which its fields show as custom states).
     - `combo/`: the combo, internal (no entry exports it; its tests in `src/test/components/shared/combo/`): `create-combo.ts`
@@ -204,7 +319,8 @@ This package's own rules:
 - `src/main/react/`: the React add-on, in one piece (removable as a whole): `ui-app-root.tsx` (`AppRoot`),
   `text-field.tsx` (the four fields of text), `number-field.tsx`, `button.tsx`, `choice-fields.tsx`, `date-field.tsx`,
   `check-fields.tsx`, `menu-button.tsx`, `context-menu.tsx`, `form-layout.tsx`, `form-section.tsx`, `tabs.tsx`,
-  `app-frame.tsx`, `page-header.tsx`, `tree-view.tsx`,
+  `app-frame.tsx`, `page-header.tsx`, `tree-view.tsx`, `status-view.tsx`, `login.tsx`, `nav-tree.tsx`, `top-bar.tsx`,
+  `cockpit.tsx`,
   `data-table.tsx` (`DataTable`, `useDataTableController`), `data-table-options.ts` (the hook's options as the
   element's controller takes them), `bind.ts` (`withBinding`: a binding's props beneath the given ones),
   `use-ui-element.ts` (`useUiElement`: what every component of an element does), `assign-ref.ts`,
@@ -487,9 +603,12 @@ This package's own rules:
 - Invalid attributes (`layout`, `kind`) are the default, invalid properties throw a `RangeError`.
 - The button is this package's (`primary`, `internal-status-view-button-<n>`, the part `action`); a click fires
   `action` (a plain bubbling `Event`). The theme and the texts from the provider, followed in place.
-- Tests: `src/test/components/status-view/status-view.test.ts`. Demo: the page "Status view"
+- React: `StatusView` (its props as properties; `icon`, `logo`, `footer`, `hint`: a `ReactNode` in a `<span slot>`
+  each; `children` the extras; `onAction()`, `ref`); on the server nothing.
+- Tests: `src/test/components/status-view/status-view.test.ts`, `src/test/react/app-frame-family.test.tsx`. Demo: the page "Status view"
   (`src/demo/status-view/status-view-demo.ts`, `StatusViewDemo`: the kind, the layout, the button, the brand, own
-  texts, the extras; the screen in a frame of `35rem`).
+  texts, the extras; the screen in a frame of `35rem`; its React side
+  `src/demo/react/status-view-react-demo.tsx`).
 
 ## The login (decided)
 
@@ -514,8 +633,11 @@ This package's own rules:
   as an event listener.
 - Slots: the default one (the form), `logo`, `footer` (below a line, only when filled), `hint` (below the card).
 - Texts: `loginContinueWith` (`{ provider }`), `loginOr`, `loginProviderFailed`.
-- Tests: `src/test/components/login/login.test.ts`. Demo: the page "Login" (`src/demo/login/login-demo.ts`,
-  `LoginDemo`: a made-up sign in; the password `wrong` and the provider "Acme ID" fail; in a frame of `42rem`).
+- React: `Login` (its props as properties, also `providers` and `signInWith`; `logo`, `footer`, `hint` in a
+  `<span slot>` each; `children` the app's form; `ref`); on the server nothing.
+- Tests: `src/test/components/login/login.test.ts`, `src/test/react/app-frame-family.test.tsx`. Demo: the page "Login" (`src/demo/login/login-demo.ts`,
+  `LoginDemo`: a made-up sign in; the password `wrong` and the provider "Acme ID" fail; in a frame of `42rem`; its React side
+  `src/demo/react/login-react-demo.tsx`).
 
 ## The nav tree (decided)
 
@@ -574,9 +696,12 @@ This package's own rules:
   its icon) in the accent, the other icons in the text color, hover on `hoverBackgroundColor`, the rows' radius the buttons'. In a dark surface
   (`color-scheme: dark` on a parent) the theme's `light-dark()` values give its dark side. `density`: `compact`,
   `normal`, `comfortable`; a touch screen has rows of `2.75rem` whatever the density.
-- Tests: `src/test/components/nav-tree/nav-tree.test.ts`. Demo: the page "Nav tree"
+- React: `NavTree` (its props as properties; `top`, `bottom` in a `<span slot>` each; `onNavigate(id, href)`: the
+  app's router, with it the element's `navigate` is canceled; `ref`); on the server nothing.
+- Tests: `src/test/components/nav-tree/nav-tree.test.ts`, `src/test/react/app-frame-family.test.tsx`. Demo: the page "Nav tree"
   (`src/demo/nav-tree/nav-tree-demo.ts`, `NavTreeDemo`: a sidebar-like frame so high that the list scrolls, a
-  made-up router, switches for every setting and a dark surface).
+  made-up router, switches for every setting and a dark surface; its React side
+  `src/demo/react/nav-tree-react-demo.tsx`; both share `data.ts`).
 
 ## The top bar (decided)
 
@@ -629,9 +754,12 @@ This package's own rules:
 - Not in it: a search, an app switcher, a kebab menu, item menus, a taskbar; no phone layout of its own (in a narrow
   bar everything is in "More").
 - Texts: `topBarNavigation` (the navigation's name), `topBarMore`, `topBarGeneral`, `topBarAccount` (`{ name }`).
-- Tests: `src/test/components/top-bar/` (`top-bar.test.ts`; `top-bar.browser.test.ts`: "More" and the popover need
+- React: `TopBar` (its props as properties; `logo`, `end` in a `<span slot>` each; `onNavigate(id, href)` like the
+  nav tree's; `ref`); on the server nothing.
+- Tests: `src/test/react/app-frame-family.test.tsx`, `src/test/components/top-bar/` (`top-bar.test.ts`; `top-bar.browser.test.ts`: "More" and the popover need
   layout). Demo: the page "Top bar" (`src/demo/top-bar/top-bar-demo.ts`, `TopBarDemo`: a made-up router, the bar's
-  width switchable, switches for the brand, an own logo, the actions, the user and the slot `end`).
+  width switchable, switches for the brand, an own logo, the actions, the user and the slot `end`; its React side
+  `src/demo/react/top-bar-react-demo.tsx`).
 
 ## The cockpit (decided)
 
@@ -701,10 +829,12 @@ This package's own rules:
 - Texts: `cockpitNavigation`, `cockpitOpenNavigation`, `cockpitCloseNavigation`, `cockpitFilter`, `cockpitNoMatches`,
   `cockpitOpenItems`, `cockpitClose` (`{ label }`), `cockpitTaskClose`, `cockpitTaskCloseOthers`,
   `cockpitTaskCloseRight`, `cockpitTaskCloseAll`.
-- Tests: `src/test/components/cockpit/` (`cockpit.test.ts`; `cockpit.browser.test.ts`: the narrow layout and the
+- React: `Cockpit` (its props as properties; `logo`, `end` in a `<span slot>` each; `children` the app's content;
+  `onNavigate(id, href)` like the nav tree's, `onClose(id)` on `close`; `ref`); on the server only its children.
+- Tests: `src/test/react/app-frame-family.test.tsx`, `src/test/components/cockpit/` (`cockpit.test.ts`; `cockpit.browser.test.ts`: the narrow layout and the
   drawer need layout). Demo: the page "Cockpit" (`src/demo/cockpit/cockpit-demo.ts`, `CockpitDemo`: a made-up router;
-  `nav`, the width, the start page and the slot `end` switchable; its data shared with the top bar's demo,
-  `src/demo/top-bar/data.ts`).
+  `nav`, the width, the start page and the slot `end` switchable; its React side
+  `src/demo/react/cockpit-react-demo.tsx`; their data shared with the top bar's demos, `src/demo/top-bar/data.ts`).
 
 ## The app frame (decided)
 
@@ -761,7 +891,7 @@ This package's own rules:
 - `PageHeaderElement` (`<ui-page-header>`), after `@local/app-kit`'s `PageHeader`: the header of a page: its title
   (`heading`, an `h2`, the part `heading`) with its badges after it (the slot `badges`, e.g. a status), its subtitle
   below, muted (`subheading`, the part `subheading`), and its actions at the end of the line (the slot `actions`,
-  e.g. buttons). Each part only when given. A static shadow DOM, a block (the part `header`).
+  e.g. buttons). Each part only when given. A block (the part `header`).
 - `heading` and `subheading` are texts (attributes, reflected); what is more than a text is the app's, in the slots.
 - In a narrow header the actions wrap below the title (a flex row that wraps: no script, no query). Not selectable,
   like the toolbars. The look from the package's theme, no keys of its own; no texts.
@@ -1162,7 +1292,7 @@ itself. Or, headless, the client renders items of any type from the menu's state
   a prop too (the element's).
 
 - The components are plain exports (`TextField`, `TextareaField`, `EmailField`, `PasswordField`, `NumberField`, `SelectField`, `ComboField`, `AutocompleteField`,
-  `DateField`, `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`, `Button`, `MenuButton`, `ContextMenu`, `FormLayout`, `FormSection`, `Tabs`, `Tab`, `TabPanel`, `AppFrame`, `PageHeader`), no
+  `DateField`, `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`, `Button`, `MenuButton`, `ContextMenu`, `FormLayout`, `FormSection`, `Tabs`, `Tab`, `TabPanel`, `StatusView`, `Login`, `NavTree`, `TopBar`, `Cockpit`, `AppFrame`, `PageHeader`), no
   factories. `<AppRoot i18n theme>`
   renders an internal provider element (`internal-app-root-<n>`) with them as its properties (React sets them
   before the element is connected, so the fields get them at once); a change
@@ -1277,6 +1407,26 @@ itself. Or, headless, the client renders items of any type from the menu's state
   provider, the registered entries, React; the library with and without React), and a second table per component (its folder of `src/main/components/`; the
   parts inside `shared/` and `date-field/` on their own); `npm run loc:files`: per file. The
   script is checked by `tsconfig.scripts.json` (`npm run typecheck`).
+- `npm run elements` (`scripts/elements.ts`): the reference of the elements built on the component library
+  (`shared/component.ts`), from what their classes declare: `.generated/elements/custom-elements.json` (their Custom
+  Elements Manifest) and `elements.md` (a table each of an element's properties, slots, parts and events).
+  - It loads the entry `@local/picoui/all` in a DOM of jsdom (through Vite, without the package's config) and notes
+    every tag it defines; an element that is no component is left out.
+  - A prop's type there is its TypeScript type (`readonly MenuEntry[]`, `"horizontal" | "vertical"`), read with the
+    compiler's API (`typescript/sync`; `elementTypes`): the type the tag has in `HTMLElementTagNameMap`, in the
+    program of the entry. So an element built on the component library declares its tag there, like every element.
+    An event's type likewise (`CustomEvent<PanelToggleDetail>`): the one its typed `addEventListener` gives a
+    listener. A tag, a prop or an event without a type ends the command with an error.
+  - An alias's type has what it stands for beside its name (`type: { text: 'ButtonVariant', resolved: "'danger' |
+    …" }`), and a class `formAssociated: true` (not of the manifest's schema): the API side of the demo shows both.
+  - `react.json`: the React components of the entry `@local/picoui/react` (`reactComponents`): its exported
+    functions and constants with a capital name whose first parameter's type is named `…Props`; per component its
+    TSDoc and its props (the declared type, from the prop's declaration: no `| undefined` of an optional one, an
+    alias kept; whether it is optional; its TSDoc).
+  - The file upload's manifest (`custom-elements-manifest.config.mjs`, `.generated/custom-elements.json`) is another
+    one, from its JSDoc tags.
+  - The script has no relative import and runs only as the command (`import.meta.main`), so its test imports its
+    functions: `src/test/scripts/elements.test.ts` (`elementsManifest`, `elementsMarkdown`, `elementTypes`).
 - `.npmrc`, `.editorconfig`, dprint (`dprint.json`) as in the other packages. License: MIT.
 
 ## Demo
@@ -1320,9 +1470,36 @@ itself. Or, headless, the client renders items of any type from the menu's state
     content) is made when it is shown first, and stays, hidden: what was typed on it is still there after a visit
     elsewhere.
     - Its navigation at its start edge: a sidebar as high as the page (this package's nav tree, the page's title in
-      its slot `top`); beside it the page's two sides, "Vanilla" (the custom elements) and "React", of which one
-      shows and scrolls. In a narrow window the navigation above them.
-    - Each side has its icon, on its folder or its item (`SIDE_ICONS`: angle brackets; React's logo, Remix Icon's `reactjs-fill`, Apache License 2.0).
+      its slot `top`); beside it the page's two sides, "Examples" and "API" (the reference), of which one shows and
+      scrolls, each of the demo's stack. In a narrow window the navigation above them.
+    - The stack (`stack.ts`: `currentStack()`, `chooseStack()`, `onStackChange()`): "Custom elements" (the elements
+      of `@local/picoui/all`) or "React" (the React components), for every page at once: the examples and the
+      reference of that stack. Chosen in the cockpit's top bar (its slot `end`: this package's radio group, segmented;
+      shown with a component's page, not on the start page or an app's page); in the URL's query (`?stack=react`, none
+      for the custom elements: a link opens with it; replaced, no entry of the history). Another stack shows the same
+      side, at its first part.
+    - Each side has its icon, on its folder or its item (`CONTENT_ICONS`): the examples' by the stack, angle brackets
+      or React's logo (Remix Icon's `reactjs-fill`, Apache License 2.0); the reference an open book.
+    - The API side (`api/api-reference.ts`, `ApiReference`, `<ui-api-reference page="…">`): generated from what the
+      page's elements declare (the manifest of `npm run elements`, imported as JSON; `api/elements.ts`: the page's
+      tags, `pageElements`, and an element's entry, `elementApi`). Per element a card (its tag, a heading on a page of
+      several; its badges: "Form-associated" and its counts; its description), then a plain table each (`<table>`
+      in a rounded frame, the header row sticky; a section heading with an icon of its kind and its count;
+      `api-reference.css`, on the design language's tokens and tints mixed from them) of its
+      properties (the attribute, "reflected", the type with what an alias stands for below it, the
+      default), events (their types), slots and parts; empty ones left out. An alias of literals shows a chip per value.
+      With React as the stack, the page's React components (`api/elements.ts`: `pageReactComponents`, each with its element's tag;
+      `reactApi`), a card each ("React", the number of its props; `ref`, `id`, `className`, `style`, `lang` in one
+      line, "Also: …") with a table of its props (named by its props' type, `ButtonProps`; "required" for one that is
+      not optional); a prop without TSDoc takes the description of its element's property of the same name. A
+      type's long expansion (`ReactNode`'s) is left out. Several cards: each name a heading.
+      Only the stack's reference is in the DOM, so the page's navigation lists its headings.
+      The page's elements that declare nothing are named below the elements' reference, in a dashed box ("No
+      reference yet"); none declaring anything, no element on the page, or no React component with a reference: a
+      status view.
+      Read from the generated `custom-elements.json` and `react.json`: `npm run dev`, `typecheck` (so `build`) and
+      `test:browser` run `npm run elements` first. Tested in the browser
+      (`src/test/demo/api-reference.browser.test.ts`).
     - A side with parts is a folder of the navigation, its parts the folder's items; a side without parts an item
       (beside a side with parts: a folder of one item, "Overview", since the tree shows items without a folder
       first).
@@ -1330,13 +1507,14 @@ itself. Or, headless, the client renders items of any type from the menu's state
       (elements with `data-view`, named by `data-label`: one shows at a time; the data table's examples), else its
       sections (its headings, `.ui-demo__heading` and `.ui-heading`, which a choice scrolls to; fewer than two: no
       parts). The active item is the chosen one: it does not follow the scrolling.
-    - A component's page: its demo's element on "Vanilla"; on "React" the element of its React demo
-      (`REACT_DEMOS`: the data table's, the file upload's, the dialogs', the toasts', the menus', the app frame's, the page header's), else a status view ("No React component yet").
+    - A component's page: its demo's element as the custom elements' examples; as React's the element of its React demo
+      (`REACT_DEMOS`: the data table's, the file upload's, the dialogs', the toasts', the menus', the status view's, the login's, the nav tree's, the top bar's, the cockpit's, the app frame's, the page
+      header's, the tree view's), else a status view ("No React component yet").
   - The pages made are the cockpit's open items (`open`): a task each in its taskbar. Its `close` removes the page
     (a field page's React root unmounted), so what was typed on it is gone; closing the shown one shows the one
     used before it, after the last one the start page.
-  - The hash's next segments are what is chosen on the page: `react` for that side, then the side's part; the first
-    of each is left out (`#inputs`, `#inputs/textarea`, `#inputs/react/textarea`, `#data-table/tasks`). A choice in
+  - The hash's next segments are what is chosen on the page: `api` for that side, then the side's part; the first of
+    each is left out (`#inputs`, `#inputs/textarea`, `#buttons/api`, `#data-table/tasks`); the stack is the query's. A choice in
     a page's navigation is a new entry of the history; back, forward and a load choose from the hash; a choice in
     the cockpit keeps what the page had.
   - The settings, in the menu of a cockpit's action (a gear; `actions`), a section of radio items each (new
@@ -1347,24 +1525,26 @@ itself. Or, headless, the client renders items of any type from the menu's state
     provider. Before the gear an action of its own, "Accent color" (a
     palette; its menu ten colors as radio items, violet at the start): `data-accent` on `<html>`, for which `demo.css` sets the design language's `--ui-color-accent` (lighter
     on a dark ground); the default theme reads that token, so no new theme.
-  - At the bar's very end a made-up user (`user`, `userMenu`): the avatar with the name's initials, its menu
-    "Profile" (does nothing) and "Sign out", each with an icon. "Sign out" is a made-up one (`sign-out.ts`:
-    `signOut()`, also the "Sign out" of the top bar's and the cockpit's demo): this package's login in the app's
-    place (the app `hidden`, so it keeps its state), and any input signs in again.
+  - Both menus' choices are kept across visits in `localStorage` (`picoui-demo-settings`, one JSON object), applied
+    before the cockpit's first render; a missing or unknown value is the setting's start. Not in the URL, unlike the
+    stack: they are the user's preferences, not part of a link.
+  - No user in its bar: the demo has no sign in. The top bar's and the cockpit's demos have one, whose "Sign out"
+    is a made-up one (`sign-out.ts`: `signOut()`): this package's login in the app's place (the app `hidden`, so it
+    keeps its state), and any input signs in again.
 - The demos' controls are this package's elements, never native ones: a demo's settings are select fields with
   option elements and switches in a form (`ui-demo__settings`, `ui-demo__setting`: `demo.css`; read as `FormData`),
   its buttons `<ui-button>`. Except the date picker's demo (`date-picker/`: that folder uses
   nothing of the rest of the package) and the menu demo's triggers (the menu's trigger is an element of the client:
   a plain `<button>`).
-- A field page's two sides: "Vanilla", the elements of `@local/picoui/all` (`<ui-text-field>`, …,
-  `<ui-button>`; `field-pages.ts`: the markup of each page, and what a script gives it), and "React", the React
+- A field page's examples of each stack: the custom elements', the elements of `@local/picoui/all` (`<ui-text-field>`, …,
+  `<ui-button>`; `field-pages.ts`: the markup of each page, and what a script gives it), and React's, the React
   wrappers (`react/react-demo.tsx`: a React root per page, inside an `AppRoot` without props;
   `mountReactDemo`: `unmount`).
-- Both sides always show the same content: the same fields (names, labels, descriptions, values, limits), notes and
+- Both stacks always show the same content: the same fields (names, labels, descriptions, values, limits), notes and
   results; only the note's element or component name differs (`<ui-text-field>`, `TextField`). The pages and the
   notes are shared (`content.ts`: `DEMO_TABS`, `noteHtml(note, page)`); the fields are each side's markup, and a
   change of one side's fields is made on the other in the same step. What a side does by its own means looks the
-  same (the username's error: a script on "Vanilla", `bind` on "React").
+  same (the username's error: a script for the custom elements, `bind` in React).
 - The field pages: Inputs (Text field, Textarea, Email, Password, Number field), Choices (Select, Combo,
   Autocomplete), Date field, Checkbox, Switch, Checkbox group, Radio group, Buttons, Tabs (the same tabs as a row, a
   row at the end and a column; the last choice below), Form layout (fields with their labels aside, in form

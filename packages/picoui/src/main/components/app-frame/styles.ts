@@ -1,8 +1,8 @@
-import type { UiTheme } from '../../api/theme.js';
 import { svgUrl } from '../nav-tree/styles.js';
-import { themedStyleSheet } from '../shared/stylesheet.js';
+import type { ThemedStyles } from '../shared/component.js';
+import { themedStyles } from '../shared/stylesheet.js';
 
-export { appFrameStyleSheet };
+export { appFrameStyles };
 
 // Tabler's `chevron-right`, `chevron-left`, `arrow-left`, `arrow-right` and `layout-grid` (MIT).
 const CHEVRON_RIGHT = svgUrl(`<path d='m9 6 6 6-6 6'/>`, '2');
@@ -428,6 +428,4 @@ const APP_FRAME_CSS = /* css */ `
   }
 `;
 
-function appFrameStyleSheet(theme: UiTheme): CSSStyleSheet {
-  return themedStyleSheet(APP_FRAME_CSS, theme);
-}
+const appFrameStyles: ThemedStyles = themedStyles(APP_FRAME_CSS);

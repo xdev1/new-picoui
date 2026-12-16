@@ -1,11 +1,12 @@
-import type { UiTheme } from '../../api/theme.js';
-import { themedStyleSheet } from './stylesheet.js';
+import type { ThemedStyles } from './component.js';
+import { css } from './component.js';
+import { themedStyles } from './stylesheet.js';
 
-export { buttonStyleSheet, menuButtonStyleSheet };
+export { buttonStyles, menuButtonStyles };
 
 // The look of the design language's `.ui-button` and its variants (the host's `variant` and `size`), read from its
 // `--ui-*` tokens, each with its default as the fallback (`withUiFallbacks`).
-const BUTTON_CSS = /* css */ `
+const buttonStyles = css`
   :host {
     display: inline-flex;
     vertical-align: middle;
@@ -147,11 +148,6 @@ const BUTTON_CSS = /* css */ `
   }
 `;
 
-// One stylesheet per theme, shared by its fields.
-function buttonStyleSheet(theme: UiTheme): CSSStyleSheet {
-  return themedStyleSheet(BUTTON_CSS, theme);
-}
-
 // The menu button: the button with a chevron at its end, turned while the menu is open.
 const MENU_BUTTON_CSS = /* css */ `
   .chevron {
@@ -180,7 +176,5 @@ const MENU_BUTTON_CSS = /* css */ `
   }
 `;
 
-// One stylesheet per theme, shared by its menu buttons.
-function menuButtonStyleSheet(theme: UiTheme): CSSStyleSheet {
-  return themedStyleSheet(BUTTON_CSS + MENU_BUTTON_CSS, theme);
-}
+// The menu button's: the button's and the chevron.
+const menuButtonStyles: ThemedStyles = themedStyles(buttonStyles.source + MENU_BUTTON_CSS);

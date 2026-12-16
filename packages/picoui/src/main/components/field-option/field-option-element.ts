@@ -1,4 +1,5 @@
 import type { FieldOption } from '../../index.js';
+import { component, createHost } from '../shared/component.js';
 import type { OptionsOwner } from '../shared/option-channel.js';
 import { readOption, syncOptions } from '../shared/option-channel.js';
 
@@ -21,14 +22,65 @@ export { FieldOptionElement };
  * </app-select-field>
  * ```
  */
-class FieldOptionElement extends HTMLElement {
-  static readonly observedAttributes = ['value', 'description', 'disabled'];
+class FieldOptionElement extends component({
+  description:
+    'An option of a select or a combo field, as its direct child: its text is the label. Never shown itself: the field reads it and follows its changes.',
+  props: {
+    description: {
+      type: String,
+      default: '',
+      attr: { reflected: true },
+      description: 'A second line in the list, dimmed; `\'\'`: none.',
+    },
+    disabled: {
+      type: Boolean,
+      default: false,
+      attr: { reflected: true },
+      description: 'Whether it cannot be picked; the keyboard skips it.',
+    },
+  },
+  observedAttributes: ['value'],
+  accessors: {
+    value: {
+      type: String,
+      attribute: 'value',
+      description: 'What the form gets, and the option\'s identity; without the attribute, the label.',
+    },
+    label: {
+      type: String,
+      description: 'What the user sees: the element\'s text, without the white space around it.',
+    },
+  },
+  slots: {
+    '': 'The label: text only.',
+  },
+}) {
+  readonly #host = createHost(this);
 
   // Its text is its label: a change of it is a change of the option.
   readonly #observer = new MutationObserver(() => this.#notify());
 
   // The field it is a child of while connected: told when it leaves, too.
   #owner: Element | null = null;
+
+  constructor() {
+    super();
+
+    this.#host.addController({
+      hostConnected: () => {
+        this.hidden = true;
+        this.#owner = this.parentElement;
+        this.#observer.observe(this, { childList: true, characterData: true, subtree: true });
+        this.#notify();
+      },
+      hostDisconnected: () => {
+        this.#observer.disconnect();
+        this.#notify();
+        this.#owner = null;
+      },
+      hostUpdate: () => this.#notify(),
+    });
+  }
 
   /** What the form gets, and the option's identity. The attribute `value`; without it, the label. */
   get value(): string {
@@ -46,41 +98,6 @@ class FieldOptionElement extends HTMLElement {
 
   set label(label: string) {
     this.textContent = label;
-  }
-
-  /** A second line in the list, dimmed. The attribute `description`; `''`: none. */
-  get description(): string {
-    return this.getAttribute('description') ?? '';
-  }
-
-  set description(description: string) {
-    this.setAttribute('description', description);
-  }
-
-  /** A disabled option cannot be picked; the keyboard skips it. */
-  get disabled(): boolean {
-    return this.hasAttribute('disabled');
-  }
-
-  set disabled(disabled: boolean) {
-    this.toggleAttribute('disabled', Boolean(disabled));
-  }
-
-  connectedCallback(): void {
-    this.hidden = true;
-    this.#owner = this.parentElement;
-    this.#observer.observe(this, { childList: true, characterData: true, subtree: true });
-    this.#notify();
-  }
-
-  disconnectedCallback(): void {
-    this.#observer.disconnect();
-    this.#notify();
-    this.#owner = null;
-  }
-
-  attributeChangedCallback(): void {
-    this.#notify();
   }
 
   /** Internal: the option as the field takes it. */

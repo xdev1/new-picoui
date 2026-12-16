@@ -1,18 +1,17 @@
-import type { UiTheme } from '../../api/theme.js';
 import type { LoginProvider } from '../../index.js';
 import { ButtonElement } from '../button/button-element.js';
+import { component, createHost } from '../shared/component.js';
 import { elementOf, isFilled, slotOf } from '../shared/elements.js';
 import { createRegistry } from '../shared/registry.js';
 import { SCREEN_CSS } from '../shared/screen-styles.js';
-import { themedStyleSheet } from '../shared/stylesheet.js';
+import { themedStyles } from '../shared/stylesheet.js';
 import { createLocalizer } from '../shared/texts.js';
-import { UiConfigLink } from '../shared/ui-config.js';
 
 export { LoginElement };
 
 // The screen's (`SCREEN_CSS`: the card, the brand, the footer, the hint), at least the window's height, and the
 // login's own parts: the heading, the alert, the buttons with their spinner, the line "or", the providers.
-const LOGIN_CSS = /* css */ `
+const loginCss = /* css */ `
   :host {
     display: grid;
     min-height: 100dvh;
@@ -124,9 +123,7 @@ ${SCREEN_CSS}
   }
 `;
 
-function loginStyleSheet(theme: UiTheme): CSSStyleSheet {
-  return themedStyleSheet(LOGIN_CSS, theme);
-}
+const loginStyles = themedStyles(loginCss);
 
 const buttonTag = createRegistry('login-button', () => class extends ButtonElement {});
 
@@ -149,17 +146,74 @@ function spinner(): HTMLElement {
  *   <form><app-text-field name="username" label="Username" autocomplete="username"></app-text-field>…</form>
  * </app-login>
  * ```
- *
- * @slot - The view: the app's form (the submit button submits it), notes.
- * @slot logo - With the brand (only with `headline`), in place of the default logo (four squares).
- * @slot footer - Below a line, centered (e.g. "Not yet registered? Create an account").
- * @slot hint - A small note below the card.
- * @customElement
  */
-class LoginElement extends HTMLElement {
-  static readonly observedAttributes = ['headline', 'subheadline', 'heading', 'submit-label', 'submitting', 'error'];
-
-  readonly #link: UiConfigLink;
+class LoginElement extends component({
+  description:
+    'The login screen: a card with the brand, the app\'s form, the submit button and the identity providers\' buttons. The app owns the form and its checks.',
+  props: {
+    headline: {
+      type: String,
+      default: '',
+      attr: { reflected: true },
+      description:
+        'The brand: the app\'s name on top of the card, with `subheadline` and the slot `logo`; `\'\'`: none.',
+    },
+    subheadline: {
+      type: String,
+      default: '',
+      attr: { reflected: true },
+      description: 'The line below the app\'s name (only with `headline`).',
+    },
+    heading: {
+      type: String,
+      default: '',
+      attr: { reflected: true },
+      description: 'The view\'s heading, e.g. "Sign in"; `\'\'`: none.',
+    },
+    submitLabel: {
+      type: String,
+      default: '',
+      attr: { reflected: true },
+      description:
+        'The submit button below the app\'s content (e.g. "Sign in"; `\'\'`: none). It submits the app\'s form (the first `<form>` in the default slot); so does Enter in its inputs.',
+    },
+    submitting: {
+      type: Boolean,
+      default: false,
+      attr: { reflected: true },
+      description: 'While the app\'s handler runs: the submit button\'s spinner, the providers disabled.',
+    },
+    error: {
+      type: String,
+      default: '',
+      attr: { reflected: true },
+      description: 'Why the sign in failed, above the submit button; `\'\'`: nothing.',
+    },
+    providers: {
+      type: Array,
+      default: [] as readonly LoginProvider[],
+      description:
+        'The identity providers: a button each below the app\'s content (after a line "or"), with `signInWith`.',
+    },
+    signInWith: {
+      type: Function,
+      default: null as ((providerId: string) => void | Promise<void>) | null,
+      description:
+        'The app signs in with a provider (a redirect, a popup); `null`: no provider buttons. A promise shows the button\'s spinner while pending; one rejected with a message shows it (else the login\'s own text).',
+    },
+  },
+  styles: loginStyles,
+  slots: {
+    '': 'The view: the app\'s form (the submit button submits it), notes.',
+    'logo': 'With the brand (only with `headline`), in place of the default logo.',
+    'footer': 'Below a line, centered (e.g. "Not yet registered? Create an account").',
+    'hint': 'A small note below the card.',
+  },
+  parts: {
+    submit: 'The submit button.',
+  },
+}) {
+  readonly #host = createHost(this);
 
   readonly #brand = elementOf('div', 'brand');
 
@@ -187,10 +241,6 @@ class LoginElement extends HTMLElement {
 
   readonly #footerSlot = slotOf('footer');
 
-  #providers: readonly LoginProvider[] = [];
-
-  #signInWith: ((providerId: string) => void | Promise<void>) | null = null;
-
   // The provider whose sign in runs.
   #running: string | undefined;
 
@@ -200,17 +250,9 @@ class LoginElement extends HTMLElement {
   constructor() {
     super();
 
-    this.#link = new UiConfigLink({
-      config: () => {
-        this.shadowRoot!.adoptedStyleSheets = [loginStyleSheet(this.#link.theme)];
-        this.#render();
-      },
-      texts: () => this.#render(),
-    });
+    // The host made the shadow root for the stylesheet.
+    const root = this.shadowRoot!;
 
-    const root = this.attachShadow({ mode: 'open' });
-
-    root.adoptedStyleSheets = [loginStyleSheet(this.#link.theme)];
     this.#submit = document.createElement(buttonTag()) as ButtonElement;
     this.#submit.className = 'submit';
     this.#submit.type = 'button';
@@ -252,120 +294,12 @@ class LoginElement extends HTMLElement {
     );
 
     for (const slot of [this.#content, this.#footerSlot]) {
-      slot.addEventListener('slotchange', () => this.#render());
+      slot.addEventListener('slotchange', () => this.#host.requestUpdate());
     }
 
     this.addEventListener('keydown', (event) => this.#enter(event));
 
-    for (const property of ['providers', 'signInWith'] as const) {
-      this.#upgradeProperty(property);
-    }
-
-    this.#render();
-  }
-
-  /** The brand: the app's name on top of the card, with `subheadline` and the slot `logo`; `''` (the default): none. */
-  get headline(): string {
-    return this.getAttribute('headline') ?? '';
-  }
-
-  set headline(value: string) {
-    this.setAttribute('headline', value);
-  }
-
-  /** The line below the app's name (only with `headline`). */
-  get subheadline(): string {
-    return this.getAttribute('subheadline') ?? '';
-  }
-
-  set subheadline(value: string) {
-    this.setAttribute('subheadline', value);
-  }
-
-  /** The view's heading, e.g. "Sign in"; `''` (the default): none. */
-  get heading(): string {
-    return this.getAttribute('heading') ?? '';
-  }
-
-  set heading(value: string) {
-    this.setAttribute('heading', value);
-  }
-
-  /**
-   * The submit button below the app's content (the attribute `submit-label`, e.g. "Sign in"; `''`, the default:
-   * none). It submits the app's form (the first `<form>` in the default slot: `requestSubmit()`, its `submit` event);
-   * so does Enter in its inputs. The app's form has no submit button of its own.
-   */
-  get submitLabel(): string {
-    return this.getAttribute('submit-label') ?? '';
-  }
-
-  set submitLabel(value: string) {
-    this.setAttribute('submit-label', value);
-  }
-
-  /** While the app's handler runs (a boolean attribute): the submit button's spinner, the providers disabled. */
-  get submitting(): boolean {
-    return this.hasAttribute('submitting');
-  }
-
-  set submitting(value: boolean) {
-    this.toggleAttribute('submitting', value);
-  }
-
-  /** Why the sign in failed (the attribute `error`), above the submit button; `''` (the default): nothing. */
-  get error(): string {
-    return this.getAttribute('error') ?? '';
-  }
-
-  set error(value: string) {
-    this.setAttribute('error', value);
-  }
-
-  /** The identity providers: a button each below the app's content (after a line "or"), with `signInWith`. */
-  get providers(): readonly LoginProvider[] {
-    return this.#providers;
-  }
-
-  set providers(value: readonly LoginProvider[]) {
-    this.#providers = Object.freeze([...value]);
-    this.#render();
-  }
-
-  /**
-   * The app signs in with a provider (a redirect, a popup); `null` (the default): no provider buttons. It may return a
-   * promise (the button's spinner while pending, the other buttons disabled) and reject with a message to show (else
-   * the login's own text).
-   */
-  get signInWith(): ((providerId: string) => void | Promise<void>) | null {
-    return this.#signInWith;
-  }
-
-  set signInWith(value: ((providerId: string) => void | Promise<void>) | null) {
-    this.#signInWith = value;
-    this.#render();
-  }
-
-  connectedCallback(): void {
-    this.#link.connect(this);
-  }
-
-  disconnectedCallback(): void {
-    this.#link.disconnect();
-  }
-
-  attributeChangedCallback(): void {
-    this.#render();
-  }
-
-  // A property set before the element was upgraded is an own property of the instance that hides our accessor.
-  #upgradeProperty(property: string): void {
-    if (Object.hasOwn(this, property)) {
-      const value: unknown = Reflect.get(this, property);
-
-      Reflect.deleteProperty(this, property);
-      Reflect.set(this, property, value);
-    }
+    this.#host.addController({ hostUpdate: () => this.#render() });
   }
 
   // The app's form: the first `<form>` in the default slot (slotted itself, or inside a slotted element).
@@ -408,7 +342,7 @@ class LoginElement extends HTMLElement {
   }
 
   async #choose(id: string): Promise<void> {
-    const signInWith = this.#signInWith;
+    const signInWith = this.signInWith;
 
     if (signInWith === null || this.#running !== undefined || this.submitting) {
       return;
@@ -416,7 +350,7 @@ class LoginElement extends HTMLElement {
 
     this.#running = id;
     this.#failure = undefined;
-    this.#render();
+    this.#host.requestUpdate();
 
     try {
       await signInWith(id);
@@ -424,13 +358,13 @@ class LoginElement extends HTMLElement {
       this.#failure = { message: reason instanceof Error && reason.message !== '' ? reason.message : undefined };
     } finally {
       this.#running = undefined;
-      this.#render();
+      this.#host.requestUpdate();
     }
   }
 
   #render(): void {
-    const text = createLocalizer(this.#link.i18n);
-    const providers = this.#signInWith === null ? [] : this.#providers;
+    const text = createLocalizer(this.#host.i18n);
+    const providers = this.signInWith === null ? [] : this.providers;
     const submitting = this.submitting;
 
     this.#brand.hidden = this.headline === '';

@@ -46,8 +46,18 @@ const link = (tree: NavTreeElement, id: string) => {
   return all(tree, '.item').find((each) => each.querySelector('.item-label')!.textContent === label)!;
 };
 
-const key = (target: HTMLElement, name: string) =>
+// Reading the tree's shadow root runs the batched render (a toggle opened or closed).
+const flush = (target: HTMLElement) => void ((target.getRootNode() as ShadowRoot).host as HTMLElement).shadowRoot;
+
+const key = (target: HTMLElement, name: string) => {
   target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, composed: true, cancelable: true }));
+  flush(target);
+};
+
+const click = (target: HTMLElement) => {
+  target.click();
+  flush(target);
+};
 
 describe('the grouping', () => {
   it('groups and folders in the order of their first item, those without a name first', () => {
@@ -123,13 +133,13 @@ describe('the nav tree', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(box().hasAttribute('inert')).toBe(false);
 
-    toggle.click();
+    click(toggle);
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(box().hasAttribute('inert')).toBe(true);
     expect(box().getAttribute('aria-hidden')).toBe('true');
     expect(box().hasAttribute('data-open')).toBe(false);
 
-    toggle.click();
+    click(toggle);
     expect(box().hasAttribute('inert')).toBe(false);
   });
 

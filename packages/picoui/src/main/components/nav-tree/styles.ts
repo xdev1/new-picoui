@@ -1,7 +1,7 @@
-import type { UiTheme } from '../../api/theme.js';
-import { themedStyleSheet } from '../shared/stylesheet.js';
+import type { ThemedStyles } from '../shared/component.js';
+import { themedStyles } from '../shared/stylesheet.js';
 
-export { BADGE_CSS, navTreeStyleSheet, svgUrl };
+export { BADGE_CSS, navTreeStyles, svgUrl };
 
 const svgUrl = (path: string, width: string) =>
   `url("data:image/svg+xml,${
@@ -607,6 +607,4 @@ ${BADGE_CSS}
   }
 `;
 
-function navTreeStyleSheet(theme: UiTheme): CSSStyleSheet {
-  return themedStyleSheet(NAV_TREE_CSS, theme);
-}
+const navTreeStyles: ThemedStyles = themedStyles(NAV_TREE_CSS);

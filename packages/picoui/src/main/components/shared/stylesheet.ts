@@ -1,6 +1,7 @@
 import type { UiTheme } from '../../api/theme.js';
+import type { ThemedStyles } from './component.js';
 
-export { themedStyleSheet };
+export { themedStyleSheet, themedStyles };
 
 // One stylesheet per source and theme, shared by every field of that theme.
 const sheets = new WeakMap<UiTheme, Map<string, CSSStyleSheet>>();
@@ -47,4 +48,9 @@ function themedStyleSheet(css: string, theme: UiTheme): CSSStyleSheet {
   }
 
   return sheet;
+}
+
+/** A stylesheet source as a component's styles (`ThemedStyles`): its stylesheet per theme. */
+function themedStyles(source: string): ThemedStyles {
+  return { source, styleSheet: (theme) => themedStyleSheet(source, theme) };
 }

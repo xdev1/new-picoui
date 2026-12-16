@@ -1,4 +1,14 @@
-import { GROUP, OptionGroupBase } from '../shared/option-group-base.js';
+import type { FieldOption } from '../../index.js';
+import { checkFieldStyles } from '../shared/check-field-styles.js';
+import { faceComponent } from '../shared/component.js';
+import type { LabelsPlacement } from '../shared/form-layout-channel.js';
+import { syncLabels } from '../shared/form-layout-channel.js';
+import {
+  OptionGroupController,
+  optionGroupEvents,
+  optionGroupParts,
+  optionGroupProps,
+} from '../shared/option-group-controller.js';
 
 export { CheckboxGroupElement };
 
@@ -16,17 +26,45 @@ export { CheckboxGroupElement };
  *
  * Events: `input` and `change` when the user checks or unchecks an option.
  */
-class CheckboxGroupElement extends OptionGroupBase {
-  constructor() {
-    super('checkbox');
+class CheckboxGroupElement extends faceComponent({
+  description: 'A group of checkboxes, one per option. Form-associated.',
+  props: {
+    ...optionGroupProps,
+    values: {
+      type: Array,
+      default: [] as readonly string[],
+      normalize: (values) => [...new Set(values.map(String))],
+      description: 'The values of the checked options, each an entry under `name` in the form; `[]` for none.',
+    },
+  },
+  styles: checkFieldStyles,
+  parts: optionGroupParts,
+  events: optionGroupEvents,
+}) {
+  readonly #field = new OptionGroupController(this, 'checkbox');
+
+  /** The options of the values, in the options' order. */
+  get selectedOptions(): readonly FieldOption[] {
+    return this.#field.selectedOptions;
   }
 
-  /** The values of the checked options; `[]` for none. Setting them is no change by the user. */
-  get values(): readonly string[] {
-    return this[GROUP].values();
+  /** An error of the app (e.g. the server's), shown before the field's own; `''` removes it. */
+  setCustomValidity(message: string): void {
+    this.#field.setCustomValidity(message);
   }
 
-  set values(values: readonly string[]) {
-    this[GROUP].setValues(values);
+  /** Whether the field is valid; fires `invalid` if not, but shows nothing. */
+  override checkValidity(): boolean {
+    return this.#field.quietly(() => super.checkValidity());
+  }
+
+  /** A form's reset: the values the app set last. */
+  override formResetCallback(): void {
+    this.#field.reset(() => super.formResetCallback());
+  }
+
+  /** Internal: its form layout's placement of the label changed. */
+  [syncLabels](placement: LabelsPlacement): void {
+    this.#field.syncLabels(placement);
   }
 }

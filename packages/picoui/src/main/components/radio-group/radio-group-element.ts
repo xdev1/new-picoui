@@ -1,5 +1,14 @@
-import type { RadioGroupAppearance } from '../../index.js';
-import { GROUP, OptionGroupBase } from '../shared/option-group-base.js';
+import type { FieldOption, RadioGroupAppearance } from '../../index.js';
+import { checkFieldStyles } from '../shared/check-field-styles.js';
+import { faceComponent } from '../shared/component.js';
+import type { LabelsPlacement } from '../shared/form-layout-channel.js';
+import { syncLabels } from '../shared/form-layout-channel.js';
+import {
+  OptionGroupController,
+  optionGroupEvents,
+  optionGroupParts,
+  optionGroupProps,
+} from '../shared/option-group-controller.js';
 import { constant } from '../shared/utils.js';
 
 export { RadioGroupElement };
@@ -23,32 +32,52 @@ const APPEARANCES = constant<readonly RadioGroupAppearance[]>(['radios', 'segmen
  *
  * Events: `input` and `change` when the user chooses an option.
  */
-class RadioGroupElement extends OptionGroupBase {
-  constructor() {
-    super('radio');
+class RadioGroupElement extends faceComponent({
+  description: 'A group of radio buttons, one per option, also as segments. Form-associated.',
+  props: {
+    ...optionGroupProps,
+    value: {
+      type: String,
+      default: '',
+      description: 'The chosen option\'s value; `\'\'` for none.',
+    },
+    appearance: {
+      type: String,
+      default: 'radios' as RadioGroupAppearance,
+      check: (value) => APPEARANCES.includes(value),
+      attr: { reflected: true },
+      description:
+        'How it looks: radio buttons, or the segments of one control (the options\' descriptions not shown).',
+    },
+  },
+  styles: checkFieldStyles,
+  parts: optionGroupParts,
+  events: optionGroupEvents,
+}) {
+  readonly #field = new OptionGroupController(this, 'radio');
+
+  /** The options of the values, in the options' order. */
+  get selectedOptions(): readonly FieldOption[] {
+    return this.#field.selectedOptions;
   }
 
-  /** The chosen option's value; `''` for none. Setting it is no change by the user. */
-  get value(): string {
-    return this[GROUP].values()[0] ?? '';
+  /** An error of the app (e.g. the server's), shown before the field's own; `''` removes it. */
+  setCustomValidity(message: string): void {
+    this.#field.setCustomValidity(message);
   }
 
-  set value(value: string) {
-    this[GROUP].setValues(value === '' ? [] : [value]);
+  /** Whether the field is valid; fires `invalid` if not, but shows nothing. */
+  override checkValidity(): boolean {
+    return this.#field.quietly(() => super.checkValidity());
   }
 
-  /** How it looks: `radios` (the default; also for a missing or invalid attribute) or `segmented`. */
-  get appearance(): RadioGroupAppearance {
-    const appearance = this.getAttribute('appearance');
-
-    return APPEARANCES.includes(appearance as RadioGroupAppearance) ? appearance as RadioGroupAppearance : 'radios';
+  /** A form's reset: the values the app set last. */
+  override formResetCallback(): void {
+    this.#field.reset(() => super.formResetCallback());
   }
 
-  set appearance(appearance: RadioGroupAppearance) {
-    if (!APPEARANCES.includes(appearance)) {
-      throw new RangeError(`Invalid appearance: ${String(appearance)} (radios or segmented)`);
-    }
-
-    this.setAttribute('appearance', appearance);
+  /** Internal: its form layout's placement of the label changed. */
+  [syncLabels](placement: LabelsPlacement): void {
+    this.#field.syncLabels(placement);
   }
 }

@@ -1,10 +1,11 @@
 import type { UiTheme } from '../../api/theme.js';
 import { createComboTheme } from './combo/combo-theme.js';
 import type { ComboTheme } from './combo/types.js';
+import type { ThemedStyles } from './component.js';
 import { FIELD_PARTS_CSS } from './field-parts.js';
-import { themedStyleSheet } from './stylesheet.js';
+import { themedStyles } from './stylesheet.js';
 
-export { choiceFieldStyleSheet, popupThemeOf };
+export { choiceFieldStyles, popupThemeOf };
 
 // The frame of the chips, the input and the buttons: the design language's `.ui-input` (the label, the description and
 // the message: `FIELD_PARTS_CSS`), read from its `--ui-*` tokens, each with its default as the fallback. The frame is
@@ -267,7 +268,5 @@ function popupThemeOf(theme: UiTheme): ComboTheme {
   return popupTheme;
 }
 
-// One stylesheet per theme, shared by its fields.
-function choiceFieldStyleSheet(theme: UiTheme): CSSStyleSheet {
-  return themedStyleSheet(FIELD_PARTS_CSS + CSS, theme);
-}
+// The choice fields' stylesheet: the field parts' and their own.
+const choiceFieldStyles: ThemedStyles = themedStyles(FIELD_PARTS_CSS + CSS);
