@@ -46,6 +46,8 @@ applies to the whole repository:
   demo (`src/demo`) and docs pages (`docs/`). See its `AGENTS.md`.
 - `packages/picoui-demo-apps`: optional, two whole React apps, which the package's demo finds and shows; an npm workspace. See its
   `AGENTS.md`.
+- `boxroom`: code that is kept but not used: no workspace, not built, tested or shipped (`ideas-for-components/`: elements
+  that may come back).
 - The root: the workspace (`package.json`, the lock file), `.npmrc` (`ignore-scripts=true`, `min-release-age=7`),
   `.editorconfig`, `biome.json`.
 
@@ -93,9 +95,9 @@ Open; nothing of it is decided.
 
 - The demo's three stacks: each example is written three times (markup, React, Vue); a change of one must be made in
   the others. A way to share more of them.
-- The pages without a reference: the data table, the upload manager, the file upload, `<ui-app-root>` (each not yet
+- The pages without a reference: the data table, the file upload, `<ui-app-root>` (each not yet
   on the component library).
-- No React and no Vue component for: the date picker, the upload manager, a menu button without its chevron, a menu's sheets, a
+- No React and no Vue component for: the date picker, a menu button without its chevron, a menu's sheets, a
   menu's own theme and own rendering.
 - The demo's stack (the top bar's switch, "Web Components", "React" or "Vue", for the whole demo): details to discuss.
   - Comparing the stacks: no longer side by side in the sidebar, only by the switch.
@@ -109,5 +111,4 @@ Open; nothing of it is decided.
   `--datepicker-*`, set by the date field's themed CSS on its popover and read by a fixed theme of the date picker:
   no translation of the package's theme into the picker's at run time, and no `host.theme` in the date field.
 - The documentation site: the package's pages are in `packages/picoui/docs/`, the site that builds them is not here.
-- The upload manager: to move out of the package (an application feature, see "Later" in the package's `AGENTS.md`).
 - The pinned `jsdom`: a test setup that works with the current one.

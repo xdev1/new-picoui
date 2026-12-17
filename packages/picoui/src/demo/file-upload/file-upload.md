@@ -508,3 +508,61 @@ const upload = ({ file, signal, onProgress }: UploadParams) => sendFile(file, si
   </app-invoice-upload>
 </template>
 ```
+
+## In another language
+
+The texts and the sizes of files are in the language of the app root. `germanI18n` is the app's `I18nAdapter`, here with
+the messages of `picoui/locales/file-upload/de.json`.
+
+```html example
+<ui-app-root>
+  <ui-file-upload label="Anhänge" multiple accept=".pdf" max-files="3"></ui-file-upload>
+</ui-app-root>
+```
+
+```ts example
+import 'picoui/app-root';
+import 'picoui/ui-file-upload';
+
+import { germanI18n } from '../i18n.js';
+import { sendFile } from './server.js';
+
+document.querySelector('ui-app-root')!.i18n = germanI18n;
+
+document.querySelector('ui-file-upload')!.upload = ({ file, signal, onProgress }) => sendFile(file, signal, onProgress);
+```
+
+```tsx example
+import { AppRoot, FileUpload } from 'picoui/react';
+
+import { germanI18n } from '../i18n.js';
+import { sendFile } from './server.js';
+
+<AppRoot i18n={germanI18n}>
+  <FileUpload
+    label="Anhänge"
+    multiple
+    accept=".pdf"
+    maxFiles={3}
+    upload={({ file, signal, onProgress }) => sendFile(file, signal, onProgress)}
+  />
+</AppRoot>;
+```
+
+```vue example
+<script setup lang="ts">
+import type { UploadParams } from 'picoui/vue';
+import { AppRoot, FileUpload } from 'picoui/vue';
+
+import { germanI18n } from '../i18n.js';
+import { sendFile } from './server.js';
+
+const upload = ({ file, signal, onProgress }: UploadParams) => sendFile(file, signal, onProgress);
+</script>
+
+<template>
+  <AppRoot :i18n="germanI18n">
+    <FileUpload label="Anhänge" multiple accept=".pdf" :max-files="3" :upload="upload" />
+  </AppRoot>
+</template>
+```

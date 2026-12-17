@@ -26,7 +26,7 @@ function Footer<Row>({ context }: Props<Row>) {
   const pendingPage = view.spinnerVisible ? view.pendingPage : undefined;
   // Every slot as wide as the largest page number needs (its digits, `ch` of the tabular figures, and a little room),
   // at least a circle: the pager keeps its width while paging, also with three digits and more.
-  const slotWidth = `min-width: max(1.5rem, calc(${String(pageCount).length}ch + 0.5rem));`;
+  const slotWidth = `min-width: max(1.7em, calc(${String(pageCount).length}ch + 0.6em));`;
 
   return (
     <div class="data-table__footer" inert={view.blocked} data-blocked={flag(view.edit !== undefined)}>

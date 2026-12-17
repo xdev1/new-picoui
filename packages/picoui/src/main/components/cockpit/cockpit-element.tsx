@@ -758,7 +758,7 @@ class CockpitElement extends component({
                 {section.icon === undefined
                   ? null
                   : <span class="icon" style={`mask-image: ${section.icon}`} aria-hidden="true" />}
-                <span>{section.label}</span>
+                <span class="start-heading-label">{section.label}</span>
               </h2>
             )}
             <ul class="cards">

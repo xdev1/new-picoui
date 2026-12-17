@@ -9,12 +9,12 @@ export { SCREEN_CSS };
 const SCREEN_CSS = /* css */ `
   .screen {
     display: grid;
-    grid-template-rows: minmax(2rem, 2fr) auto minmax(1rem, 3fr);
+    grid-template-rows: minmax(2em, 2fr) auto minmax(1em, 3fr);
     justify-items: center;
     box-sizing: border-box;
     min-height: 100%;
-    padding: env(safe-area-inset-top) max(1rem, env(safe-area-inset-right)) env(safe-area-inset-bottom)
-      max(1rem, env(safe-area-inset-left));
+    padding: env(safe-area-inset-top) max(1em, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+      max(1em, env(safe-area-inset-left));
     background: var(--param-highlight-background-color);
   }
 
@@ -22,16 +22,16 @@ const SCREEN_CSS = /* css */ `
     display: grid;
     grid-row: 2;
     justify-items: center;
-    gap: 1rem;
+    gap: 1em;
   }
 
   .screen .card {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 1em;
     box-sizing: border-box;
-    width: min(27.5rem, calc(100vw - 2rem));
-    padding: 2rem;
+    width: min(27.5em, calc(100vw - 2em));
+    padding: 2em;
     border: 1px solid var(--param-divider-color);
     border-radius: var(--param-popup-border-radius);
     background: var(--param-background-color);
@@ -41,7 +41,7 @@ const SCREEN_CSS = /* css */ `
   .brand {
     display: flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: 0.625em;
   }
 
   .brand[hidden],
@@ -53,15 +53,15 @@ const SCREEN_CSS = /* css */ `
     display: grid;
     flex: none;
     place-items: center;
-    width: 2rem;
-    height: 2rem;
+    width: 2em;
+    height: 2em;
     color: var(--param-accent-color);
   }
 
   ::slotted([slot='logo']),
   .default-logo {
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 1.75em;
+    height: 1.75em;
   }
 ${DEFAULT_LOGO_CSS}
   /* The app's name is the small line on top; the view's heading leads. */
@@ -73,7 +73,7 @@ ${DEFAULT_LOGO_CSS}
   }
 
   .subtitle {
-    margin: 0.125rem 0 0;
+    margin: 0.15em 0 0;
     color: var(--param-muted-text-color);
     font-size: var(--param-small-font-size);
   }
@@ -84,7 +84,8 @@ ${DEFAULT_LOGO_CSS}
 
   /* Below a line: e.g. the way to another view, centered. */
   .footer {
-    padding-top: 1rem;
+    padding-top: 1.15em;
+    font-size: var(--param-font-size);
     border-top: 1px solid var(--param-divider-color);
     text-align: center;
   }
@@ -96,18 +97,18 @@ ${DEFAULT_LOGO_CSS}
   }
 
   /* Short (a phone in landscape, a small window): less room above and inside the card. */
-  @media (max-height: 40rem) {
+  @media (max-height: 40em) {
     .screen {
-      grid-template-rows: minmax(1rem, 2fr) auto minmax(1rem, 3fr);
+      grid-template-rows: minmax(1em, 2fr) auto minmax(1em, 3fr);
     }
 
     .screen .card {
-      padding: 1.5rem;
+      padding: 1.5em;
     }
   }
 
   /* Narrow (a phone): the card is the whole screen, edge to edge, from the top, without its frame. */
-  @media (max-width: 30rem) {
+  @media (max-width: 30em) {
     .screen {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto;
@@ -126,14 +127,14 @@ ${DEFAULT_LOGO_CSS}
 
     .screen .card {
       width: 100%;
-      padding: 2rem max(1.5rem, env(safe-area-inset-left)) 1.5rem;
+      padding: 2em max(1.5em, env(safe-area-inset-left)) 1.5em;
       border: 0;
       border-radius: 0;
       box-shadow: none;
     }
 
     ::slotted([slot='hint']) {
-      padding: 0 1.5rem 1rem;
+      padding: 0 2em 1.35em;
     }
   }
 `;

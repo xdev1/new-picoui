@@ -8,9 +8,9 @@ const PANELS_CSS = /* css */ `
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 0.75em;
     /* A little more room between the table and the footer. */
-    padding: 0.75rem 0.5rem 0.5rem;
+    padding: 0.75em 0.5em 0.5em;
     color: var(--param-muted-text-color);
     font-variant-numeric: tabular-nums;
     user-select: none;
@@ -21,20 +21,20 @@ const PANELS_CSS = /* css */ `
 
     /* The divider between the pager and the page size: lower than the toolbar's. */
     & .data-table__divider {
-      height: 0.9rem;
+      height: 0.9em;
     }
   }
 
   /* Compact: a flatter footer. */
   &[data-density='compact'] .data-table__footer {
-    padding: 0.5rem 0.5rem 0.25rem;
+    padding: 0.5em 0.5em 0.25em;
   }
 
   .data-table__footer-side,
   .data-table__toolbar-pager {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: 0.25em;
   }
 
   /* The pager's buttons close together, never wrapping. */
@@ -43,7 +43,7 @@ const PANELS_CSS = /* css */ `
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
-    gap: 0.125rem;
+    gap: 0.125em;
   }
 
   .data-table__item-range {
@@ -54,8 +54,8 @@ const PANELS_CSS = /* css */ `
      one is only faded. */
   .data-table__pager-button::part(button) {
     box-sizing: border-box;
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.7em;
+    height: 1.7em;
     padding: 0;
     border-radius: 999px;
     justify-content: center;
@@ -75,13 +75,14 @@ const PANELS_CSS = /* css */ `
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    height: 1.5rem;
-    padding: 0 0.125rem;
+    height: 1.7em;
+    padding: 0 0.15em;
     border: 0;
     border-radius: 999px;
     background: none;
     color: var(--param-text-color);
     font: inherit;
+    font-size: var(--param-font-size);
     font-variant-numeric: tabular-nums;
     cursor: pointer;
     transition: background-color 0.1s;
@@ -140,6 +141,7 @@ const PANELS_CSS = /* css */ `
   /* The footer's page size with its ring: the ring lies in the chevron's place. */
   .data-table__page-size-box {
     position: relative;
+    font-size: var(--param-font-size);
     display: inline-flex;
     align-items: center;
 
@@ -149,7 +151,7 @@ const PANELS_CSS = /* css */ `
 
     & > .data-table__pending-ring {
       position: absolute;
-      inset-inline-end: 0.4rem;
+      inset-inline-end: 0.4em;
       pointer-events: none;
     }
   }
@@ -159,8 +161,9 @@ const PANELS_CSS = /* css */ `
     display: inline-block;
     flex: none;
     box-sizing: border-box;
-    width: 0.9rem;
-    height: 0.9rem;
+    font-size: var(--param-large-font-size);
+    width: 0.9em;
+    height: 0.9em;
     margin-inline-start: 0.25em;
     border: 1.5px solid var(--param-accent-color);
     border-top-color: transparent;
@@ -176,7 +179,7 @@ const PANELS_CSS = /* css */ `
   }
 
   /* A narrow footer (a drawer, a phone): previous, "18 of 27", next, so the pager never wraps. */
-  @container data-table-footer (width < 28rem) {
+  @container data-table-footer (width < 28em) {
     .data-table__pager-numbers {
       display: none;
     }
@@ -194,8 +197,8 @@ const PANELS_CSS = /* css */ `
   .data-table__card {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
-    gap: 0.25rem 0.75rem;
-    padding: 0.6rem 0.75rem;
+    gap: 0.25em 0.75em;
+    padding: 0.6em 0.75em;
     border-block-end: 1px solid var(--param-divider-color);
 
     &[data-blocked] {
@@ -221,12 +224,12 @@ const PANELS_CSS = /* css */ `
   .data-table__card-group {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.5em;
   }
 
   .data-table__card-select {
     display: inline-flex;
-    padding: 0.25rem;
+    padding: 0.25em;
   }
 
   .data-table__card-label {
@@ -236,15 +239,17 @@ const PANELS_CSS = /* css */ `
   }
 
   .data-table__card-value {
+    font-size: var(--param-font-size);
     min-width: 0;
   }
 
   .data-table__card-detail {
-    padding-block-start: 0.35rem;
+    padding-block-start: 0.4em;
+    font-size: var(--param-font-size);
   }
 
   .data-table__card-group {
-    padding: 0.35rem 0.75rem;
+    padding: 0.35em 0.75em;
     border-block-end: 1px solid var(--param-divider-color);
     background-color: var(--param-highlight-background-color);
 
@@ -264,7 +269,7 @@ const PANELS_CSS = /* css */ `
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
-    width: min(28rem, 100%);
+    width: min(28em, 100%);
     /* Its width decides between one and two columns of filters. */
     container: data-table-drawer / inline-size;
     border-inline-start: 1px solid var(--param-divider-color);
@@ -273,7 +278,7 @@ const PANELS_CSS = /* css */ `
     box-shadow: -12px 0 16px -12px var(--param-divider-color);
     /* It opens from the end edge: uncovered by a clip (a translate would reach past the table), which leaves room for
        the shadow on the start side only. */
-    clip-path: inset(0 0 0 -3rem);
+    clip-path: inset(0 0 0 -3em);
     transition: clip-path 250ms ease-out, opacity 250ms ease-out;
 
     @starting-style {
@@ -283,7 +288,7 @@ const PANELS_CSS = /* css */ `
 
     /* Two columns of filters, when one would scroll: wider. */
     &[data-two-columns] {
-      width: min(52rem, 100%);
+      width: min(52em, 100%);
     }
 
     /* After closing: the opening played back, then it is removed. */
@@ -294,7 +299,7 @@ const PANELS_CSS = /* css */ `
 
     &:dir(rtl) {
       box-shadow: 12px 0 16px -12px var(--param-divider-color);
-      clip-path: inset(0 -3rem 0 0);
+      clip-path: inset(0 -3em 0 0);
 
       &[data-closing] {
         clip-path: inset(0 100% 0 0);
@@ -307,15 +312,15 @@ const PANELS_CSS = /* css */ `
   .data-table__save-form {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: 0.25em;
   }
 
   /* Exactly the row of the toolbar's bar, which it covers: its buttons on the line of the toolbar's actions. */
   .data-table__drawer-header {
     flex: none;
     box-sizing: border-box;
-    min-height: 2.25rem;
-    padding-inline: 1.5rem 1rem;
+    min-height: 2.25em;
+    padding-inline: 1.5em 1em;
   }
 
   /* Like the label of the filter button: its size and weight. */
@@ -323,8 +328,9 @@ const PANELS_CSS = /* css */ `
     display: flex;
     flex: 1 1 auto;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.45em;
     min-width: 0;
+    font-size: var(--param-font-size);
     white-space: nowrap;
 
     &[data-active] > .data-table__icon {
@@ -333,7 +339,7 @@ const PANELS_CSS = /* css */ `
   }
 
   .data-table__apply {
-    margin-inline: 0.25rem;
+    margin-inline: 0.25em;
   }
 
   /* The filters: the labels (a column as wide as the widest one, right aligned) and the controls. */
@@ -342,9 +348,9 @@ const PANELS_CSS = /* css */ `
     flex: 0 1 auto;
     grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
     align-content: start;
-    gap: 0.5rem 0.75rem;
+    gap: 0.5em 0.75em;
     min-height: 0;
-    padding: 1rem 1rem 1rem 1.5rem;
+    padding: 1em 1em 1em 1.5em;
     overflow-y: auto;
     overscroll-behavior: none;
   }
@@ -357,8 +363,9 @@ const PANELS_CSS = /* css */ `
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    min-height: 2rem;
+    min-height: 2.3em;
     overflow: hidden;
+    font-size: var(--param-font-size);
     text-align: end;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -369,7 +376,7 @@ const PANELS_CSS = /* css */ `
     flex: none;
     width: 6px;
     height: 6px;
-    margin-inline-start: 0.25rem;
+    margin-inline-start: 0.3em;
     border-radius: 50%;
     background-color: var(--param-accent-color);
     visibility: hidden;
@@ -391,10 +398,10 @@ const PANELS_CSS = /* css */ `
     }
   }
 
-  /* Two columns (one in a drawer narrower than 40rem, e.g. in a narrow table): each a pair of grid columns that lines
+  /* Two columns (one in a drawer narrower than 40em, e.g. in a narrow table): each a pair of grid columns that lines
      up its own labels. The filters run down the first column, then the second: every label and control has its grid
      column, and the dense flow puts each into the first free row of it. */
-  @container data-table-drawer (width >= 40rem) {
+  @container data-table-drawer (width >= 40em) {
     .data-table__drawer[data-two-columns] .data-table__drawer-body {
       grid-template-columns: repeat(2, minmax(0, max-content) minmax(0, 1fr));
       grid-auto-flow: row dense;
@@ -411,7 +418,7 @@ const PANELS_CSS = /* css */ `
     /* More room between the two columns than between a label and its control. */
     .data-table__filter[data-column='2'] > .data-table__filter-label {
       grid-column: 3;
-      margin-inline-start: 1rem;
+      margin-inline-start: 1em;
     }
 
     .data-table__filter[data-column='2'] > .data-table__filter-cell {
@@ -429,7 +436,7 @@ const PANELS_CSS = /* css */ `
   .data-table__edit-field {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.25em;
     min-width: 0;
   }
 
@@ -442,7 +449,7 @@ const PANELS_CSS = /* css */ `
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    gap: 0.25rem 0.4rem;
+    gap: 0.25em 0.4em;
   }
 
   .data-table__match-select {
@@ -462,7 +469,7 @@ const PANELS_CSS = /* css */ `
     flex: none;
     flex-wrap: wrap;
     margin-block-start: auto;
-    padding: 0.25rem 1rem 0.75rem 1.5rem;
+    padding: 0.25em 1em 0.75em 1.5em;
   }
 
   .data-table__save-form {
@@ -472,7 +479,7 @@ const PANELS_CSS = /* css */ `
 
   .data-table__save-name {
     flex: 1;
-    min-width: 8rem;
+    min-width: 8em;
   }
 
   /* The edit form: over the whole width of the grid, in the edited row's place. */
@@ -489,24 +496,24 @@ const PANELS_CSS = /* css */ `
     inset-inline-start: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.75em;
     box-sizing: border-box;
     max-width: 100cqi;
-    padding: 0.75rem;
+    padding: 0.75em;
     animation: data-table-fade-in 0.15s;
   }
 
   .data-table__edit-fields {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14em), 1fr));
+    gap: 0.75em;
   }
 
   .data-table__edit-footer {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 0.5rem;
+    gap: 0.5em;
   }
 
   @media (prefers-reduced-motion: reduce) {

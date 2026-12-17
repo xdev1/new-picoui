@@ -1360,3 +1360,100 @@ async function start() {
   <p>Result: <output>{{ result }}</output></p>
 </template>
 ```
+
+## In another language
+
+The titles and the buttons are in the language of the app root they open in: the page's, unless `mountTarget` names
+another one (React, Vue: the outermost `AppRoot`). `germanI18n` is the app's `I18nAdapter`, here with the messages of
+`picoui/locales/de.json`.
+
+```html example
+<ui-app-root>
+  <ui-button data-confirm>Senden</ui-button>
+  <ui-button data-error>Fehler</ui-button>
+</ui-app-root>
+```
+
+```ts example
+import { createDialogsController } from 'picoui';
+import 'picoui/app-root';
+import 'picoui/button';
+
+import { germanI18n } from '../i18n.js';
+
+const root = document.querySelector('ui-app-root')!;
+const dialogs = createDialogsController({ mountTarget: () => root });
+
+root.i18n = germanI18n;
+
+document.querySelector('[data-confirm]')!.addEventListener('click', () => {
+  void dialogs.confirm({ content: 'Die Einladung jetzt senden?' });
+});
+
+document.querySelector('[data-error]')!.addEventListener('click', () => {
+  void dialogs.error({ content: 'Der Server ist nicht erreichbar.', details: 'GET /api/report 503' });
+});
+```
+
+```tsx example
+import { AppRoot, Button, useDialogs } from 'picoui/react';
+
+import { germanI18n } from '../i18n.js';
+
+function GermanButtons() {
+  const dialogs = useDialogs();
+
+  return (
+    <>
+      <Button onClick={() => dialogs.confirm({ content: 'Die Einladung jetzt senden?' })}>Senden</Button>{' '}
+      <Button
+        onClick={() => dialogs.error({ content: 'Der Server ist nicht erreichbar.', details: 'GET /api/report 503' })}
+      >
+        Fehler
+      </Button>
+    </>
+  );
+}
+
+function Example() {
+  return (
+    <AppRoot i18n={germanI18n}>
+      <GermanButtons />
+    </AppRoot>
+  );
+}
+```
+
+```vue example german-buttons.vue
+<script setup lang="ts">
+import { Button, useDialogs } from 'picoui/vue';
+
+const dialogs = useDialogs();
+</script>
+
+<template>
+  <div class="app-buttons">
+    <Button @click="dialogs.confirm({ content: 'Die Einladung jetzt senden?' })">Senden</Button>
+    <Button
+      @click="dialogs.error({ content: 'Der Server ist nicht erreichbar.', details: 'GET /api/report 503' })"
+    >
+      Fehler
+    </Button>
+  </div>
+</template>
+```
+
+```vue example
+<script setup lang="ts">
+import { AppRoot } from 'picoui/vue';
+
+import { germanI18n } from '../i18n.js';
+import GermanButtons from './german-buttons.vue';
+</script>
+
+<template>
+  <AppRoot :i18n="germanI18n">
+    <GermanButtons />
+  </AppRoot>
+</template>
+```

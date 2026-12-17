@@ -1402,3 +1402,107 @@ const controller = useDataTableController({
   <DataTable :controller="controller" layout="cards" :page-size="3" />
 </template>
 ```
+
+## In another language
+
+The texts of the toolbar, the pager and the filters, the numbers and the dates to choose are in the language of the app
+root; the headers and the cells are the app's. `germanI18n` is the app's `I18nAdapter`, here with the messages of
+`picoui/locales/de.json`.
+
+```html example
+<ui-app-root>
+  <ui-data-table searchable reloadable page-size="5"></ui-data-table>
+</ui-app-root>
+```
+
+```ts example
+import { createDataTableController, dateRangeFilter, localSource, textFilter } from 'picoui';
+import 'picoui/app-root';
+import 'picoui/data-table';
+
+import { germanI18n } from '../i18n.js';
+import { employees } from './data.js';
+
+document.querySelector('ui-app-root')!.i18n = germanI18n;
+
+document.querySelector('ui-data-table')!.controller = createDataTableController({
+  title: 'Mitarbeitende',
+  source: localSource(employees, { search: ['name', 'city'] }),
+  columns: [
+    { key: 'name', header: 'Name', sortable: true },
+    { key: 'city', header: 'Stadt', sortable: true },
+    { key: 'started', header: 'Eintritt' },
+  ],
+  filters: {
+    name: textFilter({ matchModes: true }),
+    started: dateRangeFilter(),
+  },
+});
+```
+
+```tsx example
+import { AppRoot, DataTable, dateRangeFilter, localSource, textFilter, useDataTableController } from 'picoui/react';
+
+import { germanI18n } from '../i18n.js';
+import { employees } from './data.js';
+
+const source = localSource(employees, { search: ['name', 'city'] });
+
+function Example() {
+  const controller = useDataTableController({
+    title: 'Mitarbeitende',
+    source,
+    columns: [
+      { key: 'name', header: 'Name', sortable: true },
+      { key: 'city', header: 'Stadt', sortable: true },
+      { key: 'started', header: 'Eintritt' },
+    ],
+    filters: {
+      name: textFilter({ matchModes: true }),
+      started: dateRangeFilter(),
+    },
+  });
+
+  return (
+    <AppRoot i18n={germanI18n}>
+      <DataTable controller={controller} searchable reloadable pageSize={5} />
+    </AppRoot>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import {
+  AppRoot,
+  DataTable,
+  dateRangeFilter,
+  localSource,
+  textFilter,
+  useDataTableController,
+} from 'picoui/vue';
+
+import { germanI18n } from '../i18n.js';
+import { employees } from './data.js';
+
+const controller = useDataTableController({
+  title: 'Mitarbeitende',
+  source: localSource(employees, { search: ['name', 'city'] }),
+  columns: [
+    { key: 'name', header: 'Name', sortable: true },
+    { key: 'city', header: 'Stadt', sortable: true },
+    { key: 'started', header: 'Eintritt' },
+  ],
+  filters: {
+    name: textFilter({ matchModes: true }),
+    started: dateRangeFilter(),
+  },
+});
+</script>
+
+<template>
+  <AppRoot :i18n="germanI18n">
+    <DataTable :controller="controller" searchable reloadable :page-size="5" />
+  </AppRoot>
+</template>
+```

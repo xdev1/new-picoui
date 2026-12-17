@@ -499,3 +499,107 @@ const path = ref('/boards/supervisory');
   </div>
 </template>
 ```
+
+## In another language
+
+Its own texts, e.g. the first crumb and the names of the buttons Back and Forward, are in the language of the app root;
+the labels are the app's. `germanI18n` is the app's `I18nAdapter`, here with the messages of `picoui/locales/de.json`.
+
+```html example
+<ui-app-root>
+  <div class="app-window app-window--padded">
+    <ui-app-frame heading="Gremienverwaltung" active="boards">
+      <main class="app-page">Aufsichtsrat</main>
+    </ui-app-frame>
+  </div>
+</ui-app-root>
+```
+
+```ts example
+import 'picoui/app-frame';
+import 'picoui/app-root';
+
+import { germanI18n } from '../i18n.js';
+
+document.querySelector('ui-app-root')!.i18n = germanI18n;
+
+const frame = document.querySelector('ui-app-frame')!;
+
+frame.modules = [
+  { id: 'overview', label: 'Übersicht', href: '/' },
+  { id: 'boards', label: 'Gremien', href: '/boards' },
+];
+
+frame.crumbs = [{ label: 'Gremien', href: '/boards' }, { label: 'Aufsichtsrat', href: '/boards/supervisory' }];
+frame.back = { page: 'Übersicht' };
+frame.addEventListener('navigate', (event) => event.preventDefault());
+```
+
+```tsx example
+import type { AppFrameCrumb, AppFrameModule } from 'picoui/react';
+import { AppFrame, AppRoot } from 'picoui/react';
+
+import { germanI18n } from '../i18n.js';
+
+const modules: AppFrameModule[] = [
+  { id: 'overview', label: 'Übersicht', href: '/' },
+  { id: 'boards', label: 'Gremien', href: '/boards' },
+];
+
+const crumbs: AppFrameCrumb[] = [{ label: 'Gremien', href: '/boards' }, {
+  label: 'Aufsichtsrat',
+  href: '/boards/supervisory',
+}];
+
+function Example() {
+  return (
+    <AppRoot i18n={germanI18n}>
+      <div className="app-window app-window--padded">
+        <AppFrame
+          heading="Gremienverwaltung"
+          modules={modules}
+          active="boards"
+          crumbs={crumbs}
+          back={{ page: 'Übersicht' }}
+          onNavigate={() => {}}
+        >
+          <main className="app-page">Aufsichtsrat</main>
+        </AppFrame>
+      </div>
+    </AppRoot>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import type { AppFrameCrumb, AppFrameModule } from 'picoui/vue';
+import { AppFrame, AppRoot } from 'picoui/vue';
+
+import { germanI18n } from '../i18n.js';
+
+const modules: AppFrameModule[] = [
+  { id: 'overview', label: 'Übersicht', href: '/' },
+  { id: 'boards', label: 'Gremien', href: '/boards' },
+];
+
+const crumbs: AppFrameCrumb[] = [{ label: 'Gremien', href: '/boards' }, { label: 'Aufsichtsrat', href: '/boards/supervisory' }];
+</script>
+
+<template>
+  <AppRoot :i18n="germanI18n">
+    <div class="app-window app-window--padded">
+      <AppFrame
+        heading="Gremienverwaltung"
+        :modules="modules"
+        active="boards"
+        :crumbs="crumbs"
+        :back="{ page: 'Übersicht' }"
+        @navigate="() => {}"
+      >
+        <main class="app-page">Aufsichtsrat</main>
+      </AppFrame>
+    </div>
+  </AppRoot>
+</template>
+```

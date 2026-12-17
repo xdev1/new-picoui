@@ -22,15 +22,23 @@ const buttonStyles = css`
     align-items: center;
     justify-content: center;
     gap: 0.5em;
-    /* In em: the size sets only the text size, the padding follows it (6px and 14px at the medium size). */
-    padding: 0.43em 1em;
+    /* As high as a field of the same text size (32px at the medium size). In em: the size sets only the text size, the
+       padding follows it. */
+    padding: 0.375em 1em;
     border: 1px solid var(--param-border-color);
     border-radius: var(--param-button-border-radius);
     background-color: var(--param-field-background-color);
     color: var(--param-field-text-color);
     font: inherit;
     font-size: var(--param-font-size);
+    line-height: 1.4;
     cursor: pointer;
+
+    /* A line of text without a width (nor the gap after it), so a button with only an icon is as high as the others. */
+    &::before {
+      content: '\200b';
+      margin-inline-end: -0.5em;
+    }
 
     &:hover:not(:disabled) {
       background-color: var(--param-hover-background-color);

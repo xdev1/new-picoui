@@ -459,7 +459,7 @@ class TopBarElement extends component({
           onclick={() => this.#open(item)}
         >
           {iconOf(item.icon)}
-          <span>{item.label}</span>
+          <span class="tab-label">{item.label}</span>
           {badgeOf(item.badge)}
         </button>
       );
@@ -492,7 +492,7 @@ class TopBarElement extends component({
         }}
       >
         {iconOf(entry.icon)}
-        <span>{entry.label}</span>
+        <span class="tab-label">{entry.label}</span>
         <span class="chevron" aria-hidden="true" />
       </button>
     );
@@ -625,7 +625,7 @@ class TopBarElement extends component({
                 ? (
                   <h3 class="pane-heading">
                     {iconOf(pane.icon)}
-                    <span>{pane.label}</span>
+                    <span class="pane-heading-label">{pane.label}</span>
                   </h3>
                 )
                 : null}

@@ -34,7 +34,7 @@ describe('rows and paging', () => {
     const widths = [...inside(table).querySelectorAll('.data-table__page')].map((page) => page.getAttribute('style'));
 
     // Three pages: one digit.
-    expect(widths).toEqual(Array.from({ length: 3 }, () => 'min-width: max(1.5rem, calc(1ch + 0.5rem));'));
+    expect(widths).toEqual(Array.from({ length: 3 }, () => 'min-width: max(1.7em, calc(1ch + 0.6em));'));
   });
 
   it('marks the clicked page while it loads, once the load takes long, and keeps the shown page current', async () => {

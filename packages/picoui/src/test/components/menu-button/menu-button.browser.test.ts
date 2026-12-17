@@ -41,6 +41,14 @@ describe('the menu button\'s popup in the browser', () => {
     expect(popup.scrollHeight).toBe(popup.clientHeight);
   });
 
+  it('shows a longer menu whole while the window has room for it', async () => {
+    const { popup } = await open('1rem', 14);
+
+    expect(popup.clientHeight).toBeGreaterThan(320);
+    expect(popup.clientHeight).toBeLessThan(window.innerHeight);
+    expect(popup.scrollHeight).toBe(popup.clientHeight);
+  });
+
   it('opens above a button at the window\'s bottom, when it fits there', async () => {
     const { button, popup } = await open('calc(100dvh - 3rem)', 3);
     const box = popup.getBoundingClientRect();

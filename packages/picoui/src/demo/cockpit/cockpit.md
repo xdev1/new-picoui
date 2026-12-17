@@ -634,3 +634,120 @@ function close(id: string) {
   </div>
 </template>
 ```
+
+## In another language
+
+Its own texts, e.g. the menu of a task (a right click on it) and the names of its buttons, are in the language of the
+app root; the labels are the app's. `germanI18n` is the app's `I18nAdapter`, here with the messages of
+`picoui/locales/de.json`.
+
+```html example
+<ui-app-root>
+  <div class="app-window">
+    <ui-cockpit headline="Back Office" active="employees" start-page>
+      <main class="app-page">Inhalt</main>
+    </ui-cockpit>
+  </div>
+</ui-app-root>
+```
+
+```ts example
+import 'picoui/app-root';
+import 'picoui/cockpit';
+
+import { germanI18n } from '../i18n.js';
+
+document.querySelector('ui-app-root')!.i18n = germanI18n;
+
+const cockpit = document.querySelector('ui-cockpit')!;
+
+cockpit.items = [
+  { id: 'home', label: 'Startseite', href: '/' },
+  { id: 'employees', label: 'Mitarbeitende', href: '/employees', group: 'Personal' },
+  { id: 'openings', label: 'Stellen', href: '/openings', group: 'Personal', folder: 'Bewerbungen' },
+  { id: 'candidates', label: 'Bewerber', href: '/candidates', group: 'Personal', folder: 'Bewerbungen' },
+  { id: 'users', label: 'Benutzer', href: '/users', group: 'Verwaltung' },
+];
+cockpit.open = ['employees', 'users'];
+
+cockpit.addEventListener('navigate', (event) => {
+  event.preventDefault();
+  cockpit.active = event.detail.id;
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import type { NavTreeItem } from 'picoui/react';
+import { AppRoot, Cockpit } from 'picoui/react';
+
+import { germanI18n } from '../i18n.js';
+
+const items: NavTreeItem[] = [
+  { id: 'home', label: 'Startseite', href: '/' },
+  { id: 'employees', label: 'Mitarbeitende', href: '/employees', group: 'Personal' },
+  { id: 'openings', label: 'Stellen', href: '/openings', group: 'Personal', folder: 'Bewerbungen' },
+  { id: 'candidates', label: 'Bewerber', href: '/candidates', group: 'Personal', folder: 'Bewerbungen' },
+  { id: 'users', label: 'Benutzer', href: '/users', group: 'Verwaltung' },
+];
+
+function Example() {
+  const [active, setActive] = useState('employees');
+
+  return (
+    <AppRoot i18n={germanI18n}>
+      <div className="app-window">
+        <Cockpit
+          headline="Back Office"
+          startPage
+          items={items}
+          active={active}
+          open={['employees', 'users']}
+          onNavigate={setActive}
+        >
+          <main className="app-page">Inhalt</main>
+        </Cockpit>
+      </div>
+    </AppRoot>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { NavTreeItem } from 'picoui/vue';
+import { AppRoot, Cockpit } from 'picoui/vue';
+
+import { germanI18n } from '../i18n.js';
+
+const active = ref('employees');
+
+const items: NavTreeItem[] = [
+  { id: 'home', label: 'Startseite', href: '/' },
+  { id: 'employees', label: 'Mitarbeitende', href: '/employees', group: 'Personal' },
+  { id: 'openings', label: 'Stellen', href: '/openings', group: 'Personal', folder: 'Bewerbungen' },
+  { id: 'candidates', label: 'Bewerber', href: '/candidates', group: 'Personal', folder: 'Bewerbungen' },
+  { id: 'users', label: 'Benutzer', href: '/users', group: 'Verwaltung' },
+];
+</script>
+
+<template>
+  <AppRoot :i18n="germanI18n">
+    <div class="app-window">
+      <Cockpit
+        headline="Back Office"
+        start-page
+        :items="items"
+        :active="active"
+        :open="['employees', 'users']"
+        @navigate="(id) => (active = id)"
+      >
+        <main class="app-page">Inhalt</main>
+      </Cockpit>
+    </div>
+  </AppRoot>
+</template>
+```

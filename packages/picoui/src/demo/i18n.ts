@@ -1,29 +1,32 @@
+import datePicker from '../../locales/date-picker/de.json' with { type: 'json' };
+import ui from '../../locales/de.json' with { type: 'json' };
+import fileUpload from '../../locales/file-upload/de.json' with { type: 'json' };
 import type { I18nAdapter } from '../main/index.js';
 
-export { demoI18nAdapter };
+export { germanI18n };
 
-// The demo's i18n: the page's language (`<html lang>`), German texts written out by hand (an app renders the
-// MessageFormat 2 messages of `locales/` with its i18n library instead).
-const GERMAN: Record<string, (params: Readonly<Record<string, unknown>> | null) => string> = {
-  valueMissing: () => 'Bitte füllen Sie dieses Feld aus.',
-  valueMissingCheckbox: () => 'Bitte aktivieren Sie dieses Kontrollkästchen.',
-  valueMissingOption: () => 'Bitte wählen Sie eine Option.',
-  tooShort: (params) => `Bitte geben Sie mindestens ${String(params?.['count'])} Zeichen ein.`,
-  tooLong: (params) => `Bitte geben Sie höchstens ${String(params?.['count'])} Zeichen ein.`,
-  badInput: () => 'Bitte geben Sie eine Zahl ein.',
-  rangeUnderflow: (params) => `Der Wert muss mindestens ${Number(params?.['min']).toLocaleString('de-DE')} sein.`,
-  rangeOverflow: (params) => `Der Wert darf höchstens ${Number(params?.['max']).toLocaleString('de-DE')} sein.`,
-};
+const messages: Readonly<Record<string, Readonly<Record<string, string>>>> = { ui, datePicker, fileUpload };
 
-const demoI18nAdapter: I18nAdapter = {
-  currentLocale: () => document.documentElement.lang || 'en-US',
-  translate: (namespace, key, params, locale) =>
-    namespace === 'ui' && locale.startsWith('de') ? GERMAN[key]?.(params) ?? null : null,
-  onChange: (listener) => {
-    const observer = new MutationObserver(listener);
+// The i18n of an app that is always German, for the examples "In another language". The demo itself is English.
+const germanI18n: I18nAdapter = {
+  currentLocale: () => 'de-DE',
+  translate: (namespace, key, params, locale) => {
+    const message = messages[namespace ?? '']?.[key];
 
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-
-    return () => observer.disconnect();
+    return message === undefined ? null : render(message, params ?? {}, locale);
   },
 };
+
+// A message of `locales/`: only what they use of MessageFormat 2 (a plural by `count`, values, numbers). An app has its
+// i18n library for it.
+function render(message: string, params: Readonly<Record<string, unknown>>, locale: string): string {
+  const plural = /^\.input .* one \{\{(.*)\}\} \* \{\{(.*)\}\}$/.exec(message);
+  const one = new Intl.PluralRules(locale).select(Number(params['count'])) === 'one';
+  const pattern = plural === null ? message : plural[one ? 1 : 2]!;
+
+  return pattern.replaceAll(/\{\$(\w+)[^}]*\}/g, (_match, name: string) => {
+    const value = params[name];
+
+    return typeof value === 'number' ? value.toLocaleString(locale) : String(value);
+  });
+}

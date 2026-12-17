@@ -58,7 +58,7 @@ type TableColumn<Row> = {
   key: keyof Row & string;
   /** Its heading. Without one: the app's text of `<labels>.<key>`, else the key made readable. */
   header?: TableText;
-  /** A number: a share of the free width (default `1`); a text: a CSS length (`'3rem'`). */
+  /** A number: a share of the free width (default `1`); a text: a CSS length (`'8em'`, in the table's `em`). */
   width?: number | string;
   /** Its header sorts the table (default `false`). */
   sortable?: boolean;

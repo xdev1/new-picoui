@@ -3,6 +3,7 @@ import { createComboTheme } from './combo/combo-theme.js';
 import type { ComboTheme } from './combo/types.js';
 import type { ThemedStyles } from './component.js';
 import { FIELD_PARTS_CSS } from './field-parts.js';
+import { focusLineCss } from './focus-line-styles.js';
 import { themedStyles } from './stylesheet.js';
 
 export { choiceFieldStyles, popupThemeOf };
@@ -14,15 +15,17 @@ const CSS = /* css */ `
   .frame {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: 0.3em;
     box-sizing: border-box;
-    min-height: calc(1.125rem + 0.75em + 2px);
+    min-height: calc(1.4em + 0.75em + 2px);
     padding: 0.1875em 0.375em 0.1875em 0.625em;
     border: 1px solid var(--param-border-color);
+    border-bottom-color: var(--param-field-border-bottom-color);
     border-radius: var(--param-border-radius);
     background-color: var(--param-field-background-color);
     color: var(--param-field-text-color);
-    line-height: 1.125rem;
+    font-size: var(--param-font-size);
+    line-height: 1.4;
 
     &:focus-within {
       outline: 2px solid var(--param-accent-color);
@@ -47,7 +50,7 @@ const CSS = /* css */ `
     flex: 1 1 auto;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.25rem;
+    gap: 0.3em;
     min-width: 0;
 
     /* The values as text: one line, which the text gives way on. */
@@ -57,8 +60,8 @@ const CSS = /* css */ `
   }
 
   .input {
-    flex: 1 1 6rem;
-    min-width: 6rem;
+    flex: 1 1 7em;
+    min-width: 7em;
     padding: 0.1875em 0;
     border: 0;
     background: transparent;
@@ -84,11 +87,12 @@ const CSS = /* css */ `
     display: none;
   }
 
-  /* A subtle select: a quiet control, not a form field: no frame, a background only under the pointer, as wide as its
-     value (the sizer has the input's text, the input lies over it). */
+  /* A subtle select: a quiet control, not a form field: no frame, a background only under the pointer, the size of the
+     text around it, as wide as its value (the sizer has the input's text, the input lies over it). */
   :host([variant='subtle']) {
     display: inline-block;
     vertical-align: middle;
+    font-size: inherit;
 
     & .frame {
       display: inline-flex;
@@ -98,6 +102,7 @@ const CSS = /* css */ `
       border-radius: var(--param-button-border-radius);
       background-color: transparent;
       color: inherit;
+      font-size: inherit;
       cursor: pointer;
       transition: background-color 0.1s;
 
@@ -196,13 +201,14 @@ const CSS = /* css */ `
     flex: none;
     display: grid;
     place-items: center;
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 1.25em;
+    height: 1.25em;
     padding: 0;
     border: 0;
     border-radius: var(--param-border-radius);
     background: transparent;
     color: var(--param-muted-text-color);
+    font-size: var(--param-large-font-size);
     cursor: pointer;
 
     &:hover:not(:disabled) {
@@ -220,14 +226,14 @@ const CSS = /* css */ `
     }
 
     & svg {
-      width: 14px;
-      height: 14px;
+      width: 0.875em;
+      height: 0.875em;
     }
   }
 
   .chip .icon-button {
-    width: 1.25em;
-    height: 1.25em;
+    width: 1.05em;
+    height: 1.05em;
     color: inherit;
   }
 
@@ -269,4 +275,12 @@ function popupThemeOf(theme: UiTheme): ComboTheme {
 }
 
 // The choice fields' stylesheet: the field parts' and their own.
-const choiceFieldStyles: ThemedStyles = themedStyles(FIELD_PARTS_CSS + CSS);
+const choiceFieldStyles: ThemedStyles = themedStyles(
+  FIELD_PARTS_CSS + CSS
+    // Not a subtle select: it has no frame.
+    + focusLineCss({
+      frame: ':host(:not([variant=\'subtle\'])) .frame',
+      focused: ':focus-within',
+      invalid: '[data-invalid]',
+    }),
+);

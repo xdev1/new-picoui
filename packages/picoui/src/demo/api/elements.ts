@@ -34,7 +34,6 @@ const pageTags: Readonly<Record<string, readonly string[]>> = constant({
   'form-layout': ['ui-form-layout', 'ui-form-section'],
   'data-table': ['ui-data-table'],
   'file-upload': ['ui-file-upload'],
-  'upload-manager': ['ui-upload-manager'],
   'tree-view': ['ui-tree-view'],
   'badge': ['ui-badge'],
   'status-view': ['ui-status-view'],

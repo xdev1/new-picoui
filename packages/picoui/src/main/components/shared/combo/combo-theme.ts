@@ -13,7 +13,7 @@ const TICK_ICON = `url("data:image/svg+xml,${
 }")`;
 
 // The default theme, used when the popup's config has none: the values of the design language (`ui.css`, its `ui-*`
-// tokens). Internal: an app starts from `createComboTheme({ maxHeight: '24rem' })`. The optional keys are left out:
+// tokens). Internal: an app starts from `createComboTheme({ maxHeight: '28em' })`. The optional keys are left out:
 // they follow their single mode's key (`selectionMarkMultipleIcon` follows `selectionMarkIcon`).
 const DEFAULT_THEME = constant<ComboTheme>({
   backgroundColor: 'light-dark(#fff, #111)',
@@ -23,7 +23,7 @@ const DEFAULT_THEME = constant<ComboTheme>({
   fontFamily: 'inherit',
   fontSize: '0.875rem',
   groupTextColor: MUTED,
-  maxHeight: '18rem',
+  maxHeight: '20.5em',
   optionActiveBackgroundColor: 'light-dark(#f5f5f5, #1d1d1d)',
   optionBorderRadius: '2px',
   optionDisabledTextColor: 'light-dark(#adb5bd, #5c5f66)',

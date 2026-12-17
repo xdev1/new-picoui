@@ -286,14 +286,16 @@ body {
 }
 
 .ui-button {
-  /* In `em`: the size sets only the text size, the padding follows it (6px and 14px at the medium size). */
-  padding: 0.43em 1em;
+  /* As high as an input of the same text size (32px at 14px). In `em`: the size sets only the text size, the padding
+     follows it. */
+  padding: 0.375em 1em;
   border: 1px solid var(--ui-color-border);
   border-radius: var(--ui-radius-md);
   background-color: var(--ui-color-field);
   color: var(--ui-color-field-text);
   font: inherit;
   font-size: var(--ui-font-size-sm);
+  line-height: 1.4;
   cursor: pointer;
 
   &:hover:not(:disabled) {
@@ -486,11 +488,11 @@ body {
 }
 
 /* A field with our chevron at the end instead of the native arrow. The chevron is one gray for both schemes
-   (`light-dark()` does not work for images everywhere yet). No fixed height: the same padding above and below a fixed
-   line height (2rem in all) centers the text in every browser, also in a customizable select. */
+   (`light-dark()` does not work for images everywhere yet). No fixed height: the same padding above and below a
+   line height of its own (32px in all at 14px text) centers the text in every browser, also in a customizable select. */
 .ui-select {
   box-sizing: border-box;
-  padding: 0.375rem 1.75rem 0.375rem 0.625rem;
+  padding: 0.375em 1.75rem 0.375em 0.625em;
   border: 1px solid var(--ui-color-border);
   border-radius: var(--ui-radius-sm);
   background: var(--ui-color-field)
@@ -498,7 +500,7 @@ body {
     no-repeat right 0.5rem center / 14px;
   color: var(--ui-color-field-text);
   font: inherit;
-  line-height: 1.125rem;
+  line-height: 1.4;
   appearance: none;
   cursor: pointer;
 
@@ -524,7 +526,7 @@ body {
   background-color: var(--ui-color-field);
   color: var(--ui-color-field-text);
   font: inherit;
-  line-height: 1.125rem;
+  line-height: 1.4;
 
   &::placeholder {
     color: var(--ui-color-muted);

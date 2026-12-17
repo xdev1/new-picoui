@@ -17,24 +17,24 @@ const CSS = /* css */ `
   .options {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.5em;
 
     &[data-orientation='horizontal'] {
       flex-direction: row;
       flex-wrap: wrap;
-      column-gap: 1.25rem;
+      column-gap: 1.25em;
     }
   }
 
   .option {
     display: grid;
     grid-template-columns: auto 1fr;
-    column-gap: 0.5rem;
+    column-gap: 0.6em;
     align-items: start;
     /* Only as wide as its box and text (the field fills its container): a click beside it changes nothing. */
     align-self: flex-start;
     font-size: var(--param-font-size);
-    line-height: 1.25rem;
+    line-height: 1.43;
     cursor: pointer;
 
     &:has(> :disabled) {
@@ -56,18 +56,19 @@ const CSS = /* css */ `
 
   /* Indented to the labels, under the boxes' column. */
   .indented {
-    margin-inline-start: 1.5rem;
+    margin-inline-start: 2em;
   }
 
   .checkbox,
   .radio {
     box-sizing: border-box;
     flex: none;
-    width: 1rem;
-    height: 1rem;
-    margin: 0.125rem 0 0;
+    width: 1em;
+    height: 1em;
+    margin: 0.125em 0 0;
     border: 1px solid var(--param-border-color);
     background-color: var(--param-field-background-color);
+    font-size: var(--param-large-font-size);
     appearance: none;
     cursor: pointer;
 
@@ -102,8 +103,8 @@ const CSS = /* css */ `
 
     &::before {
       content: '';
-      width: 0.75rem;
-      height: 0.75rem;
+      width: 0.75em;
+      height: 0.75em;
       background-color: var(--param-accent-text-color);
       mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E")
         center / contain no-repeat;
@@ -137,8 +138,8 @@ const CSS = /* css */ `
 
     &:checked {
       border-color: var(--param-accent-color);
-      /* The dot: 0.375rem wide, with a 1px soft edge. */
-      background: radial-gradient(circle, var(--param-accent-text-color) 0.1875rem, transparent calc(0.1875rem + 1px))
+      /* The dot: 0.375em wide, with a 1px soft edge. */
+      background: radial-gradient(circle, var(--param-accent-text-color) 0.1875em, transparent calc(0.1875em + 1px))
         var(--param-accent-color);
     }
   }
@@ -149,21 +150,22 @@ const CSS = /* css */ `
     flex: none;
     display: inline-flex;
     align-items: center;
-    width: 1.75rem;
-    height: 1rem;
-    margin: 0.125rem 0 0;
+    width: 1.75em;
+    height: 1em;
+    margin: 0.125em 0 0;
     padding: 1px;
     border: 1px solid var(--param-border-color);
     border-radius: 999px;
     background-color: var(--param-hover-background-color);
+    font-size: var(--param-large-font-size);
     appearance: none;
     cursor: pointer;
     transition: background-color 0.15s, border-color 0.15s;
 
     &::before {
       content: '';
-      width: 0.625rem;
-      height: 0.625rem;
+      width: 0.625em;
+      height: 0.625em;
       border-radius: 50%;
       background-color: var(--param-muted-text-color);
       transition: translate 0.15s, background-color 0.15s;
@@ -175,12 +177,12 @@ const CSS = /* css */ `
 
       &::before {
         background-color: var(--param-accent-text-color);
-        translate: 0.75rem;
+        translate: 0.75em;
       }
     }
 
     &:dir(rtl):checked::before {
-      translate: -0.75rem;
+      translate: -0.75em;
     }
 
     &:focus-visible {
@@ -230,7 +232,7 @@ const CSS = /* css */ `
       display: block;
       padding: 0.375em 0.75em;
       color: var(--param-field-text-color);
-      line-height: 1.125rem;
+      line-height: 1.4;
       white-space: nowrap;
 
       &:not(:first-child) {
@@ -288,7 +290,7 @@ const CSS = /* css */ `
 
   /* The message under the switch's label: the track is wider than a box. */
   .option:has(.switch) ~ .indented {
-    margin-inline-start: 2.25rem;
+    margin-inline-start: 3em;
   }
 `;
 

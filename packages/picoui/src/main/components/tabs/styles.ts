@@ -11,7 +11,7 @@ const TABS_CSS = /* css */ `
     display: flex;
     flex-direction: column;
     color: var(--param-text-color);
-    font-size: var(--param-font-size);
+    font-size: var(--param-large-font-size);
   }
 
   :host([hidden]) {
@@ -22,10 +22,15 @@ const TABS_CSS = /* css */ `
     flex-direction: row;
   }
 
+  /* The labels and the app's panels, at the size of a text. */
+  slot {
+    font-size: var(--param-font-size);
+  }
+
   .tablist {
     display: flex;
     flex: none;
-    gap: 0.25rem;
+    gap: 0.25em;
     border-bottom: 1px solid var(--param-divider-color);
   }
 
@@ -45,7 +50,7 @@ const TABS_CSS = /* css */ `
     align-items: center;
     gap: 0.5em;
     margin-bottom: -1px;
-    padding: 0.5rem 0.875rem;
+    padding: 0.6em 1em;
     border-bottom: 2px solid transparent;
     color: var(--param-muted-text-color);
     white-space: nowrap;
@@ -56,7 +61,7 @@ const TABS_CSS = /* css */ `
   :host([orientation='vertical']) ::slotted([role='tab']) {
     margin-bottom: 0;
     margin-inline-end: -1px;
-    padding-block: 0.375rem;
+    padding-block: 0.45em;
     border-bottom: none;
     border-inline-end: 2px solid transparent;
   }
@@ -99,12 +104,12 @@ const TABS_CSS = /* css */ `
     flex: 1;
     min-width: 0;
     min-height: 0;
-    padding-block-start: 1rem;
+    padding-block-start: 1em;
   }
 
   :host([orientation='vertical']) .panels {
     padding-block-start: 0;
-    padding-inline-start: 1.5rem;
+    padding-inline-start: 1.5em;
   }
 
   ::slotted([role='tabpanel']) {

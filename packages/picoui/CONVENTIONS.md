@@ -110,14 +110,15 @@ for each element: `AGENTS.md`.
 
 ## CSS and themes
 
-- No CSS custom properties (`--…`): the library neither defines nor requires any. The only ones it reads are the design
-  language's `--ui-*` tokens, in the default theme (see `AGENTS.md`, "Exceptions to the conventions").
+- No CSS custom properties (`--…`): the library neither defines nor requires any. The only ones it reads are in its ready
+  themes, each with a fallback: the design language's `--ui-*` tokens in the default one, Fluent UI's and Mantine's in theirs
+  (see `AGENTS.md`, "Exceptions to the conventions").
   - Values come from the theme (a JS object), put into the CSS by script, or are plain values or a local calc.
   - A value only known at run time is set as the real CSS property inline (`style.gridColumn = '3 / span 2'`).
 - Placeholders in a stylesheet source: `var(--param-…)`, e.g. `var(--param-text-color)`. Script replaces each by a value
   before the browser sees the CSS: no custom property at run time, and valid CSS for editors and formatters.
-- Ready themes are functions, never exported constants: `createUiTheme(theme?)`, `createDatePickerTheme(theme?)`. The argument
-  is put on top of the default's values (an `undefined` key hides nothing); a new object each call.
+- Ready themes are functions, never exported constants: `createUiTheme(theme?)`, `createFluentTheme(theme?)`, `createDatePickerTheme(theme?)`.
+  The argument is put on top of the theme's values (an `undefined` key hides nothing); a new object each call.
 - Theme keys: `<area><state><cssProperty>` in camelCase, the full name of the CSS property they set last; no area for the
   whole: `textColor`, `borderRadius`, `buttonHoverBackgroundColor`, `dialogBorderRadius`.
   - A part that is only a line, a ring, a bar or a mark ends in `Color` (`dividerColor`, `focusRingColor`).
@@ -127,6 +128,10 @@ for each element: `AGENTS.md`.
   keyframes and container names.
 - A stylesheet's text in the code is marked as CSS: `/* css */` before the template, or the tag `css`. Editors color it, and
   the build compresses only what is marked.
+- Sizes in the library's CSS: `em`, never `rem`; `px` for borders. Every host has the theme's `largeFontSize`
+  (`font-size: var(--param-large-font-size)`, 16px), so there `0.5em` is 8px. A smaller text gets its font size on the text
+  itself, not on the box around it. Where a box holds its text directly, its `em` are the text's. `rem` only in the themes' font
+  sizes, and in the demo's pages.
 - Native CSS nesting, two or three levels; no preprocessors. Full BEM names (no `&__element`).
 - State as attributes (`data-*`, `inert`, `hidden`), not as conditional inline styles. No inline styles where a stylesheet
   can do it, no `!important`, never remove focus outlines.

@@ -430,7 +430,7 @@ class DateFieldElement extends faceComponent({
   #sizeCalendar(): void {
     const count = this.maxSheetCount;
 
-    this.#calendar.style.width = count === 1 ? '' : `min(${count * SHEET_WIDTH_EM}em, calc(100dvw - 3rem))`;
+    this.#calendar.style.width = count === 1 ? '' : `min(${count * SHEET_WIDTH_EM}em, calc(100dvw - 3.4em))`;
   }
 
   #isDisabled(): boolean {

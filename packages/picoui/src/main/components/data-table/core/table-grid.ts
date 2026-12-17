@@ -10,7 +10,7 @@ type MetaColumn = 'handle' | 'selection' | 'details';
 
 // The meta columns have fixed widths (a handle, a checkbox, a toggle: their content never varies), so each one's
 // place is known without measuring when they stay fixed while the columns scroll sideways.
-const META_COLUMN_WIDTHS = constant({ handle: '2rem', selection: '2.5rem', details: '2.25rem' });
+const META_COLUMN_WIDTHS = constant({ handle: '2em', selection: '2.5em', details: '2.25em' });
 
 type GridParams<Row> = {
   reorderable: boolean;
@@ -40,7 +40,7 @@ function gridOf<Row>({ reorderable, selection, hasDetails, hasActionColumn, layo
 
   const tracks = [
     ...metaColumns.map((column) => META_COLUMN_WIDTHS[column]),
-    // A number is a share of the free width (`fr`), a string a CSS length of its own (a fixed track, e.g. `3rem`); a
+    // A number is a share of the free width (`fr`), a string a CSS length of its own (a fixed track, e.g. `8em`); a
     // column the user resized has its width in pixels (see `ColumnWidths`).
     ...layout.leaves.map(({ column }) => {
       const set = columnWidths[column.key];

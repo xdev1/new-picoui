@@ -105,6 +105,24 @@ function App() {
 }
 ```
 
+In an app with Mantine 9 or Fluent UI 9 there is a theme in the style of each. It reads that library's CSS custom properties, so
+it follows the app's own colors; without the library it has the library's default look.
+
+```tsx
+import { createFluentTheme, createMantineTheme } from 'picoui/themes';
+
+<AppRoot theme={createMantineTheme()}>…</AppRoot>
+
+// Inside the FluentProvider, which sets the properties.
+<FluentProvider theme={webLightTheme}>
+  <AppRoot theme={createFluentTheme({ buttonBorderRadius: '999px' })}>…</AppRoot>
+</FluentProvider>
+```
+
+The font is always the page's: for the same one, `font-family: var(--mantine-font-family)` or `var(--fontFamilyBase)` on an
+element around the `AppRoot`. The page's `color-scheme` says whether it is light or dark: Mantine sets it, with Fluent UI
+the app does.
+
 For other languages, `AppRoot` takes an adapter of the app's i18n library (`i18n`). English and German texts come with the
 package, as MessageFormat 2 messages: `picoui/locales/en.json`, `picoui/locales/de.json`.
 

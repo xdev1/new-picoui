@@ -13,7 +13,7 @@ const CSS = /* css */ `
   }
 
   .control[data-steps] .input {
-    padding-inline-end: calc(3.25rem + 0.375em);
+    padding-inline-end: 4.1em;
   }
 
   .steps {
@@ -22,7 +22,7 @@ const CSS = /* css */ `
     inset-inline-end: 0.25em;
     display: flex;
     align-items: center;
-    gap: 0.125rem;
+    gap: 0.125em;
 
     &[hidden] {
       display: none;
@@ -32,13 +32,14 @@ const CSS = /* css */ `
   .step-button {
     display: grid;
     place-items: center;
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.5em;
+    height: 1.5em;
     padding: 0;
     border: 0;
     border-radius: var(--param-border-radius);
     background: transparent;
     color: var(--param-muted-text-color);
+    font-size: var(--param-large-font-size);
     cursor: pointer;
     touch-action: manipulation;
 
@@ -53,8 +54,8 @@ const CSS = /* css */ `
     }
 
     & svg {
-      width: 14px;
-      height: 14px;
+      width: 0.875em;
+      height: 0.875em;
     }
   }
 `;

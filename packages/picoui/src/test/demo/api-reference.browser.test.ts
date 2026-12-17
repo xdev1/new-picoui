@@ -110,7 +110,7 @@ describe('ApiReference', () => {
   });
 
   it('says so for a stack without a reference', () => {
-    expect(statusOf(mount('upload-manager'))).toBe('No API reference yet');
+    expect(statusOf(mount('data-table'))).toBe('No API reference yet');
     expect(statusOf(mount('dialogs'))).toBe('No element on this page');
 
     chooseStack('react');

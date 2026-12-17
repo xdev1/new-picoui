@@ -11,7 +11,7 @@ const treeViewCss = /* css */ `
   :host {
     display: block;
     color: var(--param-text-color);
-    font-size: var(--param-font-size);
+    font-size: var(--param-large-font-size);
     -webkit-user-select: none;
     user-select: none;
   }
@@ -28,7 +28,7 @@ const treeViewCss = /* css */ `
   }
 
   [role='group'] {
-    padding-inline-start: 0.875rem;
+    padding-inline-start: 0.875em;
   }
 
   [role='treeitem'] {
@@ -38,9 +38,9 @@ const treeViewCss = /* css */ `
   .row {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
-    min-height: 1.9rem;
-    padding: 0.125rem 0.5rem 0.125rem 0.125rem;
+    gap: 0.25em;
+    min-height: 1.9em;
+    padding: 0.125em 0.5em 0.125em 0.125em;
     border-radius: var(--param-border-radius);
     cursor: pointer;
   }
@@ -72,13 +72,13 @@ const treeViewCss = /* css */ `
   /* The chevron: an expander, in its place also on a leaf (hidden there), so the labels of a level line up. */
   .toggle {
     flex: none;
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 1.25em;
+    height: 1.25em;
     border-radius: var(--param-border-radius);
     background: var(--param-muted-text-color);
     cursor: pointer;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6l-6 6'/%3E%3C/svg%3E")
-      center / 0.9em no-repeat;
+      center / 0.8em no-repeat;
     transition: rotate 120ms;
   }
 
@@ -93,10 +93,10 @@ const treeViewCss = /* css */ `
   /* A node's icon: the app's CSS image as a mask in its row's text color. */
   .icon {
     flex: none;
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 1.25em;
+    height: 1.25em;
     background: currentColor;
-    mask: center / 1.2em no-repeat;
+    mask: center / 1.05em no-repeat;
     opacity: 0.75;
   }
 
@@ -105,8 +105,9 @@ const treeViewCss = /* css */ `
   }
 
   .label {
+    font-size: var(--param-font-size);
     min-width: 0;
-    margin-inline-start: 0.125rem;
+    margin-inline-start: 0.125em;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;

@@ -13,6 +13,7 @@ export { PageHeaderElement };
 const pageHeaderCss = /* css */ `
   :host {
     display: block;
+    font-size: var(--param-large-font-size);
   }
 
   :host([hidden]),
@@ -25,9 +26,8 @@ const pageHeaderCss = /* css */ `
     flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 0.5rem 1rem;
+    gap: 0.5em 1em;
     color: var(--param-text-color);
-    font-size: var(--param-font-size);
     -webkit-user-select: none;
     user-select: none;
   }
@@ -41,8 +41,8 @@ const pageHeaderCss = /* css */ `
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.25rem 0.75rem;
-    min-height: 2rem;
+    gap: 0.25em 0.75em;
+    min-height: 2em;
   }
 
   .heading {
@@ -60,17 +60,19 @@ const pageHeaderCss = /* css */ `
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.6em;
+    font-size: var(--param-font-size);
   }
 
   .actions {
     flex: none;
-    min-height: 2rem;
+    min-height: 2.3em;
   }
 
   .subheading {
-    margin: 0.125rem 0 0;
+    margin: 0.15em 0 0;
     color: var(--param-muted-text-color);
+    font-size: var(--param-font-size);
   }
 `;
 

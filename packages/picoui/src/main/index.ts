@@ -60,7 +60,6 @@ import { TextareaFieldElement } from './components/textarea-field/textarea-field
 import { createToastsController } from './components/toasts/controller.js';
 import { TopBarElement } from './components/top-bar/top-bar-element.js';
 import { TreeViewElement } from './components/tree-view/tree-view-element.js';
-import { UploadManagerElement } from './components/upload-manager/upload-manager-element.js';
 
 export type * from './api/app-frame.js';
 export type * from './api/base.js';
@@ -76,7 +75,6 @@ export type * from './api/theme.js';
 export type * from './api/toasts/toast.js';
 export type * from './api/top-bar.js';
 export type * from './api/tree-view.js';
-export type * from './api/upload-manager/upload-manager.js';
 export type { DatePickerSelectionMode } from './components/date-field/date-picker/index.js';
 export type {
   FileItem,
@@ -148,5 +146,4 @@ export {
   TreeViewElement,
   textColumnEditor,
   textFilter,
-  UploadManagerElement,
 };

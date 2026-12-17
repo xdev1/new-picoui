@@ -33,7 +33,6 @@
     "./dist/context-menu.js",
     "./dist/data-table.js",
     "./dist/ui-file-upload.js",
-    "./dist/upload-manager.js",
     "./dist/form-layout.js",
     "./dist/form-section.js",
     "./dist/status-view.js",
@@ -159,11 +158,6 @@
       "source": "./src/main/ui/data-table.ts",
       "types": "./dist/types/ui/data-table.d.ts",
       "default": "./dist/data-table.js"
-    },
-    "./upload-manager": {
-      "source": "./src/main/ui/upload-manager.ts",
-      "types": "./dist/types/ui/upload-manager.d.ts",
-      "default": "./dist/upload-manager.js"
     },
     "./context-menu": {
       "source": "./src/main/ui/context-menu.ts",

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ButtonElement, TextFieldElement } from '../../../main/index.js';
 
 customElements.define('browser-button', class extends ButtonElement {});
+customElements.define('browser-height-text-field', class extends TextFieldElement {});
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -100,5 +101,24 @@ describe('ButtonElement in a form', () => {
     form.querySelector<ButtonElement>('browser-button')!.click();
     await nextTask();
     expect(submits).toBe(1);
+  });
+});
+
+const boxOf = (element: Element, part: string) => element.shadowRoot!.querySelector(part)!.getBoundingClientRect();
+
+describe('the height of a button', () => {
+  it('is that of a field, also with only an icon, which adds no width', () => {
+    document.body.innerHTML = `
+      <browser-height-text-field></browser-height-text-field>
+      <browser-button>Save</browser-button>
+      <browser-button><svg width="16" height="16"></svg></browser-button>`;
+
+    const height = boxOf(document.querySelector('browser-height-text-field')!, '.frame').height;
+    const [text, icon] = [...document.querySelectorAll('browser-button')].map((each) => boxOf(each, '.button'));
+
+    expect(text!.height).toBeCloseTo(height, 1);
+    expect(icon!.height).toBeCloseTo(height, 1);
+    // The icon, the padding of 1em on each side, the border.
+    expect(icon!.width).toBeCloseTo(16 + 2 * 14 + 2, 1);
   });
 });

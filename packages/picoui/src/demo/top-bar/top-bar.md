@@ -443,3 +443,92 @@ const active = ref('home');
   </div>
 </template>
 ```
+
+## In another language
+
+Its own texts, e.g. the name of a group's items without a folder, are in the language of the app root; the labels are
+the app's. `germanI18n` is the app's `I18nAdapter`, here with the messages of `picoui/locales/de.json`.
+
+```html example
+<ui-app-root>
+  <ui-top-bar headline="Back Office" active="employees"></ui-top-bar>
+</ui-app-root>
+```
+
+```ts example
+import 'picoui/app-root';
+import 'picoui/top-bar';
+
+import { germanI18n } from '../i18n.js';
+
+document.querySelector('ui-app-root')!.i18n = germanI18n;
+
+const bar = document.querySelector('ui-top-bar')!;
+
+bar.items = [
+  { id: 'home', label: 'Startseite', href: '/' },
+  { id: 'employees', label: 'Mitarbeitende', href: '/employees', group: 'Personal' },
+  { id: 'openings', label: 'Stellen', href: '/openings', group: 'Personal', folder: 'Bewerbungen' },
+  { id: 'candidates', label: 'Bewerber', href: '/candidates', group: 'Personal', folder: 'Bewerbungen' },
+  { id: 'users', label: 'Benutzer', href: '/users', group: 'Verwaltung' },
+];
+
+bar.addEventListener('navigate', (event) => {
+  event.preventDefault();
+  bar.active = event.detail.id;
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import type { NavTreeItem } from 'picoui/react';
+import { AppRoot, TopBar } from 'picoui/react';
+
+import { germanI18n } from '../i18n.js';
+
+const items: NavTreeItem[] = [
+  { id: 'home', label: 'Startseite', href: '/' },
+  { id: 'employees', label: 'Mitarbeitende', href: '/employees', group: 'Personal' },
+  { id: 'openings', label: 'Stellen', href: '/openings', group: 'Personal', folder: 'Bewerbungen' },
+  { id: 'candidates', label: 'Bewerber', href: '/candidates', group: 'Personal', folder: 'Bewerbungen' },
+  { id: 'users', label: 'Benutzer', href: '/users', group: 'Verwaltung' },
+];
+
+function Example() {
+  const [active, setActive] = useState('employees');
+
+  return (
+    <AppRoot i18n={germanI18n}>
+      <TopBar headline="Back Office" items={items} active={active} onNavigate={setActive} />
+    </AppRoot>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { NavTreeItem } from 'picoui/vue';
+import { AppRoot, TopBar } from 'picoui/vue';
+
+import { germanI18n } from '../i18n.js';
+
+const active = ref('employees');
+
+const items: NavTreeItem[] = [
+  { id: 'home', label: 'Startseite', href: '/' },
+  { id: 'employees', label: 'Mitarbeitende', href: '/employees', group: 'Personal' },
+  { id: 'openings', label: 'Stellen', href: '/openings', group: 'Personal', folder: 'Bewerbungen' },
+  { id: 'candidates', label: 'Bewerber', href: '/candidates', group: 'Personal', folder: 'Bewerbungen' },
+  { id: 'users', label: 'Benutzer', href: '/users', group: 'Verwaltung' },
+];
+</script>
+
+<template>
+  <AppRoot :i18n="germanI18n">
+    <TopBar headline="Back Office" :items="items" :active="active" @navigate="(id) => (active = id)" />
+  </AppRoot>
+</template>
+```

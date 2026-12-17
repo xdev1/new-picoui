@@ -17,8 +17,9 @@ const FIELD_PARTS_CSS = /* css */ `
   :host {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.25em;
     color: var(--param-text-color);
+    font-size: var(--param-large-font-size);
   }
 
   :host([hidden]),
@@ -60,7 +61,7 @@ const FIELD_PARTS_CSS = /* css */ `
     .error-anchor {
       display: block;
       height: 0;
-      margin-top: -0.25rem;
+      margin-top: -0.25em;
       anchor-name: --field-error;
     }
 
@@ -79,7 +80,7 @@ const FIELD_PARTS_CSS = /* css */ `
       box-sizing: border-box;
       width: max-content;
       /* A narrow field's message may be wider than the field: a short text stays on one line. */
-      max-width: max(anchor-size(width), 14rem);
+      max-width: max(anchor-size(width), 19em);
       margin: 2px 0 0;
       padding: 0.35em 0.65em;
       border: 0;
@@ -141,13 +142,13 @@ const FIELD_PARTS_CSS = /* css */ `
   :host(:state(labels-aside)) .description {
     grid-row: 3;
     grid-column: 2;
-    margin-top: 0.25rem;
+    margin-top: 0.35em;
   }
 
   :host(:state(labels-aside)) .error {
     grid-row: 4;
     grid-column: 2;
-    margin-top: 0.25rem;
+    margin-top: 0.35em;
   }
 `;
 

@@ -25,12 +25,12 @@ const BADGE_CSS = /* css */ `
   /* A badge: at the end of its row or entry. */
   .badge {
     flex: none;
-    min-width: 1.125rem;
-    height: 1.125rem;
+    min-width: 1.65em;
+    height: 1.65em;
     margin-inline-start: auto;
-    padding: 0 0.375rem;
+    padding: 0 0.55em;
     font-size: calc(var(--param-small-font-size) * 0.92);
-    line-height: 1.125rem;
+    line-height: 1.65em;
     text-align: center;
   }
 
@@ -43,9 +43,9 @@ const BADGE_CSS = /* css */ `
   }
 
   .badge[data-dot] {
-    width: 0.5rem;
-    min-width: 0.5rem;
-    height: 0.5rem;
+    width: 0.72em;
+    min-width: 0.72em;
+    height: 0.72em;
     padding: 0;
   }
 
@@ -67,7 +67,7 @@ const NAV_TREE_CSS = /* css */ `
     display: flex;
     flex-direction: column;
     min-height: 0;
-    font-size: var(--param-font-size);
+    font-size: var(--param-large-font-size);
   }
 
   :host([hidden]) {
@@ -104,29 +104,28 @@ const NAV_TREE_CSS = /* css */ `
     flex: none;
   }
 
-  /* With a headline: a line below the head, reaching 0.75rem out on both sides (the host's padding) like the list. */
+  /* With a headline: a line below the head, reaching 0.75em out on both sides (the host's padding) like the list. */
   .head[data-headline] {
-    margin: 0 -0.75rem 0.75rem;
-    padding-inline: 0.75rem;
+    margin: 0 -0.75em 0.75em;
+    padding-inline: 0.75em;
     border-bottom: 1px solid var(--param-divider-color);
   }
 
   .headline {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    min-height: 2rem;
-    margin-bottom: 0.75rem;
-    padding-inline: 0.5rem;
-    font-size: calc(var(--param-font-size) * 1.15);
+    gap: 0.5em;
+    min-height: 2em;
+    margin-bottom: 0.75em;
+    padding-inline: 0.5em;
     font-weight: 600;
   }
 
   /* The headline's icon: the app's CSS image as a mask in the accent. */
   .headline-icon {
     flex: none;
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 1.25em;
+    height: 1.25em;
     background: var(--param-accent-color);
     mask: center / contain no-repeat;
   }
@@ -138,25 +137,28 @@ const NAV_TREE_CSS = /* css */ `
 
   .headline-text {
     overflow: hidden;
+    font-size: calc(var(--param-font-size) * 1.15);
     white-space: nowrap;
     text-overflow: ellipsis;
   }
 
   .top {
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.85em;
+    font-size: var(--param-font-size);
   }
 
   .bottom {
-    margin-top: 0.75rem;
+    margin-top: 0.85em;
+    font-size: var(--param-font-size);
   }
 
-  /* The scrolling list. Reaching 0.75rem out on both sides (the host's padding), so the active item's mark at the
+  /* The scrolling list. Reaching 0.75em out on both sides (the host's padding), so the active item's mark at the
      start edge and the focus rings are not cut off by its overflow. */
   .scroll {
     flex: 1 1 auto;
     min-height: 0;
-    margin-inline: -0.75rem;
-    padding-inline: 0.75rem;
+    margin-inline: -0.75em;
+    padding-inline: 0.75em;
     overflow-y: auto;
     overscroll-behavior: none;
     scrollbar-width: thin;
@@ -181,12 +183,12 @@ const NAV_TREE_CSS = /* css */ `
   .section + .group,
   .group + .section,
   .group + .group {
-    margin-top: 0.75rem;
+    margin-top: 0.75em;
   }
 
   .section-label {
-    margin: 0 0 0.25rem;
-    padding: 0 0.625rem;
+    margin: 0 0 0.4em;
+    padding: 0 1em;
     color: var(--param-muted-text-color);
     font-size: calc(var(--param-small-font-size) * 0.85);
     font-weight: 600;
@@ -197,7 +199,7 @@ const NAV_TREE_CSS = /* css */ `
   /* A group without a name: a line in place of its heading, none for the first. */
   .section-rule {
     height: 1px;
-    margin: 0 0.5rem 0.75rem;
+    margin: 0 0.5em 0.75em;
     border: 0;
     background: var(--param-divider-color);
   }
@@ -206,15 +208,15 @@ const NAV_TREE_CSS = /* css */ `
     display: none;
   }
 
-  /* An item; the active one with a mark at the start edge, 0.75rem out. */
+  /* An item; the active one with a mark at the start edge, 0.75em out. */
   .item {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: 0.625em;
     width: 100%;
-    min-height: 2.25rem;
-    padding: 0.25rem 0.5rem 0.25rem 0.375rem;
+    min-height: 2.25em;
+    padding: 0.25em 0.5em 0.25em 0.375em;
     border: 0;
     border-radius: var(--param-button-border-radius);
     background: none;
@@ -238,9 +240,9 @@ const NAV_TREE_CSS = /* css */ `
 
   .item[aria-current='page']::before {
     position: absolute;
-    top: 0.5rem;
-    bottom: 0.5rem;
-    inset-inline-start: -0.75rem;
+    top: 0.5em;
+    bottom: 0.5em;
+    inset-inline-start: -0.75em;
     width: 3px;
     border-radius: 0 3px 3px 0;
     background: var(--param-accent-color);
@@ -249,6 +251,7 @@ const NAV_TREE_CSS = /* css */ `
 
   .item-label {
     overflow: hidden;
+    font-size: var(--param-font-size);
     white-space: nowrap;
     text-overflow: ellipsis;
   }
@@ -268,20 +271,21 @@ const NAV_TREE_CSS = /* css */ `
      accent). */
   .icon {
     flex: none;
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 1.75em;
+    height: 1.75em;
     background: currentColor;
-    mask: center / 1.2em no-repeat;
+    mask: center / 1.05em no-repeat;
   }
 
   .folder-toggle > .icon {
-    width: 1.125rem;
-    height: 1.125rem;
-    mask-size: 1.15em;
+    width: 1.125em;
+    height: 1.125em;
+    mask-size: 1em;
   }
 
   .chevron {
     flex: none;
+    font-size: var(--param-font-size);
     width: 1em;
     height: 1em;
     background: currentColor;
@@ -301,18 +305,16 @@ const NAV_TREE_CSS = /* css */ `
   .group-toggle {
     display: flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: 0.375em;
     width: 100%;
-    height: 1.75rem;
+    height: 1.75em;
     margin-bottom: 2px;
-    padding: 0 0.5rem 0 0.375rem;
+    padding: 0 0.5em 0 0.375em;
     border: 0;
     border-radius: var(--param-button-border-radius);
     background: transparent;
     color: var(--param-muted-text-color);
-    font-size: calc(var(--param-small-font-size) * 0.85);
     font-weight: 600;
-    letter-spacing: 0.06em;
     text-transform: uppercase;
     cursor: pointer;
   }
@@ -320,10 +322,6 @@ const NAV_TREE_CSS = /* css */ `
   .group-toggle:hover {
     background: var(--param-hover-background-color);
     color: inherit;
-  }
-
-  .group-toggle > .chevron {
-    font-size: var(--param-font-size);
   }
 
   .group-name,
@@ -335,9 +333,19 @@ const NAV_TREE_CSS = /* css */ `
     text-overflow: ellipsis;
   }
 
+  .group-name,
   .group-count {
-    min-width: 1.375rem;
-    padding: 0 0.375rem;
+    font-size: calc(var(--param-small-font-size) * 0.85);
+    letter-spacing: 0.06em;
+  }
+
+  .folder-name {
+    font-size: var(--param-font-size);
+  }
+
+  .group-count {
+    min-width: 2.15em;
+    padding: 0 0.6em;
     border-radius: 999px;
     background: var(--param-divider-color);
     letter-spacing: 0;
@@ -345,7 +353,7 @@ const NAV_TREE_CSS = /* css */ `
   }
 
   /* The items of a group or a folder, sliding open and closed: a grid row from 0fr to 1fr, the items fading in. The
-     inner box cuts them off while it slides, reaching 0.75rem out on both sides, so the active item's mark and the
+     inner box cuts them off while it slides, reaching 0.75em out on both sides, so the active item's mark and the
      focus rings stay whole. */
   .collapse {
     display: grid;
@@ -361,8 +369,8 @@ const NAV_TREE_CSS = /* css */ `
 
   .collapse-inner {
     min-height: 0;
-    margin-inline: -0.75rem;
-    padding-inline: 0.75rem;
+    margin-inline: -0.75em;
+    padding-inline: 0.75em;
     overflow: hidden;
   }
 
@@ -370,10 +378,10 @@ const NAV_TREE_CSS = /* css */ `
   .folder-toggle {
     display: flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: 0.375em;
     width: 100%;
-    min-height: 2rem;
-    padding: 0 0.5rem 0 0.4375rem;
+    min-height: 2em;
+    padding: 0 0.5em 0 0.4375em;
     border: 0;
     border-radius: var(--param-button-border-radius);
     background: transparent;
@@ -396,9 +404,9 @@ const NAV_TREE_CSS = /* css */ `
   }
 
   .folder-list {
-    margin-block: 1px 0.25rem;
-    margin-inline-start: 0.875rem;
-    padding-inline-start: calc(0.75rem + 1px);
+    margin-block: 1px 0.25em;
+    margin-inline-start: 0.875em;
+    padding-inline-start: calc(0.75em + 1px);
   }
 
   /* The guide line, a piece per item (over the list's gap to the next one): it ends at the last item's branch. */
@@ -410,7 +418,7 @@ const NAV_TREE_CSS = /* css */ `
     position: absolute;
     top: 0;
     bottom: -1px;
-    inset-inline-start: calc(-0.75rem - 1px);
+    inset-inline-start: calc(-0.75em - 1px);
     width: 1px;
     background: var(--param-divider-color);
     content: '';
@@ -426,8 +434,8 @@ const NAV_TREE_CSS = /* css */ `
   .folder-list > li::before {
     position: absolute;
     top: 50%;
-    inset-inline-start: -0.75rem;
-    width: 0.625rem;
+    inset-inline-start: -0.75em;
+    width: 0.625em;
     height: 1px;
     background: var(--param-divider-color);
     content: '';
@@ -439,29 +447,29 @@ const NAV_TREE_CSS = /* css */ `
 
   /* A folder's items: a bit lower than the items outside one (the density's and a touch screen's heights win). */
   .folder-list .item {
-    min-height: 2.125rem;
-    padding-block: 0.1875rem;
+    min-height: 2.125em;
+    padding-block: 0.1875em;
   }
 
   /* The active item reaches back over the branch's room, up to the guide line's gap, its label in line with the
      others'. */
   .folder-list .item[aria-current='page'] {
-    width: calc(100% + 0.5rem);
-    margin-inline-start: -0.5rem;
-    padding-inline-start: 0.875rem;
+    width: calc(100% + 0.5em);
+    margin-inline-start: -0.5em;
+    padding-inline-start: 0.875em;
   }
 
   .folder-list .item[aria-current='page']::before {
-    top: 0.375rem;
-    bottom: 0.375rem;
-    inset-inline-start: -0.3125rem;
+    top: 0.375em;
+    bottom: 0.375em;
+    inset-inline-start: -0.3125em;
   }
 
   /* The group select, fixed above the list: this package's select field, its label only for assistive tech (a field
      that always has a value: required, without the mark). */
   .group-select {
     flex: none;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.75em;
   }
 
   .group-select::part(label) {
@@ -483,7 +491,7 @@ ${BADGE_CSS}
 
   .row > .item,
   .row > .folder-toggle {
-    padding-inline-end: 2rem;
+    padding-inline-end: 2em;
   }
 
   /* Its button lies over it: the row keeps its hover. */
@@ -498,7 +506,7 @@ ${BADGE_CSS}
   .row-menu {
     position: absolute;
     top: 50%;
-    inset-inline-end: 0.25rem;
+    inset-inline-end: 0.25em;
     translate: 0 -50%;
     opacity: 0;
     transition: opacity 120ms;
@@ -516,46 +524,47 @@ ${BADGE_CSS}
   }
 
   .row-menu::part(button) {
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.5em;
+    height: 1.5em;
     min-height: 0;
     padding: 0;
     color: var(--param-muted-text-color);
+    font-size: var(--param-large-font-size);
   }
 
   .dots {
     display: block;
-    width: 1rem;
-    height: 1rem;
+    width: 1em;
+    height: 1em;
     background: currentColor;
     mask: ${DOTS} center / contain no-repeat;
   }
 
   /* The density: the rows and the gaps a bit closer or a bit wider. */
   :host([density='compact']) .item {
-    min-height: 2rem;
-    padding-block: 0.125rem;
+    min-height: 2em;
+    padding-block: 0.125em;
   }
 
   :host([density='compact']) .folder-toggle {
-    min-height: 1.875rem;
+    min-height: 1.875em;
   }
 
   :host([density='compact']) :is(.section, .group) + :is(.section, .group) {
-    margin-top: 0.5rem;
+    margin-top: 0.5em;
   }
 
   :host([density='comfortable']) .item {
-    min-height: 2.5rem;
-    padding-block: 0.375rem;
+    min-height: 2.5em;
+    padding-block: 0.375em;
   }
 
   :host([density='comfortable']) .folder-toggle {
-    min-height: 2.125rem;
+    min-height: 2.125em;
   }
 
   :host([density='comfortable']) :is(.section, .group) + :is(.section, .group) {
-    margin-top: 1rem;
+    margin-top: 1em;
   }
 
   /* A touch screen, whatever the density: bigger targets. */
@@ -564,20 +573,20 @@ ${BADGE_CSS}
     :host .folder-toggle,
     :host([density]) .item,
     :host([density]) .folder-toggle {
-      min-height: 2.75rem;
+      min-height: 2.75em;
     }
 
     .group-toggle {
-      height: 2.5rem;
+      height: 2.5em;
     }
 
     .row-menu::part(button) {
-      width: 2.25rem;
-      height: 2.25rem;
+      width: 2.25em;
+      height: 2.25em;
     }
 
     .row > :is(.item, .folder-toggle) {
-      padding-inline-end: 2.75rem;
+      padding-inline-end: 2.75em;
     }
   }
 

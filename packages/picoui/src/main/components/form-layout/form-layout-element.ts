@@ -10,7 +10,7 @@ export { FormLayoutElement };
 const LABELS = constant<readonly FormLayoutLabels[]>(['above', 'aside', 'aside-start']);
 
 // Below this width (in the layout's `em`) the labels go above their fields: beside them there is no room.
-const MIN_ASIDE_WIDTH_EM = 20;
+const MIN_ASIDE_WIDTH_EM = 17.5;
 
 // A grid of one column; with the labels aside two, the first as wide as the longest label. Its fields place
 // themselves (a subgrid of both columns, a checkbox in the second); any other child spans both.
@@ -18,7 +18,8 @@ const formLayoutCss = /* css */ `
   :host {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
+    gap: 1em;
+    font-size: var(--param-large-font-size);
   }
 
   :host([hidden]) {
@@ -27,7 +28,7 @@ const formLayoutCss = /* css */ `
 
   :host(:state(aside)) {
     grid-template-columns: max-content minmax(0, 1fr);
-    column-gap: 1rem;
+    column-gap: 1em;
   }
 
   ::slotted(:not(:state(labels-aside), :state(aside-control))) {
@@ -45,7 +46,7 @@ type LabelsChild = Element & { [syncLabels]?: (placement: LabelsPlacement) => vo
 
 /**
  * A form's layout: its fields one below the other, with `labels` `aside` or `aside-start` their labels beside them in
- * a column of their own, as wide as the longest label, aligned to its end or its start. Where the layout is too narrow (less than 20em), the
+ * a column of their own, as wide as the longest label, aligned to its end or its start. Where the layout is too narrow (less than 17.5em), the
  * labels stay above. Only its direct children are laid out, and the children of its sections (a `<fieldset>`: no
  * box then, its legend the app's to place; a form section), as deep as they nest; a field in a `<div>` keeps its
  * label above. A
@@ -66,7 +67,7 @@ class FormLayoutElement extends component({
       check: (value) => LABELS.includes(value),
       attr: { reflected: true },
       description:
-        'Where the fields\' labels go: above them, or aside in a column as wide as the longest label, aligned to its end (`aside`) or its start (`aside-start`). Narrower than 20em, above.',
+        'Where the fields\' labels go: above them, or aside in a column as wide as the longest label, aligned to its end (`aside`) or its start (`aside-start`). Narrower than 17.5em, above.',
     },
   },
   styles: themedStyles(formLayoutCss),

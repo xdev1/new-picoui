@@ -1,6 +1,7 @@
 import type { UiTheme } from '../../api/theme.js';
 import type { ThemedStyles } from '../shared/component.js';
 import { FIELD_PARTS_CSS } from '../shared/field-parts.js';
+import { focusLineCss } from '../shared/focus-line-styles.js';
 import { themedStyles } from '../shared/stylesheet.js';
 import type { DatePickerTheme } from './date-picker/index.js';
 import { createDatePickerTheme } from './date-picker/index.js';
@@ -14,13 +15,15 @@ const CSS = /* css */ `
   .frame {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: 0.3em;
     box-sizing: border-box;
     padding-inline-end: 0.375em;
     border: 1px solid var(--param-border-color);
+    border-bottom-color: var(--param-field-border-bottom-color);
     border-radius: var(--param-border-radius);
     background-color: var(--param-field-background-color);
     color: var(--param-field-text-color);
+    font-size: var(--param-font-size);
 
     &:focus-within {
       outline: 2px solid var(--param-accent-color);
@@ -49,13 +52,13 @@ const CSS = /* css */ `
   .input {
     flex: 1;
     min-width: 0;
-    min-height: calc(1.125rem + 0.75em);
+    min-height: calc(1.4em + 0.75em);
     padding: 0.375em 0 0.375em 0.625em;
     border: 0;
     background: transparent;
     color: inherit;
     font: inherit;
-    line-height: 1.125rem;
+    line-height: 1.4;
     text-align: start;
     cursor: pointer;
     outline: none;
@@ -73,14 +76,15 @@ const CSS = /* css */ `
     flex: none;
     display: grid;
     place-items: center;
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 1.25em;
+    height: 1.25em;
     color: var(--param-muted-text-color);
+    font-size: var(--param-large-font-size);
     pointer-events: none;
 
     & svg {
-      width: 14px;
-      height: 14px;
+      width: 0.875em;
+      height: 0.875em;
     }
   }
 
@@ -88,13 +92,14 @@ const CSS = /* css */ `
     flex: none;
     display: grid;
     place-items: center;
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 1.25em;
+    height: 1.25em;
     padding: 0;
     border: 0;
     border-radius: var(--param-border-radius);
     background: transparent;
     color: var(--param-muted-text-color);
+    font-size: var(--param-large-font-size);
     cursor: pointer;
 
     &:hover {
@@ -108,8 +113,8 @@ const CSS = /* css */ `
     }
 
     & svg {
-      width: 14px;
-      height: 14px;
+      width: 0.875em;
+      height: 0.875em;
     }
   }
 
@@ -123,9 +128,9 @@ const CSS = /* css */ `
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
-    min-height: 1.75rem;
-    margin-top: 0.25rem;
+    gap: 0.65em;
+    min-height: 2.35em;
+    margin-top: 0.35em;
     font-size: var(--param-small-font-size);
 
     &[hidden] {
@@ -142,8 +147,8 @@ const CSS = /* css */ `
 
   .footer-button {
     flex: none;
-    height: 1.75rem;
-    padding: 0 0.75rem;
+    height: 2.35em;
+    padding: 0 1em;
     border: 1px solid var(--param-border-color);
     border-radius: var(--param-button-border-radius);
     background: transparent;
@@ -164,7 +169,7 @@ const CSS = /* css */ `
     position: fixed;
     inset: auto;
     margin: 4px 0;
-    padding: 0.5rem;
+    padding: 0.5em;
     border: 1px solid var(--param-border-color);
     border-radius: var(--param-popup-border-radius);
     background-color: var(--param-field-background-color);
@@ -212,4 +217,6 @@ function pickerThemeOf(theme: UiTheme): DatePickerTheme {
 }
 
 // The date field's stylesheet: the field parts' and its own.
-const dateFieldStyles: ThemedStyles = themedStyles(FIELD_PARTS_CSS + CSS);
+const dateFieldStyles: ThemedStyles = themedStyles(
+  FIELD_PARTS_CSS + CSS + focusLineCss({ frame: '.frame', focused: ':focus-within', invalid: '[data-invalid]' }),
+);

@@ -255,3 +255,47 @@ import { StatusView } from 'picoui/vue';
   </div>
 </template>
 ```
+
+## In another language
+
+The heading and the message of a `kind` are in the language of the app root. `germanI18n` is the app's `I18nAdapter`,
+here with the messages of `picoui/locales/de.json`.
+
+```html example
+<ui-app-root>
+  <ui-status-view kind="no-results"></ui-status-view>
+</ui-app-root>
+```
+
+```ts example
+import 'picoui/app-root';
+import 'picoui/status-view';
+
+import { germanI18n } from '../i18n.js';
+
+document.querySelector('ui-app-root')!.i18n = germanI18n;
+```
+
+```tsx example
+import { AppRoot, StatusView } from 'picoui/react';
+
+import { germanI18n } from '../i18n.js';
+
+<AppRoot i18n={germanI18n}>
+  <StatusView kind="no-results" />
+</AppRoot>;
+```
+
+```vue example
+<script setup lang="ts">
+import { AppRoot, StatusView } from 'picoui/vue';
+
+import { germanI18n } from '../i18n.js';
+</script>
+
+<template>
+  <AppRoot :i18n="germanI18n">
+    <StatusView kind="no-results" />
+  </AppRoot>
+</template>
+```

@@ -16,7 +16,7 @@ const COCKPIT_CSS = /* css */ `
   :host {
     display: block;
     height: 100%;
-    font-size: var(--param-font-size);
+    font-size: var(--param-large-font-size);
   }
 
   :host([hidden]) {
@@ -70,14 +70,13 @@ const COCKPIT_CSS = /* css */ `
   .taskbar {
     display: flex;
     flex: none;
-    height: 2.75rem;
+    height: 2.75em;
     overflow-x: auto;
     overscroll-behavior-x: none;
     scrollbar-width: none;
     border-top: 1px solid var(--param-divider-color);
     background: var(--param-hover-background-color);
     color: var(--param-muted-text-color);
-    font-size: calc(var(--param-font-size) * 13 / 14);
     -webkit-user-select: none;
     user-select: none;
   }
@@ -86,9 +85,9 @@ const COCKPIT_CSS = /* css */ `
      (over the bar's own line). */
   .task {
     display: flex;
-    flex: 0 1 12.5rem;
+    flex: 0 1 12.5em;
     align-items: center;
-    min-width: 6rem;
+    min-width: 6em;
     margin-top: -1px;
     border-top: 2px solid transparent;
   }
@@ -108,11 +107,11 @@ const COCKPIT_CSS = /* css */ `
     display: flex;
     flex: 1 1 auto;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.5em;
     min-width: 0;
     height: 100%;
     padding-block: 0;
-    padding-inline: 0.75rem 0.25rem;
+    padding-inline: 0.75em 0.25em;
     border: 0;
     background: none;
     color: inherit;
@@ -126,8 +125,8 @@ const COCKPIT_CSS = /* css */ `
 
   .task-icon {
     flex: none;
-    width: 1.125rem;
-    height: 1.125rem;
+    width: 1.125em;
+    height: 1.125em;
     background: var(--param-accent-color);
     mask: center / contain no-repeat;
   }
@@ -137,16 +136,17 @@ const COCKPIT_CSS = /* css */ `
     display: grid;
     flex: none;
     place-items: center;
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 2em;
+    height: 2em;
     border: 1px solid var(--param-divider-color);
     border-radius: 4px;
-    font-size: 0.625rem;
+    font-size: calc(var(--param-font-size) * 10 / 14);
     font-weight: 650;
   }
 
   .task-label {
     overflow: hidden;
+    font-size: calc(var(--param-font-size) * 13 / 14);
     white-space: nowrap;
     text-overflow: ellipsis;
   }
@@ -156,9 +156,9 @@ const COCKPIT_CSS = /* css */ `
     display: grid;
     flex: none;
     place-items: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    margin-inline-end: 0.375rem;
+    width: 1.5em;
+    height: 1.5em;
+    margin-inline-end: 0.375em;
     padding: 0;
     border: 0;
     border-radius: var(--param-button-border-radius);
@@ -180,8 +180,8 @@ const COCKPIT_CSS = /* css */ `
   }
 
   .task-close > .action-icon {
-    width: 0.875rem;
-    height: 0.875rem;
+    width: 0.875em;
+    height: 0.875em;
   }
 
   @media (hover: none) {
@@ -207,14 +207,13 @@ const COCKPIT_CSS = /* css */ `
     display: flex;
     flex: none;
     flex-direction: column;
-    gap: 0.75rem;
-    width: 16.25rem;
+    gap: 0.75em;
+    width: 16.25em;
     min-height: 0;
-    padding: 0.75rem;
+    padding: 0.75em;
     background: #272a2f;
     color: var(--param-text-color);
     color-scheme: dark;
-    font-size: calc(var(--param-font-size) * 13 / 14);
     -webkit-user-select: none;
     user-select: none;
   }
@@ -223,10 +222,10 @@ const COCKPIT_CSS = /* css */ `
     display: flex;
     flex: none;
     align-items: center;
-    gap: 0.5rem;
-    min-height: 2.25rem;
-    margin-inline: -0.75rem;
-    padding: 0 0.875rem 0.75rem 1.25rem;
+    gap: 0.5em;
+    min-height: 2.25em;
+    margin-inline: -0.75em;
+    padding: 0 0.875em 0.75em 1.25em;
     overflow: hidden;
     border-bottom: 1px solid var(--param-divider-color);
     color: inherit;
@@ -237,11 +236,11 @@ const COCKPIT_CSS = /* css */ `
     display: flex;
     flex: 1 1 auto;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.5em;
     min-width: 0;
     /* Room for its focus ring, inside the brand (which cuts what is outside). */
-    margin: -0.25rem;
-    padding: 0.25rem;
+    margin: -0.25em;
+    padding: 0.25em;
     border: 0;
     border-radius: var(--param-button-border-radius);
     background: none;
@@ -264,8 +263,8 @@ const COCKPIT_CSS = /* css */ `
   .logo ::slotted(*),
   .default-logo {
     display: block;
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.5em;
+    height: 1.5em;
   }
 ${DEFAULT_LOGO_CSS}
   .brand-text {
@@ -310,7 +309,11 @@ ${DEFAULT_LOGO_CSS}
     flex: none;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.25rem;
+    gap: 0.25em;
+  }
+
+  .sidebar-end slot {
+    font-size: calc(var(--param-font-size) * 13 / 14);
   }
 
   .sidebar-end:not([data-filled]) {
@@ -321,9 +324,9 @@ ${DEFAULT_LOGO_CSS}
     display: flex;
     flex: none;
     align-items: center;
-    gap: 0.25rem;
-    margin: 0 -0.75rem -0.75rem;
-    padding: 0.5rem 0.75rem;
+    gap: 0.25em;
+    margin: 0 -0.75em -0.75em;
+    padding: 0.5em 0.75em;
     border-top: 1px solid var(--param-divider-color);
   }
 
@@ -331,16 +334,17 @@ ${DEFAULT_LOGO_CSS}
     display: flex;
     flex: 1 1 auto;
     align-items: center;
-    gap: 0.625rem;
+    gap: 0.625em;
     min-width: 0;
   }
 
   .user::part(button) {
     justify-content: flex-start;
-    gap: 0.625rem;
+    gap: 0.625em;
     width: 100%;
     min-height: 0;
-    padding: 0.25rem;
+    padding: 0.25em;
+    font-size: var(--param-large-font-size);
     text-align: start;
   }
 
@@ -348,8 +352,8 @@ ${DEFAULT_LOGO_CSS}
     display: grid;
     flex: none;
     place-items: center;
-    width: 1.875rem;
-    height: 1.875rem;
+    width: 2.72em;
+    height: 2.72em;
     border-radius: 50%;
     object-fit: cover;
     background: color-mix(in srgb, var(--param-accent-color) 35%, #272a2f);
@@ -374,6 +378,7 @@ ${DEFAULT_LOGO_CSS}
   }
 
   .user-name {
+    font-size: var(--param-font-size);
     font-weight: 600;
   }
 
@@ -391,11 +396,12 @@ ${DEFAULT_LOGO_CSS}
 
   .action::part(button),
   .icon-button::part(button) {
-    width: 2rem;
-    height: 2rem;
+    width: 2em;
+    height: 2em;
     min-height: 0;
     padding: 0;
     color: var(--param-muted-text-color);
+    font-size: var(--param-large-font-size);
   }
 
   .action:hover::part(button),
@@ -405,8 +411,8 @@ ${DEFAULT_LOGO_CSS}
 
   .action-icon {
     display: block;
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 1.25em;
+    height: 1.25em;
     background: currentColor;
     mask: center / contain no-repeat;
   }
@@ -426,9 +432,9 @@ ${DEFAULT_LOGO_CSS}
     display: flex;
     flex: none;
     align-items: center;
-    gap: 0.5rem;
-    height: 3rem;
-    padding: 0 0.5rem;
+    gap: 0.5em;
+    height: 3em;
+    padding: 0 0.5em;
     background: #272a2f;
     color: var(--param-text-color);
     color-scheme: dark;
@@ -450,7 +456,7 @@ ${DEFAULT_LOGO_CSS}
     display: flex;
     flex: none;
     align-items: center;
-    gap: 0.125rem;
+    gap: 0.125em;
   }
 
   .head-pinned:empty {
@@ -470,12 +476,13 @@ ${DEFAULT_LOGO_CSS}
 
   .pinned-user {
     display: flex;
-    margin-inline-start: 0.25rem;
+    margin-inline-start: 0.25em;
   }
 
   .pinned-user::part(button) {
     min-height: 0;
-    padding: 0.125rem;
+    padding: 0.125em;
+    font-size: var(--param-large-font-size);
     border-radius: 50%;
   }
 
@@ -490,7 +497,7 @@ ${DEFAULT_LOGO_CSS}
   /* The drawer: a modal dialog at the start edge, as high as the window; it slides in. */
   .drawer {
     inset: 0 auto 0 0;
-    width: min(18rem, 100vw - 3rem);
+    width: min(18em, 100vw - 3em);
     max-width: none;
     height: 100dvh;
     max-height: none;
@@ -526,11 +533,11 @@ ${DEFAULT_LOGO_CSS}
   .drawer > .sidebar {
     width: 100%;
     height: 100%;
-    padding-top: calc(0.75rem + env(safe-area-inset-top));
+    padding-top: calc(0.75em + env(safe-area-inset-top));
   }
 
   .drawer .brand {
-    padding-inline-end: 0.5rem;
+    padding-inline-end: 0.5em;
   }
 
   .drawer .brand-text {
@@ -539,17 +546,17 @@ ${DEFAULT_LOGO_CSS}
 
   /* The start page: the title, a filter, the items as cards by folder. */
   .start {
-    max-width: 67.5rem;
+    max-width: 67.5em;
     margin-inline: auto;
-    padding: 2rem 1.5rem 3rem;
+    padding: 2em 1.5em 3em;
   }
 
   .start-top {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 1rem 2.25rem;
-    margin-bottom: 1.75rem;
+    gap: 1em 2.25em;
+    margin-bottom: 1.75em;
   }
 
   .start-title {
@@ -560,13 +567,14 @@ ${DEFAULT_LOGO_CSS}
   }
 
   .start-subtitle {
-    margin: 0.125rem 0 0;
+    margin: 0.15em 0 0;
     color: var(--param-muted-text-color);
+    font-size: var(--param-font-size);
   }
 
   .start-filter {
-    flex: 0 1 22.5rem;
-    min-width: 15rem;
+    flex: 0 1 22.5em;
+    min-width: 15em;
   }
 
   .start-filter::part(label) {
@@ -579,32 +587,36 @@ ${DEFAULT_LOGO_CSS}
   }
 
   .start-section + .start-section {
-    margin-top: 1.5rem;
+    margin-top: 1.5em;
   }
 
   .start-heading {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    margin: 0 0 0.625rem;
+    gap: 0.5em;
+    margin: 0 0 0.625em;
     color: var(--param-muted-text-color);
-    font-size: calc(var(--param-small-font-size) * 0.92);
+    font-size: var(--param-large-font-size);
     font-weight: 600;
-    letter-spacing: 0.06em;
     text-transform: uppercase;
   }
 
+  .start-heading-label {
+    font-size: calc(var(--param-small-font-size) * 0.92);
+    letter-spacing: 0.06em;
+  }
+
   .start-heading > .icon {
-    width: 1rem;
-    height: 1rem;
+    width: 1em;
+    height: 1em;
     background: currentColor;
     mask: center / contain no-repeat;
   }
 
   .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fill, minmax(15em, 1fr));
+    gap: 0.75em;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -613,10 +625,10 @@ ${DEFAULT_LOGO_CSS}
   .card {
     display: flex;
     align-items: flex-start;
-    gap: 0.75rem;
+    gap: 0.75em;
     width: 100%;
     height: 100%;
-    padding: 0.875rem;
+    padding: 0.875em;
     border: 1px solid var(--param-divider-color);
     border-radius: var(--param-popup-border-radius);
     background: var(--param-field-background-color);
@@ -636,8 +648,8 @@ ${DEFAULT_LOGO_CSS}
     display: grid;
     flex: none;
     place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 3em;
+    height: 3em;
     border-radius: var(--param-button-border-radius);
     background: color-mix(in srgb, var(--param-accent-color) 11%, transparent);
     color: var(--param-accent-color);
@@ -652,8 +664,9 @@ ${DEFAULT_LOGO_CSS}
   }
 
   .card-icon > .icon {
-    width: 1.25rem;
-    height: 1.25rem;
+    font-size: var(--param-large-font-size);
+    width: 1.25em;
+    height: 1.25em;
     background: currentColor;
     mask: center / contain no-repeat;
   }
@@ -661,11 +674,12 @@ ${DEFAULT_LOGO_CSS}
   .card-text {
     display: flex;
     flex-direction: column;
-    gap: 0.125rem;
+    gap: 0.125em;
     min-width: 0;
   }
 
   .card-label {
+    font-size: var(--param-font-size);
     font-weight: 600;
   }
 
@@ -680,8 +694,9 @@ ${DEFAULT_LOGO_CSS}
   }
 
   .start-empty {
-    margin: 2rem 0;
+    margin: 2.3em 0;
     color: var(--param-muted-text-color);
+    font-size: var(--param-font-size);
     text-align: center;
   }
 

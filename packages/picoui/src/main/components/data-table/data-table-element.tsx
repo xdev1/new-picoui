@@ -57,7 +57,7 @@ const OBSERVED_ATTRIBUTES = constant([
 // No slots of a host's own content.
 const NO_SLOTS: SlotMap = new Map();
 
-// Below this width of the table (px; 36rem at a 16px root) its rows are cards, with the layout `auto`.
+// Below this width of the table (px) its rows are cards, with the layout `auto`.
 const CARDS_BELOW = 576;
 
 /**

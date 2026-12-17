@@ -210,3 +210,74 @@ function submit(event: Event) {
   <p>Submitted: <output>{{ submitted }}</output></p>
 </template>
 ```
+
+## In another language
+
+The message of a `required` one is in the language of the app root. `germanI18n` is the app's `I18nAdapter`, here with
+the messages of `picoui/locales/de.json`.
+
+```html example
+<ui-app-root>
+  <form class="app-form">
+    <ui-checkbox-group name="days" label="Tage" required></ui-checkbox-group>
+    <div><ui-button variant="primary">Absenden</ui-button></div>
+  </form>
+</ui-app-root>
+```
+
+```ts example
+import 'picoui/app-root';
+import 'picoui/button';
+import 'picoui/checkbox-group';
+
+import { germanI18n } from '../i18n.js';
+
+document.querySelector('ui-app-root')!.i18n = germanI18n;
+
+document.querySelector('ui-checkbox-group')!.options = ['Montag', 'Mittwoch', 'Freitag']
+  .map((day) => ({ value: day.toLowerCase(), label: day }));
+
+document.querySelector('form')!.addEventListener('submit', (event) => event.preventDefault());
+```
+
+```tsx example
+import { AppRoot, Button, CheckboxGroup } from 'picoui/react';
+
+import { germanI18n } from '../i18n.js';
+
+const days = ['Montag', 'Mittwoch', 'Freitag'].map((day) => ({ value: day.toLowerCase(), label: day }));
+
+function Example() {
+  return (
+    <AppRoot i18n={germanI18n}>
+      <form className="app-form" onSubmit={(event) => event.preventDefault()}>
+        <CheckboxGroup name="days" label="Tage" options={days} required />
+        <div>
+          <Button variant="primary">Absenden</Button>
+        </div>
+      </form>
+    </AppRoot>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { AppRoot, Button, CheckboxGroup } from 'picoui/vue';
+
+import { germanI18n } from '../i18n.js';
+
+const days = ['Montag', 'Mittwoch', 'Freitag'].map((day) => ({ value: day.toLowerCase(), label: day }));
+</script>
+
+<template>
+  <AppRoot :i18n="germanI18n">
+    <form class="app-form" @submit.prevent>
+      <CheckboxGroup name="days" label="Tage" :options="days" required />
+      <div class="app-buttons">
+        <Button variant="primary">Absenden</Button>
+      </div>
+    </form>
+  </AppRoot>
+</template>
+```

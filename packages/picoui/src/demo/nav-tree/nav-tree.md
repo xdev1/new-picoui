@@ -613,3 +613,98 @@ const items: NavTreeItem[] = [
   </div>
 </template>
 ```
+
+## In another language
+
+Its own texts, e.g. the name of the items without a group, are in the language of the app root; the labels are the
+app's. `germanI18n` is the app's `I18nAdapter`, here with the messages of `picoui/locales/de.json`.
+
+```html example
+<ui-app-root>
+  <nav style="width: 16rem">
+    <ui-nav-tree active="home" group-display="select"></ui-nav-tree>
+  </nav>
+</ui-app-root>
+```
+
+```ts example
+import 'picoui/app-root';
+import 'picoui/nav-tree';
+
+import { germanI18n } from '../i18n.js';
+
+document.querySelector('ui-app-root')!.i18n = germanI18n;
+
+const tree = document.querySelector('ui-nav-tree')!;
+
+tree.items = [
+  { id: 'home', label: 'Startseite', href: '/' },
+  { id: 'employees', label: 'Mitarbeitende', href: '/employees', group: 'Personal' },
+  { id: 'openings', label: 'Stellen', href: '/openings', group: 'Personal', folder: 'Bewerbungen' },
+  { id: 'candidates', label: 'Bewerber', href: '/candidates', group: 'Personal', folder: 'Bewerbungen' },
+  { id: 'users', label: 'Benutzer', href: '/users', group: 'Verwaltung' },
+];
+
+tree.addEventListener('navigate', (event) => {
+  event.preventDefault();
+  tree.active = event.detail.id;
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import type { NavTreeItem } from 'picoui/react';
+import { AppRoot, NavTree } from 'picoui/react';
+
+import { germanI18n } from '../i18n.js';
+
+const items: NavTreeItem[] = [
+  { id: 'home', label: 'Startseite', href: '/' },
+  { id: 'employees', label: 'Mitarbeitende', href: '/employees', group: 'Personal' },
+  { id: 'openings', label: 'Stellen', href: '/openings', group: 'Personal', folder: 'Bewerbungen' },
+  { id: 'candidates', label: 'Bewerber', href: '/candidates', group: 'Personal', folder: 'Bewerbungen' },
+  { id: 'users', label: 'Benutzer', href: '/users', group: 'Verwaltung' },
+];
+
+function Example() {
+  const [active, setActive] = useState('home');
+
+  return (
+    <AppRoot i18n={germanI18n}>
+      <nav style={{ width: '16rem' }}>
+        <NavTree items={items} active={active} onNavigate={setActive} groupDisplay="select" />
+      </nav>
+    </AppRoot>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { NavTreeItem } from 'picoui/vue';
+import { AppRoot, NavTree } from 'picoui/vue';
+
+import { germanI18n } from '../i18n.js';
+
+const active = ref('home');
+
+const items: NavTreeItem[] = [
+  { id: 'home', label: 'Startseite', href: '/' },
+  { id: 'employees', label: 'Mitarbeitende', href: '/employees', group: 'Personal' },
+  { id: 'openings', label: 'Stellen', href: '/openings', group: 'Personal', folder: 'Bewerbungen' },
+  { id: 'candidates', label: 'Bewerber', href: '/candidates', group: 'Personal', folder: 'Bewerbungen' },
+  { id: 'users', label: 'Benutzer', href: '/users', group: 'Verwaltung' },
+];
+</script>
+
+<template>
+  <AppRoot :i18n="germanI18n">
+    <nav style="width: 16rem">
+      <NavTree :items="items" :active="active" group-display="select" @navigate="(id) => (active = id)" />
+    </nav>
+  </AppRoot>
+</template>
+```

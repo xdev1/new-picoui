@@ -154,10 +154,11 @@ update();
 picker.render(document.querySelector<HTMLElement>('.app-calendar')!);
 ```
 
-## Language
+## In another language
 
 The picker takes the app's `i18n` adapter: its names of months and days, the first day of the week and the order of a
-date follow the locale. Without one, it is English.
+date follow the locale. Without one, it is English. `germanI18n` is the app's, here with the messages of
+`picoui/locales/date-picker/de.json`.
 
 ```html example only
 <div class="app-calendar" lang="de"></div>
@@ -166,12 +167,9 @@ date follow the locale. Without one, it is English.
 ```ts example
 import { createDatePicker } from 'picoui/date-picker';
 
-const picker = createDatePicker({
-  i18n: {
-    currentLocale: () => 'de-DE',
-    translate: () => null,
-  },
-});
+import { germanI18n } from '../i18n.js';
+
+const picker = createDatePicker({ i18n: germanI18n });
 
 picker.render(document.querySelector<HTMLElement>('.app-calendar')!);
 ```

@@ -47,6 +47,8 @@ it('registers every element and is the global `picoui`, by a plain script', asyn
       'createDataTableController',
       'createFileUploadClass',
       'createUiTheme',
+      'createFluentTheme',
+      'createMantineTheme',
       'TextFieldElement',
     ]
   ) {

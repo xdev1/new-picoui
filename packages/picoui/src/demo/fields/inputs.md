@@ -627,3 +627,75 @@ function selectName(event: FocusEvent) {
   <TextField v-model="fileName" label="File name" style="max-width: 24rem" @focus="selectName" />
 </template>
 ```
+
+## In another language
+
+The messages of the fields and the form of a number are in the language of the app root. `germanI18n` is the app's
+`I18nAdapter`, here with the messages of `picoui/locales/de.json`.
+
+```html example
+<ui-app-root>
+  <form class="app-form">
+    <ui-text-field name="name" label="Name" required minlength="3"></ui-text-field>
+    <ui-email-field name="email" label="E-Mail" value="anna" required></ui-email-field>
+    <ui-password-field name="password" label="Passwort" minlength="12"></ui-password-field>
+    <ui-number-field name="amount" label="Betrag" value="1234.5" min="0" max="1000"></ui-number-field>
+    <div><ui-button variant="primary">Absenden</ui-button></div>
+  </form>
+</ui-app-root>
+```
+
+```ts example
+import 'picoui/app-root';
+import 'picoui/button';
+import 'picoui/email-field';
+import 'picoui/number-field';
+import 'picoui/password-field';
+import 'picoui/text-field';
+
+import { germanI18n } from '../i18n.js';
+
+document.querySelector('ui-app-root')!.i18n = germanI18n;
+
+document.querySelector('form')!.addEventListener('submit', (event) => event.preventDefault());
+```
+
+```tsx example
+import { AppRoot, Button, EmailField, NumberField, PasswordField, TextField } from 'picoui/react';
+
+import { germanI18n } from '../i18n.js';
+
+<AppRoot i18n={germanI18n}>
+  <form className="app-form" onSubmit={(event) => event.preventDefault()}>
+    <TextField name="name" label="Name" required minLength={3} />
+    <EmailField name="email" label="E-Mail" defaultValue="anna" required />
+    <PasswordField name="password" label="Passwort" minLength={12} />
+    <NumberField name="amount" label="Betrag" defaultValue={1234.5} min={0} max={1000} />
+    <div>
+      <Button variant="primary">Absenden</Button>
+    </div>
+  </form>
+</AppRoot>;
+```
+
+```vue example
+<script setup lang="ts">
+import { AppRoot, Button, EmailField, NumberField, PasswordField, TextField } from 'picoui/vue';
+
+import { germanI18n } from '../i18n.js';
+</script>
+
+<template>
+  <AppRoot :i18n="germanI18n">
+    <form class="app-form" @submit.prevent>
+      <TextField name="name" label="Name" required :minlength="3" />
+      <EmailField name="email" label="E-Mail" default-value="anna" required />
+      <PasswordField name="password" label="Passwort" :minlength="12" />
+      <NumberField name="amount" label="Betrag" :default-value="1234.5" :min="0" :max="1000" />
+      <div class="app-buttons">
+        <Button variant="primary">Absenden</Button>
+      </div>
+    </form>
+  </AppRoot>
+</template>
+```

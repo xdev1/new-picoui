@@ -826,3 +826,98 @@ function add() {
   <Button @click="add">Add a toast</Button>
 </template>
 ```
+
+## In another language
+
+The automatic titles and the name of the close button are in the language of the app root the toasts open in: the
+page's, unless `mountTarget` names another one (React, Vue: the outermost `AppRoot`). `germanI18n` is the app's
+`I18nAdapter`, here with the messages of `picoui/locales/de.json`.
+
+```html example
+<ui-app-root>
+  <ui-button data-success>Speichern</ui-button>
+  <ui-button data-warn>Warnung</ui-button>
+</ui-app-root>
+```
+
+```ts example
+import { createToastsController } from 'picoui';
+import 'picoui/app-root';
+import 'picoui/button';
+
+import { germanI18n } from '../i18n.js';
+
+const root = document.querySelector('ui-app-root')!;
+const toasts = createToastsController({ autoTitles: true, mountTarget: () => root });
+
+root.i18n = germanI18n;
+
+document.querySelector('[data-success]')!.addEventListener('click', () => {
+  toasts.success('Ihre Änderungen wurden gespeichert.');
+});
+
+document.querySelector('[data-warn]')!.addEventListener('click', () => {
+  toasts.warn('Drei Dateien wurden übersprungen.');
+});
+```
+
+```tsx example
+import { useEffect } from 'react';
+
+import { AppRoot, Button, useToasts } from 'picoui/react';
+
+import { germanI18n } from '../i18n.js';
+
+function GermanButtons() {
+  const toasts = useToasts();
+
+  useEffect(() => toasts.configure({ autoTitles: true }), [toasts]);
+
+  return (
+    <>
+      <Button onClick={() => toasts.success('Ihre Änderungen wurden gespeichert.')}>Speichern</Button>{' '}
+      <Button onClick={() => toasts.warn('Drei Dateien wurden übersprungen.')}>Warnung</Button>
+    </>
+  );
+}
+
+function Example() {
+  return (
+    <AppRoot i18n={germanI18n}>
+      <GermanButtons />
+    </AppRoot>
+  );
+}
+```
+
+```vue example german-buttons.vue
+<script setup lang="ts">
+import { Button, useToasts } from 'picoui/vue';
+
+const toasts = useToasts();
+
+toasts.configure({ autoTitles: true });
+</script>
+
+<template>
+  <div class="app-buttons">
+    <Button @click="toasts.success('Ihre Änderungen wurden gespeichert.')">Speichern</Button>
+    <Button @click="toasts.warn('Drei Dateien wurden übersprungen.')">Warnung</Button>
+  </div>
+</template>
+```
+
+```vue example
+<script setup lang="ts">
+import { AppRoot } from 'picoui/vue';
+
+import { germanI18n } from '../i18n.js';
+import GermanButtons from './german-buttons.vue';
+</script>
+
+<template>
+  <AppRoot :i18n="germanI18n">
+    <GermanButtons />
+  </AppRoot>
+</template>
+```

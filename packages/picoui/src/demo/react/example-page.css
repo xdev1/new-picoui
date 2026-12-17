@@ -198,11 +198,6 @@
   width: 36rem;
 }
 
-/* A table of files whose rows scroll early. */
-.app-files::part(table) {
-  max-height: 20rem;
-}
-
 /* A fieldset only for its `disabled`: no box. Its own display would win over the form layout's (a page's styles beat
    `::slotted`). */
 .app-fieldset {

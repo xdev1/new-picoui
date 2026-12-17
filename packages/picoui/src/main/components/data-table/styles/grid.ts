@@ -70,7 +70,6 @@ const GRID_CSS = /* css */ `
     z-index: 3;
     background-color: var(--param-background-color);
     color: var(--param-muted-text-color);
-    font-size: var(--param-small-font-size);
     font-weight: 600;
     user-select: none;
   }
@@ -80,7 +79,7 @@ const GRID_CSS = /* css */ `
     display: flex;
     align-items: center;
     min-width: 0;
-    padding: 0.5rem 0.75rem;
+    padding: 0.5em 0.75em;
     border-block-end: 1px solid var(--param-divider-color);
     background-color: inherit;
 
@@ -99,6 +98,7 @@ const GRID_CSS = /* css */ `
   }
 
   .data-table__header-text {
+    font-size: var(--param-small-font-size);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -114,6 +114,7 @@ const GRID_CSS = /* css */ `
     background: none;
     color: inherit;
     font: inherit;
+    font-size: var(--param-small-font-size);
     cursor: pointer;
 
     & .data-table__icon {
@@ -229,7 +230,7 @@ const GRID_CSS = /* css */ `
     display: flex;
     align-items: center;
     min-width: 0;
-    padding: 0.5rem 0.75rem;
+    padding: 0.5em 0.75em;
     border-block-end: 1px solid var(--param-divider-color);
     background-color: inherit;
 
@@ -245,11 +246,11 @@ const GRID_CSS = /* css */ `
   }
 
   &[data-density='compact'] :is(.data-table__cell, .data-table__header-cell, .data-table__group-cell) {
-    padding-block: 0.2rem;
+    padding-block: 0.2em;
   }
 
   &[data-density='comfortable'] :is(.data-table__cell, .data-table__header-cell, .data-table__group-cell) {
-    padding-block: 0.8rem;
+    padding-block: 0.8em;
   }
 
   .data-table__cell-text {
@@ -279,13 +280,13 @@ const GRID_CSS = /* css */ `
     z-index: 1;
     justify-content: flex-end;
     padding-block: 0;
-    padding-inline: 0.25rem;
+    padding-inline: 0.25em;
   }
 
   .data-table__row-actions {
     display: flex;
     align-items: center;
-    gap: 0.125rem;
+    gap: 0.125em;
   }
 
   .data-table__chevron,
@@ -303,11 +304,12 @@ const GRID_CSS = /* css */ `
 
   .data-table__drag-handle {
     display: inline-flex;
-    padding: 0.25em;
+    padding: 0.2em;
     border: 0;
     border-radius: var(--param-border-radius);
     background: none;
     color: var(--param-muted-text-color);
+    font-size: var(--param-font-size);
     cursor: grab;
     touch-action: none;
 
@@ -326,7 +328,8 @@ const GRID_CSS = /* css */ `
 
   .data-table__detail-cell {
     min-width: 0;
-    padding: 0.5rem 0.75rem 0.75rem;
+    padding: 0.6em 0.85em 0.85em;
+    font-size: var(--param-font-size);
     border-block-end: 1px solid var(--param-divider-color);
   }
 
@@ -348,13 +351,13 @@ const GRID_CSS = /* css */ `
     display: flex;
     align-items: center;
     min-width: 0;
-    padding: 0.35rem 0.75rem;
+    padding: 0.35em 0.75em;
     border-block-end: 1px solid var(--param-divider-color);
     background-color: inherit;
 
     &[data-select-group] {
       justify-content: flex-end;
-      padding-inline: 0 0.6rem;
+      padding-inline: 0 0.6em;
     }
   }
 
@@ -369,6 +372,7 @@ const GRID_CSS = /* css */ `
     background: none;
     color: inherit;
     font: inherit;
+    font-size: var(--param-font-size);
     font-weight: 600;
     cursor: pointer;
 
@@ -387,9 +391,9 @@ const GRID_CSS = /* css */ `
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.5em;
     grid-column: 1 / -1;
-    padding: 2.5rem 1rem;
+    padding: 2.5em 1em;
     color: var(--param-muted-text-color);
     text-align: center;
   }

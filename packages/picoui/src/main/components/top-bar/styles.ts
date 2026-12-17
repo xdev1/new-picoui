@@ -14,7 +14,7 @@ const CHEVRON = svgUrl(`<path d='m9 6 6 6-6 6'/>`, '2.25');
 const TOP_BAR_CSS = /* css */ `
   :host {
     display: block;
-    font-size: var(--param-font-size);
+    font-size: var(--param-large-font-size);
   }
 
   :host([hidden]) {
@@ -49,11 +49,19 @@ const TOP_BAR_CSS = /* css */ `
   .line {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
-    height: 3.25rem;
-    padding: 0 0.625rem 0 1rem;
+    gap: 0.25em;
+    height: 3.25em;
+    padding: 0 0.625em 0 1em;
     background: #272a2f;
     color: var(--param-text-color);
+  }
+
+  /* The bar's texts. */
+  .subtitle,
+  .tab-label,
+  .pane-tab-label,
+  .pane-item-label,
+  .end slot {
     font-size: calc(var(--param-font-size) * 13 / 14);
   }
 
@@ -63,10 +71,10 @@ const TOP_BAR_CSS = /* css */ `
     display: flex;
     flex: 0 1 auto;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.5em;
     min-width: 0;
-    max-width: 22.5rem;
-    margin-inline-end: 0.5rem;
+    max-width: 22.5em;
+    margin-inline-end: 0.5em;
     overflow: hidden;
     color: inherit;
   }
@@ -90,16 +98,16 @@ const TOP_BAR_CSS = /* css */ `
   .logo ::slotted(*),
   .default-logo {
     display: block;
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.5em;
+    height: 1.5em;
   }
 ${DEFAULT_LOGO_CSS}
   .brand-text {
     display: flex;
     align-items: baseline;
-    gap: 0.625rem;
+    gap: 0.625em;
     min-width: 0;
-    padding-inline-end: 1.25rem;
+    padding-inline-end: 1.25em;
     border-inline-end: 1px solid color-mix(in srgb, var(--param-muted-text-color) 50%, transparent);
   }
 
@@ -159,9 +167,9 @@ ${DEFAULT_LOGO_CSS}
     display: flex;
     flex: none;
     align-items: center;
-    gap: 0.375rem;
+    gap: 0.375em;
     height: 100%;
-    padding: 0 0.75rem;
+    padding: 0 0.75em;
     border: 0;
     background: transparent;
     color: var(--param-muted-text-color);
@@ -180,9 +188,9 @@ ${DEFAULT_LOGO_CSS}
   /* The line under the chosen entry. */
   .tab::after {
     position: absolute;
-    right: 0.5rem;
+    right: 0.5em;
     bottom: 0;
-    left: 0.5rem;
+    left: 0.5em;
     height: 2px;
     border-radius: 2px 2px 0 0;
     background: transparent;
@@ -201,14 +209,15 @@ ${DEFAULT_LOGO_CSS}
 
   .icon {
     flex: none;
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 1.25em;
+    height: 1.25em;
     background: var(--param-accent-color);
-    mask: center / 1.1em no-repeat;
+    mask: center / 0.9em no-repeat;
   }
 
   .chevron {
     flex: none;
+    font-size: calc(var(--param-font-size) * 13 / 14);
     width: 1em;
     height: 1em;
     background: currentColor;
@@ -230,10 +239,10 @@ ${DEFAULT_LOGO_CSS}
 
   .more::part(button) {
     height: 100%;
-    padding: 0 0.75rem;
+    padding: 0 0.9em;
     border-radius: 0;
     color: var(--param-muted-text-color);
-    font-size: inherit;
+    font-size: calc(var(--param-font-size) * 13 / 14);
     font-weight: 500;
   }
 
@@ -247,15 +256,16 @@ ${DEFAULT_LOGO_CSS}
     display: flex;
     flex: none;
     align-items: center;
-    gap: 0.25rem;
+    gap: 0.25em;
   }
 
   .action::part(button) {
-    width: 2rem;
-    height: 2rem;
+    width: 2em;
+    height: 2em;
     min-height: 0;
     padding: 0;
     color: var(--param-muted-text-color);
+    font-size: var(--param-large-font-size);
   }
 
   .action:hover::part(button) {
@@ -264,8 +274,8 @@ ${DEFAULT_LOGO_CSS}
 
   .action-icon {
     display: block;
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 1.25em;
+    height: 1.25em;
     background: currentColor;
     mask: center / contain no-repeat;
   }
@@ -274,7 +284,7 @@ ${DEFAULT_LOGO_CSS}
     display: grid;
     flex: none;
     place-items: center;
-    margin-inline-start: 0.375rem;
+    margin-inline-start: 0.375em;
   }
 
   .user::part(button) {
@@ -297,10 +307,10 @@ ${DEFAULT_LOGO_CSS}
     box-shadow: 0 12px 32px rgb(0 0 0 / 24%);
   }
 
-  /* Both buttons are 2rem high (the user's: the avatar and the button's border). */
+  /* Both buttons are 2em high (the user's: the avatar and the button's border). */
   .action::part(menu),
   .user::part(menu) {
-    margin-block-start: 0.625rem;
+    margin-block-start: 0.7em;
   }
 
   .more::part(submenu),
@@ -313,8 +323,8 @@ ${DEFAULT_LOGO_CSS}
   .avatar {
     display: grid;
     place-items: center;
-    width: 1.875rem;
-    height: 1.875rem;
+    width: 2.72em;
+    height: 2.72em;
     border-radius: 50%;
     object-fit: cover;
     background: color-mix(in srgb, var(--param-accent-color) 35%, #272a2f);
@@ -334,8 +344,8 @@ ${DEFAULT_LOGO_CSS}
     top: anchor(bottom);
     left: anchor(left);
     display: flex;
-    max-width: calc(100vw - 1rem);
-    max-height: calc(100dvh - 3.25rem - 3rem);
+    max-width: calc(100vw - 1em);
+    max-height: calc(100dvh - 3.25em - 3em);
     margin: 0;
     padding: 0;
     overflow: visible;
@@ -345,7 +355,6 @@ ${DEFAULT_LOGO_CSS}
     color: var(--param-text-color);
     color-scheme: dark;
     box-shadow: 0 12px 32px rgb(0 0 0 / 24%);
-    font-size: calc(var(--param-font-size) * 13 / 14);
     position-try-fallbacks: --top-bar-pane-menu-end;
     transition: opacity 150ms, translate 150ms cubic-bezier(0.2, 0, 0, 1);
   }
@@ -367,8 +376,8 @@ ${DEFAULT_LOGO_CSS}
     flex: none;
     flex-direction: column;
     gap: 2px;
-    width: 13rem;
-    padding: 0.375rem;
+    width: 13em;
+    padding: 0.375em;
     overflow: auto;
     overscroll-behavior: none;
     border-inline-end: 1px solid var(--param-divider-color);
@@ -379,9 +388,9 @@ ${DEFAULT_LOGO_CSS}
     display: flex;
     flex: none;
     align-items: center;
-    gap: 0.625rem;
-    min-height: 2.125rem;
-    padding: 0.25rem 0.5rem;
+    gap: 0.625em;
+    min-height: 2.125em;
+    padding: 0.25em 0.5em;
     border: 0;
     border-radius: var(--param-button-border-radius);
     background: transparent;
@@ -405,7 +414,7 @@ ${DEFAULT_LOGO_CSS}
   .pane-tab > .chevron {
     margin-inline-start: auto;
     color: var(--param-muted-text-color);
-    font-size: 0.85em;
+    font-size: calc(var(--param-font-size) * 11 / 14);
     rotate: none;
   }
 
@@ -417,14 +426,14 @@ ${DEFAULT_LOGO_CSS}
 
   .pane-stack {
     display: grid;
-    width: 20rem;
+    width: 20em;
     overflow: auto;
     overscroll-behavior: none;
   }
 
   .pane {
     grid-area: 1 / 1;
-    padding: 0.375rem;
+    padding: 0.375em;
   }
 
   .pane:not([data-shown]) {
@@ -435,14 +444,22 @@ ${DEFAULT_LOGO_CSS}
   .pane-heading {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    margin: 0.375rem 0;
-    padding: 0 0.5rem;
+    gap: 0.5em;
+    margin: 0.375em 0;
+    padding: 0 0.5em;
     color: var(--param-muted-text-color);
-    font-size: calc(var(--param-small-font-size) * 0.85);
+    font-size: var(--param-large-font-size);
     font-weight: 600;
-    letter-spacing: 0.06em;
     text-transform: uppercase;
+  }
+
+  .pane-heading-label {
+    font-size: calc(var(--param-small-font-size) * 0.85);
+    letter-spacing: 0.06em;
+  }
+
+  .pane-heading > .icon {
+    mask-size: 0.7em;
   }
 
   .pane-list {
@@ -455,9 +472,9 @@ ${DEFAULT_LOGO_CSS}
   .pane-item {
     display: flex;
     align-items: flex-start;
-    gap: 0.625rem;
+    gap: 0.625em;
     width: 100%;
-    padding: 0.5rem;
+    padding: 0.5em;
     border: 0;
     border-radius: var(--param-button-border-radius);
     background: none;
@@ -490,7 +507,7 @@ ${DEFAULT_LOGO_CSS}
 
   .pane-item-label {
     font-weight: 500;
-    line-height: 1.25rem;
+    line-height: 1.54;
   }
 
   .pane-item-description {
@@ -505,7 +522,7 @@ ${DEFAULT_LOGO_CSS}
 
 ${BADGE_CSS}
   .tab > .badge {
-    margin-inline-start: 0.125rem;
+    margin-inline-start: 0.2em;
   }
 
   @media (prefers-reduced-motion: reduce) {

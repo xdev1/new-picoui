@@ -16,7 +16,7 @@ const loginCss = /* css */ `
     display: grid;
     min-height: 100dvh;
     color: var(--param-text-color);
-    font-size: var(--param-font-size);
+    font-size: var(--param-large-font-size);
     line-height: 1.5;
   }
 
@@ -47,10 +47,11 @@ ${SCREEN_CSS}
   /* A failed sign in. */
   .alert {
     margin: 0;
-    padding: 0.625rem 0.75rem;
+    padding: 0.7em 0.85em;
     border-radius: var(--param-button-border-radius);
     background: color-mix(in srgb, var(--param-danger-color) 12%, transparent);
     color: var(--param-danger-color);
+    font-size: var(--param-font-size);
   }
 
   .submit,
@@ -62,15 +63,15 @@ ${SCREEN_CSS}
   .provider::part(button) {
     width: 100%;
     justify-content: center;
-    gap: 0.5rem;
-    min-height: 2.25rem;
+    gap: 0.6em;
+    min-height: 2.6em;
   }
 
   /* "or" between the app's content and the providers. */
   .or {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 1em;
     color: var(--param-muted-text-color);
     font-size: var(--param-small-font-size);
   }
@@ -85,14 +86,15 @@ ${SCREEN_CSS}
   .providers {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.5em;
   }
 
   /* A provider's icon, in its own colors. */
   .provider-icon {
     flex: none;
-    width: 1.125rem;
-    height: 1.125rem;
+    font-size: var(--param-large-font-size);
+    width: 1.125em;
+    height: 1.125em;
     background: center / contain no-repeat;
   }
 
@@ -100,8 +102,9 @@ ${SCREEN_CSS}
   .spinner {
     flex: none;
     box-sizing: border-box;
-    width: 1rem;
-    height: 1rem;
+    font-size: var(--param-large-font-size);
+    width: 1em;
+    height: 1em;
     border: 2px solid currentColor;
     border-right-color: transparent;
     border-radius: 50%;
@@ -115,10 +118,10 @@ ${SCREEN_CSS}
   }
 
   /* Narrow or touch: bigger targets. */
-  @media (max-width: 30rem), (pointer: coarse) {
+  @media (max-width: 30em), (pointer: coarse) {
     .submit::part(button),
     .provider::part(button) {
-      min-height: 2.75rem;
+      min-height: 3.15em;
     }
   }
 `;

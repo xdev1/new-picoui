@@ -1,9 +1,11 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { AppRootElement, TextFieldElement } from '../../../main/index.js';
+import { AppRootElement, DateFieldElement, SelectFieldElement, TextFieldElement } from '../../../main/index.js';
 import { createUiTheme } from '../../../main/themes/index.js';
 
 customElements.define('browser-text-field', class extends TextFieldElement {});
+customElements.define('browser-select-field', class extends SelectFieldElement {});
+customElements.define('browser-date-field', class extends DateFieldElement {});
 customElements.define(
   'browser-themed-provider',
   class extends AppRootElement {
@@ -105,5 +107,81 @@ describe('TextFieldElement with a theme', () => {
       .toBe('3px');
     // Without a provider on the page: the default theme.
     expect(offsetIn('<browser-text-field></browser-text-field>')).toBe('-1px');
+  });
+});
+
+describe('the bottom line of the frame', () => {
+  it('has the theme\'s own color, and the danger color while the field is invalid', async () => {
+    document.body.innerHTML =
+      '<browser-themed-provider><browser-text-field required></browser-text-field></browser-themed-provider>';
+
+    const provider = document.querySelector<AppRootElement>('browser-themed-provider')!;
+    const field = document.querySelector<TextFieldElement>('browser-text-field')!;
+
+    provider.theme = createUiTheme({
+      borderColor: 'rgb(1, 1, 1)',
+      fieldBorderBottomColor: 'rgb(2, 2, 2)',
+      dangerColor: 'rgb(3, 3, 3)',
+    });
+
+    const frame = getComputedStyle(field.shadowRoot!.querySelector('.frame')!);
+
+    expect([frame.borderTopColor, frame.borderBottomColor]).toEqual(['rgb(1, 1, 1)', 'rgb(2, 2, 2)']);
+    field.reportValidity();
+    // It renders the message in its next update.
+    await vi.waitFor(() => expect(frame.borderBottomColor).toBe('rgb(3, 3, 3)'));
+  });
+});
+
+describe('the focus', () => {
+  const mountThemed = (fieldFocusIndicator: 'ring' | 'line') => {
+    document.body.innerHTML =
+      '<browser-themed-provider><browser-text-field></browser-text-field></browser-themed-provider>';
+    document.querySelector<AppRootElement>('browser-themed-provider')!.theme = createUiTheme({
+      accentColor: 'rgb(1, 1, 1)',
+      fieldFocusIndicator,
+    });
+
+    const field = document.querySelector<TextFieldElement>('browser-text-field')!;
+
+    return { field, frame: getComputedStyle(field.shadowRoot!.querySelector('.frame')!) };
+  };
+
+  it('is a ring by default', () => {
+    const { field, frame } = mountThemed('ring');
+
+    field.focus();
+    expect(frame.outlineColor).toBe('rgb(1, 1, 1)');
+    expect(frame.backgroundImage).toBe('none');
+  });
+
+  it('is a line that grows at the bottom of the frame, with the theme\'s `line`', async () => {
+    const { field, frame } = mountThemed('line');
+
+    expect(frame.backgroundSize).toMatch(/^0(px)? 2px/);
+    field.focus();
+    expect(frame.outlineColor).toBe('rgba(0, 0, 0, 0)');
+    await vi.waitFor(() => expect(frame.backgroundSize).toMatch(/^100% 2px/));
+    expect(frame.backgroundImage).toContain('rgb(1, 1, 1)');
+    field.blur();
+    await vi.waitFor(() => expect(frame.backgroundSize).toMatch(/^0(px|%)? 2px/));
+  });
+});
+
+describe('the size of the text', () => {
+  it('is the theme\'s, not the page\'s: in the text field, the select and the date field', () => {
+    document.body.innerHTML = `
+      <div style="font-size: 30px">
+        <browser-text-field></browser-text-field>
+        <browser-select-field></browser-select-field>
+        <browser-date-field></browser-date-field>
+        <browser-select-field variant="subtle"></browser-select-field>
+      </div>`;
+
+    const sizes = [...document.querySelectorAll('div > *')].map((field) =>
+      getComputedStyle(field.shadowRoot!.querySelector('.input')!).fontSize
+    );
+
+    expect(sizes).toEqual(['14px', '14px', '14px', '30px']);
   });
 });

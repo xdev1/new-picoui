@@ -11,6 +11,12 @@ describe('createUiTheme', () => {
     expect(theme.focusRingOffset).toBe('-1px');
   });
 
+  it('draws the whole frame of a field in the border color, unless its bottom line has its own', () => {
+    expect(createUiTheme().fieldBorderBottomColor).toBe(createUiTheme().borderColor);
+    expect(createUiTheme({ borderColor: 'teal' }).fieldBorderBottomColor).toBe('teal');
+    expect(createUiTheme({ borderColor: 'teal', fieldBorderBottomColor: 'navy' }).fieldBorderBottomColor).toBe('navy');
+  });
+
   it('puts the given keys on top, skipping undefined ones, in a new object each call', () => {
     const theme = createUiTheme({ accentColor: 'rebeccapurple', borderRadius: undefined });
 

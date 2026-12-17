@@ -1,6 +1,6 @@
 # picoui-demo-apps
 
-Two whole React apps on picoui, which picoui's demo shows as its group "Apps": the board manager and the file center.
+Two whole React apps on picoui, which picoui's demo shows as its group "Demo apps": the board manager and the file center.
 Optional: without this package the demo has no such group, and everything else in it is the same.
 
 - picoui's conventions apply (`../picoui/CONVENTIONS.md`). Except: a route file exports its route on the declaration, as

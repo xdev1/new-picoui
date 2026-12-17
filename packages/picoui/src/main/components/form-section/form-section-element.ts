@@ -9,6 +9,7 @@ export { FormSectionElement };
 const formSectionCss = /* css */ `
   :host {
     display: contents;
+    font-size: var(--param-large-font-size);
   }
 
   :host([hidden]) {
@@ -20,10 +21,10 @@ const formSectionCss = /* css */ `
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
-    min-height: 1.75rem;
-    margin-top: 0.5rem;
-    padding-bottom: 0.25rem;
+    gap: 0.5em;
+    min-height: 1.75em;
+    margin-top: 0.5em;
+    padding-bottom: 0.25em;
     border-bottom: 1px solid var(--param-divider-color);
     color: var(--param-text-color);
   }
@@ -35,7 +36,7 @@ const formSectionCss = /* css */ `
 
   .actions {
     display: flex;
-    gap: 0.5rem;
+    gap: 0.5em;
   }
 `;
 

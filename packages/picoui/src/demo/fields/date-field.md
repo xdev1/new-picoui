@@ -283,3 +283,64 @@ function submit(event: Event) {
   <p>Submitted: <output>{{ submitted }}</output></p>
 </template>
 ```
+
+## In another language
+
+The order of a date, the calendar's names and its first day of the week, and the messages are in the language of the app
+root. `germanI18n` is the app's `I18nAdapter`, here with the messages of `picoui/locales/de.json` and
+`picoui/locales/date-picker/de.json`.
+
+```html example
+<ui-app-root>
+  <form class="app-form">
+    <ui-date-field name="day" label="Geburtstag" max-date="2026-12-31" required></ui-date-field>
+    <div><ui-button variant="primary">Absenden</ui-button></div>
+  </form>
+</ui-app-root>
+```
+
+```ts example
+import 'picoui/app-root';
+import 'picoui/button';
+import 'picoui/date-field';
+
+import { germanI18n } from '../i18n.js';
+
+document.querySelector('ui-app-root')!.i18n = germanI18n;
+
+document.querySelector('form')!.addEventListener('submit', (event) => event.preventDefault());
+```
+
+```tsx example
+import { AppRoot, Button, DateField } from 'picoui/react';
+
+import { germanI18n } from '../i18n.js';
+
+<AppRoot i18n={germanI18n}>
+  <form className="app-form" onSubmit={(event) => event.preventDefault()}>
+    <DateField name="day" label="Geburtstag" maxDate="2026-12-31" required />
+    <div>
+      <Button variant="primary">Absenden</Button>
+    </div>
+  </form>
+</AppRoot>;
+```
+
+```vue example
+<script setup lang="ts">
+import { AppRoot, Button, DateField } from 'picoui/vue';
+
+import { germanI18n } from '../i18n.js';
+</script>
+
+<template>
+  <AppRoot :i18n="germanI18n">
+    <form class="app-form" @submit.prevent>
+      <DateField name="day" label="Geburtstag" max-date="2026-12-31" required />
+      <div class="app-buttons">
+        <Button variant="primary">Absenden</Button>
+      </div>
+    </form>
+  </AppRoot>
+</template>
+```

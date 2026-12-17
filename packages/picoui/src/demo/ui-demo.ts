@@ -3,12 +3,13 @@ import type {
   AppRootElement,
   CockpitCloseDetail,
   CockpitElement,
+  ErrorPlacement,
   NavTreeItem,
   NavTreeNavigateDetail,
   RadioGroupElement,
   UiTheme,
 } from '../main/index.js';
-import { createUiTheme } from '../main/themes/index.js';
+import { createFluentTheme, createMantineTheme, createUiTheme } from '../main/themes/index.js';
 // Every element under the design language's prefix (`<ui-text-field>`, …).
 import '../main/ui/index.js';
 
@@ -16,33 +17,75 @@ import { ApiReference } from './api/api-reference.js';
 import type { DemoStack } from './stack.js';
 import { chooseStack, currentStack, onStackChange, stackOf } from './stack.js';
 import './demo.css';
+import './themes.css';
 
 import type { DemoApp } from './demo-apps.js';
 import { demoApps } from './demo-apps.js';
 import type { DemoPage } from './demo-page.js';
 import { createDemoPage } from './demo-page.js';
-import { demoI18nAdapter } from './i18n.js';
 import { icons } from './icons.js';
 import { GROUP_ICONS, PAGE_ICONS } from './page-icons.js';
 import { ExamplePage, hasExamples } from './react/example-page.js';
 
 export { UiDemo };
 
-// The theme switch's other theme: rounder fields and round buttons.
-const ROUND_LOOK = constant({
-  borderRadius: '8px',
-  buttonBorderRadius: '999px',
-  popupBorderRadius: '10px',
-  focusRingOffset: '2px',
+// The themes of the settings: the package's. Each starts with an accent: of Fluent UI and Mantine "Blue", which is their own
+// one; the user may choose another one then.
+const THEMES = constant({
+  default: { create: createUiTheme, accent: 'violet' },
+  fluent: { create: createFluentTheme, accent: 'blue' },
+  mantine: { create: createMantineTheme, accent: 'blue' },
 });
 
-// The themes of the settings, by the theme and the fields' messages (`<theme>/<messages>`), each made once: a
-// stylesheet is kept per theme object. The start's choices need none: the default theme.
-const THEMES = constant({
-  'default/inline': createUiTheme({ errorPlacement: 'inline' }),
-  'round/overlay': createUiTheme(ROUND_LOOK),
-  'round/inline': createUiTheme({ ...ROUND_LOOK, errorPlacement: 'inline' }),
+// The design language's tokens the demo's frame is drawn with, and the theme's key each has its value from.
+const FRAME_TOKENS: Readonly<Record<string, keyof UiTheme>> = constant({
+  'color-text': 'textColor',
+  'color-muted': 'mutedTextColor',
+  'color-background': 'backgroundColor',
+  'color-field': 'fieldBackgroundColor',
+  'color-field-text': 'fieldTextColor',
+  'color-border': 'borderColor',
+  'color-divider': 'dividerColor',
+  'color-hover': 'hoverBackgroundColor',
+  'color-active': 'activeBackgroundColor',
+  'color-subtle': 'highlightBackgroundColor',
+  'color-accent': 'accentColor',
+  'color-on-accent': 'accentTextColor',
+  'color-danger': 'dangerColor',
+  'radius-sm': 'borderRadius',
+  'radius-md': 'buttonBorderRadius',
+  'radius-lg': 'popupBorderRadius',
+  'shadow-md': 'popupBoxShadow',
+  'font-size-xs': 'smallFontSize',
+  'font-size-sm': 'fontSize',
+  'font-size-md': 'largeFontSize',
 });
+
+// Gives the page the look of the settings, and returns the theme for its provider: the tokens get the theme's values, so
+// the frame and the elements have one source. The default theme reads the tokens itself: none is set then. An accent
+// other than the theme's own is the token of `demo.css` (by `data-accent`), with the default theme's text on it.
+function applyTheme(settings: DemoSettings): UiTheme {
+  const root = document.documentElement;
+  const { create, accent } = THEMES[settings.theme as keyof typeof THEMES];
+  const errorPlacement = settings.messages as ErrorPlacement;
+  const { accentColor, accentTextColor } = createUiTheme();
+
+  const isDefault = settings.theme === 'default';
+  const hasOwnAccent = settings.accent === accent;
+  const theme = create({ errorPlacement, ...(hasOwnAccent ? {} : { accentColor, accentTextColor }) });
+
+  root.dataset['theme'] = settings.theme;
+  root.dataset['accent'] = settings.accent;
+
+  for (const [token, key] of Object.entries(FRAME_TOKENS)) {
+    const isPageToken = isDefault || (!hasOwnAccent && (key === 'accentColor' || key === 'accentTextColor'));
+
+    // A token that had its value from itself would have none.
+    root.style.setProperty(`--ui-${token}`, isPageToken ? null : theme[key]);
+  }
+
+  return theme;
+}
 
 // The pages of the components, each written in Markdown (`src/demo/**/<id>.md`).
 const COMPONENT_PAGES = constant([
@@ -123,12 +166,6 @@ const COMPONENT_PAGES = constant([
     title: 'File upload',
     group: 'Data',
     description: 'A dropzone with the list of its files',
-  },
-  {
-    id: 'upload-manager',
-    title: 'Upload manager',
-    group: 'Data',
-    description: 'The files of one place, with upload, rename and download',
   },
   {
     id: 'tree-view',
@@ -227,7 +264,7 @@ function examplesHtml(page: string, stack: DemoStack): string {
 // The cockpit's navigation: a page's id is the first segment of its hash (`#inputs`).
 const ITEMS: readonly NavTreeItem[] = constant([
   ...COMPONENT_PAGES.map((page) => ({ ...page, icon: PAGE_ICONS[page.id] })),
-  ...demoApps.map((app) => ({ ...app, group: 'Apps' })),
+  ...demoApps.map((app) => ({ ...app, group: 'Demo apps' })),
 ].map(({ id, title, group, description, icon }) => ({
   id,
   label: title,
@@ -241,11 +278,6 @@ const ITEMS: readonly NavTreeItem[] = constant([
 // is the start.
 const SETTINGS = constant([
   {
-    key: 'language',
-    label: 'Language',
-    choices: [{ value: 'en-US', label: 'English' }, { value: 'de-DE', label: 'Deutsch' }],
-  },
-  {
     key: 'scheme',
     label: 'Color scheme',
     choices: [{ value: 'system', label: 'System' }, { value: 'light', label: 'Light' }, {
@@ -256,7 +288,11 @@ const SETTINGS = constant([
   {
     key: 'theme',
     label: 'Theme',
-    choices: [{ value: 'default', label: 'Default' }, { value: 'round', label: 'Round' }],
+    choices: [
+      { value: 'default', label: 'Default' },
+      { value: 'fluent', label: 'Fluent UI style' },
+      { value: 'mantine', label: 'Mantine style' },
+    ],
   },
   {
     key: 'messages',
@@ -358,7 +394,6 @@ class UiDemo extends HTMLElement {
     const provider = this.querySelector<AppRootElement>('ui-app-root')!;
     const cockpit = this.querySelector<CockpitElement>('ui-cockpit')!;
 
-    provider.i18n = demoI18nAdapter;
     cockpit.items = ITEMS;
 
     // The demo's stack, in the top bar: shown with a component's page (not the start page, not an app).
@@ -370,20 +405,12 @@ class UiDemo extends HTMLElement {
     }));
     cockpit.groups = Object.entries(GROUP_ICONS).map(([name, icon]) => ({ name, icon }));
 
-    // The language and the color scheme are the page's (`<html>`), the theme the page's provider's: so every page of
+    // The color scheme is the page's (`<html>`), the theme the page's provider's: so every page of
     // the demo follows, also the dialogs and the React roots. The menu's state is the demo's:
     // new items for each choice.
     const applySettings = (settings: DemoSettings): void => {
-      // Only a new language: setting the same one again would still report a change to the demo's adapter (it
-      // observes the attribute), and a menu button makes its menu anew for a change of the language.
-      if (document.documentElement.lang !== settings.language) {
-        document.documentElement.lang = settings.language;
-      }
-
       document.documentElement.dataset['scheme'] = settings.scheme;
-      // The accent is the page's token (`--ui-color-accent`), which the default theme reads: no new theme.
-      document.documentElement.dataset['accent'] = settings.accent;
-      provider.theme = (THEMES as Record<string, UiTheme>)[`${settings.theme}/${settings.messages}`] ?? null;
+      provider.theme = applyTheme(settings);
 
       const radioItems = (key: keyof DemoSettings, choices: readonly { value: string; label: string }[]) =>
         choices.map((choice) => ({
@@ -391,7 +418,8 @@ class UiDemo extends HTMLElement {
           kind: 'radio' as const,
           checked: settings[key] === choice.value,
           onSelect: () => {
-            const chosen = { ...settings, [key]: choice.value };
+            const accent = key === 'theme' ? THEMES[choice.value as keyof typeof THEMES].accent : undefined;
+            const chosen = { ...settings, ...(accent === undefined ? {} : { accent }), [key]: choice.value };
 
             saveSettings(chosen);
             applySettings(chosen);

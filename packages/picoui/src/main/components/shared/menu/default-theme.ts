@@ -15,7 +15,7 @@ const svgUrl = (shape: string) =>
 const STROKE = `fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round'`;
 
 // The default theme, used when the config has none: the values of the design language (`ui.css`, its `ui-*` tokens).
-// Internal: an app starts from `createMenuTheme({ minWidth: '14rem' })`.
+// Internal: an app starts from `createMenuTheme({ minWidth: '16em' })`.
 const DEFAULT_THEME = constant<MenuTheme>({
   backgroundColor: 'light-dark(#fff, #111)',
   borderColor: 'light-dark(#b2b8be, #696a6c)',
@@ -40,8 +40,9 @@ const DEFAULT_THEME = constant<MenuTheme>({
   itemIconColor: 'currentColor',
   itemMenuButtonColor: MUTED,
   itemMenuButtonIcon: svgUrl(`<path d='M5 12h.01M12 12h.01M19 12h.01' ${STROKE} stroke-width='3'/>`),
-  maxHeight: '20rem',
-  minWidth: '12rem',
+  // The window's: beside its anchor the placement cuts a menu to its room, at a point only this does.
+  maxHeight: 'calc(100dvh - 16px)',
+  minWidth: '13.7em',
   radioMarkColor: ACCENT,
   radioMarkIcon: svgUrl(`<circle cx='12' cy='12' r='4.5'/>`),
   radioMarkSecondaryColor: 'transparent',

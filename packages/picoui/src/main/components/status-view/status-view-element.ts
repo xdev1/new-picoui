@@ -76,7 +76,7 @@ const statusViewCss = /* css */ `
   :host {
     display: block;
     color: var(--param-text-color);
-    font-size: var(--param-font-size);
+    font-size: var(--param-large-font-size);
     line-height: 1.5;
   }
 
@@ -94,36 +94,36 @@ const statusViewCss = /* css */ `
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.75em;
   }
 
   .inline {
-    padding: 2rem 1rem;
+    padding: 2em 1em;
     text-align: center;
   }
 
   .inline .footer {
-    width: min(25rem, 100%);
+    width: min(28.5em, 100%);
   }
 
   .status {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.5em;
     text-align: center;
   }
 
   .screen .status {
-    padding-block: 0.5rem;
+    padding-block: 0.5em;
   }
 
   .status-icon {
     display: grid;
     place-items: center;
-    width: 3.5rem;
-    height: 3.5rem;
-    margin-bottom: 0.5rem;
+    width: 3.5em;
+    height: 3.5em;
+    margin-bottom: 0.5em;
     border-radius: 50%;
     background: color-mix(in srgb, var(--param-accent-color) 12%, transparent);
     color: var(--param-accent-color);
@@ -137,8 +137,8 @@ const statusViewCss = /* css */ `
   }
 
   .status-icon svg {
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 1.75em;
+    height: 1.75em;
     fill: none;
     stroke: currentColor;
     stroke-width: 1.75;
@@ -152,15 +152,15 @@ const statusViewCss = /* css */ `
   }
 
   .inline .status-icon {
-    width: 3rem;
-    height: 3rem;
-    margin-bottom: 0.25rem;
+    width: 3em;
+    height: 3em;
+    margin-bottom: 0.25em;
   }
 
   .inline .status-icon svg,
   ::slotted([slot='icon']) {
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.5em;
+    height: 1.5em;
   }
 
   .heading {
@@ -177,9 +177,10 @@ const statusViewCss = /* css */ `
   }
 
   .message {
-    max-width: 25rem;
+    max-width: 28.5em;
     margin: 0;
     color: var(--param-muted-text-color);
+    font-size: var(--param-font-size);
   }
 
   /* On a screen the button is as wide as the card. */
@@ -190,7 +191,7 @@ const statusViewCss = /* css */ `
   .screen .action::part(button) {
     width: 100%;
     justify-content: center;
-    min-height: 2.25rem;
+    min-height: 2.6em;
   }
 ${SCREEN_CSS}`;
 

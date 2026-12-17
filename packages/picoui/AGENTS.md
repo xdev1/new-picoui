@@ -3,8 +3,7 @@
 `picoui`: UI elements for any stack, one provider (`<ui-app-root>`: the theme, the
 texts) for all of them: form-associated custom elements (the text, textarea, email, password and number fields, the button, the menu button, the select, combo and autocomplete fields,
 the date field, the checkbox, the switch, the checkbox and radio groups), the tabs, the context menu, the form layout, the form section, the status view, the login, the nav tree, the top bar, the cockpit, the app frame, the page header and the tree view, in the design language's look, and their React wrappers (`/react`) and Vue wrappers (`/vue`, see "Vue");
-the data table, built from these elements (see "The data table"); the upload manager, built from the data table, the
-file upload, the dialogs and the toasts (see "The upload manager"); the dialogs and the toasts, with these elements as their buttons
+the data table, built from these elements (see "The data table"); the dialogs and the toasts, with these elements as their buttons
 (see "The dialogs", "The toasts");
 the file upload, in a folder of its own (see "The file upload"); and the date picker, in a folder of its own beside the
 date field (see "The date picker").
@@ -65,8 +64,9 @@ On top of it:
 
 - The default theme's values read the design language's `--ui-*` tokens, each with its value of `design-language.css`
   as the fallback (`borderColor: 'var(--ui-color-border, light-dark(#b2b8be, #696a6c))'`): one page-wide look where
-  the page has the design language, the same look without it. Only there (`themes/default.ts`); the stylesheets read
-  the theme. The package defines no custom property.
+  the page has the design language, the same look without it. The themes for Fluent UI and Mantine read those
+  libraries' properties the same way (see "Theme"). Only in `themes/`; the stylesheets read the theme. The package defines no
+  custom property.
 - What npm ships (`files` in `package.json`): `dist/` and `locales/`, not the source, the demo or the tests.
   - `dist/types/`: the type declarations, a file per module of `src/main` (`tsconfig.types.json`, the last step of
     `npm run build`).
@@ -89,7 +89,7 @@ On top of it:
   `<ui-email-field>`, `<ui-password-field>`, `<ui-number-field>`,
   `<ui-select-field>`, `<ui-combo-field>`, `<ui-option>`, `<ui-autocomplete-field>`, `<ui-date-field>`, `<ui-checkbox>`, `<ui-switch>`,
   `<ui-checkbox-group>`, `<ui-radio-group>`, `<ui-badge>`, `<ui-button>`, `<ui-menu-button>`, `<ui-context-menu>`, `<ui-form-layout>`, `<ui-form-section>`, `<ui-tabs>`, `<ui-tab>`, `<ui-tab-panel>`,
-  `<ui-data-table>`, `<ui-file-upload>`, `<ui-upload-manager>`, `<ui-status-view>`, `<ui-login>`, `<ui-nav-tree>`, `<ui-top-bar>`, `<ui-cockpit>`, `<ui-app-frame>`, `<ui-page-header>`, `<ui-tree-view>`, `<ui-app-root>`.
+  `<ui-data-table>`, `<ui-file-upload>`, `<ui-status-view>`, `<ui-login>`, `<ui-nav-tree>`, `<ui-top-bar>`, `<ui-cockpit>`, `<ui-app-frame>`, `<ui-page-header>`, `<ui-tree-view>`, `<ui-app-root>`.
 - `picoui/<element>` (`text-field`, …, `tabs` (the three tab elements), `select-field` and `combo-field` (each with `<ui-option>`), `app-root`, `ui-file-upload`): only that one, and the provider (it configures
   every field); each imports its element's module, not the main entry, so a page loads only what it uses.
 - Each registers a subclass (the app may still register the class itself), and skips a tag that is taken (a second
@@ -99,12 +99,42 @@ On top of it:
 ## Theme
 
 - `UiTheme` (`api/theme.ts`): one theme for every field, CSS values (colors, radii, the popup's shadow, three text
-  sizes, `focusRingOffset`: from a control's edge to its focus ring, `-1px`: the ring covers the border; a ring inside a control has none; a control filled in the ring's color keeps a gap of `1px` whatever the theme's offset, else the ring would not show: a primary or danger button, a checked box, radio or switch, a chosen segment). `createUiTheme(theme?)` of the entry `picoui/themes`: the default with the given keys on top.
+  sizes, `fieldBorderBottomColor`: the bottom line of a field's frame, by default the `borderColor`, also an app's own, `focusRingOffset`: from a control's edge to its focus ring, `-1px`: the ring covers the border; a ring inside a control has none; a control filled in the ring's color keeps a gap of `1px` whatever the theme's offset, else the ring would not show: a primary or danger button, a checked box, radio or switch, a chosen segment). `createUiTheme(theme?)` of the entry `picoui/themes`: the default with the given keys on top.
+- `createFluentTheme(theme?)` and `createMantineTheme(theme?)` (the same entry): for an app with Fluent UI 9 or Mantine 9, or one
+  that likes their look. The values are the other library's custom properties, each with that library's own value as the
+  fallback (no dependency on it); the given keys on top.
+  - In the style of, not identical to: only what a theme's keys say. Fluent UI's fields show the focus by a `line`.
+  - The font is the page's, as everywhere.
+  - Fluent UI sets its properties on its `FluentProvider`, so `<ui-app-root>` belongs inside it.
+  - A neutral color is a `light-dark()`: the property, and on a dark ground a value for dark (Mantine's shade `dark-N`,
+    Fluent UI's fixed value, as it has no property for it). The property has only the page's side, and the top bar and the
+    cockpit's navigation are dark on a light page too. So an app's own dark neutral colors of Fluent UI are given as keys.
+  - Accent, text on it, danger, corners, shadow and font sizes: the property alone.
 - The stylesheets' placeholders `var(--param-…)` are the theme's keys in kebab case (`--param-border-color`); an
   unknown one throws. One stylesheet per source and theme (`components/shared/stylesheet.ts`, `themedStyleSheet`), shared by the
   fields of that theme.
 - The combo's popup theme and the date picker's theme are made from it (`popupThemeOf`, `pickerThemeOf`), one per
   theme.
+- Every size in an element's stylesheet is in `em` (borders, shadows and fine marks in `px`), never `rem`, also the layout of
+  the cockpit and the app frame. The base is the host's font size, the theme's `largeFontSize` (`1rem`, so an `em` is 16px),
+  whatever the page's. So the theme's sizes scale a whole element, and nothing depends on the page's root (an app with
+  `html { font-size: 62.5% }`; Mantine's `--mantine-scale` is in its font sizes, so no scale of our own).
+  - The smaller texts have the theme's `fontSize` or `smallFontSize` themselves, on the text, not on the boxes around it, so a
+    box keeps the host's `em`. The app's content (the default slot of the cockpit, the app frame, the form layout and section, the
+    login and the status view) has the host's size; a slot in a bar (`end`) has the bar's text size.
+  - A box that holds its text directly (an input's frame, a button, a tab, a badge, a label) has the text's size, and its
+    `em` are that one's; an icon button in it has `largeFontSize` again. The same for a native `<button>` or `<input>` with
+    sizes, and a heading: the browser gives them a font size of their own.
+  - Not from the host: a subtle select has the text size around it; the button and the badge set theirs on their only box.
+  - Only the themes' font sizes are in `rem`, so the whole follows the browser's text size.
+  - Tests: no `rem` in the sources (`no-rem.server.test.ts`), and the same sizes with another root (`em-sizes.browser.test.ts`).
+- The height of a field with a frame, and of a segmented radio group: 32px at a text of 14px, from a line height of `1.4`,
+  `0.375em` of padding and the border, no fixed height and no `rem`: it grows with its text.
+  Its text has the theme's `fontSize`, like the labels and the buttons, whatever the page's (the `font-family` is the page's);
+  only a subtle select has the size of the text around it.
+- How a field with a frame shows its focus is an enum of the theme too: `fieldFocusIndicator` (`FieldFocusIndicator`): `ring`
+  (the default) or `line`, a line of 2px in the accent at the bottom of the frame, which grows from the middle (at once with
+  reduced motion), red while the field is invalid (`shared/focus-line-styles.ts`). Not a subtle select (no frame); every other control keeps its ring.
 - A choice between layouts is an enum of the theme, not a CSS value: `errorPlacement` (`ErrorPlacement`): `overlay`
   (the default: a field's message as a badge on the danger color with `accentTextColor` right below the field, so
   no field moves; an arrow points at the field; shown only while the focus is in the field, else the invalid frame
@@ -159,7 +189,6 @@ On top of it:
   - `data-table/`: the data table (see "The data table", its folders there).
   - `dialogs/`: the dialogs (see "The dialogs", its folders there).
   - `toasts/`: the toasts (see "The toasts", its files there).
-  - `upload-manager/`: the upload manager (see "The upload manager", its files there).
   - `status-view/`: only the element (see "The status view").
   - `login/`: only the element (see "The login").
   - `nav-tree/`: `nav-tree-element.tsx`, `groups.ts` (`groupsOf`, `foldersOf`: the grouping, no DOM), `parts.tsx`
@@ -180,10 +209,6 @@ On top of it:
       components' and the data table's).
     - `vdom/`: a virtual DOM, internal (`h`, `render` with keyed children, `Fragment`, `renderToString`; see "The data
       table", "Rendering"); its tests in `src/test/components/shared/vdom/`.
-    - `archive/`: archives without a dependency, internal: `createZip()`, `createTar()` (also gzipped),
-      `createGzip()`, each a `Blob` made in the browser. Its
-      tests in `src/test/components/shared/archive/`, in plain Node (`*.server.test.ts`: jsdom's `Blob` has no
-      `stream()`, which the tests' readers need).
     - `screen-styles.ts` (`SCREEN_CSS`, internal: a screen with a card, the brand, the footer and the hint; the status
       view's `screen` layout and the login).
     - `logo.ts` (`DEFAULT_LOGO_CSS`, internal: the default logo, four squares, two of them lighter, as a mask in
@@ -192,7 +217,7 @@ On top of it:
       does not show behind an assigned slot).
     - `elements.ts` (`elementOf()`, `slotOf()`, `isFilled()`: building a static shadow DOM by hand).
     - `component.ts`: the base of the elements, in one file, internal; with `vdom/` the whole component library. The
-      elements are built on it, except the data table, the upload manager, the file upload and the provider
+      elements are built on it, except the data table, the file upload and the provider
       (`AppRootElement`).
       - `component({ props, styles })` and `faceComponent({ … })` give the class an element extends (the second
         a form-associated one, with the form members of its internals); the classes behind them (`Component`,
@@ -337,7 +362,7 @@ On top of it:
 - `src/main/ui/`: `index.ts` (the entry `picoui/all`), one file per element (`text-field.ts`, …: the entry
   `picoui/text-field`, …), `define.ts` (`defineUiElement`).
 - `src/main/themes/`: `index.ts` (the entry `picoui/themes`), `default.ts` (`createUiTheme`, the internal
-  `DEFAULT_THEME`).
+  `DEFAULT_THEME`), `fluent.ts`, `mantine.ts`, `theme-with.ts` (a theme with an app's keys on top).
 - `src/main/texts/en.ts`: the English texts (the master); the MF2 messages in `locales/en.json` and `de.json`.
 - `src/main/api/`: `tree-view.ts` (`TreeViewNode`, `TreeViewSelectDetail`), `nav-tree.ts` (`NavTreeItem`, `NavTreeFolder`, `NavTreeGroup`, `NavTreeBadge`, `NavTreeBadgeTone`,
   `NavTreeGroupDisplay`, `NavTreeDensity`, `NavTreeNavigateDetail`), `app-frame.ts` (`AppFrameLink`, `AppFrameFolder`,
@@ -508,7 +533,7 @@ On top of it:
   part `button`) around the element's content (the default slot: text, icons).
 - `type`: `submit` (the default, like a `<button>`), `reset`, `button`; `variant`: `secondary` (the default),
   `primary`, `danger`, `subtle`, `link`; `size`: `small`, `medium` (the default), `large` (only the text size, the
-  padding in `em` follows it). A missing or invalid attribute is the default; an invalid property throws a
+  padding in `em` follows it). As high as a field of the same text size (32px at 14px), also with only an icon. A missing or invalid attribute is the default; an invalid property throws a
   `RangeError`. `disabled`; `form`, `labels`.
 - `link`: a text in the accent without padding, background or border, never underlined; under the pointer its
   letters get a stroke (bolder, the same width), pressed a darker accent.
@@ -607,7 +632,7 @@ On top of it:
   column of their own as wide as the longest label (each field a subgrid of the layout's two columns: no fixed label
   width), aligned to its end, next to the fields; `aside-start` aligned to its start. One property, so no setting does
   nothing (an alignment with the labels above). An invalid attribute is `above`, an invalid property throws.
-- Narrower than 20em (in its own text size, a `ResizeObserver`), the labels go above their fields.
+- Narrower than 17.5em (of its own, a `ResizeObserver`), the labels go above their fields.
 - Aside, a field's label is on the control's baseline (in the label column, also when empty), its description and
   message below the control; a checkbox or switch keeps its label after its box, in the fields' column; a group's
   label goes in the label column; any other child spans both columns.
@@ -712,7 +737,7 @@ On top of it:
   bottom, over a taskbar). So no "open in a new tab" and no "copy link" from the navigation.
 - An icon is a CSS image drawn as a mask in its row's text color (the active item's: the accent), like the menus' and the data table's (not SVG markup).
 - A folder's items hang on its guide line, which ends at the last item's branch: a short branch (`1px`, the divider
-  color) from the line to each item, none for the active one (its mark is on the line, `2px` from its highlight); the items `2.125rem` high, a bit
+  color) from the line to each item, none for the active one (its mark is on the line, `2px` from its highlight); the items `2.125em` high, a bit
   lower than those outside a folder (a `density` and a touch screen set their own).
 - `collapsible-groups`: the group headings are toggles with a count ("Other", `navTreeOther`, for the items without
   a group). Open by default: the active item's group, the one without a name, and all while there are at most 30
@@ -738,16 +763,16 @@ On top of it:
   goes to its folder's or group's toggle.
 - `headline` (an attribute; `''`: none): a row on top, a plain text (no heading: the tree does not know its level in
   the page), with `headline-icon` before it (an attribute, `headlineIcon`: a CSS image like the rows' icons, drawn as
-  a mask in the accent, `1.25rem`; `''`: none). With a headline, a line below the fixed head
-  (the headline, the slot `top`, the group select), `0.75rem` out on both sides like the list.
+  a mask in the accent, `1.25em`; `''`: none). With a headline, a line below the fixed head
+  (the headline, the slot `top`, the group select), `0.75em` out on both sides like the list.
 - Slots `top` and `bottom` (a filter; links, a user row): fixed above and below the list, their room only
   with content. With a height from the app (a flex item, or `height`), only the list scrolls
-  (`overscroll-behavior: none`); without one, the tree is as tall as its content. The list reaches `0.75rem` out on
+  (`overscroll-behavior: none`); without one, the tree is as tall as its content. The list reaches `0.75em` out on
   both sides (the app's padding), so the active item's mark is not cut off.
 - The look from the package's theme, no keys of its own: the text color and the font inherited, the active item (with
   its icon) in the accent, the other icons in the text color, hover on `hoverBackgroundColor`, the rows' radius the buttons'. In a dark surface
   (`color-scheme: dark` on a parent) the theme's `light-dark()` values give its dark side. `density`: `compact`,
-  `normal`, `comfortable`; a touch screen has rows of `2.75rem` whatever the density.
+  `normal`, `comfortable`; a touch screen has rows of `2.75em` whatever the density.
 - React: `NavTree` (its props as properties; `top`, `bottom` in a `<span slot>` each; `onNavigate(id, href)`: the
   app's router, with it the element's `navigate` is canceled; `ref`); on the server nothing.
 - Tests: `src/test/components/nav-tree/nav-tree.test.ts`, `src/test/react/app-frame-family.test.tsx`. Demo: the page "Nav tree"
@@ -818,7 +843,7 @@ On top of it:
 - `nav` (`CockpitNav`; an invalid attribute is `top`, an invalid property throws):
   - `top` (the default): this package's top bar (`internal-cockpit-top-bar-<n>`) over the content, the app's slots
     passed on to it (a `<slot>` in each of its slots).
-  - `side`: a dark sidebar (`16.25rem`, the top bar's ground, `color-scheme: dark`) beside the content: the brand
+  - `side`: a dark sidebar (`16.25em`, the top bar's ground, `color-scheme: dark`) beside the content: the brand
     (the headline above the subheadline), this package's nav tree (`internal-cockpit-nav-tree-<n>`; it scrolls), the
     slot `end`, and a foot with the user (the avatar, the name, the `detail`; with `userMenu` a menu button that opens
     upwards) and the actions.
@@ -838,7 +863,7 @@ On top of it:
   hidden): the headline as its title with the subheadline, a filter, and the items as cards (a button each: the icon on
   a light ground of the accent, else the label's initials in a frame; the label; the description of at most two
   lines), in the nav tree's order: the items without a group first (no heading), then a group's items without a
-  folder (the group's name), then each folder (its name and icon). At most `67.5rem` wide, cards of at least `15rem`.
+  folder (the group's name), then each folder (its name and icon). At most `67.5em` wide, cards of at least `15em`.
   - The filter (this package's text field, `internal-cockpit-text-field-<n>`, clearable; its label only for
     assistive tech): every word must be in the label, the description, the group or the folder; sections without a
     match go, "Nothing matches your search." (`cockpitNoMatches`) when none is left. Enter opens the first card,
@@ -850,14 +875,14 @@ On top of it:
   fires the cancelable `navigate` (`NavTreeNavigateDetail`), the app's router sets `active` and the content; one
   that nobody canceled is opened by script (`location.assign()`). All of them are buttons (see "The nav tree").
 - The taskbar: with open items (`open`: their ids, in the taskbar's order; a property, `[]` by default; an id of no
-  item is not shown), a bar below the content (`2.75rem`, on `hoverBackgroundColor`, a line on top), in both `nav`s,
+  item is not shown), a bar below the content (`2.75em`, on `hoverBackgroundColor`, a line on top), in both `nav`s,
   not in the narrow layout.
   - The open items are the app's, like `active`: it adds an item it opened and removes one on `close`
     (`CockpitCloseDetail`: `id`; bubbling, composed, not cancelable). The cockpit opens and closes nothing itself.
   - A task: a button (the item's icon in the accent, else its label's initials in a frame; the label, cut with an
     ellipsis; no tooltip) whose click fires `navigate`, and a close button (×, "Close {label}":
-    on the active task, under the pointer and with the focus in the task; always without hover). At most `12.5rem`
-    wide, at least `6rem`: then the bar scrolls sideways (`overscroll-behavior-x: none`), the active task kept in
+    on the active task, under the pointer and with the focus in the task; always without hover). At most `12.5em`
+    wide, at least `6em`: then the bar scrolls sideways (`overscroll-behavior-x: none`), the active task kept in
     view.
   - A task's context menu (this package's context menu element around it, `internal-cockpit-context-menu-<n>`: the
     right click, the ContextMenu key and Shift+F10 on a task; `task-menu.ts`: `taskMenuOf`): Close, Close others,
@@ -907,14 +932,14 @@ On top of it:
   cancelable `navigate` (`AppFrameNavigateDetail`: `href`; bubbling, composed): a router cancels it and navigates
   itself, else the page is opened by script (`location.assign()`). Back and Forward fire the cancelable `back` and
   `forward`; not canceled, a step in the browser's history. All of them are buttons (see "The nav tree").
-- By the header's own width (container queries, `app-frame-header`; no script): below `56rem` the tabs are one menu
-  button (the current module's label, else "Modules"; a folder's links under its label); below `40rem` no Back and
-  Forward; below `37.5rem` (a phone) one row: below the app's start page (`data-crumbs`) the crumb before the
+- By the header's own width (container queries, `app-frame-header`; no script): below `56em` the tabs are one menu
+  button (the current module's label, else "Modules"; a folder's links under its label); below `40em` no Back and
+  Forward; below `37.5em` (a phone) one row: below the app's start page (`data-crumbs`) the crumb before the
   current one ("‹ Boards", at most 40% of the row; "Home" below a module's start) and the current page in place of
   the icon and the title, the modules' menu as an icon, no breadcrumb line; on the start page the icon and the
   title. The breadcrumb's own crumbs are shown in the row (the header's line `display: contents`), so a crumb's slot
   is used once.
-- The content: `1rem` below the header, filling the rest of the frame (`height: 100%`: the app gives the height);
+- The content: `1em` below the header, filling the rest of the frame (`height: 100%`: the app gives the height);
   each slotted child grows and scrolls itself.
 - Not in it: the modules as a tree beside the content with a rail (`nav="tree"`), a link to a cockpit around it, a
   description in the switcher's entries, the names of the pages of Back and Forward as slots.
@@ -1180,6 +1205,7 @@ itself. Or, headless, the client renders items of any type from the menu's state
     then its flips. Only when none does, the popup is cut to its room (`max-height: stretch`, which counts its
     margin; it scrolls): on the first side with room for a few items (`--menu-popup-fit`: at least `10em`), else on
     the placement's side whatever its room (`--menu-popup-squeeze`).
+  - The popup menu's theme has no fixed limit (`maxHeight`: the window's height): a menu scrolls only without room for it.
   - No `max-height: 100%` on the popup itself, and not by the most room (`most-height`): a browser then lays the
     popup out in a room of a few pixels too, and keeps the width of the scrollbar it has there.
 - A child menu of the popup menu (a submenu, an item menu; `data-child` on its popup) opens beside its item, like a
@@ -1289,7 +1315,7 @@ itself. Or, headless, the client renders items of any type from the menu's state
 - `maxSheetCount` (`max-sheet-count`): the picker's, the most sheets side by side, 1 to 3 (as many as fit), `1` by
   default; an invalid attribute is `1`, an invalid property throws. The popover is only as wide as its content, so
   the field gives the picker's container the sheets' width (`count × 17.5em`, the picker's least width of a sheet,
-  in its text size; at most the window's, less `3rem`): the picker then shows as many as fit.
+  in its text size; at most the window's, less `3.4em`): the picker then shows as many as fit.
 - The picker's theme from the package's (`pickerThemeOf`); its cells' radius the buttons' radius, at most `5px` (the
   default): a theme's pill buttons would make round cells.
 - No more of the picker's properties (week numbers, weekends) until a field needs them.
@@ -1542,7 +1568,7 @@ itself. Or, headless, the client renders items of any type from the menu's state
     each group (`GROUP_ICONS`, by its name: the cockpit's `groups`).
     - "Fields", "Data", "App frame" and "Overlays": a page per component or per family of them (`COMPONENT_PAGES`),
       each written in Markdown (see "Pages written in Markdown").
-    - "Apps": the whole apps of the packages beside this one (`demo-apps.ts`); without any, the group is not there.
+    - "Demo apps": the whole apps of the packages beside this one (`demo-apps.ts`); without any, the group is not there.
       - Each such package has a file `demo-apps.ts` that exports its apps as `demoApps` (the type: `DemoApp`). Vite finds
         the files (`import.meta.glob('../../../*/demo-apps.ts')`), so this package names none and depends on none.
         ```ts
@@ -1598,7 +1624,7 @@ itself. Or, headless, the client renders items of any type from the menu's state
       sections (its headings, `.ui-heading`, which a choice scrolls to; fewer than two: no
       parts; the reference). The active item is the chosen one: it does not follow the scrolling.
     - A component's page: its examples of each stack (`<ui-example-page>`); without React and Vue
-      examples (the date picker, the upload manager) a status view as theirs ("No React component yet").
+      examples (the date picker) a status view as theirs ("No React component yet").
   - The pages made are the cockpit's open items (`open`): a task each in its taskbar. Its `close` removes the page
     (its React roots and Vue apps unmounted), so what was typed on it is gone; closing the shown one shows the one
     used before it, after the last one the start page.
@@ -1607,10 +1633,9 @@ itself. Or, headless, the client renders items of any type from the menu's state
     a page's navigation is a new entry of the history; back, forward and a load choose from the hash; a choice in
     the cockpit keeps what the page had.
   - The settings, in the menu of a cockpit's action (a gear; `actions`), a section of radio items each (new
-    items for each choice): the language and the color scheme (`<html lang>`,
-    `data-scheme`), and the theme (Default, Round) with the fields' messages (below the field, in the flow:
+    items for each choice): the color scheme (`data-scheme`) and the theme (Default, Fluent UI style, Mantine style) with the fields' messages (below the field, in the flow:
     `errorPlacement`): the page's `<ui-app-root>`, so every page of the demo, the
-    dialogs and the toasts change in place. The React roots' `AppRoot`s have no props: they take both from the page's
+    dialogs and the toasts change in place. The React roots' `AppRoot`s have no props: they take the theme from the page's
     provider. Before the gear an action of its own, "Accent color" (a
     palette; its menu ten colors as radio items, violet at the start): `data-accent` on `<html>`, for which `demo.css` sets the design language's `--ui-color-accent` (lighter
     on a dark ground); the default theme reads that token, so no new theme.
@@ -1618,7 +1643,15 @@ itself. Or, headless, the client renders items of any type from the menu's state
     before the cockpit's first render; a missing or unknown value is the setting's start. Not in the URL, unlike the
     stack: they are the user's preferences, not part of a link.
   - No user in its bar: the demo has no sign in.
-- `i18n.ts`: the demo's adapter, the page's `<html lang>` with German texts written out. `icons.ts` (`icons`,
+- The themes "Fluent UI style" and "Mantine style" are the package's (`createFluentTheme()`, `createMantineTheme()`), here with
+  their fallbacks. `ui-demo.ts` (`applyTheme`) gives the design language's tokens on `<html>` the theme's values, so the
+  demo's frame and the elements have one source; with the default theme none is set (it reads the tokens itself). `themes.css`
+  has only the page's font, by `data-theme`. Choosing a theme also chooses its accent (Fluent UI and Mantine: "Blue", there
+  their own one), which the accent menu may change then.
+- The language: the demo is English, without a switch. A page whose component has texts or formats of its own has a last example
+  "In another language" (one per page; the date picker's before "Theme"): an app root of its own, always German.
+- `i18n.ts`: `germanI18n`, the adapter of those examples, with the messages of `locales/` (its few lines render only the
+  syntax they use; an app has its i18n library). `icons.ts` (`icons`,
   `icon()`): the line icons that the frame and the examples share.
 - `demo.css`: only the demo's frame. `ui/ui.css`: the design language's tokens, and the few blocks the frame uses.
 - `npm run dev` inside the package, or in the repository's root.
@@ -1706,7 +1739,7 @@ and elements.
     first dialog opens.
   - The look from the package's theme (`UiTheme`), no tokens of its own: the surface `backgroundColor` with
     `popupBorderRadius` and the text color, the note and the details on the theme's colors, the progress bar and the
-    spinner in the accent. The widths are fixed (`30em`, `48em`, `64em`). A dialog with details is at least `28em` wide (else `22em`). A progress dialog is at least `26em` wide, and its
+    spinner in the accent. The widths are fixed (`30em`, `48em`, `56em`). A dialog with details is at least `28em` wide (else `22em`). A progress dialog is at least `26em` wide, and its
     status has its line also while empty (no growing with the first status).
   - The texts: the keys `dialog…` of the namespace `ui` (`dialogButtonOk`, `dialogTitleConfirm`,
     `dialogLabelClose`, …).
@@ -1776,60 +1809,6 @@ Toasts: `createToastsController()`, in this package's theme, texts and elements.
   `src/main/api/toasts/toast.ts`.
 - Tests: `src/test/components/toasts/toasts.browser.test.ts` (the Web Animations API and real focus). Demo: the page
   "Toasts" (`src/demo/toasts/toasts.md`, see "Pages written in Markdown").
-
-## The upload manager (decided)
-
-The files of one place (a page, a record): `UploadManagerElement` (`<ui-upload-manager>`), built
-from this package's own parts.
-
-- Use:
-  ```ts
-  manager.service = { list, upload, delete, rename }; // <ui-upload-manager heading="Attachments">
-  ```
-- A plain class, like every element here (no factory, no class config): `heading` (the attribute, the table's title),
-  `service` (`UploadService | null`; `null`: empty), `uploadPosition` (`upload-position`: `inline`, `drawer`),
-  `uploadMode` (`upload-mode`: `direct`, `staged`; staged needs the service's `commit`, else a `TypeError` when the
-  table is set up), `fileTypes` (the type filter's options, in capitals; `[]`: none), `reload()`. An invalid
-  attribute is the default, an invalid property throws a `RangeError`.
-- The data: `UploadService` (`list`, `upload`, `delete`; optional `rename`, `commit`, `discard`), `UploadedFile`
-  (`name`, `size`, `author?`, `date`, `url`). `list` gives all files: the search, the filters, the sort and the
-  paging are in memory (`localPage()`), every load asks the service again.
-- No service of the class: a subclass bound to one system (a wiki's pages) sets `service` itself, e.g. from an
-  attribute of its own (`observedAttributes` with the manager's, `super.attributeChangedCallback()`).
-- The theme and the texts are the provider's: the table's and the buttons' by themselves; the texts the keys
-  `uploadManager…` of the namespace `ui`; a change of the language sets the filters' labels again.
-  - Its file upload is the package's (`ManagedUpload`, a subclass of `FileUploadElement`,
-    `internal-upload-manager-upload-<n>`), which asks the provider itself: in the drawer, that of the drawer's place.
-  - The dialogs and the toasts: one controller each for all managers, made with the first, in their default place
-    (the page's provider). A manager in a nested provider has its dialogs in the page's theme.
-- Inside its shadow root: the data table (`internal-upload-manager-table-<n>`, the part `table`; searchable,
-  reloadable, compact, the pager in the toolbar, 25 rows a page of 10, 25, 50, 100), the file upload below it, the
-  staged files' buttons (this package's button). The height: the table's `40rem` (a rule of the page on the part
-  wins), then its rows scroll; the upload's `15rem`.
-- The table: Name (a download link), Type (the extension in capitals), Size, Uploaded, Uploaded by; sorted by name.
-  Filters: name and author (text), type, size (small < 100 kB, medium < 1 MB, large), the upload date (a range).
-- The actions: per row download, rename (only with the service's `rename`) and delete; "Delete" for the selected
-  rows; a menu "Download": "Selected file" (as it is) and "Selected file as GZ" while one is selected, "Selected
-  files as ZIP" and "… as TAR.GZ", "All files as ZIP" and "… as TAR.GZ" (every file of the service, in both bars: a
-  general action and a selection's that ignores the rows). An archive is made in the browser (`shared/archive/`),
-  each file fetched from its `url` (another server needs CORS), with a toast while packing, then done or the error.
-- The upload: inline, the file upload below the table (several files, compact); each file goes to the service at
-  once, the table loads again after each, an uploaded file leaves the list by itself. In a drawer: an action
-  "Upload" opens a drawer of the dialogs with the same file upload (moved there and back, so uploads go on while it
-  is closed; a failure then is a toast).
-- Staged: the uploaded files stay in the list until `commit(ids)` adds them ("Add files" below the dropzone, or the
-  drawer's Apply) or `discard(ids)` forgets them ("Discard"; the drawer's Cancel after the dialogs' discard
-  question; the manager leaving the page; another service or mode). No commit while a file still uploads or failed.
-- Rename: a form dialog with a text field of this package (the name selected without its extension); it stays open
-  until the service renamed it, a refusal is its note, an empty name too. Delete asks first (critical, the names
-  listed when several), in a scope; then a toast.
-- Files of `src/main/components/upload-manager/`: `upload-manager-element.ts`, `uploaded-files.ts` (the rows, the
-  size classes, the page of a query), `managed-upload.ts` (its file upload), `icons.ts`,
-  `format.ts` (sizes, dates). The API types: `src/main/api/upload-manager/upload-manager.ts`.
-- Tests: `src/test/components/upload-manager/` (`upload-manager.browser.test.ts`: the dialogs, the toasts and the
-  archives need a browser; `uploaded-files.test.ts`). Demo: the page "Upload manager"
-  (`src/demo/upload-manager/upload-manager.md`, see "Pages written in Markdown"; its made-up service `server.ts`; its tables limited
-  to `20rem` by the part `table`, so their rows scroll).
 
 ## The data table (decided)
 
@@ -1902,7 +1881,7 @@ manager, its tests and its demo so far.
     the filter is set in the draft. The drawer shows the labels; a built-in field's own label is hidden, an app's own
     control is named by the drawer's (`labelledBy`). Only the filters scroll.
   - Two columns of filters (the drawer wider) when one column would scroll: measured once when it opens, never
-    switched while open; one column in a drawer narrower than 40rem (a container query).
+    switched while open; one column in a drawer narrower than 40em (a container query).
   - It opens uncovered from the end edge (a `clip-path`, with a fade) and closes the same way played back: closed, it
     stays for 250 ms (`data-closing`, inert, no longer `[data-filter-drawer]`), then is removed. None with reduced
     motion.
@@ -1910,7 +1889,7 @@ manager, its tests and its demo so far.
     only an unchanged one, and that click does nothing else (no row is selected by it).
 - The pager: one row of circles, small and close together: previous, the page numbers (seven slots, with gaps),
   next; the current page filled in the accent. Every slot is as wide as the largest page number needs (set inline),
-  so the pager keeps its width while paging. In a footer narrower than 28rem "18 of 27" in place of the numbers.
+  so the pager keeps its width while paging. In a footer narrower than 28em "18 of 27" in place of the numbers.
   - It shows the rows shown, and marks what loads: a thin ring turns around the clicked page (with the loading bar,
     after its delay), and in the chevron's place of the page size (at once). The rings stand still with reduced motion.
   - The page size in the footer: a subtle select field of the sizes ("25 per page"), always with a value (no clear
@@ -2037,9 +2016,6 @@ manager, its tests and its demo so far.
   this package's nav tree (it shows the items without a folder before the folders, another order than the tabs') or
   a list of the frame's own.
 - The nav tree: inline actions of a row (a menu's entries as icon buttons before the ⋯), when an app needs them.
-- The upload manager: its React component.
-- The upload manager's place: it is an application feature (a domain, a fixed composition), not a UI element, and
-  the archives exist only for it. To be moved out of this package, built on its public entries.
 - The data table: a hook for the selected rows as state
   (today: `controller.onSelectionChange()` in an effect).
 - The data table: selecting text inside one cell only; browser tests (the sticky columns, dragging rows, resizing

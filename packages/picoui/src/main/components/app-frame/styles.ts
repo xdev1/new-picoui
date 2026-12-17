@@ -16,7 +16,7 @@ const GRID = svgUrl(
 );
 
 // The app frame's CSS, in its shadow root. The header's layout follows the header's own width (container queries):
-// narrow (below 56rem) the tabs are one menu, below 40rem Back and Forward go, and below 37.5rem (a phone) the
+// narrow (below 56em) the tabs are one menu, below 40em Back and Forward go, and below 37.5em (a phone) the
 // header is one row: below the app's start page (`data-crumbs`) the crumb before the current one and the current
 // page in place of the icon and the title, no breadcrumb line.
 const APP_FRAME_CSS = /* css */ `
@@ -24,7 +24,7 @@ const APP_FRAME_CSS = /* css */ `
     display: block;
     height: 100%;
     color: var(--param-text-color);
-    font-size: var(--param-font-size);
+    font-size: var(--param-large-font-size);
   }
 
   :host([hidden]) {
@@ -68,8 +68,8 @@ const APP_FRAME_CSS = /* css */ `
   .line {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    height: 3rem;
+    gap: 0.5em;
+    height: 3em;
     border-bottom: 1px solid var(--param-divider-color);
   }
 
@@ -87,8 +87,8 @@ const APP_FRAME_CSS = /* css */ `
 
   .tile ::slotted(*) {
     display: block;
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.5em;
+    height: 1.5em;
   }
 
   .title {
@@ -109,10 +109,15 @@ const APP_FRAME_CSS = /* css */ `
   }
 
   .switcher::part(button) {
-    padding-inline: 0.375rem;
+    padding-inline: 0.375em;
     color: inherit;
     font-size: inherit;
     font-weight: inherit;
+  }
+
+  .tab-label,
+  .end slot {
+    font-size: var(--param-font-size);
   }
 
   /* The modules: tabs, or one menu in a narrow header. */
@@ -121,7 +126,7 @@ const APP_FRAME_CSS = /* css */ `
     flex: 0 1 auto;
     align-self: stretch;
     min-width: 0;
-    margin-inline-start: 0.75rem;
+    margin-inline-start: 0.75em;
   }
 
   .tabs {
@@ -143,10 +148,10 @@ const APP_FRAME_CSS = /* css */ `
     position: relative;
     display: flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: 0.375em;
     height: 100%;
     min-height: 0;
-    padding: 0 0.75rem;
+    padding: 0 0.75em;
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -159,6 +164,10 @@ const APP_FRAME_CSS = /* css */ `
 
   .tab-folder {
     display: flex;
+  }
+
+  .tab-folder::part(chevron) {
+    font-size: var(--param-font-size);
   }
 
   .tab:hover,
@@ -177,8 +186,8 @@ const APP_FRAME_CSS = /* css */ `
 
   .icon {
     flex: none;
-    width: 1.125rem;
-    height: 1.125rem;
+    width: 1.125em;
+    height: 1.125em;
     background: currentColor;
     mask: center / contain no-repeat;
   }
@@ -190,15 +199,15 @@ const APP_FRAME_CSS = /* css */ `
   }
 
   .modules-menu::part(button) {
-    gap: 0.375rem;
-    font-size: inherit;
+    gap: 0.45em;
     font-weight: 600;
   }
 
   .modules-icon {
     display: none;
-    width: 1.25rem;
-    height: 1.25rem;
+    font-size: var(--param-large-font-size);
+    width: 1.25em;
+    height: 1.25em;
     background: currentColor;
     mask: ${GRID} center / contain no-repeat;
   }
@@ -217,7 +226,7 @@ const APP_FRAME_CSS = /* css */ `
     display: flex;
     flex: none;
     align-items: center;
-    gap: 0.25rem;
+    gap: 0.25em;
   }
 
   .steps {
@@ -226,17 +235,18 @@ const APP_FRAME_CSS = /* css */ `
   }
 
   .step::part(button) {
-    width: 2rem;
-    height: 2rem;
+    width: 2em;
+    height: 2em;
     min-height: 0;
     padding: 0;
     color: var(--param-muted-text-color);
+    font-size: var(--param-large-font-size);
   }
 
   .step-icon {
     display: block;
-    width: 1.125rem;
-    height: 1.125rem;
+    width: 1.125em;
+    height: 1.125em;
     background: currentColor;
     mask: ${ARROW_LEFT} center / contain no-repeat;
   }
@@ -256,9 +266,8 @@ const APP_FRAME_CSS = /* css */ `
     align-items: center;
     min-width: 0;
     margin: 0;
-    padding: 0.5rem 0 0;
+    padding: 0.5em 0 0;
     color: var(--param-muted-text-color);
-    font-size: var(--param-small-font-size);
     list-style: none;
   }
 
@@ -271,9 +280,9 @@ const APP_FRAME_CSS = /* css */ `
 
   .crumbs li + li::before {
     flex: none;
-    width: 1rem;
-    height: 1rem;
-    margin-inline: 0.125rem;
+    width: 1em;
+    height: 1em;
+    margin-inline: 0.125em;
     background: currentColor;
     content: '';
     mask: ${CHEVRON_RIGHT} center / contain no-repeat;
@@ -282,12 +291,13 @@ const APP_FRAME_CSS = /* css */ `
 
   .crumb {
     min-width: 0;
-    padding: 0.125rem 0.25rem;
+    padding: 0.15em 0.35em;
     overflow: hidden;
     border: 0;
     border-radius: var(--param-button-border-radius);
     background: none;
     color: inherit;
+    font-size: var(--param-small-font-size);
     white-space: nowrap;
     text-overflow: ellipsis;
   }
@@ -312,7 +322,7 @@ const APP_FRAME_CSS = /* css */ `
     flex: 1;
     flex-direction: column;
     min-height: 0;
-    padding-top: 1rem;
+    padding-top: 1em;
   }
 
   ::slotted(*) {
@@ -326,7 +336,7 @@ const APP_FRAME_CSS = /* css */ `
     flex: none;
   }
 
-  @container app-frame-header (width < 56rem) {
+  @container app-frame-header (width < 56em) {
     .tabs {
       display: none;
     }
@@ -336,19 +346,19 @@ const APP_FRAME_CSS = /* css */ `
     }
   }
 
-  @container app-frame-header (width < 40rem) {
+  @container app-frame-header (width < 40em) {
     .steps {
       display: none;
     }
   }
 
   /* A phone: one row. */
-  @container app-frame-header (width < 37.5rem) {
+  @container app-frame-header (width < 37.5em) {
     .bar {
       display: flex;
       align-items: center;
-      gap: 0.25rem;
-      height: 3rem;
+      gap: 0.25em;
+      height: 3em;
       border-bottom: 1px solid var(--param-divider-color);
     }
 
@@ -371,8 +381,8 @@ const APP_FRAME_CSS = /* css */ `
     }
 
     .modules-menu::part(button) {
-      width: 2.25rem;
-      height: 2.25rem;
+      width: 2.6em;
+      height: 2.6em;
       padding: 0;
     }
 
@@ -395,7 +405,10 @@ const APP_FRAME_CSS = /* css */ `
 
     .crumbs ol {
       padding: 0;
-      font-size: inherit;
+    }
+
+    .crumb {
+      font-size: var(--param-font-size);
     }
 
     .crumbs li:not(:nth-last-child(-n + 2)) {
@@ -409,8 +422,8 @@ const APP_FRAME_CSS = /* css */ `
 
     .crumbs li:nth-last-child(2)::before {
       flex: none;
-      width: 1.125rem;
-      height: 1.125rem;
+      width: 1.125em;
+      height: 1.125em;
       background: currentColor;
       content: '';
       mask: ${CHEVRON_LEFT} center / contain no-repeat;
@@ -423,7 +436,7 @@ const APP_FRAME_CSS = /* css */ `
 
     .crumbs li:last-child {
       flex: 1;
-      margin-inline-start: 0.5rem;
+      margin-inline-start: 0.5em;
     }
   }
 `;

@@ -10,8 +10,20 @@ const BASE_CSS = /* css */ `
     min-height: 0;
     max-height: 100%;
     color: var(--param-text-color);
-    font-size: var(--param-font-size);
+    font-size: var(--param-large-font-size);
     line-height: 1.4;
+  }
+
+  /* The texts, and the app's content. What is around them (cells, rows, bars) has its sizes in the table's em. */
+  & slot,
+  .data-table__cell-text,
+  .data-table__item-range,
+  .data-table__pager-compact,
+  .data-table__pager-gap,
+  .data-table__edit-label,
+  .data-table__empty-text,
+  .data-table__load-error {
+    font-size: var(--param-font-size);
   }
 
   /* A select editor is required only to have no clear button: no mark beside the other editors' labels. */
@@ -48,7 +60,7 @@ const BASE_CSS = /* css */ `
     flex: none;
     align-self: center;
     width: 1px;
-    height: 1.25em;
+    height: 1.1em;
     background-color: var(--param-divider-color);
   }
 
@@ -71,7 +83,7 @@ const BASE_CSS = /* css */ `
   /* An icon-only button of the table: square. */
   .data-table__icon-button::part(button),
   .data-table__action[data-icon-only]::part(button) {
-    padding: 0.43em;
+    padding-inline: 0.5em;
   }
 
   .data-table__action[data-danger][variant='subtle']::part(button) {
@@ -89,8 +101,8 @@ const BASE_CSS = /* css */ `
   .data-table__toolbar {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    padding-block-end: 0.5rem;
+    gap: 0.5em;
+    padding-block-end: 0.5em;
 
     &:empty {
       display: none;
@@ -120,8 +132,8 @@ const BASE_CSS = /* css */ `
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    min-height: 2.25rem;
+    gap: 0.5em;
+    min-height: 2.25em;
     user-select: none;
 
     /* The selection bar fades in, in the bar's place. */
@@ -133,7 +145,7 @@ const BASE_CSS = /* css */ `
   .data-table__bar-group {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.5em;
     min-width: 0;
 
     &[inert] {
@@ -143,8 +155,8 @@ const BASE_CSS = /* css */ `
 
   .data-table__search {
     flex: 1;
-    min-width: 6rem;
-    max-width: 18rem;
+    min-width: 6em;
+    max-width: 18em;
   }
 
   .data-table__search-icon {
@@ -172,6 +184,7 @@ const BASE_CSS = /* css */ `
     background-color: color-mix(in srgb, var(--param-accent-color) 12%, var(--param-background-color));
     color: inherit;
     font: inherit;
+    font-size: var(--param-font-size);
     font-variant-numeric: tabular-nums;
     cursor: pointer;
 
@@ -189,7 +202,7 @@ const BASE_CSS = /* css */ `
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.4em;
 
     &[inert] {
       opacity: 0.5;

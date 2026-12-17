@@ -256,3 +256,74 @@ function submit(event: Event) {
   <p>Submitted: <output>{{ submitted }}</output></p>
 </template>
 ```
+
+## In another language
+
+The message of a `required` one is in the language of the app root. `germanI18n` is the app's `I18nAdapter`, here with
+the messages of `picoui/locales/de.json`.
+
+```html example
+<ui-app-root>
+  <form class="app-form">
+    <ui-radio-group name="size" label="Größe" required></ui-radio-group>
+    <div><ui-button variant="primary">Absenden</ui-button></div>
+  </form>
+</ui-app-root>
+```
+
+```ts example
+import 'picoui/app-root';
+import 'picoui/button';
+import 'picoui/radio-group';
+
+import { germanI18n } from '../i18n.js';
+
+document.querySelector('ui-app-root')!.i18n = germanI18n;
+
+document.querySelector('ui-radio-group')!.options = ['Klein', 'Mittel', 'Groß']
+  .map((size) => ({ value: size.toLowerCase(), label: size }));
+
+document.querySelector('form')!.addEventListener('submit', (event) => event.preventDefault());
+```
+
+```tsx example
+import { AppRoot, Button, RadioGroup } from 'picoui/react';
+
+import { germanI18n } from '../i18n.js';
+
+const sizes = ['Klein', 'Mittel', 'Groß'].map((size) => ({ value: size.toLowerCase(), label: size }));
+
+function Example() {
+  return (
+    <AppRoot i18n={germanI18n}>
+      <form className="app-form" onSubmit={(event) => event.preventDefault()}>
+        <RadioGroup name="size" label="Größe" options={sizes} required />
+        <div>
+          <Button variant="primary">Absenden</Button>
+        </div>
+      </form>
+    </AppRoot>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { AppRoot, Button, RadioGroup } from 'picoui/vue';
+
+import { germanI18n } from '../i18n.js';
+
+const sizes = ['Klein', 'Mittel', 'Groß'].map((size) => ({ value: size.toLowerCase(), label: size }));
+</script>
+
+<template>
+  <AppRoot :i18n="germanI18n">
+    <form class="app-form" @submit.prevent>
+      <RadioGroup name="size" label="Größe" :options="sizes" required />
+      <div class="app-buttons">
+        <Button variant="primary">Absenden</Button>
+      </div>
+    </form>
+  </AppRoot>
+</template>
+```

@@ -247,7 +247,7 @@ class AppFrameElement extends component({
           items: module.children.map((child) => this.#menuItem(child, active)),
         },
         iconOf(module.icon),
-        <span>{module.label}</span>,
+        <span class="tab-label">{module.label}</span>,
       );
     }
 
@@ -259,7 +259,7 @@ class AppFrameElement extends component({
         onclick={() => this.#go(module.href)}
       >
         {iconOf(module.icon)}
-        <span>{module.label}</span>
+        <span class="tab-label">{module.label}</span>
       </button>
     );
   }

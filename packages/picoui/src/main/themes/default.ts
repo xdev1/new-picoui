@@ -1,5 +1,6 @@
 import type { UiTheme } from '../api/theme.js';
 import { constant } from '../components/shared/utils.js';
+import { themeWith } from './theme-with.js';
 
 export { createUiTheme, DEFAULT_THEME };
 
@@ -15,11 +16,13 @@ const DEFAULT_THEME = constant<UiTheme>({
   fieldBackgroundColor: ui('color-field', 'light-dark(#fff, #111)'),
   fieldTextColor: ui('color-field-text', 'light-dark(#111, #f5f5f5)'),
   borderColor: ui('color-border', 'light-dark(#b2b8be, #696a6c)'),
+  fieldBorderBottomColor: ui('color-border', 'light-dark(#b2b8be, #696a6c)'),
   dividerColor: ui('color-divider', 'light-dark(#dee2e6, #424242)'),
   hoverBackgroundColor: ui('color-hover', 'light-dark(#f5f5f5, #1d1d1d)'),
   activeBackgroundColor: ui('color-active', 'light-dark(#e9ecef, #262626)'),
   highlightBackgroundColor: ui('color-subtle', 'light-dark(#f7f7f7, #1a1a1a)'),
   accentColor: ui('color-accent', 'light-dark(#1a1a1a, #f0f0f0)'),
+  fieldFocusIndicator: 'ring',
   focusRingOffset: '-1px',
   accentTextColor: ui('color-on-accent', 'light-dark(#fff, #111)'),
   dangerColor: ui('color-danger', 'light-dark(#c50f1f, #dc626d)'),
@@ -35,10 +38,9 @@ const DEFAULT_THEME = constant<UiTheme>({
 
 /**
  * The default theme (the design language's look: its `--ui-*` tokens, with their values as fallbacks) with the given
- * keys on top (an `undefined` key hides nothing): a new object each call.
+ * keys on top (an `undefined` key hides nothing): a new object each call. A `borderColor` without a
+ * `fieldBorderBottomColor` is the whole frame's.
  */
 function createUiTheme(theme: Partial<UiTheme> = {}): UiTheme {
-  const given = Object.entries(theme).filter(([, value]) => value !== undefined);
-
-  return { ...DEFAULT_THEME, ...Object.fromEntries(given) };
+  return themeWith(DEFAULT_THEME, theme);
 }

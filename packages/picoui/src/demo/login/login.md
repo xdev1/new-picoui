@@ -393,3 +393,100 @@ import { EmailField, Login } from 'picoui/vue';
   </div>
 </template>
 ```
+
+## In another language
+
+The texts beside the app's own ("or", the buttons of the `providers`) and the messages of the fields are in the language
+of the app root. `germanI18n` is the app's `I18nAdapter`, here with the messages of `picoui/locales/de.json`.
+
+```html example
+<ui-app-root>
+  <div class="app-window">
+    <ui-login headline="Back Office" heading="Anmelden" submit-label="Anmelden">
+      <form class="app-form">
+        <ui-text-field name="username" label="Benutzername" required></ui-text-field>
+        <ui-password-field name="password" label="Passwort" required></ui-password-field>
+      </form>
+    </ui-login>
+  </div>
+</ui-app-root>
+```
+
+```ts example
+import 'picoui/app-root';
+import 'picoui/login';
+import 'picoui/password-field';
+import 'picoui/text-field';
+
+import { germanI18n } from '../i18n.js';
+import { signInWith } from './server.js';
+
+document.querySelector('ui-app-root')!.i18n = germanI18n;
+
+const login = document.querySelector('ui-login')!;
+
+login.providers = [{ id: 'sso', label: 'SSO' }];
+login.signInWith = signInWith;
+
+document.querySelector('form')!.addEventListener('submit', (event) => event.preventDefault());
+```
+
+```tsx example
+import { AppRoot, Login, PasswordField, TextField } from 'picoui/react';
+
+import { germanI18n } from '../i18n.js';
+import { signInWith } from './server.js';
+
+const providers = [{ id: 'sso', label: 'SSO' }];
+
+function Example() {
+  return (
+    <AppRoot i18n={germanI18n}>
+      <div className="app-window">
+        <Login
+          headline="Back Office"
+          heading="Anmelden"
+          submitLabel="Anmelden"
+          providers={providers}
+          signInWith={signInWith}
+        >
+          <form className="app-form" onSubmit={(event) => event.preventDefault()}>
+            <TextField name="username" label="Benutzername" required />
+            <PasswordField name="password" label="Passwort" required />
+          </form>
+        </Login>
+      </div>
+    </AppRoot>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { AppRoot, Login, PasswordField, TextField } from 'picoui/vue';
+
+import { germanI18n } from '../i18n.js';
+import { signInWith } from './server.js';
+
+const providers = [{ id: 'sso', label: 'SSO' }];
+</script>
+
+<template>
+  <AppRoot :i18n="germanI18n">
+    <div class="app-window">
+      <Login
+        headline="Back Office"
+        heading="Anmelden"
+        submit-label="Anmelden"
+        :providers="providers"
+        :sign-in-with="signInWith"
+      >
+        <form class="app-form" @submit.prevent>
+          <TextField name="username" label="Benutzername" required />
+          <PasswordField name="password" label="Passwort" required />
+        </form>
+      </Login>
+    </div>
+  </AppRoot>
+</template>
+```

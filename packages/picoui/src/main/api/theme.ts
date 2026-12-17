@@ -1,4 +1,4 @@
-export type { ErrorPlacement, UiTheme };
+export type { ErrorPlacement, FieldFocusIndicator, UiTheme };
 
 /**
  * Where a field's message shows: `inline` below the field, in the form's flow (the fields below move down), or
@@ -7,8 +7,15 @@ export type { ErrorPlacement, UiTheme };
 type ErrorPlacement = 'inline' | 'overlay';
 
 /**
+ * How a field shows its focus: a `ring` around its frame, or a `line` at the bottom of it, which grows from the middle
+ * (at once for a user who wants reduced motion).
+ */
+type FieldFocusIndicator = 'ring' | 'line';
+
+/**
  * The look of the forms' fields: one theme for all of them, CSS values. The default (`createUiTheme()`) reads the
- * design language's `--ui-*` tokens, each with its own value as the fallback.
+ * design language's `--ui-*` tokens, each with its own value as the fallback; `createFluentTheme()` and
+ * `createMantineTheme()` read the custom properties of those libraries.
  */
 type UiTheme = {
   /** The text around the controls: labels, the checkboxes' labels. */
@@ -22,6 +29,8 @@ type UiTheme = {
   fieldTextColor: string;
   /** The frame of the controls and popups. */
   borderColor: string;
+  /** The bottom line of the fields' frame (inputs, selects, the date field); by default the `borderColor`. */
+  fieldBorderBottomColor: string;
   /** Lighter lines (between the date picker's sheets). */
   dividerColor: string;
   /** A hovered button, option or day. */
@@ -32,6 +41,11 @@ type UiTheme = {
   highlightBackgroundColor: string;
   /** Primary buttons, checked boxes, chosen days, focus rings. */
   accentColor: string;
+  /**
+   * How a field with a frame (the text fields, the choice fields, the date field) shows its focus: `ring` (the default)
+   * or `line`. Every other control has a ring.
+   */
+  fieldFocusIndicator: FieldFocusIndicator;
   /** From a control's edge to its focus ring (a ring inside a control, e.g. a row's or a tab's, has none). */
   focusRingOffset: string;
   /** Text and marks on the accent. */

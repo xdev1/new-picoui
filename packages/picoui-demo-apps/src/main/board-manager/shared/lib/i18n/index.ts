@@ -11,7 +11,7 @@ export { i18n, translate, translateKey, useTranslate };
 
 // The app's own translations, with i18next (its own instance, not the global one) and react-i18next: English and
 // German, English is the default and the fallback. The texts are in the bundle (`locales/`), so the first render is
-// translated, nothing is loaded on demand. The language follows `<html lang>` (the page's language switch), observed.
+// translated, nothing is loaded on demand. The language follows `<html lang>` (the page's), observed.
 //
 // - In a component: `const t = useTranslate();` (it renders again when the language changes).
 // - Outside a component (flows, the fake server's errors): `translate('key')`.

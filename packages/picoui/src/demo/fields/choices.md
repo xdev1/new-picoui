@@ -430,3 +430,74 @@ function submit(event: Event) {
   <p>Submitted: <output>{{ submitted }}</output></p>
 </template>
 ```
+
+## In another language
+
+The messages and the texts of the list are in the language of the app root: submit without a choice, or type a city that
+is not there. `germanI18n` is the app's `I18nAdapter`, here with the messages of `picoui/locales/de.json`.
+
+```html example
+<ui-app-root>
+  <form class="app-form">
+    <ui-combo-field name="city" label="Stadt" required></ui-combo-field>
+    <div><ui-button variant="primary">Absenden</ui-button></div>
+  </form>
+</ui-app-root>
+```
+
+```ts example
+import 'picoui/app-root';
+import 'picoui/button';
+import 'picoui/combo-field';
+
+import { germanI18n } from '../i18n.js';
+
+document.querySelector('ui-app-root')!.i18n = germanI18n;
+
+document.querySelector('ui-combo-field')!.options = ['Berlin', 'Hamburg', 'München', 'Köln']
+  .map((city) => ({ value: city, label: city }));
+
+document.querySelector('form')!.addEventListener('submit', (event) => event.preventDefault());
+```
+
+```tsx example
+import { AppRoot, Button, ComboField } from 'picoui/react';
+
+import { germanI18n } from '../i18n.js';
+
+const cities = ['Berlin', 'Hamburg', 'München', 'Köln'].map((city) => ({ value: city, label: city }));
+
+function Example() {
+  return (
+    <AppRoot i18n={germanI18n}>
+      <form className="app-form" onSubmit={(event) => event.preventDefault()}>
+        <ComboField name="city" label="Stadt" options={cities} required />
+        <div>
+          <Button variant="primary">Absenden</Button>
+        </div>
+      </form>
+    </AppRoot>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { AppRoot, Button, ComboField } from 'picoui/vue';
+
+import { germanI18n } from '../i18n.js';
+
+const cities = ['Berlin', 'Hamburg', 'München', 'Köln'].map((city) => ({ value: city, label: city }));
+</script>
+
+<template>
+  <AppRoot :i18n="germanI18n">
+    <form class="app-form" @submit.prevent>
+      <ComboField name="city" label="Stadt" :options="cities" required />
+      <div class="app-buttons">
+        <Button variant="primary">Absenden</Button>
+      </div>
+    </form>
+  </AppRoot>
+</template>
+```

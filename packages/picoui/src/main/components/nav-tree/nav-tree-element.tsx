@@ -125,7 +125,7 @@ class NavTreeElement extends component({
       default: 'normal' as NavTreeDensity,
       check: (value) => DENSITIES.includes(value),
       attr: { reflected: true },
-      description: 'The rows\' height and the gaps; a touch screen has rows of `2.75rem` whatever the density.',
+      description: 'The rows\' height and the gaps; a touch screen has rows of `2.75em` whatever the density.',
     },
   },
   styles: navTreeStyles,

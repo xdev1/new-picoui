@@ -30,10 +30,10 @@ const badgeElementCss = /* css */ `
   .badge {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
-    padding: 0 0.5rem;
+    gap: 0.35em;
+    padding: 0 0.65em;
     font-size: var(--param-small-font-size);
-    line-height: 1.375rem;
+    line-height: 1.85em;
   }
 
   .badge[data-tone='neutral'] {

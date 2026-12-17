@@ -75,7 +75,6 @@ const config = defineConfig({
         'context-menu': 'src/main/ui/context-menu.ts',
         'data-table': 'src/main/ui/data-table.ts',
         'ui-file-upload': 'src/main/ui/file-upload.ts',
-        'upload-manager': 'src/main/ui/upload-manager.ts',
         'form-layout': 'src/main/ui/form-layout.ts',
         'form-section': 'src/main/ui/form-section.ts',
         'status-view': 'src/main/ui/status-view.ts',
