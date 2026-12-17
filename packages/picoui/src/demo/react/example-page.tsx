@@ -4,7 +4,6 @@ import { createRoot } from 'react-dom/client';
 
 import { examplePages } from '../../../.generated/examples/pages.js';
 import { AppRoot } from '../../main/react/index.js';
-import { mountAngularExample } from '../angular/mount-angular-example.js';
 import type { ExampleDocument } from '../example-block.js';
 import type { DemoStack } from '../stack.js';
 import { mountVueExample } from '../vue/mount-vue-example.js';
@@ -16,8 +15,8 @@ export { ExamplePage, hasExamples };
 // element: its text, and each example running, with its source below it, which a button shows. Each `##` part
 // is a view (`data-view`), which the demo's page shows one at a time; the title and the introduction stay above them.
 // Its attributes: `page` (the page's id, the name of its file) and `stack` (`react`: the React examples, a root each
-// inside an `AppRoot` without props; `vue`: the Vue examples, an app each, likewise; `angular`: the guide's, an app each;
-// else the custom elements'). Exported and not registered: the page registers it under a tag of its choice.
+// inside an `AppRoot` without props; `vue`: the Vue examples, an app each, likewise; else the
+// custom elements'). Exported and not registered: the page registers it under a tag of its choice.
 class ExamplePage extends HTMLElement {
   #unmounts: (() => void)[] = [];
 
@@ -54,12 +53,7 @@ class ExamplePage extends HTMLElement {
 
         target.append(example);
         this.#unmounts.push(mountVueExample(preview, block.vue.component, hasOwnRoot(block.vue.code)));
-      } else if (stack === 'angular' && block.angular !== undefined) {
-        const { example, preview } = exampleOf(block.angular.highlighted);
-
-        target.append(example);
-        this.#unmounts.push(mountAngularExample(preview, block.angular.load));
-      } else if (!['react', 'vue', 'angular'].includes(stack ?? '') && block.vanilla !== undefined) {
+      } else if (!['react', 'vue'].includes(stack ?? '') && block.vanilla !== undefined) {
         const { html, script, highlighted } = block.vanilla;
         const { example, preview } = exampleOf(highlighted);
 

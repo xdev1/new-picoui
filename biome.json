@@ -10,7 +10,8 @@
       "**/*.{ts,tsx,js,mjs}",
       "!**/node_modules",
       "!**/dist",
-      "!**/coverage"
+      "!**/coverage",
+      "!**/route-tree.ts"
     ]
   },
   "formatter": {
@@ -30,10 +31,14 @@
               [
                 ":NODE:",
                 ":PACKAGE:",
-                "!@local/**"
+                "!picoui",
+                "!picoui/**"
               ],
               ":BLANK_LINE:",
-              "@local/**",
+              [
+                "picoui",
+                "picoui/**"
+              ],
               ":BLANK_LINE:",
               ":PATH:"
             ]

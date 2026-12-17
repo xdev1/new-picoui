@@ -1,8 +1,8 @@
 # The date picker
 
-The date picker of `@local/picoui`, in a folder of its own beside the date field, its only user here
+The date picker of `picoui`, in a folder of its own beside the date field, its only user here
 (`src/main/components/date-field/date-picker/`; the paths below are inside it unless they name another tree). Its own
-entry (`@local/picoui/date-picker`), theme (`DatePickerTheme`) and texts (namespace `datePicker`), nothing of the
+entry (`picoui/date-picker`), theme (`DatePickerTheme`) and texts (namespace `datePicker`), nothing of the
 provider.
 
 A date picker without any framework and without a custom element (`createDatePicker()`): dates, weeks, months, quarters, years and times, one, several or
@@ -13,25 +13,15 @@ framework) and without a custom element, so it can be embedded in any UI library
 (Declarative Shadow DOM: its virtual DOM renders to a string too). A change that breaks one of them is not an option.
 
 It stays extractable as a package of its own: its folder imports nothing outside itself (not even
-`components/shared/`), and the rest of `@local/picoui` uses only its `index.ts`
+`components/shared/`), and the rest of `picoui` uses only its `index.ts`
 (`src/test/components/date-field/date-picker/boundary.server.test.ts` checks both). Extracting it: the folder, its
 tests, demo, translations and docs page back into a package, and the date field's import of its entry.
 
 ## Conventions
 
-The general rules (`packages/ai`, always copied along with `@local/picoui`). Read them before changing anything
-here; they apply to the date picker:
+picoui's (`CONVENTIONS.md` of the package). On top of them:
 
-@../../../../../../ai/instructions/common/general.md
-@../../../../../../ai/instructions/common/typescript.md
-@../../../../../../ai/instructions/frontend/general.md
-@../../../../../../ai/instructions/frontend/css.md
-@../../../../../../ai/instructions/frontend/i18n.md
-
-This repository's rules for it:
-
-- Tier 1 (for any stack): no UI library, no i18n library (an `I18nAdapter`). A tier-2 package may depend on it, never
-  the other way round.
+- No UI library, no i18n library (an `I18nAdapter`).
 - Its default look follows the design language (`ui.css`, its `ui-*` values; the cells and options `5px`, like
   buttons). The `--ui-*` tokens only in its demo, never in its code.
 
@@ -40,8 +30,8 @@ This repository's rules for it:
 - Always add behavior details we decide (also small ones) to this file, in the same step as the code.
 - `api/`: the API types only. `base.ts` (`DatePicker`, `DatePickerConfig`, `DatePickerProperties`,
   `DatePickerSelectionMode`, `DatePickerCalendarSize`), `texts.ts` (`DatePickerTextKey`, `DatePickerParams`),
-  `i18n.ts` (a verbatim copy of the types in `frontend/i18n.md`), `theme.ts` (`DatePickerTheme`).
-- The user's documentation: `docs/date-picker.mdx` (of the package), its page on the documentation site (see `packages/docs/AGENTS.md`): what
+  `i18n.ts` (a copy of the types in picoui's `src/main/api/i18n.ts`), `theme.ts` (`DatePickerTheme`).
+- The user's documentation: `docs/date-picker.mdx` (of the package), its page on the documentation site: what
   it is, live examples (`docs/date-picker-example.astro`: a picker with its config as props, its value below it), the
   requirements, a quick start, the selection modes, the look, the languages, server-side rendering, and the API
   tables (`<ApiReference package="picoui" entries={['./date-picker']} />`, from TypeDoc's JSON of the entry; the package's `typedoc.json`, the properties
@@ -117,9 +107,8 @@ This repository's rules for it:
   new open one), with the stylesheet adopted (one per `styles`, shared); then again by itself after every change.
   `renderToString()`: the container's content, `<template shadowrootmode="open"><style>…</style>…</template>`, which
   the app puts into its container's tag on the server. `destroy()` ends the renders and the i18n subscription.
-- No theme of a UI library: it belongs to that library's tier-2 package (the Mantine one:
-  `createMantineDatePickerTheme()` of `@local/mantine-kit/themes`, which the kit's `DatePickerField` uses).
-- The look: `theme` (`DatePickerTheme`, CSS values, `<area><state><cssProperty>` like every package's), the default
+- No theme of a UI library: an app on one maps the theme object itself.
+- The look: `theme` (`DatePickerTheme`, CSS values, `<area><state><cssProperty>` like picoui's), the default
   the design language's (`createDatePickerTheme()`; one of its own: `createDatePickerTheme({ cellSelectedBackgroundColor:
   … })`). Script puts its values into the stylesheet's `var(--param-…)` placeholders (`cell-selected-background-color`
   is `cellSelectedBackgroundColor`): the picker defines and reads no custom properties. One stylesheet per theme and

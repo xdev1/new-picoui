@@ -13,7 +13,7 @@ takes it and sets the `active` item.
 ```
 
 ```ts example
-import '@local/picoui/top-bar';
+import 'picoui/top-bar';
 
 import { icons } from '../icons.js';
 
@@ -34,8 +34,8 @@ bar.addEventListener('navigate', (event) => {
 ```tsx example
 import { useState } from 'react';
 
-import type { NavTreeItem } from '@local/picoui/react';
-import { TopBar } from '@local/picoui/react';
+import type { NavTreeItem } from 'picoui/react';
+import { TopBar } from 'picoui/react';
 
 import { icons } from '../icons.js';
 
@@ -56,8 +56,8 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import type { NavTreeItem } from '@local/picoui/vue';
-import { TopBar } from '@local/picoui/vue';
+import type { NavTreeItem } from 'picoui/vue';
+import { TopBar } from 'picoui/vue';
 
 import { icons } from '../icons.js';
 
@@ -85,7 +85,7 @@ their `description`. `groups` and `folders` give them their icons.
 ```
 
 ```ts example
-import '@local/picoui/top-bar';
+import 'picoui/top-bar';
 
 import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
 
@@ -104,7 +104,7 @@ bar.addEventListener('navigate', (event) => {
 ```tsx example
 import { useState } from 'react';
 
-import { TopBar } from '@local/picoui/react';
+import { TopBar } from 'picoui/react';
 
 import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
 
@@ -128,7 +128,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { TopBar } from '@local/picoui/vue';
+import { TopBar } from 'picoui/vue';
 
 import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
 
@@ -163,7 +163,7 @@ The app's name is the `headline`, with a muted `subheadline` beside it. The slot
 ```
 
 ```ts example
-import '@local/picoui/top-bar';
+import 'picoui/top-bar';
 
 const output = document.querySelector('output')!;
 
@@ -176,7 +176,7 @@ document.querySelector('ui-top-bar')!.addEventListener('navigate', (event) => {
 ```tsx example
 import { useState } from 'react';
 
-import { TopBar } from '@local/picoui/react';
+import { TopBar } from 'picoui/react';
 
 function Example() {
   const [clicks, setClicks] = useState(0);
@@ -207,7 +207,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { TopBar } from '@local/picoui/vue';
+import { TopBar } from 'picoui/vue';
 
 const clicks = ref(0);
 </script>
@@ -238,8 +238,8 @@ the initials, or with a picture (`avatar`); the `userMenu` opens from it. The sl
 ```
 
 ```ts example
-import '@local/picoui/button';
-import '@local/picoui/top-bar';
+import 'picoui/button';
+import 'picoui/top-bar';
 
 import { icons } from '../icons.js';
 
@@ -271,8 +271,8 @@ bar.userMenu = [
 ```tsx example
 import { useState } from 'react';
 
-import type { MenuEntry, TopBarAction } from '@local/picoui/react';
-import { Button, TopBar } from '@local/picoui/react';
+import type { MenuEntry, TopBarAction } from 'picoui/react';
+import { Button, TopBar } from 'picoui/react';
 
 import { icons } from '../icons.js';
 
@@ -323,8 +323,8 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import type { MenuEntry, TopBarAction } from '@local/picoui/vue';
-import { Button, TopBar } from '@local/picoui/vue';
+import type { MenuEntry, TopBarAction } from 'picoui/vue';
+import { Button, TopBar } from 'picoui/vue';
 
 import { icons } from '../icons.js';
 
@@ -378,7 +378,7 @@ The entries that do not fit go into the menu "More".
 ```
 
 ```ts example
-import '@local/picoui/top-bar';
+import 'picoui/top-bar';
 
 import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
 
@@ -397,7 +397,7 @@ bar.addEventListener('navigate', (event) => {
 ```tsx example
 import { useState } from 'react';
 
-import { TopBar } from '@local/picoui/react';
+import { TopBar } from 'picoui/react';
 
 import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
 
@@ -423,7 +423,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { TopBar } from '@local/picoui/vue';
+import { TopBar } from 'picoui/vue';
 
 import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
 

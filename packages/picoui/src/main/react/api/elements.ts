@@ -118,7 +118,7 @@ type AppRootProps = {
    */
   i18n?: I18nAdapter;
   /**
-   * The look of the fields and buttons inside (`createUiTheme()` of `@local/picoui/themes`); the outer provider's
+   * The look of the fields and buttons inside (`createUiTheme()` of `picoui/themes`); the outer provider's
    * when left out, else the design language's. Compared by its values: a new object with the same values is no change.
    */
   theme?: UiTheme;

@@ -16,7 +16,7 @@ changed.
 ```
 
 ```tsx example
-import { Checkbox } from '@local/picoui/react';
+import { Checkbox } from 'picoui/react';
 
 <form className="app-form">
   <Checkbox name="first" label="Newsletter" description="Once a month, no more" defaultChecked />
@@ -29,7 +29,7 @@ import { Checkbox } from '@local/picoui/react';
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Checkbox } from '@local/picoui/vue';
+import { Checkbox } from 'picoui/vue';
 
 const newsletter = ref(true);
 </script>
@@ -54,7 +54,7 @@ Vue it is the `v-model`.
 ```
 
 ```ts example
-import '@local/picoui/checkbox';
+import 'picoui/checkbox';
 
 const field = document.querySelector('ui-checkbox')!;
 const output = document.querySelector('output')!;
@@ -67,7 +67,7 @@ field.addEventListener('change', () => {
 ```tsx example
 import { useState } from 'react';
 
-import { Checkbox } from '@local/picoui/react';
+import { Checkbox } from 'picoui/react';
 
 function Example() {
   const [checked, setChecked] = useState(false);
@@ -87,7 +87,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Checkbox } from '@local/picoui/vue';
+import { Checkbox } from 'picoui/vue';
 
 const checked = ref(false);
 </script>
@@ -115,8 +115,8 @@ the app gives another one), and nothing while it is off.
 ```
 
 ```ts example
-import '@local/picoui/button';
-import '@local/picoui/checkbox';
+import 'picoui/button';
+import 'picoui/checkbox';
 
 const form = document.querySelector('form')!;
 const output = document.querySelector('output')!;
@@ -131,7 +131,7 @@ form.addEventListener('submit', (event) => {
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 
-import { Button, Checkbox } from '@local/picoui/react';
+import { Button, Checkbox } from 'picoui/react';
 
 function Example() {
   const [submitted, setSubmitted] = useState('nothing yet');
@@ -161,7 +161,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Button, Checkbox } from '@local/picoui/vue';
+import { Button, Checkbox } from 'picoui/vue';
 
 const submitted = ref('nothing yet');
 
@@ -194,8 +194,8 @@ A checkbox for a whole list is `indeterminate` while only some of it is checked:
 ```
 
 ```ts example
-import type { CheckboxElement } from '@local/picoui';
-import '@local/picoui/checkbox';
+import type { CheckboxElement } from 'picoui';
+import 'picoui/checkbox';
 
 const all = document.querySelector<CheckboxElement>('[data-all]')!;
 const days = [...document.querySelectorAll<CheckboxElement>('[data-day]')];

@@ -15,7 +15,7 @@ The `items` are links: an `id`, a `label` and an `href`, and for most an `icon` 
 ```
 
 ```ts example
-import '@local/picoui/nav-tree';
+import 'picoui/nav-tree';
 
 import { icons } from '../icons.js';
 
@@ -36,8 +36,8 @@ tree.addEventListener('navigate', (event) => {
 ```tsx example
 import { useState } from 'react';
 
-import type { NavTreeItem } from '@local/picoui/react';
-import { NavTree } from '@local/picoui/react';
+import type { NavTreeItem } from 'picoui/react';
+import { NavTree } from 'picoui/react';
 
 import { icons } from '../icons.js';
 
@@ -62,8 +62,8 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import type { NavTreeItem } from '@local/picoui/vue';
-import { NavTree } from '@local/picoui/vue';
+import type { NavTreeItem } from 'picoui/vue';
+import { NavTree } from 'picoui/vue';
 
 import { icons } from '../icons.js';
 
@@ -95,7 +95,7 @@ their first item. `folders` gives a folder its icon.
 ```
 
 ```ts example
-import '@local/picoui/nav-tree';
+import 'picoui/nav-tree';
 
 import { icons } from '../icons.js';
 
@@ -121,8 +121,8 @@ tree.addEventListener('navigate', (event) => {
 ```tsx example
 import { useState } from 'react';
 
-import type { NavTreeFolder, NavTreeItem } from '@local/picoui/react';
-import { NavTree } from '@local/picoui/react';
+import type { NavTreeFolder, NavTreeItem } from 'picoui/react';
+import { NavTree } from 'picoui/react';
 
 import { icons } from '../icons.js';
 
@@ -152,8 +152,8 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import type { NavTreeFolder, NavTreeItem } from '@local/picoui/vue';
-import { NavTree } from '@local/picoui/vue';
+import type { NavTreeFolder, NavTreeItem } from 'picoui/vue';
+import { NavTree } from 'picoui/vue';
 
 import { icons } from '../icons.js';
 
@@ -195,7 +195,7 @@ select (`group-display="select"`).
 ```
 
 ```ts example
-import '@local/picoui/nav-tree';
+import 'picoui/nav-tree';
 
 import { navItems } from './data.js';
 
@@ -212,7 +212,7 @@ for (const tree of document.querySelectorAll('ui-nav-tree')) {
 ```tsx example
 import { useState } from 'react';
 
-import { NavTree } from '@local/picoui/react';
+import { NavTree } from 'picoui/react';
 
 import { navItems } from './data.js';
 
@@ -236,7 +236,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { NavTree } from '@local/picoui/vue';
+import { NavTree } from 'picoui/vue';
 
 import { navItems } from './data.js';
 
@@ -267,7 +267,7 @@ items in `marked` have a dot after their label, e.g. what is open.
 ```
 
 ```ts example
-import '@local/picoui/nav-tree';
+import 'picoui/nav-tree';
 
 const tree = document.querySelector('ui-nav-tree')!;
 
@@ -290,8 +290,8 @@ tree.addEventListener('navigate', (event) => {
 ```tsx example
 import { useState } from 'react';
 
-import type { NavTreeItem } from '@local/picoui/react';
-import { NavTree } from '@local/picoui/react';
+import type { NavTreeItem } from 'picoui/react';
+import { NavTree } from 'picoui/react';
 
 const items: NavTreeItem[] = [
   { id: 'home', label: 'Home', href: '/' },
@@ -318,8 +318,8 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import type { NavTreeItem } from '@local/picoui/vue';
-import { NavTree } from '@local/picoui/vue';
+import type { NavTreeItem } from 'picoui/vue';
+import { NavTree } from 'picoui/vue';
 
 const active = ref('home');
 
@@ -351,7 +351,7 @@ An item or a folder can have a `menu`: a ⋯ at the end of its row, also opened 
 ```
 
 ```ts example
-import '@local/picoui/nav-tree';
+import 'picoui/nav-tree';
 
 const tree = document.querySelector('ui-nav-tree')!;
 const output = document.querySelector('output')!;
@@ -385,8 +385,8 @@ tree.addEventListener('navigate', (event) => {
 ```tsx example
 import { useState } from 'react';
 
-import type { NavTreeItem } from '@local/picoui/react';
-import { NavTree } from '@local/picoui/react';
+import type { NavTreeItem } from 'picoui/react';
+import { NavTree } from 'picoui/react';
 
 function Example() {
   const [active, setActive] = useState('home');
@@ -419,8 +419,8 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import type { NavTreeItem } from '@local/picoui/vue';
-import { NavTree } from '@local/picoui/vue';
+import type { NavTreeItem } from 'picoui/vue';
+import { NavTree } from 'picoui/vue';
 
 const active = ref('home');
 const chosen = ref('nothing yet');
@@ -459,7 +459,7 @@ scrolls between them.
 ```
 
 ```ts example
-import '@local/picoui/nav-tree';
+import 'picoui/nav-tree';
 
 import { icons } from '../icons.js';
 import { navItems } from './data.js';
@@ -478,7 +478,7 @@ tree.addEventListener('navigate', (event) => {
 ```tsx example
 import { useState } from 'react';
 
-import { NavTree } from '@local/picoui/react';
+import { NavTree } from 'picoui/react';
 
 import { icons } from '../icons.js';
 import { navItems } from './data.js';
@@ -506,7 +506,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { NavTree } from '@local/picoui/vue';
+import { NavTree } from 'picoui/vue';
 
 import { icons } from '../icons.js';
 import { navItems } from './data.js';
@@ -543,7 +543,7 @@ The `density` is the height of the rows: `compact`, `normal` (the default) or `c
 ```
 
 ```ts example
-import '@local/picoui/nav-tree';
+import 'picoui/nav-tree';
 
 for (const tree of document.querySelectorAll('ui-nav-tree')) {
   tree.items = [
@@ -562,8 +562,8 @@ for (const tree of document.querySelectorAll('ui-nav-tree')) {
 ```tsx example
 import { useState } from 'react';
 
-import type { NavTreeDensity, NavTreeItem } from '@local/picoui/react';
-import { NavTree } from '@local/picoui/react';
+import type { NavTreeDensity, NavTreeItem } from 'picoui/react';
+import { NavTree } from 'picoui/react';
 
 const densities: NavTreeDensity[] = ['compact', 'normal', 'comfortable'];
 
@@ -592,8 +592,8 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import type { NavTreeDensity, NavTreeItem } from '@local/picoui/vue';
-import { NavTree } from '@local/picoui/vue';
+import type { NavTreeDensity, NavTreeItem } from 'picoui/vue';
+import { NavTree } from 'picoui/vue';
 
 const active = ref('home');
 const densities: NavTreeDensity[] = ['compact', 'normal', 'comfortable'];

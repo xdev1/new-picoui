@@ -1,4 +1,3 @@
-import type { Type } from '@angular/core';
 import type { ComponentType } from 'react';
 import type { Component } from 'vue';
 
@@ -48,12 +47,6 @@ type ExampleBlock =
       readonly code: string;
       readonly highlighted: HighlightedSources;
       readonly component: Component;
-    };
-    /** Only in the Angular guide, whose examples have no other stack. */
-    readonly angular?: {
-      readonly code: string;
-      readonly highlighted: HighlightedSources;
-      readonly load: () => Promise<Type<unknown>>;
     };
   };
 

@@ -20,8 +20,6 @@ export { createDemoPage };
 //   - Read from the side's content, again whenever it changes (a React side renders later).
 // - The hash's segments after the page's: `api` for that side, then the part; the first of each is left out
 //   (`#inputs`, `#inputs/textarea`, `#inputs/api`). The stack is the URL's query's.
-// - A page without `components` is the same for every stack (the Angular guide); one without a reference has only the
-//   side "Examples".
 // - A change of the stack shows the same side of the other stack, at the same part; at its first one when it has no
 //   such part (the chosen one is kept: the change back shows it again).
 
@@ -69,12 +67,12 @@ type DemoPageConfig = {
   title: string;
   /** The page's icon before the title: a CSS image; without one, none. */
   icon?: string;
-  /** The custom elements' examples, as markup; without `components`, the examples of every stack. */
+  /** The custom elements' examples, as markup. */
   vanilla: string;
   /** The examples of the React and of the Vue components, as markup. */
-  components?: Readonly<Record<'react' | 'vue', string>>;
-  /** The reference, as markup; left out, the page has none. */
-  api?: string;
+  components: Readonly<Record<'react' | 'vue', string>>;
+  /** The reference, as markup. */
+  api: string;
 };
 
 type DemoPage = {
@@ -101,9 +99,9 @@ function createDemoPage(config: DemoPageConfig): DemoPage {
     </nav>
     <div class="ui-demo__content">
       <div class="ui-demo__side ui-stack" data-side="vanilla">${config.vanilla}</div>
-      <div class="ui-demo__side ui-stack" data-side="react" hidden>${config.components?.react ?? ''}</div>
-      <div class="ui-demo__side ui-stack" data-side="vue" hidden>${config.components?.vue ?? ''}</div>
-      <div class="ui-demo__side ui-stack" data-side="api" hidden>${config.api ?? ''}</div>
+      <div class="ui-demo__side ui-stack" data-side="react" hidden>${config.components.react}</div>
+      <div class="ui-demo__side ui-stack" data-side="vue" hidden>${config.components.vue}</div>
+      <div class="ui-demo__side ui-stack" data-side="api" hidden>${config.api}</div>
     </div>
   `;
 
@@ -114,11 +112,7 @@ function createDemoPage(config: DemoPageConfig): DemoPage {
   }
 
   const content = element.querySelector<HTMLElement>('.ui-demo__content')!;
-  const sides = SIDES.filter((side) => side !== 'api' || config.api !== undefined);
-
-  const contentOf = (side: DemoSide): DemoContent =>
-    side === 'api' ? 'api' : config.components === undefined ? 'vanilla' : currentStack();
-
+  const contentOf = (side: DemoSide): DemoContent => side === 'api' ? 'api' : currentStack();
   const elementOf = (content: DemoContent) => element.querySelector<HTMLElement>(`[data-side="${content}"]`)!;
   const sideOf = (side: DemoSide) => elementOf(contentOf(side));
   const iconOf = (side: DemoSide) => CONTENT_ICONS[contentOf(side)];
@@ -216,14 +210,14 @@ function createDemoPage(config: DemoPageConfig): DemoPage {
 
   // The navigation again when the sides' parts changed.
   const refresh = (): void => {
-    const folders = sides.some((side) => partsOf(side).length > 0);
-    const items = sides.flatMap((side) => itemsOf(side, folders));
+    const folders = SIDES.some((side) => partsOf(side).length > 0);
+    const items = SIDES.flatMap((side) => itemsOf(side, folders));
     // The stack too: its folders' icons.
     const key = JSON.stringify([currentStack(), items]);
 
     if (key !== itemsKey) {
       itemsKey = key;
-      tree.folders = sides.map((side) => ({ name: SIDE_LABELS[side], icon: iconOf(side) }));
+      tree.folders = SIDES.map((side) => ({ name: SIDE_LABELS[side], icon: iconOf(side) }));
       tree.items = items;
       show(pending);
     }
@@ -270,7 +264,7 @@ function createDemoPage(config: DemoPageConfig): DemoPage {
     element,
     side: elementOf,
     choose: (segments) => {
-      const side = config.api === undefined ? 'examples' : sideOfSegment(segments[0]);
+      const side = sideOfSegment(segments[0]);
 
       choose(side, segments[side === 'api' ? 1 : 0] ?? '', true);
     },

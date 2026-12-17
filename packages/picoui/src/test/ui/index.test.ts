@@ -39,7 +39,7 @@ const TAGS = [
   'ui-app-root',
 ];
 
-describe('@local/picoui/all', () => {
+describe('picoui/all', () => {
   it('registers every element under its ui-* tag, and skips a tag that is taken', async () => {
     class OwnButton extends HTMLElement {}
 

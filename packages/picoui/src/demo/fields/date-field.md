@@ -13,7 +13,7 @@ The user types the date as the language writes it, or picks it in the calendar.
 ```
 
 ```ts example
-import '@local/picoui/date-field';
+import 'picoui/date-field';
 
 const field = document.querySelector('ui-date-field')!;
 const output = document.querySelector('output')!;
@@ -26,7 +26,7 @@ field.addEventListener('change', () => {
 ```tsx example
 import { useState } from 'react';
 
-import { DateField } from '@local/picoui/react';
+import { DateField } from 'picoui/react';
 
 function Example() {
   const [start, setStart] = useState('');
@@ -52,7 +52,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { DateField } from '@local/picoui/vue';
+import { DateField } from 'picoui/vue';
 
 const start = ref('');
 </script>
@@ -77,7 +77,7 @@ With `selection-mode="dateTime"` the day has a time, with `time` there is only t
 ```tsx example
 import { useState } from 'react';
 
-import { DateField } from '@local/picoui/react';
+import { DateField } from 'picoui/react';
 
 function Example() {
   const [meeting, setMeeting] = useState('2026-12-04T14:30');
@@ -96,7 +96,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { DateField } from '@local/picoui/vue';
+import { DateField } from 'picoui/vue';
 
 const meeting = ref('2026-12-04T14:30');
 const alarm = ref('06:45');
@@ -126,7 +126,7 @@ by side.
 ```tsx example
 import { useState } from 'react';
 
-import { DateField } from '@local/picoui/react';
+import { DateField } from 'picoui/react';
 
 function Example() {
   const [hours, setHours] = useState('08:00,17:00');
@@ -145,7 +145,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { DateField } from '@local/picoui/vue';
+import { DateField } from 'picoui/vue';
 
 const hours = ref('08:00,17:00');
 </script>
@@ -173,7 +173,7 @@ Each of them is a selection mode too, also as a range (`monthRange`) or several 
 ```
 
 ```tsx example
-import { DateField } from '@local/picoui/react';
+import { DateField } from 'picoui/react';
 
 <form className="app-form">
   <DateField name="week" label="Week" selectionMode="week" />
@@ -185,7 +185,7 @@ import { DateField } from '@local/picoui/react';
 
 ```vue example
 <script setup lang="ts">
-import { DateField } from '@local/picoui/vue';
+import { DateField } from 'picoui/vue';
 </script>
 
 <template>
@@ -218,8 +218,8 @@ asks for a date when the form is submitted.
 ```
 
 ```ts example
-import '@local/picoui/button';
-import '@local/picoui/date-field';
+import 'picoui/button';
+import 'picoui/date-field';
 
 const form = document.querySelector('form')!;
 const output = document.querySelector('output')!;
@@ -234,7 +234,7 @@ form.addEventListener('submit', (event) => {
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 
-import { Button, DateField } from '@local/picoui/react';
+import { Button, DateField } from 'picoui/react';
 
 function Example() {
   const [submitted, setSubmitted] = useState('nothing yet');
@@ -264,7 +264,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Button, DateField } from '@local/picoui/vue';
+import { Button, DateField } from 'picoui/vue';
 
 const submitted = ref('nothing yet');
 

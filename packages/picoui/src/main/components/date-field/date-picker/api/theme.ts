@@ -3,8 +3,7 @@ export type { DatePickerTheme };
 /**
  * The look of the picker: CSS values, put into its stylesheet. `header…`: the header's title and arrows
  * (`Accentuated`: with `accentuateHeader`); `cell…`: the items of a sheet; `button…`: the radius of the cells, the
- * header's buttons and the time's boxes and options. Ready ones: `createDatePickerTheme()`,
- * a UI library's from its kit (`createMantineDatePickerTheme()` of `@local/mantine-kit/themes`).
+ * header's buttons and the time's boxes and options. A ready one: `createDatePickerTheme()`.
  */
 type DatePickerTheme = {
   backgroundColor: string;

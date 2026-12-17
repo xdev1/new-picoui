@@ -24,7 +24,7 @@ type FileUploadComponentConfig = {
 
 /**
  * A field's binding to a field of the app's form (its form engine's): `<FileUpload bind={…} />`. The same type as
- * `FieldBinding` of `@local/picoui` (a copy: TypeScript compares it by its shape, so one engine's bindings fit both).
+ * `FieldBinding` of `picoui` (a copy: TypeScript compares it by its shape, so one engine's bindings fit both).
  * The upload uses its name, label, `required`, error, the blur, and reports the results of the uploaded files by
  * `onChange`; its `value` is not read (the files cannot be made from it), and the limits do not apply.
  */

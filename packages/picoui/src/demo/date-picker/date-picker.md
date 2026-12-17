@@ -14,7 +14,7 @@ as text.
 ```
 
 ```ts example
-import { createDatePicker } from '@local/picoui/date-picker';
+import { createDatePicker } from 'picoui/date-picker';
 
 const output = document.querySelector('output')!;
 
@@ -39,9 +39,9 @@ range. The value is always a text.
 ```
 
 ```ts example
-import type { DatePickerSelectionMode } from '@local/picoui';
-import { createDatePicker } from '@local/picoui/date-picker';
-import '@local/picoui/select-field';
+import type { DatePickerSelectionMode } from 'picoui';
+import { createDatePicker } from 'picoui/date-picker';
+import 'picoui/select-field';
 
 import { selectionModes } from './data.js';
 
@@ -75,7 +75,7 @@ With `maxSheetCount`, up to three months are side by side, as many as fit: for a
 ```
 
 ```ts example
-import { createDatePicker } from '@local/picoui/date-picker';
+import { createDatePicker } from 'picoui/date-picker';
 
 const output = document.querySelector('output')!;
 
@@ -100,7 +100,7 @@ working day in the next 60 days.
 ```
 
 ```ts example
-import { createDatePicker } from '@local/picoui/date-picker';
+import { createDatePicker } from 'picoui/date-picker';
 
 const today = Temporal.Now.plainDateISO();
 
@@ -131,8 +131,8 @@ What the sheets show is a property each, changed at any time by `update()`.
 ```
 
 ```ts example
-import { createDatePicker } from '@local/picoui/date-picker';
-import '@local/picoui/switch';
+import { createDatePicker } from 'picoui/date-picker';
+import 'picoui/switch';
 
 const picker = createDatePicker();
 const switches = [...document.querySelectorAll('ui-switch')];
@@ -164,7 +164,7 @@ date follow the locale. Without one, it is English.
 ```
 
 ```ts example
-import { createDatePicker } from '@local/picoui/date-picker';
+import { createDatePicker } from 'picoui/date-picker';
 
 const picker = createDatePicker({
   i18n: {
@@ -185,7 +185,7 @@ picker.render(document.querySelector<HTMLElement>('.app-calendar')!);
 ```
 
 ```ts example
-import { createDatePicker, createDatePickerTheme } from '@local/picoui/date-picker';
+import { createDatePicker, createDatePickerTheme } from 'picoui/date-picker';
 
 const picker = createDatePicker({
   accentuateHeader: true,

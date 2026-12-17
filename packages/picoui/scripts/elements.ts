@@ -1,10 +1,10 @@
 // The reference of the elements built on the component library (`src/main/components/shared/component.ts`), written
 // from what their classes declare (`declarationOf`): their Custom Elements Manifest and a Markdown page with a table
 // per element (`npm run elements`), into `.generated/elements/`; and the reference of the React components
-// (`react.json`) and of the Vue components (`vue.json`), read from the entries `@local/picoui/react` and `/vue`
+// (`react.json`) and of the Vue components (`vue.json`), read from the entries `picoui/react` and `/vue`
 // (`reactComponents`, `vueComponents`).
 //
-// The classes are those the entry `@local/picoui/all` registers: it is loaded in a DOM of jsdom, and every tag it
+// The classes are those the entry `picoui/all` registers: it is loaded in a DOM of jsdom, and every tag it
 // defines is noted. A prop's and an event's type is its TypeScript type, read with the
 // compiler's API (`elementTypes`).
 import { mkdirSync, writeFileSync } from 'node:fs';

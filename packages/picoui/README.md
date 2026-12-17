@@ -1,0 +1,108 @@
+# pico:ui
+
+UI elements for any stack: custom elements, with React and Vue components on top of them. Form fields, buttons, tabs,
+menus, dialogs, toasts, a data table, a tree view, a file upload and the frame of an app, all with one theme and one
+set of texts.
+
+An early version: the API may still change with every release.
+
+```sh
+npm install picoui
+```
+
+For the latest Chrome, Edge, Firefox and Safari. An ES module, without runtime dependencies; React (19 or later) and Vue
+(3.5 or later) are needed only for their components.
+
+## Custom elements
+
+An import registers an element, `picoui/all` registers all of them.
+
+```html
+<ui-text-field name="city" label="City" description="Where the invoices go"></ui-text-field>
+```
+
+```ts
+import 'picoui/text-field';
+
+const field = document.querySelector('ui-text-field')!;
+
+field.addEventListener('input', () => console.log(field.value));
+```
+
+The fields belong to the `<form>` around them, like the browser's own.
+
+## React
+
+```tsx
+import { Button, TextField, useDialogs } from 'picoui/react';
+
+function Example() {
+  const dialogs = useDialogs();
+
+  return (
+    <>
+      <TextField name="city" label="City" onChange={(value) => console.log(value)} />
+      <Button onClick={() => dialogs.info({ content: 'The report is ready.' })}>Report</Button>
+    </>
+  );
+}
+```
+
+## Vue
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { TextField } from 'picoui/vue';
+
+const city = ref('Berlin');
+</script>
+
+<template>
+  <TextField v-model="city" name="city" label="City" />
+</template>
+```
+
+## Theme and texts
+
+`AppRoot` (`<ui-app-root>`) gives everything inside it the theme and the language. Without it: the default theme, English
+texts.
+
+```tsx
+import { AppRoot, TextField } from 'picoui/react';
+import { createUiTheme } from 'picoui/themes';
+
+const theme = createUiTheme({ borderRadius: '8px', buttonBorderRadius: '999px' });
+
+function App() {
+  return (
+    <AppRoot theme={theme}>
+      <TextField label="City" />
+    </AppRoot>
+  );
+}
+```
+
+For other languages, `AppRoot` takes an adapter of the app's i18n library (`i18n`). English and German texts come with the
+package, as MessageFormat 2 messages: `picoui/locales/en.json`, `picoui/locales/de.json`.
+
+## A copy of your own
+
+Instead of installing the package, an app can have its folder as a workspace (`packages/picoui`) and change it as it
+likes. The imports stay the same.
+
+```json
+{
+  "workspaces": ["packages/*"],
+  "dependencies": { "picoui": "*" }
+}
+```
+
+- `npm run dev -w picoui`: the demo with every element, which shows each change at once.
+- `npm run build -w picoui`: the built package, which the app's imports lead to. Or the app sets the condition `source`
+  (Vite's `resolve.conditions`, TypeScript's `customConditions`) and needs no build.
+
+## License
+
+MIT

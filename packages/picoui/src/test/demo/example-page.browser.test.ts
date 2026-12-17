@@ -90,108 +90,6 @@ describe('ExamplePage', () => {
     input.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }));
   };
 
-  describe('the Angular guide', () => {
-    // Angular is loaded with the page.
-    const started = (page: HTMLElement) =>
-      vi.waitFor(
-        () =>
-          expect(previewsOf(page).every((preview) => preview.querySelector('[ng-version] > *') !== null)).toBe(true),
-        { timeout: 10_000 },
-      );
-
-    const viewOf = async (id: string): Promise<HTMLElement> => {
-      const page = mount('angular', 'angular');
-
-      await started(page);
-
-      return page.querySelector<HTMLElement>(`[data-view="${id}"] .example-page__preview`)!;
-    };
-
-    it('runs each example with its source, every tag registered, and ends it', async () => {
-      const error = vi.spyOn(console, 'error');
-      const page = mount('angular', 'angular');
-      const examples = examplePages['angular']!.filter((block) => block.kind === 'example');
-
-      expect(sourcesOf(page)).toEqual(examples.map((example) => example.angular!.code));
-      await started(page);
-      expect(page.querySelector('.example-page__preview :not(:defined)')).toBeNull();
-      expect(error).not.toHaveBeenCalled();
-      page.remove();
-      expect(previewsOf(page).every((preview) => preview.childElementCount === 0)).toBe(true);
-    });
-
-    it('binds properties and events, an empty number field as `null`', async () => {
-      const preview = await viewOf('properties-and-events');
-      const amount = preview.querySelector('ui-number-field')!;
-
-      expect(amount.value).toBe(5);
-      type(preview.querySelector('ui-text-field')!, 'Grace');
-      type(amount, '12');
-      preview.querySelector('ui-checkbox')!.shadowRoot!.querySelector('input')!.click();
-      await vi.waitFor(() => expect(outputOf(preview)).toBe('Grace, 12, false'));
-
-      preview.querySelector('ui-button')!.click();
-      await vi.waitFor(() => expect(outputOf(preview)).toBe('Grace, none, false'));
-      expect(amount.value).toBeNull();
-    });
-
-    it('gives a tree view its nodes, and follows its choice', async () => {
-      const preview = await viewOf('objects');
-      const tree = preview.querySelector('ui-tree-view')!;
-
-      preview.querySelector('ui-button')!.click();
-      await vi.waitFor(() => expect(tree.nodes.map((node) => node.label)).toEqual(['Documents', 'Folder 1']));
-
-      const row = [...tree.shadowRoot!.querySelectorAll('[role="treeitem"]')].at(-1)!.firstElementChild as HTMLElement;
-
-      row.click();
-      await vi.waitFor(() => expect(outputOf(preview)).toBe('folder-1'));
-    });
-
-    it('renders into a dialog, again for the next one', async () => {
-      const preview = await viewOf('dialogs');
-
-      for (const name of ['Ada', 'Grace']) {
-        preview.querySelector('ui-button')!.click();
-        await openDialog();
-
-        const field = dialogHost()!.querySelector('ui-text-field')!;
-
-        await vi.waitFor(() => expect(field.value).toBe(''));
-        type(field, name);
-        await vi.waitFor(() => expect(field.nextElementSibling!.textContent).toContain(`Dear ${name}`));
-        await click('Invite');
-        await vi.waitFor(() => expect(outputOf(preview)).toBe(name));
-        await closed();
-      }
-    });
-
-    it('connects the fields to a form by the directive', async () => {
-      const preview = await viewOf('forms');
-      const form = preview.querySelector('form')!;
-      const name = preview.querySelector('ui-text-field')!;
-      const guests = preview.querySelector('ui-number-field')!;
-      const vegetarian = preview.querySelector('ui-checkbox')!;
-
-      // The required name is missing: the browser holds the form back.
-      form.requestSubmit();
-      await new Promise((resolve) => setTimeout(resolve, 50));
-      expect(outputOf(preview)).toBe('–');
-
-      type(name, 'Ada');
-      type(guests, '3');
-      vegetarian.shadowRoot!.querySelector('input')!.click();
-      form.requestSubmit();
-
-      await vi.waitFor(() =>
-        expect(outputOf(preview)).toBe(JSON.stringify({ name: 'Ada', guests: 3, vegetarian: true }))
-      );
-
-      [...preview.querySelectorAll('ui-button')].at(-1)!.click();
-      await vi.waitFor(() => expect([name.value, guests.value, vegetarian.checked]).toEqual(['', null, false]));
-    });
-  });
-
   describe('with Vue', () => {
     const viewOf = (page: string, id: string) =>
       mount(page, 'vue').querySelector(`[data-view="${id}"]`)!.querySelector<HTMLElement>('.example-page__preview')!;
@@ -311,27 +209,6 @@ describe('ExamplePage', () => {
       cockpit!.dispatchEvent(new CustomEvent('close', { detail: { id: 'roles' } }));
       await vi.waitFor(() => expect([cockpit!.active, cockpit!.open]).toEqual(['time', ['home', 'time']]));
     });
-  });
-
-  it('is a guide\'s page without an API, the same for every stack', () => {
-    const page = createDemoPage({
-      id: 'angular',
-      title: 'Angular',
-      vanilla: '<test-example-page page="angular" stack="angular"></test-example-page>',
-    });
-
-    document.body.replaceChildren(page.element);
-    onTestFinished(page.destroy);
-    onTestFinished(() => chooseStack('vanilla'));
-    page.choose(['objects']);
-    chooseStack('vue');
-
-    expect(page.hash()).toBe('#angular/objects');
-    expect(page.element.querySelector('[data-view="objects"]')!.checkVisibility()).toBe(true);
-
-    const tree = page.element.querySelector('ui-nav-tree')!;
-
-    expect(tree.items.every((item) => item.folder === 'Examples')).toBe(true);
   });
 
   it('shows the same page header in every stack', async () => {

@@ -83,7 +83,7 @@ class AppRootElement extends HTMLElement {
   }
 
   /**
-   * The look of the fields inside (`createUiTheme()` of `@local/picoui/themes`); `null` (the default): the outer
+   * The look of the fields inside (`createUiTheme()` of `picoui/themes`); `null` (the default): the outer
    * provider's, else the default. Compared by its values: a new object with the same values changes nothing.
    */
   get theme(): UiTheme | null {

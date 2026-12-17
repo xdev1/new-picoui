@@ -67,7 +67,7 @@ let anchorCount = 0;
 
 /**
  * A date field: a button with the value in the locale ("Dec 4, 2026", "Week 49, 2026", "Dec 1 – 14, 2026"), which
- * opens the date picker (`@local/picoui/date-picker`) in a popover. Every mode of the picker (`selectionMode`: dates,
+ * opens the date picker (`picoui/date-picker`) in a popover. Every mode of the picker (`selectionMode`: dates,
  * weeks, months, quarters, years, times; one, several or a range); its value is the picker's text (`2026-12-04`,
  * `2026-W49`, `2026-12-01,2026-12-14`), also in the form.
  *

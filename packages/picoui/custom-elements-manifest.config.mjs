@@ -1,6 +1,6 @@
 // The Custom Elements Manifest of the element (its attributes, slots, CSS parts and events, from its class's JSDoc
-// tags), into `.generated/custom-elements.json` (`package.json`'s `customElements`), for the editors and the
-// documentation site's API tables (`packages/docs`).
+// tags), into `.generated/custom-elements.json`, for the editors and the
+// documentation site's API tables.
 export default {
   globs: ['src/main/components/file-upload/element/file-upload-element-base.ts'],
   plugins: [observedAttributesAsConst()],

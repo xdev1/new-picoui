@@ -17,7 +17,7 @@ The navigation is a top bar over the content, from the items of the nav tree. A 
 ```
 
 ```ts example
-import '@local/picoui/cockpit';
+import 'picoui/cockpit';
 
 import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
 
@@ -38,7 +38,7 @@ cockpit.addEventListener('navigate', (event) => {
 ```tsx example
 import { useState } from 'react';
 
-import { Cockpit } from '@local/picoui/react';
+import { Cockpit } from 'picoui/react';
 
 import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
 
@@ -67,7 +67,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Cockpit } from '@local/picoui/vue';
+import { Cockpit } from 'picoui/vue';
 
 import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
 
@@ -104,7 +104,7 @@ const active = ref('home');
 ```
 
 ```ts example
-import '@local/picoui/cockpit';
+import 'picoui/cockpit';
 
 import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
 
@@ -125,7 +125,7 @@ cockpit.addEventListener('navigate', (event) => {
 ```tsx example
 import { useState } from 'react';
 
-import { Cockpit } from '@local/picoui/react';
+import { Cockpit } from 'picoui/react';
 
 import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
 
@@ -155,7 +155,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Cockpit } from '@local/picoui/vue';
+import { Cockpit } from 'picoui/vue';
 
 import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
 
@@ -194,7 +194,7 @@ user) stays in the head line.
 ```
 
 ```ts example
-import '@local/picoui/cockpit';
+import 'picoui/cockpit';
 
 import { icons } from '../icons.js';
 import { navFolders, navItems } from '../nav-tree/data.js';
@@ -217,8 +217,8 @@ cockpit.addEventListener('navigate', (event) => {
 ```tsx example
 import { useState } from 'react';
 
-import type { NavTreeGroup } from '@local/picoui/react';
-import { Cockpit } from '@local/picoui/react';
+import type { NavTreeGroup } from 'picoui/react';
+import { Cockpit } from 'picoui/react';
 
 import { icons } from '../icons.js';
 import { navFolders, navItems } from '../nav-tree/data.js';
@@ -251,8 +251,8 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import type { NavTreeGroup } from '@local/picoui/vue';
-import { Cockpit } from '@local/picoui/vue';
+import type { NavTreeGroup } from 'picoui/vue';
+import { Cockpit } from 'picoui/vue';
 
 import { icons } from '../icons.js';
 import { navFolders, navItems } from '../nav-tree/data.js';
@@ -293,7 +293,7 @@ it fires `navigate` with an empty id.
 ```
 
 ```ts example
-import '@local/picoui/cockpit';
+import 'picoui/cockpit';
 
 import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
 
@@ -314,7 +314,7 @@ cockpit.addEventListener('navigate', (event) => {
 ```tsx example
 import { useState } from 'react';
 
-import { Cockpit } from '@local/picoui/react';
+import { Cockpit } from 'picoui/react';
 
 import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
 
@@ -344,7 +344,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Cockpit } from '@local/picoui/vue';
+import { Cockpit } from 'picoui/vue';
 
 import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
 
@@ -383,8 +383,8 @@ The `actions`, the `user` with the `userMenu` and the slot `end` are those of th
 ```
 
 ```ts example
-import '@local/picoui/button';
-import '@local/picoui/cockpit';
+import 'picoui/button';
+import 'picoui/cockpit';
 
 import { icons } from '../icons.js';
 
@@ -410,8 +410,8 @@ cockpit.userMenu = [
 ```tsx example
 import { useState } from 'react';
 
-import type { MenuEntry, TopBarAction } from '@local/picoui/react';
-import { Button, Cockpit } from '@local/picoui/react';
+import type { MenuEntry, TopBarAction } from 'picoui/react';
+import { Button, Cockpit } from 'picoui/react';
 
 import { icons } from '../icons.js';
 
@@ -454,8 +454,8 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import type { MenuEntry, TopBarAction } from '@local/picoui/vue';
-import { Button, Cockpit } from '@local/picoui/vue';
+import type { MenuEntry, TopBarAction } from 'picoui/vue';
+import { Button, Cockpit } from 'picoui/vue';
 
 import { icons } from '../icons.js';
 
@@ -505,7 +505,7 @@ takes it out of `open`. A right click on a task also closes the others.
 ```
 
 ```ts example
-import '@local/picoui/cockpit';
+import 'picoui/cockpit';
 
 import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
 
@@ -543,7 +543,7 @@ cockpit.addEventListener('close', (event) => {
 ```tsx example
 import { useState } from 'react';
 
-import { Cockpit } from '@local/picoui/react';
+import { Cockpit } from 'picoui/react';
 
 import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
 
@@ -592,7 +592,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Cockpit } from '@local/picoui/vue';
+import { Cockpit } from 'picoui/vue';
 
 import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
 

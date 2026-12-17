@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { createFileUploadComponent } from '@local/picoui/file-upload/react';
+import { createFileUploadComponent } from 'picoui/file-upload/react';
 
 import { fakeUpload } from './fake-upload';
 

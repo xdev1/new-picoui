@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  angularModule,
   exampleModule,
   highlight,
   pagesModule,
@@ -152,25 +151,12 @@ describe('exampleModule', () => {
   });
 });
 
-describe('angularModule', () => {
-  it('exports the component of an Angular example, which is one on its own', () => {
-    const code = 'import { Component } from \'@angular/core\';\n\n@Component({})\nclass Example {}';
-    const blocks = parsePage(`## Icon\n\n${block('angular-ts example', code)}`, 'tag.md').slice(2);
-    const load = 'load: () => import(\'./tag/icon.js\').then((module) => module.Example)';
-
-    expect(blocks).toEqual([{ kind: 'example', id: 'icon', angular: code }]);
-    expect(pagesModule({ tag: blocks })).toContain(load);
-    expect(angularModule(code, 'tag.md')).toContain('export { Example };\n\n@Component({})\nclass Example {}');
-    expect(() => angularModule('class Other {}', 'tag.md')).toThrow('tag.md');
-  });
-});
-
 describe('scriptModule', () => {
   it('makes the script a function of its document, its relative imports those beside the page\'s file', () => {
-    const script = 'import \'@local/picoui/button\';\n\nimport { rows } from \'./data.js\';\n\nshow(rows);';
+    const script = 'import \'picoui/button\';\n\nimport { rows } from \'./data.js\';\n\nshow(rows);';
     const module = scriptModule(script, 'src/demo/tag/tag.md');
 
-    expect(module).toContain('import \'@local/picoui/button\';');
+    expect(module).toContain('import \'picoui/button\';');
     expect(module).toContain('import { rows } from \'../../../src/demo/tag/data.js\';');
     expect(module).toContain('export { setup };');
     expect(module).toContain('function setup(document: ExampleDocument): void {\nshow(rows);\n}');
@@ -181,7 +167,7 @@ describe('vueModule', () => {
   it('keeps the source, its relative imports those beside the page\'s file or the example\'s further components', () => {
     const source = [
       '<script setup lang="ts">',
-      'import { Tag } from \'@local/picoui/vue\';',
+      'import { Tag } from \'picoui/vue\';',
       'import { rows } from \'./data.js\';',
       'import TagForm from \'./tag-form.vue\';',
       '</script>',
@@ -189,7 +175,7 @@ describe('vueModule', () => {
 
     const module = vueModule(source, 'src/demo/tag/tag.md', 'icon', { 'tag-form.vue': '' });
 
-    expect(module).toContain('from \'@local/picoui/vue\';');
+    expect(module).toContain('from \'picoui/vue\';');
     expect(module).toContain('from \'../../../src/demo/tag/data.js\';');
     expect(module).toContain('from \'./icon.tag-form.vue\';');
     expect(module.endsWith('</script>\n')).toBe(true);
@@ -219,7 +205,7 @@ describe('highlight', () => {
     return code.textContent;
   };
 
-  it.each(['html', 'ts', 'tsx', 'vue', 'angular-ts'])(
+  it.each(['html', 'ts', 'tsx', 'vue'])(
     'colors a source of "%s" for both schemes, its text unchanged',
     (language) => {
       const source = '<script setup lang="ts">\nconst a = \'<b> & c\';\n\n</script>';

@@ -13,12 +13,12 @@ import { createUiTheme } from '../main/themes/index.js';
 import '../main/ui/index.js';
 
 import { ApiReference } from './api/api-reference.js';
-import { BoardManagerDemo } from './react/board-manager/app/board-manager-demo.js';
-import { FileCenterDemo } from './react/file-center/app/file-center-demo.js';
 import type { DemoStack } from './stack.js';
 import { chooseStack, currentStack, onStackChange, stackOf } from './stack.js';
 import './demo.css';
 
+import type { DemoApp } from './demo-apps.js';
+import { demoApps } from './demo-apps.js';
 import type { DemoPage } from './demo-page.js';
 import { createDemoPage } from './demo-page.js';
 import { demoI18nAdapter } from './i18n.js';
@@ -204,37 +204,6 @@ const COMPONENT_PAGES = constant([
   },
 ]);
 
-// The guides: pages written in Markdown without a reference, the same for every stack (`stack`: the one of their
-// examples).
-const GUIDE_PAGES = constant([
-  {
-    id: 'angular',
-    title: 'Angular',
-    group: 'Guides',
-    description: 'The custom elements in an Angular app, without wrappers',
-    stack: 'angular',
-  },
-]);
-
-// The pages of a whole app each: the app's element (registered as `<ui-…-demo>`) is the page, without the sides of a
-// component's page. The app has the hash after its id (`#board-manager/boards/b1`: its router's).
-const APP_PAGES = constant([
-  {
-    id: 'board-manager',
-    title: 'Board manager',
-    group: 'Apps',
-    description: 'A whole app: boards, meetings, agendas, minutes, members',
-    tag: 'ui-board-manager-demo',
-  },
-  {
-    id: 'file-center',
-    title: 'File center',
-    group: 'Apps',
-    description: 'A whole app: storages, folders and files, favorites, a trash',
-    tag: 'ui-file-center-demo',
-  },
-]);
-
 // The side of a framework (`React`, `Vue`) for a component that has none there yet.
 function noComponentHtml(framework: string): string {
   return `
@@ -248,25 +217,22 @@ function noComponentHtml(framework: string): string {
 const demoClasses: Readonly<Record<string, CustomElementConstructor>> = {
   'ui-api-reference': ApiReference,
   'ui-example-page': ExamplePage,
-  'ui-board-manager-demo': BoardManagerDemo,
-  'ui-file-center-demo': FileCenterDemo,
 };
 
 // A stack's side of a page written in Markdown.
-function examplesHtml(page: string, stack: DemoStack | 'angular'): string {
+function examplesHtml(page: string, stack: DemoStack): string {
   return `<ui-example-page page="${page}" stack="${stack}"></ui-example-page>`;
 }
 
 // The cockpit's navigation: a page's id is the first segment of its hash (`#inputs`).
 const ITEMS: readonly NavTreeItem[] = constant([
-  ...COMPONENT_PAGES,
-  ...GUIDE_PAGES,
-  ...APP_PAGES,
-].map(({ id, title, group, description }) => ({
+  ...COMPONENT_PAGES.map((page) => ({ ...page, icon: PAGE_ICONS[page.id] })),
+  ...demoApps.map((app) => ({ ...app, group: 'Apps' })),
+].map(({ id, title, group, description, icon }) => ({
   id,
   label: title,
   href: `#${id}`,
-  icon: PAGE_ICONS[id],
+  icon,
   group,
   description,
 })));
@@ -395,7 +361,7 @@ class UiDemo extends HTMLElement {
     provider.i18n = demoI18nAdapter;
     cockpit.items = ITEMS;
 
-    // The demo's stack, in the top bar: shown with a component's page (not the start page, not a guide, not an app).
+    // The demo's stack, in the top bar: shown with a component's page (not the start page, not an app).
     const stackSwitch = createStackSwitch();
 
     cockpit.append(stackSwitch);
@@ -455,7 +421,7 @@ class UiDemo extends HTMLElement {
 
       cockpit.active = item?.id ?? '';
       cockpit.open = [...this.#pages.keys()];
-      stackSwitch.hidden = page === undefined || [...GUIDE_PAGES, ...APP_PAGES].some((each) => each.id === id);
+      stackSwitch.hidden = page === undefined || demoApps.some((each) => each.id === id);
 
       if (item !== undefined) {
         this.#used = [...this.#used.filter((each) => each !== id), id];
@@ -529,16 +495,10 @@ class UiDemo extends HTMLElement {
   }
 
   #createPage(cockpit: CockpitElement, item: NavTreeItem): OpenPage {
-    const app = APP_PAGES.find((each) => each.id === item.id);
+    const app = demoApps.find((each) => each.id === item.id);
 
     if (app !== undefined) {
       return this.#createAppPage(cockpit, app);
-    }
-
-    const guide = GUIDE_PAGES.find((each) => each.id === item.id);
-
-    if (guide !== undefined) {
-      return this.#createGuidePage(cockpit, item, guide);
     }
 
     const page = createDemoPage({
@@ -553,21 +513,6 @@ class UiDemo extends HTMLElement {
       api: `<ui-api-reference page="${item.id}"></ui-api-reference>`,
     });
 
-    return this.#open(cockpit, item.id, page);
-  }
-
-  #createGuidePage(cockpit: CockpitElement, item: NavTreeItem, guide: (typeof GUIDE_PAGES)[number]): OpenPage {
-    const page = createDemoPage({
-      id: item.id,
-      title: item.label,
-      ...(item.icon === undefined ? {} : { icon: item.icon }),
-      vanilla: examplesHtml(guide.id, guide.stack),
-    });
-
-    return this.#open(cockpit, item.id, page);
-  }
-
-  #open(cockpit: CockpitElement, id: string, page: DemoPage): OpenPage {
     const open: OpenPage = {
       element: page.element,
       page,
@@ -578,21 +523,21 @@ class UiDemo extends HTMLElement {
     };
 
     cockpit.append(page.element);
-    this.#pages.set(id, open);
+    this.#pages.set(item.id, open);
 
     return open;
   }
 
-  // An app's page: only its element, as high as the cockpit's content. The hash after the page's id is the app's own
+  // An app's page: only its element, once it is loaded, as high as the cockpit's content. The hash after the page's id is the app's own
   // (it mirrors its routes there, and reads them from it), so the page neither chooses from it nor changes it.
-  #createAppPage(cockpit: CockpitElement, app: (typeof APP_PAGES)[number]): OpenPage {
+  #createAppPage(cockpit: CockpitElement, app: DemoApp): OpenPage {
     const element = document.createElement('section');
 
     element.className = 'ui-demo__app';
     // The app writes its route into the hash when this element is shown again.
     element.dataset['hashSegment'] = app.id;
-    element.append(document.createElement(app.tag));
     cockpit.append(element);
+    void showApp(app, element);
 
     const open: OpenPage = {
       element,
@@ -604,6 +549,18 @@ class UiDemo extends HTMLElement {
 
     return open;
   }
+}
+
+// Loads an app and puts its element into its page, registered as a subclass under a tag with its id.
+async function showApp(app: DemoApp, page: HTMLElement): Promise<void> {
+  const tag = `ui-${app.id}-demo`;
+  const appClass = await app.load();
+
+  if (customElements.get(tag) === undefined) {
+    customElements.define(tag, class extends appClass {});
+  }
+
+  page.append(document.createElement(tag));
 }
 
 // An open page of the demo: its element in the cockpit, what is chosen on it (`choose`, `hash`), and what closes

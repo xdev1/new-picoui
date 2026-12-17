@@ -17,7 +17,7 @@ The `modules` are the tabs: a link each, or a folder of links (`children`), a ta
 ```
 
 ```ts example
-import '@local/picoui/app-frame';
+import 'picoui/app-frame';
 
 import { modules, moduleOf } from './data.js';
 
@@ -36,7 +36,7 @@ frame.addEventListener('navigate', (event) => {
 ```tsx example
 import { useState } from 'react';
 
-import { AppFrame } from '@local/picoui/react';
+import { AppFrame } from 'picoui/react';
 
 import { modules, moduleOf } from './data.js';
 
@@ -57,7 +57,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { AppFrame } from '@local/picoui/vue';
+import { AppFrame } from 'picoui/vue';
 
 import { modules, moduleOf } from './data.js';
 
@@ -92,7 +92,7 @@ start page: only "Home".
 ```
 
 ```ts example
-import '@local/picoui/app-frame';
+import 'picoui/app-frame';
 
 import { crumbsOf, modules, moduleOf } from './data.js';
 
@@ -115,7 +115,7 @@ frame.addEventListener('navigate', (event) => {
 ```tsx example
 import { useState } from 'react';
 
-import { AppFrame } from '@local/picoui/react';
+import { AppFrame } from 'picoui/react';
 
 import { crumbsOf, modules, moduleOf } from './data.js';
 
@@ -142,7 +142,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { AppFrame } from '@local/picoui/vue';
+import { AppFrame } from 'picoui/vue';
 
 import { crumbsOf, modules, moduleOf } from './data.js';
 
@@ -178,7 +178,7 @@ const path = ref('/boards/supervisory/meeting');
 ```
 
 ```ts example
-import '@local/picoui/app-frame';
+import 'picoui/app-frame';
 
 import { modules, moduleOf } from './data.js';
 
@@ -225,7 +225,7 @@ show();
 ```tsx example
 import { useState } from 'react';
 
-import { AppFrame } from '@local/picoui/react';
+import { AppFrame } from 'picoui/react';
 
 import { modules, moduleOf } from './data.js';
 
@@ -263,7 +263,7 @@ function Example() {
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
-import { AppFrame } from '@local/picoui/vue';
+import { AppFrame } from 'picoui/vue';
 
 import { modules, moduleOf } from './data.js';
 
@@ -322,8 +322,8 @@ end of the line, e.g. for a user menu.
 ```
 
 ```ts example
-import '@local/picoui/app-frame';
-import '@local/picoui/button';
+import 'picoui/app-frame';
+import 'picoui/button';
 
 const frame = document.querySelector('ui-app-frame')!;
 const page = document.querySelector('main')!;
@@ -343,8 +343,8 @@ frame.addEventListener('navigate', (event) => {
 ```tsx example
 import { useState } from 'react';
 
-import type { AppFrameLink } from '@local/picoui/react';
-import { AppFrame, Button } from '@local/picoui/react';
+import type { AppFrameLink } from 'picoui/react';
+import { AppFrame, Button } from 'picoui/react';
 
 const switcher: AppFrameLink[] = [
   { id: 'board-manager', label: 'Board Manager', href: '/' },
@@ -381,8 +381,8 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import type { AppFrameLink } from '@local/picoui/vue';
-import { AppFrame, Button } from '@local/picoui/vue';
+import type { AppFrameLink } from 'picoui/vue';
+import { AppFrame, Button } from 'picoui/vue';
 
 const path = ref('/');
 
@@ -428,7 +428,7 @@ the place of the breadcrumb.
 ```
 
 ```ts example
-import '@local/picoui/app-frame';
+import 'picoui/app-frame';
 
 import { crumbsOf, modules, moduleOf } from './data.js';
 
@@ -451,7 +451,7 @@ frame.addEventListener('navigate', (event) => {
 ```tsx example
 import { useState } from 'react';
 
-import { AppFrame } from '@local/picoui/react';
+import { AppFrame } from 'picoui/react';
 
 import { crumbsOf, modules, moduleOf } from './data.js';
 
@@ -478,7 +478,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { AppFrame } from '@local/picoui/vue';
+import { AppFrame } from 'picoui/vue';
 
 import { crumbsOf, modules, moduleOf } from './data.js';
 

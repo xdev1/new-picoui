@@ -1,6 +1,6 @@
 # picoui
 
-`@local/picoui`: the repository's UI elements for any stack, one provider (`<ui-app-root>`: the theme, the
+`picoui`: UI elements for any stack, one provider (`<ui-app-root>`: the theme, the
 texts) for all of them: form-associated custom elements (the text, textarea, email, password and number fields, the button, the menu button, the select, combo and autocomplete fields,
 the date field, the checkbox, the switch, the checkbox and radio groups), the tabs, the context menu, the form layout, the form section, the status view, the login, the nav tree, the top bar, the cockpit, the app frame, the page header and the tree view, in the design language's look, and their React wrappers (`/react`) and Vue wrappers (`/vue`, see "Vue");
 the data table, built from these elements (see "The data table"); the upload manager, built from the data table, the
@@ -11,22 +11,23 @@ date field (see "The date picker").
 
 ## Conventions
 
-The general rules (`packages/ai`, always copied along with this package). Read them before changing anything
-here; they apply to this package:
+How code, styles, texts and docs are written: `CONVENTIONS.md`, beside this file. Read it before changing anything here.
 
-@../ai/instructions/common/general.md
-@../ai/instructions/common/typescript.md
-@../ai/instructions/frontend/general.md
-@../ai/instructions/frontend/css.md
-@../ai/instructions/frontend/i18n.md
-@../ai/instructions/frontend/react.md
-@../ai/instructions/frontend/custom-elements.md
+On top of it:
 
-This package's own rules:
-
+- Names: `picoui` is only the name of the project and the package; no type, function, tag or i18n namespace has it.
+  The tags' prefix is `ui-` (`<ui-text-field>`), the provider of the theme and the texts is the app root
+  (`AppRootElement`, `<ui-app-root>`; React's `AppRoot`), the theme `UiTheme` (`createUiTheme()`), the i18n namespace
+  `'ui'`.
 - For any stack: no UI library, no i18n library (an `I18nAdapter`). The choice fields are built on the combo (`src/main/components/shared/combo/`, internal), the menu button and the context menu on the menu (`src/main/components/shared/menu/`), the date field on the date picker
   (`src/main/components/date-field/date-picker/`, see "The date picker").
 - Its default look is the design language's: the exception to the CSS rules below.
+- Pinned test tools (`package.json`):
+  - `jsdom` `30.1.0`: a later one does not focus an element with a `popover` attribute (it has no Popover API to
+    show it), so the menus' tests fail.
+  - `typescript` `7.1.1-rc`: the first version with the compiler's API (`typescript/sync`), which the elements'
+    reference reads the props' types with; the release candidate until 7.1 is released.
+  - `playwright` `1.63.0`: the version whose Chromium is installed; a newer one needs `npx playwright install`.
 
 ## The file upload (decided)
 
@@ -34,7 +35,7 @@ This package's own rules:
   `src/demo/file-upload/`, its texts `locales/file-upload/`, its docs page `docs/file-upload.mdx`). Its spec:
   `src/main/components/file-upload/AGENTS.md`.
 - `FileUploadElement` (`file-upload-element.ts`, the main entry's; `<ui-file-upload>`, registered by
-  `@local/picoui/all` and `@local/picoui/ui-file-upload`): a field like the others, its theme and texts the
+  `picoui/all` and `picoui/ui-file-upload`): a field like the others, its theme and texts the
   provider's, a change in place (the files and their uploads stay).
   - The folder's base class with a `UiConfigLink`: the provider's theme as the file upload's (`fileUploadThemeOf`; the
     statuses and the tooltip stay the file upload's own), a stylesheet per theme; the adapter as it is (the texts'
@@ -46,7 +47,7 @@ This package's own rules:
   `limits` content. No value to set (files cannot be made from one): `onChange(items)`, in Vue `@change` and no
   `v-model`; React's `bind` gets the results of the uploaded files.
 - Beside it, for a look and texts without a provider: the factory (`createFileUploadClass`, `createFileUploadComponent`)
-  with its own theme (`FileUploadTheme`) and the entries `@local/picoui/file-upload`, `/file-upload/react`,
+  with its own theme (`FileUploadTheme`) and the entries `picoui/file-upload`, `/file-upload/react`,
   `/file-upload/themes`. Only `file-upload-element.ts` imports from outside the folder.
 
 ## The date picker (decided)
@@ -54,29 +55,33 @@ This package's own rules:
 - In its own folder beside the date field, its only user here: `src/main/components/date-field/date-picker/` (its tests
   `src/test/components/date-field/date-picker/`, its demo `src/demo/date-picker/`, its texts `locales/date-picker/`,
   its docs page `docs/date-picker.mdx`). Its own factory (`createDatePicker`), theme (`DatePickerTheme`), i18n
-  (namespace `datePicker`) and entry (`@local/picoui/date-picker`); nothing of the provider, the theme or the
+  (namespace `datePicker`) and entry (`picoui/date-picker`); nothing of the provider, the theme or the
   texts of the rest of picoui. Its spec: `src/main/components/date-field/date-picker/AGENTS.md`.
 - Extractable as a package of its own again: its folder imports nothing outside itself (not even `shared/`), and the
   rest of the package (the date field, the main entry's `DatePickerSelectionMode`) uses only its `index.ts`; a test
   checks both (`boundary.server.test.ts`).
 
-## Exceptions to the general rules
+## Exceptions to the conventions, and the package itself
 
 - The default theme's values read the design language's `--ui-*` tokens, each with its value of `design-language.css`
   as the fallback (`borderColor: 'var(--ui-color-border, light-dark(#b2b8be, #696a6c))'`): one page-wide look where
   the page has the design language, the same look without it. Only there (`themes/default.ts`); the stylesheets read
   the theme. The package defines no custom property.
-- The entries `@local/picoui/all` and `@local/picoui/<element>` register tags themselves (custom elements: "a package
-  never registers a tag itself"): only when the app imports them; the main entry registers nothing.
+- What npm ships (`files` in `package.json`): `dist/` and `locales/`, not the source, the demo or the tests.
+  - `dist/types/`: the type declarations, a file per module of `src/main` (`tsconfig.types.json`, the last step of
+    `npm run build`).
+  - Each entry in `exports` has three targets, in this order: `source` (this repository's demo, or an app that sets the
+    condition), `types`, `default`. A test checks them.
+  - `.npmrc` has `ignore-scripts`, so packing builds nothing: `npm run build` first.
 
 ## Registered elements
 
-- `@local/picoui/all`: all of them under the design language's prefix: `<ui-text-field>`, `<ui-textarea-field>`,
+- `picoui/all`: all of them under the design language's prefix: `<ui-text-field>`, `<ui-textarea-field>`,
   `<ui-email-field>`, `<ui-password-field>`, `<ui-number-field>`,
   `<ui-select-field>`, `<ui-combo-field>`, `<ui-option>`, `<ui-autocomplete-field>`, `<ui-date-field>`, `<ui-checkbox>`, `<ui-switch>`,
   `<ui-checkbox-group>`, `<ui-radio-group>`, `<ui-badge>`, `<ui-button>`, `<ui-menu-button>`, `<ui-context-menu>`, `<ui-form-layout>`, `<ui-form-section>`, `<ui-tabs>`, `<ui-tab>`, `<ui-tab-panel>`,
   `<ui-data-table>`, `<ui-file-upload>`, `<ui-upload-manager>`, `<ui-status-view>`, `<ui-login>`, `<ui-nav-tree>`, `<ui-top-bar>`, `<ui-cockpit>`, `<ui-app-frame>`, `<ui-page-header>`, `<ui-tree-view>`, `<ui-app-root>`.
-- `@local/picoui/<element>` (`text-field`, …, `tabs` (the three tab elements), `select-field` and `combo-field` (each with `<ui-option>`), `app-root`, `ui-file-upload`): only that one, and the provider (it configures
+- `picoui/<element>` (`text-field`, …, `tabs` (the three tab elements), `select-field` and `combo-field` (each with `<ui-option>`), `app-root`, `ui-file-upload`): only that one, and the provider (it configures
   every field); each imports its element's module, not the main entry, so a page loads only what it uses.
 - Each registers a subclass (the app may still register the class itself), and skips a tag that is taken (a second
   import, a second bundle, the app's own). `HTMLElementTagNameMap` has each tag's type.
@@ -85,7 +90,7 @@ This package's own rules:
 ## Theme
 
 - `UiTheme` (`api/theme.ts`): one theme for every field, CSS values (colors, radii, the popup's shadow, three text
-  sizes, `focusRingOffset`: from a control's edge to its focus ring, `-1px`: the ring covers the border; a ring inside a control has none; a control filled in the ring's color keeps a gap of `1px` whatever the theme's offset, else the ring would not show: a primary or danger button, a checked box, radio or switch, a chosen segment). `createUiTheme(theme?)` of the entry `@local/picoui/themes`: the default with the given keys on top.
+  sizes, `focusRingOffset`: from a control's edge to its focus ring, `-1px`: the ring covers the border; a ring inside a control has none; a control filled in the ring's color keeps a gap of `1px` whatever the theme's offset, else the ring would not show: a primary or danger button, a checked box, radio or switch, a chosen segment). `createUiTheme(theme?)` of the entry `picoui/themes`: the default with the given keys on top.
 - The stylesheets' placeholders `var(--param-…)` are the theme's keys in kebab case (`--param-border-color`); an
   unknown one throws. One stylesheet per source and theme (`components/shared/stylesheet.ts`, `themedStyleSheet`), shared by the
   fields of that theme.
@@ -166,8 +171,8 @@ This package's own rules:
       components' and the data table's).
     - `vdom/`: a virtual DOM, internal (`h`, `render` with keyed children, `Fragment`, `renderToString`; see "The data
       table", "Rendering"); its tests in `src/test/components/shared/vdom/`.
-    - `archive/`: a copy of `@local/archive` (no dependency), internal: `createZip()`, `createTar()` (also gzipped),
-      `createGzip()`, each a `Blob` made in the browser; a change is made in `@local/archive` first, then here. Its
+    - `archive/`: archives without a dependency, internal: `createZip()`, `createTar()` (also gzipped),
+      `createGzip()`, each a `Blob` made in the browser. Its
       tests in `src/test/components/shared/archive/`, in plain Node (`*.server.test.ts`: jsdom's `Blob` has no
       `stream()`, which the tests' readers need).
     - `screen-styles.ts` (`SCREEN_CSS`, internal: a screen with a card, the brand, the footer and the hint; the status
@@ -320,9 +325,9 @@ This package's own rules:
       button's popup menu), `items.ts` (the highlight's steps, the type-ahead's match; no DOM), `placement.ts`,
       `popup-styles.ts`, `default-theme.ts` (`createMenuTheme`, internal), `types.ts` (the popup menu's, internal); its tests in
       `src/test/components/shared/menu/`.
-- `src/main/ui/`: `index.ts` (the entry `@local/picoui/all`), one file per element (`text-field.ts`, …: the entry
-  `@local/picoui/text-field`, …), `define.ts` (`defineUiElement`).
-- `src/main/themes/`: `index.ts` (the entry `@local/picoui/themes`), `default.ts` (`createUiTheme`, the internal
+- `src/main/ui/`: `index.ts` (the entry `picoui/all`), one file per element (`text-field.ts`, …: the entry
+  `picoui/text-field`, …), `define.ts` (`defineUiElement`).
+- `src/main/themes/`: `index.ts` (the entry `picoui/themes`), `default.ts` (`createUiTheme`, the internal
   `DEFAULT_THEME`).
 - `src/main/texts/en.ts`: the English texts (the master); the MF2 messages in `locales/en.json` and `de.json`.
 - `src/main/api/`: `tree-view.ts` (`TreeViewNode`, `TreeViewSelectDetail`), `nav-tree.ts` (`NavTreeItem`, `NavTreeFolder`, `NavTreeGroup`, `NavTreeBadge`, `NavTreeBadgeTone`,
@@ -330,7 +335,7 @@ This package's own rules:
   `AppFrameModule`, `AppFrameCrumb`, `AppFrameStep`, `AppFrameNavigateDetail`), `top-bar.ts` (`TopBarAction`, `TopBarUser`), `cockpit.ts` (`CockpitNav`, `CockpitCloseDetail`), `menu.ts` (`Menu`, `MenuConfig`, `MenuSettings`, `MenuState`, `MenuHandle`, `MenuPlacement`,
   `MenuEntry`, `MenuItem`, `MenuSection`, `SubmenuItem`), `base.ts` (`ButtonType`, `ButtonVariant`, `ButtonSize`,
   `FieldOption`, `FieldOptionLoader`, `FormLayoutLabels`, `OptionsOrientation`, `RadioGroupAppearance`, `SelectFieldVariant`, `TabsOrientation`, `TabsAlign`),
-  `i18n.ts` (a verbatim copy of `frontend/i18n.md`'s types), `texts.ts`, `theme.ts` (`UiTheme`).
+  `i18n.ts` (`I18nAdapter`, `TextParams`: the master of the copies in the date picker and the file upload), `texts.ts`, `theme.ts` (`UiTheme`).
 - `src/main/react/`: the React add-on, in one piece (removable as a whole): `app-root.tsx` (`AppRoot`),
   `fields.ts` (every field), `create-field.ts` (`createField`: what they share), `button.tsx`, `menu-button.tsx`, `context-menu.tsx`, `form-layout.tsx`, `form-section.tsx`, `tabs.tsx`,
   `app-frame.tsx`, `page-header.tsx`, `tree-view.tsx`, `status-view.tsx`, `login.tsx`, `nav-tree.tsx`, `top-bar.tsx`,
@@ -624,7 +629,7 @@ This package's own rules:
 
 ## The status view (decided)
 
-- `StatusViewElement` (`<ui-status-view>`), after `@local/cockpit`'s status view (that package stays as it is): why
+- `StatusViewElement` (`<ui-status-view>`): why
   there is nothing (else) to show, inline in a page (an empty list, no results, a panel without access) or as a
   screen of its own (not found, no access, an expired session, maintenance, an error). One element for both: the
   layout only decides the frame.
@@ -651,7 +656,7 @@ This package's own rules:
 
 ## The login (decided)
 
-- `LoginElement` (`<ui-login>`), after `@local/cockpit`'s login (that package stays as it is): the login screen's
+- `LoginElement` (`<ui-login>`): the login screen's
   layout (the card of `shared/screen-styles.ts`, at least the window's height; an app that shows it in a box sets its
   `min-height`) and its buttons. The app gives the form and owns it (its fields, its `submit` handler, its checks):
   logins differ too much for built-in fields (SSO only, a tenant, a second factor).
@@ -679,7 +684,7 @@ This package's own rules:
 
 ## The nav tree (decided)
 
-- `NavTreeElement` (`<ui-nav-tree>`), after `@local/cockpit`'s nav tree (that package stays as it is): the navigation
+- `NavTreeElement` (`<ui-nav-tree>`): the navigation
   tree of a sidebar: the groups as headings, the folders (collapsible, with an icon and a count, their items along a
   guide line), the items as buttons. No landmark of its own: the app wraps it in a `<nav>`. No resizing, no rail, no
   search.
@@ -741,8 +746,7 @@ This package's own rules:
 
 ## The top bar (decided)
 
-- `TopBarElement` (`<ui-top-bar>`), after the topbar of `@local/cockpit` (that package stays as it is), with fewer
-  features: one dark line with the brand, the navigation, the app's own content, the actions and the user. Rendered
+- `TopBarElement` (`<ui-top-bar>`): one dark line with the brand, the navigation, the app's own content, the actions and the user. Rendered
   with `shared/vdom/` (JSX) into its shadow root.
 - The navigation is the nav tree's data (`items`, `folders`, `active`; `NavTreeItem`), so an app shows the same
   navigation as a tree or as a bar:
@@ -797,7 +801,7 @@ This package's own rules:
 
 ## The cockpit (decided)
 
-- `CockpitElement` (`<ui-cockpit>`), after `@local/cockpit` (that package stays as it is), with fewer features: the
+- `CockpitElement` (`<ui-cockpit>`): the
   frame of an app: its navigation, the app's content (the default slot) and a start page. Rendered with
   `shared/vdom/` (JSX) into its shadow root.
 - One set of data for all its parts: `items`, `folders`, `active` (the nav tree's), `groups`, `headline`,
@@ -870,8 +874,7 @@ This package's own rules:
 
 ## The app frame (decided)
 
-- `AppFrameElement` (`<ui-app-frame>`), after the app frame of `@local/cockpit` (that package stays as it is), with
-  fewer features: the frame of one app (a micro-app in a page, or in a cockpit's content): its header, and the app's
+- `AppFrameElement` (`<ui-app-frame>`): the frame of one app (a micro-app in a page, or in a cockpit's content): its header, and the app's
   content (the default slot) below it. Rendered with `shared/vdom/` (JSX) into its shadow root.
 - The header's line: the app's icon (the slot `icon`, in the accent, no ground), its title
   (`heading`, an `h1`), its modules as tabs, the slot `end`, Back and Forward. Below it the breadcrumb. A light
@@ -919,7 +922,7 @@ This package's own rules:
 
 ## The page header (decided)
 
-- `PageHeaderElement` (`<ui-page-header>`), after `@local/app-kit`'s `PageHeader`: the header of a page: its title
+- `PageHeaderElement` (`<ui-page-header>`): the header of a page: its title
   (`heading`, an `h2`, the part `heading`) with its badges after it (the slot `badges`, e.g. a status in a
   `<ui-badge>`), its subtitle below, muted (`subheading`, the part `subheading`), and its actions at the end of the line (the slot `actions`,
   e.g. buttons). Each part only when given. A block (the part `header`).
@@ -1439,7 +1442,7 @@ itself. Or, headless, the client renders items of any type from the menu's state
 
 ## Vue
 
-`@local/picoui/vue`: the components and hooks of React's entry, with Vue's conventions; `vue` is an optional peer.
+`picoui/vue`: the components and hooks of React's entry, with Vue's conventions; `vue` is an optional peer.
 
 - Plain `.ts` files (`defineComponent`, `h()`), no `.vue`: `tsc` checks them, the build needs no Vue compiler.
 - Every component of an element (not `AppRoot`, not `DataTable`) is made by `createComponent(name, Class, settings)`, a
@@ -1493,7 +1496,7 @@ itself. Or, headless, the client renders items of any type from the menu's state
 - `npm run elements` (`scripts/elements.ts`): the reference of the elements built on the component library
   (`shared/component.ts`), from what their classes declare: `.generated/elements/custom-elements.json` (their Custom
   Elements Manifest) and `elements.md` (a table each of an element's properties, slots, parts and events).
-  - It loads the entry `@local/picoui/all` in a DOM of jsdom (through Vite, without the package's config) and notes
+  - It loads the entry `picoui/all` in a DOM of jsdom (through Vite, without the package's config) and notes
     every tag it defines; an element that is no component is left out.
   - A prop's type there is its TypeScript type (`readonly MenuEntry[]`, `"horizontal" | "vertical"`), read with the
     compiler's API (`typescript/sync`; `elementTypes`): the type the tag has in `HTMLElementTagNameMap`, in the
@@ -1502,11 +1505,11 @@ itself. Or, headless, the client renders items of any type from the menu's state
     listener. A tag, a prop or an event without a type ends the command with an error.
   - An alias's type has what it stands for beside its name (`type: { text: 'ButtonVariant', resolved: "'danger' |
     …" }`), and a class `formAssociated: true` (not of the manifest's schema): the API side of the demo shows both.
-  - `react.json`: the React components of the entry `@local/picoui/react` (`reactComponents`): its exported
+  - `react.json`: the React components of the entry `picoui/react` (`reactComponents`): its exported
     functions and constants with a capital name whose first parameter's type is named `…Props`; per component its
     TSDoc and its props (the declared type, from the prop's declaration: no `| undefined` of an optional one, an
     alias kept; whether it is optional; its TSDoc).
-  - `vue.json`: the Vue components of the entry `@local/picoui/vue` (`vueComponents`), likewise, from the types of
+  - `vue.json`: the Vue components of the entry `picoui/vue` (`vueComponents`), likewise, from the types of
     their props, events and slots.
   - The file upload's manifest (`custom-elements-manifest.config.mjs`, `.generated/custom-elements.json`) is another
     one, from its JSDoc tags.
@@ -1516,7 +1519,7 @@ itself. Or, headless, the client renders items of any type from the menu's state
   (`.generated/examples/`), see "Pages written in Markdown". Run before `npm run dev`, `typecheck` (so `build`) and
   `test:browser`. `marked` (a dev dependency) renders the Markdown there, in Node, never in the browser.
 - `vite.config.ts` resolves with the condition `source` (like `tsconfig.json`): the package's own name
-  (`@local/picoui/react`, in the examples) is its source, not `dist/`, so no element exists twice.
+  (`picoui/react`, in the examples) is its source, not `dist/`, so no element exists twice.
 - `.npmrc`, `.editorconfig`, dprint (`dprint.json`) as in the other packages. License: MIT.
 
 ## Demo
@@ -1525,18 +1528,20 @@ itself. Or, headless, the client renders items of any type from the menu's state
   `<ui-demo>`, the page's only content): this package's cockpit around a page per component, in the page's
   `<ui-app-root>` with the demo's adapter, as high as the window.
   - `<ui-cockpit nav="top" start-page>`, with the default logo: its items
-    are the pages, in six groups (an entry with a menu each); the start page shows them as cards (an item's
+    are the pages, in five groups (an entry with a menu each); the start page shows them as cards (an item's
     `description`). Each has an icon (`page-icons.ts`: `PAGE_ICONS`, the demo's own line icons, by the page's id), and so has
     each group (`GROUP_ICONS`, by its name: the cockpit's `groups`).
     - "Fields", "Data", "App frame" and "Overlays": a page per component or per family of them (`COMPONENT_PAGES`),
       each written in Markdown (see "Pages written in Markdown").
-    - "Guides": "Angular" (`angular/angular.md`, see "The Angular guide"): a page of examples without a reference,
-      the same for every stack (`GUIDE_PAGES`).
-    - "Apps": "Board manager" (`react/board-manager/`, `BoardManagerDemo`, `<ui-board-manager-demo>`) and "File
-      center" (`react/file-center/`, `FileCenterDemo`, `<ui-file-center-demo>`): a whole app each, see "The board
-      manager" and "The file center" below. An app's page is only its element (`APP_PAGES`; no sides, no navigation of the
-      page), and the hash after its id is the app's own (`#board-manager/boards/b1`): the page neither chooses from
-      it nor changes it.
+    - "Apps": the whole apps of the packages beside this one (`demo-apps.ts`); without any, the group is not there.
+      - Each such package has a file `demo-apps.ts` that exports its apps as `demoApps` (the type: `DemoApp`). Vite finds
+        the files (`import.meta.glob('../../../*/demo-apps.ts')`), so this package names none and depends on none.
+        ```ts
+        const demoApps = [{ id: 'board-manager', title: 'Board manager', description: '…', icon: 'url(…)', load }];
+        ```
+      - `load()` gives the app's custom element class, when its page is opened; registered as `<ui-<id>-demo>`.
+      - An app's page is only its element (no sides, no navigation of the page), and the hash after its id is the app's
+        own (`#board-manager/boards/b1`): the page neither chooses from it nor changes it.
   - The router is the demo's: the cockpit's `navigate` (only its own: the examples inside fire it too, and it bubbles)
     is canceled and the hash set (`pushState`); the hash's first segment is the page (`#inputs`; none: the start
     page), which sets `active`.
@@ -1547,9 +1552,9 @@ itself. Or, headless, the client renders items of any type from the menu's state
       its slot `top`); beside it the page's two sides, "Examples" and "API" (the reference), of which one shows and
       scrolls, each of the demo's stack. In a narrow window the navigation above them.
     - The stack (`stack.ts`: `currentStack()`, `chooseStack()`, `onStackChange()`): "Web Components" (the elements
-      of `@local/picoui/all`), "React" (the React components) or "Vue" (the Vue components), for every page at once:
+      of `picoui/all`), "React" (the React components) or "Vue" (the Vue components), for every page at once:
       the examples and the reference of that stack. Chosen in the cockpit's top bar (its slot `end`: this package's radio group, segmented;
-      shown with a component's page, not on the start page, a guide or an app's page); in the URL's query (`?stack=react`, `?stack=vue`, none
+      shown with a component's page, not on the start page or an app's page); in the URL's query (`?stack=react`, `?stack=vue`, none
       for the custom elements: a link opens with it; replaced, no entry of the history). Another stack shows the same
       side at the same part, at its first one when it has no such part.
     - Each side has its icon, on its folder or its item (`CONTENT_ICONS`): the examples' by the stack, angle brackets,
@@ -1605,7 +1610,7 @@ itself. Or, headless, the client renders items of any type from the menu's state
     stack: they are the user's preferences, not part of a link.
   - No user in its bar: the demo has no sign in.
 - `i18n.ts`: the demo's adapter, the page's `<html lang>` with German texts written out. `icons.ts` (`icons`,
-  `icon()`): the line icons that the frame, the examples and the two apps share.
+  `icon()`): the line icons that the frame and the examples share.
 - `demo.css`: only the demo's frame. `ui/ui.css`: the design language's tokens, and the few blocks the frame uses.
 - `npm run dev` inside the package, or in the repository's root.
 
@@ -1613,7 +1618,7 @@ itself. Or, headless, the client renders items of any type from the menu's state
 
 The examples of every component's page as one file, `src/demo/<component>/<page>.md` (its name is the page's id; the
 field pages, the buttons, the tabs and the form layout: `src/demo/fields/`): the text, and small named examples of the
-three stacks beside each other. The Angular guide too.
+three stacks beside each other.
 
 - An example shows one thing, with as little else as it needs; it has no settings to switch, another setting is another
   example. The stacks show the same content, with the same names, values and results.
@@ -1625,7 +1630,7 @@ three stacks beside each other. The Angular guide too.
   `example` a block is only shown). The page runs the one of the demo's stack and shows its source
   below it by a button ("Show code"), closed at first, per example; a long one scrolls (at most `30rem` high). One
   without the others ends the command with an error.
-  - The `tsx` block: its imports (`@local/picoui/react`), then one JSX expression (the script makes it a component;
+  - The `tsx` block: its imports (`picoui/react`), then one JSX expression (the script makes it a component;
     the semicolon dprint puts after it is not shown), or a `function Example()`.
   - The `vue` block: a single-file component (`<script setup lang="ts">`, `<template>`), as an app writes it.
     - A further component of it (a dialog's content, a form): a block of its own before it, with its file's name
@@ -1635,7 +1640,7 @@ three stacks beside each other. The Angular guide too.
   - An element that takes data or has events: a ` ```ts example ` block after the `html` one, the markup's script. It runs
     with `document` as the place of its own markup (`querySelector`, `querySelectorAll`; `createElement` is the
     page's), so the source is an app's and still finds its own elements on a page of several examples. It imports the elements it uses
-    (`@local/picoui/tree-view`), which also gives their types.
+    (`picoui/tree-view`), which also gives their types.
   - What has no component is marked ` ```html example only `: React and Vue have no such view. What has no markup is
     marked ` ```tsx example only `, with its `vue` block.
   - DOM nodes for a property (a dialog's content): a `<template>` in the markup, cloned by the script.
@@ -1660,90 +1665,10 @@ three stacks beside each other. The Angular guide too.
   page runs in all three stacks, the Vue ones without a warning of Vue's).
 - `@vitejs/plugin-vue` is for the demo and the tests only: the library has no `.vue` file.
 
-### The Angular guide
-
-- Angular uses the custom elements directly: no Angular wrappers in the package, no stack of the demo. It shows the setup, properties and events, objects, slots, dialogs and forms.
-- `src/demo/angular/angular.md`, its examples ` ```angular-ts example ` blocks: a module each with a component
-  `class Example`, on its own. `tsc` checks their classes, not their templates; the browser test drives them.
-- They run (`<ui-example-page stack="angular">`, an app each: `angular/mount-angular-example.ts`) compiled in the
-  browser (JIT, `@angular/compiler`): none of Angular's build tools, which need a TypeScript of their own. So no signal
-  inputs or queries (`input()`, `viewChild()`) in an example: JIT knows them only with a transform of those tools.
-- Angular is loaded with the page's first example (`load`), its compiler first: its packages need it when evaluated.
-- The decorators are lowered by Oxc in their legacy form (`vite.config.ts`): no browser has them yet.
-- Its forms need a `ControlValueAccessor`: one directive for every field (`value` or `checked`), in the guide's example.
-- `@angular/core`, `common`, `compiler`, `forms`, `platform-browser` and `rxjs` are dev dependencies, for the demo only.
-
-### The board manager
-
-A whole React app on this package (`src/demo/react/board-manager/`): boards and committees, their meetings, agendas,
-minutes and documents, on a fake server in memory. It shows the package's parts working together, and what an app
-adds itself.
-
-- Its architecture is an app's, not a demo page's: `domain/` (types and rules, no UI), `infra/in-memory/` (the fake
-  server: repositories on a Zustand store, seeded), `features/<feature>/` (its data hooks on TanStack Query, its
-  flows, its tables), `routes/` (TanStack Router's file routes; a route file exports `Route`), `shared/` (the forms,
-  the i18n, the layout parts), `app/` (the services, the router, the app's element).
-- The apps' kit (`src/demo/react/kit/`, beside the apps, which share it): what an app needs on top of this package,
-  the apps' own code and no part of the package: `AppRoot` (the
-  package's root with the adapter of the app's i18next, the saved filters' store, the tables' defaults), `AppFrame`
-  (the package's app frame on the router: the modules' hrefs, the active module, the crumbs of the routes'
-  `staticData.crumb`, Back and Forward), the routes mirrored in the hash (`mirrorInHash`), `RecordPage` (the page
-  header, tabs, a record's fields with "Edit" and "Delete"), `StatusView` (the `<ui-status-view>` element in React),
-  `useForm` (a form engine with Zod, whose `field` has the fields' bindings and whose `DialogForm` is the package's),
-  `useFlows` (a form dialog then a toast; a confirmation that runs a change then a toast), `DataTable` (the
-  controller's options and the component's settings as props of one component, with the app's defaults;
-  `useDataTableController()` a remote control without options), `useTableActions` (New, Open, Edit, Delete),
-  `useQuerySource` and `useFindSource` (a table's source through TanStack Query), `useSavedTableFilters`, `FileUpload`
-  (the file upload with the app's texts).
-- Its texts: the app's own i18next instance with MessageFormat 2 (`shared/lib/i18n/`, English and German, following
-  `<html lang>`), with the package's translations as it ships them (`locales/`: `ui`, `datePicker`, `fileUpload`) and
-  the form engine's (the kit's `locales/`, `formValidation`).
-- Its layout: plain elements with the app's
-  CSS on the design language's tokens (`shared/ui/layout.tsx`: `Stack`, `Group`, `Grid`, `Text`, `Title`, `Badge`,
-  `Paper`, `Avatar`, `Anchor`; `app/board-manager.css`, the block `board-manager`; the kit's `kit.css`, the block
-  `app-kit`). An icon is given once as its paths (`shared/shared.tsx`): as content (`appIcons`) and as a CSS image
-  (`ICON_IMAGES`: the app frame's modules, the tables' actions).
-- The minutes of an agenda item are a plain text (a textarea field), shown with their line breaks.
-- It has no theme of its own: the page's provider's reaches it, so it follows the demo's settings.
-- The route tree is generated from `routes/` into the package's `.generated/board-manager/route-tree.ts`
-  (`tsr.config.json` beside the routes): by `npm run routes` (the first step of `npm run typecheck`) and by the
-  generator of TanStack Router's Vite plugin (`vite.config.ts`; only the generator: the full plugin adds HMR code to
-  each route file).
-- In `src/demo/react/`, like every React demo: a `.tsx` file outside a `react/` folder is the internal vdom's (the
-  pragmas' test).
-- The router's types (`Register`, in the app's `app/router-types.ts`) are the app's own: the package's check leaves
-  those files out (`tsconfig.json`: the routes untyped there), and each app has a `tsconfig.json` that checks it with
-  its own router (a step each of `npm run typecheck`). So two apps with routers live in one package.
-- The demo's dependencies for it (`devDependencies`): `@tanstack/react-router`, `@tanstack/react-query`,
-  `@tanstack/router-cli` and `@tanstack/router-plugin` (the route tree), `zustand`, `zod`, `i18next`, `i18next-mf2`,
-  `react-i18next`. None of them is used by the library.
-
-### The file center
-
-A second whole React app (`src/demo/react/file-center/`): storages, folders and files like a file manager, with
-favorites, the recent files and a trash, on a fake server in memory. Built like the board manager, on the same kit.
-
-- Its architecture: `domain/` (folders, files, queries, the repository interfaces), `infra/in-memory/` (the fake
-  server, seeded), `features/browser/` (the folders and files: the service, the flows, the tables' parts; its
-  `index.ts` is the only import path for the other features), `features/home|recent|favorites|trash/`, `shared/`
-  (the icons, the formatting, the i18n), `app/` (the wiring, the routes, the app's element).
-- Its routes are made in code (`app/router.tsx`), not from files: no generated tree.
-- The module "Files": the folder tree beside the open folder's table (gone in a narrow app); the breadcrumb is the
-  folder's path (the app frame's `crumbs`).
-- The folder trees (the side tree, the Move dialog's) are the package's tree view (`TreeView`), their nodes made
-  from the folders (`toTreeNodes`). The side tree's expanded nodes are the app's state: what the user expanded, and
-  always the path to the open folder. In the Move dialog the folders that cannot be chosen are disabled nodes.
-- Its dialogs' forms are the package's `DialogForm` with their own state (a name, a target folder), without the
-  kit's form engine: one field each.
-- English only: its texts are in its code, its i18next instance (the building blocks' texts) stays English.
-- Its layout: plain elements with the app's CSS on the design language's tokens (`app/file-center.css`, the block
-  `file-center`); a share is a `<progress>`. Its icons like the board manager's (`shared/ui/icons.tsx`: `appIcons`,
-  `ICON_IMAGES`), with filled ones (a table's folder, a favorite's star) as content only.
-
 ## The dialogs (decided)
 
-Dialogs as promises of their answers: `createDialogsController()`, after `@local/dialogs` (a fork: that package stays
-as it is), without its layer for any stack: the dialogs are this package's, in its theme, texts and elements.
+Dialogs as promises of their answers: `createDialogsController()`, in this package's theme, texts
+and elements.
 
 - Use:
   ```ts
@@ -1805,8 +1730,7 @@ as it is), without its layer for any stack: the dialogs are this package's, in i
 
 ## The toasts (decided)
 
-Toasts: `createToastsController()`, after `@local/toasts` (a fork: that package stays as it is), without its layer
-for any stack: the toasts are this package's, in its theme, texts and elements.
+Toasts: `createToastsController()`, in this package's theme, texts and elements.
 
 - Use:
   ```ts
@@ -1834,7 +1758,7 @@ for any stack: the toasts are this package's, in its theme, texts and elements.
     the automatic titles and the names for screen readers).
 - A toast's actions are this package's button as a link (`internal-toasts-button-<n>`), in the type's color; the
   toast itself `internal-toasts-toast-<n>`. Content (`ToastContent`: a string or a node) in the toast's light DOM.
-- The behavior is `@local/toasts`': the countdown ring (paused while hovered, focused, or the tab hidden), Escape
+- The behavior: the countdown ring (paused while hovered, focused, or the tab hidden), Escape
   (not one a dialog handled), swipe to dismiss (touch and pen), two live regions that announce the toasts, the
   stacked pile.
 - Files of `src/main/components/toasts/`: `controller.ts`, `element.ts` (the toast element and its stylesheet),
@@ -1846,8 +1770,8 @@ for any stack: the toasts are this package's, in its theme, texts and elements.
 
 ## The upload manager (decided)
 
-The files of one place (a page, a record): `UploadManagerElement` (`<ui-upload-manager>`), after
-`@local/upload-manager` (a fork: that package stays as it is), built from this package's own parts.
+The files of one place (a page, a record): `UploadManagerElement` (`<ui-upload-manager>`), built
+from this package's own parts.
 
 - Use:
   ```ts
@@ -1900,8 +1824,7 @@ The files of one place (a page, a record): `UploadManagerElement` (`<ui-upload-m
 
 ## The data table (decided)
 
-A data table without React: `DataTableElement` with a controller (`createDataTableController()`), after
-`@local/data-table`'s behavior, and its React component (`DataTable`, see "React" below). Used by the upload
+A data table without React: `DataTableElement` with a controller (`createDataTableController()`), and its React component (`DataTable`, see "React" below). Used by the upload
 manager, its tests and its demo so far.
 
 - Use:
@@ -1995,11 +1918,11 @@ manager, its tests and its demo so far.
   then.
 - Groups (`groupBy`) are runs of the page's rows, as the source gives them: the source sorts by the group first, then
   by the query's sort (only it can keep a group together across pages). Rows of a group that are not together show
-  the group again; in development the table warns. `localPage()` and `localSource()` do it with their own `groupBy`
+  the group again; the table warns. `localPage()` and `localSource()` do it with their own `groupBy`
   (the table's): the group first, in the order of `groupOrder`, then of the groups' first rows; and they give the
   groups' totals, so a header counts its rows over all pages ("10 of 15") and a group of `groupOrder` without rows is
   shown empty (a row can be moved there).
-- Rendering: `shared/vdom/` (a copy of `@local/vdom`: no dependency), written as JSX with three pragmas per file
+- Rendering: `shared/vdom/` (no dependency), written as JSX with three pragmas per file
   (`/** @jsxRuntime classic */`, `/** @jsx h */`, `/** @jsxFrag Fragment */`), so a copy compiles the same in any
   project, whatever its JSX setting. Every `.tsx` file outside `react/` has them (the React wrappers use React's
   JSX); a test checks it.
@@ -2032,7 +1955,7 @@ manager, its tests and its demo so far.
   search the shadow root, `placed()` the app's content of a place; a file per topic; `core/` for the logic;
   `slots.browser.test.ts`: the cost of slots; `slot-channel.test.ts`: the slots of a host's own content). The React
   component's: `src/test/react/data-table.test.tsx`, `data-table.browser.test.tsx` (the cost of React content).
-- React (`@local/picoui/react`): `useDataTableController(options)` and `DataTable`.
+- React (`picoui/react`): `useDataTableController(options)` and `DataTable`.
   ```tsx
   const controller = useDataTableController<User>({ source, columns, filters, actions });
 
@@ -2105,11 +2028,10 @@ manager, its tests and its demo so far.
   this package's nav tree (it shows the items without a folder before the folders, another order than the tabs') or
   a list of the frame's own.
 - The nav tree: inline actions of a row (a menu's entries as icon buttons before the ⋯), when an app needs them.
-- The upload manager: its React component; `@local/xwiki-ui` and `@local/app-kit` on it.
+- The upload manager: its React component.
 - The upload manager's place: it is an application feature (a domain, a fixed composition), not a UI element, and
-  the archive copy exists only for it. To be moved out of this package (e.g. into `@local/upload-manager`, built on
-  this package's public entries).
-- The data table: the apps and `@local/app-kit` on its React component; a hook for the selected rows as state
+  the archives exist only for it. To be moved out of this package, built on its public entries.
+- The data table: a hook for the selected rows as state
   (today: `controller.onSelectionChange()` in an effect).
 - The data table: selecting text inside one cell only; browser tests (the sticky columns, dragging rows, resizing
   columns, the tooltip); TSDoc for all of its API types.

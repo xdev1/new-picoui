@@ -14,7 +14,7 @@ is the file's `result`, a rejected one marks the file as failed. `multiple` allo
 ```
 
 ```ts example
-import '@local/picoui/ui-file-upload';
+import 'picoui/ui-file-upload';
 
 import { sendFile } from './server.js';
 
@@ -31,7 +31,7 @@ files.addEventListener('change', () => {
 ```tsx example
 import { useState } from 'react';
 
-import { FileUpload } from '@local/picoui/react';
+import { FileUpload } from 'picoui/react';
 
 import { sendFile } from './server.js';
 
@@ -58,8 +58,8 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import type { FileItem, UploadParams } from '@local/picoui/vue';
-import { FileUpload } from '@local/picoui/vue';
+import type { FileItem, UploadParams } from 'picoui/vue';
+import { FileUpload } from 'picoui/vue';
 
 import { sendFile } from './server.js';
 
@@ -92,8 +92,8 @@ be submitted; `required` asks for at least one.
 ```
 
 ```ts example
-import '@local/picoui/button';
-import '@local/picoui/ui-file-upload';
+import 'picoui/button';
+import 'picoui/ui-file-upload';
 
 import { sendFile } from './server.js';
 
@@ -112,7 +112,7 @@ form.addEventListener('submit', (event) => {
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 
-import { Button, FileUpload } from '@local/picoui/react';
+import { Button, FileUpload } from 'picoui/react';
 
 import { sendFile } from './server.js';
 
@@ -150,8 +150,8 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import type { UploadParams } from '@local/picoui/vue';
-import { Button, FileUpload } from '@local/picoui/vue';
+import type { UploadParams } from 'picoui/vue';
+import { Button, FileUpload } from 'picoui/vue';
 
 import { sendFile } from './server.js';
 
@@ -191,7 +191,7 @@ is in the list as rejected, with the reason, and is not sent.
 ```
 
 ```ts example
-import '@local/picoui/ui-file-upload';
+import 'picoui/ui-file-upload';
 
 import { sendFile } from './server.js';
 
@@ -199,7 +199,7 @@ document.querySelector('ui-file-upload')!.upload = ({ file, signal, onProgress }
 ```
 
 ```tsx example
-import { FileUpload } from '@local/picoui/react';
+import { FileUpload } from 'picoui/react';
 
 import { sendFile } from './server.js';
 
@@ -219,8 +219,8 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import type { UploadParams } from '@local/picoui/vue';
-import { FileUpload } from '@local/picoui/vue';
+import type { UploadParams } from 'picoui/vue';
+import { FileUpload } from 'picoui/vue';
 
 import { sendFile } from './server.js';
 
@@ -248,7 +248,7 @@ With `previews`, an image has a thumbnail, which opens it large.
 ```
 
 ```ts example
-import '@local/picoui/ui-file-upload';
+import 'picoui/ui-file-upload';
 
 import { sendFile } from './server.js';
 
@@ -256,7 +256,7 @@ document.querySelector('ui-file-upload')!.upload = ({ file, signal, onProgress }
 ```
 
 ```tsx example
-import { FileUpload } from '@local/picoui/react';
+import { FileUpload } from 'picoui/react';
 
 import { sendFile } from './server.js';
 
@@ -275,8 +275,8 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import type { UploadParams } from '@local/picoui/vue';
-import { FileUpload } from '@local/picoui/vue';
+import type { UploadParams } from 'picoui/vue';
+import { FileUpload } from 'picoui/vue';
 
 import { sendFile } from './server.js';
 
@@ -297,7 +297,7 @@ With `manual-upload` the files wait until the user starts them.
 ```
 
 ```ts example
-import '@local/picoui/ui-file-upload';
+import 'picoui/ui-file-upload';
 
 import { sendFile } from './server.js';
 
@@ -305,7 +305,7 @@ document.querySelector('ui-file-upload')!.upload = ({ file, signal, onProgress }
 ```
 
 ```tsx example
-import { FileUpload } from '@local/picoui/react';
+import { FileUpload } from 'picoui/react';
 
 import { sendFile } from './server.js';
 
@@ -323,8 +323,8 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import type { UploadParams } from '@local/picoui/vue';
-import { FileUpload } from '@local/picoui/vue';
+import type { UploadParams } from 'picoui/vue';
+import { FileUpload } from 'picoui/vue';
 
 import { sendFile } from './server.js';
 
@@ -346,7 +346,7 @@ fails.
 ```
 
 ```ts example
-import '@local/picoui/ui-file-upload';
+import 'picoui/ui-file-upload';
 
 document.querySelector('ui-file-upload')!.upload = async () => {
   throw new Error('The server did not answer');
@@ -354,7 +354,7 @@ document.querySelector('ui-file-upload')!.upload = async () => {
 ```
 
 ```tsx example
-import { FileUpload } from '@local/picoui/react';
+import { FileUpload } from 'picoui/react';
 
 const upload = async () => {
   throw new Error('The server did not answer');
@@ -367,7 +367,7 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import { FileUpload } from '@local/picoui/vue';
+import { FileUpload } from 'picoui/vue';
 
 async function upload() {
   throw new Error('The server did not answer');
@@ -395,7 +395,7 @@ The dropzone is below the list, or above it (`dropzone-position="top"`). The `de
 ```
 
 ```ts example
-import '@local/picoui/ui-file-upload';
+import 'picoui/ui-file-upload';
 
 import { sendFile } from './server.js';
 
@@ -403,7 +403,7 @@ document.querySelector('ui-file-upload')!.upload = ({ file, signal, onProgress }
 ```
 
 ```tsx example
-import { FileUpload } from '@local/picoui/react';
+import { FileUpload } from 'picoui/react';
 
 import { sendFile } from './server.js';
 
@@ -423,8 +423,8 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import type { UploadParams } from '@local/picoui/vue';
-import { FileUpload } from '@local/picoui/vue';
+import type { UploadParams } from 'picoui/vue';
+import { FileUpload } from 'picoui/vue';
 
 import { sendFile } from './server.js';
 
@@ -465,8 +465,8 @@ document.querySelector('app-invoice-upload')!.upload = ({ file, signal, onProgre
 ```
 
 ```tsx example
-import { createFileUploadComponent } from '@local/picoui/file-upload/react';
-import { createFileUploadTheme } from '@local/picoui/file-upload/themes';
+import { createFileUploadComponent } from 'picoui/file-upload/react';
+import { createFileUploadTheme } from 'picoui/file-upload/themes';
 
 import { sendFile } from './server.js';
 
@@ -494,7 +494,7 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import type { UploadParams } from '@local/picoui/vue';
+import type { UploadParams } from 'picoui/vue';
 
 import './app-file-upload.js';
 import { sendFile } from './server.js';

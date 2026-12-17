@@ -15,7 +15,7 @@ The `label` is above the field, the `description` below the label, the `placehol
 ```
 
 ```tsx example
-import { TextField } from '@local/picoui/react';
+import { TextField } from 'picoui/react';
 
 <form className="app-form">
   <TextField name="name" label="Name" placeholder="Jane Doe" />
@@ -27,7 +27,7 @@ import { TextField } from '@local/picoui/react';
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { TextField } from '@local/picoui/vue';
+import { TextField } from 'picoui/vue';
 
 const city = ref('Berlin');
 </script>
@@ -51,7 +51,7 @@ called as the user types, Vue a `v-model`, as every field has.
 ```
 
 ```ts example
-import '@local/picoui/text-field';
+import 'picoui/text-field';
 
 const field = document.querySelector('ui-text-field')!;
 const output = document.querySelector('output')!;
@@ -64,7 +64,7 @@ field.addEventListener('input', () => {
 ```tsx example
 import { useState } from 'react';
 
-import { TextField } from '@local/picoui/react';
+import { TextField } from 'picoui/react';
 
 function Example() {
   const [name, setName] = useState('');
@@ -84,7 +84,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { TextField } from '@local/picoui/vue';
+import { TextField } from 'picoui/vue';
 
 const name = ref('');
 </script>
@@ -113,8 +113,8 @@ below its field, and focuses the first of them.
 ```
 
 ```ts example
-import '@local/picoui/button';
-import '@local/picoui/text-field';
+import 'picoui/button';
+import 'picoui/text-field';
 
 const form = document.querySelector('form')!;
 const output = document.querySelector('output')!;
@@ -129,7 +129,7 @@ form.addEventListener('submit', (event) => {
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 
-import { Button, TextField } from '@local/picoui/react';
+import { Button, TextField } from 'picoui/react';
 
 function Example() {
   const [submitted, setSubmitted] = useState('nothing yet');
@@ -160,7 +160,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Button, TextField } from '@local/picoui/vue';
+import { Button, TextField } from 'picoui/vue';
 
 const submitted = ref('nothing yet');
 
@@ -193,7 +193,7 @@ its props.
 ```
 
 ```ts example
-import '@local/picoui/text-field';
+import 'picoui/text-field';
 
 const field = document.querySelector('ui-text-field')!;
 
@@ -205,8 +205,8 @@ field.addEventListener('input', () => {
 ```tsx example
 import { useState } from 'react';
 
-import type { FieldBinding } from '@local/picoui/react';
-import { TextField } from '@local/picoui/react';
+import type { FieldBinding } from 'picoui/react';
+import { TextField } from 'picoui/react';
 
 // What a form engine gives for a field.
 function useUserName(): FieldBinding<string> {
@@ -238,7 +238,7 @@ function Example() {
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
-import { TextField } from '@local/picoui/vue';
+import { TextField } from 'picoui/vue';
 
 const userName = ref('');
 const error = computed(() => (userName.value === 'admin' ? 'This user name is taken.' : ''));
@@ -272,7 +272,7 @@ A `readonly` value is submitted, a `disabled` one is not. A disabled `<fieldset>
 ```
 
 ```tsx example
-import { TextField } from '@local/picoui/react';
+import { TextField } from 'picoui/react';
 
 <form className="app-form">
   <TextField name="customer" label="Customer number" defaultValue="C-1042" readOnly />
@@ -288,7 +288,7 @@ import { TextField } from '@local/picoui/react';
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { TextField } from '@local/picoui/vue';
+import { TextField } from 'picoui/vue';
 
 const customer = ref('C-1042');
 const region = ref('North');
@@ -324,7 +324,7 @@ quiet select for how the search matches.
 ```tsx example
 import { useState } from 'react';
 
-import { SelectField, TextField } from '@local/picoui/react';
+import { SelectField, TextField } from 'picoui/react';
 
 const matches = [{ value: 'contains', label: 'Contains' }, { value: 'starts', label: 'Starts with' }];
 
@@ -355,7 +355,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { SelectField, TextField } from '@local/picoui/vue';
+import { SelectField, TextField } from 'picoui/vue';
 
 const matches = [{ value: 'contains', label: 'Contains' }, { value: 'starts', label: 'Starts with' }];
 const search = ref('Smith');
@@ -382,7 +382,7 @@ It grows with its text: from `rows` lines to `max-rows`, then it scrolls. Withou
 ```
 
 ```tsx example
-import { TextareaField } from '@local/picoui/react';
+import { TextareaField } from 'picoui/react';
 
 <form className="app-form">
   <TextareaField name="message" label="Message" rows={3} maxRows={6} />
@@ -391,7 +391,7 @@ import { TextareaField } from '@local/picoui/react';
 
 ```vue example
 <script setup lang="ts">
-import { TextareaField } from '@local/picoui/vue';
+import { TextareaField } from 'picoui/vue';
 </script>
 
 <template>
@@ -412,7 +412,7 @@ An address that is none has its message. Spaces at the ends are dropped.
 ```
 
 ```tsx example
-import { EmailField } from '@local/picoui/react';
+import { EmailField } from 'picoui/react';
 
 <form className="app-form">
   <EmailField name="email" label="Email" placeholder="jane@example.com" required />
@@ -421,7 +421,7 @@ import { EmailField } from '@local/picoui/react';
 
 ```vue example
 <script setup lang="ts">
-import { EmailField } from '@local/picoui/vue';
+import { EmailField } from 'picoui/vue';
 </script>
 
 <template>
@@ -449,7 +449,7 @@ The eye shows the password. As for every field, the browser suggests nothing unl
 ```
 
 ```tsx example
-import { PasswordField } from '@local/picoui/react';
+import { PasswordField } from 'picoui/react';
 
 <form className="app-form">
   <PasswordField
@@ -465,7 +465,7 @@ import { PasswordField } from '@local/picoui/react';
 
 ```vue example
 <script setup lang="ts">
-import { PasswordField } from '@local/picoui/vue';
+import { PasswordField } from 'picoui/vue';
 </script>
 
 <template>
@@ -496,8 +496,8 @@ The number is shown in the language of the app root, the form gets a plain one, 
 ```
 
 ```ts example
-import type { NumberFieldElement } from '@local/picoui';
-import '@local/picoui/number-field';
+import type { NumberFieldElement } from 'picoui';
+import 'picoui/number-field';
 
 const amount = document.querySelector<NumberFieldElement>('[name="amount"]')!;
 const output = document.querySelector('output')!;
@@ -510,7 +510,7 @@ amount.addEventListener('input', () => {
 ```tsx example
 import { useState } from 'react';
 
-import { NumberField } from '@local/picoui/react';
+import { NumberField } from 'picoui/react';
 
 function Example() {
   const [amount, setAmount] = useState<number | null>(1250);
@@ -542,7 +542,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { NumberField } from '@local/picoui/vue';
+import { NumberField } from 'picoui/vue';
 
 const amount = ref<number | null>(1250);
 const temperature = ref<number | null>(-3.5);
@@ -575,7 +575,7 @@ so typing keeps it.
 ```
 
 ```ts example
-import '@local/picoui/text-field';
+import 'picoui/text-field';
 
 const field = document.querySelector('ui-text-field')!;
 
@@ -585,8 +585,8 @@ field.addEventListener('focus', () => {
 ```
 
 ```tsx example
-import type { TextFieldElement } from '@local/picoui';
-import { TextField } from '@local/picoui/react';
+import type { TextFieldElement } from 'picoui';
+import { TextField } from 'picoui/react';
 
 // A ref callback: it returns what ends it.
 function selectNameOnFocus(field: TextFieldElement | null) {
@@ -613,8 +613,8 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import type { TextFieldElement } from '@local/picoui';
-import { TextField } from '@local/picoui/vue';
+import type { TextFieldElement } from 'picoui';
+import { TextField } from 'picoui/vue';
 
 const fileName = ref('minutes.pdf');
 

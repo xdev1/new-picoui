@@ -1,25 +1,26 @@
 {
-  "name": "picoui",
   "version": "0.0.1-SNAPSHOT",
   "private": true,
   "description": "pico:ui: UI elements for any stack.",
   "license": "MIT",
   "type": "module",
   "workspaces": [
-    "packages/picoui"
+    "packages/picoui",
+    "packages/picoui-demo-apps"
   ],
   "scripts": {
-    "dev": "npm run dev -w @local/picoui --",
-    "build": "npm run build -w @local/picoui",
-    "typecheck": "npm run typecheck -w @local/picoui",
-    "test": "npm test -w @local/picoui",
-    "test:browser": "npm run test:browser -w @local/picoui",
-    "format": "biome check --write && npm run format -w @local/picoui",
-    "format:check": "biome check && npm run format:check -w @local/picoui",
-    "elements": "npm run elements -w @local/picoui",
-    "examples": "npm run examples -w @local/picoui",
-    "loc": "npm run loc -w @local/picoui",
-    "loc:files": "npm run loc:files -w @local/picoui"
+    "dev": "npm run dev -w picoui --",
+    "build": "npm run build -w picoui",
+    "typecheck": "npm run typecheck --workspaces",
+    "routes": "npm run routes -w picoui-demo-apps",
+    "test": "npm test -w picoui",
+    "test:browser": "npm run test:browser -w picoui",
+    "format": "biome check --write && npm run format --workspaces",
+    "format:check": "biome check && npm run format:check --workspaces",
+    "elements": "npm run elements -w picoui",
+    "examples": "npm run examples -w picoui",
+    "loc": "npm run loc -w picoui",
+    "loc:files": "npm run loc:files -w picoui"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.15"

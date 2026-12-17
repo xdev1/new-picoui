@@ -15,7 +15,7 @@ The `tone` is the color: `neutral` (the default), `info`, `success`, `warning` o
 ```
 
 ```tsx example
-import { Badge } from '@local/picoui/react';
+import { Badge } from 'picoui/react';
 
 <>
   <Badge>Draft</Badge> <Badge tone="info">New</Badge> <Badge tone="success">Active</Badge>{' '}
@@ -25,7 +25,7 @@ import { Badge } from '@local/picoui/react';
 
 ```vue example
 <script setup lang="ts">
-import { Badge } from '@local/picoui/vue';
+import { Badge } from 'picoui/vue';
 </script>
 
 <template>
@@ -53,7 +53,7 @@ The content may have an icon beside the text, drawn in the text's color.
 ```
 
 ```tsx example
-import { Badge } from '@local/picoui/react';
+import { Badge } from 'picoui/react';
 
 <Badge tone="success">
   <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
@@ -65,7 +65,7 @@ import { Badge } from '@local/picoui/react';
 
 ```vue example
 <script setup lang="ts">
-import { Badge } from '@local/picoui/vue';
+import { Badge } from 'picoui/vue';
 </script>
 
 <template>
@@ -90,7 +90,7 @@ The page header has a place for badges after its title.
 ```
 
 ```tsx example
-import { Badge, PageHeader } from '@local/picoui/react';
+import { Badge, PageHeader } from 'picoui/react';
 
 <PageHeader
   heading="Supervisory Board"
@@ -105,7 +105,7 @@ import { Badge, PageHeader } from '@local/picoui/react';
 
 ```vue example
 <script setup lang="ts">
-import { Badge, PageHeader } from '@local/picoui/vue';
+import { Badge, PageHeader } from 'picoui/vue';
 </script>
 
 <template>

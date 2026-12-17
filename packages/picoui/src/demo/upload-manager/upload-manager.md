@@ -13,7 +13,7 @@ such action. A file of the same name replaces the old one.
 ```
 
 ```ts example
-import '@local/picoui/upload-manager';
+import 'picoui/upload-manager';
 
 import { createFileService } from './server.js';
 
@@ -29,7 +29,7 @@ With `upload-position="drawer"` the dropzone is in a drawer, opened by the actio
 ```
 
 ```ts example
-import '@local/picoui/upload-manager';
+import 'picoui/upload-manager';
 
 import { createFileService } from './server.js';
 
@@ -46,7 +46,7 @@ has `commit` and `discard` for it.
 ```
 
 ```ts example
-import '@local/picoui/upload-manager';
+import 'picoui/upload-manager';
 
 import { createStagedFileService } from './server.js';
 
@@ -62,7 +62,7 @@ A failed load has its message in the table, with a button to try again. Here the
 ```
 
 ```ts example
-import '@local/picoui/upload-manager';
+import 'picoui/upload-manager';
 
 import { createFileService } from './server.js';
 

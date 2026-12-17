@@ -24,7 +24,7 @@ several or a range. It renders into the shadow root of any container, and to a s
 ## Quick start
 
 ```ts
-import { createDatePicker } from '@local/picoui/date-picker';
+import { createDatePicker } from 'picoui/date-picker';
 
 const picker = createDatePicker({
   selectionMode: 'dateRange',
@@ -53,13 +53,12 @@ picker.render(document.querySelector('#calendar')!);
 ## Look
 
 ```ts
-import { createDatePickerTheme } from '@local/picoui/date-picker';
+import { createDatePickerTheme } from 'picoui/date-picker';
 
 createDatePicker({ theme: createDatePickerTheme({ buttonBorderRadius: '4px' }) });
 ```
 
-The package has its default theme; one for a UI library comes with that library's kit (Mantine's:
-`createMantineDatePickerTheme()` of `@local/mantine-kit/themes`), or the app maps the values itself.
+The package has its default theme; for the look of a UI library, the app maps its values itself.
 
 The theme is a plain object of CSS values (`DatePickerTheme`); the picker defines no CSS custom properties. Extra CSS
 for its shadow root: `styles`.
@@ -73,7 +72,7 @@ createDatePicker({ i18n: myI18nAdapter });
 ```
 
 The translations are MessageFormat 2 messages in `locales/en.json` and `locales/de.json`
-(`@local/picoui/locales/date-picker/de.json`), under the namespace `datePicker`. `I18nAdapter` is the same type in every
+(`picoui/locales/date-picker/de.json`), under the namespace `datePicker`. `I18nAdapter` is the same type in every
 package of this collection: one adapter for all.
 
 ## Server-side rendering

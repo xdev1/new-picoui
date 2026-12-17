@@ -1,8 +1,8 @@
 # The file upload
 
-A file upload custom element, without any framework, in its own folder of `@local/picoui` (`src/main/components/file-upload/`),
+A file upload custom element, without any framework, in its own folder of `picoui` (`src/main/components/file-upload/`),
 with its own factory (`createFileUploadClass`), theme (`FileUploadTheme`), texts (namespace `fileUpload`) and entries
-(`@local/picoui/file-upload`, `/file-upload/react`, `/file-upload/themes`): it takes nothing of picoui's provider,
+(`picoui/file-upload`, `/file-upload/react`, `/file-upload/themes`): it takes nothing of picoui's provider,
 theme or texts. Except `file-upload-element.ts`: `FileUploadElement`, the base class with the provider's theme and texts
 (`<ui-file-upload>`; see "The file upload" in the package's `AGENTS.md`), by the internal `setElementStyles` and
 `setElementI18nAdapter`. The rules, the stack and the commands are picoui's (`AGENTS.md` of the package); this file adds the
@@ -10,8 +10,8 @@ file upload's own.
 
 ## Working rules
 
-- `src/main/components/file-upload/api/` holds the API types, types only, with TSDoc comments (`typescript.md`): read by the documentation
-  site's API tables (the root's `AGENTS.md`); `i18n.ts` a verbatim copy of the types in `frontend/i18n.md`.
+- `src/main/components/file-upload/api/` holds the API types, types only, with TSDoc comments: read by the documentation
+  site's API tables; `i18n.ts` a copy of the types in picoui's `src/main/api/i18n.ts`.
   - Each API decision changes only these files.
   - `base.ts` (`FileUploadElement`, `FileUploadClass`, `FileUploadClassConfig`, `FileUploadDensity`, `FileUploadDropzonePosition`,
     `UploadFunction`, `UploadParams`, `FileItem`, `FileStatus`, `FileRejection`), `theme.ts` (`FileUploadTheme`), `texts.ts` (`FileUploadTextKey`, `FileUploadParams`, read from the English texts), `i18n.ts` (`I18nAdapter`, `TextParams`); no barrel: the entries list them.
@@ -22,10 +22,10 @@ file upload's own.
     `src/main/components/file-upload/react/index.ts` re-exports `../index` and them.
   - `FileUploadComponentConfig` lists its members itself (`theme`, `styles`, `useI18n`), not as an `Omit` of the class
     config: every option in view, and a new member of the class config is a decision for React too.
-  - Both entries export the types flat (`typescript.md`): `import type { FileItem } from '@local/picoui/file-upload'`;
+  - Both entries export the types flat: `import type { FileItem } from 'picoui/file-upload'`;
     `/react` has the React types too.
     - Do not use namespaces.
-- The user's documentation: `docs/file-upload.mdx`, its page on the documentation site (see `packages/docs/AGENTS.md`): what it
+- The user's documentation: `docs/file-upload.mdx`, its page on the documentation site: what it
   is, live examples (`docs/file-upload-example.astro`, the element with its attributes as props;
   `docs/file-upload-react-example.tsx`, the React component; both with the made-up upload of `docs/fake-upload.ts`),
   the quick start, uploading, limits, forms, the look, React, languages, and the API tables (`<ApiReference
@@ -39,7 +39,7 @@ file upload's own.
 
 ## Stack (decided)
 
-- No framework: a vanilla Custom Element. React only in the entry `@local/picoui/file-upload/react` (picoui's optional
+- No framework: a vanilla Custom Element. React only in the entry `picoui/file-upload/react` (picoui's optional
   peer, `>=19` for `ref` as a prop); React is never passed in via the config.
 - Tests (picoui's Vitest projects): `jsdom` (`*.test.ts(x)`, the React wrapper with `@testing-library/react`),
   `browser` (`*.browser.test.ts(x)`: form association), `server` (`*.server.test.ts(x)`, plain Node: server rendering
@@ -54,7 +54,7 @@ file upload's own.
   - `accept.ts` (the `accept` matcher), `texts.ts` (`createLocalizer`: the texts via the `I18nAdapter`, else the
     English ones, and sizes formatted in its locale), `view.ts` (hints, status text,
     actions per status), `preview.ts` (object URL for image previews), `utils.ts`
-    (`clamp`, `constant`: the constants of `typescript.md`, also used by the tests and the demo).
+    (`clamp`, `constant`: the constants of `CONVENTIONS.md`, also used by the tests and the demo).
 - `src/main/components/file-upload/element/`: the custom element.
   - `create-file-upload-class.ts`: the factory (the public entry).
   - `file-upload-element-base.ts`: `FileUploadElementBase`, the internal base class (attributes, properties, shadow DOM, rendering of the list,
@@ -65,23 +65,19 @@ file upload's own.
 - `src/main/components/file-upload/texts/en.ts`: the English (en-US) texts as functions of their values and the locale (typed), the library's
   default and the master.
 - `locales/file-upload/` (of the package): the translations as MessageFormat 2 messages (`en.json`, `de.json`), derived from the master, by hand (or the AI)
-  after every change; exported as they are (`@local/picoui/locales/file-upload/de.json`), no part of the build.
+  after every change; exported as they are (`picoui/locales/file-upload/de.json`), no part of the build.
 - `src/main/components/file-upload/index.ts`: the public API (`createFileUploadClass` and the types, flat).
-- `src/main/components/file-upload/react/`: the React wrapper, the subpath `@local/picoui/file-upload/react` (built as `dist/file-upload-react.js`, the main entry as `dist/file-upload.js`).
+- `src/main/components/file-upload/react/`: the React wrapper, the subpath `picoui/file-upload/react` (built as `dist/file-upload-react.js`, the main entry as `dist/file-upload.js`).
   - `index.ts` exports `createFileUploadComponent` and the types (the main entry's and `api.ts`), flat.
   - `create-file-upload-component.tsx`: the factory. `client.ts`: the DOM part (the element class, the internal adapter
     setter), loaded with `import()` on the first mount, so the wrapper can be imported on the server.
-- `src/main/components/file-upload/themes/`: the ready themes, the subpath `@local/picoui/file-upload/themes` (`dist/file-upload-themes.js`, like the
-  data table's): functions (`css.md`), `create<Variant>FileUploadTheme(theme?: Partial<FileUploadTheme>)`, the
+- `src/main/components/file-upload/themes/`: the ready themes, the subpath `picoui/file-upload/themes` (`dist/file-upload-themes.js`, like the
+  data table's): functions, `create<Variant>FileUploadTheme(theme?: Partial<FileUploadTheme>)`, the
   variant's values with the given keys on top (an `undefined` key hides nothing), a new object each call; for the
   element and the React component. Their values are internal constants (`constant<FileUploadTheme>({ … })`).
   - `index.ts` exports them; `default.ts`: `createFileUploadTheme()` (its values `DEFAULT_THEME`, the theme without a
     config, also used by the element and the React placeholder).
-  - No theme of a UI library: it belongs to that library's tier-2 package (the Mantine one:
-    `createMantineFileUploadTheme()` of `@local/mantine-kit/themes`). An app on another library maps the theme object
-    itself.
-  - An entry for i18next: not here (a tier-1 package names no i18n library, `i18n.md`); an adapter over the app's
-    i18next for every tier-1 package belongs to `@local/mantine-kit`.
+  - No theme of a UI library: an app on one maps the theme object itself.
   - The demo's `app-invoice-upload` has one of `createFileUploadTheme({ … })`.
 - `src/test/components/file-upload/`: the tests, in the folders of what they test.
   - `core/accept.test.ts`, `themes/themes.test.ts`, `texts/texts.test.ts` (the JSON's keys and placeholders against
@@ -97,7 +93,7 @@ file upload's own.
 
 ## Code rules
 
-- "Not set": the rule of `typescript.md`.
+- "Not set": the rule of `CONVENTIONS.md` ("Custom elements").
   - The string properties (`accept`, `name`, `label`, `error`) are `''`; the setter sets the attribute, also to `''`,
     like `<input>`.
   - `maxFiles` and `maxFileSize`: whole numbers >= 0, `Infinity` by default (no limit); `Infinity` removes the
@@ -110,7 +106,7 @@ file upload's own.
 ## CSS guidelines
 
 - The CSS lives in `src/main/components/file-upload/element/styles.ts` as a template string, with the theme values put in when a class is created.
-- No CSS custom properties (see `css.md`): values put into the CSS directly (from the `theme` config), `::part()`
+- No CSS custom properties (see `CONVENTIONS.md`): values put into the CSS directly (from the `theme` config), `::part()`
   and plain CSS.
 - Never rely on the tag name: `:host`, not the tag.
 - Sizes, spacings and font sizes in `em`, never `rem` (`em` scales with the theme's `fontSize`, `rem` does not).
@@ -161,7 +157,7 @@ file upload's own.
   - Styling config (per class):
     - `theme` (type `FileUploadTheme`): typed values (colors, radius, fonts) that are put straight into our CSS when
       the class is created. Always complete (every token required): an app's theme starts from a ready one,
-      `createFileUploadTheme({ progressColor: '…' })` (`@local/picoui/file-upload/themes`), or a UI library's from its kit; without a `theme`, the default. So the base is explicit and the config's theme is
+      `createFileUploadTheme({ progressColor: '…' })` (`picoui/file-upload/themes`), or a UI library's from its kit; without a `theme`, the default. So the base is explicit and the config's theme is
       not merged inside the element; a new token comes with the ready theme. Our themes' values are written `constant<FileUploadTheme>({ … })`: the literal is checked against the type,
       a misspelled key too. No public CSS custom properties, so no token names and no prefix. Every color is a
       string, for both color schemes: `light-dark()` where they differ (no `{ light, dark }` object: one form, and a
@@ -169,7 +165,7 @@ file upload's own.
       the variables of the app's design system are inherited into the shadow DOM.
     - `styles`: extra CSS, added after our default CSS in the shadow root.
     - A different look for one area of the page: `::part()` or a second class.
-    - Theme values, named by the pattern of `css.md` (`<area><state><cssProperty>`), in alphabetical order in the type
+    - Theme values, named by the pattern of `CONVENTIONS.md` (`<area><state><cssProperty>`), in alphabetical order in the type
       and in every theme (the area first, so each area stays together):
       - Colors: concrete, one per place they are used, not a few semantic ones (an app can change each place on its
         own; several of them have the same value in most themes). No base colors that the others fall back to: a theme
@@ -193,11 +189,9 @@ file upload's own.
         - `tooltipBackgroundColor`, `tooltipTextColor`, `previewBackgroundColor` (the preview dialog and its close
           button).
       - Radii, concrete like the colors: `borderRadius` (the frame, default `4px`), `thumbnailBorderRadius`,
-        `tooltipBorderRadius` (`2px` each by default, the `--ui-radius-sm` of the design language of the demos, see the
-        root `AGENTS.md`), `previewBorderRadius` (the preview dialog and the inner corner of its close button; `6px`,
+        `tooltipBorderRadius` (`2px` each by default, the `--ui-radius-sm` of the design language), `previewBorderRadius` (the preview dialog and the inner corner of its close button; `6px`,
         `--ui-radius-lg`, a dialog's).
       - The default colors are the `ui-*` tokens' values (see `themes/default.ts` for the ones without a token).
-        The Mantine theme: half of Mantine's default radius for the three.
       - `buttonBorderRadius` (default `5px`, the `--ui-radius-md` of the design language): all buttons (text and
         icon buttons), except the preview (a thumbnail) and the close button of the preview dialog (in its corner).
       - `fontFamily` (default: inherited from the page) and `fontSize`: the base size (default `0.875rem`). All sizes
@@ -209,7 +203,7 @@ file upload's own.
   - Tests: Vitest + jsdom with `@testing-library/dom`, queries inside the shadow DOM via `within(el.shadowRoot)`. Small
     polyfills in `src/test/setup.ts` where jsdom lacks something (e.g. popover). Switch to the Vitest browser mode only if
     jsdom gets in the way too often.
-  - Entries: `@local/picoui/file-upload`; the React wrapper is `@local/picoui/file-upload/react`.
+  - Entries: `picoui/file-upload`; the React wrapper is `picoui/file-upload/react`.
   - React wrapper: `createFileUploadComponent(config)` returns a React component. Its types come from
     the subpath (`FileUploadComponentConfig`, `FileUploadProps`, with all of the main entry's).
     - The call has no side effect and needs no DOM (it also works on the server).
@@ -221,7 +215,7 @@ file upload's own.
       thrown during rendering, so an error boundary gets it.
       - The placeholder: an empty `div` with the same `className`, `style` and `id`, `aria-busy="true"`, and the
         `min-height` of the empty element (the drop line only, computed from the theme's `fontSize` and the `density` prop).
-    - Localization: `useI18n?: () => I18nAdapter` (`frontend/i18n.md`), called in the component on every render, so
+    - Localization: `useI18n?: () => I18nAdapter`, called in the component on every render, so
       each instance can follow the nearest provider (a React context), with nothing extra at the place of use. A
       global adapter: `useI18n: () => i18nAdapter`. Without it: the English texts.
       - The wrapper sets that adapter on its element through a hidden, internal per-instance mechanism (not public
@@ -234,7 +228,7 @@ file upload's own.
         changed, because every change renders the list of the element again. A prop that goes away sets the property
         back to its default (`maxParallel`: the attribute is removed).
     - `bind` (decided): a field of the app's form engine, `FieldBinding<readonly string[]>` (a copy of
-      `@local/picoui`' type in `react/api.ts`, the same shape, so one engine's bindings fit both). Its `name`,
+      `picoui`' type in `react/api.ts`, the same shape, so one engine's bindings fit both). Its `name`,
       `required`, `label` and `error` (an empty one is none) go beneath the props (a prop given wins); on every
       `change` its `onChange` gets the results of the `done` files (before the prop's `onChange`), its `onBlur` is
       called when the focus leaves the element. Its `value` is not read (files cannot be made from results); a form's
@@ -245,7 +239,7 @@ file upload's own.
       the default content.
     - Other attributes that pass through to the element (typed explicitly): `className`, `style`, `id`, `aria-*`,
       `data-*`.
-  - Types: in `src/main/components/file-upload/api/`, exported flat by each entry: `import { createFileUploadClass, type FileItem } from '@local/picoui/file-upload'`. No namespaces, no `/types`
+  - Types: in `src/main/components/file-upload/api/`, exported flat by each entry: `import { createFileUploadClass, type FileItem } from 'picoui/file-upload'`. No namespaces, no `/types`
     subpath. The instance type is `FileUploadElement`.
   - Boolean attributes switch something on, so every boolean defaults to `false` (HTML convention). Positive names, no
     verbs (like `<video controls>`):
@@ -272,7 +266,7 @@ file upload's own.
   - A plain `change` event (like `<input>`, bubbling): it only says that the list changed (see `change` below). The app
     reads the list from the read-only property `items` (`readonly FileItem[]`, not `files`, to avoid confusion with
     `input.files`). The `change` event of the inner `<input>` stays inside the shadow DOM.
-  - Localization: the `I18nAdapter` of `frontend/i18n.md` (a verbatim copy in `src/main/components/file-upload/api/i18n.ts`), a value in the
+  - Localization: the `I18nAdapter` (`src/main/components/file-upload/api/i18n.ts`), a value in the
     class config: `createFileUploadClass({ i18n: i18nAdapter })`, the same adapter for every element of the class.
     - `translate('fileUpload', key, params, locale)`: `key` a `FileUploadTextKey`, `params` raw numbers (`count`, `percent`),
       `null` for a text without values; `size` and `types` come formatted (a size with its unit chosen by magnitude, a
@@ -413,8 +407,7 @@ These are the first proposals behind `src/main/components/file-upload/api/` and 
     - The React wrapper's `label` prop is a `ReactNode`, rendered into the `label` slot.
     - Error (decided; display only): the `error` attribute (reflected to `error`) or the
       `error` slot, shown below the frame (part `error`, `role="alert"`, the danger color; the frame gets the danger color
-      too, `data-invalid` on `root`) and `aria-invalid` on the element. It does not make the element invalid (like
-      Mantine's `error`): the app owns that text (from Zod, the server). The React wrapper's `error` prop is a
+      too, `data-invalid` on `root`) and `aria-invalid` on the element. It does not make the element invalid: the app owns that text (from Zod, the server). The React wrapper's `error` prop is a
       `ReactNode`, rendered into the slot.
     - The element's own validity is shown the same way, in place of the browser's bubble: on the `invalid` event (a form
       submit, `reportValidity()`) it cancels the event (no native bubble) and shows its `validationMessage` as the

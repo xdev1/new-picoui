@@ -19,7 +19,7 @@ const references = { react: reactJson, vue: vueJson } as unknown as Readonly<
   Record<ComponentStack, ComponentReference>
 >;
 
-// The elements a page of the demo shows, by the page's id: the tags of `@local/picoui/all`. A page without one shows
+// The elements a page of the demo shows, by the page's id: the tags of `picoui/all`. A page without one shows
 // no element (functions: the dialogs, the toasts, the date picker).
 const pageTags: Readonly<Record<string, readonly string[]>> = constant({
   'inputs': ['ui-text-field', 'ui-textarea-field', 'ui-email-field', 'ui-password-field', 'ui-number-field'],

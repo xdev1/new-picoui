@@ -16,7 +16,7 @@ changed.
 ```
 
 ```tsx example
-import { Switch } from '@local/picoui/react';
+import { Switch } from 'picoui/react';
 
 <form className="app-form">
   <Switch name="first" label="Notifications" description="By email" defaultChecked />
@@ -29,7 +29,7 @@ import { Switch } from '@local/picoui/react';
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Switch } from '@local/picoui/vue';
+import { Switch } from 'picoui/vue';
 
 const notifications = ref(true);
 </script>
@@ -54,7 +54,7 @@ Vue it is the `v-model`.
 ```
 
 ```ts example
-import '@local/picoui/switch';
+import 'picoui/switch';
 
 const field = document.querySelector('ui-switch')!;
 const output = document.querySelector('output')!;
@@ -67,7 +67,7 @@ field.addEventListener('change', () => {
 ```tsx example
 import { useState } from 'react';
 
-import { Switch } from '@local/picoui/react';
+import { Switch } from 'picoui/react';
 
 function Example() {
   const [checked, setChecked] = useState(false);
@@ -87,7 +87,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Switch } from '@local/picoui/vue';
+import { Switch } from 'picoui/vue';
 
 const checked = ref(false);
 </script>
@@ -115,8 +115,8 @@ the app gives another one), and nothing while it is off.
 ```
 
 ```ts example
-import '@local/picoui/button';
-import '@local/picoui/switch';
+import 'picoui/button';
+import 'picoui/switch';
 
 const form = document.querySelector('form')!;
 const output = document.querySelector('output')!;
@@ -131,7 +131,7 @@ form.addEventListener('submit', (event) => {
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 
-import { Button, Switch } from '@local/picoui/react';
+import { Button, Switch } from 'picoui/react';
 
 function Example() {
   const [submitted, setSubmitted] = useState('nothing yet');
@@ -161,7 +161,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Button, Switch } from '@local/picoui/vue';
+import { Button, Switch } from 'picoui/vue';
 
 const submitted = ref('nothing yet');
 

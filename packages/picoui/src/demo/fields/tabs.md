@@ -21,7 +21,7 @@ skipped. A hidden panel keeps its content, e.g. what was typed.
 ```
 
 ```tsx example
-import { Tab, TabPanel, Tabs, TextField } from '@local/picoui/react';
+import { Tab, TabPanel, Tabs, TextField } from 'picoui/react';
 
 <Tabs label="Settings">
   <Tab value="account">Account</Tab>
@@ -39,7 +39,7 @@ import { Tab, TabPanel, Tabs, TextField } from '@local/picoui/react';
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Tab, TabPanel, Tabs, TextField } from '@local/picoui/vue';
+import { Tab, TabPanel, Tabs, TextField } from 'picoui/vue';
 
 const displayName = ref('Ada');
 </script>
@@ -73,7 +73,7 @@ const displayName = ref('Ada');
 ```
 
 ```ts example
-import '@local/picoui/tabs';
+import 'picoui/tabs';
 
 const tabs = document.querySelector('ui-tabs')!;
 const output = document.querySelector('output')!;
@@ -86,7 +86,7 @@ tabs.addEventListener('change', () => {
 ```tsx example
 import { useState } from 'react';
 
-import { Tab, TabPanel, Tabs } from '@local/picoui/react';
+import { Tab, TabPanel, Tabs } from 'picoui/react';
 
 function Example() {
   const [view, setView] = useState('chart');
@@ -111,7 +111,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Tab, TabPanel, Tabs } from '@local/picoui/vue';
+import { Tab, TabPanel, Tabs } from 'picoui/vue';
 
 const view = ref('chart');
 </script>
@@ -141,7 +141,7 @@ With `tab-align="end"`, the tabs are at the end of their row.
 ```
 
 ```tsx example
-import { Tab, TabPanel, Tabs } from '@local/picoui/react';
+import { Tab, TabPanel, Tabs } from 'picoui/react';
 
 <Tabs label="Report" tabAlign="end">
   <Tab value="table">Table</Tab>
@@ -153,7 +153,7 @@ import { Tab, TabPanel, Tabs } from '@local/picoui/react';
 
 ```vue example
 <script setup lang="ts">
-import { Tab, TabPanel, Tabs } from '@local/picoui/vue';
+import { Tab, TabPanel, Tabs } from 'picoui/vue';
 </script>
 
 <template>
@@ -183,7 +183,7 @@ puts them at the start of the column.
 ```
 
 ```tsx example
-import { Tab, TabPanel, Tabs } from '@local/picoui/react';
+import { Tab, TabPanel, Tabs } from 'picoui/react';
 
 <Tabs label="Settings" orientation="vertical">
   <Tab value="account">Account</Tab>
@@ -197,7 +197,7 @@ import { Tab, TabPanel, Tabs } from '@local/picoui/react';
 
 ```vue example
 <script setup lang="ts">
-import { Tab, TabPanel, Tabs } from '@local/picoui/vue';
+import { Tab, TabPanel, Tabs } from 'picoui/vue';
 </script>
 
 <template>

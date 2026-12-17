@@ -1,6 +1,6 @@
 {
   "$schema": "https://typedoc.org/schema.json",
-  "name": "@local/picoui",
+  "name": "picoui",
   "entryPoints": [
     "src/main/index.ts",
     "src/main/components/file-upload/index.ts",

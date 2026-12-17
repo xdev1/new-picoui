@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // Not Vite's types: the library uses nothing only a bundler has (`import.meta.env`).
+    "types": [],
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "noEmitOnError": true,
+    "rootDir": "src/main",
+    "outDir": "dist/types"
+  },
+  "include": ["src/main"]
+}

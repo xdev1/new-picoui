@@ -12,9 +12,9 @@ Each `kind` has its icon, its heading and its message, in the language of the ap
 ```
 
 ```ts example
-import type { StatusViewKind } from '@local/picoui';
-import '@local/picoui/radio-group';
-import '@local/picoui/status-view';
+import type { StatusViewKind } from 'picoui';
+import 'picoui/radio-group';
+import 'picoui/status-view';
 
 const view = document.querySelector('ui-status-view')!;
 const kinds = document.querySelector('ui-radio-group')!;
@@ -32,8 +32,8 @@ kinds.addEventListener('change', () => {
 ```tsx example
 import { useState } from 'react';
 
-import type { StatusViewKind } from '@local/picoui/react';
-import { RadioGroup, StatusView } from '@local/picoui/react';
+import type { StatusViewKind } from 'picoui/react';
+import { RadioGroup, StatusView } from 'picoui/react';
 
 const kinds = ['empty', 'no-results', 'not-found', 'forbidden', 'expired', 'maintenance', 'error']
   .map((kind) => ({ value: kind, label: kind }));
@@ -59,8 +59,8 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import type { StatusViewKind } from '@local/picoui/vue';
-import { RadioGroup, StatusView } from '@local/picoui/vue';
+import type { StatusViewKind } from 'picoui/vue';
+import { RadioGroup, StatusView } from 'picoui/vue';
 
 const kind = ref<StatusViewKind>('empty');
 
@@ -88,7 +88,7 @@ The app's `heading` and `message` replace those of the kind, its slot `icon` the
 ```
 
 ```tsx example
-import { StatusView } from '@local/picoui/react';
+import { StatusView } from 'picoui/react';
 
 <StatusView
   kind="empty"
@@ -105,7 +105,7 @@ import { StatusView } from '@local/picoui/react';
 
 ```vue example
 <script setup lang="ts">
-import { StatusView } from '@local/picoui/vue';
+import { StatusView } from 'picoui/vue';
 </script>
 
 <template>
@@ -130,7 +130,7 @@ With an `action-label` there is a button below the message. A click fires `actio
 ```
 
 ```ts example
-import '@local/picoui/status-view';
+import 'picoui/status-view';
 
 const output = document.querySelector('output')!;
 
@@ -142,7 +142,7 @@ document.querySelector('ui-status-view')!.addEventListener('action', () => {
 ```tsx example
 import { useState } from 'react';
 
-import { StatusView } from '@local/picoui/react';
+import { StatusView } from 'picoui/react';
 
 function Example() {
   const [attempts, setAttempts] = useState(0);
@@ -162,7 +162,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { StatusView } from '@local/picoui/vue';
+import { StatusView } from 'picoui/vue';
 
 const attempts = ref(0);
 </script>
@@ -186,7 +186,7 @@ The content goes below the message, e.g. an error id. The slot `footer` is below
 ```
 
 ```tsx example
-import { StatusView } from '@local/picoui/react';
+import { StatusView } from 'picoui/react';
 
 <StatusView kind="error" footer="Call the help desk: 4711" hint="Version 1.2.3">
   <code>Error id: 7f3a-22c1</code>
@@ -195,7 +195,7 @@ import { StatusView } from '@local/picoui/react';
 
 ```vue example
 <script setup lang="ts">
-import { StatusView } from '@local/picoui/vue';
+import { StatusView } from 'picoui/vue';
 </script>
 
 <template>
@@ -225,7 +225,7 @@ The `headline` and the `subheadline` are the app's brand.
 ```
 
 ```tsx example
-import { StatusView } from '@local/picoui/react';
+import { StatusView } from 'picoui/react';
 
 <div className="app-window">
   <StatusView
@@ -240,7 +240,7 @@ import { StatusView } from '@local/picoui/react';
 
 ```vue example
 <script setup lang="ts">
-import { StatusView } from '@local/picoui/vue';
+import { StatusView } from 'picoui/vue';
 </script>
 
 <template>

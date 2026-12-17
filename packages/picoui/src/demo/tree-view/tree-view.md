@@ -13,7 +13,7 @@ The tree's `nodes` are data, not markup: each has an `id`, a `label` and the nod
 ```
 
 ```ts example
-import '@local/picoui/tree-view';
+import 'picoui/tree-view';
 
 const tree = document.querySelector('ui-tree-view')!;
 
@@ -31,8 +31,8 @@ tree.nodes = [
 ```
 
 ```tsx example
-import type { TreeViewNode } from '@local/picoui/react';
-import { TreeView } from '@local/picoui/react';
+import type { TreeViewNode } from 'picoui/react';
+import { TreeView } from 'picoui/react';
 
 const nodes: TreeViewNode[] = [
   {
@@ -55,8 +55,8 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import type { TreeViewNode } from '@local/picoui/vue';
-import { TreeView } from '@local/picoui/vue';
+import type { TreeViewNode } from 'picoui/vue';
+import { TreeView } from 'picoui/vue';
 
 const selected = ref('contracts');
 
@@ -87,7 +87,7 @@ A node's `icon` is a CSS image (`url("…")` of an SVG), drawn in the color of t
 ```
 
 ```ts example
-import '@local/picoui/tree-view';
+import 'picoui/tree-view';
 
 import { folderIcon, storageIcon } from './data.js';
 
@@ -108,8 +108,8 @@ tree.nodes = [
 ```
 
 ```tsx example
-import type { TreeViewNode } from '@local/picoui/react';
-import { TreeView } from '@local/picoui/react';
+import type { TreeViewNode } from 'picoui/react';
+import { TreeView } from 'picoui/react';
 
 import { folderIcon, storageIcon } from './data.js';
 
@@ -135,8 +135,8 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import type { TreeViewNode } from '@local/picoui/vue';
-import { TreeView } from '@local/picoui/vue';
+import type { TreeViewNode } from 'picoui/vue';
+import { TreeView } from 'picoui/vue';
 
 import { folderIcon, storageIcon } from './data.js';
 
@@ -170,7 +170,7 @@ A `disabled` node cannot be selected. It still expands and collapses, so the nod
 ```
 
 ```ts example
-import '@local/picoui/tree-view';
+import 'picoui/tree-view';
 
 const tree = document.querySelector('ui-tree-view')!;
 
@@ -189,8 +189,8 @@ tree.nodes = [
 ```
 
 ```tsx example
-import type { TreeViewNode } from '@local/picoui/react';
-import { TreeView } from '@local/picoui/react';
+import type { TreeViewNode } from 'picoui/react';
+import { TreeView } from 'picoui/react';
 
 const nodes: TreeViewNode[] = [
   {
@@ -214,8 +214,8 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import type { TreeViewNode } from '@local/picoui/vue';
-import { TreeView } from '@local/picoui/vue';
+import type { TreeViewNode } from 'picoui/vue';
+import { TreeView } from 'picoui/vue';
 
 const selected = ref('brand');
 
@@ -248,7 +248,7 @@ A click on a node selects it and reports its id. The tree keeps the selection it
 ```
 
 ```ts example
-import '@local/picoui/tree-view';
+import 'picoui/tree-view';
 
 import { folders } from './data.js';
 
@@ -265,7 +265,7 @@ tree.addEventListener('select', (event) => {
 ```tsx example
 import { useState } from 'react';
 
-import { TreeView } from '@local/picoui/react';
+import { TreeView } from 'picoui/react';
 
 import { folders } from './data.js';
 
@@ -293,7 +293,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { TreeView } from '@local/picoui/vue';
+import { TreeView } from 'picoui/vue';
 
 import { folders } from './data.js';
 
@@ -318,8 +318,8 @@ const selected = ref('logos');
 ```
 
 ```ts example
-import '@local/picoui/button';
-import '@local/picoui/tree-view';
+import 'picoui/button';
+import 'picoui/tree-view';
 
 import { folderIds, folders } from './data.js';
 
@@ -344,7 +344,7 @@ document.querySelector('[data-collapse]')!.addEventListener('click', () => expan
 ```tsx example
 import { useState } from 'react';
 
-import { Button, TreeView } from '@local/picoui/react';
+import { Button, TreeView } from 'picoui/react';
 
 import { folderIds, folders } from './data.js';
 
@@ -374,7 +374,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Button, TreeView } from '@local/picoui/vue';
+import { Button, TreeView } from 'picoui/vue';
 
 import { folderIds, folders } from './data.js';
 

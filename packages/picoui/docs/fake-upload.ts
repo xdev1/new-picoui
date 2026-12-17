@@ -1,4 +1,4 @@
-import type { UploadFunction } from '@local/picoui/file-upload';
+import type { UploadFunction } from 'picoui/file-upload';
 
 // The examples' upload: nothing is sent, the progress is made up (about two seconds a file), the result a made-up id.
 const fakeUpload: UploadFunction = ({ file, signal, onProgress }) =>

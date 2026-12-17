@@ -15,7 +15,7 @@ By default, each label is above its field.
 ```
 
 ```tsx example
-import { Checkbox, EmailField, FormLayout, TextField } from '@local/picoui/react';
+import { Checkbox, EmailField, FormLayout, TextField } from 'picoui/react';
 
 <FormLayout style={{ maxWidth: '32rem' }}>
   <TextField label="Full name" description="As on the passport" />
@@ -26,7 +26,7 @@ import { Checkbox, EmailField, FormLayout, TextField } from '@local/picoui/react
 
 ```vue example
 <script setup lang="ts">
-import { Checkbox, EmailField, FormLayout, TextField } from '@local/picoui/vue';
+import { Checkbox, EmailField, FormLayout, TextField } from 'picoui/vue';
 </script>
 
 <template>
@@ -52,7 +52,7 @@ to the start. In a narrow place they go above the fields again.
 ```
 
 ```tsx example
-import { Checkbox, EmailField, FormLayout, TextField } from '@local/picoui/react';
+import { Checkbox, EmailField, FormLayout, TextField } from 'picoui/react';
 
 <FormLayout labels="aside" style={{ maxWidth: '32rem' }}>
   <TextField label="Full name" description="As on the passport" />
@@ -63,7 +63,7 @@ import { Checkbox, EmailField, FormLayout, TextField } from '@local/picoui/react
 
 ```vue example
 <script setup lang="ts">
-import { Checkbox, EmailField, FormLayout, TextField } from '@local/picoui/vue';
+import { Checkbox, EmailField, FormLayout, TextField } from 'picoui/vue';
 </script>
 
 <template>
@@ -93,12 +93,12 @@ A form section has a `heading`, and at its end the `actions`. Its fields line up
 ```
 
 ```ts example
-import type { TextFieldElement } from '@local/picoui';
-import '@local/picoui/button';
-import '@local/picoui/date-field';
-import '@local/picoui/form-layout';
-import '@local/picoui/form-section';
-import '@local/picoui/text-field';
+import type { TextFieldElement } from 'picoui';
+import 'picoui/button';
+import 'picoui/date-field';
+import 'picoui/form-layout';
+import 'picoui/form-section';
+import 'picoui/text-field';
 
 document.querySelector('ui-button')!.addEventListener('click', () => {
   document.querySelector<TextFieldElement>('[name="city"]')!.value = 'Berlin';
@@ -108,7 +108,7 @@ document.querySelector('ui-button')!.addEventListener('click', () => {
 ```tsx example
 import { useState } from 'react';
 
-import { Button, DateField, FormLayout, FormSection, TextField } from '@local/picoui/react';
+import { Button, DateField, FormLayout, FormSection, TextField } from 'picoui/react';
 
 function Example() {
   const [city, setCity] = useState('');
@@ -138,7 +138,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Button, DateField, FormLayout, FormSection, TextField } from '@local/picoui/vue';
+import { Button, DateField, FormLayout, FormSection, TextField } from 'picoui/vue';
 
 const city = ref('');
 </script>
@@ -177,7 +177,7 @@ A native `<fieldset disabled>` around a section disables its fields.
 ```
 
 ```tsx example
-import { FormLayout, FormSection, TextField } from '@local/picoui/react';
+import { FormLayout, FormSection, TextField } from 'picoui/react';
 
 <FormLayout labels="aside" style={{ maxWidth: '32rem' }}>
   <FormSection heading="Person">
@@ -195,7 +195,7 @@ import { FormLayout, FormSection, TextField } from '@local/picoui/react';
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { FormLayout, FormSection, TextField } from '@local/picoui/vue';
+import { FormLayout, FormSection, TextField } from 'picoui/vue';
 
 const userName = ref('jane.doe');
 </script>

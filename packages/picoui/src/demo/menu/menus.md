@@ -14,7 +14,7 @@ An item has a `label` and what it does (`onSelect`), and may have an `icon`, a `
 ```
 
 ```ts example
-import '@local/picoui/menu-button';
+import 'picoui/menu-button';
 
 import { icons } from '../icons.js';
 
@@ -41,8 +41,8 @@ document.querySelector('ui-menu-button')!.items = [
 ```tsx example
 import { useState } from 'react';
 
-import type { MenuEntry } from '@local/picoui/react';
-import { MenuButton } from '@local/picoui/react';
+import type { MenuEntry } from 'picoui/react';
+import { MenuButton } from 'picoui/react';
 
 import { icons } from '../icons.js';
 
@@ -77,8 +77,8 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import type { MenuEntry } from '@local/picoui/vue';
-import { MenuButton } from '@local/picoui/vue';
+import type { MenuEntry } from 'picoui/vue';
+import { MenuButton } from 'picoui/vue';
 
 import { icons } from '../icons.js';
 
@@ -117,7 +117,7 @@ there is no room.
 ```
 
 ```ts example
-import '@local/picoui/menu-button';
+import 'picoui/menu-button';
 
 for (const button of document.querySelectorAll('ui-menu-button')) {
   button.items = [{ label: 'Settings' }, { label: 'Keyboard shortcuts' }, { label: 'About' }];
@@ -125,8 +125,8 @@ for (const button of document.querySelectorAll('ui-menu-button')) {
 ```
 
 ```tsx example
-import type { MenuEntry } from '@local/picoui/react';
-import { MenuButton } from '@local/picoui/react';
+import type { MenuEntry } from 'picoui/react';
+import { MenuButton } from 'picoui/react';
 
 const items: MenuEntry[] = [{ label: 'Settings' }, { label: 'Keyboard shortcuts' }, { label: 'About' }];
 
@@ -144,8 +144,8 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import type { MenuEntry } from '@local/picoui/vue';
-import { MenuButton } from '@local/picoui/vue';
+import type { MenuEntry } from 'picoui/vue';
+import { MenuButton } from 'picoui/vue';
 
 const items: MenuEntry[] = [{ label: 'Settings' }, { label: 'Keyboard shortcuts' }, { label: 'About' }];
 </script>
@@ -169,7 +169,7 @@ const items: MenuEntry[] = [{ label: 'Settings' }, { label: 'Keyboard shortcuts'
 ```
 
 ```ts example
-import '@local/picoui/menu-button';
+import 'picoui/menu-button';
 
 document.querySelector('ui-menu-button')!.items = [{ label: 'Rename' }, { label: 'Delete', danger: true }];
 ```
@@ -184,7 +184,7 @@ new items after a choice.
 ```
 
 ```ts example
-import '@local/picoui/menu-button';
+import 'picoui/menu-button';
 
 const button = document.querySelector('ui-menu-button')!;
 
@@ -228,8 +228,8 @@ render();
 ```tsx example
 import { useState } from 'react';
 
-import type { MenuEntry } from '@local/picoui/react';
-import { MenuButton } from '@local/picoui/react';
+import type { MenuEntry } from 'picoui/react';
+import { MenuButton } from 'picoui/react';
 
 function Example() {
   const [grid, setGrid] = useState(true);
@@ -259,8 +259,8 @@ function Example() {
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
-import type { MenuEntry } from '@local/picoui/vue';
-import { MenuButton } from '@local/picoui/vue';
+import type { MenuEntry } from 'picoui/vue';
+import { MenuButton } from 'picoui/vue';
 
 const grid = ref(true);
 const sort = ref('Name');
@@ -303,7 +303,7 @@ choice. Submenus can be nested.
 ```
 
 ```ts example
-import '@local/picoui/menu-button';
+import 'picoui/menu-button';
 
 const output = document.querySelector('output')!;
 
@@ -333,8 +333,8 @@ document.querySelector('ui-menu-button')!.items = [
 ```tsx example
 import { useState } from 'react';
 
-import type { MenuEntry } from '@local/picoui/react';
-import { MenuButton } from '@local/picoui/react';
+import type { MenuEntry } from 'picoui/react';
+import { MenuButton } from 'picoui/react';
 
 function Example() {
   const [chosen, setChosen] = useState('nothing yet');
@@ -372,8 +372,8 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import type { MenuEntry } from '@local/picoui/vue';
-import { MenuButton } from '@local/picoui/vue';
+import type { MenuEntry } from 'picoui/vue';
+import { MenuButton } from 'picoui/vue';
 
 const chosen = ref('nothing yet');
 
@@ -412,7 +412,7 @@ An item can do something itself and also have a `menu` of its own: the ⋯ at it
 ```
 
 ```ts example
-import '@local/picoui/menu-button';
+import 'picoui/menu-button';
 
 const output = document.querySelector('output')!;
 
@@ -433,8 +433,8 @@ document.querySelector('ui-menu-button')!.items = ['Human Resources', 'Time Trac
 ```tsx example
 import { useState } from 'react';
 
-import type { MenuEntry } from '@local/picoui/react';
-import { MenuButton } from '@local/picoui/react';
+import type { MenuEntry } from 'picoui/react';
+import { MenuButton } from 'picoui/react';
 
 function Example() {
   const [chosen, setChosen] = useState('nothing yet');
@@ -463,8 +463,8 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import type { MenuEntry } from '@local/picoui/vue';
-import { MenuButton } from '@local/picoui/vue';
+import type { MenuEntry } from 'picoui/vue';
+import { MenuButton } from 'picoui/vue';
 
 const chosen = ref('nothing yet');
 
@@ -497,7 +497,7 @@ element.
 ```
 
 ```ts example
-import '@local/picoui/context-menu';
+import 'picoui/context-menu';
 
 const output = document.querySelector('output')!;
 
@@ -515,8 +515,8 @@ document.querySelector('ui-context-menu')!.items = [
 ```tsx example
 import { useState } from 'react';
 
-import type { MenuEntry } from '@local/picoui/react';
-import { ContextMenu } from '@local/picoui/react';
+import type { MenuEntry } from 'picoui/react';
+import { ContextMenu } from 'picoui/react';
 
 function Example() {
   const [chosen, setChosen] = useState('nothing yet');
@@ -544,8 +544,8 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import type { MenuEntry } from '@local/picoui/vue';
-import { ContextMenu } from '@local/picoui/vue';
+import type { MenuEntry } from 'picoui/vue';
+import { ContextMenu } from 'picoui/vue';
 
 const chosen = ref('nothing yet');
 
@@ -580,7 +580,7 @@ which item is highlighted. The popup, its items and their look are the app's.
 ```
 
 ```ts example
-import { createMenu } from '@local/picoui';
+import { createMenu } from 'picoui';
 
 const output = document.querySelector('output')!;
 const items = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')];

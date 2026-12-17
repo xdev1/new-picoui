@@ -12,14 +12,14 @@ The page's title is its `heading`.
 ```
 
 ```tsx example
-import { PageHeader } from '@local/picoui/react';
+import { PageHeader } from 'picoui/react';
 
 <PageHeader heading="Supervisory Board" />;
 ```
 
 ```vue example
 <script setup lang="ts">
-import { PageHeader } from '@local/picoui/vue';
+import { PageHeader } from 'picoui/vue';
 </script>
 
 <template>
@@ -36,14 +36,14 @@ A `subheading` shows below the title, muted.
 ```
 
 ```tsx example
-import { PageHeader } from '@local/picoui/react';
+import { PageHeader } from 'picoui/react';
 
 <PageHeader heading="Supervisory Board" subheading="Acme AG · 9 members" />;
 ```
 
 ```vue example
 <script setup lang="ts">
-import { PageHeader } from '@local/picoui/vue';
+import { PageHeader } from 'picoui/vue';
 </script>
 
 <template>
@@ -62,7 +62,7 @@ The `badges` follow the title, e.g. a status. Any other content fits there too.
 ```
 
 ```tsx example
-import { Badge, PageHeader } from '@local/picoui/react';
+import { Badge, PageHeader } from 'picoui/react';
 
 <PageHeader
   heading="Supervisory Board"
@@ -72,7 +72,7 @@ import { Badge, PageHeader } from '@local/picoui/react';
 
 ```vue example
 <script setup lang="ts">
-import { Badge, PageHeader } from '@local/picoui/vue';
+import { Badge, PageHeader } from 'picoui/vue';
 </script>
 
 <template>
@@ -94,7 +94,7 @@ The `actions` are at the end of the line, e.g. the buttons that change the page'
 ```
 
 ```tsx example
-import { Button, PageHeader } from '@local/picoui/react';
+import { Button, PageHeader } from 'picoui/react';
 
 <PageHeader
   heading="Supervisory Board"
@@ -110,7 +110,7 @@ import { Button, PageHeader } from '@local/picoui/react';
 
 ```vue example
 <script setup lang="ts">
-import { Button, PageHeader } from '@local/picoui/vue';
+import { Button, PageHeader } from 'picoui/vue';
 </script>
 
 <template>
@@ -137,7 +137,7 @@ Where the line is too narrow for both, the actions wrap below the title.
 ```
 
 ```tsx example
-import { Button, PageHeader } from '@local/picoui/react';
+import { Button, PageHeader } from 'picoui/react';
 
 <div style={{ width: '16rem' }}>
   <PageHeader
@@ -155,7 +155,7 @@ import { Button, PageHeader } from '@local/picoui/react';
 
 ```vue example
 <script setup lang="ts">
-import { Button, PageHeader } from '@local/picoui/vue';
+import { Button, PageHeader } from 'picoui/vue';
 </script>
 
 <template>

@@ -19,6 +19,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "locales", "vite.config.ts"],
-  "exclude": ["src/demo/react/*/app/router-types.ts"]
+  "include": ["src", "locales", "vite.config.ts"]
 }

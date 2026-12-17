@@ -16,8 +16,8 @@ A message has one button. `info`, `success`, `warn` and `error` differ in their 
 ```
 
 ```ts example
-import { createDialogsController } from '@local/picoui';
-import '@local/picoui/button';
+import { createDialogsController } from 'picoui';
+import 'picoui/button';
 
 const dialogs = createDialogsController();
 
@@ -35,7 +35,7 @@ onClick(
 ```
 
 ```tsx example
-import { Button, useDialogs } from '@local/picoui/react';
+import { Button, useDialogs } from 'picoui/react';
 
 function Example() {
   const dialogs = useDialogs();
@@ -57,7 +57,7 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import { Button, useDialogs } from '@local/picoui/vue';
+import { Button, useDialogs } from 'picoui/vue';
 
 const dialogs = useDialogs();
 </script>
@@ -86,8 +86,8 @@ A question with two buttons. `canceled` says whether the user backed out, by Can
 ```
 
 ```ts example
-import { createDialogsController } from '@local/picoui';
-import '@local/picoui/button';
+import { createDialogsController } from 'picoui';
+import 'picoui/button';
 
 const dialogs = createDialogsController();
 const output = document.querySelector('output')!;
@@ -102,7 +102,7 @@ document.querySelector('ui-button')!.addEventListener('click', async () => {
 ```tsx example
 import { useState } from 'react';
 
-import { Button, useDialogs } from '@local/picoui/react';
+import { Button, useDialogs } from 'picoui/react';
 
 function Example() {
   const dialogs = useDialogs();
@@ -129,7 +129,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Button, useDialogs } from '@local/picoui/vue';
+import { Button, useDialogs } from 'picoui/vue';
 
 const dialogs = useDialogs();
 const result = ref('–');
@@ -158,8 +158,8 @@ do.
 ```
 
 ```ts example
-import { createDialogsController } from '@local/picoui';
-import '@local/picoui/button';
+import { createDialogsController } from 'picoui';
+import 'picoui/button';
 
 const dialogs = createDialogsController();
 const output = document.querySelector('output')!;
@@ -179,7 +179,7 @@ document.querySelector('ui-button')!.addEventListener('click', async () => {
 ```tsx example
 import { useState } from 'react';
 
-import { Button, useDialogs } from '@local/picoui/react';
+import { Button, useDialogs } from 'picoui/react';
 
 function Example() {
   const dialogs = useDialogs();
@@ -211,7 +211,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Button, useDialogs } from '@local/picoui/vue';
+import { Button, useDialogs } from 'picoui/vue';
 
 const dialogs = useDialogs();
 const result = ref('–');
@@ -245,8 +245,8 @@ is the key of the button.
 ```
 
 ```ts example
-import { createDialogsController } from '@local/picoui';
-import '@local/picoui/button';
+import { createDialogsController } from 'picoui';
+import 'picoui/button';
 
 const dialogs = createDialogsController();
 const output = document.querySelector('output')!;
@@ -264,7 +264,7 @@ document.querySelector('ui-button')!.addEventListener('click', async () => {
 ```tsx example
 import { useState } from 'react';
 
-import { Button, useDialogs } from '@local/picoui/react';
+import { Button, useDialogs } from 'picoui/react';
 
 function Example() {
   const dialogs = useDialogs();
@@ -294,7 +294,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Button, useDialogs } from '@local/picoui/vue';
+import { Button, useDialogs } from 'picoui/vue';
 
 const dialogs = useDialogs();
 const result = ref('–');
@@ -327,9 +327,9 @@ are kept is the app's `optOutStore` (here in memory), and `optIn` asks again.
 ```
 
 ```ts example
-import type { DialogOptOutStore } from '@local/picoui';
-import { createDialogsController } from '@local/picoui';
-import '@local/picoui/button';
+import type { DialogOptOutStore } from 'picoui';
+import { createDialogsController } from 'picoui';
+import 'picoui/button';
 
 const kept = new Map<string, string>();
 
@@ -357,8 +357,8 @@ document.querySelector('[data-reset]')!.addEventListener('click', async () => {
 ```tsx example
 import { useState } from 'react';
 
-import type { DialogOptOutStore } from '@local/picoui/react';
-import { AppRoot, Button, useDialogs } from '@local/picoui/react';
+import type { DialogOptOutStore } from 'picoui/react';
+import { AppRoot, Button, useDialogs } from 'picoui/react';
 
 const kept = new Map<string, string>();
 
@@ -406,7 +406,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Button, useDialogs } from '@local/picoui/vue';
+import { Button, useDialogs } from 'picoui/vue';
 
 const dialogs = useDialogs();
 const result = ref('–');
@@ -434,8 +434,8 @@ async function reset() {
 
 ```vue example
 <script setup lang="ts">
-import type { DialogOptOutStore } from '@local/picoui/vue';
-import { AppRoot } from '@local/picoui/vue';
+import type { DialogOptOutStore } from 'picoui/vue';
+import { AppRoot } from 'picoui/vue';
 
 import ArchiveMessage from './archive-message.vue';
 
@@ -465,8 +465,8 @@ Asks for one text: the answer's `value`.
 ```
 
 ```ts example
-import { createDialogsController } from '@local/picoui';
-import '@local/picoui/button';
+import { createDialogsController } from 'picoui';
+import 'picoui/button';
 
 const dialogs = createDialogsController();
 const output = document.querySelector('output')!;
@@ -487,7 +487,7 @@ document.querySelector('ui-button')!.addEventListener('click', async () => {
 ```tsx example
 import { useState } from 'react';
 
-import { Button, useDialogs } from '@local/picoui/react';
+import { Button, useDialogs } from 'picoui/react';
 
 function Example() {
   const dialogs = useDialogs();
@@ -520,7 +520,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Button, useDialogs } from '@local/picoui/vue';
+import { Button, useDialogs } from 'picoui/vue';
 
 const dialogs = useDialogs();
 const result = ref('–');
@@ -561,11 +561,11 @@ names.
 ```
 
 ```ts example
-import { createDialogsController } from '@local/picoui';
-import '@local/picoui/button';
-import '@local/picoui/email-field';
-import '@local/picoui/form-layout';
-import '@local/picoui/text-field';
+import { createDialogsController } from 'picoui';
+import 'picoui/button';
+import 'picoui/email-field';
+import 'picoui/form-layout';
+import 'picoui/text-field';
 
 const dialogs = createDialogsController();
 const output = document.querySelector('output')!;
@@ -581,7 +581,7 @@ document.querySelector('ui-button')!.addEventListener('click', async () => {
 ```tsx example
 import { useState } from 'react';
 
-import { Button, EmailField, FormLayout, TextField, useDialogs } from '@local/picoui/react';
+import { Button, EmailField, FormLayout, TextField, useDialogs } from 'picoui/react';
 
 function PersonFields() {
   return (
@@ -615,7 +615,7 @@ function Example() {
 
 ```vue example person-fields.vue
 <script setup lang="ts">
-import { EmailField, FormLayout, TextField } from '@local/picoui/vue';
+import { EmailField, FormLayout, TextField } from 'picoui/vue';
 </script>
 
 <template>
@@ -630,7 +630,7 @@ import { EmailField, FormLayout, TextField } from '@local/picoui/vue';
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Button, useDialogs } from '@local/picoui/vue';
+import { Button, useDialogs } from 'picoui/vue';
 
 import PersonFields from './person-fields.vue';
 
@@ -667,11 +667,11 @@ stays open until one is accepted. The name "taken" is refused here.
 ```
 
 ```ts example
-import { createDialogsController } from '@local/picoui';
-import '@local/picoui/button';
-import '@local/picoui/email-field';
-import '@local/picoui/form-layout';
-import '@local/picoui/text-field';
+import { createDialogsController } from 'picoui';
+import 'picoui/button';
+import 'picoui/email-field';
+import 'picoui/form-layout';
+import 'picoui/text-field';
 
 import { savePerson } from './server.js';
 
@@ -705,7 +705,7 @@ document.querySelector('ui-button')!.addEventListener('click', async () => {
 ```tsx example
 import { useState } from 'react';
 
-import { Button, EmailField, FormLayout, TextField, useDialogs } from '@local/picoui/react';
+import { Button, EmailField, FormLayout, TextField, useDialogs } from 'picoui/react';
 
 import { savePerson } from './server.js';
 
@@ -753,7 +753,7 @@ function Example() {
 
 ```vue example person-fields.vue
 <script setup lang="ts">
-import { EmailField, FormLayout, TextField } from '@local/picoui/vue';
+import { EmailField, FormLayout, TextField } from 'picoui/vue';
 </script>
 
 <template>
@@ -768,7 +768,7 @@ import { EmailField, FormLayout, TextField } from '@local/picoui/vue';
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Button, useDialogs } from '@local/picoui/vue';
+import { Button, useDialogs } from 'picoui/vue';
 
 import PersonFields from './person-fields.vue';
 import { savePerson } from './server.js';
@@ -818,11 +818,11 @@ stays open.
 ```
 
 ```ts example
-import { createDialogsController } from '@local/picoui';
-import '@local/picoui/button';
-import '@local/picoui/email-field';
-import '@local/picoui/form-layout';
-import '@local/picoui/text-field';
+import { createDialogsController } from 'picoui';
+import 'picoui/button';
+import 'picoui/email-field';
+import 'picoui/form-layout';
+import 'picoui/text-field';
 
 const dialogs = createDialogsController();
 const output = document.querySelector('output')!;
@@ -844,7 +844,7 @@ document.querySelector('ui-button')!.addEventListener('click', async () => {
 ```tsx example
 import { useState } from 'react';
 
-import { Button, EmailField, FormLayout, TextField, useDialogs } from '@local/picoui/react';
+import { Button, EmailField, FormLayout, TextField, useDialogs } from 'picoui/react';
 
 function PersonFields() {
   return (
@@ -884,7 +884,7 @@ function Example() {
 
 ```vue example person-fields.vue
 <script setup lang="ts">
-import { EmailField, FormLayout, TextField } from '@local/picoui/vue';
+import { EmailField, FormLayout, TextField } from 'picoui/vue';
 </script>
 
 <template>
@@ -899,7 +899,7 @@ import { EmailField, FormLayout, TextField } from '@local/picoui/vue';
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Button, useDialogs } from '@local/picoui/vue';
+import { Button, useDialogs } from 'picoui/vue';
 
 import PersonFields from './person-fields.vue';
 
@@ -941,11 +941,11 @@ With the `surface` `drawer`, a dialog slides in from the side: more room for a l
 ```
 
 ```ts example
-import { createDialogsController } from '@local/picoui';
-import '@local/picoui/button';
-import '@local/picoui/email-field';
-import '@local/picoui/form-layout';
-import '@local/picoui/text-field';
+import { createDialogsController } from 'picoui';
+import 'picoui/button';
+import 'picoui/email-field';
+import 'picoui/form-layout';
+import 'picoui/text-field';
 
 const dialogs = createDialogsController();
 const output = document.querySelector('output')!;
@@ -965,7 +965,7 @@ document.querySelector('ui-button')!.addEventListener('click', async () => {
 ```tsx example
 import { useState } from 'react';
 
-import { Button, EmailField, FormLayout, TextField, useDialogs } from '@local/picoui/react';
+import { Button, EmailField, FormLayout, TextField, useDialogs } from 'picoui/react';
 
 function PersonFields() {
   return (
@@ -999,7 +999,7 @@ function Example() {
 
 ```vue example person-fields.vue
 <script setup lang="ts">
-import { EmailField, FormLayout, TextField } from '@local/picoui/vue';
+import { EmailField, FormLayout, TextField } from 'picoui/vue';
 </script>
 
 <template>
@@ -1014,7 +1014,7 @@ import { EmailField, FormLayout, TextField } from '@local/picoui/vue';
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Button, useDialogs } from '@local/picoui/vue';
+import { Button, useDialogs } from 'picoui/vue';
 
 import PersonFields from './person-fields.vue';
 
@@ -1042,8 +1042,8 @@ open until that is `ok`. With `dirty`, closing asks first.
 ```tsx example only
 import { useState } from 'react';
 
-import type { DialogFormResult } from '@local/picoui/react';
-import { Button, DialogForm, TextField, useDialogs } from '@local/picoui/react';
+import type { DialogFormResult } from 'picoui/react';
+import { Button, DialogForm, TextField, useDialogs } from 'picoui/react';
 
 import { savePerson } from './server.js';
 
@@ -1103,8 +1103,8 @@ function Example() {
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 
-import type { DialogFormResult } from '@local/picoui/vue';
-import { DialogForm, TextField } from '@local/picoui/vue';
+import type { DialogFormResult } from 'picoui/vue';
+import { DialogForm, TextField } from 'picoui/vue';
 
 import { savePerson } from './server.js';
 
@@ -1138,7 +1138,7 @@ async function confirm(): Promise<DialogFormResult> {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Button, useDialogs } from '@local/picoui/vue';
+import { Button, useDialogs } from 'picoui/vue';
 
 import PersonForm from './person-form.vue';
 
@@ -1169,8 +1169,8 @@ be stopped by the user: its `signal` is aborted then.
 ```
 
 ```ts example
-import { createDialogsController } from '@local/picoui';
-import '@local/picoui/button';
+import { createDialogsController } from 'picoui';
+import 'picoui/button';
 
 import { uploadPart } from './server.js';
 
@@ -1192,7 +1192,7 @@ document.querySelector('ui-button')!.addEventListener('click', async () => {
 ```tsx example
 import { useState } from 'react';
 
-import { Button, useDialogs } from '@local/picoui/react';
+import { Button, useDialogs } from 'picoui/react';
 
 import { uploadPart } from './server.js';
 
@@ -1226,7 +1226,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Button, useDialogs } from '@local/picoui/vue';
+import { Button, useDialogs } from 'picoui/vue';
 
 import { uploadPart } from './server.js';
 
@@ -1262,8 +1262,8 @@ the work takes long.
 ```
 
 ```ts example
-import { createDialogsController } from '@local/picoui';
-import '@local/picoui/button';
+import { createDialogsController } from 'picoui';
+import 'picoui/button';
 
 import { importRows } from './server.js';
 
@@ -1291,7 +1291,7 @@ document.querySelector('ui-button')!.addEventListener('click', async () => {
 ```tsx example
 import { useState } from 'react';
 
-import { Button, useDialogs } from '@local/picoui/react';
+import { Button, useDialogs } from 'picoui/react';
 
 import { importRows } from './server.js';
 
@@ -1331,7 +1331,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Button, useDialogs } from '@local/picoui/vue';
+import { Button, useDialogs } from 'picoui/vue';
 
 import { importRows } from './server.js';
 

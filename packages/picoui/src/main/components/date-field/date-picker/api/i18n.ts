@@ -1,6 +1,6 @@
 export type { I18nAdapter, TextParams };
 
-// A verbatim copy of the types in `packages/ai/instructions/frontend/i18n.md`: change them there first, then here.
+// A copy of the types in picoui's `src/main/api/i18n.ts`: change them there first, then here.
 
 /**
  * The app's i18n system, as a library sees it. The app writes one adapter and gives it to every library that has texts.

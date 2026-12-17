@@ -1,6 +1,7 @@
 export type { I18nAdapter, TextParams };
 
-// A verbatim copy of the types in `packages/ai/instructions/frontend/i18n.md`: change them there first, then here.
+// The master: the date picker and the file upload have copies in their own `api/i18n.ts`. A change is made here first,
+// then there.
 
 /**
  * The app's i18n system, as a library sees it. The app writes one adapter and gives it to every library that has texts.

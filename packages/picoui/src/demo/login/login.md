@@ -25,9 +25,9 @@ The app's `<form>` is the content. The button of the login (`submit-label`) subm
 ```
 
 ```ts example
-import '@local/picoui/login';
-import '@local/picoui/password-field';
-import '@local/picoui/text-field';
+import 'picoui/login';
+import 'picoui/password-field';
+import 'picoui/text-field';
 
 const form = document.querySelector('form')!;
 const output = document.querySelector('output')!;
@@ -42,7 +42,7 @@ form.addEventListener('submit', (event) => {
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 
-import { Login, PasswordField, TextField } from '@local/picoui/react';
+import { Login, PasswordField, TextField } from 'picoui/react';
 
 function Example() {
   const [user, setUser] = useState('nobody');
@@ -74,7 +74,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Login, PasswordField, TextField } from '@local/picoui/vue';
+import { Login, PasswordField, TextField } from 'picoui/vue';
 
 const userName = ref('');
 const password = ref('');
@@ -117,9 +117,9 @@ it always does.
 ```
 
 ```ts example
-import '@local/picoui/login';
-import '@local/picoui/password-field';
-import '@local/picoui/text-field';
+import 'picoui/login';
+import 'picoui/password-field';
+import 'picoui/text-field';
 
 import { signIn } from './server.js';
 
@@ -144,7 +144,7 @@ document.querySelector('form')!.addEventListener('submit', async (event) => {
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 
-import { Login, PasswordField, TextField } from '@local/picoui/react';
+import { Login, PasswordField, TextField } from 'picoui/react';
 
 import { signIn } from './server.js';
 
@@ -183,7 +183,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Login, PasswordField, TextField } from '@local/picoui/vue';
+import { Login, PasswordField, TextField } from 'picoui/vue';
 
 import { signIn } from './server.js';
 
@@ -237,7 +237,7 @@ spinner; the message of a rejected one shows as the error. "Acme ID" fails here.
 ```
 
 ```ts example
-import '@local/picoui/login';
+import 'picoui/login';
 
 import { acmeIcon, signInWith } from './server.js';
 
@@ -258,8 +258,8 @@ login.signInWith = async (providerId) => {
 ```tsx example
 import { useState } from 'react';
 
-import type { LoginProvider } from '@local/picoui/react';
-import { Login } from '@local/picoui/react';
+import type { LoginProvider } from 'picoui/react';
+import { Login } from 'picoui/react';
 
 import { acmeIcon, signInWith } from './server.js';
 
@@ -293,8 +293,8 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import type { LoginProvider } from '@local/picoui/vue';
-import { Login } from '@local/picoui/vue';
+import type { LoginProvider } from 'picoui/vue';
+import { Login } from 'picoui/vue';
 
 import { acmeIcon, signInWith } from './server.js';
 
@@ -340,14 +340,14 @@ The slot `logo` replaces the default logo beside the `headline`. The `footer` is
 ```
 
 ```ts example
-import '@local/picoui/email-field';
-import '@local/picoui/login';
+import 'picoui/email-field';
+import 'picoui/login';
 
 document.querySelector('form')!.addEventListener('submit', (event) => event.preventDefault());
 ```
 
 ```tsx example
-import { EmailField, Login } from '@local/picoui/react';
+import { EmailField, Login } from 'picoui/react';
 
 <div className="app-window">
   <Login
@@ -372,7 +372,7 @@ import { EmailField, Login } from '@local/picoui/react';
 
 ```vue example
 <script setup lang="ts">
-import { EmailField, Login } from '@local/picoui/vue';
+import { EmailField, Login } from 'picoui/vue';
 </script>
 
 <template>

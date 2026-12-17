@@ -13,7 +13,7 @@ ones.
 ```
 
 ```ts example
-import '@local/picoui/checkbox-group';
+import 'picoui/checkbox-group';
 
 const group = document.querySelector('ui-checkbox-group')!;
 const output = document.querySelector('output')!;
@@ -34,8 +34,8 @@ group.addEventListener('change', () => {
 ```tsx example
 import { useState } from 'react';
 
-import type { FieldOption } from '@local/picoui/react';
-import { CheckboxGroup } from '@local/picoui/react';
+import type { FieldOption } from 'picoui/react';
+import { CheckboxGroup } from 'picoui/react';
 
 const toppings: FieldOption[] = [
   { value: 'cheese', label: 'Cheese' },
@@ -67,8 +67,8 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import type { FieldOption } from '@local/picoui/vue';
-import { CheckboxGroup } from '@local/picoui/vue';
+import type { FieldOption } from 'picoui/vue';
+import { CheckboxGroup } from 'picoui/vue';
 
 const values = ref(['cheese']);
 
@@ -94,14 +94,14 @@ With `orientation="horizontal"` the options are in a row, which wraps.
 ```
 
 ```ts example
-import '@local/picoui/checkbox-group';
+import 'picoui/checkbox-group';
 
 document.querySelector('ui-checkbox-group')!.options = ['Monday', 'Wednesday', 'Friday']
   .map((day) => ({ value: day.toLowerCase(), label: day }));
 ```
 
 ```tsx example
-import { CheckboxGroup } from '@local/picoui/react';
+import { CheckboxGroup } from 'picoui/react';
 
 const days = ['Monday', 'Wednesday', 'Friday'].map((day) => ({ value: day.toLowerCase(), label: day }));
 
@@ -112,7 +112,7 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import { CheckboxGroup } from '@local/picoui/vue';
+import { CheckboxGroup } from 'picoui/vue';
 
 const days = ['Monday', 'Wednesday', 'Friday'].map((day) => ({ value: day.toLowerCase(), label: day }));
 </script>
@@ -138,8 +138,8 @@ The form has an entry per value under the `name`. `required` asks for at least o
 ```
 
 ```ts example
-import '@local/picoui/button';
-import '@local/picoui/checkbox-group';
+import 'picoui/button';
+import 'picoui/checkbox-group';
 
 const form = document.querySelector('form')!;
 const output = document.querySelector('output')!;
@@ -157,7 +157,7 @@ form.addEventListener('submit', (event) => {
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 
-import { Button, CheckboxGroup } from '@local/picoui/react';
+import { Button, CheckboxGroup } from 'picoui/react';
 
 const days = ['Monday', 'Wednesday', 'Friday'].map((day) => ({ value: day.toLowerCase(), label: day }));
 
@@ -189,7 +189,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Button, CheckboxGroup } from '@local/picoui/vue';
+import { Button, CheckboxGroup } from 'picoui/vue';
 
 const days = ['Monday', 'Wednesday', 'Friday'].map((day) => ({ value: day.toLowerCase(), label: day }));
 const submitted = ref('nothing yet');

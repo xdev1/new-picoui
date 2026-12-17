@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { tanstackRouterGenerator } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
 import vue from '@vitejs/plugin-vue';
 import { playwright } from '@vitest/browser-playwright';
@@ -10,20 +8,11 @@ import { defineConfig } from 'vitest/config';
 import { writeExamples } from './scripts/examples.js';
 
 // `vite` serves the demo (index.html), `vite build` builds the library: the main entry (src/main/index.ts), the
-// React and the Vue wrappers (src/main/react/index.ts, src/main/vue/index.ts: the subpaths `@local/picoui/react` and
+// React and the Vue wrappers (src/main/react/index.ts, src/main/vue/index.ts: the subpaths `picoui/react` and
 // `/vue`), the themes, and the registering entries
-// (`@local/picoui/all`, `@local/picoui/<element>`), and the file upload's three (`@local/picoui/file-upload`,
-// `/file-upload/react`, `/file-upload/themes`) and the date picker's (`@local/picoui/date-picker`). React and
+// (`picoui/all`, `picoui/<element>`), and the file upload's three (`picoui/file-upload`,
+// `/file-upload/react`, `/file-upload/themes`) and the date picker's (`picoui/date-picker`). React and
 // Vue stay outside the build.
-// The demo's app with file-based routes (TanStack Router): its `routes/` and its `tsr.config.json`, which both the
-// CLI (`npm run routes`, before the typecheck) and this plugin read, so both generate the same tree. Only the
-// generator, before React's plugin: the full plugin adds HMR code to each route file.
-const ROUTED_APP = './src/demo/react/board-manager';
-
-const routes = JSON.parse(readFileSync(`${ROUTED_APP}/tsr.config.json`, 'utf8')) as {
-  routesDirectory: string;
-  generatedRouteTree: string;
-};
 
 // The demo's pages written in Markdown: their modules again (`npm run examples`) when one changes, so the running demo
 // shows it. A mistake in one is logged, not the end of the server.
@@ -45,18 +34,10 @@ const examples: Plugin = {
 };
 
 const config = defineConfig({
-  // The package's own name (`@local/picoui/react`, in the demo's examples) is its source, not `dist/`: as for `tsc`
+  // The package's own name (`picoui/react`, in the demo's examples) is its source, not `dist/`: as for `tsc`
   // (`customConditions`).
   resolve: { conditions: ['source', ...defaultClientConditions] },
-  // The decorators of the demo's Angular guide: no browser has them yet, and Oxc lowers only this form.
-  oxc: { decorator: { legacy: true } },
   plugins: [
-    tanstackRouterGenerator({
-      ...routes,
-      target: 'react',
-      routesDirectory: `${ROUTED_APP}/${routes.routesDirectory}`,
-      generatedRouteTree: `${ROUTED_APP}/${routes.generatedRouteTree}`,
-    }),
     react(),
     // The demo's Vue examples; `app-…`: an app's own custom element in one.
     vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('app-') } } }),
@@ -113,7 +94,7 @@ const config = defineConfig({
       formats: ['es'],
     },
     rolldownOptions: {
-      external: [/^react($|\/)/, /^react-dom($|\/)/, /^vue($|\/)/, /^@local\//],
+      external: [/^react($|\/)/, /^react-dom($|\/)/, /^vue($|\/)/, /^picoui($|\/)/],
     },
   },
   test: {

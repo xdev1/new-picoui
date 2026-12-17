@@ -28,7 +28,7 @@ The examples here upload nothing: their `upload` only makes up the progress.
 ```
 
 ```ts
-import '@local/picoui/ui-file-upload';
+import 'picoui/ui-file-upload';
 
 const upload = document.querySelector('ui-file-upload')!;
 
@@ -42,7 +42,7 @@ upload.upload = async ({ file, signal, onProgress }) => {
 ```
 
 Its look and its texts are those of the `<ui-app-root>` around it, also after a change: its files and uploads stay. An app
-that wants the tag for itself registers the class `FileUploadElement` of `@local/picoui`.
+that wants the tag for itself registers the class `FileUploadElement` of `picoui`.
 
 ## Uploading
 
@@ -79,14 +79,14 @@ list (`bottom`, the default) or above it (`top`).
 ## React and Vue
 
 ```tsx
-import { FileUpload } from '@local/picoui/react';
+import { FileUpload } from 'picoui/react';
 
 <FileUpload multiple upload={upload} label="Attachments" onChange={(items) => …} />;
 ```
 
 ```vue
 <script setup lang="ts">
-import { FileUpload } from '@local/picoui/vue';
+import { FileUpload } from 'picoui/vue';
 </script>
 
 <template>
@@ -102,15 +102,15 @@ for a field of a form engine, which gets the uploads' results.
 ## Languages
 
 English, or the texts of the app root's adapter. The translations are MessageFormat 2 messages
-(`@local/picoui/locales/file-upload/de.json`), under the namespace `fileUpload`.
+(`picoui/locales/file-upload/de.json`), under the namespace `fileUpload`.
 
 ## Without an app root
 
 `createFileUploadClass()` makes a class with a theme and an adapter of its own, which takes nothing from an app root:
 
 ```ts
-import { createFileUploadClass } from '@local/picoui/file-upload';
-import { createFileUploadTheme } from '@local/picoui/file-upload/themes';
+import { createFileUploadClass } from 'picoui/file-upload';
+import { createFileUploadTheme } from 'picoui/file-upload/themes';
 
 class AcmeUpload extends createFileUploadClass({ theme: createFileUploadTheme({ progressColor: 'teal' }), i18n }) {}
 
@@ -118,7 +118,7 @@ customElements.define('acme-upload', AcmeUpload);
 ```
 
 Extra CSS for its shadow root: `styles`. For React: `createFileUploadComponent({ theme, styles, useI18n })` of
-`@local/picoui/file-upload/react`; on the server it renders a placeholder of its height.
+`picoui/file-upload/react`; on the server it renders a placeholder of its height.
 
 ## API
 

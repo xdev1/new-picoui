@@ -238,7 +238,7 @@ class TableModel<Row> {
       changed: () => this.#changed(),
     });
 
-    if (import.meta.env?.DEV && options.reorder !== undefined && hasSortableColumn(options.columns)) {
+    if (options.reorder !== undefined && hasSortableColumn(options.columns)) {
       console.warn('DataTable: `sortable` columns are ignored in a table with `reorder` (its rows are moved).');
     }
   }
@@ -633,7 +633,8 @@ class TableModel<Row> {
     const selectedRows = this.selection.selectedRows;
 
     return {
-      model: this,
+      // Not the `this` type: the declarations (`dist/types/`) cannot name it in an inferred type.
+      model: this as TableModel<Row>,
       id: this.id,
       text,
       locale: localeOf(i18n),
@@ -853,9 +854,7 @@ class TableModel<Row> {
   }
 
   #show(result: RowPage<Row>, page: number, pageSize: number): void {
-    if (import.meta.env?.DEV) {
-      warnAboutSplitGroups(result.rows, this.#host.options().groupBy);
-    }
+    warnAboutSplitGroups(result.rows, this.#host.options().groupBy);
 
     this.#result = result;
     this.#shown = { page, pageSize };
@@ -945,7 +944,7 @@ function initialFilters(defaults: Filters | undefined, filters: TableFilters | u
   const keys = new Set(Object.keys(filters ?? {}));
   const unknown = Object.keys(defaults).filter((key) => !keys.has(key));
 
-  if (unknown.length > 0 && import.meta.env?.DEV) {
+  if (unknown.length > 0) {
     console.warn(`DataTable: \`defaultFilters\` without a filter are ignored: ${unknown.join(', ')}.`);
   }
 

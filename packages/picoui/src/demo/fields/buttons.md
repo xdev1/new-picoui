@@ -16,7 +16,7 @@ quiet button, `link` one that reads like a link in a text.
 ```
 
 ```tsx example
-import { Button } from '@local/picoui/react';
+import { Button } from 'picoui/react';
 
 <>
   <Button type="button" variant="primary">Primary</Button> <Button type="button">Secondary</Button>{' '}
@@ -27,7 +27,7 @@ import { Button } from '@local/picoui/react';
 
 ```vue example
 <script setup lang="ts">
-import { Button } from '@local/picoui/vue';
+import { Button } from 'picoui/vue';
 </script>
 
 <template>
@@ -52,7 +52,7 @@ The `size` is the size of the text, which the padding follows.
 ```
 
 ```tsx example
-import { Button } from '@local/picoui/react';
+import { Button } from 'picoui/react';
 
 <>
   <Button type="button" size="small">Small</Button> <Button type="button">Medium</Button>{' '}
@@ -62,7 +62,7 @@ import { Button } from '@local/picoui/react';
 
 ```vue example
 <script setup lang="ts">
-import { Button } from '@local/picoui/vue';
+import { Button } from 'picoui/vue';
 </script>
 
 <template>
@@ -85,7 +85,7 @@ A `disabled` button has no click and no focus.
 ```
 
 ```tsx example
-import { Button } from '@local/picoui/react';
+import { Button } from 'picoui/react';
 
 <>
   <Button type="button" variant="primary" disabled>Primary</Button> <Button type="button" disabled>Secondary</Button>
@@ -96,7 +96,7 @@ import { Button } from '@local/picoui/react';
 
 ```vue example
 <script setup lang="ts">
-import { Button } from '@local/picoui/vue';
+import { Button } from 'picoui/vue';
 </script>
 
 <template>
@@ -127,7 +127,7 @@ An icon is content like the text. A button with nothing else has its name in the
 ```
 
 ```tsx example
-import { Button } from '@local/picoui/react';
+import { Button } from 'picoui/react';
 
 function PlusIcon() {
   return (
@@ -169,7 +169,7 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import { Button } from '@local/picoui/vue';
+import { Button } from 'picoui/vue';
 
 import PlusIcon from './plus-icon.vue';
 </script>
@@ -199,8 +199,8 @@ Without a `type`, the button submits its form, as a `<button>` does. `reset` res
 ```
 
 ```ts example
-import '@local/picoui/button';
-import '@local/picoui/text-field';
+import 'picoui/button';
+import 'picoui/text-field';
 
 const form = document.querySelector('form')!;
 const output = document.querySelector('output')!;
@@ -219,7 +219,7 @@ document.querySelector('[data-count]')!.addEventListener('click', () => {
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 
-import { Button, TextField } from '@local/picoui/react';
+import { Button, TextField } from 'picoui/react';
 
 function Example() {
   const [name, setName] = useState('Ada');
@@ -253,7 +253,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Button, TextField } from '@local/picoui/vue';
+import { Button, TextField } from 'picoui/vue';
 
 const name = ref('Ada');
 const submitted = ref('nothing yet');

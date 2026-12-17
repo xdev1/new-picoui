@@ -13,7 +13,7 @@ The `options` are data; one may have a `description`, a `disabled` one cannot be
 ```
 
 ```ts example
-import '@local/picoui/radio-group';
+import 'picoui/radio-group';
 
 const group = document.querySelector('ui-radio-group')!;
 const output = document.querySelector('output')!;
@@ -34,8 +34,8 @@ group.addEventListener('change', () => {
 ```tsx example
 import { useState } from 'react';
 
-import type { FieldOption } from '@local/picoui/react';
-import { RadioGroup } from '@local/picoui/react';
+import type { FieldOption } from 'picoui/react';
+import { RadioGroup } from 'picoui/react';
 
 const deliveries: FieldOption[] = [
   { value: 'standard', label: 'Standard', description: '3 to 5 days, free' },
@@ -61,8 +61,8 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import type { FieldOption } from '@local/picoui/vue';
-import { RadioGroup } from '@local/picoui/vue';
+import type { FieldOption } from 'picoui/vue';
+import { RadioGroup } from 'picoui/vue';
 
 const delivery = ref('standard');
 
@@ -88,14 +88,14 @@ With `orientation="horizontal"` the options are in a row, which wraps.
 ```
 
 ```ts example
-import '@local/picoui/radio-group';
+import 'picoui/radio-group';
 
 document.querySelector('ui-radio-group')!.options = ['Small', 'Medium', 'Large']
   .map((size) => ({ value: size.toLowerCase(), label: size }));
 ```
 
 ```tsx example
-import { RadioGroup } from '@local/picoui/react';
+import { RadioGroup } from 'picoui/react';
 
 const sizes = ['Small', 'Medium', 'Large'].map((size) => ({ value: size.toLowerCase(), label: size }));
 
@@ -106,7 +106,7 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import { RadioGroup } from '@local/picoui/vue';
+import { RadioGroup } from 'picoui/vue';
 
 const sizes = ['Small', 'Medium', 'Large'].map((size) => ({ value: size.toLowerCase(), label: size }));
 </script>
@@ -126,7 +126,7 @@ view.
 ```
 
 ```ts example
-import '@local/picoui/radio-group';
+import 'picoui/radio-group';
 
 const group = document.querySelector('ui-radio-group')!;
 
@@ -142,7 +142,7 @@ group.value = 'all';
 ```tsx example
 import { useState } from 'react';
 
-import { RadioGroup } from '@local/picoui/react';
+import { RadioGroup } from 'picoui/react';
 
 const answers = [{ value: 'all', label: 'All' }, { value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }];
 
@@ -157,7 +157,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { RadioGroup } from '@local/picoui/vue';
+import { RadioGroup } from 'picoui/vue';
 
 const answers = [{ value: 'all', label: 'All' }, { value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }];
 const paid = ref('all');
@@ -184,8 +184,8 @@ The form has the value under the `name`. `required` asks for a choice.
 ```
 
 ```ts example
-import '@local/picoui/button';
-import '@local/picoui/radio-group';
+import 'picoui/button';
+import 'picoui/radio-group';
 
 const form = document.querySelector('form')!;
 const output = document.querySelector('output')!;
@@ -203,7 +203,7 @@ form.addEventListener('submit', (event) => {
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 
-import { Button, RadioGroup } from '@local/picoui/react';
+import { Button, RadioGroup } from 'picoui/react';
 
 const sizes = ['Small', 'Medium', 'Large'].map((size) => ({ value: size.toLowerCase(), label: size }));
 
@@ -235,7 +235,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Button, RadioGroup } from '@local/picoui/vue';
+import { Button, RadioGroup } from 'picoui/vue';
 
 const sizes = ['Small', 'Medium', 'Large'].map((size) => ({ value: size.toLowerCase(), label: size }));
 const submitted = ref('nothing yet');

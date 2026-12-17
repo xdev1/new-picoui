@@ -89,7 +89,7 @@ type AppRootProps = {
   /** The app's i18n adapter for everything inside; the outer provider's when left out, else English. */
   i18n?: I18nAdapter | undefined;
   /**
-   * The look of everything inside (`createUiTheme()` of `@local/picoui/themes`); the outer provider's when left out,
+   * The look of everything inside (`createUiTheme()` of `picoui/themes`); the outer provider's when left out,
    * else the design language's.
    */
   theme?: UiTheme | undefined;

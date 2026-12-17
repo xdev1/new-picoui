@@ -16,8 +16,8 @@ ring around its close button; it stands still while the pointer is on the toast.
 ```
 
 ```ts example
-import { createToastsController } from '@local/picoui';
-import '@local/picoui/button';
+import { createToastsController } from 'picoui';
+import 'picoui/button';
 
 const toasts = createToastsController();
 
@@ -32,7 +32,7 @@ onClick('[data-error]', () => toasts.error('The server could not be reached.'));
 ```
 
 ```tsx example
-import { Button, useToasts } from '@local/picoui/react';
+import { Button, useToasts } from 'picoui/react';
 
 function Example() {
   const toasts = useToasts();
@@ -50,7 +50,7 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import { Button, useToasts } from '@local/picoui/vue';
+import { Button, useToasts } from 'picoui/vue';
 
 const toasts = useToasts();
 </script>
@@ -74,8 +74,8 @@ A toast with more than its text is an object: the `message`, and a `title` above
 ```
 
 ```ts example
-import { createToastsController } from '@local/picoui';
-import '@local/picoui/button';
+import { createToastsController } from 'picoui';
+import 'picoui/button';
 
 const toasts = createToastsController();
 
@@ -85,7 +85,7 @@ document.querySelector('ui-button')!.addEventListener('click', () => {
 ```
 
 ```tsx example
-import { Button, useToasts } from '@local/picoui/react';
+import { Button, useToasts } from 'picoui/react';
 
 function Example() {
   const toasts = useToasts();
@@ -100,7 +100,7 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import { Button, useToasts } from '@local/picoui/vue';
+import { Button, useToasts } from 'picoui/vue';
 
 const toasts = useToasts();
 </script>
@@ -120,8 +120,8 @@ With `autoTitles`, a toast without a title gets the word of its type, in the lan
 ```
 
 ```ts example
-import { createToastsController } from '@local/picoui';
-import '@local/picoui/button';
+import { createToastsController } from 'picoui';
+import 'picoui/button';
 
 const toasts = createToastsController({ autoTitles: true });
 
@@ -137,7 +137,7 @@ document.querySelector('[data-warn]')!.addEventListener('click', () => {
 ```tsx example
 import { useEffect } from 'react';
 
-import { Button, useToasts } from '@local/picoui/react';
+import { Button, useToasts } from 'picoui/react';
 
 function Example() {
   const toasts = useToasts();
@@ -155,7 +155,7 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import { Button, useToasts } from '@local/picoui/vue';
+import { Button, useToasts } from 'picoui/vue';
 
 const toasts = useToasts();
 
@@ -180,8 +180,8 @@ A button in the toast, e.g. to undo. The toast closes with the click, unless `on
 ```
 
 ```ts example
-import { createToastsController } from '@local/picoui';
-import '@local/picoui/button';
+import { createToastsController } from 'picoui';
+import 'picoui/button';
 
 const toasts = createToastsController();
 const output = document.querySelector('output')!;
@@ -205,7 +205,7 @@ document.querySelector('ui-button')!.addEventListener('click', () => {
 ```tsx example
 import { useState } from 'react';
 
-import { Button, useToasts } from '@local/picoui/react';
+import { Button, useToasts } from 'picoui/react';
 
 function Example() {
   const toasts = useToasts();
@@ -236,7 +236,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Button, useToasts } from '@local/picoui/vue';
+import { Button, useToasts } from 'picoui/vue';
 
 const toasts = useToasts();
 const result = ref('–');
@@ -268,8 +268,8 @@ A loading toast stays until the app changes it: every call gives a handle, whose
 ```
 
 ```ts example
-import { createToastsController } from '@local/picoui';
-import '@local/picoui/button';
+import { createToastsController } from 'picoui';
+import 'picoui/button';
 
 import { exportReport } from './server.js';
 
@@ -284,7 +284,7 @@ document.querySelector('ui-button')!.addEventListener('click', async () => {
 ```
 
 ```tsx example
-import { Button, useToasts } from '@local/picoui/react';
+import { Button, useToasts } from 'picoui/react';
 
 import { exportReport } from './server.js';
 
@@ -304,7 +304,7 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import { Button, useToasts } from '@local/picoui/vue';
+import { Button, useToasts } from 'picoui/vue';
 
 import { exportReport } from './server.js';
 
@@ -334,8 +334,8 @@ back, so the app still handles a failure itself (here it does nothing more).
 ```
 
 ```ts example
-import { createToastsController } from '@local/picoui';
-import '@local/picoui/button';
+import { createToastsController } from 'picoui';
+import 'picoui/button';
 
 import { importRows } from './server.js';
 
@@ -357,7 +357,7 @@ for (const button of document.querySelectorAll('ui-button')) {
 ```
 
 ```tsx example
-import { Button, useToasts } from '@local/picoui/react';
+import { Button, useToasts } from 'picoui/react';
 
 import { importRows } from './server.js';
 
@@ -385,7 +385,7 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import { Button, useToasts } from '@local/picoui/vue';
+import { Button, useToasts } from 'picoui/vue';
 
 import { importRows } from './server.js';
 
@@ -422,8 +422,8 @@ or the app does.
 ```
 
 ```ts example
-import { createToastsController } from '@local/picoui';
-import '@local/picoui/button';
+import { createToastsController } from 'picoui';
+import 'picoui/button';
 
 const toasts = createToastsController();
 
@@ -437,7 +437,7 @@ onClick('[data-dismiss]', () => toasts.dismissAll());
 ```
 
 ```tsx example
-import { Button, useToasts } from '@local/picoui/react';
+import { Button, useToasts } from 'picoui/react';
 
 function Example() {
   const toasts = useToasts();
@@ -455,7 +455,7 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import { Button, useToasts } from '@local/picoui/vue';
+import { Button, useToasts } from 'picoui/vue';
 
 const toasts = useToasts();
 </script>
@@ -482,8 +482,8 @@ The message, the title, the icon and an action's label are a text or content of 
 ```
 
 ```ts example
-import { createToastsController } from '@local/picoui';
-import '@local/picoui/button';
+import { createToastsController } from 'picoui';
+import 'picoui/button';
 
 const toasts = createToastsController();
 const content = document.querySelector('template')!.content;
@@ -494,7 +494,7 @@ document.querySelector('ui-button')!.addEventListener('click', () => {
 ```
 
 ```tsx example
-import { Button, useToasts } from '@local/picoui/react';
+import { Button, useToasts } from 'picoui/react';
 
 function Example() {
   const toasts = useToasts();
@@ -517,7 +517,7 @@ function Example() {
 <script setup lang="ts">
 import { h } from 'vue';
 
-import { Button, useToasts } from '@local/picoui/vue';
+import { Button, useToasts } from 'picoui/vue';
 
 const toasts = useToasts();
 
@@ -548,10 +548,10 @@ Where the toasts appear. `configure` replaces the settings, also for the toasts 
 ```
 
 ```ts example
-import type { ToastPlacement } from '@local/picoui';
-import { createToastsController } from '@local/picoui';
-import '@local/picoui/button';
-import '@local/picoui/select-field';
+import type { ToastPlacement } from 'picoui';
+import { createToastsController } from 'picoui';
+import 'picoui/button';
+import 'picoui/select-field';
 
 const toasts = createToastsController();
 const field = document.querySelector('ui-select-field')!;
@@ -568,8 +568,8 @@ document.querySelector('ui-button')!.addEventListener('click', () => {
 ```tsx example
 import { useEffect, useState } from 'react';
 
-import type { ToastPlacement } from '@local/picoui/react';
-import { Button, SelectField, useToasts } from '@local/picoui/react';
+import type { ToastPlacement } from 'picoui/react';
+import { Button, SelectField, useToasts } from 'picoui/react';
 
 const placements = ['bottom-end', 'bottom-center', 'bottom-start', 'top-end', 'top-center', 'top-start'];
 
@@ -601,8 +601,8 @@ function Example() {
 <script setup lang="ts">
 import { ref, watchEffect } from 'vue';
 
-import type { ToastPlacement } from '@local/picoui/vue';
-import { Button, SelectField, useToasts } from '@local/picoui/vue';
+import type { ToastPlacement } from 'picoui/vue';
+import { Button, SelectField, useToasts } from 'picoui/vue';
 
 const toasts = useToasts();
 const placement = ref<ToastPlacement>('bottom-end');
@@ -633,10 +633,10 @@ A light card, a dark one, or one filled with the color of its type.
 ```
 
 ```ts example
-import type { ToastAppearance } from '@local/picoui';
-import { createToastsController } from '@local/picoui';
-import '@local/picoui/button';
-import '@local/picoui/select-field';
+import type { ToastAppearance } from 'picoui';
+import { createToastsController } from 'picoui';
+import 'picoui/button';
+import 'picoui/select-field';
 
 const toasts = createToastsController();
 const field = document.querySelector('ui-select-field')!;
@@ -653,8 +653,8 @@ document.querySelector('ui-button')!.addEventListener('click', () => {
 ```tsx example
 import { useEffect, useState } from 'react';
 
-import type { ToastAppearance } from '@local/picoui/react';
-import { Button, SelectField, useToasts } from '@local/picoui/react';
+import type { ToastAppearance } from 'picoui/react';
+import { Button, SelectField, useToasts } from 'picoui/react';
 
 const appearances = ['light', 'dark', 'solid'];
 
@@ -686,8 +686,8 @@ function Example() {
 <script setup lang="ts">
 import { ref, watchEffect } from 'vue';
 
-import type { ToastAppearance } from '@local/picoui/vue';
-import { Button, SelectField, useToasts } from '@local/picoui/vue';
+import type { ToastAppearance } from 'picoui/vue';
+import { Button, SelectField, useToasts } from 'picoui/vue';
 
 const toasts = useToasts();
 const appearance = ref<ToastAppearance>('light');
@@ -711,8 +711,8 @@ Several toasts lie on each other as a pile, which opens under the pointer.
 ```
 
 ```ts example
-import { createToastsController } from '@local/picoui';
-import '@local/picoui/button';
+import { createToastsController } from 'picoui';
+import 'picoui/button';
 
 const toasts = createToastsController({ stacked: true });
 
@@ -727,7 +727,7 @@ document.querySelector('ui-button')!.addEventListener('click', () => {
 ```tsx example
 import { useEffect, useRef } from 'react';
 
-import { Button, useToasts } from '@local/picoui/react';
+import { Button, useToasts } from 'picoui/react';
 
 function Example() {
   const toasts = useToasts();
@@ -746,7 +746,7 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import { Button, useToasts } from '@local/picoui/vue';
+import { Button, useToasts } from 'picoui/vue';
 
 const toasts = useToasts();
 let count = 0;
@@ -774,8 +774,8 @@ there is room.
 ```
 
 ```ts example
-import { createToastsController } from '@local/picoui';
-import '@local/picoui/button';
+import { createToastsController } from 'picoui';
+import 'picoui/button';
 
 const toasts = createToastsController({ maxVisible: 2, overflow: 'queue' });
 
@@ -790,7 +790,7 @@ document.querySelector('ui-button')!.addEventListener('click', () => {
 ```tsx example
 import { useEffect, useRef } from 'react';
 
-import { Button, useToasts } from '@local/picoui/react';
+import { Button, useToasts } from 'picoui/react';
 
 function Example() {
   const toasts = useToasts();
@@ -809,7 +809,7 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import { Button, useToasts } from '@local/picoui/vue';
+import { Button, useToasts } from 'picoui/vue';
 
 const toasts = useToasts();
 let count = 0;

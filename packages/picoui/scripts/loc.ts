@@ -1,18 +1,18 @@
 // Lines of code per part of the project (`npm run loc`), a table each for the library, its components, the board
 // demo's apps and the whole project (with the apps' kit as a part of its own). With `--files`, one row per file (`npm run loc:files`).
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import sloc from 'sloc';
 
 type Row = { name: string; files: number; source: number; comment: number; total: number };
 
-// The demo's whole apps, each in a folder of its own.
+// The demo's whole apps, each in a folder of its own, in the package beside this one (without it, no rows of them).
 const APPS = [
-  { name: 'board manager', path: 'src/demo/react/board-manager/' },
-  { name: 'file center', path: 'src/demo/react/file-center/' },
+  { name: 'board manager', path: '../picoui-demo-apps/src/main/board-manager/' },
+  { name: 'file center', path: '../picoui-demo-apps/src/main/file-center/' },
 ] as const;
 
-const APP_KIT = 'src/demo/react/kit/';
+const APP_KIT = '../picoui-demo-apps/src/main/kit/';
 
 // The parts, in order. Every file belongs to the first part that matches it.
 const PARTS = [
@@ -39,8 +39,9 @@ const PARTS = [
 
 const NOT_LIBRARY: readonly string[] = ['tests', ...APPS.map((app) => app.name), 'app kit', 'demo', 'other'];
 
-const files = readdirSync('src', { recursive: true, encoding: 'utf8' })
-  .map((path) => join('src', path))
+const files = ['src', '../picoui-demo-apps/src']
+  .filter((folder) => existsSync(folder))
+  .flatMap((folder) => readdirSync(folder, { recursive: true, encoding: 'utf8' }).map((path) => join(folder, path)))
   // `extensions` is typed as its own names; any extension is checked against it.
   .filter((path) => (sloc.extensions as readonly string[]).includes(extname(path).slice(1)))
   .sort();
@@ -106,7 +107,7 @@ if (!process.argv.includes('--files')) {
   ]);
 
   // An app without its fake server (`infra/`: no part of the app's client), and that server.
-  const appParts = APPS.map((app) => {
+  const appParts = APPS.filter((app) => existsSync(app.path)).map((app) => {
     const all = stats.filter((item) => item.path.startsWith(app.path));
     const isInfra = (path: string) => path.startsWith(`${app.path}infra/`);
 

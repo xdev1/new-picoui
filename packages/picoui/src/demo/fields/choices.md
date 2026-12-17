@@ -20,8 +20,8 @@ jumps to an option.
 ```
 
 ```ts example
-import type { SelectFieldElement } from '@local/picoui';
-import '@local/picoui/select-field';
+import type { SelectFieldElement } from 'picoui';
+import 'picoui/select-field';
 
 const language = document.querySelector<SelectFieldElement>('[data-language]')!;
 
@@ -37,8 +37,8 @@ language.value = 'en';
 ```tsx example
 import { useState } from 'react';
 
-import type { FieldOption } from '@local/picoui/react';
-import { SelectField } from '@local/picoui/react';
+import type { FieldOption } from 'picoui/react';
+import { SelectField } from 'picoui/react';
 
 const sizes: FieldOption[] = [
   { value: 's', label: 'Small' },
@@ -74,8 +74,8 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import type { FieldOption } from '@local/picoui/vue';
-import { SelectField } from '@local/picoui/vue';
+import type { FieldOption } from 'picoui/vue';
+import { SelectField } from 'picoui/vue';
 
 const language = ref('en');
 
@@ -114,7 +114,7 @@ With `multiple`, the values are chips and the list stays open. `max-chips` limit
 ```
 
 ```ts example
-import '@local/picoui/select-field';
+import 'picoui/select-field';
 
 import { languages } from './data.js';
 
@@ -127,7 +127,7 @@ for (const field of document.querySelectorAll('ui-select-field')) {
 ```tsx example
 import { useState } from 'react';
 
-import { SelectField } from '@local/picoui/react';
+import { SelectField } from 'picoui/react';
 
 import { languages } from './data.js';
 
@@ -150,7 +150,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { SelectField } from '@local/picoui/vue';
+import { SelectField } from 'picoui/vue';
 
 import { languages } from './data.js';
 
@@ -188,7 +188,7 @@ A `subtle` select is a quiet control outside a form, e.g. a page size: no frame,
 ```tsx example
 import { useState } from 'react';
 
-import { SelectField } from '@local/picoui/react';
+import { SelectField } from 'picoui/react';
 
 const pageSizes = ['10', '25', '100'].map((size) => ({ value: size, label: `${size} per page` }));
 
@@ -211,7 +211,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { SelectField } from '@local/picoui/vue';
+import { SelectField } from 'picoui/vue';
 
 const pageSizes = ['10', '25', '100'].map((size) => ({ value: size, label: `${size} per page` }));
 const pageSize = ref('25');
@@ -234,7 +234,7 @@ The combo has an input, which narrows the list: for more options than fit a glan
 ```
 
 ```ts example
-import '@local/picoui/combo-field';
+import 'picoui/combo-field';
 
 import { countries } from './data.js';
 
@@ -244,7 +244,7 @@ for (const field of document.querySelectorAll('ui-combo-field')) {
 ```
 
 ```tsx example
-import { ComboField } from '@local/picoui/react';
+import { ComboField } from 'picoui/react';
 
 import { countries } from './data.js';
 
@@ -256,7 +256,7 @@ import { countries } from './data.js';
 
 ```vue example
 <script setup lang="ts">
-import { ComboField } from '@local/picoui/vue';
+import { ComboField } from 'picoui/vue';
 
 import { countries } from './data.js';
 </script>
@@ -282,8 +282,8 @@ needs its label: `selectedOptions`. Here "fail" fails.
 ```
 
 ```ts example
-import type { AutocompleteFieldElement } from '@local/picoui';
-import '@local/picoui/autocomplete-field';
+import type { AutocompleteFieldElement } from 'picoui';
+import 'picoui/autocomplete-field';
 
 import { loadPeople } from './data.js';
 
@@ -297,7 +297,7 @@ document.querySelector<AutocompleteFieldElement>('[data-team]')!.selectedOptions
 ```
 
 ```tsx example
-import { AutocompleteField } from '@local/picoui/react';
+import { AutocompleteField } from 'picoui/react';
 
 import { loadPeople } from './data.js';
 
@@ -317,7 +317,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { AutocompleteField } from '@local/picoui/vue';
+import { AutocompleteField } from 'picoui/vue';
 
 import { loadPeople } from './data.js';
 
@@ -356,8 +356,8 @@ A field with several values has an entry per value under its `name`. `required` 
 ```
 
 ```ts example
-import '@local/picoui/button';
-import '@local/picoui/combo-field';
+import 'picoui/button';
+import 'picoui/combo-field';
 
 import { countries } from './data.js';
 
@@ -376,7 +376,7 @@ form.addEventListener('submit', (event) => {
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 
-import { Button, ComboField } from '@local/picoui/react';
+import { Button, ComboField } from 'picoui/react';
 
 import { countries } from './data.js';
 
@@ -408,7 +408,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Button, ComboField } from '@local/picoui/vue';
+import { Button, ComboField } from 'picoui/vue';
 
 import { countries } from './data.js';
 

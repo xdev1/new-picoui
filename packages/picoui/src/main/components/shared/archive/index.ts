@@ -1,4 +1,4 @@
-// A copy of `@local/archive` (no dependency): archives made in the browser, internal (the upload manager's downloads).
+// Archives without a dependency, made in the browser, internal (the upload manager's downloads).
 
 import { createGzip } from './create-gzip.js';
 import { createTar } from './create-tar.js';

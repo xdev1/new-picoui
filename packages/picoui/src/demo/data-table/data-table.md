@@ -13,8 +13,8 @@ The least a table needs: a `source` and `columns`. `localSource()` is one over a
 ```
 
 ```ts example
-import { createDataTableController, localSource } from '@local/picoui';
-import '@local/picoui/data-table';
+import { createDataTableController, localSource } from 'picoui';
+import 'picoui/data-table';
 
 import { employees } from './data.js';
 
@@ -25,7 +25,7 @@ document.querySelector('ui-data-table')!.controller = createDataTableController(
 ```
 
 ```tsx example
-import { DataTable, localSource, useDataTableController } from '@local/picoui/react';
+import { DataTable, localSource, useDataTableController } from 'picoui/react';
 
 import { employees } from './data.js';
 
@@ -43,7 +43,7 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import { DataTable, localSource, useDataTableController } from '@local/picoui/vue';
+import { DataTable, localSource, useDataTableController } from 'picoui/vue';
 
 import { employees } from './data.js';
 
@@ -68,9 +68,9 @@ a CSS length) and the `align` are its own too.
 ```
 
 ```ts example
-import { createDataTableController, localSource } from '@local/picoui';
-import '@local/picoui/badge';
-import '@local/picoui/data-table';
+import { createDataTableController, localSource } from 'picoui';
+import 'picoui/badge';
+import 'picoui/data-table';
 
 import { employees } from './data.js';
 
@@ -97,7 +97,7 @@ document.querySelector('ui-data-table')!.controller = createDataTableController(
 ```
 
 ```tsx example
-import { Badge, DataTable, localSource, useDataTableController } from '@local/picoui/react';
+import { Badge, DataTable, localSource, useDataTableController } from 'picoui/react';
 
 import { employees } from './data.js';
 
@@ -124,7 +124,7 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import { Badge, DataTable, localSource, useDataTableController } from '@local/picoui/vue';
+import { Badge, DataTable, localSource, useDataTableController } from 'picoui/vue';
 
 import { employees } from './data.js';
 
@@ -157,8 +157,8 @@ A `title` is above the table; `reloadable` and `show-total` add a button and the
 ```
 
 ```ts example
-import { createDataTableController, localSource } from '@local/picoui';
-import '@local/picoui/data-table';
+import { createDataTableController, localSource } from 'picoui';
+import 'picoui/data-table';
 
 import { employees } from './data.js';
 
@@ -175,7 +175,7 @@ document.querySelector('ui-data-table')!.controller = createDataTableController(
 ```
 
 ```tsx example
-import { DataTable, localSource, useDataTableController } from '@local/picoui/react';
+import { DataTable, localSource, useDataTableController } from 'picoui/react';
 
 import { employees } from './data.js';
 
@@ -199,7 +199,7 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import { DataTable, localSource, useDataTableController } from '@local/picoui/vue';
+import { DataTable, localSource, useDataTableController } from 'picoui/vue';
 
 import { employees } from './data.js';
 
@@ -230,8 +230,8 @@ rows with their total. Here a made-up server does it with `localPage()`; a searc
 ```
 
 ```ts example
-import { createDataTableController } from '@local/picoui';
-import '@local/picoui/data-table';
+import { createDataTableController } from 'picoui';
+import 'picoui/data-table';
 
 import { loadEmployees } from './data.js';
 
@@ -246,7 +246,7 @@ document.querySelector('ui-data-table')!.controller = createDataTableController(
 ```
 
 ```tsx example
-import { DataTable, useDataTableController } from '@local/picoui/react';
+import { DataTable, useDataTableController } from 'picoui/react';
 
 import { loadEmployees } from './data.js';
 
@@ -266,7 +266,7 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import { DataTable, useDataTableController } from '@local/picoui/vue';
+import { DataTable, useDataTableController } from 'picoui/vue';
 
 import { loadEmployees } from './data.js';
 
@@ -302,8 +302,8 @@ import {
   numberRangeFilter,
   selectFilter,
   textFilter,
-} from '@local/picoui';
-import '@local/picoui/data-table';
+} from 'picoui';
+import 'picoui/data-table';
 
 import { departments, employees } from './data.js';
 
@@ -330,7 +330,7 @@ import {
   selectFilter,
   textFilter,
   useDataTableController,
-} from '@local/picoui/react';
+} from 'picoui/react';
 
 import { departments, employees } from './data.js';
 
@@ -364,7 +364,7 @@ import {
   selectFilter,
   textFilter,
   useDataTableController,
-} from '@local/picoui/vue';
+} from 'picoui/vue';
 
 import { departments, employees } from './data.js';
 
@@ -395,9 +395,9 @@ With `savedFilters`, the user can save the filters under a name. Where they are 
 ```
 
 ```ts example
-import type { SavedFilter } from '@local/picoui';
-import { createDataTableController, localSource, selectFilter } from '@local/picoui';
-import '@local/picoui/data-table';
+import type { SavedFilter } from 'picoui';
+import { createDataTableController, localSource, selectFilter } from 'picoui';
+import 'picoui/data-table';
 
 import { departments, employees } from './data.js';
 
@@ -423,8 +423,8 @@ table.controller = createDataTableController({
 ```tsx example
 import { useMemo, useState } from 'react';
 
-import type { SavedFilter, SavedFilters } from '@local/picoui/react';
-import { DataTable, localSource, selectFilter, useDataTableController } from '@local/picoui/react';
+import type { SavedFilter, SavedFilters } from 'picoui/react';
+import { DataTable, localSource, selectFilter, useDataTableController } from 'picoui/react';
 
 import { departments, employees } from './data.js';
 
@@ -458,8 +458,8 @@ function Example() {
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
-import type { SavedFilter, SavedFilters } from '@local/picoui/vue';
-import { DataTable, localSource, selectFilter, useDataTableController } from '@local/picoui/vue';
+import type { SavedFilter, SavedFilters } from 'picoui/vue';
+import { DataTable, localSource, selectFilter, useDataTableController } from 'picoui/vue';
 
 import { departments, employees } from './data.js';
 
@@ -500,8 +500,8 @@ also a double click on the row. An entry of the type `menu` has more of them.
 ```
 
 ```ts example
-import { createDataTableController, generalAction, localSource, singleRowAction } from '@local/picoui';
-import '@local/picoui/data-table';
+import { createDataTableController, generalAction, localSource, singleRowAction } from 'picoui';
+import 'picoui/data-table';
 
 import { icons } from '../icons.js';
 import type { Employee } from './data.js';
@@ -545,7 +545,7 @@ document.querySelector('ui-data-table')!.controller = createDataTableController(
 ```tsx example
 import { useState } from 'react';
 
-import { DataTable, generalAction, localSource, singleRowAction, useDataTableController } from '@local/picoui/react';
+import { DataTable, generalAction, localSource, singleRowAction, useDataTableController } from 'picoui/react';
 
 import { icons } from '../icons.js';
 import type { Employee } from './data.js';
@@ -599,7 +599,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { DataTable, generalAction, localSource, singleRowAction, useDataTableController } from '@local/picoui/vue';
+import { DataTable, generalAction, localSource, singleRowAction, useDataTableController } from 'picoui/vue';
 
 import { icons } from '../icons.js';
 import type { Employee } from './data.js';
@@ -656,9 +656,9 @@ the table again.
 ```
 
 ```ts example
-import type { TableController } from '@local/picoui';
-import { createDataTableController, localSource, multiRowAction } from '@local/picoui';
-import '@local/picoui/data-table';
+import type { TableController } from 'picoui';
+import { createDataTableController, localSource, multiRowAction } from 'picoui';
+import 'picoui/data-table';
 
 import type { Employee } from './data.js';
 import { employees } from './data.js';
@@ -689,8 +689,8 @@ document.querySelector('ui-data-table')!.controller = controller;
 ```tsx example
 import { useRef } from 'react';
 
-import type { RowQuery, TableController } from '@local/picoui/react';
-import { DataTable, localPage, multiRowAction, useDataTableController } from '@local/picoui/react';
+import type { RowQuery, TableController } from 'picoui/react';
+import { DataTable, localPage, multiRowAction, useDataTableController } from 'picoui/react';
 
 import type { Employee } from './data.js';
 import { employees } from './data.js';
@@ -719,8 +719,8 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import type { RowQuery, TableController } from '@local/picoui/vue';
-import { DataTable, localPage, multiRowAction, useDataTableController } from '@local/picoui/vue';
+import type { RowQuery, TableController } from 'picoui/vue';
+import { DataTable, localPage, multiRowAction, useDataTableController } from 'picoui/vue';
 
 import type { Employee } from './data.js';
 import { employees } from './data.js';
@@ -757,8 +757,8 @@ const controller: TableController<Employee> = useDataTableController<Employee>({
 ```
 
 ```ts example
-import { createDataTableController, localSource } from '@local/picoui';
-import '@local/picoui/data-table';
+import { createDataTableController, localSource } from 'picoui';
+import 'picoui/data-table';
 
 import { employees } from './data.js';
 
@@ -770,7 +770,7 @@ document.querySelector('ui-data-table')!.controller = createDataTableController(
 ```
 
 ```tsx example
-import { DataTable, localSource, useDataTableController } from '@local/picoui/react';
+import { DataTable, localSource, useDataTableController } from 'picoui/react';
 
 import { employees } from './data.js';
 
@@ -791,7 +791,7 @@ function Example() {
 <script setup lang="ts">
 import { h } from 'vue';
 
-import { DataTable, localSource, useDataTableController } from '@local/picoui/vue';
+import { DataTable, localSource, useDataTableController } from 'picoui/vue';
 
 import { employees } from './data.js';
 
@@ -817,7 +817,7 @@ the form for a row, `addRow()` for a new one; `saveRow` and `createRow` save it.
 ```
 
 ```ts example
-import type { RowQuery, TableController } from '@local/picoui';
+import type { RowQuery, TableController } from 'picoui';
 import {
   createDataTableController,
   dateColumnEditor,
@@ -826,8 +826,8 @@ import {
   selectColumnEditor,
   singleRowAction,
   textColumnEditor,
-} from '@local/picoui';
-import '@local/picoui/data-table';
+} from 'picoui';
+import 'picoui/data-table';
 
 import { icons } from '../icons.js';
 import type { Employee } from './data.js';
@@ -877,7 +877,7 @@ document.querySelector('ui-data-table')!.controller = controller;
 ```tsx example
 import { useRef } from 'react';
 
-import type { RowQuery, TableController } from '@local/picoui/react';
+import type { RowQuery, TableController } from 'picoui/react';
 import {
   DataTable,
   dateColumnEditor,
@@ -887,7 +887,7 @@ import {
   singleRowAction,
   textColumnEditor,
   useDataTableController,
-} from '@local/picoui/react';
+} from 'picoui/react';
 
 import { icons } from '../icons.js';
 import type { Employee } from './data.js';
@@ -938,7 +938,7 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import type { RowQuery, TableController } from '@local/picoui/vue';
+import type { RowQuery, TableController } from 'picoui/vue';
 import {
   DataTable,
   dateColumnEditor,
@@ -948,7 +948,7 @@ import {
   singleRowAction,
   textColumnEditor,
   useDataTableController,
-} from '@local/picoui/vue';
+} from 'picoui/vue';
 
 import { icons } from '../icons.js';
 import type { Employee } from './data.js';
@@ -1008,8 +1008,8 @@ an entry with `columns` of its own. The user changes a column's width at the edg
 ```
 
 ```ts example
-import { createDataTableController, localSource } from '@local/picoui';
-import '@local/picoui/data-table';
+import { createDataTableController, localSource } from 'picoui';
+import 'picoui/data-table';
 
 import { employees } from './data.js';
 
@@ -1025,7 +1025,7 @@ document.querySelector('ui-data-table')!.controller = createDataTableController(
 ```
 
 ```tsx example
-import { DataTable, localSource, useDataTableController } from '@local/picoui/react';
+import { DataTable, localSource, useDataTableController } from 'picoui/react';
 
 import { employees } from './data.js';
 
@@ -1048,7 +1048,7 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import { DataTable, localSource, useDataTableController } from '@local/picoui/vue';
+import { DataTable, localSource, useDataTableController } from 'picoui/vue';
 
 import { employees } from './data.js';
 
@@ -1079,8 +1079,8 @@ of `groupOrder`. With `selectable-groups` a group has a checkbox, and a `groupAc
 ```
 
 ```ts example
-import { createDataTableController, groupAction, localSource, multiRowAction } from '@local/picoui';
-import '@local/picoui/data-table';
+import { createDataTableController, groupAction, localSource, multiRowAction } from 'picoui';
+import 'picoui/data-table';
 
 import { icons } from '../icons.js';
 import type { Task } from './data.js';
@@ -1114,7 +1114,7 @@ document.querySelector('ui-data-table')!.controller = createDataTableController(
 ```tsx example
 import { useState } from 'react';
 
-import { DataTable, groupAction, localSource, multiRowAction, useDataTableController } from '@local/picoui/react';
+import { DataTable, groupAction, localSource, multiRowAction, useDataTableController } from 'picoui/react';
 
 import { icons } from '../icons.js';
 import type { Task } from './data.js';
@@ -1155,7 +1155,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { DataTable, groupAction, localSource, multiRowAction, useDataTableController } from '@local/picoui/vue';
+import { DataTable, groupAction, localSource, multiRowAction, useDataTableController } from 'picoui/vue';
 
 import { icons } from '../icons.js';
 import type { Task } from './data.js';
@@ -1196,8 +1196,8 @@ neighbors, and saves the order.
 ```
 
 ```ts example
-import { createDataTableController, localSource } from '@local/picoui';
-import '@local/picoui/data-table';
+import { createDataTableController, localSource } from 'picoui';
+import 'picoui/data-table';
 
 import type { Task } from './data.js';
 import { tasks } from './data.js';
@@ -1216,7 +1216,7 @@ document.querySelector('ui-data-table')!.controller = createDataTableController<
 ```tsx example
 import { useState } from 'react';
 
-import { DataTable, localSource, useDataTableController } from '@local/picoui/react';
+import { DataTable, localSource, useDataTableController } from 'picoui/react';
 
 import type { Task } from './data.js';
 import { tasks } from './data.js';
@@ -1247,7 +1247,7 @@ function Example() {
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { DataTable, localSource, useDataTableController } from '@local/picoui/vue';
+import { DataTable, localSource, useDataTableController } from 'picoui/vue';
 
 import type { Task } from './data.js';
 import { tasks } from './data.js';
@@ -1286,8 +1286,8 @@ height of its own scrolls its rows, and its header and footer stay.
 ```
 
 ```ts example
-import { createDataTableController, localSource } from '@local/picoui';
-import '@local/picoui/data-table';
+import { createDataTableController, localSource } from 'picoui';
+import 'picoui/data-table';
 
 import { employees } from './data.js';
 
@@ -1298,7 +1298,7 @@ document.querySelector('ui-data-table')!.controller = createDataTableController(
 ```
 
 ```tsx example
-import { DataTable, localSource, useDataTableController } from '@local/picoui/react';
+import { DataTable, localSource, useDataTableController } from 'picoui/react';
 
 import { employees } from './data.js';
 
@@ -1326,7 +1326,7 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import { DataTable, localSource, useDataTableController } from '@local/picoui/vue';
+import { DataTable, localSource, useDataTableController } from 'picoui/vue';
 
 import { employees } from './data.js';
 
@@ -1358,8 +1358,8 @@ In a narrow place, the rows are cards. The `layout` decides it: by the width (`a
 ```
 
 ```ts example
-import { createDataTableController, localSource } from '@local/picoui';
-import '@local/picoui/data-table';
+import { createDataTableController, localSource } from 'picoui';
+import 'picoui/data-table';
 
 import { employees } from './data.js';
 
@@ -1370,7 +1370,7 @@ document.querySelector('ui-data-table')!.controller = createDataTableController(
 ```
 
 ```tsx example
-import { DataTable, localSource, useDataTableController } from '@local/picoui/react';
+import { DataTable, localSource, useDataTableController } from 'picoui/react';
 
 import { employees } from './data.js';
 
@@ -1388,7 +1388,7 @@ function Example() {
 
 ```vue example
 <script setup lang="ts">
-import { DataTable, localSource, useDataTableController } from '@local/picoui/vue';
+import { DataTable, localSource, useDataTableController } from 'picoui/vue';
 
 import { employees } from './data.js';
 
