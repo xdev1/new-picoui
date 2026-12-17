@@ -50,7 +50,7 @@ function createCss(theme: FileUploadTheme): string {
   const progressTrack = theme.progressTrackColor;
   const previewBackground = theme.previewBackgroundColor;
 
-  return `
+  return /* css */ `
 :host {
   /* A column: our label (if any) and the frame. With a height limit on the element (e.g. \`max-height\`), the frame
      shrinks and its list scrolls, so the line below the list stays visible. Without one, it is as high as its content. */

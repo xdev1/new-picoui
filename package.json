@@ -19,6 +19,7 @@
     "format:check": "biome check && npm run format:check --workspaces",
     "elements": "npm run elements -w picoui",
     "examples": "npm run examples -w picoui",
+    "release": "node scripts/release.ts",
     "loc": "npm run loc -w picoui",
     "loc:files": "npm run loc:files -w picoui"
   },

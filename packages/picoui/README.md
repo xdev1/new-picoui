@@ -64,6 +64,27 @@ const city = ref('Berlin');
 </template>
 ```
 
+## Without a bundler
+
+One file for a plain `<script>` (UMD): it registers every element, and the global `picoui` has everything else (the
+dialogs, the toasts, the menus, the date picker, the themes), but not the React and the Vue components.
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/picoui/dist/picoui.umd.js"></script>
+
+<ui-button>Report</ui-button>
+
+<script>
+  const dialogs = picoui.createDialogsController();
+
+  document.querySelector('ui-button').addEventListener('click', () => {
+    dialogs.info({ content: 'The report is ready.' });
+  });
+</script>
+```
+
+That address is always the latest version; a page in production names one (`picoui@1.2.3`).
+
 ## Theme and texts
 
 `AppRoot` (`<ui-app-root>`) gives everything inside it the theme and the language. Without it: the default theme, English

@@ -70,6 +70,15 @@ On top of it:
 - What npm ships (`files` in `package.json`): `dist/` and `locales/`, not the source, the demo or the tests.
   - `dist/types/`: the type declarations, a file per module of `src/main` (`tsconfig.types.json`, the last step of
     `npm run build`).
+  - `dist/picoui.umd.js`: the library in one file for a plain `<script>`, the global `picoui` (`src/main/umd.ts`,
+    `vite.umd.config.ts`, `npm run build:umd`): every element registered, the values of the main entry, the themes, the
+    date picker's and the file upload's factories. A new value of one of these entries belongs there too (the main
+    entry's are there by themselves).
+    - Not the React and the Vue components: React has no UMD build itself.
+    - No entry of `exports`; `unpkg` and `jsdelivr` name it, for the CDNs.
+    - Tested as the built file (`src/test/umd.browser.test.ts`): `npm run test:browser` builds it first.
+  - Both builds take the comments and the indentation out of the library's CSS (`scripts/compress-css.ts`, a small plugin):
+    it is text in the code, which the minifier leaves as it is.
   - Each entry in `exports` has three targets, in this order: `source` (this repository's demo, or an app that sets the
     condition), `types`, `default`. A test checks them.
   - `.npmrc` has `ignore-scripts`, so packing builds nothing: `npm run build` first.

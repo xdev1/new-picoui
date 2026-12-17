@@ -103,7 +103,7 @@ const PAGE_SIZE_OPTIONS = constant([10, 25, 50, 100]);
 // `ui-upload-manager::part(table) { max-height: 15rem; }`), then its rows scroll; the upload's `15rem`, then its list
 // scrolls (the file upload is never lower than its dropzone). The table's host is a flex column: its root's
 // `max-height: 100%` does not resolve in an element without a definite height.
-const STYLES = `
+const STYLES = /* css */ `
   :host { display: flex; flex-direction: column; gap: 0.5rem; }
   :host([hidden]) { display: none; }
   .upload-manager__table { display: flex; flex-direction: column; min-height: 0; max-height: 40rem; }

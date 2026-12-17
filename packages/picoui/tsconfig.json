@@ -19,5 +19,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "locales", "vite.config.ts"]
+  "include": ["src", "locales", "vite.config.ts", "vite.umd.config.ts"]
 }

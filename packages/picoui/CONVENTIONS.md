@@ -125,6 +125,8 @@ for each element: `AGENTS.md`.
   - An icon whose color the theme sets is a CSS image (`url(…)` of an SVG), drawn as a `mask` filled with its color.
 - The demo's CSS, and any other without shadow DOM: BEM, the block as the prefix of everything (`ui-demo__page`), also of
   keyframes and container names.
+- A stylesheet's text in the code is marked as CSS: `/* css */` before the template, or the tag `css`. Editors color it, and
+  the build compresses only what is marked.
 - Native CSS nesting, two or three levels; no preprocessors. Full BEM names (no `&__element`).
 - State as attributes (`data-*`, `inert`, `hidden`), not as conditional inline styles. No inline styles where a stylesheet
   can do it, no `!important`, never remove focus outlines.
@@ -182,12 +184,13 @@ class and token on one page, opened straight from the file system.
 ## Versions
 
 - Semantic Versioning, `MAJOR.MINOR.PATCH`; the version in `package.json` without a `v`, the git tag with one (`v1.2.124`).
-- Between releases: the next version with `-SNAPSHOT` (`1.2.125-SNAPSHOT`), never tagged and never published.
+- Between releases: the next version with `-SNAPSHOT` (`1.2.125-SNAPSHOT`), never tagged and never published:
+  `package.json` has `"private": true`, so npm refuses to.
 - A pre-release has a label and a number, also the first: `1.2.125-beta.1`. The labels in their order: `alpha`, `beta`, `rc`.
 - A release, in this order:
-  1. The version without `-SNAPSHOT`.
+  1. The version without `-SNAPSHOT`, and no `"private": true`.
   2. One commit, `Release v1.2.124` (optionally with a note: `Release v1.2.124: faster tables`), with an annotated tag of the
      same message: `git tag -a v1.2.124 -m "Release v1.2.124"`.
   3. `npm run build`, then `npm publish`.
-  4. The next version with `-SNAPSHOT`, a commit of its own: `Start v1.2.125-SNAPSHOT`.
+  4. The next version with `-SNAPSHOT` and `"private": true` again, a commit of its own: `Start v1.2.125-SNAPSHOT`.
 - A tag is never moved or reused, nor is a published version: a wrong release gets the next version.

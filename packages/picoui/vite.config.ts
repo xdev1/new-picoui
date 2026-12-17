@@ -5,6 +5,7 @@ import type { Plugin } from 'vite';
 import { defaultClientConditions } from 'vite';
 import { defineConfig } from 'vitest/config';
 
+import { compressCssPlugin } from './scripts/compress-css.js';
 import { writeExamples } from './scripts/examples.js';
 
 // `vite` serves the demo (index.html), `vite build` builds the library: the main entry (src/main/index.ts), the
@@ -42,6 +43,7 @@ const config = defineConfig({
     // The demo's Vue examples; `app-…`: an app's own custom element in one.
     vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('app-') } } }),
     examples,
+    compressCssPlugin(),
   ],
   build: {
     // Only the latest Chrome, Edge, Firefox and Safari: modern CSS (e.g. `light-dark()`) stays as it is.

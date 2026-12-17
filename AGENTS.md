@@ -33,8 +33,7 @@ applies to the whole repository:
   concerns this repository (how we work, its layout, the TODO).
 - The instruction files: `AGENTS.md` (every coding agent's), beside it a `CLAUDE.md` with only `@AGENTS.md` (Claude
   Code); the root and each package have the pair.
-- The package is published to npm as `picoui`, by the user only (`npm publish -w picoui`, after `npm run build`); the root
-  and the demo apps are private. License: MIT.
+- The package is published to npm as `picoui`, by the user only (`npm run release`, see "Commands"), and private between releases; the root and the demo apps always are. License: MIT.
 - The root and the package have the same version.
 - The root's `package.json` has no `name`: `picoui` is the package's, and a workspace of the same name as the root would
   be ambiguous.
@@ -56,7 +55,8 @@ All in the root; they run the package's.
 
 - `npm install`: one `node_modules` at the root.
 - `npm run dev`: the package's demo (`npm run dev -- --open` opens it in the browser).
-- `npm run build`: typecheck and build the library, with its type declarations, into `packages/picoui/dist/`.
+- `npm run build`: typecheck and build the library, with its type declarations and the UMD file, into
+  `packages/picoui/dist/`.
 - `npm run routes`: the route tree of the demo app with file-based routes, after a change of its route files.
 - `npm run typecheck` (both packages), `npm test` (jsdom and plain Node), `npm run test:browser` (Chromium, by Playwright).
 - `npm run format`: Biome's organize imports, then dprint; `npm run format:check`: both checks.
@@ -66,6 +66,9 @@ All in the root; they run the package's.
   `typecheck` and `test:browser` run it first).
 - `npm run loc`: the lines of code, a table each for the library, its components, each of the demo's apps and the whole
   project; `npm run loc:files`: one row per file.
+- `npm run release -- 1.2.3` (`scripts/release.ts`), run by the user only: a release by the steps of `CONVENTIONS.md`,
+  "Versions": the versions, every check, the commit and the tag, then the next `-SNAPSHOT`. Only on `main` without
+  uncommitted changes; a failed check puts the files back. It prints the commands to publish and to push, and does neither.
 
 ## TODO
 
