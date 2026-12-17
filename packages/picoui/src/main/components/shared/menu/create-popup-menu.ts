@@ -1,4 +1,5 @@
 import type { Menu, MenuConfig, MenuEntry, MenuHandle, MenuItem, MenuState, SubmenuItem } from '../../../api/menu.js';
+import { contentElementOf, iconElementOf } from '../app-content.js';
 import { createLocalizer } from '../texts.js';
 import { createMenu } from './create-menu.js';
 import { DEFAULT_THEME } from './default-theme.js';
@@ -258,6 +259,8 @@ function renderPopup(popup: HTMLElement, state: MenuState<Row>, menu: Menu<Row>,
   const rows = state.items;
   const marks = rows.some((row) => isMenuItem(row.item) && row.item.kind !== undefined && row.item.kind !== 'action');
   const icons = rows.some((row) => row.item.icon !== undefined);
+  const previousItems = new Map([...popup.querySelectorAll('.menu-popup__item')].map((each) => [each.id, each]));
+
   const children: HTMLElement[] = [];
   let parent: HTMLElement | undefined;
 
@@ -286,7 +289,7 @@ function renderPopup(popup: HTMLElement, state: MenuState<Row>, menu: Menu<Row>,
       }
     }
 
-    const item = renderItem(row, index, state, menu, context, marks, icons);
+    const item = renderItem(row, index, state, menu, context, marks, icons, previousItems.get(state.itemId(index)));
 
     item.addEventListener('pointermove', () => menu.highlight(index));
     item.addEventListener('click', () => menu.select(index));
@@ -309,6 +312,7 @@ function renderItem(
   context: RenderContext,
   marks: boolean,
   icons: boolean,
+  previous: Element | undefined,
 ): HTMLElement {
   const { item } = row;
   const kind = isMenuItem(item) ? item.kind ?? 'action' : 'action';
@@ -331,17 +335,16 @@ function renderItem(
   }
 
   if (icons) {
-    const icon = element('span', 'menu-popup__icon', { 'aria-hidden': 'true' });
+    const previousIcon = previous?.querySelector('.menu-popup__icon:not([data-empty])') ?? undefined;
+    // A framework's icon is only rendered once the menu opens.
+    const isShown = typeof item.icon === 'string' || state.open || previousIcon !== undefined;
 
-    // Per item, only known at run time: the real property, inline.
-    // An item without an icon keeps the room of one (the labels stay aligned), painted nothing.
-    if (item.icon === undefined) {
-      icon.toggleAttribute('data-empty', true);
-    } else {
-      icon.style.maskImage = item.icon;
-    }
-
-    result.append(icon);
+    // An item without an icon keeps the room of one: the labels stay aligned.
+    result.append(
+      item.icon === undefined || !isShown
+        ? element('span', 'menu-popup__icon', { 'aria-hidden': 'true', 'data-empty': '' })
+        : iconElementOf(item.icon, 'menu-popup__icon', { previous: previousIcon }),
+    );
   }
 
   if (item.detail !== undefined) {
@@ -389,9 +392,45 @@ function renderItem(
     result.setAttribute('aria-disabled', 'true');
   }
 
-  result.append(label, end);
+  if (item.description !== undefined || item.content !== undefined) {
+    result.setAttribute('aria-label', item.label);
+  }
+
+  if (item.description !== undefined) {
+    result.setAttribute('aria-description', item.description);
+  }
+
+  result.append(textOf(item, label, state.open, previous), end);
 
   return result;
+}
+
+// What an item shows as its text: the app's content, else the label, with its description below it. With either of
+// them the item is named by its label alone.
+function textOf(
+  item: MenuItem | SubmenuItem,
+  label: HTMLElement,
+  isOpen: boolean,
+  previous: Element | undefined,
+): HTMLElement {
+  const previousContent = previous?.querySelector('.menu-popup__content') ?? undefined;
+
+  // Only rendered once the menu opens, as a framework's icon.
+  if (item.content !== undefined && (isOpen || previousContent !== undefined)) {
+    return contentElementOf(item.content, 'menu-popup__content', { previous: previousContent });
+  }
+
+  if (item.description === undefined) {
+    return label;
+  }
+
+  const text = element('span', 'menu-popup__text', {});
+  const description = element('span', 'menu-popup__description', {});
+
+  description.textContent = item.description;
+  text.append(label, description);
+
+  return text;
 }
 
 function element(tag: string, className: string, attributes: Readonly<Record<string, string>>): HTMLElement {

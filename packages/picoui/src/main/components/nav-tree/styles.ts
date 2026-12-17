@@ -121,13 +121,12 @@ const NAV_TREE_CSS = /* css */ `
     font-weight: 600;
   }
 
-  /* The headline's icon: the app's CSS image as a mask in the accent. */
+  /* The headline's icon, in the accent. */
   .headline-icon {
     flex: none;
     width: 1.25em;
     height: 1.25em;
-    background: var(--param-accent-color);
-    mask: center / contain no-repeat;
+    color: var(--param-accent-color);
   }
 
   /* Its own display would show it. */
@@ -267,20 +266,18 @@ const NAV_TREE_CSS = /* css */ `
     translate: 0 -4px;
   }
 
-  /* An icon (an item's, a folder's): the app's CSS image as a mask in its row's text color (the active item's: the
-     accent). */
+  /* An icon (an item's, a folder's), in its row's text color (the active item's: the accent). */
   .icon {
     flex: none;
-    width: 1.75em;
-    height: 1.75em;
-    background: currentColor;
-    mask: center / 1.05em no-repeat;
+    width: 1.05em;
+    height: 1.05em;
+    margin: 0.35em;
   }
 
   .folder-toggle > .icon {
-    width: 1.125em;
-    height: 1.125em;
-    mask-size: 1em;
+    width: 1em;
+    height: 1em;
+    margin: 0.0625em;
   }
 
   .chevron {

@@ -1,19 +1,15 @@
-import type { CSSProperties, ReactNode, Ref } from 'react';
+import type { ReactNode } from 'react';
 import { createElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
+import { addContentRenderer } from '../components/shared/app-content.js';
 import { assignRef } from './assign-ref.js';
+import type { HostProps } from './host-props.js';
+import { useHostProps } from './host-props.js';
+import { reactRenderer, usePlacePortals } from './place-portals.js';
 
-export type { HostProps };
 export { setChanged, useUiElement };
 
-// The props every component hands its element as they are.
-type HostProps<E> = {
-  ref?: Ref<E> | undefined;
-  id?: string | undefined;
-  className?: string | undefined;
-  style?: CSSProperties | undefined;
-  lang?: string | undefined;
-};
+addContentRenderer(reactRenderer);
 
 type UiElementOptions<E> = {
   // The props that become properties of the element, each with its value for "not set", set in this order.
@@ -24,7 +20,7 @@ type UiElementOptions<E> = {
   // not those that bubble from its content (a field's `change` in a tab's panel); except `focusout`: the focus left
   // the element or its content.
   events?: Readonly<Record<string, (element: E, event: Event) => void>>;
-  // More props of the element, set by React (`onClick`, a `value` that is always given).
+  // More props of the element, set by React (a `value` that is always given).
   hostProps?: object;
   // What the server renders (it has no custom elements); nothing by default.
   server?: ReactNode;
@@ -32,16 +28,18 @@ type UiElementOptions<E> = {
 
 /**
  * What every component of an element does: the element under its internal tag (`tagOf`, registered on the first
- * render on the client), the app's `ref`, and the props as
- * properties, only those that changed. Returns the function that renders the element around the given children.
+ * render on the client), the app's `ref`, the props of every HTML element (`title`, `data-*`, `onKeyDown`: see
+ * `useHostProps`; so a component takes its own callbacks out of the props it gives), and its own props as properties,
+ * only those that changed. Returns the function that renders the element around the given children.
  */
 function useUiElement<E extends HTMLElement>(
   tagOf: () => string,
   props: HostProps<E>,
   options: UiElementOptions<E> = {},
 ): (...children: ReactNode[]) => ReactNode {
-  const { ref, id, className, style, lang } = props;
+  const { ref } = props;
   const [element, setElement] = useState<E | null>(null);
+  const places = usePlacePortals<E>(setElement);
   const latest = useRef(options);
 
   useLayoutEffect(() => {
@@ -88,10 +86,18 @@ function useUiElement<E extends HTMLElement>(
 
   useLayoutEffect(() => (element === null ? undefined : assignRef(ref, element)), [element, ref]);
 
+  // After the properties: a disabled field takes no focus.
+  const hostProps = useHostProps(props, element);
+
   return (...children) =>
     typeof customElements === 'undefined'
       ? (options.server ?? null)
-      : createElement(tagOf(), { ref: setElement, id, className, style, lang, ...options.hostProps }, ...children);
+      : createElement(
+        tagOf(),
+        { ...hostProps, ...options.hostProps, ref: places.ref },
+        ...children,
+        places.content,
+      );
 }
 
 // Sets a property only where it changed.

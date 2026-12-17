@@ -27,9 +27,10 @@ const tabPanelTagOf = createRegistry('tab-panel', () => class extends TabPanelEl
  * client, under tags of their own (`internal-tabs-1`, …); on the server it renders nothing.
  */
 function Tabs(props: TabsProps): ReactNode {
-  const { value, onChange } = props;
+  const { onChange, ...others } = props;
+  const { value } = others;
 
-  const render = useUiElement<TabsElement>(tabsTagOf, props, {
+  const render = useUiElement<TabsElement>(tabsTagOf, others, {
     properties: PROPERTY_DEFAULTS,
     // Controlled only with a value.
     sync: (element) => {

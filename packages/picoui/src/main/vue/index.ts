@@ -70,6 +70,7 @@ export type {
 } from '../api/app-frame.js';
 export type * from '../api/base.js';
 export type * from '../api/cockpit.js';
+export type * from '../api/content.js';
 export type * from '../api/data-table/actions.js';
 export type { BuiltInColumnEditor, BuiltInFilter } from '../api/data-table/columns.js';
 export type { TableText } from '../api/data-table/content.js';
@@ -107,6 +108,7 @@ export type {
   PromptDialogResult,
 } from '../api/dialogs/dialog.js';
 export type * from '../api/i18n.js';
+export type * from '../api/icon.js';
 export type { MenuEntry, MenuItem, MenuPlacement, MenuSection, SubmenuItem } from '../api/menu.js';
 export type * from '../api/nav-tree.js';
 export type * from '../api/theme.js';
@@ -130,6 +132,8 @@ export type {
   UploadParams,
 } from '../components/file-upload/api/base.js';
 export type * from './api/index.js';
+// Adds the framework's content to `IconContent` and `ItemContent`: without it the types of the built package would not.
+export type {} from './place-portals.js';
 export {
   AppFrame,
   AppRoot,

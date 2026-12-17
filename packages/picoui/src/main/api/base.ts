@@ -1,3 +1,5 @@
+import type { IconContent } from './icon.js';
+
 export type {
   BadgeTone,
   ButtonSize,
@@ -26,8 +28,8 @@ type FormLayoutLabels = 'above' | 'aside' | 'aside-start';
 type LoginProvider = {
   id: string;
   label: string;
-  /** A CSS image (`url(…)` of an SVG or a picture), shown before the label in its own colors. */
-  icon?: string;
+  /** Before the label; a CSS image (`url(…)` of an SVG or a picture) here in its own colors. */
+  icon?: IconContent;
 };
 
 /** A preset of the status view: its icon, its heading and its message. `default`: none (only what the app gives). */

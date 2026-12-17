@@ -11,7 +11,7 @@ export { ContextMenuElement };
 const CORNER_OFFSET = 8;
 
 // The element adds no box of its own: its content keeps its layout.
-const contextMenuCss = ':host { display: contents; }';
+const contextMenuCss = ':host { display: contents; } :host([hidden]) { display: none; }';
 
 /**
  * A context menu of its content (the area it wraps): a right click inside opens it at the pointer, the ContextMenu

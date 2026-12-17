@@ -257,21 +257,37 @@ const CSS = /* css */ `
     mask-repeat: no-repeat;
   }
 
-  & .menu-popup__icon,
   & .menu-popup__arrow {
     mask-position: center;
     mask-size: contain;
     mask-repeat: no-repeat;
   }
 
-  & .menu-popup__icon:not([data-empty]) {
-    background-color: var(--param-item-icon-color);
+  & .menu-popup__icon {
+    color: var(--param-item-icon-color);
   }
 
   & .menu-popup__label {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  & .menu-popup__text {
+    display: grid;
+    min-width: 0;
+  }
+
+  & .menu-popup__description {
+    overflow: hidden;
+    color: var(--param-detail-text-color);
+    font-size: 0.85em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  & .menu-popup__item[aria-disabled='true'] .menu-popup__description {
+    color: inherit;
   }
 
   & .menu-popup__end {

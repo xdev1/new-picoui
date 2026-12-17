@@ -127,8 +127,7 @@ const COCKPIT_CSS = /* css */ `
     flex: none;
     width: 1.125em;
     height: 1.125em;
-    background: var(--param-accent-color);
-    mask: center / contain no-repeat;
+    color: var(--param-accent-color);
   }
 
   /* Without an icon: the label's initials in a frame, like the start page's cards. */
@@ -413,13 +412,17 @@ ${DEFAULT_LOGO_CSS}
     display: block;
     width: 1.25em;
     height: 1.25em;
+  }
+
+  /* The cockpit's own ones. */
+  .action-icon[data-icon] {
     background: currentColor;
     mask: center / contain no-repeat;
   }
 
   /* The button that opens the drawer, in the accent: the head line's mark, which has no logo. */
   .action-icon[data-icon='menu'] {
-    background: var(--param-accent-color);
+    color: var(--param-accent-color);
     mask-image: ${MENU};
   }
 
@@ -464,7 +467,7 @@ ${DEFAULT_LOGO_CSS}
   }
 
   .pinned-group .action-icon {
-    background: var(--param-accent-color);
+    color: var(--param-accent-color);
   }
 
   .pinned-initials {
@@ -609,8 +612,6 @@ ${DEFAULT_LOGO_CSS}
   .start-heading > .icon {
     width: 1em;
     height: 1em;
-    background: currentColor;
-    mask: center / contain no-repeat;
   }
 
   .cards {
@@ -667,8 +668,6 @@ ${DEFAULT_LOGO_CSS}
     font-size: var(--param-large-font-size);
     width: 1.25em;
     height: 1.25em;
-    background: currentColor;
-    mask: center / contain no-repeat;
   }
 
   .card-text {

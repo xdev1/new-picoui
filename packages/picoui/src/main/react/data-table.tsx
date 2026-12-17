@@ -3,6 +3,7 @@ import { createElement, useCallback, useLayoutEffect, useRef, useState, useSyncE
 
 import type { SlotMap } from '../components/data-table/slot-channel.js';
 import { slotsOf, watchSlots } from '../components/data-table/slot-channel.js';
+import { addContentRenderer } from '../components/shared/app-content.js';
 import { createRegistry } from '../components/shared/registry.js';
 import type { AnyTableController, TableControllerOptions as ElementTableControllerOptions } from '../index.js';
 import { createDataTableController, DataTableElement } from '../index.js';
@@ -10,10 +11,14 @@ import { changedOptions, createOptionsConverter } from '../wrappers/table-option
 import { syncTableProps } from '../wrappers/table-sync.js';
 import type { DataTableProps, TableContent, TableController, TableControllerOptions } from './api/index.js';
 import { assignRef } from './assign-ref.js';
+import { useHostProps } from './host-props.js';
+import { reactRenderer, usePlacePortals } from './place-portals.js';
 
 export { DataTable, useDataTableController };
 
 const NO_SLOTS: SlotMap = new Map();
+
+addContentRenderer(reactRenderer);
 
 const tagOf = createRegistry('data-table', () => class extends DataTableElement {});
 
@@ -60,8 +65,9 @@ function useDataTableController<Row>(options: TableControllerOptions<Row>): Tabl
  * …); on the server it renders nothing.
  */
 function DataTable<Row>(props: DataTableProps<Row>): ReactNode {
-  const { ref, id, className, style, lang, controller } = props;
+  const { ref, controller } = props;
   const [element, setElement] = useState<DataTableElement | null>(null);
+  const places = usePlacePortals<DataTableElement>(setElement);
 
   // The slots the table has for the app's content: a change renders at once (before the browser paints).
   const subscribe = useCallback((listener: () => void) => {
@@ -93,6 +99,8 @@ function DataTable<Row>(props: DataTableProps<Row>): ReactNode {
 
   useLayoutEffect(() => (element === null ? undefined : assignRef(ref, element)), [element, ref]);
 
+  const hostProps = useHostProps<DataTableElement>(props, element);
+
   // The server has no custom elements: nothing to render there.
   if (typeof customElements === 'undefined') {
     return null;
@@ -108,5 +116,5 @@ function DataTable<Row>(props: DataTableProps<Row>): ReactNode {
     )
   );
 
-  return createElement(tagOf(), { ref: setElement, id, className, style, lang }, contents);
+  return createElement(tagOf(), { ...hostProps, ref: places.ref }, contents, places.content);
 }

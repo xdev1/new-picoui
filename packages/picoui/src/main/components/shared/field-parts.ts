@@ -52,8 +52,8 @@ const FIELD_PARTS_CSS = /* css */ `
     display: none;
   }
 
-  /* The theme's overlay messages: a badge right below the field, over what follows (a message moves no field), on
-     the danger color, with an arrow pointing at the field. A popover in the top layer (\`FieldMessage\`: shown while
+  /* The theme's overlay messages: a badge right below the field, over what follows (a message moves no field), its
+     text and border in the danger color, with an arrow pointing at the field. A popover in the top layer (\`FieldMessage\`: shown while
      the focus is in the field), so no container cuts it off (a dialog's body, a scrolling form); placed by CSS anchor
      positioning at its place in the field (\`.error-anchor\`: no height, the gap before it taken back; with the labels
      aside, right below the control, over the description). The anchor's name is the shadow tree's own. */
@@ -83,10 +83,10 @@ const FIELD_PARTS_CSS = /* css */ `
       max-width: max(anchor-size(width), 19em);
       margin: 2px 0 0;
       padding: 0.35em 0.65em;
-      border: 0;
+      border: 1px solid var(--param-danger-color);
       border-radius: var(--param-border-radius);
-      background: var(--param-danger-color);
-      color: var(--param-accent-text-color);
+      background: var(--param-field-background-color);
+      color: var(--param-danger-color);
       font-weight: 500;
       line-height: 1.35;
       box-shadow: 0 1px 4px rgb(0 0 0 / 25%);

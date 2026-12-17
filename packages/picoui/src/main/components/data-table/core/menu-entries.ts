@@ -1,4 +1,4 @@
-import type { MenuEntry, MenuItem, SubmenuItem, TableAction } from '../../../index.js';
+import type { IconContent, MenuEntry, MenuItem, SubmenuItem, TableAction } from '../../../index.js';
 import type { ContextMenuItem } from './actions.js';
 import { textOf } from './headers.js';
 
@@ -26,7 +26,7 @@ function menuEntriesOf<Row>(
   return sections.filter((section) => section.length > 0).map((section) => ({ items: section }));
 }
 
-function lookOf(item: { label?: string | (() => string); tip?: string | (() => string); icon?: string }) {
+function lookOf(item: { label?: string | (() => string); tip?: string | (() => string); icon?: IconContent }) {
   const label = item.label ?? item.tip;
 
   return { label: label === undefined ? '' : textOf(label), ...(item.icon === undefined ? {} : { icon: item.icon }) };

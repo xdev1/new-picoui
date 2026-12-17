@@ -1,5 +1,5 @@
 import { constant } from '../main/components/shared/utils.js';
-import type { NavTreeElement, NavTreeItem, NavTreeNavigateDetail } from '../main/index.js';
+import type { IconContent, NavTreeElement, NavTreeItem, NavTreeNavigateDetail } from '../main/index.js';
 import { icon } from './icons.js';
 import type { DemoStack } from './stack.js';
 import { currentStack, onStackChange } from './stack.js';
@@ -65,8 +65,8 @@ type DemoPageConfig = {
   id: string;
   /** The page's title, above the navigation. */
   title: string;
-  /** The page's icon before the title: a CSS image; without one, none. */
-  icon?: string;
+  /** The page's icon before the title; without one, none. */
+  icon?: IconContent;
   /** The custom elements' examples, as markup. */
   vanilla: string;
   /** The examples of the React and of the Vue components, as markup. */

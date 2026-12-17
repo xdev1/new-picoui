@@ -1,5 +1,6 @@
 import type { LoginProvider } from '../../index.js';
 import { ButtonElement } from '../button/button-element.js';
+import { iconElementOf } from '../shared/app-content.js';
 import { component, createHost } from '../shared/component.js';
 import { elementOf, isFilled, slotOf } from '../shared/elements.js';
 import { createRegistry } from '../shared/registry.js';
@@ -95,7 +96,6 @@ ${SCREEN_CSS}
     font-size: var(--param-large-font-size);
     width: 1.125em;
     height: 1.125em;
-    background: center / contain no-repeat;
   }
 
   /* What runs: in the submit button before its label, in a provider's in place of its icon. */
@@ -409,11 +409,7 @@ class LoginElement extends component({
     if (running) {
       button.append(spinner());
     } else if (provider.icon !== undefined) {
-      const icon = elementOf('span', 'provider-icon');
-
-      icon.setAttribute('aria-hidden', 'true');
-      icon.style.backgroundImage = provider.icon;
-      button.append(icon);
+      button.append(iconElementOf(provider.icon, 'provider-icon', { picture: true }));
     }
 
     button.append(label);

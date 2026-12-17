@@ -179,17 +179,20 @@ function referenceOf(api: ManifestClass, heading: boolean): HTMLElement[] {
   ];
 }
 
-// The props the framework's own handling covers, the same in every component: named in one line, not in the table.
-const commonReactProps: ReadonlySet<string> = new Set(['ref', 'id', 'className', 'style', 'lang']);
+// The props the framework's own handling covers, the same in every component: named in one line, not in the table (those
+// of every HTML element are not in React's reference).
 const commonVueProps: ReadonlySet<string> = new Set(['id', 'lang']);
 
 // A React component's reference: a card with its name, then its props.
 function reactReferenceOf(api: ComponentApi, element: ManifestClass | undefined, heading: boolean): HTMLElement[] {
-  const rows = api.props.filter((prop) => !commonReactProps.has(prop.name)).map((prop) => propRow(prop, element));
-  const common = api.props.filter((prop) => commonReactProps.has(prop.name)).map((prop) => prop.name);
+  // Only a component of an element has a `ref`, and with it the props of every HTML element.
+  const isElement = api.props.some(({ name }) => name === 'ref');
+  const rows = api.props.filter(({ name }) => name !== 'ref').map((prop) => propRow(prop, element));
   const hero = heroOf(`<${api.name}>`, api.description, heading, ['React'], [[rows.length, 'prop', 'props']]);
 
-  addCommonProps(hero, common);
+  if (isElement) {
+    addCommonProps(hero, ['ref'], ', and the props of every HTML element');
+  }
 
   return [hero, ...propsSection(api.propsType, rows)];
 }
@@ -273,11 +276,12 @@ function propsSection(title: string, rows: readonly ApiRow[]): HTMLElement[] {
 }
 
 // The line with the props every component has.
-function addCommonProps(hero: HTMLElement, names: readonly string[]): void {
+function addCommonProps(hero: HTMLElement, names: readonly string[], rest = ''): void {
   if (names.length > 0) {
     const line = element('p', 'api-reference__also', 'Also: ');
 
     names.forEach((name, index) => line.append(index === 0 ? '' : ', ', element('code', '', name)));
+    line.append(rest);
     hero.append(line);
   }
 }

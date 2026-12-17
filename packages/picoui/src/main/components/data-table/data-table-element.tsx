@@ -11,6 +11,7 @@ import type {
   TableDensity,
   TableLayout,
 } from '../../api/data-table/index.js';
+import { passContentOn } from '../shared/app-content.js';
 import { checkedValue, enumAttribute } from '../shared/attributes.js';
 import { UiConfigLink } from '../shared/ui-config.js';
 import { constant } from '../shared/utils.js';
@@ -121,6 +122,7 @@ class DataTableElement extends HTMLElement {
     super();
 
     this.#root = this.attachShadow({ mode: 'open' });
+    passContentOn(this.#root);
 
     this.#link = new UiConfigLink({
       config: () => this.#configChanged(),

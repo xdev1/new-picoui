@@ -40,9 +40,9 @@ const tagOf = createRegistry('nav-tree', () => class extends NavTreeElement {});
  * on the client, under a tag of its own (`internal-nav-tree-1`, …); on the server it renders nothing.
  */
 function NavTree(props: NavTreeProps): ReactNode {
-  const { top, bottom, onNavigate } = props;
+  const { top, bottom, onNavigate, ...others } = props;
 
-  const render = useUiElement<NavTreeElement>(tagOf, props, {
+  const render = useUiElement<NavTreeElement>(tagOf, others, {
     properties: PROPERTY_DEFAULTS,
     events: {
       navigate: (_element, event) => {

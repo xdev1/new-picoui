@@ -32,6 +32,7 @@
 //   }
 
 import type { I18nAdapter, UiTheme } from '../../index.js';
+import { passContentOn } from './app-content.js';
 import { themedStyleSheet } from './stylesheet.js';
 import { UiConfigLink } from './ui-config.js';
 import type { VElement } from './vdom/types.js';
@@ -154,6 +155,8 @@ type PropAttr = {
 type PropDefinition<T> = {
   /** `String`, `Number`, `Boolean`, `Array`, `Object` or `Function`: what fits the default's type. */
   readonly type: PropTypeOf<T>;
+  /** A text's: an object is a value too, only as the property (an icon of a framework). */
+  readonly orObject?: string extends NonNullable<T> ? boolean : never;
   /** The value at the start, and the prop's type (`[] as readonly Item[]` for a wider one). `null`: none allowed. */
   readonly default: T;
   /**
@@ -168,7 +171,9 @@ type PropDefinition<T> = {
    */
   readonly normalize?: (value: NonNullable<T>, element: HTMLElement) => NonNullable<T>;
   /** Its attribute; only a string, a number or a boolean has one. Left out: a property only. */
-  readonly attr?: [NonNullable<T>] extends [string | number | boolean] ? PropAttr : never;
+  readonly attr?: string extends NonNullable<T> ? PropAttr
+    : [NonNullable<T>] extends [string | number | boolean] ? PropAttr
+    : never;
   /** What the prop is, for the element's reference (its manifest, its docs). */
   readonly description?: string;
 };
@@ -176,7 +181,8 @@ type PropDefinition<T> = {
 /** A props table: a definition per prop of `P`, the members it gives the element. */
 type PropDefinitions<P> = { readonly [K in keyof P]: PropDefinition<P[K]> };
 
-type PropTypeOf<T> = [NonNullable<T>] extends [string] ? StringConstructor
+type PropTypeOf<T> = string extends NonNullable<T> ? StringConstructor
+  : [NonNullable<T>] extends [string] ? StringConstructor
   : [NonNullable<T>] extends [number] ? NumberConstructor
   : [NonNullable<T>] extends [boolean] ? BooleanConstructor
   : [NonNullable<T>] extends [readonly unknown[]] ? ArrayConstructor
@@ -185,6 +191,7 @@ type PropTypeOf<T> = [NonNullable<T>] extends [string] ? StringConstructor
 
 type RawDefinition = {
   readonly type: PropType;
+  readonly orObject?: boolean;
   readonly default: unknown;
   readonly check?: (value: unknown) => boolean;
   readonly normalize?: (value: unknown, element: HTMLElement) => unknown;
@@ -196,6 +203,7 @@ type RawDefinition = {
 type ClassProp = {
   readonly key: string;
   readonly type: PropType;
+  readonly orObject: boolean;
   readonly initial: unknown;
   readonly check: ((value: unknown) => boolean) | undefined;
   readonly normalize: ((value: unknown, element: HTMLElement) => unknown) | undefined;
@@ -246,7 +254,7 @@ function fromAttribute(text: string, type: PropType): unknown {
 
 // A prop's value as its attribute's text; `null` removes the attribute.
 function toAttribute(value: unknown, type: PropType): string | null {
-  if (value === null || value === false || (type === Number && !Number.isFinite(value))) {
+  if (value === null || value === false || typeof value === 'object' || (type === Number && !Number.isFinite(value))) {
     return null;
   }
 
@@ -474,7 +482,9 @@ class Host implements FaceHost {
 
   // A value that is not of the prop's type throws; `null` only fits a prop whose default it is.
   setPropValue(prop: ClassProp, given: unknown): void {
-    if (!(given === null && prop.initial === null) && !isOfType(given, prop.type)) {
+    const fits = isOfType(given, prop.type) || (prop.orObject && isOfType(given, Object));
+
+    if (!fits && !(given === null && prop.initial === null)) {
       throw new TypeError(`The property "${prop.key}" must be ${typeNames.get(prop.type)}.`);
     }
 
@@ -635,10 +645,14 @@ class Host implements FaceHost {
   // The shadow root, made when first needed: by the stylesheet or the first render. An element with neither has none.
   // Kept here: the element's own `shadowRoot` flushes.
   #root(): ShadowRoot {
-    this.#shadowRoot ??= this.element.attachShadow({
-      mode: 'open',
-      delegatesFocus: this.element instanceof FaceComponent || this.#delegatesFocus,
-    });
+    if (this.#shadowRoot === undefined) {
+      this.#shadowRoot = this.element.attachShadow({
+        mode: 'open',
+        delegatesFocus: this.element instanceof FaceComponent || this.#delegatesFocus,
+      });
+
+      passContentOn(this.#shadowRoot);
+    }
 
     return this.#shadowRoot;
   }
@@ -862,6 +876,7 @@ function define<P, E>(Base: typeof Component, config: ComponentConfig<P, E>): ty
   const props = Object.entries(definitions).map(([key, definition]): ClassProp => ({
     key,
     type: definition.type,
+    orObject: definition.orObject ?? false,
     initial: definition.default,
     check: definition.check,
     normalize: definition.normalize,

@@ -2,6 +2,7 @@
 /** @jsx h */
 /** @jsxFrag Fragment */
 import type {
+  IconContent,
   MenuEntry,
   NavTreeDensity,
   NavTreeFolder,
@@ -12,6 +13,7 @@ import type {
 import { ContextMenuElement } from '../context-menu/context-menu-element.js';
 import { MenuButtonElement } from '../menu-button/menu-button-element.js';
 import { SelectFieldElement } from '../select-field/select-field-element.js';
+import { Icon } from '../shared/app-content.js';
 import { component, createHost } from '../shared/component.js';
 import { isFilled } from '../shared/elements.js';
 import { createRegistry } from '../shared/registry.js';
@@ -89,10 +91,10 @@ class NavTreeElement extends component({
     },
     headlineIcon: {
       type: String,
-      default: '',
+      orObject: true,
+      default: '' as IconContent,
       attr: { reflected: true },
-      description:
-        'The icon before the headline: a CSS image (`url(…)` of an SVG), drawn as a mask in the accent; `\'\'`: none.',
+      description: 'The icon before the headline, in the accent; `\'\'`: none.',
     },
     active: {
       type: String,
@@ -346,7 +348,7 @@ class NavTreeElement extends component({
           <div class="headline" hidden={headline === ''}>
             {headlineIcon === ''
               ? null
-              : <span class="headline-icon" style={`mask-image: ${headlineIcon}`} aria-hidden="true" />}
+              : <Icon class="headline-icon" icon={headlineIcon} />}
             <span class="headline-text">{headline}</span>
           </div>
           <div class="top" hidden={!this.#hasTop}>

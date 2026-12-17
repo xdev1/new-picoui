@@ -1,3 +1,5 @@
+import type { IconContent } from './icon.js';
+
 export type { AppFrameCrumb, AppFrameFolder, AppFrameLink, AppFrameModule, AppFrameNavigateDetail, AppFrameStep };
 
 /** A link of the app frame: a module, or an entry of the title's switcher. */
@@ -5,8 +7,8 @@ type AppFrameLink = {
   id: string;
   label: string;
   href: string;
-  /** A CSS image (`url(…)` of an SVG), drawn as a mask in the link's color. */
-  icon?: string;
+  /** In the link's color. */
+  icon?: IconContent;
 };
 
 /**
@@ -15,8 +17,8 @@ type AppFrameLink = {
 type AppFrameFolder = {
   id: string;
   label: string;
-  /** A CSS image (`url(…)` of an SVG), drawn as a mask in the tab's color. */
-  icon?: string;
+  /** In the tab's color. */
+  icon?: IconContent;
   children: readonly AppFrameLink[];
 };
 

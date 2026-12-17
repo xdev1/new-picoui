@@ -1,3 +1,4 @@
+import type { IconContent } from '../icon.js';
 import type { TableText } from './content.js';
 import type { RowGroup } from './query.js';
 import type { ActionSeparator, ActionVariant } from './settings.js';
@@ -15,12 +16,11 @@ export type {
 };
 
 /**
- * How an action shows: a label, an icon, or both. `icon` is a CSS image (`url(…)` of an SVG), drawn as a mask in the
- * text color. An action without a label needs a `tip`: its tooltip and accessible name.
+ * How an action shows: a label, an icon (in the text color), or both. An action without a label needs a `tip`: its tooltip and accessible name.
  */
 type ActionLook =
-  | { label: TableText; icon?: string; tip?: TableText }
-  | { label?: undefined; icon: string; tip: TableText };
+  | { label: TableText; icon?: IconContent; tip?: TableText }
+  | { label?: undefined; icon: IconContent; tip: TableText };
 
 /** An action that needs no row, in the toolbar. `pinned`: at its very start, also while rows are selected. */
 type GeneralAction = {

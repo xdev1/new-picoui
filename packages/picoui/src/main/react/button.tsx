@@ -26,9 +26,18 @@ const tagOf = createRegistry('button', () => class extends ButtonElement {});
  * the server it renders nothing.
  */
 function Button(props: ButtonProps): ReactNode {
+  const { form } = props;
+
   const render = useUiElement<ButtonElement>(tagOf, props, {
     properties: PROPERTY_DEFAULTS,
-    hostProps: { onClick: props.onClick },
+    // An attribute: the element's property `form` is the form itself.
+    sync: (element) => {
+      if (form === undefined) {
+        element.removeAttribute('form');
+      } else {
+        element.setAttribute('form', form);
+      }
+    },
   });
 
   return render(props.children);

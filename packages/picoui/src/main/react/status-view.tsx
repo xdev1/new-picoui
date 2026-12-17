@@ -30,9 +30,9 @@ const tagOf = createRegistry('status-view', () => class extends StatusViewElemen
  * (`internal-status-view-1`, …); on the server it renders nothing.
  */
 function StatusView(props: StatusViewProps): ReactNode {
-  const { icon, logo, footer, hint, children, onAction } = props;
+  const { icon, logo, footer, hint, children, onAction, ...others } = props;
 
-  const render = useUiElement<StatusViewElement>(tagOf, props, {
+  const render = useUiElement<StatusViewElement>(tagOf, others, {
     properties: PROPERTY_DEFAULTS,
     events: { action: () => onAction?.() },
   });

@@ -1,18 +1,23 @@
 import type { Prop, VNode } from 'vue';
 import { camelize, computed, defineComponent, h } from 'vue';
 
+import { addContentRenderer } from '../components/shared/app-content.js';
 import type { PropDeclaration } from '../components/shared/component.js';
 import { declarationOf } from '../components/shared/component.js';
 import { createRegistry } from '../components/shared/registry.js';
 import { constant } from '../components/shared/utils.js';
+import { createPlacePortals } from '../wrappers/place-portals.js';
 import type { PropSyncOptions } from '../wrappers/prop-sync.js';
 import { createPropSync } from '../wrappers/prop-sync.js';
 import type { UiComponent, VueContent } from './api/index.js';
 import { RenderContent } from './content.js';
+import { PlacePortalsContent, vueRenderer } from './place-portals.js';
 import { plain } from './plain.js';
 
 export type { ComponentSettings, ModelSettings };
 export { createComponent, createField };
+
+addContentRenderer(vueRenderer);
 
 type Values = Readonly<Record<string, unknown>>;
 
@@ -136,6 +141,7 @@ function createComponent<P, S extends string = never>(
         ),
       ];
 
+      const portals = createPlacePortals<VNode>();
       const listeners: Record<string, (event: Event) => void> = {};
 
       for (const [key, model] of modelEntries) {
@@ -170,7 +176,10 @@ function createComponent<P, S extends string = never>(
         const given = Object.fromEntries(values.map(([property, value]) => [property, value.value]));
 
         // Before the element is in the page: the first time it shows, it has its props.
-        const sync = ({ el }: VNode) => syncProps(el as HTMLElement, given);
+        const sync = ({ el }: VNode) => {
+          vueRenderer.register(el as HTMLElement, portals);
+          syncProps(el as HTMLElement, given);
+        };
 
         // Each in a wrapper of the app's nodes, so they are one slotted element.
         const named = [...slotNames, ...rowSlots].flatMap((slot) => {
@@ -187,6 +196,7 @@ function createComponent<P, S extends string = never>(
           ...named,
           ...placed,
           ...(slots['default']?.() ?? []),
+          h(PlacePortalsContent, { key: 'places', portals }),
         ]);
       };
     },

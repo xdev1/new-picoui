@@ -178,6 +178,128 @@ const folders: NavTreeFolder[] = [{ name: 'Recruiting', group: 'People', icon: i
 </template>
 ```
 
+## Icons of the framework
+
+With the React components an `icon` may also be a React element, with the Vue components a node of Vue's: an icon of an
+icon library, or the app's own. It gets the color of its place by `currentColor`. The same for every `icon` of the
+library: a menu's, a tree view's, an action's of the top bar and of the data table.
+
+```tsx example only
+import type { ReactNode } from 'react';
+import { useState } from 'react';
+
+import type { NavTreeItem } from 'picoui/react';
+import { NavTree } from 'picoui/react';
+
+// As an icon library has them, e.g. `import { IconHome } from '@tabler/icons-react'`.
+function LineIcon({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {children}
+    </svg>
+  );
+}
+
+function IconHome() {
+  return (
+    <LineIcon>
+      <path d="M5 12H3l9-9l9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6h6v6" />
+    </LineIcon>
+  );
+}
+
+function IconMail({ unread }: { unread: boolean }) {
+  return (
+    <LineIcon>
+      <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l9 6l9-6" />
+      {unread && <circle cx="20" cy="5" r="4" fill="crimson" stroke="none" />}
+    </LineIcon>
+  );
+}
+
+function Example() {
+  const [active, setActive] = useState('home');
+  const [unread, setUnread] = useState(true);
+
+  const items: NavTreeItem[] = [
+    { id: 'home', label: 'Home', href: '/', icon: <IconHome /> },
+    { id: 'mail', label: 'Mail', href: '/mail', icon: <IconMail unread={unread} /> },
+  ];
+
+  return (
+    <nav style={{ width: '16rem' }}>
+      <NavTree
+        items={items}
+        active={active}
+        onNavigate={(id) => {
+          setActive(id);
+          setUnread(unread && id !== 'mail');
+        }}
+      />
+    </nav>
+  );
+}
+```
+
+```vue example home-icon.vue
+<template>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 12H3l9-9l9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6h6v6" />
+  </svg>
+</template>
+```
+
+```vue example mail-icon.vue
+<script setup lang="ts">
+defineProps<{ unread: boolean }>();
+</script>
+
+<template>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l9 6l9-6" />
+    <circle v-if="unread" cx="20" cy="5" r="4" fill="crimson" stroke="none" />
+  </svg>
+</template>
+```
+
+```vue example
+<script setup lang="ts">
+import { computed, h, ref } from 'vue';
+
+import type { NavTreeItem } from 'picoui/vue';
+import { NavTree } from 'picoui/vue';
+
+import HomeIcon from './home-icon.vue';
+import MailIcon from './mail-icon.vue';
+
+const active = ref('home');
+const unread = ref(true);
+
+const items = computed((): NavTreeItem[] => [
+  { id: 'home', label: 'Home', href: '/', icon: h(HomeIcon) },
+  { id: 'mail', label: 'Mail', href: '/mail', icon: h(MailIcon, { unread: unread.value }) },
+]);
+
+function open(id: string) {
+  active.value = id;
+  unread.value = unread.value && id !== 'mail';
+}
+</script>
+
+<template>
+  <nav style="width: 16rem">
+    <NavTree :items="items" :active="active" @navigate="open" />
+  </nav>
+</template>
+```
+
 ## Many groups
 
 Two ways for a long navigation: the headings as toggles (`collapsible-groups`), or one group at a time, chosen in a

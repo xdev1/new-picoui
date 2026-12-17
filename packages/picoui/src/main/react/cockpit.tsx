@@ -60,9 +60,9 @@ const tagOf = createRegistry('cockpit', () => class extends CockpitElement {});
  * tag of its own (`internal-cockpit-1`, …); on the server it renders only its children.
  */
 function Cockpit(props: CockpitProps): ReactNode {
-  const { logo, end, children, onNavigate, onClose } = props;
+  const { logo, end, children, onNavigate, onClose, ...others } = props;
 
-  const render = useUiElement<CockpitElement>(tagOf, props, {
+  const render = useUiElement<CockpitElement>(tagOf, others, {
     properties: PROPERTY_DEFAULTS,
     events: {
       navigate: (_element, event) => {

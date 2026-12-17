@@ -138,17 +138,20 @@ function svgOf(name: TableIcon): string {
     + `stroke-linecap="round" stroke-linejoin="round">${lines}</svg>`;
 }
 
-// An icon is an empty element in the text's color, cut out by its image: `data-icon` names a built-in one; an action's
-// own (a CSS image of the app) is set inline (`mask-image`).
+// A built-in icon is an empty element in the text's color, cut out by its image, which `data-icon` names. An action's own
+// draws itself (`components/shared/app-content.ts`).
 const ICON_CSS = /* css */ `
   .data-table__icon {
     display: inline-block;
     flex: none;
     width: 1.15em;
     height: 1.15em;
+    vertical-align: middle;
+  }
+
+  .data-table__icon[data-icon] {
     background-color: currentColor;
     mask: center / contain no-repeat;
-    vertical-align: middle;
   }
 
   ${

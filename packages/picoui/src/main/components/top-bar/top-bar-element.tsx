@@ -2,6 +2,7 @@
 /** @jsx h */
 /** @jsxFrag Fragment */
 import type {
+  IconContent,
   MenuEntry,
   NavTreeFolder,
   NavTreeGroup,
@@ -14,6 +15,7 @@ import { ButtonElement } from '../button/button-element.js';
 import { MenuButtonElement } from '../menu-button/menu-button-element.js';
 import { foldersOf, groupsOf } from '../nav-tree/groups.js';
 import { badgeOf, iconOf } from '../nav-tree/parts.js';
+import { Icon } from '../shared/app-content.js';
 import { component, createHost } from '../shared/component.js';
 import { createRegistry } from '../shared/registry.js';
 import { createLocalizer } from '../shared/texts.js';
@@ -25,7 +27,7 @@ import { initialsOf, userMenuOf } from './user.js';
 export { TopBarElement };
 
 // A pane of a two-pane menu: a folder (`key` its name), or a group's items without a folder (`key` '', "General").
-type Pane = { key: string; label: string | undefined; icon: string | undefined; items: readonly NavTreeItem[] };
+type Pane = { key: string; label: string | undefined; icon: IconContent | undefined; items: readonly NavTreeItem[] };
 
 // An entry of the line: an item (a button), or a menu (a group, or a folder of the items without a group).
 type Entry =
@@ -34,7 +36,7 @@ type Entry =
     kind: 'menu';
     key: string;
     label: string;
-    icon: string | undefined;
+    icon: IconContent | undefined;
     panes: readonly Pane[];
     items: readonly NavTreeItem[];
   };
@@ -522,7 +524,7 @@ class TopBarElement extends component({
   }
 
   #action(action: TopBarAction): VElement {
-    const icon = <span class="action-icon" style={`mask-image: ${action.icon}`} aria-hidden="true" />;
+    const icon = <Icon class="action-icon" icon={action.icon} />;
     const props = {
       key: action.id,
       class: 'action',

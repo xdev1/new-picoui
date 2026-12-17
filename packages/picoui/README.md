@@ -48,6 +48,19 @@ function Example() {
 }
 ```
 
+An `icon` may be a CSS image or a React element, e.g. of an icon library:
+
+```tsx
+<NavTree items={[{ id: 'users', label: 'Users', href: '/users', icon: <IconUsers /> }]} />;
+```
+
+Every component of an element also takes the props of any HTML element (`className`, `title`, `data-*`, `aria-*`,
+`onKeyDown`, …), which go to that element:
+
+```tsx
+<Button aria-label="Close" data-testid="close" onKeyDown={handleKey}>✕</Button>;
+```
+
 ## Vue
 
 ```vue
@@ -63,6 +76,8 @@ const city = ref('Berlin');
   <TextField v-model="city" name="city" label="City" />
 </template>
 ```
+
+An `icon` may be a CSS image or a node of Vue's: `icon: h(IconUsers)`.
 
 ## Without a bundler
 

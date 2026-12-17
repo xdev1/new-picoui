@@ -271,3 +271,80 @@ const submitted = ref('nothing yet');
   <p>Submitted: <output>{{ submitted }}</output></p>
 </template>
 ```
+
+## Outside its form
+
+With `form`, the `id` of its form, a button submits a form it is not inside of, e.g. from a page's header.
+
+```html example
+<form class="app-form" id="city-form">
+  <ui-text-field name="city" label="City" value="Berlin" required></ui-text-field>
+</form>
+<ui-button variant="primary" form="city-form" title="Saves the city">Save</ui-button>
+<p>Submitted: <output>nothing yet</output></p>
+```
+
+```ts example
+import 'picoui/button';
+import 'picoui/text-field';
+
+const form = document.querySelector('form')!;
+const output = document.querySelector('output')!;
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  output.value = String(new FormData(form).get('city'));
+});
+```
+
+```tsx example
+import type { FormEvent } from 'react';
+import { useId, useState } from 'react';
+
+import { Button, TextField } from 'picoui/react';
+
+function Example() {
+  const formId = useId();
+  const [city, setCity] = useState('Berlin');
+  const [submitted, setSubmitted] = useState('nothing yet');
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    setSubmitted(city);
+  };
+
+  return (
+    <>
+      <form className="app-form" id={formId} onSubmit={submit}>
+        <TextField name="city" label="City" value={city} onChange={setCity} required />
+      </form>
+      <Button variant="primary" form={formId} title="Saves the city">
+        Save
+      </Button>
+      <p>
+        Submitted: <output>{submitted}</output>
+      </p>
+    </>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref, useId } from 'vue';
+
+import { Button, TextField } from 'picoui/vue';
+
+const formId = useId();
+const city = ref('Berlin');
+const submitted = ref('nothing yet');
+</script>
+
+<template>
+  <form :id="formId" class="app-form" @submit.prevent="submitted = city">
+    <TextField v-model="city" name="city" label="City" required />
+  </form>
+  <Button variant="primary" :form="formId" title="Saves the city">Save</Button>
+  <p>Submitted: <output>{{ submitted }}</output></p>
+</template>
+```

@@ -296,6 +296,17 @@ describe('reactComponents', () => {
       type: { text: 'ReactNode' },
       description: 'The content: text, icons.',
     });
+    // Not the props of every HTML element.
+    expect(button?.props.map(({ name }) => name)).toEqual([
+      'type',
+      'variant',
+      'size',
+      'disabled',
+      'form',
+      'children',
+      'onClick',
+      'ref',
+    ]);
   });
 });
 

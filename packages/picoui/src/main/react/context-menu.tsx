@@ -5,7 +5,6 @@ import { constant } from '../components/shared/utils.js';
 import type { MenuEntry } from '../index.js';
 import { ContextMenuElement } from '../index.js';
 import type { ContextMenuProps } from './api/index.js';
-import type { HostProps } from './use-ui-element.js';
 import { useUiElement } from './use-ui-element.js';
 
 export { ContextMenu };
@@ -25,12 +24,12 @@ const tagOf = createRegistry('context-menu', () => class extends ContextMenuElem
  * nearest `AppRoot`. Its element class is registered on the first render on the client, under a tag of its
  * own (`internal-context-menu-1`, …); on the server it renders only its children.
  */
-function ContextMenu({ ref, items, disabled, children }: ContextMenuProps): ReactNode {
-  const render = useUiElement<ContextMenuElement>(tagOf, { ref, items, disabled } as HostProps<ContextMenuElement>, {
+function ContextMenu(props: ContextMenuProps): ReactNode {
+  const render = useUiElement<ContextMenuElement>(tagOf, props, {
     properties: PROPERTY_DEFAULTS,
     // The server has no custom elements: the content without its menu.
-    server: children,
+    server: props.children,
   });
 
-  return render(children);
+  return render(props.children);
 }

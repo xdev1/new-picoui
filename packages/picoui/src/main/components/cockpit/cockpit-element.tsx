@@ -4,6 +4,7 @@
 import type {
   CockpitCloseDetail,
   CockpitNav,
+  IconContent,
   MenuEntry,
   MenuItem,
   MenuPlacement,
@@ -20,6 +21,7 @@ import { ContextMenuElement } from '../context-menu/context-menu-element.js';
 import { MenuButtonElement } from '../menu-button/menu-button-element.js';
 import { foldersOf, groupsOf } from '../nav-tree/groups.js';
 import { NavTreeElement } from '../nav-tree/nav-tree-element.js';
+import { Icon } from '../shared/app-content.js';
 import { component, createHost } from '../shared/component.js';
 import { isFilled } from '../shared/elements.js';
 import { createRegistry } from '../shared/registry.js';
@@ -49,7 +51,7 @@ const textFieldTag = createRegistry('cockpit-text-field', () => class extends Te
 
 // A section of the start page: the items without a group (no heading), a group's items without a folder (the group's
 // name), a folder (its name and icon).
-type StartSection = { key: string; label: string; icon: string | undefined; items: readonly NavTreeItem[] };
+type StartSection = { key: string; label: string; icon: IconContent | undefined; items: readonly NavTreeItem[] };
 
 type Localizer = ReturnType<typeof createLocalizer>;
 
@@ -421,7 +423,7 @@ class CockpitElement extends component({
               >
                 {task.icon === undefined
                   ? <span class="task-initials" aria-hidden="true">{initialsOf(task.label)}</span>
-                  : <span class="task-icon" style={`mask-image: ${task.icon}`} aria-hidden="true" />}
+                  : <Icon class="task-icon" icon={task.icon} />}
                 <span class="task-label">{task.label}</span>
               </button>
               <button
@@ -540,7 +542,7 @@ class CockpitElement extends component({
       },
       group.icon === undefined
         ? <span class="pinned-initials" aria-hidden="true">{initialsOf(group.name)}</span>
-        : <span class="action-icon" style={`mask-image: ${group.icon}`} aria-hidden="true" />,
+        : <Icon class="action-icon" icon={group.icon} />,
     );
   }
 
@@ -669,7 +671,7 @@ class CockpitElement extends component({
   }
 
   #action(action: TopBarAction, placement: MenuPlacement): VElement {
-    const icon = <span class="action-icon" style={`mask-image: ${action.icon}`} aria-hidden="true" />;
+    const icon = <Icon class="action-icon" icon={action.icon} />;
     const props = {
       key: action.id,
       class: 'action',
@@ -757,7 +759,7 @@ class CockpitElement extends component({
               <h2 class="start-heading">
                 {section.icon === undefined
                   ? null
-                  : <span class="icon" style={`mask-image: ${section.icon}`} aria-hidden="true" />}
+                  : <Icon class="icon" icon={section.icon} />}
                 <span class="start-heading-label">{section.label}</span>
               </h2>
             )}
@@ -768,7 +770,7 @@ class CockpitElement extends component({
                     <span class="card-icon" data-icon={item.icon === undefined ? undefined : ''} aria-hidden="true">
                       {item.icon === undefined
                         ? initialsOf(item.label)
-                        : <span class="icon" style={`mask-image: ${item.icon}`} />}
+                        : <Icon class="icon" icon={item.icon} />}
                     </span>
                     <span class="card-text">
                       <span class="card-label">{item.label}</span>

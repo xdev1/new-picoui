@@ -3,9 +3,11 @@ import { computed, defineComponent, h, onBeforeUnmount, shallowRef, toRaw, toVal
 
 import type { SlotMap } from '../components/data-table/slot-channel.js';
 import { slotsOf, watchSlots } from '../components/data-table/slot-channel.js';
+import { addContentRenderer } from '../components/shared/app-content.js';
 import { createRegistry } from '../components/shared/registry.js';
 import type { AnyTableController, TableControllerOptions as ElementTableControllerOptions } from '../index.js';
 import { createDataTableController, DataTableElement } from '../index.js';
+import { createPlacePortals } from '../wrappers/place-portals.js';
 import { changedOptions, createOptionsConverter } from '../wrappers/table-options.js';
 import { syncTableProps, tableDefaults } from '../wrappers/table-sync.js';
 import type {
@@ -16,6 +18,7 @@ import type {
   VueContent,
 } from './api/index.js';
 import { RenderContent } from './content.js';
+import { PlacePortalsContent, vueRenderer } from './place-portals.js';
 import { plain } from './plain.js';
 
 export { DataTable, useDataTableController };
@@ -37,6 +40,8 @@ class SlotCell {
 
 // Tells a controller of `useDataTableController()` the cell slots its table has.
 const cellSlotSetters = new WeakMap<object, (names: readonly string[]) => void>();
+
+addContentRenderer(vueRenderer);
 
 const tagOf = createRegistry('data-table', () => class extends DataTableElement {});
 
@@ -146,6 +151,7 @@ const DataTable = defineComponent({
 
     // The slots the table has for the app's content.
     const slots = shallowRef<SlotMap>(new Map());
+    const portals = createPlacePortals<VNode>();
     const values = Object.keys(tableProps).map((key) => [key, computed(() => plain(props[key]))] as const);
 
     onBeforeUnmount(() => {
@@ -163,6 +169,8 @@ const DataTable = defineComponent({
 
       const sync = ({ el }: VNode) => {
         const table = el as DataTableElement;
+
+        vueRenderer.register(table, portals);
 
         if (element === null) {
           element = table;
@@ -187,7 +195,10 @@ const DataTable = defineComponent({
         ])
       );
 
-      return h(tagOf(), { onVnodeBeforeMount: sync, onVnodeBeforeUpdate: sync }, contents);
+      return h(tagOf(), { onVnodeBeforeMount: sync, onVnodeBeforeUpdate: sync }, [
+        ...contents,
+        h(PlacePortalsContent, { key: 'places', portals }),
+      ]);
     };
   },
 }) as unknown as DataTableComponent;

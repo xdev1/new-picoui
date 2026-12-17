@@ -1,3 +1,5 @@
+import type { Prop } from 'vue';
+
 import {
   AppFrameElement,
   BadgeElement,
@@ -113,6 +115,8 @@ const Login: UiComponent<LoginProps, 'logo' | 'footer' | 'hint' | 'default'> = c
 
 /** The Vue component of the nav tree (`NavTreeElement`): the navigation tree of a sidebar. */
 const NavTree: UiComponent<NavTreeProps, 'top' | 'bottom'> = createComponent('nav-tree', NavTreeElement, {
+  // Any type: a text, or a node of Vue's.
+  more: { headlineIcon: null as unknown as Prop<unknown> },
   slots: ['top', 'bottom'],
   events: { navigate: navigateEvent },
 });

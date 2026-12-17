@@ -1,16 +1,17 @@
 /** @jsxRuntime classic */
 /** @jsx h */
 /** @jsxFrag Fragment */
-import type { NavTreeBadge } from '../../index.js';
+import type { IconContent, NavTreeBadge } from '../../index.js';
+import { Icon } from '../shared/app-content.js';
 import { Fragment, h } from '../shared/vdom/vdom.js';
 
 export { badgeOf, iconOf };
 
 // What the navigation elements share (the nav tree, the top bar); their CSS: `.icon` each its own, `BADGE_CSS`.
 
-// An icon: the app's CSS image as a mask.
-function iconOf(image: string | undefined) {
-  return image === undefined ? null : <span class="icon" style={`mask-image: ${image}`} aria-hidden="true" />;
+// An icon of the app; none without one.
+function iconOf(icon: IconContent | undefined) {
+  return icon === undefined ? null : <Icon class="icon" icon={icon} />;
 }
 
 // `neutral` without a text shows nothing; with a `label`, that is read in place of the visible badge.

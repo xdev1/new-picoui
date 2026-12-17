@@ -356,7 +356,7 @@ describe('the cockpit\'s taskbar', () => {
       ['Close', 'Close others', 'Close to the right', 'Close all'],
       ['Close', 'Close others', 'Close all'],
     ]);
-    expect(menus()[0]!.every((item) => item.icon?.startsWith('url('))).toBe(true);
+    expect(menus()[0]!.every((item) => String(item.icon).startsWith('url('))).toBe(true);
 
     choose(1, 'Close');
     choose(1, 'Close others');

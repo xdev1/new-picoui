@@ -70,16 +70,18 @@ describe('ApiReference', () => {
       [...row.cells].map((cell) => cell.textContent)
     );
 
-    expect(textsOf(button, '.api-reference__badge')).toEqual(['React', '6 props']);
-    expect(button.querySelector('.api-reference__also')?.textContent).toBe('Also: ref, id, className, style, lang');
-    expect(button.nextElementSibling?.textContent).toBe('ButtonProps6');
-    expect(rows.map(([name]) => name)).toEqual(['type', 'variant', 'size', 'disabled', 'children', 'onClick']);
+    expect(textsOf(button, '.api-reference__badge')).toEqual(['React', '7 props']);
+    expect(button.querySelector('.api-reference__also')?.textContent).toBe(
+      'Also: ref, and the props of every HTML element',
+    );
+    expect(button.nextElementSibling?.textContent).toBe('ButtonProps7');
+    expect(rows.map(([name]) => name)).toEqual(['type', 'variant', 'size', 'disabled', 'form', 'children', 'onClick']);
     expect(rows[1]).toEqual([
       'variant',
       'ButtonVariant\'danger\'\'link\'\'primary\'\'secondary\'\'subtle\'',
       'The look.',
     ]);
-    expect(rows[4]?.[1]).toBe('ReactNode');
+    expect(rows[5]?.[1]).toBe('ReactNode');
 
     chooseStack('vanilla');
     expect(textsOf(reference, '.api-reference__tag code')[0]).toBe('<ui-button>');

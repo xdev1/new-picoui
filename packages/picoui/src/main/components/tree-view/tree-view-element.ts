@@ -1,4 +1,5 @@
 import type { TreeViewNode, TreeViewSelectDetail } from '../../api/tree-view.js';
+import { iconElementOf } from '../shared/app-content.js';
 import { component, createHost } from '../shared/component.js';
 import { elementOf } from '../shared/elements.js';
 import { themedStyles } from '../shared/stylesheet.js';
@@ -90,13 +91,12 @@ const treeViewCss = /* css */ `
     visibility: hidden;
   }
 
-  /* A node's icon: the app's CSS image as a mask in its row's text color. */
+  /* A node's icon, in its row's text color. */
   .icon {
     flex: none;
-    width: 1.25em;
-    height: 1.25em;
-    background: currentColor;
-    mask: center / 1.05em no-repeat;
+    width: 1.05em;
+    height: 1.05em;
+    margin: 0.1em;
     opacity: 0.75;
   }
 
@@ -300,11 +300,11 @@ class TreeViewElement extends component({
       label.textContent = node.label;
 
       if (node.icon !== undefined) {
-        const icon = elementOf('span', 'icon');
-
-        icon.style.maskImage = node.icon;
-        icon.setAttribute('aria-hidden', 'true');
-        row.append(icon);
+        row.append(
+          iconElementOf(node.icon, 'icon', {
+            previous: this.#item(node.id)?.querySelector(':scope > .row > .icon') ?? undefined,
+          }),
+        );
       }
 
       row.append(label);

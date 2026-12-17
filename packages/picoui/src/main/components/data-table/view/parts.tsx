@@ -2,6 +2,7 @@
 /** @jsx h */
 /** @jsxFrag Fragment */
 import type { ActionVariant, ButtonVariant, TableAction, TableContent, TableText } from '../../../index.js';
+import { Icon as AppIcon } from '../../shared/app-content.js';
 import type { VChildren, VProps } from '../../shared/vdom/types.js';
 import { Fragment, h } from '../../shared/vdom/vdom.js';
 import { CONTROL_TAGS } from '../controls.js';
@@ -30,21 +31,9 @@ function isPresent(content: TableContent | null | undefined): content is TableCo
   return content !== null && content !== undefined && content !== '';
 }
 
-type IconProps = {
-  // A built-in icon by its name, or an action's own CSS image.
-  name?: TableIcon | undefined;
-  image?: string | undefined;
-};
-
-function Icon({ name, image }: IconProps) {
-  return (
-    <span
-      class="data-table__icon"
-      data-icon={name}
-      style={image === undefined ? undefined : `mask-image: ${image}`}
-      aria-hidden="true"
-    />
-  );
+// A built-in icon.
+function Icon({ name }: { name: TableIcon }) {
+  return <span class="data-table__icon" data-icon={name} aria-hidden="true" />;
 }
 
 type ContentProps = {
@@ -161,7 +150,7 @@ function ActionList<Row>({ items, invoke, row = false, look, quiet = false }: Ac
 
         const content = (
           <>
-            {showIcon && <Icon image={item.icon} />}
+            {showIcon && <AppIcon class="data-table__icon" icon={item.icon!} />}
             {showLabel && <span class="data-table__action-label">{label}</span>}
           </>
         );

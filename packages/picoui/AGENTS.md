@@ -136,8 +136,8 @@ On top of it:
   (the default) or `line`, a line of 2px in the accent at the bottom of the frame, which grows from the middle (at once with
   reduced motion), red while the field is invalid (`shared/focus-line-styles.ts`). Not a subtle select (no frame); every other control keeps its ring.
 - A choice between layouts is an enum of the theme, not a CSS value: `errorPlacement` (`ErrorPlacement`): `overlay`
-  (the default: a field's message as a badge on the danger color with `accentTextColor` right below the field, so
-  no field moves; an arrow points at the field; shown only while the focus is in the field, else the invalid frame
+  (the default: a field's message as a badge right below the field, its text and border in `dangerColor` on the
+  `fieldBackgroundColor`, so no field moves; an arrow points at the field; shown only while the focus is in the field, else the invalid frame
   alone marks it, so a form that fails focuses its first invalid field; with the labels aside, right below the control, over
   its description) or
   `inline` (a text in the danger color, in the flow). In every field (`shared/field-parts.ts`); not the file upload
@@ -207,6 +207,7 @@ On top of it:
       and the top bar's).
     - `registry.ts` (`createRegistry`: this package's elements under internal tags, `internal-<name>-<n>`; the React
       components' and the data table's).
+    - `app-content.ts` (`Icon`, `iconElementOf`, `contentElementOf`, `addContentRenderer`: the app's icons and content; see "Icons and content").
     - `vdom/`: a virtual DOM, internal (`h`, `render` with keyed children, `Fragment`, `renderToString`; see "The data
       table", "Rendering"); its tests in `src/test/components/shared/vdom/`.
     - `screen-styles.ts` (`SCREEN_CSS`, internal: a screen with a card, the brand, the footer and the hint; the status
@@ -375,7 +376,8 @@ On top of it:
   `app-frame.tsx`, `page-header.tsx`, `tree-view.tsx`, `status-view.tsx`, `login.tsx`, `nav-tree.tsx`, `top-bar.tsx`,
   `cockpit.tsx`,
   `data-table.tsx` (`DataTable`, `useDataTableController`), `bind.ts` (`withBinding`: a binding's props beneath the given
-  ones), `use-ui-element.ts` (`useUiElement`: what every component of an element does), `assign-ref.ts`, `overlays.ts`
+  ones), `use-ui-element.ts` (`useUiElement`: what every component of an element does), `host-props.ts` (`useHostProps`: the
+  props of every HTML element), `assign-ref.ts`, `overlays.ts`
   (`useDialogs`, `useToasts`), `api/` (its API types, a file per topic: `elements.ts`, `data-table.ts`, …).
 - `src/main/vue/`: the Vue add-on, in one piece like React's (see "Vue"): `create-component.ts` (`createComponent`,
   `createField`), `fields.ts`, `elements.ts` (the other elements), `data-table.ts`, `overlays.ts` (`useDialogs`,
@@ -386,6 +388,7 @@ On top of it:
   - `prop-sync.ts` (`createPropSync`: an element's properties set from a component's props, by what its class declares).
   - `overlays.ts` (`createOverlays`: the dialogs' and toasts' controllers with content `C`, and the link of a
     `DialogForm`), `content-portals.ts` (the content of their places, which the framework renders).
+  - `place-portals.ts` (`createPlacePortals`, `createPlaceRenderer`: a framework's icons and content in their places; see "Icons and content").
   - `file-upload.ts` (the file upload's properties with their defaults, which its class does not declare; `resultsOf`).
   - `table-options.ts` (the options of `useDataTableController()` as the element's controller takes them),
     `table-sync.ts` (`syncTableProps`).
@@ -704,7 +707,7 @@ On top of it:
 - `submitting` (boolean): set by the app while its handler runs: a spinner in the button, no second submit, the
   providers disabled. `error`: why the sign in failed, an alert above the submit button; the app clears it.
 - The providers (OIDC, SSO): `providers` (`LoginProvider`: `{ id, label, icon? }`, the icon a CSS image in its own
-  colors) and `signInWith(id)` (`null`: no buttons; nothing of OIDC in the package). Outlined buttons "Continue with
+  colors, or a framework's, see "Icons and content") and `signInWith(id)` (`null`: no buttons; nothing of OIDC in the package). Outlined buttons "Continue with
   {provider}" below the submit button, after a line "or" when the app gave content. The clicked one shows a spinner
   while its promise is pending, the others and the submit button are disabled; a rejected promise shows its message
   below them (else `loginProviderFailed`). Plain verbs, not `onSignIn`: React takes an `on…` prop of a custom element
@@ -715,6 +718,35 @@ On top of it:
   `<span slot>` each; `children` the app's form; `ref`); on the server nothing.
 - Tests: `src/test/components/login/login.test.ts`, `src/test/react/app-frame-family.test.tsx`. Demo: the page "Login" (`src/demo/login/login.md`,
   see "Pages written in Markdown"; its made-up server `server.ts`: `signIn()` and the provider "Acme ID" always fail).
+
+## Icons and content
+
+- Every `icon` of an item, an action, a provider (and the nav tree's `headlineIcon`) is an `IconContent` (`api/icon.ts`): the
+  union of the members of the interface `IconTypes`. Its own is `image`: a CSS image (`url(…)` of an SVG), drawn as a
+  mask in the color of its place.
+- A menu item's `content` is an `ItemContent` (`api/content.ts`), the same with the interface `ContentTypes`. Its own is
+  `node`: a function that makes a DOM node (not the node: a menu may be shown at two places, e.g. ⋯ and the right click).
+- The entries `/react` and `/vue` extend both (`declare module`, in their `place-portals.ts`): `react`, a `ReactElement`; `vue`,
+  a `VNode`. Each entry's `index.ts` names that file (`export type {} from './place-portals.js'`), else the built types
+  would not have it. In a project with both entries an icon may be either, everywhere.
+- The mechanism (`components/shared/app-content.ts`), for both:
+  - The place (`internal-place-<n>`): `<Icon>` in the virtual DOM, `iconElementOf()` and `contentElementOf()` where an element builds
+    its DOM itself (`previous`: the element of the last render again, so the content stays). The place's CSS gives an icon
+    only the size and the `color`, no `mask` and no `background`. A CSS image it draws itself.
+  - The container (`internal-content-<n>`): anything else is in one, a child of the element the app made, so in the app's
+    own DOM: its CSS reaches it (`<IconUsers className="size-4" />`), as the data table's cells. A slot leads to it, passed on by each
+    of this package's elements in between (`passContentOn()`: the shadow roots that do; a menu in the nav tree in the
+    cockpit has three).
+  - The renderer (`addContentRenderer()`, internal): the first that `matches` renders into the container, and unmounts when the place
+    stays out of the document (a move is none). No renderer: a warning.
+- A framework's is rendered by the component of the element it is in (a portal, a `<Teleport>`): everything around the
+  component reaches it. In an element no component made (`<ui-nav-tree>` in JSX) by a root of its own, without contexts. All
+  changes of a tick are one.
+  - React: the portals are always the element's last child. With a text as its only child React would replace all the
+    element's children when the text changes, the containers too.
+- Added where the components are made (`use-ui-element.ts`, `create-component.ts`, the data tables), not by an import for
+  its effect only, which a bundler drops (`sideEffects`).
+- A slot for an icon (the app frame's, the status view's) is content as always, not an `IconContent`.
 
 ## The nav tree (decided)
 
@@ -735,7 +767,7 @@ On top of it:
 - Nothing that navigates is a link (`<a href>`), in the nav tree, the top bar and the cockpit alike (the items, the
   cards, the tasks, the brand): they are buttons, so the browser shows no URL in its status line (at the window's
   bottom, over a taskbar). So no "open in a new tab" and no "copy link" from the navigation.
-- An icon is a CSS image drawn as a mask in its row's text color (the active item's: the accent), like the menus' and the data table's (not SVG markup).
+- An icon (see "Icons and content") has its row's text color (the active item's: the accent).
 - A folder's items hang on its guide line, which ends at the last item's branch: a short branch (`1px`, the divider
   color) from the line to each item, none for the active one (its mark is on the line, `2px` from its highlight); the items `2.125em` high, a bit
   lower than those outside a folder (a `density` and a touch screen set their own).
@@ -762,8 +794,8 @@ On top of it:
   opens, Left goes to the parent's toggle; on an open one Right goes to its first item, Left closes; on an item Left
   goes to its folder's or group's toggle.
 - `headline` (an attribute; `''`: none): a row on top, a plain text (no heading: the tree does not know its level in
-  the page), with `headline-icon` before it (an attribute, `headlineIcon`: a CSS image like the rows' icons, drawn as
-  a mask in the accent, `1.25em`; `''`: none). With a headline, a line below the fixed head
+  the page), with `headline-icon` before it (an attribute, `headlineIcon`: an icon like the rows', in the accent,
+  `1.25em`; `''`: none; a framework's only as the property). With a headline, a line below the fixed head
   (the headline, the slot `top`, the group select), `0.75em` out on both sides like the list.
 - Slots `top` and `bottom` (a filter; links, a user row): fixed above and below the list, their room only
   with content. With a height from the app (a flex item, or `height`), only the list scrolls
@@ -918,7 +950,7 @@ On top of it:
   `AppFrameFolder`: `id`, `label`, `icon?`, `children`, links only: two levels at most), `active` the current one's
   id (also a folder's link): a button each (`aria-current="page"`: in the accent, a line on the header's line); a
   folder this package's menu button (`internal-app-frame-menu-button-<n>`) of its links as radio items, current
-  while it holds the active one. An icon is a CSS image drawn as a mask, like the nav tree's.
+  while it holds the active one. The icons: see "Icons and content".
 - The title's switcher (`switcher`: `AppFrameLink`s, `activeSwitcherItem`, the attribute `active-switcher-item`):
   with entries the title is a menu button of the apps as radio items, this one checked; without, text.
 - The breadcrumb: "Home" (`appFrameHome`; it leads to `homeHref`, `home-href`, `/` by default), then `crumbs`
@@ -978,7 +1010,7 @@ On top of it:
 
 - `TreeViewElement` (`<ui-tree-view>`): a tree of nodes of any depth, one of them selected: folders, categories, an
   outline. Not the nav tree, which is a navigation of links in groups and folders.
-- `nodes` (a property: `TreeViewNode` with `id`, `label`, `icon` (a CSS image, drawn as a mask), `disabled`,
+- `nodes` (a property: `TreeViewNode` with `id`, `label`, `icon` (see "Icons and content"), `disabled`,
   `children`), `selected` (an attribute, reflected; `''`: none), `expanded` (a property: the ids of the expanded
   nodes; set: exactly these), `label` (the tree's name for assistive tech).
 - The user: a click on a node (Enter, Space) fires `select` (`detail.id`, cancelable) and selects it; a click on the
@@ -1233,9 +1265,13 @@ itself. Or, headless, the client renders items of any type from the menu's state
 - The popup menu: `createPopupMenu({ items, container, triggerElement?, anchorElement?, placement?,
   returnFocus?, sheet?, theme?, i18n? })` gives a `PopupMenu` (`open`, `openAt`, `close`, `toggle`, `update`,
   `destroy`).
-  - The items (`MenuEntry`): a `MenuItem` (`label`, `icon?`, `shortcut?`, `detail?`, `kind?` `'action' | 'checkbox' |
+  - An item's text: the `label`, with a `description` a second line below it (muted, smaller); with `content` the app's own look
+    in place of both. The icon, the mark, the end stay. With either the label is the item's `aria-label`, the
+    description its `aria-description`. Content has no controls: a menu item has none. It and a framework's icon are
+    rendered once the menu opens, and stay then.
+  - The items (`MenuEntry`): a `MenuItem` (`label`, `description?`, `content?`, `icon?`, `shortcut?`, `detail?`, `kind?` `'action' | 'checkbox' |
     'radio'`, `checked?`, `danger?`, `disabled?`, `onSelect?`, `menu?`: its item menu), a
-    `SubmenuItem` (`label`, `icon?`, `detail?`,
+    `SubmenuItem` (`label`, `description?`, `content?`, `icon?`, `detail?`,
     `disabled?`, `submenu`: entries; it only opens the submenu, so it has no `onSelect`, `kind` or `checked`), or a
     `MenuSection` (`{ label?, items }`). Items next to each other without a section are one section; a line between
     sections, a section's `label` its heading (`role="group"` with `aria-labelledby`). A fixed type: a menu's
@@ -1251,8 +1287,8 @@ itself. Or, headless, the client renders items of any type from the menu's state
     build the children again; `destroy()` destroys them all and removes their popups (the container left empty).
   - The rendering, on every change, anew: an item a grid row of the mark (`menu-popup__mark`, only when an item of
     the popup is a checkbox or radio item: `data-marks`), the icon (`menu-popup__icon`, only when an item has one:
-    `data-icons`; the item's CSS image as an inline `mask-image`, only known at run time; an item without one keeps
-    the room empty, `data-empty`, painted nothing), the label (cut with an
+    `data-icons`, see "Icons and content"; the same element is kept when the popup renders again; an item without one keeps the
+    room empty, `data-empty`), the label (cut with an
     ellipsis) and the end (`menu-popup__end`: the detail, the shortcut as `<kbd>`, or the submenu's arrow). The roles
     `menuitem`, `menuitemcheckbox`, `menuitemradio`; `aria-checked`, `aria-disabled`, `data-danger`, `data-active`;
     a submenu item `aria-haspopup="menu"` and `aria-expanded`. An item with `menu`: a ⋯ at the end
@@ -1375,8 +1411,8 @@ itself. Or, headless, the client renders items of any type from the menu's state
   of `internal-text-field-<n>`. On the server it renders nothing.
 - Every component of an element (not `AppRoot`, not `DataTable`) is written on one hook, `useUiElement(tagOf, props,
   options)` (internal), so it shows only what is its own:
-  - The hook: the element under its tag, the provider's config, the app's `ref`, `id`, `className`, `style`, `lang`,
-    and the server's output (`server`; nothing by default).
+  - The hook: the element under its tag, the provider's config, the app's `ref`, the props of every HTML element
+    (below), and the server's output (`server`; nothing by default).
   - `properties`: a table of the props that become properties, each with its value for "not set", set in the table's
     order, only where changed.
   - `sync(element)`: what the table cannot say, after its properties: a value only when given (controlled), one
@@ -1384,11 +1420,24 @@ itself. Or, headless, the client renders items of any type from the menu's state
   - `events`: the element's events by name; the listener of the last render is called, with the element and the
     event. Only the element's own, not one that bubbles from its content (a field's `change` in a tab's panel, a nav
     tree's `navigate` in the cockpit); except `focusout`.
-  - `hostProps`: props React sets itself (`onClick`, a tab's `value`).
+  - `hostProps`: more props React sets itself (a tab's `value`).
   - The component's own stays in it: a slot's wrapper (`start`, `actions`) in what it
     renders.
   - No wrapper made from an element alone (props to properties by an `in` test, like `@lit/react`'s
     `createComponent`): the components' API is React's (`onChange(value)`, `value` and `defaultValue`, `bind`), not the elements'.
+- Every component of an element (also `DataTable`; not `AppRoot`) takes the props of every HTML element: React's
+  `HTMLAttributes` (`title`, `tabIndex`, `data-*`, `aria-*`, every event). Its props' type is `ElementProps<E, Own>`
+  (`react/api/element-props.ts`), at run time `useHostProps` (`react/host-props.ts`).
+  - Its own props win: a field's `onChange(value)` and `onBlur()`. Their names are not passed on: the component takes its
+    own callbacks out of what it gives the hook; of the rest only the names of HTML (`htmlAttributes`) pass, so no
+    own prop reaches the element as an attribute. A test checks the names against React's types.
+  - They go to the element, the host: an `aria-label` names a button (which hands it on to its inner one), not a field
+    (its `label` does).
+  - Attributes, never properties: React would set `title` as a property, and to the text "undefined" when the prop goes away.
+    `false` is kept where it is a value (`aria-pressed`, `draggable`).
+  - `autoFocus` focuses the element when it is new, like React's `<input>`.
+  - Not the props of a certain HTML element, which would do nothing here: a button's `name`, `value`, `formAction`,
+    `popoverTarget`. Only `form` of the button: the `id` of a form it is outside of (form association has it).
 - Every field is made by `createField(name, Class, options)` (internal), on that hook:
   - Its props are those its class declares (`declarationOf`), with the declared defaults for "not set"
     (`createPropSync`): a new prop of an element needs only its type in `react/api/`. So no table of them here.
@@ -1467,7 +1516,7 @@ itself. Or, headless, the client renders items of any type from the menu's state
     without the chevron have no React component, so only the Web Components show them.
 - `MenuButton`: `variant`, `size`, `placement`, `disabled`, `items` (a new array is a change; none: no items),
   `children` its content; `ref` the element. The React entry exports the menu's types too.
-- `Button`: `type`, `variant`, `size`, `disabled` as properties, `children` its content, `onClick` React's own (the
+- `Button`: `type`, `variant`, `size`, `disabled` as properties, `form` as the attribute, `children` its content, `onClick` React's own (the
   click is composed); `ref` the element.
 - The text field's props set the element's properties (in a layout effect, only those that changed; a prop that goes gets its
   default); `value` only when given (controlled), `defaultValue` for the start; `autoComplete` sets `autocomplete` (`'off'` when left out).
@@ -1603,8 +1652,8 @@ itself. Or, headless, the client renders items of any type from the menu's state
       properties (the attribute, "reflected", the type with what an alias stands for below it, the
       default), events (their types), slots and parts; empty ones left out. An alias of literals shows a chip per value.
       With React as the stack, the page's React components (`api/elements.ts`: `pageComponents`, each with its element's tag;
-      `componentApi`), a card each ("React", the number of its props; `ref`, `id`, `className`, `style`, `lang` in one
-      line, "Also: …") with a table of its props (named by its props' type, `ButtonProps`; "required" for one that is
+      `componentApi`), a card each ("React", the number of its props; `ref` and "the props of every HTML
+      element" in one line, "Also: …") with a table of its props (named by its props' type, `ButtonProps`; "required" for one that is
       not optional); a prop without TSDoc takes the description of its element's property of the same name. A
       type's long expansion (`ReactNode`'s) is left out. Several cards: each name a heading.
       With Vue, likewise its Vue components: the props as a template writes them, a `v-model` (`v-model:selected`)
@@ -2010,8 +2059,6 @@ manager, its tests and its demo so far.
 - The top bar: a phone layout.
 - The page header: a subtitle that is more than a text (the board manager's meeting page has a link in it, shown as
   a line of its own below the header).
-- The data table's React side: the action's `icon` is a CSS image (a string), not a `ReactNode`; the board manager
-  keeps each icon in both forms.
 - The app frame: the modules as a tree beside the content, collapsible to a rail (`nav="tree"`). Open: the tree as
   this package's nav tree (it shows the items without a folder before the folders, another order than the tabs') or
   a list of the frame's own.

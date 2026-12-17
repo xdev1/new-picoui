@@ -48,9 +48,9 @@ const sameCrumbs = (a: readonly ElementAppFrameCrumb[], b: readonly ElementAppFr
  * children.
  */
 function AppFrame(props: AppFrameProps): ReactNode {
-  const { icon, end, crumbs = [], children, onNavigate, onBack, onForward } = props;
+  const { icon, end, crumbs = [], children, onNavigate, onBack, onForward, ...others } = props;
 
-  const render = useUiElement<AppFrameElement>(tagOf, props, {
+  const render = useUiElement<AppFrameElement>(tagOf, others, {
     properties: PROPERTY_DEFAULTS,
     // A crumb's text is the element's own; anything else React renders is in the crumb's slot (below).
     sync: (element) => {

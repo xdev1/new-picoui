@@ -1,4 +1,5 @@
 import type { BadgeTone } from './base.js';
+import type { IconContent } from './icon.js';
 import type { MenuEntry } from './menu.js';
 
 export type {
@@ -17,8 +18,8 @@ type NavTreeItem = {
   id: string;
   label: string;
   href: string;
-  /** A CSS image (`url(…)` of an SVG), drawn as a mask in the accent; without one, no icon. */
-  icon?: string;
+  /** In its row's text color; without one, no icon. */
+  icon?: IconContent;
   /** The tooltip (the item's `title`). */
   description?: string;
   /** The heading it is under; the items without one come first. */
@@ -39,8 +40,8 @@ type NavTreeFolder = {
   name: string;
   /** The group it is in; without one, the folder of the items without a group. */
   group?: string;
-  /** A CSS image, like an item's. */
-  icon?: string;
+  /** Like an item's. */
+  icon?: IconContent;
   /** Its menu, like an item's. */
   menu?: readonly MenuEntry[];
 };
@@ -51,8 +52,8 @@ type NavTreeFolder = {
  */
 type NavTreeGroup = {
   name: string;
-  /** A CSS image, like an item's. */
-  icon?: string;
+  /** Like an item's. */
+  icon?: IconContent;
   /**
    * In the cockpit's narrow layout: a button in its head line (the icon, else the name's initials) with a menu of
    * the group's items. The group stays in the drawer's navigation.

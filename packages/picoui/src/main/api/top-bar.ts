@@ -1,3 +1,4 @@
+import type { IconContent } from './icon.js';
 import type { MenuEntry } from './menu.js';
 
 export type { TopBarAction, TopBarUser };
@@ -10,8 +11,8 @@ type TopBarAction = {
   id: string;
   /** The tooltip and the name for assistive tech. */
   label: string;
-  /** A CSS image (`url(…)` of an SVG), drawn as a mask in the text color. */
-  icon: string;
+  /** In the text color. */
+  icon: IconContent;
   onSelect?: () => void;
   menu?: readonly MenuEntry[];
   /** In the cockpit's narrow layout: in its head line, not in the drawer. */

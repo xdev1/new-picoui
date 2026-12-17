@@ -104,6 +104,155 @@ const items: MenuEntry[] = [
 </template>
 ```
 
+## Description and content
+
+A `description` is a second line under the label. For another look, `content` shows the app's own in place of both: a
+function that makes a DOM node, in React an element, in Vue a node of Vue's. It is in the app's DOM, so the app's CSS
+reaches it. The `label` is always needed: it is what a screen reader reads.
+
+```html example
+<style>
+  .app-mail {
+    color: light-dark(#6d28d9, #c4b5fd);
+  }
+</style>
+<ui-menu-button>Assign to</ui-menu-button>
+<p>Chosen: <output>nobody yet</output></p>
+```
+
+```ts example
+import 'picoui/menu-button';
+
+import { icons } from '../icons.js';
+
+const output = document.querySelector('output')!;
+
+const choose = (text: string) => () => {
+  output.textContent = text;
+};
+
+function userLine(name: string, email: string) {
+  const line = document.createElement('span');
+  const mail = document.createElement('b');
+
+  mail.className = 'app-mail';
+  mail.textContent = email;
+  line.append(`${name} `, mail);
+
+  return line;
+}
+
+document.querySelector('ui-menu-button')!.items = [
+  { label: 'Ada Abel', description: 'ada@example.com', icon: icons.user, onSelect: choose('Ada') },
+  { label: 'Ben Hahn', description: 'ben@example.com', icon: icons.user, onSelect: choose('Ben') },
+  {
+    items: [{
+      label: 'Clara Conrad',
+      description: 'clara@example.com',
+      content: () => userLine('Clara Conrad', 'clara@example.com'),
+      icon: icons.user,
+      onSelect: choose('Clara'),
+    }],
+  },
+];
+```
+
+```tsx example
+import { useState } from 'react';
+
+import type { MenuEntry } from 'picoui/react';
+import { MenuButton } from 'picoui/react';
+
+import { icons } from '../icons.js';
+
+function UserLine({ name, email }: { name: string; email: string }) {
+  return (
+    <span>
+      {name} <b className="app-mail">{email}</b>
+    </span>
+  );
+}
+
+function Example() {
+  const [chosen, setChosen] = useState('nobody yet');
+
+  const items: MenuEntry[] = [
+    { label: 'Ada Abel', description: 'ada@example.com', icon: icons.user, onSelect: () => setChosen('Ada') },
+    { label: 'Ben Hahn', description: 'ben@example.com', icon: icons.user, onSelect: () => setChosen('Ben') },
+    {
+      items: [{
+        label: 'Clara Conrad',
+        description: 'clara@example.com',
+        content: <UserLine name="Clara Conrad" email="clara@example.com" />,
+        icon: icons.user,
+        onSelect: () => setChosen('Clara'),
+      }],
+    },
+  ];
+
+  return (
+    <>
+      <style>{'.app-mail { color: light-dark(#6d28d9, #c4b5fd); }'}</style>
+      <MenuButton items={items}>Assign to</MenuButton>
+      <p>Chosen: {chosen}</p>
+    </>
+  );
+}
+```
+
+```vue example user-line.vue
+<script setup lang="ts">
+defineProps<{ name: string; email: string }>();
+</script>
+
+<template>
+  <span>{{ name }} <b class="app-mail">{{ email }}</b></span>
+</template>
+
+<style scoped>
+.app-mail {
+  color: light-dark(#6d28d9, #c4b5fd);
+}
+</style>
+```
+
+```vue example
+<script setup lang="ts">
+import { h, ref } from 'vue';
+
+import type { MenuEntry } from 'picoui/vue';
+import { MenuButton } from 'picoui/vue';
+
+import { icons } from '../icons.js';
+import UserLine from './user-line.vue';
+
+const chosen = ref('nobody yet');
+
+const choose = (text: string) => () => {
+  chosen.value = text;
+};
+
+const items: MenuEntry[] = [
+  { label: 'Ada Abel', description: 'ada@example.com', icon: icons.user, onSelect: choose('Ada') },
+  { label: 'Ben Hahn', description: 'ben@example.com', icon: icons.user, onSelect: choose('Ben') },
+  {
+    items: [{
+      label: 'Clara Conrad',
+      description: 'clara@example.com',
+      content: h(UserLine, { name: 'Clara Conrad', email: 'clara@example.com' }),
+      icon: icons.user,
+      onSelect: choose('Clara'),
+    }],
+  },
+];
+</script>
+
+<template>
+  <MenuButton :items="items">Assign to</MenuButton>
+  <p>Chosen: {{ chosen }}</p>
+</template>
+```
+
 ## The button
 
 `variant` and `size` are those of the plain button. The `placement` says where the menu opens; it flips where

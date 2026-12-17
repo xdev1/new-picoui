@@ -19,7 +19,7 @@ describe('createMenuTheme', () => {
     const text = getPopupStyleText(createMenuTheme({ itemIconColor: 'teal', borderRadius: '3px' }), 4);
 
     expect(text).toMatch(/^\.menu-popup\[data-theme='4'\] \{/);
-    expect(text).toContain('background-color: teal');
+    expect(text).toContain('color: teal');
     expect(text).toContain('border-radius: 3px');
     expect(text).not.toMatch(/var\(--|[\s{;]--[a-z-]+:/);
   });

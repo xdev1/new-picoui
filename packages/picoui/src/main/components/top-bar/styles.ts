@@ -209,10 +209,10 @@ ${DEFAULT_LOGO_CSS}
 
   .icon {
     flex: none;
-    width: 1.25em;
-    height: 1.25em;
-    background: var(--param-accent-color);
-    mask: center / 0.9em no-repeat;
+    width: 0.9em;
+    height: 0.9em;
+    margin: 0.175em;
+    color: var(--param-accent-color);
   }
 
   .chevron {
@@ -276,8 +276,6 @@ ${DEFAULT_LOGO_CSS}
     display: block;
     width: 1.25em;
     height: 1.25em;
-    background: currentColor;
-    mask: center / contain no-repeat;
   }
 
   .user {
@@ -459,7 +457,9 @@ ${DEFAULT_LOGO_CSS}
   }
 
   .pane-heading > .icon {
-    mask-size: 0.7em;
+    width: 0.7em;
+    height: 0.7em;
+    margin: 0.275em;
   }
 
   .pane-list {

@@ -1,3 +1,6 @@
+import type { ItemContent } from './content.js';
+import type { IconContent } from './icon.js';
+
 export type {
   Menu,
   MenuConfig,
@@ -120,8 +123,12 @@ type MenuHandle = Pick<
 /** An item of the library's popup menu (`createPopupMenu()`): an action, or a checkbox or radio item. */
 type MenuItem = {
   label: string;
-  /** A CSS image (`url(…)` of an SVG, a UI library's variable), drawn as a mask in the theme's `itemIconColor`. */
-  icon?: string;
+  /** A second line under the label, muted; assistive tech reads it after the label. */
+  description?: string;
+  /** Shown in place of the label and the description, which assistive tech still reads: the app's own look of them. */
+  content?: ItemContent;
+  /** In the theme's `itemIconColor`. */
+  icon?: IconContent;
   /** The keys that do the same outside the menu, as text ("Ctrl C"); the menu does not listen for them. */
   shortcut?: string;
   /** A muted text before the end, e.g. a setting's current value ("Dark"). */
@@ -144,8 +151,12 @@ type MenuItem = {
 /** An item that opens a submenu: it does nothing else. */
 type SubmenuItem = {
   label: string;
-  /** A CSS image, like `MenuItem.icon`. */
-  icon?: string;
+  /** Like `MenuItem.description`. */
+  description?: string;
+  /** Like `MenuItem.content`. */
+  content?: ItemContent;
+  /** Like `MenuItem.icon`. */
+  icon?: IconContent;
   /** A muted text before the arrow, e.g. the submenu's current choice ("Dark"). */
   detail?: string;
   disabled?: boolean;

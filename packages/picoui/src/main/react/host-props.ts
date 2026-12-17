@@ -1,0 +1,106 @@
+import { useLayoutEffect } from 'react';
+
+import { constant } from '../components/shared/utils.js';
+import type { ElementProps, HtmlProps } from './api/element-props.js';
+
+export type { HostProps };
+export { htmlAttributes, useHostProps };
+
+// The props a component hands its element as they are: its own callbacks are not among them.
+type HostProps<E> = ElementProps<E, object>;
+
+// The names of the attributes every HTML element has in React, besides `aria-*`, `data-*` and what is below.
+const htmlAttributes = constant(
+  [
+    'about',
+    'accessKey',
+    'autoCapitalize',
+    'autoCorrect',
+    'autoSave',
+    'className',
+    'color',
+    'content',
+    'contentEditable',
+    'contextMenu',
+    'datatype',
+    'dir',
+    'draggable',
+    'enterKeyHint',
+    'exportparts',
+    'hidden',
+    'id',
+    'inert',
+    'inlist',
+    'inputMode',
+    'itemID',
+    'itemProp',
+    'itemRef',
+    'itemScope',
+    'itemType',
+    'lang',
+    'nonce',
+    'part',
+    'popover',
+    'prefix',
+    'property',
+    'radioGroup',
+    'rel',
+    'resource',
+    'results',
+    'rev',
+    'role',
+    'security',
+    'slot',
+    'spellCheck',
+    'tabIndex',
+    'title',
+    'translate',
+    'typeof',
+    'unselectable',
+    'vocab',
+  ] as const satisfies readonly (keyof HtmlProps<HTMLElement>)[],
+);
+
+const attributeNames: ReadonlySet<string> = new Set(htmlAttributes);
+
+// Attributes whose `false` is a value, like that of `aria-*` and `data-*`; a `false` of any other is no attribute.
+const enumeratedNames: ReadonlySet<string> = new Set(['contentEditable', 'draggable', 'spellCheck']);
+
+/**
+ * Of a component's props those of every HTML element, as React sets them on its custom element: the attributes, `style`
+ * and the events. What is neither is a prop of the component's own. `autoFocus` focuses the element once it is there, as
+ * React does for an `<input>`.
+ */
+function useHostProps<E extends HTMLElement>(props: HostProps<E>, element: E | null): Record<string, unknown> {
+  const { autoFocus = false } = props;
+
+  useLayoutEffect(() => {
+    if (autoFocus && element !== null) {
+      // Reading it renders what the focus goes to.
+      void element.shadowRoot;
+      element.focus();
+    }
+    // Only when the element is new, not when the prop changes.
+  }, [element]);
+
+  return Object.fromEntries(Object.entries(props).flatMap(([name, value]) => hostPropOf(name, value)));
+}
+
+function hostPropOf(name: string, value: unknown): [name: string, value: unknown][] {
+  if (name === 'style' || /^on[A-Z]/.test(name)) {
+    return [[name, value]];
+  }
+
+  const isHyphenated = /^(aria|data)-/.test(name);
+
+  if (!isHyphenated && !attributeNames.has(name)) {
+    return [];
+  }
+
+  // React makes a custom element's `true` an empty attribute, which `aria-*` does not know.
+  const given = typeof value === 'boolean' && (isHyphenated || enumeratedNames.has(name)) ? String(value) : value;
+
+  // In capitals, which HTML does not tell from small letters: a name the element has a property of (`title`) React would
+  // set as that, and a prop that goes away would leave the text "undefined".
+  return [[isHyphenated ? name : name === 'className' ? 'CLASS' : name.toUpperCase(), given]];
+}

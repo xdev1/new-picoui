@@ -54,9 +54,9 @@ const tagOf = createRegistry('top-bar', () => class extends TopBarElement {});
  * server it renders nothing.
  */
 function TopBar(props: TopBarProps): ReactNode {
-  const { logo, end, onNavigate } = props;
+  const { logo, end, onNavigate, ...others } = props;
 
-  const render = useUiElement<TopBarElement>(tagOf, props, {
+  const render = useUiElement<TopBarElement>(tagOf, others, {
     properties: PROPERTY_DEFAULTS,
     events: {
       navigate: (_element, event) => {

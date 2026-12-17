@@ -26,9 +26,10 @@ const sameIds = (ids: readonly string[], others: readonly string[]) =>
  * …); on the server it renders nothing.
  */
 function TreeView(props: TreeViewProps): ReactNode {
-  const { selected, expanded, onSelect, onToggle } = props;
+  const { onSelect, onToggle, ...others } = props;
+  const { selected, expanded } = others;
 
-  const render = useUiElement<TreeViewElement>(tagOf, props, {
+  const render = useUiElement<TreeViewElement>(tagOf, others, {
     properties: PROPERTY_DEFAULTS,
     // Controlled only when given; the selected node after the nodes, so its path can be expanded, the expanded
     // nodes last, so they are exactly the given ones.

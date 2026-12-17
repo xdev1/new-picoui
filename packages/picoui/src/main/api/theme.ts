@@ -53,9 +53,9 @@ type UiTheme = {
   /** Messages, the required mark, invalid frames, danger buttons. */
   dangerColor: string;
   /**
-   * Where a field's message shows: `overlay` (the default: a badge on the danger color right below the field, in the
-   * top layer, with an arrow pointing at the field, shown while the focus is in the field) or `inline` (its text in
-   * the danger color, in the flow).
+   * Where a field's message shows: `overlay` (the default: a badge right below the field, its text and border in the
+   * danger color on the `fieldBackgroundColor`, in the top layer, with an arrow pointing at the field, shown while the
+   * focus is in the field) or `inline` (its text in the danger color, in the flow).
    */
   errorPlacement: ErrorPlacement;
   /** Controls: inputs, selects, checkboxes' corners aside. */

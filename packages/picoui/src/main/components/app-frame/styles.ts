@@ -188,8 +188,6 @@ const APP_FRAME_CSS = /* css */ `
     flex: none;
     width: 1.125em;
     height: 1.125em;
-    background: currentColor;
-    mask: center / contain no-repeat;
   }
 
   .modules-menu {

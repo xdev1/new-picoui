@@ -350,3 +350,17 @@ describe('the nav tree', () => {
     expect(texts(tree, '.group-name')[0]).toBe('Weitere');
   });
 });
+
+it('warns about an icon no framework renders', () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  const tree = document.createElement('test-nav-tree') as NavTreeElement;
+
+  tree.headline = 'Boards';
+  tree.headlineIcon = {} as never;
+  document.body.append(tree);
+
+  return vi.waitFor(() => {
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('picoui: nothing renders'), {});
+    warn.mockRestore();
+  });
+});

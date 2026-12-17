@@ -266,3 +266,32 @@ describe('createPopupMenu', () => {
     );
   });
 });
+
+it('shows a description below the label, or the app\'s content in place of both', async () => {
+  const container = document.createElement('div');
+  const trigger = document.createElement('button');
+
+  document.body.append(container, trigger);
+
+  const menu = createPopupMenu({
+    container,
+    triggerElement: trigger,
+    items: [
+      { label: 'Ada', description: 'ada@example.com' },
+      { label: 'Ben', description: 'ben@example.com', content: () => document.createElement('hr') },
+    ],
+  });
+
+  menu.open();
+
+  const [ada, ben] = [...container.querySelectorAll('[role="menuitem"]')];
+
+  expect(ada!.querySelector('.menu-popup__description')!.textContent).toBe('ada@example.com');
+  expect(ada!.getAttribute('aria-label')).toBe('Ada');
+  expect(ada!.getAttribute('aria-description')).toBe('ada@example.com');
+  expect(ben!.querySelector('hr')).not.toBeNull();
+  expect(ben!.querySelector('.menu-popup__label, .menu-popup__description')).toBeNull();
+  expect(ben!.getAttribute('aria-label')).toBe('Ben');
+  expect(ben!.getAttribute('aria-description')).toBe('ben@example.com');
+  menu.destroy();
+});

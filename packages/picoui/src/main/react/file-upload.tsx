@@ -20,17 +20,17 @@ const tagOf = createRegistry('file-upload', () => class extends FileUploadElemen
  */
 function FileUpload(given: FileUploadProps): ReactNode {
   // The binding's `onChange` gets the results, the prop's the items.
-  const { onChange, ...others } = given;
-  const props = withBinding(others, 'value');
+  const { onChange } = given;
+  const { onChange: _, onBlur, ...others } = withBinding(given, 'value');
 
-  const render = useUiElement<FileUploadElement>(tagOf, props, {
+  const render = useUiElement<FileUploadElement>(tagOf, others, {
     properties: fileUploadDefaults,
     events: {
       change: ({ items }) => {
         given.bind?.onChange(resultsOf(items));
         onChange?.(items);
       },
-      focusout: () => props.onBlur?.(),
+      focusout: () => onBlur?.(),
     },
   });
 

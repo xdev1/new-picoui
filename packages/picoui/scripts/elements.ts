@@ -484,7 +484,7 @@ function givenType(checker: Checker, type: Type): ElementType {
 /**
  * The React components of the entry `rootFile` (in the program with the options of the tsconfig `configFile`): its
  * exported functions and constants with a capital name whose first parameter's type is named `…Props`; their props in
- * the order of that type.
+ * the order of that type, without those of every HTML element (React's own types).
  */
 function reactComponents(configFile: string, rootFile: string): ComponentApi[] {
   return componentsOf(configFile, rootFile, (checker, type) => {
@@ -566,7 +566,7 @@ function componentsOf(
       name: exported.name,
       propsType,
       description: symbol.getDocumentationComment(checker),
-      props: checker.getPropertiesOfType(props).map((prop) => ({
+      props: checker.getPropertiesOfType(props).filter((prop) => !isReactsOwn(prop)).map((prop) => ({
         name: prop.name,
         type: propTypeOf(checker, prop, project),
         optional: (prop.flags & SymbolFlags.Optional) !== 0,
@@ -575,6 +575,11 @@ function componentsOf(
       ...(slots.length === 0 ? {} : { slots }),
     }];
   });
+}
+
+// Whether React's types declare the prop (`title`, `onKeyDown`), not this package's.
+function isReactsOwn(prop: TypeSymbol): boolean {
+  return prop.declarations?.[0]?.path.includes('/@types/react/') === true;
 }
 
 // --- The command ---

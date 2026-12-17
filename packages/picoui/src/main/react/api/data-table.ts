@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode, Ref } from 'react';
+import type { ReactNode } from 'react';
 
 import type {
   DataTableElement,
@@ -23,6 +23,7 @@ import type {
   TableFiltersOf,
   TextContentOf,
 } from '../../wrappers/api/index.js';
+import type { ElementProps } from './element-props.js';
 
 export type {
   ColumnEditor,
@@ -95,12 +96,7 @@ type TableControllerOptions<Row> = TableControllerOptionsOf<TableContent, Row>;
 type TableController<Row> = Omit<ElementTableController<Row>, 'update'>;
 
 /** The props of `DataTable`; each but `controller` sets the element's property of the same name. */
-type DataTableProps<Row> = {
-  ref?: Ref<DataTableElement>;
-  id?: string;
-  className?: string;
-  style?: CSSProperties;
-  lang?: string;
+type DataTableProps<Row> = ElementProps<DataTableElement, {
   /** The table's parts and remote control (`useDataTableController()`). */
   controller: TableController<Row>;
   /** The rows' vertical padding: `normal` by default. */
@@ -122,4 +118,4 @@ type DataTableProps<Row> = {
   pageSizeOptions?: readonly number[];
   /** Saved filters in the filter drawer: the list the app stores, and how to save, remove and share one. */
   savedFilters?: SavedFilters;
-};
+}>;
