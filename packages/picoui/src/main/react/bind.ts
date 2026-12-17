@@ -1,45 +1,50 @@
+import { withoutUndefined } from '../components/shared/utils.js';
 import type { FieldBinding } from './api/index.js';
 
-export { bindingCommonProps, withBinding };
+export type { BindableProps };
+export { withBinding };
 
-// The props a binding can give every field.
+// A binding of any kind of value.
+type AnyBinding = Omit<FieldBinding<never>, 'value'> & { value: unknown };
+
+// The props of a field, as its binding sees them.
 type BindableProps = {
-  name?: string;
-  label?: string;
-  required?: boolean;
-  error?: string;
-  onBlur?: () => void;
+  bind?: AnyBinding | undefined;
+  onChange?: ((value: never) => void) | undefined;
+  onBlur?: (() => void) | undefined;
 };
 
 /**
- * The props with the binding's beneath them (`fromBinding`, made from `bind`): a prop given explicitly wins, except
- * `onChange` and `onBlur`, which call the binding's, then the prop's.
+ * The props with those of their binding (`bind`) beneath them, its value as the prop `valueProp`: a prop given
+ * explicitly wins, except `onChange` and `onBlur`, which call the binding's, then the prop's.
  */
-function withBinding<P extends BindableProps & { onChange?: (value: never) => void }>(
-  props: P,
-  fromBinding: Partial<P> | undefined,
-): P {
-  if (fromBinding === undefined) {
+function withBinding<P extends BindableProps>(props: P, valueProp: string): P {
+  const { bind } = props;
+
+  if (bind === undefined) {
     return props;
   }
 
-  const result: Record<string, unknown> = { ...fromBinding };
+  const { name, label, error, required, min, max, minLength, maxLength } = bind;
 
-  for (const [key, value] of Object.entries(props)) {
-    if (value !== undefined) {
-      result[key] = value;
-    }
-  }
+  const fromBinding: object = {
+    name,
+    label,
+    error,
+    required,
+    min,
+    max,
+    minLength,
+    maxLength,
+    [valueProp]: bind.value,
+  };
 
-  result['onChange'] = both(fromBinding.onChange, props.onChange);
-  result['onBlur'] = both(fromBinding.onBlur, props.onBlur);
-
-  return result as P;
-}
-
-/** What every binding gives its field: the name, the label, `required`, the error, the blur. */
-function bindingCommonProps(bind: Omit<FieldBinding<never>, 'value' | 'onChange'>): BindableProps {
-  return { name: bind.name, label: bind.label, required: bind.required, error: bind.error, onBlur: bind.onBlur };
+  return {
+    ...fromBinding,
+    ...(withoutUndefined(props) as P),
+    onChange: both(bind.onChange, props.onChange),
+    onBlur: both(bind.onBlur, props.onBlur),
+  };
 }
 
 function both<A extends unknown[]>(

@@ -2,7 +2,7 @@
 
 `@local/picoui`: the repository's UI elements for any stack, one provider (`<ui-app-root>`: the theme, the
 texts) for all of them: form-associated custom elements (the text, textarea, email, password and number fields, the button, the menu button, the select, combo and autocomplete fields,
-the date field, the checkbox, the switch, the checkbox and radio groups), the tabs, the context menu, the form layout, the form section, the status view, the login, the nav tree, the top bar, the cockpit, the app frame, the page header and the tree view, in the design language's look, and their React wrappers (`/react`);
+the date field, the checkbox, the switch, the checkbox and radio groups), the tabs, the context menu, the form layout, the form section, the status view, the login, the nav tree, the top bar, the cockpit, the app frame, the page header and the tree view, in the design language's look, and their React wrappers (`/react`) and Vue wrappers (`/vue`, see "Vue");
 the data table, built from these elements (see "The data table"); the upload manager, built from the data table, the
 file upload, the dialogs and the toasts (see "The upload manager"); the dialogs and the toasts, with these elements as their buttons
 (see "The dialogs", "The toasts");
@@ -30,11 +30,24 @@ This package's own rules:
 
 ## The file upload (decided)
 
-- In its own folder, as it is: `src/main/components/file-upload/` (its tests `src/test/components/file-upload/`, its demo
-  `src/demo/file-upload/`, its texts `locales/file-upload/`, its docs page `docs/file-upload.mdx`). Its own factory
-  (`createFileUploadClass`), theme (`FileUploadTheme`), i18n (namespace `fileUpload`) and entries
-  (`@local/picoui/file-upload`, `/file-upload/react`, `/file-upload/themes`); nothing of the provider, the theme or the
-  texts of the rest of picoui. Its spec: `src/main/components/file-upload/AGENTS.md`.
+- In its own folder: `src/main/components/file-upload/` (its tests `src/test/components/file-upload/`, its demo
+  `src/demo/file-upload/`, its texts `locales/file-upload/`, its docs page `docs/file-upload.mdx`). Its spec:
+  `src/main/components/file-upload/AGENTS.md`.
+- `FileUploadElement` (`file-upload-element.ts`, the main entry's; `<ui-file-upload>`, registered by
+  `@local/picoui/all` and `@local/picoui/ui-file-upload`): a field like the others, its theme and texts the
+  provider's, a change in place (the files and their uploads stay).
+  - The folder's base class with a `UiConfigLink`: the provider's theme as the file upload's (`fileUploadThemeOf`; the
+    statuses and the tooltip stay the file upload's own), a stylesheet per theme; the adapter as it is (the texts'
+    namespace stays `fileUpload`).
+  - Its error is always below it, in the flow, whatever the theme's `errorPlacement`.
+  - Not on the component library: the wrappers have its properties and their defaults from
+    `wrappers/file-upload.ts`.
+- React and Vue: `FileUpload` of `/react` and `/vue`. The label and the error are texts, the slots `icon`, `prompt` and
+  `limits` content. No value to set (files cannot be made from one): `onChange(items)`, in Vue `@change` and no
+  `v-model`; React's `bind` gets the results of the uploaded files.
+- Beside it, for a look and texts without a provider: the factory (`createFileUploadClass`, `createFileUploadComponent`)
+  with its own theme (`FileUploadTheme`) and the entries `@local/picoui/file-upload`, `/file-upload/react`,
+  `/file-upload/themes`. Only `file-upload-element.ts` imports from outside the folder.
 
 ## The date picker (decided)
 
@@ -62,8 +75,8 @@ This package's own rules:
   `<ui-email-field>`, `<ui-password-field>`, `<ui-number-field>`,
   `<ui-select-field>`, `<ui-combo-field>`, `<ui-option>`, `<ui-autocomplete-field>`, `<ui-date-field>`, `<ui-checkbox>`, `<ui-switch>`,
   `<ui-checkbox-group>`, `<ui-radio-group>`, `<ui-badge>`, `<ui-button>`, `<ui-menu-button>`, `<ui-context-menu>`, `<ui-form-layout>`, `<ui-form-section>`, `<ui-tabs>`, `<ui-tab>`, `<ui-tab-panel>`,
-  `<ui-data-table>`, `<ui-upload-manager>`, `<ui-status-view>`, `<ui-login>`, `<ui-nav-tree>`, `<ui-top-bar>`, `<ui-cockpit>`, `<ui-app-frame>`, `<ui-page-header>`, `<ui-tree-view>`, `<ui-app-root>`.
-- `@local/picoui/<element>` (`text-field`, …, `tabs` (the three tab elements), `select-field` and `combo-field` (each with `<ui-option>`), `ui-app-root`): only that one, and the provider (it configures
+  `<ui-data-table>`, `<ui-file-upload>`, `<ui-upload-manager>`, `<ui-status-view>`, `<ui-login>`, `<ui-nav-tree>`, `<ui-top-bar>`, `<ui-cockpit>`, `<ui-app-frame>`, `<ui-page-header>`, `<ui-tree-view>`, `<ui-app-root>`.
+- `@local/picoui/<element>` (`text-field`, …, `tabs` (the three tab elements), `select-field` and `combo-field` (each with `<ui-option>`), `app-root`, `ui-file-upload`): only that one, and the provider (it configures
   every field); each imports its element's module, not the main entry, so a page loads only what it uses.
 - Each registers a subclass (the app may still register the class itself), and skips a tag that is taken (a second
   import, a second bundle, the app's own). `HTMLElementTagNameMap` has each tag's type.
@@ -83,8 +96,8 @@ This package's own rules:
   no field moves; an arrow points at the field; shown only while the focus is in the field, else the invalid frame
   alone marks it, so a form that fails focuses its first invalid field; with the labels aside, right below the control, over
   its description) or
-  `inline` (a text in the danger color, in the flow). In every field (`shared/field-parts.ts`); not the file upload,
-  which has its own theme.
+  `inline` (a text in the danger color, in the flow). In every field (`shared/field-parts.ts`); not the file upload
+  (always in the flow).
   - The overlay message is a `popover="manual"` in the top layer, so no container cuts it off (a dialog's body, a
     scrolling form): `FieldMessage` shows it while the message is not empty and the focus is in the field, and takes
     the attribute away for `inline`. Placed by CSS anchor positioning at an empty element before it (`.error-anchor`,
@@ -119,7 +132,7 @@ This package's own rules:
   components in `src/test/components/` itself: `check-fields.test.ts`, `choice-fields.test.ts`, `text-kinds.browser.test.ts`).
   - `text-field/`, `textarea-field/`, `email-field/`, `password-field/`, `select-field/`, `combo-field/`,
     `autocomplete-field/`, `checkbox/`, `switch/`, `checkbox-group/`, `radio-group/`, `badge/`, `button/`, `menu-button/`,
-    `context-menu/`, `form-layout/`, `form-section/`, `ui-app-root/`: only the element.
+    `context-menu/`, `form-layout/`, `form-section/`, `app-root/`: only the element.
   - `field-option/`: only the element (the select and the combo field's option as markup, see "The choice fields").
   - `number-field/`: also `styles.ts` (the text field's CSS and the step buttons), `locale-number.ts` (`parseNumber`,
     `formatNumber`, `isNumberDraft`: a number in the locale).
@@ -318,16 +331,27 @@ This package's own rules:
   `MenuEntry`, `MenuItem`, `MenuSection`, `SubmenuItem`), `base.ts` (`ButtonType`, `ButtonVariant`, `ButtonSize`,
   `FieldOption`, `FieldOptionLoader`, `FormLayoutLabels`, `OptionsOrientation`, `RadioGroupAppearance`, `SelectFieldVariant`, `TabsOrientation`, `TabsAlign`),
   `i18n.ts` (a verbatim copy of `frontend/i18n.md`'s types), `texts.ts`, `theme.ts` (`UiTheme`).
-- `src/main/react/`: the React add-on, in one piece (removable as a whole): `ui-app-root.tsx` (`AppRoot`),
-  `text-field.tsx` (the four fields of text), `number-field.tsx`, `button.tsx`, `choice-fields.tsx`, `date-field.tsx`,
-  `check-fields.tsx`, `menu-button.tsx`, `context-menu.tsx`, `form-layout.tsx`, `form-section.tsx`, `tabs.tsx`,
+- `src/main/react/`: the React add-on, in one piece (removable as a whole): `app-root.tsx` (`AppRoot`),
+  `fields.ts` (every field), `create-field.ts` (`createField`: what they share), `button.tsx`, `menu-button.tsx`, `context-menu.tsx`, `form-layout.tsx`, `form-section.tsx`, `tabs.tsx`,
   `app-frame.tsx`, `page-header.tsx`, `tree-view.tsx`, `status-view.tsx`, `login.tsx`, `nav-tree.tsx`, `top-bar.tsx`,
   `cockpit.tsx`,
-  `data-table.tsx` (`DataTable`, `useDataTableController`), `data-table-options.ts` (the hook's options as the
-  element's controller takes them), `bind.ts` (`withBinding`: a binding's props beneath the given ones),
-  `use-ui-element.ts` (`useUiElement`: what every component of an element does), `assign-ref.ts`,
-  `overlays.ts` (`useDialogs`, `useToasts`: the controllers with React content), `content-portals.ts` (the React
-  content of their places), `api/` (its API types, a file per topic: `elements.ts`, `data-table.ts`).
+  `data-table.tsx` (`DataTable`, `useDataTableController`), `bind.ts` (`withBinding`: a binding's props beneath the given
+  ones), `use-ui-element.ts` (`useUiElement`: what every component of an element does), `assign-ref.ts`, `overlays.ts`
+  (`useDialogs`, `useToasts`), `api/` (its API types, a file per topic: `elements.ts`, `data-table.ts`, …).
+- `src/main/vue/`: the Vue add-on, in one piece like React's (see "Vue"): `create-component.ts` (`createComponent`,
+  `createField`), `fields.ts`, `elements.ts` (the other elements), `data-table.ts`, `overlays.ts` (`useDialogs`,
+  `useToasts`, `DialogForm`), `app-root.ts`, `content.ts` (`RenderContent`: the app's content at a place of an
+  element), `plain.ts` (`plain`: a prop's value without Vue's proxies), `api/`.
+- `src/main/wrappers/`: what the React and the Vue add-on share, internal, without any framework in it; `C` is what the
+  framework renders:
+  - `prop-sync.ts` (`createPropSync`: an element's properties set from a component's props, by what its class declares).
+  - `overlays.ts` (`createOverlays`: the dialogs' and toasts' controllers with content `C`, and the link of a
+    `DialogForm`), `content-portals.ts` (the content of their places, which the framework renders).
+  - `file-upload.ts` (the file upload's properties with their defaults, which its class does not declare; `resultsOf`).
+  - `table-options.ts` (the options of `useDataTableController()` as the element's controller takes them),
+    `table-sync.ts` (`syncTableProps`).
+  - `api/`: the types with content `C` (`DialogsControllerOf<C>`, `TableColumnOf<C, Row>`, …); each add-on's `api/`
+    names them with its own content.
 
 ## The provider (decided)
 
@@ -1320,12 +1344,23 @@ itself. Or, headless, the client renders items of any type from the menu's state
   - `sync(element)`: what the table cannot say, after its properties: a value only when given (controlled), one
     property before another (the options before the values).
   - `events`: the element's events by name; the listener of the last render is called, with the element and the
-    event.
+    event. Only the element's own, not one that bubbles from its content (a field's `change` in a tab's panel, a nav
+    tree's `navigate` in the cockpit); except `focusout`.
   - `hostProps`: props React sets itself (`onClick`, a tab's `value`).
-  - The component's own stays in it: `bind` before the hook, a slot's wrapper (`start`, `actions`) in what it
+  - The component's own stays in it: a slot's wrapper (`start`, `actions`) in what it
     renders.
-  - No generic wrapper function (props to properties by an `in` test, like `@lit/react`'s `createComponent`): the
-    components' API is React's (`onChange(value)`, `value` and `defaultValue`, `bind`), not the elements'.
+  - No wrapper made from an element alone (props to properties by an `in` test, like `@lit/react`'s
+    `createComponent`): the components' API is React's (`onChange(value)`, `value` and `defaultValue`, `bind`), not the elements'.
+- Every field is made by `createField(name, Class, options)` (internal), on that hook:
+  - Its props are those its class declares (`declarationOf`), with the declared defaults for "not set"
+    (`createPropSync`): a new prop of an element needs only its type in `react/api/`. So no table of them here.
+  - `valueProp` (`value`, `values`, `checked`): set last and only when given (controlled), a list compared by its
+    entries; `onChange` gets it on `changeEvent`.
+  - `bind`, `onChange`, `onBlur`: once, for all of them.
+  - The options are what the class does not say: `defaults` (members that are no declared props: `defaultValue`,
+    `defaultChecked`, a list's `options`), `onlyGiven` (`selectedOptions`, before the values; `indeterminate`, no prop
+    of the component: what a script set stays), `adapt` (React's names: `autoComplete`; a choice field's `value` as
+    `values`), `children` (the slot `start`).
 - `SelectField` also `variant`. `SelectField`, `ComboField`, `AutocompleteField`: the common props (`name`, `label`, `description`, `placeholder`,
   `required`, `disabled`, `multiple`, `maxChips`), `values` (or `value`) set when given and different, the kind's own first
   (`options`; `load`, `minQueryLength`, `selectedOptions`), so the values find their labels; `onChange(values)` on
@@ -1402,16 +1437,57 @@ itself. Or, headless, the client renders items of any type from the menu's state
   `ReactNode`, rendered into the slot `start` in a `<span slot="start">`). `EmailField` and `PasswordField` have the
   same props without these two, `TextareaField` also `rows` and `maxRows`.
 
+## Vue
+
+`@local/picoui/vue`: the components and hooks of React's entry, with Vue's conventions; `vue` is an optional peer.
+
+- Plain `.ts` files (`defineComponent`, `h()`), no `.vue`: `tsc` checks them, the build needs no Vue compiler.
+- Every component of an element (not `AppRoot`, not `DataTable`) is made by `createComponent(name, Class, settings)`, a
+  field by `createField` (with `v-model` and `@blur`):
+  - Its runtime props are those the class declares (`declarationOf`): a new prop of an element needs only its type in
+    `vue/api/elements.ts`. The settings are what the class does not say (`models`, `events`, the slots).
+  - The props' names are those of the markup (the attribute's, so `readonly`, `minlength`, `maxlength`, `autocomplete`),
+    not the properties' (`readOnly`): in a template, a `readonly` that is no prop would be lost without an error.
+  - Everything that is no prop (`class`, `id`, `@click`, `@change`) goes to the element, by Vue's fallthrough. The
+    component's `$el` is the element.
+  - The props are set before the element is in the page (`onVnodeBeforeMount`), then with each render
+    (`onVnodeBeforeUpdate`).
+  - No proxy of Vue's reaches an element: a reactive list or object is copied (`plain`), each prop in a `computed` of
+    its own. So a change in place (`options.push(…)`) arrives, and a list that did not change stays the same.
+  - An event counts only when it is the element's own, not one that bubbles from its content (a field's `change` in a
+    tab's panel, a nav tree's `navigate` in the cockpit); except `focusout`.
+- `v-model` on every field: `string`, `number | null`, `boolean`, `string[]` (the checkbox group); a choice field
+  `string` (`''` for none), with `multiple` `string[]` (the types know which). Left out, the field keeps the user's
+  value. On `input` for text and numbers, else on `change`. `Tabs`: `v-model`; `TreeView`: `v-model:selected`,
+  `v-model:expanded`.
+- `@blur` (on `focusout`): the focus left the field or the group.
+- `@navigate`, `@back`, `@forward`, `@close`, `@action` get plain values (`(id, href)`), like React's `onNavigate`. They
+  are props, not `emits`: the component knows whether there is a listener, and only then cancels the browser's own way.
+- No `bind` (Vue has `v-bind="…"`) and no `defaultValue`.
+- The slots are Vue's: each in a `<span slot>`, a row's (`actions`, `badges`, `end`) with `display: contents`.
+- `VueContent`, what a dialog, a toast, a cell or a crumb takes: a text (the element's own), a component, a function that
+  renders, a node of `h()`, a DOM node. A function is rendered by a component of its own (`RenderContent`), so the
+  reactive state it reads renders only this place again.
+- `AppRoot`: `i18n` (the adapter itself, also out of a `ref`), `theme`, `dialogs`. The outermost one has the dialogs and
+  the toasts, whose content it renders through `<Teleport>`.
+- `useDataTableController(options)`: the options, or a function (or a ref) of them, watched: the parts that are another
+  value replace the table's, at once (`flush: 'sync'`), so a `reload()` right after a change loads from the new source.
+  Cells, details and groups are rendered as functions: called once by the table (a text is its own), again by Vue.
+- `DataTable`'s slots `cell-<key>` (`{ row }`) render a column's cells, in place of its `render`. The component tells the
+  controller which it has (internal, `cellSlotSetters`), so the hook needs not know them. The details, the groups, the
+  filters and the editors are functions only.
+- Tests: `src/test/vue/`. Demo: every component's page with Vue as the stack (see "Pages written in Markdown").
+
 ## Stack
 
 - TypeScript (strict), Vite (library mode), vanilla DOM, no runtime dependencies (Temporal for the date picker: Node 26
   or newer for its server rendering, `engines`); React an optional peer (`react` and `react-dom`: `/react`,
-  `/file-upload/react`; `react-dom` for the portals of the dialogs' and toasts' content).
+  `/file-upload/react`; `react-dom` for the portals of the dialogs' and toasts' content), Vue one too (`vue`: `/vue`).
 - Tests: Vitest; jsdom (`npm test`; `setup.ts` stubs `setFormValue` and `setValidity`: jsdom has no form association)
   and Chromium (`npm run test:browser`, `*.browser.test.ts`: the form's data, submit, reset, a disabled fieldset), and
   plain Node (`*.server.test.tsx`: the file upload's React wrapper on the server); `npm test` runs `jsdom` and `server`.
 - `npm run loc`: the lines of code per part (`scripts/loc.ts`, with `sloc`: tests, demo, each field's folder, the
-  provider, the registered entries, React; the library with and without React), and a second table per component (its folder of `src/main/components/`; the
+  provider, the registered entries, React, Vue; the library with and without those two), and a second table per component (its folder of `src/main/components/`; the
   parts inside `shared/` and `date-field/` on their own); `npm run loc:files`: per file. The
   script is checked by `tsconfig.scripts.json` (`npm run typecheck`).
 - `npm run elements` (`scripts/elements.ts`): the reference of the elements built on the component library
@@ -1430,6 +1506,8 @@ itself. Or, headless, the client renders items of any type from the menu's state
     functions and constants with a capital name whose first parameter's type is named `…Props`; per component its
     TSDoc and its props (the declared type, from the prop's declaration: no `| undefined` of an optional one, an
     alias kept; whether it is optional; its TSDoc).
+  - `vue.json`: the Vue components of the entry `@local/picoui/vue` (`vueComponents`), likewise, from the types of
+    their props, events and slots.
   - The file upload's manifest (`custom-elements-manifest.config.mjs`, `.generated/custom-elements.json`) is another
     one, from its JSDoc tags.
   - The script has no relative import and runs only as the command (`import.meta.main`), so its test imports its
@@ -1452,8 +1530,8 @@ itself. Or, headless, the client renders items of any type from the menu's state
     each group (`GROUP_ICONS`, by its name: the cockpit's `groups`).
     - "Fields", "Data", "App frame" and "Overlays": a page per component or per family of them (`COMPONENT_PAGES`),
       each written in Markdown (see "Pages written in Markdown").
-    - "Guides": "Vue" (`vue/vue.md`, see "The Vue guide") and "Angular" (`angular/angular.md`, see "The Angular guide"): pages of examples without a reference, the same for every
-      stack (`GUIDE_PAGES`).
+    - "Guides": "Angular" (`angular/angular.md`, see "The Angular guide"): a page of examples without a reference,
+      the same for every stack (`GUIDE_PAGES`).
     - "Apps": "Board manager" (`react/board-manager/`, `BoardManagerDemo`, `<ui-board-manager-demo>`) and "File
       center" (`react/file-center/`, `FileCenterDemo`, `<ui-file-center-demo>`): a whole app each, see "The board
       manager" and "The file center" below. An app's page is only its element (`APP_PAGES`; no sides, no navigation of the
@@ -1469,13 +1547,13 @@ itself. Or, headless, the client renders items of any type from the menu's state
       its slot `top`); beside it the page's two sides, "Examples" and "API" (the reference), of which one shows and
       scrolls, each of the demo's stack. In a narrow window the navigation above them.
     - The stack (`stack.ts`: `currentStack()`, `chooseStack()`, `onStackChange()`): "Web Components" (the elements
-      of `@local/picoui/all`) or "React" (the React components), for every page at once: the examples and the
-      reference of that stack. Chosen in the cockpit's top bar (its slot `end`: this package's radio group, segmented;
-      shown with a component's page, not on the start page, a guide or an app's page); in the URL's query (`?stack=react`, none
+      of `@local/picoui/all`), "React" (the React components) or "Vue" (the Vue components), for every page at once:
+      the examples and the reference of that stack. Chosen in the cockpit's top bar (its slot `end`: this package's radio group, segmented;
+      shown with a component's page, not on the start page, a guide or an app's page); in the URL's query (`?stack=react`, `?stack=vue`, none
       for the custom elements: a link opens with it; replaced, no entry of the history). Another stack shows the same
       side at the same part, at its first one when it has no such part.
-    - Each side has its icon, on its folder or its item (`CONTENT_ICONS`): the examples' by the stack, angle brackets
-      or React's logo (Remix Icon's `reactjs-fill`, Apache License 2.0); the reference an open book.
+    - Each side has its icon, on its folder or its item (`CONTENT_ICONS`): the examples' by the stack, angle brackets,
+      React's or Vue's logo (Remix Icon's, Apache License 2.0); the reference an open book.
     - The API side (`api/api-reference.ts`, `ApiReference`, `<ui-api-reference page="…">`): generated from what the
       page's elements declare (the manifest of `npm run elements`, imported as JSON; `api/elements.ts`: the page's
       tags, `pageElements`, and an element's entry, `elementApi`). Per element a card (its tag, a heading on a page of
@@ -1484,16 +1562,18 @@ itself. Or, headless, the client renders items of any type from the menu's state
       `api-reference.css`, on the design language's tokens and tints mixed from them) of its
       properties (the attribute, "reflected", the type with what an alias stands for below it, the
       default), events (their types), slots and parts; empty ones left out. An alias of literals shows a chip per value.
-      With React as the stack, the page's React components (`api/elements.ts`: `pageReactComponents`, each with its element's tag;
-      `reactApi`), a card each ("React", the number of its props; `ref`, `id`, `className`, `style`, `lang` in one
+      With React as the stack, the page's React components (`api/elements.ts`: `pageComponents`, each with its element's tag;
+      `componentApi`), a card each ("React", the number of its props; `ref`, `id`, `className`, `style`, `lang` in one
       line, "Also: …") with a table of its props (named by its props' type, `ButtonProps`; "required" for one that is
       not optional); a prop without TSDoc takes the description of its element's property of the same name. A
       type's long expansion (`ReactNode`'s) is left out. Several cards: each name a heading.
+      With Vue, likewise its Vue components: the props as a template writes them, a `v-model` (`v-model:selected`)
+      among them, then the events and the slots in a table each.
       Only the stack's reference is in the DOM, so the page's navigation lists its headings.
       The page's elements that declare nothing are named below the elements' reference, in a dashed box ("No
-      reference yet"); none declaring anything, no element on the page, or no React component with a reference: a
-      status view.
-      Read from the generated `custom-elements.json` and `react.json`: `npm run dev`, `typecheck` (so `build`) and
+      reference yet"); none declaring anything, no element on the page, or no component of the stack with a reference:
+      a status view.
+      Read from the generated `custom-elements.json`, `react.json` and `vue.json`: `npm run dev`, `typecheck` (so `build`) and
       `test:browser` run `npm run elements` first. Tested in the browser
       (`src/test/demo/api-reference.browser.test.ts`).
     - A side with parts is a folder of the navigation, its parts the folder's items; a side without parts an item
@@ -1503,10 +1583,10 @@ itself. Or, headless, the client renders items of any type from the menu's state
       (elements with `data-view`, named by `data-label`: one shows at a time; the examples), else its
       sections (its headings, `.ui-heading`, which a choice scrolls to; fewer than two: no
       parts; the reference). The active item is the chosen one: it does not follow the scrolling.
-    - A component's page: its examples of each stack (`<ui-example-page>`); without React examples (the date picker,
-      the upload manager) a status view as React's ("No React component yet").
+    - A component's page: its examples of each stack (`<ui-example-page>`); without React and Vue
+      examples (the date picker, the upload manager) a status view as theirs ("No React component yet").
   - The pages made are the cockpit's open items (`open`): a task each in its taskbar. Its `close` removes the page
-    (its React roots unmounted), so what was typed on it is gone; closing the shown one shows the one
+    (its React roots and Vue apps unmounted), so what was typed on it is gone; closing the shown one shows the one
     used before it, after the last one the start page.
   - The hash's next segments are what is chosen on the page: `api` for that side, then the side's part; the first of
     each is left out (`#inputs`, `#inputs/textarea`, `#buttons/api`, `#data-table/groups`); the stack is the query's. A choice in
@@ -1532,65 +1612,57 @@ itself. Or, headless, the client renders items of any type from the menu's state
 ### Pages written in Markdown
 
 The examples of every component's page as one file, `src/demo/<component>/<page>.md` (its name is the page's id; the
-field pages, the buttons, the tabs and the form layout: `src/demo/fields/`): the text, and small named examples of both
-stacks beside each other. The two guides too.
+field pages, the buttons, the tabs and the form layout: `src/demo/fields/`): the text, and small named examples of the
+three stacks beside each other. The Angular guide too.
 
 - An example shows one thing, with as little else as it needs; it has no settings to switch, another setting is another
-  example. Both stacks show the same content, with the same names, values and results.
+  example. The stacks show the same content, with the same names, values and results.
 - The controls in an example are this package's elements (`<ui-button>`, `<ui-select-field>`), never native ones, except
   the triggers of a menu with own rendering (elements of the client).
 - `# …` is the page's title, the introduction below it. Each `## …` starts a view: an item of the page's navigation,
   one shown at a time, the title and the introduction above each. Two views of one name are an error.
-- An example: a code block ` ```html example `, and right after it ` ```tsx example ` (without `example` a
-  block is only shown). The page runs the one of the demo's stack and shows its source
+- An example: a code block ` ```html example `, then ` ```tsx example ` and ` ```vue example ` (without
+  `example` a block is only shown). The page runs the one of the demo's stack and shows its source
   below it by a button ("Show code"), closed at first, per example; a long one scrolls (at most `30rem` high). One
-  without the other ends the command with an error.
+  without the others ends the command with an error.
   - The `tsx` block: its imports (`@local/picoui/react`), then one JSX expression (the script makes it a component;
     the semicolon dprint puts after it is not shown), or a `function Example()`.
-  - An element that takes data or has events: a ` ```ts example ` block between the two, the markup's script. It runs
+  - The `vue` block: a single-file component (`<script setup lang="ts">`, `<template>`), as an app writes it.
+    - A further component of it (a dialog's content, a form): a block of its own before it, with its file's name
+      (` ```vue example person-fields.vue `), imported as `./person-fields.vue` and shown first.
+    - An element the app registered itself (`<app-…>`) needs the plugin's `isCustomElement` (`vite.config.ts`).
+    - `tsc` does not read `.vue` files (`vue/vue-files.d.ts`): nothing checks their types, the browser test runs them.
+  - An element that takes data or has events: a ` ```ts example ` block after the `html` one, the markup's script. It runs
     with `document` as the place of its own markup (`querySelector`, `querySelectorAll`; `createElement` is the
     page's), so the source is an app's and still finds its own elements on a page of several examples. It imports the elements it uses
     (`@local/picoui/tree-view`), which also gives their types.
-  - What only one stack has is marked `only` (` ```tsx example only `): the other stack has no such view.
+  - What has no component is marked ` ```html example only `: React and Vue have no such view. What has no markup is
+    marked ` ```tsx example only `, with its `vue` block.
   - DOM nodes for a property (a dialog's content): a `<template>` in the markup, cloned by the script.
-  - A React example with an `AppRoot` of its own (for its `dialogs`) gets none around it.
+  - A React or Vue example with an `AppRoot` of its own (for its `dialogs`) gets none around it.
   - A relative import (`./data.js`) is one beside the `.md` file. Data goes there when it is long or in several
     examples; the first example has its data inline, so the source shows its shape. A made-up server is `server.ts`.
-  - An element the app makes with a factory (the file upload) is registered once beside the page
+  - An element the app makes with a factory (the file upload with a theme of its own) is registered once beside the page
     (`file-upload/app-file-upload.ts`); the introduction shows how.
   - What an example needs of the app's own look is a class named in its source (`app-…`), styled in
     `example-page.css`: nothing styled that the source does not show.
 - The texts are shared by the stacks: they name what both have (`badges`), not a slot or a prop.
 - `scripts/examples.ts` writes `pages.ts` (`examplePages`: the texts as HTML, the sources), a `.tsx` file per React
-  example and a `.setup.ts` file per script, so `tsc` checks each. Their types: `src/demo/example-block.ts`. While `npm run dev` runs, a plugin of `vite.config.ts` does it again for a changed
+  example, a `.setup.ts` file per script (`tsc` checks both) and a `.vue` file per Vue component. Their types: `src/demo/example-block.ts`. While `npm run dev` runs, a plugin of `vite.config.ts` does it again for a changed
   `.md` file.
 - The sources and the text's code blocks have their syntax highlighted there too (`highlight()`: Shiki, a dev
   dependency; the themes `github-light` and `github-dark` by `light-dark()`, so they follow the color scheme): the
   browser gets HTML, no highlighter.
-- `src/demo/react/example-page.tsx` (`ExamplePage`, `<ui-example-page page="…" stack="…">`): the page; a React root per
-  example, inside an `AppRoot` without props. `hasExamples(page, stack)`: whether a page has any of
+- `src/demo/react/example-page.tsx` (`ExamplePage`, `<ui-example-page page="…" stack="…">`): the page; a React root or a Vue app
+  (`src/demo/vue/mount-vue-example.ts`) per example, inside an `AppRoot` without props. `hasExamples(page, stack)`: whether a page has any of
   that stack.
 - Tests: `src/test/scripts/examples.test.ts`, `src/test/demo/example-page.browser.test.ts` (every example of every
-  page runs in both stacks).
-
-### The Vue guide
-
-- Vue uses the custom elements directly: no Vue wrappers in the package, and Vue is no third stack of the demo (its
-  examples would be the markup's again, with `:` and `@`). The guide shows only where Vue differs: the setup,
-  `v-model`, numbers, objects and events, slots, dialogs, a form.
-- `src/demo/vue/vue.md`, a page written in Markdown whose examples are ` ```vue example ` blocks: a single-file
-  component each, on its own (no other stack beside it), written as a `.vue` file into `.generated/examples/vue/`. No
-  relative imports in them.
-- They run (`<ui-example-page stack="vue">`, an app each: `vue/mount-vue-example.ts`), but `tsc` does not read
-  `.vue` files (`vue/vue-files.d.ts`): the browser test drives them instead.
-- A number field needs a directive, not `:value` or `v-model`: Vue sets `0` for a bound `null` while the property is a
-  number, and `v-model` sets `''`, which the field refuses.
-- `vue` and `@vitejs/plugin-vue` are dev dependencies, for the demo only: the library has no Vue in it.
+  page runs in all three stacks, the Vue ones without a warning of Vue's).
+- `@vitejs/plugin-vue` is for the demo and the tests only: the library has no `.vue` file.
 
 ### The Angular guide
 
-- Like the Vue guide: Angular uses the custom elements directly, no Angular wrappers in the package, no stack of the
-  demo. It shows the setup, properties and events, objects, slots, dialogs and forms.
+- Angular uses the custom elements directly: no Angular wrappers in the package, no stack of the demo. It shows the setup, properties and events, objects, slots, dialogs and forms.
 - `src/demo/angular/angular.md`, its examples ` ```angular-ts example ` blocks: a module each with a component
   `class Example`, on its own. `tsc` checks their classes, not their templates; the browser test drives them.
 - They run (`<ui-example-page stack="angular">`, an app each: `angular/mount-angular-example.ts`) compiled in the
@@ -1793,11 +1865,8 @@ The files of one place (a page, a record): `UploadManagerElement` (`<ui-upload-m
   attribute of its own (`observedAttributes` with the manager's, `super.attributeChangedCallback()`).
 - The theme and the texts are the provider's: the table's and the buttons' by themselves; the texts the keys
   `uploadManager…` of the namespace `ui`; a change of the language sets the filters' labels again.
-  - The file upload takes its theme and adapter per class, so the manager has a class of it per theme and adapter
-    (`managedUploadTag`, `internal-upload-manager-upload-<n>`), its theme made from the package's
-    (`fileUploadThemeOf`; the statuses and the tooltip stay the file upload's own). A change of the provider puts a
-    new file upload in the old one's place, once it has no files and is not in the drawer. The file upload's own
-    texts are its namespace's (`fileUpload`), through the same adapter.
+  - Its file upload is the package's (`ManagedUpload`, a subclass of `FileUploadElement`,
+    `internal-upload-manager-upload-<n>`), which asks the provider itself: in the drawer, that of the drawer's place.
   - The dialogs and the toasts: one controller each for all managers, made with the first, in their default place
     (the page's provider). A manager in a nested provider has its dialogs in the page's theme.
 - Inside its shadow root: the data table (`internal-upload-manager-table-<n>`, the part `table`; searchable,
@@ -1822,7 +1891,7 @@ The files of one place (a page, a record): `UploadManagerElement` (`<ui-upload-m
   until the service renamed it, a refusal is its note, an empty name too. Delete asks first (critical, the names
   listed when several), in a scope; then a toast.
 - Files of `src/main/components/upload-manager/`: `upload-manager-element.ts`, `uploaded-files.ts` (the rows, the
-  size classes, the page of a query), `managed-upload.ts` (the file upload per theme and adapter), `icons.ts`,
+  size classes, the page of a query), `managed-upload.ts` (its file upload), `icons.ts`,
   `format.ts` (sizes, dates). The API types: `src/main/api/upload-manager/upload-manager.ts`.
 - Tests: `src/test/components/upload-manager/` (`upload-manager.browser.test.ts`: the dialogs, the toasts and the
   archives need a browser; `uploaded-files.test.ts`). Demo: the page "Upload manager"

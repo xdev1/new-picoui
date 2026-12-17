@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { chooseStack, currentStack, onStackChange } from '../../demo/stack.js';
+import { chooseStack, currentStack, onStackChange, stackOf } from '../../demo/stack.js';
 
 describe('the demo\'s stack', () => {
   afterEach(() => chooseStack('vanilla'));
 
-  it('is the custom elements without a query, React in the query, and tells its listeners', () => {
+  it('is the custom elements without a query, React and Vue in the query, and tells its listeners', () => {
     const listener = vi.fn();
     const unsubscribe = onStackChange(listener);
 
@@ -24,7 +24,18 @@ describe('the demo\'s stack', () => {
     expect(listener).toHaveBeenCalledTimes(2);
 
     unsubscribe();
-    chooseStack('react');
+    chooseStack('vue');
+    expect(new URLSearchParams(location.search).get('stack')).toBe('vue');
     expect(listener).toHaveBeenCalledTimes(2);
+  });
+
+  it('is named by a text, the custom elements for an unknown one', () => {
+    expect(['vue', 'react', 'vanilla', 'svelte', null].map(stackOf)).toEqual([
+      'vue',
+      'react',
+      'vanilla',
+      'vanilla',
+      'vanilla',
+    ]);
   });
 });

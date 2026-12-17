@@ -38,6 +38,7 @@ import { createDialogsController } from './components/dialogs/controller/control
 import { FormDialogData } from './components/dialogs/form-data.js';
 import { EmailFieldElement } from './components/email-field/email-field-element.js';
 import { FieldOptionElement } from './components/field-option/field-option-element.js';
+import { FileUploadElement } from './components/file-upload/file-upload-element.js';
 import { FormLayoutElement } from './components/form-layout/form-layout-element.js';
 import { FormSectionElement } from './components/form-section/form-section-element.js';
 import { LoginElement } from './components/login/login-element.js';
@@ -77,6 +78,15 @@ export type * from './api/top-bar.js';
 export type * from './api/tree-view.js';
 export type * from './api/upload-manager/upload-manager.js';
 export type { DatePickerSelectionMode } from './components/date-field/date-picker/index.js';
+export type {
+  FileItem,
+  FileRejection,
+  FileStatus,
+  FileUploadDensity,
+  FileUploadDropzonePosition,
+  UploadFunction,
+  UploadParams,
+} from './components/file-upload/api/base.js';
 export {
   AppFrameElement,
   AppRootElement,
@@ -101,6 +111,7 @@ export {
   dateRangeFilter,
   EmailFieldElement,
   FieldOptionElement,
+  FileUploadElement,
   FormDialogData,
   FormLayoutElement,
   FormSectionElement,

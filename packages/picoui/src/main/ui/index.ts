@@ -17,6 +17,7 @@ import './button.js';
 import './menu-button.js';
 import './context-menu.js';
 import './data-table.js';
+import './file-upload.js';
 import './upload-manager.js';
 import './form-layout.js';
 import './form-section.js';

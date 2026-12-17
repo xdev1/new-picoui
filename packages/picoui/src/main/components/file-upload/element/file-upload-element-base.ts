@@ -16,7 +16,7 @@ import type {
 } from '../index.js';
 import { createIcon } from './icons.js';
 
-export { FileUploadElementBase, setElementI18nAdapter };
+export { FileUploadElementBase, setElementI18nAdapter, setElementStyles };
 
 type Row = {
   readonly li: HTMLLIElement;
@@ -33,6 +33,9 @@ type Row = {
 // Internal, not part of the public API: sets an adapter for one element, which replaces the one of the class config
 // (`undefined` goes back to it). The React wrapper uses it for the adapter of its hook (`useI18n`).
 const setI18nAdapter = Symbol('setI18nAdapter');
+
+// Internal too: another stylesheet for one element, in place of its class's (a change of the provider's theme).
+const setStyles = Symbol('setStyles');
 
 // `removeDone`: how long a done file stays in the list, and how long it fades out (ms; the stylesheet's `.row[data-leaving]`).
 const REMOVE_DONE_DELAY = 2000;
@@ -173,12 +176,6 @@ class FileUploadElementBase extends HTMLElement implements FileUploadElement {
 
     const shadow = this.attachShadow({ mode: 'open' });
 
-    if (typeof styles === 'string') {
-      shadow.append(create('style', {}, [styles]));
-    } else {
-      shadow.adoptedStyleSheets = [styles];
-    }
-
     this.#labelText = document.createTextNode('');
     this.#labelSlot = create('slot', { name: 'label' }, [this.#labelText]);
     this.#label = create('div', { class: 'label', part: 'label', hidden: '' }, [this.#labelSlot]);
@@ -220,6 +217,7 @@ class FileUploadElementBase extends HTMLElement implements FileUploadElement {
     this.#dialog = create('dialog', { class: 'preview-dialog' }, [this.#dialogImage, this.#dialogClose]);
 
     shadow.append(this.#label, this.#root, this.#error, this.#tooltip, this.#dialog);
+    this[setStyles](styles);
 
     this.#store = new FileUploadStore(this.#storeOptions());
     this.#store.subscribe(() => {
@@ -480,6 +478,19 @@ class FileUploadElementBase extends HTMLElement implements FileUploadElement {
     }
 
     this.#refreshTexts();
+  }
+
+  // A text where the browser (a test's DOM) has no constructable stylesheets: a `<style>`.
+  [setStyles](styles: CSSStyleSheet | string): void {
+    const shadow = this.shadowRoot!;
+
+    shadow.querySelector('style')?.remove();
+
+    if (typeof styles === 'string') {
+      shadow.prepend(create('style', {}, [styles]));
+    } else {
+      shadow.adoptedStyleSheets = [styles];
+    }
   }
 
   #i18n(): I18nAdapter | undefined {
@@ -1179,6 +1190,11 @@ function setElementI18nAdapter(element: FileUploadElement, adapter: I18nAdapter 
   if (element instanceof FileUploadElementBase) {
     element[setI18nAdapter](adapter);
   }
+}
+
+// Internal, for the element with the provider's theme: another stylesheet for one element (see `setStyles`).
+function setElementStyles(element: FileUploadElementBase, styles: CSSStyleSheet | string): void {
+  element[setStyles](styles);
 }
 
 function isAction(value: string | undefined): value is Action {

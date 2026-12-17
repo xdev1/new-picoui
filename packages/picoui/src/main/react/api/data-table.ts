@@ -1,25 +1,28 @@
 import type { CSSProperties, ReactNode, Ref } from 'react';
 
 import type {
-  BuiltInColumnEditor,
-  BuiltInFilter,
   DataTableElement,
-  EditorProps,
-  EditField as ElementEditField,
-  TableColumn as ElementTableColumn,
   TableController as ElementTableController,
-  TableControllerOptions as ElementTableControllerOptions,
-  FilterProps,
   FooterMode,
   PagerPosition,
   RowActionLook,
-  RowGroup,
   SavedFilters,
   SelectionAppearance,
   TableDensity,
   TableLayout,
-  TableText,
 } from '../../index.js';
+import type {
+  ColumnEditorOf,
+  ColumnGroupOf,
+  EditFieldOf,
+  LabeledFilterOf,
+  TableColumnOf,
+  TableColumnsOf,
+  TableControllerOptionsOf,
+  TableFilterOf,
+  TableFiltersOf,
+  TextContentOf,
+} from '../../wrappers/api/index.js';
 
 export type {
   ColumnEditor,
@@ -44,46 +47,38 @@ export type {
 type TableContent = ReactNode;
 
 /** A text or content of the app's own: fixed, or a function, called again when the language changes. */
-type TextContent = string | (() => ReactNode);
+type TextContent = TextContentOf<TableContent>;
 
 /**
  * A filter: one of the library's, or the app's own, a function that gives its control. It is called when the filters
  * open, and again when its value changes from outside (Reset, Clear, a saved filter): not for its own `onChange`, so
  * its control keeps its state and its focus; each call's control is mounted anew.
  */
-type TableFilter = BuiltInFilter | ((props: FilterProps) => ReactNode);
+type TableFilter = TableFilterOf<TableContent>;
 
 /** A filter with a label of its own, in place of the header of the column of its key. */
-type LabeledFilter = { label: TableText; filter: TableFilter };
+type LabeledFilter = LabeledFilterOf<TableContent>;
 
 /** The filters of a table by their keys in `RowQuery.filters`, in the order they are shown. */
-type TableFilters = Readonly<Record<string, TableFilter | LabeledFilter>>;
+type TableFilters = TableFiltersOf<TableContent>;
 
 /**
  * The editor of a field of the edit form: one of the library's, or the app's own, a function that gives its control.
  * It is called once when the form opens; the control keeps its own state and reports with `change`.
  */
-type ColumnEditor<Row> = BuiltInColumnEditor | ((props: EditorProps<Row>) => ReactNode);
+type ColumnEditor<Row> = ColumnEditorOf<TableContent, Row>;
 
 /** A field of the edit form that is no column (e.g. notes). */
-type EditField<Row> = Omit<ElementEditField<Row>, 'edit'> & { edit: ColumnEditor<Row> };
+type EditField<Row> = EditFieldOf<TableContent, Row>;
 
 /** A column of the table. */
-type TableColumn<Row> = Omit<ElementTableColumn<Row>, 'render' | 'edit'> & {
-  /** A cell's content. Without it: the row's field as text. */
-  render?: (row: Row) => ReactNode;
-  /** Its editor in the edit form. */
-  edit?: ColumnEditor<Row>;
-};
+type TableColumn<Row> = TableColumnOf<TableContent, Row>;
 
 /** A header over several columns. */
-type ColumnGroup<Row> = {
-  header: TableText;
-  columns: readonly TableColumn<Row>[];
-};
+type ColumnGroup<Row> = ColumnGroupOf<TableContent, Row>;
 
 /** The columns of a table, with their groups. */
-type TableColumns<Row> = readonly (TableColumn<Row> | ColumnGroup<Row>)[];
+type TableColumns<Row> = TableColumnsOf<TableContent, Row>;
 
 /**
  * Everything of a table that depends on its rows' type: what `useDataTableController()` takes, on every render. A
@@ -91,25 +86,7 @@ type TableColumns<Row> = readonly (TableColumn<Row> | ColumnGroup<Row>)[];
  * the controller's `update()` of the main entry); `rowKey`, `defaultSort` and `defaultFilters` count only at the
  * start, and a part left out later stays as it was.
  */
-type TableControllerOptions<Row> =
-  & Omit<
-    ElementTableControllerOptions<Row>,
-    'columns' | 'filters' | 'renderDetail' | 'renderGroup' | 'editFields' | 'title' | 'subtitle' | 'empty'
-  >
-  & {
-    columns: TableColumns<Row>;
-    filters?: TableFilters;
-    /** The details of a row, shown below it; nothing (`null`, `undefined`, `false`, `''`) for a row without. */
-    renderDetail?: (row: Row) => ReactNode;
-    /** The content of a group's header, in place of its key and count. */
-    renderGroup?: (group: RowGroup<Row>) => ReactNode;
-    /** Fields of the edit form that are no columns. */
-    editFields?: readonly EditField<Row>[];
-    title?: TextContent;
-    subtitle?: TextContent;
-    /** What an empty table shows, in place of the library's text. */
-    empty?: TextContent;
-  };
+type TableControllerOptions<Row> = TableControllerOptionsOf<TableContent, Row>;
 
 /**
  * A table's remote control: what `useDataTableController()` returns, given to `DataTable` as its `controller`. It

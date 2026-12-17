@@ -6,7 +6,7 @@ content below. It fills its container, whose height the app gives.
 ## Modules
 
 The `modules` are the tabs: a link each, or a folder of links (`children`), a tab with a menu. A click fires `navigate`
-(React: `onNavigate`); the app's router takes the `href` and sets the `active` module.
+(React: `onNavigate`, Vue: `@navigate`); the app's router takes the `href` and sets the `active` module.
 
 ```html example
 <div class="app-window app-window--padded">
@@ -51,6 +51,31 @@ function Example() {
     </div>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { AppFrame } from '@local/picoui/vue';
+
+import { modules, moduleOf } from './data.js';
+
+const path = ref('/');
+</script>
+
+<template>
+  <div class="app-window app-window--padded">
+    <AppFrame
+      heading="Board Manager"
+      :modules="modules"
+      :active="moduleOf(path)"
+      @navigate="(href) => (path = href)"
+    >
+      <main class="app-page">{{ path }}</main>
+    </AppFrame>
+  </div>
+</template>
 ```
 
 ## Breadcrumb
@@ -113,10 +138,36 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { AppFrame } from '@local/picoui/vue';
+
+import { crumbsOf, modules, moduleOf } from './data.js';
+
+const path = ref('/boards/supervisory/meeting');
+</script>
+
+<template>
+  <div class="app-window app-window--padded">
+    <AppFrame
+      heading="Board Manager"
+      :modules="modules"
+      :active="moduleOf(path)"
+      :crumbs="crumbsOf(path)"
+      @navigate="(href) => (path = href)"
+    >
+      <main class="app-page">{{ path }}</main>
+    </AppFrame>
+  </div>
+</template>
+```
+
 ## Back and Forward
 
 `back` and `forward` say whether there is a step in the history, and to which `page`. The events `back` and `forward`
-(React: `onBack`, `onForward`) take it. With both `null`, there are no such buttons.
+(React: `onBack`, `onForward`, Vue: `@back`, `@forward`) take it. With both `null`, there are no such buttons.
 
 ```html example
 <div class="app-window app-window--padded">
@@ -208,6 +259,50 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+
+import { AppFrame } from '@local/picoui/vue';
+
+import { modules, moduleOf } from './data.js';
+
+const history = ref(['/', '/boards', '/meetings']);
+const index = ref(1);
+
+const path = computed(() => history.value[index.value]!);
+
+// The page a step leads to; `null`: there is no such step.
+const stepTo = (target: number) => {
+  const page = history.value[target];
+
+  return page === undefined ? null : { page };
+};
+
+function navigate(href: string) {
+  history.value = [...history.value.slice(0, index.value + 1), href];
+  index.value++;
+}
+</script>
+
+<template>
+  <div class="app-window app-window--padded">
+    <AppFrame
+      heading="Board Manager"
+      :modules="modules"
+      :active="moduleOf(path)"
+      :back="stepTo(index - 1)"
+      :forward="stepTo(index + 1)"
+      @navigate="navigate"
+      @back="index--"
+      @forward="index++"
+    >
+      <main class="app-page">{{ path }}</main>
+    </AppFrame>
+  </div>
+</template>
+```
+
 ## Icon, switcher and end
 
 The slot `icon` is before the title. With a `switcher` the title is a menu of the other apps. The slot `end` is at the
@@ -282,6 +377,43 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { AppFrameLink } from '@local/picoui/vue';
+import { AppFrame, Button } from '@local/picoui/vue';
+
+const path = ref('/');
+
+const switcher: AppFrameLink[] = [
+  { id: 'board-manager', label: 'Board Manager', href: '/' },
+  { id: 'human-resources', label: 'Human Resources', href: '/human-resources' },
+  { id: 'time-tracker', label: 'Time Tracker', href: '/time-tracker' },
+];
+</script>
+
+<template>
+  <div class="app-window app-window--padded">
+    <AppFrame
+      heading="Board Manager"
+      :switcher="switcher"
+      active-switcher-item="board-manager"
+      @navigate="(href) => (path = href)"
+    >
+      <template #icon>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="4" y="4" width="16" height="16" rx="2" />
+          <path d="M4 9h8M12 15h8M12 4v16" />
+        </svg>
+      </template>
+      <template #end><Button size="small">Feedback</Button></template>
+      <main class="app-page">{{ path }}</main>
+    </AppFrame>
+  </div>
+</template>
+```
+
 ## Narrow
 
 In a narrow frame the modules are one menu. On a phone the header is one row, and the page before the current one takes
@@ -340,4 +472,30 @@ function Example() {
     </div>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { AppFrame } from '@local/picoui/vue';
+
+import { crumbsOf, modules, moduleOf } from './data.js';
+
+const path = ref('/boards/supervisory');
+</script>
+
+<template>
+  <div class="app-window app-window--padded" style="width: 24rem">
+    <AppFrame
+      heading="Board Manager"
+      :modules="modules"
+      :active="moduleOf(path)"
+      :crumbs="crumbsOf(path)"
+      @navigate="(href) => (path = href)"
+    >
+      <main class="app-page">{{ path }}</main>
+    </AppFrame>
+  </div>
+</template>
 ```

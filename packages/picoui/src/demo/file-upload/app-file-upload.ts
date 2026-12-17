@@ -3,17 +3,13 @@ import { createFileUploadClass } from '../../main/components/file-upload/index.j
 import { createFileUploadTheme } from '../../main/components/file-upload/themes/index.js';
 import { demoI18nAdapter } from '../i18n.js';
 
-// The file uploads of the examples' app, registered by importing this file: the default one, and one with a theme of
-// the app's.
+// The example's file upload with a theme of its own, registered by importing this file.
 
 declare global {
   interface HTMLElementTagNameMap {
-    'app-file-upload': FileUploadElement;
     'app-invoice-upload': FileUploadElement;
   }
 }
-
-customElements.define('app-file-upload', class extends createFileUploadClass({ i18n: demoI18nAdapter }) {});
 
 customElements.define(
   'app-invoice-upload',

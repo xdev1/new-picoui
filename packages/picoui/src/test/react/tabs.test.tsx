@@ -63,4 +63,19 @@ describe('Tabs', () => {
     expect(onChange).toHaveBeenCalledWith('a');
     expect(tabs.value).toBe('a');
   });
+
+  it('does not call `onChange` for a change of a field in a panel', () => {
+    const onChange = vi.fn();
+    const { container } = render(
+      <Tabs onChange={onChange}>
+        <Tab value="a">A</Tab>
+        <TabPanel value="a">
+          <input />
+        </TabPanel>
+      </Tabs>,
+    );
+
+    container.querySelector('input')!.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(onChange).not.toHaveBeenCalled();
+  });
 });

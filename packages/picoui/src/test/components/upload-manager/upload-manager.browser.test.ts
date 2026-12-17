@@ -481,9 +481,12 @@ describe('the provider', () => {
 
     const border = () => getComputedStyle(uploadOf(manager)!.shadowRoot!.querySelector('.root')!).borderTopColor;
 
+    const upload = uploadOf(manager)!;
+
     expect(border()).toBe('rgb(1, 2, 3)');
     provider.theme = createUiTheme({ dividerColor: 'rgb(3, 2, 1)' });
     await vi.waitFor(() => expect(border()).toBe('rgb(3, 2, 1)'));
+    expect(uploadOf(manager)).toBe(upload);
 
     expect(textOf(manager)).toContain('Name');
     language = 'de';

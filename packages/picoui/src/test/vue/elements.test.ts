@@ -1,0 +1,190 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { h, nextTick, ref } from 'vue';
+
+import type {
+  AppFrameElement,
+  CockpitElement,
+  MenuButtonElement,
+  NavTreeElement,
+  PageHeaderElement,
+  StatusViewElement,
+  TabsElement,
+  TreeViewElement,
+} from '../../main/index.js';
+import {
+  AppFrame,
+  Badge,
+  Button,
+  Checkbox,
+  Cockpit,
+  MenuButton,
+  NavTree,
+  PageHeader,
+  StatusView,
+  Tab,
+  TabPanel,
+  Tabs,
+  TreeView,
+} from '../../main/vue/index.js';
+import { mount } from './helpers.js';
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+const navigate = (detail: object) => new CustomEvent('navigate', { detail, bubbles: true, cancelable: true });
+
+describe('the Vue components of the elements', () => {
+  it('place the named slots, a row without a box of its own', () => {
+    const warn = vi.spyOn(console, 'warn');
+    const header = mount<PageHeaderElement>(() =>
+      h(PageHeader, { heading: 'Board' }, {
+        badges: () => [h(Badge, { tone: 'success' }, { default: () => 'Active' })],
+        actions: () => [h(Button, null, { default: () => 'Edit' }), h(Button, null, { default: () => 'Delete' })],
+      })
+    );
+    const [badges, actions] = [...header.children] as HTMLElement[];
+
+    expect(header.heading).toBe('Board');
+    expect([badges!.slot, badges!.textContent, badges!.style.display]).toEqual(['badges', 'Active', 'contents']);
+    expect([actions!.slot, actions!.childElementCount]).toEqual(['actions', 2]);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('keep the content while a named slot comes and goes', async () => {
+    const withIcon = ref(false);
+    const view = mount<StatusViewElement>(() =>
+      h(StatusView, { heading: 'Nothing' }, {
+        default: () => [h('input')],
+        ...(withIcon.value ? { icon: () => [h('i')] } : {}),
+      })
+    );
+    const input = view.querySelector('input');
+
+    withIcon.value = true;
+    await nextTick();
+    expect(view.querySelector('[slot="icon"] i')).not.toBeNull();
+    expect(view.querySelector('input')).toBe(input);
+  });
+
+  it('bind the tabs, not touched by a field in a panel', async () => {
+    const selected = ref('b');
+    const onUpdate = vi.fn((value: string) => {
+      selected.value = value;
+    });
+    const tabs = mount<TabsElement>(() =>
+      h(Tabs, { modelValue: selected.value, 'onUpdate:modelValue': onUpdate }, {
+        default: () => [
+          h(Tab, { value: 'a' }, { default: () => 'A' }),
+          h(Tab, { value: 'b' }, { default: () => 'B' }),
+          h(TabPanel, { value: 'a' }, { default: () => 'Panel A' }),
+          h(TabPanel, { value: 'b' }, { default: () => h(Checkbox, { label: 'Yes' }) }),
+        ],
+      })
+    );
+
+    expect(tabs.value).toBe('b');
+    tabs.querySelector('[label="Yes"]')!.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(onUpdate).not.toHaveBeenCalled();
+
+    (tabs.firstElementChild as HTMLElement).click();
+    expect(onUpdate).toHaveBeenCalledWith('a');
+
+    selected.value = 'b';
+    await nextTick();
+    expect(tabs.value).toBe('b');
+  });
+
+  it('bind the tree view\'s selected and expanded nodes', async () => {
+    const selected = ref('x');
+    const expanded = ref(['x']);
+    const tree = mount<TreeViewElement>(() =>
+      h(TreeView, {
+        nodes: [{ id: 'x', label: 'X', children: [{ id: 'y', label: 'Y' }] }],
+        selected: selected.value,
+        'onUpdate:selected': (id) => (selected.value = id),
+        expanded: expanded.value,
+        'onUpdate:expanded': (ids) => (expanded.value = ids),
+      })
+    );
+
+    expect([tree.selected, tree.expanded]).toEqual(['x', ['x']]);
+
+    tree.dispatchEvent(new CustomEvent('select', { detail: { id: 'y' } }));
+    expect(selected.value).toBe('y');
+
+    tree.expanded = [];
+    tree.dispatchEvent(new Event('toggle'));
+    expect(expanded.value).toEqual([]);
+
+    expanded.value.push('x');
+    await nextTick();
+    expect([tree.selected, tree.expanded]).toEqual(['y', ['x']]);
+  });
+
+  it('let the app\'s router navigate, only with a listener', () => {
+    const onNavigate = vi.fn();
+    const withRouter = ref(true);
+    const items = [{ id: 'home', label: 'Home', href: '/' }];
+    const tree = mount<NavTreeElement>(() => h(NavTree, { items, onNavigate }));
+    const event = navigate({ id: 'home', href: '/' });
+
+    tree.dispatchEvent(event);
+    expect(onNavigate).toHaveBeenCalledWith('home', '/');
+    expect([event.defaultPrevented, withRouter.value]).toEqual([true, true]);
+
+    const plain = mount<NavTreeElement>(() => h(NavTree, { items }));
+    const free = navigate({ id: 'home', href: '/' });
+
+    plain.dispatchEvent(free);
+    expect(free.defaultPrevented).toBe(false);
+  });
+
+  it('tell the cockpit\'s own events from those of its content', () => {
+    const onNavigate = vi.fn();
+    const onClose = vi.fn();
+    const inner = vi.fn();
+    const cockpit = mount<CockpitElement>(() =>
+      h(Cockpit, { headline: 'App', onNavigate, onClose }, { default: () => h(NavTree, { onNavigate: inner }) })
+    );
+
+    cockpit.lastElementChild!.dispatchEvent(navigate({ id: 'inner', href: '#' }));
+    expect([inner.mock.calls.length, onNavigate.mock.calls.length]).toEqual([1, 0]);
+
+    cockpit.dispatchEvent(new CustomEvent('close', { detail: { id: 'task' } }));
+    expect(onClose).toHaveBeenCalledWith('task');
+  });
+
+  it('render a crumb of the app frame that is no text in its slot', async () => {
+    const name = ref('…');
+    const onBack = vi.fn();
+    const frame = mount<AppFrameElement>(() =>
+      h(AppFrame, {
+        heading: 'Files',
+        crumbs: [{ label: 'Storage', href: '/s' }, { label: () => h('b', name.value) }],
+        onBack,
+      })
+    );
+
+    expect(frame.crumbs).toEqual([{ label: 'Storage', href: '/s' }, { label: '' }]);
+    expect(frame.querySelector('[slot="crumb-1"]')!.textContent).toBe('…');
+
+    name.value = 'Contracts';
+    await nextTick();
+    expect(frame.querySelector('[slot="crumb-1"]')!.textContent).toBe('Contracts');
+
+    frame.dispatchEvent(new Event('back', { cancelable: true }));
+    expect(onBack).toHaveBeenCalledOnce();
+  });
+
+  it('give a menu its items, also changed in place', async () => {
+    const onSelect = vi.fn();
+    const items = ref([{ label: 'Edit', onSelect }]);
+    const menu = mount<MenuButtonElement>(() => h(MenuButton, { items: items.value }, { default: () => 'More' }));
+
+    expect(menu.items).toEqual([{ label: 'Edit', onSelect }]);
+    items.value.push({ label: 'Delete', onSelect });
+    await nextTick();
+    expect(menu.items).toHaveLength(2);
+  });
+});

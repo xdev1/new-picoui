@@ -20,7 +20,9 @@ type UiElementOptions<E> = {
   properties?: Readonly<Record<string, unknown>>;
   // What the table cannot say, after its properties: a value only when given, one property before another.
   sync?: (element: E) => void;
-  // The element's events (the same names on every render); the listener of the last render is called.
+  // The element's events (the same names on every render); the listener of the last render is called. Only its own,
+  // not those that bubble from its content (a field's `change` in a tab's panel); except `focusout`: the focus left
+  // the element or its content.
   events?: Readonly<Record<string, (element: E, event: Event) => void>>;
   // More props of the element, set by React (`onClick`, a `value` that is always given).
   hostProps?: object;
@@ -70,7 +72,11 @@ function useUiElement<E extends HTMLElement>(
     }
 
     const listeners = Object.keys(latest.current.events ?? {}).map((name) => {
-      const listener = (event: Event) => latest.current.events?.[name]?.(element, event);
+      const listener = (event: Event) => {
+        if (event.target === element || name === 'focusout') {
+          latest.current.events?.[name]?.(element, event);
+        }
+      };
 
       element.addEventListener(name, listener);
 

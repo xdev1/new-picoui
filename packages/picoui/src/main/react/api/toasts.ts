@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 
 import type {
-  ToastAction as ElementToastAction,
-  ToastOptions as ElementToastOptions,
-  ToastsController as ElementToastsController,
-  ToastType,
-} from '../../index.js';
+  ToastActionOf,
+  ToastHandleOf,
+  ToastOptionsOf,
+  ToastSpecOf,
+  ToastsControllerOf,
+} from '../../wrappers/api/index.js';
 
 export type { ToastAction, ToastContent, ToastHandle, ToastOptions, ToastSpec, ToastsController };
 
@@ -17,41 +18,18 @@ export type { ToastAction, ToastContent, ToastHandle, ToastOptions, ToastSpec, T
 type ToastContent = ReactNode;
 
 /** The element's `ToastAction`, with a React label. */
-type ToastAction = Omit<ElementToastAction, 'label'> & { label: ToastContent };
+type ToastAction = ToastActionOf<ToastContent>;
 
 /** The element's `ToastOptions`, with React content; `title` and `icon`: `false` for none, as the element's. */
-type ToastOptions = Omit<ElementToastOptions, 'title' | 'icon' | 'message' | 'actions'> & {
-  title?: ToastContent;
-  icon?: ToastContent;
-  message: ToastContent;
-  actions?: ToastAction[];
-};
+type ToastOptions = ToastOptionsOf<ToastContent>;
 
-type ToastSpec = ToastOptions | string;
+type ToastSpec = ToastSpecOf<ToastContent>;
 
 /** The element's `ToastHandle`; `set()` takes React content. */
-type ToastHandle = {
-  dismiss(): void;
-  /** Replaces the toast: an option left out goes back to its default. */
-  set(descriptor: { type: ToastType } & ToastOptions): void;
-};
+type ToastHandle = ToastHandleOf<ToastContent>;
 
 /**
  * The toasts of the app's `AppRoot` (`useToasts()`): the element's controller, with React content. Its stack is
  * mounted in the `AppRoot`, so the toasts have its theme and texts; the `AppRoot` ends it.
  */
-type ToastsController = Pick<ElementToastsController, 'dismissAll' | 'configure'> & {
-  info(spec: ToastSpec): ToastHandle;
-  success(spec: ToastSpec): ToastHandle;
-  warn(spec: ToastSpec): ToastHandle;
-  error(spec: ToastSpec): ToastHandle;
-  loading(spec: ToastSpec): ToastHandle;
-  promise<T>(
-    promise: Promise<T>,
-    messages: {
-      loading: ToastSpec;
-      success: ToastSpec | ((value: T) => ToastSpec);
-      error: ToastSpec | ((error: unknown) => ToastSpec);
-    },
-  ): Promise<T>;
-};
+type ToastsController = ToastsControllerOf<ToastContent>;

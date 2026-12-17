@@ -44,7 +44,6 @@ const PAGE_ICONS = constant({
   'dialogs': icon(`<rect x='3' y='5' width='18' height='14' rx='2'/><path d='M3 9h18M13 15h4'/>`),
   'toasts': icons.bell,
   'menus': icon(`<path d='M4 6h16M4 12h16M4 18h16'/>`),
-  'vue': icon(`<path d='M2 4h4l6 10.5L18 4h4L12 21zM8 4l4 7l4-7'/>`),
   'angular': icon(`<path d='M12 3l8.5 3l-1.5 11l-7 4l-7-4L3.5 6zM8.5 15.5L12 7l3.5 8.5M9.8 12.5h4.4'/>`),
   'board-manager': icon(`<path d='M3 4h18M4 4v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4M12 16v4M9 20h6M8 12l3-3l2 2l3-3'/>`),
   'file-center': icon(

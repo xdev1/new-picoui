@@ -1,19 +1,10 @@
 import type { ReactElement } from 'react';
 import { createContext, createElement, Fragment, useContext, useLayoutEffect } from 'react';
 
-import type { DialogFormConfirm, DialogFormProps } from './api/index.js';
+import type { DialogFormBox } from '../wrappers/overlays.js';
+import type { DialogFormProps } from './api/index.js';
 
-export type { DialogFormBox };
 export { DialogForm, DialogFormContext };
-
-// What the `DialogForm` in a form dialog's content tells its dialog: read when the user confirms or closes, so
-// nothing renders again when it changes.
-type DialogFormBox = {
-  confirm: DialogFormConfirm | undefined;
-  dirty: (() => boolean) | undefined;
-  // A `DialogForm` is there: from now on the dialog asks it.
-  registered(): void;
-};
 
 // Around the content of a form dialog only.
 const DialogFormContext = createContext<DialogFormBox | null>(null);

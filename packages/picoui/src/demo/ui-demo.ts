@@ -16,7 +16,7 @@ import { ApiReference } from './api/api-reference.js';
 import { BoardManagerDemo } from './react/board-manager/app/board-manager-demo.js';
 import { FileCenterDemo } from './react/file-center/app/file-center-demo.js';
 import type { DemoStack } from './stack.js';
-import { chooseStack, currentStack, onStackChange } from './stack.js';
+import { chooseStack, currentStack, onStackChange, stackOf } from './stack.js';
 import './demo.css';
 
 import type { DemoPage } from './demo-page.js';
@@ -208,13 +208,6 @@ const COMPONENT_PAGES = constant([
 // examples).
 const GUIDE_PAGES = constant([
   {
-    id: 'vue',
-    title: 'Vue',
-    group: 'Guides',
-    description: 'The custom elements in a Vue app, without wrappers',
-    stack: 'vue',
-  },
-  {
     id: 'angular',
     title: 'Angular',
     group: 'Guides',
@@ -242,12 +235,14 @@ const APP_PAGES = constant([
   },
 ]);
 
-// The React side of a component without a React component yet.
-const NO_REACT = `
-  <ui-status-view kind="empty" heading="No React component yet"
-    message="This element has no React component of its own so far. Until then, React renders the custom element itself.">
-  </ui-status-view>
-`;
+// The side of a framework (`React`, `Vue`) for a component that has none there yet.
+function noComponentHtml(framework: string): string {
+  return `
+    <ui-status-view kind="empty" heading="No ${framework} component yet"
+      message="This element has no ${framework} component of its own so far. Until then, ${framework} renders the custom element itself.">
+    </ui-status-view>
+  `;
+}
 
 // The classes of the pages' elements by their tags; each is registered as a subclass.
 const demoClasses: Readonly<Record<string, CustomElementConstructor>> = {
@@ -258,7 +253,7 @@ const demoClasses: Readonly<Record<string, CustomElementConstructor>> = {
 };
 
 // A stack's side of a page written in Markdown.
-function examplesHtml(page: string, stack: DemoStack | 'vue' | 'angular'): string {
+function examplesHtml(page: string, stack: DemoStack | 'angular'): string {
   return `<ui-example-page page="${page}" stack="${stack}"></ui-example-page>`;
 }
 
@@ -551,7 +546,10 @@ class UiDemo extends HTMLElement {
       title: item.label,
       ...(item.icon === undefined ? {} : { icon: item.icon }),
       vanilla: examplesHtml(item.id, 'vanilla'),
-      react: hasExamples(item.id, 'react') ? examplesHtml(item.id, 'react') : NO_REACT,
+      components: {
+        react: hasExamples(item.id, 'react') ? examplesHtml(item.id, 'react') : noComponentHtml('React'),
+        vue: hasExamples(item.id, 'vue') ? examplesHtml(item.id, 'vue') : noComponentHtml('Vue'),
+      },
       api: `<ui-api-reference page="${item.id}"></ui-api-reference>`,
     });
 
@@ -628,9 +626,10 @@ function createStackSwitch(): RadioGroupElement {
   group.options = [
     { value: 'vanilla', label: 'Web Components' },
     { value: 'react', label: 'React' },
+    { value: 'vue', label: 'Vue' },
   ];
   group.value = currentStack();
-  group.addEventListener('change', () => chooseStack(group.value === 'react' ? 'react' : 'vanilla'));
+  group.addEventListener('change', () => chooseStack(stackOf(group.value)));
 
   return group;
 }

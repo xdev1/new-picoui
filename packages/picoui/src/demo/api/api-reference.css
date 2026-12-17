@@ -83,7 +83,8 @@
     mask: center / contain no-repeat;
   }
 
-  &[data-kind='properties']::before {
+  &[data-kind='properties']::before,
+  &[data-kind='props']::before {
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h10M4 12h16M4 18h7M18 4v4M15 6h6'/%3E%3C/svg%3E");
   }
 
@@ -93,10 +94,6 @@
 
   &[data-kind='slots']::before {
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Cpath d='M7 12h10' stroke-dasharray='2 2'/%3E%3C/svg%3E");
-  }
-
-  &[data-kind='props']::before {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='12' cy='12' rx='10' ry='4'/%3E%3Cellipse cx='12' cy='12' rx='10' ry='4' transform='rotate(60 12 12)'/%3E%3Cellipse cx='12' cy='12' rx='10' ry='4' transform='rotate(120 12 12)'/%3E%3C/svg%3E");
   }
 
   &[data-kind='parts']::before {
@@ -168,8 +165,9 @@
     background: color-mix(in srgb, var(--ui-color-accent) 6%, transparent);
   }
 
+  /* Not `anywhere`: it lets a column get so narrow that a short name breaks. */
   & code {
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 }
 
@@ -199,7 +197,7 @@
   background: color-mix(in srgb, var(--ui-color-accent) 6%, var(--ui-color-background));
 }
 
-/* A React prop that must be given: in the danger color. */
+/* A component's prop that must be given: in the danger color. */
 .api-reference__required {
   padding: 0.05rem 0.45rem;
   border-radius: 999px;
@@ -209,7 +207,7 @@
   font-weight: 600;
 }
 
-/* The props every React component has, in one line below its card's description. */
+/* The props every component has, in one line below its card's description. */
 .api-reference__also {
   margin: 0;
   color: var(--ui-color-muted);

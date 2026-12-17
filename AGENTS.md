@@ -1,6 +1,6 @@
 # picoui
 
-pico:ui (`picoui` in every technical name): UI elements for any stack, as custom elements with React wrappers. One
+pico:ui (`picoui` in every technical name): UI elements for any stack, as custom elements with React and Vue wrappers. One
 package, `@local/picoui` (`packages/picoui`); the elements' tags have the prefix `ui-`.
 
 ## Working rules
@@ -106,25 +106,20 @@ Important, decided:
 
 Open; nothing of it is decided.
 
-- The demo's two stacks: each example is written twice (markup and React); a change of one side must be made on
-  the other. A way to share more of them.
+- The demo's three stacks: each example is written three times (markup, React, Vue); a change of one must be made in
+  the others. A way to share more of them.
 - The pages without a reference: the data table, the upload manager, the file upload, `<ui-app-root>` (each not yet
   on the component library).
-- No React component for: the date picker, the upload manager, a menu button without its chevron, a menu's sheets, a
+- No React and no Vue component for: the date picker, the upload manager, a menu button without its chevron, a menu's sheets, a
   menu's own theme and own rendering.
-- The demo's stack (the top bar's switch, "Web Components" or "React", for the whole demo): details to discuss.
-  - Comparing the two stacks: no longer side by side in the sidebar, only by the switch.
+- The demo's stack (the top bar's switch, "Web Components", "React" or "Vue", for the whole demo): details to discuss.
+  - Comparing the stacks: no longer side by side in the sidebar, only by the switch.
   - The switch among the global settings, far from the content: a newcomer may not find it.
-  - Pages without React components with React chosen: a status view as now, or the switch hidden there.
+  - Pages without React and Vue components with one of these chosen: a status view as now, or the switch hidden there.
   - The hash links with `react` (`#inputs/react/textarea`) stop working.
   - A global state that the pages, the reference and the top bar follow.
-- Vue wrappers (`@local/picoui/vue`): whether Vue is an officially supported stack, or only
-  possible (the elements used directly, as the demo's Vue guide shows).
-  - For them: internal tags like the React wrappers' (no collision of two versions on one page), auto-import, each
-    component registers itself, typed props and events, `v-model` everywhere (also checkboxes and number fields), no
-    `isCustomElement`.
-  - Most by one shared factory, a line per component; the slots, the dialogs, the toasts and the data table need more.
-    A second public API to test and document.
+- The Vue wrappers (`@local/picoui/vue`): type checks of the demo's `.vue` files and their templates (`vue-tsc`), not
+  run here.
 - Angular wrappers (typed components and directives), a package of their own: they need Angular's compiler and package
   format, which the demo's Angular guide (the elements used directly) does not.
   - For them: completion and type checks in templates (`$event` too, no `CUSTOM_ELEMENTS_SCHEMA`), `[(value)]`, Angular's

@@ -1,7 +1,8 @@
 // The reference of the elements built on the component library (`src/main/components/shared/component.ts`), written
 // from what their classes declare (`declarationOf`): their Custom Elements Manifest and a Markdown page with a table
 // per element (`npm run elements`), into `.generated/elements/`; and the reference of the React components
-// (`react.json`), read from the entry `@local/picoui/react` (`reactComponents`).
+// (`react.json`) and of the Vue components (`vue.json`), read from the entries `@local/picoui/react` and `/vue`
+// (`reactComponents`, `vueComponents`).
 //
 // The classes are those the entry `@local/picoui/all` registers: it is loaded in a DOM of jsdom, and every tag it
 // defines is noted. A prop's and an event's type is its TypeScript type, read with the
@@ -9,10 +10,22 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
-import type { Checker, Type, Symbol as TypeSymbol } from 'typescript/sync';
-import { API, isIndexedAccessType, SignatureKind, SymbolFlags, TypeFormatFlags } from 'typescript/sync';
+import type { Checker, Project, Type, Symbol as TypeSymbol } from 'typescript/sync';
+import {
+  API,
+  isIndexedAccessType,
+  isIntersectionType,
+  isUnionType,
+  SignatureKind,
+  SymbolFlags,
+  TypeFlags,
+  TypeFormatFlags,
+} from 'typescript/sync';
 
 export type {
+  ComponentApi,
+  ComponentProp,
+  ComponentReference,
   ElementDeclaration,
   ElementEntry,
   ElementMembers,
@@ -22,16 +35,14 @@ export type {
   ManifestClass,
   ManifestPackage,
   NamedEntry,
-  ReactComponent,
-  ReactProp,
-  ReactReference,
 };
-export { elementsManifest, elementsMarkdown, elementTypes, reactComponents };
+export { elementsManifest, elementsMarkdown, elementTypes, reactComponents, vueComponents };
 
 const SCHEMA_VERSION = '2.1.0';
 const ENTRY = 'src/main/ui/index.ts';
 const LIBRARY = 'src/main/components/shared/component.ts';
 const REACT_ENTRY = 'src/main/react/index.ts';
+const VUE_ENTRY = 'src/main/vue/index.ts';
 const OUTPUT_FOLDER = '.generated/elements';
 // String literals as the project writes them.
 const TYPE_FORMAT = TypeFormatFlags.NoTruncation | TypeFormatFlags.UseSingleQuotesForStringLiteralType;
@@ -396,10 +407,10 @@ function elementTypes(
   );
 }
 
-// --- The React components ---
+// --- The React and the Vue components ---
 
-/** A prop of a React component. */
-type ReactProp = {
+/** A prop of a component. */
+type ComponentProp = {
   readonly name: string;
   /** Its type as declared (without the `undefined` of an optional prop). */
   readonly type: ElementType;
@@ -408,20 +419,23 @@ type ReactProp = {
   readonly description: string;
 };
 
-/** A React component of the package: a function of the entry whose parameter is its props (`ButtonProps`). */
-type ReactComponent = {
+/** A component of the package for a framework. */
+type ComponentApi = {
   readonly name: string;
-  /** The props' type as the code names it. */
+  /** The props' type as the code names it (`ButtonProps`). */
   readonly propsType: string;
   /** Its TSDoc; `''` without one. */
   readonly description: string;
-  readonly props: readonly ReactProp[];
+  /** Its props, with the listeners of its events (`onNavigate`). */
+  readonly props: readonly ComponentProp[];
+  /** The names of its slots, the default one as `default`; only of a Vue component that has some. */
+  readonly slots?: readonly string[];
 };
 
-/** The React components' reference (`react.json`). */
-type ReactReference = {
+/** The reference of a framework's components (`react.json`, `vue.json`). */
+type ComponentReference = {
   readonly module: string;
-  readonly components: readonly ReactComponent[];
+  readonly components: readonly ComponentApi[];
 };
 
 // A type as text, and what an alias stands for (`InTypeAlias`: the type as its alias's declaration writes it, not the
@@ -433,12 +447,91 @@ function elementType(checker: Checker, type: Type): ElementType {
   return resolved === text ? { text } : { text, resolved };
 }
 
+// A prop's type as declared: the type of the symbol has `| undefined` for an optional prop, and an alias in a union is
+// lost (`ReactNode | undefined` is written out).
+function declaredType(checker: Checker, prop: TypeSymbol, project: Project): ElementType {
+  const declaration = prop.valueDeclaration?.resolve(project) as
+    | { type?: Parameters<Checker['getTypeFromTypeNode']>[0] }
+    | undefined;
+
+  return elementType(
+    checker,
+    declaration?.type === undefined
+      ? checker.getTypeOfSymbol(prop)
+      : checker.getTypeFromTypeNode(declaration.type),
+  );
+}
+
+// The type of an optional prop without its `undefined`; the alias of what is left is kept (`ButtonVariant | undefined`).
+function givenType(checker: Checker, type: Type): ElementType {
+  const given = isUnionType(type) ? type.getTypes().filter((each) => (each.flags & TypeFlags.Undefined) === 0) : [];
+
+  if (given.length === 0 || !isUnionType(type) || given.length === type.getTypes().length) {
+    return elementType(checker, type);
+  }
+
+  if (given.length === 1) {
+    return elementType(checker, given[0]!);
+  }
+
+  const text = checker.typeToString(type, undefined, TYPE_FORMAT).replace(/ \| undefined\b/, '');
+
+  return /^[A-Z]\w*$/.test(text)
+    ? { text, resolved: given.map((each) => checker.typeToString(each, undefined, TYPE_FORMAT)).sort().join(' | ') }
+    : { text };
+}
+
 /**
  * The React components of the entry `rootFile` (in the program with the options of the tsconfig `configFile`): its
- * exported functions and constants with a capital name whose first parameter's type is named `…Props`; their props in the order of
- * that type.
+ * exported functions and constants with a capital name whose first parameter's type is named `…Props`; their props in
+ * the order of that type.
  */
-function reactComponents(configFile: string, rootFile: string): ReactComponent[] {
+function reactComponents(configFile: string, rootFile: string): ComponentApi[] {
+  return componentsOf(configFile, rootFile, (checker, type) => {
+    const [signature] = checker.getSignaturesOfType(type, SignatureKind.Call);
+
+    return signature === undefined || signature.parameters.length === 0
+      ? undefined
+      : { props: checker.getParameterType(signature, 0) };
+  }, declaredType);
+}
+
+/**
+ * The Vue components of the entry `rootFile`: its exported constants with a capital name that are constructed with props
+ * whose type is named `…Props` (Vue's own props beside them left out); their props in the order of that type, and the
+ * slots of their instances (`$slots`).
+ */
+function vueComponents(configFile: string, rootFile: string): ComponentApi[] {
+  return componentsOf(configFile, rootFile, (checker, type) => {
+    const [signature] = checker.getSignaturesOfType(type, SignatureKind.Construct);
+
+    if (signature === undefined || signature.parameters.length === 0) {
+      return undefined;
+    }
+
+    const given = checker.getParameterType(signature, 0);
+    const slots = checker.getPropertyOfType(checker.getReturnTypeOfSignature(signature), '$slots');
+
+    return {
+      // Without what Vue gives every component: `UiComponent<ButtonProps, 'default'>`, or a constructor with
+      // `DataTableProps<Row> & VNodeProps & …`.
+      props: type.getAliasTypeArguments()[0] ?? (isIntersectionType(given) ? given.getTypes()[0]! : given),
+      slots: slots === undefined
+        ? []
+        : checker.getPropertiesOfType(checker.getTypeOfSymbol(slots)).map(({ name }) => name),
+    };
+    // Not as declared: the props of a field are those of generic types (`FieldModel<V>`).
+  }, (checker, prop) => givenType(checker, checker.getTypeOfSymbol(prop)));
+}
+
+// The components among an entry's exports: those with a capital name whose props' type (`apiOf`: of an export's type) is
+// named `…Props`. `propTypeOf`: the type of a prop.
+function componentsOf(
+  configFile: string,
+  rootFile: string,
+  apiOf: (checker: Checker, type: Type) => { props: Type; slots?: readonly string[] } | undefined,
+  propTypeOf: (checker: Checker, prop: TypeSymbol, project: Project) => ElementType,
+): ComponentApi[] {
   using api = new API();
   using program = api.createProgram([rootFile], api.parseConfigFile(configFile).options);
 
@@ -450,19 +543,7 @@ function reactComponents(configFile: string, rootFile: string): ReactComponent[]
     throw new Error(`${rootFile} is not in the program.`);
   }
 
-  // A prop's type as declared: the type of the symbol has `| undefined` for an optional prop, and an alias in a
-  // union is lost (`ReactNode | undefined` is written out).
-  const declaredType = (prop: TypeSymbol): Type => {
-    const declaration = prop.valueDeclaration?.resolve(project) as
-      | { type?: Parameters<Checker['getTypeFromTypeNode']>[0] }
-      | undefined;
-
-    return declaration?.type === undefined
-      ? checker.getTypeOfSymbol(prop)
-      : checker.getTypeFromTypeNode(declaration.type);
-  };
-
-  return checker.getExportsOfModule(module).flatMap((exported): ReactComponent[] => {
+  return checker.getExportsOfModule(module).flatMap((exported): ComponentApi[] => {
     const symbol = (exported.flags & SymbolFlags.Alias) === 0 ? exported : checker.getAliasedSymbol(exported);
 
     // A function, or a constant made by a factory (`const TextField: (props: TextFieldProps) => ReactNode`).
@@ -470,15 +551,16 @@ function reactComponents(configFile: string, rootFile: string): ReactComponent[]
       return [];
     }
 
-    const [signature] = checker.getSignaturesOfType(checker.getTypeOfSymbol(symbol), SignatureKind.Call);
-    const props = signature === undefined || signature.parameters.length === 0
-      ? undefined
-      : checker.getParameterType(signature, 0);
-    const propsType = props === undefined ? '' : checker.typeToString(props, undefined, TYPE_FORMAT);
+    const componentType = apiOf(checker, checker.getTypeOfSymbol(symbol));
+    const propsType = componentType === undefined
+      ? ''
+      : checker.typeToString(componentType.props, undefined, TYPE_FORMAT);
 
-    if (props === undefined || !/Props(<.*>)?$/.test(propsType)) {
+    if (componentType === undefined || !/Props(<.*>)?$/.test(propsType)) {
       return [];
     }
+
+    const { props, slots = [] } = componentType;
 
     return [{
       name: exported.name,
@@ -486,10 +568,11 @@ function reactComponents(configFile: string, rootFile: string): ReactComponent[]
       description: symbol.getDocumentationComment(checker),
       props: checker.getPropertiesOfType(props).map((prop) => ({
         name: prop.name,
-        type: elementType(checker, declaredType(prop)),
+        type: propTypeOf(checker, prop, project),
         optional: (prop.flags & SymbolFlags.Optional) !== 0,
         description: prop.getDocumentationComment(checker),
       })),
+      ...(slots.length === 0 ? {} : { slots }),
     }];
   });
 }
@@ -591,16 +674,22 @@ async function main(): Promise<void> {
     );
     writeFileSync(join(folder, 'elements.md'), elementsMarkdown(elements));
 
-    const react: ReactReference = {
+    const react: ComponentReference = {
       module: REACT_ENTRY,
       components: reactComponents(join(root, 'tsconfig.json'), join(root, REACT_ENTRY)),
     };
 
+    const vue: ComponentReference = {
+      module: VUE_ENTRY,
+      components: vueComponents(join(root, 'tsconfig.json'), join(root, VUE_ENTRY)),
+    };
+
     writeFileSync(join(folder, 'react.json'), `${JSON.stringify(react, null, 2)}\n`);
+    writeFileSync(join(folder, 'vue.json'), `${JSON.stringify(vue, null, 2)}\n`);
 
     console.log(
       `${elements.length} of ${defined.length} registered elements declare themselves, `
-        + `${react.components.length} React components: ${OUTPUT_FOLDER}/`,
+        + `${react.components.length} React and ${vue.components.length} Vue components: ${OUTPUT_FOLDER}/`,
     );
   } finally {
     await server.close();

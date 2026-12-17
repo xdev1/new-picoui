@@ -73,6 +73,37 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { MenuEntry } from '@local/picoui/vue';
+import { MenuButton } from '@local/picoui/vue';
+
+import { icons } from '../icons.js';
+
+const chosen = ref('nothing yet');
+
+const items: MenuEntry[] = [
+  { label: 'Edit', icon: icons.edit, shortcut: 'E', onSelect: () => (chosen.value = 'Edit') },
+  { label: 'Duplicate', icon: icons.copy, shortcut: 'Ctrl D', onSelect: () => (chosen.value = 'Duplicate') },
+  {
+    label: 'Organize',
+    items: [
+      { label: 'Archive', disabled: true },
+      { label: 'Move to…', onSelect: () => (chosen.value = 'Move to…') },
+    ],
+  },
+  { items: [{ label: 'Delete', icon: icons.trash, danger: true, onSelect: () => (chosen.value = 'Delete') }] },
+];
+</script>
+
+<template>
+  <MenuButton :items="items">Actions</MenuButton>
+  <p>Chosen: <output>{{ chosen }}</output></p>
+</template>
+```
+
 ## The button
 
 `variant` and `size` are those of the plain button. The `placement` says where the menu opens; it flips where
@@ -109,6 +140,24 @@ function Example() {
     </>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import type { MenuEntry } from '@local/picoui/vue';
+import { MenuButton } from '@local/picoui/vue';
+
+const items: MenuEntry[] = [{ label: 'Settings' }, { label: 'Keyboard shortcuts' }, { label: 'About' }];
+</script>
+
+<template>
+  <div class="app-buttons">
+    <MenuButton :items="items" variant="primary">Primary</MenuButton>
+    <MenuButton :items="items" size="small">Small</MenuButton>
+    <MenuButton :items="items" variant="subtle" placement="bottom-end">At the end</MenuButton>
+    <MenuButton :items="items" disabled>Disabled</MenuButton>
+  </div>
+</template>
 ```
 
 ## Icon only
@@ -206,6 +255,43 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+
+import type { MenuEntry } from '@local/picoui/vue';
+import { MenuButton } from '@local/picoui/vue';
+
+const grid = ref(true);
+const sort = ref('Name');
+
+const items = computed<MenuEntry[]>(() => [
+  {
+    label: 'Show',
+    items: [{
+      label: 'Grid',
+      kind: 'checkbox',
+      checked: grid.value,
+      onSelect: () => (grid.value = !grid.value),
+    }],
+  },
+  {
+    label: 'Sort by',
+    items: ['Name', 'Date', 'Size'].map((label) => ({
+      label,
+      kind: 'radio',
+      checked: sort.value === label,
+      onSelect: () => (sort.value = label),
+    })),
+  },
+]);
+</script>
+
+<template>
+  <MenuButton :items="items">View</MenuButton>
+</template>
+```
+
 ## Submenus
 
 An item with a `submenu` opens it, by a click or with →. The `detail` is a muted text before the arrow, e.g. the current
@@ -282,6 +368,40 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { MenuEntry } from '@local/picoui/vue';
+import { MenuButton } from '@local/picoui/vue';
+
+const chosen = ref('nothing yet');
+
+const items: MenuEntry[] = [
+  { label: 'Copy link', onSelect: () => (chosen.value = 'Copy link') },
+  {
+    label: 'Export as',
+    detail: 'PDF',
+    submenu: [
+      { label: 'PDF', onSelect: () => (chosen.value = 'PDF') },
+      {
+        label: 'Spreadsheet',
+        submenu: [
+          { label: 'Excel', onSelect: () => (chosen.value = 'Excel') },
+          { label: 'CSV', onSelect: () => (chosen.value = 'CSV') },
+        ],
+      },
+    ],
+  },
+];
+</script>
+
+<template>
+  <MenuButton :items="items">Share</MenuButton>
+  <p>Chosen: <output>{{ chosen }}</output></p>
+</template>
+```
+
 ## Item menus
 
 An item can do something itself and also have a `menu` of its own: the ⋯ at its end, → or Shift+F10 opens it.
@@ -339,6 +459,31 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { MenuEntry } from '@local/picoui/vue';
+import { MenuButton } from '@local/picoui/vue';
+
+const chosen = ref('nothing yet');
+
+const items: MenuEntry[] = ['Human Resources', 'Time Tracker'].map((app) => ({
+  label: app,
+  onSelect: () => (chosen.value = `Open ${app}`),
+  menu: [
+    { label: 'Open in a new tab', onSelect: () => (chosen.value = `Open ${app} in a new tab`) },
+    { label: 'Pin', onSelect: () => (chosen.value = `Pin ${app}`) },
+  ],
+}));
+</script>
+
+<template>
+  <MenuButton :items="items">Apps</MenuButton>
+  <p>Chosen: <output>{{ chosen }}</output></p>
+</template>
+```
+
 ## Context menu
 
 The context menu wraps its area. A right click opens it at the pointer, the context menu key or Shift+F10 at the focused
@@ -393,6 +538,30 @@ function Example() {
     </>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { MenuEntry } from '@local/picoui/vue';
+import { ContextMenu } from '@local/picoui/vue';
+
+const chosen = ref('nothing yet');
+
+const items: MenuEntry[] = [
+  { label: 'Cut', shortcut: 'Ctrl X', onSelect: () => (chosen.value = 'Cut') },
+  { label: 'Copy', shortcut: 'Ctrl C', onSelect: () => (chosen.value = 'Copy') },
+  { label: 'Paste', shortcut: 'Ctrl V', disabled: true },
+];
+</script>
+
+<template>
+  <ContextMenu :items="items">
+    <div class="app-area" tabindex="0">Right click here</div>
+  </ContextMenu>
+  <p>Chosen: <output>{{ chosen }}</output></p>
+</template>
 ```
 
 ## Own rendering

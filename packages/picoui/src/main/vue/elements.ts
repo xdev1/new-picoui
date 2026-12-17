@@ -1,0 +1,191 @@
+import {
+  AppFrameElement,
+  BadgeElement,
+  ButtonElement,
+  CockpitElement,
+  ContextMenuElement,
+  FormLayoutElement,
+  FormSectionElement,
+  LoginElement,
+  MenuButtonElement,
+  NavTreeElement,
+  PageHeaderElement,
+  StatusViewElement,
+  TabElement,
+  TabPanelElement,
+  TabsElement,
+  TopBarElement,
+  TreeViewElement,
+} from '../index.js';
+import type {
+  AppFrameCrumb,
+  AppFrameProps,
+  BadgeProps,
+  ButtonProps,
+  CockpitProps,
+  ContextMenuProps,
+  FormLayoutProps,
+  FormSectionProps,
+  LoginProps,
+  MenuButtonProps,
+  NavTreeProps,
+  PageHeaderProps,
+  StatusViewProps,
+  TabPanelProps,
+  TabProps,
+  TabsProps,
+  TopBarProps,
+  TreeViewProps,
+  UiComponent,
+} from './api/index.js';
+import { createComponent } from './create-component.js';
+
+export {
+  AppFrame,
+  Badge,
+  Button,
+  Cockpit,
+  ContextMenu,
+  FormLayout,
+  FormSection,
+  Login,
+  MenuButton,
+  NavTree,
+  PageHeader,
+  StatusView,
+  Tab,
+  TabPanel,
+  Tabs,
+  TopBar,
+  TreeView,
+};
+
+// The app's router navigates in place of the browser.
+const navigateEvent = { values: (event: Event) => detailOf(event, 'id', 'href'), cancel: true };
+
+/** The Vue component of the badge (`BadgeElement`): a short text in a pill, e.g. a status. */
+const Badge: UiComponent<BadgeProps, 'default'> = createComponent('badge', BadgeElement);
+
+/** The Vue component of the button (`ButtonElement`). */
+const Button: UiComponent<ButtonProps, 'default'> = createComponent('button', ButtonElement);
+
+/** The Vue component of the menu button (`MenuButtonElement`). */
+const MenuButton: UiComponent<MenuButtonProps, 'default'> = createComponent('menu-button', MenuButtonElement);
+
+/** The Vue component of the context menu (`ContextMenuElement`) of its content. */
+const ContextMenu: UiComponent<ContextMenuProps, 'default'> = createComponent('context-menu', ContextMenuElement);
+
+/**
+ * The Vue component of the form layout (`FormLayoutElement`): its content one below the other, with `labels="aside"`
+ * the fields' labels beside them.
+ */
+const FormLayout: UiComponent<FormLayoutProps, 'default'> = createComponent('form-layout', FormLayoutElement);
+
+/** The Vue component of the form section (`FormSectionElement`): a heading with its actions, above its fields. */
+const FormSection: UiComponent<FormSectionProps, 'actions' | 'default'> = createComponent(
+  'form-section',
+  FormSectionElement,
+  { rowSlots: ['actions'] },
+);
+
+/** The Vue component of the tabs (`TabsElement`): `Tab`s and `TabPanel`s, paired by their `value`. */
+const Tabs: UiComponent<TabsProps, 'default'> = createComponent('tabs', TabsElement, {
+  models: { modelValue: { property: 'value', type: String, event: 'change' } },
+});
+
+/** A tab of `Tabs` (`TabElement`): its content is its label, its `value` names its `TabPanel`. */
+const Tab: UiComponent<TabProps, 'default'> = createComponent('tab', TabElement);
+
+/** The content of a tab of `Tabs` (`TabPanelElement`), paired with its `Tab` by `value`. */
+const TabPanel: UiComponent<TabPanelProps, 'default'> = createComponent('tab-panel', TabPanelElement);
+
+/** The Vue component of the status view (`StatusViewElement`): why there is nothing (else) to show. */
+const StatusView: UiComponent<StatusViewProps, 'icon' | 'logo' | 'footer' | 'hint' | 'default'> = createComponent(
+  'status-view',
+  StatusViewElement,
+  { slots: ['icon', 'logo', 'footer', 'hint'], events: { action: { values: () => [] } } },
+);
+
+/** The Vue component of the login (`LoginElement`): the login screen around the app's form. */
+const Login: UiComponent<LoginProps, 'logo' | 'footer' | 'hint' | 'default'> = createComponent('login', LoginElement, {
+  slots: ['logo', 'footer', 'hint'],
+});
+
+/** The Vue component of the nav tree (`NavTreeElement`): the navigation tree of a sidebar. */
+const NavTree: UiComponent<NavTreeProps, 'top' | 'bottom'> = createComponent('nav-tree', NavTreeElement, {
+  slots: ['top', 'bottom'],
+  events: { navigate: navigateEvent },
+});
+
+/** The Vue component of the top bar (`TopBarElement`): the brand, the navigation, the actions and the user. */
+const TopBar: UiComponent<TopBarProps, 'logo' | 'end'> = createComponent('top-bar', TopBarElement, {
+  slots: ['logo'],
+  rowSlots: ['end'],
+  events: { navigate: navigateEvent },
+});
+
+/**
+ * The Vue component of the cockpit (`CockpitElement`): the frame of an app, its navigation, a start page and a
+ * taskbar around its content.
+ */
+const Cockpit: UiComponent<CockpitProps, 'logo' | 'end' | 'default'> = createComponent('cockpit', CockpitElement, {
+  slots: ['logo'],
+  rowSlots: ['end'],
+  events: { navigate: navigateEvent, close: { values: (event) => detailOf(event, 'id') } },
+});
+
+/** The Vue component of the app frame (`AppFrameElement`): the app's header and its content. */
+const AppFrame: UiComponent<AppFrameProps, 'icon' | 'end' | 'default'> = createComponent(
+  'app-frame',
+  AppFrameElement,
+  {
+    slots: ['icon'],
+    rowSlots: ['end'],
+    events: {
+      navigate: { values: (event) => detailOf(event, 'href'), cancel: true },
+      back: { values: () => [], cancel: true },
+      forward: { values: () => [], cancel: true },
+    },
+    // A crumb's text is the element's own; anything else is in the crumb's slot.
+    toElement: {
+      crumbs: (crumbs) =>
+        (crumbs as readonly AppFrameCrumb[]).map((crumb) => ({ ...crumb, label: isText(crumb) ? crumb.label : '' })),
+    },
+    contents: ({ crumbs = [] }) =>
+      Object.fromEntries(
+        (crumbs as readonly AppFrameCrumb[]).flatMap((crumb, index) =>
+          isText(crumb) ? [] : [[`crumb-${index}`, crumb.label]]
+        ),
+      ),
+  },
+);
+
+/** The Vue component of the page header (`PageHeaderElement`): a page's title, its badges and its actions. */
+const PageHeader: UiComponent<PageHeaderProps, 'badges' | 'actions'> = createComponent(
+  'page-header',
+  PageHeaderElement,
+  { rowSlots: ['badges', 'actions'] },
+);
+
+/** The Vue component of the tree view (`TreeViewElement`): a tree of nodes of any depth, one of them selected. */
+const TreeView: UiComponent<TreeViewProps> = createComponent('tree-view', TreeViewElement, {
+  models: {
+    // The event comes before the element has the new one.
+    selected: { property: 'selected', type: String, event: 'select', read: (_, event) => detailOf(event, 'id')[0] },
+    // After the selected node, whose path is expanded with it: so they are exactly the given ones.
+    expanded: {
+      property: 'expanded',
+      type: Array,
+      event: 'toggle',
+      read: (element) => [...(element as TreeViewElement).expanded],
+    },
+  },
+});
+
+function detailOf(event: Event, ...keys: readonly string[]): readonly unknown[] {
+  const { detail } = event as CustomEvent<Readonly<Record<string, unknown>>>;
+
+  return keys.map((key) => detail[key]);
+}
+
+const isText = ({ label }: AppFrameCrumb) => typeof label === 'string';

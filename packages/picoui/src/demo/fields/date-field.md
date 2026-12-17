@@ -48,6 +48,21 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { DateField } from '@local/picoui/vue';
+
+const start = ref('');
+</script>
+
+<template>
+  <DateField v-model="start" label="Start" placeholder="Pick a day" style="max-width: 24rem" />
+  <p>Value: <output>{{ start || 'none' }}</output></p>
+</template>
+```
+
 ## Time
 
 With `selection-mode="dateTime"` the day has a time, with `time` there is only that.
@@ -75,6 +90,24 @@ function Example() {
     </form>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { DateField } from '@local/picoui/vue';
+
+const meeting = ref('2026-12-04T14:30');
+const alarm = ref('06:45');
+</script>
+
+<template>
+  <form class="app-form">
+    <DateField v-model="meeting" label="Meeting" selection-mode="dateTime" />
+    <DateField v-model="alarm" label="Alarm" selection-mode="time" />
+  </form>
+</template>
 ```
 
 ## Ranges and several dates
@@ -108,6 +141,24 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { DateField } from '@local/picoui/vue';
+
+const hours = ref('08:00,17:00');
+</script>
+
+<template>
+  <form class="app-form">
+    <DateField name="vacation" label="Vacation" selection-mode="dateRange" :max-sheet-count="2" />
+    <DateField v-model="hours" name="hours" label="Office hours" selection-mode="timeRange" />
+    <DateField name="days" label="Days off" selection-mode="dates" />
+  </form>
+</template>
+```
+
 ## Weeks, months, quarters, years
 
 Each of them is a selection mode too, also as a range (`monthRange`) or several (`months`).
@@ -130,6 +181,21 @@ import { DateField } from '@local/picoui/react';
   <DateField name="quarter" label="Quarter" selectionMode="quarter" />
   <DateField name="year" label="Year" selectionMode="year" />
 </form>;
+```
+
+```vue example
+<script setup lang="ts">
+import { DateField } from '@local/picoui/vue';
+</script>
+
+<template>
+  <form class="app-form">
+    <DateField name="week" label="Week" selection-mode="week" />
+    <DateField name="month" label="Month" selection-mode="month" />
+    <DateField name="quarter" label="Quarter" selection-mode="quarter" />
+    <DateField name="year" label="Year" selection-mode="year" />
+  </form>
+</template>
 ```
 
 ## Limits and validation
@@ -192,4 +258,28 @@ function Example() {
     </>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, DateField } from '@local/picoui/vue';
+
+const submitted = ref('nothing yet');
+
+function submit(event: Event) {
+  submitted.value = String(new FormData(event.target as HTMLFormElement).get('day'));
+}
+</script>
+
+<template>
+  <form class="app-form" @submit.prevent="submit">
+    <DateField name="day" label="A day in 2026" min-date="2026-01-01" max-date="2026-12-31" required />
+    <div class="app-buttons">
+      <Button variant="primary">Submit</Button>
+    </div>
+  </form>
+  <p>Submitted: <output>{{ submitted }}</output></p>
+</template>
 ```

@@ -70,6 +70,36 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { FieldOption } from '@local/picoui/vue';
+import { SelectField } from '@local/picoui/vue';
+
+const language = ref('en');
+
+const sizes: FieldOption[] = [
+  { value: 's', label: 'Small' },
+  { value: 'm', label: 'Medium' },
+  { value: 'l', label: 'Large' },
+];
+
+const languages: FieldOption[] = [
+  { value: 'en', label: 'English' },
+  { value: 'de', label: 'German', description: 'Also for Austria and Switzerland' },
+  { value: 'it', label: 'Italian', description: 'Not offered this year', disabled: true },
+];
+</script>
+
+<template>
+  <form class="app-form">
+    <SelectField name="size" label="Size" placeholder="Pick one" :options="sizes" />
+    <SelectField v-model="language" name="language" label="Language" :options="languages" />
+  </form>
+</template>
+```
+
 ## Several values
 
 With `multiple`, the values are chips and the list stays open. `max-chips` limits them, the rest is one chip "+N"; with
@@ -116,6 +146,33 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { SelectField } from '@local/picoui/vue';
+
+import { languages } from './data.js';
+
+const values = ref(['de', 'en', 'fr']);
+</script>
+
+<template>
+  <form class="app-form">
+    <SelectField v-model="values" name="all" label="Every value a chip" :options="languages" multiple />
+    <SelectField
+      v-model="values"
+      name="two"
+      label="At most two chips"
+      :options="languages"
+      multiple
+      :max-chips="2"
+    />
+    <SelectField v-model="values" name="text" label="As text" :options="languages" multiple :max-chips="0" />
+  </form>
+</template>
+```
+
 ## Subtle
 
 A `subtle` select is a quiet control outside a form, e.g. a page size: no frame, as wide as its value.
@@ -150,6 +207,21 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { SelectField } from '@local/picoui/vue';
+
+const pageSizes = ['10', '25', '100'].map((size) => ({ value: size, label: `${size} per page` }));
+const pageSize = ref('25');
+</script>
+
+<template>
+  <SelectField v-model="pageSize" variant="subtle" aria-label="Rows per page" :options="pageSizes" required />
+</template>
+```
+
 ## Combo
 
 The combo has an input, which narrows the list: for more options than fit a glance.
@@ -180,6 +252,21 @@ import { countries } from './data.js';
   <ComboField name="country" label="Country" placeholder="Type to search" options={countries} />
   <ComboField name="visited" label="Visited countries" options={countries} multiple />
 </form>;
+```
+
+```vue example
+<script setup lang="ts">
+import { ComboField } from '@local/picoui/vue';
+
+import { countries } from './data.js';
+</script>
+
+<template>
+  <form class="app-form">
+    <ComboField name="country" label="Country" placeholder="Type to search" :options="countries" />
+    <ComboField name="visited" label="Visited countries" :options="countries" multiple />
+  </form>
+</template>
 ```
 
 ## Autocomplete
@@ -224,6 +311,33 @@ function Example() {
     </form>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { AutocompleteField } from '@local/picoui/vue';
+
+import { loadPeople } from './data.js';
+
+const jane = [{ value: 'u10', label: 'Jane Doe' }];
+const team = ref(['u10']);
+</script>
+
+<template>
+  <form class="app-form">
+    <AutocompleteField name="mentor" label="Mentor" placeholder="Type a name" :load="loadPeople" />
+    <AutocompleteField
+      v-model="team"
+      name="team"
+      label="Team"
+      :load="loadPeople"
+      :selected-options="jane"
+      multiple
+    />
+  </form>
+</template>
 ```
 
 ## In a form
@@ -288,4 +402,31 @@ function Example() {
     </>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, ComboField } from '@local/picoui/vue';
+
+import { countries } from './data.js';
+
+const submitted = ref('nothing yet');
+
+function submit(event: Event) {
+  submitted.value = new FormData(event.target as HTMLFormElement).getAll('country').join(', ');
+}
+</script>
+
+<template>
+  <form class="app-form" @submit.prevent="submit">
+    <ComboField name="country" label="Countries" :options="countries" multiple required />
+    <div class="app-buttons">
+      <Button variant="primary">Submit</Button>
+      <Button type="reset">Reset</Button>
+    </div>
+  </form>
+  <p>Submitted: <output>{{ submitted }}</output></p>
+</template>
 ```

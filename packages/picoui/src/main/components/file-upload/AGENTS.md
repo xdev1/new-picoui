@@ -3,7 +3,9 @@
 A file upload custom element, without any framework, in its own folder of `@local/picoui` (`src/main/components/file-upload/`),
 with its own factory (`createFileUploadClass`), theme (`FileUploadTheme`), texts (namespace `fileUpload`) and entries
 (`@local/picoui/file-upload`, `/file-upload/react`, `/file-upload/themes`): it takes nothing of picoui's provider,
-theme or texts. The rules, the stack and the commands are picoui's (`AGENTS.md` of the package); this file adds the
+theme or texts. Except `file-upload-element.ts`: `FileUploadElement`, the base class with the provider's theme and texts
+(`<ui-file-upload>`; see "The file upload" in the package's `AGENTS.md`), by the internal `setElementStyles` and
+`setElementI18nAdapter`. The rules, the stack and the commands are picoui's (`AGENTS.md` of the package); this file adds the
 file upload's own.
 
 ## Working rules
@@ -90,8 +92,8 @@ file upload's own.
     (Node).
   - picoui's `src/test/setup.ts` has its polyfills too (popover, modal dialogs, `URL.createObjectURL`).
 - `src/demo/file-upload/`: the demo, the page "File upload" of picoui's demo: `file-upload.md` (see "Pages written in
-  Markdown" in the package's `AGENTS.md`), a view per topic, in both stacks. `app-file-upload.ts` registers the two
-  elements of its examples (`app-file-upload`, `app-invoice-upload`), `server.ts` is the made-up server.
+  Markdown" in the package's `AGENTS.md`), a view per topic, in every stack. The examples use `<ui-file-upload>`;
+  `app-file-upload.ts` registers the one with a theme of its own (`app-invoice-upload`), `server.ts` is the made-up server.
 
 ## Code rules
 

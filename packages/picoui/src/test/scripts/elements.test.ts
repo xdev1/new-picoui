@@ -2,7 +2,13 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import type { ElementEntry, ElementMembers, ElementTypes } from '../../../scripts/elements.js';
-import { elementsManifest, elementsMarkdown, elementTypes, reactComponents } from '../../../scripts/elements.js';
+import {
+  elementsManifest,
+  elementsMarkdown,
+  elementTypes,
+  reactComponents,
+  vueComponents,
+} from '../../../scripts/elements.js';
 import { component, declarationOf, faceComponent } from '../../main/components/shared/component.js';
 
 class PanelElement extends component({
@@ -290,5 +296,42 @@ describe('reactComponents', () => {
       type: { text: 'ReactNode' },
       description: 'The content: text, icons.',
     });
+  });
+});
+
+describe('vueComponents', () => {
+  const root = join(import.meta.dirname, '../../..');
+  const components = vueComponents(join(root, 'tsconfig.json'), join(root, 'src/main/vue/index.ts'));
+  const componentOf = (name: string) => components.find((component) => component.name === name);
+  const propNames = (name: string) => componentOf(name)?.props.map((prop) => prop.name);
+
+  it('reads every component of the Vue entry, the same as React\'s', () => {
+    const react = reactComponents(join(root, 'tsconfig.json'), join(root, 'src/main/react/index.ts'));
+
+    expect(components.map(({ name }) => name).sort()).toEqual(react.map(({ name }) => name).sort());
+  });
+
+  it('gives a component\'s props without Vue\'s own, its listeners and its slots', () => {
+    const button = componentOf('Button');
+
+    expect(button?.propsType).toBe('ButtonProps');
+    expect(button?.slots).toEqual(['default']);
+    expect(propNames('Button')).toEqual(['type', 'variant', 'size', 'disabled', 'id', 'lang', 'onClick']);
+    expect(button?.props.find(({ name }) => name === 'variant')).toEqual({
+      name: 'variant',
+      type: { text: 'ButtonVariant', resolved: '\'danger\' | \'link\' | \'primary\' | \'secondary\' | \'subtle\'' },
+      optional: true,
+      description: '',
+    });
+    expect(propNames('DataTable')?.at(-1)).toBe('savedFilters');
+    expect(componentOf('PageHeader')?.slots).toEqual(['actions', 'badges']);
+  });
+
+  it('gives the value of a generic type as the component has it', () => {
+    const model = (name: string) => componentOf(name)?.props.find((prop) => prop.name === 'modelValue')?.type.text;
+
+    expect(model('Checkbox')).toBe('boolean');
+    expect(model('NumberField')).toBe('number | null');
+    expect(model('SelectField')).toBe('string | readonly string[]');
   });
 });

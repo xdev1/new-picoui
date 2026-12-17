@@ -41,9 +41,26 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { DataTable, localSource, useDataTableController } from '@local/picoui/vue';
+
+import { employees } from './data.js';
+
+const controller = useDataTableController({
+  source: localSource(employees, { search: [] }),
+  columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
+});
+</script>
+
+<template>
+  <DataTable :controller="controller" :page-size="5" />
+</template>
+```
+
 ## Cells
 
-A column's `render` gives a cell its content: a text or a node. The `header`, the `width` (a share of the free room, or
+A column's `render` gives a cell its content: a text or a node (Vue: or the table's slot `cell-<key>`). The `header`, the `width` (a share of the free room, or
 a CSS length) and the `align` are its own too.
 
 ```html example
@@ -105,6 +122,31 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { Badge, DataTable, localSource, useDataTableController } from '@local/picoui/vue';
+
+import { employees } from './data.js';
+
+const controller = useDataTableController({
+  source: localSource(employees, { search: [] }),
+  columns: [
+    { key: 'name', width: 2 },
+    { key: 'salary', header: 'Salary (EUR)', align: 'end', render: ({ salary }) => salary.toLocaleString() },
+    { key: 'active', header: 'Status', width: '8rem' },
+  ],
+});
+</script>
+
+<template>
+  <DataTable :controller="controller" :page-size="5">
+    <template #cell-active="{ row }">
+      <Badge :tone="row.active ? 'success' : 'neutral'">{{ row.active ? 'Active' : 'Inactive' }}</Badge>
+    </template>
+  </DataTable>
+</template>
+```
+
 ## Search and sorting
 
 `searchable` shows the search field; the source says which fields it looks in. The header of a `sortable` column sorts.
@@ -155,6 +197,29 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { DataTable, localSource, useDataTableController } from '@local/picoui/vue';
+
+import { employees } from './data.js';
+
+const controller = useDataTableController({
+  title: 'Employees',
+  source: localSource(employees, { search: ['name', 'city'] }),
+  defaultSort: { key: 'name', direction: 'asc' },
+  columns: [
+    { key: 'name', sortable: true },
+    { key: 'department', sortable: true },
+    { key: 'city', sortable: true },
+  ],
+});
+</script>
+
+<template>
+  <DataTable :controller="controller" searchable reloadable show-total :page-size="5" />
+</template>
+```
+
 ## Server
 
 A `source` can be any function: it gets the page, the search, the sorting and the filters as a query, and returns the
@@ -197,6 +262,27 @@ function Example() {
 
   return <DataTable controller={controller} searchable pageSize={5} />;
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { DataTable, useDataTableController } from '@local/picoui/vue';
+
+import { loadEmployees } from './data.js';
+
+const controller = useDataTableController({
+  source: loadEmployees,
+  columns: [
+    { key: 'name', sortable: true },
+    { key: 'department', sortable: true },
+    { key: 'city', sortable: true },
+  ],
+});
+</script>
+
+<template>
+  <DataTable :controller="controller" searchable :page-size="5" />
+</template>
 ```
 
 ## Filters
@@ -267,6 +353,39 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import {
+  booleanFilter,
+  DataTable,
+  dateRangeFilter,
+  localSource,
+  numberRangeFilter,
+  selectFilter,
+  textFilter,
+  useDataTableController,
+} from '@local/picoui/vue';
+
+import { departments, employees } from './data.js';
+
+const controller = useDataTableController({
+  source: localSource(employees, { search: [] }),
+  columns: [{ key: 'name' }, { key: 'department' }, { key: 'started' }, { key: 'salary' }],
+  filters: {
+    name: textFilter({ matchModes: true }),
+    department: selectFilter({ options: departments, multiple: true }),
+    started: dateRangeFilter(),
+    salary: numberRangeFilter(),
+    active: { label: 'Active', filter: booleanFilter() },
+  },
+});
+</script>
+
+<template>
+  <DataTable :controller="controller" :page-size="5" />
+</template>
+```
+
 ## Saved filters
 
 With `savedFilters`, the user can save the filters under a name. Where they are stored is the app's: here only in memory.
@@ -333,6 +452,41 @@ function Example() {
 
   return <DataTable controller={controller} savedFilters={savedFilters} pageSize={5} />;
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+
+import type { SavedFilter, SavedFilters } from '@local/picoui/vue';
+import { DataTable, localSource, selectFilter, useDataTableController } from '@local/picoui/vue';
+
+import { departments, employees } from './data.js';
+
+const items = ref<SavedFilter[]>([
+  { id: 'builders', name: 'Who builds it', filters: { department: ['Engineering', 'Design'] } },
+]);
+
+const savedFilters = computed<SavedFilters>(() => ({
+  items: items.value,
+  save: async (name, filters) => {
+    items.value = [...items.value, { id: crypto.randomUUID(), name, filters }];
+  },
+  remove: (id) => {
+    items.value = items.value.filter((item) => item.id !== id);
+  },
+}));
+
+const controller = useDataTableController({
+  source: localSource(employees, { search: [] }),
+  columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
+  filters: { department: selectFilter({ options: departments, multiple: true }) },
+});
+</script>
+
+<template>
+  <DataTable :controller="controller" :saved-filters="savedFilters" :page-size="5" />
+</template>
 ```
 
 ## Actions
@@ -441,6 +595,57 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { DataTable, generalAction, localSource, singleRowAction, useDataTableController } from '@local/picoui/vue';
+
+import { icons } from '../icons.js';
+import type { Employee } from './data.js';
+import { employees } from './data.js';
+
+const chosen = ref('nothing yet');
+
+const choose = (what: string) => {
+  chosen.value = what;
+};
+
+const controller = useDataTableController({
+  source: localSource(employees, { search: [] }),
+  columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
+  actions: [
+    generalAction('export', () => choose('Export'), { label: 'Export' }),
+    singleRowAction('edit', (row: Employee) => choose(`Edit ${row.name}`), {
+      icon: icons.edit,
+      tip: 'Edit',
+      default: true,
+    }),
+    {
+      type: 'menu',
+      key: 'more',
+      icon: icons.dots,
+      tip: 'More',
+      chevron: false,
+      actions: [
+        singleRowAction('copy', (row: Employee) => choose(`Copy ${row.name}`), { label: 'Copy' }),
+        { type: 'separator' },
+        singleRowAction('delete', (row: Employee) => choose(`Delete ${row.name}`), {
+          label: 'Delete',
+          variant: 'danger',
+        }),
+      ],
+    },
+  ],
+});
+</script>
+
+<template>
+  <DataTable :controller="controller" :page-size="5" />
+  <p>Chosen: <output>{{ chosen }}</output></p>
+</template>
+```
+
 ## Selection
 
 A table with a `multiRowAction()` has a checkbox per row. The action is for the selected ones; afterwards the app loads
@@ -512,6 +717,37 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import type { RowQuery, TableController } from '@local/picoui/vue';
+import { DataTable, localPage, multiRowAction, useDataTableController } from '@local/picoui/vue';
+
+import type { Employee } from './data.js';
+import { employees } from './data.js';
+
+let rows = employees;
+
+const controller: TableController<Employee> = useDataTableController<Employee>({
+  source: async (query: RowQuery) => localPage(rows, query, { search: [] }),
+  columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
+  actions: [
+    multiRowAction(
+      'delete',
+      (selected: readonly Employee[]) => {
+        rows = rows.filter((row) => !selected.includes(row));
+        controller.reload();
+      },
+      { label: 'Delete', variant: 'danger' },
+    ),
+  ],
+});
+</script>
+
+<template>
+  <DataTable :controller="controller" :page-size="5" />
+</template>
+```
+
 ## Details
 
 `renderDetail` gives a row more to show, which the user unfolds below it. A row without details has no chevron.
@@ -549,6 +785,26 @@ function Example() {
 
   return <DataTable controller={controller} pageSize={5} />;
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { h } from 'vue';
+
+import { DataTable, localSource, useDataTableController } from '@local/picoui/vue';
+
+import { employees } from './data.js';
+
+const controller = useDataTableController({
+  source: localSource(employees, { search: [] }),
+  columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
+  renderDetail: ({ notes }) => notes && h('em', notes),
+});
+</script>
+
+<template>
+  <DataTable :controller="controller" :page-size="5" />
+</template>
 ```
 
 ## Editing
@@ -680,6 +936,68 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import type { RowQuery, TableController } from '@local/picoui/vue';
+import {
+  DataTable,
+  dateColumnEditor,
+  generalAction,
+  localPage,
+  selectColumnEditor,
+  singleRowAction,
+  textColumnEditor,
+  useDataTableController,
+} from '@local/picoui/vue';
+
+import { icons } from '../icons.js';
+import type { Employee } from './data.js';
+import { departments, employees, newEmployee } from './data.js';
+
+let rows = employees;
+
+function check({ name }: Employee) {
+  if (name.trim() === '') {
+    throw new Error('The name must not be empty.');
+  }
+}
+
+const controller: TableController<Employee> = useDataTableController<Employee>({
+  source: async (query: RowQuery) => localPage(rows, query, { search: [] }),
+  columns: [
+    { key: 'name', edit: textColumnEditor() },
+    { key: 'department', edit: selectColumnEditor({ options: departments }) },
+    { key: 'started', edit: dateColumnEditor() },
+  ],
+  editFields: [{ key: 'email', label: 'Email', edit: textColumnEditor() }],
+  saveRow: async (row, draft) => {
+    check(draft);
+    rows = rows.map((each) => (each.id === row.id ? draft : each));
+
+    return draft;
+  },
+  createRow: async (draft) => {
+    check(draft);
+    rows = [draft, ...rows];
+
+    return draft;
+  },
+  actions: [
+    generalAction('new', () => controller.addRow(newEmployee()), { label: 'New employee', variant: 'primary' }),
+    singleRowAction('edit', (row: Employee) => controller.editRow(row), {
+      icon: icons.edit,
+      tip: 'Edit',
+      default: true,
+    }),
+  ],
+});
+</script>
+
+<template>
+  <DataTable :controller="controller" :page-size="5" />
+</template>
+```
+
 ## Columns of the user
 
 A `hideable` column can be hidden in the column menu, a `hidden` one is at the start. A header over several columns is
@@ -726,6 +1044,28 @@ function Example() {
 
   return <DataTable controller={controller} pageSize={5} />;
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { DataTable, localSource, useDataTableController } from '@local/picoui/vue';
+
+import { employees } from './data.js';
+
+const controller = useDataTableController({
+  source: localSource(employees, { search: [] }),
+  columns: [
+    { key: 'name', width: 2 },
+    { key: 'city', hideable: true },
+    { header: 'Contract', columns: [{ key: 'started', hideable: true }, { key: 'salary', hideable: true }] },
+    { key: 'manager', hideable: true, hidden: true },
+  ],
+});
+</script>
+
+<template>
+  <DataTable :controller="controller" :page-size="5" />
+</template>
 ```
 
 ## Groups
@@ -811,6 +1151,40 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { DataTable, groupAction, localSource, multiRowAction, useDataTableController } from '@local/picoui/vue';
+
+import { icons } from '../icons.js';
+import type { Task } from './data.js';
+import { statuses, tasks } from './data.js';
+
+const chosen = ref('nothing yet');
+
+const controller = useDataTableController({
+  source: localSource(tasks, { search: [], groupBy: 'status', groupOrder: statuses }),
+  columns: [{ key: 'title', width: 2 }, { key: 'owner' }],
+  groupBy: 'status',
+  actions: [
+    groupAction('add', (group) => void (chosen.value = `A new task in ${group.key}`), {
+      icon: icons.plus,
+      tip: 'New task',
+    }),
+    multiRowAction('done', (rows: readonly Task[]) => void (chosen.value = `${rows.length} done`), {
+      label: 'Mark as done',
+    }),
+  ],
+});
+</script>
+
+<template>
+  <DataTable :controller="controller" selectable-groups footer="never" :page-size="100" />
+  <p>Chosen: <output>{{ chosen }}</output></p>
+</template>
+```
+
 ## Moving rows
 
 With `reorder`, the user moves a row by its handle, or with Alt and the arrow keys. The app gets the row and its new
@@ -869,6 +1243,32 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { DataTable, localSource, useDataTableController } from '@local/picoui/vue';
+
+import type { Task } from './data.js';
+import { tasks } from './data.js';
+
+const moved = ref('nothing yet');
+
+const controller = useDataTableController<Task>({
+  source: localSource(tasks, { search: [] }),
+  columns: [{ key: 'title', width: 2 }, { key: 'owner' }],
+  reorder: ({ row, after }) => {
+    moved.value = after ? `${row.title}, after: ${after.title}` : `${row.title}, to the start`;
+  },
+});
+</script>
+
+<template>
+  <DataTable :controller="controller" footer="never" :page-size="100" />
+  <p>Moved: <output>{{ moved }}</output></p>
+</template>
+```
+
 ## Look
 
 The `density` is the height of the rows, `striped` tints every other one. The pager can be in the toolbar. A table with a
@@ -924,6 +1324,31 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { DataTable, localSource, useDataTableController } from '@local/picoui/vue';
+
+import { employees } from './data.js';
+
+const controller = useDataTableController({
+  source: localSource(employees, { search: [] }),
+  columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
+});
+</script>
+
+<template>
+  <DataTable
+    :controller="controller"
+    density="compact"
+    striped
+    show-total
+    pager-position="toolbar"
+    :page-size="25"
+    style="height: 20rem"
+  />
+</template>
+```
+
 ## Cards
 
 In a narrow place, the rows are cards. The `layout` decides it: by the width (`auto`), always a table, or always cards.
@@ -959,4 +1384,21 @@ function Example() {
 
   return <DataTable controller={controller} layout="cards" pageSize={3} />;
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { DataTable, localSource, useDataTableController } from '@local/picoui/vue';
+
+import { employees } from './data.js';
+
+const controller = useDataTableController({
+  source: localSource(employees, { search: [] }),
+  columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
+});
+</script>
+
+<template>
+  <DataTable :controller="controller" layout="cards" :page-size="3" />
+</template>
 ```

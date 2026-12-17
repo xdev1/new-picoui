@@ -57,6 +57,28 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { FieldOption } from '@local/picoui/vue';
+import { RadioGroup } from '@local/picoui/vue';
+
+const delivery = ref('standard');
+
+const deliveries: FieldOption[] = [
+  { value: 'standard', label: 'Standard', description: '3 to 5 days, free' },
+  { value: 'express', label: 'Express', description: 'Next day, 9.90' },
+  { value: 'drone', label: 'Drone', description: 'Not in your region', disabled: true },
+];
+</script>
+
+<template>
+  <RadioGroup v-model="delivery" label="Delivery" :options="deliveries" />
+  <p>Chosen: <output>{{ delivery }}</output></p>
+</template>
+```
+
 ## In a row
 
 With `orientation="horizontal"` the options are in a row, which wraps.
@@ -80,6 +102,18 @@ const sizes = ['Small', 'Medium', 'Large'].map((size) => ({ value: size.toLowerC
 function Example() {
   return <RadioGroup label="Size" orientation="horizontal" options={sizes} />;
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { RadioGroup } from '@local/picoui/vue';
+
+const sizes = ['Small', 'Medium', 'Large'].map((size) => ({ value: size.toLowerCase(), label: size }));
+</script>
+
+<template>
+  <RadioGroup label="Size" orientation="horizontal" :options="sizes" />
+</template>
 ```
 
 ## Segmented
@@ -117,6 +151,21 @@ function Example() {
 
   return <RadioGroup label="Paid" appearance="segmented" options={answers} value={paid} onChange={setPaid} />;
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { RadioGroup } from '@local/picoui/vue';
+
+const answers = [{ value: 'all', label: 'All' }, { value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }];
+const paid = ref('all');
+</script>
+
+<template>
+  <RadioGroup v-model="paid" label="Paid" appearance="segmented" :options="answers" />
+</template>
 ```
 
 ## In a form
@@ -180,4 +229,30 @@ function Example() {
     </>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, RadioGroup } from '@local/picoui/vue';
+
+const sizes = ['Small', 'Medium', 'Large'].map((size) => ({ value: size.toLowerCase(), label: size }));
+const submitted = ref('nothing yet');
+
+function submit(event: Event) {
+  submitted.value = String(new FormData(event.target as HTMLFormElement).get('size'));
+}
+</script>
+
+<template>
+  <form class="app-form" @submit.prevent="submit">
+    <RadioGroup name="size" label="Size" :options="sizes" required />
+    <div class="app-buttons">
+      <Button variant="primary">Submit</Button>
+      <Button type="reset">Reset</Button>
+    </div>
+  </form>
+  <p>Submitted: <output>{{ submitted }}</output></p>
+</template>
 ```

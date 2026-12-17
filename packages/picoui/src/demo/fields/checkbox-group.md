@@ -63,6 +63,28 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { FieldOption } from '@local/picoui/vue';
+import { CheckboxGroup } from '@local/picoui/vue';
+
+const values = ref(['cheese']);
+
+const toppings: FieldOption[] = [
+  { value: 'cheese', label: 'Cheese' },
+  { value: 'olives', label: 'Olives' },
+  { value: 'truffle', label: 'Truffle', description: 'Sold out', disabled: true },
+];
+</script>
+
+<template>
+  <CheckboxGroup v-model="values" label="Toppings" description="As many as you like" :options="toppings" />
+  <p>Chosen: <output>{{ values.join(', ') || 'nothing' }}</output></p>
+</template>
+```
+
 ## In a row
 
 With `orientation="horizontal"` the options are in a row, which wraps.
@@ -86,6 +108,18 @@ const days = ['Monday', 'Wednesday', 'Friday'].map((day) => ({ value: day.toLowe
 function Example() {
   return <CheckboxGroup label="Days" orientation="horizontal" options={days} />;
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { CheckboxGroup } from '@local/picoui/vue';
+
+const days = ['Monday', 'Wednesday', 'Friday'].map((day) => ({ value: day.toLowerCase(), label: day }));
+</script>
+
+<template>
+  <CheckboxGroup label="Days" orientation="horizontal" :options="days" />
+</template>
 ```
 
 ## In a form
@@ -149,4 +183,30 @@ function Example() {
     </>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, CheckboxGroup } from '@local/picoui/vue';
+
+const days = ['Monday', 'Wednesday', 'Friday'].map((day) => ({ value: day.toLowerCase(), label: day }));
+const submitted = ref('nothing yet');
+
+function submit(event: Event) {
+  submitted.value = new FormData(event.target as HTMLFormElement).getAll('days').join(', ');
+}
+</script>
+
+<template>
+  <form class="app-form" @submit.prevent="submit">
+    <CheckboxGroup name="days" label="Days" :options="days" required />
+    <div class="app-buttons">
+      <Button variant="primary">Submit</Button>
+      <Button type="reset">Reset</Button>
+    </div>
+  </form>
+  <p>Submitted: <output>{{ submitted }}</output></p>
+</template>
 ```

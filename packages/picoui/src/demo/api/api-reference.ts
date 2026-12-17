@@ -1,9 +1,10 @@
-import type { ElementType, ManifestClass, ReactComponent } from '../../../scripts/elements.js';
+import type { ComponentApi, ElementType, ManifestClass } from '../../../scripts/elements.js';
 import type { DemoStack } from '../stack.js';
 import { currentStack, onStackChange } from '../stack.js';
 import './api-reference.css';
 
-import { elementApi, pageElements, pageReactComponents, reactApi } from './elements.js';
+import type { ComponentStack } from './elements.js';
+import { componentApi, elementApi, pageComponents, pageElements } from './elements.js';
 
 export { ApiReference };
 
@@ -25,9 +26,9 @@ type ApiColumn = {
 };
 
 // The API side of a page of the demo (its attribute `page`: the page's id): by the demo's stack (`stack.ts`), the
-// reference of the page's elements, from what they declare (the elements' manifest), or of its React components. Per
-// element its tag and description, then a table each of its properties, events, slots and parts (plain tables); per
-// React component its props; an element that does not declare itself is only named. Only the stack's reference is in
+// reference of the page's elements, from what they declare (the elements' manifest), or of its React or Vue components.
+// Per element its tag and description, then a table each of its properties, events, slots and parts (plain tables); per
+// React component its props, per Vue component its props, events and slots; an element that does not declare itself is only named. Only the stack's reference is in
 // the DOM: the page's navigation lists its headings. A light DOM custom element; exported and not registered: the
 // page registers it under a tag of its choice.
 class ApiReference extends HTMLElement {
@@ -64,11 +65,17 @@ function referencesOf(page: string): Record<DemoStack, readonly HTMLElement[]> {
   const declared = tags.flatMap((tag) => elementApi(tag) ?? []);
   const others = tags.filter((tag) => elementApi(tag) === undefined);
 
-  const components = pageReactComponents(page).flatMap(([name, tag]) => {
-    const api = reactApi(name);
+  const componentsOf = (stack: ComponentStack, label: string, referenceOf: typeof reactReferenceOf): HTMLElement[] => {
+    const components = pageComponents(page).flatMap(([name, tag]) => {
+      const api = componentApi(stack, name);
 
-    return api === undefined ? [] : [{ api, element: elementApi(tag) }];
-  });
+      return api === undefined ? [] : [{ api, element: elementApi(tag) }];
+    });
+
+    return components.length === 0
+      ? [emptyView(`No ${label} reference`, `This page has no ${label} component with a reference.`)]
+      : components.flatMap(({ api, element }) => referenceOf(api, element, components.length > 1));
+  };
 
   // Several references of a stack: each under its name as a heading, which the page's navigation lists.
   return {
@@ -80,9 +87,8 @@ function referencesOf(page: string): Record<DemoStack, readonly HTMLElement[]> {
         ...declared.flatMap((api) => referenceOf(api, declared.length > 1)),
         ...(others.length > 0 ? [missingOf(others)] : []),
       ],
-    react: components.length === 0
-      ? [emptyView('No React reference', 'This page has no React component with a reference.')]
-      : components.flatMap(({ api, element }) => reactReferenceOf(api, element, components.length > 1)),
+    react: componentsOf('react', 'React', reactReferenceOf),
+    vue: componentsOf('vue', 'Vue', vueReferenceOf),
   };
 }
 
@@ -173,49 +179,107 @@ function referenceOf(api: ManifestClass, heading: boolean): HTMLElement[] {
   ];
 }
 
-// The props React's own handling covers, the same in every component: named in one line, not in the table.
-const commonProps: ReadonlySet<string> = new Set(['ref', 'id', 'className', 'style', 'lang']);
+// The props the framework's own handling covers, the same in every component: named in one line, not in the table.
+const commonReactProps: ReadonlySet<string> = new Set(['ref', 'id', 'className', 'style', 'lang']);
+const commonVueProps: ReadonlySet<string> = new Set(['id', 'lang']);
 
-// A React component's reference: a card with its name, then its props. A prop without TSDoc takes the description of
-// its element's property of the same name (`elementApi`: what the element declares, where it does).
-function reactReferenceOf(
-  api: ReactComponent,
-  elementApi: ManifestClass | undefined,
-  heading: boolean,
-): HTMLElement[] {
-  const elementDescription = (name: string): string =>
-    elementApi?.members.find((member) => member.name === name)?.description ?? '';
-
-  const rows: ApiRow[] = api.props
-    .filter((prop) => !commonProps.has(prop.name))
-    .map((prop) => ({
-      name: prop.name,
-      attribute: '',
-      reflected: false,
-      type: prop.type,
-      optional: prop.optional,
-      default: '',
-      description: prop.description === '' ? elementDescription(prop.name) : prop.description,
-    }));
-
-  const common = api.props.filter((prop) => commonProps.has(prop.name)).map((prop) => prop.name);
+// A React component's reference: a card with its name, then its props.
+function reactReferenceOf(api: ComponentApi, element: ManifestClass | undefined, heading: boolean): HTMLElement[] {
+  const rows = api.props.filter((prop) => !commonReactProps.has(prop.name)).map((prop) => propRow(prop, element));
+  const common = api.props.filter((prop) => commonReactProps.has(prop.name)).map((prop) => prop.name);
   const hero = heroOf(`<${api.name}>`, api.description, heading, ['React'], [[rows.length, 'prop', 'props']]);
 
-  if (common.length > 0) {
-    const line = element('p', 'api-reference__also', 'Also: ');
+  addCommonProps(hero, common);
 
-    common.forEach((name, index) => line.append(index === 0 ? '' : ', ', element('code', '', name)));
-    hero.append(line);
-  }
+  return [hero, ...propsSection(api.propsType, rows)];
+}
+
+// The prefix of the listener that makes a prop a `v-model`.
+const UPDATE_PREFIX = 'onUpdate:';
+
+// A Vue component's reference: a card with its name, then its props (one with `v-model` under that name), its events
+// (the listeners among the props, under the names they have in a template) and its slots.
+function vueReferenceOf(api: ComponentApi, element: ManifestClass | undefined, heading: boolean): HTMLElement[] {
+  const models = new Set(
+    api.props.filter(({ name }) => name.startsWith(UPDATE_PREFIX)).map(({ name }) => name.slice(UPDATE_PREFIX.length)),
+  );
+
+  const modelName = (name: string): string =>
+    !models.has(name) ? name : name === 'modelValue' ? 'v-model' : `v-model:${name}`;
+
+  const isListener = (name: string): boolean => /^on[A-Z]/.test(name);
+
+  const props = api.props
+    .filter(({ name }) => !isListener(name) && !commonVueProps.has(name))
+    .map((prop) => ({ ...propRow(prop, element), name: modelName(prop.name) }));
+
+  const events = api.props
+    .filter(({ name }) => isListener(name) && !name.startsWith(UPDATE_PREFIX))
+    .map((prop) => ({ ...propRow(prop, element), name: prop.name.charAt(2).toLowerCase() + prop.name.slice(3) }));
+
+  const slots = (api.slots ?? []).map((name): ApiRow => ({
+    name,
+    attribute: '',
+    reflected: false,
+    type: undefined,
+    optional: true,
+    default: '',
+    description: element?.slots.find((slot) => slot.name === (name === 'default' ? '' : name))?.description ?? '',
+  }));
+
+  const hero = heroOf(`<${api.name}>`, api.description, heading, ['Vue'], [
+    [props.length, 'prop', 'props'],
+    [events.length, 'event', 'events'],
+    [slots.length, 'slot', 'slots'],
+  ]);
+
+  addCommonProps(hero, api.props.filter(({ name }) => commonVueProps.has(name)).map(({ name }) => name));
+
+  const name: ApiColumn = { header: 'Name', cell: propCell };
+  const description: ApiColumn = { header: 'Description', cell: (row) => row.description };
 
   return [
     hero,
-    ...section('props', api.propsType, rows, [
-      { header: 'Prop', cell: propCell },
-      { header: 'Type', cell: typeCell },
-      { header: 'Description', cell: (row) => row.description },
-    ]),
+    ...propsSection('Props', props),
+    ...section('events', 'Events', events, [name, { header: 'Type', cell: typeCell }, description]),
+    ...section('slots', 'Slots', slots, [name, description]),
   ];
+}
+
+// A component's prop as a row. One without TSDoc takes the description of its element's property: of the same name, or,
+// since Vue's props have the names of the markup, of the same name in lower case (`readonly`: `readOnly`).
+function propRow(prop: ComponentApi['props'][number], element: ManifestClass | undefined): ApiRow {
+  const member = element?.members.find((each) =>
+    each.name === prop.name || each.name.toLowerCase() === prop.name.toLowerCase()
+  );
+
+  return {
+    name: prop.name,
+    attribute: '',
+    reflected: false,
+    type: prop.type,
+    optional: prop.optional,
+    default: '',
+    description: prop.description === '' ? member?.description ?? '' : prop.description,
+  };
+}
+
+function propsSection(title: string, rows: readonly ApiRow[]): HTMLElement[] {
+  return section('props', title, rows, [
+    { header: 'Prop', cell: propCell },
+    { header: 'Type', cell: typeCell },
+    { header: 'Description', cell: (row) => row.description },
+  ]);
+}
+
+// The line with the props every component has.
+function addCommonProps(hero: HTMLElement, names: readonly string[]): void {
+  if (names.length > 0) {
+    const line = element('p', 'api-reference__also', 'Also: ');
+
+    names.forEach((name, index) => line.append(index === 0 ? '' : ', ', element('code', '', name)));
+    hero.append(line);
+  }
 }
 
 // The card on top of a reference: its name, its badges (the given marks, then what it has), its description.
@@ -282,7 +346,7 @@ function section(kind: string, title: string, rows: readonly ApiRow[], columns: 
   return [heading, frame];
 }
 
-// A React prop: its name, and "required" for one that is not optional.
+// A component's prop, event or slot: its name, and "required" for one that is not optional.
 function propCell(row: ApiRow): Node | string {
   const cell = element('span', 'api-reference__chips');
 

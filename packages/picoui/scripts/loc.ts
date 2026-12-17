@@ -33,6 +33,8 @@ const PARTS = [
   },
   { name: 'registered (ui-*)', matches: (path: string) => path.startsWith('src/main/ui/') },
   { name: 'react', matches: (path: string) => path.startsWith('src/main/react/') },
+  { name: 'vue', matches: (path: string) => path.startsWith('src/main/vue/') },
+  { name: 'react, vue (shared)', matches: (path: string) => path.startsWith('src/main/wrappers/') },
 ];
 
 const NOT_LIBRARY: readonly string[] = ['tests', ...APPS.map((app) => app.name), 'app kit', 'demo', 'other'];
@@ -87,7 +89,10 @@ if (!process.argv.includes('--files')) {
   // The library by its parts.
   table([
     ...PARTS.filter((part) => !NOT_LIBRARY.includes(part.name)).map((part) => partRow(part.name)),
-    sum('library without react', library.filter((item) => partOf(item.path) !== 'react')),
+    sum(
+      'library without react and vue',
+      library.filter((item) => !['react', 'vue', 'react, vue (shared)'].includes(partOf(item.path))),
+    ),
     sum('library', library),
   ].filter((row) => row.files > 0));
 

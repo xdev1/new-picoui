@@ -23,6 +23,22 @@ import { Badge } from '@local/picoui/react';
 </>;
 ```
 
+```vue example
+<script setup lang="ts">
+import { Badge } from '@local/picoui/vue';
+</script>
+
+<template>
+  <div class="app-buttons">
+    <Badge>Draft</Badge>
+    <Badge tone="info">New</Badge>
+    <Badge tone="success">Active</Badge>
+    <Badge tone="warning">Expiring</Badge>
+    <Badge tone="danger">Overdue</Badge>
+  </div>
+</template>
+```
+
 ## Icon
 
 The content may have an icon beside the text, drawn in the text's color.
@@ -45,6 +61,21 @@ import { Badge } from '@local/picoui/react';
   </svg>
   Approved
 </Badge>;
+```
+
+```vue example
+<script setup lang="ts">
+import { Badge } from '@local/picoui/vue';
+</script>
+
+<template>
+  <Badge tone="success">
+    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+      <path d="m5 12 5 5L20 7" />
+    </svg>
+    Approved
+  </Badge>
+</template>
 ```
 
 ## In a page header
@@ -70,4 +101,19 @@ import { Badge, PageHeader } from '@local/picoui/react';
     </>
   }
 />;
+```
+
+```vue example
+<script setup lang="ts">
+import { Badge, PageHeader } from '@local/picoui/vue';
+</script>
+
+<template>
+  <PageHeader heading="Supervisory Board">
+    <template #badges>
+      <Badge tone="success">Active</Badge>
+      <Badge>Internal</Badge>
+    </template>
+  </PageHeader>
+</template>
 ```

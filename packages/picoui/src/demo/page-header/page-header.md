@@ -17,6 +17,16 @@ import { PageHeader } from '@local/picoui/react';
 <PageHeader heading="Supervisory Board" />;
 ```
 
+```vue example
+<script setup lang="ts">
+import { PageHeader } from '@local/picoui/vue';
+</script>
+
+<template>
+  <PageHeader heading="Supervisory Board" />
+</template>
+```
+
 ## Subtitle
 
 A `subheading` shows below the title, muted.
@@ -29,6 +39,16 @@ A `subheading` shows below the title, muted.
 import { PageHeader } from '@local/picoui/react';
 
 <PageHeader heading="Supervisory Board" subheading="Acme AG · 9 members" />;
+```
+
+```vue example
+<script setup lang="ts">
+import { PageHeader } from '@local/picoui/vue';
+</script>
+
+<template>
+  <PageHeader heading="Supervisory Board" subheading="Acme AG · 9 members" />
+</template>
 ```
 
 ## Badges
@@ -48,6 +68,18 @@ import { Badge, PageHeader } from '@local/picoui/react';
   heading="Supervisory Board"
   badges={<Badge tone="success">Active</Badge>}
 />;
+```
+
+```vue example
+<script setup lang="ts">
+import { Badge, PageHeader } from '@local/picoui/vue';
+</script>
+
+<template>
+  <PageHeader heading="Supervisory Board">
+    <template #badges><Badge tone="success">Active</Badge></template>
+  </PageHeader>
+</template>
 ```
 
 ## Actions
@@ -74,6 +106,21 @@ import { Button, PageHeader } from '@local/picoui/react';
     </>
   }
 />;
+```
+
+```vue example
+<script setup lang="ts">
+import { Button, PageHeader } from '@local/picoui/vue';
+</script>
+
+<template>
+  <PageHeader heading="Supervisory Board" subheading="Acme AG · 9 members">
+    <template #actions>
+      <Button size="small">Edit</Button>
+      <Button size="small" variant="danger">Delete</Button>
+    </template>
+  </PageHeader>
+</template>
 ```
 
 ## Narrow
@@ -104,4 +151,21 @@ import { Button, PageHeader } from '@local/picoui/react';
     }
   />
 </div>;
+```
+
+```vue example
+<script setup lang="ts">
+import { Button, PageHeader } from '@local/picoui/vue';
+</script>
+
+<template>
+  <div style="width: 16rem">
+    <PageHeader heading="Supervisory Board" subheading="Acme AG · 9 members">
+      <template #actions>
+        <Button size="small">Edit</Button>
+        <Button size="small" variant="danger">Delete</Button>
+      </template>
+    </PageHeader>
+  </div>
+</template>
 ```

@@ -6,7 +6,7 @@ and only the content scrolls. The frame around this demo is a cockpit too.
 ## Top navigation
 
 The navigation is a top bar over the content, from the items of the nav tree. A click fires `navigate` (React:
-`onNavigate`); the app's router takes it, sets the `active` item and shows its page.
+`onNavigate`, Vue: `@navigate`); the app's router takes it, sets the `active` item and shows its page.
 
 ```html example
 <div class="app-window">
@@ -61,6 +61,34 @@ function Example() {
     </div>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Cockpit } from '@local/picoui/vue';
+
+import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
+
+const active = ref('home');
+</script>
+
+<template>
+  <div class="app-window">
+    <Cockpit
+      headline="Back Office"
+      subheadline="Acme Corporate"
+      :items="navItems"
+      :folders="navFolders"
+      :groups="navGroups"
+      :active="active"
+      @navigate="(id) => (active = id)"
+    >
+      <main class="app-page">{{ navItems.find((item) => item.id === active)?.label }}</main>
+    </Cockpit>
+  </div>
+</template>
 ```
 
 ## Sidebar
@@ -121,6 +149,35 @@ function Example() {
     </div>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Cockpit } from '@local/picoui/vue';
+
+import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
+
+const active = ref('home');
+</script>
+
+<template>
+  <div class="app-window">
+    <Cockpit
+      nav="side"
+      headline="Back Office"
+      subheadline="Acme Corporate"
+      :items="navItems"
+      :folders="navFolders"
+      :groups="navGroups"
+      :active="active"
+      @navigate="(id) => (active = id)"
+    >
+      <main class="app-page">{{ navItems.find((item) => item.id === active)?.label }}</main>
+    </Cockpit>
+  </div>
+</template>
 ```
 
 ## Narrow
@@ -190,6 +247,38 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { NavTreeGroup } from '@local/picoui/vue';
+import { Cockpit } from '@local/picoui/vue';
+
+import { icons } from '../icons.js';
+import { navFolders, navItems } from '../nav-tree/data.js';
+
+const active = ref('home');
+const groups: NavTreeGroup[] = [{ name: 'Administration', icon: icons.settings, pinned: true }];
+</script>
+
+<template>
+  <div class="app-window" style="width: 24rem">
+    <Cockpit
+      headline="Back Office"
+      subheadline="Acme Corporate"
+      :items="navItems"
+      :folders="navFolders"
+      :groups="groups"
+      :user="{ name: 'Anna Schmidt', pinned: true }"
+      :active="active"
+      @navigate="(id) => (active = id)"
+    >
+      <main class="app-page">{{ navItems.find((item) => item.id === active)?.label }}</main>
+    </Cockpit>
+  </div>
+</template>
+```
+
 ## Start page
 
 With `start-page`, the cockpit shows the items as cards with a filter while none is active. The brand leads back to it:
@@ -249,6 +338,35 @@ function Example() {
     </div>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Cockpit } from '@local/picoui/vue';
+
+import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
+
+const active = ref('');
+</script>
+
+<template>
+  <div class="app-window">
+    <Cockpit
+      headline="Back Office"
+      subheadline="Acme Corporate"
+      start-page
+      :items="navItems"
+      :folders="navFolders"
+      :groups="navGroups"
+      :active="active"
+      @navigate="(id) => (active = id)"
+    >
+      <main class="app-page">{{ navItems.find((item) => item.id === active)?.label }}</main>
+    </Cockpit>
+  </div>
+</template>
 ```
 
 ## Actions and user
@@ -332,9 +450,50 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { MenuEntry, TopBarAction } from '@local/picoui/vue';
+import { Button, Cockpit } from '@local/picoui/vue';
+
+import { icons } from '../icons.js';
+
+const chosen = ref('nothing yet');
+
+const actions: TopBarAction[] = [
+  {
+    id: 'notifications',
+    label: 'Notifications',
+    icon: icons.bell,
+    onSelect: () => (chosen.value = 'Notifications'),
+  },
+];
+
+const userMenu: MenuEntry[] = [
+  { label: 'Profile', icon: icons.user, onSelect: () => (chosen.value = 'Profile') },
+  { items: [{ label: 'Sign out', icon: icons.logout, onSelect: () => (chosen.value = 'Sign out') }] },
+];
+</script>
+
+<template>
+  <div class="app-window">
+    <Cockpit
+      headline="Back Office"
+      :actions="actions"
+      :user="{ name: 'Anna Schmidt', detail: 'Administrator' }"
+      :user-menu="userMenu"
+    >
+      <template #end><Button size="small">Feedback</Button></template>
+      <main class="app-page">Chosen: <output>{{ chosen }}</output></main>
+    </Cockpit>
+  </div>
+</template>
+```
+
 ## Open items
 
-The items in `open` are tasks of a taskbar below the content. Closing one fires `close` (React: `onClose`), and the app
+The items in `open` are tasks of a taskbar below the content. Closing one fires `close` (React: `onClose`, Vue: `@close`), and the app
 takes it out of `open`. A right click on a task also closes the others.
 
 ```html example
@@ -427,4 +586,51 @@ function Example() {
     </div>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Cockpit } from '@local/picoui/vue';
+
+import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
+
+const active = ref('home');
+const open = ref(['home', 'time']);
+
+function show(id: string) {
+  active.value = id;
+
+  if (id !== '' && !open.value.includes(id)) {
+    open.value.push(id);
+  }
+}
+
+function close(id: string) {
+  open.value = open.value.filter((each) => each !== id);
+
+  if (active.value === id) {
+    active.value = open.value.at(-1) ?? '';
+  }
+}
+</script>
+
+<template>
+  <div class="app-window">
+    <Cockpit
+      headline="Back Office"
+      start-page
+      :items="navItems"
+      :folders="navFolders"
+      :groups="navGroups"
+      :active="active"
+      :open="open"
+      @navigate="show"
+      @close="close"
+    >
+      <main class="app-page">{{ navItems.find((item) => item.id === active)?.label }}</main>
+    </Cockpit>
+  </div>
+</template>
 ```

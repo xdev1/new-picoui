@@ -26,24 +26,35 @@ import { AppFrame } from './app-frame.js';
 import { AppRoot } from './app-root.js';
 import { Badge } from './badge.js';
 import { Button } from './button.js';
-import { Checkbox, CheckboxGroup, RadioGroup, Switch } from './check-fields.js';
-import { AutocompleteField, ComboField, SelectField } from './choice-fields.js';
 import { Cockpit } from './cockpit.js';
 import { ContextMenu } from './context-menu.js';
 import { DataTable, useDataTableController } from './data-table.js';
-import { DateField } from './date-field.js';
 import { DialogForm } from './dialog-form.js';
+import {
+  AutocompleteField,
+  Checkbox,
+  CheckboxGroup,
+  ComboField,
+  DateField,
+  EmailField,
+  NumberField,
+  PasswordField,
+  RadioGroup,
+  SelectField,
+  Switch,
+  TextareaField,
+  TextField,
+} from './fields.js';
+import { FileUpload } from './file-upload.js';
 import { FormLayout } from './form-layout.js';
 import { FormSection } from './form-section.js';
 import { Login } from './login.js';
 import { MenuButton } from './menu-button.js';
 import { NavTree } from './nav-tree.js';
-import { NumberField } from './number-field.js';
 import { useDialogs, useToasts } from './overlays.js';
 import { PageHeader } from './page-header.js';
 import { StatusView } from './status-view.js';
 import { Tab, TabPanel, Tabs } from './tabs.js';
-import { EmailField, PasswordField, TextareaField, TextField } from './text-field.js';
 import { TopBar } from './top-bar.js';
 import { TreeView } from './tree-view.js';
 
@@ -106,6 +117,15 @@ export type {
 } from '../api/toasts/toast.js';
 export type * from '../api/top-bar.js';
 export type * from '../api/tree-view.js';
+export type {
+  FileItem,
+  FileRejection,
+  FileStatus,
+  FileUploadDensity,
+  FileUploadDropzonePosition,
+  UploadFunction,
+  UploadParams,
+} from '../components/file-upload/api/base.js';
 export type * from './api/index.js';
 export {
   AppFrame,
@@ -127,6 +147,7 @@ export {
   dateColumnEditor,
   dateRangeFilter,
   EmailField,
+  FileUpload,
   FormDialogData,
   FormLayout,
   FormSection,

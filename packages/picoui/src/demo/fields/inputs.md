@@ -23,10 +23,27 @@ import { TextField } from '@local/picoui/react';
 </form>;
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { TextField } from '@local/picoui/vue';
+
+const city = ref('Berlin');
+</script>
+
+<template>
+  <form class="app-form">
+    <TextField name="name" label="Name" placeholder="Jane Doe" />
+    <TextField v-model="city" name="city" label="City" description="Where the invoices go" />
+  </form>
+</template>
+```
+
 ## Value
 
 `input` fires with every change of the `value`, `change` when the user is done. React has one `onChange` with the value,
-called as the user types.
+called as the user types, Vue a `v-model`, as every field has.
 
 ```html example
 <ui-text-field label="Name" style="max-width: 24rem"></ui-text-field>
@@ -61,6 +78,21 @@ function Example() {
     </>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { TextField } from '@local/picoui/vue';
+
+const name = ref('');
+</script>
+
+<template>
+  <TextField v-model="name" label="Name" style="max-width: 24rem" />
+  <p>Hello <output>{{ name }}</output></p>
+</template>
 ```
 
 ## Validation
@@ -124,10 +156,37 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, TextField } from '@local/picoui/vue';
+
+const submitted = ref('nothing yet');
+
+function submit(event: Event) {
+  submitted.value = JSON.stringify(Object.fromEntries(new FormData(event.target as HTMLFormElement)));
+}
+</script>
+
+<template>
+  <form class="app-form" @submit.prevent="submit">
+    <TextField name="name" label="Name" required :minlength="2" />
+    <TextField name="code" label="Short name" description="Up to 5 characters" :maxlength="5" />
+    <div class="app-buttons">
+      <Button variant="primary">Submit</Button>
+      <Button type="reset">Reset</Button>
+    </div>
+  </form>
+  <p>Submitted: <output>{{ submitted }}</output></p>
+</template>
+```
+
 ## Errors of the app
 
 The `error` is a message of the app, e.g. its server's. It shows at once and keeps the form from being submitted until
-it is empty. In React, `bind` connects a field to the form engine of the app in one prop.
+it is empty. In React, `bind` connects a field to the form engine of the app in one prop, in Vue `v-bind` does with an object of
+its props.
 
 ```html example
 <ui-text-field label="User name" description="“admin” is taken" style="max-width: 24rem"></ui-text-field>
@@ -175,6 +234,28 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+
+import { TextField } from '@local/picoui/vue';
+
+const userName = ref('');
+const error = computed(() => (userName.value === 'admin' ? 'This user name is taken.' : ''));
+</script>
+
+<template>
+  <TextField
+    v-model="userName"
+    name="username"
+    label="User name"
+    description="“admin” is taken"
+    :error="error"
+    style="max-width: 24rem"
+  />
+</template>
+```
+
 ## Read-only and disabled
 
 A `readonly` value is submitted, a `disabled` one is not. A disabled `<fieldset>` disables the fields inside it.
@@ -201,6 +282,29 @@ import { TextField } from '@local/picoui/react';
     <TextField name="note" label="Note" defaultValue="Not yet" />
   </fieldset>
 </form>;
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { TextField } from '@local/picoui/vue';
+
+const customer = ref('C-1042');
+const region = ref('North');
+const note = ref('Not yet');
+</script>
+
+<template>
+  <form class="app-form">
+    <TextField v-model="customer" name="customer" label="Customer number" readonly />
+    <TextField v-model="region" name="region" label="Region" disabled />
+    <fieldset disabled>
+      <legend>Later</legend>
+      <TextField v-model="note" name="note" label="Note" />
+    </fieldset>
+  </form>
+</template>
 ```
 
 ## Clear button and start
@@ -247,6 +351,26 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { SelectField, TextField } from '@local/picoui/vue';
+
+const matches = [{ value: 'contains', label: 'Contains' }, { value: 'starts', label: 'Starts with' }];
+const search = ref('Smith');
+const match = ref('contains');
+</script>
+
+<template>
+  <TextField v-model="search" label="Search" clearable style="max-width: 24rem">
+    <template #start>
+      <SelectField v-model="match" variant="subtle" aria-label="Match" :options="matches" required />
+    </template>
+  </TextField>
+</template>
+```
+
 ## Textarea
 
 It grows with its text: from `rows` lines to `max-rows`, then it scrolls. Without `max-rows`, it has no limit.
@@ -265,6 +389,18 @@ import { TextareaField } from '@local/picoui/react';
 </form>;
 ```
 
+```vue example
+<script setup lang="ts">
+import { TextareaField } from '@local/picoui/vue';
+</script>
+
+<template>
+  <form class="app-form">
+    <TextareaField name="message" label="Message" :rows="3" :max-rows="6" />
+  </form>
+</template>
+```
+
 ## Email
 
 An address that is none has its message. Spaces at the ends are dropped.
@@ -281,6 +417,18 @@ import { EmailField } from '@local/picoui/react';
 <form className="app-form">
   <EmailField name="email" label="Email" placeholder="jane@example.com" required />
 </form>;
+```
+
+```vue example
+<script setup lang="ts">
+import { EmailField } from '@local/picoui/vue';
+</script>
+
+<template>
+  <form class="app-form">
+    <EmailField name="email" label="Email" placeholder="jane@example.com" required />
+  </form>
+</template>
 ```
 
 ## Password
@@ -313,6 +461,25 @@ import { PasswordField } from '@local/picoui/react';
     required
   />
 </form>;
+```
+
+```vue example
+<script setup lang="ts">
+import { PasswordField } from '@local/picoui/vue';
+</script>
+
+<template>
+  <form class="app-form">
+    <PasswordField
+      name="password"
+      label="New password"
+      description="At least 8 characters"
+      autocomplete="new-password"
+      :minlength="8"
+      required
+    />
+  </form>
+</template>
 ```
 
 ## Number
@@ -371,6 +538,33 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { NumberField } from '@local/picoui/vue';
+
+const amount = ref<number | null>(1250);
+const temperature = ref<number | null>(-3.5);
+</script>
+
+<template>
+  <form class="app-form">
+    <NumberField
+      v-model="amount"
+      name="amount"
+      label="Amount"
+      description="From 0 to 10,000"
+      :min="0"
+      :max="10000"
+      :step="0.5"
+    />
+    <NumberField v-model="temperature" name="temperature" label="Temperature" />
+  </form>
+  <p>Amount: <output>{{ amount ?? 'none' }}</output></p>
+</template>
+```
+
 ## Selecting the text
 
 A field has the methods of an input for its selection. Here the focus selects the name of a file without its extension,
@@ -413,4 +607,23 @@ function Example() {
     />
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { TextFieldElement } from '@local/picoui';
+import { TextField } from '@local/picoui/vue';
+
+const fileName = ref('minutes.pdf');
+
+function selectName(event: FocusEvent) {
+  (event.currentTarget as TextFieldElement).setSelectionRange(0, fileName.value.lastIndexOf('.'));
+}
+</script>
+
+<template>
+  <TextField v-model="fileName" label="File name" style="max-width: 24rem" @focus="selectName" />
+</template>
 ```

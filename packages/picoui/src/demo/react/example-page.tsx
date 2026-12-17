@@ -15,9 +15,9 @@ export { ExamplePage, hasExamples };
 // A page written in Markdown (`src/demo/**/*.md`, made into modules by `npm run examples`), as a light DOM custom
 // element: its text, and each example running, with its source below it, which a button shows. Each `##` part
 // is a view (`data-view`), which the demo's page shows one at a time; the title and the introduction stay above them.
-// Its attributes: `page` (the page's id, the
-// name of its file) and `stack` (`react`: the React examples, a root each inside an `AppRoot` without props; `vue` and
-// `angular`: the guides', an app each; else the custom elements'). Exported and not registered: the page registers it under a tag of its choice.
+// Its attributes: `page` (the page's id, the name of its file) and `stack` (`react`: the React examples, a root each
+// inside an `AppRoot` without props; `vue`: the Vue examples, an app each, likewise; `angular`: the guide's, an app each;
+// else the custom elements'). Exported and not registered: the page registers it under a tag of its choice.
 class ExamplePage extends HTMLElement {
   #unmounts: (() => void)[] = [];
 
@@ -48,12 +48,12 @@ class ExamplePage extends HTMLElement {
         const { example, preview } = exampleOf(block.react.highlighted);
 
         target.append(example);
-        this.#unmounts.push(mount(preview, block.react.component, block.react.code.includes('<AppRoot')));
+        this.#unmounts.push(mount(preview, block.react.component, hasOwnRoot(block.react.code)));
       } else if (stack === 'vue' && block.vue !== undefined) {
         const { example, preview } = exampleOf(block.vue.highlighted);
 
         target.append(example);
-        this.#unmounts.push(mountVueExample(preview, block.vue.component));
+        this.#unmounts.push(mountVueExample(preview, block.vue.component, hasOwnRoot(block.vue.code)));
       } else if (stack === 'angular' && block.angular !== undefined) {
         const { example, preview } = exampleOf(block.angular.highlighted);
 
@@ -71,7 +71,7 @@ class ExamplePage extends HTMLElement {
       }
     }
 
-    // A view with examples of the other stack only is none of this one's.
+    // A view with examples of other stacks only is none of this one's.
     for (const view of otherStack) {
       if (view !== this && view.querySelector('.example-page__example') === null) {
         view.remove();
@@ -140,7 +140,12 @@ function codeOf(highlighted: string): HTMLElement {
   return pre;
 }
 
-// `ownRoot`: the example has an `AppRoot` itself (which must be the outermost one for its dialogs' config).
+// Whether an example has an `AppRoot` itself: then it gets none around it (its own must be the outermost one, for its
+// dialogs' config).
+function hasOwnRoot(code: string): boolean {
+  return code.includes('<AppRoot');
+}
+
 function mount(container: HTMLElement, Example: ComponentType, ownRoot: boolean): () => void {
   const root = createRoot(container);
 

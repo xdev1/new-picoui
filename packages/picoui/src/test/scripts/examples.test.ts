@@ -7,14 +7,20 @@ import {
   pagesModule,
   parsePage,
   scriptModule,
+  vueModule,
 } from '../../../scripts/examples.js';
 
 const block = (language: string, code: string): string => `\`\`\`${language}\n${code}\n\`\`\`\n`;
 
-const exampleMarkdown = `${block('html example', '<ui-tag></ui-tag>')}\n${block('tsx example', '<Tag />;')}`;
+const vueBlock = block('vue example', '<template>\n  <Tag />\n</template>');
+const vue = '<template>\n  <Tag />\n</template>';
+
+const exampleMarkdown = `${block('html example', '<ui-tag></ui-tag>')}\n${
+  block('tsx example', '<Tag />;')
+}\n${vueBlock}`;
 
 describe('parsePage', () => {
-  it('splits a page into its views, their texts and their examples of both stacks', () => {
+  it('splits a page into its views, their texts and their examples of every stack', () => {
     const blocks = parsePage(`# Tag\n\nA \`tag\`.\n\n## With icon\n\n${exampleMarkdown}\nAnd after.\n`, 'tag.md');
 
     expect(blocks).toEqual([
@@ -24,7 +30,7 @@ describe('parsePage', () => {
       },
       { kind: 'view', id: 'with-icon', label: 'With icon' },
       { kind: 'text', html: '<h2 class="example-page__heading">With icon</h2>\n' },
-      { kind: 'example', id: 'with-icon', html: '<ui-tag></ui-tag>', tsx: '<Tag />' },
+      { kind: 'example', id: 'with-icon', html: '<ui-tag></ui-tag>', tsx: '<Tag />', vue },
       { kind: 'text', html: '<p>And after.</p>\n' },
     ]);
   });
@@ -41,7 +47,7 @@ describe('parsePage', () => {
     const tsx = block('tsx example', '<Tag />;');
     const script = block('ts example', 'run();');
     const markup = block('html example', '<ui-tag></ui-tag>');
-    const blocks = parsePage(`## Icon\n\n${markup}\n${script}\n${tsx}`, 'tag.md');
+    const blocks = parsePage(`## Icon\n\n${markup}\n${script}\n${tsx}\n${vueBlock}`, 'tag.md');
 
     expect(blocks.at(-1)).toEqual({
       kind: 'example',
@@ -49,17 +55,23 @@ describe('parsePage', () => {
       html: '<ui-tag></ui-tag>',
       ts: 'run();',
       tsx: '<Tag />',
+      vue,
     });
 
-    expect(() => parsePage(`## Icon\n\n${script}\n${tsx}`, 'tag.md')).toThrow('tag.md, "icon"');
+    expect(() => parsePage(`## Icon\n\n${script}\n${tsx}\n${vueBlock}`, 'tag.md')).toThrow('tag.md, "icon"');
   });
 
-  it('takes an example of one stack only when it says so', () => {
+  it('takes the markup without the components, and those without it, only when the example says so', () => {
     const tsx = block('tsx example only', '<Tag />;');
     const html = block('html example only', '<ui-tag></ui-tag>');
     const script = block('ts example', 'run();');
 
-    expect(parsePage(`## Icon\n\n${tsx}`, 'tag.md').at(-1)).toEqual({ kind: 'example', id: 'icon', tsx: '<Tag />' });
+    expect(parsePage(`## Icon\n\n${tsx}\n${vueBlock}`, 'tag.md').at(-1)).toEqual({
+      kind: 'example',
+      id: 'icon',
+      tsx: '<Tag />',
+      vue,
+    });
 
     expect(parsePage(`## Icon\n\n${html}\n${script}`, 'tag.md').at(-1)).toEqual({
       kind: 'example',
@@ -68,22 +80,39 @@ describe('parsePage', () => {
       ts: 'run();',
     });
 
-    expect(() => parsePage(`## Icon\n\n${html}\n${tsx}`, 'tag.md')).toThrow('tag.md, "icon"');
+    expect(() => parsePage(`## Icon\n\n${html}\n${tsx}\n${vueBlock}`, 'tag.md')).toThrow('tag.md, "icon"');
   });
 
-  it('takes a Vue example on its own', () => {
-    const vue = block('vue example', '<template>\n  <ui-tag />\n</template>');
-    const blocks = parsePage(`## Icon\n\n${vue}\n${vue}`, 'tag.md').slice(2);
+  it('takes a Vue example with every React one, and only there', () => {
+    const tsx = block('tsx example', '<Tag />;');
+    const html = block('html example', '<ui-tag></ui-tag>');
+
+    expect(() => parsePage(`## Icon\n\n${html}\n${tsx}`, 'tag.md')).toThrow('tag.md, "icon"');
+    expect(() => parsePage(`## Icon\n\n${html}\n${vueBlock}`, 'tag.md')).toThrow('tag.md, "icon"');
+    expect(() => parsePage(`## Icon\n\n${vueBlock}`, 'tag.md')).toThrow('tag.md, "icon"');
+  });
+
+  it('takes the further components of a Vue example, shown before it', () => {
+    const form = block('vue example tag-form.vue', '<template>a form</template>');
+    const tsx = block('tsx example only', '<Tag />;');
+    const blocks = parsePage(`## Icon\n\n${tsx}\n${form}\n${vueBlock}\nAnd after.`, 'tag.md').slice(2);
 
     expect(blocks).toEqual([
-      { kind: 'example', id: 'icon', vue: '<template>\n  <ui-tag />\n</template>' },
-      { kind: 'example', id: 'icon--2', vue: '<template>\n  <ui-tag />\n</template>' },
+      {
+        kind: 'example',
+        id: 'icon',
+        tsx: '<Tag />',
+        vue,
+        vueFiles: { 'tag-form.vue': '<template>a form</template>' },
+      },
+      { kind: 'text', html: '<p>And after.</p>\n' },
     ]);
 
     const module = pagesModule({ tag: blocks });
+    const shown = [highlight('<!-- tag-form.vue -->\n<template>a form</template>', 'vue'), highlight(vue, 'vue')];
 
-    expect(module).toContain('import Example2 from \'./tag/icon--2.vue\';');
-    expect(module).toContain('component: Example2 }');
+    expect(module).toContain('import VueExample1 from \'./tag/icon.vue\';');
+    expect(module).toContain(`highlighted: ${JSON.stringify(shown)}, component: VueExample1 }`);
   });
 
   it('only shows a code block without the mark', () => {
@@ -93,7 +122,7 @@ describe('parsePage', () => {
     expect(others).toEqual([]);
   });
 
-  it('throws for an example without its other stack, and names the place', () => {
+  it('throws for an example without its other stacks, and names the place', () => {
     const html = block('html example', '<ui-tag></ui-tag>');
     const tsx = block('tsx example', '<Tag />');
 
@@ -145,6 +174,25 @@ describe('scriptModule', () => {
     expect(module).toContain('import { rows } from \'../../../src/demo/tag/data.js\';');
     expect(module).toContain('export { setup };');
     expect(module).toContain('function setup(document: ExampleDocument): void {\nshow(rows);\n}');
+  });
+});
+
+describe('vueModule', () => {
+  it('keeps the source, its relative imports those beside the page\'s file or the example\'s further components', () => {
+    const source = [
+      '<script setup lang="ts">',
+      'import { Tag } from \'@local/picoui/vue\';',
+      'import { rows } from \'./data.js\';',
+      'import TagForm from \'./tag-form.vue\';',
+      '</script>',
+    ].join('\n');
+
+    const module = vueModule(source, 'src/demo/tag/tag.md', 'icon', { 'tag-form.vue': '' });
+
+    expect(module).toContain('from \'@local/picoui/vue\';');
+    expect(module).toContain('from \'../../../src/demo/tag/data.js\';');
+    expect(module).toContain('from \'./icon.tag-form.vue\';');
+    expect(module.endsWith('</script>\n')).toBe(true);
   });
 });
 

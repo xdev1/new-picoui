@@ -48,6 +48,23 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { Button, useToasts } from '@local/picoui/vue';
+
+const toasts = useToasts();
+</script>
+
+<template>
+  <div class="app-buttons">
+    <Button @click="toasts.info('The report is ready.')">Info</Button>
+    <Button @click="toasts.success('Your changes were saved.')">Success</Button>
+    <Button @click="toasts.warn('Three files were skipped.')">Warning</Button>
+    <Button @click="toasts.error('The server could not be reached.')">Error</Button>
+  </div>
+</template>
+```
+
 ## Title
 
 A toast with more than its text is an object: the `message`, and a `title` above it.
@@ -79,6 +96,18 @@ function Example() {
 
   return <Button onClick={show}>Save</Button>;
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { Button, useToasts } from '@local/picoui/vue';
+
+const toasts = useToasts();
+</script>
+
+<template>
+  <Button @click="toasts.success({ title: 'Saved', message: 'The draft is on the server.' })">Save</Button>
+</template>
 ```
 
 ## Automatic titles
@@ -122,6 +151,23 @@ function Example() {
     </>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { Button, useToasts } from '@local/picoui/vue';
+
+const toasts = useToasts();
+
+toasts.configure({ autoTitles: true });
+</script>
+
+<template>
+  <div class="app-buttons">
+    <Button @click="toasts.success('Your changes were saved.')">Success</Button>
+    <Button @click="toasts.warn('Three files were skipped.')">Warning</Button>
+  </div>
+</template>
 ```
 
 ## Action
@@ -186,6 +232,32 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, useToasts } from '@local/picoui/vue';
+
+const toasts = useToasts();
+const result = ref('–');
+
+function archive() {
+  result.value = 'Archived';
+
+  toasts.info({
+    message: 'The message was archived.',
+    duration: 8000,
+    actions: [{ label: 'Undo', onClick: () => void (result.value = 'Restored') }],
+  });
+}
+</script>
+
+<template>
+  <Button @click="archive">Archive</Button>
+  <p>Result: <output>{{ result }}</output></p>
+</template>
+```
+
 ## Loading
 
 A loading toast stays until the app changes it: every call gives a handle, whose `set` replaces the toast and whose
@@ -228,6 +300,27 @@ function Example() {
 
   return <Button onClick={start}>Export</Button>;
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { Button, useToasts } from '@local/picoui/vue';
+
+import { exportReport } from './server.js';
+
+const toasts = useToasts();
+
+async function start() {
+  const toast = toasts.loading('Exporting…');
+  const file = await exportReport();
+
+  toast.set({ type: 'success', message: `${file} was exported.` });
+}
+</script>
+
+<template>
+  <Button @click="start">Export</Button>
+</template>
 ```
 
 ## Promise
@@ -290,6 +383,33 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { Button, useToasts } from '@local/picoui/vue';
+
+import { importRows } from './server.js';
+
+const toasts = useToasts();
+
+function start(file: string) {
+  toasts
+    .promise(importRows(file), {
+      loading: 'Importing…',
+      success: (count) => `${count} rows were imported.`,
+      error: (error) => ({ title: 'The import failed', message: (error as Error).message }),
+    })
+    .catch(() => {});
+}
+</script>
+
+<template>
+  <div class="app-buttons">
+    <Button @click="start('rows.csv')">Import</Button>
+    <Button @click="start('broken.csv')">Import a broken file</Button>
+  </div>
+</template>
+```
+
 ## Duration
 
 A toast closes after five seconds. `duration` is another time in milliseconds; `Infinity`: it stays until the user closes it,
@@ -331,6 +451,22 @@ function Example() {
     </>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { Button, useToasts } from '@local/picoui/vue';
+
+const toasts = useToasts();
+</script>
+
+<template>
+  <div class="app-buttons">
+    <Button @click="toasts.info({ message: 'Copied.', duration: 2000 })">Two seconds</Button>
+    <Button @click="toasts.warn({ message: 'The license ends today.', duration: Infinity })">Stays</Button>
+    <Button variant="subtle" @click="toasts.dismissAll()">Dismiss all</Button>
+  </div>
+</template>
 ```
 
 ## Content
@@ -375,6 +511,24 @@ function Example() {
 
   return <Button onClick={show}>Export</Button>;
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { h } from 'vue';
+
+import { Button, useToasts } from '@local/picoui/vue';
+
+const toasts = useToasts();
+
+function show() {
+  toasts.success({ message: h('span', [h('strong', 'report.pdf'), ' was exported.']) });
+}
+</script>
+
+<template>
+  <Button @click="show">Export</Button>
+</template>
 ```
 
 ## Placement
@@ -443,6 +597,28 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref, watchEffect } from 'vue';
+
+import type { ToastPlacement } from '@local/picoui/vue';
+import { Button, SelectField, useToasts } from '@local/picoui/vue';
+
+const toasts = useToasts();
+const placement = ref<ToastPlacement>('bottom-end');
+
+const placements = ['bottom-end', 'bottom-center', 'bottom-start', 'top-end', 'top-center', 'top-start']
+  .map((value) => ({ value, label: value }));
+
+watchEffect(() => toasts.configure({ placement: placement.value }));
+</script>
+
+<template>
+  <SelectField v-model="placement" label="Placement" required :options="placements" style="width: 14rem" />
+  <p><Button @click="toasts.info('The report is ready.')">Show a toast</Button></p>
+</template>
+```
+
 ## Appearance
 
 A light card, a dark one, or one filled with the color of its type.
@@ -506,6 +682,26 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref, watchEffect } from 'vue';
+
+import type { ToastAppearance } from '@local/picoui/vue';
+import { Button, SelectField, useToasts } from '@local/picoui/vue';
+
+const toasts = useToasts();
+const appearance = ref<ToastAppearance>('light');
+const appearances = ['light', 'dark', 'solid'].map((value) => ({ value, label: value }));
+
+watchEffect(() => toasts.configure({ appearance: appearance.value }));
+</script>
+
+<template>
+  <SelectField v-model="appearance" label="Appearance" required :options="appearances" style="width: 14rem" />
+  <p><Button @click="toasts.success('Your changes were saved.')">Show a toast</Button></p>
+</template>
+```
+
 ## Stacked
 
 Several toasts lie on each other as a pile, which opens under the pointer.
@@ -546,6 +742,26 @@ function Example() {
 
   return <Button onClick={add}>Add a toast</Button>;
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { Button, useToasts } from '@local/picoui/vue';
+
+const toasts = useToasts();
+let count = 0;
+
+toasts.configure({ stacked: true });
+
+function add() {
+  count++;
+  toasts.info(`Message ${count}`);
+}
+</script>
+
+<template>
+  <Button @click="add">Add a toast</Button>
+</template>
 ```
 
 ## Limit
@@ -589,4 +805,24 @@ function Example() {
 
   return <Button onClick={add}>Add a toast</Button>;
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { Button, useToasts } from '@local/picoui/vue';
+
+const toasts = useToasts();
+let count = 0;
+
+toasts.configure({ maxVisible: 2, overflow: 'queue' });
+
+function add() {
+  count++;
+  toasts.info(`Message ${count}`);
+}
+</script>
+
+<template>
+  <Button @click="add">Add a toast</Button>
+</template>
 ```

@@ -133,4 +133,23 @@ describe('Cockpit', () => {
     cockpit.shadowRoot!.querySelector<HTMLElement>('.task-close')!.click();
     expect(onClose).toHaveBeenCalledWith('home');
   });
+
+  it('leaves the navigation of a nav tree in its content to that', async () => {
+    const onNavigate = vi.fn();
+    const onInner = vi.fn();
+    const { container } = render(
+      <Cockpit onNavigate={onNavigate}>
+        <NavTree items={ITEMS} onNavigate={onInner} />
+      </Cockpit>,
+    );
+
+    await act(settle);
+
+    const detail = { id: 'home', href: '/' };
+    const event = new CustomEvent('navigate', { detail, bubbles: true, composed: true, cancelable: true });
+
+    container.firstElementChild!.lastElementChild!.dispatchEvent(event);
+    expect(onInner).toHaveBeenCalledWith('home', '/');
+    expect(onNavigate).not.toHaveBeenCalled();
+  });
 });

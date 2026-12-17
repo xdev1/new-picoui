@@ -1,0 +1,376 @@
+import type { AllowedComponentProps, ComponentPublicInstance, VNode, VNodeProps } from 'vue';
+
+import type {
+  AppFrameElement,
+  AutocompleteFieldElement,
+  BadgeElement,
+  ButtonElement,
+  CheckboxElement,
+  CheckboxGroupElement,
+  CockpitElement,
+  ContextMenuElement,
+  DateFieldElement,
+  DialogsControllerConfig,
+  FieldOption,
+  FieldOptionLoader,
+  FileItem,
+  FileUploadElement,
+  FormLayoutElement,
+  FormSectionElement,
+  I18nAdapter,
+  LoginElement,
+  MenuButtonElement,
+  NavTreeElement,
+  NumberFieldElement,
+  PageHeaderElement,
+  RadioGroupElement,
+  SelectFieldElement,
+  StatusViewElement,
+  TabElement,
+  TabPanelElement,
+  TabsElement,
+  TextareaFieldElement,
+  TextFieldElement,
+  TopBarElement,
+  TreeViewElement,
+  UiTheme,
+} from '../../index.js';
+import type { VueContent } from './content.js';
+
+export type {
+  AppFrameCrumb,
+  AppFrameProps,
+  AppRootProps,
+  AutocompleteFieldProps,
+  BadgeProps,
+  ButtonProps,
+  CheckboxGroupProps,
+  CheckboxProps,
+  ChoiceFieldModel,
+  CockpitProps,
+  ComboFieldProps,
+  ContextMenuProps,
+  DateFieldProps,
+  EmailFieldProps,
+  FieldModel,
+  FileUploadProps,
+  FormLayoutProps,
+  FormSectionProps,
+  LoginProps,
+  MenuButtonProps,
+  NavTreeProps,
+  NumberFieldProps,
+  PageHeaderProps,
+  PasswordFieldProps,
+  RadioGroupProps,
+  SelectFieldProps,
+  StatusViewProps,
+  SwitchProps,
+  TabPanelProps,
+  TabProps,
+  TabsProps,
+  TextareaFieldProps,
+  TextFieldProps,
+  TopBarProps,
+  TreeViewProps,
+  UiComponent,
+};
+
+/** A component of this package: its props (with its listeners) and the names of its slots. */
+type UiComponent<P, S extends string = never> = new(props: P & VNodeProps & AllowedComponentProps) =>
+  & Omit<ComponentPublicInstance, '$props' | '$slots'>
+  & {
+    $props: P & VNodeProps & AllowedComponentProps;
+    $slots: { [K in S]?: () => VNode[] };
+  };
+
+/** The props of `AppRoot`. */
+type AppRootProps = {
+  /** The app's i18n adapter for everything inside; the outer provider's when left out, else English. */
+  i18n?: I18nAdapter | undefined;
+  /**
+   * The look of everything inside (`createUiTheme()` of `@local/picoui/themes`); the outer provider's when left out,
+   * else the design language's.
+   */
+  theme?: UiTheme | undefined;
+  /**
+   * The config of the dialogs (`useDialogs()`): the header icons, the forms' validation, the store of the answers the
+   * user opted out of. Of the outermost `AppRoot`; read when a dialog opens.
+   */
+  dialogs?: Omit<DialogsControllerConfig, 'mountTarget'> | undefined;
+};
+
+// The element's own properties as props, all optional.
+type ElementProps<E, K extends keyof E> = { [P in K]?: E[P] | undefined } & {
+  id?: string | undefined;
+  lang?: string | undefined;
+};
+
+type CommonProp = 'name' | 'label' | 'description' | 'error' | 'required' | 'disabled';
+
+/** The value of a field, for `v-model`, and the event `blur`. */
+type FieldModel<V, W = V> = {
+  /** The value (`v-model`); left out, the field keeps the user's. */
+  modelValue?: V | undefined;
+  /** Every change of the value by the user. */
+  'onUpdate:modelValue'?: ((value: W) => void) | undefined;
+  /** The field lost the focus. */
+  onBlur?: ((event: FocusEvent) => void) | undefined;
+};
+
+/** A field the user can read, but not change. */
+type ReadonlyProp = { readonly?: boolean | undefined };
+
+// The props of every field of text, by the names they have in markup.
+type TextProps =
+  & ElementProps<TextFieldElement, CommonProp | 'placeholder' | 'autocomplete'>
+  & ReadonlyProp
+  & FieldModel<string>
+  & {
+    /** The fewest characters of a value that is not empty. */
+    minlength?: number | undefined;
+    /** The most characters; the user cannot type more. */
+    maxlength?: number | undefined;
+  };
+
+/** The props of the text field: the element's, by the names they have in markup. Its slot `start`: before the text. */
+type TextFieldProps = TextProps & ElementProps<TextFieldElement, 'clearable'>;
+
+/** The props of the email field. */
+type EmailFieldProps = TextProps;
+
+/** The props of the password field. */
+type PasswordFieldProps = TextProps;
+
+/** The props of the textarea field. */
+type TextareaFieldProps = TextProps & ElementProps<TextareaFieldElement, 'rows' | 'maxRows'>;
+
+/** The props of the number field; its value is a number, `null` for none. */
+type NumberFieldProps =
+  & ElementProps<NumberFieldElement, CommonProp | 'placeholder' | 'min' | 'max' | 'step'>
+  & ReadonlyProp
+  & FieldModel<number | null>;
+
+/** The props of the date field; its value is the picker's text (`2026-12-04`). */
+type DateFieldProps =
+  & ElementProps<
+    DateFieldElement,
+    CommonProp | 'placeholder' | 'selectionMode' | 'minDate' | 'maxDate' | 'maxSheetCount'
+  >
+  & FieldModel<string>;
+
+/** The value of a choice field: a text (`''` for none), with `multiple` a list of them. */
+type ChoiceFieldModel =
+  | ({ multiple?: false | undefined } & FieldModel<string>)
+  | ({ multiple: true } & FieldModel<readonly string[], string[]>);
+
+type ChoiceFieldProps = ElementProps<SelectFieldElement, CommonProp | 'placeholder' | 'maxChips'> & ChoiceFieldModel;
+
+/** The props of the select field. */
+type SelectFieldProps = ChoiceFieldProps & ElementProps<SelectFieldElement, 'variant'> & {
+  options: readonly FieldOption[];
+};
+
+/** The props of the combo field. */
+type ComboFieldProps = ChoiceFieldProps & {
+  options: readonly FieldOption[];
+};
+
+/** The props of the autocomplete field. */
+type AutocompleteFieldProps = ChoiceFieldProps & ElementProps<AutocompleteFieldElement, 'minQueryLength'> & {
+  load: FieldOptionLoader;
+  /** The options of the values, for their labels: the field knows only the options it loaded. */
+  selectedOptions?: readonly FieldOption[] | undefined;
+};
+
+/** The props of the checkbox; `value`: what it submits while checked. */
+type CheckboxProps = ElementProps<CheckboxElement, CommonProp | 'value'> & FieldModel<boolean>;
+
+/** The props of the switch: the checkbox's. */
+type SwitchProps = CheckboxProps;
+
+/** The props of the checkbox group; its value: the checked options' values. */
+type CheckboxGroupProps =
+  & ElementProps<CheckboxGroupElement, CommonProp | 'options' | 'orientation'>
+  & FieldModel<readonly string[], string[]>;
+
+/** The props of the radio group; its value: the chosen option's, `''` for none. */
+type RadioGroupProps =
+  & ElementProps<RadioGroupElement, CommonProp | 'options' | 'orientation' | 'appearance'>
+  & FieldModel<string>;
+
+/**
+ * The props of the file upload. No `v-model`: files cannot be made from a value. Its slots: `icon`, `prompt` and
+ * `limits`, in place of the dropzone's own.
+ */
+type FileUploadProps =
+  & ElementProps<
+    FileUploadElement,
+    | 'upload'
+    | 'accept'
+    | 'maxFiles'
+    | 'maxFileSize'
+    | 'maxParallel'
+    | 'multiple'
+    | 'manualUpload'
+    | 'previews'
+    | 'removeDone'
+    | 'density'
+    | 'dropzonePosition'
+    | 'disabled'
+    | 'name'
+    | 'required'
+    | 'label'
+    | 'error'
+  >
+  & {
+    /** The list changed (a file added or removed, its progress or status). */
+    onChange?: ((items: readonly FileItem[]) => void) | undefined;
+    /** The focus left it. */
+    onBlur?: ((event: FocusEvent) => void) | undefined;
+  };
+
+/** The props of the button. */
+type ButtonProps = ElementProps<ButtonElement, 'type' | 'variant' | 'size' | 'disabled'> & {
+  /** A click; not while disabled. Canceling it keeps the form from being submitted or reset. */
+  onClick?: ((event: MouseEvent) => void) | undefined;
+};
+
+/** The props of the badge. */
+type BadgeProps = ElementProps<BadgeElement, 'tone'>;
+
+/** The props of the menu button; its content is the button's. */
+type MenuButtonProps = ElementProps<
+  MenuButtonElement,
+  'items' | 'placement' | 'variant' | 'size' | 'chevronless' | 'disabled'
+>;
+
+/** The props of the context menu; its content is the area whose context menu it is. */
+type ContextMenuProps = ElementProps<ContextMenuElement, 'items' | 'disabled'>;
+
+/** The props of the form layout; its content are the fields, and anything else, which spans both columns. */
+type FormLayoutProps = ElementProps<FormLayoutElement, 'labels'>;
+
+/** The props of the form section. Its slot `actions`: at the end of its header. */
+type FormSectionProps = ElementProps<FormSectionElement, 'heading'>;
+
+/** The props of `Tabs`; its content are the `Tab`s and the `TabPanel`s. */
+type TabsProps = ElementProps<TabsElement, 'orientation' | 'tabAlign' | 'label'> & {
+  /** The selected tab's value (`v-model`); left out, the element keeps the user's choice (at first the first tab). */
+  modelValue?: string | undefined;
+  'onUpdate:modelValue'?: ((value: string) => void) | undefined;
+};
+
+/** The props of `Tab`; its content is its label. */
+type TabProps = ElementProps<TabElement, 'disabled'> & {
+  /** The value that pairs it with its `TabPanel`. */
+  value: string;
+};
+
+/** The props of `TabPanel`. */
+type TabPanelProps = ElementProps<TabPanelElement, never> & {
+  /** The value of its `Tab`. */
+  value: string;
+};
+
+/**
+ * The props of the status view. Its slots: `icon` and `logo` in place of its own, `footer` below a line, `hint` a small
+ * note at the end; its content: the app's extras, below the message.
+ */
+type StatusViewProps =
+  & ElementProps<
+    StatusViewElement,
+    'layout' | 'kind' | 'headline' | 'subheadline' | 'heading' | 'message' | 'actionLabel'
+  >
+  & {
+    /** Its button was clicked. */
+    onAction?: (() => void) | undefined;
+  };
+
+/** The props of the login; its content is the app's form. Its slots: `logo`, `footer`, `hint`. */
+type LoginProps = ElementProps<
+  LoginElement,
+  'headline' | 'subheadline' | 'heading' | 'submitLabel' | 'submitting' | 'error' | 'providers' | 'signInWith'
+>;
+
+/** The event of a navigation. */
+type NavigateEvent = {
+  /**
+   * The user chose an item (the brand: the id `''`), for the app's router. With a listener the browser does not open the
+   * page itself.
+   */
+  onNavigate?: ((id: string, href: string) => void) | undefined;
+};
+
+/** The props of the nav tree. Its slots: `top` above the list, `bottom` below it. */
+type NavTreeProps =
+  & ElementProps<
+    NavTreeElement,
+    | 'items'
+    | 'folders'
+    | 'headline'
+    | 'headlineIcon'
+    | 'active'
+    | 'marked'
+    | 'collapsibleGroups'
+    | 'groupDisplay'
+    | 'density'
+  >
+  & NavigateEvent;
+
+type BarProp =
+  | 'headline'
+  | 'subheadline'
+  | 'startHref'
+  | 'items'
+  | 'folders'
+  | 'groups'
+  | 'active'
+  | 'actions'
+  | 'user'
+  | 'userMenu';
+
+/** The props of the top bar. Its slots: `logo` in place of its own, `end` before the actions and the user. */
+type TopBarProps = ElementProps<TopBarElement, BarProp> & NavigateEvent;
+
+/** The props of the cockpit; its content is the app's. Its slots: `logo`, `end`. */
+type CockpitProps = ElementProps<CockpitElement, BarProp | 'nav' | 'startPage' | 'open'> & NavigateEvent & {
+  /** The user closed a task: the app removes its id from `open`. */
+  onClose?: ((id: string) => void) | undefined;
+};
+
+/** A crumb of the app frame's breadcrumb; its label is a text, or anything Vue renders (a name that is loaded). */
+type AppFrameCrumb = {
+  label: VueContent;
+  href?: string;
+};
+
+/** The props of the app frame; its content is the app's. Its slots: `icon` before the title, `end` a user menu. */
+type AppFrameProps =
+  & ElementProps<
+    AppFrameElement,
+    'heading' | 'active' | 'homeHref' | 'modules' | 'switcher' | 'activeSwitcherItem' | 'back' | 'forward'
+  >
+  & {
+    /** The breadcrumb after "Home"; the last one is the current page. */
+    crumbs?: readonly AppFrameCrumb[] | undefined;
+    /** The app's router navigates to `href`; without it the browser opens the page. */
+    onNavigate?: ((href: string) => void) | undefined;
+    /** The app's router goes back; without it the browser's history does. */
+    onBack?: (() => void) | undefined;
+    /** The app's router goes forward; without it the browser's history does. */
+    onForward?: (() => void) | undefined;
+  };
+
+/** The props of the page header. Its slots: `badges` after the title, `actions` at the end of the line. */
+type PageHeaderProps = ElementProps<PageHeaderElement, 'heading' | 'subheading'>;
+
+/** The props of the tree view. */
+type TreeViewProps = ElementProps<TreeViewElement, 'nodes' | 'label'> & {
+  /** The selected node's id (`v-model:selected`); left out, the element keeps the user's choice. */
+  selected?: string | undefined;
+  'onUpdate:selected'?: ((id: string) => void) | undefined;
+  /** The ids of the expanded nodes (`v-model:expanded`); left out, the element keeps what the user expanded. */
+  expanded?: readonly string[] | undefined;
+  'onUpdate:expanded'?: ((ids: string[]) => void) | undefined;
+};

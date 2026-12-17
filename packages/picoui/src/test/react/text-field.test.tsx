@@ -139,4 +139,17 @@ describe('clearable and start', () => {
     expect(field.clearable).toBe(false);
     expect(field.querySelector('[slot="start"]')).toBeNull();
   });
+
+  it('reports its own changes only, but the blur of what is in `start` too', () => {
+    const onChange = vi.fn();
+    const onBlur = vi.fn();
+    const { container } = render(<TextField start={<input />} onChange={onChange} onBlur={onBlur} />);
+    const inner = container.querySelector('input')!;
+
+    inner.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(onChange).not.toHaveBeenCalled();
+
+    inner.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    expect(onBlur).toHaveBeenCalledOnce();
+  });
 });

@@ -1,8 +1,9 @@
-// The demo's pages written in Markdown (`src/demo/**/*.md`, a file per component: its text and its examples in both
-// stacks), made into modules (`npm run examples`), into `.generated/examples/`: `pages.ts` (every page: its text as
+// The demo's pages written in Markdown (`src/demo/**/*.md`, a file per component: its text and its examples in every
+// stack), made into modules (`npm run examples`), into `.generated/examples/`: `pages.ts` (every page: its text as
 // HTML and its examples), a `.tsx` file per React example and a `.setup.ts` file per script of an example's markup,
 // which the demo runs and `tsc` checks, a `.ts` file per Angular example (`tsc` checks its class, not its template), and
-// a `.vue` file per Vue example, which the demo runs (`tsc` does not read it). The Markdown is rendered here (`marked`), the sources highlighted (Shiki), never in the browser.
+// a `.vue` file per Vue example and per further component of it, which the demo runs (`tsc` does not read them). The
+// Markdown is rendered here (`marked`), the sources highlighted (Shiki), never in the browser.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, posix } from 'node:path';
 import type { Token, Tokens } from 'marked';
@@ -11,7 +12,7 @@ import { createHighlighter } from 'shiki';
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
 
 export type { ParsedBlock, ParsedExample, TextBlock, ViewBlock };
-export { angularModule, exampleModule, highlight, pagesModule, parsePage, scriptModule, writeExamples };
+export { angularModule, exampleModule, highlight, pagesModule, parsePage, scriptModule, vueModule, writeExamples };
 
 const SOURCE_FOLDER = 'src/demo';
 const OUTPUT_FOLDER = '.generated/examples';
@@ -34,19 +35,21 @@ type ParsedExample = {
   readonly kind: 'example';
   /** Unique on its page: its view's (`badges`, a second one `badges--2`). */
   readonly id: string;
-  /** The custom elements' markup; left out for an example of React only. */
+  /** The custom elements' markup; left out for an example of the components only (React, Vue). */
   readonly html?: string;
   /** The markup's script. */
   readonly ts?: string;
   /** The React example; left out for one of the custom elements only. */
   readonly tsx?: string;
-  /** The Vue example (a single-file component), which has no other stack beside it. */
+  /** The Vue example (a single-file component); there is one exactly when there is a React one. */
   readonly vue?: string;
+  /** The further components of the Vue example, by the names of their files (`person-fields.vue`). */
+  readonly vueFiles?: Readonly<Record<string, string>>;
   /** The Angular example (a module with a component `Example`), which has no other stack beside it. */
   readonly angular?: string;
 };
 
-type ExampleSources = Pick<ParsedExample, 'html' | 'ts' | 'tsx' | 'vue' | 'angular'>;
+type ExampleSources = Pick<ParsedExample, 'html' | 'ts' | 'tsx' | 'vue' | 'vueFiles' | 'angular'>;
 
 type ParsedBlock = ViewBlock | TextBlock | ParsedExample;
 
@@ -89,12 +92,13 @@ function highlight(code: string, language: string): string {
 
 // --- A page ---
 
-// A code block that is an example (```html example): its language, its source, and whether it is one without the other
-// stack (```tsx example only).
+// A code block that is an example (```html example): its language, its source, whether the markup or the components have
+// no counterpart (```tsx example only), and the file of a further component (```vue example person-fields.vue).
 type ExampleCode = {
   language: string;
   code: string;
   only: boolean;
+  file?: string;
 };
 
 // `undefined` for any other block.
@@ -104,33 +108,40 @@ function exampleCode(token: Token | undefined): ExampleCode | undefined {
   }
 
   const { lang = '', text } = token as Tokens.Code;
-  const [language = '', mark, only] = lang.split(/\s+/);
+  const [language = '', mark, extra = ''] = lang.split(/\s+/);
 
-  return mark === 'example' ? { language, code: text, only: only === 'only' } : undefined;
+  return mark === 'example'
+    ? { language, code: text, only: extra === 'only', ...(extra.endsWith('.vue') ? { file: extra } : {}) }
+    : undefined;
 }
 
 // The example that begins at a block, and how many blocks it has; `undefined` when they do not fit together.
 function exampleAt(tokens: readonly Token[], index: number): { sources: ExampleSources; length: number } | undefined {
   const first = exampleCode(tokens[index]);
 
-  // One on its own: a guide's, not a component's page with both stacks.
-  if (first?.language === 'vue') {
-    return { sources: { vue: first.code }, length: 1 };
-  }
-
+  // One on its own: the guide's.
   if (first?.language === 'angular-ts') {
     return { sources: { angular: first.code }, length: 1 };
   }
 
   const blocks: ExampleCode[] = [];
 
-  // Up to three, right after each other: the markup, its script, the React example.
+  // Right after each other: the markup, its script, the React example, then the Vue one after its further components.
   for (const language of ['html', 'ts', 'tsx']) {
     const block = exampleCode(tokens[index + blocks.length]);
 
     if (block?.language === language) {
       blocks.push(block);
     }
+  }
+
+  const vueFiles: Record<string, string> = {};
+  let length = blocks.length;
+  let vue = exampleCode(tokens[index + length]);
+
+  while (vue?.language === 'vue' && vue.file !== undefined) {
+    vueFiles[vue.file] = vue.code;
+    vue = exampleCode(tokens[index + ++length]);
   }
 
   const codeOf = (language: string) => blocks.find((block) => block.language === language)?.code;
@@ -141,8 +152,14 @@ function exampleAt(tokens: readonly Token[], index: number): { sources: ExampleS
   const only = blocks.some((block) => block.only);
   const complete = html !== undefined && tsx !== undefined;
 
-  // The other stack is missing exactly when the example says so, and a script has its markup.
-  if (blocks.length === 0 || only === complete || (ts !== undefined && html === undefined)) {
+  // The markup or the components are missing exactly when the example says so, a script has its markup, and React and
+  // Vue have the same examples.
+  if (
+    blocks.length === 0
+    || only === complete
+    || (ts !== undefined && html === undefined)
+    || (tsx !== undefined) !== (vue?.language === 'vue')
+  ) {
     return undefined;
   }
 
@@ -150,9 +167,10 @@ function exampleAt(tokens: readonly Token[], index: number): { sources: ExampleS
     sources: {
       ...(html === undefined ? {} : { html }),
       ...(ts === undefined ? {} : { ts }),
-      ...(tsx === undefined ? {} : { tsx }),
+      ...(tsx === undefined || vue === undefined ? {} : { tsx, vue: vue.code }),
+      ...(Object.keys(vueFiles).length === 0 ? {} : { vueFiles }),
     },
-    length: blocks.length,
+    length: tsx === undefined ? length : length + 1,
   };
 }
 
@@ -162,9 +180,10 @@ function slugOf(text: string): string {
 
 /**
  * The blocks of a page: an example is an `html example` block, where the markup needs a script a `ts example` block,
- * and a `tsx example` block, one right after the other; marked `only`, it is of one stack; a `vue example` and an
- * `angular-ts example` block are one on their own; everything between two examples is one text; a `##` heading starts a view. An example without its other stack and a second view
- * of the same name throw; `file` is named in the message.
+ * a `tsx example` and a `vue example` block (before it one per further component: `vue example person-fields.vue`), one
+ * right after the other; marked `only`, it is the markup without React and Vue, or those two without the markup; an
+ * `angular-ts example` block is one on its own; everything between two examples is one text; a `##` heading starts a
+ * view. An example without one of its stacks and a second view of the same name throw; `file` is named in the message.
  */
 function parsePage(markdown: string, file: string): ParsedBlock[] {
   const tokens = marked.lexer(markdown).filter((token) => token.type !== 'space');
@@ -206,8 +225,9 @@ function parsePage(markdown: string, file: string): ParsedBlock[] {
 
     if (example === undefined) {
       throw new Error(
-        `${file}, "${view}": an example is an "html example" block, optionally a "ts example" one, and a "tsx example" `
-          + 'one, right after each other; one of a single stack is marked "only" ("tsx example only").',
+        `${file}, "${view}": an example is an "html example" block, optionally a "ts example" one, a "tsx example" one `
+          + 'and a "vue example" one, right after each other; without the markup, or only with it, its first block is '
+          + 'marked "only" ("tsx example only").',
       );
     }
 
@@ -233,12 +253,17 @@ function splitImports(source: string, folder: string): { imports: string; body: 
   const imports = /^(?:import\s[^;]*;\s*)*/.exec(source)?.[0] ?? '';
 
   return {
-    imports: imports.replaceAll(
-      /((?:from|import)\s+')(\.\.?\/[^']*)'/g,
-      (_match, start: string, path: string) => `${start}${posix.join(folder, path)}'`,
-    ),
+    imports: moveImports(imports, (path) => posix.join(folder, path)),
     body: source.slice(imports.length),
   };
+}
+
+// A source with each path of a relative import replaced.
+function moveImports(source: string, pathOf: (path: string) => string): string {
+  return source.replaceAll(
+    /((?:from|import)\s+')(\.\.?\/[^']*)'/g,
+    (_match, start: string, path: string) => `${start}${pathOf(path)}'`,
+  );
 }
 
 // The way from the folder of a page's modules to the one of its file (`src/demo/tree-view/tree-view.md`).
@@ -289,9 +314,34 @@ function angularModule(ts: string, file: string): string {
   return `// From ${file}, by \`npm run examples\`.\n${imports}export { Example };\n\n${body}\n`;
 }
 
-// An example of one source: as it is, and highlighted.
-function codeFields(code: string, language: string): string {
-  return `code: ${JSON.stringify(code)}, highlighted: ${JSON.stringify([highlight(code, language)])}`;
+/**
+ * The module of a Vue example, or of a further component of it: as it is, only its relative imports moved. One of a
+ * further component (`files`, by their names) is the file beside it, named after the example (`vueFileOf`).
+ */
+function vueModule(vue: string, file: string, id: string, files: Readonly<Record<string, string>> = {}): string {
+  const folder = sourceFolderOf(file);
+
+  const moved = moveImports(vue, (path) => {
+    const name = posix.basename(path);
+
+    return path === `./${name}` && files[name] !== undefined ? `./${vueFileOf(id, name)}` : posix.join(folder, path);
+  });
+
+  return `${moved}\n`;
+}
+
+// The file of a further component of a Vue example.
+function vueFileOf(id: string, name: string): string {
+  return `${id}.${name}`;
+}
+
+// An example of one stack: its source as it is, and highlighted; before it, each with its name, its further files.
+function codeFields(code: string, language: string, files: Readonly<Record<string, string>> = {}): string {
+  const sources = [...Object.entries(files).map(([name, source]) => `<!-- ${name} -->\n${source}`), code];
+
+  return `code: ${JSON.stringify(code)}, highlighted: ${
+    JSON.stringify(sources.map((source) => highlight(source, language)))
+  }`;
 }
 
 /**
@@ -336,8 +386,8 @@ function pagesModule(pages: Readonly<Record<string, readonly ParsedBlock[]>>): s
       }
 
       if (block.vue !== undefined) {
-        imports.push(`import Example${number} from './${page}/${block.id}.vue';`);
-        stacks.push(`vue: { ${codeFields(block.vue, 'vue')}, component: Example${number} }`);
+        imports.push(`import VueExample${number} from './${page}/${block.id}.vue';`);
+        stacks.push(`vue: { ${codeFields(block.vue, 'vue', block.vueFiles)}, component: VueExample${number} }`);
       }
 
       // Loaded with the page that shows it: Angular and its compiler are large.
@@ -409,7 +459,11 @@ function writeExamples(root: string): number {
         }
 
         if (block.vue !== undefined) {
-          files.set(join(page, `${block.id}.vue`), `${block.vue}\n`);
+          files.set(join(page, `${block.id}.vue`), vueModule(block.vue, file, block.id, block.vueFiles));
+        }
+
+        for (const [name, source] of Object.entries(block.vueFiles ?? {})) {
+          files.set(join(page, vueFileOf(block.id, name)), vueModule(source, file, block.id, block.vueFiles));
         }
       }
     }

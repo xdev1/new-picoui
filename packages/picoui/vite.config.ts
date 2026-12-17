@@ -10,10 +10,11 @@ import { defineConfig } from 'vitest/config';
 import { writeExamples } from './scripts/examples.js';
 
 // `vite` serves the demo (index.html), `vite build` builds the library: the main entry (src/main/index.ts), the
-// React wrappers (src/main/react/index.ts, the subpath `@local/picoui/react`), the themes, and the registering entries
+// React and the Vue wrappers (src/main/react/index.ts, src/main/vue/index.ts: the subpaths `@local/picoui/react` and
+// `/vue`), the themes, and the registering entries
 // (`@local/picoui/all`, `@local/picoui/<element>`), and the file upload's three (`@local/picoui/file-upload`,
-// `/file-upload/react`, `/file-upload/themes`) and the date picker's (`@local/picoui/date-picker`). React stays
-// outside the build.
+// `/file-upload/react`, `/file-upload/themes`) and the date picker's (`@local/picoui/date-picker`). React and
+// Vue stay outside the build.
 // The demo's app with file-based routes (TanStack Router): its `routes/` and its `tsr.config.json`, which both the
 // CLI (`npm run routes`, before the typecheck) and this plugin read, so both generate the same tree. Only the
 // generator, before React's plugin: the full plugin adds HMR code to each route file.
@@ -57,8 +58,8 @@ const config = defineConfig({
       generatedRouteTree: `${ROUTED_APP}/${routes.generatedRouteTree}`,
     }),
     react(),
-    // The demo's Vue guide: the `ui-…` tags are custom elements, not Vue components.
-    vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('ui-') } } }),
+    // The demo's Vue examples; `app-…`: an app's own custom element in one.
+    vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('app-') } } }),
     examples,
   ],
   build: {
@@ -69,6 +70,7 @@ const config = defineConfig({
       entry: {
         index: 'src/main/index.ts',
         react: 'src/main/react/index.ts',
+        vue: 'src/main/vue/index.ts',
         themes: 'src/main/themes/index.ts',
         all: 'src/main/ui/index.ts',
         'text-field': 'src/main/ui/text-field.ts',
@@ -89,6 +91,7 @@ const config = defineConfig({
         'menu-button': 'src/main/ui/menu-button.ts',
         'context-menu': 'src/main/ui/context-menu.ts',
         'data-table': 'src/main/ui/data-table.ts',
+        'ui-file-upload': 'src/main/ui/file-upload.ts',
         'upload-manager': 'src/main/ui/upload-manager.ts',
         'form-layout': 'src/main/ui/form-layout.ts',
         'form-section': 'src/main/ui/form-section.ts',
@@ -101,7 +104,7 @@ const config = defineConfig({
         'page-header': 'src/main/ui/page-header.ts',
         'tabs': 'src/main/ui/tabs.ts',
         'tree-view': 'src/main/ui/tree-view.ts',
-        'ui-app-root': 'src/main/ui/app-root.ts',
+        'app-root': 'src/main/ui/app-root.ts',
         'file-upload': 'src/main/components/file-upload/index.ts',
         'file-upload-react': 'src/main/components/file-upload/react/index.ts',
         'file-upload-themes': 'src/main/components/file-upload/themes/index.ts',
@@ -110,7 +113,7 @@ const config = defineConfig({
       formats: ['es'],
     },
     rolldownOptions: {
-      external: [/^react($|\/)/, /^react-dom($|\/)/, /^@local\//],
+      external: [/^react($|\/)/, /^react-dom($|\/)/, /^vue($|\/)/, /^@local\//],
     },
   },
   test: {

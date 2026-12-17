@@ -55,6 +55,25 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { StatusViewKind } from '@local/picoui/vue';
+import { RadioGroup, StatusView } from '@local/picoui/vue';
+
+const kind = ref<StatusViewKind>('empty');
+
+const kinds = ['empty', 'no-results', 'not-found', 'forbidden', 'expired', 'maintenance', 'error']
+  .map((each) => ({ value: each, label: each }));
+</script>
+
+<template>
+  <RadioGroup v-model="kind" appearance="segmented" :options="kinds" />
+  <StatusView :kind="kind" />
+</template>
+```
+
 ## Own texts
 
 The app's `heading` and `message` replace those of the kind, its slot `icon` the icon.
@@ -84,9 +103,26 @@ import { StatusView } from '@local/picoui/react';
 />;
 ```
 
+```vue example
+<script setup lang="ts">
+import { StatusView } from '@local/picoui/vue';
+</script>
+
+<template>
+  <StatusView kind="empty" heading="No employees yet" message="Add the first one with “New employee”.">
+    <template #icon>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M5 21v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1" />
+      </svg>
+    </template>
+  </StatusView>
+</template>
+```
+
 ## Action
 
-With an `action-label` there is a button below the message. A click fires `action` (React: `onAction`).
+With an `action-label` there is a button below the message. A click fires `action` (React: `onAction`, Vue: `@action`).
 
 ```html example
 <ui-status-view kind="error" action-label="Try again"></ui-status-view>
@@ -122,6 +158,21 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { StatusView } from '@local/picoui/vue';
+
+const attempts = ref(0);
+</script>
+
+<template>
+  <StatusView kind="error" action-label="Try again" @action="attempts++" />
+  <p>Attempts: <output>{{ attempts }}</output></p>
+</template>
+```
+
 ## More content
 
 The content goes below the message, e.g. an error id. The slot `footer` is below a line, `hint` a small note at the end.
@@ -140,6 +191,20 @@ import { StatusView } from '@local/picoui/react';
 <StatusView kind="error" footer="Call the help desk: 4711" hint="Version 1.2.3">
   <code>Error id: 7f3a-22c1</code>
 </StatusView>;
+```
+
+```vue example
+<script setup lang="ts">
+import { StatusView } from '@local/picoui/vue';
+</script>
+
+<template>
+  <StatusView kind="error">
+    <code>Error id: 7f3a-22c1</code>
+    <template #footer>Call the help desk: 4711</template>
+    <template #hint>Version 1.2.3</template>
+  </StatusView>
+</template>
 ```
 
 ## A whole screen
@@ -171,4 +236,22 @@ import { StatusView } from '@local/picoui/react';
     actionLabel="Back to the start page"
   />
 </div>;
+```
+
+```vue example
+<script setup lang="ts">
+import { StatusView } from '@local/picoui/vue';
+</script>
+
+<template>
+  <div class="app-window">
+    <StatusView
+      layout="screen"
+      kind="not-found"
+      headline="Back Office"
+      subheadline="Acme Corporate"
+      action-label="Back to the start page"
+    />
+  </div>
+</template>
 ```

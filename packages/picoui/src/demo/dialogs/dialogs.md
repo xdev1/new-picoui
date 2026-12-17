@@ -55,6 +55,27 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { Button, useDialogs } from '@local/picoui/vue';
+
+const dialogs = useDialogs();
+</script>
+
+<template>
+  <div class="app-buttons">
+    <Button @click="dialogs.info({ content: 'The report is ready.' })">Info</Button>
+    <Button @click="dialogs.success({ content: 'Your changes were saved.' })">Success</Button>
+    <Button @click="dialogs.warn({ content: 'Three files were skipped.' })">Warning</Button>
+    <Button
+      @click="dialogs.error({ content: 'The server could not be reached.', details: 'GET /api/report 503' })"
+    >
+      Error
+    </Button>
+  </div>
+</template>
+```
+
 ## Confirm
 
 A question with two buttons. `canceled` says whether the user backed out, by Cancel, Escape or the close button.
@@ -102,6 +123,28 @@ function Example() {
     </>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, useDialogs } from '@local/picoui/vue';
+
+const dialogs = useDialogs();
+const result = ref('–');
+
+async function send() {
+  const answer = await dialogs.confirm({ content: 'Send the invitation now?' });
+
+  result.value = answer.canceled ? 'Not sent' : 'Sent';
+}
+</script>
+
+<template>
+  <Button @click="send">Send</Button>
+  <p>Result: <output>{{ result }}</output></p>
+</template>
 ```
 
 ## Critical confirm
@@ -164,6 +207,33 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, useDialogs } from '@local/picoui/vue';
+
+const dialogs = useDialogs();
+const result = ref('–');
+
+async function remove() {
+  const answer = await dialogs.confirm({
+    critical: true,
+    title: 'Delete project',
+    content: 'The project and its 12 files are deleted for good.',
+    buttons: { confirm: 'Delete' },
+  });
+
+  result.value = answer.canceled ? 'Kept' : 'Deleted';
+}
+</script>
+
+<template>
+  <Button @click="remove">Delete project</Button>
+  <p>Result: <output>{{ result }}</output></p>
+</template>
+```
+
 ## Decide
 
 A question with Yes and No, and Cancel besides. Any other key in `buttons` adds a button of your own; the answer's `action`
@@ -218,6 +288,31 @@ function Example() {
     </>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, useDialogs } from '@local/picoui/vue';
+
+const dialogs = useDialogs();
+const result = ref('–');
+
+async function close() {
+  const answer = await dialogs.decide({
+    content: 'Save your changes before closing?',
+    buttons: { later: { text: 'Ask later', variant: 'link' } },
+  });
+
+  result.value = answer.canceled ? 'Canceled' : answer.action;
+}
+</script>
+
+<template>
+  <Button @click="close">Close</Button>
+  <p>Result: <output>{{ result }}</output></p>
+</template>
 ```
 
 ## Don't ask again
@@ -307,6 +402,59 @@ function Example() {
 }
 ```
 
+```vue example archive-message.vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, useDialogs } from '@local/picoui/vue';
+
+const dialogs = useDialogs();
+const result = ref('–');
+
+async function archive() {
+  const answer = await dialogs.confirm({ content: 'Archive this message?', optOutKey: 'archive' });
+
+  result.value = answer.canceled ? 'Not archived' : 'Archived';
+}
+
+async function reset() {
+  await dialogs.optIn('archive');
+  result.value = 'The question is asked again';
+}
+</script>
+
+<template>
+  <div class="app-buttons">
+    <Button @click="archive">Archive</Button>
+    <Button variant="subtle" @click="reset">Ask again</Button>
+  </div>
+  <p>Result: <output>{{ result }}</output></p>
+</template>
+```
+
+```vue example
+<script setup lang="ts">
+import type { DialogOptOutStore } from '@local/picoui/vue';
+import { AppRoot } from '@local/picoui/vue';
+
+import ArchiveMessage from './archive-message.vue';
+
+const kept = new Map<string, string>();
+
+const optOutStore: DialogOptOutStore = {
+  get: (key) => kept.get(key),
+  set: (key, action) => void kept.set(key, action),
+  remove: (key) => void kept.delete(key),
+};
+</script>
+
+<template>
+  <AppRoot :dialogs="{ optOutStore }">
+    <ArchiveMessage />
+  </AppRoot>
+</template>
+```
+
 ## Prompt
 
 Asks for one text: the answer's `value`.
@@ -366,6 +514,34 @@ function Example() {
     </>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, useDialogs } from '@local/picoui/vue';
+
+const dialogs = useDialogs();
+const result = ref('–');
+
+async function rename() {
+  const answer = await dialogs.prompt({
+    title: 'Rename file',
+    label: 'Name',
+    value: 'report.pdf',
+    required: true,
+    buttons: { confirm: 'Rename' },
+  });
+
+  result.value = answer.canceled ? 'Not renamed' : answer.value;
+}
+</script>
+
+<template>
+  <Button @click="rename">Rename</Button>
+  <p>Result: <output>{{ result }}</output></p>
+</template>
 ```
 
 ## Form
@@ -435,6 +611,43 @@ function Example() {
     </>
   );
 }
+```
+
+```vue example person-fields.vue
+<script setup lang="ts">
+import { EmailField, FormLayout, TextField } from '@local/picoui/vue';
+</script>
+
+<template>
+  <FormLayout>
+    <TextField name="name" label="Name" required />
+    <EmailField name="email" label="Email" />
+  </FormLayout>
+</template>
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, useDialogs } from '@local/picoui/vue';
+
+import PersonFields from './person-fields.vue';
+
+const dialogs = useDialogs();
+const result = ref('–');
+
+async function create() {
+  const answer = await dialogs.form({ title: 'New person', content: PersonFields });
+
+  result.value = answer.canceled ? 'Canceled' : answer.data.string('name', '');
+}
+</script>
+
+<template>
+  <Button @click="create">New person</Button>
+  <p>Result: <output>{{ result }}</output></p>
+</template>
 ```
 
 ## Saving
@@ -538,6 +751,56 @@ function Example() {
 }
 ```
 
+```vue example person-fields.vue
+<script setup lang="ts">
+import { EmailField, FormLayout, TextField } from '@local/picoui/vue';
+</script>
+
+<template>
+  <FormLayout>
+    <TextField name="name" label="Name" required />
+    <EmailField name="email" label="Email" />
+  </FormLayout>
+</template>
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, useDialogs } from '@local/picoui/vue';
+
+import PersonFields from './person-fields.vue';
+import { savePerson } from './server.js';
+
+const dialogs = useDialogs();
+const result = ref('–');
+
+async function create() {
+  const dialog = dialogs.form({ title: 'New person', content: PersonFields, buttons: { confirm: 'Save' } });
+
+  for await (const attempt of dialog) {
+    const error = await savePerson(attempt.data.string('name', ''));
+
+    if (error === null) {
+      attempt.accept();
+    } else {
+      attempt.reject(error);
+    }
+  }
+
+  const answer = await dialog;
+
+  result.value = answer.canceled ? 'Canceled' : 'Saved';
+}
+</script>
+
+<template>
+  <Button @click="create">New person</Button>
+  <p>Result: <output>{{ result }}</output></p>
+</template>
+```
+
 ## Create another
 
 With `createAnother` the user can enter several in a row: while its checkbox is checked, an accepted form is emptied and
@@ -619,6 +882,49 @@ function Example() {
 }
 ```
 
+```vue example person-fields.vue
+<script setup lang="ts">
+import { EmailField, FormLayout, TextField } from '@local/picoui/vue';
+</script>
+
+<template>
+  <FormLayout>
+    <TextField name="name" label="Name" required />
+    <EmailField name="email" label="Email" />
+  </FormLayout>
+</template>
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, useDialogs } from '@local/picoui/vue';
+
+import PersonFields from './person-fields.vue';
+
+const dialogs = useDialogs();
+const result = ref('–');
+
+async function create() {
+  const names: string[] = [];
+  const dialog = dialogs.form({ title: 'New person', content: PersonFields, createAnother: true });
+
+  for await (const attempt of dialog) {
+    names.push(attempt.data.string('name', ''));
+    attempt.accept();
+  }
+
+  result.value = names.join(', ') || 'None';
+}
+</script>
+
+<template>
+  <Button @click="create">New people</Button>
+  <p>Result: <output>{{ result }}</output></p>
+</template>
+```
+
 ## Drawer
 
 With the `surface` `drawer`, a dialog slides in from the side: more room for a longer form, beside the page.
@@ -691,9 +997,46 @@ function Example() {
 }
 ```
 
+```vue example person-fields.vue
+<script setup lang="ts">
+import { EmailField, FormLayout, TextField } from '@local/picoui/vue';
+</script>
+
+<template>
+  <FormLayout>
+    <TextField name="name" label="Name" required />
+    <EmailField name="email" label="Email" />
+  </FormLayout>
+</template>
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, useDialogs } from '@local/picoui/vue';
+
+import PersonFields from './person-fields.vue';
+
+const dialogs = useDialogs();
+const result = ref('–');
+
+async function edit() {
+  const answer = await dialogs.form({ title: 'Edit person', content: PersonFields, surface: 'drawer' });
+
+  result.value = answer.canceled ? 'Canceled' : answer.data.string('name', '');
+}
+</script>
+
+<template>
+  <Button @click="edit">Edit person</Button>
+  <p>Result: <output>{{ result }}</output></p>
+</template>
+```
+
 ## Form component
 
-A React form with its own state and its own validation goes into a `DialogForm`: the dialog calls its `confirm` and stays
+A component with its own state and its own validation goes into a `DialogForm`: the dialog calls its `confirm` and stays
 open until that is `ok`. With `dirty`, closing asks first.
 
 ```tsx example only
@@ -754,6 +1097,65 @@ function Example() {
     </>
   );
 }
+```
+
+```vue example person-form.vue
+<script setup lang="ts">
+import { ref, watch } from 'vue';
+
+import type { DialogFormResult } from '@local/picoui/vue';
+import { DialogForm, TextField } from '@local/picoui/vue';
+
+import { savePerson } from './server.js';
+
+const name = ref('');
+const error = ref('');
+
+// The error is about the name as it was.
+watch(name, () => (error.value = ''));
+
+async function confirm(): Promise<DialogFormResult> {
+  if (name.value.trim().length < 3) {
+    error.value = 'At least three characters, please.';
+
+    return { ok: false };
+  }
+
+  const failure = await savePerson(name.value);
+
+  return failure === null ? { ok: true } : { ok: false, error: failure };
+}
+</script>
+
+<template>
+  <DialogForm :confirm="confirm" :dirty="() => name !== ''">
+    <TextField v-model="name" label="Name" :error="error" />
+  </DialogForm>
+</template>
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, useDialogs } from '@local/picoui/vue';
+
+import PersonForm from './person-form.vue';
+
+const dialogs = useDialogs();
+const result = ref('–');
+
+async function create() {
+  const answer = await dialogs.form({ title: 'New person', content: PersonForm });
+
+  result.value = answer.canceled ? 'Canceled' : 'Saved';
+}
+</script>
+
+<template>
+  <Button @click="create">New person</Button>
+  <p>Result: <output>{{ result }}</output></p>
+</template>
 ```
 
 ## Progress
@@ -818,6 +1220,35 @@ function Example() {
     </>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, useDialogs } from '@local/picoui/vue';
+
+import { uploadPart } from './server.js';
+
+const dialogs = useDialogs();
+const result = ref('–');
+
+async function upload() {
+  using progress = dialogs.progress({ title: 'Uploading', value: 0, cancelable: true });
+
+  for (let part = 1; part <= 10 && !progress.signal.aborted; part++) {
+    await uploadPart();
+    progress.update({ value: part / 10, status: `${part} of 10 parts` });
+  }
+
+  result.value = progress.signal.aborted ? 'Canceled' : 'Uploaded';
+}
+</script>
+
+<template>
+  <Button @click="upload">Upload</Button>
+  <p>Result: <output>{{ result }}</output></p>
+</template>
 ```
 
 ## Scope
@@ -894,4 +1325,38 @@ function Example() {
     </>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, useDialogs } from '@local/picoui/vue';
+
+import { importRows } from './server.js';
+
+const dialogs = useDialogs();
+const result = ref('–');
+
+async function start() {
+  using scope = dialogs.scope();
+
+  const answer = await scope.confirm({ content: 'Start the import?', buttons: { confirm: 'Import' } });
+
+  if (answer.canceled) {
+    result.value = 'Canceled';
+    return;
+  }
+
+  const count = await importRows();
+
+  await scope.success({ content: `${count} rows were imported.` });
+  result.value = `${count} rows`;
+}
+</script>
+
+<template>
+  <Button @click="start">Import</Button>
+  <p>Result: <output>{{ result }}</output></p>
+</template>
 ```

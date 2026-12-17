@@ -70,6 +70,36 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Login, PasswordField, TextField } from '@local/picoui/vue';
+
+const userName = ref('');
+const password = ref('');
+const user = ref('nobody');
+</script>
+
+<template>
+  <div class="app-window">
+    <Login headline="Back Office" subheadline="Acme Corporate" heading="Sign in" submit-label="Sign in">
+      <form class="app-form" @submit.prevent="user = userName">
+        <TextField v-model="userName" name="username" label="User name" autocomplete="username" required />
+        <PasswordField
+          v-model="password"
+          name="password"
+          label="Password"
+          autocomplete="current-password"
+          required
+        />
+      </form>
+    </Login>
+  </div>
+  <p>Signed in: <output>{{ user }}</output></p>
+</template>
+```
+
 ## Progress and error
 
 While the app signs in, `submitting` shows a spinner in the button. The `error` says above the button why it failed. Here
@@ -149,6 +179,51 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Login, PasswordField, TextField } from '@local/picoui/vue';
+
+import { signIn } from './server.js';
+
+const userName = ref('anna');
+const password = ref('secret');
+const submitting = ref(false);
+const error = ref('');
+
+async function submit() {
+  error.value = '';
+  submitting.value = true;
+
+  try {
+    await signIn();
+  } catch {
+    error.value = 'Wrong user name or password.';
+  } finally {
+    submitting.value = false;
+  }
+}
+</script>
+
+<template>
+  <div class="app-window">
+    <Login
+      headline="Back Office"
+      heading="Sign in"
+      submit-label="Sign in"
+      :submitting="submitting"
+      :error="error"
+    >
+      <form class="app-form" @submit.prevent="submit">
+        <TextField v-model="userName" name="username" label="User name" />
+        <PasswordField v-model="password" name="password" label="Password" />
+      </form>
+    </Login>
+  </div>
+</template>
+```
+
 ## Identity providers
 
 Each of the `providers` is a button, which calls `signInWith` with its id. While the promise is pending, the button has a
@@ -214,6 +289,36 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { LoginProvider } from '@local/picoui/vue';
+import { Login } from '@local/picoui/vue';
+
+import { acmeIcon, signInWith } from './server.js';
+
+const provider = ref('nothing yet');
+
+const providers: LoginProvider[] = [
+  { id: 'sso', label: 'SSO' },
+  { id: 'acme', label: 'Acme ID', icon: acmeIcon },
+];
+
+async function signIn(providerId: string) {
+  await signInWith(providerId);
+  provider.value = providerId;
+}
+</script>
+
+<template>
+  <div class="app-window">
+    <Login headline="Back Office" heading="Sign in" :providers="providers" :sign-in-with="signIn" />
+  </div>
+  <p>Signed in with: <output>{{ provider }}</output></p>
+</template>
+```
+
 ## Logo, footer and hint
 
 The slot `logo` replaces the default logo beside the `headline`. The `footer` is below a line, the `hint` below the card.
@@ -263,4 +368,28 @@ import { EmailField, Login } from '@local/picoui/react';
     </form>
   </Login>
 </div>;
+```
+
+```vue example
+<script setup lang="ts">
+import { EmailField, Login } from '@local/picoui/vue';
+</script>
+
+<template>
+  <div class="app-window">
+    <Login headline="Back Office" heading="Reset the password" submit-label="Send the link">
+      <template #logo>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M8 15.5l4-7.5l4 7.5" />
+        </svg>
+      </template>
+      <form class="app-form" @submit.prevent>
+        <EmailField name="email" label="Email" required />
+      </form>
+      <template #footer>Not yet registered? Ask your administrator.</template>
+      <template #hint>Version 1.2.3</template>
+    </Login>
+  </div>
+</template>
 ```

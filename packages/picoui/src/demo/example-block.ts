@@ -26,7 +26,7 @@ type ExampleBlock =
   | TextBlock
   | {
     readonly kind: 'example';
-    /** Left out for an example of React only. */
+    /** Left out for an example of the components only (React, Vue). */
     readonly vanilla?: {
       /** The custom elements' markup: what runs. */
       readonly html: string;
@@ -43,7 +43,7 @@ type ExampleBlock =
       readonly highlighted: HighlightedSources;
       readonly component: ComponentType;
     };
-    /** Only in the Vue guide, whose examples have no other stack. */
+    /** There is one exactly when there is a React one; `highlighted` has its further components too, before it. */
     readonly vue?: {
       readonly code: string;
       readonly highlighted: HighlightedSources;

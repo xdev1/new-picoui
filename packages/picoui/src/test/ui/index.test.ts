@@ -26,6 +26,7 @@ const TAGS = [
   'ui-tab',
   'ui-tab-panel',
   'ui-data-table',
+  'ui-file-upload',
   'ui-upload-manager',
   'ui-status-view',
   'ui-login',

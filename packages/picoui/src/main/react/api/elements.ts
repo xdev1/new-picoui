@@ -24,6 +24,10 @@ import type {
   EmailFieldElement,
   FieldOption,
   FieldOptionLoader,
+  FileItem,
+  FileUploadDensity,
+  FileUploadDropzonePosition,
+  FileUploadElement,
   FormLayoutElement,
   FormLayoutLabels,
   FormSectionElement,
@@ -64,6 +68,7 @@ import type {
   TreeViewElement,
   TreeViewNode,
   UiTheme,
+  UploadFunction,
 } from '../../index.js';
 
 export type {
@@ -82,6 +87,7 @@ export type {
   DateFieldProps,
   EmailFieldProps,
   FieldBinding,
+  FileUploadProps,
   FormLayoutProps,
   FormSectionProps,
   LoginProps,
@@ -722,4 +728,60 @@ type CockpitProps = {
   onNavigate?: (id: string, href: string) => void;
   /** The user closed a task: the app removes its id from `open`. */
   onClose?: (id: string) => void;
+};
+
+/** The props of the file upload. */
+type FileUploadProps = {
+  ref?: Ref<FileUploadElement>;
+  id?: string;
+  className?: string;
+  style?: CSSProperties;
+  lang?: string;
+  /** Uploads one file; files wait while there is none. */
+  upload?: UploadFunction;
+  /** The allowed types, like a file input's (`'.pdf, image/*'`); all by default. */
+  accept?: string;
+  /** At most this many files in the list; no limit by default. */
+  maxFiles?: number;
+  /** At most this many bytes per file; no limit by default. */
+  maxFileSize?: number;
+  /** Uploads at a time; 3 by default. */
+  maxParallel?: number;
+  /** Several files; else a new file replaces the current one. */
+  multiple?: boolean;
+  /** The files wait until the user starts them. */
+  manualUpload?: boolean;
+  /** Thumbnails of images. */
+  previews?: boolean;
+  /** Uploaded files leave the list by themselves after a moment. */
+  removeDone?: boolean;
+  /** The vertical room of the rows; `normal` by default. */
+  density?: FileUploadDensity;
+  /** The dropzone below the list (`bottom`, the default) or above it. */
+  dropzonePosition?: FileUploadDropzonePosition;
+  /** Nothing can be added or changed. */
+  disabled?: boolean;
+  /** The name in the form's data: an entry per uploaded file, its result. */
+  name?: string;
+  /** Invalid until a file is uploaded. */
+  required?: boolean;
+  /** The label above it. */
+  label?: string;
+  /** The app's error, shown below it. */
+  error?: string;
+  /** In place of the dropzone's icon (in a `<span slot="icon">`). */
+  icon?: ReactNode;
+  /** In place of the text before "Browse" (in a `<span slot="prompt">`). */
+  prompt?: ReactNode;
+  /** In place of the hints of the limits (in a `<span slot="limits">`). */
+  limits?: ReactNode;
+  /** The list changed (a file added or removed, its progress or status). */
+  onChange?: (items: readonly FileItem[]) => void;
+  /** The focus left it. */
+  onBlur?: () => void;
+  /**
+   * The binding to a field of the app's form: its `onChange` gets the results of the uploaded files. Its `value` is not
+   * read: files cannot be made from it.
+   */
+  bind?: FieldBinding<readonly string[]>;
 };

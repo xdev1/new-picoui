@@ -6,7 +6,7 @@ through it, Enter opens an item.
 ## Items
 
 The `items` are links: an `id`, a `label` and an `href`, and for most an `icon` (a CSS image). A click fires `navigate`
-(React: `onNavigate`); the app's router takes it and sets the `active` item.
+(React: `onNavigate`, Vue: `@navigate`); the app's router takes it and sets the `active` item.
 
 ```html example
 <nav style="width: 16rem">
@@ -56,6 +56,31 @@ function Example() {
     </nav>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { NavTreeItem } from '@local/picoui/vue';
+import { NavTree } from '@local/picoui/vue';
+
+import { icons } from '../icons.js';
+
+const active = ref('home');
+
+const items: NavTreeItem[] = [
+  { id: 'home', label: 'Home', href: '/', icon: icons.home },
+  { id: 'employees', label: 'Employees', href: '/employees', icon: icons.users },
+  { id: 'files', label: 'Files', href: '/files', icon: icons.folder },
+];
+</script>
+
+<template>
+  <nav style="width: 16rem">
+    <NavTree :items="items" :active="active" @navigate="(id) => (active = id)" />
+  </nav>
+</template>
 ```
 
 ## Groups and folders
@@ -123,6 +148,36 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { NavTreeFolder, NavTreeItem } from '@local/picoui/vue';
+import { NavTree } from '@local/picoui/vue';
+
+import { icons } from '../icons.js';
+
+const active = ref('openings');
+
+const items: NavTreeItem[] = [
+  { id: 'employees', label: 'Employees', href: '/employees', group: 'People' },
+  { id: 'openings', label: 'Openings', href: '/openings', group: 'People', folder: 'Recruiting' },
+  { id: 'candidates', label: 'Candidates', href: '/candidates', group: 'People', folder: 'Recruiting' },
+  { id: 'files', label: 'Files', href: '/files', group: 'Administration' },
+  { id: 'users', label: 'Users', href: '/users', group: 'Administration', folder: 'Access' },
+  { id: 'roles', label: 'Roles', href: '/roles', group: 'Administration', folder: 'Access' },
+];
+
+const folders: NavTreeFolder[] = [{ name: 'Recruiting', group: 'People', icon: icons.folder }];
+</script>
+
+<template>
+  <nav style="width: 16rem">
+    <NavTree :items="items" :folders="folders" :active="active" @navigate="(id) => (active = id)" />
+  </nav>
+</template>
+```
+
 ## Many groups
 
 Two ways for a long navigation: the headings as toggles (`collapsible-groups`), or one group at a time, chosen in a
@@ -175,6 +230,29 @@ function Example() {
     </div>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { NavTree } from '@local/picoui/vue';
+
+import { navItems } from './data.js';
+
+const active = ref('employees');
+</script>
+
+<template>
+  <div class="app-row">
+    <nav style="width: 16rem">
+      <NavTree :items="navItems" :active="active" collapsible-groups @navigate="(id) => (active = id)" />
+    </nav>
+    <nav style="width: 16rem">
+      <NavTree :items="navItems" :active="active" group-display="select" @navigate="(id) => (active = id)" />
+    </nav>
+  </div>
+</template>
 ```
 
 ## Badges and marks
@@ -234,6 +312,31 @@ function Example() {
     </nav>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { NavTreeItem } from '@local/picoui/vue';
+import { NavTree } from '@local/picoui/vue';
+
+const active = ref('home');
+
+const items: NavTreeItem[] = [
+  { id: 'home', label: 'Home', href: '/' },
+  { id: 'time', label: 'Time tracking', href: '/time', badge: { text: '3', tone: 'info', label: '3 open requests' } },
+  { id: 'candidates', label: 'Candidates', href: '/candidates', badge: { text: 'New', tone: 'success' } },
+  { id: 'roles', label: 'Roles', href: '/roles', badge: { tone: 'danger', label: 'Needs attention' } },
+  { id: 'files', label: 'Files', href: '/files' },
+];
+</script>
+
+<template>
+  <nav style="width: 16rem">
+    <NavTree :items="items" :marked="['files']" :active="active" @navigate="(id) => (active = id)" />
+  </nav>
+</template>
 ```
 
 ## Item menus
@@ -312,6 +415,35 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { NavTreeItem } from '@local/picoui/vue';
+import { NavTree } from '@local/picoui/vue';
+
+const active = ref('home');
+const chosen = ref('nothing yet');
+
+const menuOf = (label: string) => [
+  { label: 'Open in a new tab', onSelect: () => (chosen.value = `Open ${label} in a new tab`) },
+  { label: 'Add to favorites', onSelect: () => (chosen.value = `Add ${label} to the favorites`) },
+];
+
+const items: NavTreeItem[] = [
+  { id: 'home', label: 'Home', href: '/', menu: menuOf('Home') },
+  { id: 'files', label: 'Files', href: '/files', menu: menuOf('Files') },
+];
+</script>
+
+<template>
+  <nav style="width: 16rem">
+    <NavTree :items="items" :active="active" @navigate="(id) => (active = id)" />
+  </nav>
+  <p>Chosen: <output>{{ chosen }}</output></p>
+</template>
+```
+
 ## Headline and fixed parts
 
 The `headline` with its icon is above the list. The content of `top` and `bottom` stays in its place while the list
@@ -370,6 +502,34 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { NavTree } from '@local/picoui/vue';
+
+import { icons } from '../icons.js';
+import { navItems } from './data.js';
+
+const active = ref('employees');
+</script>
+
+<template>
+  <nav class="app-sidebar">
+    <NavTree
+      headline="Back Office"
+      :headline-icon="icons.building"
+      :items="navItems"
+      :active="active"
+      @navigate="(id) => (active = id)"
+    >
+      <template #top><em>Acme Corporate</em></template>
+      <template #bottom>Version 1.2.3</template>
+    </NavTree>
+  </nav>
+</template>
+```
+
 ## Density
 
 The `density` is the height of the rows: `compact`, `normal` (the default) or `comfortable`.
@@ -426,4 +586,30 @@ function Example() {
     </div>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { NavTreeDensity, NavTreeItem } from '@local/picoui/vue';
+import { NavTree } from '@local/picoui/vue';
+
+const active = ref('home');
+const densities: NavTreeDensity[] = ['compact', 'normal', 'comfortable'];
+
+const items: NavTreeItem[] = [
+  { id: 'home', label: 'Home', href: '/' },
+  { id: 'employees', label: 'Employees', href: '/employees' },
+  { id: 'files', label: 'Files', href: '/files' },
+];
+</script>
+
+<template>
+  <div class="app-row">
+    <nav v-for="density in densities" :key="density" style="width: 12rem">
+      <NavTree :items="items" :active="active" :density="density" @navigate="(id) => (active = id)" />
+    </nav>
+  </div>
+</template>
 ```

@@ -1,16 +1,23 @@
-// The elements' manifest and the React components' reference, written by `npm run elements` (before `npm run dev` and
+// The elements' manifest and the React and the Vue components' references, written by `npm run elements` (before `npm run dev` and
 // the build).
 import manifestJson from '../../../.generated/elements/custom-elements.json';
 import reactJson from '../../../.generated/elements/react.json';
-import type { ManifestClass, ManifestPackage, ReactComponent, ReactReference } from '../../../scripts/elements.js';
+import vueJson from '../../../.generated/elements/vue.json';
+import type { ComponentApi, ComponentReference, ManifestClass, ManifestPackage } from '../../../scripts/elements.js';
 import { constant } from '../../main/components/shared/utils.js';
 
-export { elementApi, pageElements, pageReactComponents, reactApi };
+export type { ComponentStack };
+export { componentApi, elementApi, pageComponents, pageElements };
+
+/** A stack of components: React's or Vue's. */
+type ComponentStack = 'react' | 'vue';
 
 // The JSON's types are those of its content (texts, not the manifest's kinds).
 const manifest = manifestJson as unknown as ManifestPackage;
 
-const react = reactJson as unknown as ReactReference;
+const references = { react: reactJson, vue: vueJson } as unknown as Readonly<
+  Record<ComponentStack, ComponentReference>
+>;
 
 // The elements a page of the demo shows, by the page's id: the tags of `@local/picoui/all`. A page without one shows
 // no element (functions: the dialogs, the toasts, the date picker).
@@ -26,6 +33,7 @@ const pageTags: Readonly<Record<string, readonly string[]>> = constant({
   'tabs': ['ui-tabs', 'ui-tab', 'ui-tab-panel'],
   'form-layout': ['ui-form-layout', 'ui-form-section'],
   'data-table': ['ui-data-table'],
+  'file-upload': ['ui-file-upload'],
   'upload-manager': ['ui-upload-manager'],
   'tree-view': ['ui-tree-view'],
   'badge': ['ui-badge'],
@@ -39,9 +47,9 @@ const pageTags: Readonly<Record<string, readonly string[]>> = constant({
   'menus': ['ui-menu-button', 'ui-context-menu'],
 });
 
-// The React components a page shows, by the page's id, each with the tag of its element (whose declarations describe
+// The components a page shows with React and with Vue (the same names), by the page's id, each with the tag of its element (whose declarations describe
 // the props of the same name that have no TSDoc of their own).
-const pageComponents: Readonly<Record<string, Readonly<Record<string, string>>>> = constant({
+const componentTags: Readonly<Record<string, Readonly<Record<string, string>>>> = constant({
   'inputs': {
     TextField: 'ui-text-field',
     TextareaField: 'ui-textarea-field',
@@ -63,6 +71,7 @@ const pageComponents: Readonly<Record<string, Readonly<Record<string, string>>>>
   'tabs': { Tabs: 'ui-tabs', Tab: 'ui-tab', TabPanel: 'ui-tab-panel' },
   'form-layout': { FormLayout: 'ui-form-layout', FormSection: 'ui-form-section' },
   'data-table': { DataTable: 'ui-data-table' },
+  'file-upload': { FileUpload: 'ui-file-upload' },
   'tree-view': { TreeView: 'ui-tree-view' },
   'badge': { Badge: 'ui-badge' },
   'status-view': { StatusView: 'ui-status-view' },
@@ -75,14 +84,14 @@ const pageComponents: Readonly<Record<string, Readonly<Record<string, string>>>>
   'menus': { MenuButton: 'ui-menu-button', ContextMenu: 'ui-context-menu' },
 });
 
-/** The React components a page shows, each with its element's tag; none for a page without them. */
-function pageReactComponents(page: string): readonly (readonly [name: string, tag: string])[] {
-  return Object.entries(pageComponents[page] ?? {});
+/** The React or Vue components a page shows, each with its element's tag; none for a page without them. */
+function pageComponents(page: string): readonly (readonly [name: string, tag: string])[] {
+  return Object.entries(componentTags[page] ?? {});
 }
 
-/** A React component's reference; `undefined` for a name the React entry does not export as one. */
-function reactApi(name: string): ReactComponent | undefined {
-  return react.components.find((component) => component.name === name);
+/** A component's reference of a stack; `undefined` for a name its entry does not export as one. */
+function componentApi(stack: ComponentStack, name: string): ComponentApi | undefined {
+  return references[stack].components.find((component) => component.name === name);
 }
 
 /** The tags of the elements a page shows; none for a page without elements. */

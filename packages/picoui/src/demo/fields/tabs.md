@@ -35,6 +35,29 @@ import { Tab, TabPanel, Tabs, TextField } from '@local/picoui/react';
 </Tabs>;
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Tab, TabPanel, Tabs, TextField } from '@local/picoui/vue';
+
+const displayName = ref('Ada');
+</script>
+
+<template>
+  <Tabs label="Settings">
+    <Tab value="account">Account</Tab>
+    <Tab value="security">Security</Tab>
+    <Tab value="billing" disabled>Billing</Tab>
+    <TabPanel value="account">
+      <TextField v-model="displayName" label="Display name" />
+    </TabPanel>
+    <TabPanel value="security">Two-factor authentication is on.</TabPanel>
+    <TabPanel value="billing">Invoices</TabPanel>
+  </Tabs>
+</template>
+```
+
 ## Selected tab
 
 `change` fires when the user selects a tab; the `value` is the selected one's, also set by the app.
@@ -84,6 +107,26 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Tab, TabPanel, Tabs } from '@local/picoui/vue';
+
+const view = ref('chart');
+</script>
+
+<template>
+  <Tabs v-model="view" label="Report">
+    <Tab value="table">Table</Tab>
+    <Tab value="chart">Chart</Tab>
+    <TabPanel value="table">A table</TabPanel>
+    <TabPanel value="chart">A chart</TabPanel>
+  </Tabs>
+  <p>Selected: <output>{{ view }}</output></p>
+</template>
+```
+
 ## At the end
 
 With `tab-align="end"`, the tabs are at the end of their row.
@@ -106,6 +149,21 @@ import { Tab, TabPanel, Tabs } from '@local/picoui/react';
   <TabPanel value="table">A table</TabPanel>
   <TabPanel value="chart">A chart</TabPanel>
 </Tabs>;
+```
+
+```vue example
+<script setup lang="ts">
+import { Tab, TabPanel, Tabs } from '@local/picoui/vue';
+</script>
+
+<template>
+  <Tabs label="Report" tab-align="end">
+    <Tab value="table">Table</Tab>
+    <Tab value="chart">Chart</Tab>
+    <TabPanel value="table">A table</TabPanel>
+    <TabPanel value="chart">A chart</TabPanel>
+  </Tabs>
+</template>
 ```
 
 ## Vertical
@@ -135,4 +193,21 @@ import { Tab, TabPanel, Tabs } from '@local/picoui/react';
   <TabPanel value="security">Two-factor authentication is on.</TabPanel>
   <TabPanel value="team">Five members</TabPanel>
 </Tabs>;
+```
+
+```vue example
+<script setup lang="ts">
+import { Tab, TabPanel, Tabs } from '@local/picoui/vue';
+</script>
+
+<template>
+  <Tabs label="Settings" orientation="vertical">
+    <Tab value="account">Account</Tab>
+    <Tab value="security">Security</Tab>
+    <Tab value="team">Team</Tab>
+    <TabPanel value="account">The account of Ada</TabPanel>
+    <TabPanel value="security">Two-factor authentication is on.</TabPanel>
+    <TabPanel value="team">Five members</TabPanel>
+  </Tabs>
+</template>
 ```

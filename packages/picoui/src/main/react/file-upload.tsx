@@ -1,0 +1,40 @@
+import type { ReactNode } from 'react';
+
+import { createRegistry } from '../components/shared/registry.js';
+import { FileUploadElement } from '../index.js';
+import { fileUploadDefaults, resultsOf } from '../wrappers/file-upload.js';
+import type { FileUploadProps } from './api/index.js';
+import { withBinding } from './bind.js';
+import { useUiElement } from './use-ui-element.js';
+
+export { FileUpload };
+
+const SLOTS = ['icon', 'prompt', 'limits'] as const;
+
+const tagOf = createRegistry('file-upload', () => class extends FileUploadElement {});
+
+/**
+ * The React component of the file upload (`FileUploadElement`), with the adapter and the theme of the nearest
+ * `AppRoot`. Its element class is registered on the first render on the client, under a tag of its own
+ * (`internal-file-upload-1`, …); on the server it renders nothing.
+ */
+function FileUpload(given: FileUploadProps): ReactNode {
+  // The binding's `onChange` gets the results, the prop's the items.
+  const { onChange, ...others } = given;
+  const props = withBinding(others, 'value');
+
+  const render = useUiElement<FileUploadElement>(tagOf, props, {
+    properties: fileUploadDefaults,
+    events: {
+      change: ({ items }) => {
+        given.bind?.onChange(resultsOf(items));
+        onChange?.(items);
+      },
+      focusout: () => props.onBlur?.(),
+    },
+  });
+
+  return render(
+    ...SLOTS.map((slot) => given[slot] === undefined ? null : <span key={slot} slot={slot}>{given[slot]}</span>),
+  );
+}

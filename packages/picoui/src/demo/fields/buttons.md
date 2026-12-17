@@ -25,6 +25,22 @@ import { Button } from '@local/picoui/react';
 </>;
 ```
 
+```vue example
+<script setup lang="ts">
+import { Button } from '@local/picoui/vue';
+</script>
+
+<template>
+  <div class="app-buttons">
+    <Button type="button" variant="primary">Primary</Button>
+    <Button type="button">Secondary</Button>
+    <Button type="button" variant="danger">Danger</Button>
+    <Button type="button" variant="subtle">Subtle</Button>
+    <Button type="button" variant="link">Link</Button>
+  </div>
+</template>
+```
+
 ## Sizes
 
 The `size` is the size of the text, which the padding follows.
@@ -42,6 +58,20 @@ import { Button } from '@local/picoui/react';
   <Button type="button" size="small">Small</Button> <Button type="button">Medium</Button>{' '}
   <Button type="button" size="large">Large</Button>
 </>;
+```
+
+```vue example
+<script setup lang="ts">
+import { Button } from '@local/picoui/vue';
+</script>
+
+<template>
+  <div class="app-buttons">
+    <Button type="button" size="small">Small</Button>
+    <Button type="button">Medium</Button>
+    <Button type="button" size="large">Large</Button>
+  </div>
+</template>
 ```
 
 ## Disabled
@@ -62,6 +92,20 @@ import { Button } from '@local/picoui/react';
   {' '}
   <Button type="button" variant="subtle" disabled>Subtle</Button>
 </>;
+```
+
+```vue example
+<script setup lang="ts">
+import { Button } from '@local/picoui/vue';
+</script>
+
+<template>
+  <div class="app-buttons">
+    <Button type="button" variant="primary" disabled>Primary</Button>
+    <Button type="button" disabled>Secondary</Button>
+    <Button type="button" variant="subtle" disabled>Subtle</Button>
+  </div>
+</template>
 ```
 
 ## Icon
@@ -113,6 +157,29 @@ function Example() {
     </>
   );
 }
+```
+
+```vue example plus-icon.vue
+<template>
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+</template>
+```
+
+```vue example
+<script setup lang="ts">
+import { Button } from '@local/picoui/vue';
+
+import PlusIcon from './plus-icon.vue';
+</script>
+
+<template>
+  <div class="app-buttons">
+    <Button type="button"><PlusIcon /> New</Button>
+    <Button type="button" aria-label="New"><PlusIcon /></Button>
+  </div>
+</template>
 ```
 
 ## In a form
@@ -180,4 +247,27 @@ function Example() {
     </>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, TextField } from '@local/picoui/vue';
+
+const name = ref('Ada');
+const submitted = ref('nothing yet');
+</script>
+
+<template>
+  <form class="app-form" @submit.prevent="submitted = name">
+    <TextField v-model="name" name="name" label="Name" required />
+    <div class="app-buttons">
+      <Button variant="primary">Submit</Button>
+      <Button type="reset">Reset</Button>
+      <Button type="button" @click="submitted = `nothing, but ${name.length} characters`">Count</Button>
+    </div>
+  </form>
+  <p>Submitted: <output>{{ submitted }}</output></p>
+</template>
 ```

@@ -25,9 +25,28 @@ import { Checkbox } from '@local/picoui/react';
 </form>;
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Checkbox } from '@local/picoui/vue';
+
+const newsletter = ref(true);
+</script>
+
+<template>
+  <form class="app-form">
+    <Checkbox v-model="newsletter" name="first" label="Newsletter" description="Once a month, no more" />
+    <Checkbox name="second" label="Share it with the team" />
+    <Checkbox name="third" label="Not available" disabled />
+  </form>
+</template>
+```
+
 ## Value
 
-`change` fires when the user switches it; `checked` is its state. In React, `onChange` gets the state.
+`change` fires when the user switches it; `checked` is its state. In React, `onChange` gets the state, in
+Vue it is the `v-model`.
 
 ```html example
 <ui-checkbox label="Newsletter"></ui-checkbox>
@@ -62,6 +81,21 @@ function Example() {
     </>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Checkbox } from '@local/picoui/vue';
+
+const checked = ref(false);
+</script>
+
+<template>
+  <Checkbox v-model="checked" label="Newsletter" />
+  <p>It is <output>{{ checked ? 'on' : 'off' }}</output>.</p>
+</template>
 ```
 
 ## In a form
@@ -121,6 +155,31 @@ function Example() {
     </>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, Checkbox } from '@local/picoui/vue';
+
+const submitted = ref('nothing yet');
+
+function submit(event: Event) {
+  submitted.value = JSON.stringify(Object.fromEntries(new FormData(event.target as HTMLFormElement)));
+}
+</script>
+
+<template>
+  <form class="app-form" @submit.prevent="submit">
+    <Checkbox name="consent" value="given" label="I accept the terms" required />
+    <div class="app-buttons">
+      <Button variant="primary">Submit</Button>
+      <Button type="reset">Reset</Button>
+    </div>
+  </form>
+  <p>Submitted: <output>{{ submitted }}</output></p>
+</template>
 ```
 
 ## Some of them

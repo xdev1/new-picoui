@@ -1,0 +1,204 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { InjectionKey } from 'vue';
+import { createApp, defineComponent, h, inject, nextTick, provide, ref } from 'vue';
+
+import type { TextFieldElement } from '../../main/index.js';
+import type { AppRootProps, DialogFormResult, DialogsController, ToastsController } from '../../main/vue/index.js';
+import { AppRoot, DialogForm, TextField, useDialogs, useToasts } from '../../main/vue/index.js';
+import { click, closed, dialogHost, form, noteText, openDialog } from '../components/dialogs/helpers.js';
+import { mount, unmount } from './helpers.js';
+
+const companyKey: InjectionKey<string> = Symbol('company');
+
+type Controllers = { dialogs: DialogsController; toasts: ToastsController };
+
+// An app in an `AppRoot`, with something it provides; its dialogs and toasts.
+function mountApp(dialogs?: AppRootProps['dialogs']): Controllers & { root: HTMLElement } {
+  const into: Partial<Controllers> = {};
+
+  const Grab = defineComponent(() => {
+    into.dialogs = useDialogs();
+    into.toasts = useToasts();
+
+    return () => null;
+  });
+
+  const Company = defineComponent(() => {
+    provide(companyKey, 'Acme');
+
+    return () => h(AppRoot, { dialogs }, { default: () => h(Grab) });
+  });
+
+  const root = mount(() => h(Company));
+
+  return { ...(into as Controllers), root };
+}
+
+const Counter = defineComponent(() => {
+  const company = inject(companyKey, 'none');
+  const count = ref(0);
+
+  return () =>
+    h('button', { type: 'button', class: 'counter', onClick: () => count.value++ }, `${company} ${count.value}`);
+});
+
+// A form that validates and saves itself: its state is its own, the error at its field.
+const NameForm = defineComponent({
+  props: { save: { type: Function, required: true } },
+  setup(props) {
+    const name = ref('');
+    const error = ref('');
+
+    const confirm = async (): Promise<DialogFormResult> => {
+      if (name.value === '') {
+        error.value = 'A name, please.';
+
+        return { ok: false };
+      }
+
+      return props.save(name.value);
+    };
+
+    return () =>
+      h(DialogForm, { confirm, dirty: () => name.value !== '' }, {
+        default: () =>
+          h(TextField, {
+            class: 'name',
+            label: 'Name',
+            error: error.value,
+            modelValue: name.value,
+            'onUpdate:modelValue': (value: string) => {
+              name.value = value;
+              error.value = '';
+            },
+          }),
+      });
+  },
+});
+
+async function type(text: string): Promise<void> {
+  const field = document.querySelector<TextFieldElement>('.name')!;
+
+  field.value = text;
+  field.dispatchEvent(new Event('input'));
+  await nextTick();
+}
+
+describe('the Vue dialogs and toasts', () => {
+  it('throw outside an AppRoot', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    for (const use of [useDialogs, useToasts]) {
+      const app = createApp(defineComponent(() => {
+        use();
+
+        return () => null;
+      }));
+
+      expect(() => app.mount(document.createElement('div'))).toThrow(/must be used inside an <AppRoot>/);
+    }
+
+    vi.restoreAllMocks();
+  });
+
+  it('mount a dialog in the AppRoot, with a component that keeps its state and gets what the app provides', async () => {
+    const { dialogs, root } = mountApp();
+    const handle = dialogs.info({ title: 'Info', content: Counter });
+
+    await openDialog();
+    expect(root.contains(dialogHost())).toBe(true);
+
+    const counter = document.querySelector<HTMLButtonElement>('.counter')!;
+
+    counter.click();
+    await nextTick();
+    expect(counter.textContent).toBe('Acme 1');
+
+    handle.update({ title: 'Changed' });
+    await nextTick();
+    expect(document.querySelector('.counter')).toBe(counter);
+    expect(counter.textContent).toBe('Acme 1');
+
+    await click('OK');
+    await handle;
+    await closed();
+    await vi.waitFor(() => expect(document.querySelector('.counter')).toBeNull());
+  });
+
+  it('render a function again with the reactive state it reads, a node with its props, and a DOM node', async () => {
+    const { dialogs } = mountApp();
+    const count = ref(1);
+    const node = document.createElement('i');
+    const handle = dialogs.info({
+      title: h('em', 'Title'),
+      intro: node,
+      content: () => h('p', { class: 'count' }, `Count ${count.value}`),
+    });
+
+    await openDialog();
+    await vi.waitFor(() => expect(document.querySelector('.count')!.textContent).toBe('Count 1'));
+    expect(document.querySelector('em')!.textContent).toBe('Title');
+    expect(node.isConnected).toBe(true);
+
+    count.value = 2;
+    await nextTick();
+    expect(document.querySelector('.count')!.textContent).toBe('Count 2');
+    handle.abort();
+    await closed();
+  });
+
+  it('answer a form dialog with the data of its Vue fields', async () => {
+    const { dialogs } = mountApp();
+    const handle = dialogs.form({ title: 'Guest', content: () => h(TextField, { class: 'name', name: 'guest' }) });
+
+    await openDialog();
+    await type('Ada');
+    await click('OK');
+
+    const result = await handle;
+
+    expect(result.canceled).toBe(false);
+    expect(!result.canceled && result.data.string('guest')).toBe('Ada');
+    await closed();
+  });
+
+  it('show a toast with Vue content, and take it away with the AppRoot', async () => {
+    const { toasts, dialogs } = mountApp();
+
+    toasts.info({ title: 'Saved', message: () => h('b', { class: 'toast-content' }, 'Done') });
+    await vi.waitFor(() => expect(document.querySelector('.toast-content')!.textContent).toBe('Done'));
+
+    const handle = dialogs.confirm({ title: 'Sure?', content: Counter });
+
+    await openDialog();
+    unmount();
+    expect((await handle).canceled).toBe(true);
+    expect(document.querySelector('.toast-content')).toBeNull();
+  });
+
+  it('confirm a dialog by its DialogForm: invalid, a failed save, saved', async () => {
+    const { dialogs } = mountApp();
+    const save = vi.fn<(name: string) => Promise<DialogFormResult>>()
+      .mockResolvedValueOnce({ ok: false, error: 'The server is down.' })
+      .mockResolvedValueOnce({ ok: true });
+    const handle = dialogs.form({ title: 'Name', content: h(NameForm, { save }) });
+
+    await openDialog();
+    await vi.waitFor(() => expect(form()!.noValidate).toBe(true));
+
+    await click('OK');
+    await vi.waitFor(() => expect(document.querySelector<TextFieldElement>('.name')!.error).toBe('A name, please.'));
+    await vi.waitFor(() => expect(document.activeElement).toBe(document.querySelector('.name')));
+    expect(save).not.toHaveBeenCalled();
+
+    await type('Ada');
+    await click('OK');
+    await vi.waitFor(() => expect(noteText()).toContain('The server is down.'));
+    expect(handle.pending).toBe(true);
+
+    await click('OK');
+    expect((await handle).canceled).toBe(false);
+    expect(save).toHaveBeenCalledTimes(2);
+    await closed();
+  });
+});

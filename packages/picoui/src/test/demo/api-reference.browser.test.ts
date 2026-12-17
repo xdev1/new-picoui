@@ -52,6 +52,8 @@ describe('ApiReference', () => {
     expect(textsOf(reference, '.api-reference__tag code')).toEqual(['<ui-menu-button>', '<ui-context-menu>']);
     chooseStack('react');
     expect(textsOf(reference, '.api-reference__tag code')).toEqual(['<MenuButton>', '<ContextMenu>']);
+    chooseStack('vue');
+    expect(textsOf(reference, '.api-reference__tag code')).toEqual(['<MenuButton>', '<ContextMenu>']);
   });
 
   it('shows the React components\' props with React as the stack, the descriptions of its element\'s properties where it has none', () => {
@@ -83,6 +85,30 @@ describe('ApiReference', () => {
     expect(textsOf(reference, '.api-reference__tag code')[0]).toBe('<ui-button>');
   });
 
+  it('shows a Vue component\'s props with v-model, its events and its slots, in the words of its element', () => {
+    const rowsOf = (root: ParentNode) =>
+      [...root.querySelectorAll('table')].map((table) =>
+        [...table.tBodies[0]!.rows].map((row) => [...row.cells].map((cell) => cell.textContent))
+      );
+
+    chooseStack('vue');
+
+    const [props, events, slots] = rowsOf(mount('tree-view'));
+
+    expect(props!.map(([name]) => name)).toEqual(['nodes', 'label', 'v-model:selected', 'v-model:expanded']);
+    expect([events, slots]).toEqual([undefined, undefined]);
+
+    const [fieldProps, fieldEvents, fieldSlots] = rowsOf(mount('inputs'));
+    const field = new Map(fieldProps!.map(([name, ...cells]) => [name, cells]));
+
+    expect(field.get('v-model')?.[0]).toBe('string');
+    // The element's property is `readOnly`.
+    expect(field.get('readonly')?.[1]).not.toBe('');
+    expect(fieldEvents).toEqual([['blur', '(event: FocusEvent) => void', 'The field lost the focus.']]);
+    expect(fieldSlots!.map(([name]) => name)).toEqual(['start']);
+    expect(fieldSlots![0]![1]).not.toBe('');
+  });
+
   it('says so for a stack without a reference', () => {
     expect(statusOf(mount('upload-manager'))).toBe('No API reference yet');
     expect(statusOf(mount('dialogs'))).toBe('No element on this page');
@@ -91,5 +117,8 @@ describe('ApiReference', () => {
 
     expect(statusOf(mount('dialogs'))).toBe('No React reference');
     expect(textsOf(mount('choices'), '.api-reference__tag code')[0]).toBe('<SelectField>');
+
+    chooseStack('vue');
+    expect(statusOf(mount('dialogs'))).toBe('No Vue reference');
   });
 });

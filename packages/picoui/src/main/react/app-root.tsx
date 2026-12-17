@@ -5,18 +5,18 @@ import { createPortal } from 'react-dom';
 import { createRegistry } from '../components/shared/registry.js';
 import type { UiTheme } from '../index.js';
 import { AppRootElement } from '../index.js';
+import type { PortalEntry } from '../wrappers/content-portals.js';
 import type { AppRootProps } from './api/index.js';
-import type { PortalEntry } from './content-portals.js';
-import type { Overlays } from './overlays.js';
-import { createOverlays, OverlaysContext } from './overlays.js';
+import type { ReactOverlays } from './overlays.js';
+import { createReactOverlays, OverlaysContext } from './overlays.js';
 
 export { AppRoot };
 
 const tagOf = createRegistry('app-root', () => class extends AppRootElement {});
 
 // No dialogs and toasts of its own (an `AppRoot` inside another): nothing to render.
-const NO_ENTRIES: readonly PortalEntry[] = [];
-const noEntries = (): readonly PortalEntry[] => NO_ENTRIES;
+const NO_ENTRIES: readonly PortalEntry<ReactNode>[] = [];
+const noEntries = (): readonly PortalEntry<ReactNode>[] => NO_ENTRIES;
 const neverChanges = (): () => void => () => {};
 
 /**
@@ -34,8 +34,10 @@ function AppRoot({ i18n, theme, dialogs, children }: AppRootProps): ReactNode {
   const element = useRef<HTMLElement | null>(null);
   const dialogsConfig = useRef(dialogs);
 
-  const [own] = useState<Overlays | null>(() =>
-    outerOverlays === null ? createOverlays(() => element.current, () => dialogsConfig.current) : null
+  const [own] = useState<ReactOverlays | null>(() =>
+    outerOverlays === null
+      ? createReactOverlays({ mountTarget: () => element.current, dialogsConfig: () => dialogsConfig.current })
+      : null
   );
   const overlays = outerOverlays ?? own;
   const entries = useSyncExternalStore(
@@ -56,7 +58,7 @@ function AppRoot({ i18n, theme, dialogs, children }: AppRootProps): ReactNode {
     OverlaysContext.Provider,
     { value: overlays },
     children,
-    ...entries.map((entry) => createPortal(entry.node, entry.container, String(entry.id))),
+    ...entries.map((entry) => createPortal(entry.content, entry.container, String(entry.id))),
   );
 
   if (typeof customElements === 'undefined') {

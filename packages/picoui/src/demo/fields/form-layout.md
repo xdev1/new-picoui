@@ -24,6 +24,20 @@ import { Checkbox, EmailField, FormLayout, TextField } from '@local/picoui/react
 </FormLayout>;
 ```
 
+```vue example
+<script setup lang="ts">
+import { Checkbox, EmailField, FormLayout, TextField } from '@local/picoui/vue';
+</script>
+
+<template>
+  <FormLayout style="max-width: 32rem">
+    <TextField label="Full name" description="As on the passport" />
+    <EmailField label="Email" />
+    <Checkbox label="Send me updates" />
+  </FormLayout>
+</template>
+```
+
 ## Labels aside
 
 With `labels="aside"` they are in a column as wide as the longest one, aligned to the fields; `aside-start` aligns them
@@ -45,6 +59,20 @@ import { Checkbox, EmailField, FormLayout, TextField } from '@local/picoui/react
   <EmailField label="Email" />
   <Checkbox label="Send me updates" />
 </FormLayout>;
+```
+
+```vue example
+<script setup lang="ts">
+import { Checkbox, EmailField, FormLayout, TextField } from '@local/picoui/vue';
+</script>
+
+<template>
+  <FormLayout labels="aside" style="max-width: 32rem">
+    <TextField label="Full name" description="As on the passport" />
+    <EmailField label="Email" />
+    <Checkbox label="Send me updates" />
+  </FormLayout>
+</template>
 ```
 
 ## Sections
@@ -106,6 +134,31 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, DateField, FormLayout, FormSection, TextField } from '@local/picoui/vue';
+
+const city = ref('');
+</script>
+
+<template>
+  <FormLayout labels="aside" style="max-width: 32rem">
+    <FormSection heading="Person">
+      <TextField label="Full name" />
+      <DateField label="Date of birth" />
+    </FormSection>
+    <FormSection heading="Address">
+      <template #actions>
+        <Button type="button" variant="subtle" size="small" @click="city = 'Berlin'">Use the office</Button>
+      </template>
+      <TextField v-model="city" label="City" />
+    </FormSection>
+  </FormLayout>
+</template>
+```
+
 ## Disabled section
 
 A native `<fieldset disabled>` around a section disables its fields.
@@ -136,4 +189,27 @@ import { FormLayout, FormSection, TextField } from '@local/picoui/react';
     </FormSection>
   </fieldset>
 </FormLayout>;
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { FormLayout, FormSection, TextField } from '@local/picoui/vue';
+
+const userName = ref('jane.doe');
+</script>
+
+<template>
+  <FormLayout labels="aside" style="max-width: 32rem">
+    <FormSection heading="Person">
+      <TextField label="Full name" />
+    </FormSection>
+    <fieldset class="app-fieldset" disabled>
+      <FormSection heading="Account">
+        <TextField v-model="userName" label="User name" />
+      </FormSection>
+    </fieldset>
+  </FormLayout>
+</template>
 ```

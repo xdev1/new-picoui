@@ -133,16 +133,12 @@ class UploadManagerElement extends HTMLElement {
   readonly #staged: HTMLElement;
   readonly #add: ButtonElement;
   readonly #discard: ButtonElement;
-  // The provider's theme and adapter: the file upload is made anew for them, the texts set again.
+  // The provider's adapter, for the manager's own texts.
   readonly #link = new UiConfigLink({
-    config: () => {
-      this.#renewUpload();
-      this.#renderTexts();
-    },
+    config: () => this.#renderTexts(),
     texts: () => this.#renderTexts(),
   });
-  #upload: ManagedUpload;
-  #uploadTag: string;
+  readonly #upload: ManagedUpload;
   #service: UploadService | null = null;
   #fileTypes: readonly string[] = DEFAULT_FILE_TYPES;
   // The service the table was set up with.
@@ -159,8 +155,7 @@ class UploadManagerElement extends HTMLElement {
     styleSheet ??= new CSSStyleSheet();
     styleSheet.replaceSync(STYLES);
     shadow.adoptedStyleSheets = [styleSheet];
-    this.#uploadTag = managedUploadTag(this.#link.theme, this.#link.i18n);
-    this.#upload = this.#createUpload(this.#uploadTag);
+    this.#upload = this.#createUpload();
     this.#table = document.createElement(tableTag()) as DataTableElement;
     // Compact: the pager in the toolbar, on the search's line (its range has the total).
     this.#table.setAttribute('part', 'table');
@@ -269,7 +264,6 @@ class UploadManagerElement extends HTMLElement {
 
   connectedCallback(): void {
     this.#link.connect(this);
-    this.#renewUpload();
 
     if (this.#controller === undefined) {
       this.#setup();
@@ -362,44 +356,20 @@ class UploadManagerElement extends HTMLElement {
     };
   }
 
-  // A file upload of a class (a theme and an adapter): each file goes to the service at once, and the table loads
+  // The file upload: each file goes to the service at once, and the table loads
   // again after each one. An uploaded file then leaves the dropzone's list by itself (it is in the table); a failed
   // one stays there.
-  #createUpload(tag: string): ManagedUpload {
-    const upload = document.createElement(tag) as ManagedUpload;
+  #createUpload(): ManagedUpload {
+    const upload = document.createElement(managedUploadTag()) as ManagedUpload;
 
     upload.multiple = true;
     upload.classList.add('upload-manager__upload');
     upload.dropzonePosition = 'top';
     upload.removeDone = true;
     upload.goHome = () => this.#parkUpload();
-    upload.addEventListener('change', () => {
-      this.#renderStaged();
-      this.#renewUpload();
-    });
+    upload.addEventListener('change', () => this.#renderStaged());
 
     return upload;
-  }
-
-  // The provider's theme or adapter changed: another file upload in the old one's place. Only while it is in the
-  // manager (not in the drawer) and has no files: an upload on its way goes on, and the new look comes after it.
-  #renewUpload(): void {
-    const tag = managedUploadTag(this.#link.theme, this.#link.i18n);
-
-    if (tag === this.#uploadTag || this.#upload.parentNode !== this.#shadow || this.#upload.items.length > 0) {
-      return;
-    }
-
-    const upload = this.#createUpload(tag);
-
-    upload.removeDone = this.#upload.removeDone;
-    upload.density = this.#upload.density;
-    upload.hidden = this.#upload.hidden;
-    upload.upload = this.#upload.upload;
-    this.#upload.goHome = null;
-    this.#upload.replaceWith(upload);
-    this.#upload = upload;
-    this.#uploadTag = tag;
   }
 
   // The language (or the provider) changed: the texts the manager made itself, set again (the table calls its text

@@ -2,7 +2,7 @@
   "name": "@local/picoui",
   "version": "0.0.0",
   "private": true,
-  "description": "The repository's UI elements for any stack: form-associated fields, buttons and menus in the design language's look, one provider for their theme and texts, with React wrappers.",
+  "description": "The repository's UI elements for any stack: form-associated fields, buttons and menus in the design language's look, one provider for their theme and texts, with React and Vue wrappers.",
   "license": "MIT",
   "sideEffects": [
     "./src/main/ui/*.ts",
@@ -25,6 +25,7 @@
     "./dist/menu-button.js",
     "./dist/context-menu.js",
     "./dist/data-table.js",
+    "./dist/ui-file-upload.js",
     "./dist/upload-manager.js",
     "./dist/form-layout.js",
     "./dist/form-section.js",
@@ -49,6 +50,10 @@
     "./react": {
       "source": "./src/main/react/index.ts",
       "default": "./dist/react.js"
+    },
+    "./vue": {
+      "source": "./src/main/vue/index.ts",
+      "default": "./dist/vue.js"
     },
     "./themes": {
       "source": "./src/main/themes/index.ts",
@@ -182,6 +187,10 @@
       "source": "./src/main/ui/app-root.ts",
       "default": "./dist/app-root.js"
     },
+    "./ui-file-upload": {
+      "source": "./src/main/ui/file-upload.ts",
+      "default": "./dist/ui-file-upload.js"
+    },
     "./file-upload": {
       "source": "./src/main/components/file-upload/index.ts",
       "default": "./dist/file-upload.js"
@@ -257,13 +266,17 @@
   },
   "peerDependencies": {
     "react": ">=19",
-    "react-dom": ">=19"
+    "react-dom": ">=19",
+    "vue": ">=3.5"
   },
   "peerDependenciesMeta": {
     "react": {
       "optional": true
     },
     "react-dom": {
+      "optional": true
+    },
+    "vue": {
       "optional": true
     }
   },

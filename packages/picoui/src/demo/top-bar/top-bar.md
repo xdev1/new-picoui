@@ -5,7 +5,7 @@ the items of the nav tree.
 
 ## Navigation
 
-The items without a `group` are entries of the line. A click fires `navigate` (React: `onNavigate`); the app's router
+The items without a `group` are entries of the line. A click fires `navigate` (React: `onNavigate`, Vue: `@navigate`); the app's router
 takes it and sets the `active` item.
 
 ```html example
@@ -50,6 +50,29 @@ function Example() {
 
   return <TopBar headline="Back Office" items={items} active={active} onNavigate={setActive} />;
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { NavTreeItem } from '@local/picoui/vue';
+import { TopBar } from '@local/picoui/vue';
+
+import { icons } from '../icons.js';
+
+const active = ref('home');
+
+const items: NavTreeItem[] = [
+  { id: 'home', label: 'Home', href: '/', icon: icons.home },
+  { id: 'employees', label: 'Employees', href: '/employees', icon: icons.users },
+  { id: 'files', label: 'Files', href: '/files', icon: icons.folder },
+];
+</script>
+
+<template>
+  <TopBar headline="Back Office" :items="items" :active="active" @navigate="(id) => (active = id)" />
+</template>
 ```
 
 ## Groups
@@ -99,6 +122,29 @@ function Example() {
     />
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { TopBar } from '@local/picoui/vue';
+
+import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
+
+const active = ref('roles');
+</script>
+
+<template>
+  <TopBar
+    headline="Back Office"
+    :items="navItems"
+    :folders="navFolders"
+    :groups="navGroups"
+    :active="active"
+    @navigate="(id) => (active = id)"
+  />
+</template>
 ```
 
 ## Brand
@@ -155,6 +201,28 @@ function Example() {
     </>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { TopBar } from '@local/picoui/vue';
+
+const clicks = ref(0);
+</script>
+
+<template>
+  <TopBar headline="Back Office" subheadline="Acme Corporate" start-href="/" @navigate="clicks++">
+    <template #logo>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M8 15.5l4-7.5l4 7.5" />
+      </svg>
+    </template>
+  </TopBar>
+  <p>Clicks on the brand: <output>{{ clicks }}</output></p>
+</template>
 ```
 
 ## Actions and user
@@ -251,6 +319,54 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { MenuEntry, TopBarAction } from '@local/picoui/vue';
+import { Button, TopBar } from '@local/picoui/vue';
+
+import { icons } from '../icons.js';
+
+const chosen = ref('nothing yet');
+
+const actions: TopBarAction[] = [
+  {
+    id: 'notifications',
+    label: 'Notifications',
+    icon: icons.bell,
+    onSelect: () => (chosen.value = 'Notifications'),
+  },
+  {
+    id: 'settings',
+    label: 'Settings',
+    icon: icons.settings,
+    menu: [
+      { label: 'Preferences', onSelect: () => (chosen.value = 'Preferences') },
+      { label: 'About', onSelect: () => (chosen.value = 'About') },
+    ],
+  },
+];
+
+const userMenu: MenuEntry[] = [
+  { label: 'Profile', icon: icons.user, onSelect: () => (chosen.value = 'Profile') },
+  { items: [{ label: 'Sign out', icon: icons.logout, onSelect: () => (chosen.value = 'Sign out') }] },
+];
+</script>
+
+<template>
+  <TopBar
+    headline="Back Office"
+    :actions="actions"
+    :user="{ name: 'Anna Schmidt', detail: 'Administrator' }"
+    :user-menu="userMenu"
+  >
+    <template #end><Button size="small">Feedback</Button></template>
+  </TopBar>
+  <p>Chosen: <output>{{ chosen }}</output></p>
+</template>
+```
+
 ## Narrow
 
 The entries that do not fit go into the menu "More".
@@ -301,4 +417,29 @@ function Example() {
     </div>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { TopBar } from '@local/picoui/vue';
+
+import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
+
+const active = ref('home');
+</script>
+
+<template>
+  <div style="width: 30rem">
+    <TopBar
+      headline="Back Office"
+      :items="navItems"
+      :folders="navFolders"
+      :groups="navGroups"
+      :active="active"
+      @navigate="(id) => (active = id)"
+    />
+  </div>
+</template>
 ```

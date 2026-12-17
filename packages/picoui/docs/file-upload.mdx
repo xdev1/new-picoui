@@ -21,24 +21,16 @@ The examples here upload nothing: their `upload` only makes up the progress.
 
 ## Quick start
 
-The app makes its own element class and registers it under a tag of its choice:
-
-```ts
-import { createFileUploadClass } from '@local/picoui/file-upload';
-
-class AcmeUpload extends createFileUploadClass() {}
-
-customElements.define('acme-upload', AcmeUpload);
-```
-
 ```html
 <form>
-  <acme-upload name="attachments" multiple required></acme-upload>
+  <ui-file-upload name="attachments" multiple required></ui-file-upload>
 </form>
 ```
 
 ```ts
-const upload = document.querySelector<AcmeUpload>('acme-upload')!;
+import '@local/picoui/ui-file-upload';
+
+const upload = document.querySelector('ui-file-upload')!;
 
 upload.upload = async ({ file, signal, onProgress }) => {
   const response = await fetch('/api/files', { method: 'POST', body: file, signal });
@@ -48,6 +40,9 @@ upload.upload = async ({ file, signal, onProgress }) => {
   return (await response.json()).id; // the file's form value
 };
 ```
+
+Its look and its texts are those of the `<ui-app-root>` around it, also after a change: its files and uploads stay. An app
+that wants the tag for itself registers the class `FileUploadElement` of `@local/picoui`.
 
 ## Uploading
 
@@ -77,39 +72,53 @@ below it, not in the browser's bubble. `form.reset()` empties it.
 
 ## Look
 
-The look is a theme in the class config: a plain object of CSS values, from a ready one.
+From the page: the CSS parts (`ui-file-upload::part(dropzone)`) and the slots (`prompt`, `icon`, `limits`, `label`,
+`error`). `density` gives the rows more or less room; `dropzone-position` (`dropzonePosition`) puts the dropzone below the
+list (`bottom`, the default) or above it (`top`).
 
-```ts
-import { createFileUploadTheme } from '@local/picoui/file-upload/themes';
-
-class AcmeUpload extends createFileUploadClass({ theme: createFileUploadTheme({ progressColor: 'teal' }) }) {}
-```
-
-The package has its default theme; one for a UI library comes with that library's kit (Mantine's:
-`createMantineFileUploadTheme()` of `@local/mantine-kit/themes`), or the app maps the values itself. Extra CSS for the
-shadow root: `styles`. From the page: the CSS parts (`acme-upload::part(dropzone)`) and the slots (`prompt`, `icon`,
-`limits`, `label`, `error`). `density` gives the rows more or less room; `dropzone-position` (`dropzonePosition`) puts the dropzone below the list (`bottom`, the default) or above it (`top`).
-
-## React
+## React and Vue
 
 ```tsx
-import { createFileUploadComponent } from '@local/picoui/file-upload/react';
-
-const FileUpload = createFileUploadComponent();
+import { FileUpload } from '@local/picoui/react';
 
 <FileUpload multiple upload={upload} label="Attachments" onChange={(items) => …} />;
 ```
 
+```vue
+<script setup lang="ts">
+import { FileUpload } from '@local/picoui/vue';
+</script>
+
+<template>
+  <FileUpload multiple :upload="upload" label="Attachments" @change="(items) => …" />
+</template>
+```
+
 <FileUploadReactExample client:visible />
 
-One prop per property, the slots as `ReactNode` props, `onChange(items)`, and `ref` to the element. The element is made
-and registered on the first mount; on the server the component renders a placeholder of its height.
+One prop per property, and the slots `icon`, `prompt` and `limits`. The list comes with each change; React also has `bind`
+for a field of a form engine, which gets the uploads' results.
 
 ## Languages
 
-Without an adapter, English and `en-US` formatting. With one, the app's locale and texts:
-`createFileUploadClass({ i18n })`, or `createFileUploadComponent({ useI18n })` in React. The translations are
-MessageFormat 2 messages (`@local/picoui/locales/file-upload/de.json`), under the namespace `fileUpload`.
+English, or the texts of the app root's adapter. The translations are MessageFormat 2 messages
+(`@local/picoui/locales/file-upload/de.json`), under the namespace `fileUpload`.
+
+## Without an app root
+
+`createFileUploadClass()` makes a class with a theme and an adapter of its own, which takes nothing from an app root:
+
+```ts
+import { createFileUploadClass } from '@local/picoui/file-upload';
+import { createFileUploadTheme } from '@local/picoui/file-upload/themes';
+
+class AcmeUpload extends createFileUploadClass({ theme: createFileUploadTheme({ progressColor: 'teal' }), i18n }) {}
+
+customElements.define('acme-upload', AcmeUpload);
+```
+
+Extra CSS for its shadow root: `styles`. For React: `createFileUploadComponent({ theme, styles, useI18n })` of
+`@local/picoui/file-upload/react`; on the server it renders a placeholder of its height.
 
 ## API
 

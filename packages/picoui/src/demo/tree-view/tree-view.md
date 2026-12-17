@@ -51,6 +51,33 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { TreeViewNode } from '@local/picoui/vue';
+import { TreeView } from '@local/picoui/vue';
+
+const selected = ref('contracts');
+
+const nodes: TreeViewNode[] = [
+  {
+    id: 'documents',
+    label: 'Documents',
+    children: [
+      { id: 'contracts', label: 'Contracts' },
+      { id: 'templates', label: 'Templates' },
+    ],
+  },
+  { id: 'projects', label: 'Projects' },
+];
+</script>
+
+<template>
+  <TreeView v-model:selected="selected" label="Folders" :nodes="nodes" style="width: 18rem" />
+</template>
+```
+
 ## Icons
 
 A node's `icon` is a CSS image (`url("…")` of an SVG), drawn in the color of the row's text.
@@ -104,6 +131,36 @@ function Example() {
 }
 ```
 
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { TreeViewNode } from '@local/picoui/vue';
+import { TreeView } from '@local/picoui/vue';
+
+import { folderIcon, storageIcon } from './data.js';
+
+const selected = ref('photos');
+
+const nodes: TreeViewNode[] = [
+  {
+    id: 'media',
+    label: 'Media library',
+    icon: storageIcon,
+    children: [
+      { id: 'photos', label: 'Photos', icon: folderIcon },
+      { id: 'videos', label: 'Videos', icon: folderIcon },
+    ],
+  },
+  { id: 'archive', label: 'Archive', icon: storageIcon },
+];
+</script>
+
+<template>
+  <TreeView v-model:selected="selected" label="Folders" :nodes="nodes" style="width: 18rem" />
+</template>
+```
+
 ## Disabled nodes
 
 A `disabled` node cannot be selected. It still expands and collapses, so the nodes below it stay within reach.
@@ -151,6 +208,34 @@ const nodes: TreeViewNode[] = [
 function Example() {
   return <TreeView label="Folders" nodes={nodes} selected="brand" style={{ width: '18rem' }} />;
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { TreeViewNode } from '@local/picoui/vue';
+import { TreeView } from '@local/picoui/vue';
+
+const selected = ref('brand');
+
+const nodes: TreeViewNode[] = [
+  {
+    id: 'marketing',
+    label: 'Marketing',
+    disabled: true,
+    children: [
+      { id: 'brand', label: 'Brand assets' },
+      { id: 'campaigns', label: 'Campaigns', disabled: true },
+    ],
+  },
+  { id: 'projects', label: 'Projects' },
+];
+</script>
+
+<template>
+  <TreeView v-model:selected="selected" label="Folders" :nodes="nodes" style="width: 18rem" />
+</template>
 ```
 
 ## Selection
@@ -202,6 +287,23 @@ function Example() {
     </>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { TreeView } from '@local/picoui/vue';
+
+import { folders } from './data.js';
+
+const selected = ref('logos');
+</script>
+
+<template>
+  <TreeView v-model:selected="selected" label="Folders" :nodes="folders" style="width: 18rem" />
+  <p>Selected: <output>{{ selected }}</output></p>
+</template>
 ```
 
 ## Expanded nodes
@@ -266,4 +368,25 @@ function Example() {
     </>
   );
 }
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, TreeView } from '@local/picoui/vue';
+
+import { folderIds, folders } from './data.js';
+
+const expanded = ref<readonly string[]>([]);
+</script>
+
+<template>
+  <div class="app-buttons">
+    <Button @click="expanded = folderIds">Expand all</Button>
+    <Button @click="expanded = []">Collapse all</Button>
+  </div>
+  <TreeView v-model:expanded="expanded" label="Folders" :nodes="folders" style="width: 18rem" />
+  <p>Expanded: <output>{{ expanded.length }}</output></p>
+</template>
 ```

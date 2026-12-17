@@ -1,28 +1,22 @@
 import type { ReactNode } from 'react';
 
+import type { ButtonRole, FormAttempt, FormCloseAttempt } from '../../index.js';
 import type {
-  ButtonRole,
-  ConfirmDialogResult,
-  DecideDialogResult,
-  DialogOptOutConfig,
-  ConfirmDialogConfig as ElementConfirmDialogConfig,
-  DialogConfig as ElementDialogConfig,
-  DialogHandle as ElementDialogHandle,
-  DialogScope as ElementDialogScope,
-  DialogsController as ElementDialogsController,
-  DialogViewConfig as ElementDialogViewConfig,
-  FormDialogConfig as ElementFormDialogConfig,
-  ProgressDialogConfig as ElementProgressDialogConfig,
-  ProgressDialogHandle as ElementProgressDialogHandle,
-  ProgressDialogViewConfig as ElementProgressDialogViewConfig,
-  PromptDialogConfig as ElementPromptDialogConfig,
-  FormAttempt,
-  FormAttemptOf,
-  FormCloseAttempt,
-  FormDialogResult,
-  MessageDialogResult,
-  PromptDialogResult,
-} from '../../index.js';
+  ConfirmDialogConfigOf,
+  DialogConfigOf,
+  DialogFormConfirm,
+  DialogFormResult,
+  DialogHandleOf,
+  DialogScopeOf,
+  DialogsControllerOf,
+  DialogViewConfigOf,
+  FormDialogConfigOf,
+  FormDialogHandleOf,
+  ProgressDialogConfigOf,
+  ProgressDialogHandleOf,
+  ProgressDialogViewConfigOf,
+  PromptDialogConfigOf,
+} from '../../wrappers/api/index.js';
 
 export type {
   ConfirmDialogConfig,
@@ -50,101 +44,42 @@ export type {
  */
 type DialogContent = ReactNode;
 
-// The places of a dialog, as the React components take them. `icon`: `true` and `false` as the element's (the
-// built-in icon, none).
-type ReactPlaces = {
-  title?: DialogContent;
-  subtitle?: DialogContent;
-  icon?: DialogContent;
-  intro?: DialogContent;
-  content?: DialogContent;
-  outro?: DialogContent;
-  details?: DialogContent;
-};
-
-// A config of the element's with React content in the places it has.
-type WithReactContent<T> = Omit<T, keyof ReactPlaces> & Pick<ReactPlaces, Extract<keyof T, keyof ReactPlaces>>;
-
 /** The element's `DialogViewConfig`, with React content. */
-type DialogViewConfig = WithReactContent<ElementDialogViewConfig>;
+type DialogViewConfig = DialogViewConfigOf<DialogContent>;
 
 /** The element's `DialogConfig`, with React content. */
-type DialogConfig<A extends string = never, R extends ButtonRole = 'ok'> = WithReactContent<ElementDialogConfig<A, R>>;
+type DialogConfig<A extends string = never, R extends ButtonRole = 'ok'> = DialogConfigOf<DialogContent, A, R>;
 
 /** The element's `ConfirmDialogConfig`, with React content. */
-type ConfirmDialogConfig<A extends string = never, R extends ButtonRole = 'confirm' | 'cancel'> = WithReactContent<
-  ElementConfirmDialogConfig<A, R>
+type ConfirmDialogConfig<A extends string = never, R extends ButtonRole = 'confirm' | 'cancel'> = ConfirmDialogConfigOf<
+  DialogContent,
+  A,
+  R
 >;
 
 /** The element's `PromptDialogConfig`, with React content. */
-type PromptDialogConfig = WithReactContent<ElementPromptDialogConfig>;
+type PromptDialogConfig = PromptDialogConfigOf<DialogContent>;
 
 /** The element's `FormDialogConfig`, with React content: the form's fields are its `content`. */
-type FormDialogConfig<A extends string = never> = WithReactContent<ElementFormDialogConfig<A>>;
+type FormDialogConfig<A extends string = never> = FormDialogConfigOf<DialogContent, A>;
 
 /** The element's `ProgressDialogViewConfig`, with React content. */
-type ProgressDialogViewConfig = WithReactContent<ElementProgressDialogViewConfig>;
+type ProgressDialogViewConfig = ProgressDialogViewConfigOf<DialogContent>;
 
 /** The element's `ProgressDialogConfig`, with React content. */
-type ProgressDialogConfig = WithReactContent<ElementProgressDialogConfig>;
+type ProgressDialogConfig = ProgressDialogConfigOf<DialogContent>;
 
 /** The element's `DialogHandle`; `update()` takes React content. */
-type DialogHandle<R> = Omit<ElementDialogHandle<R>, 'update'> & {
-  update(patch: Partial<DialogViewConfig>): void;
-};
+type DialogHandle<R> = DialogHandleOf<DialogContent, R>;
 
 /** The element's `FormDialogHandle`; `update()` takes React content. */
 type FormDialogHandle<
   A extends string = never,
   T extends FormAttempt<string> | FormCloseAttempt = FormAttempt<A>,
-> = DialogHandle<FormDialogResult<A>> & AsyncIterable<T>;
+> = FormDialogHandleOf<DialogContent, A, T>;
 
 /** The element's `ProgressDialogHandle`; `update()` takes React content. */
-type ProgressDialogHandle = Omit<ElementProgressDialogHandle, 'update'> & {
-  update(patch: Partial<ProgressDialogViewConfig>): void;
-};
-
-// The element's dialog methods, with React content: the same dialogs and answers.
-type DialogMethods = {
-  info<A extends string = never>(
-    config: DialogConfig<A> & DialogOptOutConfig,
-  ): DialogHandle<MessageDialogResult<Exclude<A, ButtonRole>>>;
-  success<A extends string = never>(
-    config: DialogConfig<A> & DialogOptOutConfig,
-  ): DialogHandle<MessageDialogResult<Exclude<A, ButtonRole>>>;
-  warn<A extends string = never>(
-    config: DialogConfig<A> & DialogOptOutConfig,
-  ): DialogHandle<MessageDialogResult<Exclude<A, ButtonRole>>>;
-  error<A extends string = never>(
-    config: DialogConfig<A> & DialogOptOutConfig,
-  ): DialogHandle<MessageDialogResult<Exclude<A, ButtonRole>>>;
-  confirm<A extends string = never>(
-    config: ConfirmDialogConfig<A> & DialogOptOutConfig,
-  ): DialogHandle<ConfirmDialogResult<Exclude<A, ButtonRole>>>;
-  decide<A extends string = never>(
-    config: ConfirmDialogConfig<A, 'confirm' | 'decline' | 'cancel'> & DialogOptOutConfig,
-  ): DialogHandle<DecideDialogResult<Exclude<A, ButtonRole>>>;
-  form<A extends string = never, G extends boolean = false>(
-    config: FormDialogConfig<A> & { guardClose?: G },
-  ): FormDialogHandle<Exclude<A, ButtonRole>, FormAttemptOf<G, Exclude<A, ButtonRole>>>;
-  progress(config: ProgressDialogConfig): ProgressDialogHandle;
-  prompt(config: PromptDialogConfig): DialogHandle<PromptDialogResult>;
-};
-
-/**
- * How a `DialogForm`'s `confirm` went:
- *
- * - `{ ok: true }`: done (saved): the dialog closes as confirmed.
- * - `{ ok: false }`: not valid: the dialog stays open, the focus goes to the first invalid field.
- * - `{ ok: false, error }`: failed (the save): the dialog stays open and shows `error` as its note.
- */
-type DialogFormResult = { ok: true } | { ok: false; error?: string };
-
-/**
- * A form's own confirmation, run when the user confirms its dialog: it validates, does the work (saves) and says
- * how it went. While its promise is pending, the dialog's button shows its spinner.
- */
-type DialogFormConfirm = () => DialogFormResult | Promise<DialogFormResult>;
+type ProgressDialogHandle = ProgressDialogHandleOf<DialogContent>;
 
 /** The props of `DialogForm`. */
 type DialogFormProps = {
@@ -160,10 +95,7 @@ type DialogFormProps = {
  * The dialogs of the app's `AppRoot` (`useDialogs()`): the element's controller, with React content. Mounted in the
  * `AppRoot`, so the dialogs have its theme and texts.
  */
-type DialogsController = DialogMethods & Pick<ElementDialogsController, 'abortAll' | 'optIn'> & {
-  /** A scope whose dialogs share one modal surface; an optional `signal` aborts every dialog opened in it. */
-  scope(signal?: AbortSignal): DialogScope;
-};
+type DialogsController = DialogsControllerOf<DialogContent>;
 
 /** The element's `DialogScope`, with React content. */
-type DialogScope = DialogMethods & Pick<ElementDialogScope, 'dispose' | typeof Symbol.dispose>;
+type DialogScope = DialogScopeOf<DialogContent>;

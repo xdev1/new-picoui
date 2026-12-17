@@ -1,19 +1,18 @@
-import type { ReactNode } from 'react';
-
 export type { ContentPortals, PortalEntry, PortalGroup };
 export { createContentPortals };
 
-// React content in a place of an element that takes DOM nodes (a dialog, a toast): the element gets an empty
-// container, a node of its own, and the `AppRoot` renders the content into it through a portal. So the content is
-// in the app's React tree (its context, its state), wherever the element puts the container.
+// A framework's content in a place of an element that takes DOM nodes (a dialog, a toast): the element gets an empty
+// container, a node of its own, and the framework's `AppRoot` renders the content into it (React's portal, Vue's
+// `<Teleport>`). So the content is in the app's own tree (its context, its state), wherever the element puts the
+// container. `C`: what the framework renders.
 
-type PortalEntry = { id: number; container: HTMLElement; node: ReactNode };
+type PortalEntry<C> = { id: number; container: HTMLElement; content: C };
 
 // The places of one dialog or toast, by name.
-type PortalGroup = {
+type PortalGroup<C> = {
   // The container of a place, with this content; the same container for the same place, so the element leaves a
   // place it has already alone.
-  place(name: string, node: ReactNode): HTMLElement;
+  place(name: string, content: C): HTMLElement;
   // Only these places stay.
   keep(names: ReadonlySet<string>): void;
   // The dialog or toast is over: its content goes once its containers are out of the document (a dialog that closes
@@ -21,23 +20,23 @@ type PortalGroup = {
   release(): void;
 };
 
-type ContentPortals = {
-  group(tag: 'div' | 'span'): PortalGroup;
+type ContentPortals<C> = {
+  group(tag: 'div' | 'span'): PortalGroup<C>;
   subscribe(listener: () => void): () => void;
-  snapshot(): readonly PortalEntry[];
+  snapshot(): readonly PortalEntry<C>[];
   clear(): void;
 };
 
-type Slot = { entry: PortalEntry; shown: boolean; group: { released: boolean } };
+type Slot<C> = { entry: PortalEntry<C>; shown: boolean; group: { released: boolean } };
 
 // How often the containers are looked at (ms): one that was in the document and is no longer, or whose dialog or
 // toast is over, loses its content. Only while there is content.
 const SWEEP_INTERVAL = 500;
 
-function createContentPortals(): ContentPortals {
-  // Replaced, never changed: `useSyncExternalStore` compares the snapshots by identity.
-  let entries: readonly PortalEntry[] = [];
-  let slots: Slot[] = [];
+function createContentPortals<C>(): ContentPortals<C> {
+  // Replaced, never changed: the frameworks compare the snapshots by identity.
+  let entries: readonly PortalEntry<C>[] = [];
+  let slots: Slot<C>[] = [];
   let ids = 0;
   let timer: ReturnType<typeof setInterval> | undefined;
   const listeners = new Set<() => void>();
@@ -78,10 +77,10 @@ function createContentPortals(): ContentPortals {
   return {
     group(tag) {
       const state = { released: false };
-      const own = new Map<string, Slot>();
+      const own = new Map<string, Slot<C>>();
 
       return {
-        place(name, node) {
+        place(name, content) {
           let slot = own.get(name);
 
           if (slot === undefined || !slots.includes(slot)) {
@@ -89,11 +88,11 @@ function createContentPortals(): ContentPortals {
 
             // No box of its own: the content is laid out as the place's.
             container.style.display = 'contents';
-            slot = { entry: { id: ++ids, container, node }, shown: false, group: state };
+            slot = { entry: { id: ++ids, container, content }, shown: false, group: state };
             own.set(name, slot);
             slots = [...slots, slot];
           } else {
-            slot.entry = { ...slot.entry, node };
+            slot.entry = { ...slot.entry, content };
           }
 
           publish();
