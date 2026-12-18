@@ -718,6 +718,8 @@ type CockpitProps = ElementProps<CockpitElement, {
   logo?: ReactNode;
   /** The app's own in the navigation (in a `<span slot="end">`). */
   end?: ReactNode;
+  /** On the start page, between its title and the filter (in a `<div slot="intro">`). */
+  intro?: ReactNode;
   /** The app's content. */
   children?: ReactNode;
   /**

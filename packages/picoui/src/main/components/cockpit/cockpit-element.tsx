@@ -160,6 +160,7 @@ class CockpitElement extends component({
     '': 'The app\'s content.',
     'logo': 'Before the headline, in place of the default logo.',
     'end': 'The app\'s own in the navigation: in the top bar before the actions, in the sidebar above its foot.',
+    'intro': 'The app\'s own on the start page, between its title and the filter: what the app is for.',
   },
   events: {
     navigate: {
@@ -195,6 +196,7 @@ class CockpitElement extends component({
   #filter = '';
 
   #hasEnd = false;
+  #hasIntro = false;
 
   constructor() {
     super();
@@ -714,7 +716,7 @@ class CockpitElement extends component({
       .filter((section) => section.items.length > 0);
   }
 
-  // The start page: the title and the filter, then the items as cards by folder. Enter in the filter opens the first
+  // The start page: the title, the app's slot `intro` and the filter, then the items as cards by folder. Enter in the filter opens the first
   // card, Escape clears it, Down goes to the first card.
   #startPage(text: Localizer): VElement {
     const sections = this.#startSections();
@@ -726,6 +728,15 @@ class CockpitElement extends component({
           <div>
             <h1 class="start-title">{this.headline}</h1>
             {this.subheadline === '' ? null : <p class="start-subtitle">{this.subheadline}</p>}
+          </div>
+          <div class="start-intro" hidden={!this.#hasIntro}>
+            <slot
+              name="intro"
+              onslotchange={(event: Event) => {
+                this.#hasIntro = isFilled(event.target as HTMLSlotElement);
+                this.#host.requestUpdate();
+              }}
+            />
           </div>
           {h(textFieldTag(), {
             class: 'start-filter',

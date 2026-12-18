@@ -65,7 +65,7 @@
 }
 
 /* A section the navigation scrolls to: some air above its heading. */
-.ui-demo__content .ui-heading {
+.ui-demo__content :is(.ui-heading, .example-page__heading) {
   scroll-margin-top: 1.5rem;
 }
 

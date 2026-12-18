@@ -1,53 +1,60 @@
-import { constant, withoutUndefined } from '../core/utils.js';
-import type { DatePickerTheme } from '../index.js';
+import type { DatePickerTheme } from '../api/theme.js';
+import { constant, withoutUndefined } from '../utils.js';
 
-export { createDatePickerTheme, DEFAULT_THEME };
+export { createDatePickerTheme };
 
-// The accent of the design language, and its darker and lighter mixes.
-const ACCENT = 'light-dark(#1a1a1a, #f0f0f0)';
-const ON_ACCENT = 'light-dark(#fff, #111)';
-const HOVER = 'light-dark(#f5f5f5, #1d1d1d)';
-const MUTED = 'light-dark(#666, #bbb)';
+// The colors several keys share. Each is for a light and for a dark page (`light-dark()`).
+const accentColor = 'light-dark(#1a1a1a, #f0f0f0)';
+const accentHoverColor = `color-mix(in srgb, ${accentColor} 85%, light-dark(#000, #fff))`;
+const accentActiveColor = `color-mix(in srgb, ${accentColor} 70%, light-dark(#000, #fff))`;
+const onAccentColor = 'light-dark(#fff, #111)';
+const hoverBackgroundColor = 'light-dark(#f5f5f5, #1d1d1d)';
+const mutedTextColor = 'light-dark(#666, #bbb)';
 
-// The default theme, used when the config has none: the values of the design language (`ui.css`, its `ui-*` tokens).
-// Internal: an app starts from `createDatePickerTheme({ cellSelectedBackgroundColor: '…' })`.
-const DEFAULT_THEME = constant<DatePickerTheme>({
+// The picker's own look: the page's text and font, a nearly black accent.
+const defaultTheme = constant<DatePickerTheme>({
   backgroundColor: 'transparent',
-  borderColor: 'light-dark(#dee2e6, #424242)',
-  buttonBorderRadius: '5px',
-  cellAdjacentDisabledTextColor: 'light-dark(#ced4da, #424242)',
-  cellAdjacentTextColor: MUTED,
-  cellCurrentTextColor: ACCENT,
-  cellDisabledTextColor: 'light-dark(#adb5bd, #5c5f66)',
-  cellHighlightedBackgroundColor: 'light-dark(#f7f7f7, #1a1a1a)',
-  cellHoverBackgroundColor: HOVER,
-  cellHoverTextColor: 'CanvasText',
-  cellInRangeBackgroundColor: `color-mix(in srgb, ${ACCENT} 15%, transparent)`,
-  cellSelectedBackgroundColor: ACCENT,
-  cellSelectedHoverBackgroundColor: `color-mix(in srgb, ${ACCENT} 85%, light-dark(#000, #fff))`,
-  cellSelectedTextColor: ON_ACCENT,
-  focusRingColor: ACCENT,
+  textColor: 'inherit',
   fontFamily: 'inherit',
   fontSize: '0.875rem',
-  headerAccentuatedActiveBackgroundColor: `color-mix(in srgb, ${ACCENT} 70%, light-dark(#000, #fff))`,
-  headerAccentuatedActiveTextColor: ON_ACCENT,
-  headerAccentuatedBackgroundColor: ACCENT,
-  headerAccentuatedHoverBackgroundColor: `color-mix(in srgb, ${ACCENT} 85%, light-dark(#000, #fff))`,
-  headerAccentuatedHoverTextColor: ON_ACCENT,
-  headerAccentuatedTextColor: ON_ACCENT,
-  headerActiveBackgroundColor: 'light-dark(#e9ecef, #262626)',
-  headerActiveTextColor: 'CanvasText',
+  borderColor: 'light-dark(#dee2e6, #424242)',
+  buttonBorderRadius: '5px',
+  focusRingColor: accentColor,
+
+  headerTextColor: mutedTextColor,
   headerBackgroundColor: 'transparent',
-  headerHoverBackgroundColor: HOVER,
   headerHoverTextColor: 'CanvasText',
-  headerTextColor: MUTED,
-  textColor: 'inherit',
+  headerHoverBackgroundColor: hoverBackgroundColor,
+  headerActiveTextColor: 'CanvasText',
+  headerActiveBackgroundColor: 'light-dark(#e9ecef, #262626)',
+
+  headerAccentuatedTextColor: onAccentColor,
+  headerAccentuatedBackgroundColor: accentColor,
+  headerAccentuatedHoverTextColor: onAccentColor,
+  headerAccentuatedHoverBackgroundColor: accentHoverColor,
+  headerAccentuatedActiveTextColor: onAccentColor,
+  headerAccentuatedActiveBackgroundColor: accentActiveColor,
+
+  cellHoverTextColor: 'CanvasText',
+  cellHoverBackgroundColor: hoverBackgroundColor,
+  cellSelectedTextColor: onAccentColor,
+  cellSelectedBackgroundColor: accentColor,
+  cellSelectedHoverBackgroundColor: accentHoverColor,
+  cellInRangeBackgroundColor: `color-mix(in srgb, ${accentColor} 15%, transparent)`,
+  cellCurrentTextColor: accentColor,
+  cellHighlightedBackgroundColor: 'light-dark(#f7f7f7, #1a1a1a)',
+  cellDisabledTextColor: 'light-dark(#adb5bd, #5c5f66)',
+  cellAdjacentTextColor: mutedTextColor,
+  cellAdjacentDisabledTextColor: 'light-dark(#ced4da, #424242)',
 });
 
 /**
- * The default theme (the design language's look) with the given keys on top (an `undefined` key hides nothing): a
- * new object each call.
+ * The picker's default theme with the given keys on top (an `undefined` key hides nothing): a new object each call.
+ *
+ * ```ts
+ * createDatePickerTheme({ cellSelectedBackgroundColor: 'royalblue', buttonBorderRadius: '0' });
+ * ```
  */
 function createDatePickerTheme(theme: Partial<DatePickerTheme> = {}): DatePickerTheme {
-  return { ...DEFAULT_THEME, ...withoutUndefined(theme) };
+  return { ...defaultTheme, ...withoutUndefined(theme) };
 }

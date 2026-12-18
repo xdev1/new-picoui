@@ -393,7 +393,7 @@ type BarProp =
 /** The props of the top bar. Its slots: `logo` in place of its own, `end` before the actions and the user. */
 type TopBarProps = ElementProps<TopBarElement, BarProp> & NavigateEvent;
 
-/** The props of the cockpit; its content is the app's. Its slots: `logo`, `end`. */
+/** The props of the cockpit; its content is the app's. Its slots: `logo`, `end`, `intro` (on the start page). */
 type CockpitProps = ElementProps<CockpitElement, BarProp | 'nav' | 'startPage' | 'open'> & NavigateEvent & {
   /** The user closed a task: the app removes its id from `open`. */
   onClose?: ((id: string) => void) | undefined;

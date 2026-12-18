@@ -8,24 +8,35 @@ export type { DemoPage, DemoPageConfig };
 export { createDemoPage };
 
 // A page of the demo: a navigation at its start edge (a sidebar as high as the page: this package's nav tree, the
-// page's title its headline, the page's icon before it), and beside it the page's two sides, of which one shows and
+// page's title its headline, the page's icon before it), and beside it the page's sides, of which one shows and
 // scrolls: "Examples" and "API" (the reference), each of the demo's stack (`stack.ts`): those of the custom elements, of
 // the React components or of the Vue components.
 //
+// - A page may have an overview (the config's `overview`): a third side, the first in the navigation and the one the
+//   page opens with, the same for every stack.
 // - A side with parts has a folder in the navigation, its parts the folder's items; else it is an item itself (beside
 //   a side with parts: a folder of one item, "Overview").
 //   - Views (elements with `data-view`, their name in `data-label`): one shows at a time, the chosen one.
-//   - Else sections: the side's headings (`.ui-heading`), which a choice scrolls to. Fewer
+//   - Else sections: the side's headings (`.ui-heading`, a text's `h2`), which a choice scrolls to. Fewer
 //     than two: no parts.
 //   - Read from the side's content, again whenever it changes (a React side renders later).
 // - The hash's segments after the page's: `api` for that side, then the part; the first of each is left out
 //   (`#inputs`, `#inputs/textarea`, `#inputs/api`). The stack is the URL's query's.
+//   - With an overview, the page's own hash is the overview's, and the examples always have a segment: their part,
+//     or `examples` without parts (`#date-picker`, `#date-picker/date`, `#date-picker/api`). A part of the overview
+//     comes after `overview` (`#date-picker/overview/keyboard`): an example may have its name.
 // - A change of the stack shows the same side of the other stack, at the same part; at its first one when it has no
 //   such part (the chosen one is kept: the change back shows it again).
 
-const SIDES = constant(['examples', 'api']);
+const SIDES = constant(['overview', 'examples', 'api']);
 
-const SIDE_LABELS = constant({ examples: 'Examples', api: 'API' });
+const SIDE_LABELS = constant({ overview: 'Overview', examples: 'Examples', api: 'API' });
+
+// The one item of a side without parts, where it is a folder; an overview without parts is always an item.
+const FOLDER_ITEM_LABELS = constant({ examples: 'Examples', api: 'Reference' });
+
+// The headings of a side's sections: the design language's, and those of a text written in Markdown.
+const SECTION_HEADINGS = '.ui-heading, h2.example-page__heading';
 
 // Remix Icon's `reactjs-fill` (Apache License 2.0): the path of its 24 by 24 view box.
 const REACT_ICON_PATH =
@@ -33,8 +44,9 @@ const REACT_ICON_PATH =
 
 // The icons of the sides, of their folder or their item: the examples' of the custom elements markup's angle
 // brackets (a line icon like the pages'), the React components' React's logo (filled), the Vue components' a V after
-// Vue's; the reference an open book.
+// Vue's; the reference an open book; the overview a window with its parts.
 const CONTENT_ICONS = constant({
+  overview: icon(`<path d='M4 5h16v14H4zM4 10h16M10 10v9'/>`),
   vanilla: icon(`<path d='M7 8l-4 4l4 4M17 8l4 4l-4 4M14 4l-4 16'/>`),
   react: `url("data:image/svg+xml,${
     encodeURIComponent(
@@ -49,8 +61,8 @@ const CONTENT_ICONS = constant({
 
 type DemoSide = (typeof SIDES)[number];
 
-// The page's contents: the examples of each stack, and the reference.
-type DemoContent = DemoStack | 'api';
+// The page's contents: the overview, the examples of each stack, and the reference.
+type DemoContent = DemoStack | 'api' | 'overview';
 
 // A part of a side, as the navigation shows it.
 type SidePart = {
@@ -73,6 +85,8 @@ type DemoPageConfig = {
   components: Readonly<Record<'react' | 'vue', string>>;
   /** The reference, as markup. */
   api: string;
+  /** The overview, as markup; without one, the page has none. */
+  overview?: string;
 };
 
 type DemoPage = {
@@ -98,6 +112,7 @@ function createDemoPage(config: DemoPageConfig): DemoPage {
       <ui-nav-tree class="ui-demo__tree" headline="${config.title}"></ui-nav-tree>
     </nav>
     <div class="ui-demo__content">
+      <div class="ui-demo__side ui-stack" data-side="overview" hidden>${config.overview ?? ''}</div>
       <div class="ui-demo__side ui-stack" data-side="vanilla">${config.vanilla}</div>
       <div class="ui-demo__side ui-stack" data-side="react" hidden>${config.components.react}</div>
       <div class="ui-demo__side ui-stack" data-side="vue" hidden>${config.components.vue}</div>
@@ -112,13 +127,16 @@ function createDemoPage(config: DemoPageConfig): DemoPage {
   }
 
   const content = element.querySelector<HTMLElement>('.ui-demo__content')!;
-  const contentOf = (side: DemoSide): DemoContent => side === 'api' ? 'api' : currentStack();
+  const hasOverview = config.overview !== undefined;
+  const sides = SIDES.filter((side) => side !== 'overview' || hasOverview);
+  const firstSide: DemoSide = hasOverview ? 'overview' : 'examples';
+  const contentOf = (side: DemoSide): DemoContent => side === 'examples' ? currentStack() : side;
   const elementOf = (content: DemoContent) => element.querySelector<HTMLElement>(`[data-side="${content}"]`)!;
   const sideOf = (side: DemoSide) => elementOf(contentOf(side));
   const iconOf = (side: DemoSide) => CONTENT_ICONS[contentOf(side)];
 
   // What is chosen: the side, and its part (`''`: the first, or none).
-  let chosen: { side: DemoSide; part: string } = { side: 'examples', part: '' };
+  let chosen: { side: DemoSide; part: string } = { side: firstSide, part: '' };
   // A section to scroll to that was not there yet (a side that renders later).
   let pending = false;
   let itemsKey = '';
@@ -136,7 +154,7 @@ function createDemoPage(config: DemoPageConfig): DemoPage {
       }));
     }
 
-    const headings = [...root.querySelectorAll<HTMLElement>('.ui-heading')]
+    const headings = [...root.querySelectorAll<HTMLElement>(SECTION_HEADINGS)]
       .filter((heading) => (heading.textContent ?? '').trim() !== '');
 
     return headings.length < 2 ? [] : headings.map((heading) => {
@@ -148,7 +166,17 @@ function createDemoPage(config: DemoPageConfig): DemoPage {
 
   const hashOf = (side: DemoSide, part: string): string => {
     const first = partsOf(side)[0]?.id ?? '';
-    const segments = [config.id, side === 'api' ? side : '', part === first ? '' : part];
+    const segments = [config.id, side === 'examples' ? '' : side, part === first ? '' : part];
+
+    // The overview's first part is the page's own hash.
+    if (side === 'overview' && segments[2] === '') {
+      segments[1] = '';
+    }
+
+    // Beside an overview the examples' first part is not the page's own hash.
+    if (side === 'examples' && hasOverview) {
+      segments[2] = first === '' ? side : part === '' ? first : part;
+    }
 
     return `#${segments.filter((segment) => segment !== '').join('/')}`;
   };
@@ -158,18 +186,20 @@ function createDemoPage(config: DemoPageConfig): DemoPage {
   const itemsOf = (side: DemoSide, folders: boolean): readonly NavTreeItem[] => {
     const parts = partsOf(side);
 
-    return parts.length === 0
-      ? [
-        folders
-          ? { id: side, label: 'Overview', href: hashOf(side, ''), folder: SIDE_LABELS[side] }
+    if (parts.length === 0) {
+      return [
+        folders && side !== 'overview'
+          ? { id: side, label: FOLDER_ITEM_LABELS[side], href: hashOf(side, ''), folder: SIDE_LABELS[side] }
           : { id: side, label: SIDE_LABELS[side], href: hashOf(side, ''), icon: iconOf(side) },
-      ]
-      : parts.map((part) => ({
-        id: `${side}/${part.id}`,
-        label: part.label,
-        href: hashOf(side, part.id),
-        folder: SIDE_LABELS[side],
-      }));
+      ];
+    }
+
+    return parts.map((part) => ({
+      id: `${side}/${part.id}`,
+      label: part.label,
+      href: hashOf(side, part.id),
+      folder: SIDE_LABELS[side],
+    }));
   };
 
   // Shows what is chosen; `scroll`: also scrolls to a chosen section (the top for the first one).
@@ -177,7 +207,7 @@ function createDemoPage(config: DemoPageConfig): DemoPage {
     const parts = partsOf(chosen.side);
     const part = parts.find((each) => each.id === chosen.part) ?? parts[0];
 
-    for (const content of ['vanilla', 'react', 'vue', 'api'] as const) {
+    for (const content of ['overview', 'vanilla', 'react', 'vue', 'api'] as const) {
       elementOf(content).hidden = content !== contentOf(chosen.side);
     }
 
@@ -210,14 +240,14 @@ function createDemoPage(config: DemoPageConfig): DemoPage {
 
   // The navigation again when the sides' parts changed.
   const refresh = (): void => {
-    const folders = SIDES.some((side) => partsOf(side).length > 0);
-    const items = SIDES.flatMap((side) => itemsOf(side, folders));
+    const folders = sides.some((side) => partsOf(side).length > 0);
+    const items = sides.flatMap((side) => itemsOf(side, folders));
     // The stack too: its folders' icons.
     const key = JSON.stringify([currentStack(), items]);
 
     if (key !== itemsKey) {
       itemsKey = key;
-      tree.folders = SIDES.map((side) => ({ name: SIDE_LABELS[side], icon: iconOf(side) }));
+      tree.folders = sides.map((side) => ({ name: SIDE_LABELS[side], icon: iconOf(side) }));
       tree.items = items;
       show(pending);
     }
@@ -248,7 +278,7 @@ function createDemoPage(config: DemoPageConfig): DemoPage {
     const [side, part = ''] = (event as CustomEvent<NavTreeNavigateDetail>).detail.id.split('/');
 
     event.preventDefault();
-    choose(sideOfSegment(side), part, true);
+    choose(sides.find((each) => each === side) ?? firstSide, part, true);
     history.pushState(null, '', `${location.pathname}${location.search}${hashOf(chosen.side, chosen.part)}`);
   });
 
@@ -264,9 +294,16 @@ function createDemoPage(config: DemoPageConfig): DemoPage {
     element,
     side: elementOf,
     choose: (segments) => {
-      const side = sideOfSegment(segments[0]);
+      const [first, second = ''] = segments;
 
-      choose(side, segments[side === 'api' ? 1 : 0] ?? '', true);
+      if (first === undefined) {
+        choose(firstSide, '', true);
+      } else if (first === 'api' || (first === 'overview' && hasOverview)) {
+        choose(first, second, true);
+      } else {
+        // `examples`: the side without parts, beside an overview.
+        choose('examples', first === 'examples' ? '' : first, true);
+      }
     },
     hash: () => hashOf(chosen.side, chosen.part),
     destroy: () => {
@@ -274,11 +311,6 @@ function createDemoPage(config: DemoPageConfig): DemoPage {
       unsubscribe();
     },
   };
-}
-
-// The side a segment of the hash names; "Examples" for any other (a part of it, or none).
-function sideOfSegment(segment: string | undefined): DemoSide {
-  return segment === 'api' ? 'api' : 'examples';
 }
 
 // A heading as a segment of the hash: "Text field" is `text-field`.

@@ -282,11 +282,12 @@ const groups: NavTreeGroup[] = [{ name: 'Administration', icon: icons.settings, 
 ## Start page
 
 With `start-page`, the cockpit shows the items as cards with a filter while none is active. The brand leads back to it:
-it fires `navigate` with an empty id.
+it fires `navigate` with an empty id. What the app is for is the app's own, between the title and the filter.
 
 ```html example
 <div class="app-window">
   <ui-cockpit headline="Back Office" subheadline="Acme Corporate" start-page>
+    <p slot="intro">Everything of the back office in one place. Choose a page, or search for one.</p>
     <main class="app-page"></main>
   </ui-cockpit>
 </div>
@@ -327,6 +328,7 @@ function Example() {
         headline="Back Office"
         subheadline="Acme Corporate"
         startPage
+        intro={<p>Everything of the back office in one place. Choose a page, or search for one.</p>}
         items={navItems}
         folders={navFolders}
         groups={navGroups}
@@ -363,6 +365,9 @@ const active = ref('');
       :active="active"
       @navigate="(id) => (active = id)"
     >
+      <template #intro>
+        <p>Everything of the back office in one place. Choose a page, or search for one.</p>
+      </template>
       <main class="app-page">{{ navItems.find((item) => item.id === active)?.label }}</main>
     </Cockpit>
   </div>

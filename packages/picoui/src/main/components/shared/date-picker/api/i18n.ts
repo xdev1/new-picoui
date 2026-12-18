@@ -1,20 +1,17 @@
-export type { I18nAdapter, TextParams };
+export type { I18nAdapter };
 
-// A copy of the types in picoui's `src/main/api/i18n.ts`: change them there first, then here.
+// A copy of the type in picoui's `src/main/api/i18n.ts`: a change is made there first, then here.
 
 /**
  * The app's i18n system, as a library sees it. The app writes one adapter and gives it to every library that has texts.
  */
-interface I18nAdapter {
+type I18nAdapter = {
   /** The current locale, e.g. `'de-DE'`. */
   currentLocale: () => string;
   /**
-   * The translation of a key in `locale`, or `null` when there is none: then the library uses its own English
-   * text. `namespace`: the library's (its name in camelCase, e.g. `'formValidation'`), one the app names for
-   * its own keys, or `null` for the app's default namespace. `params`: the raw values (numbers; a date the
-   * library formats), `null` for none; the translation formats them and picks the plural (by `count`). `locale`:
-   * the one the library formats in (`currentLocale()`, unless it has its own), also for the values: so one text of
-   * `de` serves `de-CH`, with its numbers formatted for `de-CH`.
+   * The translation of a key in `locale`, or `null` when there is none: then the picker uses its own English text.
+   * `namespace`: the picker's (`'ui'`). `params`: the values of the text, `null` for none (the picker's texts have
+   * none). `locale`: the one the picker formats in.
    */
   translate: (
     namespace: string | null,
@@ -24,10 +21,4 @@ interface I18nAdapter {
   ) => string | null;
   /** Reports a change of the language; returns the function that ends the subscription. */
   onChange?: (listener: () => void) => () => void;
-}
-
-/**
- * The values of each text of a library's English texts (functions of their values and the locale):
- * `TextParams<typeof EN>` gives `{ 'number.min': { min: number }, … }`.
- */
-type TextParams<T> = { [K in keyof T]: T[K] extends (params: infer P, locale: string) => string ? P : never };
+};

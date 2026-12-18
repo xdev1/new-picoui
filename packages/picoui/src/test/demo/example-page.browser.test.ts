@@ -262,6 +262,89 @@ describe('ExamplePage', () => {
     }
   });
 
+  it('opens with a page\'s overview, the first item of its navigation, and gives the examples a segment each', async () => {
+    const page = createDemoPage({
+      id: 'page-header',
+      title: 'Page header',
+      overview: '<p class="test-overview">What it is for.</p>',
+      vanilla: '<test-example-page page="page-header" stack="vanilla"></test-example-page>',
+      components: { react: '', vue: '' },
+      api: '',
+    });
+
+    document.body.replaceChildren(page.element);
+    onTestFinished(page.destroy);
+
+    const overview = page.side('overview');
+    const shown = () =>
+      [...page.element.querySelectorAll<HTMLElement>('[data-view]')]
+        .filter((view) => view.checkVisibility())
+        .map((view) => view.dataset['label']);
+
+    expect(overview.querySelector('.test-overview')!.checkVisibility()).toBe(true);
+    expect(page.hash()).toBe('#page-header');
+    expect(shown()).toEqual([]);
+
+    const tree = page.element.querySelector('ui-nav-tree')!;
+
+    // The navigation follows the sides' parts a frame later.
+    await vi.waitFor(() => expect(tree.items[1]).toMatchObject({ label: 'Title', href: '#page-header/title' }));
+    expect(tree.items[0]).toMatchObject({ id: 'overview', label: 'Overview', href: '#page-header' });
+
+    page.choose(['title']);
+    expect(shown()).toEqual(['Title']);
+    expect(overview.checkVisibility()).toBe(false);
+    expect(page.hash()).toBe('#page-header/title');
+
+    page.choose(['badges']);
+    expect(shown()).toEqual(['Badges']);
+    expect(page.hash()).toBe('#page-header/badges');
+
+    page.choose([]);
+    expect(overview.checkVisibility()).toBe(true);
+    expect(page.hash()).toBe('#page-header');
+  });
+
+  it('lists the sections of a page\'s overview as its parts, each after `overview` in the hash', async () => {
+    const page = createDemoPage({
+      id: 'page-header',
+      title: 'Page header',
+      overview: `
+        <div class="example-page">
+          <h1 class="example-page__title">Page header</h1>
+          <h2 class="example-page__heading">Playground</h2>
+          <h2 class="example-page__heading">When to use</h2>
+          <h3 class="example-page__heading">When not</h3>
+        </div>
+      `,
+      vanilla: '<test-example-page page="page-header" stack="vanilla"></test-example-page>',
+      components: { react: '', vue: '' },
+      api: '',
+    });
+
+    document.body.replaceChildren(page.element);
+    onTestFinished(page.destroy);
+
+    const tree = page.element.querySelector('ui-nav-tree')!;
+
+    await vi.waitFor(() =>
+      expect(tree.items.slice(0, 3)).toMatchObject([
+        { id: 'overview/playground', label: 'Playground', href: '#page-header', folder: 'Overview' },
+        { id: 'overview/when-to-use', label: 'When to use', href: '#page-header/overview/when-to-use' },
+        { label: 'Title', href: '#page-header/title', folder: 'Examples' },
+      ])
+    );
+
+    page.choose(['overview', 'when-to-use']);
+    expect(page.side('overview').checkVisibility()).toBe(true);
+    expect(tree.active).toBe('overview/when-to-use');
+    expect(page.hash()).toBe('#page-header/overview/when-to-use');
+
+    page.choose([]);
+    expect(tree.active).toBe('overview/playground');
+    expect(page.hash()).toBe('#page-header');
+  });
+
   it('shows and hides the source of one example by its button', () => {
     const page = mount('page-header', 'vanilla');
     const sources = [...page.querySelectorAll<HTMLElement>('.example-page__source')];

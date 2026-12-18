@@ -2,8 +2,8 @@
 // stack), made into modules (`npm run examples`), into `.generated/examples/`: `pages.ts` (every page: its text as
 // HTML and its examples), a `.tsx` file per React example and a `.setup.ts` file per script of an example's markup,
 // which the demo runs and `tsc` checks, and a `.vue` file per Vue example and per further component of it, which the
-// demo runs (`tsc` does not read them). The Markdown is rendered here (`marked`), the sources highlighted (Shiki), never
-// in the browser.
+// demo runs (`tsc` does not read them). A page's overview (`<page>.overview.md`) is only text: its HTML, in `pages.ts`
+// too. The Markdown is rendered here (`marked`), the sources highlighted (Shiki), never in the browser.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, posix } from 'node:path';
 import type { Token, Tokens } from 'marked';
@@ -12,10 +12,12 @@ import { createHighlighter } from 'shiki';
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
 
 export type { ParsedBlock, ParsedExample, TextBlock, ViewBlock };
-export { exampleModule, highlight, pagesModule, parsePage, scriptModule, vueModule, writeExamples };
+export { exampleModule, highlight, overviewHtml, pagesModule, parsePage, scriptModule, vueModule, writeExamples };
 
 const SOURCE_FOLDER = 'src/demo';
 const OUTPUT_FOLDER = '.generated/examples';
+// The end of the name of a page's overview: `date-picker.overview.md` is the overview of the page `date-picker`.
+const OVERVIEW_SUFFIX = '.overview';
 
 /** A `##` heading: it starts a view of the page, which has all blocks up to the next one. */
 type ViewBlock = {
@@ -240,6 +242,20 @@ function parsePage(markdown: string, file: string): ParsedBlock[] {
   return blocks;
 }
 
+/**
+ * The HTML of a page's overview: text only, its headings and code blocks as a page's. An example in it throws; `file`
+ * is named in the message.
+ */
+function overviewHtml(markdown: string, file: string): string {
+  const tokens = marked.lexer(markdown);
+
+  if (tokens.some((token) => exampleCode(token) !== undefined)) {
+    throw new Error(`${file}: an overview has no examples, they are the page's.`);
+  }
+
+  return marked.parser(tokens);
+}
+
 // --- The modules ---
 
 // A source's imports and the rest. A relative import is one beside the page's file (`folder`: the way there from the
@@ -330,9 +346,12 @@ function codeFields(code: string, language: string, files: Readonly<Record<strin
 
 /**
  * The module of all pages (`examplePages`): their texts and sources as strings (the sources also highlighted), the React
- * and the Vue examples imported.
+ * and the Vue examples imported; and of their overviews (`pageOverviews`: the HTML of each, by its page).
  */
-function pagesModule(pages: Readonly<Record<string, readonly ParsedBlock[]>>): string {
+function pagesModule(
+  pages: Readonly<Record<string, readonly ParsedBlock[]>>,
+  overviews: Readonly<Record<string, string>> = {},
+): string {
   const imports: string[] = [];
   let count = 0;
 
@@ -385,10 +404,14 @@ function pagesModule(pages: Readonly<Record<string, readonly ParsedBlock[]>>): s
     'import type { ExamplePages } from \'../../src/demo/example-block.js\';',
     ...imports,
     '',
-    'export { examplePages };',
+    'export { examplePages, pageOverviews };',
     '',
     'const examplePages: ExamplePages = {',
     ...entries,
+    '};',
+    '',
+    'const pageOverviews: Readonly<Record<string, string>> = {',
+    ...Object.entries(overviews).map(([page, html]) => `  ${JSON.stringify(page)}: ${JSON.stringify(html)},`),
     '};',
     '',
   ].join('\n');
@@ -404,6 +427,7 @@ function writeExamples(root: string): number {
   const sourceFolder = join(root, SOURCE_FOLDER);
   const outputFolder = join(root, OUTPUT_FOLDER);
   const pages: Record<string, readonly ParsedBlock[]> = {};
+  const overviews: Record<string, string> = {};
   const files = new Map<string, string>();
 
   const sources = readdirSync(sourceFolder, { recursive: true, encoding: 'utf8' })
@@ -413,6 +437,15 @@ function writeExamples(root: string): number {
   for (const source of sources) {
     const page = basename(source, '.md');
     const file = `${SOURCE_FOLDER}/${source}`;
+
+    if (page.endsWith(OVERVIEW_SUFFIX)) {
+      overviews[page.slice(0, -OVERVIEW_SUFFIX.length)] = overviewHtml(
+        readFileSync(join(sourceFolder, source), 'utf8'),
+        file,
+      );
+      continue;
+    }
+
     const blocks = parsePage(readFileSync(join(sourceFolder, source), 'utf8'), file);
 
     if (pages[page] !== undefined) {
@@ -442,7 +475,7 @@ function writeExamples(root: string): number {
     }
   }
 
-  files.set('pages.ts', pagesModule(pages));
+  files.set('pages.ts', pagesModule(pages, overviews));
 
   for (const [path, content] of files) {
     const target = join(outputFolder, path);
@@ -459,7 +492,7 @@ function writeExamples(root: string): number {
     }
   }
 
-  return sources.length;
+  return Object.keys(pages).length;
 }
 
 if (import.meta.main) {

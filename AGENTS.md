@@ -51,7 +51,7 @@ applies to the whole repository:
   - `packages/board-manager-next` in it: the board manager again, on `app-kit`; a private npm workspace. See its
     `AGENTS.md`.
 - `boxroom`: code that is kept but not used: no workspace, not built, tested or shipped (`ideas-for-components/`: elements
-  that may come back).
+  that may come back; `old-date-picker/`: a date picker core with the API of the package's, its source, tests and messages).
 - The root: the workspace (`package.json`, the lock file), `.npmrc` (`ignore-scripts=true`, `min-release-age=7`),
   `.editorconfig`, `biome.json`.
 
@@ -102,6 +102,9 @@ Open; nothing of it is decided.
   one to add; its validity (`min`, `max`), the focus after adding and removing, what a screen reader hears. Needed by
   `app-kit`'s lists of sub-records.
 
+- The overviews' playgrounds: only the date picker's overview has one, written by hand. A generic playground built
+  from what an element's class declares (a control per prop), shown at the mark of a page's overview.
+
 - The demo's three stacks: each example is written three times (markup, React, Vue); a change of one must be made in
   the others. A way to share more of them.
 - The pages without a reference: the data table, `<ui-app-root>` (each not yet on the component
@@ -116,6 +119,13 @@ Open; nothing of it is decided.
   - A global state that the pages, the reference and the top bar follow.
 - The Vue wrappers (`picoui/vue`): type checks of the demo's `.vue` files and their templates (`vue-tsc`), not
   run here.
+- The date picker's weeks where the locale's week does not start on Monday (`en-US`: Sunday): a row is the locale's
+  week, but its number and its value (`2026-W12`) are the ISO week of its Thursday, so the value is a day off from
+  the row the user saw.
+  - Proposed: a sheet that shows week numbers or picks weeks has ISO weeks as its rows, Monday first in every locale;
+    a plain date picker keeps the locale's first day. No new property.
+  - Not the locale's own numbering (week 1 the row with January 1): `Intl` has no rule for it, and the same value
+    would be another week per locale.
 - To ask the user (likely yes): an exception to the rule against custom properties (`CONVENTIONS.md`) for
   `--datepicker-*`, set by the date field's themed CSS on its popover and read by a fixed theme of the date picker:
   no translation of the package's theme into the picker's at run time, and no `host.theme` in the date field.

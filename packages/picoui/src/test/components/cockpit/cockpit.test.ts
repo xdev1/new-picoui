@@ -151,6 +151,28 @@ describe('the cockpit', () => {
     expect(one<HTMLSlotElement>(cockpit, '.content > slot').hidden).toBe(false);
   });
 
+  it('the start page\'s slot `intro`: the app\'s own between the title and the filter, its room only when filled', async () => {
+    const cockpit = await mount((each) => {
+      each.startPage = true;
+    });
+
+    const intro = one(cockpit, '.start-intro');
+
+    expect(intro.hidden).toBe(true);
+    expect([intro.previousElementSibling, intro.nextElementSibling]).toEqual([
+      one(cockpit, '.start-title').parentElement,
+      one(cockpit, '.start-filter'),
+    ]);
+
+    const text = document.createElement('p');
+
+    text.slot = 'intro';
+    cockpit.append(text);
+    one(cockpit, 'slot[name="intro"]').dispatchEvent(new Event('slotchange'));
+    await settle();
+    expect(one(cockpit, '.start-intro').hidden).toBe(false);
+  });
+
   it('the start page\'s filter: every word, in the label, the description, the group or the folder', async () => {
     const cockpit = await mount((each) => {
       each.startPage = true;

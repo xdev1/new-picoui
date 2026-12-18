@@ -1,9 +1,9 @@
-import { constant } from '../core/utils.js';
+import { constant } from '../utils.js';
 
 export type { HtmlValue };
-export { attr, classMap, HtmlText, html };
+export { attr, classNames, HtmlText, html };
 
-// Markup that is already safe: a value of it is inserted as it is, every other value escaped.
+// Markup that is safe already: a template inserts it as it is, and escapes every other value.
 class HtmlText {
   readonly text: string;
 
@@ -16,10 +16,11 @@ class HtmlText {
   }
 }
 
-// What a template takes: markup, a text or number (escaped), nothing (`null`, `undefined`, `false`), or a list of them.
+// What a template takes: markup, a text or a number (escaped), nothing (`null`, `undefined`, a boolean), or a list of
+// them.
 type HtmlValue = HtmlText | string | number | boolean | null | undefined | readonly HtmlValue[];
 
-const ESCAPED_CHARACTERS = constant<Readonly<Record<string, string>>>({
+const escapedCharacters: Readonly<Record<string, string>> = constant({
   '&': '&amp;',
   '<': '&lt;',
   '>': '&gt;',
@@ -28,26 +29,27 @@ const ESCAPED_CHARACTERS = constant<Readonly<Record<string, string>>>({
 });
 
 // A tagged template: html`<b>${name}</b>`. Every value is escaped (in a text and in a quoted attribute alike), except
-// markup made by `html` itself.
+// markup made by `html` or `attr`.
 function html(strings: TemplateStringsArray, ...values: readonly HtmlValue[]): HtmlText {
-  let text = strings[0] ?? '';
-
-  values.forEach((value, index) => {
-    text += toHtml(value) + (strings[index + 1] ?? '');
-  });
-
-  return new HtmlText(text);
+  return new HtmlText(String.raw({ raw: strings }, ...values.map(toHtml)));
 }
 
-// An attribute that may be left out: `null`, `undefined` and `false` none, `true` one without a value.
+// An attribute that may be left out: none for `null`, `undefined` and `false`; without a value for `true`.
 function attr(name: string, value: string | number | boolean | null | undefined): HtmlText {
-  return new HtmlText(
-    value == null || value === false ? '' : value === true ? ` ${name}` : ` ${name}="${escape(String(value))}"`,
-  );
+  if (value == null || value === false) {
+    return new HtmlText('');
+  }
+
+  return new HtmlText(value === true ? ` ${name}` : ` ${name}="${escaped(String(value))}"`);
+}
+
+// The value of a `class` attribute: the names whose value is true. `classNames({ cell: true, 'cell--chosen': chosen })`.
+function classNames(classes: Readonly<Record<string, boolean>>): string {
+  return Object.keys(classes).filter((name) => classes[name]).join(' ');
 }
 
 function toHtml(value: HtmlValue): string {
-  if (value == null || value === false || value === true) {
+  if (value == null || typeof value === 'boolean') {
     return '';
   }
 
@@ -55,14 +57,9 @@ function toHtml(value: HtmlValue): string {
     return value.text;
   }
 
-  return Array.isArray(value) ? value.map(toHtml).join('') : escape(String(value));
+  return typeof value === 'object' ? value.map(toHtml).join('') : escaped(String(value));
 }
 
-function escape(text: string): string {
-  return text.replace(/[&<>"']/g, (character) => ESCAPED_CHARACTERS[character] ?? character);
-}
-
-// A `class` attribute's value from the names whose value is truthy: `classMap({ cell: true, selected })`.
-function classMap(classes: Readonly<Record<string, unknown>>): string {
-  return Object.keys(classes).filter((name) => classes[name]).join(' ');
+function escaped(text: string): string {
+  return text.replace(/[&<>"']/g, (character) => escapedCharacters[character] ?? character);
 }

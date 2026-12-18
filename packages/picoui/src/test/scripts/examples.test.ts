@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   exampleModule,
   highlight,
+  overviewHtml,
   pagesModule,
   parsePage,
   scriptModule,
@@ -204,6 +205,20 @@ describe('pagesModule', () => {
       }] }`,
     );
     expect(module).toContain('react: { code: "<Tag />", highlighted: [');
+  });
+});
+
+describe('overviewHtml', () => {
+  it('is the text as HTML, the mark of the playground kept, and has no examples', () => {
+    const html = overviewHtml('# Tag\n\n## Playground\n\n<!-- playground -->\n\n## When to use\n', 'tag.overview.md');
+
+    expect(html).toContain('<h2 class="example-page__heading">Playground</h2>\n<!-- playground -->');
+    expect(pagesModule({}, { tag: html })).toContain(
+      `const pageOverviews: Readonly<Record<string, string>> = {\n  "tag": ${JSON.stringify(html)},\n};`,
+    );
+    expect(() => overviewHtml(exampleMarkdown, 'tag.overview.md')).toThrow(
+      'tag.overview.md: an overview has no examples',
+    );
   });
 });
 

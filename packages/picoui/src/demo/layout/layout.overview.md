@@ -1,0 +1,33 @@
+# Layout
+
+Five elements that place their children: a stack, a cluster, a flank, a grid and a center. None has a breakpoint: each
+follows its own width, so a layout works in a page, a dialog and a narrow panel alike.
+
+## When to use
+
+- **Stack**: things one below the other, with the same gap.
+- **Cluster**: things side by side that wrap: buttons, badges, a toolbar.
+- **Flank**: two things, one as wide as it needs and the other with the rest, stacked when it gets narrow.
+- **Grid**: cards of equal width, as many columns as fit.
+- **Center**: a column of text or a form in the middle of a wide page.
+
+When not:
+
+- The fields of a form with their labels: the [form layout](#form-layout).
+- The frame of an app: the [cockpit](#cockpit) or the [app frame](#app-frame).
+- A layout with named areas or a fixed number of columns: plain CSS grid.
+
+## Features
+
+- **One scale of gaps**: `none`, `small`, `medium` and `large`, in the size of the text around.
+- **Stack** and its alignment: see [Stack](#layout/stack).
+- **Cluster**, aligned and justified: see [Cluster](#layout/cluster).
+- **Flank**, at the start or the end: see [Flank](#layout/flank).
+- **Grid**, with a least column width: see [Grid](#layout/grid).
+- **Center**, with a most width and a gutter: see [Center](#layout/center).
+
+## Good to know
+
+- A gap is a step of the scale, never a free value; a width (`minColumnWidth`, `maxWidth`) is any CSS length.
+- They set no font size: their content's text stays as it is.
+- They nest: a stack of clusters, a flank in a grid's card.

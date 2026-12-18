@@ -20,7 +20,7 @@ const errorOf = (field: DateFieldElement) => shadow(field).querySelector<HTMLEle
 
 // A day of the picker's month (its shadow root inside the field's popover).
 const dayOf = (field: DateFieldElement, text: string) =>
-  [...shadow(field).querySelector('[part="popup"] > div')!.shadowRoot!.querySelectorAll<HTMLElement>('.cal-cell')]
+  [...shadow(field).querySelector('[part="popup"] > div')!.shadowRoot!.querySelectorAll<HTMLElement>('.cell')]
     .find((each) => each.textContent === text)!;
 
 describe('DateFieldElement', () => {

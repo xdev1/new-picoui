@@ -1,0 +1,126 @@
+/* The overview of the page "Date picker", a playground. The page is styled by the design language (`ui/ui.css`) and
+   its controls are the package's elements; this file has only what is the overview's own. */
+
+.date-picker-overview__playground {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 2rem;
+  margin-block-start: 1.5rem;
+}
+
+/* The picker and its value: as wide as the sheets it may show. */
+.date-picker-overview__main {
+  flex: 0 1 22rem;
+  min-width: 0;
+}
+
+.date-picker-overview__main[data-max-sheet-count='2'] {
+  flex-basis: 40rem;
+}
+
+.date-picker-overview__main[data-max-sheet-count='3'] {
+  flex-basis: 58rem;
+}
+
+/* The picker's container: a card. The picker shows as many sheets as fit into it. */
+.date-picker-overview__picker {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 1rem;
+  border: 1px solid var(--ui-color-divider);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-color-background);
+  color: var(--ui-color-text);
+}
+
+.date-picker-overview__result {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-start: 1rem;
+}
+
+.date-picker-overview__value {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--ui-color-muted);
+  font-size: var(--ui-font-size-sm);
+  overflow-wrap: anywhere;
+
+  & strong {
+    color: var(--ui-color-text);
+    font-weight: 600;
+  }
+}
+
+.date-picker-overview__controls {
+  flex: 1 1 24rem;
+  max-width: 34rem;
+}
+
+/* A select that always has a value is required, so it has no clear button; its mark would only mislead here. */
+.date-picker-overview__select::part(required-mark) {
+  display: none;
+}
+
+/* The options in two columns, where they fit: the group has no columns of its own. */
+.date-picker-overview__flags::part(options) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  column-gap: 1.25rem;
+}
+
+/* The two limits in one row of the form layout: the first one's label in the labels' column, the fields and the
+   second one's label in the fields' column. The layout places only its own children, so the row draws the labels
+   itself, and each field's own label is only for assistive tech. */
+.date-picker-overview__limits {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+}
+
+.date-picker-overview__limit-fields {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.date-picker-overview__limit-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.date-picker-overview__limit {
+  flex: 1 1 0;
+  min-width: 0;
+
+  &::part(label) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* The popover of a date field: below the field, its anchor (the name is set by script), at its end; above it where
+   there is no room below. */
+.date-picker-overview__popup {
+  inset: auto;
+  inset-block-start: anchor(end);
+  inset-inline-end: anchor(end);
+  margin: 0.25rem 0;
+  padding: 0.5rem;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-color-background);
+  color: var(--ui-color-text);
+  box-shadow: var(--ui-shadow-md);
+  position-try-fallbacks: flip-block;
+}

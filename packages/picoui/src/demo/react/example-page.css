@@ -29,6 +29,25 @@
   font-size: var(--ui-font-size-sm);
 }
 
+/* A table of the text: only as wide as its content, a line below each row. */
+.example-page table {
+  margin: 0.75rem 0 0;
+  border-collapse: collapse;
+  font-size: var(--ui-font-size-sm);
+
+  & :is(th, td) {
+    padding: 0.4rem 1.5rem 0.4rem 0;
+    border-bottom: 1px solid var(--ui-color-divider);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  & th {
+    color: var(--ui-color-muted);
+    font-weight: 600;
+  }
+}
+
 .example-page__heading {
   margin: 2rem 0 0;
   font-size: 1.25rem;

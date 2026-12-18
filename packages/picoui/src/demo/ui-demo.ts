@@ -25,7 +25,7 @@ import type { DemoPage } from './demo-page.js';
 import { createDemoPage } from './demo-page.js';
 import { icons } from './icons.js';
 import { GROUP_ICONS, PAGE_ICONS } from './page-icons.js';
-import { ExamplePage, hasExamples } from './react/example-page.js';
+import { ExamplePage, hasExamples, overviewHtml } from './react/example-page.js';
 
 export { UiDemo };
 
@@ -253,6 +253,14 @@ const COMPONENT_PAGES = constant([
   },
 ]);
 
+// The playgrounds of the pages' overviews: a page with a file `overview.ts` in its folder
+// (`src/demo/<page>/overview.ts`) has one, at the mark in its overview's text. The file exports the playground's
+// element as `PageOverview` (a light DOM custom element, not registered), which is loaded when the page is opened.
+// Written once, on the custom elements: the same for every stack, and its source is not shown.
+const playgrounds = import.meta.glob<CustomElementConstructor>('./*/overview.ts', { import: 'PageOverview' });
+
+const playgroundOf = (page: string) => playgrounds[`./${page}/overview.ts`];
+
 // The side of a framework (`React`, `Vue`) for a component that has none there yet.
 function noComponentHtml(framework: string): string {
   return `
@@ -370,10 +378,13 @@ function saveSettings(settings: DemoSettings): void {
   }
 }
 
-// The frame: the page's provider around the cockpit.
+// The frame: the page's provider around the cockpit. On the cockpit's start page, what the project is
+// (`demo.overview.md`, a text like a page's overview).
 const HTML = `
   <ui-app-root>
-    <ui-cockpit nav="top" start-page headline="pico:ui" subheadline="Components Demo"></ui-cockpit>
+    <ui-cockpit nav="top" start-page headline="pico:ui" subheadline="Components Demo">
+      <div slot="intro">${overviewHtml('demo') ?? ''}</div>
+    </ui-cockpit>
   </ui-app-root>
 `;
 
@@ -541,6 +552,8 @@ class UiDemo extends HTMLElement {
       return this.#createAppPage(cockpit, app);
     }
 
+    const overview = overviewHtml(item.id);
+
     const page = createDemoPage({
       id: item.id,
       title: item.label,
@@ -551,7 +564,16 @@ class UiDemo extends HTMLElement {
         vue: hasExamples(item.id, 'vue') ? examplesHtml(item.id, 'vue') : noComponentHtml('Vue'),
       },
       api: `<ui-api-reference page="${item.id}"></ui-api-reference>`,
+      ...(overview === undefined ? {} : { overview }),
     });
+
+    // The overview's playground comes once it is loaded.
+    const loadPlayground = playgroundOf(item.id);
+    const playground = page.side('overview').querySelector<HTMLElement>('.ui-demo__playground');
+
+    if (loadPlayground !== undefined && playground !== null) {
+      void showElement(loadPlayground, `ui-${item.id}-overview`, playground);
+    }
 
     const open: OpenPage = {
       element: page.element,
@@ -568,7 +590,7 @@ class UiDemo extends HTMLElement {
     return open;
   }
 
-  // An app's page: only its element, once it is loaded, as high as the cockpit's content. The hash after the page's id is the app's own
+  // The page of an app: only its element, once it is loaded, as high as the cockpit's content. The hash after the page's id is the app's own
   // (it mirrors its routes there, and reads them from it), so the page neither chooses from it nor changes it.
   #createAppPage(cockpit: CockpitElement, app: DemoApp): OpenPage {
     const element = document.createElement('section');
@@ -577,7 +599,7 @@ class UiDemo extends HTMLElement {
     // The app writes its route into the hash when this element is shown again.
     element.dataset['hashSegment'] = app.id;
     cockpit.append(element);
-    void showApp(app, element);
+    void showElement(app.load, `ui-${app.id}-demo`, element);
 
     const open: OpenPage = {
       element,
@@ -591,16 +613,20 @@ class UiDemo extends HTMLElement {
   }
 }
 
-// Loads an app and puts its element into its page, registered as a subclass under a tag with its id.
-async function showApp(app: DemoApp, page: HTMLElement): Promise<void> {
-  const tag = `ui-${app.id}-demo`;
-  const appClass = await app.load();
+// Loads an element of a page (an app, an overview's playground) and puts it into its place, registered as a subclass under the
+// tag.
+async function showElement(
+  load: () => Promise<CustomElementConstructor>,
+  tag: string,
+  place: HTMLElement,
+): Promise<void> {
+  const elementClass = await load();
 
   if (customElements.get(tag) === undefined) {
-    customElements.define(tag, class extends appClass {});
+    customElements.define(tag, class extends elementClass {});
   }
 
-  page.append(document.createElement(tag));
+  place.append(document.createElement(tag));
 }
 
 // An open page of the demo: its element in the cockpit, what is chosen on it (`choose`, `hash`), and what closes

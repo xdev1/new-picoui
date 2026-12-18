@@ -945,7 +945,7 @@ On top of it:
   frame of an app: its navigation, the app's content (the default slot) and a start page. Rendered with
   `shared/vdom/` (JSX) into its shadow root.
 - One set of data for all its parts: `items`, `folders`, `active` (the nav tree's), `groups`, `headline`,
-  `subheadline`, `actions`, `user`, `userMenu` (the top bar's); the slots `logo` and `end`.
+  `subheadline`, `actions`, `user`, `userMenu` (the top bar's); the slots `logo`, `end` and `intro` (the start page's).
 - `nav` (`CockpitNav`; an invalid attribute is `top`, an invalid property throws):
   - `top` (the default): this package's top bar (`internal-cockpit-top-bar-<n>`) over the content, the app's slots
     passed on to it (a `<slot>` in each of its slots).
@@ -974,6 +974,8 @@ On top of it:
     assistive tech): every word must be in the label, the description, the group or the folder; sections without a
     match go, "Nothing matches your search." (`cockpitNoMatches`) when none is left. Enter opens the first card,
     Escape clears it, Down goes to the first card. It is emptied when an item becomes active.
+  - The slot `intro`: the app's own between the title and the filter (what the app is for), a line of its own in
+    the theme's `fontSize`; its room only when filled. The cards and the filter stay.
   - With a start page the brand (the top bar's, the sidebar's, the head line's) is a button that leads to it
     (`startHref`, `start-href`, `#` by default): a click fires `navigate` with the id `''`.
   - Built in, not an element of its own: the app writes nothing for it and gives its data once.
@@ -1007,7 +1009,7 @@ On top of it:
 - Texts: `cockpitNavigation`, `cockpitOpenNavigation`, `cockpitCloseNavigation`, `cockpitFilter`, `cockpitNoMatches`,
   `cockpitOpenItems`, `cockpitClose` (`{ label }`), `cockpitTaskClose`, `cockpitTaskCloseOthers`,
   `cockpitTaskCloseRight`, `cockpitTaskCloseAll`.
-- React: `Cockpit` (its props as properties; `logo`, `end` in a `<span slot>` each; `children` the app's content;
+- React: `Cockpit` (its props as properties; `logo`, `end` in a `<span slot>` each, `intro` in a `<div slot>`; `children` the app's content;
   `onNavigate(id, href)` like the nav tree's, `onClose(id)` on `close`; `ref`); on the server only its children.
 - Tests: `src/test/react/app-frame-family.test.tsx`, `src/test/components/cockpit/` (`cockpit.test.ts`; `cockpit.browser.test.ts`: the narrow layout and the
   drawer need layout). Demo: the page "Cockpit" (`src/demo/cockpit/cockpit.md`, see "Pages written in Markdown").
@@ -1738,6 +1740,35 @@ itself. Or, headless, the client renders items of any type from the menu's state
     - Its navigation at its start edge: a sidebar as high as the page (this package's nav tree, the page's title in
       its slot `top`); beside it the page's two sides, "Examples" and "API" (the reference), of which one shows and
       scrolls, each of the demo's stack. In a narrow window the navigation above them.
+  - The start page: the cockpit's, with what the project is in its slot `intro` (`src/demo/demo.overview.md`: a
+    text like a page's overview, without a title: the cockpit's headline is one).
+    - The overview, a third side that a page may have: what the component is for, the same for every stack.
+      - A page has one when there is a file `<page>.overview.md` beside its Markdown
+        (`src/demo/date-picker/date-picker.overview.md`): only text, no examples. `npm run examples` writes its HTML
+        into `pages.ts` (`pageOverviews`).
+      - Its sections, each a `##`, in this order; one that has nothing to say is left out:
+        - The title and a lead: what it is, one paragraph.
+        - "Playground": one larger demo, without its source (see below).
+        - "When to use": a few cases, then "When not:" with what to use instead, linked.
+        - "Features": a bullet per capability, each linked to its example (`#date-picker/limits`).
+        - What is special about it, under its own name (the date picker's "Value").
+        - "Keyboard": a table of the keys and what they do.
+        - "Good to know": only what surprises.
+      - The playground: a file `overview.ts` in the page's folder (`src/demo/<page>/overview.ts`, found by
+        `import.meta.glob`) exports it as `PageOverview`, a light DOM custom element, not registered; loaded when
+        the page is opened, registered as `<ui-<page>-overview>`, and shown where the text has the line
+        `<!-- playground -->` (outside the text's width). What it needs more is in a folder `overview/` beside it.
+        Written once, on the custom elements.
+      - The side the page opens with, and the first of its navigation: a folder "Overview" of its sections (its
+        `##` headings, which a choice scrolls to), an item with fewer than two. The page's own hash is the
+        overview's (`#date-picker`), a section's has `overview` before it (`#date-picker/overview/keyboard`), and
+        the examples always have a segment (`#date-picker/date`).
+      - The date picker's (`src/demo/date-picker/overview.ts`): a playground of the date picker core itself
+        (`shared/date-picker/`), with a control per property, this package's fields; its min. and max. date are
+        fields that open that picker in a popover (`overview/popup-date-field.ts`); the German texts of
+        `locales/de.json` through an adapter of its own (`overview/i18n.ts`), whose locale the page chooses; its
+        theme the demo's (the provider's, through `pickerThemeOf`; no theme control of its own), another theme a new
+        picker with the value of the one before.
     - The stack (`stack.ts`: `currentStack()`, `chooseStack()`, `onStackChange()`): "Web Components" (the elements
       of `picoui/all`), "React" (the React components) or "Vue" (the Vue components), for every page at once:
       the examples and the reference of that stack. Chosen in the cockpit's top bar (its slot `end`: this package's radio group, segmented;
@@ -1769,12 +1800,12 @@ itself. Or, headless, the client renders items of any type from the menu's state
       `test:browser` run `npm run elements` first. Tested in the browser
       (`src/test/demo/api-reference.browser.test.ts`).
     - A side with parts is a folder of the navigation, its parts the folder's items; a side without parts an item
-      (beside a side with parts: a folder of one item, "Overview", since the tree shows items without a folder
-      first).
+      (beside a side with parts: a folder of one item, since the tree shows items without a folder first: the
+      API's "Reference", the examples' "Examples"; an overview without parts stays an item).
     - A side's parts, read from its content (again whenever it changes: a React side renders later): its views
       (elements with `data-view`, named by `data-label`: one shows at a time; the examples), else its
-      sections (its headings, `.ui-heading`, which a choice scrolls to; fewer than two: no
-      parts; the reference). The active item is the chosen one: it does not follow the scrolling.
+      sections (its headings, `.ui-heading` or a text's `h2`, which a choice scrolls to; fewer than two: no
+      parts; the reference, the overview). The active item is the chosen one: it does not follow the scrolling.
     - A component's page: its examples of each stack (`<ui-example-page>`); without React and Vue
       examples a status view as theirs ("No React component yet").
   - The pages made are the cockpit's open items (`open`): a task each in its taskbar. Its `close` removes the page

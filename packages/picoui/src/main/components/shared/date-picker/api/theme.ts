@@ -1,44 +1,62 @@
 export type { DatePickerTheme };
 
 /**
- * The look of the picker: CSS values, put into its stylesheet. `header…`: the header's title and arrows
- * (`Accentuated`: with `accentuateHeader`); `cell…`: the items of a sheet; `button…`: the radius of the cells, the
- * header's buttons and the time's boxes and options. A ready one: `createDatePickerTheme()`.
+ * The look of the picker: CSS values, put into its stylesheet. A key says what it sets: the part (`header…`,
+ * `cell…`; none for the whole picker), its state, and the CSS property. A ready one: `createDatePickerTheme()`.
+ *
+ * The time rows have no keys of their own: a time's box is filled like a cell (`cellHighlighted…`, `cellHover…`,
+ * `cellInRange…` while it has the focus), the chosen half of the day like a selected cell.
  */
 type DatePickerTheme = {
+  /** Behind the whole picker. */
   backgroundColor: string;
-  /** The lines between the sheets and above the time rows, the frame of AM/PM. */
+  /** The text that has no color of its own: the cells, the weekdays, the week numbers, the times. */
+  textColor: string;
+  fontFamily: string;
+  /** The size of the picker's text. Everything else is relative to it (`em`), so it scales the whole picker. */
+  fontSize: string;
+  /** The lines between two sheets and above the time rows, and the frame of AM and PM. */
   borderColor: string;
+  /** The corners of everything that is filled: a cell, a button of the header, a time's box, AM and PM. */
   buttonBorderRadius: string;
-  cellAdjacentDisabledTextColor: string;
-  cellAdjacentTextColor: string;
-  /** Today's. */
-  cellCurrentTextColor: string;
-  cellDisabledTextColor: string;
-  /** The weekend columns. */
-  cellHighlightedBackgroundColor: string;
-  cellHoverBackgroundColor: string;
+  /** The ring around what has the keyboard's focus, and the caret of a time's box. */
+  focusRingColor: string;
+
+  /** The header: its title and its two arrows. */
+  headerTextColor: string;
+  headerBackgroundColor: string;
+  /** A button of the header under the pointer. */
+  headerHoverTextColor: string;
+  headerHoverBackgroundColor: string;
+  /** A button of the header while it is pressed. */
+  headerActiveTextColor: string;
+  headerActiveBackgroundColor: string;
+
+  /** The header as a bar (`accentuateHeader`). Its text color is also its buttons' focus ring. */
+  headerAccentuatedTextColor: string;
+  headerAccentuatedBackgroundColor: string;
+  headerAccentuatedHoverTextColor: string;
+  headerAccentuatedHoverBackgroundColor: string;
+  headerAccentuatedActiveTextColor: string;
+  /** Also the line between two sheets, across the bar. */
+  headerAccentuatedActiveBackgroundColor: string;
+
+  /** A cell under the pointer. Its text color is also the one inside a range. */
   cellHoverTextColor: string;
-  /** Inside a range, and inside the range the pointer proposes. */
-  cellInRangeBackgroundColor: string;
+  cellHoverBackgroundColor: string;
+  /** A chosen cell. */
+  cellSelectedTextColor: string;
   cellSelectedBackgroundColor: string;
   cellSelectedHoverBackgroundColor: string;
-  cellSelectedTextColor: string;
-  focusRingColor: string;
-  fontFamily: string;
-  /** The base size: everything else is relative to it (`em`). */
-  fontSize: string;
-  headerAccentuatedActiveBackgroundColor: string;
-  headerAccentuatedActiveTextColor: string;
-  headerAccentuatedBackgroundColor: string;
-  headerAccentuatedHoverBackgroundColor: string;
-  headerAccentuatedHoverTextColor: string;
-  headerAccentuatedTextColor: string;
-  headerActiveBackgroundColor: string;
-  headerActiveTextColor: string;
-  headerBackgroundColor: string;
-  headerHoverBackgroundColor: string;
-  headerHoverTextColor: string;
-  headerTextColor: string;
-  textColor: string;
+  /** The cells between a range's two ends, also of the range the pointer proposes. */
+  cellInRangeBackgroundColor: string;
+  /** Today's cell (`highlightCurrent`). */
+  cellCurrentTextColor: string;
+  /** The weekend's columns (`highlightWeekends`). */
+  cellHighlightedBackgroundColor: string;
+  /** A cell that cannot be chosen. */
+  cellDisabledTextColor: string;
+  /** A cell of the period before or after the sheet's own (a day of the next month). */
+  cellAdjacentTextColor: string;
+  cellAdjacentDisabledTextColor: string;
 };

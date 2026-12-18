@@ -2,14 +2,17 @@ import type { ComponentType } from 'react';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { examplePages } from '../../../.generated/examples/pages.js';
+import { examplePages, pageOverviews } from '../../../.generated/examples/pages.js';
 import { AppRoot } from '../../main/react/index.js';
 import type { ExampleDocument } from '../example-block.js';
 import type { DemoStack } from '../stack.js';
 import { mountVueExample } from '../vue/mount-vue-example.js';
 import './example-page.css';
 
-export { ExamplePage, hasExamples };
+export { ExamplePage, hasExamples, overviewHtml };
+
+// Where an overview's text has its playground: a line of its own in the Markdown.
+const PLAYGROUND_MARK = '<!-- playground -->';
 
 // A page written in Markdown (`src/demo/**/*.md`, made into modules by `npm run examples`), as a light DOM custom
 // element: its text, and each example running, with its source below it, which a button shows. Each `##` part
@@ -82,6 +85,15 @@ class ExamplePage extends HTMLElement {
 // Whether a page has examples of a stack.
 function hasExamples(page: string, stack: DemoStack): boolean {
   return examplePages[page]?.some((block) => block.kind === 'example' && block[stack] !== undefined) === true;
+}
+
+// A page's overview (`<page>.overview.md`), `undefined` without one: its text, and where the text has the mark of the
+// playground, an empty place for it (`.ui-demo__playground`), outside the text's width.
+function overviewHtml(page: string): string | undefined {
+  return pageOverviews[page]
+    ?.split(PLAYGROUND_MARK)
+    .map((text) => `<div class="example-page">${text}</div>`)
+    .join('<div class="ui-demo__playground"></div>');
 }
 
 // What an example's script has as its `document`.

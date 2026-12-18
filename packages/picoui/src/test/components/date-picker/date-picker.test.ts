@@ -22,7 +22,7 @@ async function rendered(element: DatePickerElement): Promise<void> {
 }
 
 const dayOf = (element: DatePickerElement, text: string) =>
-  [...pickerRootOf(element).querySelectorAll<HTMLElement>('.cal-cell')].find((each) => each.textContent === text)!;
+  [...pickerRootOf(element).querySelectorAll<HTMLElement>('.cell')].find((each) => each.textContent === text)!;
 
 describe('DatePickerElement', () => {
   it('shows the picker in its shadow root, at the value\'s month', () => {
@@ -63,7 +63,7 @@ describe('DatePickerElement', () => {
     await rendered(element);
     expect(element.showWeekNumbers).toBe(true);
     // The column of the week numbers.
-    expect(pickerRootOf(element).querySelector('.cal-meta-cell:not(.cal-column-name)')).not.toBeNull();
+    expect(pickerRootOf(element).querySelector('.row-header')).not.toBeNull();
 
     element.disableWeekends = true;
     await rendered(element);
