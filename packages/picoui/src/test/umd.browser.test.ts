@@ -45,7 +45,7 @@ it('registers every element and is the global `picoui`, by a plain script', asyn
       'createMenu',
       'createDatePicker',
       'createDataTableController',
-      'createFileUploadClass',
+      'FileUploadElement',
       'createUiTheme',
       'createFluentTheme',
       'createMantineTheme',

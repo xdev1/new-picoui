@@ -3,9 +3,6 @@
   "name": "picoui",
   "entryPoints": [
     "src/main/index.ts",
-    "src/main/components/file-upload/index.ts",
-    "src/main/components/file-upload/react/index.ts",
-    "src/main/components/file-upload/themes/index.ts",
     "src/main/components/date-field/date-picker/index.ts"
   ],
   "tsconfig": "tsconfig.json",

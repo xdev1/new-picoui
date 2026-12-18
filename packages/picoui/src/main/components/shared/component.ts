@@ -301,20 +301,23 @@ function* classesOf(element: Component): Generator<object> {
  * A form-associated element's `validate` gives its first error (`undefined`: valid). The host keeps the element's
  * internals up to date with it and with the form value, at every change (not at the batched render: a submit right
  * after a change is right). The form value is the element's state props': `checked` submits `value` (else `on`)
- * while checked, `values` an entry each under `name`, `value` itself (`''` for `null`).
+ * while checked, `values` an entry each under `name`, `value` itself (`''` for `null`). An element whose value is
+ * none of these (the file upload's results of its files) gives it as `formValue`.
  */
 function createHost(
   element: FaceComponent,
   render?: () => VElement,
   validate?: () => FormValidity | undefined,
+  formValue?: () => string | FormData | null,
 ): FaceHost;
 function createHost(element: Component, render?: () => VElement): ComponentHost;
 function createHost(
   element: Component,
   render?: () => VElement,
   validate?: () => FormValidity | undefined,
+  formValue?: () => string | FormData | null,
 ): ComponentHost {
-  return hostOf(element).claim(render, validate);
+  return hostOf(element).claim(render, validate, formValue);
 }
 
 // The engine behind an element: its controllers, its batched renders, its provider link and its stylesheet. Made by
@@ -358,6 +361,8 @@ class Host implements FaceHost {
   #render: (() => VElement) | undefined;
 
   #validate: (() => FormValidity | undefined) | undefined;
+
+  #ownFormValue: (() => string | FormData | null) | undefined;
 
   #claimed = false;
 
@@ -451,7 +456,11 @@ class Host implements FaceHost {
     }
   }
 
-  claim(render: (() => VElement) | undefined, validate: (() => FormValidity | undefined) | undefined): ComponentHost {
+  claim(
+    render: (() => VElement) | undefined,
+    validate: (() => FormValidity | undefined) | undefined,
+    formValue: (() => string | FormData | null) | undefined,
+  ): ComponentHost {
     if (this.#claimed) {
       throw new Error('The element has a host already.');
     }
@@ -459,6 +468,7 @@ class Host implements FaceHost {
     this.#claimed = true;
     this.#render = render;
     this.#validate = validate;
+    this.#ownFormValue = formValue;
 
     return this;
   }
@@ -562,6 +572,10 @@ class Host implements FaceHost {
   }
 
   #formValue(): string | FormData | null {
+    if (this.#ownFormValue !== undefined) {
+      return this.#ownFormValue();
+    }
+
     const checked = this.#states.get('checked');
     const values = this.#states.get('values');
     const value = this.#states.get('value');

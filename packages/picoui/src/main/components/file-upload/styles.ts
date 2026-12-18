@@ -1,12 +1,13 @@
-import { constant } from '../core/utils.js';
-import type { FileUploadClassConfig, FileUploadDensity, FileUploadTheme } from '../index.js';
-import { DEFAULT_THEME } from '../themes/default.js';
+import type { FileUploadDensity } from '../../index.js';
+import type { ThemedStyles } from '../shared/component.js';
+import { themedStyles } from '../shared/stylesheet.js';
+import { constant } from '../shared/utils.js';
 
-export { createStyleSheet, DENSITY_PADDING, emptyHeight };
+export { fileUploadStyles };
 
 // The vertical padding (in em) of the rows of the list and of the drop line, per density. Only these change. The rows
 // match the data table's (4px, 8px, 16px at 14px).
-const DENSITY_PADDING = constant(
+const densityPadding = constant(
   {
     compact: { row: 0.286, drop: 0.571 },
     normal: { row: 0.571, drop: 0.857 },
@@ -14,53 +15,23 @@ const DENSITY_PADDING = constant(
   } as const satisfies Record<FileUploadDensity, { row: number; drop: number }>,
 );
 
-// The height of the empty element (the dropzone only), relative to the theme's `fontSize`: its content (1.806em, the
-// "Browse" button, measured at 14px; its 2px border does not scale with the text), its padding (per density) and the
-// borders (4px).
+// The color of a done file: fixed, the design language's status color (the badge's `success`); the theme has none.
+const successColor = 'light-dark(#2b8a3e, #69db7c)';
+
+// The height of the empty element (the dropzone only), in the frame's text size (the theme's `fontSize`): a button's
+// (2.15em and its border, 2px), the padding (per density) and the frame's border (2px).
 const emptyHeight = (density: FileUploadDensity) =>
-  `calc(${Number((1.806 + 2 * DENSITY_PADDING[density].drop).toFixed(3))}em + 4px)`;
+  `calc(var(--param-font-size) * ${Number((2.15 + 2 * densityPadding[density].drop).toFixed(3))} + 4px)`;
 
-// The stylesheet of one element class: our CSS with the values of the theme put in, followed by the extra `styles`.
-// With `adoptedStyleSheets` it is shared by all elements of the class; where that is missing, each element gets a copy
-// in a `<style>`.
-function createStyleSheet(config: FileUploadClassConfig): CSSStyleSheet | string {
-  const css = `${createCss(config.theme ?? DEFAULT_THEME)}\n${config.styles ?? ''}`;
-
-  if (typeof CSSStyleSheet === 'function' && 'replaceSync' in CSSStyleSheet.prototype) {
-    try {
-      const sheet = new CSSStyleSheet();
-
-      sheet.replaceSync(css);
-
-      return sheet;
-    } catch {
-      return css;
-    }
-  }
-
-  return css;
-}
-
-function createCss(theme: FileUploadTheme): string {
-  const mutedText = theme.mutedTextColor;
-  const border = theme.borderColor;
-  const divider = theme.dividerColor;
-  const buttonHover = theme.buttonHoverBackgroundColor;
-  const progress = theme.progressColor;
-  const progressTrack = theme.progressTrackColor;
-  const previewBackground = theme.previewBackgroundColor;
-
-  return /* css */ `
+// The file upload's stylesheet source, its `var(--param-…)` the theme's values.
+const fileUploadStyles: ThemedStyles = themedStyles(/* css */ `
 :host {
   /* A column: our label (if any) and the frame. With a height limit on the element (e.g. \`max-height\`), the frame
      shrinks and its list scrolls, so the line below the list stays visible. Without one, it is as high as its content. */
   display: flex;
   flex-direction: column;
-  color: ${theme.textColor};
-  font-family: ${theme.fontFamily};
-  /* The base size. All sizes and spacings are relative to it (\`em\`), so it scales the whole element. The small texts
-     are 6/7 of it: their spacings are relative to their own size. */
-  font-size: ${theme.fontSize};
+  color: var(--param-text-color);
+  font-size: var(--param-large-font-size);
   /* Nothing is selectable except the file names (see \`.name\`). Safari still needs the prefix. */
   -webkit-user-select: none;
   user-select: none;
@@ -71,7 +42,8 @@ function createCss(theme: FileUploadTheme): string {
 }
 
 /* Never lower than the empty element, the dropzone only (with a height limit that leaves it less, e.g. a flex item
-   that shrinks): only the list gives up its room and scrolls, the dropzone stays inside the frame. */
+   that shrinks): only the list gives up its room and scrolls, the dropzone stays inside the frame. In the frame's text
+   size, not the host's. */
 :host {
   min-height: ${emptyHeight('normal')};
 }
@@ -89,6 +61,7 @@ function createCss(theme: FileUploadTheme): string {
 /* Our own label, above the element (only when it has one). */
 .label {
   margin-block-end: 0.429em;
+  font-size: var(--param-font-size);
   font-weight: 500;
 }
 
@@ -96,8 +69,8 @@ function createCss(theme: FileUploadTheme): string {
    frame turns to the danger color with it. */
 .error {
   margin-block-start: 0.5em;
-  color: ${theme.dangerColor};
-  font-size: 0.857em;
+  color: var(--param-danger-color);
+  font-size: var(--param-small-font-size);
   font-weight: 500;
 }
 
@@ -110,11 +83,13 @@ function createCss(theme: FileUploadTheme): string {
   min-height: 0;
   /* For the narrow layout (see \`@container\` below). The element takes its width from outside. */
   container: file-upload / inline-size;
-  border: 1px solid ${border};
-  border-radius: ${theme.borderRadius};
+  border: 1px solid var(--param-divider-color);
+  border-radius: var(--param-popup-border-radius);
+  /* The frame's texts and the spacings around them (\`em\`). */
+  font-size: var(--param-font-size);
 
   &[data-invalid] {
-    border-color: ${theme.dangerColor};
+    border-color: var(--param-danger-color);
   }
 
   &[inert] {
@@ -122,8 +97,8 @@ function createCss(theme: FileUploadTheme): string {
   }
 
   &[data-dragging] {
-    border-color: ${theme.dragOverBorderColor};
-    background-color: ${theme.dragOverBackgroundColor};
+    border-color: var(--param-accent-color);
+    background-color: color-mix(in srgb, var(--param-accent-color) 10%, transparent);
   }
   /* The dropzone above the list (\`dropzonePosition\`): the list's line below the dropzone. */
   &[data-dropzone-position='top'] {
@@ -138,14 +113,14 @@ function createCss(theme: FileUploadTheme): string {
   grid-area: drop;
   align-items: center;
   gap: 0.571em;
-  padding: ${DENSITY_PADDING.normal.drop}em 0.857em;
+  padding: ${densityPadding.normal.drop}em 0.857em;
 
   :where(.root[data-density='compact']) & {
-    padding-block: ${DENSITY_PADDING.compact.drop}em;
+    padding-block: ${densityPadding.compact.drop}em;
   }
 
   :where(.root[data-density='comfortable']) & {
-    padding-block: ${DENSITY_PADDING.comfortable.drop}em;
+    padding-block: ${densityPadding.comfortable.drop}em;
   }
 }
 
@@ -164,45 +139,32 @@ function createCss(theme: FileUploadTheme): string {
 
 .limits {
   margin-inline-start: auto;
-  color: ${mutedText};
-  font-size: 0.857em;
+  color: var(--param-muted-text-color);
+  font-size: var(--param-small-font-size);
 }
 
+/* The package's buttons ("Browse", "Clear", "Upload all"): their icons in their text size. */
+.upload-all svg {
+  width: 1.143em;
+  height: 1.143em;
+}
+
+/* The native buttons: a preview, the close button of its dialog. */
 button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   margin: 0;
   border: 1px solid transparent;
-  border-radius: ${theme.buttonBorderRadius};
+  border-radius: var(--param-button-border-radius);
   background: none;
   color: inherit;
   font: inherit;
   cursor: pointer;
 
   &:focus-visible {
-    outline: ${theme.focusRingWidth} solid ${theme.focusRingColor};
-    outline-offset: ${theme.focusRingOffset};
-  }
-}
-
-.text-button {
-  gap: 0.5em;
-  padding: 0.333em 1em;
-  /* Darker than the other borders, so the button stands out as a control. All text buttons look the same, none in the
-     accent color: as harmless as possible, because they rarely match the buttons of the app exactly. */
-  border-color: ${theme.buttonBorderColor};
-  /* The size of the prompt next to it (it was 0.857em, too small). */
-  font-size: 1em;
-  font-weight: 600;
-
-  &:hover {
-    background-color: ${buttonHover};
-  }
-
-  & svg {
-    width: 1.167em;
-    height: 1.167em;
+    outline: 2px solid var(--param-accent-color);
+    outline-offset: var(--param-focus-ring-offset);
   }
 }
 
@@ -228,10 +190,11 @@ button {
   overscroll-behavior: none;
   margin: 0;
   padding: 0;
-  border-bottom: 1px solid ${divider};
+  border-bottom: 1px solid var(--param-divider-color);
   list-style: none;
+
   :where(.root[data-dropzone-position='top']) & {
-    border-top: 1px solid ${divider};
+    border-top: 1px solid var(--param-divider-color);
     border-bottom: 0;
   }
 }
@@ -241,14 +204,14 @@ button {
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
   align-items: center;
-  padding: ${DENSITY_PADDING.normal.row}em 0.857em;
+  padding: ${densityPadding.normal.row}em 0.857em;
 
   :where(.root[data-density='compact']) & {
-    padding-block: ${DENSITY_PADDING.compact.row}em;
+    padding-block: ${densityPadding.compact.row}em;
   }
 
   :where(.root[data-density='comfortable']) & {
-    padding-block: ${DENSITY_PADDING.comfortable.row}em;
+    padding-block: ${densityPadding.comfortable.row}em;
   }
 
   /* With \`removeDone\`: a done file fades out before it leaves the list (the element's \`LEAVE_TIME\`). */
@@ -258,7 +221,7 @@ button {
   }
 
   & + & {
-    border-top: 1px solid ${divider};
+    border-top: 1px solid var(--param-divider-color);
   }
 }
 
@@ -276,9 +239,9 @@ button {
   justify-content: center;
   width: 1.714em;
   height: 1.714em;
-  border-radius: ${theme.thumbnailBorderRadius};
-  background-color: ${theme.thumbnailBackgroundColor};
-  color: ${theme.thumbnailIconColor};
+  border-radius: var(--param-border-radius);
+  background-color: var(--param-hover-background-color);
+  color: var(--param-muted-text-color);
 
   & img {
     width: 100%;
@@ -305,15 +268,15 @@ button {
 
   /* The icon of the status (without a preview). */
   .row[data-status='done'] & {
-    color: ${theme.successColor};
+    color: ${successColor};
   }
 
   .row:is([data-status='error'], [data-status='rejected']) & {
-    color: ${theme.dangerColor};
+    color: var(--param-danger-color);
   }
 
   & [data-icon='spinner'] {
-    animation: spin 1s linear infinite;
+    animation: file-upload-spin 1s linear infinite;
   }
 
   /* The status on a preview, in its corner. */
@@ -327,18 +290,18 @@ button {
     width: 0.75em;
     height: 0.75em;
     border-radius: 50%;
-    background-color: ${theme.successColor};
-    color: ${theme.badgeIconColor};
+    background-color: ${successColor};
+    color: light-dark(#fff, #1a1a1a);
     pointer-events: none;
 
     .row:is([data-status='error'], [data-status='rejected']) & {
-      background-color: ${theme.dangerColor};
+      background-color: var(--param-danger-color);
     }
 
     /* While uploading: a dot with a ring that grows and fades. */
     &[data-badge='pulse'] {
-      background-color: ${progress};
-      animation: pulse 1.2s ease-out infinite;
+      background-color: var(--param-accent-color);
+      animation: file-upload-pulse 1.2s ease-out infinite;
     }
 
     & svg {
@@ -349,15 +312,15 @@ button {
   }
 }
 
-@keyframes spin {
+@keyframes file-upload-spin {
   to {
     rotate: 1turn;
   }
 }
 
-@keyframes pulse {
+@keyframes file-upload-pulse {
   from {
-    box-shadow: 0 0 0 0 color-mix(in srgb, ${progress} 60%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--param-accent-color) 60%, transparent);
   }
 
   to {
@@ -385,8 +348,8 @@ button {
 
 .size {
   grid-column: 3;
-  color: ${mutedText};
-  font-size: 0.857em;
+  color: var(--param-muted-text-color);
+  font-size: var(--param-small-font-size);
 }
 
 .progress {
@@ -397,34 +360,34 @@ button {
   border: none;
   border-radius: 999px;
   appearance: none;
-  background-color: ${progressTrack};
-  color: ${progress};
+  background-color: var(--param-divider-color);
+  color: var(--param-accent-color);
 
   &::-webkit-progress-bar {
-    background-color: ${progressTrack};
+    background-color: var(--param-divider-color);
   }
 
   &::-webkit-progress-value {
-    background-color: ${progress};
+    background-color: var(--param-accent-color);
   }
 
   &::-moz-progress-bar {
-    background-color: ${progress};
+    background-color: var(--param-accent-color);
   }
 }
 
 .status {
   grid-column: 5;
-  color: ${mutedText};
-  font-size: 0.857em;
+  color: var(--param-muted-text-color);
+  font-size: var(--param-small-font-size);
   font-weight: 500;
 
   .row[data-status='done'] & {
-    color: ${theme.successColor};
+    color: ${successColor};
   }
 
   .row:is([data-status='error'], [data-status='rejected']) & {
-    color: ${theme.dangerColor};
+    color: var(--param-danger-color);
   }
 }
 
@@ -473,11 +436,29 @@ button {
   }
 }
 
+/* A row's buttons: the package's subtle buttons, square, the icon muted until hovered. */
+.action-button {
+  &::part(button) {
+    padding-inline: 0.5em;
+    color: var(--param-muted-text-color);
+  }
+
+  &:hover::part(button) {
+    color: var(--param-text-color);
+  }
+
+  & svg {
+    width: 1.143em;
+    height: 1.143em;
+  }
+}
+
+/* The close button of the preview dialog. */
 .icon-button {
   width: 2em;
   height: 2em;
   padding: 0;
-  color: ${theme.iconButtonColor};
+  color: var(--param-muted-text-color);
 
   & svg {
     width: 1.143em;
@@ -485,7 +466,7 @@ button {
   }
 
   &:hover {
-    background-color: ${buttonHover};
+    background-color: var(--param-hover-background-color);
     color: inherit;
   }
 }
@@ -495,18 +476,19 @@ button {
   anchor-name: --tooltip-anchor;
 }
 
+/* The data table's look: the colors of the text and the background swapped. */
 .tooltip {
   position-anchor: --tooltip-anchor;
   position-area: top;
   position-try-fallbacks: flip-block;
   inset: auto;
   margin: 0.5em;
-  padding: 0.333em 0.667em;
+  padding: 0.25em 0.6em;
   border: none;
-  border-radius: ${theme.tooltipBorderRadius};
-  background-color: ${theme.tooltipBackgroundColor};
-  color: ${theme.tooltipTextColor};
-  font-size: 0.857em;
+  border-radius: var(--param-border-radius);
+  background-color: var(--param-text-color);
+  color: var(--param-background-color);
+  font-size: var(--param-small-font-size);
   pointer-events: none;
 }
 
@@ -516,10 +498,11 @@ button {
   max-height: 90vh;
   padding: 0;
   overflow: hidden;
-  border: 1px solid ${border};
-  border-radius: ${theme.previewBorderRadius};
-  background-color: ${previewBackground};
-  color: ${theme.textColor};
+  border: 1px solid var(--param-divider-color);
+  border-radius: var(--param-popup-border-radius);
+  background-color: var(--param-background-color);
+  color: var(--param-text-color);
+  font-size: var(--param-font-size);
   /* Fades in and grows a little when it opens (\`@starting-style\` below). When it closes, \`data-closing\` plays the
      same the other way round, and the dialog is closed when that has ended. */
   transition:
@@ -554,12 +537,12 @@ button {
     inset-block-start: 0;
     inset-inline-end: 0;
     border-radius: 0;
-    border-end-start-radius: ${theme.previewBorderRadius};
-    background-color: ${previewBackground};
+    border-end-start-radius: var(--param-popup-border-radius);
+    background-color: var(--param-background-color);
     color: inherit;
 
     &:focus-visible {
-      outline-offset: calc(-1 * ${theme.focusRingWidth});
+      outline-offset: -2px;
     }
   }
 }
@@ -594,5 +577,4 @@ button {
 .root [hidden] {
   display: none;
 }
-`;
-}
+`);

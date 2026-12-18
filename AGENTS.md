@@ -86,7 +86,9 @@ High priority:
 - [ ] The stack switch's open details (see "The demo's stack" below).
 - [ ] A bug of the React wrappers (`react/use-ui-element.ts`): the app's `ref` is still `null` in its first effects,
   since the wrapper gives the element after a second render. `useEffect(() => ref.current!.focus(), [])` throws.
-- [ ] Small repairs: the unused `typedoc.json` and `custom-elements-manifest.config.mjs`.
+- [ ] Small repairs: the unused `typedoc.json`.
+- [ ] The file upload's `error`: only shown, it does not make the element invalid, unlike every other field's (a
+  custom error, first). To decide: the same rule as the others.
 
 Important, decided:
 
@@ -104,8 +106,8 @@ Open; nothing of it is decided.
 
 - The demo's three stacks: each example is written three times (markup, React, Vue); a change of one must be made in
   the others. A way to share more of them.
-- The pages without a reference: the data table, the file upload, `<ui-app-root>` (each not yet
-  on the component library).
+- The pages without a reference: the data table, `<ui-app-root>` (each not yet on the component
+  library).
 - No React and no Vue component for: the date picker, a menu button without its chevron, a menu's sheets, a
   menu's own theme and own rendering.
 - The demo's stack (the top bar's switch, "Web Components", "React" or "Vue", for the whole demo): details to discuss.

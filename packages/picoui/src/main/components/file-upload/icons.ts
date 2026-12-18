@@ -1,5 +1,5 @@
-import { constant } from '../core/utils.js';
-import type { Action, StatusIcon } from '../core/view.js';
+import { constant } from '../shared/utils.js';
+import type { Action, StatusIcon } from './view.js';
 
 export type { IconName };
 export { createIcon };

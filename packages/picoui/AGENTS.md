@@ -5,7 +5,7 @@ texts) for all of them: form-associated custom elements (the text, textarea, ema
 the date field, the checkbox, the switch, the checkbox and radio groups), the tabs, the context menu, the form layout, the form section, the status view, the login, the nav tree, the top bar, the cockpit, the app frame, the page header and the tree view, in the design language's look, and their React wrappers (`/react`) and Vue wrappers (`/vue`, see "Vue");
 the data table, built from these elements (see "The data table"); the dialogs and the toasts, with these elements as their buttons
 (see "The dialogs", "The toasts");
-the file upload, in a folder of its own (see "The file upload"); and the date picker, in a folder of its own beside the
+the file upload (see "The file upload"); and the date picker, in a folder of its own beside the
 date field (see "The date picker").
 
 ## Conventions
@@ -31,23 +31,24 @@ On top of it:
 ## The file upload (decided)
 
 - In its own folder: `src/main/components/file-upload/` (its tests `src/test/components/file-upload/`, its demo
-  `src/demo/file-upload/`, its texts `locales/file-upload/`, its docs page `docs/file-upload.mdx`). Its spec:
-  `src/main/components/file-upload/AGENTS.md`.
-- `FileUploadElement` (`file-upload-element.ts`, the main entry's; `<ui-file-upload>`, registered by
-  `picoui/all` and `picoui/ui-file-upload`): a field like the others, its theme and texts the
-  provider's, a change in place (the files and their uploads stay).
-  - The folder's base class with a `UiConfigLink`: the provider's theme as the file upload's (`fileUploadThemeOf`; the
-    statuses and the tooltip stay the file upload's own), a stylesheet per theme; the adapter as it is (the texts'
-    namespace stays `fileUpload`).
-  - Its error is always below it, in the flow, whatever the theme's `errorPlacement`.
-  - Not on the component library: the wrappers have its properties and their defaults from
-    `wrappers/file-upload.ts`.
-- React and Vue: `FileUpload` of `/react` and `/vue`. The label and the error are texts, the slots `icon`, `prompt` and
-  `limits` content. No value to set (files cannot be made from one): `onChange(items)`, in Vue `@change` and no
-  `v-model`; React's `bind` gets the results of the uploaded files.
-- Beside it, for a look and texts without a provider: the factory (`createFileUploadClass`, `createFileUploadComponent`)
-  with its own theme (`FileUploadTheme`) and the entries `picoui/file-upload`, `/file-upload/react`,
-  `/file-upload/themes`. Only `file-upload-element.ts` imports from outside the folder.
+  `src/demo/file-upload/`, its docs page `docs/file-upload.mdx`). Its spec: `src/main/components/file-upload/AGENTS.md`.
+- `FileUploadElement` (`file-upload-element.ts`; `<ui-file-upload>`, registered by `picoui/all` and
+  `picoui/file-upload`): a field like the others, on the component library (`faceComponent`, its props table), its
+  theme (`UiTheme`) and texts (namespace `ui`, keys `fileUpload…`) its provider's, a change in place (the files and
+  their uploads stay). No factory, no theme and no entry of its own.
+  - Its buttons ("Browse", "Clear", "Upload all", a row's actions) are this package's (`internal-file-upload-button-<n>`,
+    a row's `subtle` and square); the preview and the close button of its dialog stay native.
+  - No theme keys of its own: the frame and the list from the theme's (`dividerColor`, `popupBorderRadius`,
+    `accentColor` for the progress and the drop target, `hoverBackgroundColor` for a thumbnail); a done file in the
+    badge's fixed `success` color; the tooltip the data table's (the text and the background colors swapped).
+  - Its error is always below it, in the flow, whatever the theme's `errorPlacement`; only shown, it does not make it
+    invalid.
+  - Its form value is the results of its uploaded files (`createHost`'s `formValue`); its render is imperative, in a
+    controller's `hostUpdate` (the rows and the drop line again only when an option or the language changed).
+- React and Vue: `FileUpload` of `/react` and `/vue`, their props from its class's declaration. The label and the error
+  are texts, the slots `icon`, `prompt` and `limits` content. No value to set (files cannot be made from one):
+  `onChange(items)`, in Vue `@change` and no `v-model`; React's `bind` gets the results of the uploaded files
+  (`wrappers/file-upload.ts`, `resultsOf`).
 
 ## The date picker (decided)
 
@@ -72,7 +73,7 @@ On top of it:
     `npm run build`).
   - `dist/picoui.umd.js`: the library in one file for a plain `<script>`, the global `picoui` (`src/main/umd.ts`,
     `vite.umd.config.ts`, `npm run build:umd`): every element registered, the values of the main entry, the themes, the
-    date picker's and the file upload's factories. A new value of one of these entries belongs there too (the main
+    date picker's factory. A new value of one of these entries belongs there too (the main
     entry's are there by themselves).
     - Not the React and the Vue components: React has no UMD build itself.
     - No entry of `exports`; `unpkg` and `jsdelivr` name it, for the CDNs.
@@ -90,7 +91,7 @@ On top of it:
   `<ui-select-field>`, `<ui-combo-field>`, `<ui-option>`, `<ui-autocomplete-field>`, `<ui-date-field>`, `<ui-checkbox>`, `<ui-switch>`,
   `<ui-checkbox-group>`, `<ui-radio-group>`, `<ui-badge>`, `<ui-button>`, `<ui-menu-button>`, `<ui-context-menu>`, `<ui-form-layout>`, `<ui-form-section>`, `<ui-tabs>`, `<ui-tab>`, `<ui-tab-panel>`,
   `<ui-data-table>`, `<ui-file-upload>`, `<ui-status-view>`, `<ui-login>`, `<ui-nav-tree>`, `<ui-top-bar>`, `<ui-cockpit>`, `<ui-app-frame>`, `<ui-page-header>`, `<ui-tree-view>`, `<ui-app-root>`.
-- `picoui/<element>` (`text-field`, …, `tabs` (the three tab elements), `select-field` and `combo-field` (each with `<ui-option>`), `app-root`, `ui-file-upload`): only that one, and the provider (it configures
+- `picoui/<element>` (`text-field`, …, `tabs` (the three tab elements), `select-field` and `combo-field` (each with `<ui-option>`), `app-root`, `file-upload`): only that one, and the provider (it configures
   every field); each imports its element's module, not the main entry, so a page loads only what it uses.
 - Each registers a subclass (the app may still register the class itself), and skips a tag that is taken (a second
   import, a second bundle, the app's own). `HTMLElementTagNameMap` has each tag's type.
@@ -218,7 +219,7 @@ On top of it:
       does not show behind an assigned slot).
     - `elements.ts` (`elementOf()`, `slotOf()`, `isFilled()`: building a static shadow DOM by hand).
     - `component.ts`: the base of the elements, in one file, internal; with `vdom/` the whole component library. The
-      elements are built on it, except the data table, the file upload and the provider
+      elements are built on it, except the data table and the provider
       (`AppRootElement`).
       - `component({ props, styles })` and `faceComponent({ … })` give the class an element extends (the second
         a form-associated one, with the form members of its internals); the classes behind them (`Component`,
@@ -265,7 +266,8 @@ On top of it:
         change (not at the batched render), and before its validity members are read. The form value is its state
         props': `checked` submits `value` (else `on`) while checked, `values` an entry each under `name`, `value`
         itself (`''` for `null`). The validity is the element's: `createHost(this, render, validate)`, `validate`
-        giving its first error (`FormValidity`: the flags and the message; `undefined`: valid).
+        giving its first error (`FormValidity`: the flags and the message; `undefined`: valid). An element whose value
+        is none of its props gives it as `createHost`'s fourth argument, `formValue` (the file upload's results).
       - What a class says about itself is data in its config, never a comment (a JSDoc tag): per prop a
         `description`, a further line of its object; for the class its `description`, and `slots` and `parts`, each
         a map of the name to its description (the default slot's name is `''`). A new prop, slot, part or event is
@@ -370,7 +372,8 @@ On top of it:
   `AppFrameModule`, `AppFrameCrumb`, `AppFrameStep`, `AppFrameNavigateDetail`), `top-bar.ts` (`TopBarAction`, `TopBarUser`), `cockpit.ts` (`CockpitNav`, `CockpitCloseDetail`), `menu.ts` (`Menu`, `MenuConfig`, `MenuSettings`, `MenuState`, `MenuHandle`, `MenuPlacement`,
   `MenuEntry`, `MenuItem`, `MenuSection`, `SubmenuItem`), `base.ts` (`ButtonType`, `ButtonVariant`, `ButtonSize`,
   `FieldOption`, `FieldOptionLoader`, `FormLayoutLabels`, `OptionsOrientation`, `RadioGroupAppearance`, `SelectFieldVariant`, `TabsOrientation`, `TabsAlign`),
-  `i18n.ts` (`I18nAdapter`, `TextParams`: the master of the copies in the date picker and the file upload), `texts.ts`, `theme.ts` (`UiTheme`).
+  `i18n.ts` (`I18nAdapter`, `TextParams`: the master of the copy in the date picker), `file-upload.ts` (`FileItem`, `FileStatus`,
+  `FileRejection`, `UploadFunction`, `UploadParams`, `FileUploadDensity`, `FileUploadDropzonePosition`), `texts.ts`, `theme.ts` (`UiTheme`).
 - `src/main/react/`: the React add-on, in one piece (removable as a whole): `app-root.tsx` (`AppRoot`),
   `fields.ts` (every field), `create-field.ts` (`createField`: what they share), `button.tsx`, `menu-button.tsx`, `context-menu.tsx`, `form-layout.tsx`, `form-section.tsx`, `tabs.tsx`,
   `app-frame.tsx`, `page-header.tsx`, `tree-view.tsx`, `status-view.tsx`, `login.tsx`, `nav-tree.tsx`, `top-bar.tsx`,
@@ -389,7 +392,7 @@ On top of it:
   - `overlays.ts` (`createOverlays`: the dialogs' and toasts' controllers with content `C`, and the link of a
     `DialogForm`), `content-portals.ts` (the content of their places, which the framework renders).
   - `place-portals.ts` (`createPlacePortals`, `createPlaceRenderer`: a framework's icons and content in their places; see "Icons and content").
-  - `file-upload.ts` (the file upload's properties with their defaults, which its class does not declare; `resultsOf`).
+  - `file-upload.ts` (`resultsOf`: the results of the uploaded files, a binding's value).
   - `table-options.ts` (the options of `useDataTableController()` as the element's controller takes them),
     `table-sync.ts` (`syncTableProps`).
   - `api/`: the types with content `C` (`DialogsControllerOf<C>`, `TableColumnOf<C, Row>`, …); each add-on's `api/`
@@ -1568,11 +1571,11 @@ itself. Or, headless, the client renders items of any type from the menu's state
 ## Stack
 
 - TypeScript (strict), Vite (library mode), vanilla DOM, no runtime dependencies (Temporal for the date picker: Node 26
-  or newer for its server rendering, `engines`); React an optional peer (`react` and `react-dom`: `/react`,
-  `/file-upload/react`; `react-dom` for the portals of the dialogs' and toasts' content), Vue one too (`vue`: `/vue`).
+  or newer for its server rendering, `engines`); React an optional peer (`react` and `react-dom`: `/react`;
+  `react-dom` for the portals of the dialogs' and toasts' content), Vue one too (`vue`: `/vue`).
 - Tests: Vitest; jsdom (`npm test`; `setup.ts` stubs `setFormValue` and `setValidity`: jsdom has no form association)
   and Chromium (`npm run test:browser`, `*.browser.test.ts`: the form's data, submit, reset, a disabled fieldset), and
-  plain Node (`*.server.test.tsx`: the file upload's React wrapper on the server); `npm test` runs `jsdom` and `server`.
+  plain Node (`*.server.test.ts`: what needs no DOM); `npm test` runs `jsdom` and `server`.
 - `npm run loc`: the lines of code per part (`scripts/loc.ts`, with `sloc`: tests, demo, each field's folder, the
   provider, the registered entries, React, Vue; the library with and without those two), and a second table per component (its folder of `src/main/components/`; the
   parts inside `shared/` and `date-field/` on their own); `npm run loc:files`: per file. The
@@ -1595,8 +1598,6 @@ itself. Or, headless, the client renders items of any type from the menu's state
     alias kept; whether it is optional; its TSDoc).
   - `vue.json`: the Vue components of the entry `picoui/vue` (`vueComponents`), likewise, from the types of
     their props, events and slots.
-  - The file upload's manifest (`custom-elements-manifest.config.mjs`, `.generated/custom-elements.json`) is another
-    one, from its JSDoc tags.
   - The script has no relative import and runs only as the command (`import.meta.main`), so its test imports its
     functions: `src/test/scripts/elements.test.ts` (`elementsManifest`, `elementsMarkdown`, `elementTypes`).
 - `npm run examples` (`scripts/examples.ts`): the demo's pages written in Markdown, made into modules
@@ -1738,8 +1739,6 @@ three stacks beside each other.
   - A React or Vue example with an `AppRoot` of its own (for its `dialogs`) gets none around it.
   - A relative import (`./data.js`) is one beside the `.md` file. Data goes there when it is long or in several
     examples; the first example has its data inline, so the source shows its shape. A made-up server is `server.ts`.
-  - An element the app makes with a factory (the file upload with a theme of its own) is registered once beside the page
-    (`file-upload/app-file-upload.ts`); the introduction shows how.
   - What an example needs of the app's own look is a class named in its source (`app-…`), styled in
     `example-page.css`: nothing styled that the source does not show.
 - The texts are shared by the stacks: they name what both have (`badges`), not a slot or a prop.

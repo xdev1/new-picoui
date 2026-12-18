@@ -2,8 +2,6 @@ import datePickerDe from 'picoui/locales/date-picker/de.json' with { type: 'json
 import datePickerEn from 'picoui/locales/date-picker/en.json' with { type: 'json' };
 import uiDe from 'picoui/locales/de.json' with { type: 'json' };
 import uiEn from 'picoui/locales/en.json' with { type: 'json' };
-import fileUploadDe from 'picoui/locales/file-upload/de.json' with { type: 'json' };
-import fileUploadEn from 'picoui/locales/file-upload/en.json' with { type: 'json' };
 
 import formValidationDe from '../../locales/de.json' with { type: 'json' };
 import formValidationEn from '../../locales/en.json' with { type: 'json' };
@@ -33,21 +31,19 @@ const APP_KIT_TEXTS = {
 /**
  * The i18next resources of the building blocks in English and German (MessageFormat 2), for the app's instance's
  * `resources`: the kit's namespace `appKit`, the forms' messages (`formValidation`), and the package's translations as
- * it ships them (`ui`; `datePicker`, the calendars; `fileUpload`).
+ * it ships them (`ui`; `datePicker`, the calendars).
  */
 const appKitResources = {
   en: {
     appKit: APP_KIT_TEXTS.en,
     ui: uiEn,
     datePicker: datePickerEn,
-    fileUpload: fileUploadEn,
     formValidation: formValidationEn,
   },
   de: {
     appKit: APP_KIT_TEXTS.de,
     ui: uiDe,
     datePicker: datePickerDe,
-    fileUpload: fileUploadDe,
     formValidation: formValidationDe,
   },
 } as const;

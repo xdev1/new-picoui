@@ -1,127 +1,63 @@
 # The file upload
 
-A file upload custom element, without any framework, in its own folder of `picoui` (`src/main/components/file-upload/`),
-with its own factory (`createFileUploadClass`), theme (`FileUploadTheme`), texts (namespace `fileUpload`) and entries
-(`picoui/file-upload`, `/file-upload/react`, `/file-upload/themes`): it takes nothing of picoui's provider,
-theme or texts. Except `file-upload-element.ts`: `FileUploadElement`, the base class with the provider's theme and texts
-(`<ui-file-upload>`; see "The file upload" in the package's `AGENTS.md`), by the internal `setElementStyles` and
-`setElementI18nAdapter`. The rules, the stack and the commands are picoui's (`AGENTS.md` of the package); this file adds the
-file upload's own.
+`FileUploadElement` (`<ui-file-upload>`): a file upload field of `picoui`, in its folder
+`src/main/components/file-upload/`, built on the component library (`faceComponent`) like the other fields, with the
+provider's theme (`UiTheme`) and texts (namespace `ui`, keys `fileUpload…`). The rules, the stack and the commands are
+the package's (its `AGENTS.md`, "The file upload"); this file adds the file upload's own.
 
 ## Working rules
 
-- `src/main/components/file-upload/api/` holds the API types, types only, with TSDoc comments: read by the documentation
-  site's API tables; `i18n.ts` a copy of the types in picoui's `src/main/api/i18n.ts`.
-  - Each API decision changes only these files.
-  - `base.ts` (`FileUploadElement`, `FileUploadClass`, `FileUploadClassConfig`, `FileUploadDensity`, `FileUploadDropzonePosition`,
-    `UploadFunction`, `UploadParams`, `FileItem`, `FileStatus`, `FileRejection`), `theme.ts` (`FileUploadTheme`), `texts.ts` (`FileUploadTextKey`, `FileUploadParams`, read from the English texts), `i18n.ts` (`I18nAdapter`, `TextParams`); no barrel: the entries list them.
-  - The types of the component have the package's prefix (`FileUploadDensity`, `FileUploadTheme`); `Upload…`
-    only for the act of uploading (`UploadFunction`, `UploadParams`).
-  - The React entry's own types: `src/main/components/file-upload/react/api.ts` (`FileUploadComponentConfig`, the config of
-    `createFileUploadComponent`; `FileUploadProps`), in the add-on's folder: the React wrapper is an add-on, removable in one piece;
-    `src/main/components/file-upload/react/index.ts` re-exports `../index` and them.
-  - `FileUploadComponentConfig` lists its members itself (`theme`, `styles`, `useI18n`), not as an `Omit` of the class
-    config: every option in view, and a new member of the class config is a decision for React too.
-  - Both entries export the types flat: `import type { FileItem } from 'picoui/file-upload'`;
-    `/react` has the React types too.
-    - Do not use namespaces.
-- The user's documentation: `docs/file-upload.mdx`, its page on the documentation site: what it
-  is, live examples (`docs/file-upload-example.astro`, the element with its attributes as props;
-  `docs/file-upload-react-example.tsx`, the React component; both with the made-up upload of `docs/fake-upload.ts`),
-  the quick start, uploading, limits, forms, the look, React, languages, and the API tables (`<ApiReference
-  package="picoui" elements={['FileUploadElement']} entries={…} />`: TypeDoc's JSON of its three entries, `typedoc.json`; the
-  element's attributes, events, slots and parts from its Custom Elements Manifest).
-  - The element class's JSDoc (`FileUploadElementBase`) lists its slots (`@slot`), parts (`@csspart`) and events
-    (`@event`): a new slot, part or event goes there too, in the same step. `custom-elements-manifest.config.mjs`:
-    the analyzer's config, with a small plugin for the `as const` list of `observedAttributes`.
-  - A change of the public API changes the page and the TSDoc comments too, in the same step.
+- Its API types: `src/main/api/file-upload.ts` (`FileItem`, `FileStatus`, `FileRejection`, `UploadFunction`,
+  `UploadParams`, `FileUploadDensity`, `FileUploadDropzonePosition`), exported flat by the main entry, `/react` and
+  `/vue`. The types of the component have its prefix (`FileUploadDensity`); `Upload…` only for the act of uploading
+  (`UploadFunction`, `UploadParams`).
+- What the element says about itself (props, accessors, slots, parts, events, their descriptions) is its class's
+  declaration: a new one is declared there, in the same step.
+- The user's documentation: `docs/file-upload.mdx`, its page on the documentation site: what it is, live examples
+  (`docs/file-upload-example.astro`, the element with its attributes as props; `docs/file-upload-react-example.tsx`,
+  the React component; both with the made-up upload of `docs/fake-upload.ts`), the quick start, uploading, limits,
+  forms, the look, React, languages, and the API tables. A change of the public API changes the page too, in the same
+  step.
 - Always add behavior details we decide (also small ones) to this spec, in the same step as the code.
 
-## Stack (decided)
+## Project layout
 
-- No framework: a vanilla Custom Element. React only in the entry `picoui/file-upload/react` (picoui's optional
-  peer, `>=19` for `ref` as a prop); React is never passed in via the config.
-- Tests (picoui's Vitest projects): `jsdom` (`*.test.ts(x)`, the React wrapper with `@testing-library/react`),
-  `browser` (`*.browser.test.ts(x)`: form association), `server` (`*.server.test.ts(x)`, plain Node: server rendering
-  of the React wrapper, `renderToString`).
-
-## Project layout and commands
-
-- `src/main/components/file-upload/api/`: the spec (types only, see the working rules).
-- `src/main/components/file-upload/core/`: plain TypeScript, no DOM rendering.
-  - `store.ts`: `FileUploadStore`, all state and behavior (validation, list, queue, abort), with `subscribe` and
-    `getItems`. It calls its listeners only when the list really changes.
-  - `accept.ts` (the `accept` matcher), `texts.ts` (`createLocalizer`: the texts via the `I18nAdapter`, else the
-    English ones, and sizes formatted in its locale), `view.ts` (hints, status text,
-    actions per status), `preview.ts` (object URL for image previews), `utils.ts`
-    (`clamp`, `constant`: the constants of `CONVENTIONS.md`, also used by the tests and the demo).
-- `src/main/components/file-upload/element/`: the custom element.
-  - `create-file-upload-class.ts`: the factory (the public entry).
-  - `file-upload-element-base.ts`: `FileUploadElementBase`, the internal base class (attributes, properties, shadow DOM, rendering of the list,
-    tooltip, preview dialog, focus).
-  - `styles.ts`: the CSS (a template string with the theme values put in) and the shared stylesheet.
-    `DEFAULT_THEME` is in `themes/default.ts`.
-  - `icons.ts`: the SVG icons (Tabler, with the license notice, including Tabler's `upload` for the drop area).
-- `src/main/components/file-upload/texts/en.ts`: the English (en-US) texts as functions of their values and the locale (typed), the library's
-  default and the master.
-- `locales/file-upload/` (of the package): the translations as MessageFormat 2 messages (`en.json`, `de.json`), derived from the master, by hand (or the AI)
-  after every change; exported as they are (`picoui/locales/file-upload/de.json`), no part of the build.
-- `src/main/components/file-upload/index.ts`: the public API (`createFileUploadClass` and the types, flat).
-- `src/main/components/file-upload/react/`: the React wrapper, the subpath `picoui/file-upload/react` (built as `dist/file-upload-react.js`, the main entry as `dist/file-upload.js`).
-  - `index.ts` exports `createFileUploadComponent` and the types (the main entry's and `api.ts`), flat.
-  - `create-file-upload-component.tsx`: the factory. `client.ts`: the DOM part (the element class, the internal adapter
-    setter), loaded with `import()` on the first mount, so the wrapper can be imported on the server.
-- `src/main/components/file-upload/themes/`: the ready themes, the subpath `picoui/file-upload/themes` (`dist/file-upload-themes.js`, like the
-  data table's): functions, `create<Variant>FileUploadTheme(theme?: Partial<FileUploadTheme>)`, the
-  variant's values with the given keys on top (an `undefined` key hides nothing), a new object each call; for the
-  element and the React component. Their values are internal constants (`constant<FileUploadTheme>({ … })`).
-  - `index.ts` exports them; `default.ts`: `createFileUploadTheme()` (its values `DEFAULT_THEME`, the theme without a
-    config, also used by the element and the React placeholder).
-  - No theme of a UI library: an app on one maps the theme object itself.
-  - The demo's `app-invoice-upload` has one of `createFileUploadTheme({ … })`.
-- `src/test/components/file-upload/`: the tests, in the folders of what they test.
-  - `core/accept.test.ts`, `themes/themes.test.ts`, `texts/texts.test.ts` (the JSON's keys and placeholders against
-    the master, the English functions).
-  - `element/file-upload-element.test.ts`: the whole element (with the store and the view).
-    `element/file-upload-element.browser.test.ts`: form association.
-  - `react/create-file-upload-component.test.tsx` (jsdom), `react/create-file-upload-component.server.test.tsx`
-    (Node).
-  - picoui's `src/test/setup.ts` has its polyfills too (popover, modal dialogs, `URL.createObjectURL`).
-- `src/demo/file-upload/`: the demo, the page "File upload" of picoui's demo: `file-upload.md` (see "Pages written in
-  Markdown" in the package's `AGENTS.md`), a view per topic, in every stack. The examples use `<ui-file-upload>`;
-  `app-file-upload.ts` registers the one with a theme of its own (`app-invoice-upload`), `server.ts` is the made-up server.
+- `file-upload-element.ts`: `FileUploadElement` (the props table, the shadow DOM, the rendering of the list, the
+  tooltip, the preview dialog, the focus, the form value and validity).
+- `store.ts`: `FileUploadStore`, all state and behavior (validation, list, queue, abort), with `subscribe` and
+  `getItems`; plain TypeScript, no DOM. It calls its listeners only when the list really changes.
+- `accept.ts` (the `accept` matcher), `view.ts` (hints, status text, actions per status, sizes formatted in a
+  locale), `preview.ts` (object URLs for image previews), `icons.ts` (the SVG icons: Tabler, with the license notice,
+  including Tabler's `upload` for the drop area), `styles.ts` (`fileUploadStyles`, a themed stylesheet source).
+- The English texts are in the package's `texts/en.ts`, the translations in its `locales/` (keys `fileUpload…`).
+- `src/test/components/file-upload/`: `file-upload-element.test.ts` (the whole element, with the store and the view;
+  jsdom), `file-upload-element.browser.test.ts` (form association, sizes, the provider, the focus), `accept.test.ts`.
+- `src/demo/file-upload/`: the page "File upload" of the demo (`file-upload.md`, see "Pages written in Markdown" in
+  the package's `AGENTS.md`), a view per topic, in every stack; `server.ts` is the made-up server.
 
 ## Code rules
 
 - "Not set": the rule of `CONVENTIONS.md` ("Custom elements").
-  - The string properties (`accept`, `name`, `label`, `error`) are `''`; the setter sets the attribute, also to `''`,
-    like `<input>`.
+  - The string properties (`accept`, `name`, `label`, `error`) are `''`.
   - `maxFiles` and `maxFileSize`: whole numbers >= 0, `Infinity` by default (no limit); `Infinity` removes the
     attribute. `maxParallel`: a whole number >= 1, `3` by default. A missing or invalid attribute is the default; an
     invalid value throws a `RangeError`. `0` is a real limit (`maxFiles = 0`: no file allowed).
   - `upload`: `UploadFunction | null`, `null` by default.
-  - The React props are optional; a prop that goes away sets the default (`Infinity`, `null`, `''`).
-- Runtime dependencies: none so far.
+- Runtime dependencies: none.
 
 ## CSS guidelines
 
-- The CSS lives in `src/main/components/file-upload/element/styles.ts` as a template string, with the theme values put in when a class is created.
-- No CSS custom properties (see `CONVENTIONS.md`): values put into the CSS directly (from the `theme` config), `::part()`
-  and plain CSS.
+- The CSS: `styles.ts`, a themed source (`var(--param-…)` replaced by the theme's values, see `CONVENTIONS.md`).
 - Never rely on the tag name: `:host`, not the tag.
-- Sizes, spacings and font sizes in `em`, never `rem` (`em` scales with the theme's `fontSize`, `rem` does not).
-  - `em` is relative to the element's own font size: on a small text (6/7 of the base) the values are larger to get
-    the same spacing. Icons are sized in `em` too (their `width`/`height` attributes are only a fallback).
-  - Not for borders and outlines (`px`) and not for theme values.
-- Native CSS nesting, no preprocessors. No inline styles, no `!important`, never remove focus outlines.
+- Sizes and spacings in `em` (the host has the theme's `largeFontSize`); the small texts (limits, size, status,
+  error, tooltip) the theme's `smallFontSize`, the names and the prompt its `fontSize`. Icons are sized in `em` too
+  (their `width`/`height` attributes are only a fallback).
 - State with attributes: `data-*` (`data-dragging`, `data-status`, `data-tooltip-anchor`), `inert`, `hidden`.
   - Our rules set `display`, so `.root [hidden]` (last, and more specific than the `.x` rules) restores
     `display: none`.
 - Responsive rules are container queries on the element's own width (`@container file-upload (…)`), never media
   queries on the screen width. They come directly after the default rules they change.
-- Colors only from the theme (defaults in `DEFAULT_THEME`), with `light-dark()` for both color schemes. Dark mode
-  follows the `color-scheme` of the page.
-- Native controls (`button`, `progress`), styled by us. Our own tooltip instead of `title`.
+- Keyframes have the component's prefix (`file-upload-spin`, `file-upload-pulse`).
 
 ## Design decisions (decided)
 
@@ -135,160 +71,76 @@ file upload's own.
     removed from the page.
   - `onProgress` takes a fraction from 0 to 1.
   - Chunking, retries, resuming and headers are the business of the app's function (e.g. inside a helper).
-- The component is a vanilla Custom Element (no Lit, no other framework).
-  - Shadow DOM (open). Styling from outside with `::part()` (plus the `theme` and `styles` config, see below), and
-    `<slot>`s where the app can put its own content.
+- Shadow DOM (open). Styling from outside with the provider's theme and `::part()`, and `<slot>`s where the app can
+  put its own content.
   - Slots (each with default content, replaced only when the app fills it): `icon` (the icon of the drop area),
     `prompt` (the text of the drop area, before the "Browse" button), `limits` (the hints in the drop area), `label`
-    (our own label, default: the `label` attribute) and `error` (the error text, default: the `error` attribute). The rows of the list are not slots.
+    (our own label, default: the `label` attribute) and `error` (the error text, default: the `error` attribute). The
+    rows of the list are not slots.
   - Configuration: simple values are attributes (kebab-case, e.g. `max-files`) reflected to properties (camelCase,
     e.g. `maxFiles`). Functions (`upload`) are properties only.
-  - We never register the element. The app gets its class from the factory `createFileUploadClass(config?)` and
-    registers it itself, with its own tag name, in the global or a scoped registry.
-    - The config is per class, not per instance (e.g. the styles are built once and shared with `adoptedStyleSheets`).
-      Without a config, the defaults apply (English texts, default styles). The config contains `theme`, `styles` and `i18n`
-      (see below).
-    - Usual usage: a one-line subclass, so the app's class is a value and a type at once:
-      `class AcmeUpload extends createFileUploadClass({ ... }) {}`, then
-      `customElements.define('acme-upload', AcmeUpload)`.
-    - No base class is exported as a value. A type for the instance (`FileUploadElement`) is exported only for
-      generic code that works with any variant (e.g. the React wrapper).
-    - The code never relies on the tag name (use `:host`, not the tag, in CSS).
-  - Styling config (per class):
-    - `theme` (type `FileUploadTheme`): typed values (colors, radius, fonts) that are put straight into our CSS when
-      the class is created. Always complete (every token required): an app's theme starts from a ready one,
-      `createFileUploadTheme({ progressColor: '…' })` (`picoui/file-upload/themes`), or a UI library's from its kit; without a `theme`, the default. So the base is explicit and the config's theme is
-      not merged inside the element; a new token comes with the ready theme. Our themes' values are written `constant<FileUploadTheme>({ … })`: the literal is checked against the type,
-      a misspelled key too. No public CSS custom properties, so no token names and no prefix. Every color is a
-      string, for both color schemes: `light-dark()` where they differ (no `{ light, dark }` object: one form, and a
-      design system's variables follow the color scheme already). Values may be `var(...)`:
-      the variables of the app's design system are inherited into the shadow DOM.
-    - `styles`: extra CSS, added after our default CSS in the shadow root.
-    - A different look for one area of the page: `::part()` or a second class.
-    - Theme values, named by the pattern of `CONVENTIONS.md` (`<area><state><cssProperty>`), in alphabetical order in the type
-      and in every theme (the area first, so each area stays together):
-      - Colors: concrete, one per place they are used, not a few semantic ones (an app can change each place on its
-        own; several of them have the same value in most themes). No base colors that the others fall back to: a theme
-        shares a value with a plain JS variable. Semantic tokens fit a larger component (the data table); here the
-        concrete ones stay few.
-        - `textColor` (default: inherited from the page), `mutedTextColor` (the hints, the size, the status text).
-        - `borderColor` (the frame, the preview dialog; the divider's value by default), `dividerColor` (the lines between the rows and below the
-          list).
-        - `focusRingColor`, `focusRingWidth` (default `2px`), `focusRingOffset` (default `1px`; the close button of
-          the preview dialog keeps its ring inside, at minus the width). No radius: an outline follows the element's
-          `border-radius`.
-        - `dragOverBorderColor` and `dragOverBackgroundColor`: the whole frame (`root`, the drop target) while files
-          are dragged over it, a state without an area (the DOM's `dragover`). Not `drop…`: that reads like the part
-          `dropzone`, the line with "Browse".
-        - `buttonBorderColor` (the text buttons), `buttonHoverBackgroundColor` (the text and icon buttons), `iconButtonColor`.
-        - `thumbnailBackgroundColor`, `thumbnailIconColor` (the status icon when there is no preview),
-          `badgeIconColor` (the checkmark or warning mark on a preview's badge).
-        - `progressColor` (the bar, and the pulsing badge while uploading), `progressTrackColor`.
-        - `successColor`, `dangerColor`: the statuses `done` and `error`/`rejected` (the status text, the icon, the
-          badge); `dangerColor` also for the error text and the invalid frame.
-        - `tooltipBackgroundColor`, `tooltipTextColor`, `previewBackgroundColor` (the preview dialog and its close
-          button).
-      - Radii, concrete like the colors: `borderRadius` (the frame, default `4px`), `thumbnailBorderRadius`,
-        `tooltipBorderRadius` (`2px` each by default, the `--ui-radius-sm` of the design language), `previewBorderRadius` (the preview dialog and the inner corner of its close button; `6px`,
-        `--ui-radius-lg`, a dialog's).
-      - The default colors are the `ui-*` tokens' values (see `themes/default.ts` for the ones without a token).
-      - `buttonBorderRadius` (default `5px`, the `--ui-radius-md` of the design language): all buttons (text and
-        icon buttons), except the preview (a thumbnail) and the close button of the preview dialog (in its corner).
-      - `fontFamily` (default: inherited from the page) and `fontSize`: the base size (default `0.875rem`). All sizes
-        and spacings inside are relative to it (`em`), so it scales the whole element. Names and the prompt use it,
-        the small texts 6/7 of it. Names have the normal weight (400), the status text a medium one (500).
-    - Parts: `label`, `error`, `root`, `dropzone`, `browse-button`, `limits`, `upload-all-button`, `clear-button`, `list`, `row` (plus
-      `row-<status>`, e.g. `row-error`), `thumbnail`, `name`, `size`, `progress`, `status`, `actions`, `action-button`, `tooltip`.
+  - The look: the theme's keys, none of its own (see the package's `AGENTS.md`): the frame and the lines
+    `dividerColor`, the frame's radius `popupBorderRadius`, the progress and the drop target `accentColor`, a
+    thumbnail `hoverBackgroundColor`, the statuses `done` in the badge's fixed success color, `error` and `rejected`
+    in `dangerColor`; the tooltip the data table's (the text and the background colors swapped).
+  - Parts: `label`, `error`, `root`, `dropzone`, `browse-button`, `limits`, `upload-all-button`, `clear-button`,
+    `list`, `row` (plus `row-<status>`, e.g. `row-error`), `thumbnail`, `name`, `size`, `progress`, `status`,
+    `actions`, `action-button`, `tooltip`.
   - Properties set before the element is defined (e.g. by a framework) are taken over when it is upgraded.
-  - Tests: Vitest + jsdom with `@testing-library/dom`, queries inside the shadow DOM via `within(el.shadowRoot)`. Small
-    polyfills in `src/test/setup.ts` where jsdom lacks something (e.g. popover). Switch to the Vitest browser mode only if
-    jsdom gets in the way too often.
-  - Entries: `picoui/file-upload`; the React wrapper is `picoui/file-upload/react`.
-  - React wrapper: `createFileUploadComponent(config)` returns a React component. Its types come from
-    the subpath (`FileUploadComponentConfig`, `FileUploadProps`, with all of the main entry's).
-    - The call has no side effect and needs no DOM (it also works on the server).
-    - The first mount on the client loads the element code (`import()`), creates the class and registers it, under the next free generated tag name
-      (`internal-file-upload-<n>`). No `tagName` in the config: tests and CSS use the props (`className`, `id`,
-      `data-*`), and a taken name would be a way for the registration to fail.
-    - The element is rendered only on the client (after mount), the server renders a placeholder of the same height.
-      So the generated tag name never causes a hydration mismatch. A failed registration (e.g. the element's code not loading) is
-      thrown during rendering, so an error boundary gets it.
-      - The placeholder: an empty `div` with the same `className`, `style` and `id`, `aria-busy="true"`, and the
-        `min-height` of the empty element (the drop line only, computed from the theme's `fontSize` and the `density` prop).
-    - Localization: `useI18n?: () => I18nAdapter`, called in the component on every render, so
-      each instance can follow the nearest provider (a React context), with nothing extra at the place of use. A
-      global adapter: `useI18n: () => i18nAdapter`. Without it: the English texts.
-      - The wrapper sets that adapter on its element through a hidden, internal per-instance mechanism (not public
-        API): the element class has none, and the element subscribes to its `onChange`.
-    - The props (decided): one camelCase prop per element property (`upload`, `accept`, `maxFiles`, `maxFileSize`,
-      `maxParallel`, `multiple`, `manualUpload`, `previews`, `removeDone`, `disabled`, `name`, `required`), plus `lang`,
-      `onChange(items)` (gets `items` directly; the native event stays reachable via the ref) and `ref` to the element
-      (`FileUploadElement`, a plain prop as in React 19). Uncontrolled.
-      - The wrapper sets the properties itself (not through React's handling of custom elements), and only those that
-        changed, because every change renders the list of the element again. A prop that goes away sets the property
-        back to its default (`maxParallel`: the attribute is removed).
-    - `bind` (decided): a field of the app's form engine, `FieldBinding<readonly string[]>` (a copy of
-      `picoui`' type in `react/api.ts`, the same shape, so one engine's bindings fit both). Its `name`,
-      `required`, `label` and `error` (an empty one is none) go beneath the props (a prop given wins); on every
-      `change` its `onChange` gets the results of the `done` files (before the prop's `onChange`), its `onBlur` is
-      called when the focus leaves the element. Its `value` is not read (files cannot be made from results); a form's
-      reset empties the element itself. The element's own messages show only after an `invalid` event, so in a form
-      with `novalidate` only the app's `error` shows, until the app calls `reportValidity()` (e.g. for a bad input:
-      failed or unfinished files).
-    - The slots are `ReactNode` props (`label`, `prompt`, `icon`, `limits`), rendered into the element with `slot="…"`. Not set:
-      the default content.
-    - Other attributes that pass through to the element (typed explicitly): `className`, `style`, `id`, `aria-*`,
-      `data-*`.
-  - Types: in `src/main/components/file-upload/api/`, exported flat by each entry: `import { createFileUploadClass, type FileItem } from 'picoui/file-upload'`. No namespaces, no `/types`
-    subpath. The instance type is `FileUploadElement`.
-  - Boolean attributes switch something on, so every boolean defaults to `false` (HTML convention). Positive names, no
-    verbs (like `<video controls>`):
-    - `multiple`: several files (default: one file, like the native file input).
-    - `manual-upload` (`manualUpload`): files wait as `ready` (default: upload right away).
-    - `previews`: thumbnails of images (default: off).
-    - `remove-done` (`removeDone`): uploaded files leave the list by themselves (default: they stay until removed).
-    - `disabled`.
-  - `density` (decided): `'compact' | 'normal' | 'comfortable'` (type `FileUploadDensity`), an
-    attribute reflected to the property, and the React prop `density`. Default `normal`, like the data table.
-    - Only the vertical padding changes (the rows of the list and the drop line). Text and controls keep their size
-      (the theme's `fontSize` scales those).
-    - `compact` is the look so far. `normal` and `comfortable` add room.
-    - The vertical padding (`DENSITY_PADDING` in `styles.ts`): rows 0.286em, 0.571em, 1.143em (the data table's
-      4px, 8px, 16px at 14px), the drop line 0.571em, 0.857em, 1.429em.
-    - A missing or unknown value is `normal`. The element puts the value on `root` as `data-density`. A change only
-      sets that attribute: the list is not rendered again, and there is no `change` event.
-    - The React placeholder takes the height of the empty element in its density (a browser test checks both).
-  - `dropzonePosition` (decided): `'top' | 'bottom'` (type `FileUploadDropzonePosition`), where the dropzone (the line
-    with "Browse", the part `dropzone`) is: below the list (`bottom`, the default) or above it; the attribute
-    `dropzone-position`, reflected, and the React prop. A missing or invalid attribute is `bottom`, an invalid
-    property throws a `RangeError`. On `root` as `data-dropzone-position`; only CSS (the grid's areas, the list's line
-    on the dropzone's side), the DOM order and so the Tab order stay. In the demo: the view "Layout".
-  - A plain `change` event (like `<input>`, bubbling): it only says that the list changed (see `change` below). The app
-    reads the list from the read-only property `items` (`readonly FileItem[]`, not `files`, to avoid confusion with
-    `input.files`). The `change` event of the inner `<input>` stays inside the shadow DOM.
-  - Localization: the `I18nAdapter` (`src/main/components/file-upload/api/i18n.ts`), a value in the
-    class config: `createFileUploadClass({ i18n: i18nAdapter })`, the same adapter for every element of the class.
-    - `translate('fileUpload', key, params, locale)`: `key` a `FileUploadTextKey`, `params` raw numbers (`count`, `percent`),
-      `null` for a text without values; `size` and `types` come formatted (a size with its unit chosen by magnitude, a
-      list: MessageFormat 2 cannot format them). `null` from the adapter: the English text (`src/main/components/file-upload/texts/en.ts`), formatted in
-      the adapter's locale.
-    - `currentLocale()` is read once per render, for `Intl` (sizes, numbers). An invalid tag falls back to `en-US`.
-    - `onChange`: the element subscribes while connected (and unsubscribes when disconnected). A notification
-      refreshes every text, accessible name and formatted size; list, uploads and focus stay. On connect the texts are
-      refreshed too.
-    - Without an adapter: the English texts, formatted in `en-US`.
-    - The translations: MessageFormat 2 messages, `locales/en.json`, `locales/de.json`, which the app loads into its i18n under the
-      namespace `fileUpload`.
-  - Icons: the SVGs of the Tabler icons, copied into `icons.ts` (with the MIT license notice), no icon dependency. The
-    drop area shows Tabler's `upload` (a tray with an arrow up), with a thinner stroke (1.5).
-  - Controls: native `<button>` and `<progress>`, styled by us. Icon buttons keep their `aria-label` and get our own
-    small tooltip: a `popover="manual"` element with `role="tooltip"`, shown on hover and on keyboard focus, placed with
-    CSS anchor positioning. Where anchor positioning is missing, the tooltip is not shown (the buttons keep their
-    `aria-label`). No `title`.
+- Rendering: imperative, in a reactive controller's `hostUpdate`. The rows and the drop line are rendered again only
+  when an option (the store's options, `previews`) or the language changed; `density`, `dropzonePosition`, the label
+  and the error only set their attributes and texts. The store's changes render the list at once and fire `change`.
+- React and Vue: `FileUpload`, its props from the class's declaration (see the package's `AGENTS.md`).
+  - React: `onChange(items)` (gets `items` directly; the native event stays reachable via the ref), `ref` to the
+    element. Uncontrolled. The slots `icon`, `prompt`, `limits` are `ReactNode` props, rendered into the element with
+    `slot="…"`.
+  - `bind`: a field of the app's form engine, `FieldBinding<readonly string[]>`. Its `name`, `required`, `label` and
+    `error` go beneath the props (a prop given wins); on every `change` its `onChange` gets the results of the `done`
+    files (`resultsOf`, before the prop's `onChange`), its `onBlur` is called when the focus leaves the element. Its
+    `value` is not read (files cannot be made from results); a form's reset empties the element itself. The
+    element's own messages show only after an `invalid` event, so in a form with `novalidate` only the app's `error`
+    shows, until the app calls `reportValidity()` (e.g. for a bad input: failed or unfinished files).
+  - Vue: `@change`, no `v-model`; the slots are Vue's.
+- Boolean attributes switch something on, so every boolean defaults to `false` (HTML convention). Positive names, no
+  verbs (like `<video controls>`):
+  - `multiple`: several files (default: one file, like the native file input).
+  - `manual-upload` (`manualUpload`): files wait as `ready` (default: upload right away).
+  - `previews`: thumbnails of images (default: off).
+  - `remove-done` (`removeDone`): uploaded files leave the list by themselves (default: they stay until removed).
+  - `disabled`.
+- `density`: `'compact' | 'normal' | 'comfortable'` (type `FileUploadDensity`), reflected. Default `normal`, like the
+  data table.
+  - Only the vertical padding changes (the rows of the list and the drop line). Text and controls keep their size.
+  - The vertical padding (`densityPadding` in `styles.ts`): rows 0.286em, 0.571em, 1.143em (the data table's
+    4px, 8px, 16px at 14px), the drop line 0.571em, 0.857em, 1.429em.
+  - A missing or unknown attribute is `normal`, an invalid property throws a `RangeError`. The element puts the value
+    on `root` as `data-density`. A change only sets that attribute: the list is not rendered again, and there is no
+    `change` event.
+- `dropzonePosition`: `'top' | 'bottom'` (type `FileUploadDropzonePosition`), where the dropzone (the line with
+  "Browse", the part `dropzone`) is: below the list (`bottom`, the default) or above it; the attribute
+  `dropzone-position`, reflected. A missing or invalid attribute is `bottom`, an invalid property throws a
+  `RangeError`. On `root` as `data-dropzone-position`; only CSS (the grid's areas, the list's line on the dropzone's
+  side), the DOM order and so the Tab order stay. In the demo: the view "Layout".
+- A plain `change` event (like `<input>`, bubbling): it only says that the list changed (see `change` below). The app
+  reads the list from the read-only property `items` (`readonly FileItem[]`, not `files`, to avoid confusion with
+  `input.files`). The `change` event of the inner `<input>` stays inside the shadow DOM.
+- Texts: the provider's adapter, namespace `ui`, keys `fileUpload…` (`fileUploadBrowse`, …).
+  - `params` raw numbers (`count`, `percent`), `null` for a text without values; `size` and `types` come formatted (a
+    size with its unit chosen by magnitude, a list: MessageFormat 2 cannot format them), in the adapter's locale.
+  - A change of the language refreshes every text, accessible name and formatted size; list, uploads and focus stay.
+  - Without a provider: the English texts, formatted in `en-US`.
+- Icons: the SVGs of the Tabler icons, copied into `icons.ts` (with the MIT license notice), no icon dependency. The
+  drop area shows Tabler's `upload` (a tray with an arrow up), with a thinner stroke (1.5).
+- Controls: the package's buttons (`ButtonElement`, an internal tag `internal-file-upload-button-<n>`): "Browse",
+  "Clear", "Upload all" (`secondary`), a row's actions (`subtle`, square, an icon). The preview (a thumbnail) and the
+  close button of its dialog are native `<button>`s, the progress a native `<progress>`. Icon buttons keep their
+  `aria-label` and get our own small tooltip: a `popover="manual"` element with `role="tooltip"`, shown on hover and
+  on keyboard focus, placed with CSS anchor positioning. Where anchor positioning is missing, the tooltip is not shown
+  (the buttons keep their `aria-label`). No `title`.
 
 ## Requirements (drafted by Claude, not discussed yet)
 
-These are the first proposals behind `src/main/components/file-upload/api/` and the element. Each one can be changed.
+These are the first proposals behind the element. Each one can be changed.
 
 - Adding files:
   - A "Browse" button (which opens the file dialog) and drag and drop. The whole element is the drop target (also the
@@ -303,7 +155,7 @@ These are the first proposals behind `src/main/components/file-upload/api/` and 
     - Because of the container query, the element takes its width from outside (as a block it fills its parent; as a
       flex or grid item it needs a width or has to grow).
     - Never lower than the empty element (the dropzone only, `emptyHeight` of `styles.ts` per density, the
-      `min-height` of `:host`; the React placeholder's height too): a height limit that leaves less (a flex item
+      `min-height` of `:host`): a height limit that leaves less (a flex item
       that shrinks) only takes the list's room, the dropzone stays inside the frame.
     - Height: as high as its content, unless the element has a height limit (e.g. `max-height`, or a height as a flex
       item). Then the list scrolls (`overflow: auto`; `overscroll-behavior: none`: no bounce at its
@@ -327,7 +179,7 @@ These are the first proposals behind `src/main/components/file-upload/api/` and 
 - The list: every added file is a row with a preview or a status icon, the name (with an ellipsis), the size, a status
   text and the actions. "Upload all" is shown next to the drop area when needed.
   - Status icon (decorative, the status text says the same): a spinner while `uploading` (it stands still with
-    `prefers-reduced-motion`), a checkmark in `successColor` when `done`, a warning sign in `dangerColor` on `error` and
+    `prefers-reduced-motion`), a checkmark in the success color when `done`, a warning sign in `dangerColor` on `error` and
     `rejected`, else a file icon.
   - `FileItem`: `id` (stable per added file), `file`, `status`, `progress` (0 to 1), and `rejection` or `error` when
     they apply.
@@ -341,11 +193,8 @@ These are the first proposals behind `src/main/components/file-upload/api/` and 
       upload.
     - The buttons are right-aligned, so remove (always the last one) lines up in every row.
     - Retry starts the upload again with a new signal and progress 0.
-  - Text buttons ("Browse", "Clear", "Upload all", decided): all in the same neutral style (border, no fill, the
-    `buttonHoverBackgroundColor` on hover), none in an accent color. Their text has the size of the prompt next to them (`1em`). The empty element's height follows (the React placeholder:
-    content 1.806em, see `create-file-upload-component.tsx`). They look as harmless as possible, because they will rarely
-    match the buttons of the app's component library exactly, and the element is a form field, not the page's main
-    action. "Upload all" keeps its icon and its place at the end. An app that wants a prominent button styles it with
+  - Text buttons ("Browse", "Clear", "Upload all", decided): the package's `secondary` buttons, none in the accent:
+    the element is a form field, not the page's main action. "Upload all" keeps its icon and its place at the end. An app that wants a prominent button styles it with
     `::part()`.
   - "Clear" (decided): a text button in the drop line, next to "Upload all" (before it). Shown while the list has at least one file. It does the same as a
     form reset: running uploads are aborted, the list is emptied, `change` is fired. No confirmation. The focus then
@@ -377,9 +226,9 @@ These are the first proposals behind `src/main/components/file-upload/api/` and 
 - `previews` (default `false`): a thumbnail of image files (an object URL, released when the row goes away or the
   element is removed from the page). Other files show the status icon.
   - On a preview, `uploading`, `done`, `error` and `rejected` show as a small badge in its bottom right corner:
-    - `uploading`: a dot in `progressColor` with a ring that grows and fades (it stands still with
+    - `uploading`: a dot in the accent with a ring that grows and fades (it stands still with
       `prefers-reduced-motion`).
-    - The others: a circle in `successColor` or `dangerColor` with a checkmark or warning mark in `badgeIconColor`.
+    - The others: a circle in the success or the danger color with a checkmark or warning mark (white, dark in a dark scheme).
     - Decorative, like the status icon.
   - A preview is a button ("Show preview", with the tooltip) that opens the image large in a modal `<dialog>` (at most
     90% of the screen, `aria-label` is the file name) with a close button (the X, "Close preview", flush in the top
@@ -392,7 +241,7 @@ These are the first proposals behind `src/main/components/file-upload/api/` and 
       animations have finished; this works in every browser. Closes the user did not ask for are instant. No
       animation with `prefers-reduced-motion`.
 - `disabled`: the whole component is `inert`, and dropped files are ignored.
-- Texts (English defaults in `texts/en.ts`, translations via the `I18nAdapter`): every visible text and every
+- Texts (the package's, see "Design decisions"): every visible text and every
   accessible name. Sizes are formatted with `Intl` (unit style, `1 kB = 1024 bytes`) in the adapter's locale. There is
   no plural handling in the defaults: they are worded so that they do not need it.
 - Accessibility: the list is a `ul` with an accessible name, the progress bar has one, and everything works with the
@@ -404,11 +253,11 @@ These are the first proposals behind `src/main/components/file-upload/api/` and 
     - Its own label, optional: the `label` attribute (reflected to `label`) or the `label` slot, shown above the
       element (part `label`) only when set. Its text names the group (the slot's content is watched). A click on it
       focuses "Browse". For apps without their own fields; apps with a design system label the element themselves.
-    - The React wrapper's `label` prop is a `ReactNode`, rendered into the `label` slot.
+    - The React and Vue components' `label` is a text (the attribute).
     - Error (decided; display only): the `error` attribute (reflected to `error`) or the
       `error` slot, shown below the frame (part `error`, `role="alert"`, the danger color; the frame gets the danger color
-      too, `data-invalid` on `root`) and `aria-invalid` on the element. It does not make the element invalid: the app owns that text (from Zod, the server). The React wrapper's `error` prop is a
-      `ReactNode`, rendered into the slot.
+      too, `data-invalid` on `root`) and `aria-invalid` on the element. It does not make the element invalid: the app owns that text (from Zod, the server). The React and Vue components'
+      `error` is a text (the attribute).
     - The element's own validity is shown the same way, in place of the browser's bubble: on the `invalid` event (a form
       submit, `reportValidity()`) it cancels the event (no native bubble) and shows its `validationMessage` as the
       error, until it is valid again. The app's `error` wins over it. The focus is not moved (the text is always
@@ -460,7 +309,3 @@ These are the first proposals behind `src/main/components/file-upload/api/` and 
     nothing is submitted.
   - Result (decided): `FileItem.result?: string`, set when the file is `done` and its upload resolved with a string.
     Retry clears it.
-- Possible SSR improvements for the React wrapper (later, not breaking): render the empty state on the server as
-  declarative shadow DOM (`<template shadowrootmode="open">`) instead of the placeholder. Needs a string renderer of
-  the empty state (kept identical to the DOM one), a fixed tag name (a `tagName` in the config), texts on the server (the `hook` only), the
-  element adopting the existing shadow root, and a way around React's hydration mismatch for the `<template>`.

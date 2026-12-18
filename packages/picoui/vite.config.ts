@@ -11,8 +11,7 @@ import { writeExamples } from './scripts/examples.js';
 // `vite` serves the demo (index.html), `vite build` builds the library: the main entry (src/main/index.ts), the
 // React and the Vue wrappers (src/main/react/index.ts, src/main/vue/index.ts: the subpaths `picoui/react` and
 // `/vue`), the themes, and the registering entries
-// (`picoui/all`, `picoui/<element>`), and the file upload's three (`picoui/file-upload`,
-// `/file-upload/react`, `/file-upload/themes`) and the date picker's (`picoui/date-picker`). React and
+// (`picoui/all`, `picoui/<element>`), and the date picker's (`picoui/date-picker`). React and
 // Vue stay outside the build.
 
 // The demo's pages written in Markdown: their modules again (`npm run examples`) when one changes, so the running demo
@@ -74,7 +73,7 @@ const config = defineConfig({
         'menu-button': 'src/main/ui/menu-button.ts',
         'context-menu': 'src/main/ui/context-menu.ts',
         'data-table': 'src/main/ui/data-table.ts',
-        'ui-file-upload': 'src/main/ui/file-upload.ts',
+        'file-upload': 'src/main/ui/file-upload.ts',
         'form-layout': 'src/main/ui/form-layout.ts',
         'form-section': 'src/main/ui/form-section.ts',
         'status-view': 'src/main/ui/status-view.ts',
@@ -87,9 +86,6 @@ const config = defineConfig({
         'tabs': 'src/main/ui/tabs.ts',
         'tree-view': 'src/main/ui/tree-view.ts',
         'app-root': 'src/main/ui/app-root.ts',
-        'file-upload': 'src/main/components/file-upload/index.ts',
-        'file-upload-react': 'src/main/components/file-upload/react/index.ts',
-        'file-upload-themes': 'src/main/components/file-upload/themes/index.ts',
         'date-picker': 'src/main/components/date-field/date-picker/index.ts',
       },
       formats: ['es'],

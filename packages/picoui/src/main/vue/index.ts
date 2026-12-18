@@ -107,6 +107,7 @@ export type {
   PromptDialogAnswered,
   PromptDialogResult,
 } from '../api/dialogs/dialog.js';
+export type * from '../api/file-upload.js';
 export type * from '../api/i18n.js';
 export type * from '../api/icon.js';
 export type { MenuEntry, MenuItem, MenuPlacement, MenuSection, SubmenuItem } from '../api/menu.js';
@@ -122,15 +123,6 @@ export type {
 } from '../api/toasts/toast.js';
 export type * from '../api/top-bar.js';
 export type * from '../api/tree-view.js';
-export type {
-  FileItem,
-  FileRejection,
-  FileStatus,
-  FileUploadDensity,
-  FileUploadDropzonePosition,
-  UploadFunction,
-  UploadParams,
-} from '../components/file-upload/api/base.js';
 export type * from './api/index.js';
 // Adds the framework's content to `IconContent` and `ItemContent`: without it the types of the built package would not.
 export type {} from './place-portals.js';

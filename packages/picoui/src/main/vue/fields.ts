@@ -15,7 +15,6 @@ import {
   TextareaFieldElement,
   TextFieldElement,
 } from '../index.js';
-import { fileUploadDefaults } from '../wrappers/file-upload.js';
 import type {
   AutocompleteFieldProps,
   CheckboxGroupProps,
@@ -153,25 +152,6 @@ const FileUpload: UiComponent<FileUploadProps, 'icon' | 'prompt' | 'limits'> = c
   'file-upload',
   FileUploadElement,
   {
-    defaults: fileUploadDefaults,
-    more: {
-      upload: Function,
-      accept: String,
-      maxFiles: Number,
-      maxFileSize: Number,
-      maxParallel: Number,
-      multiple: Boolean,
-      manualUpload: Boolean,
-      previews: Boolean,
-      removeDone: Boolean,
-      density: String,
-      dropzonePosition: String,
-      disabled: Boolean,
-      name: String,
-      required: Boolean,
-      label: String,
-      error: String,
-    } satisfies Record<keyof typeof fileUploadDefaults, unknown>,
     slots: ['icon', 'prompt', 'limits'],
     events: { change: { values: (event) => [(event.currentTarget as FileUploadElement).items] } },
   },

@@ -204,4 +204,36 @@ const EN = {
   cockpitTaskCloseOthers: (_params: null) => 'Close others',
   cockpitTaskCloseRight: (_params: null) => 'Close to the right',
   cockpitTaskCloseAll: (_params: null) => 'Close all',
+  // The file upload (`fileUpload…`): `size` and `types` come formatted (a size with its unit chosen by magnitude, a
+  // list), as MessageFormat 2 cannot format them.
+  fileUploadDropHint: (_params: null) => 'Drag files here or',
+  fileUploadBrowse: (_params: null) => 'Browse',
+  fileUploadHintAccept: ({ types }: { types: string }) => `Allowed: ${types}`,
+  fileUploadHintMaxFiles: ({ count }: { count: number }, locale: string) =>
+    `Maximum number of files: ${number(count, locale)}`,
+  fileUploadHintMaxFileSize: ({ size }: { size: string }) => `Maximum size per file: ${size}`,
+  fileUploadFileList: (_params: null) => 'Files',
+  fileUploadStatusReady: (_params: null) => 'Ready to upload',
+  fileUploadStatusQueued: (_params: null) => 'Waiting',
+  fileUploadStatusUploading: ({ percent }: { percent: number }, locale: string) =>
+    `Uploading ${number(percent, locale)}%`,
+  fileUploadStatusDone: (_params: null) => 'Uploaded',
+  fileUploadStatusError: (_params: null) => 'Upload failed',
+  fileUploadStatusAborted: (_params: null) => 'Canceled',
+  fileUploadRejectedType: (_params: null) => 'This file type is not allowed',
+  fileUploadRejectedSize: ({ size }: { size: string }) => `The file is larger than ${size}`,
+  fileUploadRejectedCount: ({ count }: { count: number }, locale: string) =>
+    `Too many files, the maximum is ${number(count, locale)}`,
+  fileUploadUpload: (_params: null) => 'Upload',
+  fileUploadUploadAll: (_params: null) => 'Upload all',
+  fileUploadClear: (_params: null) => 'Clear',
+  fileUploadCancel: (_params: null) => 'Cancel',
+  fileUploadStop: (_params: null) => 'Stop',
+  fileUploadRetry: (_params: null) => 'Retry',
+  fileUploadRemove: (_params: null) => 'Remove',
+  fileUploadShowPreview: (_params: null) => 'Show preview',
+  fileUploadClosePreview: (_params: null) => 'Close preview',
+  fileUploadValidationFailed: (_params: null) => 'Retry or remove the files that failed.',
+  fileUploadValidationPending: (_params: null) => 'Wait until all uploads are finished.',
+  fileUploadValidationRequired: (_params: null) => 'Please add a file.',
 };

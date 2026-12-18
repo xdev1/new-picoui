@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 
 import { createRegistry } from '../components/shared/registry.js';
 import { FileUploadElement } from '../index.js';
-import { fileUploadDefaults, resultsOf } from '../wrappers/file-upload.js';
+import { resultsOf } from '../wrappers/file-upload.js';
+import { createPropSync } from '../wrappers/prop-sync.js';
 import type { FileUploadProps } from './api/index.js';
 import { withBinding } from './bind.js';
 import { useUiElement } from './use-ui-element.js';
@@ -12,6 +13,9 @@ export { FileUpload };
 const SLOTS = ['icon', 'prompt', 'limits'] as const;
 
 const tagOf = createRegistry('file-upload', () => class extends FileUploadElement {});
+
+// Its props are those its class declares.
+const syncProps = createPropSync(FileUploadElement, {});
 
 /**
  * The React component of the file upload (`FileUploadElement`), with the adapter and the theme of the nearest
@@ -24,11 +28,11 @@ function FileUpload(given: FileUploadProps): ReactNode {
   const { onChange: _, onBlur, ...others } = withBinding(given, 'value');
 
   const render = useUiElement<FileUploadElement>(tagOf, others, {
-    properties: fileUploadDefaults,
+    sync: (element) => syncProps(element, others),
     events: {
-      change: ({ items }) => {
-        given.bind?.onChange(resultsOf(items));
-        onChange?.(items);
+      change: (element) => {
+        given.bind?.onChange(resultsOf(element.items));
+        onChange?.(element.items);
       },
       focusout: () => onBlur?.(),
     },

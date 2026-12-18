@@ -14,7 +14,7 @@ is the file's `result`, a rejected one marks the file as failed. `multiple` allo
 ```
 
 ```ts example
-import 'picoui/ui-file-upload';
+import 'picoui/file-upload';
 
 import { sendFile } from './server.js';
 
@@ -93,7 +93,7 @@ be submitted; `required` asks for at least one.
 
 ```ts example
 import 'picoui/button';
-import 'picoui/ui-file-upload';
+import 'picoui/file-upload';
 
 import { sendFile } from './server.js';
 
@@ -191,7 +191,7 @@ is in the list as rejected, with the reason, and is not sent.
 ```
 
 ```ts example
-import 'picoui/ui-file-upload';
+import 'picoui/file-upload';
 
 import { sendFile } from './server.js';
 
@@ -248,7 +248,7 @@ With `previews`, an image has a thumbnail, which opens it large.
 ```
 
 ```ts example
-import 'picoui/ui-file-upload';
+import 'picoui/file-upload';
 
 import { sendFile } from './server.js';
 
@@ -297,7 +297,7 @@ With `manual-upload` the files wait until the user starts them.
 ```
 
 ```ts example
-import 'picoui/ui-file-upload';
+import 'picoui/file-upload';
 
 import { sendFile } from './server.js';
 
@@ -346,7 +346,7 @@ fails.
 ```
 
 ```ts example
-import 'picoui/ui-file-upload';
+import 'picoui/file-upload';
 
 document.querySelector('ui-file-upload')!.upload = async () => {
   throw new Error('The server did not answer');
@@ -395,7 +395,7 @@ The dropzone is below the list, or above it (`dropzone-position="top"`). The `de
 ```
 
 ```ts example
-import 'picoui/ui-file-upload';
+import 'picoui/file-upload';
 
 import { sendFile } from './server.js';
 
@@ -445,49 +445,56 @@ const upload = ({ file, signal, onProgress }: UploadParams) => sendFile(file, si
 
 ## Own texts and look
 
-The slots `prompt`, `icon` and `limits` replace the parts of the dropzone. The look and the
-language are those of the app root, as for every field. For a look of its own the app makes a class (React: a
-component; Vue uses the class's tag, named by `isCustomElement` in the options of its Vite plugin) with a theme of the file upload's, which takes nothing from the app root: `app-invoice-upload` is
-`createFileUploadClass({ theme: createFileUploadTheme({ … }) })`.
+The slots `prompt`, `icon` and `limits` replace the parts of the dropzone. The look and the language are those of the
+app root, as for every field: here an app root with a theme of its own (`createUiTheme({ … })` of `picoui/themes`).
 
 ```html example
-<app-invoice-upload label="Invoices" multiple>
-  <span slot="prompt">Drop your invoices here or</span>
-</app-invoice-upload>
+<ui-app-root>
+  <ui-file-upload label="Invoices" multiple>
+    <span slot="prompt">Drop your invoices here or</span>
+  </ui-file-upload>
+</ui-app-root>
 ```
 
 ```ts example
-import './app-file-upload.js';
+import 'picoui/app-root';
+import 'picoui/file-upload';
+
+import { createUiTheme } from 'picoui/themes';
+
 import { sendFile } from './server.js';
 
-document.querySelector('app-invoice-upload')!.upload = ({ file, signal, onProgress }) =>
-  sendFile(file, signal, onProgress);
+document.querySelector('ui-app-root')!.theme = createUiTheme({
+  accentColor: 'light-dark(#0ca678, #20c997)',
+  buttonBorderRadius: '2px',
+  popupBorderRadius: '2px',
+});
+
+document.querySelector('ui-file-upload')!.upload = ({ file, signal, onProgress }) => sendFile(file, signal, onProgress);
 ```
 
 ```tsx example
-import { createFileUploadComponent } from 'picoui/file-upload/react';
-import { createFileUploadTheme } from 'picoui/file-upload/themes';
+import { AppRoot, FileUpload } from 'picoui/react';
+import { createUiTheme } from 'picoui/themes';
 
 import { sendFile } from './server.js';
 
-const FileUpload = createFileUploadComponent({
-  theme: createFileUploadTheme({
-    borderRadius: '2px',
-    buttonBorderRadius: '2px',
-    dragOverBorderColor: 'light-dark(#0ca678, #20c997)',
-    focusRingColor: 'light-dark(#0ca678, #20c997)',
-    progressColor: 'light-dark(#0ca678, #20c997)',
-  }),
+const theme = createUiTheme({
+  accentColor: 'light-dark(#0ca678, #20c997)',
+  buttonBorderRadius: '2px',
+  popupBorderRadius: '2px',
 });
 
 function Example() {
   return (
-    <FileUpload
-      label="Invoices"
-      multiple
-      prompt="Drop your invoices here or"
-      upload={({ file, signal, onProgress }) => sendFile(file, signal, onProgress)}
-    />
+    <AppRoot theme={theme}>
+      <FileUpload
+        label="Invoices"
+        multiple
+        prompt="Drop your invoices here or"
+        upload={({ file, signal, onProgress }) => sendFile(file, signal, onProgress)}
+      />
+    </AppRoot>
   );
 }
 ```
@@ -495,24 +502,33 @@ function Example() {
 ```vue example
 <script setup lang="ts">
 import type { UploadParams } from 'picoui/vue';
+import { AppRoot, FileUpload } from 'picoui/vue';
+import { createUiTheme } from 'picoui/themes';
 
-import './app-file-upload.js';
 import { sendFile } from './server.js';
+
+const theme = createUiTheme({
+  accentColor: 'light-dark(#0ca678, #20c997)',
+  buttonBorderRadius: '2px',
+  popupBorderRadius: '2px',
+});
 
 const upload = ({ file, signal, onProgress }: UploadParams) => sendFile(file, signal, onProgress);
 </script>
 
 <template>
-  <app-invoice-upload label="Invoices" multiple :upload="upload">
-    <span slot="prompt">Drop your invoices here or</span>
-  </app-invoice-upload>
+  <AppRoot :theme="theme">
+    <FileUpload label="Invoices" multiple :upload="upload">
+      <template #prompt>Drop your invoices here or</template>
+    </FileUpload>
+  </AppRoot>
 </template>
 ```
 
 ## In another language
 
 The texts and the sizes of files are in the language of the app root. `germanI18n` is the app's `I18nAdapter`, here with
-the messages of `picoui/locales/file-upload/de.json`.
+the messages of `picoui/locales/de.json`.
 
 ```html example
 <ui-app-root>
@@ -522,7 +538,7 @@ the messages of `picoui/locales/file-upload/de.json`.
 
 ```ts example
 import 'picoui/app-root';
-import 'picoui/ui-file-upload';
+import 'picoui/file-upload';
 
 import { germanI18n } from '../i18n.js';
 import { sendFile } from './server.js';

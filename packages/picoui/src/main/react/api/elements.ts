@@ -631,37 +631,21 @@ type CockpitProps = ElementProps<CockpitElement, {
 
 /** The props of the file upload. */
 type FileUploadProps = ElementProps<FileUploadElement, {
-  /** Uploads one file; files wait while there is none. */
   upload?: UploadFunction;
-  /** The allowed types, like a file input's (`'.pdf, image/*'`); all by default. */
   accept?: string;
-  /** At most this many files in the list; no limit by default. */
   maxFiles?: number;
-  /** At most this many bytes per file; no limit by default. */
   maxFileSize?: number;
-  /** Uploads at a time; 3 by default. */
   maxParallel?: number;
-  /** Several files; else a new file replaces the current one. */
   multiple?: boolean;
-  /** The files wait until the user starts them. */
   manualUpload?: boolean;
-  /** Thumbnails of images. */
   previews?: boolean;
-  /** Uploaded files leave the list by themselves after a moment. */
   removeDone?: boolean;
-  /** The vertical room of the rows; `normal` by default. */
   density?: FileUploadDensity;
-  /** The dropzone below the list (`bottom`, the default) or above it. */
   dropzonePosition?: FileUploadDropzonePosition;
-  /** Nothing can be added or changed. */
   disabled?: boolean;
-  /** The name in the form's data: an entry per uploaded file, its result. */
   name?: string;
-  /** Invalid until a file is uploaded. */
   required?: boolean;
-  /** The label above it. */
   label?: string;
-  /** The app's error, shown below it. */
   error?: string;
   /** In place of the dropzone's icon (in a `<span slot="icon">`). */
   icon?: ReactNode;

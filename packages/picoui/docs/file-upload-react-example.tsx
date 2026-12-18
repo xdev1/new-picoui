@@ -1,12 +1,11 @@
 import { useState } from 'react';
 
-import { createFileUploadComponent } from 'picoui/file-upload/react';
+import { FileUpload } from 'picoui/react';
 
 import { fakeUpload } from './fake-upload';
 
-// The React component on the documentation site (`docs/index.mdx`), with the made-up upload; the number of finished
-// files below it.
-const FileUpload = createFileUploadComponent();
+// The React component on the documentation site (`docs/file-upload.mdx`), with the made-up upload; the number of
+// finished files below it.
 
 function FileUploadReactExample() {
   const [done, setDone] = useState(0);

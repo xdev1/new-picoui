@@ -1,8 +1,6 @@
 import './ui/index.js';
 
 export { createDatePicker, createDatePickerTheme } from './components/date-field/date-picker/index.js';
-export { createFileUploadClass } from './components/file-upload/index.js';
-export { createFileUploadTheme } from './components/file-upload/themes/index.js';
 export * from './index.js';
 export { createFluentTheme, createMantineTheme, createUiTheme } from './themes/index.js';
 

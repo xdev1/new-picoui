@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { matchesAccept } from '../../../../main/components/file-upload/core/accept.js';
-import { constant } from '../../../../main/components/file-upload/core/utils.js';
+import { matchesAccept } from '../../../main/components/file-upload/accept.js';
+import { constant } from '../../../main/components/shared/utils.js';
 
 const PDF = constant({ name: 'Report.PDF', type: 'application/pdf' });
 const PHOTO = constant({ name: 'photo.jpg', type: 'image/jpeg' });

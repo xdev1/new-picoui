@@ -32,7 +32,7 @@
     "./dist/menu-button.js",
     "./dist/context-menu.js",
     "./dist/data-table.js",
-    "./dist/ui-file-upload.js",
+    "./dist/file-upload.js",
     "./dist/form-layout.js",
     "./dist/form-section.js",
     "./dist/status-view.js",
@@ -224,25 +224,10 @@
       "types": "./dist/types/ui/app-root.d.ts",
       "default": "./dist/app-root.js"
     },
-    "./ui-file-upload": {
+    "./file-upload": {
       "source": "./src/main/ui/file-upload.ts",
       "types": "./dist/types/ui/file-upload.d.ts",
-      "default": "./dist/ui-file-upload.js"
-    },
-    "./file-upload": {
-      "source": "./src/main/components/file-upload/index.ts",
-      "types": "./dist/types/components/file-upload/index.d.ts",
       "default": "./dist/file-upload.js"
-    },
-    "./file-upload/react": {
-      "source": "./src/main/components/file-upload/react/index.ts",
-      "types": "./dist/types/components/file-upload/react/index.d.ts",
-      "default": "./dist/file-upload-react.js"
-    },
-    "./file-upload/themes": {
-      "source": "./src/main/components/file-upload/themes/index.ts",
-      "types": "./dist/types/components/file-upload/themes/index.d.ts",
-      "default": "./dist/file-upload-themes.js"
     },
     "./date-picker": {
       "source": "./src/main/components/date-field/date-picker/index.ts",

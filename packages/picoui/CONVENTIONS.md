@@ -152,14 +152,14 @@ class and token on one page, opened straight from the file system.
 
 - The app gives an adapter for its i18n system: `I18nAdapter` (`src/main/api/i18n.ts`, with its description). picoui names no
   i18n library.
-  - The date picker and the file upload have copies of that type in their own `api/i18n.ts` (they import nothing from the
-    rest). A change is made in `src/main/api/i18n.ts` first, then in both, in the same step.
+  - The date picker has a copy of that type in its own `api/i18n.ts` (it imports nothing from the rest). A change is
+    made in `src/main/api/i18n.ts` first, then there, in the same step.
   - `translate` gives `null` when there is no translation, and picoui uses its own English text.
-  - How the app gives it: the app root (`i18n`), or the config of the file upload's and the date picker's factories; in the
-    file upload's React component a hook (`useI18n`). An element subscribes to `onChange` while it is connected.
+  - How the app gives it: the app root (`i18n`), or the config of the date picker's factory. An element subscribes to
+    `onChange` while it is connected.
 - Without an adapter: English texts and `en-US` formatting. The page's language (`<html lang>`) and the browser's are never
   read.
-- The namespaces: `ui`, `datePicker`, `fileUpload`. Keys: flat camelCase, no dots (a dot is a path in some i18n libraries),
+- The namespaces: `ui`, `datePicker`. Keys: flat camelCase, no dots (a dot is a path in some i18n libraries),
   prefixed by the part they belong to (`searchPlaceholder`, `loginOr`); general ones without a prefix (`loading`, `retry`).
 - The English texts are the master (`texts/en.ts`): plain functions of their values and the locale.
   ```ts

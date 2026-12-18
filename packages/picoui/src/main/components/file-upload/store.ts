@@ -1,6 +1,6 @@
-import type { FileItem, FileRejection, UploadFunction } from '../index.js';
+import type { FileItem, FileRejection, UploadFunction } from '../../index.js';
+import { constant } from '../shared/utils.js';
 import { matchesAccept } from './accept.js';
-import { clamp, constant } from './utils.js';
 
 export type { StoreOptions };
 export { DEFAULT_MAX_PARALLEL, FileUploadStore };
@@ -205,7 +205,7 @@ class FileUploadStore {
 
     const onProgress = (fraction: number) => {
       if (current()) {
-        this.#patch(id, { progress: clamp(fraction, 0, 1) });
+        this.#patch(id, { progress: Math.min(1, Math.max(0, fraction)) });
       }
     };
 

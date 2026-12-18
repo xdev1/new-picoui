@@ -68,6 +68,7 @@ export type * from './api/content.js';
 export type * from './api/data-table/index.js';
 export type * from './api/dialogs/content.js';
 export type * from './api/dialogs/dialog.js';
+export type * from './api/file-upload.js';
 export type * from './api/i18n.js';
 export type * from './api/icon.js';
 export type * from './api/menu.js';
@@ -78,15 +79,6 @@ export type * from './api/toasts/toast.js';
 export type * from './api/top-bar.js';
 export type * from './api/tree-view.js';
 export type { DatePickerSelectionMode } from './components/date-field/date-picker/index.js';
-export type {
-  FileItem,
-  FileRejection,
-  FileStatus,
-  FileUploadDensity,
-  FileUploadDropzonePosition,
-  UploadFunction,
-  UploadParams,
-} from './components/file-upload/api/base.js';
 export {
   AppFrameElement,
   AppRootElement,
