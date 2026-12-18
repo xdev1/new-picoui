@@ -256,6 +256,51 @@ const error = computed(() => (userName.value === 'admin' ? 'This user name is ta
 </template>
 ```
 
+## Schema validation
+
+In React, `useFormValidation` checks a form against a schema of any library with Standard Schema and its JSON Schema
+(Zod, ArkType, Valibot): each field gets its value, its rules (`required`, the limits) and its message through `bind`.
+A message shows once the field was left after a change, or on submit; the first invalid field takes the focus. Only in
+React for now.
+
+```tsx example only
+import { useState } from 'react';
+import { z } from 'zod';
+
+import { Button, NumberField, TextField, useFormValidation } from 'picoui/react';
+
+const schema = z.object({
+  name: z.string().min(2, 'At least 2 characters, please.').max(30),
+  email: z.email('Please enter an email address.'),
+  age: z.number().min(18, 'You must be 18 or older.').nullable(),
+});
+
+function Example() {
+  const [submitted, setSubmitted] = useState('nothing yet');
+
+  const [form, field] = useFormValidation(schema, {
+    onSubmit: (values) => setSubmitted(JSON.stringify(values)),
+  });
+
+  return (
+    <>
+      <form className="app-form" {...form.props}>
+        <TextField bind={field.name} label="Name" />
+        <TextField bind={field.email} label="Email" />
+        <NumberField bind={field.age} label="Age" description="Optional" />
+        <div className="app-buttons">
+          <Button variant="primary">Submit</Button>
+          <Button type="button" onClick={form.reset}>Reset</Button>
+        </div>
+      </form>
+      <p>
+        Submitted: <output>{submitted}</output>
+      </p>
+    </>
+  );
+}
+```
+
 ## Read-only and disabled
 
 A `readonly` value is submitted, a `disabled` one is not. A disabled `<fieldset>` disables the fields inside it.

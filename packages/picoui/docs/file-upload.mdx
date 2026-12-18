@@ -69,7 +69,8 @@ shown as rejected, with the reason, and is never uploaded. The limits are shown 
 
 `name` and `required` like an input's. The form gets one entry per finished file (its upload's result). The element is
 invalid while a file is still uploading or has failed, and with `required` until a file is done; its message shows
-below it, not in the browser's bubble. `form.reset()` empties it.
+below it, not in the browser's bubble. The app's `error` (a schema's, the server's) shows at once and makes it invalid
+too. `form.reset()` empties it.
 
 ## Look
 

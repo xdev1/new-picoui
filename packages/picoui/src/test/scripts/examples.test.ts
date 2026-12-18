@@ -82,6 +82,17 @@ describe('parsePage', () => {
     expect(() => parsePage(`## Icon\n\n${html}\n${tsx}\n${vueBlock}`, 'tag.md')).toThrow('tag.md, "icon"');
   });
 
+  it('takes a React example alone, marked only', () => {
+    const blocks = parsePage(`## Icon\n\n${block('tsx example only', '<Tag />;')}\nAnd after.`, 'tag.md');
+
+    expect(blocks.slice(2)).toEqual([
+      { kind: 'example', id: 'icon', tsx: '<Tag />' },
+      { kind: 'text', html: '<p>And after.</p>\n' },
+    ]);
+    expect(pagesModule({ tag: blocks.slice(2) })).not.toContain('VueExample');
+    expect(() => parsePage(`## Icon\n\n${block('tsx example', '<Tag />;')}`, 'tag.md')).toThrow('tag.md, "icon"');
+  });
+
   it('takes a Vue example with every React one, and only there', () => {
     const tsx = block('tsx example', '<Tag />;');
     const html = block('html example', '<ui-tag></ui-tag>');

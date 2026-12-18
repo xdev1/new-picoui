@@ -41,8 +41,8 @@ On top of it:
   - No theme keys of its own: the frame and the list from the theme's (`dividerColor`, `popupBorderRadius`,
     `accentColor` for the progress and the drop target, `hoverBackgroundColor` for a thumbnail); a done file in the
     badge's fixed `success` color; the tooltip the data table's (the text and the background colors swapped).
-  - Its error is always below it, in the flow, whatever the theme's `errorPlacement`; only shown, it does not make it
-    invalid.
+  - Its error is always below it, in the flow, whatever the theme's `errorPlacement`; like every field's, its
+    first error (a custom error: the form is not submitted), the `error` slot's text too.
   - Its form value is the results of its uploaded files (`createHost`'s `formValue`); its render is imperative, in a
     controller's `hostUpdate` (the rows and the drop line again only when an option or the language changed).
 - React and Vue: `FileUpload` of `/react` and `/vue`, their props from its class's declaration. The label and the error
@@ -378,7 +378,7 @@ On top of it:
   `fields.ts` (every field), `create-field.ts` (`createField`: what they share), `button.tsx`, `menu-button.tsx`, `context-menu.tsx`, `form-layout.tsx`, `form-section.tsx`, `tabs.tsx`,
   `app-frame.tsx`, `page-header.tsx`, `tree-view.tsx`, `status-view.tsx`, `login.tsx`, `nav-tree.tsx`, `top-bar.tsx`,
   `cockpit.tsx`,
-  `data-table.tsx` (`DataTable`, `useDataTableController`), `bind.ts` (`withBinding`: a binding's props beneath the given
+  `data-table.tsx` (`DataTable`, `useDataTableController`), `use-form-validation.ts` (`useFormValidation`), `bind.ts` (`withBinding`: a binding's props beneath the given
   ones), `use-ui-element.ts` (`useUiElement`: what every component of an element does), `host-props.ts` (`useHostProps`: the
   props of every HTML element), `assign-ref.ts`, `overlays.ts`
   (`useDialogs`, `useToasts`), `api/` (its API types, a file per topic: `elements.ts`, `data-table.ts`, …).
@@ -393,6 +393,7 @@ On top of it:
     `DialogForm`), `content-portals.ts` (the content of their places, which the framework renders).
   - `place-portals.ts` (`createPlacePortals`, `createPlaceRenderer`: a framework's icons and content in their places; see "Icons and content").
   - `file-upload.ts` (`resultsOf`: the results of the uploaded files, a binding's value).
+  - `form-validation.ts` (`createFormStore`: a form's state on a schema, see "The form validation").
   - `table-options.ts` (the options of `useDataTableController()` as the element's controller takes them),
     `table-sync.ts` (`syncTableProps`).
   - `api/`: the types with content `C` (`DialogsControllerOf<C>`, `TableColumnOf<C, Row>`, …); each add-on's `api/`
@@ -431,8 +432,9 @@ On top of it:
   `error` is (its `required` keeps the mark `*`). Except a bad input (the number field's text that is no number): no
   schema knows of it, so it shows as without `novalidate`. Tested in the browser (`field/error.browser.test.ts`: jsdom
   has no form association).
-- The form engine stays outside the package (no schema library: the package is for any stack). A React field takes a binding to the
-  engine's field (see React).
+- No schema library in the package (it is for any stack): a React field takes a binding to a form engine's field (see
+  React), from the app's engine or from `useFormValidation` (see "The form validation"), on any schema of Standard
+  Schema.
 
 ## The text field (decided)
 
@@ -1401,6 +1403,37 @@ itself. Or, headless, the client renders items of any type from the menu's state
   render). A prop given explicitly wins; the binding's `onChange` and `onBlur` are called before the props'. `error` is
   a prop too (the element's).
 
+### The form validation (decided)
+
+- `useFormValidation(schema, { initial?, onSubmit? })` of `/react` (`react/use-form-validation.ts`): `[form, field]`,
+  `<form {...form.props}>` and `<TextField bind={field.name} />`. The form's state without a framework:
+  `wrappers/form-validation.ts` (`createFormStore`, `fieldRulesOf`), so a Vue one would be small.
+- The schema: Standard Schema with its JSON Schema extension, nothing else (a `tsc` error): Zod 4.2 and later (not
+  `zod/mini`), ArkType 2.2 and later, Valibot by `toStandardJsonSchema()`. Their types copied
+  (`wrappers/api/form-validation.ts`): no dependency; Zod is a dev dependency, for the tests and the demo. The schema
+  of the first render counts.
+- The JSON Schema (`input`, `draft-2020-12`), read once per schema: the fields (its leaves; a nested object's by their
+  path, `address.city`, which is also the field's `name`), their start values (its `default`, else empty: `''`,
+  `null`, `false`, `[]`) and their rules for the binding: a text or a number is `required` when listed and not
+  nullable (a text also with a `minLength`), a boolean when it must be `true`, a list with a `minItems`; `minLength`,
+  `maxLength`, `minimum` and `maximum` (not the unbounded ones of a JavaScript number). No labels from the schema.
+- `field`: a `FieldBinding` per field, nested like the schema, typed by the field's value (`string`, `number | null`,
+  `boolean`, `readonly T[]`); new objects every render, the same functions.
+- The messages are the schema's `validate`'s, checked on every change: an empty text, and an empty number that may not
+  be `null`, go to it as left out (so `optional()` accepts them). An empty required text or number says so in the
+  provider's language (`valueMissing`; the provider of the `<form>`, else the page's), a list and a box the schema's.
+  Shown by the user-invalid rule: after the user left a field they changed, or after a submit, then following the
+  value. An issue without a field is the form's error, after a submit.
+- `form`: `props` (`noValidate`, `onSubmit`, `ref`; the same object), `submitting`, `valid`, `formError`, `reset()`,
+  `requestSubmit()` (a dialog's `DialogForm confirm`: `DialogFormResult`, after the messages are rendered),
+  `isDirty()` (empty values alike).
+- A submit: every message shown; invalid, no `onSubmit`, and the `<form>`'s first invalid field takes the focus.
+  `onSubmit(values)` gets the schema's output; it may give back the server's messages (`FormSubmitResult`:
+  `fieldErrors` by path, until the field changes; `formError`); a thrown error is the form's error. A second submit
+  while one runs does nothing.
+- Tests: `src/test/wrappers/form-validation.test.ts`, `src/test/react/use-form-validation.test.tsx`,
+  `use-form-validation.browser.test.tsx` (the focus, a form dialog).
+
 - The components are plain exports (`TextField`, `TextareaField`, `EmailField`, `PasswordField`, `NumberField`, `SelectField`, `ComboField`, `AutocompleteField`,
   `DateField`, `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`, `Badge`, `Button`, `MenuButton`, `ContextMenu`, `FormLayout`, `FormSection`, `Tabs`, `Tab`, `TabPanel`, `StatusView`, `Login`, `NavTree`, `TopBar`, `Cockpit`, `AppFrame`, `PageHeader`), no
   factories. `<AppRoot i18n theme>`
@@ -1734,7 +1767,8 @@ three stacks beside each other.
     page's), so the source is an app's and still finds its own elements on a page of several examples. It imports the elements it uses
     (`picoui/tree-view`), which also gives their types.
   - What has no component is marked ` ```html example only `: React and Vue have no such view. What has no markup is
-    marked ` ```tsx example only `, with its `vue` block.
+    marked ` ```tsx example only `, with its `vue` block; without one, it is React's only (`useFormValidation`): with
+    Vue chosen, its view is not there, like a view of the markup only with React or Vue.
   - DOM nodes for a property (a dialog's content): a `<template>` in the markup, cloned by the script.
   - A React or Vue example with an `AppRoot` of its own (for its `dialogs`) gets none around it.
   - A relative import (`./data.js`) is one beside the `.md` file. Data goes there when it is long or in several

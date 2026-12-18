@@ -69,7 +69,7 @@ describe('ExamplePage', () => {
       );
       expect(sourcesOf(vue).filter((source) => !source.startsWith('<!-- ')))
         .toEqual(examples.flatMap(({ vue: example }) => example === undefined ? [] : [example.code]));
-      expect(previewsOf(vue)).toHaveLength(examples.filter((example) => example.react !== undefined).length);
+      expect(previewsOf(vue)).toHaveLength(examples.filter((example) => example.vue !== undefined).length);
       expect(previewsOf(vue).every((preview) => preview.childElementCount > 0)).toBe(true);
       expect(vue.querySelector('.example-page__preview :not(:defined)')).toBeNull();
       // Vue names a wrong prop, an unknown component and an error of a render there.

@@ -1,3 +1,4 @@
 export type * from './data-table.js';
 export type * from './dialogs.js';
+export type * from './form-validation.js';
 export type * from './toasts.js';

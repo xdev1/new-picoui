@@ -142,14 +142,17 @@ function exampleAt(tokens: readonly Token[], index: number): { sources: ExampleS
   const tsx = codeOf('tsx')?.trimEnd().replace(/>;$/, '>');
   const only = blocks.some((block) => block.only);
   const complete = html !== undefined && tsx !== undefined;
+  const hasVue = tsx !== undefined && vue?.language === 'vue';
+  // React alone (```tsx example only without a `vue` block): what only the React entry has.
+  const reactOnly = only && html === undefined && tsx !== undefined && !hasVue && Object.keys(vueFiles).length === 0;
 
   // The markup or the components are missing exactly when the example says so, a script has its markup, and React and
-  // Vue have the same examples.
+  // Vue have the same examples, except one of React only.
   if (
     blocks.length === 0
     || only === complete
     || (ts !== undefined && html === undefined)
-    || (tsx !== undefined) !== (vue?.language === 'vue')
+    || ((tsx !== undefined) !== (vue?.language === 'vue') && !reactOnly)
   ) {
     return undefined;
   }
@@ -158,10 +161,11 @@ function exampleAt(tokens: readonly Token[], index: number): { sources: ExampleS
     sources: {
       ...(html === undefined ? {} : { html }),
       ...(ts === undefined ? {} : { ts }),
-      ...(tsx === undefined || vue === undefined ? {} : { tsx, vue: vue.code }),
+      ...(tsx === undefined ? {} : { tsx }),
+      ...(hasVue && vue !== undefined ? { vue: vue.code } : {}),
       ...(Object.keys(vueFiles).length === 0 ? {} : { vueFiles }),
     },
-    length: tsx === undefined ? length : length + 1,
+    length: hasVue ? length + 1 : length,
   };
 }
 
@@ -172,7 +176,8 @@ function slugOf(text: string): string {
 /**
  * The blocks of a page: an example is an `html example` block, where the markup needs a script a `ts example` block,
  * a `tsx example` and a `vue example` block (before it one per further component: `vue example person-fields.vue`), one
- * right after the other; marked `only`, it is the markup without React and Vue, or those two without the markup;
+ * right after the other; marked `only`, it is the markup without React and Vue, or those two without the markup (React
+ * alone without a `vue` block);
  * everything between two examples is one text; a `##` heading starts a view. An example without one of its stacks and a second view of the same name throw; `file` is named in the message.
  */
 function parsePage(markdown: string, file: string): ParsedBlock[] {

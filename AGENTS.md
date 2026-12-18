@@ -87,8 +87,6 @@ High priority:
 - [ ] A bug of the React wrappers (`react/use-ui-element.ts`): the app's `ref` is still `null` in its first effects,
   since the wrapper gives the element after a second render. `useEffect(() => ref.current!.focus(), [])` throws.
 - [ ] Small repairs: the unused `typedoc.json`.
-- [ ] The file upload's `error`: only shown, it does not make the element invalid, unlike every other field's (a
-  custom error, first). To decide: the same rule as the others.
 
 Important, decided:
 

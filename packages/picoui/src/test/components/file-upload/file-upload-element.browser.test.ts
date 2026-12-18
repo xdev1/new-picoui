@@ -194,12 +194,35 @@ describe('form association', () => {
       expect(element.shadowRoot!.querySelector('.root')!.hasAttribute('data-invalid')).toBe(false);
     });
 
-    it('is display only with the error attribute: the element stays valid', () => {
-      const { element } = mount();
+    it('is invalid with the error attribute, its first error, until it is empty again', () => {
+      const { element, form } = mount();
+      const submit = vi.fn((event: Event) => event.preventDefault());
 
+      form.addEventListener('submit', submit);
+      element.setCustomValidity('Own message');
       element.error = 'Add at least one file';
 
+      expect(element.validity.customError).toBe(true);
+      expect(element.validationMessage).toBe('Add at least one file');
+
+      form.requestSubmit();
+      expect(submit).not.toHaveBeenCalled();
+
+      element.error = '';
+      element.setCustomValidity('');
+
       expect(element.validity.valid).toBe(true);
+    });
+
+    it('is invalid with a text in the error slot', () => {
+      const { element } = mount();
+      const text = document.createElement('span');
+
+      text.slot = 'error';
+      text.textContent = 'From the slot';
+      element.append(text);
+
+      expect(element.validationMessage).toBe('From the slot');
     });
 
     it('blocks the submit of its form', () => {

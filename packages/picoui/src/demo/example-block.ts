@@ -42,7 +42,10 @@ type ExampleBlock =
       readonly highlighted: HighlightedSources;
       readonly component: ComponentType;
     };
-    /** There is one exactly when there is a React one; `highlighted` has its further components too, before it. */
+    /**
+     * There is one with every React one, except an example of React only; `highlighted` has its further components
+     * too, before it.
+     */
     readonly vue?: {
       readonly code: string;
       readonly highlighted: HighlightedSources;

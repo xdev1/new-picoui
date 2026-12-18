@@ -177,7 +177,7 @@ class FileUploadElement extends faceComponent<FileUploadValues, FileUploadEvents
       default: '',
       attr: { reflected: true },
       description:
-        'An error of the app\'s form, shown below it; none when empty. Only shown: it does not make it invalid.',
+        'An error of the app\'s form, shown below it at once; none when empty. Its first error: it makes it invalid.',
     },
     required: {
       type: Boolean,
@@ -520,11 +520,11 @@ class FileUploadElement extends faceComponent<FileUploadValues, FileUploadEvents
     return value;
   }
 
-  // A message of `setCustomValidity` wins, like on an `<input>`. Failed and unfinished files are `badInput`
-  // (`customError` is left to `setCustomValidity`). The browser skips a disabled element itself.
+  // The app's error first (like every field's), then a message of `setCustomValidity`, like on an `<input>`. Failed and
+  // unfinished files are `badInput`. The browser skips a disabled element itself.
   #validity(): FormValidity | undefined {
     const invalidity = invalidityOf(this.#store.getItems(), this.required);
-    const custom = this.#customValidity;
+    const custom = this.#appError() || this.#customValidity;
 
     if (invalidity === undefined && custom === '') {
       return undefined;
@@ -609,8 +609,8 @@ class FileUploadElement extends faceComponent<FileUploadValues, FileUploadEvents
     this.#host.internals.ariaLabel = text === '' ? null : text;
   }
 
-  // The error text: the app's (the `error` slot, else the `error` attribute), else its own message after an `invalid`
-  // event. Display only: it does not make the element invalid. The browser's bubble is suppressed (the event is
+  // The error text: the app's (the `error` slot, else the `error` attribute), shown at once, else its own message after
+  // an `invalid` event. The browser's bubble is suppressed (the event is
   // canceled), so the message is shown here, below the frame, which gets the danger color. Focus is not moved (the
   // text is always visible), like any control whose app handles `invalid` itself.
   #listenToErrors(): void {
@@ -623,9 +623,15 @@ class FileUploadElement extends faceComponent<FileUploadValues, FileUploadEvents
     this.#errorSlot.addEventListener('slotchange', () => this.#host.requestUpdate());
   }
 
-  #renderError(): void {
+  // The app's error: the `error` slot's text, else the `error` attribute.
+  #appError(): string {
     const slotted = this.#errorSlot.assignedNodes();
-    const appText = (slotted.length > 0 ? slotted.map((node) => node.textContent ?? '').join('') : this.error).trim();
+
+    return (slotted.length > 0 ? slotted.map((node) => node.textContent ?? '').join('') : this.error).trim();
+  }
+
+  #renderError(): void {
+    const appText = this.#appError();
     const validity = this.#validity();
 
     // Valid again: its own message goes until the next `invalid` event.

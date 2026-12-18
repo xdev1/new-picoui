@@ -57,6 +57,7 @@ import { StatusView } from './status-view.js';
 import { Tab, TabPanel, Tabs } from './tabs.js';
 import { TopBar } from './top-bar.js';
 import { TreeView } from './tree-view.js';
+import { useFormValidation } from './use-form-validation.js';
 
 export type {
   AppFrameFolder,
@@ -182,5 +183,6 @@ export {
   textFilter,
   useDataTableController,
   useDialogs,
+  useFormValidation,
   useToasts,
 };

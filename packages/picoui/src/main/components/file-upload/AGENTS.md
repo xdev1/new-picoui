@@ -254,9 +254,11 @@ These are the first proposals behind the element. Each one can be changed.
       element (part `label`) only when set. Its text names the group (the slot's content is watched). A click on it
       focuses "Browse". For apps without their own fields; apps with a design system label the element themselves.
     - The React and Vue components' `label` is a text (the attribute).
-    - Error (decided; display only): the `error` attribute (reflected to `error`) or the
+    - Error (decided): the `error` attribute (reflected to `error`) or the
       `error` slot, shown below the frame (part `error`, `role="alert"`, the danger color; the frame gets the danger color
-      too, `data-invalid` on `root`) and `aria-invalid` on the element. It does not make the element invalid: the app owns that text (from Zod, the server). The React and Vue components'
+      too, `data-invalid` on `root`) and `aria-invalid` on the element. Like every field's `error` (the package's `AGENTS.md`,
+      "The error of the app's form"): the element's first error, a custom error, before `setCustomValidity()`'s,
+      until the app empties it. The React and Vue components'
       `error` is a text (the attribute).
     - The element's own validity is shown the same way, in place of the browser's bubble: on the `invalid` event (a form
       submit, `reportValidity()`) it cancels the event (no native bubble) and shows its `validationMessage` as the
