@@ -5,8 +5,8 @@ texts) for all of them: form-associated custom elements (the text, textarea, ema
 the date field, the checkbox, the switch, the checkbox and radio groups), the tabs, the context menu, the form layout, the form section, the status view, the login, the nav tree, the top bar, the cockpit, the app frame, the page header and the tree view, in the design language's look, and their React wrappers (`/react`) and Vue wrappers (`/vue`, see "Vue");
 the data table, built from these elements (see "The data table"); the dialogs and the toasts, with these elements as their buttons
 (see "The dialogs", "The toasts");
-the file upload (see "The file upload"); and the date picker, in a folder of its own beside the
-date field (see "The date picker").
+the file upload (see "The file upload"); and the date picker (`<ui-date-picker>`), on the date picker core, an
+internal folder of its own (see "The date picker").
 
 ## Conventions
 
@@ -18,8 +18,8 @@ On top of it:
   The tags' prefix is `ui-` (`<ui-text-field>`), the provider of the theme and the texts is the app root
   (`AppRootElement`, `<ui-app-root>`; React's `AppRoot`), the theme `UiTheme` (`createUiTheme()`), the i18n namespace
   `'ui'`.
-- For any stack: no UI library, no i18n library (an `I18nAdapter`). The choice fields are built on the combo (`src/main/components/shared/combo/`, internal), the menu button and the context menu on the menu (`src/main/components/shared/menu/`), the date field on the date picker
-  (`src/main/components/date-field/date-picker/`, see "The date picker").
+- For any stack: no UI library, no i18n library (an `I18nAdapter`). The choice fields are built on the combo (`src/main/components/shared/combo/`, internal), the menu button and the context menu on the menu (`src/main/components/shared/menu/`), the date field and the date picker on the date picker core
+  (`src/main/components/shared/date-picker/`, see "The date picker").
 - Its default look is the design language's: the exception to the CSS rules below.
 - Pinned test tools (`package.json`):
   - `jsdom` `30.1.0`: a later one does not focus an element with a `popover` attribute (it has no Popover API to
@@ -52,14 +52,31 @@ On top of it:
 
 ## The date picker (decided)
 
-- In its own folder beside the date field, its only user here: `src/main/components/date-field/date-picker/` (its tests
-  `src/test/components/date-field/date-picker/`, its demo `src/demo/date-picker/`, its texts `locales/date-picker/`,
-  its docs page `docs/date-picker.mdx`). Its own factory (`createDatePicker`), theme (`DatePickerTheme`), i18n
-  (namespace `datePicker`) and entry (`picoui/date-picker`); nothing of the provider, the theme or the
-  texts of the rest of picoui. Its spec: `src/main/components/date-field/date-picker/AGENTS.md`.
-- Extractable as a package of its own again: its folder imports nothing outside itself (not even `shared/`), and the
-  rest of the package (the date field, the main entry's `DatePickerSelectionMode`) uses only its `index.ts`; a test
-  checks both (`boundary.server.test.ts`).
+- The date picker core: `createDatePicker` in `src/main/components/shared/date-picker/` (its tests
+  `src/test/components/shared/date-picker/`, its texts `locales/date-picker/`, namespace `datePicker`), internal: no
+  entry exports it, only the types `DatePickerSelectionMode` and `DatePickerCalendarSize` (the main entry, `/react`,
+  `/vue`). Its own theme (`DatePickerTheme`) and i18n type; nothing of the provider, the theme or the texts of the rest of
+  picoui. Its API is fixed (see its spec): `src/main/components/shared/date-picker/AGENTS.md`.
+- A copy of its folder is all it takes to use it elsewhere: it imports nothing outside itself, and the rest of the
+  package uses only its `index.ts`; a test checks both (`boundary.server.test.ts`).
+- Its users: the date field and the date picker element. What they share: `shared/date-picker-props.ts`
+  (`datePickerProps`: `selectionMode`, `minDate`, `maxDate`, `maxSheetCount`; `plainDate`, `sheetsWidth`) and
+  `shared/picker-theme.ts` (`pickerThemeOf`: the picker's theme from the package's, also the accentuated header).
+- `DatePickerElement` (`<ui-date-picker>`, registered by `picoui/all` and `picoui/date-picker`): the calendar of the
+  date field, always shown. Not form-associated: in a form, the date field.
+  - Every property of the core as a prop: `value` (the picker's text; the attribute the start value, not reflected;
+    what does not fit the mode is left out), the shared four, `calendarSize` (`minimal` by default), `accentuateHeader`,
+    `showWeekNumbers`, `highlightCurrent`, `highlightWeekends`, `disableWeekends`, `enableCenturyView`, `minuteStep`
+    (1 to 60). Invalid attributes are the default, invalid properties throw.
+  - `change` (bubbling) on each change by the user; a value set by the app fires none.
+  - The core rendered once into its shadow root (the part `calendar`, as wide as `maxSheetCount` sheets, at most the
+    element's), its theme and texts the provider's; a prop change is the core's `update()`, a new theme or adapter
+    a new core with the value and the props.
+  - React: `DatePicker` (its props as properties, `value` when given, `onChange(value)`, `ref`); on the server
+    nothing. Vue: `DatePicker` with `v-model`.
+  - Tests: `src/test/components/date-picker/date-picker.test.ts`, `src/test/react/date-picker.test.tsx`,
+    `src/test/vue/elements.test.ts`. Demo: the page "Date picker" (`src/demo/date-picker/date-picker.md`, see "Pages
+    written in Markdown"; its `data.ts` has the selection modes).
 
 ## Exceptions to the conventions, and the package itself
 
@@ -72,8 +89,7 @@ On top of it:
   - `dist/types/`: the type declarations, a file per module of `src/main` (`tsconfig.types.json`, the last step of
     `npm run build`).
   - `dist/picoui.umd.js`: the library in one file for a plain `<script>`, the global `picoui` (`src/main/umd.ts`,
-    `vite.umd.config.ts`, `npm run build:umd`): every element registered, the values of the main entry, the themes, the
-    date picker's factory. A new value of one of these entries belongs there too (the main
+    `vite.umd.config.ts`, `npm run build:umd`): every element registered, the values of the main entry, the themes. A new value of one of these entries belongs there too (the main
     entry's are there by themselves).
     - Not the React and the Vue components: React has no UMD build itself.
     - No entry of `exports`; `unpkg` and `jsdelivr` name it, for the CDNs.
@@ -88,7 +104,7 @@ On top of it:
 
 - `picoui/all`: all of them under the design language's prefix: `<ui-text-field>`, `<ui-textarea-field>`,
   `<ui-email-field>`, `<ui-password-field>`, `<ui-number-field>`,
-  `<ui-select-field>`, `<ui-combo-field>`, `<ui-option>`, `<ui-autocomplete-field>`, `<ui-date-field>`, `<ui-checkbox>`, `<ui-switch>`,
+  `<ui-select-field>`, `<ui-combo-field>`, `<ui-option>`, `<ui-autocomplete-field>`, `<ui-date-field>`, `<ui-date-picker>`, `<ui-checkbox>`, `<ui-switch>`,
   `<ui-checkbox-group>`, `<ui-radio-group>`, `<ui-badge>`, `<ui-button>`, `<ui-menu-button>`, `<ui-context-menu>`, `<ui-form-layout>`, `<ui-form-section>`, `<ui-tabs>`, `<ui-tab>`, `<ui-tab-panel>`,
   `<ui-data-table>`, `<ui-file-upload>`, `<ui-status-view>`, `<ui-login>`, `<ui-nav-tree>`, `<ui-top-bar>`, `<ui-cockpit>`, `<ui-app-frame>`, `<ui-page-header>`, `<ui-tree-view>`, `<ui-app-root>`.
 - `picoui/<element>` (`text-field`, …, `tabs` (the three tab elements), `select-field` and `combo-field` (each with `<ui-option>`), `app-root`, `file-upload`): only that one, and the provider (it configures
@@ -160,7 +176,7 @@ On top of it:
 
 - `<Field>Element` for the element's class (`TextFieldElement`, `TextareaFieldElement`, `EmailFieldElement`, `PasswordFieldElement`,
   `NumberFieldElement`, `ButtonElement`, `MenuButtonElement`,
-  `SelectFieldElement`, `ComboFieldElement`, `FieldOptionElement`, `AutocompleteFieldElement`, `DateFieldElement`, `CheckboxElement`,
+  `SelectFieldElement`, `ComboFieldElement`, `FieldOptionElement`, `AutocompleteFieldElement`, `DateFieldElement`, `DatePickerElement`, `CheckboxElement`,
   `SwitchElement`, `CheckboxGroupElement`, `RadioGroupElement`, `ContextMenuElement`, `FormLayoutElement`, `FormSectionElement`, `TabsElement`, `TabElement`, `TabPanelElement`): a plain class, no constructor arguments, no factory. The app registers
   it under a tag of its choice: `customElements.define('app-text-field', TextFieldElement)`; a second tag needs a
   subclass (`class extends TextFieldElement {}`: the browser registers a class once), as the React wrappers do.
@@ -181,8 +197,8 @@ On top of it:
   - `field-option/`: only the element (the select and the combo field's option as markup, see "The choice fields").
   - `number-field/`: also `styles.ts` (the text field's CSS and the step buttons), `locale-number.ts` (`parseNumber`,
     `formatNumber`, `isNumberDraft`: a number in the locale).
-  - `date-field/`: also `format-date-value.ts` (the value in the locale), `styles.ts` (the field, the popover, the date
-    picker's theme), `date-picker/` (the date picker, see "The date picker").
+  - `date-field/`: also `format-date-value.ts` (the value in the locale), `styles.ts` (the field, the popover).
+  - `date-picker/`: only the element (see "The date picker").
   - `tabs/`: `tabs-element.ts`, `tab-element.ts`, `tab-panel-element.ts`, `tab-channel.ts` (`syncTabs`, the owner's
     internal method a tab or panel calls on a change), `styles.ts` (the tablist, and the tabs and panels through
     `::slotted`).
@@ -353,6 +369,8 @@ On top of it:
     - `button-styles.ts` (the button: `buttonStyles`, a `css` source; and the menu button's chevron), `attributes.ts` (enum attributes),
       `menu-theme.ts` (the popup menu's theme from the package's theme: the menu button's and the context menu's),
       `form-layout-channel.ts` (the form layout's placement of the labels, which its fields show as custom states).
+    - `date-picker/`: the date picker core, internal (see "The date picker"); `date-picker-props.ts`,
+      `picker-theme.ts`: what the date field and the date picker element share.
     - `combo/`: the combo, internal (no entry exports it; its tests in `src/test/components/shared/combo/`): `create-combo.ts`
       (`createCombo`: the state, the keys, loading, picking, the popup), `combo-popup.ts` (`comboPopup`, the ready popup),
       `options.ts` (the order by group, the highlight's steps, the type-ahead's match; no DOM), `placement.ts` (the popup's
@@ -1435,7 +1453,7 @@ itself. Or, headless, the client renders items of any type from the menu's state
   `use-form-validation.browser.test.tsx` (the focus, a form dialog).
 
 - The components are plain exports (`TextField`, `TextareaField`, `EmailField`, `PasswordField`, `NumberField`, `SelectField`, `ComboField`, `AutocompleteField`,
-  `DateField`, `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`, `Badge`, `Button`, `MenuButton`, `ContextMenu`, `FormLayout`, `FormSection`, `Tabs`, `Tab`, `TabPanel`, `StatusView`, `Login`, `NavTree`, `TopBar`, `Cockpit`, `AppFrame`, `PageHeader`), no
+  `DateField`, `DatePicker`, `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`, `Badge`, `Button`, `MenuButton`, `ContextMenu`, `FormLayout`, `FormSection`, `Tabs`, `Tab`, `TabPanel`, `StatusView`, `Login`, `NavTree`, `TopBar`, `Cockpit`, `AppFrame`, `PageHeader`), no
   factories. `<AppRoot i18n theme>`
   renders an internal provider element (`internal-app-root-<n>`) with them as its properties (React sets them
   before the element is connected, so the fields get them at once); a change
@@ -1581,7 +1599,7 @@ itself. Or, headless, the client renders items of any type from the menu's state
     tab's panel, a nav tree's `navigate` in the cockpit); except `focusout`.
 - `v-model` on every field: `string`, `number | null`, `boolean`, `string[]` (the checkbox group); a choice field
   `string` (`''` for none), with `multiple` `string[]` (the types know which). Left out, the field keeps the user's
-  value. On `input` for text and numbers, else on `change`. `Tabs`: `v-model`; `TreeView`: `v-model:selected`,
+  value. On `input` for text and numbers, else on `change`. `Tabs`, `DatePicker`: `v-model`; `TreeView`: `v-model:selected`,
   `v-model:expanded`.
 - `@blur` (on `focusout`): the focus left the field or the group.
 - `@navigate`, `@back`, `@forward`, `@close`, `@action` get plain values (`(id, href)`), like React's `onNavigate`. They
@@ -1611,7 +1629,7 @@ itself. Or, headless, the client renders items of any type from the menu's state
   plain Node (`*.server.test.ts`: what needs no DOM); `npm test` runs `jsdom` and `server`.
 - `npm run loc`: the lines of code per part (`scripts/loc.ts`, with `sloc`: tests, demo, each field's folder, the
   provider, the registered entries, React, Vue; the library with and without those two), and a second table per component (its folder of `src/main/components/`; the
-  parts inside `shared/` and `date-field/` on their own); `npm run loc:files`: per file. The
+  parts inside `shared/` on their own); `npm run loc:files`: per file. The
   script is checked by `tsconfig.scripts.json` (`npm run typecheck`).
 - `npm run elements` (`scripts/elements.ts`): the reference of the elements built on the component library
   (`shared/component.ts`), from what their classes declare: `.generated/elements/custom-elements.json` (their Custom
@@ -1707,7 +1725,7 @@ itself. Or, headless, the client renders items of any type from the menu's state
       sections (its headings, `.ui-heading`, which a choice scrolls to; fewer than two: no
       parts; the reference). The active item is the chosen one: it does not follow the scrolling.
     - A component's page: its examples of each stack (`<ui-example-page>`); without React and Vue
-      examples (the date picker) a status view as theirs ("No React component yet").
+      examples a status view as theirs ("No React component yet").
   - The pages made are the cockpit's open items (`open`): a task each in its taskbar. Its `close` removes the page
     (its React roots and Vue apps unmounted), so what was typed on it is gone; closing the shown one shows the one
     used before it, after the last one the start page.

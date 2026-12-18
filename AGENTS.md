@@ -106,7 +106,7 @@ Open; nothing of it is decided.
   the others. A way to share more of them.
 - The pages without a reference: the data table, `<ui-app-root>` (each not yet on the component
   library).
-- No React and no Vue component for: the date picker, a menu button without its chevron, a menu's sheets, a
+- No React and no Vue component for: a menu button without its chevron, a menu's sheets, a
   menu's own theme and own rendering.
 - The demo's stack (the top bar's switch, "Web Components", "React" or "Vue", for the whole demo): details to discuss.
   - Comparing the stacks: no longer side by side in the sidebar, only by the switch.

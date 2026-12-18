@@ -1,41 +1,19 @@
 import { createHost, faceComponent } from '../shared/component.js';
+import type { DatePicker, DatePickerSelectionMode } from '../shared/date-picker/index.js';
+import { createDatePicker } from '../shared/date-picker/index.js';
+import { datePickerProps, plainDate, sheetsWidth } from '../shared/date-picker-props.js';
 import type { FieldValidity } from '../shared/field-parts.js';
 import { FieldParts, setAttribute, takeFocus, UserInvalid } from '../shared/field-parts.js';
 import { fieldProps, placeholderProp } from '../shared/field-props.js';
 import type { LabelsPlacement } from '../shared/form-layout-channel.js';
 import { labelsOfParent, NO_LAYOUT, showLabels, syncLabels } from '../shared/form-layout-channel.js';
+import { pickerThemeOf } from '../shared/picker-theme.js';
 import { createLocalizer, FALLBACK_LOCALE } from '../shared/texts.js';
 import { constant } from '../shared/utils.js';
-import type { DatePicker, DatePickerSelectionMode } from './date-picker/index.js';
-import { createDatePicker } from './date-picker/index.js';
 import { formatDateValue } from './format-date-value.js';
-import { dateFieldStyles, pickerThemeOf } from './styles.js';
+import { dateFieldStyles } from './styles.js';
 
 export { DateFieldElement };
-
-const SELECTION_MODES = constant(
-  [
-    'date',
-    'dates',
-    'dateRange',
-    'dateTime',
-    'dateTimeRange',
-    'time',
-    'timeRange',
-    'week',
-    'weeks',
-    'weekRange',
-    'month',
-    'months',
-    'monthRange',
-    'quarter',
-    'quarters',
-    'quarterRange',
-    'year',
-    'years',
-    'yearRange',
-  ] as const satisfies readonly DatePickerSelectionMode[],
-);
 
 // The modes of several values and of times: the popover stays open for more (a click outside or Escape closes it).
 const OPEN_MODES = constant(
@@ -56,9 +34,6 @@ const TIME_RANGE_ICON =
 const CLEAR_ICON =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg>';
 
-// The date picker's least width of a sheet (its `SHEET_WIDTH_EM`, internal there).
-const SHEET_WIDTH_EM = 17.5;
-
 // Each field's rule of its value (what does not fit the mode is left out): its picker's, in the field's mode.
 const valueRules = new WeakMap<HTMLElement, (value: string) => string>();
 
@@ -67,7 +42,7 @@ let anchorCount = 0;
 
 /**
  * A date field: a button with the value in the locale ("Dec 4, 2026", "Week 49, 2026", "Dec 1 – 14, 2026"), which
- * opens the date picker (`picoui/date-picker`) in a popover. Every mode of the picker (`selectionMode`: dates,
+ * opens the date picker in a popover. Every mode of the picker (`selectionMode`: dates,
  * weeks, months, quarters, years, times; one, several or a range); its value is the picker's text (`2026-12-04`,
  * `2026-W49`, `2026-12-01,2026-12-14`), also in the form.
  *
@@ -99,34 +74,7 @@ class DateFieldElement extends faceComponent({
       ...placeholderProp,
       description: 'Shown while there is no value.',
     },
-    selectionMode: {
-      type: String,
-      default: 'date' as DatePickerSelectionMode,
-      check: (value) => (SELECTION_MODES as readonly string[]).includes(value),
-      attr: { reflected: true },
-      description: 'What is picked: a date, several, a range; of days, weeks, months, quarters, years or times.',
-    },
-    minDate: {
-      type: String,
-      default: '',
-      check: (value) => value === '' || isDay(value),
-      attr: { reflected: true },
-      description: 'The first selectable day (`2026-01-01`); `\'\'` for none.',
-    },
-    maxDate: {
-      type: String,
-      default: '',
-      check: (value) => value === '' || isDay(value),
-      attr: { reflected: true },
-      description: 'The last selectable day (`2026-12-31`); `\'\'` for none.',
-    },
-    maxSheetCount: {
-      type: Number,
-      default: 1,
-      check: (value) => isSheetCount(value),
-      attr: { reflected: true },
-      description: 'The most calendar sheets side by side (consecutive months, years, …), from 1 to 3, as many as fit.',
-    },
+    ...datePickerProps,
   },
   styles: dateFieldStyles,
   parts: {
@@ -430,7 +378,7 @@ class DateFieldElement extends faceComponent({
   #sizeCalendar(): void {
     const count = this.maxSheetCount;
 
-    this.#calendar.style.width = count === 1 ? '' : `min(${count * SHEET_WIDTH_EM}em, calc(100dvw - 3.4em))`;
+    this.#calendar.style.width = count === 1 ? '' : sheetsWidth(count, 'calc(100dvw - 3.4em)');
   }
 
   #isDisabled(): boolean {
@@ -572,23 +520,6 @@ function isComplete(mode: DatePickerSelectionMode, value: string): boolean {
   }
 
   return mode.endsWith('Range') ? count === 2 : count === 1;
-}
-
-function isSheetCount(count: number): boolean {
-  return Number.isInteger(count) && count >= 1 && count <= 3;
-}
-
-// A day like `2026-12-04`.
-function isDay(value: string): boolean {
-  try {
-    return Temporal.PlainDate.from(value, { overflow: 'reject' }).toString() === value;
-  } catch {
-    return false;
-  }
-}
-
-function plainDate(date: string): Temporal.PlainDate | null {
-  return date === '' ? null : Temporal.PlainDate.from(date);
 }
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, className: string): HTMLElementTagNameMap[K] {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { attr, html } from '../../../../../main/components/date-field/date-picker/view/html.js';
+import { attr, html } from '../../../../../main/components/shared/date-picker/view/html.js';
 
 describe('html', () => {
   it('escapes the values, in texts and attributes', () => {

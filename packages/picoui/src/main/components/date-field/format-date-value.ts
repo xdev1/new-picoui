@@ -1,4 +1,4 @@
-import type { DatePickerSelectionMode } from './date-picker/index.js';
+import type { DatePickerSelectionMode } from '../shared/date-picker/index.js';
 
 export { formatDateValue };
 

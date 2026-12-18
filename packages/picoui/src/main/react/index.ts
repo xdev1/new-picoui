@@ -29,6 +29,7 @@ import { Button } from './button.js';
 import { Cockpit } from './cockpit.js';
 import { ContextMenu } from './context-menu.js';
 import { DataTable, useDataTableController } from './data-table.js';
+import { DatePicker } from './date-picker.js';
 import { DialogForm } from './dialog-form.js';
 import {
   AutocompleteField,
@@ -121,6 +122,7 @@ export type {
 } from '../api/toasts/toast.js';
 export type * from '../api/top-bar.js';
 export type * from '../api/tree-view.js';
+export type { DatePickerCalendarSize, DatePickerSelectionMode } from '../components/shared/date-picker/index.js';
 export type * from './api/index.js';
 // Adds the framework's content to `IconContent` and `ItemContent`: without it the types of the built package would not.
 export type {} from './place-portals.js';
@@ -140,6 +142,7 @@ export {
   criteriaOf,
   DataTable,
   DateField,
+  DatePicker,
   DialogForm,
   dateColumnEditor,
   dateRangeFilter,

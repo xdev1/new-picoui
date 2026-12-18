@@ -1,12 +1,9 @@
-import type { UiTheme } from '../../api/theme.js';
 import type { ThemedStyles } from '../shared/component.js';
 import { FIELD_PARTS_CSS } from '../shared/field-parts.js';
 import { focusLineCss } from '../shared/focus-line-styles.js';
 import { themedStyles } from '../shared/stylesheet.js';
-import type { DatePickerTheme } from './date-picker/index.js';
-import { createDatePickerTheme } from './date-picker/index.js';
 
-export { dateFieldStyles, pickerThemeOf };
+export { dateFieldStyles };
 
 // The field: a button in the design language's `.ui-input` look with the value (or the placeholder), the clear button
 // and the calendar icon; the popover with the date picker, placed at the button by anchor positioning (its name set
@@ -181,40 +178,6 @@ const CSS = /* css */ `
     overscroll-behavior: none;
   }
 `;
-
-// The date picker in the forms' theme, one per theme.
-const pickerThemes = new WeakMap<UiTheme, DatePickerTheme>();
-
-function pickerThemeOf(theme: UiTheme): DatePickerTheme {
-  let pickerTheme = pickerThemes.get(theme);
-
-  if (pickerTheme === undefined) {
-    pickerTheme = createDatePickerTheme({
-      borderColor: theme.dividerColor,
-      // The cells are small buttons: never rounder than the default (a theme's pill buttons would make round cells).
-      buttonBorderRadius: `min(${theme.buttonBorderRadius}, 5px)`,
-      cellAdjacentTextColor: theme.mutedTextColor,
-      cellCurrentTextColor: theme.accentColor,
-      cellHighlightedBackgroundColor: theme.highlightBackgroundColor,
-      cellHoverBackgroundColor: theme.hoverBackgroundColor,
-      cellHoverTextColor: theme.fieldTextColor,
-      cellInRangeBackgroundColor: `color-mix(in srgb, ${theme.accentColor} 15%, transparent)`,
-      cellSelectedBackgroundColor: theme.accentColor,
-      cellSelectedHoverBackgroundColor: `color-mix(in srgb, ${theme.accentColor} 85%, ${theme.backgroundColor})`,
-      cellSelectedTextColor: theme.accentTextColor,
-      focusRingColor: theme.accentColor,
-      fontSize: theme.fontSize,
-      headerActiveBackgroundColor: theme.activeBackgroundColor,
-      headerActiveTextColor: theme.fieldTextColor,
-      headerHoverBackgroundColor: theme.hoverBackgroundColor,
-      headerHoverTextColor: theme.fieldTextColor,
-      headerTextColor: theme.mutedTextColor,
-    });
-    pickerThemes.set(theme, pickerTheme);
-  }
-
-  return pickerTheme;
-}
 
 // The date field's stylesheet: the field parts' and its own.
 const dateFieldStyles: ThemedStyles = themedStyles(

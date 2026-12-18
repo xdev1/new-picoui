@@ -1,4 +1,4 @@
-import type { DatePickerSelectionMode } from '../../main/components/date-field/date-picker/index.js';
+import type { DatePickerSelectionMode } from '../../main/components/shared/date-picker/index.js';
 import { constant } from '../../main/components/shared/utils.js';
 
 export { selectionModes };

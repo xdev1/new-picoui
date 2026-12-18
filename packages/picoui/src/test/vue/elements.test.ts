@@ -4,6 +4,7 @@ import { h, nextTick, ref } from 'vue';
 import type {
   AppFrameElement,
   CockpitElement,
+  DatePickerElement,
   MenuButtonElement,
   NavTreeElement,
   PageHeaderElement,
@@ -17,6 +18,7 @@ import {
   Button,
   Checkbox,
   Cockpit,
+  DatePicker,
   MenuButton,
   NavTree,
   PageHeader,
@@ -93,6 +95,28 @@ describe('the Vue components of the elements', () => {
     selected.value = 'b';
     await nextTick();
     expect(tabs.value).toBe('b');
+  });
+
+  it('bind the date picker\'s value, set after its mode', async () => {
+    const value = ref('2026-W49');
+    const picker = mount<DatePickerElement>(() =>
+      h(DatePicker, {
+        selectionMode: 'week',
+        showWeekNumbers: true,
+        modelValue: value.value,
+        'onUpdate:modelValue': (text: string) => (value.value = text),
+      })
+    );
+
+    expect([picker.selectionMode, picker.value, picker.showWeekNumbers]).toEqual(['week', '2026-W49', true]);
+
+    picker.value = '2026-W50';
+    picker.dispatchEvent(new Event('change'));
+    expect(value.value).toBe('2026-W50');
+
+    value.value = '2026-W51';
+    await nextTick();
+    expect(picker.value).toBe('2026-W51');
   });
 
   it('bind the tree view\'s selected and expanded nodes', async () => {

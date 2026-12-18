@@ -23,6 +23,7 @@
     "./dist/combo-field.js",
     "./dist/autocomplete-field.js",
     "./dist/date-field.js",
+    "./dist/date-picker.js",
     "./dist/checkbox.js",
     "./dist/switch.js",
     "./dist/checkbox-group.js",
@@ -118,6 +119,11 @@
       "source": "./src/main/ui/date-field.ts",
       "types": "./dist/types/ui/date-field.d.ts",
       "default": "./dist/date-field.js"
+    },
+    "./date-picker": {
+      "source": "./src/main/ui/date-picker.ts",
+      "types": "./dist/types/ui/date-picker.d.ts",
+      "default": "./dist/date-picker.js"
     },
     "./checkbox": {
       "source": "./src/main/ui/checkbox.ts",
@@ -228,11 +234,6 @@
       "source": "./src/main/ui/file-upload.ts",
       "types": "./dist/types/ui/file-upload.d.ts",
       "default": "./dist/file-upload.js"
-    },
-    "./date-picker": {
-      "source": "./src/main/components/date-field/date-picker/index.ts",
-      "types": "./dist/types/components/date-field/date-picker/index.d.ts",
-      "default": "./dist/date-picker.js"
     },
     "./locales/*.json": "./locales/*.json"
   },

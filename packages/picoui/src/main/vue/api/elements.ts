@@ -10,6 +10,7 @@ import type {
   CockpitElement,
   ContextMenuElement,
   DateFieldElement,
+  DatePickerElement,
   DialogsControllerConfig,
   FieldOption,
   FieldOptionLoader,
@@ -51,6 +52,7 @@ export type {
   ComboFieldProps,
   ContextMenuProps,
   DateFieldProps,
+  DatePickerProps,
   EmailFieldProps,
   FieldModel,
   FileUploadProps,
@@ -260,6 +262,29 @@ type TabsProps = ElementProps<TabsElement, 'orientation' | 'tabAlign' | 'label'>
   modelValue?: string | undefined;
   'onUpdate:modelValue'?: ((value: string) => void) | undefined;
 };
+
+/** The props of `DatePicker`. */
+type DatePickerProps =
+  & ElementProps<
+    DatePickerElement,
+    | 'selectionMode'
+    | 'minDate'
+    | 'maxDate'
+    | 'maxSheetCount'
+    | 'calendarSize'
+    | 'accentuateHeader'
+    | 'showWeekNumbers'
+    | 'highlightCurrent'
+    | 'highlightWeekends'
+    | 'disableWeekends'
+    | 'enableCenturyView'
+    | 'minuteStep'
+  >
+  & {
+    /** The picker's text (`v-model`); left out, the picker keeps the user's value. */
+    modelValue?: string | undefined;
+    'onUpdate:modelValue'?: ((value: string) => void) | undefined;
+  };
 
 /** The props of `Tab`; its content is its label. */
 type TabProps = ElementProps<TabElement, 'disabled'> & {

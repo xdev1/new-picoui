@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  createDatePicker,
-  createDatePickerTheme,
-} from '../../../../../main/components/date-field/date-picker/index.js';
+import { createDatePicker, createDatePickerTheme } from '../../../../../main/components/shared/date-picker/index.js';
 
 describe('createDatePickerTheme', () => {
   it('puts the given keys on the default theme, ignoring undefined ones', () => {

@@ -24,7 +24,7 @@ const PARTS = [
   { name: 'combo', matches: (path: string) => path.startsWith('src/main/components/shared/combo/') },
   { name: 'menu', matches: (path: string) => path.startsWith('src/main/components/shared/menu/') },
   { name: 'shared (components)', matches: (path: string) => path.startsWith('src/main/components/shared/') },
-  { name: 'date picker', matches: (path: string) => path.startsWith('src/main/components/date-field/date-picker/') },
+  { name: 'date picker', matches: (path: string) => path.startsWith('src/main/components/shared/date-picker/') },
   { name: 'file upload', matches: (path: string) => path.startsWith('src/main/components/file-upload/') },
   { name: 'other components', matches: (path: string) => path.startsWith('src/main/components/') },
   {
@@ -75,8 +75,8 @@ if (process.argv.includes('--files')) {
 
 const COMPONENTS = 'src/main/components/';
 
-// A folder with a part of its own inside: `shared/combo`, `date-field/date-picker`.
-const NESTED = ['shared', 'date-field'];
+// A folder with a part of its own inside: `shared/combo`, `shared/date-picker`.
+const NESTED = ['shared'];
 
 // The component a file belongs to: its folder below `components/`; one level deeper where the folder holds parts of
 // their own (the rest of it under the folder's name).

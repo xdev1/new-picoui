@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CalendarLocale } from '../../../../../main/components/date-field/date-picker/core/calendar-locale.js';
+import { CalendarLocale } from '../../../../../main/components/shared/date-picker/core/calendar-locale.js';
 
 const weekOf = (locale: string) => {
   const calendarLocale = new CalendarLocale(() => locale);

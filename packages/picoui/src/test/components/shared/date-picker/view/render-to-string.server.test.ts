@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { GregorianCalendar } from '../../../../../main/components/date-field/date-picker/core/gregorian-calendar.js';
-import { EN } from '../../../../../main/components/date-field/date-picker/texts/en.js';
-import type { DatePickerViewProps } from '../../../../../main/components/date-field/date-picker/view/date-picker-view.js';
-import { DatePickerView } from '../../../../../main/components/date-field/date-picker/view/date-picker-view.js';
+import { GregorianCalendar } from '../../../../../main/components/shared/date-picker/core/gregorian-calendar.js';
+import { EN } from '../../../../../main/components/shared/date-picker/texts/en.js';
+import type { DatePickerViewProps } from '../../../../../main/components/shared/date-picker/view/date-picker-view.js';
+import { DatePickerView } from '../../../../../main/components/shared/date-picker/view/date-picker-view.js';
 
 // Without a DOM: server-side rendering.
 describe('DatePickerView.renderToString', () => {

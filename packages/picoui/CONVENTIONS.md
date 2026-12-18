@@ -117,7 +117,7 @@ for each element: `AGENTS.md`.
   - A value only known at run time is set as the real CSS property inline (`style.gridColumn = '3 / span 2'`).
 - Placeholders in a stylesheet source: `var(--param-…)`, e.g. `var(--param-text-color)`. Script replaces each by a value
   before the browser sees the CSS: no custom property at run time, and valid CSS for editors and formatters.
-- Ready themes are functions, never exported constants: `createUiTheme(theme?)`, `createFluentTheme(theme?)`, `createDatePickerTheme(theme?)`.
+- Ready themes are functions, never exported constants: `createUiTheme(theme?)`, `createFluentTheme(theme?)`.
   The argument is put on top of the theme's values (an `undefined` key hides nothing); a new object each call.
 - Theme keys: `<area><state><cssProperty>` in camelCase, the full name of the CSS property they set last; no area for the
   whole: `textColor`, `borderRadius`, `buttonHoverBackgroundColor`, `dialogBorderRadius`.
@@ -155,7 +155,7 @@ class and token on one page, opened straight from the file system.
   - The date picker has a copy of that type in its own `api/i18n.ts` (it imports nothing from the rest). A change is
     made in `src/main/api/i18n.ts` first, then there, in the same step.
   - `translate` gives `null` when there is no translation, and picoui uses its own English text.
-  - How the app gives it: the app root (`i18n`), or the config of the date picker's factory. An element subscribes to
+  - How the app gives it: the app root (`i18n`). An element subscribes to
     `onChange` while it is connected.
 - Without an adapter: English texts and `en-US` formatting. The page's language (`<html lang>`) and the browser's are never
   read.

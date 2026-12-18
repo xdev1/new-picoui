@@ -4,8 +4,8 @@ import type {
   DatePicker,
   DatePickerConfig,
   I18nAdapter,
-} from '../../../../../main/components/date-field/date-picker/index.js';
-import { createDatePicker } from '../../../../../main/components/date-field/date-picker/index.js';
+} from '../../../../../main/components/shared/date-picker/index.js';
+import { createDatePicker } from '../../../../../main/components/shared/date-picker/index.js';
 
 const GERMAN: Readonly<Record<string, string>> = {
   timeFrom: 'Von',

@@ -1,125 +1,257 @@
 # Date picker
 
-The calendar behind the date field, on its own: always visible, in a container of the app. It is a function, not an
-element: `createDatePicker()`. In a form, use the date field.
+The calendar of the date field, on its own: always shown, in the page. Its value is always a text (`2026-12-04`). It is
+not a form field: in a form, use the date field.
 
 ## Date
 
-`render()` puts the picker into a container. A click picks a day, another one on it clears it; `onChange` gets the value
-as text.
+A click picks a day, another one on it clears it.
 
-```html example only
-<div class="app-calendar"></div>
+```html example
+<ui-date-picker></ui-date-picker>
 <p>Value: <output>none</output></p>
 ```
 
 ```ts example
-import { createDatePicker } from 'picoui/date-picker';
+import 'picoui/date-picker';
 
+const picker = document.querySelector('ui-date-picker')!;
 const output = document.querySelector('output')!;
 
-const picker = createDatePicker({
-  onChange: (value) => {
-    output.value = value || 'none';
-  },
+picker.addEventListener('change', () => {
+  output.value = picker.value || 'none';
 });
+```
 
-picker.render(document.querySelector<HTMLElement>('.app-calendar')!);
+```tsx example
+import { useState } from 'react';
+
+import { DatePicker } from 'picoui/react';
+
+function Example() {
+  const [day, setDay] = useState('');
+
+  return (
+    <>
+      <DatePicker value={day} onChange={setDay} />
+      <p>
+        Value: <output>{day || 'none'}</output>
+      </p>
+    </>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { DatePicker } from 'picoui/vue';
+
+const day = ref('');
+</script>
+
+<template>
+  <DatePicker v-model="day" />
+  <p>Value: <output>{{ day || 'none' }}</output></p>
+</template>
 ```
 
 ## Selection modes
 
 The `selectionMode` says what is picked: a date, a time, a week, a month, a quarter or a year, and one, several or a
-range. The value is always a text.
+range. A value that does not fit the new mode is left out.
 
-```html example only
+```html example
 <ui-select-field label="Selection mode" value="week" required style="width: 14rem; margin-bottom: 1rem"></ui-select-field>
-<div class="app-calendar"></div>
+<ui-date-picker selection-mode="week"></ui-date-picker>
 <p>Value: <output>none</output></p>
 ```
 
 ```ts example
 import type { DatePickerSelectionMode } from 'picoui';
-import { createDatePicker } from 'picoui/date-picker';
+import 'picoui/date-picker';
 import 'picoui/select-field';
 
 import { selectionModes } from './data.js';
 
 const select = document.querySelector('ui-select-field')!;
+const picker = document.querySelector('ui-date-picker')!;
 const output = document.querySelector('output')!;
-
-const picker = createDatePicker({
-  selectionMode: 'week',
-  onChange: (value) => {
-    output.value = value || 'none';
-  },
-});
-
-picker.render(document.querySelector<HTMLElement>('.app-calendar')!);
 
 select.options = selectionModes.map((mode) => ({ value: mode, label: mode }));
 
 select.addEventListener('change', () => {
-  picker.update({ selectionMode: select.value as DatePickerSelectionMode });
+  picker.selectionMode = select.value as DatePickerSelectionMode;
   output.value = picker.value || 'none';
 });
+
+picker.addEventListener('change', () => {
+  output.value = picker.value || 'none';
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import type { DatePickerSelectionMode } from 'picoui/react';
+import { DatePicker, SelectField } from 'picoui/react';
+
+import { selectionModes } from './data.js';
+
+function Example() {
+  const options = selectionModes.map((mode) => ({ value: mode, label: mode }));
+  const [mode, setMode] = useState<DatePickerSelectionMode>('week');
+  const [value, setValue] = useState('');
+
+  return (
+    <>
+      <SelectField
+        label="Selection mode"
+        options={options}
+        value={mode}
+        onChange={([value]) => setMode((value ?? 'week') as DatePickerSelectionMode)}
+        required
+        style={{ width: '14rem', marginBottom: '1rem' }}
+      />
+      <DatePicker selectionMode={mode} value={value} onChange={setValue} />
+      <p>
+        Value: <output>{value || 'none'}</output>
+      </p>
+    </>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { DatePickerSelectionMode } from 'picoui/vue';
+import { DatePicker, SelectField } from 'picoui/vue';
+
+import { selectionModes } from './data.js';
+
+const options = selectionModes.map((mode) => ({ value: mode, label: mode }));
+const mode = ref<DatePickerSelectionMode>('week');
+const value = ref('');
+</script>
+
+<template>
+  <SelectField
+    v-model="mode"
+    label="Selection mode"
+    :options="options"
+    required
+    style="width: 14rem; margin-bottom: 1rem"
+  />
+  <DatePicker v-model="value" :selection-mode="mode" />
+  <p>Value: <output>{{ value || 'none' }}</output></p>
+</template>
 ```
 
 ## Several sheets
 
 With `maxSheetCount`, up to three months are side by side, as many as fit: for a range across them.
 
-```html example only
-<div class="app-calendar app-calendar--wide"></div>
+```html example
+<ui-date-picker selection-mode="dateRange" max-sheet-count="2"></ui-date-picker>
 <p>Value: <output>none</output></p>
 ```
 
 ```ts example
-import { createDatePicker } from 'picoui/date-picker';
+import 'picoui/date-picker';
 
+const picker = document.querySelector('ui-date-picker')!;
 const output = document.querySelector('output')!;
 
-const picker = createDatePicker({
-  selectionMode: 'dateRange',
-  maxSheetCount: 2,
-  onChange: (value) => {
-    output.value = value || 'none';
-  },
+picker.addEventListener('change', () => {
+  output.value = picker.value || 'none';
 });
+```
 
-picker.render(document.querySelector<HTMLElement>('.app-calendar')!);
+```tsx example
+import { useState } from 'react';
+
+import { DatePicker } from 'picoui/react';
+
+function Example() {
+  const [range, setRange] = useState('');
+
+  return (
+    <>
+      <DatePicker selectionMode="dateRange" maxSheetCount={2} value={range} onChange={setRange} />
+      <p>
+        Value: <output>{range || 'none'}</output>
+      </p>
+    </>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { DatePicker } from 'picoui/vue';
+
+const range = ref('');
+</script>
+
+<template>
+  <DatePicker v-model="range" selection-mode="dateRange" :max-sheet-count="2" />
+  <p>Value: <output>{{ range || 'none' }}</output></p>
+</template>
 ```
 
 ## Limits
 
-`minDate` and `maxDate` are the first and the last day to pick; `disableWeekends` leaves out the weekends. Here: a
-working day in the next 60 days.
+`minDate` and `maxDate` are the first and the last day to pick (`2026-01-01`); `disableWeekends` leaves out the weekends.
+Here: a working day in the next 60 days.
 
-```html example only
-<div class="app-calendar"></div>
+```html example
+<ui-date-picker disable-weekends></ui-date-picker>
 ```
 
 ```ts example
-import { createDatePicker } from 'picoui/date-picker';
+import 'picoui/date-picker';
 
+const picker = document.querySelector('ui-date-picker')!;
 const today = Temporal.Now.plainDateISO();
 
-const picker = createDatePicker({
-  minDate: today,
-  maxDate: today.add({ days: 60 }),
-  disableWeekends: true,
-});
+picker.minDate = today.toString();
+picker.maxDate = today.add({ days: 60 }).toString();
+```
 
-picker.render(document.querySelector<HTMLElement>('.app-calendar')!);
+```tsx example
+import { DatePicker } from 'picoui/react';
+
+function Example() {
+  const today = Temporal.Now.plainDateISO();
+
+  return <DatePicker minDate={today.toString()} maxDate={today.add({ days: 60 }).toString()} disableWeekends />;
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { DatePicker } from 'picoui/vue';
+
+const today = Temporal.Now.plainDateISO();
+</script>
+
+<template>
+  <DatePicker :min-date="today.toString()" :max-date="today.add({ days: 60 }).toString()" disable-weekends />
+</template>
 ```
 
 ## Display
 
-What the sheets show is a property each, changed at any time by `update()`.
+What the sheets show is a property each, changed at any time.
 
-```html example only
+```html example
 <div class="app-row">
-  <div class="app-calendar"></div>
+  <ui-date-picker highlight-current highlight-weekends show-week-numbers style="width: 18rem"></ui-date-picker>
   <div class="app-form">
     <ui-switch name="accentuateHeader" label="Accentuate the header"></ui-switch>
     <ui-switch name="highlightCurrent" label="Highlight today" checked></ui-switch>
@@ -131,72 +263,184 @@ What the sheets show is a property each, changed at any time by `update()`.
 ```
 
 ```ts example
-import { createDatePicker } from 'picoui/date-picker';
+import 'picoui/date-picker';
 import 'picoui/switch';
 
-const picker = createDatePicker();
+const picker = document.querySelector('ui-date-picker')!;
 const switches = [...document.querySelectorAll('ui-switch')];
 
 const isOn = (name: string) => switches.some((each) => each.name === name && each.checked);
 
 function update() {
-  picker.update({
-    accentuateHeader: isOn('accentuateHeader'),
-    highlightCurrent: isOn('highlightCurrent'),
-    highlightWeekends: isOn('highlightWeekends'),
-    showWeekNumbers: isOn('showWeekNumbers'),
-    calendarSize: isOn('adjacentDays') ? 'default' : 'minimal',
-  });
+  picker.accentuateHeader = isOn('accentuateHeader');
+  picker.highlightCurrent = isOn('highlightCurrent');
+  picker.highlightWeekends = isOn('highlightWeekends');
+  picker.showWeekNumbers = isOn('showWeekNumbers');
+  picker.calendarSize = isOn('adjacentDays') ? 'default' : 'minimal';
 }
 
 switches.forEach((each) => each.addEventListener('change', update));
-update();
-picker.render(document.querySelector<HTMLElement>('.app-calendar')!);
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { DatePicker, Switch } from 'picoui/react';
+
+function Example() {
+  const [accentuateHeader, setAccentuateHeader] = useState(false);
+  const [highlightCurrent, setHighlightCurrent] = useState(true);
+  const [highlightWeekends, setHighlightWeekends] = useState(true);
+  const [showWeekNumbers, setShowWeekNumbers] = useState(true);
+  const [adjacentDays, setAdjacentDays] = useState(false);
+
+  return (
+    <div className="app-row">
+      <DatePicker
+        accentuateHeader={accentuateHeader}
+        highlightCurrent={highlightCurrent}
+        highlightWeekends={highlightWeekends}
+        showWeekNumbers={showWeekNumbers}
+        calendarSize={adjacentDays ? 'default' : 'minimal'}
+        style={{ width: '18rem' }}
+      />
+      <div className="app-form">
+        <Switch label="Accentuate the header" checked={accentuateHeader} onChange={setAccentuateHeader} />
+        <Switch label="Highlight today" checked={highlightCurrent} onChange={setHighlightCurrent} />
+        <Switch label="Highlight the weekends" checked={highlightWeekends} onChange={setHighlightWeekends} />
+        <Switch label="Week numbers" checked={showWeekNumbers} onChange={setShowWeekNumbers} />
+        <Switch label="Days of the adjacent months" checked={adjacentDays} onChange={setAdjacentDays} />
+      </div>
+    </div>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { DatePicker, Switch } from 'picoui/vue';
+
+const accentuateHeader = ref(false);
+const highlightCurrent = ref(true);
+const highlightWeekends = ref(true);
+const showWeekNumbers = ref(true);
+const adjacentDays = ref(false);
+</script>
+
+<template>
+  <div class="app-row">
+    <DatePicker
+      :accentuate-header="accentuateHeader"
+      :highlight-current="highlightCurrent"
+      :highlight-weekends="highlightWeekends"
+      :show-week-numbers="showWeekNumbers"
+      :calendar-size="adjacentDays ? 'default' : 'minimal'"
+      style="width: 18rem"
+    />
+    <div class="app-form">
+      <Switch v-model="accentuateHeader" label="Accentuate the header" />
+      <Switch v-model="highlightCurrent" label="Highlight today" />
+      <Switch v-model="highlightWeekends" label="Highlight the weekends" />
+      <Switch v-model="showWeekNumbers" label="Week numbers" />
+      <Switch v-model="adjacentDays" label="Days of the adjacent months" />
+    </div>
+  </div>
+</template>
 ```
 
 ## In another language
 
-The picker takes the app's `i18n` adapter: its names of months and days, the first day of the week and the order of a
-date follow the locale. Without one, it is English. `germanI18n` is the app's, here with the messages of
-`picoui/locales/date-picker/de.json`.
+The names of the months and days, the first day of the week and the order of a date are in the language of the app
+root. `germanI18n` is the app's `I18nAdapter`, here with the messages of `picoui/locales/date-picker/de.json`.
 
-```html example only
-<div class="app-calendar" lang="de"></div>
+```html example
+<ui-app-root>
+  <ui-date-picker show-week-numbers></ui-date-picker>
+</ui-app-root>
 ```
 
 ```ts example
-import { createDatePicker } from 'picoui/date-picker';
+import 'picoui/app-root';
+import 'picoui/date-picker';
 
 import { germanI18n } from '../i18n.js';
 
-const picker = createDatePicker({ i18n: germanI18n });
+document.querySelector('ui-app-root')!.i18n = germanI18n;
+```
 
-picker.render(document.querySelector<HTMLElement>('.app-calendar')!);
+```tsx example
+import { AppRoot, DatePicker } from 'picoui/react';
+
+import { germanI18n } from '../i18n.js';
+
+<AppRoot i18n={germanI18n}>
+  <DatePicker showWeekNumbers />
+</AppRoot>;
+```
+
+```vue example
+<script setup lang="ts">
+import { AppRoot, DatePicker } from 'picoui/vue';
+
+import { germanI18n } from '../i18n.js';
+</script>
+
+<template>
+  <AppRoot :i18n="germanI18n">
+    <DatePicker show-week-numbers />
+  </AppRoot>
+</template>
 ```
 
 ## Theme
 
-`createDatePickerTheme()` gives the default theme with the app's own values on top.
+Its look is the app root's theme, like every element's: here its accent and its buttons' corners.
 
-```html example only
-<div class="app-calendar"></div>
+```html example
+<ui-app-root>
+  <ui-date-picker accentuate-header highlight-current></ui-date-picker>
+</ui-app-root>
 ```
 
 ```ts example
-import { createDatePicker, createDatePickerTheme } from 'picoui/date-picker';
+import 'picoui/app-root';
+import 'picoui/date-picker';
+import { createUiTheme } from 'picoui/themes';
 
-const picker = createDatePicker({
-  accentuateHeader: true,
-  theme: createDatePickerTheme({
-    buttonBorderRadius: '0',
-    cellCurrentTextColor: 'light-dark(#0c8599, #3bc9db)',
-    cellSelectedBackgroundColor: 'light-dark(#0c8599, #3bc9db)',
-    cellSelectedHoverBackgroundColor: 'light-dark(#0b7285, #66d9e8)',
-    focusRingColor: 'light-dark(#0c8599, #3bc9db)',
-    headerAccentuatedBackgroundColor: 'light-dark(#0c8599, #3bc9db)',
-    headerAccentuatedHoverBackgroundColor: 'light-dark(#0b7285, #66d9e8)',
-  }),
+document.querySelector('ui-app-root')!.theme = createUiTheme({
+  accentColor: 'light-dark(#0c8599, #3bc9db)',
+  buttonBorderRadius: '0',
 });
+```
 
-picker.render(document.querySelector<HTMLElement>('.app-calendar')!);
+```tsx example
+import { AppRoot, DatePicker } from 'picoui/react';
+import { createUiTheme } from 'picoui/themes';
+
+function Example() {
+  const theme = createUiTheme({ accentColor: 'light-dark(#0c8599, #3bc9db)', buttonBorderRadius: '0' });
+
+  return (
+    <AppRoot theme={theme}>
+      <DatePicker accentuateHeader highlightCurrent />
+    </AppRoot>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { AppRoot, DatePicker } from 'picoui/vue';
+import { createUiTheme } from 'picoui/themes';
+
+const theme = createUiTheme({ accentColor: 'light-dark(#0c8599, #3bc9db)', buttonBorderRadius: '0' });
+</script>
+
+<template>
+  <AppRoot :theme="theme">
+    <DatePicker accentuate-header highlight-current />
+  </AppRoot>
+</template>
 ```

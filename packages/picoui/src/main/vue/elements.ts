@@ -6,6 +6,7 @@ import {
   ButtonElement,
   CockpitElement,
   ContextMenuElement,
+  DatePickerElement,
   FormLayoutElement,
   FormSectionElement,
   LoginElement,
@@ -26,6 +27,7 @@ import type {
   ButtonProps,
   CockpitProps,
   ContextMenuProps,
+  DatePickerProps,
   FormLayoutProps,
   FormSectionProps,
   LoginProps,
@@ -48,6 +50,7 @@ export {
   Button,
   Cockpit,
   ContextMenu,
+  DatePicker,
   FormLayout,
   FormSection,
   Login,
@@ -170,6 +173,11 @@ const PageHeader: UiComponent<PageHeaderProps, 'badges' | 'actions'> = createCom
   PageHeaderElement,
   { rowSlots: ['badges', 'actions'] },
 );
+
+/** The Vue component of the date picker (`DatePickerElement`): the calendar of the date field, always shown. */
+const DatePicker: UiComponent<DatePickerProps> = createComponent('date-picker', DatePickerElement, {
+  models: { modelValue: { property: 'value', type: String, event: 'change' } },
+});
 
 /** The Vue component of the tree view (`TreeViewElement`): a tree of nodes of any depth, one of them selected. */
 const TreeView: UiComponent<TreeViewProps> = createComponent('tree-view', TreeViewElement, {

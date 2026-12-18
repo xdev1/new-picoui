@@ -1,9 +1,9 @@
 # The date picker
 
-The date picker of `picoui`, in a folder of its own beside the date field, its only user here
-(`src/main/components/date-field/date-picker/`; the paths below are inside it unless they name another tree). Its own
-entry (`picoui/date-picker`), theme (`DatePickerTheme`) and texts (namespace `datePicker`), nothing of the
-provider.
+The date picker core of `picoui`, internal, in a folder of its own (`src/main/components/shared/date-picker/`; the
+paths below are inside it unless they name another tree). Its users here: the date field and the date picker element
+(`<ui-date-picker>`). No entry exports it (only its types `DatePickerSelectionMode` and `DatePickerCalendarSize`). Its
+own theme (`DatePickerTheme`) and texts (namespace `datePicker`), nothing of the provider.
 
 A date picker without any framework and without a custom element (`createDatePicker()`): dates, weeks, months, quarters, years and times, one, several or
 a range, in month, year, decade and century views, with a digital time input.
@@ -12,10 +12,13 @@ The main rule of the date picker: it stays vanilla JavaScript, without any runti
 framework) and without a custom element, so it can be embedded in any UI library, and it supports server-side rendering
 (Declarative Shadow DOM: its virtual DOM renders to a string too). A change that breaks one of them is not an option.
 
-It stays extractable as a package of its own: its folder imports nothing outside itself (not even
-`components/shared/`), and the rest of `picoui` uses only its `index.ts`
-(`src/test/components/date-field/date-picker/boundary.server.test.ts` checks both). Extracting it: the folder, its
-tests, demo, translations and docs page back into a package, and the date field's import of its entry.
+Its API is fixed: `createDatePicker` and its methods (`render`, `renderToString`, `update`, `resetView`, `destroy`,
+`value`) stay as they are. picoui's elements built on it (the date field, the date picker element) only use it; a wish of
+theirs never changes it.
+
+It stays self-contained: its folder imports nothing outside itself (not even the rest of `components/shared/`), and
+the rest of `picoui` uses only its `index.ts` (`src/test/components/shared/date-picker/boundary.server.test.ts`
+checks both). To use it elsewhere, copy the folder (with its tests and translations).
 
 ## Conventions
 
@@ -31,11 +34,7 @@ picoui's (`CONVENTIONS.md` of the package). On top of them:
 - `api/`: the API types only. `base.ts` (`DatePicker`, `DatePickerConfig`, `DatePickerProperties`,
   `DatePickerSelectionMode`, `DatePickerCalendarSize`), `texts.ts` (`DatePickerTextKey`, `DatePickerParams`),
   `i18n.ts` (a copy of the types in picoui's `src/main/api/i18n.ts`), `theme.ts` (`DatePickerTheme`).
-- The user's documentation: `docs/date-picker.mdx` (of the package), its page on the documentation site: what
-  it is, live examples (`docs/date-picker-example.astro`: a picker with its config as props, its value below it), the
-  requirements, a quick start, the selection modes, the look, the languages, server-side rendering, and the API
-  tables (`<ApiReference package="picoui" entries={['./date-picker']} />`, from TypeDoc's JSON of the entry; the package's `typedoc.json`, the properties
-  in their declared order). A change of the public API changes the page and the TSDoc comments too, in the same step.
+- Its TSDoc comments stay: the folder is the documentation of a copy.
 
 ## Stack
 
@@ -63,7 +62,7 @@ picoui's (`CONVENTIONS.md` of the package). On top of them:
     elements say what they are by `data-action`, `data-index`, `data-slot` and `data-part`.
   - A focused digit box keeps its focus, its selection and its typed text not yet taken (a draft) across a render; a
     step or a taken number shows the new time.
-- Tests: Vitest, in `src/test/components/date-field/date-picker/`: jsdom, and plain Node for the server rendering, the
+- Tests: Vitest, in `src/test/components/shared/date-picker/`: jsdom, and plain Node for the server rendering, the
   default theme and the boundary (`*.server.test.ts`).
 - `npm run loc` of the package counts it as a part of its own ("date picker").
 
@@ -95,8 +94,7 @@ picoui's (`CONVENTIONS.md` of the package). On top of them:
     placeholders, filled by `getStyleText`).
 - `themes/default.ts`: `createDatePickerTheme` and the default theme (internal `DEFAULT_THEME`).
 - `picker/`: `createDatePicker` (the properties, their checks, the render scheduling, the shadow root).
-- `src/demo/date-picker/` (of the package): the demo, the page "Date picker": `date-picker.md` (see "Pages written in
-  Markdown" in the package's `AGENTS.md`), a view per topic; its `data.ts` has the selection modes.
+- Its demo is the date picker element's (the package's page "Date picker", `src/demo/date-picker/`).
 
 ## Behavior (decided)
 

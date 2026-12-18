@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import DE from '../../../../../../locales/date-picker/de.json' with { type: 'json' };
 import EN_MF2 from '../../../../../../locales/date-picker/en.json' with { type: 'json' };
-import { createLocalizer } from '../../../../../main/components/date-field/date-picker/core/texts.js';
-import type { I18nAdapter } from '../../../../../main/components/date-field/date-picker/index.js';
-import { EN } from '../../../../../main/components/date-field/date-picker/texts/en.js';
+import { createLocalizer } from '../../../../../main/components/shared/date-picker/core/texts.js';
+import type { I18nAdapter } from '../../../../../main/components/shared/date-picker/index.js';
+import { EN } from '../../../../../main/components/shared/date-picker/texts/en.js';
 
 // The MessageFormat 2 messages in `locales/` must match the master (`texts/en.ts`): the same keys, the same texts in
 // English. The texts have no values yet.

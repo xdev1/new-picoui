@@ -159,7 +159,7 @@ const COMPONENT_PAGES = constant([
     id: 'date-picker',
     title: 'Date picker',
     group: 'Data',
-    description: 'The calendar behind the date field',
+    description: 'The calendar of the date field, always shown',
   },
   {
     id: 'file-upload',

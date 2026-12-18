@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseValue } from '../../../../../main/components/date-field/date-picker/core/value.js';
+import { parseValue } from '../../../../../main/components/shared/date-picker/core/value.js';
 
 describe('parseValue', () => {
   it('reads the keys of each unit', () => {

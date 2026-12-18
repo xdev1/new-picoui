@@ -188,16 +188,6 @@
   }
 }
 
-/* The place of a date picker: one sheet wide. */
-.app-calendar {
-  width: 18rem;
-  max-width: 100%;
-}
-
-.app-calendar--wide {
-  width: 36rem;
-}
-
 /* A fieldset only for its `disabled`: no box. Its own display would win over the form layout's (a page's styles beat
    `::slotted`). */
 .app-fieldset {

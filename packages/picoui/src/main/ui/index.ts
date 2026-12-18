@@ -8,6 +8,7 @@ import './select-field.js';
 import './combo-field.js';
 import './autocomplete-field.js';
 import './date-field.js';
+import './date-picker.js';
 import './checkbox.js';
 import './switch.js';
 import './checkbox-group.js';

@@ -19,6 +19,8 @@ import type {
   ComboFieldElement,
   ContextMenuElement,
   DateFieldElement,
+  DatePickerCalendarSize,
+  DatePickerElement,
   DatePickerSelectionMode,
   DialogsControllerConfig,
   EmailFieldElement,
@@ -87,6 +89,7 @@ export type {
   ComboFieldProps,
   ContextMenuProps,
   DateFieldProps,
+  DatePickerProps,
   EmailFieldProps,
   FieldBinding,
   FileUploadProps,
@@ -242,6 +245,26 @@ type ButtonProps = ElementProps<ButtonElement, {
   children?: ReactNode;
   /** A click; not while disabled. Canceling it (`preventDefault()`) keeps the form from being submitted or reset. */
   onClick?: (event: MouseEvent<ButtonElement>) => void;
+}>;
+
+/** The props of `DatePicker`; a prop without a note of its own sets the element's property of the same name. */
+type DatePickerProps = ElementProps<DatePickerElement, {
+  /** The picker's text; set whenever it changes (not set: the picker keeps the user's value). */
+  value?: string;
+  selectionMode?: DatePickerSelectionMode;
+  minDate?: string;
+  maxDate?: string;
+  maxSheetCount?: number;
+  calendarSize?: DatePickerCalendarSize;
+  accentuateHeader?: boolean;
+  showWeekNumbers?: boolean;
+  highlightCurrent?: boolean;
+  highlightWeekends?: boolean;
+  disableWeekends?: boolean;
+  enableCenturyView?: boolean;
+  minuteStep?: number;
+  /** Every change of the value by the user. */
+  onChange?: (value: string) => void;
 }>;
 
 /** The props of `TreeView`; a prop without a note of its own sets the element's property of the same name. */

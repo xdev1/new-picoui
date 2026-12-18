@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 // The date picker stays extractable as a package of its own: its folder imports nothing outside itself, and the rest
 // of the package reaches it only through its `index.ts`.
 const MAIN = resolve(import.meta.dirname, '../../../../main');
-const PICKER = join(MAIN, 'components/date-field/date-picker');
+const PICKER = join(MAIN, 'components/shared/date-picker');
 const INDEX = join(PICKER, 'index.js');
 
 const IMPORT = /(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g;

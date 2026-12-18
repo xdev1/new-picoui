@@ -34,6 +34,7 @@ import {
   textFilter,
 } from './components/data-table/index.js';
 import { DateFieldElement } from './components/date-field/date-field-element.js';
+import { DatePickerElement } from './components/date-picker/date-picker-element.js';
 import { createDialogsController } from './components/dialogs/controller/controller.js';
 import { FormDialogData } from './components/dialogs/form-data.js';
 import { EmailFieldElement } from './components/email-field/email-field-element.js';
@@ -78,7 +79,7 @@ export type * from './api/theme.js';
 export type * from './api/toasts/toast.js';
 export type * from './api/top-bar.js';
 export type * from './api/tree-view.js';
-export type { DatePickerSelectionMode } from './components/date-field/date-picker/index.js';
+export type { DatePickerCalendarSize, DatePickerSelectionMode } from './components/shared/date-picker/index.js';
 export {
   AppFrameElement,
   AppRootElement,
@@ -99,6 +100,7 @@ export {
   criteriaOf,
   DataTableElement,
   DateFieldElement,
+  DatePickerElement,
   dateColumnEditor,
   dateRangeFilter,
   EmailFieldElement,
