@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import DATE_PICKER from '../../../locales/date-picker/de.json' with { type: 'json' };
 import UI from '../../../locales/de.json' with { type: 'json' };
 import { germanI18n } from '../../demo/i18n.js';
 
@@ -9,16 +8,12 @@ const translate = (namespace: string, key: string, params: Readonly<Record<strin
 
 describe('the demo\'s German i18n', () => {
   it('renders every message of the German locales', () => {
-    for (const [namespace, messages] of Object.entries({ ui: UI, datePicker: DATE_PICKER })) {
-      for (const [key, message] of Object.entries(messages)) {
-        const params = Object.fromEntries(
-          [...message.matchAll(/\{\$(\w+)/g)].map((match) => [match[1], 2]),
-        );
+    for (const [key, message] of Object.entries(UI)) {
+      const params = Object.fromEntries([...message.matchAll(/\{\$(\w+)/g)].map((match) => [match[1], 2]));
 
-        // No syntax of a message is left.
-        expect(translate(namespace, key, params), `${namespace}.${key}`).toMatch(/^[^{}]+$/);
-        expect(translate(namespace, key, params)).not.toMatch(/^\.|undefined/);
-      }
+      // No syntax of a message is left.
+      expect(translate('ui', key, params), key).toMatch(/^[^{}]+$/);
+      expect(translate('ui', key, params)).not.toMatch(/^\.|undefined/);
     }
   });
 

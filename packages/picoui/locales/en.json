@@ -204,5 +204,20 @@
   "fileUploadClosePreview": "Close preview",
   "fileUploadValidationFailed": "Retry or remove the files that failed.",
   "fileUploadValidationPending": "Wait until all uploads are finished.",
-  "fileUploadValidationRequired": "Please add a file."
+  "fileUploadValidationRequired": "Please add a file.",
+  "datePickerTimeFrom": "From",
+  "datePickerTimeTo": "To",
+  "datePickerTime": "Time",
+  "datePickerTimeHour": "Hour",
+  "datePickerTimeMinute": "Minute",
+  "datePickerTimeMeridiem": "AM/PM",
+  "datePickerNavPreviousMonth": "Previous month",
+  "datePickerNavNextMonth": "Next month",
+  "datePickerNavPreviousYear": "Previous year",
+  "datePickerNavNextYear": "Next year",
+  "datePickerNavPreviousDecade": "Previous decade",
+  "datePickerNavNextDecade": "Next decade",
+  "datePickerNavPreviousCentury": "Previous century",
+  "datePickerNavNextCentury": "Next century",
+  "datePickerWeekNumberHeader": "Week"
 }

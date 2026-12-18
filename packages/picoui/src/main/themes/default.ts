@@ -34,6 +34,13 @@ const DEFAULT_THEME = constant<UiTheme>({
   fontSize: ui('font-size-sm', '0.875rem'),
   smallFontSize: ui('font-size-xs', '0.75rem'),
   largeFontSize: ui('font-size-md', '1rem'),
+  heading1FontSize: ui('font-size-heading-1', '1.75rem'),
+  heading2FontSize: ui('font-size-heading-2', '1.375rem'),
+  heading3FontSize: ui('font-size-heading-3', '1.125rem'),
+  heading4FontSize: ui('font-size-heading-4', '1rem'),
+  heading5FontSize: ui('font-size-heading-5', '0.875rem'),
+  heading6FontSize: ui('font-size-heading-6', '0.75rem'),
+  headingFontWeight: ui('font-weight-heading', '600'),
 });
 
 /**

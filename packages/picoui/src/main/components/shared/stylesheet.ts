@@ -43,7 +43,9 @@ function themedStyleSheet(css: string, theme: UiTheme): CSSStyleSheet {
       (_, name: string, value: string) => (theme[keyOf(name, theme)] === value ? '@media all' : '@media not all'),
     );
 
-    sheet.replaceSync(decided.replaceAll(/var\(--param-([a-z-]+)\)/g, (_, name: string) => theme[keyOf(name, theme)]));
+    sheet.replaceSync(
+      decided.replaceAll(/var\(--param-([a-z0-9-]+)\)/g, (_, name: string) => theme[keyOf(name, theme)]),
+    );
     byCss.set(css, sheet);
   }
 

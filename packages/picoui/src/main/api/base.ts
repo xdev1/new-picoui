@@ -7,7 +7,11 @@ export type {
   ButtonVariant,
   FieldOption,
   FieldOptionLoader,
+  FlankSide,
   FormLayoutLabels,
+  LayoutAlign,
+  LayoutGap,
+  LayoutJustify,
   LoginProvider,
   OptionsOrientation,
   RadioGroupAppearance,
@@ -16,6 +20,7 @@ export type {
   StatusViewLayout,
   TabsAlign,
   TabsOrientation,
+  TextSize,
 };
 
 /**
@@ -88,6 +93,24 @@ type ButtonVariant = 'secondary' | 'primary' | 'danger' | 'subtle' | 'link';
 
 /** The size of a button: only its text size, the padding follows it. */
 type ButtonSize = 'small' | 'medium' | 'large';
+
+/**
+ * The space between the children of a layout element (`<ui-stack>`, `<ui-cluster>`, `<ui-flank>`, `<ui-grid>`), in
+ * the size of the text around it: `none`, `small` (0.5em), `medium` (1em, the default) or `large` (2em).
+ */
+type LayoutGap = 'none' | 'small' | 'medium' | 'large';
+
+/** Where a layout element puts its children across its direction: their start, center, end, stretched, on a baseline. */
+type LayoutAlign = 'start' | 'center' | 'end' | 'stretch' | 'baseline';
+
+/** Where a cluster puts its children along a row: at its start, center or end, or spread with the room between them. */
+type LayoutJustify = 'start' | 'center' | 'end' | 'space-between';
+
+/** Which child of a flank keeps its own width: the first (`start`) or the last (`end`). */
+type FlankSide = 'start' | 'end';
+
+/** The size of a text: the theme's `smallFontSize`, `fontSize` (`medium`) or `largeFontSize`. */
+type TextSize = 'small' | 'medium' | 'large';
 
 /** An option of a select, combo or autocomplete field. */
 type FieldOption = {

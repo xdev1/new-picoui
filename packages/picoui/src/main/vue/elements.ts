@@ -4,19 +4,26 @@ import {
   AppFrameElement,
   BadgeElement,
   ButtonElement,
+  CenterElement,
+  ClusterElement,
   CockpitElement,
   ContextMenuElement,
   DatePickerElement,
+  FlankElement,
   FormLayoutElement,
   FormSectionElement,
+  GridElement,
+  HeadingElement,
   LoginElement,
   MenuButtonElement,
   NavTreeElement,
   PageHeaderElement,
+  StackElement,
   StatusViewElement,
   TabElement,
   TabPanelElement,
   TabsElement,
+  TextElement,
   TopBarElement,
   TreeViewElement,
 } from '../index.js';
@@ -25,19 +32,26 @@ import type {
   AppFrameProps,
   BadgeProps,
   ButtonProps,
+  CenterProps,
+  ClusterProps,
   CockpitProps,
   ContextMenuProps,
   DatePickerProps,
+  FlankProps,
   FormLayoutProps,
   FormSectionProps,
+  GridProps,
+  HeadingProps,
   LoginProps,
   MenuButtonProps,
   NavTreeProps,
   PageHeaderProps,
+  StackProps,
   StatusViewProps,
   TabPanelProps,
   TabProps,
   TabsProps,
+  TextProps,
   TopBarProps,
   TreeViewProps,
   UiComponent,
@@ -48,19 +62,26 @@ export {
   AppFrame,
   Badge,
   Button,
+  Center,
+  Cluster,
   Cockpit,
   ContextMenu,
   DatePicker,
+  Flank,
   FormLayout,
   FormSection,
+  Grid,
+  Heading,
   Login,
   MenuButton,
   NavTree,
   PageHeader,
+  Stack,
   StatusView,
   Tab,
   TabPanel,
   Tabs,
+  Text,
   TopBar,
   TreeView,
 };
@@ -70,6 +91,27 @@ const navigateEvent = { values: (event: Event) => detailOf(event, 'id', 'href'),
 
 /** The Vue component of the badge (`BadgeElement`): a short text in a pill, e.g. a status. */
 const Badge: UiComponent<BadgeProps, 'default'> = createComponent('badge', BadgeElement);
+
+/** The Vue component of the heading (`HeadingElement`): a heading of the page's outline. */
+const Heading: UiComponent<HeadingProps, 'default'> = createComponent('heading', HeadingElement);
+
+/** The Vue component of the stack (`StackElement`): its children one below the other. */
+const Stack: UiComponent<StackProps, 'default'> = createComponent('stack', StackElement);
+
+/** The Vue component of the cluster (`ClusterElement`): its children side by side in a row that wraps. */
+const Cluster: UiComponent<ClusterProps, 'default'> = createComponent('cluster', ClusterElement);
+
+/** The Vue component of the flank (`FlankElement`): two children side by side, one keeping its own width. */
+const Flank: UiComponent<FlankProps, 'default'> = createComponent('flank', FlankElement);
+
+/** The Vue component of the grid (`GridElement`): its children in columns of equal width, as many as fit. */
+const Grid: UiComponent<GridProps, 'default'> = createComponent('grid', GridElement);
+
+/** The Vue component of the center (`CenterElement`): its content in a centered column of at most `maxWidth`. */
+const Center: UiComponent<CenterProps, 'default'> = createComponent('center', CenterElement);
+
+/** The Vue component of the text (`TextElement`): a text, e.g. a paragraph. */
+const Text: UiComponent<TextProps, 'default'> = createComponent('text', TextElement);
 
 /** The Vue component of the button (`ButtonElement`). */
 const Button: UiComponent<ButtonProps, 'default'> = createComponent('button', ButtonElement);

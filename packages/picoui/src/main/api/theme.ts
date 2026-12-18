@@ -69,4 +69,12 @@ type UiTheme = {
   smallFontSize: string;
   /** Large buttons. */
   largeFontSize: string;
+  /** The headings by their level (`<ui-heading level="1">`), from the largest to the smallest. */
+  heading1FontSize: string;
+  heading2FontSize: string;
+  heading3FontSize: string;
+  heading4FontSize: string;
+  heading5FontSize: string;
+  heading6FontSize: string;
+  headingFontWeight: string;
 };

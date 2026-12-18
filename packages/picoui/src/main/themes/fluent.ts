@@ -35,6 +35,13 @@ const fluentTheme = constant<UiTheme>({
   fontSize: 'var(--fontSizeBase300, 0.875rem)',
   smallFontSize: 'var(--fontSizeBase200, 0.75rem)',
   largeFontSize: 'var(--fontSizeBase400, 1rem)',
+  heading1FontSize: 'var(--fontSizeHero800, 2rem)',
+  heading2FontSize: 'var(--fontSizeHero700, 1.75rem)',
+  heading3FontSize: 'var(--fontSizeBase600, 1.5rem)',
+  heading4FontSize: 'var(--fontSizeBase500, 1.25rem)',
+  heading5FontSize: 'var(--fontSizeBase400, 1rem)',
+  heading6FontSize: 'var(--fontSizeBase300, 0.875rem)',
+  headingFontWeight: 'var(--fontWeightSemibold, 600)',
 });
 
 /**

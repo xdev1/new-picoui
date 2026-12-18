@@ -6,7 +6,7 @@ describe.each([
   {
     name: 'createFluentTheme',
     create: createFluentTheme,
-    property: /var\(--(color|borderRadius|shadow|fontSize)[A-Z\d]/,
+    property: /var\(--(color|borderRadius|shadow|fontSize|fontWeight)[A-Z\d]/,
   },
   { name: 'createMantineTheme', create: createMantineTheme, property: /var\(--mantine-/ },
 ])('$name', ({ create, property }) => {

@@ -12,8 +12,10 @@ import type {
   ButtonSize,
   ButtonType,
   ButtonVariant,
+  CenterElement,
   CheckboxElement,
   CheckboxGroupElement,
+  ClusterElement,
   CockpitElement,
   CockpitNav,
   ComboFieldElement,
@@ -30,11 +32,18 @@ import type {
   FileUploadDensity,
   FileUploadDropzonePosition,
   FileUploadElement,
+  FlankElement,
+  FlankSide,
   FormLayoutElement,
   FormLayoutLabels,
   FormSectionElement,
+  GridElement,
+  HeadingElement,
   I18nAdapter,
   IconContent,
+  LayoutAlign,
+  LayoutGap,
+  LayoutJustify,
   LoginElement,
   LoginProvider,
   MenuButtonElement,
@@ -54,6 +63,7 @@ import type {
   RadioGroupElement,
   SelectFieldElement,
   SelectFieldVariant,
+  StackElement,
   StatusViewElement,
   StatusViewKind,
   StatusViewLayout,
@@ -64,7 +74,9 @@ import type {
   TabsElement,
   TabsOrientation,
   TextareaFieldElement,
+  TextElement,
   TextFieldElement,
+  TextSize,
   TopBarAction,
   TopBarElement,
   TopBarUser,
@@ -82,9 +94,11 @@ export type {
   AutocompleteFieldProps,
   BadgeProps,
   ButtonProps,
+  CenterProps,
   CheckboxGroupProps,
   CheckboxProps,
   ChoiceFieldProps,
+  ClusterProps,
   CockpitProps,
   ComboFieldProps,
   ContextMenuProps,
@@ -93,8 +107,11 @@ export type {
   EmailFieldProps,
   FieldBinding,
   FileUploadProps,
+  FlankProps,
   FormLayoutProps,
   FormSectionProps,
+  GridProps,
+  HeadingProps,
   LoginProps,
   MenuButtonProps,
   NavTreeProps,
@@ -103,6 +120,7 @@ export type {
   PasswordFieldProps,
   RadioGroupProps,
   SelectFieldProps,
+  StackProps,
   StatusViewProps,
   SwitchProps,
   TabPanelProps,
@@ -110,6 +128,7 @@ export type {
   TabsProps,
   TextareaFieldProps,
   TextFieldProps,
+  TextProps,
   TopBarProps,
   TreeViewProps,
 };
@@ -230,6 +249,64 @@ type NumberFieldProps = ElementProps<NumberFieldElement, {
 type BadgeProps = ElementProps<BadgeElement, {
   tone?: BadgeTone;
   /** The content: a short text, icons. */
+  children?: ReactNode;
+}>;
+
+/** The props of `Heading`; a prop without a note of its own sets the element's property of the same name. */
+type HeadingProps = ElementProps<HeadingElement, {
+  level?: number;
+  /** The heading's text. */
+  children?: ReactNode;
+}>;
+
+/** The props of `Text`; a prop without a note of its own sets the element's property of the same name. */
+type TextProps = ElementProps<TextElement, {
+  size?: TextSize;
+  /** The text, with any inline content. */
+  children?: ReactNode;
+}>;
+
+/** The props of `Stack`; a prop without a note of its own sets the element's property of the same name. */
+type StackProps = ElementProps<StackElement, {
+  gap?: LayoutGap;
+  align?: LayoutAlign;
+  /** The children, one below the other. */
+  children?: ReactNode;
+}>;
+
+/** The props of `Cluster`; a prop without a note of its own sets the element's property of the same name. */
+type ClusterProps = ElementProps<ClusterElement, {
+  gap?: LayoutGap;
+  align?: LayoutAlign;
+  justify?: LayoutJustify;
+  /** The children, side by side. */
+  children?: ReactNode;
+}>;
+
+/** The props of `Flank`; a prop without a note of its own sets the element's property of the same name. */
+type FlankProps = ElementProps<FlankElement, {
+  gap?: LayoutGap;
+  align?: LayoutAlign;
+  side?: FlankSide;
+  flankWidth?: string;
+  contentMinWidth?: string;
+  /** The two children: the flank and the other one. */
+  children?: ReactNode;
+}>;
+
+/** The props of `Grid`; a prop without a note of its own sets the element's property of the same name. */
+type GridProps = ElementProps<GridElement, {
+  gap?: LayoutGap;
+  minColumnWidth?: string;
+  /** The children, a cell each. */
+  children?: ReactNode;
+}>;
+
+/** The props of `Center`; a prop without a note of its own sets the element's property of the same name. */
+type CenterProps = ElementProps<CenterElement, {
+  maxWidth?: string;
+  gutter?: LayoutGap;
+  /** The content. */
   children?: ReactNode;
 }>;
 

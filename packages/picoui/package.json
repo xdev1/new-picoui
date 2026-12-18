@@ -29,6 +29,13 @@
     "./dist/checkbox-group.js",
     "./dist/radio-group.js",
     "./dist/badge.js",
+    "./dist/heading.js",
+    "./dist/text.js",
+    "./dist/stack.js",
+    "./dist/cluster.js",
+    "./dist/flank.js",
+    "./dist/grid.js",
+    "./dist/center.js",
     "./dist/button.js",
     "./dist/menu-button.js",
     "./dist/context-menu.js",
@@ -149,6 +156,41 @@
       "source": "./src/main/ui/badge.ts",
       "types": "./dist/types/ui/badge.d.ts",
       "default": "./dist/badge.js"
+    },
+    "./heading": {
+      "source": "./src/main/ui/heading.ts",
+      "types": "./dist/types/ui/heading.d.ts",
+      "default": "./dist/heading.js"
+    },
+    "./text": {
+      "source": "./src/main/ui/text.ts",
+      "types": "./dist/types/ui/text.d.ts",
+      "default": "./dist/text.js"
+    },
+    "./stack": {
+      "source": "./src/main/ui/stack.ts",
+      "types": "./dist/types/ui/stack.d.ts",
+      "default": "./dist/stack.js"
+    },
+    "./cluster": {
+      "source": "./src/main/ui/cluster.ts",
+      "types": "./dist/types/ui/cluster.d.ts",
+      "default": "./dist/cluster.js"
+    },
+    "./flank": {
+      "source": "./src/main/ui/flank.ts",
+      "types": "./dist/types/ui/flank.d.ts",
+      "default": "./dist/flank.js"
+    },
+    "./grid": {
+      "source": "./src/main/ui/grid.ts",
+      "types": "./dist/types/ui/grid.d.ts",
+      "default": "./dist/grid.js"
+    },
+    "./center": {
+      "source": "./src/main/ui/center.ts",
+      "types": "./dist/types/ui/center.d.ts",
+      "default": "./dist/center.js"
     },
     "./button": {
       "source": "./src/main/ui/button.ts",

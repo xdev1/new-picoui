@@ -287,8 +287,7 @@ function submit(event: Event) {
 ## In another language
 
 The order of a date, the calendar's names and its first day of the week, and the messages are in the language of the app
-root. `germanI18n` is the app's `I18nAdapter`, here with the messages of `picoui/locales/de.json` and
-`picoui/locales/date-picker/de.json`.
+root. `germanI18n` is the app's `I18nAdapter`, here with the messages of `picoui/locales/de.json`.
 
 ```html example
 <ui-app-root>

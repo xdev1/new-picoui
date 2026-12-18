@@ -5,11 +5,14 @@ import type {
   AppFrameElement,
   CockpitElement,
   DatePickerElement,
+  GridElement,
+  HeadingElement,
   MenuButtonElement,
   NavTreeElement,
   PageHeaderElement,
   StatusViewElement,
   TabsElement,
+  TextElement,
   TreeViewElement,
 } from '../../main/index.js';
 import {
@@ -19,6 +22,8 @@ import {
   Checkbox,
   Cockpit,
   DatePicker,
+  Grid,
+  Heading,
   MenuButton,
   NavTree,
   PageHeader,
@@ -26,6 +31,7 @@ import {
   Tab,
   TabPanel,
   Tabs,
+  Text,
   TreeView,
 } from '../../main/vue/index.js';
 import { mount } from './helpers.js';
@@ -95,6 +101,24 @@ describe('the Vue components of the elements', () => {
     selected.value = 'b';
     await nextTick();
     expect(tabs.value).toBe('b');
+  });
+
+  it('give the heading its level and the text its size, with their content', () => {
+    const heading = mount<HeadingElement>(() => h(Heading, { level: 3 }, { default: () => 'Board' }));
+
+    expect([heading.level, heading.textContent]).toEqual([3, 'Board']);
+
+    const text = mount<TextElement>(() => h(Text, { size: 'large' }, { default: () => 'Note' }));
+
+    expect([text.size, text.textContent]).toEqual(['large', 'Note']);
+  });
+
+  it('give a layout element its values, with its children', () => {
+    const grid = mount<GridElement>(() =>
+      h(Grid, { gap: 'small', minColumnWidth: '10em' }, { default: () => [h('div', 'A'), h('div', 'B')] })
+    );
+
+    expect([grid.gap, grid.minColumnWidth, grid.childElementCount]).toEqual(['small', '10em', 2]);
   });
 
   it('bind the date picker\'s value, set after its mode', async () => {

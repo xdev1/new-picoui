@@ -150,6 +150,18 @@ const COMPONENT_PAGES = constant([
     description: 'Labels above or aside, and form sections',
   },
   {
+    id: 'layout',
+    title: 'Layout',
+    group: 'Layout',
+    description: 'Stack, cluster, flank, grid and center',
+  },
+  {
+    id: 'typography',
+    title: 'Typography',
+    group: 'Layout',
+    description: 'Headings and texts in the theme\'s sizes',
+  },
+  {
     id: 'data-table',
     title: 'Data table',
     group: 'Data',

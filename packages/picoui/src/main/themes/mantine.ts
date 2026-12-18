@@ -38,6 +38,13 @@ const mantineTheme = constant<UiTheme>({
   fontSize: 'var(--mantine-font-size-sm, 0.875rem)',
   smallFontSize: 'var(--mantine-font-size-xs, 0.75rem)',
   largeFontSize: 'var(--mantine-font-size-md, 1rem)',
+  heading1FontSize: 'var(--mantine-h1-font-size, 2.125rem)',
+  heading2FontSize: 'var(--mantine-h2-font-size, 1.625rem)',
+  heading3FontSize: 'var(--mantine-h3-font-size, 1.375rem)',
+  heading4FontSize: 'var(--mantine-h4-font-size, 1.125rem)',
+  heading5FontSize: 'var(--mantine-h5-font-size, 1rem)',
+  heading6FontSize: 'var(--mantine-h6-font-size, 0.875rem)',
+  headingFontWeight: 'var(--mantine-heading-font-weight, 700)',
 });
 
 /**

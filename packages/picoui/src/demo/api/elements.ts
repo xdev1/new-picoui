@@ -20,11 +20,12 @@ const references = { react: reactJson, vue: vueJson } as unknown as Readonly<
 >;
 
 // The elements a page of the demo shows, by the page's id: the tags of `picoui/all`. A page without one shows
-// no element (functions: the dialogs, the toasts, the date picker).
+// no element (functions: the dialogs, the toasts).
 const pageTags: Readonly<Record<string, readonly string[]>> = constant({
   'inputs': ['ui-text-field', 'ui-textarea-field', 'ui-email-field', 'ui-password-field', 'ui-number-field'],
   'choices': ['ui-select-field', 'ui-combo-field', 'ui-autocomplete-field', 'ui-option'],
   'date-field': ['ui-date-field'],
+  'date-picker': ['ui-date-picker'],
   'checkbox': ['ui-checkbox'],
   'switch': ['ui-switch'],
   'checkbox-group': ['ui-checkbox-group'],
@@ -36,6 +37,8 @@ const pageTags: Readonly<Record<string, readonly string[]>> = constant({
   'file-upload': ['ui-file-upload'],
   'tree-view': ['ui-tree-view'],
   'badge': ['ui-badge'],
+  'typography': ['ui-heading', 'ui-text'],
+  'layout': ['ui-stack', 'ui-cluster', 'ui-flank', 'ui-grid', 'ui-center'],
   'status-view': ['ui-status-view'],
   'login': ['ui-login'],
   'nav-tree': ['ui-nav-tree'],
@@ -62,6 +65,7 @@ const componentTags: Readonly<Record<string, Readonly<Record<string, string>>>> 
     AutocompleteField: 'ui-autocomplete-field',
   },
   'date-field': { DateField: 'ui-date-field' },
+  'date-picker': { DatePicker: 'ui-date-picker' },
   'checkbox': { Checkbox: 'ui-checkbox' },
   'switch': { Switch: 'ui-switch' },
   'checkbox-group': { CheckboxGroup: 'ui-checkbox-group' },
@@ -73,6 +77,14 @@ const componentTags: Readonly<Record<string, Readonly<Record<string, string>>>> 
   'file-upload': { FileUpload: 'ui-file-upload' },
   'tree-view': { TreeView: 'ui-tree-view' },
   'badge': { Badge: 'ui-badge' },
+  'typography': { Heading: 'ui-heading', Text: 'ui-text' },
+  'layout': {
+    Stack: 'ui-stack',
+    Cluster: 'ui-cluster',
+    Flank: 'ui-flank',
+    Grid: 'ui-grid',
+    Center: 'ui-center',
+  },
   'status-view': { StatusView: 'ui-status-view' },
   'login': { Login: 'ui-login' },
   'nav-tree': { NavTree: 'ui-nav-tree' },

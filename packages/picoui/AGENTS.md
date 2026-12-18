@@ -2,7 +2,7 @@
 
 `picoui`: UI elements for any stack, one provider (`<ui-app-root>`: the theme, the
 texts) for all of them: form-associated custom elements (the text, textarea, email, password and number fields, the button, the menu button, the select, combo and autocomplete fields,
-the date field, the checkbox, the switch, the checkbox and radio groups), the tabs, the context menu, the form layout, the form section, the status view, the login, the nav tree, the top bar, the cockpit, the app frame, the page header and the tree view, in the design language's look, and their React wrappers (`/react`) and Vue wrappers (`/vue`, see "Vue");
+the date field, the checkbox, the switch, the checkbox and radio groups), the tabs, the context menu, the heading and the text, the layout elements (stack, cluster, flank, grid, center), the form layout, the form section, the status view, the login, the nav tree, the top bar, the cockpit, the app frame, the page header and the tree view, in the design language's look, and their React wrappers (`/react`) and Vue wrappers (`/vue`, see "Vue");
 the data table, built from these elements (see "The data table"); the dialogs and the toasts, with these elements as their buttons
 (see "The dialogs", "The toasts");
 the file upload (see "The file upload"); and the date picker (`<ui-date-picker>`), on the date picker core, an
@@ -53,7 +53,7 @@ On top of it:
 ## The date picker (decided)
 
 - The date picker core: `createDatePicker` in `src/main/components/shared/date-picker/` (its tests
-  `src/test/components/shared/date-picker/`, its texts `locales/date-picker/`, namespace `datePicker`), internal: no
+  `src/test/components/shared/date-picker/`, its texts in `locales/` with the others, namespace `ui`, keys prefixed `datePicker`), internal: no
   entry exports it, only the types `DatePickerSelectionMode` and `DatePickerCalendarSize` (the main entry, `/react`,
   `/vue`). Its own theme (`DatePickerTheme`) and i18n type; nothing of the provider, the theme or the texts of the rest of
   picoui. Its API is fixed (see its spec): `src/main/components/shared/date-picker/AGENTS.md`.
@@ -105,7 +105,7 @@ On top of it:
 - `picoui/all`: all of them under the design language's prefix: `<ui-text-field>`, `<ui-textarea-field>`,
   `<ui-email-field>`, `<ui-password-field>`, `<ui-number-field>`,
   `<ui-select-field>`, `<ui-combo-field>`, `<ui-option>`, `<ui-autocomplete-field>`, `<ui-date-field>`, `<ui-date-picker>`, `<ui-checkbox>`, `<ui-switch>`,
-  `<ui-checkbox-group>`, `<ui-radio-group>`, `<ui-badge>`, `<ui-button>`, `<ui-menu-button>`, `<ui-context-menu>`, `<ui-form-layout>`, `<ui-form-section>`, `<ui-tabs>`, `<ui-tab>`, `<ui-tab-panel>`,
+  `<ui-checkbox-group>`, `<ui-radio-group>`, `<ui-badge>`, `<ui-heading>`, `<ui-text>`, `<ui-stack>`, `<ui-cluster>`, `<ui-flank>`, `<ui-grid>`, `<ui-center>`, `<ui-button>`, `<ui-menu-button>`, `<ui-context-menu>`, `<ui-form-layout>`, `<ui-form-section>`, `<ui-tabs>`, `<ui-tab>`, `<ui-tab-panel>`,
   `<ui-data-table>`, `<ui-file-upload>`, `<ui-status-view>`, `<ui-login>`, `<ui-nav-tree>`, `<ui-top-bar>`, `<ui-cockpit>`, `<ui-app-frame>`, `<ui-page-header>`, `<ui-tree-view>`, `<ui-app-root>`.
 - `picoui/<element>` (`text-field`, …, `tabs` (the three tab elements), `select-field` and `combo-field` (each with `<ui-option>`), `app-root`, `file-upload`): only that one, and the provider (it configures
   every field); each imports its element's module, not the main entry, so a page loads only what it uses.
@@ -127,8 +127,8 @@ On top of it:
     Fluent UI's fixed value, as it has no property for it). The property has only the page's side, and the top bar and the
     cockpit's navigation are dark on a light page too. So an app's own dark neutral colors of Fluent UI are given as keys.
   - Accent, text on it, danger, corners, shadow and font sizes: the property alone.
-- The stylesheets' placeholders `var(--param-…)` are the theme's keys in kebab case (`--param-border-color`); an
-  unknown one throws. One stylesheet per source and theme (`components/shared/stylesheet.ts`, `themedStyleSheet`), shared by the
+- The stylesheets' placeholders `var(--param-…)` are the theme's keys in kebab case (`--param-border-color`; a digit
+  stays with its word: `--param-heading1-font-size`); an unknown one throws. One stylesheet per source and theme (`components/shared/stylesheet.ts`, `themedStyleSheet`), shared by the
   fields of that theme.
 - The combo's popup theme and the date picker's theme are made from it (`popupThemeOf`, `pickerThemeOf`), one per
   theme.
@@ -177,7 +177,7 @@ On top of it:
 - `<Field>Element` for the element's class (`TextFieldElement`, `TextareaFieldElement`, `EmailFieldElement`, `PasswordFieldElement`,
   `NumberFieldElement`, `ButtonElement`, `MenuButtonElement`,
   `SelectFieldElement`, `ComboFieldElement`, `FieldOptionElement`, `AutocompleteFieldElement`, `DateFieldElement`, `DatePickerElement`, `CheckboxElement`,
-  `SwitchElement`, `CheckboxGroupElement`, `RadioGroupElement`, `ContextMenuElement`, `FormLayoutElement`, `FormSectionElement`, `TabsElement`, `TabElement`, `TabPanelElement`): a plain class, no constructor arguments, no factory. The app registers
+  `SwitchElement`, `CheckboxGroupElement`, `RadioGroupElement`, `HeadingElement`, `TextElement`, `StackElement`, `ClusterElement`, `FlankElement`, `GridElement`, `CenterElement`, `ContextMenuElement`, `FormLayoutElement`, `FormSectionElement`, `TabsElement`, `TabElement`, `TabPanelElement`): a plain class, no constructor arguments, no factory. The app registers
   it under a tag of its choice: `customElements.define('app-text-field', TextFieldElement)`; a second tag needs a
   subclass (`class extends TextFieldElement {}`: the browser registers a class once), as the React wrappers do.
 - The i18n namespace `'ui'`; the validity's keys after the `ValidityState` flag they explain (`valueMissing`,
@@ -193,7 +193,7 @@ On top of it:
   components in `src/test/components/` itself: `check-fields.test.ts`, `choice-fields.test.ts`, `text-kinds.browser.test.ts`).
   - `text-field/`, `textarea-field/`, `email-field/`, `password-field/`, `select-field/`, `combo-field/`,
     `autocomplete-field/`, `checkbox/`, `switch/`, `checkbox-group/`, `radio-group/`, `badge/`, `button/`, `menu-button/`,
-    `context-menu/`, `form-layout/`, `form-section/`, `app-root/`: only the element.
+    `context-menu/`, `form-layout/`, `form-section/`, `heading/`, `text/`, `stack/`, `cluster/`, `flank/`, `grid/`, `center/`, `app-root/`: only the element.
   - `field-option/`: only the element (the select and the combo field's option as markup, see "The choice fields").
   - `number-field/`: also `styles.ts` (the text field's CSS and the step buttons), `locale-number.ts` (`parseNumber`,
     `formatNumber`, `isNumberDraft`: a number in the locale).
@@ -371,6 +371,7 @@ On top of it:
       `form-layout-channel.ts` (the form layout's placement of the labels, which its fields show as custom states).
     - `date-picker/`: the date picker core, internal (see "The date picker"); `date-picker-props.ts`,
       `picker-theme.ts`: what the date field and the date picker element share.
+    - `layout.ts` (the layout elements' `gapProp`, `alignProp`, their CSS, `cssLength`, `LengthStyle`).
     - `combo/`: the combo, internal (no entry exports it; its tests in `src/test/components/shared/combo/`): `create-combo.ts`
       (`createCombo`: the state, the keys, loading, picking, the popup), `combo-popup.ts` (`comboPopup`, the ready popup),
       `options.ts` (the order by group, the highlight's steps, the type-ahead's match; no DOM), `placement.ts` (the popup's
@@ -591,6 +592,56 @@ On top of it:
 - React: `Badge` (`tone`, `children`, `ref`); on the server nothing.
 - Tests: `src/test/components/badge/badge.test.ts`, `src/test/react/badge.test.tsx`. Demo: the page "Badge" in "Data"
   (`src/demo/badge/badge.md`, see "Pages written in Markdown"), and in the page header's.
+
+## The heading and the text (decided)
+
+- `HeadingElement` (`<ui-heading>`): a heading of the page's outline. `level` (1 to 6, `2` by default, reflected): its
+  level for assistive tech (`role="heading"` and `aria-level` of its internals: no `<h1>` in a shadow root, no
+  attributes on the host) and its size, the theme's `heading1FontSize` … `heading6FontSize`, in its
+  `headingFontWeight`, line height `1.3`. Its text in the default slot. No `size` apart from the level until a page needs
+  one.
+- `TextElement` (`<ui-text>`): a text, a block like a paragraph. `size` (`TextSize`: `small`, `medium` the default,
+  `large`; reflected): the theme's `smallFontSize`, `fontSize`, `largeFontSize`, line height `1.5`. Its content in the
+  default slot (links, emphasis). No tone, no line clamp until a page needs them.
+- Both: the theme's `textColor`, `margin: 0`; invalid attributes are the default, invalid properties throw; no texts.
+- The theme's heading keys: the design language's tokens (`--ui-font-size-heading-1` … `-6`,
+  `--ui-font-weight-heading`), Mantine's `--mantine-h1-font-size` … and `--mantine-heading-font-weight`, Fluent UI's
+  font sizes (`--fontSizeHero800` to `--fontSizeBase300`) and `--fontWeightSemibold`.
+- React and Vue: `Heading` (`level`) and `Text` (`size`), their content as children; React's on the server only their
+  content.
+- Tests: `src/test/components/heading/` (the role in jsdom, the sizes in the browser), `src/test/components/text/`,
+  `src/test/react/typography.test.tsx`, `src/test/vue/elements.test.ts`. Demo: the page "Typography"
+  (`src/demo/typography/typography.md`, in the group "Layout").
+
+## The layout elements (decided)
+
+- Five elements that place their children (the default slot; slotted children are the host's flex or grid items), with
+  no breakpoints: each follows its own width.
+  - `StackElement` (`<ui-stack>`): one below the other; `align` `stretch` by default.
+  - `ClusterElement` (`<ui-cluster>`): side by side in a row that wraps; `align` `center` by default, `justify`
+    (`LayoutJustify`: `start`, `center`, `end`, `space-between`).
+  - `FlankElement` (`<ui-flank>`): two children, the flank (`side`: `start` the first, `end` the last) as wide as
+    `flankWidth` (`''`: its content's), the other growing into the rest (`flex-grow: 999`, the flank `1`: a thousandth
+    of the room left, so it fills its line once stacked); stacked once the other would be narrower than
+    `contentMinWidth` (`50%`). `align` `start` by default.
+  - `GridElement` (`<ui-grid>`): columns of equal width, as many as fit (`auto-fill`), each at least `minColumnWidth`
+    (`15em`); narrower than one, one column as wide as the element.
+  - `CenterElement` (`<ui-center>`): its content at most `maxWidth` (`60em`) wide, centered (`margin-inline: auto`), a
+    `gutter` on both sides (`none` by default).
+- The gap (`LayoutGap`): `none`, `small` (0.5em), `medium` (1em, the default), `large` (2em); a step of the scale, never a
+  free value. `align` (`LayoutAlign`): `start`, `center`, `end`, `stretch`, `baseline`. All reflected.
+- No font size of their own (the exception to "every host has `largeFontSize`"): they leave their content's text
+  alone, so their `em` are the text's around them.
+- A width (`flankWidth`, `contentMinWidth`, `minColumnWidth`, `maxWidth`) is a CSS length (`cssLength`: no braces or
+  semicolons, and `CSS.supports('width', …)`; else a `RangeError`, an invalid attribute is the default). It goes into
+  a `<style>` in the shadow root (`LengthStyle`), written again only when it changes: no custom property, nothing on
+  the app's children.
+- No theme keys, no texts. React and Vue: `Stack`, `Cluster`, `Flank`, `Grid`, `Center`, their props as properties,
+  their children in the slot; React's on the server only their children.
+- Not in it: a 12-column grid, a splitter, an aspect ratio, a switcher, a reel (until a page needs one).
+- Tests: `src/test/components/layout/` (the props and the rules in jsdom, the layout in the browser),
+  `src/test/react/layout.test.tsx`, `src/test/vue/elements.test.ts`. Demo: the page "Layout" (`src/demo/layout/layout.md`)
+  in the group "Layout", with "Typography".
 
 ## The menu button (decided)
 
@@ -1453,7 +1504,7 @@ itself. Or, headless, the client renders items of any type from the menu's state
   `use-form-validation.browser.test.tsx` (the focus, a form dialog).
 
 - The components are plain exports (`TextField`, `TextareaField`, `EmailField`, `PasswordField`, `NumberField`, `SelectField`, `ComboField`, `AutocompleteField`,
-  `DateField`, `DatePicker`, `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`, `Badge`, `Button`, `MenuButton`, `ContextMenu`, `FormLayout`, `FormSection`, `Tabs`, `Tab`, `TabPanel`, `StatusView`, `Login`, `NavTree`, `TopBar`, `Cockpit`, `AppFrame`, `PageHeader`), no
+  `DateField`, `DatePicker`, `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`, `Badge`, `Heading`, `Text`, `Stack`, `Cluster`, `Flank`, `Grid`, `Center`, `Button`, `MenuButton`, `ContextMenu`, `FormLayout`, `FormSection`, `Tabs`, `Tab`, `TabPanel`, `StatusView`, `Login`, `NavTree`, `TopBar`, `Cockpit`, `AppFrame`, `PageHeader`), no
   factories. `<AppRoot i18n theme>`
   renders an internal provider element (`internal-app-root-<n>`) with them as its properties (React sets them
   before the element is connected, so the fields get them at once); a change

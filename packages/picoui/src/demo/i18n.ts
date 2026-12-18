@@ -1,10 +1,9 @@
-import datePicker from '../../locales/date-picker/de.json' with { type: 'json' };
 import ui from '../../locales/de.json' with { type: 'json' };
 import type { I18nAdapter } from '../main/index.js';
 
 export { germanI18n };
 
-const messages: Readonly<Record<string, Readonly<Record<string, string>>>> = { ui, datePicker };
+const messages: Readonly<Record<string, Readonly<Record<string, string>>>> = { ui };
 
 // The i18n of an app that is always German, for the examples "In another language". The demo itself is English.
 const germanI18n: I18nAdapter = {

@@ -7,11 +7,12 @@ import type {
 } from '../../../../../main/components/shared/date-picker/index.js';
 import { createDatePicker } from '../../../../../main/components/shared/date-picker/index.js';
 
+// The adapter's keys of the picker's texts (picoui's namespace, prefixed `datePicker`).
 const GERMAN: Readonly<Record<string, string>> = {
-  timeFrom: 'Von',
-  timeTo: 'Bis',
-  time: 'Zeit',
-  weekNumberHeader: 'Woche',
+  datePickerTimeFrom: 'Von',
+  datePickerTimeTo: 'Bis',
+  datePickerTime: 'Zeit',
+  datePickerWeekNumberHeader: 'Woche',
 };
 
 const DE: I18nAdapter = { currentLocale: () => 'de-DE', translate: (_, key) => GERMAN[key] ?? null };

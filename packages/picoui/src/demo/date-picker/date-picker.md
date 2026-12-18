@@ -353,7 +353,7 @@ const adjacentDays = ref(false);
 ## In another language
 
 The names of the months and days, the first day of the week and the order of a date are in the language of the app
-root. `germanI18n` is the app's `I18nAdapter`, here with the messages of `picoui/locales/date-picker/de.json`.
+root. `germanI18n` is the app's `I18nAdapter`, here with the messages of `picoui/locales/de.json`.
 
 ```html example
 <ui-app-root>

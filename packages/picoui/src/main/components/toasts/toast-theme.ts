@@ -100,4 +100,11 @@ const DEFAULT_TOAST_THEME: ToastTheme = toastThemeOf({
   fontSize: '1rem',
   smallFontSize: '0.875rem',
   largeFontSize: '1.125rem',
+  heading1FontSize: '1.75rem',
+  heading2FontSize: '1.375rem',
+  heading3FontSize: '1.125rem',
+  heading4FontSize: '1rem',
+  heading5FontSize: '0.875rem',
+  heading6FontSize: '0.75rem',
+  headingFontWeight: '600',
 });

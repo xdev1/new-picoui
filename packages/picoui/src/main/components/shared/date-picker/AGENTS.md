@@ -3,7 +3,7 @@
 The date picker core of `picoui`, internal, in a folder of its own (`src/main/components/shared/date-picker/`; the
 paths below are inside it unless they name another tree). Its users here: the date field and the date picker element
 (`<ui-date-picker>`). No entry exports it (only its types `DatePickerSelectionMode` and `DatePickerCalendarSize`). Its
-own theme (`DatePickerTheme`) and texts (namespace `datePicker`), nothing of the provider.
+own theme (`DatePickerTheme`) and texts (`texts/en.ts`), nothing of the provider.
 
 A date picker without any framework and without a custom element (`createDatePicker()`): dates, weeks, months, quarters, years and times, one, several or
 a range, in month, year, decade and century views, with a digital time input.
@@ -18,7 +18,7 @@ theirs never changes it.
 
 It stays self-contained: its folder imports nothing outside itself (not even the rest of `components/shared/`), and
 the rest of `picoui` uses only its `index.ts` (`src/test/components/shared/date-picker/boundary.server.test.ts`
-checks both). To use it elsewhere, copy the folder (with its tests and translations).
+checks both). To use it elsewhere, copy the folder (with its tests, and its messages from `locales/`).
 
 ## Conventions
 
@@ -157,7 +157,9 @@ picoui's (`CONVENTIONS.md` of the package). On top of them:
 - `resetView()`: back to the mode's first view, in the month of today.
 - Locale and texts only from the adapter (`en-US` and English without one). Its `onChange` renders again. Month and
   weekday names, the first day of the week, the weekend and the 12- or 24-hour clock follow the locale.
-- The texts (namespace `datePicker`): `texts/en.ts`, the MF2 messages in the package's `locales/date-picker/en.json` and `de.json`.
+- The texts: `texts/en.ts` (the master), the MF2 messages in the package's `locales/en.json` and `de.json`, with picoui's: in the
+  adapter the namespace `ui`, each key prefixed `datePicker` (`timeFrom` is `datePickerTimeFrom`; `core/texts.ts`,
+  `NAMESPACE` and `KEY_PREFIX`, the two a copy elsewhere changes).
 - ARIA and the keyboard (WAI-ARIA's date picker):
   - The header: three `<button>`s. The arrows labelled per view ("Previous month", "Next year", …); an arrow without a
     sheet there and the title of the top view `aria-disabled` (they keep their focus). The sheet's name in a live

@@ -1,24 +1,31 @@
 import { describe, expect, it } from 'vitest';
 
-import DE from '../../../../../../locales/date-picker/de.json' with { type: 'json' };
-import EN_MF2 from '../../../../../../locales/date-picker/en.json' with { type: 'json' };
-import { createLocalizer } from '../../../../../main/components/shared/date-picker/core/texts.js';
-import type { I18nAdapter } from '../../../../../main/components/shared/date-picker/index.js';
+import DE from '../../../../../../locales/de.json' with { type: 'json' };
+import EN_MF2 from '../../../../../../locales/en.json' with { type: 'json' };
+import {
+  createLocalizer,
+  keyInAdapter,
+  NAMESPACE,
+} from '../../../../../main/components/shared/date-picker/core/texts.js';
+import type { DatePickerTextKey, I18nAdapter } from '../../../../../main/components/shared/date-picker/index.js';
 import { EN } from '../../../../../main/components/shared/date-picker/texts/en.js';
 
-// The MessageFormat 2 messages in `locales/` must match the master (`texts/en.ts`): the same keys, the same texts in
-// English. The texts have no values yet.
-const KEYS = Object.keys(EN).sort();
+// The picker's MessageFormat 2 messages in `locales/` (picoui's, the keys prefixed `datePicker`) must match the master
+// (`texts/en.ts`): the same keys, the same texts in English. The texts have no values yet.
+const KEYS = Object.keys(EN) as DatePickerTextKey[];
+
+const pickerMessages = (messages: Readonly<Record<string, string>>) =>
+  Object.fromEntries(Object.entries(messages).filter(([key]) => key.startsWith('datePicker')));
 
 describe('the texts', () => {
   it('locales/en.json has the English texts', () => {
-    expect(EN_MF2).toEqual(Object.fromEntries(Object.entries(EN).map(([key, text]) => [key, text()])));
+    expect(pickerMessages(EN_MF2)).toEqual(Object.fromEntries(KEYS.map((key) => [keyInAdapter(key), EN[key]()])));
   });
 
   it('locales/de.json has the keys of the master, without values', () => {
-    expect(Object.keys(DE).sort()).toEqual(KEYS);
+    expect(Object.keys(pickerMessages(DE)).sort()).toEqual(KEYS.map(keyInAdapter).sort());
 
-    for (const text of Object.values(DE)) {
+    for (const text of Object.values(pickerMessages(DE))) {
       expect(text).not.toMatch(/\$/);
     }
   });
@@ -33,7 +40,7 @@ describe('the texts', () => {
   it('the adapter translates, else the English text', () => {
     const i18n: I18nAdapter = {
       currentLocale: () => 'de-DE',
-      translate: (namespace, key) => namespace === 'datePicker' && key === 'timeFrom' ? 'Von' : null,
+      translate: (namespace, key) => namespace === NAMESPACE && key === 'datePickerTimeFrom' ? 'Von' : null,
     };
 
     const localizer = createLocalizer(i18n);

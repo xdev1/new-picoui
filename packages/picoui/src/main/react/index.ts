@@ -26,6 +26,8 @@ import { AppFrame } from './app-frame.js';
 import { AppRoot } from './app-root.js';
 import { Badge } from './badge.js';
 import { Button } from './button.js';
+import { Center } from './center.js';
+import { Cluster } from './cluster.js';
 import { Cockpit } from './cockpit.js';
 import { ContextMenu } from './context-menu.js';
 import { DataTable, useDataTableController } from './data-table.js';
@@ -47,15 +49,20 @@ import {
   TextField,
 } from './fields.js';
 import { FileUpload } from './file-upload.js';
+import { Flank } from './flank.js';
 import { FormLayout } from './form-layout.js';
 import { FormSection } from './form-section.js';
+import { Grid } from './grid.js';
+import { Heading } from './heading.js';
 import { Login } from './login.js';
 import { MenuButton } from './menu-button.js';
 import { NavTree } from './nav-tree.js';
 import { useDialogs, useToasts } from './overlays.js';
 import { PageHeader } from './page-header.js';
+import { Stack } from './stack.js';
 import { StatusView } from './status-view.js';
 import { Tab, TabPanel, Tabs } from './tabs.js';
+import { Text } from './text.js';
 import { TopBar } from './top-bar.js';
 import { TreeView } from './tree-view.js';
 import { useFormValidation } from './use-form-validation.js';
@@ -134,8 +141,10 @@ export {
   Badge,
   Button,
   booleanFilter,
+  Center,
   Checkbox,
   CheckboxGroup,
+  Cluster,
   Cockpit,
   ComboField,
   ContextMenu,
@@ -148,11 +157,14 @@ export {
   dateRangeFilter,
   EmailField,
   FileUpload,
+  Flank,
   FormDialogData,
   FormLayout,
   FormSection,
+  Grid,
   generalAction,
   groupAction,
+  Heading,
   inDateRange,
   Login,
   localPage,
@@ -169,6 +181,7 @@ export {
   pagingOf,
   RadioGroup,
   SelectField,
+  Stack,
   StatusView,
   Switch,
   selectColumnEditor,
@@ -178,6 +191,7 @@ export {
   Tab,
   TabPanel,
   Tabs,
+  Text,
   TextareaField,
   TextField,
   TopBar,

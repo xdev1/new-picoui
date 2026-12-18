@@ -50,7 +50,7 @@ adds itself.
   flows, its tables), `routes/` (TanStack Router's file routes; a route file exports `Route`), `shared/` (the forms,
   the i18n, the layout parts), `app/` (the services, the router, the app's element).
 - Its texts: the app's own i18next instance with MessageFormat 2 (`shared/lib/i18n/`, English and German, following
-  `<html lang>`), with picoui's translations as it ships them (`locales/`: `ui`, `datePicker`) and
+  `<html lang>`), with picoui's translations as it ships them (`locales/`: `ui`) and
   the form engine's (the kit's `locales/`, `formValidation`).
 - Its layout: plain elements with the app's
   CSS on the design language's tokens (`shared/ui/layout.tsx`: `Stack`, `Group`, `Grid`, `Text`, `Title`, `Badge`,

@@ -99,7 +99,8 @@ for each element: `AGENTS.md`.
   nothing. An element the library needs inside is registered as `internal-<name>-<n>`, `n` the first free number.
   - No scoped registry (`new CustomElementRegistry()`): jsdom does not support them, so the tests could not run.
 - One name per element in every form: the class `TextFieldElement`, the tag `<ui-text-field>`, the React and Vue component
-  `TextField`. Never a global name like `Element`.
+  `TextField`. Never a global name like `Element`; the one exception: the component `Text` (`<ui-text>`), as in
+  every UI library, though it shadows the DOM's `Text` where an app imports it.
 - "Not set": a property returns the value with its meaning; `null` only where no value exists.
   - `string`: `''`. `boolean`: `false`, the attribute missing. A set of values: its default (`density`: `'normal'`).
   - `number` with a meaning for "not set" (a limit, a count): that value as the default, no minimum `0`, no maximum
@@ -159,7 +160,7 @@ class and token on one page, opened straight from the file system.
     `onChange` while it is connected.
 - Without an adapter: English texts and `en-US` formatting. The page's language (`<html lang>`) and the browser's are never
   read.
-- The namespaces: `ui`, `datePicker`. Keys: flat camelCase, no dots (a dot is a path in some i18n libraries),
+- The namespace: `ui`. Keys: flat camelCase, no dots (a dot is a path in some i18n libraries),
   prefixed by the part they belong to (`searchPlaceholder`, `loginOr`); general ones without a prefix (`loading`, `retry`).
 - The English texts are the master (`texts/en.ts`): plain functions of their values and the locale.
   ```ts

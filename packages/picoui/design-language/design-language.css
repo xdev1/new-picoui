@@ -125,6 +125,14 @@
   --ui-font-size-xs: 0.75rem;
   --ui-font-size-sm: 0.875rem;
   --ui-font-size-md: 1rem;
+  /* The headings by their level, and their weight. */
+  --ui-font-size-heading-1: 1.75rem;
+  --ui-font-size-heading-2: 1.375rem;
+  --ui-font-size-heading-3: 1.125rem;
+  --ui-font-size-heading-4: 1rem;
+  --ui-font-size-heading-5: 0.875rem;
+  --ui-font-size-heading-6: 0.75rem;
+  --ui-font-weight-heading: 600;
   /* The text, and code or results. */
   --ui-font-sans: system-ui, sans-serif;
   --ui-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

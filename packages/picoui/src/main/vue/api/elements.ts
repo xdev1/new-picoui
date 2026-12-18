@@ -5,8 +5,10 @@ import type {
   AutocompleteFieldElement,
   BadgeElement,
   ButtonElement,
+  CenterElement,
   CheckboxElement,
   CheckboxGroupElement,
+  ClusterElement,
   CockpitElement,
   ContextMenuElement,
   DateFieldElement,
@@ -16,8 +18,11 @@ import type {
   FieldOptionLoader,
   FileItem,
   FileUploadElement,
+  FlankElement,
   FormLayoutElement,
   FormSectionElement,
+  GridElement,
+  HeadingElement,
   I18nAdapter,
   LoginElement,
   MenuButtonElement,
@@ -26,11 +31,13 @@ import type {
   PageHeaderElement,
   RadioGroupElement,
   SelectFieldElement,
+  StackElement,
   StatusViewElement,
   TabElement,
   TabPanelElement,
   TabsElement,
   TextareaFieldElement,
+  TextElement,
   TextFieldElement,
   TopBarElement,
   TreeViewElement,
@@ -45,9 +52,11 @@ export type {
   AutocompleteFieldProps,
   BadgeProps,
   ButtonProps,
+  CenterProps,
   CheckboxGroupProps,
   CheckboxProps,
   ChoiceFieldModel,
+  ClusterProps,
   CockpitProps,
   ComboFieldProps,
   ContextMenuProps,
@@ -56,8 +65,11 @@ export type {
   EmailFieldProps,
   FieldModel,
   FileUploadProps,
+  FlankProps,
   FormLayoutProps,
   FormSectionProps,
+  GridProps,
+  HeadingProps,
   LoginProps,
   MenuButtonProps,
   NavTreeProps,
@@ -66,6 +78,7 @@ export type {
   PasswordFieldProps,
   RadioGroupProps,
   SelectFieldProps,
+  StackProps,
   StatusViewProps,
   SwitchProps,
   TabPanelProps,
@@ -73,6 +86,7 @@ export type {
   TabsProps,
   TextareaFieldProps,
   TextFieldProps,
+  TextProps,
   TopBarProps,
   TreeViewProps,
   UiComponent,
@@ -124,7 +138,7 @@ type FieldModel<V, W = V> = {
 type ReadonlyProp = { readonly?: boolean | undefined };
 
 // The props of every field of text, by the names they have in markup.
-type TextProps =
+type TextKindProps =
   & ElementProps<TextFieldElement, CommonProp | 'placeholder' | 'autocomplete'>
   & ReadonlyProp
   & FieldModel<string>
@@ -136,16 +150,16 @@ type TextProps =
   };
 
 /** The props of the text field: the element's, by the names they have in markup. Its slot `start`: before the text. */
-type TextFieldProps = TextProps & ElementProps<TextFieldElement, 'clearable'>;
+type TextFieldProps = TextKindProps & ElementProps<TextFieldElement, 'clearable'>;
 
 /** The props of the email field. */
-type EmailFieldProps = TextProps;
+type EmailFieldProps = TextKindProps;
 
 /** The props of the password field. */
-type PasswordFieldProps = TextProps;
+type PasswordFieldProps = TextKindProps;
 
 /** The props of the textarea field. */
-type TextareaFieldProps = TextProps & ElementProps<TextareaFieldElement, 'rows' | 'maxRows'>;
+type TextareaFieldProps = TextKindProps & ElementProps<TextareaFieldElement, 'rows' | 'maxRows'>;
 
 /** The props of the number field; its value is a number, `null` for none. */
 type NumberFieldProps =
@@ -240,6 +254,27 @@ type ButtonProps = ElementProps<ButtonElement, 'type' | 'variant' | 'size' | 'di
 
 /** The props of the badge. */
 type BadgeProps = ElementProps<BadgeElement, 'tone'>;
+
+/** The props of `Heading`; its content is its text. */
+type HeadingProps = ElementProps<HeadingElement, 'level'>;
+
+/** The props of `Stack`; its content is its children. */
+type StackProps = ElementProps<StackElement, 'gap' | 'align'>;
+
+/** The props of `Cluster`; its content is its children. */
+type ClusterProps = ElementProps<ClusterElement, 'gap' | 'align' | 'justify'>;
+
+/** The props of `Flank`; its content is its children. */
+type FlankProps = ElementProps<FlankElement, 'gap' | 'align' | 'side' | 'flankWidth' | 'contentMinWidth'>;
+
+/** The props of `Grid`; its content is its children. */
+type GridProps = ElementProps<GridElement, 'gap' | 'minColumnWidth'>;
+
+/** The props of `Center`; its content is its children. */
+type CenterProps = ElementProps<CenterElement, 'maxWidth' | 'gutter'>;
+
+/** The props of `Text`; its content is the text. */
+type TextProps = ElementProps<TextElement, 'size'>;
 
 /** The props of the menu button; its content is the button's. */
 type MenuButtonProps = ElementProps<

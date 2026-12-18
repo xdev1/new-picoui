@@ -30,6 +30,10 @@ const PAGE_ICONS = constant({
   'date-picker': icon(`${CALENDAR}<path d='M8 15h2v2H8z'/>`),
   'file-upload': icon(`<path d='M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 9l5-5l5 5M12 4v12'/>`),
   'tree-view': icon(`<path d='M9 6h11M12 12h8M15 18h5M5 6v.01M8 12v.01M11 18v.01'/>`),
+  'layout': icon(
+    `<rect x='3' y='4' width='7' height='16' rx='1.5'/><rect x='13' y='4' width='8' height='7' rx='1.5'/><rect x='13' y='13' width='8' height='7' rx='1.5'/>`,
+  ),
+  'typography': icon(`<path d='M4 7V4h16v3M9 20h6M12 4v16'/>`),
   'badge': icon(`<rect x='3' y='8' width='18' height='8' rx='4'/><path d='M8 12h8'/>`),
   'status-view': icon(`<circle cx='12' cy='12' r='9'/><path d='M12 8v4M12 16h.01'/>`),
   'login': icon(

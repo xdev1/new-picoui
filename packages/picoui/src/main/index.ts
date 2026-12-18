@@ -3,8 +3,10 @@ import { AppRootElement } from './components/app-root/app-root-element.js';
 import { AutocompleteFieldElement } from './components/autocomplete-field/autocomplete-field-element.js';
 import { BadgeElement } from './components/badge/badge-element.js';
 import { ButtonElement } from './components/button/button-element.js';
+import { CenterElement } from './components/center/center-element.js';
 import { CheckboxElement } from './components/checkbox/checkbox-element.js';
 import { CheckboxGroupElement } from './components/checkbox-group/checkbox-group-element.js';
+import { ClusterElement } from './components/cluster/cluster-element.js';
 import { CockpitElement } from './components/cockpit/cockpit-element.js';
 import { ComboFieldElement } from './components/combo-field/combo-field-element.js';
 import { ContextMenuElement } from './components/context-menu/context-menu-element.js';
@@ -40,8 +42,11 @@ import { FormDialogData } from './components/dialogs/form-data.js';
 import { EmailFieldElement } from './components/email-field/email-field-element.js';
 import { FieldOptionElement } from './components/field-option/field-option-element.js';
 import { FileUploadElement } from './components/file-upload/file-upload-element.js';
+import { FlankElement } from './components/flank/flank-element.js';
 import { FormLayoutElement } from './components/form-layout/form-layout-element.js';
 import { FormSectionElement } from './components/form-section/form-section-element.js';
+import { GridElement } from './components/grid/grid-element.js';
+import { HeadingElement } from './components/heading/heading-element.js';
 import { LoginElement } from './components/login/login-element.js';
 import { MenuButtonElement } from './components/menu-button/menu-button-element.js';
 import { NavTreeElement } from './components/nav-tree/nav-tree-element.js';
@@ -51,11 +56,13 @@ import { PasswordFieldElement } from './components/password-field/password-field
 import { RadioGroupElement } from './components/radio-group/radio-group-element.js';
 import { SelectFieldElement } from './components/select-field/select-field-element.js';
 import { createMenu } from './components/shared/menu/create-menu.js';
+import { StackElement } from './components/stack/stack-element.js';
 import { StatusViewElement } from './components/status-view/status-view-element.js';
 import { SwitchElement } from './components/switch/switch-element.js';
 import { TabElement } from './components/tabs/tab-element.js';
 import { TabPanelElement } from './components/tabs/tab-panel-element.js';
 import { TabsElement } from './components/tabs/tabs-element.js';
+import { TextElement } from './components/text/text-element.js';
 import { TextFieldElement } from './components/text-field/text-field-element.js';
 import { TextareaFieldElement } from './components/textarea-field/textarea-field-element.js';
 import { createToastsController } from './components/toasts/controller.js';
@@ -88,8 +95,10 @@ export {
   BadgeElement,
   ButtonElement,
   booleanFilter,
+  CenterElement,
   CheckboxElement,
   CheckboxGroupElement,
+  ClusterElement,
   CockpitElement,
   ComboFieldElement,
   ContextMenuElement,
@@ -106,11 +115,14 @@ export {
   EmailFieldElement,
   FieldOptionElement,
   FileUploadElement,
+  FlankElement,
   FormDialogData,
   FormLayoutElement,
   FormSectionElement,
+  GridElement,
   generalAction,
   groupAction,
+  HeadingElement,
   inDateRange,
   LoginElement,
   localPage,
@@ -127,6 +139,7 @@ export {
   pagingOf,
   RadioGroupElement,
   SelectFieldElement,
+  StackElement,
   StatusViewElement,
   SwitchElement,
   selectColumnEditor,
@@ -137,6 +150,7 @@ export {
   TabPanelElement,
   TabsElement,
   TextareaFieldElement,
+  TextElement,
   TextFieldElement,
   TopBarElement,
   TreeViewElement,
