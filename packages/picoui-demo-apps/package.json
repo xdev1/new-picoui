@@ -14,6 +14,7 @@
   "dependencies": {
     "@tanstack/react-query": "^5.108.6",
     "@tanstack/react-router": "^1.171.0",
+    "board-manager-next": "*",
     "i18next": "^26.7.2",
     "i18next-mf2": "^2.1.1",
     "picoui": "*",

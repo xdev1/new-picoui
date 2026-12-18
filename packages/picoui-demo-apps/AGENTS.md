@@ -1,6 +1,7 @@
 # picoui-demo-apps
 
-Two whole React apps on picoui, which picoui's demo shows as its group "Demo apps": the board manager and the file center.
+Whole React apps on picoui, which picoui's demo shows as its group "Demo apps": the board manager and the file center,
+and the board manager again on `app-kit` (`packages/board-manager-next/`, see its `AGENTS.md`).
 Optional: without this package the demo has no such group, and everything else in it is the same.
 
 - picoui's conventions apply (`../picoui/CONVENTIONS.md`). Except: a route file exports its route on the declaration, as
@@ -22,6 +23,9 @@ Optional: without this package the demo has no such group, and everything else i
 - No tests.
 
 ## The kit
+
+The package `app-kit` (`packages/app-kit/`, a workspace of the root) is what the apps will be built on: its decisions are
+in its `AGENTS.md`. The board manager and the file center stay on the kit below; board-manager-next is built on it.
 
 What an app needs on top of picoui (`src/main/kit/`, shared by the apps), their own code and no part of picoui:
 `AppRoot` (picoui's root with the adapter of the app's i18next, the saved filters' store, the tables' defaults), `AppFrame`

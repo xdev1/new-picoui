@@ -6,7 +6,9 @@
   "type": "module",
   "workspaces": [
     "packages/picoui",
-    "packages/picoui-demo-apps"
+    "packages/picoui-demo-apps",
+    "packages/picoui-demo-apps/packages/app-kit",
+    "packages/picoui-demo-apps/packages/board-manager-next"
   ],
   "scripts": {
     "dev": "npm run dev -w picoui --",

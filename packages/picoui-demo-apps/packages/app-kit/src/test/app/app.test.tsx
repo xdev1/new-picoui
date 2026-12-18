@@ -1,0 +1,62 @@
+import { cleanup, render, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { AppRoot, AppRouter, inMemoryProvider, seed } from '../../main/index.js';
+import { app, board, meeting, membership, organization, person } from '../model.js';
+
+function renderApp(hash: string) {
+  window.location.hash = hash;
+
+  const data = inMemoryProvider(app, {
+    seed: [
+      seed(organization, [{ id: 'o1', name: 'Acme', address: { city: 'Berlin' } }]),
+      seed(person, [{ id: 'p1', name: 'Ada', email: 'ada@example.com', organization: 'o1' }]),
+      seed(board, [{ id: 'b1', name: 'Finance' }]),
+      seed(membership, [{ id: 'm1', board: 'b1', person: 'p1', role: 'chair' }]),
+      seed(meeting, [{
+        id: 'e1',
+        board: 'b1',
+        title: 'Budget',
+        start: Temporal.PlainDateTime.from('2026-03-01T10:00'),
+      }]),
+    ],
+  });
+
+  return render(
+    <AppRoot app={app} data={data}>
+      <AppRouter />
+    </AppRoot>,
+  );
+}
+
+// The whole text of the page, also in the elements' shadow roots (the data table's cells are in its light DOM).
+function textOf(container: HTMLElement): string {
+  return container.textContent ?? '';
+}
+
+describe('the app', () => {
+  afterEach(() => {
+    cleanup();
+    window.location.hash = '';
+  });
+
+  it('opens the first module without a start page', async () => {
+    const { container } = renderApp('');
+
+    await waitFor(() => expect(window.location.hash).toBe('#/organizations'));
+    await waitFor(() => expect(textOf(container)).toContain('Acme'));
+  });
+
+  it('shows a record page with its fields and tabs', async () => {
+    const { container } = renderApp('#/people/p1');
+
+    await waitFor(() => expect(textOf(container)).toContain('ada@example.com'));
+    expect(textOf(container)).toContain('Acme');
+  });
+
+  it('shows a missing record as not found', async () => {
+    const { container } = renderApp('#/people/p9');
+
+    await waitFor(() => expect(container.querySelector('[kind="not-found"]')).not.toBeNull());
+  });
+});

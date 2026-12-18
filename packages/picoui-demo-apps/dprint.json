@@ -13,6 +13,7 @@
   "excludes": [
     "node_modules",
     "dist",
+    "packages",
     "src/main/board-manager/app/route-tree.ts",
     "package-lock.json"
   ],

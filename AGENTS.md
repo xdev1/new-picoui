@@ -1,7 +1,7 @@
 # picoui
 
 pico:ui (`picoui` in every technical name): UI elements for any stack, as custom elements with React and Vue wrappers. One
-package, `picoui` (`packages/picoui`), and beside it two demo apps (`packages/picoui-demo-apps`); the elements' tags have the prefix `ui-`.
+package, `picoui` (`packages/picoui`), and beside it the demo apps (`packages/picoui-demo-apps`); the elements' tags have the prefix `ui-`.
 
 ## Working rules
 
@@ -44,8 +44,12 @@ applies to the whole repository:
 
 - `packages/picoui`: the package (`picoui`), an npm workspace: its library (`src/main`), tests (`src/test`),
   demo (`src/demo`) and docs pages (`docs/`). See its `AGENTS.md`.
-- `packages/picoui-demo-apps`: optional, two whole React apps, which the package's demo finds and shows; an npm workspace. See its
+- `packages/picoui-demo-apps`: optional, whole React apps, which the package's demo finds and shows; an npm workspace. See its
   `AGENTS.md`.
+  - `packages/app-kit` in it: `app-kit`, what such an app needs beyond picoui (entities described in TypeScript, a data
+    provider for any backend, its router); a private npm workspace. See its `AGENTS.md`.
+  - `packages/board-manager-next` in it: the board manager again, on `app-kit`; a private npm workspace. See its
+    `AGENTS.md`.
 - `boxroom`: code that is kept but not used: no workspace, not built, tested or shipped (`ideas-for-components/`: elements
   that may come back).
 - The root: the workspace (`package.json`, the lock file), `.npmrc` (`ignore-scripts=true`, `min-release-age=7`),
@@ -60,7 +64,7 @@ All in the root; they run the package's.
 - `npm run build`: typecheck and build the library, with its type declarations and the UMD file, into
   `packages/picoui/dist/`.
 - `npm run routes`: the route tree of the demo app with file-based routes, after a change of its route files.
-- `npm run typecheck` (both packages), `npm test` (jsdom and plain Node), `npm run test:browser` (Chromium, by Playwright).
+- `npm run typecheck` (every workspace), `npm test` (picoui's: jsdom and plain Node; app-kit's: `npm test` in its folder), `npm run test:browser` (Chromium, by Playwright).
 - `npm run format`: Biome's organize imports, then dprint; `npm run format:check`: both checks.
 - `npm run elements`: the reference of the elements built on the component library, from what their classes declare:
   their Custom Elements Manifest and a Markdown page, into the package's `.generated/elements/`.
@@ -92,6 +96,11 @@ Important, decided:
   (`OBSERVED_ATTRIBUTES`, `DEFAULT_THEME`, the texts' `EN`), also in the `AGENTS.md` files that name them.
 
 Open; nothing of it is decided.
+
+- A list field (`ListFieldElement`, `<ui-list-field>`): a form field whose value is a list of items, each item the
+  app's fields (a `<template>`, in React a function per item), a row per item with buttons to remove and move it and
+  one to add; its validity (`min`, `max`), the focus after adding and removing, what a screen reader hears. Needed by
+  `app-kit`'s lists of sub-records.
 
 - The demo's three stacks: each example is written three times (markup, React, Vue); a change of one must be made in
   the others. A way to share more of them.
