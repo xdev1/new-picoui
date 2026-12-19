@@ -39,6 +39,7 @@ import type {
   TextareaFieldElement,
   TextElement,
   TextFieldElement,
+  TooltipElement,
   TopBarElement,
   TreeViewElement,
   UiTheme,
@@ -87,6 +88,7 @@ export type {
   TextareaFieldProps,
   TextFieldProps,
   TextProps,
+  TooltipProps,
   TopBarProps,
   TreeViewProps,
   UiComponent,
@@ -285,6 +287,9 @@ type MenuButtonProps = ElementProps<
 /** The props of the context menu; its content is the area whose context menu it is. */
 type ContextMenuProps = ElementProps<ContextMenuElement, 'items' | 'disabled'>;
 
+/** The props of the tooltip; its content is the trigger: one element, e.g. a `Button`. */
+type TooltipProps = ElementProps<TooltipElement, 'text'>;
+
 /** The props of the form layout; its content are the fields, and anything else, which spans both columns. */
 type FormLayoutProps = ElementProps<FormLayoutElement, 'labels'>;
 
@@ -374,6 +379,7 @@ type NavTreeProps =
     | 'active'
     | 'marked'
     | 'collapsibleGroups'
+    | 'collapsedFolders'
     | 'groupDisplay'
     | 'density'
   >

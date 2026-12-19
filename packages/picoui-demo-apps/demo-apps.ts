@@ -2,8 +2,8 @@ import { icon } from './src/main/kit/core/icon.js';
 
 export { demoApps };
 
-// The apps of this package, for picoui's demo: it looks for a file of this name in every folder beside its own, and
-// shows each app as a page. The shape: `DemoApp` of `packages/picoui/src/demo/demo-apps.ts`.
+// The apps of this package, for picoui's explorer: it looks for a file of this name in every folder beside its own, and
+// shows each app as a page. The shape: `DemoApp` of `packages/picoui/src/explorer/demo-apps.ts`.
 const demoApps = [
   {
     id: 'board-manager',

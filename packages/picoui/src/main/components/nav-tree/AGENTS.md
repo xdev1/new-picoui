@@ -1,0 +1,63 @@
+# The nav tree
+
+- `NavTreeElement` (`<ui-nav-tree>`): the navigation
+  tree of a sidebar: the groups as headings, the folders (collapsible, with an icon and a count, their items along a
+  guide line), the items as buttons. No landmark of its own: the app wraps it in a `<nav>`. No resizing, no rail, no
+  search.
+- Rendered with `shared/vdom/` (JSX, like the data table) into its shadow root.
+- `items` (`NavTreeItem`: `id`, `label`, `href`, `icon?`, `description?` the tooltip, `group?`, `folder?`, `menu?`,
+  `badge?`), `folders` (`NavTreeFolder`: a folder's `icon` and `menu`, found by its `name` and `group`), `active`
+  (the attribute; `aria-current="page"`, a mark at the start edge), `marked` (ids: a dot after the label),
+  `collapsible-groups`, `collapsed-folders`, `group-display`, `density`. Invalid attributes are the default, invalid properties throw.
+- The order: the groups and the folders by their first item; the items without a group first (a line in place of
+  their heading), a group's items without a folder before its folders (`groups.ts`).
+- A click on an item fires the cancelable `navigate` (`NavTreeNavigateDetail`: `id`, `href`; bubbling, composed): a
+  router cancels it and navigates itself, else the item is opened by script (`location.assign()`). The tree never
+  changes `active` itself.
+- Nothing that navigates is a link (`<a href>`), in the nav tree, the top bar and the cockpit alike (the items, the
+  cards, the tasks, the top bar's brand): they are buttons, so the browser shows no URL in its status line (at the window's
+  bottom, over a taskbar). So no "open in a new tab" and no "copy link" from the navigation.
+- An icon (see "Icons and content") has its row's text color (the active item's: the accent).
+- A folder's items hang on its guide line, which ends at the last item's branch: a short branch (`1px`, the divider
+  color) from the line to each item, none for the active one (its mark is on the line, `2px` from its highlight); the items `2.125em` high, a bit
+  lower than those outside a folder (a `density` and a touch screen set their own).
+- `collapsible-groups`: the group headings are toggles with a count ("Other", `navTreeOther`, for the items without
+  a group). Open by default: the active item's group, the one without a name, and all while there are at most 30
+  items. Folders are always collapsible, open by default; with
+  `collapsed-folders` (`collapsedFolders`, for a long navigation) only the active item's folder, which follows
+  `active` until the user opens or closes a folder himself. Open and closed are kept while the element lives, nothing
+  across visits.
+- Opening and closing slides (a grid row from `0fr` to `1fr`, 180 ms, none with reduced motion); closed, the items
+  are `inert` and `aria-hidden`.
+- `group-display="select"`: one group at a time, chosen in this package's select field on top
+  (`internal-nav-tree-select-field-<n>`, always with a value, its label `navTreeGroup` only for assistive tech), the
+  chosen group's items below without its heading. With one group only: as sections. The chosen group follows the
+  active item.
+- A row's menu (`menu` of an item or a folder: `MenuEntry`s, the menu button's): this package's menu button at the
+  row's end (`internal-nav-tree-menu-button-<n>`: a ⋯, subtle, named "Actions for {label}", `navTreeActionsFor`; no
+  tab stop: one per row would be too many), shown on hover and with the focus in the row, always on a touch screen;
+  and this package's context menu around the row (`internal-nav-tree-context-menu-<n>`: the right click, the
+  ContextMenu key, Shift+F10). No menus of its own, and no inline actions.
+- A badge (`NavTreeBadge`: `text`, `tone`, `label`) at the end of a row: `neutral` muted text, the other tones a
+  pill (`info` the accent, `danger` the danger color; `warning` and `success` fixed, the design language's status
+  colors; the same pill as the badge element's, `shared/badge-styles.ts`), without text a dot; a `label` is read in place of the visible badge.
+- Keys: Up and Down (Home, End) move between the items and toggles shown (not the menu buttons); at an end the key
+  is left to the host. Right and Left as in a tree (the other way round right-to-left): on a closed toggle Right
+  opens, Left goes to the parent's toggle; on an open one Right goes to its first item, Left closes; on an item Left
+  goes to its folder's or group's toggle.
+- `headline` (an attribute; `''`: none): a row on top, a plain text (no heading: the tree does not know its level in
+  the page), with `headline-icon` before it (an attribute, `headlineIcon`: an icon like the rows', in the accent,
+  `1.25em`; `''`: none; a framework's only as the property). With a headline, a line below the fixed head
+  (the headline, the slot `top`, the group select), `0.75em` out on both sides like the list.
+- Slots `top` and `bottom` (a filter; links, a user row): fixed above and below the list, their room only
+  with content. With a height from the app (a flex item, or `height`), only the list scrolls
+  (`overscroll-behavior: none`); without one, the tree is as tall as its content. The list reaches `0.75em` out on
+  both sides (the app's padding), so the active item's mark is not cut off.
+- The look from the package's theme, no keys of its own: the text color and the font inherited, the active item (with
+  its icon) in the accent, the other icons in the text color, hover on `hoverBackgroundColor`, the rows' radius the buttons'. In a dark surface
+  (`color-scheme: dark` on a parent) the theme's `light-dark()` values give its dark side. `density`: `compact`,
+  `normal`, `comfortable`; a touch screen has rows of `2.75em` whatever the density.
+- React: `NavTree` (its props as properties; `top`, `bottom` in a `<span slot>` each; `onNavigate(id, href)`: the
+  app's router, with it the element's `navigate` is canceled; `ref`); on the server nothing.
+- Tests: `src/test/components/nav-tree/nav-tree.test.ts`, `src/test/react/app-frame-family.test.tsx`. Explorer: the page "Nav tree"
+  (`src/explorer/nav-tree/nav-tree.md`, see "Pages written in Markdown"; its `data.ts`).

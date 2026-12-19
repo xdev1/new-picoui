@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  agentNotesOf,
+  decisionsHtml,
+  decisionsModule,
   exampleModule,
   highlight,
   pagesModule,
@@ -166,10 +169,10 @@ describe('exampleModule', () => {
 describe('scriptModule', () => {
   it('makes the script a function of its document, its relative imports those beside the page\'s file', () => {
     const script = 'import \'picoui/button\';\n\nimport { rows } from \'./data.js\';\n\nshow(rows);';
-    const module = scriptModule(script, 'src/demo/tag/tag.md');
+    const module = scriptModule(script, 'src/explorer/tag/tag.md');
 
     expect(module).toContain('import \'picoui/button\';');
-    expect(module).toContain('import { rows } from \'../../../src/demo/tag/data.js\';');
+    expect(module).toContain('import { rows } from \'../../../src/explorer/tag/data.js\';');
     expect(module).toContain('export { setup };');
     expect(module).toContain('function setup(document: ExampleDocument): void {\nshow(rows);\n}');
   });
@@ -185,10 +188,10 @@ describe('vueModule', () => {
       '</script>',
     ].join('\n');
 
-    const module = vueModule(source, 'src/demo/tag/tag.md', 'icon', { 'tag-form.vue': '' });
+    const module = vueModule(source, 'src/explorer/tag/tag.md', 'icon', { 'tag-form.vue': '' });
 
     expect(module).toContain('from \'picoui/vue\';');
-    expect(module).toContain('from \'../../../src/demo/tag/data.js\';');
+    expect(module).toContain('from \'../../../src/explorer/tag/data.js\';');
     expect(module).toContain('from \'./icon.tag-form.vue\';');
     expect(module.endsWith('</script>\n')).toBe(true);
   });
@@ -298,5 +301,35 @@ describe('highlight', () => {
 
   it('only escapes a source of another language', () => {
     expect(textOf(highlight('a < b', 'unknown'))).toBe('a < b');
+  });
+});
+
+describe('decisionsHtml', () => {
+  it('renders a component\'s decisions with each heading a level lower, its title a section of the page', () => {
+    const html = decisionsHtml('# The tag\n\n- A `tag`.\n\n## Open\n\nNothing.\n');
+
+    expect(html).toBe(
+      '<h2 class="example-page__heading">The tag</h2>\n<ul>\n<li>A <code>tag</code>.</li>\n</ul>\n<h3>Open</h3>\n<p>Nothing.</p>\n',
+    );
+  });
+
+  it('is written as a module of the decisions by their folders', () => {
+    expect(decisionsModule({ 'shared/menu': { file: 'src/menu/AGENTS.md', html: '<p>"a"</p>' } })).toContain(
+      '  "shared/menu": { file: "src/menu/AGENTS.md", html: "<p>\\"a\\"</p>" },',
+    );
+  });
+});
+
+describe('agentNotesOf', () => {
+  it('gives a file of notes its id, its title and its text as a page', () => {
+    expect(agentNotesOf('# The menu\n\nText.\n', 'src/main/components/shared/menu/AGENTS.md')).toEqual({
+      id: 'shared-menu',
+      file: 'src/main/components/shared/menu/AGENTS.md',
+      title: 'The menu',
+      html: '<h1 class="example-page__title">The menu</h1>\n<p>Text.</p>\n',
+    });
+
+    expect(agentNotesOf('# picoui\n', 'AGENTS.md').id).toBe('package');
+    expect(agentNotesOf('# picoui: conventions\n', 'CONVENTIONS.md').id).toBe('conventions');
   });
 });

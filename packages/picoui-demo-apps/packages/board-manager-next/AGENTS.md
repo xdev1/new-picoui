@@ -11,4 +11,4 @@ beside it, so the two can be compared.
 - `src/main/data.ts`: the in-memory backend (`createData()`: the seed, the computed values, the filters, the actions'
   handlers); `texts/en.ts`: the app's English texts; `home-page.tsx`: its start page, its only component so far.
 - `src/main/board-manager-next-demo.ts`: the app's element (`appElement`), its routes after `#board-manager-next`;
-  in picoui's demo through the package's `demo-apps.ts`.
+  in picoui's explorer through the package's `demo-apps.ts`.

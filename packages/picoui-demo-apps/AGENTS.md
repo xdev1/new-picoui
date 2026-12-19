@@ -1,17 +1,17 @@
 # picoui-demo-apps
 
-Whole React apps on picoui, which picoui's demo shows as its group "Demo apps": the board manager and the file center,
+Whole React apps on picoui, which picoui's explorer shows as its group "Demo apps": the board manager and the file center,
 and the board manager again on `app-kit` (`packages/board-manager-next/`, see its `AGENTS.md`).
-Optional: without this package the demo has no such group, and everything else in it is the same.
+Optional: without this package the explorer has no such group, and everything else in it is the same.
 
 - picoui's conventions apply (`../picoui/CONVENTIONS.md`). Except: a route file exports its route on the declaration, as
   TanStack Router documents it (`export const Route = createFileRoute(…)({ … })`), and the board manager's own texts have
   dots in their keys (`home.attention.allGood`).
-- `demo-apps.ts`: what picoui's demo looks for in every folder beside its own (`demoApps`, the type `DemoApp` in picoui's
-  `src/demo/demo-apps.ts`): per app its id, title, description, icon and `load()`, which imports the app when its page is
+- `demo-apps.ts`: what picoui's explorer looks for in every folder beside its own (`demoApps`, the type `DemoApp` in picoui's
+  `src/explorer/demo-apps.ts`): per app its id, title, description, icon and `load()`, which imports the app when its page is
   opened.
-  - picoui's demo names this package nowhere; this one depends on `picoui` and uses its public entries only.
-- The package has no demo and no server of its own: `npm run dev` in the root shows the apps.
+  - picoui's explorer names this package nowhere; this one depends on `picoui` and uses its public entries only.
+- The package has no explorer and no server of its own: `npm run dev` in the root shows the apps.
 - An app is a custom element around a React root, as high as its container. Its look (the provider's theme, the design
   language's tokens, the color scheme) is the page's, its language `<html lang>`, its routes are mirrored in the hash after
   its id.
@@ -58,11 +58,11 @@ adds itself.
   `app-kit`). An icon is given once as its paths (`shared/shared.tsx`): as content (`appIcons`) and as a CSS image
   (`ICON_IMAGES`: the app frame's modules, the tables' actions).
 - The minutes of an agenda item are a plain text (a textarea field), shown with their line breaks.
-- It has no theme of its own: the page's provider's reaches it, so it follows the demo's settings.
+- It has no theme of its own: the page's provider's reaches it, so it follows the explorer's settings.
 - The route tree is generated from `routes/` into `app/route-tree.ts` (`tsr.config.json` beside the routes) by
-  `npm run routes`, the first step of `npm run typecheck`: to be run after a change of the route files, the running demo
+  `npm run routes`, the first step of `npm run typecheck`: to be run after a change of the route files, the running explorer
   does not do it.
-  - It is checked in, unlike other generated files: picoui's demo imports the app without a tool of this package. The
+  - It is checked in, unlike other generated files: picoui's explorer imports the app without a tool of this package. The
     formatters leave it alone.
 
 ## The file center

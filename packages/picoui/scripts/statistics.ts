@@ -1,0 +1,501 @@
+// The project's statistics (`npm run statistics`): its lines of code, what its API has, its tests and the sizes of
+// what it ships, as one file, `.generated/statistics/statistics.json`. The explorer's home shows them, and only while
+// they are up to date: the file has the fingerprint of the sources it was measured from (`sourceFingerprint`), which
+// the explorer's server compares with the sources as they are (`currentStatistics`).
+//
+// The command builds the library and runs every test, so it takes a few minutes. It has no relative import, so the
+// Vite config and the tests import its functions.
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { extname, join } from 'node:path';
+import { gzipSync } from 'node:zlib';
+import sloc from 'sloc';
+
+export type { ApiStatistics, DevelopmentDependency, EntrySize, LineCount, Statistics, TestStatistics };
+export {
+  apiStatistics,
+  currentStatistics,
+  dependencyUses,
+  developmentDependencies,
+  entryHooks,
+  entrySizes,
+  lineStatistics,
+  sourceFingerprint,
+};
+
+/** The lines of some files: those of code, those of comments, and all (with the empty ones). */
+type LineCount = {
+  readonly name: string;
+  readonly files: number;
+  readonly source: number;
+  readonly comment: number;
+  readonly total: number;
+};
+
+/** What the library's API has. */
+type ApiStatistics = {
+  readonly elements: number;
+  readonly formAssociated: number;
+  readonly properties: number;
+  readonly events: number;
+  readonly slots: number;
+  readonly parts: number;
+  readonly reactComponents: number;
+  readonly vueComponents: number;
+};
+
+/** A run of tests. */
+type TestStatistics = {
+  readonly name: string;
+  readonly files: number;
+  readonly tests: number;
+  readonly passed: number;
+};
+
+/** A built entry with everything it loads, as it ships and compressed (gzip), in bytes. */
+type EntrySize = {
+  readonly name: string;
+  readonly bytes: number;
+  readonly gzip: number;
+};
+
+/** A development dependency: the version its `package.json` declares, and the one installed (`''`: none). */
+type DevelopmentDependency = {
+  readonly name: string;
+  readonly declared: string;
+  readonly installed: string;
+  /** What the project uses it for (`''`: not said yet). */
+  readonly usedFor: string;
+};
+
+type Statistics = {
+  /** The fingerprint of the sources they were measured from. */
+  readonly fingerprint: string;
+  /** The day they were measured (`2026-12-19`). */
+  readonly date: string;
+  readonly version: string;
+  /** The whole project by its parts, the last row their sum. */
+  readonly project: readonly LineCount[];
+  /** The library by its parts, the last row their sum. */
+  readonly library: readonly LineCount[];
+  /** The library's components, a row per folder. */
+  readonly components: readonly LineCount[];
+  readonly api: ApiStatistics;
+  /** The hooks the React entry and the composables the Vue entry export (`use…`). */
+  readonly hooks: { readonly react: number; readonly vue: number };
+  readonly tests: readonly TestStatistics[];
+  readonly sizes: readonly EntrySize[];
+  readonly explorer: { readonly pages: number; readonly examples: number; readonly agentNotes: number };
+  readonly texts: { readonly keys: number; readonly languages: number };
+  readonly runtimeDependencies: number;
+  /** The optional peer dependencies, by their packages' names. */
+  readonly optionalPeerDependencies: readonly string[];
+  /** The development dependencies of the package and of the repository's root, by name. */
+  readonly developmentDependencies: readonly DevelopmentDependency[];
+};
+
+const STATISTICS_FILE = '.generated/statistics/statistics.json';
+
+// The demo apps' package, beside this one; without it, the statistics have no rows of it.
+const DEMO_APPS = '../picoui-demo-apps';
+
+// The repository's root, which has the workspace's `package.json`, its lock file and `node_modules`.
+const REPOSITORY = '../..';
+
+// What the statistics are measured from, in the package's folder: a change of any file in these is a change of the
+// fingerprint.
+const SOURCES = [
+  'src',
+  'locales',
+  'scripts',
+  'package.json',
+  'vite.config.ts',
+  'vite.umd.config.ts',
+  DEMO_APPS,
+  `${REPOSITORY}/package.json`,
+  `${REPOSITORY}/package-lock.json`,
+];
+
+// Folders that are no sources: what is installed and what tools write.
+const NO_SOURCES = ['node_modules', '.generated', 'dist', '.git'];
+
+/**
+ * The fingerprint of the package's sources (and the demo apps'): a hash of their paths and contents. The same
+ * as long as no source file changed, came or went.
+ */
+function sourceFingerprint(root: string): string {
+  const hash = createHash('sha256');
+
+  for (const path of SOURCES.flatMap((source) => filesOf(root, source))) {
+    hash.update(path).update('\0').update(readFileSync(join(root, path))).update('\0');
+  }
+
+  return hash.digest('hex').slice(0, 32);
+}
+
+// The files of a source: itself, or all in its folder, in a fixed order.
+function filesOf(root: string, source: string): string[] {
+  if (!existsSync(join(root, source))) {
+    return [];
+  }
+
+  if (!statSync(join(root, source)).isDirectory()) {
+    return [source];
+  }
+
+  return readdirSync(join(root, source), { withFileTypes: true })
+    .filter((entry) => !NO_SOURCES.includes(entry.name))
+    .flatMap((entry) => {
+      const path = `${source}/${entry.name}`;
+
+      return entry.isDirectory() ? filesOf(root, path) : [path];
+    })
+    .sort();
+}
+
+/**
+ * The statistics as the command wrote them, as JSON; `undefined` when there are none, or when a source changed
+ * since.
+ */
+function currentStatistics(root: string): string | undefined {
+  const file = join(root, STATISTICS_FILE);
+
+  if (!existsSync(file)) {
+    return undefined;
+  }
+
+  const text = readFileSync(file, 'utf8');
+  const { fingerprint } = JSON.parse(text) as Statistics;
+
+  return fingerprint === sourceFingerprint(root) ? text : undefined;
+}
+
+// The parts of the library, by their folders in `src/main/`; a file in none of them is one of "Entries, texts, themes".
+const LIBRARY_PARTS = [
+  { name: 'Components', folder: 'src/main/components/' },
+  { name: 'API types', folder: 'src/main/api/' },
+  { name: 'React wrappers', folder: 'src/main/react/' },
+  { name: 'Vue wrappers', folder: 'src/main/vue/' },
+  { name: 'React and Vue, shared', folder: 'src/main/wrappers/' },
+] as const;
+
+const OTHER_LIBRARY_PART = 'Entries, texts, themes';
+
+// The parts of the project, by their folders.
+const PROJECT_PARTS = [
+  { name: 'Library', folder: 'src/main/' },
+  { name: 'Tests', folder: 'src/test/' },
+  { name: 'Explorer', folder: 'src/explorer/' },
+  { name: 'Scripts', folder: 'scripts/' },
+  { name: 'Demo apps', folder: `${DEMO_APPS}/` },
+] as const;
+
+const COMPONENTS = 'src/main/components/';
+
+// A folder of components with parts of their own inside: `shared/combo`, `shared/date-picker`.
+const NESTED_COMPONENTS = ['shared'];
+
+// The component a file belongs to: its folder below `components/`; one level deeper where the folder holds parts of
+// their own (the rest of it under the folder's name).
+function componentOf(path: string): string {
+  const [folder = '', sub, ...rest] = path.slice(COMPONENTS.length).split('/');
+
+  return NESTED_COMPONENTS.includes(folder) && sub !== undefined && rest.length > 0 ? `${folder}/${sub}` : folder;
+}
+
+/** The lines of code of the project, of the library and of its components. */
+function lineStatistics(root: string): Pick<Statistics, 'project' | 'library' | 'components'> {
+  const counted = ['src', 'scripts', DEMO_APPS]
+    .flatMap((source) => filesOf(root, source))
+    // `extensions` is typed as its own names; any extension is checked against it.
+    .filter((path) => (sloc.extensions as readonly string[]).includes(extname(path).slice(1)))
+    .map((path) => ({ path, ...sloc(readFileSync(join(root, path), 'utf8'), extname(path).slice(1)) }));
+
+  const sum = (name: string, items: typeof counted): LineCount => ({
+    name,
+    files: items.length,
+    source: items.reduce((total, item) => total + item.source, 0),
+    comment: items.reduce((total, item) => total + item.comment, 0),
+    total: items.reduce((total, item) => total + item.total, 0),
+  });
+
+  const within = (folder: string) => counted.filter((item) => item.path.startsWith(folder));
+  const library = within('src/main/');
+  const components = within(COMPONENTS);
+
+  return {
+    project: [
+      ...PROJECT_PARTS.map((part) => sum(part.name, within(part.folder))).filter((row) => row.files > 0),
+      sum('All', counted),
+    ],
+    library: [
+      ...LIBRARY_PARTS.map((part) => sum(part.name, within(part.folder))),
+      sum(
+        OTHER_LIBRARY_PART,
+        library.filter((item) => LIBRARY_PARTS.every((part) => !item.path.startsWith(part.folder))),
+      ),
+      sum('All', library),
+    ],
+    components: [...new Set(components.map((item) => componentOf(item.path)))]
+      .sort()
+      .map((name) => sum(name, components.filter((item) => componentOf(item.path) === name))),
+  };
+}
+
+// What the statistics read of the files of `npm run elements`.
+type ElementsManifest = {
+  readonly modules: readonly {
+    readonly declarations: readonly {
+      readonly formAssociated?: boolean;
+      readonly members?: readonly unknown[];
+      readonly events?: readonly unknown[];
+      readonly slots?: readonly unknown[];
+      readonly cssParts?: readonly unknown[];
+    }[];
+  }[];
+};
+
+type ComponentsFile = { readonly components: readonly unknown[] };
+
+/** What the API has, from the files of `npm run elements`: the elements' manifest, the React and the Vue components. */
+function apiStatistics(manifest: ElementsManifest, react: ComponentsFile, vue: ComponentsFile): ApiStatistics {
+  const elements = manifest.modules.flatMap((module) => module.declarations);
+  const count = (key: 'members' | 'events' | 'slots' | 'cssParts') =>
+    elements.reduce((total, element) => total + (element[key]?.length ?? 0), 0);
+
+  return {
+    elements: elements.length,
+    formAssociated: elements.filter((element) => element.formAssociated === true).length,
+    properties: count('members'),
+    events: count('events'),
+    slots: count('slots'),
+    parts: count('cssParts'),
+    reactComponents: react.components.length,
+    vueComponents: vue.components.length,
+  };
+}
+
+// The built entries whose sizes are shown, by their files in `dist/`.
+const SIZED_ENTRIES = [
+  { name: 'picoui (the main entry)', file: 'index.js' },
+  { name: 'picoui/all (every element)', file: 'all.js' },
+  { name: 'picoui/button', file: 'button.js' },
+  { name: 'picoui/text-field', file: 'text-field.js' },
+  { name: 'picoui/date-picker', file: 'date-picker.js' },
+  { name: 'picoui/data-table', file: 'data-table.js' },
+  { name: 'picoui/react', file: 'react.js' },
+  { name: 'picoui/vue', file: 'vue.js' },
+  { name: 'picoui/themes', file: 'themes.js' },
+  { name: 'picoui.umd.js (for a script tag)', file: 'picoui.umd.js' },
+] as const;
+
+/**
+ * The sizes of the built entries in the folder `dist`, each with every file of the build it imports (not React and
+ * Vue, which the app has).
+ */
+function entrySizes(dist: string): EntrySize[] {
+  // The files an entry loads: itself and, in turn, what each imports from its folder.
+  const loaded = (file: string, seen: Set<string>): Set<string> => {
+    if (seen.has(file)) {
+      return seen;
+    }
+
+    seen.add(file);
+
+    for (const [, imported] of readFileSync(join(dist, file), 'utf8').matchAll(/(?:from|import)\s*"\.\/([^"]+)"/g)) {
+      loaded(imported!, seen);
+    }
+
+    return seen;
+  };
+
+  return SIZED_ENTRIES.filter((entry) => existsSync(join(dist, entry.file))).map((entry) => {
+    // The UMD file is one file, and a text in it that looks like an import is none.
+    const files = entry.file.endsWith('.umd.js') ? [entry.file] : [...loaded(entry.file, new Set())];
+    const contents = files.map((file) => readFileSync(join(dist, file)));
+
+    return {
+      name: entry.name,
+      bytes: contents.reduce((total, content) => total + content.length, 0),
+      gzip: contents.reduce((total, content) => total + gzipSync(content).length, 0),
+    };
+  });
+}
+
+/** How many hooks (Vue: composables) a built entry exports: its exports named `use…`. */
+function entryHooks(dist: string, file: string): number {
+  const exports = readFileSync(join(dist, file), 'utf8').match(/export\s*\{[^}]*\}/g) ?? [];
+  // An export is `name` or `local as name`.
+  const names = exports.flatMap((each) => each.slice(each.indexOf('{') + 1, -1).split(',')).map((each) =>
+    each.trim().split(/\s+as\s+/).at(-1) ?? ''
+  );
+
+  return new Set(names.filter((name) => /^use[A-Z]/.test(name))).size;
+}
+
+// What the project uses each development dependency for. A new one gets its line here (a test checks it).
+const dependencyUses: Readonly<Record<string, string>> = {
+  '@biomejs/biome': 'Sorts the imports',
+  '@testing-library/dom': 'Finds elements and fires events in tests',
+  '@testing-library/react': 'Renders the React components in tests',
+  '@types/node': 'The types of Node\'s API, for the scripts and the configs',
+  '@types/react': 'React\'s types, for the React wrappers',
+  '@types/react-dom': 'The types of React\'s DOM renderer',
+  '@types/sloc': 'The types of the line counter',
+  '@vitejs/plugin-react': 'The explorer\'s and the tests\' React examples (JSX)',
+  '@vitejs/plugin-vue': 'The explorer\'s and the tests\' Vue examples (.vue files)',
+  '@vitest/browser-playwright': 'Runs the browser tests in Chromium',
+  '@vitest/coverage-v8': 'The tests\' coverage',
+  dprint: 'Formats the code',
+  jsdom: 'The DOM of the tests that run in Node',
+  marked: 'Renders the explorer\'s Markdown pages',
+  playwright: 'Drives Chromium for the browser tests',
+  react: 'The React wrappers are built and tested against it',
+  'react-dom': 'Renders React in the explorer and the tests',
+  shiki: 'Highlights the syntax of the explorer\'s sources',
+  sloc: 'Counts the lines of code',
+  typescript: 'Checks the types, writes the type declarations, reads the types for the API reference',
+  vite: 'Builds the library and serves the explorer',
+  vitest: 'Runs the tests',
+  vue: 'The Vue wrappers are built and tested against it',
+  zod: 'A schema library for the form validation\'s tests and examples',
+};
+
+/**
+ * The development dependencies that the `package.json` files of the given folders declare, by name, each with its
+ * installed version: that of the first of these folders that has it in its `node_modules`.
+ */
+function developmentDependencies(folders: readonly string[]): DevelopmentDependency[] {
+  const read = (file: string) =>
+    JSON.parse(readFileSync(file, 'utf8')) as {
+      version?: string;
+      devDependencies?: Record<string, string>;
+    };
+
+  const installed = (name: string): string => {
+    const file = folders.map((folder) => join(folder, 'node_modules', name, 'package.json')).find((each) =>
+      existsSync(each)
+    );
+
+    return file === undefined ? '' : read(file).version ?? '';
+  };
+
+  return folders
+    .filter((folder) => existsSync(join(folder, 'package.json')))
+    .flatMap((folder) => Object.entries(read(join(folder, 'package.json')).devDependencies ?? {}))
+    .map(([name, declared]) => ({ name, declared, installed: installed(name), usedFor: dependencyUses[name] ?? '' }))
+    .sort((one, other) => one.name.localeCompare(other.name));
+}
+
+// What the statistics read of Vitest's JSON report.
+type TestReport = {
+  readonly numTotalTests: number;
+  readonly numPassedTests: number;
+  readonly testResults: readonly unknown[];
+};
+
+// Runs a command of the package and ends the script when it fails.
+function run(root: string, command: string, args: readonly string[]): void {
+  const result = spawnSync(command, args, { cwd: root, stdio: 'inherit' });
+
+  if (result.status !== 0) {
+    throw new Error(`"${command} ${args.join(' ')}" failed: no statistics written.`);
+  }
+}
+
+// Runs the tests of some of Vitest's projects and gives their numbers.
+function runTests(root: string, name: string, projects: readonly string[]): TestStatistics {
+  const report = join('.generated/statistics', `tests-${projects[0]}.json`);
+
+  run(root, 'npx', [
+    'vitest',
+    'run',
+    ...projects.flatMap((project) => ['--project', project]),
+    '--reporter=default',
+    '--reporter=json',
+    `--outputFile.json=${report}`,
+  ]);
+
+  const { numTotalTests, numPassedTests, testResults } = JSON.parse(
+    readFileSync(join(root, report), 'utf8'),
+  ) as TestReport;
+
+  return { name, files: testResults.length, tests: numTotalTests, passed: numPassedTests };
+}
+
+// The explorer's pages and their examples, from their Markdown files; and the files of notes for coding agents.
+function explorerStatistics(root: string): Statistics['explorer'] {
+  const files = filesOf(root, 'src/explorer');
+  const pages = files.filter((path) =>
+    path.endsWith('.md') && !path.endsWith('.overview.md') && !path.includes('/home/')
+  );
+  // An example is its markup's block, or its React block where it has no markup.
+  const examples = pages.flatMap((path) =>
+    readFileSync(join(root, path), 'utf8').match(/^```(html example|tsx example only)/gm) ?? []
+  );
+
+  const notes = [
+    ...['AGENTS.md', 'CONVENTIONS.md'].filter((file) => existsSync(join(root, file))),
+    ...filesOf(root, 'src/main').filter((path) => path.endsWith('/AGENTS.md')),
+  ];
+
+  return { pages: pages.length, examples: examples.length, agentNotes: notes.length };
+}
+
+// The whole command: builds, tests, measures and writes the file.
+function writeStatistics(root: string): void {
+  const json = <T>(path: string) => JSON.parse(readFileSync(join(root, path), 'utf8')) as T;
+  const fingerprint = sourceFingerprint(root);
+
+  mkdirSync(join(root, '.generated/statistics'), { recursive: true });
+
+  // The build first: it writes the elements' reference, the examples and `dist/`, which the tests and the sizes need.
+  run(root, 'npm', ['run', 'build']);
+
+  const tests = [
+    runTests(root, 'jsdom and Node', ['jsdom', 'server']),
+    runTests(root, 'Chromium', ['browser']),
+  ];
+
+  const packageJson = json<{
+    version: string;
+    dependencies?: Record<string, string>;
+    peerDependenciesMeta?: Record<string, { optional?: boolean }>;
+  }>('package.json');
+  const locales = filesOf(root, 'locales').filter((path) => path.endsWith('.json'));
+
+  const statistics: Statistics = {
+    fingerprint,
+    date: new Date().toISOString().slice(0, 10),
+    version: packageJson.version,
+    ...lineStatistics(root),
+    api: apiStatistics(
+      json('.generated/elements/custom-elements.json'),
+      json('.generated/elements/react.json'),
+      json('.generated/elements/vue.json'),
+    ),
+    hooks: { react: entryHooks(join(root, 'dist'), 'react.js'), vue: entryHooks(join(root, 'dist'), 'vue.js') },
+    tests,
+    sizes: entrySizes(join(root, 'dist')),
+    explorer: explorerStatistics(root),
+    texts: { keys: Object.keys(json<object>('locales/en.json')).length, languages: locales.length },
+    runtimeDependencies: Object.keys(packageJson.dependencies ?? {}).length,
+    optionalPeerDependencies: Object.entries(packageJson.peerDependenciesMeta ?? {})
+      .filter(([, meta]) => meta.optional === true)
+      .map(([name]) => name),
+    developmentDependencies: developmentDependencies([root, join(root, REPOSITORY)]),
+  };
+
+  // Measured from other sources than it started with: the statistics would never count as up to date.
+  if (sourceFingerprint(root) !== fingerprint) {
+    throw new Error('A source file changed while the statistics were measured: no statistics written.');
+  }
+
+  writeFileSync(join(root, STATISTICS_FILE), `${JSON.stringify(statistics, null, 2)}\n`);
+  console.log(`The statistics: ${STATISTICS_FILE}`);
+}
+
+if (import.meta.main) {
+  writeStatistics(join(import.meta.dirname, '..'));
+}

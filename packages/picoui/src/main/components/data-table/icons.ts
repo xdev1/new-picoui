@@ -64,7 +64,7 @@ const OUTLINED_PATHS = constant({
   ],
 });
 
-// Filled: Bootstrap's (MIT) sort arrows and columns and the Codicons' filter (CC BY 4.0), on a 16×16 grid; Tabler's
+// Filled: Bootstrap's (MIT) sort arrows, columns and filter (its `funnel`), on a 16×16 grid; Tabler's
 // filled caret on 24×24. `sortHeads`: the heads of the two sort arrows without their shafts (a sortable column that is
 // not sorted).
 const FILLED_PATHS = constant({
@@ -96,7 +96,7 @@ const FILLED_PATHS = constant({
   filter: {
     grid: 16,
     paths: [
-      'M9.5 14H6.5C6.224 14 6 13.776 6 13.5V9.329C6 8.928 5.844 8.552 5.561 8.268L1.561 4.268C1.205 3.911 1 3.418 1 2.914C1 1.858 1.858 1 2.914 1H13.086C14.142 1 15 1.858 15 2.914C15 3.417 14.796 3.911 14.439 4.267L10.439 8.267C10.156 8.551 10 8.927 10 9.328V13.499C10 13.775 9.776 13.999 9.5 13.999V14ZM7 13H9V9.329C9 8.661 9.26 8.033 9.732 7.561L13.732 3.561C13.902 3.391 14 3.155 14 2.915C14 2.411 13.59 2.001 13.086 2.001H2.914C2.41 2.001 2 2.411 2 2.915C2 3.155 2.098 3.391 2.268 3.562L6.268 7.562C6.741 8.034 7 8.662 7 9.33V13.001V13Z',
+      'M1.5 1.5A.5.5 0 0 1 2 1h12a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.128.334L10 8.692V13.5a.5.5 0 0 1-.342.474l-3 1A.5.5 0 0 1 6 14.5V8.692L1.628 3.834A.5.5 0 0 1 1.5 3.5zm1 .5v1.308l4.372 4.858A.5.5 0 0 1 7 8.5v5.306l2-.666V8.5a.5.5 0 0 1 .128-.334L13.5 3.308V2z',
     ],
   },
   columns: {

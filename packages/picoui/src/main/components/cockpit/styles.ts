@@ -230,28 +230,6 @@ const COCKPIT_CSS = /* css */ `
     color: inherit;
   }
 
-  /* The brand as the button to the start page: the logo and the texts in it, laid out like the brand's. */
-  .brand-button {
-    display: flex;
-    flex: 1 1 auto;
-    align-items: center;
-    gap: 0.5em;
-    min-width: 0;
-    /* Room for its focus ring, inside the brand (which cuts what is outside). */
-    margin: -0.25em;
-    padding: 0.25em;
-    border: 0;
-    border-radius: var(--param-button-border-radius);
-    background: none;
-    color: inherit;
-    text-align: start;
-    cursor: pointer;
-  }
-
-  .brand-button:focus-visible {
-    outline-offset: -2px;
-  }
-
   .logo {
     display: grid;
     flex: none;
@@ -487,14 +465,6 @@ ${DEFAULT_LOGO_CSS}
     padding: 0.125em;
     font-size: var(--param-large-font-size);
     border-radius: 50%;
-  }
-
-  button.head-title {
-    padding: 0;
-    border: 0;
-    background: none;
-    text-align: start;
-    cursor: pointer;
   }
 
   /* The drawer: a modal dialog at the start edge, as high as the window; it slides in. */

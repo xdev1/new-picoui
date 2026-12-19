@@ -7,7 +7,7 @@ import { createAppRouter } from './router.js';
 
 export { FileCenterDemo };
 
-// The hash's start of the app's routes (`#file-center/files/logos`): the demo's id of this page.
+// The hash's start of the app's routes (`#file-center/files/logos`): the explorer's id of this page.
 const HASH_PREFIX = 'file-center';
 
 // The whole File Center as a light DOM custom element, as high as its container: a React root with the app while

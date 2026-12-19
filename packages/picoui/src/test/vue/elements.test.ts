@@ -13,6 +13,7 @@ import type {
   StatusViewElement,
   TabsElement,
   TextElement,
+  TooltipElement,
   TreeViewElement,
 } from '../../main/index.js';
 import {
@@ -32,6 +33,7 @@ import {
   TabPanel,
   Tabs,
   Text,
+  Tooltip,
   TreeView,
 } from '../../main/vue/index.js';
 import { mount } from './helpers.js';
@@ -111,6 +113,15 @@ describe('the Vue components of the elements', () => {
     const text = mount<TextElement>(() => h(Text, { size: 'large' }, { default: () => 'Note' }));
 
     expect([text.size, text.textContent]).toEqual(['large', 'Note']);
+  });
+
+  it('give the tooltip its text, around its trigger', () => {
+    const tooltip = mount<TooltipElement>(() =>
+      h(Tooltip, { text: 'Delete' }, { default: () => h('button', { type: 'button' }, 'X') })
+    );
+
+    expect(tooltip.text).toBe('Delete');
+    expect(tooltip.firstElementChild!.textContent).toBe('X');
   });
 
   it('give a layout element its values, with its children', () => {

@@ -1,8 +1,8 @@
-// The demo's pages written in Markdown (`src/demo/**/*.md`, a file per component: its text and its examples in every
+// The explorer's pages written in Markdown (`src/explorer/**/*.md`, a file per component: its text and its examples in every
 // stack), made into modules (`npm run examples`), into `.generated/examples/`: `pages.ts` (every page: its text as
 // HTML and its examples), a `.tsx` file per React example and a `.setup.ts` file per script of an example's markup,
-// which the demo runs and `tsc` checks, and a `.vue` file per Vue example and per further component of it, which the
-// demo runs (`tsc` does not read them). A page's overview (`<page>.overview.md`) is text and live demos of the custom
+// which the explorer runs and `tsc` checks, and a `.vue` file per Vue example and per further component of it, which the
+// explorer runs (`tsc` does not read them). A page's overview (`<page>.overview.md`) is text and live demos of the custom
 // elements: its HTML and their markup in `pages.ts` too, a `.setup.ts` file per script of a demo. The Markdown is
 // rendered here (`marked`), the sources highlighted (Shiki), never in the browser.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -13,10 +13,25 @@ import { createHighlighter } from 'shiki';
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
 
 export type { ParsedBlock, ParsedExample, ParsedOverview, ParsedOverviewDemo, TextBlock, ViewBlock };
-export { exampleModule, highlight, pagesModule, parseOverview, parsePage, scriptModule, vueModule, writeExamples };
+export {
+  agentNotesOf,
+  decisionsHtml,
+  decisionsModule,
+  exampleModule,
+  highlight,
+  pagesModule,
+  parseOverview,
+  parsePage,
+  scriptModule,
+  vueModule,
+  writeExamples,
+};
 
-const SOURCE_FOLDER = 'src/demo';
+const SOURCE_FOLDER = 'src/explorer';
 const OUTPUT_FOLDER = '.generated/examples';
+// The components' decisions: an `AGENTS.md` in a component's folder, shown by the explorer on the component's page.
+const COMPONENTS_FOLDER = 'src/main/components';
+const DECISIONS_FILE = 'AGENTS.md';
 // The end of the name of a page's overview: `date-picker.overview.md` is the overview of the page `date-picker`.
 const OVERVIEW_SUFFIX = '.overview';
 
@@ -82,6 +97,22 @@ const marked = new Marked({
       const className = depth === 1 ? 'example-page__title' : 'example-page__heading';
 
       return `<h${depth} class="${className}">${this.parser.parseInline(tokens)}</h${depth}>\n`;
+    },
+  },
+});
+
+// A component's decisions: a text below a page's own headings, so each heading is a level lower than in its file (the
+// file's title a section of the page).
+const decisionsMarked = new Marked({
+  renderer: {
+    code({ text, lang = '' }) {
+      return `<pre class="example-page__snippet"><code>${highlight(text, lang)}</code></pre>\n`;
+    },
+    heading({ tokens, depth }) {
+      const level = Math.min(depth + 1, 6);
+      const className = depth === 1 ? ' class="example-page__heading"' : '';
+
+      return `<h${level}${className}>${this.parser.parseInline(tokens)}</h${level}>\n`;
     },
   },
 });
@@ -332,7 +363,7 @@ function moveImports(source: string, pathOf: (path: string) => string): string {
   );
 }
 
-// The way from the folder of a page's modules to the one of its file (`src/demo/tree-view/tree-view.md`).
+// The way from the folder of a page's modules to the one of its file (`src/explorer/tree-view/tree-view.md`).
 function sourceFolderOf(file: string): string {
   return posix.join(posix.relative(`${OUTPUT_FOLDER}/page`, '.'), posix.dirname(file));
 }
@@ -343,7 +374,7 @@ function scriptModule(ts: string, file: string): string {
 
   return [
     `// From ${file}, by \`npm run examples\`.`,
-    'import type { ExampleDocument } from \'../../../src/demo/example-block.js\';',
+    'import type { ExampleDocument } from \'../../../src/explorer/example-block.js\';',
     `${imports.trimEnd()}\n`,
     'export { setup };\n',
     `function setup(document: ExampleDocument): void {\n${body}\n}\n`,
@@ -471,8 +502,8 @@ function pagesModule(
   });
 
   return [
-    '// The demo\'s pages written in Markdown, by `npm run examples`.',
-    'import type { ExamplePages, PageOverviews } from \'../../src/demo/example-block.js\';',
+    '// The explorer\'s pages written in Markdown, by `npm run examples`.',
+    'import type { ExamplePages, PageOverviews } from \'../../src/explorer/example-block.js\';',
     ...imports,
     '',
     'export { examplePages, pageOverviews };',
@@ -488,11 +519,70 @@ function pagesModule(
   ].join('\n');
 }
 
+// --- The decisions ---
+
+/** A component's decisions (its `AGENTS.md`) as HTML: its title a section's heading, the others a level lower. */
+function decisionsHtml(markdown: string): string {
+  return decisionsMarked.parse(markdown, { async: false });
+}
+
+/** A file of notes for coding agents: its id (a segment of the hash), its path in the package, its title, its HTML. */
+type AgentNote = {
+  readonly id: string;
+  readonly file: string;
+  readonly title: string;
+  readonly html: string;
+};
+
+// The files of notes for coding agents in the package's folder, by their names; `CLAUDE.md` only includes them.
+const AGENT_NOTE_FILES: readonly string[] = ['AGENTS.md', 'CONVENTIONS.md'];
+
+/**
+ * A file of notes for coding agents as a page of its own: its text as a page's (its title the page's). `file` is its
+ * path in the package: the id of `AGENTS.md` is `package`, of `CONVENTIONS.md` `conventions`, of a component's file
+ * its folder (`shared-menu`).
+ */
+function agentNotesOf(markdown: string, file: string): AgentNote {
+  const folder = dirname(file).replace(`${COMPONENTS_FOLDER}/`, '').replaceAll('/', '-');
+  const name = basename(file, '.md').toLowerCase();
+  const id = folder !== '.' ? folder : basename(file) === DECISIONS_FILE ? 'package' : name;
+  const title = /^# (.+)$/m.exec(markdown)?.[1] ?? file;
+
+  return { id, file, title, html: marked.parse(markdown, { async: false }) };
+}
+
+/**
+ * The module of the notes for coding agents: the components' decisions (`componentDecisions`), by their folders
+ * (`shared/menu`): of each its file (the path in the package) and its HTML; and every file of notes (`agentNotes`).
+ */
+function decisionsModule(
+  decisions: Readonly<Record<string, { file: string; html: string }>>,
+  notes: readonly AgentNote[] = [],
+): string {
+  const entries = Object.entries(decisions).map(([folder, { file, html }]) =>
+    `  ${JSON.stringify(folder)}: { file: ${JSON.stringify(file)}, html: ${JSON.stringify(html)} },`
+  );
+
+  return [
+    '// The components\' decisions (their `AGENTS.md`), by `npm run examples`.',
+    'export { agentNotes, componentDecisions };',
+    '',
+    'const componentDecisions: Readonly<Record<string, { file: string; html: string }>> = {',
+    ...entries,
+    '};',
+    '',
+    'const agentNotes: readonly { id: string; file: string; title: string; html: string }[] = [',
+    ...notes.map((note) => `  ${JSON.stringify(note)},`),
+    '];',
+    '',
+  ].join('\n');
+}
+
 // --- The command ---
 
 /**
  * Writes the modules of every page below the package's folder `root`; gives the number of pages. Only what changed is
- * written (a running demo reloads what is), and files of examples that are gone are removed.
+ * written (a running explorer reloads what is), and files of examples that are gone are removed.
  */
 function writeExamples(root: string): number {
   const sourceFolder = join(root, SOURCE_FOLDER);
@@ -554,6 +644,31 @@ function writeExamples(root: string): number {
   }
 
   files.set('pages.ts', pagesModule(pages, overviews));
+
+  const componentsFolder = join(root, COMPONENTS_FOLDER);
+  const decisions: Record<string, { file: string; html: string }> = {};
+
+  const decisionFiles = readdirSync(componentsFolder, { recursive: true, encoding: 'utf8' })
+    .filter((path) => basename(path) === DECISIONS_FILE)
+    .sort();
+
+  for (const path of decisionFiles) {
+    const file = path.replaceAll('\\', '/');
+
+    decisions[dirname(file)] = {
+      file: `${COMPONENTS_FOLDER}/${file}`,
+      html: decisionsHtml(readFileSync(join(componentsFolder, path), 'utf8')),
+    };
+  }
+
+  // Every file of notes: the package's own first, then the components'.
+  const noteFiles = [
+    ...AGENT_NOTE_FILES.filter((name) => existsSync(join(root, name))),
+    ...decisionFiles.map((path) => `${COMPONENTS_FOLDER}/${path.replaceAll('\\', '/')}`),
+  ];
+  const notes = noteFiles.map((file) => agentNotesOf(readFileSync(join(root, file), 'utf8'), file));
+
+  files.set('decisions.ts', decisionsModule(decisions, notes));
 
   for (const [path, content] of files) {
     const target = join(outputFolder, path);

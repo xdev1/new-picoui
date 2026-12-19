@@ -172,6 +172,7 @@
   "cockpitCloseNavigation": "Menü schließen",
   "cockpitFilter": "Filter",
   "cockpitNoMatches": "Nichts passt zu Ihrer Suche.",
+  "cockpitStart": "Start",
   "cockpitOpenItems": "Geöffnete Seiten",
   "cockpitClose": "{$label} schließen",
   "cockpitTaskClose": "Schließen",

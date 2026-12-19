@@ -27,6 +27,7 @@ const PROPERTY_DEFAULTS = constant(
     active: '',
     marked: NO_IDS,
     collapsibleGroups: false,
+    collapsedFolders: false,
     groupDisplay: 'sections',
     density: 'normal',
   } as const satisfies Partial<Record<keyof NavTreeElement, unknown>>,

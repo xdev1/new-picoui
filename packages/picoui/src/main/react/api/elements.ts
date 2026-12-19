@@ -77,6 +77,7 @@ import type {
   TextElement,
   TextFieldElement,
   TextSize,
+  TooltipElement,
   TopBarAction,
   TopBarElement,
   TopBarUser,
@@ -129,6 +130,7 @@ export type {
   TextareaFieldProps,
   TextFieldProps,
   TextProps,
+  TooltipProps,
   TopBarProps,
   TreeViewProps,
 };
@@ -455,6 +457,13 @@ type ContextMenuProps = ElementProps<ContextMenuElement, {
   children?: ReactNode;
 }>;
 
+/** The props of the tooltip of its children. */
+type TooltipProps = ElementProps<TooltipElement, {
+  text?: string;
+  /** The trigger: one element, e.g. a `Button`. */
+  children?: ReactNode;
+}>;
+
 /** The props of the menu button; a prop without a note of its own sets the element's property of the same name. */
 type MenuButtonProps = ElementProps<MenuButtonElement, {
   variant?: ButtonVariant;
@@ -669,6 +678,7 @@ type NavTreeProps = ElementProps<NavTreeElement, {
   active?: string;
   marked?: readonly string[];
   collapsibleGroups?: boolean;
+  collapsedFolders?: boolean;
   groupDisplay?: NavTreeGroupDisplay;
   density?: NavTreeDensity;
   /** Fixed above the list, below the headline, e.g. a filter (in a `<span slot="top">`). */
@@ -728,7 +738,7 @@ type CockpitProps = ElementProps<CockpitElement, {
   /** The app's content. */
   children?: ReactNode;
   /**
-   * The app's router: the user chose an item, a card, a task or the brand (the id `''`). With it, the element's
+   * The app's router: the user chose an item, a card, a task or the entry "Home" (the id `''`). With it, the element's
    * `navigate` is canceled (no page load).
    */
   onNavigate?: (id: string, href: string) => void;

@@ -143,6 +143,35 @@ describe('the nav tree', () => {
     expect(box().hasAttribute('inert')).toBe(false);
   });
 
+  it('collapsed folders: closed but the active item\'s, which follows the active item', async () => {
+    const items: NavTreeItem[] = [
+      { id: 'a', label: 'A', href: '#a', folder: 'One' },
+      { id: 'b', label: 'B', href: '#b', folder: 'Two' },
+    ];
+
+    const tree = await mount((each) => {
+      each.items = items;
+      each.collapsedFolders = true;
+      each.active = 'b';
+    });
+    const expanded = () => all(tree, '.folder-toggle').map((each) => each.getAttribute('aria-expanded'));
+
+    expect(expanded()).toEqual(['false', 'true']);
+
+    tree.active = 'a';
+    await settle();
+    expect(expanded()).toEqual(['true', 'false']);
+
+    // What the user closed stays closed.
+    all(tree, '.folder-toggle')[0]!.click();
+    await settle();
+    tree.active = 'b';
+    await settle();
+    tree.active = 'a';
+    await settle();
+    expect(expanded()).toEqual(['false', 'false']);
+  });
+
   it('collapsible groups: toggles with a count, "Other" for the items without a group', async () => {
     const tree = await mount((each) => {
       each.collapsibleGroups = true;

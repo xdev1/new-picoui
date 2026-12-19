@@ -31,8 +31,10 @@ applies to the whole repository:
 
 - What belongs to picoui is in `packages/picoui`, so a copy of that folder has everything; this file has only what
   concerns this repository (how we work, its layout, the TODO).
-- The instruction files: `AGENTS.md` (every coding agent's), beside it a `CLAUDE.md` with only `@AGENTS.md` (Claude
-  Code); the root and each package have the pair.
+- The instruction files: `AGENTS.md` (every coding agent's), one for the repository (this file), one for each
+  package and one for each component of picoui (in its folder). Claude Code reads them through two `CLAUDE.md` files,
+  which only include: the root's this file and the package's `CLAUDE.md`, the package's its `AGENTS.md` and each
+  component's. The demo apps' packages have a `CLAUDE.md` beside each `AGENTS.md`.
 - The package is published to npm as `picoui`, by the user only (`npm run release`, see "Commands"), and private between releases; the root and the demo apps always are. License: MIT.
 - The root and the package have the same version.
 - The root's `package.json` has no `name`: `picoui` is the package's, and a workspace of the same name as the root would
@@ -43,8 +45,8 @@ applies to the whole repository:
 ## Layout
 
 - `packages/picoui`: the package (`picoui`), an npm workspace: its library (`src/main`), tests (`src/test`),
-  demo (`src/demo`) and docs pages (`docs/`). See its `AGENTS.md`.
-- `packages/picoui-demo-apps`: optional, whole React apps, which the package's demo finds and shows; an npm workspace. See its
+  explorer (`src/explorer`) and docs pages (`docs/`). See its `AGENTS.md`.
+- `packages/picoui-demo-apps`: optional, whole React apps, which the package's explorer finds and shows; an npm workspace. See its
   `AGENTS.md`.
   - `packages/app-kit` in it: `app-kit`, what such an app needs beyond picoui (entities described in TypeScript, a data
     provider for any backend, its router); a private npm workspace. See its `AGENTS.md`.
@@ -60,7 +62,7 @@ applies to the whole repository:
 All in the root; they run the package's.
 
 - `npm install`: one `node_modules` at the root.
-- `npm run dev`: the package's demo (`npm run dev -- --open` opens it in the browser).
+- `npm run dev`: the package's explorer (`npm run dev -- --open` opens it in the browser).
 - `npm run build`: typecheck and build the library, with its type declarations and the UMD file, into
   `packages/picoui/dist/`.
 - `npm run routes`: the route tree of the demo app with file-based routes, after a change of its route files.
@@ -68,9 +70,11 @@ All in the root; they run the package's.
 - `npm run format`: Biome's organize imports, then dprint; `npm run format:check`: both checks.
 - `npm run elements`: the reference of the elements built on the component library, from what their classes declare:
   their Custom Elements Manifest and a Markdown page, into the package's `.generated/elements/`.
-- `npm run examples`: the demo's pages written in Markdown, into the package's `.generated/examples/` (`npm run dev`,
+- `npm run examples`: the explorer's pages written in Markdown, into the package's `.generated/examples/` (`npm run dev`,
   `typecheck` and `test:browser` run it first).
-- `npm run loc`: the lines of code, a table each for the library, its components, each of the demo's apps and the whole
+- `npm run statistics`: the project's numbers for the explorer's home (the lines of code, the API, the tests, the
+  sizes of what ships), into the package's `.generated/statistics/`; it builds the library and runs every test.
+- `npm run loc`: the lines of code, a table each for the library, its components, each of the explorer's apps and the whole
   project; `npm run loc:files`: one row per file.
 - `npm run release -- 1.2.3` (`scripts/release.ts`), run by the user only: a release by the steps of `CONVENTIONS.md`,
   "Versions": the versions, every check, the commit and the tag, then the next `-SNAPSHOT`. Only on `main` without
@@ -80,10 +84,10 @@ All in the root; they run the package's.
 
 High priority:
 
-- [ ] The API side of the demo's pages (details to discuss): the fields of object types (`TreeViewNode`), functions
+- [ ] The API side of the explorer's pages (details to discuss): the fields of object types (`TreeViewNode`), functions
   (dialogs, toasts), the React props' defaults, `::part(…)`, backticks as code, the undocumented props of `DataTable`,
   the pages without a reference (see below).
-- [ ] The stack switch's open details (see "The demo's stack" below).
+- [ ] The stack switch's open details (see "The explorer's stack" below).
 - [ ] A bug of the React wrappers (`react/use-ui-element.ts`): the app's `ref` is still `null` in its first effects,
   since the wrapper gives the element after a second render. `useEffect(() => ref.current!.focus(), [])` throws.
 - [ ] Small repairs: the unused `typedoc.json`.
@@ -105,19 +109,19 @@ Open; nothing of it is decided.
 - The overviews' playgrounds: only the date picker's overview has one, written by hand. A generic playground built
   from what an element's class declares (a control per prop), shown at the mark of a page's overview.
 
-- The demo's three stacks: each example is written three times (markup, React, Vue); a change of one must be made in
+- The explorer's three stacks: each example is written three times (markup, React, Vue); a change of one must be made in
   the others. A way to share more of them.
 - The pages without a reference: the data table, `<ui-app-root>` (each not yet on the component
   library).
 - No React and no Vue component for: a menu button without its chevron, a menu's sheets, a
   menu's own theme and own rendering.
-- The demo's stack (the top bar's switch, "Web Components", "React" or "Vue", for the whole demo): details to discuss.
+- The explorer's stack (the top bar's switch, "Web Components", "React" or "Vue", for the whole explorer): details to discuss.
   - Comparing the stacks: no longer side by side in the sidebar, only by the switch.
   - The switch among the global settings, far from the content: a newcomer may not find it.
   - Pages without React and Vue components with one of these chosen: a status view as now, or the switch hidden there.
   - The hash links with `react` (`#inputs/react/textarea`) stop working.
   - A global state that the pages, the reference and the top bar follow.
-- The Vue wrappers (`picoui/vue`): type checks of the demo's `.vue` files and their templates (`vue-tsc`), not
+- The Vue wrappers (`picoui/vue`): type checks of the explorer's `.vue` files and their templates (`vue-tsc`), not
   run here.
 - The date picker's weeks where the locale's week does not start on Monday (`en-US`: Sunday): a row is the locale's
   week, but its number and its value (`2026-W12`) are the ISO week of its Thursday, so the value is a day off from

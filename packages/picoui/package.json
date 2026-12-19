@@ -39,6 +39,7 @@
     "./dist/button.js",
     "./dist/menu-button.js",
     "./dist/context-menu.js",
+    "./dist/tooltip.js",
     "./dist/data-table.js",
     "./dist/file-upload.js",
     "./dist/form-layout.js",
@@ -212,6 +213,11 @@
       "types": "./dist/types/ui/context-menu.d.ts",
       "default": "./dist/context-menu.js"
     },
+    "./tooltip": {
+      "source": "./src/main/ui/tooltip.ts",
+      "types": "./dist/types/ui/tooltip.d.ts",
+      "default": "./dist/tooltip.js"
+    },
     "./form-layout": {
       "source": "./src/main/ui/form-layout.ts",
       "types": "./dist/types/ui/form-layout.d.ts",
@@ -299,6 +305,7 @@
     "format:check": "dprint check",
     "elements": "node scripts/elements.ts",
     "examples": "node scripts/examples.ts",
+    "statistics": "node scripts/statistics.ts",
     "loc": "node scripts/loc.ts",
     "loc:files": "node scripts/loc.ts --files"
   },

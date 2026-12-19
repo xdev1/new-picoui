@@ -45,11 +45,11 @@ function useToasts(): ToastsController {
   return useOverlays('useToasts').toasts;
 }
 
-function useOverlays(hook: string): VueOverlays {
+function useOverlays(name: string): VueOverlays {
   const overlays = inject(overlaysKey, null);
 
   if (overlays === null) {
-    throw new Error(`${hook}() must be used inside an <AppRoot>.`);
+    throw new Error(`${name}() must be used inside an <AppRoot>.`);
   }
 
   return overlays;

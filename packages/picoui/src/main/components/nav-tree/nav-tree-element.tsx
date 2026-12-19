@@ -114,6 +114,13 @@ class NavTreeElement extends component({
       description:
         'The group headings are toggles with a count. Open by default: the active item\'s group, the items without a group, and every group while there are at most 30 items.',
     },
+    collapsedFolders: {
+      type: Boolean,
+      default: false,
+      attr: { reflected: true },
+      description:
+        'The folders start closed, but the active item\'s: for a long navigation. Without it, every folder starts open.',
+    },
     groupDisplay: {
       type: String,
       default: 'sections' as NavTreeGroupDisplay,
@@ -364,7 +371,8 @@ class NavTreeElement extends component({
     );
   }
 
-  // The rows of a group: its items without a folder, then each folder (collapsible, open by default) with its items.
+  // The rows of a group: its items without a folder, then each folder (collapsible; open by default, with
+  // `collapsedFolders` only the active item's) with its items.
   #groupRows(group: NavGroup<NavTreeItem>, actionsFor: (label: string) => string): VElement[] {
     const { loose, folders } = foldersOf(group.items);
     const itemRow = (item: NavTreeItem) => <li key={`item:${item.id}`}>{this.#item(item, actionsFor)}</li>;
@@ -373,7 +381,8 @@ class NavTreeElement extends component({
       ...loose.map(itemRow),
       ...folders.map((folder) => {
         const key = `${group.name}/${folder.name}`;
-        const open = this.#open[key] ?? true;
+        const hasActive = folder.items.some((item) => item.id === this.active);
+        const open = this.#open[key] ?? (!this.collapsedFolders || hasActive);
 
         const { icon, menu } = this.folders.find((each) =>
           each.name === folder.name && (each.group ?? '') === group.name

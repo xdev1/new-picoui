@@ -24,6 +24,7 @@ import {
   TabPanelElement,
   TabsElement,
   TextElement,
+  TooltipElement,
   TopBarElement,
   TreeViewElement,
 } from '../index.js';
@@ -52,6 +53,7 @@ import type {
   TabProps,
   TabsProps,
   TextProps,
+  TooltipProps,
   TopBarProps,
   TreeViewProps,
   UiComponent,
@@ -82,6 +84,7 @@ export {
   TabPanel,
   Tabs,
   Text,
+  Tooltip,
   TopBar,
   TreeView,
 };
@@ -224,6 +227,9 @@ const PageHeader: UiComponent<PageHeaderProps, 'badges' | 'actions'> = createCom
 const DatePicker: UiComponent<DatePickerProps> = createComponent('date-picker', DatePickerElement, {
   models: { modelValue: { property: 'value', type: String, event: 'change' } },
 });
+
+/** The Vue component of the tooltip (`TooltipElement`) of its content, the trigger. */
+const Tooltip: UiComponent<TooltipProps, 'default'> = createComponent('tooltip', TooltipElement);
 
 /** The Vue component of the tree view (`TreeViewElement`): a tree of nodes of any depth, one of them selected. */
 const TreeView: UiComponent<TreeViewProps> = createComponent('tree-view', TreeViewElement, {

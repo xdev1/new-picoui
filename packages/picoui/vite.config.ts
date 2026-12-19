@@ -7,13 +7,14 @@ import { defineConfig } from 'vitest/config';
 
 import { compressCssPlugin } from './scripts/compress-css.js';
 import { writeExamples } from './scripts/examples.js';
+import { currentStatistics } from './scripts/statistics.js';
 
-// `vite` serves the demo (index.html), `vite build` builds the library: the main entry (src/main/index.ts), the
+// `vite` serves the explorer (index.html), `vite build` builds the library: the main entry (src/main/index.ts), the
 // React and the Vue wrappers (src/main/react/index.ts, src/main/vue/index.ts: the subpaths `picoui/react` and
 // `/vue`), the themes, and the registering entries
 // (`picoui/all`, `picoui/<element>`). React and Vue stay outside the build.
 
-// The demo's pages written in Markdown: their modules again (`npm run examples`) when one changes, so the running demo
+// The explorer's pages written in Markdown: their modules again (`npm run examples`) when one changes, so the running explorer
 // shows it. A mistake in one is logged, not the end of the server.
 const examples: Plugin = {
   name: 'examples',
@@ -32,15 +33,29 @@ const examples: Plugin = {
   },
 };
 
+// The project's statistics for the explorer's home (`npm run statistics`): the file as JSON while it is up to date,
+// else `null` (none written, or a source file changed since).
+const statistics: Plugin = {
+  name: 'statistics',
+  configureServer(server) {
+    server.middlewares.use('/__statistics', (_request, response) => {
+      response.setHeader('Content-Type', 'application/json');
+      response.setHeader('Cache-Control', 'no-store');
+      response.end(currentStatistics(import.meta.dirname) ?? 'null');
+    });
+  },
+};
+
 const config = defineConfig({
-  // The package's own name (`picoui/react`, in the demo's examples) is its source, not `dist/`: as for `tsc`
+  // The package's own name (`picoui/react`, in the explorer's examples) is its source, not `dist/`: as for `tsc`
   // (`customConditions`).
   resolve: { conditions: ['source', ...defaultClientConditions] },
   plugins: [
     react(),
-    // The demo's Vue examples; `app-…`: an app's own custom element in one.
+    // The explorer's Vue examples; `app-…`: an app's own custom element in one.
     vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('app-') } } }),
     examples,
+    statistics,
     compressCssPlugin(),
   ],
   build: {
@@ -79,6 +94,7 @@ const config = defineConfig({
         'button': 'src/main/ui/button.ts',
         'menu-button': 'src/main/ui/menu-button.ts',
         'context-menu': 'src/main/ui/context-menu.ts',
+        'tooltip': 'src/main/ui/tooltip.ts',
         'data-table': 'src/main/ui/data-table.ts',
         'file-upload': 'src/main/ui/file-upload.ts',
         'form-layout': 'src/main/ui/form-layout.ts',

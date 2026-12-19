@@ -21,6 +21,7 @@ import { ContextMenuElement } from '../context-menu/context-menu-element.js';
 import { MenuButtonElement } from '../menu-button/menu-button-element.js';
 import { foldersOf, groupsOf } from '../nav-tree/groups.js';
 import { NavTreeElement } from '../nav-tree/nav-tree-element.js';
+import { svgUrl } from '../nav-tree/styles.js';
 import { Icon } from '../shared/app-content.js';
 import { component, createHost } from '../shared/component.js';
 import { isFilled } from '../shared/elements.js';
@@ -55,14 +56,20 @@ type StartSection = { key: string; label: string; icon: IconContent | undefined;
 
 type Localizer = ReturnType<typeof createLocalizer>;
 
+// The icon of the navigation's entry of the start page: Tabler's `home` (MIT), as a CSS image.
+const homeIcon = svgUrl(
+  `<path d='M5 12H3l9-9 9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6'/>`,
+  '1.75',
+);
+
 /**
  * The frame of an app: its navigation (a top bar, or a sidebar with a nav tree; in a narrow window a drawer), the
  * app's content (the default slot) beside it, and a start page of the navigation's items as cards. One set of data
  * for all of them (`items`, `folders`, `groups`, `active`; `actions`, `user`, `userMenu`).
  *
  * It fills its container (the app gives the height, e.g. `100dvh`); only the content scrolls. It never changes
- * `active` itself: a click on an item, a card, a task or the brand (buttons, not links) fires the cancelable
- * `navigate` (`NavTreeNavigateDetail`, bubbling, composed; the brand's with the id `''`), which the app's router
+ * `active` itself: a click on an item, a card or a task (buttons, not links) fires the cancelable
+ * `navigate` (`NavTreeNavigateDetail`, bubbling, composed; the entry "Home" of the start page with the id `''`), which the app's router
  * cancels and answers; else the cockpit opens the `href` by script.
  *
  * With open items (`open`), a taskbar below the content: a task per open item (a click fires `navigate`) with a
@@ -125,13 +132,13 @@ class CockpitElement extends component({
       default: false,
       attr: { reflected: true },
       description:
-        'The start page: while no item is active, the items as cards (with a filter) in place of the app\'s content, or the app\'s own (the slot `start-page`); the brand leads to it.',
+        'The start page: while no item is active, the items as cards (with a filter) in place of the app\'s content, or the app\'s own (the slot `start-page`); the navigation\'s first entry, "Home", leads to it.',
     },
     startHref: {
       type: String,
       default: '#',
       attr: { reflected: true },
-      description: 'Where the brand leads with a start page.',
+      description: 'Where the navigation\'s entry "Home" leads, with a start page.',
     },
     actions: {
       type: Array,
@@ -167,7 +174,7 @@ class CockpitElement extends component({
     navigate: {
       type: CustomEvent<NavTreeNavigateDetail>,
       description:
-        'The user chose an item, a card, a task or the brand (its id `\'\'`); not canceled, the `href` is opened by script.',
+        'The user chose an item, a card, a task or the entry "Home" (its id `\'\'`); not canceled, the `href` is opened by script.',
     },
     close: {
       type: CustomEvent<CockpitCloseDetail>,
@@ -183,6 +190,9 @@ class CockpitElement extends component({
   #tasks: readonly NavTreeItem[] = [];
 
   #shownActive = '';
+
+  // The navigation's items with the start page's entry, and what they were made from.
+  #startNav: { items: readonly NavTreeItem[]; label: string; href: string; all: readonly NavTreeItem[] } | undefined;
 
   // The taskbar's state: the focus is to go to the task with the tab stop after the next render, and the tasks and
   // the active one of the last render.
@@ -229,7 +239,29 @@ class CockpitElement extends component({
     });
   }
 
-  // A click on a card, a task or the brand (buttons, not links: no URL in the browser's status line) fires
+  // The navigation's items: with a start page, an entry "Home" first, an item without a group whose id is `''`, the
+  // start page's: it is the current one while no item is active, and its click fires `navigate` with that id. The
+  // same array while nothing of it changed, so the navigation's elements see no new items.
+  #navItems(text: Localizer): readonly NavTreeItem[] {
+    if (!this.startPage) {
+      return this.items;
+    }
+
+    const label = text('cockpitStart', null);
+    const made = this.#startNav;
+
+    if (made?.items === this.items && made.label === label && made.href === this.startHref) {
+      return made.all;
+    }
+
+    const all = [{ id: '', label, href: this.startHref, icon: homeIcon }, ...this.items];
+
+    this.#startNav = { items: this.items, label, href: this.startHref, all };
+
+    return all;
+  }
+
+  // A click on a card or a task (buttons, not links: no URL in the browser's status line) fires
   // `navigate`; when nobody canceled it, the item is opened by script.
   #go(id: string, href: string): void {
     const detail: NavTreeNavigateDetail = { id, href };
@@ -361,7 +393,7 @@ class CockpitElement extends component({
 
     return (
       <div class="frame" data-layout={layout}>
-        {layout === 'top' ? this.#topBar() : layout === 'side' ? this.#sidebar(text, false) : this.#head(text)}
+        {layout === 'top' ? this.#topBar(text) : layout === 'side' ? this.#sidebar(text, false) : this.#head(text)}
         {content}
         {layout === 'narrow'
           ? (
@@ -448,7 +480,7 @@ class CockpitElement extends component({
   }
 
   // The top bar, with the app's slots passed on to it.
-  #topBar(): VElement {
+  #topBar(text: Localizer): VElement {
     return h(
       topBarTag(),
       {
@@ -457,8 +489,7 @@ class CockpitElement extends component({
         headline: this.headline,
         subheadline: this.subheadline,
         active: this.active,
-        startHref: this.startPage ? this.startHref : '',
-        items: this.items,
+        items: this.#navItems(text),
         folders: this.folders,
         groups: this.groups,
         actions: this.actions,
@@ -498,13 +529,7 @@ class CockpitElement extends component({
           },
           <span class="action-icon" data-icon="menu" aria-hidden="true" />,
         )}
-        {this.startPage
-          ? (
-            <button class="head-title" type="button" onclick={() => this.#go('', this.startHref)}>
-              {this.headline}
-            </button>
-          )
-          : <span class="head-title">{this.headline}</span>}
+        <span class="head-title">{this.headline}</span>
         <div class="head-pinned">{pinned}</div>
       </header>
     );
@@ -611,20 +636,14 @@ class CockpitElement extends component({
     return (
       <aside class="sidebar" key="sidebar">
         <div class="brand" hidden={this.headline === '' && !drawer}>
-          {this.startPage
-            ? (
-              <button class="brand-button" type="button" onclick={() => this.#go('', this.startHref)}>
-                {brand}
-              </button>
-            )
-            : brand}
+          {brand}
           {close}
         </div>
         <nav class="nav" aria-label={text('cockpitNavigation', null)}>
           {h(navTreeTag(), {
             class: 'tree',
             active: this.active,
-            items: this.items,
+            items: this.#navItems(text),
             folders: this.folders,
             // The open items: a dot after their labels.
             marked: this.open,

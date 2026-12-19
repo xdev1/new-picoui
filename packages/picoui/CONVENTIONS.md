@@ -5,13 +5,13 @@ for each element: `AGENTS.md`.
 
 ## General
 
-- English everywhere: code, comments, docs. Except translated texts (`locales/`, the demo's German, test data).
+- English everywhere: code, comments, docs. Except translated texts (`locales/`, the explorer's German, test data).
 - For any stack: no UI library and no i18n library in `src/main`. React only in the `react/` folders, Vue only in `vue/`.
 - `src/` has three trees:
   - `main/`: the library, what ships (the entries and what they import).
   - `test/`: the tests, in the folders of what they test (`test/ui/text-field.test.ts` tests `main/ui/text-field.ts`), with
     the shared setup (`test/setup.ts`).
-  - `demo/`: the demo (`npm run dev`).
+  - `explorer/`: the explorer, "pico:ui Explorer" (`npm run dev`).
   - Tooling stays outside (`scripts/`, the configs).
 - File names in kebab-case, every kind of file: `text-field-element.ts` (it exports `TextFieldElement`).
 - Decisions (also small ones) go into `AGENTS.md`, in the same step as the code: the decision, not the rejected
@@ -19,7 +19,7 @@ for each element: `AGENTS.md`.
 - No history, in code or docs: they say what is and why, never how it came to be (no dates, no "… before", "renamed
   from"). Git has the history. A reason stays where it is not obvious.
 - Ask before adding a dependency. The library has no runtime dependency.
-- Every change of the public API comes with a test and a usage example in the demo.
+- Every change of the public API comes with a test and a usage example in the explorer.
 - What a tool writes for developers goes into `.generated/` (coverage, screenshots of failed browser tests, generated
   source): gitignored, skipped by the formatters. Not `dist/`: the product, which `exports` points to.
 
@@ -81,7 +81,7 @@ for each element: `AGENTS.md`.
 - The public API is exactly what the entries export. Everything else is internal.
 - Relative imports end in `.js`, also for `.ts` and `.tsx` files; a folder by its index (`'./api/index.js'`). So it works
   with every setup, also without a bundler. Not for imports with their own extension (`./styles.css`).
-- Imports in three groups, an empty line between them: the packages of npm and Node, `picoui` itself (in the demo's
+- Imports in three groups, an empty line between them: the packages of npm and Node, `picoui` itself (in the explorer's
   examples), the relative ones. Sorted by module, an `import type` before the value import of the same module. Biome does it
   (`npm run format`).
   ```ts
@@ -125,14 +125,14 @@ for each element: `AGENTS.md`.
   - A part that is only a line, a ring, a bar or a mark ends in `Color` (`dividerColor`, `focusRingColor`).
   - A choice between layouts is an enum named after what it chooses (`selectionMarkPosition: 'start' | 'end' | 'none'`).
   - An icon whose color the theme sets is a CSS image (`url(…)` of an SVG), drawn as a `mask` filled with its color.
-- The demo's CSS, and any other without shadow DOM: BEM, the block as the prefix of everything (`ui-demo__page`), also of
+- The explorer's CSS, and any other without shadow DOM: BEM, the block as the prefix of everything (`ui-explorer__page`), also of
   keyframes and container names.
 - A stylesheet's text in the code is marked as CSS: `/* css */` before the template, or the tag `css`. Editors color it, and
   the build compresses only what is marked.
 - Sizes in the library's CSS: `em`, never `rem`; `px` for borders. Every host has the theme's `largeFontSize`
   (`font-size: var(--param-large-font-size)`, 16px), so there `0.5em` is 8px. A smaller text gets its font size on the text
   itself, not on the box around it. Where a box holds its text directly, its `em` are the text's. `rem` only in the themes' font
-  sizes, and in the demo's pages.
+  sizes, and in the explorer's pages.
 - Native CSS nesting, two or three levels; no preprocessors. Full BEM names (no `&__element`).
 - State as attributes (`data-*`, `inert`, `hidden`), not as conditional inline styles. No inline styles where a stylesheet
   can do it, no `!important`, never remove focus outlines.
@@ -140,12 +140,12 @@ for each element: `AGENTS.md`.
 
 ## The design language
 
-The look of picoui's elements and of its demo: `design-language/design-language.css` (plain CSS), and `demo.html`, every
+The look of picoui's elements and of its explorer: `design-language/design-language.css` (plain CSS), and `demo.html`, every
 class and token on one page, opened straight from the file system.
 
 - It is the master of the tokens (`--ui-*`). The default theme has their values as fallbacks: a change of a token is made
   in both.
-- The demo has only the parts it uses (`src/demo/ui/ui.css`), taken from the master; an improvement made there comes back to
+- The explorer has only the parts it uses (`src/explorer/ui/ui.css`), taken from the master; an improvement made there comes back to
   it.
 - The rules for changing it are in the header of `design-language.css`.
 

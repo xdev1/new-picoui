@@ -48,6 +48,7 @@ import {
   TabPanel,
   Tabs,
   Text,
+  Tooltip,
   TopBar,
   TreeView,
 } from './elements.js';
@@ -196,6 +197,7 @@ export {
   Text,
   TextareaField,
   TextField,
+  Tooltip,
   TopBar,
   TreeView,
   textColumnEditor,

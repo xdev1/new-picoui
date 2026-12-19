@@ -153,7 +153,7 @@ likes. The imports stay the same.
 }
 ```
 
-- `npm run dev -w picoui`: the demo with every element, which shows each change at once.
+- `npm run dev -w picoui`: the explorer with every element, which shows each change at once.
 - `npm run build -w picoui`: the built package, which the app's imports lead to. Or the app sets the condition `source`
   (Vite's `resolve.conditions`, TypeScript's `customConditions`) and needs no build.
 

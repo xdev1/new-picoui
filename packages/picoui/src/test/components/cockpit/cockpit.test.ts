@@ -143,7 +143,7 @@ describe('the cockpit', () => {
     expect(one(cockpit, '.card .icon').style.maskImage).toContain('h.svg');
     expect(all(cockpit, '.card-icon').map((icon) => icon.textContent)).toEqual(['', 'FC', 'US', 'RO']);
     expect(texts(cockpit, '.card-description')).toEqual(['Storages and files']);
-    expect(one<TopBarElement>(cockpit, '.bar').startHref).toBe('#');
+    expect(one<TopBarElement>(cockpit, '.bar').items[0]).toMatchObject({ id: '', href: '#' });
 
     cockpit.active = 'users';
     await settle();
@@ -161,8 +161,8 @@ describe('the cockpit', () => {
     expect(one(cockpit, '.start')).toBeNull();
     expect(slot().hidden).toBe(false);
     expect(one<HTMLSlotElement>(cockpit, '.content > slot:not([name])').hidden).toBe(true);
-    // The brand still leads to it.
-    expect(one<TopBarElement>(cockpit, '.bar').startHref).toBe('#');
+    // The navigation's first entry still leads to it.
+    expect(one<TopBarElement>(cockpit, '.bar').items[0]).toMatchObject({ id: '', href: '#' });
 
     cockpit.active = 'users';
     await settle();
@@ -203,7 +203,7 @@ describe('the cockpit', () => {
     expect(filter.value).toBe('');
   });
 
-  it('navigate: a card, Enter in the filter (the first card), and the brand with the id \'\'', async () => {
+  it('navigate: a card, and Enter in the filter (the first card)', async () => {
     const cockpit = await mount((each) => {
       each.startPage = true;
       each.startHref = '#start';
@@ -215,29 +215,68 @@ describe('the cockpit', () => {
     one(cockpit, '.start-filter').dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
     );
-    one<TopBarElement>(cockpit, '.bar').shadowRoot!.querySelector('button.brand')!.dispatchEvent(click());
 
     expect(details).toEqual([
       { id: 'files', href: '#files' },
       { id: 'home', href: '#home' },
-      { id: '', href: '#start' },
     ]);
   });
 
-  it('the sidebar\'s brand is a button to the start page only with one', async () => {
+  it('the start page has the navigation\'s first entry, the current one while no item is active', async () => {
     const cockpit = await mount((each) => {
-      each.nav = 'side';
+      each.startPage = true;
+      each.startHref = '#start';
     });
+    const bar = one<TopBarElement>(cockpit, '.bar');
+    const start = { id: '', label: 'Home', href: '#start' };
 
-    expect(one(cockpit, '.brand-button')).toBeNull();
+    expect(bar.items[0]).toMatchObject(start);
+    expect(bar.items.slice(1)).toEqual(ITEMS);
+    // The cards are the app's items only.
+    expect(all(cockpit, '.card')).toHaveLength(ITEMS.length);
 
-    cockpit.startPage = true;
-    await settle();
-
+    const entry = bar.shadowRoot!.querySelector<HTMLElement>('[aria-current="page"]')!;
     const details = navigations(cockpit);
 
-    one(cockpit, '.brand-button').dispatchEvent(click());
-    expect(details).toEqual([{ id: '', href: '#' }]);
+    expect(entry.textContent).toContain('Home');
+
+    entry.dispatchEvent(click());
+
+    expect(details).toEqual([{ id: '', href: '#start' }]);
+
+    // Unchanged data: the same items, so the bar is given nothing new.
+    const items = bar.items;
+
+    cockpit.active = 'roles';
+    await settle();
+
+    expect(bar.items).toBe(items);
+    expect(bar.shadowRoot!.querySelector('[aria-current="page"]')?.textContent ?? '').not.toContain('Home');
+
+    cockpit.nav = 'side';
+    await settle();
+
+    expect(one<NavTreeElement>(cockpit, '.tree').items[0]).toMatchObject(start);
+
+    cockpit.startPage = false;
+    await settle();
+
+    expect(one<NavTreeElement>(cockpit, '.tree').items).toBe(ITEMS);
+  });
+
+  it('the brand is no button, also with a start page: the navigation\'s first entry leads there', async () => {
+    const cockpit = await mount((each) => {
+      each.startPage = true;
+    });
+
+    expect(one<TopBarElement>(cockpit, '.bar').startHref).toBe('');
+    expect(one<TopBarElement>(cockpit, '.bar').shadowRoot!.querySelector('.brand')!.localName).toBe('div');
+
+    cockpit.nav = 'side';
+    await settle();
+
+    expect(one(cockpit, '.brand button')).toBeNull();
+    expect(one(cockpit, '.brand .title').textContent).toBe('Back Office');
   });
 });
 

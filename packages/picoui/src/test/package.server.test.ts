@@ -21,7 +21,7 @@ describe('the entries in package.json', () => {
   it.each(entries)('%s has the declarations of its source', (_name, targets) => {
     expect(existsSync(resolve(root, targets.source))).toBe(true);
     expect(targets.types).toBe(targets.source.replace('./src/main/', './dist/types/').replace(/\.ts$/, '.d.ts'));
-    // The first condition that matches counts: `types` before `source` would give the demo the built types.
+    // The first condition that matches counts: `types` before `source` would give the explorer the built types.
     expect(Object.keys(targets)).toEqual(['source', 'types', 'default']);
   });
 });

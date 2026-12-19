@@ -1,0 +1,205 @@
+import type { LineCount, Statistics } from '../../../scripts/statistics.js';
+import { CONTENT_ICONS } from '../explorer-page.js';
+import { icon } from '../icons.js';
+
+export { loadStatistics, statisticsHtml };
+
+// The home's module "Statistics": the project's numbers as `npm run statistics` measured them (its lines of code, its
+// API, its tests, the sizes of what ships). The explorer's server gives them only while they are up to date (no
+// source file changed since), so the module is shown only then.
+
+/** The statistics while they are up to date, else `null` (also where no server gives them). */
+async function loadStatistics(): Promise<Statistics | null> {
+  try {
+    const response = await fetch('/__statistics', { cache: 'no-store' });
+
+    return response.ok ? ((await response.json()) as Statistics | null) : null;
+  } catch {
+    return null;
+  }
+}
+
+const numberFormat = new Intl.NumberFormat('en-US');
+const sizeFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+
+const number = (value: number) => numberFormat.format(value);
+const kilobytes = (bytes: number) => `${sizeFormat.format(bytes / 1024)} kB`;
+const escaped = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
+// The tiles' icons, CSS images: the stacks' from the pages' navigation, the others Tabler's (MIT): `file-code`,
+// `circle-check`, `package`, `message`.
+const TILE_ICONS = {
+  elements: CONTENT_ICONS.vanilla,
+  react: CONTENT_ICONS.react,
+  vue: CONTENT_ICONS.vue,
+  code: icon(
+    `<path d='M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2M10 13l-1 2l1 2M14 13l1 2l-1 2'/>`,
+  ),
+  tests: icon(`<path d='M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9 12l2 2l4-4'/>`),
+  dependencies: icon(`<path d='M12 3l8 4.5v9l-8 4.5l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5M16 5.25l-8 4.5'/>`),
+  examples: CONTENT_ICONS.overview,
+  texts: icon(
+    `<path d='M8 9h8M8 13h6M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z'/>`,
+  ),
+} as const;
+
+// A tile: its icon (drawn as a mask in the accent, on a light ground of it), one number and what it counts, with a
+// note below where it has one.
+const tile = (image: string, value: string, label: string, note = '') => `
+  <div class="ui-explorer__stat">
+    <span class="ui-explorer__stat-icon" aria-hidden="true">
+      <span style="mask-image: ${image.replaceAll('"', '&quot;')}"></span>
+    </span>
+    <span class="ui-explorer__stat-value">${value}</span>
+    <span class="ui-explorer__stat-label">${label}</span>
+    ${note === '' ? '' : `<span class="ui-explorer__stat-note">${note}</span>`}
+  </div>
+`;
+
+// A table of numbers: its first column the rows' names, the others numbers at the end of their cells.
+const table = (columns: readonly string[], rows: readonly (readonly string[])[], sumRow = false) => `
+  <table class="ui-explorer__stat-table"${sumRow ? ' data-sum' : ''}>
+    <thead><tr>${columns.map((column) => `<th>${column}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody>
+  </table>
+`;
+
+// A bar as long as a value's share of the largest one: a picture of the number beside it, not read by assistive tech.
+const bar = (value: number, largest: number) =>
+  `<span class="ui-explorer__stat-bar" aria-hidden="true" style="inline-size: ${
+    largest === 0 ? 0 : Math.max(1, Math.round((value / largest) * 100))
+  }%"></span>`;
+
+// The lines of some parts, with a bar per row; `sumRow`: the last row is their sum (no bar).
+function linesTable(first: string, rows: readonly LineCount[], sumRow: boolean): string {
+  const parts = sumRow ? rows.slice(0, -1) : rows;
+  const largest = Math.max(0, ...parts.map((row) => row.source));
+
+  return table(
+    [first, 'Files', 'Code', 'Comments', ''],
+    rows.map((row, index) => [
+      escaped(row.name),
+      number(row.files),
+      number(row.source),
+      number(row.comment),
+      index < parts.length ? bar(row.source, largest) : '',
+    ]),
+    sumRow,
+  );
+}
+
+/** The module's content. */
+function statisticsHtml(statistics: Statistics): string {
+  const { api, hooks, tests, explorer, texts } = statistics;
+  const peers = statistics.optionalPeerDependencies;
+  const peersNote = peers.length === 0 ? '' : `optional peers: ${escaped(peers.join(', '))}`;
+  // React's word is "hook", Vue's "composable".
+  const countNote = (count: number, one: string) => `${number(count)} ${one}${count === 1 ? '' : 's'}`;
+  const library = statistics.library.at(-1);
+  // The tests' lines: the project's part of that name.
+  const testLines = statistics.project.find((row) => row.name === 'Tests')?.source ?? 0;
+  const allTests = tests.reduce((total, run) => total + run.tests, 0);
+  const failed = allTests - tests.reduce((total, run) => total + run.passed, 0);
+  const testsNote = `${failed === 0 ? 'all passed' : `${number(failed)} failed`}, ${number(testLines)} lines of code`;
+  const components = statistics.components.toSorted((one, other) => other.source - one.source);
+
+  return `
+    <div class="example-page ui-explorer__statistics">
+      <h1>Statistics</h1>
+      <p>
+        pico:ui ${escaped(statistics.version)} in numbers, measured on
+        ${dateFormat.format(new Date(statistics.date))} by <code>npm run statistics</code>. Shown only while no source
+        file changed since.
+      </p>
+      <div class="ui-explorer__stats">
+        ${
+    tile(TILE_ICONS.elements, number(api.elements), 'Custom elements', `${number(api.formAssociated)} form-associated`)
+  }
+        ${tile(TILE_ICONS.react, number(api.reactComponents), 'React components', countNote(hooks.react, 'hook'))}
+        ${tile(TILE_ICONS.vue, number(api.vueComponents), 'Vue components', countNote(hooks.vue, 'composable'))}
+        ${
+    tile(
+      TILE_ICONS.code,
+      number(library?.source ?? 0),
+      'Lines of library code',
+      `in ${number(library?.files ?? 0)} files`,
+    )
+  }
+        ${tile(TILE_ICONS.tests, number(allTests), 'Tests', testsNote)}
+        ${tile(TILE_ICONS.dependencies, number(statistics.runtimeDependencies), 'Runtime dependencies', peersNote)}
+        ${
+    tile(
+      TILE_ICONS.examples,
+      number(explorer.examples),
+      'Examples',
+      `on ${number(explorer.pages)} pages, in three stacks`,
+    )
+  }
+        ${tile(TILE_ICONS.texts, number(texts.keys), 'Texts', `in ${number(texts.languages)} languages`)}
+      </div>
+
+      <h2>Code</h2>
+      <p>Lines of code and of comments, without the empty ones.</p>
+      ${linesTable('Part', statistics.project, true)}
+      <h3>The library</h3>
+      ${linesTable('Part', statistics.library, true)}
+      <h3>The components</h3>
+      <p>A row per folder of <code>src/main/components/</code>, the largest first.</p>
+      ${linesTable('Component', components, false)}
+
+      <h2>API</h2>
+      ${
+    table(['', 'Count'], [
+      ['Custom elements', number(api.elements)],
+      ['Their properties', number(api.properties)],
+      ['Their events', number(api.events)],
+      ['Their slots', number(api.slots)],
+      ['Their parts', number(api.parts)],
+      ['React components', number(api.reactComponents)],
+      ['React hooks', number(hooks.react)],
+      ['Vue components', number(api.vueComponents)],
+      ['Vue composables', number(hooks.vue)],
+      ['Files of notes for coding agents', number(explorer.agentNotes)],
+    ])
+  }
+
+      <h2>Tests</h2>
+      ${
+    table(
+      ['Run in', 'Files', 'Tests', 'Passed'],
+      tests.map((run) => [escaped(run.name), number(run.files), number(run.tests), number(run.passed)]),
+    )
+  }
+
+      <h2>Sizes</h2>
+      <p>
+        An entry with everything it loads, without React and Vue: as it ships (not minified: the app's bundler does
+        that; the UMD file is), and compressed.
+      </p>
+      ${
+    table(
+      ['Entry', 'Size', 'gzip'],
+      statistics.sizes.map((entry) => [escaped(entry.name), kilobytes(entry.bytes), kilobytes(entry.gzip)]),
+    )
+  }
+
+      <h2>Development dependencies</h2>
+      <p>
+        ${number(statistics.developmentDependencies.length)} packages to build, test and show the project; none of
+        them ships. The version that <code>package.json</code> declares, and the one installed.
+      </p>
+      ${
+    table(
+      ['Package', 'Declared', 'Installed', 'Used for'],
+      statistics.developmentDependencies.map((dependency) => [
+        escaped(dependency.name),
+        escaped(dependency.declared),
+        escaped(dependency.installed),
+        escaped(dependency.usedFor),
+      ]),
+    )
+  }
+    </div>
+  `;
+}

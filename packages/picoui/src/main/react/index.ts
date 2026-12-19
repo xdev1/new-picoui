@@ -63,6 +63,7 @@ import { Stack } from './stack.js';
 import { StatusView } from './status-view.js';
 import { Tab, TabPanel, Tabs } from './tabs.js';
 import { Text } from './text.js';
+import { Tooltip } from './tooltip.js';
 import { TopBar } from './top-bar.js';
 import { TreeView } from './tree-view.js';
 import { useFormValidation } from './use-form-validation.js';
@@ -194,6 +195,7 @@ export {
   Text,
   TextareaField,
   TextField,
+  Tooltip,
   TopBar,
   TreeView,
   textColumnEditor,

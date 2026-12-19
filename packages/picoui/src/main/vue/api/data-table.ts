@@ -85,7 +85,7 @@ type TableControllerOptions<Row> = TableControllerOptionsOf<VueContent, Row>;
 
 /**
  * A table's remote control: what `useDataTableController()` returns, given to `DataTable` as its `controller`. It
- * serves one table at a time; without one, the calls do nothing. Its parts are the hook's options.
+ * serves one table at a time; without one, the calls do nothing. Its parts are the composable's options.
  */
 type TableController<Row> = Omit<ElementTableController<Row>, 'update'>;
 

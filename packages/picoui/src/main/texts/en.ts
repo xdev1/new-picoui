@@ -197,6 +197,7 @@ const EN = {
   cockpitCloseNavigation: (_params: null) => 'Close menu',
   cockpitFilter: (_params: null) => 'Filter',
   cockpitNoMatches: (_params: null) => 'Nothing matches your search.',
+  cockpitStart: (_params: null) => 'Home',
   // The cockpit's taskbar: its name, a task's close button, the entries of a task's context menu.
   cockpitOpenItems: (_params: null) => 'Open pages',
   cockpitClose: ({ label }: { label: string }) => `Close ${label}`,

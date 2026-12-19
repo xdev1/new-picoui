@@ -54,6 +54,7 @@ const all: Readonly<Record<string, object>> = {
   Tabs: {},
   TextareaField: {},
   TextField: {},
+  Tooltip: {},
   TopBar: {},
   TreeView: { nodes: [] },
 };

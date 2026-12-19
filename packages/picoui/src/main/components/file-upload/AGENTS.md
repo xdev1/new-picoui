@@ -3,7 +3,29 @@
 `FileUploadElement` (`<ui-file-upload>`): a file upload field of `picoui`, in its folder
 `src/main/components/file-upload/`, built on the component library (`faceComponent`) like the other fields, with the
 provider's theme (`UiTheme`) and texts (namespace `ui`, keys `fileUpload…`). The rules, the stack and the commands are
-the package's (its `AGENTS.md`, "The file upload"); this file adds the file upload's own.
+the package's (its `AGENTS.md`); this file adds the file upload's own.
+
+## The element in the package (decided)
+
+- In its own folder: `src/main/components/file-upload/` (its tests `src/test/components/file-upload/`, its page of the explorer
+  `src/explorer/file-upload/`, its docs page `docs/file-upload.mdx`). Its spec: the sections below.
+- `FileUploadElement` (`file-upload-element.ts`; `<ui-file-upload>`, registered by `picoui/all` and
+  `picoui/file-upload`): a field like the others, on the component library (`faceComponent`, its props table), its
+  theme (`UiTheme`) and texts (namespace `ui`, keys `fileUpload…`) its provider's, a change in place (the files and
+  their uploads stay). No factory, no theme and no entry of its own.
+  - Its buttons ("Browse", "Clear", "Upload all", a row's actions) are this package's (`internal-file-upload-button-<n>`,
+    a row's `subtle` and square); the preview and the close button of its dialog stay native.
+  - No theme keys of its own: the frame and the list from the theme's (`dividerColor`, `popupBorderRadius`,
+    `accentColor` for the progress and the drop target, `hoverBackgroundColor` for a thumbnail); a done file in the
+    badge's fixed `success` color; the tooltip the data table's (the text and the background colors swapped).
+  - Its error is always below it, in the flow, whatever the theme's `errorPlacement`; like every field's, its
+    first error (a custom error: the form is not submitted), the `error` slot's text too.
+  - Its form value is the results of its uploaded files (`createHost`'s `formValue`); its render is imperative, in a
+    controller's `hostUpdate` (the rows and the drop line again only when an option or the language changed).
+- React and Vue: `FileUpload` of `/react` and `/vue`, their props from its class's declaration. The label and the error
+  are texts, the slots `icon`, `prompt` and `limits` content. No value to set (files cannot be made from one):
+  `onChange(items)`, in Vue `@change` and no `v-model`; React's `bind` gets the results of the uploaded files
+  (`wrappers/file-upload.ts`, `resultsOf`).
 
 ## Working rules
 
@@ -32,7 +54,7 @@ the package's (its `AGENTS.md`, "The file upload"); this file adds the file uplo
 - The English texts are in the package's `texts/en.ts`, the translations in its `locales/` (keys `fileUpload…`).
 - `src/test/components/file-upload/`: `file-upload-element.test.ts` (the whole element, with the store and the view;
   jsdom), `file-upload-element.browser.test.ts` (form association, sizes, the provider, the focus), `accept.test.ts`.
-- `src/demo/file-upload/`: the page "File upload" of the demo (`file-upload.md`, see "Pages written in Markdown" in
+- `src/explorer/file-upload/`: the page "File upload" of the explorer (`file-upload.md`, see "Pages written in Markdown" in
   the package's `AGENTS.md`), a view per topic, in every stack; `server.ts` is the made-up server.
 
 ## Code rules
@@ -120,7 +142,7 @@ the package's (its `AGENTS.md`, "The file upload"); this file adds the file uplo
   "Browse", the part `dropzone`) is: below the list (`bottom`, the default) or above it; the attribute
   `dropzone-position`, reflected. A missing or invalid attribute is `bottom`, an invalid property throws a
   `RangeError`. On `root` as `data-dropzone-position`; only CSS (the grid's areas, the list's line on the dropzone's
-  side), the DOM order and so the Tab order stay. In the demo: the view "Layout".
+  side), the DOM order and so the Tab order stay. In the explorer: the view "Layout".
 - A plain `change` event (like `<input>`, bubbling): it only says that the list changed (see `change` below). The app
   reads the list from the read-only property `items` (`readonly FileItem[]`, not `files`, to avoid confusion with
   `input.files`). The `change` event of the inner `<input>` stays inside the shadow DOM.
@@ -219,7 +241,7 @@ These are the first proposals behind the element. Each one can be changed.
   on its row, opacity in 300 ms, `LEAVE_TIME`; at once with `prefers-reduced-motion`) and leaves the list like a click
   on its remove button (`change`, the focus as for a removed row, its form value goes). `error`, `aborted` and
   `rejected` files stay (the user retries or removes them). Only while on the page; switched off, the waiting ones
-  stay. The element's own timers (no store option: the store has no time). Demo: the view "Layout".
+  stay. The element's own timers (no store option: the store has no time). Explorer: the view "Layout".
 - `change` event: fired whenever anything in the list changes (also progress), and not on connect or when only an option
   changes. The app reads `items`, e.g. to enable a "Save" button once every file is `done`.
   - There is no settable file list for now.
@@ -285,7 +307,7 @@ These are the first proposals behind the element. Each one can be changed.
 - Decide the contract for `styles` (the extra CSS in the shadow root): which selectors an app may rely on. Proposal so
   far: only the parts (`[part~='…']`), the documented state attributes (`data-status` on rows, `data-dragging` and
   `inert` on `root`) and `:host(…)` with our attributes are stable; class names and DOM structure stay internal. Then
-  also change the demo's `styles` to use a part.
+  also change the explorer's `styles` to use a part.
 - Form association (`ElementInternals`, decided): the element becomes a form control.
   - Value (decided): for each `done` file, the string its upload resolved with (e.g. a server id), one `FormData` entry
     per file under the element's `name`. A file that resolves without a value adds nothing. The value always mirrors

@@ -6,7 +6,7 @@ import sloc from 'sloc';
 
 type Row = { name: string; files: number; source: number; comment: number; total: number };
 
-// The demo's whole apps, each in a folder of its own, in the package beside this one (without it, no rows of them).
+// The explorer's whole apps, each in a folder of its own, in the package beside this one (without it, no rows of them).
 const APPS = [
   { name: 'board manager', path: '../picoui-demo-apps/src/main/board-manager/' },
   { name: 'file center', path: '../picoui-demo-apps/src/main/file-center/' },
@@ -19,7 +19,7 @@ const PARTS = [
   { name: 'tests', matches: (path: string) => path.startsWith('src/test/') },
   ...APPS.map((app) => ({ name: app.name, matches: (path: string) => path.startsWith(app.path) })),
   { name: 'app kit', matches: (path: string) => path.startsWith(APP_KIT) },
-  { name: 'demo', matches: (path: string) => path.startsWith('src/demo/') },
+  { name: 'explorer', matches: (path: string) => path.startsWith('src/explorer/') },
   { name: 'api', matches: (path: string) => path.startsWith('src/main/api/') || path === 'src/main/index.ts' },
   { name: 'combo', matches: (path: string) => path.startsWith('src/main/components/shared/combo/') },
   { name: 'menu', matches: (path: string) => path.startsWith('src/main/components/shared/menu/') },
@@ -37,7 +37,7 @@ const PARTS = [
   { name: 'react, vue (shared)', matches: (path: string) => path.startsWith('src/main/wrappers/') },
 ];
 
-const NOT_LIBRARY: readonly string[] = ['tests', ...APPS.map((app) => app.name), 'app kit', 'demo', 'other'];
+const NOT_LIBRARY: readonly string[] = ['tests', ...APPS.map((app) => app.name), 'app kit', 'explorer', 'other'];
 
 const files = ['src', '../picoui-demo-apps/src']
   .filter((folder) => existsSync(folder))
@@ -135,7 +135,7 @@ if (!process.argv.includes('--files')) {
   table([
     sum('library', library),
     partRow('tests'),
-    partRow('demo'),
+    partRow('explorer'),
     ...appParts.flatMap(({ name, client, infra }) => [
       sum(`${name} (without infra)`, client),
       sum(`${name} infra`, infra),

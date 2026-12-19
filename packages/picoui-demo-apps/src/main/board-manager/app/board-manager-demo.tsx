@@ -7,7 +7,7 @@ import { createAppRouter } from './router.js';
 
 export { BoardManagerDemo };
 
-// The hash's start of the app's routes (`#board-manager/boards/b1`): the demo's id of this page.
+// The hash's start of the app's routes (`#board-manager/boards/b1`): the explorer's id of this page.
 const HASH_PREFIX = 'board-manager';
 
 // The whole board manager as a light DOM custom element, as high as its container: a React root with the app while

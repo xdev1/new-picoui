@@ -66,6 +66,7 @@ import { TextElement } from './components/text/text-element.js';
 import { TextFieldElement } from './components/text-field/text-field-element.js';
 import { TextareaFieldElement } from './components/textarea-field/textarea-field-element.js';
 import { createToastsController } from './components/toasts/controller.js';
+import { TooltipElement } from './components/tooltip/tooltip-element.js';
 import { TopBarElement } from './components/top-bar/top-bar-element.js';
 import { TreeViewElement } from './components/tree-view/tree-view-element.js';
 
@@ -152,6 +153,7 @@ export {
   TextareaFieldElement,
   TextElement,
   TextFieldElement,
+  TooltipElement,
   TopBarElement,
   TreeViewElement,
   textColumnEditor,

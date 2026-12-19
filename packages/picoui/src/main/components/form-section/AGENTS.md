@@ -1,0 +1,15 @@
+# The form section
+
+- `FormSectionElement` (`<ui-form-section>`): a section of a form: a header (the part `header`, a line below it) of
+  its heading (`heading`, reflected; the part `heading`, the large text size) and its actions at the end (the slot
+  `actions`, e.g. a small subtle button), above its fields (the default slot). No header without a heading and
+  actions.
+- No box (`display: contents`): its header and fields are items of the form layout's grid, the header across both
+  columns, the fields lined up with the layout's others (the layout passes through it); outside a layout, items of the
+  form's flow.
+- A group for assistive tech (`role="group"`), named by its heading (`ariaLabel` of its internals).
+- No `disabled`: a fieldset's `disabled` reaches only controls in its own tree, not those in a slot of a fieldset in
+  a shadow root, so only a native `<fieldset disabled>` around the section disables every control in it (also plain
+  inputs and other libraries' controls); the layout passes through that fieldset too.
+- React: `FormSection` (`heading`, `actions`: a `ReactNode` in a `<span slot="actions">`, `children`, `ref`); on
+  the server only its children.

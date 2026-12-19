@@ -1,8 +1,8 @@
 /*
   design-language.css: a small, general-purpose design language, plain CSS without dependencies.
 
-  The look of picoui's elements, whose default theme has the tokens' values as its fallbacks, and of the demo's page
-  around them. This file is the master (its demo: `demo.html`). The demo keeps its own `src/demo/ui/ui.css` with only the
+  The look of picoui's elements, whose default theme has the tokens' values as its fallbacks, and of the explorer's page
+  around them. This file is the master (its demo: `demo.html`). The explorer keeps its own `src/explorer/ui/ui.css` with only the
   parts of this file it really uses. The tabs' behavior is no part of it.
 
   Principles

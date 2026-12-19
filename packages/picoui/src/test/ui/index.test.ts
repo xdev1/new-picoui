@@ -20,6 +20,7 @@ const TAGS = [
   'ui-button',
   'ui-menu-button',
   'ui-context-menu',
+  'ui-tooltip',
   'ui-form-layout',
   'ui-form-section',
   'ui-tabs',

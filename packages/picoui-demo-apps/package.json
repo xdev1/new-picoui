@@ -2,7 +2,7 @@
   "name": "picoui-demo-apps",
   "version": "0.0.0",
   "private": true,
-  "description": "Two whole React apps on picoui, shown by its demo: a board manager and a file center.",
+  "description": "Two whole React apps on picoui, shown by its explorer: a board manager and a file center.",
   "license": "MIT",
   "type": "module",
   "scripts": {

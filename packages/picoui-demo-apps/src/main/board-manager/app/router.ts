@@ -12,7 +12,7 @@ const createBoardManagerRouter = (path: string) =>
 
 // The routes live in memory, and can be mirrored in the URL hash after a prefix: `#board-manager/boards/b1/meetings/m12`.
 // So a reload (or a shared link) opens the same page, and the browser's Back and Forward step through them. A hash with
-// another start is left alone (the demo's other pages). Without an element and a prefix, only the memory router.
+// another start is left alone (the explorer's other pages). Without an element and a prefix, only the memory router.
 function createAppRouter(element?: HTMLElement, hashPrefix?: string) {
   if (element === undefined || hashPrefix === undefined) {
     return { router: createBoardManagerRouter('/'), dispose: () => {} };
