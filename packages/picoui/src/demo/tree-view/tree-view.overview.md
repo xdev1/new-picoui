@@ -2,6 +2,18 @@
 
 A tree of nodes of any depth, one of them selected: folders, categories, an outline.
 
+```html live
+<ui-tree-view label="Folders" selected="contracts" style="width: 18rem"></ui-tree-view>
+```
+
+```ts live
+import 'picoui/tree-view';
+
+import { folders } from './data.js';
+
+document.querySelector('ui-tree-view')!.nodes = folders;
+```
+
 ## When to use
 
 - Data that is a tree, of which the user picks one node: the folders of a file center, a product's categories.

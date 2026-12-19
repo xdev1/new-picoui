@@ -3,6 +3,43 @@
 The frame of an app: its navigation, the app's content beside or below it, a start page and the pages that are open.
 One set of data for all of it. The frame around this demo is a cockpit too.
 
+```html live
+<div class="app-window" style="height: 26rem">
+  <ui-cockpit headline="Back Office" subheadline="Acme Corporate" start-page>
+    <main class="app-page"></main>
+  </ui-cockpit>
+</div>
+```
+
+```ts live
+import 'picoui/cockpit';
+
+import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
+
+const cockpit = document.querySelector('ui-cockpit')!;
+const page = document.querySelector('main')!;
+
+cockpit.items = navItems;
+cockpit.folders = navFolders;
+cockpit.groups = navGroups;
+cockpit.user = { name: 'Anna Schmidt', detail: 'Administrator' };
+
+cockpit.addEventListener('navigate', (event) => {
+  const { id } = event.detail;
+
+  event.preventDefault();
+  cockpit.active = id;
+  cockpit.open = id === '' || cockpit.open.includes(id) ? cockpit.open : [...cockpit.open, id];
+  page.textContent = navItems.find((item) => item.id === id)?.label ?? '';
+});
+
+cockpit.addEventListener('close', (event) => {
+  cockpit.open = cockpit.open.filter((id) => id !== event.detail.id);
+  cockpit.active = cockpit.active === event.detail.id ? (cockpit.open.at(-1) ?? '') : cockpit.active;
+  page.textContent = navItems.find((item) => item.id === cockpit.active)?.label ?? '';
+});
+```
+
 ## When to use
 
 - The outermost frame of an app with several pages or micro-apps.

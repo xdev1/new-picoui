@@ -3,7 +3,7 @@ import type { Component } from 'vue';
 
 import type { TextBlock, ViewBlock } from '../../scripts/examples.js';
 
-export type { ExampleBlock, ExampleDocument, ExamplePages };
+export type { ExampleBlock, ExampleDocument, ExamplePages, PageOverviews };
 
 // The pages written in Markdown, as `npm run examples` writes them (`.generated/examples/pages.ts`).
 
@@ -55,3 +55,17 @@ type ExampleBlock =
 
 /** The pages by their ids (the names of their files). */
 type ExamplePages = Readonly<Record<string, readonly ExampleBlock[]>>;
+
+/**
+ * The overviews of the pages, by their ids: the text as HTML, and its live demos, each the custom elements' markup and
+ * its script, for the place of its index in the text (`data-demo`).
+ */
+type PageOverviews = Readonly<
+  Record<string, {
+    readonly html: string;
+    readonly demos: readonly {
+      readonly html: string;
+      readonly setup?: (document: ExampleDocument) => void;
+    }[];
+  }>
+>;

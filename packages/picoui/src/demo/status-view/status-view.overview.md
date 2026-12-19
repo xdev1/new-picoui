@@ -3,6 +3,10 @@
 Why there is nothing to show, or nothing else: an icon, a heading, a message and a button. Inline in a page, or as a
 screen of its own.
 
+```html live
+<ui-status-view kind="no-results" action-label="Clear the filters"></ui-status-view>
+```
+
 ## When to use
 
 - An empty list or a search without results, with what to do next.

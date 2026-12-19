@@ -18,6 +18,7 @@ import '../../main/ui/index.js';
 import type { PickerFlag } from './overview/data.js';
 import {
   calendarSizes,
+  calendars,
   flags,
   flagsOn,
   hasDays,
@@ -34,6 +35,7 @@ import { createPopupDateField } from './overview/popup-date-field.js';
 export { DatePickerOverview as PageOverview };
 
 const START_LOCALE = 'en-US';
+const START_CALENDAR = 'gregory';
 const START_MODE: DatePickerSelectionMode = 'date';
 const START_SHEET_COUNT = '1';
 const START_CALENDAR_SIZE: DatePickerCalendarSize = 'default';
@@ -52,6 +54,13 @@ const markup = /* html */ `
       </div>
       <ui-form-layout class="date-picker-overview__controls" labels="aside" data-part="controls">
         <ui-select-field class="date-picker-overview__select" label="Locale" required data-part="locale"></ui-select-field>
+        <ui-select-field
+          class="date-picker-overview__select"
+          label="Calendar"
+          description="The calendar system: its months and years are the sheets'."
+          required
+          data-part="calendar"
+        ></ui-select-field>
         <ui-select-field
           class="date-picker-overview__select"
           label="Selection mode"
@@ -134,6 +143,7 @@ class DatePickerOverview extends HTMLElement {
     const container = part('picker');
     const value = part('value');
     const localeField = part<SelectFieldElement>('locale');
+    const calendarField = part<SelectFieldElement>('calendar');
     const modeField = part<SelectFieldElement>('selectionMode');
     const sheetCountGroup = part<RadioGroupElement>('maxSheetCount');
     const calendarSizeGroup = part<RadioGroupElement>('calendarSize');
@@ -144,9 +154,19 @@ class DatePickerOverview extends HTMLElement {
 
     const theme = () => pickerThemeOf(this.#config.theme);
 
-    // The theme is a part of the config: a picker has its theme for good, so another theme is another picker.
+    let calendar = START_CALENDAR;
+
+    // The theme and the calendar system are parts of the config: a picker has them for good, so another one is
+    // another picker.
     const createPicker = (properties: Partial<DatePickerProperties>, value: string) =>
-      createDatePicker({ ...properties, value, i18n: i18n.adapter, theme: theme(), onChange: () => showValue() });
+      createDatePicker({
+        ...properties,
+        value,
+        calendar,
+        i18n: i18n.adapter,
+        theme: theme(),
+        onChange: () => showValue(),
+      });
 
     let properties: Partial<DatePickerProperties> = {};
     let picker = createPicker(properties, '');
@@ -182,7 +202,15 @@ class DatePickerOverview extends HTMLElement {
         enableCenturyView: isOn('enableCenturyView'),
       };
 
-      picker.update(properties);
+      // Another calendar system: a new picker without a value (a month's and a year's are the calendar's own).
+      if (calendarField.value !== calendar) {
+        calendar = calendarField.value;
+        picker.destroy();
+        picker = createPicker(properties, '');
+        picker.render(container);
+      } else {
+        picker.update(properties);
+      }
 
       // What a mode does not have is off: weekends and week numbers without days, the minute step without times.
       flagsGroup.options = flags.map(({ value, label, ofDays }) => ({
@@ -220,6 +248,8 @@ class DatePickerOverview extends HTMLElement {
     // The options before the values, so the values find them.
     localeField.options = locales.map(option);
     localeField.value = START_LOCALE;
+    calendarField.options = calendars;
+    calendarField.value = START_CALENDAR;
     modeField.options = selectionModes.map(option);
     modeField.value = START_MODE;
     sheetCountGroup.options = sheetCounts.map(option);

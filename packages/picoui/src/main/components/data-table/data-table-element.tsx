@@ -3,6 +3,7 @@
 /** @jsxFrag Fragment */
 import type {
   AnyTableController,
+  FilterDrawerPlace,
   FooterMode,
   PagerPosition,
   RowActionLook,
@@ -25,6 +26,7 @@ import { DEFAULT_PAGE_SIZE, TableModel } from './state/table-model.js';
 import { adoptTableStyleSheet } from './stylesheet.js';
 import { DataTableView } from './view/data-table-view.js';
 import { closestOf, listen } from './view/event-path.js';
+import { FilterDialog } from './view/filter-dialog.js';
 import { filterKeyOwner, firstControlOf, focusFilter } from './view/filter-drawer.js';
 import type { PlaceLabel } from './view/parts.js';
 import { RowDrag } from './view/row-drag.js';
@@ -37,6 +39,9 @@ const DENSITIES = constant(['compact', 'normal', 'comfortable'] as const satisfi
 const LAYOUTS = constant(['auto', 'table', 'cards'] as const satisfies readonly TableLayout[]);
 const FOOTER_MODES = constant(['always', 'auto', 'never'] as const satisfies readonly FooterMode[]);
 const PAGER_POSITIONS = constant(['footer', 'toolbar'] as const satisfies readonly PagerPosition[]);
+const FILTER_DRAWER_PLACES = constant(
+  ['auto', 'table', 'window', 'dialog'] as const satisfies readonly FilterDrawerPlace[],
+);
 const ROW_ACTION_LOOKS = constant(['icon', 'label', 'iconAndLabel'] as const satisfies readonly RowActionLook[]);
 const SELECTION_APPEARANCES = constant(['neutral', 'accent'] as const satisfies readonly SelectionAppearance[]);
 
@@ -45,6 +50,7 @@ const OBSERVED_ATTRIBUTES = constant([
   'layout',
   'footer',
   'pager-position',
+  'filter-drawer',
   'striped',
   'searchable',
   'reloadable',
@@ -115,6 +121,12 @@ class DataTableElement extends HTMLElement {
   #drawerWasOpen = false;
 
   #editWasOpen: number | undefined;
+
+  // The filters as a dialog or a drawer of this package's dialogs (`filterDrawer`: `window` or `dialog`).
+  readonly #filterDialog = new FilterDialog(
+    () => this.#link.theme,
+    () => this.#root.querySelector('.data-table > .data-table__dialogs'),
+  );
 
   #cleanups: (() => void)[] = [];
 
@@ -188,6 +200,43 @@ class DataTableElement extends HTMLElement {
 
   set density(value: TableDensity) {
     this.setAttribute('density', checkedValue(value, DENSITIES, 'density'));
+  }
+
+  /**
+   * Where the filters open: `window` (a drawer of this package's dialogs, at the window's end edge), `dialog` (a form
+   * dialog in the middle of the window) or `table` (a drawer over the table itself, at its end edge and as high as
+   * it). `auto`, the default: `window`, and `table` for a table that is itself in a modal dialog or drawer.
+   */
+  get filterDrawer(): FilterDrawerPlace {
+    return enumAttribute(this.getAttribute('filter-drawer'), FILTER_DRAWER_PLACES, 'auto');
+  }
+
+  set filterDrawer(value: FilterDrawerPlace) {
+    this.setAttribute('filter-drawer', checkedValue(value, FILTER_DRAWER_PLACES, 'filterDrawer'));
+  }
+
+  // Where the filters open, with `auto` decided: a table in a modal dialog (also a drawer of the dialogs) keeps its
+  // filters in itself, so no second layer covers the first. The dialog is looked for through slots and shadow roots:
+  // the content of a dialog element is in its light DOM, the `<dialog>` in its shadow root.
+  #filterPlace(): Exclude<FilterDrawerPlace, 'auto'> {
+    const place = this.filterDrawer;
+
+    if (place !== 'auto') {
+      return place;
+    }
+
+    let node: Node | null = this;
+
+    while (node !== null) {
+      if (node instanceof HTMLDialogElement && node.matches(':modal')) {
+        return 'table';
+      }
+
+      node = (node instanceof Element ? node.assignedSlot : null) ?? node.parentNode
+        ?? (node instanceof ShadowRoot ? node.host : null);
+    }
+
+    return 'window';
   }
 
   /**
@@ -384,6 +433,8 @@ class DataTableElement extends HTMLElement {
   }
 
   #stop(): void {
+    this.#filterDialog.close();
+
     for (const cleanup of this.#cleanups) {
       cleanup();
     }
@@ -403,6 +454,7 @@ class DataTableElement extends HTMLElement {
       layout: this.hasAttribute('layout') ? this.layout : undefined,
       footer: this.footer,
       pagerPosition: this.pagerPosition,
+      filterDrawer: this.#filterPlace(),
       striped: this.striped,
       searchable: this.searchable,
       reloadable: this.reloadable,
@@ -509,6 +561,11 @@ class DataTableElement extends HTMLElement {
       return;
     }
 
+    // The keys of the filters' dialog are the dialog's.
+    if (closestOf(event, '.data-table__dialogs') !== null) {
+      return;
+    }
+
     const owner = filterKeyOwner(event);
     const inForm = closestOf(event, '[data-edit-form]') !== null;
     const inDrawer = closestOf(event, '[data-filter-drawer]') !== null;
@@ -540,7 +597,11 @@ class DataTableElement extends HTMLElement {
   #pointerDownOutside(event: PointerEvent): void {
     const drawer = this.#model?.drawer;
 
-    if (drawer === undefined || !drawer.isOpen || drawer.isChanged || event.button !== 0) {
+    // As a dialog, the filters close by the dialog's own rules.
+    if (
+      drawer === undefined || !drawer.isOpen || drawer.isChanged || event.button !== 0
+      || this.#filterPlace() !== 'table'
+    ) {
       return;
     }
 
@@ -576,7 +637,7 @@ class DataTableElement extends HTMLElement {
 
     if (
       drawer?.isOpen === true && event.key === 'Escape' && !event.defaultPrevented && !event.isComposing
-      && filterKeyOwner(event) !== 'popup'
+      && filterKeyOwner(event) !== 'popup' && this.#filterPlace() === 'table'
     ) {
       drawer.close();
     }
@@ -648,6 +709,8 @@ class DataTableElement extends HTMLElement {
     // element's children, each slot that goes or comes makes the browser assign all of them again (a page of rows:
     // thousands of slots times thousands of children).
     const view = <DataTableView context={context} />;
+    // The filters of the dialog too: their content has its places now.
+    const filterDialogView = this.#filterDialog.prepare(context);
     const turn = ++this.#renderTurn;
 
     const finish = () => {
@@ -659,6 +722,7 @@ class DataTableElement extends HTMLElement {
       render(view, this.#root);
       this.#setSlots(slots);
       this.#fillPlaces();
+      this.#filterDialog.sync(context, filterDialogView);
       this.#placeDrawer();
       this.#moveFocus(context.view);
     };

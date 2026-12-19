@@ -2,6 +2,24 @@
 
 A radio button per option, under one label: one value out of a short list, all of it in sight.
 
+```html live
+<ui-radio-group label="Delivery"></ui-radio-group>
+```
+
+```ts live
+import 'picoui/radio-group';
+
+const group = document.querySelector('ui-radio-group')!;
+
+group.options = [
+  { value: 'standard', label: 'Standard', description: '3 to 5 days, free' },
+  { value: 'express', label: 'Express', description: 'Next day, 9.90' },
+  { value: 'drone', label: 'Drone', description: 'Not in your region', disabled: true },
+];
+
+group.value = 'standard';
+```
+
 ## When to use
 
 - Two to about six options of which exactly one counts: a plan, a priority.

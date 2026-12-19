@@ -7,7 +7,18 @@ import { constant } from '../../../main/components/shared/utils.js';
 import type { FieldOption } from '../../../main/index.js';
 
 export type { PickerFlag };
-export { calendarSizes, flags, flagsOn, hasDays, hasTimes, locales, minuteSteps, selectionModes, sheetCounts };
+export {
+  calendarSizes,
+  calendars,
+  flags,
+  flagsOn,
+  hasDays,
+  hasTimes,
+  locales,
+  minuteSteps,
+  selectionModes,
+  sheetCounts,
+};
 
 const selectionModes: readonly DatePickerSelectionMode[] = constant([
   'date',
@@ -62,6 +73,16 @@ const locales = constant([
 ]);
 
 const sheetCounts = constant(['1', '2', '3']);
+
+// Some of the calendar systems `Intl` has, by their ids there.
+const calendars: readonly FieldOption[] = constant([
+  { value: 'gregory', label: 'Gregorian' },
+  { value: 'persian', label: 'Persian' },
+  { value: 'hebrew', label: 'Hebrew' },
+  { value: 'islamic-umalqura', label: 'Islamic (Umm al-Qura)' },
+  { value: 'buddhist', label: 'Buddhist' },
+  { value: 'japanese', label: 'Japanese' },
+]);
 
 const calendarSizes: readonly (FieldOption & { value: DatePickerCalendarSize })[] = constant([
   { value: 'default', label: 'Default' },

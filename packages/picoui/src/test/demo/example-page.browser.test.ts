@@ -3,7 +3,7 @@ import { nextTick } from 'vue';
 
 import { examplePages } from '../../../.generated/examples/pages.js';
 import { createDemoPage } from '../../demo/demo-page.js';
-import { ExamplePage } from '../../demo/react/example-page.js';
+import { ExamplePage, overviewHtml, runOverviewDemos } from '../../demo/react/example-page.js';
 import { chooseStack } from '../../demo/stack.js';
 import type {
   CheckboxElement,
@@ -35,6 +35,24 @@ const textOf = (html: string) => {
 
   return code.textContent;
 };
+
+describe('a page\'s overview', () => {
+  it.each(Object.keys(examplePages))('shows the component of the page "%s": a live demo or a playground', (page) => {
+    document.body.innerHTML = `<div class="test-overview">${overviewHtml(page) ?? ''}</div>`;
+
+    const overview = document.querySelector<HTMLElement>('.test-overview')!;
+    const demos = [...overview.querySelectorAll('[data-demo]')];
+
+    runOverviewDemos(page, overview);
+
+    expect(demos.length + overview.querySelectorAll('.ui-demo__playground').length).toBeGreaterThan(0);
+    expect(demos.every((demo) => demo.childElementCount > 0)).toBe(true);
+    // Every tag of the markup is one the package registers.
+    expect(overview.querySelector('[data-demo] :not(:defined)')).toBeNull();
+    // Before the first section.
+    expect(overview.querySelector('h2 ~ * [data-demo]')).toBeNull();
+  });
+});
 
 describe('ExamplePage', () => {
   it.each(Object.keys(examplePages))(

@@ -452,15 +452,12 @@ const PANELS_CSS = /* css */ `
     gap: 0.25em 0.4em;
   }
 
+  /* How a text filter matches, in the field's slot \`start\`: a subtle select, as high as the frame, a line between
+     it and the text. */
   .data-table__match-select {
-    height: 100%;
-    padding-inline: 0.4em;
-    border: 0;
+    align-self: stretch;
     border-inline-end: 1px solid var(--param-divider-color);
-    background: none;
     color: var(--param-muted-text-color);
-    font: inherit;
-    font-size: var(--param-small-font-size);
   }
 
   /* The saved filters: the bottom row of the drawer, below the filters (only they scroll): their menu at the start,
@@ -470,6 +467,57 @@ const PANELS_CSS = /* css */ `
     flex-wrap: wrap;
     margin-block-start: auto;
     padding: 0.25em 1em 0.75em 1.5em;
+  }
+
+  /* The filters as the content of a dialog (\`filter-dialog.tsx\`): the dialog has the padding and scrolls. As high as
+     the room the dialog gives (a drawer: down to its buttons), the saved filters at its bottom. */
+  &[data-filter-dialog] {
+    box-sizing: border-box;
+    min-height: 100%;
+    max-height: none;
+
+    & > .data-table__drawer-body {
+      flex: none;
+      padding: 0;
+      overflow: visible;
+    }
+
+    & > .data-table__drawer-footer {
+      margin-block-start: auto;
+      padding: 0.75em 0 0;
+    }
+  }
+
+  /* The icon of that dialog, in the dialog's size for icons: the filter button's, in the accent while filters are
+     set. */
+  &[data-filter-dialog-icon] {
+    display: flex;
+    font-size: inherit;
+
+    &[data-active] > .data-table__icon {
+      color: var(--param-accent-color);
+    }
+  }
+
+  /* The title of that dialog, in the dialog's own look for titles, with the number of filters set after it. */
+  &[data-filter-dialog-title] {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5em;
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+
+    & > .data-table__badge {
+      font-weight: normal;
+    }
+  }
+
+  /* The header's actions of that dialog: Clear and Reset, in a row. */
+  &[data-filter-dialog-actions] {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.25em;
   }
 
   .data-table__save-form {

@@ -100,7 +100,7 @@ function renderGrid(sheet: CalendarSheet, index: number, context: SheetsContext)
   });
 
   return html`<div class="${
-    classNames({ grid: true, 'grid--weeks': context.rowsAreWeeks })
+    classNames({ grid: true, 'grid--days': sheet.cellUnit === 'day', 'grid--weeks': context.rowsAreWeeks })
   }" role="grid" aria-labelledby="${titleId(index)}"${
     attr('aria-multiselectable', context.multiselectable ? 'true' : null)
   } style="grid-template-columns: ${gridColumns};">${renderColumnHeaders(sheet, context)}${rows}</div>`;

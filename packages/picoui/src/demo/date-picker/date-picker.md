@@ -394,6 +394,63 @@ import { germanI18n } from '../i18n.js';
 </template>
 ```
 
+## Another calendar
+
+With `calendar`, the sheets are another calendar system's: its months and its years. A picked day is still the same
+text (`2026-12-04`); a month and a year are the calendar's own (`1405-09`).
+
+```html example
+<ui-date-picker calendar="persian" value="2026-12-04"></ui-date-picker>
+<p>Value: <output>2026-12-04</output></p>
+```
+
+```ts example
+import 'picoui/date-picker';
+
+const picker = document.querySelector('ui-date-picker')!;
+const output = document.querySelector('output')!;
+
+picker.addEventListener('change', () => {
+  output.value = picker.value || 'none';
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { DatePicker } from 'picoui/react';
+
+function Example() {
+  const [day, setDay] = useState('2026-12-04');
+
+  return (
+    <>
+      <DatePicker calendar="persian" value={day} onChange={setDay} />
+      <p>
+        Value: <output>{day || 'none'}</output>
+      </p>
+    </>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { DatePicker } from 'picoui/vue';
+
+const day = ref('2026-12-04');
+</script>
+
+<template>
+  <DatePicker v-model="day" calendar="persian" />
+  <p>
+    Value: <output>{{ day || 'none' }}</output>
+  </p>
+</template>
+```
+
 ## Theme
 
 Its look is the app root's theme, like every element's: here its accent and its buttons' corners.

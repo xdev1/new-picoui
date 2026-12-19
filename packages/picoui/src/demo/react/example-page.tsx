@@ -9,7 +9,7 @@ import type { DemoStack } from '../stack.js';
 import { mountVueExample } from '../vue/mount-vue-example.js';
 import './example-page.css';
 
-export { ExamplePage, hasExamples, overviewHtml };
+export { ExamplePage, hasExamples, overviewHtml, runOverviewDemos };
 
 // Where an overview's text has its playground: a line of its own in the Markdown.
 const PLAYGROUND_MARK = '<!-- playground -->';
@@ -88,12 +88,27 @@ function hasExamples(page: string, stack: DemoStack): boolean {
 }
 
 // A page's overview (`<page>.overview.md`), `undefined` without one: its text, and where the text has the mark of the
-// playground, an empty place for it (`.ui-demo__playground`), outside the text's width.
+// playground, an empty place for it (`.ui-demo__playground`), outside the text's width. Its live demos' places are
+// empty until `runOverviewDemos()`.
 function overviewHtml(page: string): string | undefined {
   return pageOverviews[page]
-    ?.split(PLAYGROUND_MARK)
+    ?.html
+    .split(PLAYGROUND_MARK)
     .map((text) => `<div class="example-page">${text}</div>`)
     .join('<div class="ui-demo__playground"></div>');
+}
+
+// Runs the live demos of a page's overview, each in its place in the overview's text (`container` has it): the custom
+// elements' markup and its script, the same for every stack, without its source.
+function runOverviewDemos(page: string, container: ParentNode): void {
+  for (const place of container.querySelectorAll<HTMLElement>('[data-demo]')) {
+    const demo = pageOverviews[page]?.demos[Number(place.dataset['demo'])];
+
+    if (demo !== undefined) {
+      place.innerHTML = demo.html;
+      demo.setup?.(documentOf(place));
+    }
+  }
 }
 
 // What an example's script has as its `document`.

@@ -33,6 +33,8 @@ When not:
   month. See [Display](#date-picker/display).
 - **Languages**: the names of the months and days and the first day of the week follow the app root's locale, also
   from right to left. See [In another language](#date-picker/in-another-language).
+- **Calendar systems**: Gregorian by default; Persian, Hebrew, Islamic, Buddhist and the others the browser knows.
+  See [Another calendar](#date-picker/another-calendar).
 - **Theme**: the app root's, like every element's. See [Theme](#date-picker/theme).
 
 ## Value
@@ -74,4 +76,6 @@ The cells are one tab stop; among them the keys move the focus.
 
 - It is not a form field: no `name`, no `required`, no validity. In a form, use the date field.
 - A week is a row of the sheet and starts on the locale's first day; its number and its value are the ISO week's.
+- In another calendar system a day and a week keep their text (`2026-12-04`); a month, a quarter and a year are that
+  calendar's own (`1405-09`), so such a value is read with its calendar.
 - Without an app root: English texts and the default theme.

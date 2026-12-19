@@ -42,7 +42,7 @@ the package.
   - `renderToString()`: the container's content, a `<template shadowrootmode="open">` with the styles.
   - `destroy()`: ends its work in the container (listeners, the `ResizeObserver`, the adapter's subscription); the
     markup stays, the value too, and `render()` works again.
-- The config: the properties, and `value`, `i18n` (`I18nAdapter`), `theme` (`DatePickerTheme`), `styles` (CSS after
+- The config: the properties, and `value`, `calendar` (the calendar system), `i18n` (`I18nAdapter`), `theme` (`DatePickerTheme`), `styles` (CSS after
   the picker's), `onChange(value)`.
 - `onChange` only after a change by the user, never after `value` or `update()`.
 - The properties (`DatePickerProperties`), with their defaults: `selectionMode` (`date`), `maxSheetCount` (1; 1 to 3),
@@ -103,9 +103,13 @@ the package.
   and the view count nothing themselves (no "twelve months", no "seven columns from Monday").
 - `TemporalCalendar(id, getLocale)` works for every calendar id `Temporal` and `Intl` have (`gregory`, `persian`,
   `hebrew`, …); the tests run it with a Persian month and a Hebrew year of thirteen months.
-- The picker's calendar is `CALENDAR_ID` in `create-date-picker.ts` (`gregory`). Another calendar system is another
-  id there (as a property, when one is needed); a calendar that `Temporal` does not have is another class of
+- The picker's calendar is its config's `calendar` (an id of `Intl.supportedValuesOf('calendar')`, `gregory` by
+  default; any other throws a `RangeError`). Only in the config, like the theme: the model's periods are days in that
+  calendar, so another calendar is another picker. A calendar that `Temporal` does not have is another class of
   `CalendarSystem`.
+- A sheet of days has room for six weeks, whatever its month has (`.grid--days`: six row tracks of equal height
+  below the days of the week): a week is as high in every month, so the weeks of sheets side by side are on one
+  line, and a sheet's rows do not move when its month changes.
 - A week: a row of the sheet, from the locale's first day of the week (`getWeekInfo()`). It is the ISO week of its
   Thursday, and named by that week's Monday: so `2026-W12` is the same week in every locale, and a week counts to the
   month of its Thursday.
@@ -159,6 +163,7 @@ the package.
 
 - Every size in `em`, on the base of `.base`'s font size (the theme's `fontSize`; the default theme's is the only
   `rem`). A sheet is at least `SHEET_WIDTH_EM` (17.5em) wide, in every mode.
+- Between two sheets a thin line, with room on both sides of it for the days (`0.5em` each; the headers reach it).
 - A range is a bar per row, by CSS alone: filled cells side by side lose the corners between them. A week mode fills
   the row under the pointer.
 - From right to left the arrows are mirrored (`:dir(rtl)`); the keys left and right swap.

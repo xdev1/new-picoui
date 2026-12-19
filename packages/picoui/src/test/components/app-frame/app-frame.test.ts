@@ -137,6 +137,17 @@ describe('the app frame', () => {
     expect(one(frame, '.header').hasAttribute('data-crumbs')).toBe(false);
   });
 
+  it('hides the breadcrumb with `hideBreadcrumb`, also with crumbs', async () => {
+    const frame = await mount((each) => {
+      each.hideBreadcrumb = true;
+      each.crumbs = [{ label: 'Boards', href: '/boards' }];
+    });
+
+    expect(one(frame, '.crumbs')).toBeNull();
+    expect(one(frame, '.header').hasAttribute('data-crumbs')).toBe(false);
+    expect(frame.hasAttribute('hide-breadcrumb')).toBe(true);
+  });
+
   it('Back and Forward: none without steps, disabled at an end, named by the page, cancelable events', async () => {
     const frame = await mount();
 

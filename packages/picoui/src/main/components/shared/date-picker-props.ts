@@ -11,6 +11,7 @@ type DatePickerValues = {
   minDate: string;
   maxDate: string;
   maxSheetCount: number;
+  calendar: string;
 };
 
 const selectionModes = constant(
@@ -69,6 +70,14 @@ const datePickerProps: PropDefinitions<DatePickerValues> = constant({
     check: (value) => Number.isInteger(value) && value >= 1 && value <= 3,
     attr: { reflected: true },
     description: 'The most calendar sheets side by side (consecutive months, years, …), from 1 to 3, as many as fit.',
+  },
+  calendar: {
+    type: String,
+    default: 'gregory',
+    check: (value) => Intl.supportedValuesOf('calendar').includes(value),
+    attr: { reflected: true },
+    description:
+      'The calendar system, by its id in `Intl` (`gregory`, `persian`, `hebrew`, `buddhist`, `islamic-umalqura`, …). A month, a quarter and a year of the value are its own (`1405-09`); a day and a week are ISO 8601\'s in every calendar.',
   },
 });
 

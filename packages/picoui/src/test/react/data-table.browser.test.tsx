@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { DataTableElement } from '../../main/index.js';
 import type { RowQuery, TableColumns } from '../../main/react/index.js';
@@ -113,4 +113,61 @@ describe('the cost of React content in slots', () => {
 
     expect(nodes, measured).toBeLessThan(text * 3 + 50);
   }, 120_000);
+});
+
+describe('a filter control of React in the filters\' dialog', () => {
+  function Filtered() {
+    const controller = useDataTableController<Wide>({
+      source: load,
+      columns: [{ key: 'c1' }],
+      filters: { c1: { label: 'First', filter: ({ labelledBy }) => <input aria-labelledby={labelledBy} /> } },
+    });
+
+    return <DataTable controller={controller} pageSize={5} layout="table" filterDrawer="dialog" />;
+  }
+
+  it('is shown there, still a child of the table', async () => {
+    const container = document.body.appendChild(document.createElement('div'));
+    const root = createRoot(container);
+
+    root.render(<Filtered />);
+
+    while (container.firstElementChild === null) {
+      await new Promise((resolve) => setTimeout(resolve));
+    }
+
+    const table = container.firstElementChild as DataTableElement;
+
+    await vi.waitFor(() => expect(rowKeys(table).length).toBeGreaterThan(0));
+    table.shadowRoot!.querySelector<HTMLElement>('.data-table__filter-button')!.shadowRoot!.querySelector('button')!
+      .click();
+
+    const dialog = await vi.waitFor(() => {
+      const found = table.shadowRoot!.querySelector('[id^="internal-dialog-"] > *')?.shadowRoot?.querySelector(
+        'dialog',
+      );
+
+      expect(found?.open).toBe(true);
+
+      return found!;
+    });
+
+    const input = await vi.waitFor(() => {
+      const found = table.querySelector('input');
+
+      expect(found?.getBoundingClientRect().width).toBeGreaterThan(0);
+
+      return found!;
+    });
+
+    const box = input.getBoundingClientRect();
+    const dialogBox = dialog.getBoundingClientRect();
+
+    expect(box.left).toBeGreaterThan(dialogBox.left);
+    expect(box.right).toBeLessThan(dialogBox.right);
+    // Named by the filter's label, which React renders beside it.
+    expect(document.getElementById(input.getAttribute('aria-labelledby') ?? '')?.textContent).toBe('First');
+
+    root.unmount();
+  });
 });

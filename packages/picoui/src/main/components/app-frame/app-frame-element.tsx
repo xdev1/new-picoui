@@ -65,6 +65,12 @@ class AppFrameElement extends component({
       attr: { reflected: true },
       description: 'Where "Home", the breadcrumb\'s first entry, leads.',
     },
+    hideBreadcrumb: {
+      type: Boolean,
+      default: false,
+      attr: { reflected: true },
+      description: 'No breadcrumb below the header\'s line: for an app without pages below its modules.',
+    },
     modules: {
       type: Array,
       default: [] as readonly AppFrameModule[],
@@ -151,7 +157,7 @@ class AppFrameElement extends component({
 
     return (
       <div class="frame">
-        <header class="header" data-crumbs={this.crumbs.length > 0 ? '' : undefined}>
+        <header class="header" data-crumbs={this.crumbs.length > 0 && !this.hideBreadcrumb ? '' : undefined}>
           <div class="bar">
             <div class="line">
               <span class="tile" hidden={!this.#hasIcon} aria-hidden="true">
@@ -189,14 +195,16 @@ class AppFrameElement extends component({
                 )
                 : null}
             </div>
-            <nav class="crumbs" aria-label={text('appFrameBreadcrumb', null)}>
-              <ol>
-                <li>{this.#crumb(text('appFrameHome', null), this.homeHref, this.crumbs.length === 0, undefined)}</li>
-                {this.crumbs.map((crumb, index) => (
-                  <li>{this.#crumb(crumb.label, crumb.href, index === this.crumbs.length - 1, index)}</li>
-                ))}
-              </ol>
-            </nav>
+            {this.hideBreadcrumb ? null : (
+              <nav class="crumbs" aria-label={text('appFrameBreadcrumb', null)}>
+                <ol>
+                  <li>{this.#crumb(text('appFrameHome', null), this.homeHref, this.crumbs.length === 0, undefined)}</li>
+                  {this.crumbs.map((crumb, index) => (
+                    <li>{this.#crumb(crumb.label, crumb.href, index === this.crumbs.length - 1, index)}</li>
+                  ))}
+                </ol>
+              </nav>
+            )}
           </div>
         </header>
         <div class="content">

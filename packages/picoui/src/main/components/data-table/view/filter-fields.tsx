@@ -103,7 +103,7 @@ function BuiltInControl<Row>(props: ControlProps<Row> & { spec: BuiltInFilterSpe
 
 type TextControlProps<Row> = ControlProps<Row> & { matchModes: boolean; placeholder: string | undefined };
 
-// A text field, with `matchModes` a select in front of it, how the text must match: contains (the default), starts
+// A text field, with `matchModes` a subtle select field in front of it (in its slot `start`), how the text must match: contains (the default), starts
 // with, ends with. The value is `{ text, match }` with the trimmed text; an empty text removes the filter. What is
 // typed stays in the field (a space at its end is not thrown away while typing): the field is only set when the value
 // changes from outside.
@@ -135,23 +135,29 @@ function TextControl<Row>({ context, entry, value, change, matchModes, placehold
       oninput={(event: Event) => {
         const field = event.currentTarget as HTMLInputElement;
 
-        emit(field.value, field.querySelector<HTMLSelectElement>('select')?.value ?? 'contains');
+        emit(field.value, field.querySelector<HTMLInputElement>('.data-table__match-select')?.value ?? 'contains');
       }}
     >
       {matchModes && (
-        <select
+        <Tag
+          of="selectField"
           slot="start"
-          class="data-table__match-select"
-          aria-label={text('tableTextMatch', null)}
+          class="data-table__match-select data-table__unlabeled"
+          variant="subtle"
+          label={text('tableTextMatch', null)}
+          // Always one of the modes: no clear button.
+          required
+          options={[
+            { value: 'contains', label: text('tableTextContains', null) },
+            { value: 'startsWith', label: text('tableTextStartsWith', null) },
+            { value: 'endsWith', label: text('tableTextEndsWith', null) },
+          ]}
+          values={[match]}
           onchange={(event: Event) =>
-            emit(fieldOf(event.currentTarget)?.value ?? '', (event.currentTarget as HTMLSelectElement).value)}
+            emit(fieldOf(event.currentTarget)?.value ?? '', (event.currentTarget as HTMLInputElement).value)}
           // Its changes are its own: the field's `input` is about the text.
           oninput={(event: Event) => event.stopPropagation()}
-        >
-          <option value="contains" selected={match === 'contains'}>{text('tableTextContains', null)}</option>
-          <option value="startsWith" selected={match === 'startsWith'}>{text('tableTextStartsWith', null)}</option>
-          <option value="endsWith" selected={match === 'endsWith'}>{text('tableTextEndsWith', null)}</option>
-        </select>
+        />
       )}
     </Tag>
   );

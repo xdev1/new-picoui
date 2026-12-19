@@ -3,6 +3,28 @@
 The navigation of an app as a tree: items in groups and folders, one of them active. For a sidebar, or anywhere a list
 of the app's pages is needed.
 
+```html live
+<nav class="app-sidebar">
+  <ui-nav-tree active="home" headline="Back Office"></ui-nav-tree>
+</nav>
+```
+
+```ts live
+import 'picoui/nav-tree';
+
+import { navFolders, navItems } from './data.js';
+
+const tree = document.querySelector('ui-nav-tree')!;
+
+tree.items = navItems;
+tree.folders = navFolders;
+
+tree.addEventListener('navigate', (event) => {
+  event.preventDefault();
+  tree.active = event.detail.id;
+});
+```
+
 ## When to use
 
 - The sidebar of an app with more pages than fit in one line.

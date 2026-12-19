@@ -60,7 +60,7 @@ On top of it:
 - A copy of its folder is all it takes to use it elsewhere: it imports nothing outside itself, and the rest of the
   package uses only its `index.ts`; a test checks both (`boundary.server.test.ts`).
 - Its users: the date field and the date picker element. What they share: `shared/date-picker-props.ts`
-  (`datePickerProps`: `selectionMode`, `minDate`, `maxDate`, `maxSheetCount`; `plainDate`, `sheetsWidth`) and
+  (`datePickerProps`: `selectionMode`, `minDate`, `maxDate`, `maxSheetCount`, `calendar`; `plainDate`, `sheetsWidth`) and
   `shared/picker-theme.ts` (`pickerThemeOf`: the picker's theme from the package's, also the accentuated header).
 - `DatePickerElement` (`<ui-date-picker>`, registered by `picoui/all` and `picoui/date-picker`): the calendar of the
   date field, always shown. Not form-associated: in a form, the date field.
@@ -68,6 +68,11 @@ On top of it:
     what does not fit the mode is left out), the shared four, `calendarSize` (`minimal` by default), `accentuateHeader`,
     `showWeekNumbers`, `highlightCurrent`, `highlightWeekends`, `disableWeekends`, `enableCenturyView`, `minuteStep`
     (1 to 60). Invalid attributes are the default, invalid properties throw.
+  - `calendar` (the date field's too; an attribute, reflected): the calendar system, an id of `Intl`'s (`gregory`
+    by default, `persian`, `hebrew`, `islamic-umalqura`, …; an invalid attribute is the default, an invalid
+    property throws). Another one is a new core with the value: a day and a week keep their text in every calendar
+    (ISO 8601), a month, a quarter and a year are the calendar's own (`1405-09`), so the app changes such a value
+    with the calendar.
   - `change` (bubbling) on each change by the user; a value set by the app fires none.
   - The core rendered once into its shadow root (the part `calendar`, as wide as `maxSheetCount` sheets, at most the
     element's), its theme and texts the provider's; a prop change is the core's `update()`, a new theme or adapter
@@ -86,6 +91,9 @@ On top of it:
   libraries' properties the same way (see "Theme"). Only in `themes/`; the stylesheets read the theme. The package defines no
   custom property.
 - What npm ships (`files` in `package.json`): `dist/` and `locales/`, not the source, the demo or the tests.
+  - `THIRD-PARTY-NOTICES.md` too: the licenses of the icon sets whose icons are copied into the library (Tabler
+    Icons, Bootstrap Icons, the Codicons). An icon copied from another source gets its entry there in the same step,
+    and only from a source whose license allows it with a notice.
   - `dist/types/`: the type declarations, a file per module of `src/main` (`tsconfig.types.json`, the last step of
     `npm run build`).
   - `dist/picoui.umd.js`: the library in one file for a plain `<script>`, the global `picoui` (`src/main/umd.ts`,
@@ -945,7 +953,7 @@ On top of it:
   frame of an app: its navigation, the app's content (the default slot) and a start page. Rendered with
   `shared/vdom/` (JSX) into its shadow root.
 - One set of data for all its parts: `items`, `folders`, `active` (the nav tree's), `groups`, `headline`,
-  `subheadline`, `actions`, `user`, `userMenu` (the top bar's); the slots `logo`, `end` and `intro` (the start page's).
+  `subheadline`, `actions`, `user`, `userMenu` (the top bar's); the slots `logo`, `end` and `start-page`.
 - `nav` (`CockpitNav`; an invalid attribute is `top`, an invalid property throws):
   - `top` (the default): this package's top bar (`internal-cockpit-top-bar-<n>`) over the content, the app's slots
     passed on to it (a `<slot>` in each of its slots).
@@ -974,8 +982,9 @@ On top of it:
     assistive tech): every word must be in the label, the description, the group or the folder; sections without a
     match go, "Nothing matches your search." (`cockpitNoMatches`) when none is left. Enter opens the first card,
     Escape clears it, Down goes to the first card. It is emptied when an item becomes active.
-  - The slot `intro`: the app's own between the title and the filter (what the app is for), a line of its own in
-    the theme's `fontSize`; its room only when filled. The cards and the filter stay.
+  - The slot `start-page`: the app's own start page, in place of the whole built-in one (title, filter, cards);
+    shown like it, and the brand leads to it. Read from the element's children at each render, so the cards never
+    show before it. No way to add to the built-in page: an app that wants the cards in its own page makes them.
   - With a start page the brand (the top bar's, the sidebar's, the head line's) is a button that leads to it
     (`startHref`, `start-href`, `#` by default): a click fires `navigate` with the id `''`.
   - Built in, not an element of its own: the app writes nothing for it and gives its data once.
@@ -1009,7 +1018,7 @@ On top of it:
 - Texts: `cockpitNavigation`, `cockpitOpenNavigation`, `cockpitCloseNavigation`, `cockpitFilter`, `cockpitNoMatches`,
   `cockpitOpenItems`, `cockpitClose` (`{ label }`), `cockpitTaskClose`, `cockpitTaskCloseOthers`,
   `cockpitTaskCloseRight`, `cockpitTaskCloseAll`.
-- React: `Cockpit` (its props as properties; `logo`, `end` in a `<span slot>` each, `intro` in a `<div slot>`; `children` the app's content;
+- React: `Cockpit` (its props as properties; `logo`, `end` in a `<span slot>` each; `startPage`: `true`, or an element, the app's own start page (in the slot `start-page`, by `rowSlot`); `children` the app's content;
   `onNavigate(id, href)` like the nav tree's, `onClose(id)` on `close`; `ref`); on the server only its children.
 - Tests: `src/test/react/app-frame-family.test.tsx`, `src/test/components/cockpit/` (`cockpit.test.ts`; `cockpit.browser.test.ts`: the narrow layout and the
   drawer need layout). Demo: the page "Cockpit" (`src/demo/cockpit/cockpit.md`, see "Pages written in Markdown").
@@ -1033,6 +1042,8 @@ On top of it:
   (`AppFrameCrumb`: `label`, `href?`); the last one is the current page (text, `aria-current="page"`; on the app's
   start page, without crumbs, "Home" is). The slot `crumb-<index>` replaces a crumb's label (a framework's content:
   a name that is loaded).
+  - `hideBreadcrumb` (`hide-breadcrumb`, reflected): no breadcrumb, for an app without pages below its modules (the
+    demo's home); a phone's header then keeps the icon and the title.
 - Back and Forward (`back`, `forward`: `AppFrameStep | null`, `{ page? }`; `null`: not possible, the button
   disabled; both `null`, the default: no buttons): this package's button (`internal-app-frame-button-<n>`), named
   "Back" or "Back to {page}" (also its tooltip).
@@ -1424,6 +1435,9 @@ itself. Or, headless, the client renders items of any type from the menu's state
   user-invalid rule (the message once the popover closes after a change, or on a submit), `valueMissing`, the custom
   validity, a form's reset back to the value the app set last, a disabled fieldset, `input` and `change` on the user's
   changes.
+- `calendar`: the picker's calendar system (see "The date picker"). The button shows the value in it
+  (`formatDateValue`), always, also where the locale has another calendar of its own (`ar-SA`): the field shows what
+  the picker shows.
 - `maxSheetCount` (`max-sheet-count`): the picker's, the most sheets side by side, 1 to 3 (as many as fit), `1` by
   default; an invalid attribute is `1`, an invalid property throws. The popover is only as wide as its content, so
   the field gives the picker's container the sheets' width (`count × 17.5em`, the picker's least width of a sheet,
@@ -1440,6 +1454,8 @@ itself. Or, headless, the client renders items of any type from the menu's state
   be checked: `valueMissingCheckbox`). Its label beside the box (normal weight, the required mark after it), the
   description below the label, the message below, indented to the label. The parts `label`, `input`, `description`,
   `error`, and `text` (the label's text: a host that shows only the box hides it).
+- The box shows the property `checked` also after a click that a host canceled (a table whose selection decides
+  the tick): the browser puts a canceled click's input back, so the controller sets it again once the click is over.
 - `indeterminate` (a property of the checkbox, no attribute, like the input's): the box shows a dash, `checked` stays
   what it is; the user's next change ends it.
 - `CheckboxGroupElement` (`values`, in the options' order; `required`: at least one) and `RadioGroupElement`
@@ -1584,7 +1600,7 @@ itself. Or, headless, the client renders items of any type from the menu's state
   - The elements' controllers (`createDialogsController()`, `createToastsController()`), mounted in the `AppRoot`'s
     provider element, so they have its theme and texts; made with the first dialog or toast, ended with the
     `AppRoot` (open dialogs aborted, the stack removed). The same methods, handles and answers.
-  - Content is anything React renders (`ReactNode`: a dialog's `title`, `subtitle`, `icon`, `intro`, `content`,
+  - Content is anything React renders (`ReactNode`: a dialog's `title`, `subtitle`, `headerActions`, `icon`, `intro`, `content`,
     `outro`, `details`, also in `update()`; a toast's `title`, `icon`, `message` and its actions' `label`s). A text
     (or a number) is the element's own; for anything else the element gets an empty container (`display:
     contents`), which the `AppRoot` renders the content into through a portal (`react-dom`'s `createPortal`): the
@@ -1740,14 +1756,20 @@ itself. Or, headless, the client renders items of any type from the menu's state
     - Its navigation at its start edge: a sidebar as high as the page (this package's nav tree, the page's title in
       its slot `top`); beside it the page's two sides, "Examples" and "API" (the reference), of which one shows and
       scrolls, each of the demo's stack. In a narrow window the navigation above them.
-  - The start page: the cockpit's, with what the project is in its slot `intro` (`src/demo/demo.overview.md`: a
-    text like a page's overview, without a title: the cockpit's headline is one).
+  - The start page: the demo's home (`src/demo/home/home.ts`, `createHome()`), in the cockpit's slot `start-page`:
+    this package's app frame (a home icon in place of a title, no breadcrumb) with a module per part: "Introduction" (`home/home.overview.md`: a text
+    like a page's overview, its title the project's name and what it is) and "Components" (every page as a card, by its group, with a filter;
+    made by the demo, not the cockpit's cards). The first module's hash is the demo's own, another's `#home/<module>`
+    (`#home/components`); the brand leads to the first.
     - The overview, a third side that a page may have: what the component is for, the same for every stack.
       - A page has one when there is a file `<page>.overview.md` beside its Markdown
-        (`src/demo/date-picker/date-picker.overview.md`): only text, no examples. `npm run examples` writes its HTML
-        into `pages.ts` (`pageOverviews`).
+        (`src/demo/date-picker/date-picker.overview.md`): text and live demos, no examples. `npm run examples`
+        writes its HTML and its demos into `pages.ts` (`pageOverviews`).
+      - Every component's overview shows the component, before its first section: a live demo, or a playground
+        where a demo of markup is not enough (the date picker's). A test checks it.
       - Its sections, each a `##`, in this order; one that has nothing to say is left out:
         - The title and a lead: what it is, one paragraph.
+        - The live demo (no heading): the component as a newcomer should first see it, with a few of its variants.
         - "Playground": one larger demo, without its source (see below).
         - "When to use": a few cases, then "When not:" with what to use instead, linked.
         - "Features": a bullet per capability, each linked to its example (`#date-picker/limits`).
@@ -1759,12 +1781,18 @@ itself. Or, headless, the client renders items of any type from the menu's state
         the page is opened, registered as `<ui-<page>-overview>`, and shown where the text has the line
         `<!-- playground -->` (outside the text's width). What it needs more is in a folder `overview/` beside it.
         Written once, on the custom elements.
+      - A live demo: a code block ` ```html live ` in the text, with a ` ```ts live ` one right after it for an
+        element that takes data or has events (the markup's script, as an example's: its `document` is the demo's
+        place, a relative import is one beside the `.md` file). It runs in an example's frame at its place
+        (`runOverviewDemos()` of `react/example-page.tsx`), without its source: that is what the examples are for.
+        Written once, on the custom elements: the stack switch changes the examples and the API, not the overview.
+        A script becomes a module, `.generated/examples/<page>/overview.demo-<n>.setup.ts`, which `tsc` checks.
       - The side the page opens with, and the first of its navigation: a folder "Overview" of its sections (its
         `##` headings, which a choice scrolls to), an item with fewer than two. The page's own hash is the
         overview's (`#date-picker`), a section's has `overview` before it (`#date-picker/overview/keyboard`), and
         the examples always have a segment (`#date-picker/date`).
       - The date picker's (`src/demo/date-picker/overview.ts`): a playground of the date picker core itself
-        (`shared/date-picker/`), with a control per property, this package's fields; its min. and max. date are
+        (`shared/date-picker/`), with a control per property and one for the calendar system, this package's fields; its min. and max. date are
         fields that open that picker in a popover (`overview/popup-date-field.ts`); the German texts of
         `locales/de.json` through an adapter of its own (`overview/i18n.ts`), whose locale the page chooses; its
         theme the demo's (the provider's, through `pickerThemeOf`; no theme control of its own), another theme a new
@@ -1886,7 +1914,7 @@ three stacks beside each other.
   (`src/demo/vue/mount-vue-example.ts`) per example, inside an `AppRoot` without props. `hasExamples(page, stack)`: whether a page has any of
   that stack.
 - Tests: `src/test/scripts/examples.test.ts`, `src/test/demo/example-page.browser.test.ts` (every example of every
-  page runs in all three stacks, the Vue ones without a warning of Vue's).
+  page runs in all three stacks, the Vue ones without a warning of Vue's; every page's overview shows its component).
 - `@vitejs/plugin-vue` is for the demo and the tests only: the library has no `.vue` file.
 
 ## The dialogs (decided)
@@ -1937,10 +1965,21 @@ and elements.
   button is at most `29em` wide (else `26em`), so four buttons fit with it.
 - No replacing of its parts (no render overrides) and no wrapper around the content: an app styles through the
   provider's theme, and puts what it wants into the content.
-- Content (`DialogContent`: a string or a node; `title`, `subtitle`, `icon`, `intro`, `content`, `outro`,
-  `details`): rendered into the dialog element's light DOM, a wrapper per slot, so the app's CSS reaches it and its
+- Content (`DialogContent`: a string or a node; `title`, `subtitle`, `headerActions`, `icon`, `intro`, `content`,
+  `outro`, `details`): rendered into the dialog element's light DOM, a wrapper per slot, so the app's CSS reaches it and its
   fields belong to the dialog's `<form>` (form association does not cross a shadow root). The same node again is left
   alone (`update()` keeps what the user typed).
+- A drawer's content is at least as high as the body's free room (like a maximized dialog's), so it can put a
+  row of its own at the bottom, above the buttons; longer content scrolls the body.
+- A drawer's buttons have as much room below them as its title has above it (`1.25em`): the drawer ends at the
+  window's edge.
+- The header's own buttons (close, maximize): this package's subtle button as it is, with only its icon (as wide
+  as high, the buttons' radius), so they look like an app's subtle buttons beside them (`headerActions`).
+  Between the two, while both are there, a short vertical line.
+- `headerActions`: the app's own controls at the end of the header, before the close button (small secondary
+  actions of the content: clear, refresh, help), in a row; any dialog type, also by `update()`. No room without
+  any, and not shown while the dialog asks a question (like the close button). Tested in
+  `options.browser.test.ts`; the demo's "Header actions".
 - Layout of `src/main/components/dialogs/`: `controller/` (the controller, the buttons of each kind, the form's
   flow and its attempts), `element/` (the dialog element with its stylesheet, icons and scroll lock; `mount.ts`: a
   scope's element in the page), `renderer.ts` (a spec into the element), `spec.ts` and `view.ts` (what the controller
@@ -2053,6 +2092,9 @@ manager, its tests and its demo so far.
   `numberRangeFilter()`, `booleanFilter()`) and editors (`textColumnEditor()`, `selectColumnEditor()`,
   `dateColumnEditor()`) are opaque values the table renders with its fields; an app's own is a function that returns
   its control.
+  - A text filter's match modes (`matchModes`: contains, starts with, ends with): this package's select field,
+    `subtle`, in the text field's slot `start`, as high as the frame with a line after it. No native control in the
+    table. The first focus of the filter is the text, not the select.
 - Only the filter drawer (no filter view): the draft counts on Apply (Enter in a text input too); the applied filters
   as pills. Saved filters: the element's `savedFilters` (`items`, `save`, `remove`, `setShared`, `sharing`), the app's
   data; no store or hook here.
@@ -2069,6 +2111,38 @@ manager, its tests and its demo so far.
     motion.
   - Escape closes it, also while the focus is elsewhere on the page (not a popup's Escape). A press outside closes
     only an unchanged one, and that click does nothing else (no row is selected by it).
+  - While the filters are open, the toolbar and the rows are gray (a CSS `filter`, with a transition; none with
+    reduced motion).
+  - Where the filters open: `filterDrawer` (`filter-drawer`, `FilterDrawerPlace`; React's and Vue's prop too).
+    - `auto` (the default): `window`, and `table` for a table that is itself in a modal dialog (also a drawer of
+      the dialogs): no second layer over the first. The table looks for an open modal `<dialog>` around it,
+      through slots and shadow roots, at each render.
+    - `window`: the dialogs' drawer (`surface: 'drawer'`) at the window's end edge. `dialog`: a dialog in the
+      middle of the window. `table`: the table's own drawer, all of the above.
+    - `window` and `dialog` are a form dialog of this package's dialogs (`view/filter-dialog.tsx`,
+      `FilterDialog`), in place of the table's own drawer.
+    - The table has a dialogs controller of its own, made with its first dialog, mounted in the table's shadow
+      root (`.data-table__dialogs`; a modal dialog is in the top layer wherever it is in the tree): the dialog has
+      the table's provider, and its content is in the table's shadow tree.
+    - The dialog has the title, the close button, Cancel and Apply. Enter in a text input applies (the dialog's
+      default button). Closing drops the draft at once, also a changed one: no discard question (filters are
+      quickly set again).
+    - The dialog's icon is the filter button's, in the accent while filters are set.
+    - Right after the dialog's title: the number of filters set, as a badge. In its header (its `headerActions`),
+      as in the drawer's: Clear (while filters are set), Reset (while the draft differs from the applied filters);
+      they keep the dialog open. The dialog gets the actions only while one of them shows.
+    - Its content: the filters and the saved filters as in the drawer (`FilterRows`, `SavedFiltersFooter`), one
+      column. In the dialogs' drawer the saved filters are at the bottom, above the buttons; in the centered
+      dialog right below the filters. The table renders it, the title, the icon and the header's actions, each
+      into an element with the table's stylesheet in a shadow root of its own; the draft is the drawer's state.
+      The dialog's first focus is the clicked filter, else the first one.
+    - An app's own filter control keeps its place of the table (its slot's name), built with the table's view
+      (`FilterDialog.prepare()`), and the content passes that slot on (a `<slot>` of the table's tree among the
+      content's children). So it shows in the dialog whoever renders it: the app's node in the table's carrier,
+      React, Vue.
+    - It goes with its table. The table's own keys and "press outside" are not used there.
+    - Tested in the browser (`filter-drawer.browser.test.ts`, React's control in `react/data-table.browser.test.tsx`);
+      the jsdom tests name `table` (jsdom has no modal dialogs). The demo's "Filters" has all three.
 - The pager: one row of circles, small and close together: previous, the page numbers (seven slots, with gaps),
   next; the current page filled in the accent. Every slot is as wide as the largest page number needs (set inline),
   so the pager keeps its width while paging. In a footer narrower than 28em "18 of 27" in place of the numbers.

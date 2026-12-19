@@ -9,7 +9,7 @@ import type { ViewContext } from './context.js';
 import { FilterField, filterLabelId } from './filter-fields.js';
 import { flag, Icon, IconButton, Tag } from './parts.js';
 
-export { FilterDrawer, filterKeyOwner, firstControlOf, focusFilter };
+export { FilterDrawer, FilterRows, filterKeyOwner, firstControlOf, focusFilter, SavedFiltersFooter };
 
 type Props<Row> = { context: ViewContext<Row> };
 
@@ -27,8 +27,6 @@ function FilterDrawer<Row>({ context }: Props<Row>) {
   const count = Object.keys(drawer.draft).length;
   const closing = !drawer.isOpen;
   const twoColumns = drawer.twoColumns === true;
-  // The first column as long as the second, or one longer.
-  const firstColumnSize = Math.ceil(view.filterEntries.length / 2);
 
   return (
     <section
@@ -61,33 +59,45 @@ function FilterDrawer<Row>({ context }: Props<Row>) {
         </Tag>
         <IconButton icon="close" tip={text('tableCancelFilters', null)} onclick={() => drawer.close()} />
       </div>
-      <div class="data-table__drawer-body">
-        {view.filterEntries.map((entry, index) => (
-          <div
-            key={entry.key}
-            class="data-table__filter"
-            data-filter-key={entry.key}
-            data-column={twoColumns ? (index < firstColumnSize ? '1' : '2') : undefined}
-          >
-            {/* The label beside the control, with a dot while the filter is set in the draft. */}
-            <span id={filterLabelId(view.id, entry.key)} class="data-table__filter-label">
-              {entry.label}
-              <span
-                class="data-table__filter-dot"
-                data-set={flag(drawer.draft[entry.key] !== undefined)}
-                aria-hidden="true"
-              />
-            </span>
-            <div class="data-table__filter-cell">
-              <FilterField context={context} entry={entry} />
-            </div>
-          </div>
-        ))}
-      </div>
+      <FilterRows context={context} twoColumns={twoColumns} />
       {view.settings.savedFilters !== undefined && (
         <SavedFiltersFooter context={context} saved={view.settings.savedFilters} />
       )}
     </section>
+  );
+}
+
+// The filters, a label beside each control: the drawer's, and the content of the filters' dialog (`filter-dialog.tsx`).
+function FilterRows<Row>({ context, twoColumns }: Props<Row> & { twoColumns: boolean }) {
+  const { view } = context;
+  const { drawer } = view;
+  // The first column as long as the second, or one longer.
+  const firstColumnSize = Math.ceil(view.filterEntries.length / 2);
+
+  return (
+    <div class="data-table__drawer-body">
+      {view.filterEntries.map((entry, index) => (
+        <div
+          key={entry.key}
+          class="data-table__filter"
+          data-filter-key={entry.key}
+          data-column={twoColumns ? (index < firstColumnSize ? '1' : '2') : undefined}
+        >
+          {/* The label beside the control, with a dot while the filter is set in the draft. */}
+          <span id={filterLabelId(view.id, entry.key)} class="data-table__filter-label">
+            {entry.label}
+            <span
+              class="data-table__filter-dot"
+              data-set={flag(drawer.draft[entry.key] !== undefined)}
+              aria-hidden="true"
+            />
+          </span>
+          <div class="data-table__filter-cell">
+            <FilterField context={context} entry={entry} />
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
 

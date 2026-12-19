@@ -2,8 +2,9 @@
 // stack), made into modules (`npm run examples`), into `.generated/examples/`: `pages.ts` (every page: its text as
 // HTML and its examples), a `.tsx` file per React example and a `.setup.ts` file per script of an example's markup,
 // which the demo runs and `tsc` checks, and a `.vue` file per Vue example and per further component of it, which the
-// demo runs (`tsc` does not read them). A page's overview (`<page>.overview.md`) is only text: its HTML, in `pages.ts`
-// too. The Markdown is rendered here (`marked`), the sources highlighted (Shiki), never in the browser.
+// demo runs (`tsc` does not read them). A page's overview (`<page>.overview.md`) is text and live demos of the custom
+// elements: its HTML and their markup in `pages.ts` too, a `.setup.ts` file per script of a demo. The Markdown is
+// rendered here (`marked`), the sources highlighted (Shiki), never in the browser.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, posix } from 'node:path';
 import type { Token, Tokens } from 'marked';
@@ -11,8 +12,8 @@ import { Marked } from 'marked';
 import { createHighlighter } from 'shiki';
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
 
-export type { ParsedBlock, ParsedExample, TextBlock, ViewBlock };
-export { exampleModule, highlight, overviewHtml, pagesModule, parsePage, scriptModule, vueModule, writeExamples };
+export type { ParsedBlock, ParsedExample, ParsedOverview, ParsedOverviewDemo, TextBlock, ViewBlock };
+export { exampleModule, highlight, pagesModule, parseOverview, parsePage, scriptModule, vueModule, writeExamples };
 
 const SOURCE_FOLDER = 'src/demo';
 const OUTPUT_FOLDER = '.generated/examples';
@@ -52,6 +53,18 @@ type ParsedExample = {
 type ExampleSources = Pick<ParsedExample, 'html' | 'ts' | 'tsx' | 'vue' | 'vueFiles'>;
 
 type ParsedBlock = ViewBlock | TextBlock | ParsedExample;
+
+/** A live demo of an overview: the custom elements' markup, and its script. */
+type ParsedOverviewDemo = {
+  readonly html: string;
+  readonly ts?: string;
+};
+
+/** A page's overview: its text as HTML, with an empty place (`data-demo`, its index) per live demo. */
+type ParsedOverview = {
+  readonly html: string;
+  readonly demos: readonly ParsedOverviewDemo[];
+};
 
 const highlighter = await createHighlighter({
   themes: ['github-light', 'github-dark'],
@@ -242,18 +255,60 @@ function parsePage(markdown: string, file: string): ParsedBlock[] {
   return blocks;
 }
 
+// The source of a code block marked `live` in an overview (```html live), of that language; `undefined` for any other.
+function liveCode(token: Token | undefined, language: string): string | undefined {
+  if (token?.type !== 'code') {
+    return undefined;
+  }
+
+  const { lang = '', text } = token as Tokens.Code;
+  const [blockLanguage, mark] = lang.split(/\s+/);
+
+  return mark === 'live' && blockLanguage === language ? text : undefined;
+}
+
 /**
- * The HTML of a page's overview: text only, its headings and code blocks as a page's. An example in it throws; `file`
- * is named in the message.
+ * A page's overview: its text, its headings and code blocks as a page's, and its live demos, each an "html live" block
+ * with an optional "ts live" one right after it (the markup's script, as an example's), which runs in a frame at its
+ * place and shows no source. An example in it, or a script without markup, throws; `file` is named in the message.
  */
-function overviewHtml(markdown: string, file: string): string {
-  const tokens = marked.lexer(markdown);
+function parseOverview(markdown: string, file: string): ParsedOverview {
+  const tokens = marked.lexer(markdown).filter((token) => token.type !== 'space');
+  const demos: ParsedOverviewDemo[] = [];
+  const text: Token[] = [];
 
   if (tokens.some((token) => exampleCode(token) !== undefined)) {
     throw new Error(`${file}: an overview has no examples, they are the page's.`);
   }
 
-  return marked.parser(tokens);
+  for (let index = 0; index < tokens.length; index++) {
+    const token = tokens[index]!;
+    const html = liveCode(token, 'html');
+
+    if (html === undefined) {
+      if (liveCode(token, 'ts') !== undefined) {
+        throw new Error(`${file}: a "ts live" block comes right after its "html live" block.`);
+      }
+
+      text.push(token);
+      continue;
+    }
+
+    const ts = liveCode(tokens[index + 1], 'ts');
+    const place = `<div class="example-page__example"><div class="example-page__preview" data-demo="${demos.length}">`
+      + '</div></div>\n';
+
+    text.push({ type: 'html', raw: place, text: place, block: true, pre: false });
+    demos.push({ html, ...(ts === undefined ? {} : { ts }) });
+    index += ts === undefined ? 0 : 1;
+  }
+
+  return { html: marked.parser(text), demos };
+}
+
+// The module of the script of an overview's demo, in its page's folder.
+function demoFileOf(page: string, index: number): string {
+  return join(page, `overview.demo-${index + 1}.setup.ts`);
 }
 
 // --- The modules ---
@@ -346,11 +401,11 @@ function codeFields(code: string, language: string, files: Readonly<Record<strin
 
 /**
  * The module of all pages (`examplePages`): their texts and sources as strings (the sources also highlighted), the React
- * and the Vue examples imported; and of their overviews (`pageOverviews`: the HTML of each, by its page).
+ * and the Vue examples imported; and of their overviews (`pageOverviews`: the HTML and the demos of each, by its page).
  */
 function pagesModule(
   pages: Readonly<Record<string, readonly ParsedBlock[]>>,
-  overviews: Readonly<Record<string, string>> = {},
+  overviews: Readonly<Record<string, ParsedOverview>> = {},
 ): string {
   const imports: string[] = [];
   let count = 0;
@@ -399,9 +454,25 @@ function pagesModule(
     return [`  ${JSON.stringify(page)}: [`, ...lines, '  ],'].join('\n');
   });
 
+  const overviewEntries = Object.entries(overviews).map(([page, { html, demos }]) => {
+    const lines = demos.map((demo, index) => {
+      if (demo.ts === undefined) {
+        return `    { html: ${JSON.stringify(demo.html)} },`;
+      }
+
+      const number = ++count;
+
+      imports.push(`import { setup as setup${number} } from './${page}/overview.demo-${index + 1}.setup.js';`);
+
+      return `    { html: ${JSON.stringify(demo.html)}, setup: setup${number} },`;
+    });
+
+    return [`  ${JSON.stringify(page)}: { html: ${JSON.stringify(html)}, demos: [`, ...lines, '  ] },'].join('\n');
+  });
+
   return [
     '// The demo\'s pages written in Markdown, by `npm run examples`.',
-    'import type { ExamplePages } from \'../../src/demo/example-block.js\';',
+    'import type { ExamplePages, PageOverviews } from \'../../src/demo/example-block.js\';',
     ...imports,
     '',
     'export { examplePages, pageOverviews };',
@@ -410,8 +481,8 @@ function pagesModule(
     ...entries,
     '};',
     '',
-    'const pageOverviews: Readonly<Record<string, string>> = {',
-    ...Object.entries(overviews).map(([page, html]) => `  ${JSON.stringify(page)}: ${JSON.stringify(html)},`),
+    'const pageOverviews: PageOverviews = {',
+    ...overviewEntries,
     '};',
     '',
   ].join('\n');
@@ -427,7 +498,7 @@ function writeExamples(root: string): number {
   const sourceFolder = join(root, SOURCE_FOLDER);
   const outputFolder = join(root, OUTPUT_FOLDER);
   const pages: Record<string, readonly ParsedBlock[]> = {};
-  const overviews: Record<string, string> = {};
+  const overviews: Record<string, ParsedOverview> = {};
   const files = new Map<string, string>();
 
   const sources = readdirSync(sourceFolder, { recursive: true, encoding: 'utf8' })
@@ -439,10 +510,17 @@ function writeExamples(root: string): number {
     const file = `${SOURCE_FOLDER}/${source}`;
 
     if (page.endsWith(OVERVIEW_SUFFIX)) {
-      overviews[page.slice(0, -OVERVIEW_SUFFIX.length)] = overviewHtml(
-        readFileSync(join(sourceFolder, source), 'utf8'),
-        file,
-      );
+      const overviewPage = page.slice(0, -OVERVIEW_SUFFIX.length);
+      const overview = parseOverview(readFileSync(join(sourceFolder, source), 'utf8'), file);
+
+      overviews[overviewPage] = overview;
+
+      overview.demos.forEach((demo, index) => {
+        if (demo.ts !== undefined) {
+          files.set(demoFileOf(overviewPage, index), scriptModule(demo.ts, file));
+        }
+      });
+
       continue;
     }
 

@@ -60,7 +60,10 @@ const tagOf = createRegistry('cockpit', () => class extends CockpitElement {});
  * tag of its own (`internal-cockpit-1`, …); on the server it renders only its children.
  */
 function Cockpit(props: CockpitProps): ReactNode {
-  const { logo, end, intro, children, onNavigate, onClose, ...others } = props;
+  const { logo, end, startPage, children, onNavigate, onClose, ...rest } = props;
+  // An element as the start page: the app's own, and the start page is on.
+  const ownStartPage = typeof startPage === 'object' ? startPage : undefined;
+  const others = startPage === undefined ? rest : { ...rest, startPage: startPage !== false };
 
   const render = useUiElement<CockpitElement>(tagOf, others, {
     properties: PROPERTY_DEFAULTS,
@@ -81,7 +84,7 @@ function Cockpit(props: CockpitProps): ReactNode {
   return render(
     logo === undefined ? null : createElement('span', { slot: 'logo', key: 'logo' }, logo),
     rowSlot('end', end),
-    intro === undefined ? null : createElement('div', { slot: 'intro', key: 'intro' }, intro),
+    rowSlot('start-page', ownStartPage),
     children,
   );
 }

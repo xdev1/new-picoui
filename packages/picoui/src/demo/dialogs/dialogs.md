@@ -1034,6 +1034,92 @@ async function edit() {
 </template>
 ```
 
+## Header actions
+
+`headerActions` are the app's own controls at the end of the header, before the close button: small secondary actions
+of the content, here one that checks again.
+
+```html example
+<ui-button>Show status</ui-button>
+```
+
+```ts example
+import { createDialogsController } from 'picoui';
+import 'picoui/button';
+
+const dialogs = createDialogsController();
+const checked = () => `All systems are running. Checked at ${new Date().toLocaleTimeString('en-US')}.`;
+
+document.querySelector('ui-button')!.addEventListener('click', () => {
+  const refresh = document.createElement('ui-button');
+
+  refresh.variant = 'subtle';
+  refresh.size = 'small';
+  refresh.type = 'button';
+  refresh.textContent = 'Check again';
+
+  const status = dialogs.info({ title: 'Status', headerActions: refresh, content: checked() });
+
+  refresh.addEventListener('click', () => status.update({ content: checked() }));
+});
+```
+
+```tsx example
+import { Button, useDialogs } from 'picoui/react';
+
+const checked = () => `All systems are running. Checked at ${new Date().toLocaleTimeString('en-US')}.`;
+
+function Example() {
+  const dialogs = useDialogs();
+
+  const show = () => {
+    const status = dialogs.info({
+      title: 'Status',
+      headerActions: (
+        <Button
+          variant="subtle"
+          size="small"
+          type="button"
+          onClick={() => status.update({ content: checked() })}
+        >
+          Check again
+        </Button>
+      ),
+      content: checked(),
+    });
+  };
+
+  return <Button onClick={show}>Show status</Button>;
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { h } from 'vue';
+
+import { Button, useDialogs } from 'picoui/vue';
+
+const dialogs = useDialogs();
+const checked = () => `All systems are running. Checked at ${new Date().toLocaleTimeString('en-US')}.`;
+
+function show() {
+  const status = dialogs.info({
+    title: 'Status',
+    headerActions: h(
+      Button,
+      { variant: 'subtle', size: 'small', type: 'button', onClick: () => status.update({ content: checked() }) },
+      () => 'Check again',
+    ),
+    content: checked(),
+  });
+}
+</script>
+
+<template>
+  <Button @click="show">Show status</Button>
+</template>
+```
+
 ## Form component
 
 A component with its own state and its own validation goes into a `DialogForm`: the dialog calls its `confirm` and stays

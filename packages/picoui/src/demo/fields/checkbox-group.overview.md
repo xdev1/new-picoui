@@ -2,6 +2,24 @@
 
 A checkbox per option, under one label: several values out of a short list, all of them in sight.
 
+```html live
+<ui-checkbox-group label="Toppings" description="As many as you like"></ui-checkbox-group>
+```
+
+```ts live
+import 'picoui/checkbox-group';
+
+const group = document.querySelector('ui-checkbox-group')!;
+
+group.options = [
+  { value: 'cheese', label: 'Cheese' },
+  { value: 'olives', label: 'Olives' },
+  { value: 'truffle', label: 'Truffle', description: 'Sold out', disabled: true },
+];
+
+group.values = ['cheese'];
+```
+
 ## When to use
 
 - A few options of which any number may be chosen: the days of a week, the channels of a notification.

@@ -297,7 +297,7 @@ class DateFieldElement extends faceComponent({
   }
 
   #configOfPicker(): readonly unknown[] {
-    return [this.#host.theme, this.#host.i18n];
+    return [this.#host.theme, this.#host.i18n, this.calendar];
   }
 
   #settingsOfPicker(): readonly unknown[] {
@@ -313,6 +313,7 @@ class DateFieldElement extends faceComponent({
       maxDate: plainDate(this.maxDate),
       maxSheetCount: this.maxSheetCount,
       value,
+      calendar: this.calendar,
       theme: pickerThemeOf(this.#host.theme),
       i18n: this.#host.i18n,
       onChange: (value) => this.#userChange(value),
@@ -321,8 +322,8 @@ class DateFieldElement extends faceComponent({
     return picker;
   }
 
-  // The picker as the provider and the properties say: made anew for another theme or adapter (it takes them only
-  // when made), else given the changed settings. Also before a value is read in the mode.
+  // The picker as the provider and the properties say: made anew for another theme, adapter or calendar system (it
+  // takes them only when made), else given the changed settings. Also before a value is read in the mode.
   #syncPicker(): void {
     const config = this.#configOfPicker();
     const settings = this.#settingsOfPicker();
@@ -434,7 +435,7 @@ class DateFieldElement extends faceComponent({
     const mode = this.selectionMode;
 
     this.#footer.hidden = !mode.endsWith('Range');
-    this.#picked.textContent = pickedText(value, mode, locale);
+    this.#picked.textContent = pickedText(value, mode, locale, this.calendar);
     this.#clearRange.textContent = createLocalizer(this.#host.i18n)('clearValue', null);
     this.#clearRange.hidden = value === '';
   }
@@ -478,7 +479,9 @@ class DateFieldElement extends faceComponent({
 
     this.#showIcon();
     this.#sizeCalendar();
-    this.#text.textContent = value === '' ? this.placeholder : formatDateValue(value, this.selectionMode, locale);
+    this.#text.textContent = value === ''
+      ? this.placeholder
+      : formatDateValue(value, this.selectionMode, locale, this.calendar);
     this.#text.className = value === '' ? 'placeholder' : '';
     this.#button.disabled = disabled;
     this.#clear.hidden = this.required || disabled || value === '';
@@ -501,12 +504,12 @@ function same(before: readonly unknown[], after: readonly unknown[]): boolean {
 }
 
 // What a range's footer shows: the range, or its start alone while the end is still to come ("Dec 4, 2026 – …").
-function pickedText(value: string, mode: DatePickerSelectionMode, locale: string): string {
+function pickedText(value: string, mode: DatePickerSelectionMode, locale: string, calendar: string): string {
   if (value === '') {
     return '';
   }
 
-  const text = formatDateValue(value, mode, locale);
+  const text = formatDateValue(value, mode, locale, calendar);
 
   return value.includes(',') ? text : `${text} – …`;
 }

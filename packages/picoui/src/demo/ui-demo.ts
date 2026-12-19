@@ -23,9 +23,10 @@ import type { DemoApp } from './demo-apps.js';
 import { demoApps } from './demo-apps.js';
 import type { DemoPage } from './demo-page.js';
 import { createDemoPage } from './demo-page.js';
+import { createHome, HOME_ID } from './home/home.js';
 import { icons } from './icons.js';
 import { GROUP_ICONS, PAGE_ICONS } from './page-icons.js';
-import { ExamplePage, hasExamples, overviewHtml } from './react/example-page.js';
+import { ExamplePage, hasExamples, overviewHtml, runOverviewDemos } from './react/example-page.js';
 
 export { UiDemo };
 
@@ -378,20 +379,17 @@ function saveSettings(settings: DemoSettings): void {
   }
 }
 
-// The frame: the page's provider around the cockpit. On the cockpit's start page, what the project is
-// (`demo.overview.md`, a text like a page's overview).
+// The frame: the page's provider around the cockpit.
 const HTML = `
   <ui-app-root>
-    <ui-cockpit nav="top" start-page headline="pico:ui" subheadline="Components Demo">
-      <div slot="intro">${overviewHtml('demo') ?? ''}</div>
-    </ui-cockpit>
+    <ui-cockpit nav="top" start-page headline="pico:ui" subheadline="Components"></ui-cockpit>
   </ui-app-root>
 `;
 
 // The whole demo, as a light DOM custom element without attributes that fills the window: this package's cockpit
 // around a page per component. Exported and not registered: the page registers it under a tag name of its choice.
 //
-// - The hash names the page (`#inputs`; none: the cockpit's start page), then what is chosen on it (`demo-page.ts`:
+// - The hash names the page (`#inputs`; none, or `#home/…`: the cockpit's start page, the demo's home), then what is chosen on it (`demo-page.ts`:
 //   its side and the side's part, `#inputs/textarea`, `#inputs/api`). The stack is the query's (`?stack=react`,
 //   `stack.ts`), chosen in the top bar.
 // - A page is made when it is shown first, and stays: what was typed on it is still there after a visit elsewhere.
@@ -418,6 +416,11 @@ class UiDemo extends HTMLElement {
     const cockpit = this.querySelector<CockpitElement>('ui-cockpit')!;
 
     cockpit.items = ITEMS;
+
+    // The cockpit's start page is the demo's own: its home (`home/home.ts`).
+    const home = createHome(ITEMS, (id) => show(id));
+
+    cockpit.append(home.element);
 
     // The demo's stack, in the top bar: shown with a component's page (not the start page, not an app).
     const stackSwitch = createStackSwitch();
@@ -452,7 +455,14 @@ class UiDemo extends HTMLElement {
       const menu = SETTINGS.map(({ key, label, choices }) => ({ label, items: radioItems(key, choices) }));
 
       cockpit.actions = [
-        { id: 'accent', label: 'Accent color', icon: icons.palette, menu: radioItems('accent', ACCENTS), pinned: true },
+        {
+          id: 'accent',
+          label: 'Accent color',
+          icon: icons.palette,
+          // One section, for its heading: the menu says what its colors are.
+          menu: [{ label: 'Accent color', items: radioItems('accent', ACCENTS) }],
+          pinned: true,
+        },
         { id: 'settings', label: 'Settings', icon: icons.settings, menu, pinned: true },
       ];
     };
@@ -478,9 +488,17 @@ class UiDemo extends HTMLElement {
         this.#used = [...this.#used.filter((each) => each !== id), id];
       }
 
-      if (page !== undefined && fromHash) {
-        page.page.choose(segments);
-      } else if (page !== undefined && location.hash !== page.page.hash()) {
+      if (page === undefined) {
+        home.choose(id === HOME_ID ? segments[0] ?? '' : '');
+      } else if (fromHash) {
+        // Once the cockpit shows the page (reading its shadow root runs its pending render): a section is scrolled
+        // to, which needs its layout.
+        void customElements.whenDefined(cockpit.localName).then(() => {
+          if (cockpit.shadowRoot !== null) {
+            page.page.choose(segments);
+          }
+        });
+      } else if (location.hash !== page.page.hash()) {
         history.replaceState(null, '', `${location.pathname}${location.search}${page.page.hash()}`);
       }
     };
@@ -566,6 +584,8 @@ class UiDemo extends HTMLElement {
       api: `<ui-api-reference page="${item.id}"></ui-api-reference>`,
       ...(overview === undefined ? {} : { overview }),
     });
+
+    runOverviewDemos(item.id, page.side('overview'));
 
     // The overview's playground comes once it is loaded.
     const loadPlayground = playgroundOf(item.id);

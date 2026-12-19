@@ -283,7 +283,8 @@
   "unpkg": "./dist/picoui.umd.js",
   "files": [
     "dist",
-    "locales"
+    "locales",
+    "THIRD-PARTY-NOTICES.md"
   ],
   "scripts": {
     "dev": "npm run elements && npm run examples && vite",

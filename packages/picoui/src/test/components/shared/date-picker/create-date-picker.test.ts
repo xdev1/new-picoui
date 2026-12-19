@@ -950,4 +950,35 @@ describe('createDatePicker', () => {
       expect(second.shadowRoot?.querySelector('.cell--chosen')?.getAttribute('data-date')).toBe('2026-03-21');
     });
   });
+
+  describe('another calendar system', () => {
+    it('shows its months and years, and names a day as ISO 8601 does, a month by its own numbers', async () => {
+      const picker = mount({ calendar: 'persian', value: '2026-12-04' });
+
+      expect(titles(picker)).toEqual(['Azar 1405 AP']);
+      expect(chosen(picker)).toEqual(['2026-12-04']);
+
+      picker.update({ selectionMode: 'month' });
+      picker.value = '1405-09';
+      await settle();
+      expect(picker.value).toBe('1405-09');
+      expect(titles(picker)).toEqual(['1405 AP']);
+    });
+
+    it.each(['gregory', 'persian', 'hebrew', 'buddhist', 'islamic-umalqura', 'japanese'])(
+      'renders every unit\'s sheet of "%s"',
+      (calendar) => {
+        for (const selectionMode of ['date', 'week', 'month', 'quarter', 'year'] as const) {
+          const picker = mount({ calendar, selectionMode, showWeekNumbers: true });
+
+          expect(all(picker, '.cell').length).toBeGreaterThan(0);
+          picker.destroy();
+        }
+      },
+    );
+
+    it('throws for one that `Intl` does not have', () => {
+      expect(() => createDatePicker({ calendar: 'martian' })).toThrow(RangeError);
+    });
+  });
 });

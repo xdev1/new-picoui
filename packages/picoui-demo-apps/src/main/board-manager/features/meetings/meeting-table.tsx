@@ -132,6 +132,7 @@ function MeetingTable({ boardId, personId, title, subtitle }: MeetingTableProps)
       title={title}
       subtitle={subtitle}
       density="compact"
+      filterDrawer="dialog"
       searchable
       reloadable
       source={source}

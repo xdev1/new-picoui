@@ -146,6 +146,15 @@ class CheckboxController implements ReactiveController {
     // The host made the shadow root for the element's stylesheet.
     element.shadowRoot!.append(label, this.#error);
 
+    // A click that a host cancels (a table whose selection decides the tick) makes the browser put the input back
+    // to what it was before the click, after the event and so after what the host set meanwhile: the input shows
+    // the property again once the click is over.
+    this.#input.addEventListener('click', () => {
+      setTimeout(() => {
+        this.#input.checked = element.checked;
+      });
+    });
+
     this.#input.addEventListener('change', () => {
       element.checked = this.#input.checked;
       element.indeterminate = false;

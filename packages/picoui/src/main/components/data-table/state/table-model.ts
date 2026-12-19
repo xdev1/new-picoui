@@ -1,4 +1,5 @@
 import type {
+  FilterDrawerPlace,
   FooterMode,
   PagerPosition,
   RowActionLook,
@@ -70,6 +71,8 @@ type TableSettings = {
   layout: TableLayout | undefined;
   footer: FooterMode;
   pagerPosition: PagerPosition;
+  // Where the filters open, decided: never `auto`.
+  filterDrawer: Exclude<FilterDrawerPlace, 'auto'>;
   striped: boolean;
   searchable: boolean;
   reloadable: boolean;

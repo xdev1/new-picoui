@@ -3,6 +3,31 @@
 The navigation of an app as one dark line over its content: the brand, the entries, the app's own content, the actions
 and the user.
 
+```html live
+<ui-top-bar headline="Back Office" subheadline="Acme Corporate" active="home"></ui-top-bar>
+```
+
+```ts live
+import 'picoui/top-bar';
+
+import { icons } from '../icons.js';
+import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
+
+const bar = document.querySelector('ui-top-bar')!;
+
+bar.items = navItems;
+bar.folders = navFolders;
+bar.groups = navGroups;
+bar.actions = [{ id: 'notifications', label: 'Notifications', icon: icons.bell, onSelect: () => {} }];
+bar.user = { name: 'Anna Schmidt', detail: 'Administrator' };
+bar.userMenu = [{ label: 'Profile', icon: icons.user }, { items: [{ label: 'Sign out', icon: icons.logout }] }];
+
+bar.addEventListener('navigate', (event) => {
+  event.preventDefault();
+  bar.active = event.detail.id;
+});
+```
+
 ## When to use
 
 - An app with a handful of main entries, and room for the content below across the whole width.

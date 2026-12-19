@@ -3,6 +3,32 @@
 The fields for values out of a list: a select field for a short list, a combo field whose list typing narrows, and an
 autocomplete field whose options are loaded while typing. Each takes one value, or several with `multiple`.
 
+```html live
+<div class="app-form">
+  <ui-select-field label="Size" value="m">
+    <ui-option value="s">Small</ui-option>
+    <ui-option value="m">Medium</ui-option>
+    <ui-option value="l">Large</ui-option>
+  </ui-select-field>
+  <ui-combo-field label="Languages" multiple></ui-combo-field>
+  <ui-autocomplete-field label="Mentor" placeholder="Type a name"></ui-autocomplete-field>
+</div>
+```
+
+```ts live
+import 'picoui/autocomplete-field';
+import 'picoui/combo-field';
+import 'picoui/select-field';
+
+import { languages, loadPeople } from './data.js';
+
+const combo = document.querySelector('ui-combo-field')!;
+
+combo.options = languages;
+combo.values = ['de', 'en'];
+document.querySelector('ui-autocomplete-field')!.load = loadPeople;
+```
+
 ## When to use
 
 - **Select field**: up to a few dozen options the user knows: a country's state, a status.

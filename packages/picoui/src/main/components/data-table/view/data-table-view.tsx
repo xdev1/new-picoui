@@ -39,7 +39,7 @@ function DataTableView<Row>({ context }: Props<Row>) {
     >
       <Toolbar context={context} />
       <div class="data-table__stack">
-        <div class="data-table__table-area" inert={view.drawer.isOpen}>
+        <div class="data-table__table-area" inert={view.drawer.isOpen && settings.filterDrawer === 'table'}>
           <div class="data-table__scroll-area">
             <Tag of="contextMenu" class="data-table__context-menu">
               <div class="data-table__scroller">
@@ -93,13 +93,15 @@ function DataTableView<Row>({ context }: Props<Row>) {
           </div>
           {view.footerShown && settings.pagerPosition !== 'toolbar' && <Footer context={context} />}
         </div>
-        {(view.drawer.isOpen || view.drawer.isClosing) && (
+        {settings.filterDrawer === 'table' && (view.drawer.isOpen || view.drawer.isClosing) && (
           <FilterDrawer key={`drawer-${view.drawer.focusKey ?? ''}`} context={context} />
         )}
       </div>
       {/* What a screen reader hears after a move. */}
       {view.reorderable && <div role="status" class="data-table__live-region">{view.announcement}</div>}
       <div class="data-table__tooltip" popover="manual" role="tooltip" />
+      {/* Where the filters' dialog is mounted (`filter-dialog.tsx`): its content is the dialogs', not rendered here. */}
+      <div class="data-table__dialogs" />
     </div>
   );
 }

@@ -46,6 +46,7 @@ export type {
 type Places<C> = {
   title?: C;
   subtitle?: C;
+  headerActions?: C;
   icon?: C;
   intro?: C;
   content?: C;

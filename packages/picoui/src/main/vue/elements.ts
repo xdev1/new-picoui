@@ -177,12 +177,12 @@ const TopBar: UiComponent<TopBarProps, 'logo' | 'end'> = createComponent('top-ba
  * The Vue component of the cockpit (`CockpitElement`): the frame of an app, its navigation, a start page and a
  * taskbar around its content.
  */
-const Cockpit: UiComponent<CockpitProps, 'logo' | 'end' | 'intro' | 'default'> = createComponent(
+const Cockpit: UiComponent<CockpitProps, 'logo' | 'end' | 'start-page' | 'default'> = createComponent(
   'cockpit',
   CockpitElement,
   {
-    slots: ['logo', 'intro'],
-    rowSlots: ['end'],
+    slots: ['logo'],
+    rowSlots: ['end', 'start-page'],
     events: { navigate: navigateEvent, close: { values: (event) => detailOf(event, 'id') } },
   },
 );

@@ -343,3 +343,38 @@ import { germanI18n } from '../i18n.js';
   </AppRoot>
 </template>
 ```
+
+## Another calendar
+
+With `calendar`, the field shows its value and its popup in another calendar system. The value stays the same text
+for a day (`2026-12-04`).
+
+```html example
+<ui-date-field label="Due date" calendar="persian" value="2026-12-04"></ui-date-field>
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { DateField } from 'picoui/react';
+
+function Example() {
+  const [day, setDay] = useState('2026-12-04');
+
+  return <DateField label="Due date" calendar="persian" value={day} onChange={setDay} />;
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { DateField } from 'picoui/vue';
+
+const day = ref('2026-12-04');
+</script>
+
+<template>
+  <DateField v-model="day" label="Due date" calendar="persian" />
+</template>
+```

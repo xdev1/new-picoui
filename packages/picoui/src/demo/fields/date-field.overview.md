@@ -3,6 +3,14 @@
 A field for dates and times: a button that shows the value in the user's language, and a calendar in a popup. One
 field for every kind of value: a date, a time, a week, a month, a quarter, a year, one, several or a range.
 
+```html live
+<div class="app-form">
+  <ui-date-field label="Start" value="2026-12-04"></ui-date-field>
+  <ui-date-field label="Vacation" selection-mode="dateRange" value="2026-12-21,2027-01-03"></ui-date-field>
+  <ui-date-field label="Alarm" selection-mode="time" value="06:45"></ui-date-field>
+</div>
+```
+
 ## When to use
 
 - A date, a time or a period in a form: a due date, a booking's range, a report's quarter.
@@ -21,6 +29,8 @@ When not:
 - **Limits and validation**: `minDate`, `maxDate`, `required`. See
   [Limits and validation](#date-field/limits-and-validation).
 - **Several sheets**: up to three months side by side in the popup, for a range across them.
+- **Calendar systems**: Gregorian by default, or another one the browser knows. See
+  [Another calendar](#date-field/another-calendar).
 - **The user's language**: the button shows "Dec 4, 2026" or "4. Dez. 2026", the value stays `2026-12-04`. See
   [In another language](#date-field/in-another-language).
 

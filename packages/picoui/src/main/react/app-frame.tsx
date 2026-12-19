@@ -27,6 +27,7 @@ const PROPERTY_DEFAULTS = constant(
     heading: '',
     active: '',
     homeHref: '/',
+    hideBreadcrumb: false,
     modules: NO_MODULES,
     switcher: NO_LINKS,
     activeSwitcherItem: '',

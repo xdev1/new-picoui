@@ -3,6 +3,29 @@
 Messages, questions and forms as promises: a call opens the dialog, and its result is the user's answer. No markup and
 no state of open and closed in the app.
 
+```html live
+<div class="app-buttons">
+  <ui-button data-info>Info</ui-button>
+  <ui-button data-confirm>Confirm</ui-button>
+  <ui-button data-delete variant="danger">Delete</ui-button>
+</div>
+```
+
+```ts live
+import { createDialogsController } from 'picoui';
+import 'picoui/button';
+
+const dialogs = createDialogsController();
+
+function onClick(selector: string, action: () => void) {
+  document.querySelector(selector)!.addEventListener('click', action);
+}
+
+onClick('[data-info]', () => dialogs.info({ content: 'The report is ready.' }));
+onClick('[data-confirm]', () => dialogs.confirm({ content: 'Send the invitation now?' }));
+onClick('[data-delete]', () => dialogs.confirm({ critical: true, content: 'Delete the board for good?' }));
+```
+
 ## When to use
 
 - A question the user must answer before the app goes on: "Delete this board?".

@@ -17,6 +17,7 @@ const SLOT_TAGS: Record<keyof DialogSlots, string> = constant({
   icon: 'span',
   title: 'span',
   subtitle: 'span',
+  headerActions: 'div',
   intro: 'div',
   content: 'div', // a <form> in a form dialog, see below
   outro: 'div',

@@ -125,7 +125,7 @@ class CockpitElement extends component({
       default: false,
       attr: { reflected: true },
       description:
-        'The start page: while no item is active, the items as cards (with a filter) in place of the app\'s content; the brand leads to it.',
+        'The start page: while no item is active, the items as cards (with a filter) in place of the app\'s content, or the app\'s own (the slot `start-page`); the brand leads to it.',
     },
     startHref: {
       type: String,
@@ -160,7 +160,8 @@ class CockpitElement extends component({
     '': 'The app\'s content.',
     'logo': 'Before the headline, in place of the default logo.',
     'end': 'The app\'s own in the navigation: in the top bar before the actions, in the sidebar above its foot.',
-    'intro': 'The app\'s own on the start page, between its title and the filter: what the app is for.',
+    'start-page':
+      'The app\'s own start page, in place of the cards; it shows like them, with `startPage` while no item is active.',
   },
   events: {
     navigate: {
@@ -196,7 +197,6 @@ class CockpitElement extends component({
   #filter = '';
 
   #hasEnd = false;
-  #hasIntro = false;
 
   constructor() {
     super();
@@ -337,6 +337,8 @@ class CockpitElement extends component({
 
     const text = createLocalizer(this.#host.i18n);
     const start = this.startPage && this.active === '';
+    // The app's own start page, in place of the cards; read here, so the cards never show before it.
+    const ownStart = this.querySelector(':scope > [slot="start-page"]') !== null;
     const layout = this.#narrow ? 'narrow' : this.nav;
 
     // The open items of the taskbar; none in the narrow layout.
@@ -347,7 +349,8 @@ class CockpitElement extends component({
     const content = (
       <div class="main" key="main">
         <div class="content" key="content">
-          {start ? this.#startPage(text) : null}
+          {start && !ownStart ? this.#startPage(text) : null}
+          <slot name="start-page" hidden={!start} onslotchange={() => this.#host.requestUpdate()} />
           <slot hidden={start} />
         </div>
         {tasks.length === 0 ? null : this.#taskbar(tasks, text)}
@@ -716,7 +719,7 @@ class CockpitElement extends component({
       .filter((section) => section.items.length > 0);
   }
 
-  // The start page: the title, the app's slot `intro` and the filter, then the items as cards by folder. Enter in the filter opens the first
+  // The start page: the title and the filter, then the items as cards by folder. Enter in the filter opens the first
   // card, Escape clears it, Down goes to the first card.
   #startPage(text: Localizer): VElement {
     const sections = this.#startSections();
@@ -728,15 +731,6 @@ class CockpitElement extends component({
           <div>
             <h1 class="start-title">{this.headline}</h1>
             {this.subheadline === '' ? null : <p class="start-subtitle">{this.subheadline}</p>}
-          </div>
-          <div class="start-intro" hidden={!this.#hasIntro}>
-            <slot
-              name="intro"
-              onslotchange={(event: Event) => {
-                this.#hasIntro = isFilled(event.target as HTMLSlotElement);
-                this.#host.requestUpdate();
-              }}
-            />
           </div>
           {h(textFieldTag(), {
             class: 'start-filter',

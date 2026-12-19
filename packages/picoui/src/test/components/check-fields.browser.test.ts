@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CheckboxElement, CheckboxGroupElement, RadioGroupElement } from '../../main/index.js';
 
@@ -54,5 +54,29 @@ describe('the check fields in a form', () => {
     form.reset();
     expect(size.value).toBe('');
     expect(terms.checked).toBe(false);
+  });
+});
+
+describe('a checkbox whose click a host cancels', () => {
+  it('shows what the host set, not what the browser puts back', async () => {
+    document.body.innerHTML = '<div><browser-checkbox></browser-checkbox></div>';
+
+    const host = document.querySelector('div')!;
+    const checkbox = host.querySelector<CheckboxElement>('browser-checkbox')!;
+    const input = checkbox.shadowRoot!.querySelector('input')!;
+
+    // The host decides the tick itself, like a table's selection.
+    host.addEventListener('click', (event) => {
+      event.preventDefault();
+      checkbox.checked = !checkbox.checked;
+    });
+
+    input.click();
+    await vi.waitFor(() => expect(input.checked).toBe(true));
+    expect(checkbox.checked).toBe(true);
+
+    input.click();
+    await vi.waitFor(() => expect(input.checked).toBe(false));
+    expect(checkbox.checked).toBe(false);
   });
 });

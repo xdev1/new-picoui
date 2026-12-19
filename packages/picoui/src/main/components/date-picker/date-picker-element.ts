@@ -157,7 +157,7 @@ class DatePickerElement extends component({
   }
 
   #configOfPicker(): readonly unknown[] {
-    return [this.#host.theme, this.#host.i18n];
+    return [this.#host.theme, this.#host.i18n, this.calendar];
   }
 
   #settingsOfPicker(): readonly unknown[] {
@@ -199,14 +199,15 @@ class DatePickerElement extends component({
     return createDatePicker({
       ...this.#properties(),
       value,
+      calendar: this.calendar,
       theme: pickerThemeOf(this.#host.theme),
       i18n: this.#host.i18n,
       onChange: (value) => this.#userChange(value),
     });
   }
 
-  // The picker as the provider and the properties say: made anew for another theme or adapter (it takes them only
-  // when made), else given the changed settings. Also before a value is read in the mode.
+  // The picker as the provider and the properties say: made anew for another theme, adapter or calendar system (it
+  // takes them only when made), else given the changed settings. Also before a value is read in the mode.
   #syncPicker(): void {
     const config = this.#configOfPicker();
     const settings = this.#settingsOfPicker();

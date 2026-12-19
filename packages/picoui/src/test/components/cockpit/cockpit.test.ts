@@ -85,7 +85,7 @@ describe('the cockpit', () => {
     ]]);
     // The passed-on slot has the default logo: the bar's own fallback does not show behind an assigned slot.
     expect(bar.querySelector('slot[slot="logo"] > .default-logo')).not.toBeNull();
-    expect(one<HTMLSlotElement>(cockpit, '.content > slot').hidden).toBe(false);
+    expect(one<HTMLSlotElement>(cockpit, '.content > slot:not([name])').hidden).toBe(false);
     expect(one(cockpit, '.start')).toBeNull();
   });
 
@@ -132,7 +132,7 @@ describe('the cockpit', () => {
       each.folders = [{ name: 'Access', group: 'Administration', icon: 'url("a.svg")' }];
     });
 
-    expect(one<HTMLSlotElement>(cockpit, '.content > slot').hidden).toBe(true);
+    expect(one<HTMLSlotElement>(cockpit, '.content > slot:not([name])').hidden).toBe(true);
     expect(one(cockpit, '.start-title').textContent).toBe('Back Office');
     expect(one(cockpit, '.start-subtitle').textContent).toBe('Acme');
     expect(texts(cockpit, '.start-heading')).toEqual(['Administration', 'Access']);
@@ -148,29 +148,32 @@ describe('the cockpit', () => {
     cockpit.active = 'users';
     await settle();
     expect(one(cockpit, '.start')).toBeNull();
-    expect(one<HTMLSlotElement>(cockpit, '.content > slot').hidden).toBe(false);
+    expect(one<HTMLSlotElement>(cockpit, '.content > slot:not([name])').hidden).toBe(false);
   });
 
-  it('the start page\'s slot `intro`: the app\'s own between the title and the filter, its room only when filled', async () => {
+  it('the slot `start-page`: the app\'s own start page in place of the cards, shown like them', async () => {
     const cockpit = await mount((each) => {
       each.startPage = true;
-    });
+    }, '<main>Page</main><section slot="start-page">Welcome</section>');
 
-    const intro = one(cockpit, '.start-intro');
+    const slot = () => one<HTMLSlotElement>(cockpit, 'slot[name="start-page"]');
 
-    expect(intro.hidden).toBe(true);
-    expect([intro.previousElementSibling, intro.nextElementSibling]).toEqual([
-      one(cockpit, '.start-title').parentElement,
-      one(cockpit, '.start-filter'),
-    ]);
+    expect(one(cockpit, '.start')).toBeNull();
+    expect(slot().hidden).toBe(false);
+    expect(one<HTMLSlotElement>(cockpit, '.content > slot:not([name])').hidden).toBe(true);
+    // The brand still leads to it.
+    expect(one<TopBarElement>(cockpit, '.bar').startHref).toBe('#');
 
-    const text = document.createElement('p');
-
-    text.slot = 'intro';
-    cockpit.append(text);
-    one(cockpit, 'slot[name="intro"]').dispatchEvent(new Event('slotchange'));
+    cockpit.active = 'users';
     await settle();
-    expect(one(cockpit, '.start-intro').hidden).toBe(false);
+    expect(slot().hidden).toBe(true);
+
+    // Without it, the cards again.
+    cockpit.active = '';
+    cockpit.querySelector('[slot="start-page"]')!.remove();
+    slot().dispatchEvent(new Event('slotchange'));
+    await settle();
+    expect(one(cockpit, '.start')).not.toBeNull();
   });
 
   it('the start page\'s filter: every word, in the label, the description, the group or the folder', async () => {

@@ -3,6 +3,16 @@
 The button of forms and toolbars: a text, an icon or both, in five variants and three sizes. It submits or resets its
 form like a `<button>`.
 
+```html live
+<div class="app-buttons">
+  <ui-button type="button" variant="primary">Primary</ui-button>
+  <ui-button type="button">Secondary</ui-button>
+  <ui-button type="button" variant="danger">Danger</ui-button>
+  <ui-button type="button" variant="subtle">Subtle</ui-button>
+  <ui-button type="button" variant="link">Link</ui-button>
+</div>
+```
+
 ## When to use
 
 - An action of the page: save, delete, open a dialog.

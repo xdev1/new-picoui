@@ -48,7 +48,7 @@ const pickerCss = /* css */ `
   }
 
   /* The sheets side by side, as many as fit (the picker measures, see SHEET_WIDTH_EM), with a thin line between
-     two of them. */
+     two of them and room on both sides of it. */
   .sheets {
     display: flex;
     min-height: 14.5em;
@@ -67,6 +67,15 @@ const pickerCss = /* css */ `
 
     & + & > .header--accentuated {
       border-inline-start-color: var(--param-header-accentuated-active-background-color);
+    }
+
+    /* Room on both sides of that line: the days of two sheets do not touch it. */
+    &:has(+ &) > .grid {
+      padding-inline-end: 0.5em;
+    }
+
+    & + & > .grid {
+      padding-inline-start: 0.5em;
     }
   }
 
@@ -158,6 +167,13 @@ const pickerCss = /* css */ `
   .grid {
     display: grid;
     flex-grow: 1;
+  }
+
+  /* A sheet of days always has room for six weeks below the days of the week, whatever its month has (four to
+     six): a week is as high in every month, so the rows of sheets side by side are on one line, and a sheet's rows
+     do not move when its month changes. */
+  .grid--days {
+    grid-template-rows: auto repeat(6, 1fr);
   }
 
   .row {

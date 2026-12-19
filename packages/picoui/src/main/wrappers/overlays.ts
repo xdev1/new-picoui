@@ -51,7 +51,7 @@ type DialogFormBox = {
 type Config = Readonly<Record<string, unknown>>;
 
 // The places of a dialog that take content.
-const DIALOG_PLACES = ['title', 'subtitle', 'icon', 'intro', 'content', 'outro', 'details'] as const;
+const DIALOG_PLACES = ['title', 'subtitle', 'headerActions', 'icon', 'intro', 'content', 'outro', 'details'] as const;
 
 const DIALOG_METHODS = ['info', 'success', 'warn', 'error', 'confirm', 'decide', 'form', 'prompt'] as const;
 

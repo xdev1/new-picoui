@@ -3,6 +3,35 @@
 The frame of one app inside a larger one: a header with its icon and title, its modules as tabs, a breadcrumb, and the
 app's content below.
 
+```html live
+<div class="app-window app-window--padded" style="height: 16rem">
+  <ui-app-frame heading="Board Manager" active="boards">
+    <main class="app-page">/boards/supervisory/meeting</main>
+  </ui-app-frame>
+</div>
+```
+
+```ts live
+import 'picoui/app-frame';
+
+import { crumbsOf, modules, moduleOf } from './data.js';
+
+const frame = document.querySelector('ui-app-frame')!;
+const page = document.querySelector('main')!;
+
+frame.modules = modules;
+frame.crumbs = crumbsOf('/boards/supervisory/meeting');
+
+frame.addEventListener('navigate', (event) => {
+  const { href } = event.detail;
+
+  event.preventDefault();
+  frame.active = moduleOf(href);
+  frame.crumbs = crumbsOf(href);
+  page.textContent = href;
+});
+```
+
 ## When to use
 
 - A micro-app in a page or in a cockpit's content, with a few modules of its own.
@@ -17,7 +46,8 @@ When not:
 ## Features
 
 - **Modules** as tabs, a folder of modules as a menu. See [Modules](#app-frame/modules).
-- **A breadcrumb** from "Home" to the current page. See [Breadcrumb](#app-frame/breadcrumb).
+- **A breadcrumb** from "Home" to the current page, or none. See [Breadcrumb](#app-frame/breadcrumb) and
+  [Without a breadcrumb](#app-frame/without-a-breadcrumb).
 - **Back and Forward** buttons, named by their pages. See [Back and Forward](#app-frame/back-and-forward).
 - **An icon, a switcher and an end**: the app's icon, a menu of the other apps on its title, the app's own content at
   the end of the line. See [Icon, switcher and end](#app-frame/icon-switcher-and-end).

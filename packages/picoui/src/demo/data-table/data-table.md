@@ -287,7 +287,8 @@ const controller = useDataTableController({
 
 ## Filters
 
-The `filters` are in a drawer, which a button of the toolbar opens. Each one's key is the field of the row it filters by.
+The `filters` are in a drawer at the edge of the window, which a button of the toolbar opens. Each one's key is the
+field of the row it filters by. A table that is itself in a modal dialog or drawer opens them in itself instead.
 
 ```html example
 <ui-data-table page-size="5"></ui-data-table>
@@ -383,6 +384,205 @@ const controller = useDataTableController({
 
 <template>
   <DataTable :controller="controller" :page-size="5" />
+</template>
+```
+
+With `filter-drawer="table"` the filters are a drawer over the table itself, with no layer of its own: what a table
+in a dialog does by default.
+
+```html example
+<ui-data-table filter-drawer="table" page-size="5"></ui-data-table>
+```
+
+```ts example
+import {
+  booleanFilter,
+  createDataTableController,
+  dateRangeFilter,
+  localSource,
+  numberRangeFilter,
+  selectFilter,
+  textFilter,
+} from 'picoui';
+import 'picoui/data-table';
+
+import { departments, employees } from './data.js';
+
+document.querySelector('ui-data-table')!.controller = createDataTableController({
+  source: localSource(employees, { search: [] }),
+  columns: [{ key: 'name' }, { key: 'department' }, { key: 'started' }, { key: 'salary' }],
+  filters: {
+    name: textFilter({ matchModes: true }),
+    department: selectFilter({ options: departments, multiple: true }),
+    started: dateRangeFilter(),
+    salary: numberRangeFilter(),
+    active: { label: 'Active', filter: booleanFilter() },
+  },
+});
+```
+
+```tsx example
+import {
+  booleanFilter,
+  DataTable,
+  dateRangeFilter,
+  localSource,
+  numberRangeFilter,
+  selectFilter,
+  textFilter,
+  useDataTableController,
+} from 'picoui/react';
+
+import { departments, employees } from './data.js';
+
+const source = localSource(employees, { search: [] });
+
+function Example() {
+  const controller = useDataTableController({
+    source,
+    columns: [{ key: 'name' }, { key: 'department' }, { key: 'started' }, { key: 'salary' }],
+    filters: {
+      name: textFilter({ matchModes: true }),
+      department: selectFilter({ options: departments, multiple: true }),
+      started: dateRangeFilter(),
+      salary: numberRangeFilter(),
+      active: { label: 'Active', filter: booleanFilter() },
+    },
+  });
+
+  return <DataTable controller={controller} filterDrawer="table" pageSize={5} />;
+}
+```
+
+```vue example
+<script setup lang="ts">
+import {
+  booleanFilter,
+  DataTable,
+  dateRangeFilter,
+  localSource,
+  numberRangeFilter,
+  selectFilter,
+  textFilter,
+  useDataTableController,
+} from 'picoui/vue';
+
+import { departments, employees } from './data.js';
+
+const controller = useDataTableController({
+  source: localSource(employees, { search: [] }),
+  columns: [{ key: 'name' }, { key: 'department' }, { key: 'started' }, { key: 'salary' }],
+  filters: {
+    name: textFilter({ matchModes: true }),
+    department: selectFilter({ options: departments, multiple: true }),
+    started: dateRangeFilter(),
+    salary: numberRangeFilter(),
+    active: { label: 'Active', filter: booleanFilter() },
+  },
+});
+</script>
+
+<template>
+  <DataTable :controller="controller" filter-drawer="table" :page-size="5" />
+</template>
+```
+
+And with `filter-drawer="dialog"` they are a dialog in the middle of the window.
+
+```html example
+<ui-data-table filter-drawer="dialog" page-size="5"></ui-data-table>
+```
+
+```ts example
+import {
+  booleanFilter,
+  createDataTableController,
+  dateRangeFilter,
+  localSource,
+  numberRangeFilter,
+  selectFilter,
+  textFilter,
+} from 'picoui';
+import 'picoui/data-table';
+
+import { departments, employees } from './data.js';
+
+document.querySelector('ui-data-table')!.controller = createDataTableController({
+  source: localSource(employees, { search: [] }),
+  columns: [{ key: 'name' }, { key: 'department' }, { key: 'started' }, { key: 'salary' }],
+  filters: {
+    name: textFilter({ matchModes: true }),
+    department: selectFilter({ options: departments, multiple: true }),
+    started: dateRangeFilter(),
+    salary: numberRangeFilter(),
+    active: { label: 'Active', filter: booleanFilter() },
+  },
+});
+```
+
+```tsx example
+import {
+  booleanFilter,
+  DataTable,
+  dateRangeFilter,
+  localSource,
+  numberRangeFilter,
+  selectFilter,
+  textFilter,
+  useDataTableController,
+} from 'picoui/react';
+
+import { departments, employees } from './data.js';
+
+const source = localSource(employees, { search: [] });
+
+function Example() {
+  const controller = useDataTableController({
+    source,
+    columns: [{ key: 'name' }, { key: 'department' }, { key: 'started' }, { key: 'salary' }],
+    filters: {
+      name: textFilter({ matchModes: true }),
+      department: selectFilter({ options: departments, multiple: true }),
+      started: dateRangeFilter(),
+      salary: numberRangeFilter(),
+      active: { label: 'Active', filter: booleanFilter() },
+    },
+  });
+
+  return <DataTable controller={controller} filterDrawer="dialog" pageSize={5} />;
+}
+```
+
+```vue example
+<script setup lang="ts">
+import {
+  booleanFilter,
+  DataTable,
+  dateRangeFilter,
+  localSource,
+  numberRangeFilter,
+  selectFilter,
+  textFilter,
+  useDataTableController,
+} from 'picoui/vue';
+
+import { departments, employees } from './data.js';
+
+const controller = useDataTableController({
+  source: localSource(employees, { search: [] }),
+  columns: [{ key: 'name' }, { key: 'department' }, { key: 'started' }, { key: 'salary' }],
+  filters: {
+    name: textFilter({ matchModes: true }),
+    department: selectFilter({ options: departments, multiple: true }),
+    started: dateRangeFilter(),
+    salary: numberRangeFilter(),
+    active: { label: 'Active', filter: booleanFilter() },
+  },
+});
+</script>
+
+<template>
+  <DataTable :controller="controller" filter-drawer="dialog" :page-size="5" />
 </template>
 ```
 

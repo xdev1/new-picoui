@@ -3,6 +3,41 @@
 A button with a menu, and the context menu of an area. The entries are data, not markup: actions, checkbox and radio
 items, sections and submenus.
 
+```html live
+<div class="app-row">
+  <ui-menu-button>Actions</ui-menu-button>
+  <ui-context-menu>
+    <div class="app-area" tabindex="0" style="flex: 1">Right click here</div>
+  </ui-context-menu>
+</div>
+```
+
+```ts live
+import 'picoui/context-menu';
+import 'picoui/menu-button';
+
+import { icons } from '../icons.js';
+
+document.querySelector('ui-menu-button')!.items = [
+  { label: 'Edit', icon: icons.edit, shortcut: 'E' },
+  { label: 'Duplicate', icon: icons.copy, shortcut: 'Ctrl D' },
+  {
+    label: 'Organize',
+    items: [
+      { label: 'Archive', disabled: true },
+      { label: 'Move to…' },
+    ],
+  },
+  { items: [{ label: 'Delete', icon: icons.trash, danger: true }] },
+];
+
+document.querySelector('ui-context-menu')!.items = [
+  { label: 'Cut', shortcut: 'Ctrl X' },
+  { label: 'Copy', shortcut: 'Ctrl C' },
+  { label: 'Paste', shortcut: 'Ctrl V', disabled: true },
+];
+```
+
 ## When to use
 
 - **Menu button**: several actions behind one button, e.g. "More" in a toolbar or ⋯ in a row.

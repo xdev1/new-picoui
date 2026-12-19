@@ -2,6 +2,14 @@
 
 The header of a page: its title with its badges, its subtitle below, and its actions at the end of the line.
 
+```html live
+<ui-page-header heading="Supervisory Board" subheading="Acme AG · 9 members">
+  <ui-badge slot="badges" tone="success">Active</ui-badge>
+  <ui-button slot="actions" size="small">Edit</ui-button>
+  <ui-button slot="actions" size="small" variant="danger">Delete</ui-button>
+</ui-page-header>
+```
+
 ## When to use
 
 - The top of a page of a list or of a record: what it is, its status, what can be done with it.

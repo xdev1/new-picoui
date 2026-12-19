@@ -2,6 +2,14 @@
 
 One box with its label: a yes or no in a form, sent with the form like an `<input type="checkbox">`.
 
+```html live
+<div class="app-form">
+  <ui-checkbox label="Newsletter" description="Once a month, no more" checked></ui-checkbox>
+  <ui-checkbox label="Share it with the team"></ui-checkbox>
+  <ui-checkbox label="Not available" disabled></ui-checkbox>
+</div>
+```
+
 ## When to use
 
 - An option the user agrees to or turns on, which counts when the form is saved: "Send me the newsletter".

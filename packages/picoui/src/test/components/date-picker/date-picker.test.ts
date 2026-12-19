@@ -72,6 +72,20 @@ describe('DatePickerElement', () => {
     expect(element.value).toBe('2026-12-04');
   });
 
+  it('shows another calendar system, and a new picker with its value when it changes', async () => {
+    const element = mount('<plain-date-picker calendar="persian" value="2026-12-04"></plain-date-picker>');
+
+    expect(pickerRootOf(element).textContent).toContain('Azar 1405');
+
+    element.calendar = 'gregory';
+    await rendered(element);
+    expect(pickerRootOf(element).textContent).toContain('December 2026');
+    expect(element.value).toBe('2026-12-04');
+    expect(element.getAttribute('calendar')).toBe('gregory');
+    expect(() => (element.calendar = 'martian')).toThrow(RangeError);
+    expect(mount('<plain-date-picker calendar="martian"></plain-date-picker>').calendar).toBe('gregory');
+  });
+
   it('checks its properties: an invalid one throws, an invalid attribute is the default', () => {
     const element = mount(
       '<plain-date-picker max-sheet-count="7" calendar-size="huge" minute-step="0"></plain-date-picker>',

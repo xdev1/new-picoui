@@ -10,8 +10,8 @@ import { SHEET_WIDTH_EM, styleSheetOf, styleTextOf } from './view/styles.js';
 
 export { createDatePicker };
 
-// The calendar system of every picker: the Gregorian one. Another one is another id here (see `TemporalCalendar`).
-const CALENDAR_ID = 'gregory';
+// The calendar system of a picker without one in its config: the Gregorian one.
+const DEFAULT_CALENDAR = 'gregory';
 
 // The class of the element the picker renders into, the only child of the shadow root.
 const BASE_CLASS = 'base';
@@ -43,7 +43,7 @@ const defaultProperties: DatePickerProperties = constant({
  * A date picker without a custom element: it renders into the shadow root of any container (`render`), or as the
  * Declarative Shadow DOM of one (`renderToString`, on the server).
  *
- * @throws RangeError for an invalid property (e.g. a `maxSheetCount` of 4).
+ * @throws RangeError for an invalid property (e.g. a `maxSheetCount` of 4), or a calendar system `Intl` does not have.
  * @throws TypeError for a theme without one of its keys.
  */
 function createDatePicker(config: DatePickerConfig = {}): DatePicker {
@@ -51,7 +51,7 @@ function createDatePicker(config: DatePickerConfig = {}): DatePicker {
   // The picker's CSS in the theme's look, with the app's `styles`: the same text in the browser and on the server.
   const styleText = styleTextOf(theme, styles);
   const localizer = createLocalizer(i18n);
-  const calendar = new TemporalCalendar(CALENDAR_ID, localizer.locale);
+  const calendar = new TemporalCalendar(checkedCalendar(config.calendar ?? DEFAULT_CALENDAR), localizer.locale);
   const startProperties = checkedProperties({ ...defaultProperties, ...givenProperties(config) });
   const model = new PickerModel(calendar, startProperties, config.value ?? '');
   const view = new PickerView({ model, calendar, localizer, perform, requestRender });
@@ -163,6 +163,15 @@ function createDatePicker(config: DatePickerConfig = {}): DatePicker {
       mount = null;
     },
   };
+}
+
+// A calendar system by its id, one of those `Intl` has (`Intl.supportedValuesOf('calendar')`).
+function checkedCalendar(id: string): string {
+  if (!Intl.supportedValuesOf('calendar').includes(id)) {
+    throw new RangeError(`Invalid calendar: ${String(id)}`);
+  }
+
+  return id;
 }
 
 function checkedProperties(properties: DatePickerProperties): DatePickerProperties {

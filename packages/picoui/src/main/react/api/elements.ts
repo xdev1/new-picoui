@@ -1,4 +1,4 @@
-import type { MouseEvent, ReactNode } from 'react';
+import type { MouseEvent, ReactElement, ReactNode } from 'react';
 
 import type {
   AppFrameElement,
@@ -332,6 +332,7 @@ type DatePickerProps = ElementProps<DatePickerElement, {
   minDate?: string;
   maxDate?: string;
   maxSheetCount?: number;
+  calendar?: string;
   calendarSize?: DatePickerCalendarSize;
   accentuateHeader?: boolean;
   showWeekNumbers?: boolean;
@@ -408,6 +409,7 @@ type AppFrameProps = ElementProps<AppFrameElement, {
   modules?: readonly AppFrameModule[];
   active?: string;
   homeHref?: string;
+  hideBreadcrumb?: boolean;
   /** The breadcrumb after "Home"; the last one is the current page. */
   crumbs?: readonly AppFrameCrumb[];
   switcher?: readonly AppFrameLink[];
@@ -537,6 +539,7 @@ type DateFieldProps = ElementProps<DateFieldElement, {
   minDate?: string;
   maxDate?: string;
   maxSheetCount?: number;
+  calendar?: string;
   /** The picker's text; set whenever it changes (not set: the field keeps the user's value). */
   value?: string;
   /** Every change of the value by the user. */
@@ -708,7 +711,11 @@ type CockpitProps = ElementProps<CockpitElement, {
   groups?: readonly NavTreeGroup[];
   active?: string;
   nav?: CockpitNav;
-  startPage?: boolean;
+  /**
+   * The start page: `true` the items as cards, an element the app's own (in a `<span slot="start-page">`, without a
+   * box of its own).
+   */
+  startPage?: boolean | ReactElement;
   startHref?: string;
   actions?: readonly TopBarAction[];
   user?: TopBarUser | null;
@@ -718,8 +725,6 @@ type CockpitProps = ElementProps<CockpitElement, {
   logo?: ReactNode;
   /** The app's own in the navigation (in a `<span slot="end">`). */
   end?: ReactNode;
-  /** On the start page, between its title and the filter (in a `<div slot="intro">`). */
-  intro?: ReactNode;
   /** The app's content. */
   children?: ReactNode;
   /**

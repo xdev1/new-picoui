@@ -151,6 +151,7 @@ interface DialogSlots {
   icon: DialogContent;
   title: DialogContent;
   subtitle: DialogContent;
+  headerActions: DialogContent;
   intro: DialogContent;
   content: DialogContent;
   outro: DialogContent;

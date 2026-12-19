@@ -205,6 +205,7 @@ class Dialog extends DialogElementBase {
   #maximizeEl: HTMLElement | null = null;
   // The two header buttons, after the titles: Maximize/Restore, then close.
   #headerButtonsEl!: HTMLElement;
+  #headerActionsEl!: HTMLElement;
 
   #buttonEls: ButtonElement[] = [];
   #buttonViews: readonly DialogButtonView[] = [];
@@ -612,12 +613,19 @@ class Dialog extends DialogElementBase {
     this.#askTitleEl = h('span', { class: 'title ask-title' });
 
     this.#headerButtonsEl = h('div', { class: 'header-buttons' });
+    // The app's own controls, before the close button.
+    this.#headerActionsEl = h(
+      'div',
+      { class: 'header-actions', hidden: true },
+      h('slot', { name: 'headerActions' }),
+    );
     this.#headerEl = h(
       'div',
       { class: 'header' },
       this.#iconEl,
       this.#askIconEl,
       h('div', { class: 'titles' }, this.#titleEl, this.#subtitleEl, this.#askTitleEl),
+      this.#headerActionsEl,
       this.#headerButtonsEl,
     );
 
@@ -870,7 +878,7 @@ class Dialog extends DialogElementBase {
     labelIconButton(this.#closeEl, props.closeLabel);
   }
 
-  // A header button: a quiet, round icon button of the package, which emits `event` on a click.
+  // A header button: a subtle icon button of the package, which emits `event` on a click.
   #headerButton(className: string, event: 'dialog-close' | 'dialog-toggle-maximize'): ButtonElement {
     return h<ButtonElement>(buttonTag(), {
       class: className,
@@ -1105,6 +1113,7 @@ class Dialog extends DialogElementBase {
     this.#titleEl.classList.toggle('pre-line', isTextOnly(title));
     const subtitle = slotWrapper(this, 'subtitle');
     this.#subtitleEl.classList.toggle('pre-line', isTextOnly(subtitle));
+    this.#headerActionsEl.hidden = !hasContent(slotWrapper(this, 'headerActions'));
 
     for (const name of SLOT_PARTS) {
       const wrapper = slotWrapper(this, name);

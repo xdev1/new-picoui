@@ -3,6 +3,16 @@
 The fields for typed values: a text, several lines of text, an email address, a password and a number. Each one brings
 its label, its description and its messages, and is a field of the `<form>` around it.
 
+```html live
+<div class="app-form">
+  <ui-text-field label="Name" placeholder="Jane Doe" clearable></ui-text-field>
+  <ui-email-field label="Email" value="jane@example.com"></ui-email-field>
+  <ui-password-field label="Password" value="secret"></ui-password-field>
+  <ui-number-field label="Amount" description="From 0 to 10,000" min="0" max="10000" step="0.5" value="1250"></ui-number-field>
+  <ui-textarea-field label="Message" rows="2" max-rows="6"></ui-textarea-field>
+</div>
+```
+
 ## When to use
 
 - A value the user types, of any length: a name, a comment, an amount.

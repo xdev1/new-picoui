@@ -171,7 +171,7 @@ type NumberFieldProps =
 type DateFieldProps =
   & ElementProps<
     DateFieldElement,
-    CommonProp | 'placeholder' | 'selectionMode' | 'minDate' | 'maxDate' | 'maxSheetCount'
+    CommonProp | 'placeholder' | 'selectionMode' | 'minDate' | 'maxDate' | 'maxSheetCount' | 'calendar'
   >
   & FieldModel<string>;
 
@@ -306,6 +306,7 @@ type DatePickerProps =
     | 'minDate'
     | 'maxDate'
     | 'maxSheetCount'
+    | 'calendar'
     | 'calendarSize'
     | 'accentuateHeader'
     | 'showWeekNumbers'
@@ -393,7 +394,7 @@ type BarProp =
 /** The props of the top bar. Its slots: `logo` in place of its own, `end` before the actions and the user. */
 type TopBarProps = ElementProps<TopBarElement, BarProp> & NavigateEvent;
 
-/** The props of the cockpit; its content is the app's. Its slots: `logo`, `end`, `intro` (on the start page). */
+/** The props of the cockpit; its content is the app's. Its slots: `logo`, `end`, `start-page` (the app's own start page). */
 type CockpitProps = ElementProps<CockpitElement, BarProp | 'nav' | 'startPage' | 'open'> & NavigateEvent & {
   /** The user closed a task: the app removes its id from `open`. */
   onClose?: ((id: string) => void) | undefined;
@@ -409,7 +410,15 @@ type AppFrameCrumb = {
 type AppFrameProps =
   & ElementProps<
     AppFrameElement,
-    'heading' | 'active' | 'homeHref' | 'modules' | 'switcher' | 'activeSwitcherItem' | 'back' | 'forward'
+    | 'heading'
+    | 'active'
+    | 'homeHref'
+    | 'hideBreadcrumb'
+    | 'modules'
+    | 'switcher'
+    | 'activeSwitcherItem'
+    | 'back'
+    | 'forward'
   >
   & {
     /** The breadcrumb after "Home"; the last one is the current page. */

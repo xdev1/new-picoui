@@ -210,6 +210,11 @@ interface DialogViewConfig {
   title?: DialogContent;
   subtitle?: DialogContent;
   /**
+   * The app's own controls at the end of the header, before the close button: small secondary actions of the
+   * content (clear, refresh, help). Hidden while the dialog asks a question.
+   */
+  headerActions?: DialogContent;
+  /**
    * Header icon. `true` shows the built-in icon for this dialog type, `false` hides it,
    * content supplies a custom icon; omit to defer to the controller's
    * {@link DialogsControllerConfig.icons} policy.

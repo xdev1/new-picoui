@@ -2,6 +2,16 @@
 
 A short text in a pill, in one of five tones: the status of a record, a count, a mark like "New". Only a display.
 
+```html live
+<div class="app-buttons">
+  <ui-badge>Draft</ui-badge>
+  <ui-badge tone="info">New</ui-badge>
+  <ui-badge tone="success">Active</ui-badge>
+  <ui-badge tone="warning">Expiring</ui-badge>
+  <ui-badge tone="danger">Overdue</ui-badge>
+</div>
+```
+
 ## When to use
 
 - A status beside a title or in a table's cell: "Active", "Overdue", "Draft".

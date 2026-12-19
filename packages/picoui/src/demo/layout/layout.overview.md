@@ -3,6 +3,25 @@
 Five elements that place their children: a stack, a cluster, a flank, a grid and a center. None has a breakpoint: each
 follows its own width, so a layout works in a page, a dialog and a narrow panel alike.
 
+```html live
+<ui-stack>
+  <ui-flank side="end" flank-width="12em">
+    <div class="app-box">Content</div>
+    <div class="app-box">Flank</div>
+  </ui-flank>
+  <ui-grid min-column-width="10em">
+    <div class="app-box">One</div>
+    <div class="app-box">Two</div>
+    <div class="app-box">Three</div>
+    <div class="app-box">Four</div>
+  </ui-grid>
+  <ui-cluster justify="end">
+    <ui-button>Cancel</ui-button>
+    <ui-button variant="primary">Save</ui-button>
+  </ui-cluster>
+</ui-stack>
+```
+
 ## When to use
 
 - **Stack**: things one below the other, with the same gap.

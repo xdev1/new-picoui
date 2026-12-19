@@ -14,6 +14,29 @@ const BASE_CSS = /* css */ `
     line-height: 1.4;
   }
 
+  /* While the filters are open, what they will change is gray. */
+  & > .data-table__toolbar,
+  & > .data-table__stack > .data-table__table-area {
+    transition: filter 250ms ease-out;
+  }
+
+  &[data-drawer-open] > .data-table__toolbar,
+  &[data-drawer-open] > .data-table__stack > .data-table__table-area {
+    filter: grayscale(1) opacity(0.6);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & > .data-table__toolbar,
+    & > .data-table__stack > .data-table__table-area {
+      transition: none;
+    }
+  }
+
+  /* The place of the filters' dialog: no box, the dialog is in the top layer. */
+  & > .data-table__dialogs {
+    display: contents;
+  }
+
   /* The texts, and the app's content. What is around them (cells, rows, bars) has its sizes in the table's em. */
   & slot,
   .data-table__cell-text,

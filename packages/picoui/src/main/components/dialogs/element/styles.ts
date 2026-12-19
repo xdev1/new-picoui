@@ -267,14 +267,16 @@ const DIALOG_CSS = /* css */ `
      maximized dialog: the part is a column at least as high as the body's free room, and
      the slotted content grows with it. The page takes it from there with CSS keyed on
      [data-maximized], which is on the dialog element, an ancestor of the content in the
-     light DOM. Not shrinking: longer content still scrolls the body. */
-  :host([data-maximized]) .dialog-content .body > .part[data-part="content"] {
+     light DOM. Not shrinking: longer content still scrolls the body.
+     The same in a drawer, which is always as high as the window: its content can put a
+     row of its own at the bottom, above the buttons. */
+  :host(:is([data-maximized], [data-surface="drawer"])) .dialog-content .body > .part[data-part="content"] {
     flex: 1 0 auto;
     display: flex;
     flex-direction: column;
   }
 
-  :host([data-maximized]) ::slotted([slot="content"]) {
+  :host(:is([data-maximized], [data-surface="drawer"])) ::slotted([slot="content"]) {
     flex: 1 0 auto;
   }
 
@@ -631,7 +633,8 @@ const DIALOG_CSS = /* css */ `
   }
   /* No close button (and no maximize button) while a question is asked: its buttons are the
      answers; Escape still gives the one it gives. */
-  :host([data-asking]) .header-buttons {
+  :host([data-asking]) .header-buttons,
+  :host([data-asking]) .header-actions {
     display: none;
   }
   :host([data-asking]) #ask-icon {
@@ -719,6 +722,12 @@ const DIALOG_CSS = /* css */ `
     padding: 0.8em 1.5em;
   }
 
+  /* A drawer ends at the window's edge: below its buttons as much room as above its header's title, so they do not
+     sit on the edge. */
+  :host([data-surface="drawer"]) .dialog-content .footer .action-buttons {
+    padding-block-end: 1.25em;
+  }
+
   /* A link button (a tertiary action) at the start of the line, after the checkbox; the room
      between it and the other buttons. Several: in their order, the first at the very start. */
   .dialog-content .footer .action-button[variant='link'] {
@@ -790,17 +799,40 @@ const DIALOG_CSS = /* css */ `
     gap: 0.15em;
   }
 
+  /* The app's own controls (DialogViewConfig.headerActions), before those buttons: a row, on the title's line. */
+  .header-actions {
+    flex: none;
+    align-self: flex-start;
+  }
+  .header-actions[hidden] {
+    display: none;
+  }
+  .header-actions ::slotted(*) {
+    display: flex;
+    align-items: center;
+    gap: 0.15em;
+  }
+
+  /* A line between the app's controls and the header's own buttons, while both are there. */
+  .header-actions:not([hidden]) + .header-buttons:has(> :not([hidden]))::before {
+    content: '';
+    flex: none;
+    align-self: center;
+    width: 1px;
+    height: 1.1em;
+    margin-inline-end: 0.45em;
+    background-color: var(--param-divider-color);
+  }
+
   /* The maximize button has the look of the close button (it carries both classes). */
   .close-button {
     align-self: flex-start;
   }
 
+  /* A subtle button of the package as it is, with only its icon: as wide as high. */
   .close-button::part(button) {
-    padding: 0.3em;
-    border-radius: 100%;
+    padding-inline: 0.5em;
     color: inherit;
-    font-size: 1em;
-    line-height: 0;
   }
 
   /* Note (see FormAttempt.reject): lives inside the footer (see element.ts

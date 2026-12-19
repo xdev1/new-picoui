@@ -63,10 +63,16 @@ type DatePickerProperties = {
 };
 
 /**
- * The config of `createDatePicker()`: the properties, the value at the start, the i18n, the look, the change
- * listener.
+ * The config of `createDatePicker()`: the properties, the value at the start, the calendar system, the i18n, the
+ * look, the change listener.
  */
 type DatePickerConfig = Partial<DatePickerProperties> & {
+  /**
+   * The calendar system, by its id in `Intl` (`gregory`, `persian`, `hebrew`, `buddhist`, `islamic-umalqura`, …);
+   * `gregory` by default. Its months, quarters and years are the sheets', and the value's (`1405-09`); a day and a
+   * week are ISO 8601's in every calendar. Only here: another calendar is another picker.
+   */
+  calendar?: string;
   /** The value at the start; `''` by default. */
   value?: string;
   /** The locale and the texts; en-US and English without one. */

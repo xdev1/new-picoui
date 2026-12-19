@@ -164,6 +164,83 @@ const path = ref('/boards/supervisory/meeting');
 </template>
 ```
 
+## Without a breadcrumb
+
+An app without pages below its modules has no use for a breadcrumb: `hide-breadcrumb` leaves it out.
+
+```html example
+<div class="app-window app-window--padded">
+  <ui-app-frame heading="Board Manager" active="boards" hide-breadcrumb>
+    <main class="app-page">/boards</main>
+  </ui-app-frame>
+</div>
+```
+
+```ts example
+import 'picoui/app-frame';
+
+import { modules, moduleOf } from './data.js';
+
+const frame = document.querySelector('ui-app-frame')!;
+const page = document.querySelector('main')!;
+
+frame.modules = modules;
+
+frame.addEventListener('navigate', (event) => {
+  const { href } = event.detail;
+
+  event.preventDefault();
+  frame.active = moduleOf(href);
+  page.textContent = href;
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { AppFrame } from 'picoui/react';
+
+import { modules, moduleOf } from './data.js';
+
+function Example() {
+  const [href, setHref] = useState('/boards');
+
+  return (
+    <div className="app-window app-window--padded">
+      <AppFrame heading="Board Manager" modules={modules} active={moduleOf(href)} hideBreadcrumb onNavigate={setHref}>
+        <main className="app-page">{href}</main>
+      </AppFrame>
+    </div>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { AppFrame } from 'picoui/vue';
+
+import { modules, moduleOf } from './data.js';
+
+const href = ref('/boards');
+</script>
+
+<template>
+  <div class="app-window app-window--padded">
+    <AppFrame
+      heading="Board Manager"
+      :modules="modules"
+      :active="moduleOf(href)"
+      hide-breadcrumb
+      @navigate="(to) => (href = to)"
+    >
+      <main class="app-page">{{ href }}</main>
+    </AppFrame>
+  </div>
+</template>
+```
+
 ## Back and Forward
 
 `back` and `forward` say whether there is a step in the history, and to which `page`. The events `back` and `forward`

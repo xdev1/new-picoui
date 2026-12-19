@@ -9,6 +9,10 @@
     margin: 0.5rem 0 0;
   }
 
+  & a {
+    color: var(--ui-color-accent);
+  }
+
   & :not(pre) > code {
     padding: 0.1em 0.35em;
     border-radius: var(--ui-radius-sm);

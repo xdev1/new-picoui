@@ -34,6 +34,22 @@ describe('DateFieldElement', () => {
     expect(buttonOf(field).getAttribute('aria-labelledby')).toBe('label-text value');
   });
 
+  it('shows its value in its calendar system, a month by that calendar\'s numbers', () => {
+    const field = mount('<plain-date-field label="Start" calendar="persian" value="2026-12-04"></plain-date-field>');
+
+    expect(buttonOf(field).textContent).toBe('Azar 13, 1405 AP');
+
+    field.selectionMode = 'month';
+    field.value = '1405-09';
+    expect(field.value).toBe('1405-09');
+    expect(buttonOf(field).textContent).toBe('Azar 1405 AP');
+
+    field.selectionMode = 'dateRange';
+    field.value = '2026-12-01,2026-12-14';
+    // `Intl` puts thin spaces around the dash.
+    expect(buttonOf(field).textContent).toMatch(/^Azar 10\s–\s23, 1405 AP$/);
+  });
+
   it('shows a clock for the time modes, a calendar for the others', () => {
     const field = mount('<plain-date-field selection-mode="time"></plain-date-field>');
     const icon = () => field.shadowRoot!.querySelector('.calendar-icon')!.innerHTML;

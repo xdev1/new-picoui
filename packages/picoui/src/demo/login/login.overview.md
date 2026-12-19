@@ -3,6 +3,30 @@
 The login screen of an app: its brand, the app's form, the submit button and the buttons of identity providers. The
 layout and the buttons are the element's; the form and what signing in means are the app's.
 
+```html live
+<div class="app-window">
+  <ui-login headline="Back Office" subheadline="Acme Corporate" heading="Sign in" submit-label="Sign in">
+    <form class="app-form">
+      <ui-text-field name="username" label="User name" autocomplete="username" required></ui-text-field>
+      <ui-password-field
+        name="password"
+        label="Password"
+        autocomplete="current-password"
+        required
+      ></ui-password-field>
+    </form>
+  </ui-login>
+</div>
+```
+
+```ts live
+import 'picoui/login';
+import 'picoui/password-field';
+import 'picoui/text-field';
+
+document.querySelector('form')!.addEventListener('submit', (event) => event.preventDefault());
+```
+
 ## When to use
 
 - The sign-in page of an app, with a password, with identity providers, or with both.

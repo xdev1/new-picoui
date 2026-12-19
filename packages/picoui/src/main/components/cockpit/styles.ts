@@ -547,7 +547,7 @@ ${DEFAULT_LOGO_CSS}
     flex: 1;
   }
 
-  /* The start page: the title, the app's introduction, a filter, the items as cards by folder. */
+  /* The start page: the title, a filter, the items as cards by folder. */
   .start {
     max-width: 67.5em;
     margin-inline: auto;
@@ -573,17 +573,6 @@ ${DEFAULT_LOGO_CSS}
     margin: 0.15em 0 0;
     color: var(--param-muted-text-color);
     font-size: var(--param-font-size);
-  }
-
-  /* The app's introduction: a line of its own between the title and the filter, in the text size. */
-  .start-intro {
-    flex: 0 0 100%;
-    min-width: 0;
-    font-size: var(--param-font-size);
-  }
-
-  .start-intro[hidden] {
-    display: none;
   }
 
   .start-filter {

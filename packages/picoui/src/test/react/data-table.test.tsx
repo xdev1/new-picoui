@@ -128,7 +128,11 @@ describe('DataTable', () => {
 
   it('renders an own filter\'s control, with its label beside it', async () => {
     const { table } = await mount(
-      <People filters={{ name: ({ labelledBy }) => <input aria-labelledby={labelledBy} /> }} />,
+      // In the table itself: jsdom has no modal dialogs.
+      <People
+        table={{ filterDrawer: 'table' }}
+        filters={{ name: ({ labelledBy }) => <input aria-labelledby={labelledBy} /> }}
+      />,
     );
 
     await act(() => click(find(table, '.data-table__filter-button')));

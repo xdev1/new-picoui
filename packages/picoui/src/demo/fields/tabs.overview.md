@@ -2,6 +2,19 @@
 
 A row or a column of tabs, and the panel of the selected one. Only that panel shows; the others keep their state.
 
+```html live
+<ui-tabs label="Settings">
+  <ui-tab value="account">Account</ui-tab>
+  <ui-tab value="security">Security</ui-tab>
+  <ui-tab value="billing" disabled>Billing</ui-tab>
+  <ui-tab-panel value="account">
+    <ui-text-field label="Display name" value="Ada" style="max-width: 24rem"></ui-text-field>
+  </ui-tab-panel>
+  <ui-tab-panel value="security">Two-factor authentication is on.</ui-tab-panel>
+  <ui-tab-panel value="billing">Invoices</ui-tab-panel>
+</ui-tabs>
+```
+
 ## When to use
 
 - Views of the same thing, of which one is looked at at a time: a record's details, history and files.

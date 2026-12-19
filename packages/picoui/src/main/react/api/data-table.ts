@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type {
   DataTableElement,
   TableController as ElementTableController,
+  FilterDrawerPlace,
   FooterMode,
   PagerPosition,
   RowActionLook,
@@ -105,6 +106,11 @@ type DataTableProps<Row> = ElementProps<DataTableElement, {
   layout?: TableLayout;
   footer?: FooterMode;
   pagerPosition?: PagerPosition;
+  /**
+   * Where the filters open: `auto` by default (`window`; `table` for a table in a modal dialog or drawer), `window`
+   * (the dialogs' drawer), `dialog`, or `table` (a drawer over the table itself).
+   */
+  filterDrawer?: FilterDrawerPlace;
   striped?: boolean;
   searchable?: boolean;
   reloadable?: boolean;

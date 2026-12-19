@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   exampleModule,
   highlight,
-  overviewHtml,
   pagesModule,
+  parseOverview,
   parsePage,
   scriptModule,
   vueModule,
@@ -208,16 +208,70 @@ describe('pagesModule', () => {
   });
 });
 
-describe('overviewHtml', () => {
+describe('parseOverview', () => {
   it('is the text as HTML, the mark of the playground kept, and has no examples', () => {
-    const html = overviewHtml('# Tag\n\n## Playground\n\n<!-- playground -->\n\n## When to use\n', 'tag.overview.md');
-
-    expect(html).toContain('<h2 class="example-page__heading">Playground</h2>\n<!-- playground -->');
-    expect(pagesModule({}, { tag: html })).toContain(
-      `const pageOverviews: Readonly<Record<string, string>> = {\n  "tag": ${JSON.stringify(html)},\n};`,
+    const overview = parseOverview(
+      '# Tag\n\n## Playground\n\n<!-- playground -->\n\n## When to use\n',
+      'tag.overview.md',
     );
-    expect(() => overviewHtml(exampleMarkdown, 'tag.overview.md')).toThrow(
+
+    expect(overview.html).toContain('<h2 class="example-page__heading">Playground</h2>\n<!-- playground -->');
+    expect(overview.demos).toEqual([]);
+    expect(pagesModule({}, { tag: overview })).toContain(
+      `const pageOverviews: PageOverviews = {\n  "tag": { html: ${JSON.stringify(overview.html)}, demos: [\n  ] },\n};`,
+    );
+    expect(() => parseOverview(exampleMarkdown, 'tag.overview.md')).toThrow(
       'tag.overview.md: an overview has no examples',
+    );
+  });
+
+  it('has a place per live demo in the text, the markup and its script apart', () => {
+    const overview = parseOverview(
+      [
+        '# Tag',
+        '',
+        'A tag.',
+        '',
+        '```html live',
+        '<ui-tag></ui-tag>',
+        '```',
+        '',
+        '```ts live',
+        'document.querySelector(\'ui-tag\')!.items = [];',
+        '```',
+        '',
+        '```html live',
+        '<ui-tag label="Second"></ui-tag>',
+        '```',
+        '',
+        '```html',
+        '<ui-tag label="Only shown"></ui-tag>',
+        '```',
+      ].join('\n'),
+      'tag.overview.md',
+    );
+
+    expect(overview.demos).toEqual([
+      { html: '<ui-tag></ui-tag>', ts: 'document.querySelector(\'ui-tag\')!.items = [];' },
+      { html: '<ui-tag label="Second"></ui-tag>' },
+    ]);
+    expect(overview.html).toContain(
+      '<p>A tag.</p>\n<div class="example-page__example"><div class="example-page__preview" data-demo="0"></div></div>',
+    );
+    expect(overview.html).toContain('data-demo="1"');
+    expect(overview.html).not.toContain('items = []');
+    expect(overview.html).toContain('example-page__snippet');
+
+    const module = pagesModule({}, { tag: overview });
+
+    expect(module).toContain('import { setup as setup1 } from \'./tag/overview.demo-1.setup.js\';');
+    expect(module).toContain('    { html: "<ui-tag></ui-tag>", setup: setup1 },');
+    expect(module).toContain('    { html: "<ui-tag label=\\"Second\\"></ui-tag>" },');
+  });
+
+  it('throws for a script without its markup', () => {
+    expect(() => parseOverview('```ts live\nconst a = 1;\n```', 'tag.overview.md')).toThrow(
+      'tag.overview.md: a "ts live" block comes right after its "html live" block.',
     );
   });
 });

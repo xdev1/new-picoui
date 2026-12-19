@@ -2,6 +2,31 @@
 
 Short notes in a corner of the window, which go by themselves and do not interrupt the user.
 
+```html live
+<div class="app-buttons">
+  <ui-button data-info>Info</ui-button>
+  <ui-button data-success>Success</ui-button>
+  <ui-button data-warn>Warning</ui-button>
+  <ui-button data-error>Error</ui-button>
+</div>
+```
+
+```ts live
+import { createToastsController } from 'picoui';
+import 'picoui/button';
+
+const toasts = createToastsController();
+
+function onClick(selector: string, action: () => void) {
+  document.querySelector(selector)!.addEventListener('click', action);
+}
+
+onClick('[data-info]', () => toasts.info('The report is ready.'));
+onClick('[data-success]', () => toasts.success('Your changes were saved.'));
+onClick('[data-warn]', () => toasts.warn('Three files were skipped.'));
+onClick('[data-error]', () => toasts.error('The server could not be reached.'));
+```
+
 ## When to use
 
 - What just happened, when the page does not show it itself: "Saved", "The message was archived".

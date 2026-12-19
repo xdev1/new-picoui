@@ -126,6 +126,55 @@ describe('dialog options', () => {
     await second;
   });
 
+  it('headerActions: the app\'s controls before the close button, gone without any and while a question is asked', async () => {
+    const dialogs = createDialogsController();
+    const action = h('button', { type: 'button' }, 'Refresh');
+    const form = dialogs.form({
+      title: 'Edit',
+      headerActions: action,
+      content: h('input', { name: 'name' }),
+      guardClose: true,
+    });
+
+    await openDialog();
+    const actions = dialogHost()!.shadowRoot.querySelector<HTMLElement>('.header-actions')!;
+    const closeBox = dialogHost()!.shadowRoot.querySelector<HTMLElement>('.header-buttons')!.getBoundingClientRect();
+
+    expect(action.assignedSlot?.parentElement ?? action.parentElement!.assignedSlot?.parentElement).toBe(actions);
+    expect(action.getBoundingClientRect().width).toBeGreaterThan(0);
+    expect(action.getBoundingClientRect().right).toBeLessThanOrEqual(closeBox.left);
+    // A line between them and the close button, only while they are there.
+    const buttons = dialogHost()!.shadowRoot.querySelector('.header-buttons')!;
+    const line = () => getComputedStyle(buttons, '::before').content;
+
+    expect(line()).not.toBe('none');
+
+    // A question has only its answers.
+    void (async () => {
+      for await (const attempt of form) {
+        if (attempt.kind === 'close') {
+          (await attempt.askDiscard()) ? attempt.accept() : attempt.reject();
+        } else {
+          attempt.accept();
+        }
+      }
+    })();
+    await click('Cancel');
+    await vi.waitFor(() => expect(action.getBoundingClientRect().width).toBe(0));
+    await click('Keep editing');
+    await vi.waitFor(() => expect(action.getBoundingClientRect().width).toBeGreaterThan(0));
+
+    // Taken away by an update.
+    form.update({ headerActions: null });
+    await vi.waitFor(() => expect(actions.hidden).toBe(true));
+    expect(line()).toBe('none');
+
+    await click('Cancel');
+    await click('Discard');
+    await form;
+    await closed();
+  });
+
   it('surface drawer: at the inline end, full height', async () => {
     const result = createDialogsController().info({ content: 'x', surface: 'drawer' });
 

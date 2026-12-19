@@ -2,6 +2,14 @@
 
 A yes or no drawn as a switch: a track with a thumb, in the accent while on. Everything else is the checkbox's.
 
+```html live
+<div class="app-form">
+  <ui-switch label="Notifications" description="By email" checked></ui-switch>
+  <ui-switch label="Share it with the team"></ui-switch>
+  <ui-switch label="Not available" disabled></ui-switch>
+</div>
+```
+
 ## When to use
 
 - A setting that works at once, without a save button: dark mode, notifications.

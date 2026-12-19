@@ -2,6 +2,19 @@
 
 The layout of a form: its fields one below the other, their labels above or beside them, in sections with a heading.
 
+```html live
+<ui-form-layout labels="aside" style="max-width: 32rem">
+  <ui-form-section heading="Person">
+    <ui-text-field label="Full name" description="As on the passport"></ui-text-field>
+    <ui-date-field label="Date of birth"></ui-date-field>
+  </ui-form-section>
+  <ui-form-section heading="Contact">
+    <ui-email-field label="Email"></ui-email-field>
+    <ui-checkbox label="Send me updates"></ui-checkbox>
+  </ui-form-section>
+</ui-form-layout>
+```
+
 ## When to use
 
 - Any form of more than a field or two: the labels line up, the gaps are the same everywhere.

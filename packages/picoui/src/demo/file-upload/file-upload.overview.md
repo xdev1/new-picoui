@@ -3,6 +3,18 @@
 A place to drop files, with the list of them and their progress. The sending is the app's, a function per file. In a
 form it is a field, whose value is what the server answered.
 
+```html live
+<ui-file-upload label="Attachments" multiple></ui-file-upload>
+```
+
+```ts live
+import 'picoui/file-upload';
+
+import { sendFile } from './server.js';
+
+document.querySelector('ui-file-upload')!.upload = ({ file, signal, onProgress }) => sendFile(file, signal, onProgress);
+```
+
 ## When to use
 
 - Files that are sent while the user fills in the rest of the form: attachments, a document, pictures.

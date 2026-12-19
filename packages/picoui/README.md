@@ -159,4 +159,4 @@ likes. The imports stay the same.
 
 ## License
 
-MIT
+MIT. Some icons are copied from other icon sets: their licenses are in `THIRD-PARTY-NOTICES.md`.

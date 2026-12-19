@@ -282,12 +282,11 @@ const groups: NavTreeGroup[] = [{ name: 'Administration', icon: icons.settings, 
 ## Start page
 
 With `start-page`, the cockpit shows the items as cards with a filter while none is active. The brand leads back to it:
-it fires `navigate` with an empty id. What the app is for is the app's own, between the title and the filter.
+it fires `navigate` with an empty id.
 
 ```html example
 <div class="app-window">
   <ui-cockpit headline="Back Office" subheadline="Acme Corporate" start-page>
-    <p slot="intro">Everything of the back office in one place. Choose a page, or search for one.</p>
     <main class="app-page"></main>
   </ui-cockpit>
 </div>
@@ -328,7 +327,6 @@ function Example() {
         headline="Back Office"
         subheadline="Acme Corporate"
         startPage
-        intro={<p>Everything of the back office in one place. Choose a page, or search for one.</p>}
         items={navItems}
         folders={navFolders}
         groups={navGroups}
@@ -365,8 +363,118 @@ const active = ref('');
       :active="active"
       @navigate="(id) => (active = id)"
     >
-      <template #intro>
-        <p>Everything of the back office in one place. Choose a page, or search for one.</p>
+      <main class="app-page">{{ navItems.find((item) => item.id === active)?.label }}</main>
+    </Cockpit>
+  </div>
+</template>
+```
+
+## Own start page
+
+The start page may be the app's own, in place of the cards: here a welcome with a button. The brand leads back to it
+as well.
+
+```html example
+<div class="app-window">
+  <ui-cockpit headline="Back Office" subheadline="Acme Corporate" start-page>
+    <ui-status-view slot="start-page" heading="Welcome back" message="Three files wait for your approval." action-label="Open the file center"></ui-status-view>
+    <main class="app-page"></main>
+  </ui-cockpit>
+</div>
+```
+
+```ts example
+import 'picoui/cockpit';
+import 'picoui/status-view';
+
+import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
+
+const cockpit = document.querySelector('ui-cockpit')!;
+const page = document.querySelector('main')!;
+
+const show = (id: string) => {
+  cockpit.active = id;
+  page.textContent = navItems.find((item) => item.id === id)?.label ?? '';
+};
+
+cockpit.items = navItems;
+cockpit.folders = navFolders;
+cockpit.groups = navGroups;
+
+cockpit.addEventListener('navigate', (event) => {
+  event.preventDefault();
+  show(event.detail.id);
+});
+
+document.querySelector('ui-status-view')!.addEventListener('action', () => show('files'));
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { Cockpit, StatusView } from 'picoui/react';
+
+import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
+
+function Example() {
+  const [active, setActive] = useState('');
+
+  return (
+    <div className="app-window">
+      <Cockpit
+        headline="Back Office"
+        subheadline="Acme Corporate"
+        startPage={
+          <StatusView
+            heading="Welcome back"
+            message="Three files wait for your approval."
+            actionLabel="Open the file center"
+            onAction={() => setActive('files')}
+          />
+        }
+        items={navItems}
+        folders={navFolders}
+        groups={navGroups}
+        active={active}
+        onNavigate={setActive}
+      >
+        <main className="app-page">{navItems.find((item) => item.id === active)?.label}</main>
+      </Cockpit>
+    </div>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Cockpit, StatusView } from 'picoui/vue';
+
+import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
+
+const active = ref('');
+</script>
+
+<template>
+  <div class="app-window">
+    <Cockpit
+      headline="Back Office"
+      subheadline="Acme Corporate"
+      start-page
+      :items="navItems"
+      :folders="navFolders"
+      :groups="navGroups"
+      :active="active"
+      @navigate="(id) => (active = id)"
+    >
+      <template #start-page>
+        <StatusView
+          heading="Welcome back"
+          message="Three files wait for your approval."
+          action-label="Open the file center"
+          @action="active = 'files'"
+        />
       </template>
       <main class="app-page">{{ navItems.find((item) => item.id === active)?.label }}</main>
     </Cockpit>
