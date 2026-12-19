@@ -25,19 +25,25 @@ import { FormDialogData } from '../components/dialogs/form-data.js';
 import { AppRoot } from './app-root.js';
 import { DataTable, useDataTableController } from './data-table.js';
 import {
+  Alert,
   AppFrame,
   Badge,
+  Breadcrumb,
   Button,
+  Card,
   Center,
   Cluster,
   Cockpit,
   ContextMenu,
   DatePicker,
+  DescriptionList,
+  DescriptionListItem,
   Flank,
   FormLayout,
   FormSection,
   Grid,
   Heading,
+  Link,
   Login,
   MenuButton,
   NavTree,
@@ -78,6 +84,7 @@ export type {
   AppFrameStep,
 } from '../api/app-frame.js';
 export type * from '../api/base.js';
+export type { BreadcrumbNavigateDetail } from '../api/breadcrumb.js';
 export type * from '../api/cockpit.js';
 export type * from '../api/content.js';
 export type * from '../api/data-table/actions.js';
@@ -119,6 +126,7 @@ export type {
 export type * from '../api/file-upload.js';
 export type * from '../api/i18n.js';
 export type * from '../api/icon.js';
+export type * from '../api/link.js';
 export type { MenuEntry, MenuItem, MenuPlacement, MenuSection, SubmenuItem } from '../api/menu.js';
 export type * from '../api/nav-tree.js';
 export type * from '../api/theme.js';
@@ -137,13 +145,16 @@ export type * from './api/index.js';
 // Adds the framework's content to `IconContent` and `ItemContent`: without it the types of the built package would not.
 export type {} from './place-portals.js';
 export {
+  Alert,
   AppFrame,
   AppRoot,
   AutocompleteField,
   autocompleteFilter,
   Badge,
+  Breadcrumb,
   Button,
   booleanFilter,
+  Card,
   Center,
   Checkbox,
   CheckboxGroup,
@@ -155,6 +166,8 @@ export {
   DataTable,
   DateField,
   DatePicker,
+  DescriptionList,
+  DescriptionListItem,
   DialogForm,
   dateColumnEditor,
   dateRangeFilter,
@@ -169,6 +182,7 @@ export {
   groupAction,
   Heading,
   inDateRange,
+  Link,
   Login,
   localPage,
   localSource,

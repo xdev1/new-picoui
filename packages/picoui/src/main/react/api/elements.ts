@@ -1,6 +1,8 @@
 import type { MouseEvent, ReactElement, ReactNode } from 'react';
 
 import type {
+  AlertElement,
+  AlertTone,
   AppFrameElement,
   AppFrameLink,
   AppFrameModule,
@@ -8,10 +10,12 @@ import type {
   AutocompleteFieldElement,
   BadgeElement,
   BadgeTone,
+  BreadcrumbElement,
   ButtonElement,
   ButtonSize,
   ButtonType,
   ButtonVariant,
+  CardElement,
   CenterElement,
   CheckboxElement,
   CheckboxGroupElement,
@@ -24,6 +28,8 @@ import type {
   DatePickerCalendarSize,
   DatePickerElement,
   DatePickerSelectionMode,
+  DescriptionListElement,
+  DescriptionListItemElement,
   DialogsControllerConfig,
   EmailFieldElement,
   FieldOption,
@@ -44,6 +50,7 @@ import type {
   LayoutAlign,
   LayoutGap,
   LayoutJustify,
+  LinkElement,
   LoginElement,
   LoginProvider,
   MenuButtonElement,
@@ -89,12 +96,16 @@ import type {
 import type { ElementProps } from './element-props.js';
 
 export type {
+  AlertProps,
   AppFrameCrumb,
   AppFrameProps,
   AppRootProps,
   AutocompleteFieldProps,
   BadgeProps,
+  BreadcrumbItem,
+  BreadcrumbProps,
   ButtonProps,
+  CardProps,
   CenterProps,
   CheckboxGroupProps,
   CheckboxProps,
@@ -105,6 +116,8 @@ export type {
   ContextMenuProps,
   DateFieldProps,
   DatePickerProps,
+  DescriptionListItemProps,
+  DescriptionListProps,
   EmailFieldProps,
   FieldBinding,
   FileUploadProps,
@@ -113,6 +126,7 @@ export type {
   FormSectionProps,
   GridProps,
   HeadingProps,
+  LinkProps,
   LoginProps,
   MenuButtonProps,
   NavTreeProps,
@@ -138,29 +152,30 @@ export type {
 /** The props of `AppRoot`. */
 type AppRootProps = {
   /**
-   * The app's i18n adapter for the fields inside; the outer provider's when left out, else English. It should stay
-   * the same object while nothing changes (a new one renders every field's texts anew); a change of the language is
-   * its `onChange`.
+   * The app's i18n adapter for the fields inside; the outer provider's when left out, else English.
+   * It should stay the same object while nothing changes (a new one renders every field's texts
+   * anew); a change of the language is its `onChange`.
    */
   i18n?: I18nAdapter;
   /**
-   * The look of the fields and buttons inside (`createUiTheme()` of `picoui/themes`); the outer provider's
-   * when left out, else the design language's. Compared by its values: a new object with the same values is no change.
+   * The look of the fields and buttons inside (`createUiTheme()` of `picoui/themes`); the outer
+   * provider's when left out, else the design language's. Compared by its values: a new object with
+   * the same values is no change.
    */
   theme?: UiTheme;
   /**
-   * The config of the dialogs (`useDialogs()`): the header icons, the forms' validation, the store of the answers the
-   * user opted out of. Of the outermost `AppRoot`; read when a dialog opens, so a new object on every render is no
-   * change.
+   * The config of the dialogs (`useDialogs()`): the header icons, the forms' validation, the store
+   * of the answers the user opted out of. Of the outermost `AppRoot`; read when a dialog opens, so
+   * a new object on every render is no change.
    */
   dialogs?: Omit<DialogsControllerConfig, 'mountTarget'>;
   children?: ReactNode;
 };
 
 /**
- * A field's binding to a field of the app's form (its form engine's): `<TextField bind={…} />`. The value and its
- * change, the blur, the error and the schema's constraints. A prop given explicitly wins over the binding's; the
- * binding's `onChange` and `onBlur` are called before the props'.
+ * A field's binding to a field of the app's form (its form engine's): `<TextField bind={…} />`. The
+ * value and its change, the blur, the error and the schema's constraints. A prop given explicitly
+ * wins over the binding's; the binding's `onChange` and `onBlur` are called before the props'.
  */
 type FieldBinding<V> = {
   value: V;
@@ -170,7 +185,10 @@ type FieldBinding<V> = {
   name?: string;
   /** The field's label (e.g. translated by the form engine). */
   label?: string;
-  /** The form's message for the field, shown at once (the element's `error`); `''` or none: no error. */
+  /**
+   * The form's message for the field, shown at once (the element's `error`); `''` or none: no
+   * error.
+   */
   error?: string;
   required?: boolean;
   /** A number field's limits. */
@@ -181,7 +199,10 @@ type FieldBinding<V> = {
   maxLength?: number;
 };
 
-/** The props of the text field; a prop without a note of its own sets the element's property of the same name. */
+/**
+ * The props of the text field; a prop without a note of its own sets the element's property of the
+ * same name.
+ */
 type TextFieldProps<E extends HTMLElement = TextFieldElement> = ElementProps<E, {
   name?: string;
   label?: string;
@@ -196,14 +217,20 @@ type TextFieldProps<E extends HTMLElement = TextFieldElement> = ElementProps<E, 
   readOnly?: boolean;
   minLength?: number;
   maxLength?: number;
-  /** The input's `autocomplete`: `'off'` by default; suggestions with a value (`'on'`, `'email'`, …). */
+  /**
+   * The input's `autocomplete`: `'off'` by default; suggestions with a value (`'on'`, `'email'`,
+   * …).
+   */
   autoComplete?: string;
   /** Every change of the value by the user. */
   onChange?: (value: string) => void;
   /** The field lost the focus. */
   onBlur?: () => void;
   error?: string;
-  /** The binding to a field of the app's form: its value, its change, its blur, its error and its limits. */
+  /**
+   * The binding to a field of the app's form: its value, its change, its blur, its error and its
+   * limits.
+   */
   bind?: FieldBinding<string>;
   clearable?: boolean;
   /** Before the text, inside the input's frame (the slot `start`; the text field only). */
@@ -222,13 +249,19 @@ type TextareaFieldProps = Omit<TextFieldProps<TextareaFieldElement>, 'clearable'
   maxRows?: number;
 };
 
-/** The props of the number field; a prop without a note of its own sets the element's property of the same name. */
+/**
+ * The props of the number field; a prop without a note of its own sets the element's property of
+ * the same name.
+ */
 type NumberFieldProps = ElementProps<NumberFieldElement, {
   name?: string;
   label?: string;
   description?: string;
   placeholder?: string;
-  /** The number, `null` for none; set whenever it changes (not set: the field keeps the user's value). */
+  /**
+   * The number, `null` for none; set whenever it changes (not set: the field keeps the user's
+   * value).
+   */
   value?: number | null;
   /** The value of a new field and after a form's reset. */
   defaultValue?: number | null;
@@ -247,28 +280,57 @@ type NumberFieldProps = ElementProps<NumberFieldElement, {
   bind?: FieldBinding<number | null>;
 }>;
 
-/** The props of the badge; a prop without a note of its own sets the element's property of the same name. */
+/**
+ * The props of the alert; a prop without a note of its own sets the element's property of the same
+ * name.
+ */
+type AlertProps = ElementProps<AlertElement, {
+  tone?: AlertTone;
+  heading?: string;
+  banner?: boolean;
+  closable?: boolean;
+  /** At the end of the alert, e.g. a small `Button` (in a `<span slot="actions">`). */
+  actions?: ReactNode;
+  /** The message: a text, links. */
+  children?: ReactNode;
+  /** The user clicked its close button; the alert hides itself. */
+  onClose?: () => void;
+}>;
+
+/**
+ * The props of the badge; a prop without a note of its own sets the element's property of the same
+ * name.
+ */
 type BadgeProps = ElementProps<BadgeElement, {
   tone?: BadgeTone;
   /** The content: a short text, icons. */
   children?: ReactNode;
 }>;
 
-/** The props of `Heading`; a prop without a note of its own sets the element's property of the same name. */
+/**
+ * The props of `Heading`; a prop without a note of its own sets the element's property of the same
+ * name.
+ */
 type HeadingProps = ElementProps<HeadingElement, {
   level?: number;
   /** The heading's text. */
   children?: ReactNode;
 }>;
 
-/** The props of `Text`; a prop without a note of its own sets the element's property of the same name. */
+/**
+ * The props of `Text`; a prop without a note of its own sets the element's property of the same
+ * name.
+ */
 type TextProps = ElementProps<TextElement, {
   size?: TextSize;
   /** The text, with any inline content. */
   children?: ReactNode;
 }>;
 
-/** The props of `Stack`; a prop without a note of its own sets the element's property of the same name. */
+/**
+ * The props of `Stack`; a prop without a note of its own sets the element's property of the same
+ * name.
+ */
 type StackProps = ElementProps<StackElement, {
   gap?: LayoutGap;
   align?: LayoutAlign;
@@ -276,7 +338,10 @@ type StackProps = ElementProps<StackElement, {
   children?: ReactNode;
 }>;
 
-/** The props of `Cluster`; a prop without a note of its own sets the element's property of the same name. */
+/**
+ * The props of `Cluster`; a prop without a note of its own sets the element's property of the same
+ * name.
+ */
 type ClusterProps = ElementProps<ClusterElement, {
   gap?: LayoutGap;
   align?: LayoutAlign;
@@ -285,7 +350,10 @@ type ClusterProps = ElementProps<ClusterElement, {
   children?: ReactNode;
 }>;
 
-/** The props of `Flank`; a prop without a note of its own sets the element's property of the same name. */
+/**
+ * The props of `Flank`; a prop without a note of its own sets the element's property of the same
+ * name.
+ */
 type FlankProps = ElementProps<FlankElement, {
   gap?: LayoutGap;
   align?: LayoutAlign;
@@ -296,7 +364,10 @@ type FlankProps = ElementProps<FlankElement, {
   children?: ReactNode;
 }>;
 
-/** The props of `Grid`; a prop without a note of its own sets the element's property of the same name. */
+/**
+ * The props of `Grid`; a prop without a note of its own sets the element's property of the same
+ * name.
+ */
 type GridProps = ElementProps<GridElement, {
   gap?: LayoutGap;
   minColumnWidth?: string;
@@ -304,7 +375,10 @@ type GridProps = ElementProps<GridElement, {
   children?: ReactNode;
 }>;
 
-/** The props of `Center`; a prop without a note of its own sets the element's property of the same name. */
+/**
+ * The props of `Center`; a prop without a note of its own sets the element's property of the same
+ * name.
+ */
 type CenterProps = ElementProps<CenterElement, {
   maxWidth?: string;
   gutter?: LayoutGap;
@@ -312,7 +386,10 @@ type CenterProps = ElementProps<CenterElement, {
   children?: ReactNode;
 }>;
 
-/** The props of the button; a prop without a note of its own sets the element's property of the same name. */
+/**
+ * The props of the button; a prop without a note of its own sets the element's property of the same
+ * name.
+ */
 type ButtonProps = ElementProps<ButtonElement, {
   type?: ButtonType;
   variant?: ButtonVariant;
@@ -322,11 +399,17 @@ type ButtonProps = ElementProps<ButtonElement, {
   form?: string;
   /** The content: text, icons. */
   children?: ReactNode;
-  /** A click; not while disabled. Canceling it (`preventDefault()`) keeps the form from being submitted or reset. */
+  /**
+   * A click; not while disabled. Canceling it (`preventDefault()`) keeps the form from being
+   * submitted or reset.
+   */
   onClick?: (event: MouseEvent<ButtonElement>) => void;
 }>;
 
-/** The props of `DatePicker`; a prop without a note of its own sets the element's property of the same name. */
+/**
+ * The props of `DatePicker`; a prop without a note of its own sets the element's property of the
+ * same name.
+ */
 type DatePickerProps = ElementProps<DatePickerElement, {
   /** The picker's text; set whenever it changes (not set: the picker keeps the user's value). */
   value?: string;
@@ -347,7 +430,10 @@ type DatePickerProps = ElementProps<DatePickerElement, {
   onChange?: (value: string) => void;
 }>;
 
-/** The props of `TreeView`; a prop without a note of its own sets the element's property of the same name. */
+/**
+ * The props of `TreeView`; a prop without a note of its own sets the element's property of the same
+ * name.
+ */
 type TreeViewProps = ElementProps<TreeViewElement, {
   nodes: readonly TreeViewNode[];
   /** The selected node's id; left out, the element keeps the user's choice. */
@@ -361,9 +447,15 @@ type TreeViewProps = ElementProps<TreeViewElement, {
   onToggle?: (expanded: readonly string[]) => void;
 }>;
 
-/** The props of `Tabs`; a prop without a note of its own sets the element's property of the same name. */
+/**
+ * The props of `Tabs`; a prop without a note of its own sets the element's property of the same
+ * name.
+ */
 type TabsProps = ElementProps<TabsElement, {
-  /** The selected tab's value; left out, the element keeps the user's choice (at first the first enabled tab). */
+  /**
+   * The selected tab's value; left out, the element keeps the user's choice (at first the first
+   * enabled tab).
+   */
   value?: string;
   orientation?: TabsOrientation;
   tabAlign?: TabsAlign;
@@ -393,17 +485,25 @@ type TabPanelProps = ElementProps<TabPanelElement, {
 /** The props of the form layout. */
 type FormLayoutProps = ElementProps<FormLayoutElement, {
   labels?: FormLayoutLabels;
-  /** The fields (only direct children are laid out), and anything else, which spans both columns. */
+  /**
+   * The fields (only direct children are laid out), and anything else, which spans both columns.
+   */
   children?: ReactNode;
 }>;
 
-/** A crumb of the app frame's breadcrumb; its label is anything React renders (a name that is loaded). */
+/**
+ * A crumb of the app frame's breadcrumb; its label is anything React renders (a name that is
+ * loaded).
+ */
 type AppFrameCrumb = {
   label: ReactNode;
   href?: string;
 };
 
-/** The props of the app frame; `heading` to `forward` set the element's properties of the same names. */
+/**
+ * The props of the app frame; `heading` to `forward` set the element's properties of the same
+ * names.
+ */
 type AppFrameProps = ElementProps<AppFrameElement, {
   /** The app's icon, on a tile before the title (in a `<span slot="icon">`). */
   icon?: ReactNode;
@@ -443,9 +543,43 @@ type PageHeaderProps = ElementProps<PageHeaderElement, {
 /** The props of the form section. */
 type FormSectionProps = ElementProps<FormSectionElement, {
   heading?: string;
-  /** The section's actions at the end of its header (e.g. a `Button`), in a `<span slot="actions">`. */
+  /**
+   * The section's actions at the end of its header (e.g. a `Button`), in a `<span slot="actions">`.
+   */
   actions?: ReactNode;
   /** The section's fields. */
+  children?: ReactNode;
+}>;
+
+/**
+ * The props of the card; a prop without a note of its own sets the element's property of the same
+ * name.
+ */
+type CardProps = ElementProps<CardElement, {
+  heading?: string;
+  /**
+   * At the end of the header, e.g. a small `Button` or a `Badge` (in a `<span slot="actions">`).
+   */
+  actions?: ReactNode;
+  /** Below the content, after a line (in a `<span slot="footer">`). */
+  footer?: ReactNode;
+  /** The card's content. */
+  children?: ReactNode;
+}>;
+
+/** The props of the description list. */
+type DescriptionListProps = ElementProps<DescriptionListElement, {
+  /** The entries: `DescriptionListItem`s. */
+  children?: ReactNode;
+}>;
+
+/**
+ * The props of an entry of a description list; a prop without a note of its own sets the element's
+ * property of the same name.
+ */
+type DescriptionListItemProps = ElementProps<DescriptionListItemElement, {
+  label?: string;
+  /** The value: a text, or anything else (a `Badge`, a `Link`). */
   children?: ReactNode;
 }>;
 
@@ -464,7 +598,50 @@ type TooltipProps = ElementProps<TooltipElement, {
   children?: ReactNode;
 }>;
 
-/** The props of the menu button; a prop without a note of its own sets the element's property of the same name. */
+/**
+ * An entry of the breadcrumb; its label is anything React renders (a name that is loaded).
+ */
+type BreadcrumbItem = {
+  label: ReactNode;
+  /** Where it leads; left out: only text. The last entry, the current page, is always text. */
+  href?: string;
+  /** Before the label; left out: none. */
+  icon?: IconContent;
+};
+
+/**
+ * The props of the breadcrumb; a prop without a note of its own sets the element's property of the
+ * same name.
+ */
+type BreadcrumbProps = ElementProps<BreadcrumbElement, {
+  /** The entries, the last one the current page. */
+  items?: readonly BreadcrumbItem[];
+  label?: string;
+  compact?: boolean;
+  /** The app's router navigates to `href`; without it the browser opens the page. */
+  onNavigate?: (href: string) => void;
+}>;
+
+/**
+ * The props of the link; a prop without a note of its own sets the element's property of the same
+ * name.
+ */
+type LinkProps = ElementProps<LinkElement, {
+  href?: string;
+  target?: string;
+  rel?: string;
+  /**
+   * The link's text; without an `href`, the app's own link (an `<a>`, a router's link component).
+   */
+  children?: ReactNode;
+  /** The app's router navigates to `href`; without it the browser follows the link. */
+  onNavigate?: (href: string) => void;
+}>;
+
+/**
+ * The props of the menu button; a prop without a note of its own sets the element's property of the
+ * same name.
+ */
 type MenuButtonProps = ElementProps<MenuButtonElement, {
   variant?: ButtonVariant;
   size?: ButtonSize;
@@ -476,8 +653,9 @@ type MenuButtonProps = ElementProps<MenuButtonElement, {
 }>;
 
 /**
- * The props the select, combo and autocomplete fields share; a prop without a note of its own sets the element's property of the same name. With
- * a binding, `multiple` must match its value: set for an array, not for a string.
+ * The props the select, combo and autocomplete fields share; a prop without a note of its own sets
+ * the element's property of the same name. With a binding, `multiple` must match its value: set for
+ * an array, not for a string.
  */
 type ChoiceFieldProps<E extends HTMLElement> = ChoiceFieldCommonProps<E> & ChoiceFieldBinding;
 
@@ -536,7 +714,10 @@ type AutocompleteFieldProps = ChoiceFieldProps<AutocompleteFieldElement> & {
   selectedOptions?: readonly FieldOption[];
 };
 
-/** The props of the date field; a prop without a note of its own sets the element's property of the same name. */
+/**
+ * The props of the date field; a prop without a note of its own sets the element's property of the
+ * same name.
+ */
 type DateFieldProps = ElementProps<DateFieldElement, {
   name?: string;
   label?: string;
@@ -560,7 +741,10 @@ type DateFieldProps = ElementProps<DateFieldElement, {
   bind?: FieldBinding<string>;
 }>;
 
-/** The props of the checkbox; a prop without a note of its own sets the element's property of the same name. */
+/**
+ * The props of the checkbox; a prop without a note of its own sets the element's property of the
+ * same name.
+ */
 type CheckboxProps<E extends HTMLElement = CheckboxElement> = ElementProps<E, {
   name?: string;
   label?: string;
@@ -585,7 +769,10 @@ type CheckboxProps<E extends HTMLElement = CheckboxElement> = ElementProps<E, {
 /** The props of the switch: the checkbox's (`checked`: on). */
 type SwitchProps = CheckboxProps<SwitchElement>;
 
-/** The props the two groups share; a prop without a note of its own sets the element's property of the same name. */
+/**
+ * The props the two groups share; a prop without a note of its own sets the element's property of
+ * the same name.
+ */
 type OptionGroupProps = {
   name?: string;
   label?: string;
@@ -603,7 +790,10 @@ type OptionGroupProps = {
 type CheckboxGroupProps = ElementProps<
   CheckboxGroupElement,
   OptionGroupProps & {
-    /** The checked options' values; set whenever they change (not set: the group keeps the user's choice). */
+    /**
+     * The checked options' values; set whenever they change (not set: the group keeps the user's
+     * choice).
+     */
     values?: readonly string[];
     /** The user checked or unchecked an option. */
     onChange?: (values: readonly string[]) => void;
@@ -617,7 +807,10 @@ type RadioGroupProps = ElementProps<
   RadioGroupElement,
   OptionGroupProps & {
     appearance?: RadioGroupAppearance;
-    /** The chosen option's value (`''` for none); set whenever it changes (not set: the group keeps the user's choice). */
+    /**
+     * The chosen option's value (`''` for none); set whenever it changes (not set: the group keeps
+     * the user's choice).
+     */
     value?: string;
     /** The user chose an option. */
     onChange?: (value: string) => void;
@@ -626,7 +819,10 @@ type RadioGroupProps = ElementProps<
   }
 >;
 
-/** The props of the status view; a prop without a note of its own sets the element's property of the same name. */
+/**
+ * The props of the status view; a prop without a note of its own sets the element's property of the
+ * same name.
+ */
 type StatusViewProps = ElementProps<StatusViewElement, {
   layout?: StatusViewLayout;
   kind?: StatusViewKind;
@@ -649,7 +845,10 @@ type StatusViewProps = ElementProps<StatusViewElement, {
   onAction?: () => void;
 }>;
 
-/** The props of the login; a prop without a note of its own sets the element's property of the same name. */
+/**
+ * The props of the login; a prop without a note of its own sets the element's property of the same
+ * name.
+ */
 type LoginProps = ElementProps<LoginElement, {
   headline?: string;
   subheadline?: string;
@@ -669,7 +868,10 @@ type LoginProps = ElementProps<LoginElement, {
   children?: ReactNode;
 }>;
 
-/** The props of the nav tree; a prop without a note of its own sets the element's property of the same name. */
+/**
+ * The props of the nav tree; a prop without a note of its own sets the element's property of the
+ * same name.
+ */
 type NavTreeProps = ElementProps<NavTreeElement, {
   items?: readonly NavTreeItem[];
   folders?: readonly NavTreeFolder[];
@@ -685,11 +887,17 @@ type NavTreeProps = ElementProps<NavTreeElement, {
   top?: ReactNode;
   /** Fixed below the list, e.g. links (in a `<span slot="bottom">`). */
   bottom?: ReactNode;
-  /** The app's router: the user chose an item. With it, the element's `navigate` is canceled (no page load). */
+  /**
+   * The app's router: the user chose an item. With it, the element's `navigate` is canceled (no
+   * page load).
+   */
   onNavigate?: (id: string, href: string) => void;
 }>;
 
-/** The props of the top bar; a prop without a note of its own sets the element's property of the same name. */
+/**
+ * The props of the top bar; a prop without a note of its own sets the element's property of the
+ * same name.
+ */
 type TopBarProps = ElementProps<TopBarElement, {
   headline?: string;
   subheadline?: string;
@@ -706,13 +914,16 @@ type TopBarProps = ElementProps<TopBarElement, {
   /** After the navigation, before the actions and the user (in a `<span slot="end">`). */
   end?: ReactNode;
   /**
-   * The app's router: the user chose an item, or the brand (the id `''`). With it, the element's `navigate` is
-   * canceled (no page load).
+   * The app's router: the user chose an item, or the brand (the id `''`). With it, the element's
+   * `navigate` is canceled (no page load).
    */
   onNavigate?: (id: string, href: string) => void;
 }>;
 
-/** The props of the cockpit; a prop without a note of its own sets the element's property of the same name. */
+/**
+ * The props of the cockpit; a prop without a note of its own sets the element's property of the
+ * same name.
+ */
 type CockpitProps = ElementProps<CockpitElement, {
   headline?: string;
   subheadline?: string;
@@ -722,8 +933,8 @@ type CockpitProps = ElementProps<CockpitElement, {
   active?: string;
   nav?: CockpitNav;
   /**
-   * The start page: `true` the items as cards, an element the app's own (in a `<span slot="start-page">`, without a
-   * box of its own).
+   * The start page: `true` the items as cards, an element the app's own (in a `<span
+   * slot="start-page">`, without a box of its own).
    */
   startPage?: boolean | ReactElement;
   startHref?: string;
@@ -738,8 +949,8 @@ type CockpitProps = ElementProps<CockpitElement, {
   /** The app's content. */
   children?: ReactNode;
   /**
-   * The app's router: the user chose an item, a card, a task or the entry "Home" (the id `''`). With it, the element's
-   * `navigate` is canceled (no page load).
+   * The app's router: the user chose an item, a card, a task or the entry "Home" (the id `''`).
+   * With it, the element's `navigate` is canceled (no page load).
    */
   onNavigate?: (id: string, href: string) => void;
   /** The user closed a task: the app removes its id from `open`. */
@@ -775,8 +986,8 @@ type FileUploadProps = ElementProps<FileUploadElement, {
   /** The focus left it. */
   onBlur?: () => void;
   /**
-   * The binding to a field of the app's form: its `onChange` gets the results of the uploaded files. Its `value` is not
-   * read: files cannot be made from it.
+   * The binding to a field of the app's form: its `onChange` gets the results of the uploaded
+   * files. Its `value` is not read: files cannot be made from it.
    */
   bind?: FieldBinding<readonly string[]>;
 }>;

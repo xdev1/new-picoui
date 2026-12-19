@@ -534,13 +534,11 @@ describe('a form-associated element', () => {
 
 describe('declarationOf', () => {
   class PanelElement extends component({
-    description: 'A panel with a heading.',
     props: {
       heading: {
         type: String,
         default: '',
         attr: { reflected: true },
-        description: 'The text of its heading.',
       },
       maxRows: {
         type: Number,
@@ -555,24 +553,15 @@ describe('declarationOf', () => {
       items: {
         type: Array,
         default: [] as readonly string[],
-        description: 'Its rows.',
       },
       load: {
         type: Function,
         default: null as (() => void) | null,
       },
     },
-    slots: {
-      '': 'The content.',
-      actions: 'Buttons at the end of the header.',
-    },
-    parts: {
-      header: 'The line with the heading.',
-    },
     events: {
       toggle: {
         type: CustomEvent<{ open: boolean }>,
-        description: 'Fired when the user opens or closes it.',
       },
       change: {
         type: Event,
@@ -584,7 +573,7 @@ describe('declarationOf', () => {
 
   customElements.define('test-panel', PanelElement);
 
-  it('gives the props with their type, default, attribute and description', () => {
+  it('gives the props with their type, default and attribute', () => {
     expect(declarationOf(PanelElement)?.props).toEqual([
       {
         name: 'heading',
@@ -593,7 +582,6 @@ describe('declarationOf', () => {
         default: '',
         attribute: 'heading',
         reflected: true,
-        description: 'The text of its heading.',
       },
       {
         name: 'maxRows',
@@ -602,7 +590,6 @@ describe('declarationOf', () => {
         default: 3,
         attribute: 'max-rows',
         reflected: false,
-        description: '',
       },
       {
         name: 'readOnly',
@@ -611,27 +598,10 @@ describe('declarationOf', () => {
         default: false,
         attribute: 'readonly',
         reflected: false,
-        description: '',
       },
-      { name: 'items', type: 'array', nullable: false, default: [], reflected: false, description: 'Its rows.' },
-      { name: 'load', type: 'function', nullable: true, default: null, reflected: false, description: '' },
+      { name: 'items', type: 'array', nullable: false, default: [], reflected: false },
+      { name: 'load', type: 'function', nullable: true, default: null, reflected: false },
     ]);
-  });
-
-  it('gives the description, the slots, the parts and the events', () => {
-    expect(declarationOf(PanelElement)).toMatchObject({
-      description: 'A panel with a heading.',
-      formAssociated: false,
-      slots: [
-        { name: '', description: 'The content.' },
-        { name: 'actions', description: 'Buttons at the end of the header.' },
-      ],
-      parts: [{ name: 'header', description: 'The line with the heading.' }],
-      events: [
-        { name: 'toggle', description: 'Fired when the user opens or closes it.' },
-        { name: 'change', description: '' },
-      ],
-    });
   });
 
   it('types the listeners of its events', () => {
@@ -666,14 +636,7 @@ describe('declarationOf', () => {
     expect(declarationOf(class {})).toBeUndefined();
   });
 
-  it('gives a class without a config empty lists', () => {
-    expect(declarationOf(component({}))).toEqual({
-      description: '',
-      formAssociated: false,
-      props: [],
-      slots: [],
-      parts: [],
-      events: [],
-    });
+  it('gives a class without a config no props', () => {
+    expect(declarationOf(component({}))).toEqual({ formAssociated: false, props: [] });
   });
 });

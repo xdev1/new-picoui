@@ -1,3 +1,4 @@
+import type * as api from '../../api/elements/menu-button-element.js';
 import type { MenuEntry, MenuPlacement } from '../../api/menu.js';
 import type { ButtonSize, ButtonVariant } from '../../index.js';
 import { BUTTON_SIZES, BUTTON_VARIANTS } from '../button/button-element.js';
@@ -37,62 +38,44 @@ const CHEVRON_ICON =
  * ```
  */
 class MenuButtonElement extends component({
-  description:
-    'A button with a menu: the button\'s look with a chevron at its end; a click, Enter, Space or ↓ opens its menu, ↑ at its last item.',
   props: {
     items: {
       type: Array,
       default: [] as readonly MenuEntry[],
-      description:
-        'The menu\'s entries: actions with their `onSelect`, checkbox and radio items, sections, submenus. A change applies at once, also to an open menu.',
     },
     placement: {
       type: String,
       default: 'bottom-start' as MenuPlacement,
       check: (value) => PLACEMENTS.includes(value),
       attr: { reflected: true },
-      description: 'Where the menu opens; it flips where there is no room.',
     },
     variant: {
       type: String,
       default: 'secondary' as ButtonVariant,
       check: (value) => BUTTON_VARIANTS.includes(value),
       attr: { reflected: true },
-      description: 'The look, the button\'s.',
     },
     size: {
       type: String,
       default: 'medium' as ButtonSize,
       check: (value) => BUTTON_SIZES.includes(value),
       attr: { reflected: true },
-      description: 'The size: the text size, which the padding follows.',
     },
     chevronless: {
       type: Boolean,
       default: false,
       attr: { reflected: true },
-      description: 'No chevron at its end (a ⋯ or icon-only menu button, named by the host\'s `aria-label`).',
     },
     disabled: {
       type: Boolean,
       default: false,
       attr: { reflected: true },
-      description: 'Whether it is off: no click, and an open menu closes.',
     },
   },
   styles: menuButtonStyles,
   delegatesFocus: true,
   observedAttributes: ['aria-label'],
-  slots: {
-    '': 'The button\'s content: text, icons.',
-  },
-  parts: {
-    button: 'The native button inside.',
-    chevron: 'The chevron at its end (a host hides it, e.g. for an icon-only button in a narrow layout).',
-    menu: 'Every popup of its menu.',
-    submenu: 'A submenu\'s or an item menu\'s popup (also a `menu`).',
-  },
-}) {
+}) implements api.MenuButtonElement {
   readonly #host = createHost(this);
 
   readonly #button: HTMLButtonElement;

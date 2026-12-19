@@ -21,14 +21,14 @@ addContentRenderer(vueRenderer);
 
 type Values = Readonly<Record<string, unknown>>;
 
-type ComponentSettings = PropSyncOptions & {
+type ComponentSettings<E extends HTMLElement = HTMLElement> = PropSyncOptions & {
   // Props beside those the class declares, which become the members of the same names: those of `defaults` and
   // `onlyGiven` that are props of the component.
   more?: Readonly<Record<string, Prop<unknown>>>;
   // What `v-model` binds, by its prop: `modelValue`, or a name of its own (`v-model:selected`).
   models?: Readonly<Record<string, ModelSettings>>;
   // The events the component gives as plain values, by their names.
-  events?: Readonly<Record<string, EventSettings>>;
+  events?: Readonly<Record<string, EventSettings<E>>>;
   // The named slots; those of `rowSlots` are rows of the element (buttons, badges), whose items are what is in them.
   slots?: readonly string[];
   rowSlots?: readonly string[];
@@ -50,9 +50,9 @@ type ModelSettings = {
   read?: (element: HTMLElement, event: Event, props: Values) => unknown;
 };
 
-type EventSettings = {
-  // What the listener gets.
-  values: (event: Event) => readonly unknown[];
+type EventSettings<E extends HTMLElement> = {
+  // What the listener gets: read from the element, or from the event's detail.
+  values: (element: E, event: Event) => readonly unknown[];
   // Whether a listener does it in place of the element, whose own way (a page load) is then canceled.
   cancel?: boolean;
 };
@@ -69,10 +69,10 @@ const constructors = constant(
 );
 
 /** The Vue component of a field: like `createComponent`, with its `v-model` and the event `blur`. */
-function createField<P, S extends string = never>(
+function createField<P, S extends string = never, E extends HTMLElement = HTMLElement>(
   name: string,
-  type: CustomElementConstructor,
-  { model, ...settings }: ComponentSettings & { model: ModelSettings },
+  type: new() => E,
+  { model, ...settings }: ComponentSettings<E> & { model: ModelSettings },
 ): UiComponent<P, S> {
   return createComponent(name, type, { ...settings, models: { modelValue: model } }, true);
 }
@@ -83,10 +83,10 @@ function createField<P, S extends string = never>(
  * element, by Vue. The class is registered on the first render, as a subclass under a tag of its own
  * (`internal-<name>-1`, …).
  */
-function createComponent<P, S extends string = never>(
+function createComponent<P, S extends string = never, E extends HTMLElement = HTMLElement>(
   name: string,
-  type: CustomElementConstructor,
-  settings: ComponentSettings = {},
+  type: new() => E,
+  settings: ComponentSettings<E> = {},
   isField = false,
 ): UiComponent<P, S> {
   const { more = {}, models = {}, events = {}, slots: slotNames = [], rowSlots = [], toElement = {}, contents } =
@@ -98,9 +98,9 @@ function createComponent<P, S extends string = never>(
   const tagOf = createRegistry(name, () => class extends type {});
   const syncProps = createPropSync(type, { defaults: settings.defaults ?? {}, onlyGiven });
 
-  // An accessor is declared without a default; `more` has those that are props here.
+  // An accessor the class defines itself is no prop; `more` has those that are props here.
   const declared = (declarationOf(type)?.props ?? [])
-    .filter((prop) => prop.default !== undefined && !onlyGiven.includes(prop.name))
+    .filter((prop) => !onlyGiven.includes(prop.name))
     .map((prop) => ({ ...prop, vueName: camelize(prop.attribute ?? prop.name) }));
 
   // Each prop's property.
@@ -159,11 +159,13 @@ function createComponent<P, S extends string = never>(
           const given = props[listenerName(event)];
 
           if (given !== undefined && isOwn(each)) {
+            const values = valuesOf(each.currentTarget as E, each);
+
             if (cancel) {
               each.preventDefault();
             }
 
-            [given].flat().forEach((listener) => (listener as (...args: unknown[]) => void)(...valuesOf(each)));
+            [given].flat().forEach((listener) => (listener as (...args: unknown[]) => void)(...values));
           }
         };
       }

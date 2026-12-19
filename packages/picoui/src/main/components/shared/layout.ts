@@ -14,7 +14,6 @@ const gapProp: PropDefinitions<{ gap: LayoutGap }>['gap'] = constant({
   default: 'medium' as LayoutGap,
   check: (value) => (gaps as readonly string[]).includes(value),
   attr: { reflected: true },
-  description: 'The space between its children: `none`, `small` (0.5em), `medium` (1em) or `large` (2em).',
 });
 
 /** How a layout element aligns its children across its direction; each element has its own default. */
@@ -24,8 +23,6 @@ function alignProp(start: LayoutAlign): PropDefinitions<{ align: LayoutAlign }>[
     default: start,
     check: (value) => (aligns as readonly string[]).includes(value),
     attr: { reflected: true },
-    description:
-      `Where its children are across its direction: \`start\`, \`center\`, \`end\`, \`stretch\` or \`baseline\`; \`${start}\` by default.`,
   });
 }
 

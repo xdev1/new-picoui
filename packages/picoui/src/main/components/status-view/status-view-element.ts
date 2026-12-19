@@ -1,3 +1,4 @@
+import type * as api from '../../api/elements/status-view-element.js';
 import type { StatusViewKind, StatusViewLayout, UiTextKey } from '../../index.js';
 import { ButtonElement } from '../button/button-element.js';
 import { component, createHost } from '../shared/component.js';
@@ -228,73 +229,52 @@ function iconOf(kind: Preset): SVGSVGElement {
  * ```
  */
 class StatusViewElement extends component({
-  description:
-    'Why there is nothing (else) to show, inline in a page or as a screen of its own: an empty list, no results, not found, no access, an expired session, maintenance, an error.',
   props: {
     layout: {
       type: String,
       default: 'inline' as StatusViewLayout,
       check: (value) => LAYOUTS.includes(value),
       attr: { reflected: true },
-      description:
-        '`inline`: inside a page, without a background of its own; `screen`: a card on a screen of its own, filling its container (the app gives the height).',
     },
     kind: {
       type: String,
       default: 'default' as StatusViewKind,
       check: (value) => KINDS.includes(value),
       attr: { reflected: true },
-      description: 'A preset: its icon, its heading and its message; `default`: none, only what the app gives.',
     },
     headline: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description: 'The brand: the app\'s name above the status, with `subheadline` and the slot `logo`; `\'\'`: none.',
     },
     subheadline: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description: 'The line below the app\'s name (only with `headline`).',
     },
     heading: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description: 'In place of the kind\'s heading; `\'\'`: the kind\'s.',
     },
     message: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description: 'In place of the kind\'s message; `\'\'`: the kind\'s.',
     },
     actionLabel: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description: 'The button below the message (e.g. "Back to start"); `\'\'`: none.',
     },
   },
   styles: statusViewStyles,
-  slots: {
-    '': 'The app\'s extras, below the message (e.g. an error id).',
-    'icon': 'In place of the kind\'s icon (an SVG in `currentColor`, drawn in the accent).',
-    'logo': 'With the brand (only with `headline`), in place of the default logo.',
-    'footer': 'Below a line, centered.',
-    'hint': 'A small note at the end; below the card on a screen.',
-  },
-  parts: {
-    action: 'The button.',
-  },
   events: {
     action: {
       type: Event,
-      description: 'Its button was clicked.',
     },
   },
-}) {
+}) implements api.StatusViewElement {
   readonly #host = createHost(this);
 
   readonly #root = elementOf('div', 'inline');

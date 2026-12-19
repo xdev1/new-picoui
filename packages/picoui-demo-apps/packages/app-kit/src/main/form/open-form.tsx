@@ -38,6 +38,8 @@ function useOpenForm(): OpenForm {
 
       const result = await dialogs.form({
         title: options.title,
+        // Room for a row of two fields.
+        width: 'medium',
         content: <FormDialogContent source={source} options={{ ...options, submit }} />,
         buttons: { confirm: options.confirm ?? texts.kit('save') },
         nativeValidation: false,

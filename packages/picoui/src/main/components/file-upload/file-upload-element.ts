@@ -1,3 +1,4 @@
+import type * as api from '../../api/elements/file-upload-element.js';
 import type {
   FileItem,
   FileUploadDensity,
@@ -88,152 +89,99 @@ type Look = readonly unknown[];
  * ```
  */
 class FileUploadElement extends faceComponent<FileUploadValues, FileUploadEvents>({
-  description: 'A file upload: a drop area, the list of files with their progress, and their uploads. A form field.',
   props: {
     upload: {
       type: Function,
       default: null as UploadFunction | null,
-      description: 'Uploads one file; files wait as queued while it is `null`.',
     },
     accept: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description: 'The allowed types, like a file input\'s: `.pdf, image/*`; `\'\'` allows all.',
     },
     maxFiles: {
       type: Number,
       default: Infinity,
       check: (value) => value === Infinity || (Number.isInteger(value) && value >= 0),
       attr: { reflected: true },
-      description: 'At most this many files in the list (rejected ones do not count); `Infinity`: no limit.',
     },
     maxFileSize: {
       type: Number,
       default: Infinity,
       check: (value) => value === Infinity || (Number.isInteger(value) && value >= 0),
       attr: { reflected: true },
-      description: 'At most this many bytes per file; `Infinity`: no limit.',
     },
     maxParallel: {
       type: Number,
       default: DEFAULT_MAX_PARALLEL,
       check: (value) => Number.isInteger(value) && value >= 1,
       attr: { reflected: true },
-      description: 'How many uploads run at a time, at least 1.',
     },
     multiple: {
       type: Boolean,
       default: false,
       attr: { reflected: true },
-      description: 'Several files; without it a new file replaces the current one.',
     },
     manualUpload: {
       type: Boolean,
       default: false,
       attr: { reflected: true },
-      description: 'Files wait as ready until the user starts them.',
     },
     previews: {
       type: Boolean,
       default: false,
       attr: { reflected: true },
-      description: 'Thumbnails of images, which open large.',
     },
     removeDone: {
       type: Boolean,
       default: false,
       attr: { reflected: true },
-      description: 'Uploaded files leave the list by themselves after a moment (the app shows them elsewhere).',
     },
     density: {
       type: String,
       default: 'normal' as FileUploadDensity,
       check: (value) => densities.includes(value),
       attr: { reflected: true },
-      description: 'The vertical room of the rows and the drop line.',
     },
     dropzonePosition: {
       type: String,
       default: 'bottom' as FileUploadDropzonePosition,
       check: (value) => dropzonePositions.includes(value),
       attr: { reflected: true },
-      description: 'The drop line below the list or above it.',
     },
     name: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description: 'The name of the results in the form\'s data; `\'\'` submits nothing.',
     },
     label: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description: 'Its own label above it; none when empty.',
     },
     error: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description:
-        'An error of the app\'s form, shown below it at once; none when empty. Its first error: it makes it invalid.',
     },
     required: {
       type: Boolean,
       default: false,
       attr: { reflected: true },
-      description: 'Invalid until a file is uploaded.',
     },
     disabled: {
       type: Boolean,
       default: false,
       attr: { reflected: true },
-      description: 'Whether it is off: nothing can be added or changed, not submitted, not validated.',
     },
   },
   styles: fileUploadStyles,
-  accessors: {
-    items: {
-      type: Array,
-      description: 'The list of files, a new array on every change (read only).',
-    },
-  },
-  slots: {
-    icon: 'The icon of the drop area.',
-    prompt: 'The text of the drop area, before "Browse".',
-    limits: 'The hints in the drop area (the allowed types, sizes, count).',
-    label: 'Its own label above it; the `label` attribute by default.',
-    error: 'An error text below it; the `error` attribute by default.',
-  },
-  parts: {
-    'label': 'Its own label.',
-    'error': 'The error text below the frame.',
-    'root': 'The frame around the drop area and the list.',
-    'dropzone': 'The drop area with its icon, text and "Browse".',
-    'browse-button': 'The "Browse" button.',
-    'limits': 'The hints in the drop area.',
-    'upload-all-button': '"Upload all" (with `manual-upload`).',
-    'clear-button': '"Clear": empties the list (running uploads are aborted).',
-    'list': 'The list of files.',
-    'row': 'A file\'s row; also `row-<status>`, e.g. `row-error`.',
-    'thumbnail': 'The preview of an image, or the status icon.',
-    'name': 'The file\'s name.',
-    'size': 'The file\'s size.',
-    'progress': 'The progress bar.',
-    'status': 'The status text.',
-    'actions': 'The row\'s buttons.',
-    'action-button': 'A button of a row (upload, stop, retry, remove).',
-    'tooltip': 'The tooltip of the buttons.',
-  },
   events: {
     change: {
       type: Event,
-      description:
-        'The list changed (a file added or removed, its progress or status); read `items`. Bubbles, like `<input>`\'s.',
     },
   },
-}) {
+}) implements api.FileUploadElement {
   readonly #store = new FileUploadStore({
     upload: null,
     accept: '',

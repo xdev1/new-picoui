@@ -13,10 +13,11 @@
   while it holds the active one. The icons: see "Icons and content".
 - The title's switcher (`switcher`: `AppFrameLink`s, `activeSwitcherItem`, the attribute `active-switcher-item`):
   with entries the title is a menu button of the apps as radio items, this one checked; without, text.
-- The breadcrumb: "Home" (`appFrameHome`; it leads to `homeHref`, `home-href`, `/` by default), then `crumbs`
-  (`AppFrameCrumb`: `label`, `href?`); the last one is the current page (text, `aria-current="page"`; on the app's
-  start page, without crumbs, "Home" is). The slot `crumb-<index>` replaces a crumb's label (a framework's content:
-  a name that is loaded).
+- The breadcrumb: this package's (`internal-app-frame-breadcrumb-<n>`, see "The breadcrumb"), its entries "Home"
+  (`appFrameHome`, a house before it; it leads to `homeHref`, `home-href`, `/` by default), then `crumbs` (`AppFrameCrumb`: `label`,
+  `href?`); the last one is the current page (on the app's start page, without crumbs, "Home" is). The slot
+  `crumb-<index>` replaces a crumb's label (a framework's content: a name that is loaded): passed on to the
+  breadcrumb's slot of that entry. A click on an entry is the breadcrumb's `navigate`, which is the frame's.
   - `hideBreadcrumb` (`hide-breadcrumb`, reflected): no breadcrumb, for an app without pages below its modules (the
     explorer's home); a phone's header then keeps the icon and the title.
 - Back and Forward (`back`, `forward`: `AppFrameStep | null`, `{ page? }`; `null`: not possible, the button
@@ -26,18 +27,20 @@
   cancelable `navigate` (`AppFrameNavigateDetail`: `href`; bubbling, composed): a router cancels it and navigates
   itself, else the page is opened by script (`location.assign()`). Back and Forward fire the cancelable `back` and
   `forward`; not canceled, a step in the browser's history. All of them are buttons (see "The nav tree").
-- By the header's own width (container queries, `app-frame-header`; no script): below `56em` the tabs are one menu
+- By the header's own width (container queries, `app-frame-header`): below `56em` the tabs are one menu
   button (the current module's label, else "Modules"; a folder's links under its label); below `40em` no Back and
   Forward; below `37.5em` (a phone) one row: below the app's start page (`data-crumbs`) the crumb before the
   current one ("‹ Boards", at most 40% of the row; "Home" below a module's start) and the current page in place of
-  the icon and the title, the modules' menu as an icon, no breadcrumb line; on the start page the icon and the
-  title. The breadcrumb's own crumbs are shown in the row (the header's line `display: contents`), so a crumb's slot
-  is used once.
+  the icon and the title (the breadcrumb's `compact`), the modules' menu as an icon, no breadcrumb line; on the
+  start page the icon and the title. The one breadcrumb is shown in the row (the header's line `display: contents`),
+  so a crumb's slot is used once.
+  - `compact` is the only script of it: the stylesheet's query decides that the header is a phone's, and the frame
+    reads what it did after each resize (a `ResizeObserver`), so the two never disagree.
 - The content: `1em` below the header, filling the rest of the frame (`height: 100%`: the app gives the height);
   each slotted child grows and scrolls itself.
 - Not in it: the modules as a tree beside the content with a rail (`nav="tree"`), a link to a cockpit around it, a
   description in the switcher's entries, the names of the pages of Back and Forward as slots.
-- Texts: `appFrameModules`, `appFrameBreadcrumb`, `appFrameHome`, `appFrameBack`, `appFrameForward`,
+- Texts: `appFrameModules`, `appFrameHome`, `appFrameBack`, `appFrameForward`,
   `appFrameBackTo` (`{ page }`), `appFrameForwardTo` (`{ page }`).
 - React: `AppFrame` (`heading`, `modules`, `active`, `homeHref`, `switcher`, `activeSwitcherItem`, `back`,
   `forward`, `children`, `ref`; `icon` and `end`: a `ReactNode` in a `<span slot>`; `crumbs`: the React entry's

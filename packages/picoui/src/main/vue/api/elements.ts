@@ -1,10 +1,13 @@
 import type { AllowedComponentProps, ComponentPublicInstance, VNode, VNodeProps } from 'vue';
 
 import type {
+  AlertElement,
   AppFrameElement,
   AutocompleteFieldElement,
   BadgeElement,
+  BreadcrumbElement,
   ButtonElement,
+  CardElement,
   CenterElement,
   CheckboxElement,
   CheckboxGroupElement,
@@ -13,6 +16,8 @@ import type {
   ContextMenuElement,
   DateFieldElement,
   DatePickerElement,
+  DescriptionListElement,
+  DescriptionListItemElement,
   DialogsControllerConfig,
   FieldOption,
   FieldOptionLoader,
@@ -24,6 +29,8 @@ import type {
   GridElement,
   HeadingElement,
   I18nAdapter,
+  IconContent,
+  LinkElement,
   LoginElement,
   MenuButtonElement,
   NavTreeElement,
@@ -47,12 +54,16 @@ import type {
 import type { VueContent } from './content.js';
 
 export type {
+  AlertProps,
   AppFrameCrumb,
   AppFrameProps,
   AppRootProps,
   AutocompleteFieldProps,
   BadgeProps,
+  BreadcrumbItem,
+  BreadcrumbProps,
   ButtonProps,
+  CardProps,
   CenterProps,
   CheckboxGroupProps,
   CheckboxProps,
@@ -63,6 +74,8 @@ export type {
   ContextMenuProps,
   DateFieldProps,
   DatePickerProps,
+  DescriptionListItemProps,
+  DescriptionListProps,
   EmailFieldProps,
   FieldModel,
   FileUploadProps,
@@ -71,6 +84,7 @@ export type {
   FormSectionProps,
   GridProps,
   HeadingProps,
+  LinkProps,
   LoginProps,
   MenuButtonProps,
   NavTreeProps,
@@ -104,16 +118,18 @@ type UiComponent<P, S extends string = never> = new(props: P & VNodeProps & Allo
 
 /** The props of `AppRoot`. */
 type AppRootProps = {
-  /** The app's i18n adapter for everything inside; the outer provider's when left out, else English. */
+  /**
+   * The app's i18n adapter for everything inside; the outer provider's when left out, else English.
+   */
   i18n?: I18nAdapter | undefined;
   /**
-   * The look of everything inside (`createUiTheme()` of `picoui/themes`); the outer provider's when left out,
-   * else the design language's.
+   * The look of everything inside (`createUiTheme()` of `picoui/themes`); the outer provider's when
+   * left out, else the design language's.
    */
   theme?: UiTheme | undefined;
   /**
-   * The config of the dialogs (`useDialogs()`): the header icons, the forms' validation, the store of the answers the
-   * user opted out of. Of the outermost `AppRoot`; read when a dialog opens.
+   * The config of the dialogs (`useDialogs()`): the header icons, the forms' validation, the store
+   * of the answers the user opted out of. Of the outermost `AppRoot`; read when a dialog opens.
    */
   dialogs?: Omit<DialogsControllerConfig, 'mountTarget'> | undefined;
 };
@@ -151,7 +167,10 @@ type TextKindProps =
     maxlength?: number | undefined;
   };
 
-/** The props of the text field: the element's, by the names they have in markup. Its slot `start`: before the text. */
+/**
+ * The props of the text field: the element's, by the names they have in markup. Its slot `start`:
+ * before the text.
+ */
 type TextFieldProps = TextKindProps & ElementProps<TextFieldElement, 'clearable'>;
 
 /** The props of the email field. */
@@ -218,8 +237,8 @@ type RadioGroupProps =
   & FieldModel<string>;
 
 /**
- * The props of the file upload. No `v-model`: files cannot be made from a value. Its slots: `icon`, `prompt` and
- * `limits`, in place of the dropzone's own.
+ * The props of the file upload. No `v-model`: files cannot be made from a value. Its slots: `icon`,
+ * `prompt` and `limits`, in place of the dropzone's own.
  */
 type FileUploadProps =
   & ElementProps<
@@ -257,6 +276,14 @@ type ButtonProps = ElementProps<ButtonElement, 'type' | 'variant' | 'size' | 'di
 /** The props of the badge. */
 type BadgeProps = ElementProps<BadgeElement, 'tone'>;
 
+/**
+ * The props of the alert; its content is the message. Its slot `actions`: at the end of the alert.
+ */
+type AlertProps = ElementProps<AlertElement, 'tone' | 'heading' | 'banner' | 'closable'> & {
+  /** The user clicked its close button; the alert hides itself. */
+  onClose?: (() => void) | undefined;
+};
+
 /** The props of `Heading`; its content is its text. */
 type HeadingProps = ElementProps<HeadingElement, 'level'>;
 
@@ -287,18 +314,64 @@ type MenuButtonProps = ElementProps<
 /** The props of the context menu; its content is the area whose context menu it is. */
 type ContextMenuProps = ElementProps<ContextMenuElement, 'items' | 'disabled'>;
 
+/**
+ * An entry of the breadcrumb; its label is a text, or anything Vue renders (a name that is loaded).
+ */
+type BreadcrumbItem = {
+  label: VueContent;
+  /** Where it leads; left out: only text. The last entry, the current page, is always text. */
+  href?: string;
+  /** Before the label; left out: none. */
+  icon?: IconContent;
+};
+
+/** The props of the breadcrumb. */
+type BreadcrumbProps = ElementProps<BreadcrumbElement, 'label' | 'compact'> & {
+  /** The entries, the last one the current page. */
+  items?: readonly BreadcrumbItem[] | undefined;
+  /** The app's router navigates to `href`; without a listener the browser opens the page. */
+  onNavigate?: ((href: string) => void) | undefined;
+};
+
+/**
+ * The props of the link; its content is the link's text, without an `href` the app's own link (an
+ * `<a>`, a router's link component).
+ */
+type LinkProps = ElementProps<LinkElement, 'href' | 'target' | 'rel'> & {
+  /** The app's router navigates to `href`; without a listener the browser follows the link. */
+  onNavigate?: ((href: string) => void) | undefined;
+};
+
 /** The props of the tooltip; its content is the trigger: one element, e.g. a `Button`. */
 type TooltipProps = ElementProps<TooltipElement, 'text'>;
 
-/** The props of the form layout; its content are the fields, and anything else, which spans both columns. */
+/**
+ * The props of the form layout; its content are the fields, and anything else, which spans both
+ * columns.
+ */
 type FormLayoutProps = ElementProps<FormLayoutElement, 'labels'>;
 
 /** The props of the form section. Its slot `actions`: at the end of its header. */
 type FormSectionProps = ElementProps<FormSectionElement, 'heading'>;
 
+/**
+ * The props of the card; its content is the card's. Its slots: `actions` at the end of the header,
+ * `footer` below the content.
+ */
+type CardProps = ElementProps<CardElement, 'heading'>;
+
+/** The props of the description list; its content are its `DescriptionListItem`s. */
+type DescriptionListProps = ElementProps<DescriptionListElement, never>;
+
+/** The props of an entry of a description list; its content is the value. */
+type DescriptionListItemProps = ElementProps<DescriptionListItemElement, 'label'>;
+
 /** The props of `Tabs`; its content are the `Tab`s and the `TabPanel`s. */
 type TabsProps = ElementProps<TabsElement, 'orientation' | 'tabAlign' | 'label'> & {
-  /** The selected tab's value (`v-model`); left out, the element keeps the user's choice (at first the first tab). */
+  /**
+   * The selected tab's value (`v-model`); left out, the element keeps the user's choice (at first
+   * the first tab).
+   */
   modelValue?: string | undefined;
   'onUpdate:modelValue'?: ((value: string) => void) | undefined;
 };
@@ -340,8 +413,8 @@ type TabPanelProps = ElementProps<TabPanelElement, never> & {
 };
 
 /**
- * The props of the status view. Its slots: `icon` and `logo` in place of its own, `footer` below a line, `hint` a small
- * note at the end; its content: the app's extras, below the message.
+ * The props of the status view. Its slots: `icon` and `logo` in place of its own, `footer` below a
+ * line, `hint` a small note at the end; its content: the app's extras, below the message.
  */
 type StatusViewProps =
   & ElementProps<
@@ -362,8 +435,8 @@ type LoginProps = ElementProps<
 /** The event of a navigation. */
 type NavigateEvent = {
   /**
-   * The user chose an item (the brand: the id `''`), for the app's router. With a listener the browser does not open the
-   * page itself.
+   * The user chose an item (the brand: the id `''`), for the app's router. With a listener the
+   * browser does not open the page itself.
    */
   onNavigate?: ((id: string, href: string) => void) | undefined;
 };
@@ -397,22 +470,34 @@ type BarProp =
   | 'user'
   | 'userMenu';
 
-/** The props of the top bar. Its slots: `logo` in place of its own, `end` before the actions and the user. */
+/**
+ * The props of the top bar. Its slots: `logo` in place of its own, `end` before the actions and the
+ * user.
+ */
 type TopBarProps = ElementProps<TopBarElement, BarProp> & NavigateEvent;
 
-/** The props of the cockpit; its content is the app's. Its slots: `logo`, `end`, `start-page` (the app's own start page). */
+/**
+ * The props of the cockpit; its content is the app's. Its slots: `logo`, `end`, `start-page` (the
+ * app's own start page).
+ */
 type CockpitProps = ElementProps<CockpitElement, BarProp | 'nav' | 'startPage' | 'open'> & NavigateEvent & {
   /** The user closed a task: the app removes its id from `open`. */
   onClose?: ((id: string) => void) | undefined;
 };
 
-/** A crumb of the app frame's breadcrumb; its label is a text, or anything Vue renders (a name that is loaded). */
+/**
+ * A crumb of the app frame's breadcrumb; its label is a text, or anything Vue renders (a name that
+ * is loaded).
+ */
 type AppFrameCrumb = {
   label: VueContent;
   href?: string;
 };
 
-/** The props of the app frame; its content is the app's. Its slots: `icon` before the title, `end` a user menu. */
+/**
+ * The props of the app frame; its content is the app's. Its slots: `icon` before the title, `end` a
+ * user menu.
+ */
 type AppFrameProps =
   & ElementProps<
     AppFrameElement,
@@ -437,7 +522,10 @@ type AppFrameProps =
     onForward?: (() => void) | undefined;
   };
 
-/** The props of the page header. Its slots: `badges` after the title, `actions` at the end of the line. */
+/**
+ * The props of the page header. Its slots: `badges` after the title, `actions` at the end of the
+ * line.
+ */
 type PageHeaderProps = ElementProps<PageHeaderElement, 'heading' | 'subheading'>;
 
 /** The props of the tree view. */
@@ -445,7 +533,10 @@ type TreeViewProps = ElementProps<TreeViewElement, 'nodes' | 'label'> & {
   /** The selected node's id (`v-model:selected`); left out, the element keeps the user's choice. */
   selected?: string | undefined;
   'onUpdate:selected'?: ((id: string) => void) | undefined;
-  /** The ids of the expanded nodes (`v-model:expanded`); left out, the element keeps what the user expanded. */
+  /**
+   * The ids of the expanded nodes (`v-model:expanded`); left out, the element keeps what the user
+   * expanded.
+   */
   expanded?: readonly string[] | undefined;
   'onUpdate:expanded'?: ((ids: string[]) => void) | undefined;
 };

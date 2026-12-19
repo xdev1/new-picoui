@@ -1,3 +1,4 @@
+import type * as api from '../../api/elements/heading-element.js';
 import { component, createHost } from '../shared/component.js';
 import { themedStyles } from '../shared/stylesheet.js';
 
@@ -48,21 +49,16 @@ const headingElementCss = /* css */ `
  * ```
  */
 class HeadingElement extends component({
-  description: 'A heading of the page\'s outline, its size the theme\'s for its level.',
   props: {
     level: {
       type: Number,
       default: 2,
       check: (value) => Number.isInteger(value) && value >= 1 && value <= 6,
       attr: { reflected: true },
-      description: 'Its level in the page\'s outline, from 1 to 6 (like `<h1>` to `<h6>`); also its size.',
     },
   },
   styles: themedStyles(headingElementCss),
-  slots: {
-    '': 'The heading\'s text.',
-  },
-}) {
+}) implements api.HeadingElement {
   readonly #host = createHost(this);
 
   readonly #internals: ElementInternals;

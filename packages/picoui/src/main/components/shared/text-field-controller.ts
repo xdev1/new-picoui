@@ -10,7 +10,7 @@ import { createLocalizer } from './texts.js';
 import { constant } from './utils.js';
 
 export type { TextFieldElementType, TextFieldEvents, TextFieldKind, TextFieldValues };
-export { TextFieldController, textFieldEvents, textFieldParts, textFieldProps };
+export { TextFieldController, textFieldEvents, textFieldProps };
 
 // The fields of text: a line, an email address (with an envelope at the end), a password (with a button that shows
 // it), several lines (a textarea that grows).
@@ -65,7 +65,6 @@ const textFieldProps: PropDefinitions<TextFieldValues> = constant({
     type: String,
     default: '',
     attr: {},
-    description: 'The value. The attribute is the start value, also after a form\'s reset.',
   },
   placeholder: placeholderProp,
   autocomplete: {
@@ -73,7 +72,6 @@ const textFieldProps: PropDefinitions<TextFieldValues> = constant({
     default: 'off',
     check: (value) => value !== '',
     attr: { reflected: true },
-    description: 'The browser\'s suggestions: none by default; with a value (`email`, `new-password`, …) its own.',
   },
   readOnly: readOnlyProp,
   minLength: {
@@ -81,35 +79,22 @@ const textFieldProps: PropDefinitions<TextFieldValues> = constant({
     default: 0,
     check: (value) => value >= 0,
     attr: { name: 'minlength', reflected: true },
-    description: 'The fewest characters of a value that is not empty; `0`: no minimum.',
   },
   maxLength: {
     type: Number,
     default: Infinity,
     check: (value) => value >= 0,
     attr: { name: 'maxlength', reflected: true },
-    description: 'The most characters; the user cannot type more. `Infinity`: no maximum.',
   },
-});
-
-/** The parts every field of text has. */
-const textFieldParts: Readonly<Record<string, string>> = constant({
-  'label': 'The label.',
-  'required-mark': 'The mark of a required field, in the label.',
-  'description': 'The note below the label.',
-  'input': 'The native input.',
-  'error': 'The message of its first error.',
 });
 
 /** The events every field of text fires. */
 const textFieldEvents: EventDefinitions<TextFieldEvents> = constant({
   input: {
     type: Event,
-    description: 'Every change of the value by the user.',
   },
   change: {
     type: Event,
-    description: 'The user committed a change (leaving the field).',
   },
 });
 

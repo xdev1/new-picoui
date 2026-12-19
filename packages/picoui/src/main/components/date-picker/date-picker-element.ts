@@ -1,3 +1,4 @@
+import type * as api from '../../api/elements/date-picker-element.js';
 import { component, createHost } from '../shared/component.js';
 import type { DatePicker, DatePickerCalendarSize, DatePickerProperties } from '../shared/date-picker/index.js';
 import { createDatePicker } from '../shared/date-picker/index.js';
@@ -40,16 +41,12 @@ const valueRules = new WeakMap<HTMLElement, (value: string) => string>();
  * ```
  */
 class DatePickerElement extends component({
-  description:
-    'A date picker: the calendar of the date field, always shown; every mode of the picker. Not a form field: in a form, use the date field.',
   props: {
     value: {
       type: String,
       default: '',
       normalize: (value, element) => valueRules.get(element)?.(value) ?? value,
       attr: {},
-      description:
-        'The picker\'s text: `2026-12-04`, `2026-W49`, `2026-12`, `2026-Q4`, `2026`, `14:30`, `2026-12-04T14:30`; several comma-separated, a range its two ends; `\'\'` for none. What does not fit the mode is left out.',
     },
     ...datePickerProps,
     calendarSize: {
@@ -57,64 +54,51 @@ class DatePickerElement extends component({
       default: 'minimal' as DatePickerCalendarSize,
       check: (value) => (calendarSizes as readonly string[]).includes(value),
       attr: { reflected: true },
-      description:
-        'The days of the adjacent months in a month\'s sheet: `minimal` none, `default` to the full weeks, `maximal` six weeks.',
     },
     accentuateHeader: {
       type: Boolean,
       default: false,
       attr: { reflected: true },
-      description: 'The header in the accent color.',
     },
     showWeekNumbers: {
       type: Boolean,
       default: false,
       attr: { reflected: true },
-      description: 'The week numbers before the rows.',
     },
     highlightCurrent: {
       type: Boolean,
       default: false,
       attr: { reflected: true },
-      description: 'Today (this month, this year) in the accent color.',
     },
     highlightWeekends: {
       type: Boolean,
       default: false,
       attr: { reflected: true },
-      description: 'The weekend columns tinted (the locale\'s weekend).',
     },
     disableWeekends: {
       type: Boolean,
       default: false,
       attr: { reflected: true },
-      description: 'The weekend days not selectable.',
     },
     enableCenturyView: {
       type: Boolean,
       default: false,
       attr: { reflected: true },
-      description: 'The decade\'s title leads to a century view.',
     },
     minuteStep: {
       type: Number,
       default: 1,
       check: (value) => Number.isInteger(value) && value >= 1 && value <= 60,
       attr: { reflected: true },
-      description: 'The step of the minutes by the arrow keys, from 1 to 60.',
     },
   },
   styles: themedStyles(datePickerElementCss),
-  parts: {
-    calendar: 'The box of the calendar.',
-  },
   events: {
     change: {
       type: Event,
-      description: 'The user picked or cleared a value.',
     },
   },
-}) {
+}) implements api.DatePickerElement {
   readonly #host = createHost(this);
 
   readonly #calendar: HTMLDivElement;

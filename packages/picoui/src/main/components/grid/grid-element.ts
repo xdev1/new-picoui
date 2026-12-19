@@ -1,3 +1,4 @@
+import type * as api from '../../api/elements/grid-element.js';
 import { component, createHost } from '../shared/component.js';
 import { cssLength, gapCss, gapProp, LengthStyle } from '../shared/layout.js';
 import { themedStyles } from '../shared/stylesheet.js';
@@ -25,7 +26,6 @@ const gridElementCss = /* css */ `
  * ```
  */
 class GridElement extends component({
-  description: 'A grid: its children in columns of equal width, as many as fit, each at least `minColumnWidth` wide.',
   props: {
     gap: gapProp,
     minColumnWidth: {
@@ -33,14 +33,10 @@ class GridElement extends component({
       default: '15em',
       check: (value) => cssLength(value),
       attr: { reflected: true },
-      description: 'The least width of a column (a CSS length); as many columns as fit.',
     },
   },
   styles: themedStyles(gridElementCss),
-  slots: {
-    '': 'The children, a cell each.',
-  },
-}) {
+}) implements api.GridElement {
   readonly #host = createHost(this);
 
   readonly #lengths = new LengthStyle();

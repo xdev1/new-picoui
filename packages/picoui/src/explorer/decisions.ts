@@ -27,6 +27,9 @@ const pageFolders: Readonly<Record<string, readonly string[]>> = constant({
   'badge': ['badge'],
   'typography': ['heading'],
   'layout': ['stack'],
+  'card': ['card'],
+  'alert': ['alert'],
+  'description-list': ['description-list'],
   'status-view': ['status-view'],
   'login': ['login'],
   'nav-tree': ['nav-tree'],
@@ -38,6 +41,8 @@ const pageFolders: Readonly<Record<string, readonly string[]>> = constant({
   'toasts': ['toasts'],
   'menus': ['menu-button', 'context-menu', 'shared/menu'],
   'tooltip': ['tooltip'],
+  'link': ['link'],
+  'breadcrumb': ['breadcrumb'],
 });
 
 /** The decisions of the page's components, as markup; `undefined` for a page without any. */

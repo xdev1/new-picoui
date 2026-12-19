@@ -15,6 +15,8 @@ import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
 export type { ParsedBlock, ParsedExample, ParsedOverview, ParsedOverviewDemo, TextBlock, ViewBlock };
 export {
   agentNotesOf,
+  apiFileOf,
+  apiFilesModule,
   decisionsHtml,
   decisionsModule,
   exampleModule,
@@ -578,6 +580,63 @@ function decisionsModule(
   ].join('\n');
 }
 
+// --- The API's files ---
+
+// The folders of the API's files in the package, each with the group of its files in the explorer's list and the
+// first segment of their ids. A file belongs to the first folder that has it (the elements' declarations are not
+// among the types).
+const API_FOLDERS: readonly { readonly folder: string; readonly group: string; readonly id: string }[] = [
+  { folder: 'src/main/api/elements', group: 'Elements', id: 'elements' },
+  { folder: 'src/main/api', group: 'Types', id: 'types' },
+  { folder: 'src/main/react/api', group: 'React', id: 'react' },
+  { folder: 'src/main/vue/api', group: 'Vue', id: 'vue' },
+];
+
+/**
+ * A file of the API: its id (the segments of the hash, `elements/badge-element`), its group in the list, its name
+ * there (its path below its folder), its path in the package, and its source as the HTML of a `<code>`.
+ */
+type ApiFile = {
+  readonly id: string;
+  readonly group: string;
+  readonly name: string;
+  readonly file: string;
+  readonly html: string;
+};
+
+/** A file of the API with its `source`; `file` is its path in the package. `undefined`: in none of the API's folders. */
+function apiFileOf(source: string, file: string): ApiFile | undefined {
+  const place = API_FOLDERS.find(({ folder }) => file.startsWith(`${folder}/`));
+
+  if (place === undefined) {
+    return undefined;
+  }
+
+  const name = file.slice(place.folder.length + 1);
+
+  return {
+    id: `${place.id}/${name.replace(/\.ts$/, '')}`,
+    group: place.group,
+    name,
+    file,
+    // Without the line break at its end, which would show as an empty last line.
+    html: highlight(source.trimEnd(), 'ts'),
+  };
+}
+
+/** The module of the API's files (`apiFiles`), in the order given. */
+function apiFilesModule(files: readonly ApiFile[]): string {
+  return [
+    '// The files of the API (`src/main/api/`, the React and the Vue wrappers\' `api/`), by `npm run examples`.',
+    'export { apiFiles };',
+    '',
+    'const apiFiles: readonly { id: string; group: string; name: string; file: string; html: string }[] = [',
+    ...files.map((file) => `  ${JSON.stringify(file)},`),
+    '];',
+    '',
+  ].join('\n');
+}
+
 // --- The command ---
 
 /**
@@ -669,6 +728,24 @@ function writeExamples(root: string): number {
   const notes = noteFiles.map((file) => agentNotesOf(readFileSync(join(root, file), 'utf8'), file));
 
   files.set('decisions.ts', decisionsModule(decisions, notes));
+
+  // The API's files, the folders in their order; a folder's own files before those of its folders.
+  const apiPaths = [
+    ...new Set(
+      API_FOLDERS.flatMap(({ folder }) =>
+        readdirSync(join(root, folder), { recursive: true, encoding: 'utf8' })
+          .filter((path) => path.endsWith('.ts'))
+          .map((path) => path.replaceAll('\\', '/'))
+          .sort((one, other) => Number(one.includes('/')) - Number(other.includes('/')) || one.localeCompare(other))
+          .map((path) => `${folder}/${path}`)
+      ),
+    ),
+  ];
+
+  files.set(
+    'api-files.ts',
+    apiFilesModule(apiPaths.flatMap((file) => apiFileOf(readFileSync(join(root, file), 'utf8'), file) ?? [])),
+  );
 
   for (const [path, content] of files) {
     const target = join(outputFolder, path);

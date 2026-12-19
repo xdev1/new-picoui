@@ -13,6 +13,7 @@
   "license": "MIT",
   "sideEffects": [
     "./src/main/ui/*.ts",
+    "./dist/alert.js",
     "./dist/all.js",
     "./dist/text-field.js",
     "./dist/textarea-field.js",
@@ -40,6 +41,10 @@
     "./dist/menu-button.js",
     "./dist/context-menu.js",
     "./dist/tooltip.js",
+    "./dist/link.js",
+    "./dist/breadcrumb.js",
+    "./dist/card.js",
+    "./dist/description-list.js",
     "./dist/data-table.js",
     "./dist/file-upload.js",
     "./dist/form-layout.js",
@@ -218,6 +223,31 @@
       "types": "./dist/types/ui/tooltip.d.ts",
       "default": "./dist/tooltip.js"
     },
+    "./link": {
+      "source": "./src/main/ui/link.ts",
+      "types": "./dist/types/ui/link.d.ts",
+      "default": "./dist/link.js"
+    },
+    "./alert": {
+      "source": "./src/main/ui/alert.ts",
+      "types": "./dist/types/ui/alert.d.ts",
+      "default": "./dist/alert.js"
+    },
+    "./breadcrumb": {
+      "source": "./src/main/ui/breadcrumb.ts",
+      "types": "./dist/types/ui/breadcrumb.d.ts",
+      "default": "./dist/breadcrumb.js"
+    },
+    "./card": {
+      "source": "./src/main/ui/card.ts",
+      "types": "./dist/types/ui/card.d.ts",
+      "default": "./dist/card.js"
+    },
+    "./description-list": {
+      "source": "./src/main/ui/description-list.ts",
+      "types": "./dist/types/ui/description-list.d.ts",
+      "default": "./dist/description-list.js"
+    },
     "./form-layout": {
       "source": "./src/main/ui/form-layout.ts",
       "types": "./dist/types/ui/form-layout.d.ts",
@@ -310,6 +340,7 @@
     "loc:files": "node scripts/loc.ts --files"
   },
   "devDependencies": {
+    "@custom-elements-manifest/analyzer": "^0.11.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^24.13.5",
@@ -349,5 +380,6 @@
     "vue": {
       "optional": true
     }
-  }
+  },
+  "customElements": "/tmp/claude-1000/-home-ro-git-new-picoui/175345f3-b280-4b00-a801-b4c29a3a7da2/scratchpad/cemout/custom-elements.json"
 }

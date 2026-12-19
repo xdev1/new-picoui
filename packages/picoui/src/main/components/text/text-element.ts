@@ -1,4 +1,5 @@
 import type { TextSize } from '../../api/base.js';
+import type * as api from '../../api/elements/text-element.js';
 import { component } from '../shared/component.js';
 import { themedStyles } from '../shared/stylesheet.js';
 import { constant } from '../shared/utils.js';
@@ -37,21 +38,16 @@ const textElementCss = /* css */ `
  * ```
  */
 class TextElement extends component({
-  description: 'A text, e.g. a paragraph, in one of the theme\'s three text sizes.',
   props: {
     size: {
       type: String,
       default: 'medium' as TextSize,
       check: (value) => (textSizes as readonly string[]).includes(value),
       attr: { reflected: true },
-      description: 'The theme\'s `smallFontSize`, `fontSize` (`medium`) or `largeFontSize`.',
     },
   },
   styles: themedStyles(textElementCss),
-  slots: {
-    '': 'The text, with any inline content (links, emphasis).',
-  },
-}) {
+}) implements api.TextElement {
   constructor() {
     super();
     // The host made the shadow root for the stylesheet.

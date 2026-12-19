@@ -1,3 +1,4 @@
+import type * as api from '../../api/elements/date-field-element.js';
 import { createHost, faceComponent } from '../shared/component.js';
 import type { DatePicker, DatePickerSelectionMode } from '../shared/date-picker/index.js';
 import { createDatePicker } from '../shared/date-picker/index.js';
@@ -54,50 +55,27 @@ let anchorCount = 0;
  * ```
  */
 class DateFieldElement extends faceComponent({
-  description:
-    'A date field: a button with the value in the locale, which opens the date picker in a popover; every mode of the picker. Form-associated.',
   props: {
     ...fieldProps,
-    required: {
-      ...fieldProps.required,
-      description: 'Whether a value is needed; a required field has no clear button.',
-    },
     value: {
       type: String,
       default: '',
       normalize: (value, element) => valueRules.get(element)?.(value) ?? value,
       attr: {},
-      description:
-        'The picker\'s text: `2026-12-04`, `2026-W49`, `2026-12`, `2026-Q4`, `2026`, `14:30`, `2026-12-04T14:30`; several comma-separated, a range its two ends; `\'\'` for none. What does not fit the mode is left out. A form\'s reset goes back to the value the app set last.',
     },
-    placeholder: {
-      ...placeholderProp,
-      description: 'Shown while there is no value.',
-    },
+    placeholder: placeholderProp,
     ...datePickerProps,
   },
   styles: dateFieldStyles,
-  parts: {
-    'label': 'The label.',
-    'required-mark': 'The mark of a required field, in the label.',
-    'description': 'The note below the label.',
-    'frame': 'The frame around the button, the clear button and the icon.',
-    'input': 'The button that shows the value and opens the picker.',
-    'popup': 'The popover with the picker.',
-    'footer': 'A range\'s footer in the popover: what is picked so far, and Clear.',
-    'error': 'The message of its first error.',
-  },
   events: {
     input: {
       type: Event,
-      description: 'The user picked or cleared a value.',
     },
     change: {
       type: Event,
-      description: 'The user picked or cleared a value.',
     },
   },
-}) {
+}) implements api.DateFieldElement {
   readonly #host = createHost(this, undefined, () => this.#validity());
 
   readonly #parts = new FieldParts(() => this.#host.theme.errorPlacement);

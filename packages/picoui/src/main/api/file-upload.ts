@@ -14,7 +14,10 @@ type FileUploadDropzonePosition = 'top' | 'bottom';
 /** The vertical room of the list's rows. */
 type FileUploadDensity = 'compact' | 'normal' | 'comfortable';
 
-/** What `upload` gets for one file: the file, a signal that aborts it, and a callback for its progress (0 to 1). */
+/**
+ * What `upload` gets for one file: the file, a signal that aborts it, and a callback for its
+ * progress (0 to 1).
+ */
 type UploadParams = {
   file: File;
   signal: AbortSignal;
@@ -22,14 +25,14 @@ type UploadParams = {
 };
 
 /**
- * Uploads one file; its result (e.g. the server's id of the file) becomes the item's `result` and the form value. A
- * rejected promise marks the file as failed.
+ * Uploads one file; its result (e.g. the server's id of the file) becomes the item's `result` and
+ * the form value. A rejected promise marks the file as failed.
  */
 type UploadFunction = (params: UploadParams) => Promise<string | void>;
 
 /**
- * Where a file is: `ready` (waits for the user, with `manualUpload`), `queued`, `uploading`, `done`, `error`,
- * `aborted`, `rejected`.
+ * Where a file is: `ready` (waits for the user, with `manualUpload`), `queued`, `uploading`,
+ * `done`, `error`, `aborted`, `rejected`.
  */
 type FileStatus = 'ready' | 'queued' | 'uploading' | 'done' | 'error' | 'aborted' | 'rejected';
 

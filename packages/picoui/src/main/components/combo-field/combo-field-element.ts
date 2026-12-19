@@ -1,12 +1,10 @@
+import type * as api from '../../api/elements/combo-field-element.js';
 import type { FieldOption } from '../../index.js';
 import {
   ChoiceFieldController,
-  choiceFieldAccessors,
   choiceFieldEvents,
-  choiceFieldParts,
   choiceFieldProps,
   ListOptions,
-  listOptionsAccessor,
 } from '../shared/choice-field-controller.js';
 import { choiceFieldStyles } from '../shared/choice-field-styles.js';
 import { faceComponent } from '../shared/component.js';
@@ -25,19 +23,12 @@ export { ComboFieldElement };
  * ```
  */
 class ComboFieldElement extends faceComponent({
-  description:
-    'A combo box: one value of a fixed list (`options`, or its option elements), narrowed by typing, or several with `multiple`, as chips. Form-associated.',
   props: choiceFieldProps,
-  slots: {
-    '': 'Its option elements (`FieldOptionElement`), while `options` was never set.',
-  },
   styles: choiceFieldStyles,
-  parts: choiceFieldParts,
   events: choiceFieldEvents,
   observedAttributes: ['value'],
-  accessors: { ...choiceFieldAccessors, options: listOptionsAccessor },
   delegatesFocus: true,
-}) {
+}) implements api.ComboFieldElement {
   readonly #field = new ChoiceFieldController(this, 'combo');
 
   readonly #options = new ListOptions(this, this.#field);

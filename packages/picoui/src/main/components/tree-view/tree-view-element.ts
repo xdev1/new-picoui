@@ -1,3 +1,4 @@
+import type * as api from '../../api/elements/tree-view-element.js';
 import type { TreeViewNode, TreeViewSelectDetail } from '../../api/tree-view.js';
 import { iconElementOf } from '../shared/app-content.js';
 import { component, createHost } from '../shared/component.js';
@@ -135,47 +136,37 @@ const treeViewStyles = themedStyles(treeViewCss);
  * ```
  */
 class TreeViewElement extends component({
-  description: 'A tree of nodes of any depth, one of them selected: folders, categories, an outline.',
   props: {
     nodes: {
       type: Array,
       default: [] as readonly TreeViewNode[],
-      description: 'The tree\'s nodes (`children` of any depth, `icon` a CSS image, `disabled`); `[]`: an empty tree.',
     },
     selected: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description: 'The selected node\'s id; `\'\'`: none. The path to it expands whenever it or the nodes change.',
     },
     expanded: {
       type: Array,
       default: [] as readonly string[],
       normalize: (ids) => [...new Set(ids.map(String))],
-      description: 'The ids of the expanded nodes. Set: exactly these (`[]` collapses all).',
     },
     label: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description: 'The tree\'s name for assistive tech, e.g. `\'Folders\'`; `\'\'`: none.',
     },
   },
   styles: treeViewStyles,
-  parts: {
-    tree: 'The list of the top nodes.',
-  },
   events: {
     select: {
       type: CustomEvent<TreeViewSelectDetail>,
-      description: 'The user chose a node (`detail.id`); canceled, it is not selected.',
     },
     toggle: {
       type: Event,
-      description: 'The user expanded or collapsed a node; `expanded` has the new list.',
     },
   },
-}) {
+}) implements api.TreeViewElement {
   readonly #host = createHost(this);
 
   readonly #tree: HTMLUListElement;

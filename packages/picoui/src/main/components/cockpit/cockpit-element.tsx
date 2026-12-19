@@ -1,6 +1,7 @@
 /** @jsxRuntime classic */
 /** @jsx h */
 /** @jsxFrag Fragment */
+import type * as api from '../../api/elements/cockpit-element.js';
 import type {
   CockpitCloseDetail,
   CockpitNav,
@@ -21,10 +22,10 @@ import { ContextMenuElement } from '../context-menu/context-menu-element.js';
 import { MenuButtonElement } from '../menu-button/menu-button-element.js';
 import { foldersOf, groupsOf } from '../nav-tree/groups.js';
 import { NavTreeElement } from '../nav-tree/nav-tree-element.js';
-import { svgUrl } from '../nav-tree/styles.js';
 import { Icon } from '../shared/app-content.js';
 import { component, createHost } from '../shared/component.js';
 import { isFilled } from '../shared/elements.js';
+import { homeIcon } from '../shared/home-icon.js';
 import { createRegistry } from '../shared/registry.js';
 import { createLocalizer } from '../shared/texts.js';
 import { constant } from '../shared/utils.js';
@@ -56,12 +57,6 @@ type StartSection = { key: string; label: string; icon: IconContent | undefined;
 
 type Localizer = ReturnType<typeof createLocalizer>;
 
-// The icon of the navigation's entry of the start page: Tabler's `home` (MIT), as a CSS image.
-const homeIcon = svgUrl(
-  `<path d='M5 12H3l9-9 9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6'/>`,
-  '1.75',
-);
-
 /**
  * The frame of an app: its navigation (a top bar, or a sidebar with a nav tree; in a narrow window a drawer), the
  * app's content (the default slot) beside it, and a start page of the navigation's items as cards. One set of data
@@ -82,106 +77,77 @@ const homeIcon = svgUrl(
  * ```
  */
 class CockpitElement extends component({
-  description:
-    'The frame of an app: its navigation (a top bar, or a sidebar with a nav tree; narrow, a drawer), the app\'s content, a start page of the items as cards, and a taskbar of the open items.',
   props: {
     headline: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description: 'The app\'s name, in the navigation and as the start page\'s title; `\'\'`: none.',
     },
     subheadline: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description: 'Beside or below the app\'s name, muted; the start page\'s second line.',
     },
     items: {
       type: Array,
       default: [] as readonly NavTreeItem[],
-      description: 'The navigation: the nav tree\'s items, also the start page\'s cards.',
     },
     folders: {
       type: Array,
       default: [] as readonly NavTreeFolder[],
-      description: 'The folders\' icons and menus, by their name and group.',
     },
     groups: {
       type: Array,
       default: [] as readonly NavTreeGroup[],
-      description: 'The groups\' icons, by their name; `pinned`: at the narrow head line\'s end.',
     },
     active: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description:
-        'The id of the active item; `\'\'`: none (with `startPage`: the start page shows). The cockpit never changes it itself.',
     },
     nav: {
       type: String,
       default: 'top' as CockpitNav,
       check: (value) => NAVS.includes(value),
       attr: { reflected: true },
-      description:
-        'The navigation: a top bar over the content, or a sidebar beside it; narrower than 720px always a drawer.',
     },
     startPage: {
       type: Boolean,
       default: false,
       attr: { reflected: true },
-      description:
-        'The start page: while no item is active, the items as cards (with a filter) in place of the app\'s content, or the app\'s own (the slot `start-page`); the navigation\'s first entry, "Home", leads to it.',
     },
     startHref: {
       type: String,
       default: '#',
       attr: { reflected: true },
-      description: 'Where the navigation\'s entry "Home" leads, with a start page.',
     },
     actions: {
       type: Array,
       default: [] as readonly TopBarAction[],
-      description: 'The icon buttons of the navigation (the top bar\'s); `pinned`: at the narrow head line\'s end.',
     },
     user: {
       type: Object,
       default: null as TopBarUser | null,
-      description: 'The signed-in user; `null`: none.',
     },
     userMenu: {
       type: Array,
       default: [] as readonly MenuEntry[],
-      description: 'The menu of the user.',
     },
     open: {
       type: Array,
       default: [] as readonly string[],
-      description:
-        'The ids of the open items, in the taskbar\'s order; `[]`: no taskbar. The app\'s: it adds an item it opened, and removes one on `close`.',
     },
   },
   styles: cockpitStyles,
-  slots: {
-    '': 'The app\'s content.',
-    'logo': 'Before the headline, in place of the default logo.',
-    'end': 'The app\'s own in the navigation: in the top bar before the actions, in the sidebar above its foot.',
-    'start-page':
-      'The app\'s own start page, in place of the cards; it shows like them, with `startPage` while no item is active.',
-  },
   events: {
     navigate: {
       type: CustomEvent<NavTreeNavigateDetail>,
-      description:
-        'The user chose an item, a card, a task or the entry "Home" (its id `\'\'`); not canceled, the `href` is opened by script.',
     },
     close: {
       type: CustomEvent<CockpitCloseDetail>,
-      description: 'The user closed a task (`detail.id`); the app removes it from `open`.',
     },
   },
-}) {
+}) implements api.CockpitElement {
   readonly #host = createHost(this, () => this.#render());
 
   readonly #resizes: ResizeObserver | undefined;

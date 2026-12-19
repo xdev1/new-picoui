@@ -1,12 +1,8 @@
+import type * as api from '../../api/elements/textarea-field-element.js';
 import { faceComponent } from '../shared/component.js';
 import type { LabelsPlacement } from '../shared/form-layout-channel.js';
 import { syncLabels } from '../shared/form-layout-channel.js';
-import {
-  TextFieldController,
-  textFieldEvents,
-  textFieldParts,
-  textFieldProps,
-} from '../shared/text-field-controller.js';
+import { TextFieldController, textFieldEvents, textFieldProps } from '../shared/text-field-controller.js';
 import { textFieldStyles } from '../shared/text-field-styles.js';
 
 export { TextareaFieldElement };
@@ -24,7 +20,6 @@ export { TextareaFieldElement };
  * Events: `input` on every change of the value by the user, `change` when the user commits it (leaving the field).
  */
 class TextareaFieldElement extends faceComponent({
-  description: 'A field of several lines of text that grows with its text. Form-associated.',
   props: {
     ...textFieldProps,
     rows: {
@@ -32,22 +27,17 @@ class TextareaFieldElement extends faceComponent({
       default: 2,
       check: (value) => Number.isInteger(value) && value >= 1,
       attr: { reflected: true },
-      description: 'The least number of lines; a whole number of at least 1.',
     },
     maxRows: {
       type: Number,
       default: Infinity,
       check: (value) => value === Infinity || (Number.isInteger(value) && value >= 1),
       attr: { reflected: true },
-      description: 'The most lines before it scrolls (below `rows`: `rows`); `Infinity`: none.',
     },
   },
   styles: textFieldStyles,
-  parts: {
-    ...textFieldParts,
-  },
   events: textFieldEvents,
-}) {
+}) implements api.TextareaFieldElement {
   readonly #field = new TextFieldController(this, 'textarea');
 
   /** The value of a new field and after a form's reset: the attribute `value`. */

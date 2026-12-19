@@ -20,38 +20,31 @@ const fieldProps: PropDefinitions<FieldValues> = constant({
     type: String,
     default: '',
     attr: { reflected: true },
-    description: 'The name of the value in the form\'s data.',
   },
   label: {
     type: String,
     default: '',
     attr: { reflected: true },
-    description: 'The label; none when empty.',
   },
   description: {
     type: String,
     default: '',
     attr: { reflected: true },
-    description: 'A note below the label; none when empty.',
   },
   error: {
     type: String,
     default: '',
     attr: { reflected: true },
-    description:
-      'An error of the app\'s form (its schema\'s, the server\'s), shown at once; it keeps the form from being submitted until it is `\'\'`.',
   },
   required: {
     type: Boolean,
     default: false,
     attr: { reflected: true },
-    description: 'Whether it must have a value.',
   },
   disabled: {
     type: Boolean,
     default: false,
     attr: { reflected: true },
-    description: 'Whether it is off: not changeable, not submitted, not validated.',
   },
 });
 
@@ -60,7 +53,6 @@ const placeholderProp: PropDefinitions<{ placeholder: string }>['placeholder'] =
   type: String,
   default: '',
   attr: { reflected: true },
-  description: 'The text in the empty field.',
 });
 
 /** A field that is shown and submitted, but not changeable. */
@@ -68,5 +60,4 @@ const readOnlyProp: PropDefinitions<{ readOnly: boolean }>['readOnly'] = constan
   type: Boolean,
   default: false,
   attr: { name: 'readonly', reflected: true },
-  description: 'Shown and submitted, not changeable, not validated.',
 });

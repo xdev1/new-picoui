@@ -1,12 +1,8 @@
+import type * as api from '../../api/elements/password-field-element.js';
 import { faceComponent } from '../shared/component.js';
 import type { LabelsPlacement } from '../shared/form-layout-channel.js';
 import { syncLabels } from '../shared/form-layout-channel.js';
-import {
-  TextFieldController,
-  textFieldEvents,
-  textFieldParts,
-  textFieldProps,
-} from '../shared/text-field-controller.js';
+import { TextFieldController, textFieldEvents, textFieldProps } from '../shared/text-field-controller.js';
 import { textFieldStyles } from '../shared/text-field-styles.js';
 
 export { PasswordFieldElement };
@@ -24,16 +20,12 @@ export { PasswordFieldElement };
  * Events: `input` on every change of the value by the user, `change` when the user commits it.
  */
 class PasswordFieldElement extends faceComponent({
-  description: 'A field of a password, with a button that shows it. Form-associated.',
   props: {
     ...textFieldProps,
   },
   styles: textFieldStyles,
-  parts: {
-    ...textFieldParts,
-  },
   events: textFieldEvents,
-}) {
+}) implements api.PasswordFieldElement {
   readonly #field = new TextFieldController(this, 'password');
 
   /** The value of a new field and after a form's reset: the attribute `value`. */

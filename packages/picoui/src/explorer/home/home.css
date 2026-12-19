@@ -115,20 +115,21 @@
   box-shadow: var(--ui-shadow-md);
 }
 
-/* The module "Agent notes": the list of the files beside the chosen one; each scrolls itself.
+/* The modules "Agent notes" and "API" (`file-list.ts`): the list of the files beside the chosen one; each scrolls
+   itself.
    Clipped, not hidden: nothing scrolls it, also not a list's entry scrolled into view. */
-.ui-explorer__home--notes {
+.ui-explorer__home--files {
   padding: 0;
   overflow: clip;
 }
 
-.ui-explorer__notes {
+.ui-explorer__files {
   display: grid;
   grid-template-columns: 16rem minmax(0, 1fr);
   height: 100%;
 }
 
-.ui-explorer__notes-nav {
+.ui-explorer__files-nav {
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -143,7 +144,7 @@
 }
 
 /* The search above the list: its label only for assistive tech. */
-.ui-explorer__notes-search {
+.ui-explorer__files-search {
   margin-block: 0.25rem 0.5rem;
 
   &::part(label) {
@@ -161,7 +162,7 @@
   color: light-dark(#1a1a1a, #fff);
 }
 
-.ui-explorer__notes-content {
+.ui-explorer__files-content {
   min-height: 0;
   padding: 1.5rem 2rem 3rem;
   overflow: auto;
@@ -169,16 +170,27 @@
 }
 
 @media (width < 48rem) {
-  .ui-explorer__notes {
+  .ui-explorer__files {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
   }
 
-  .ui-explorer__notes-nav {
+  .ui-explorer__files-nav {
     max-height: 35dvh;
     border-inline-end: 0;
     border-bottom: 1px solid var(--ui-color-divider);
   }
+}
+
+/* The module "API": a file's source, wide enough for its lines; its path below its title, muted. */
+.ui-explorer__api-file {
+  max-width: 72rem;
+}
+
+.ui-explorer__api-path {
+  margin-top: 0.25rem;
+  color: var(--ui-color-muted);
+  font-size: var(--ui-font-size-sm);
 }
 
 /* The module "Statistics": tiles of the main numbers, then tables of numbers. */

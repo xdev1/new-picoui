@@ -10,7 +10,7 @@ import { createLocalizer } from './texts.js';
 import { constant } from './utils.js';
 
 export type { CheckboxKind, CheckboxValues };
-export { CheckboxController, checkboxEvents, checkboxParts, checkboxProps };
+export { CheckboxController, checkboxEvents, checkboxProps };
 
 // A box to check, or a switch to turn on.
 type CheckboxKind = 'checkbox' | 'switch';
@@ -27,52 +27,29 @@ type CheckboxElementType = FaceComponent & CheckboxValues;
 /** The props table of the checkbox and the switch. */
 const checkboxProps: PropDefinitions<CheckboxValues> = constant({
   ...fieldProps,
-  label: {
-    ...fieldProps.label,
-    description: 'The text beside the box.',
-  },
-  required: {
-    ...fieldProps.required,
-    description: 'Whether it must be checked (on).',
-  },
   checked: {
     type: Boolean,
     default: false,
     attr: {},
-    description: 'Whether it is checked (on). The attribute is the start value, also after a form\'s reset.',
   },
   value: {
     type: String,
     default: 'on',
     attr: { reflected: true },
-    description: 'What it submits under `name` while checked; nothing while not.',
   },
   indeterminate: {
     type: Boolean,
     default: false,
-    description:
-      'Neither checked nor not: a dash in the box (a "select all" while some are selected). Only a look: `checked` stays; the user\'s next change ends it.',
   },
-});
-
-/** The parts of the checkbox and the switch. */
-const checkboxParts: Readonly<Record<string, string>> = constant({
-  label: 'The label around the box and its text.',
-  text: 'The label\'s text and the description (a host that shows only the box hides it).',
-  input: 'The native checkbox.',
-  description: 'The note below the label.',
-  error: 'The message of its first error.',
 });
 
 /** The events of the checkbox and the switch. */
 const checkboxEvents: EventDefinitions<{ input: Event; change: Event }> = constant({
   input: {
     type: Event,
-    description: 'The user checked or unchecked it.',
   },
   change: {
     type: Event,
-    description: 'The user checked or unchecked it.',
   },
 });
 

@@ -1,12 +1,8 @@
+import type * as api from '../../api/elements/email-field-element.js';
 import { faceComponent } from '../shared/component.js';
 import type { LabelsPlacement } from '../shared/form-layout-channel.js';
 import { syncLabels } from '../shared/form-layout-channel.js';
-import {
-  TextFieldController,
-  textFieldEvents,
-  textFieldParts,
-  textFieldProps,
-} from '../shared/text-field-controller.js';
+import { TextFieldController, textFieldEvents, textFieldProps } from '../shared/text-field-controller.js';
 import { textFieldStyles } from '../shared/text-field-styles.js';
 
 export { EmailFieldElement };
@@ -25,22 +21,16 @@ export { EmailFieldElement };
  * Events: `input` on every change of the value by the user, `change` when the user commits it.
  */
 class EmailFieldElement extends faceComponent({
-  description: 'A field of an email address, with an envelope at its end. Form-associated.',
   props: {
     ...textFieldProps,
     value: {
       ...textFieldProps.value,
       normalize: (value) => value.trim(),
-      description:
-        'The value, without spaces at its ends. The attribute is the start value, also after a form\'s reset.',
     },
   },
   styles: textFieldStyles,
-  parts: {
-    ...textFieldParts,
-  },
   events: textFieldEvents,
-}) {
+}) implements api.EmailFieldElement {
   readonly #field = new TextFieldController(this, 'email');
 
   /** The value of a new field and after a form's reset: the attribute `value`. */

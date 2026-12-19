@@ -1,12 +1,8 @@
+import type * as api from '../../api/elements/text-field-element.js';
 import { faceComponent } from '../shared/component.js';
 import type { LabelsPlacement } from '../shared/form-layout-channel.js';
 import { syncLabels } from '../shared/form-layout-channel.js';
-import {
-  TextFieldController,
-  textFieldEvents,
-  textFieldParts,
-  textFieldProps,
-} from '../shared/text-field-controller.js';
+import { TextFieldController, textFieldEvents, textFieldProps } from '../shared/text-field-controller.js';
 import { textFieldStyles } from '../shared/text-field-styles.js';
 
 export { TextFieldElement };
@@ -33,27 +29,17 @@ export { TextFieldElement };
  * @slot start - Before the text, inside the input's frame.
  */
 class TextFieldElement extends faceComponent({
-  description: 'A field of one line of text, with its label, description and message. Form-associated.',
   props: {
     ...textFieldProps,
     clearable: {
       type: Boolean,
       default: false,
       attr: { reflected: true },
-      description:
-        'A clear button at the input\'s end while it has a value (not while it is required, disabled or read-only).',
     },
   },
   styles: textFieldStyles,
-  slots: {
-    start: 'Before the text, inside the frame (a select of how the text matches, a currency).',
-  },
-  parts: {
-    ...textFieldParts,
-    frame: 'The frame around the slot `start`, the input and the clear button.',
-  },
   events: textFieldEvents,
-}) {
+}) implements api.TextFieldElement {
   readonly #field = new TextFieldController(this, 'text');
 
   /** The value of a new field and after a form's reset: the attribute `value`. */

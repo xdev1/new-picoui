@@ -1,4 +1,5 @@
 import type { LayoutGap } from '../../api/base.js';
+import type * as api from '../../api/elements/center-element.js';
 import { component, createHost } from '../shared/component.js';
 import { cssLength, gapProp, LengthStyle } from '../shared/layout.js';
 import { themedStyles } from '../shared/stylesheet.js';
@@ -38,27 +39,20 @@ const centerElementCss = /* css */ `
  * ```
  */
 class CenterElement extends component({
-  description: 'A center: its content in a column of at most `maxWidth`, centered in its container.',
   props: {
     maxWidth: {
       type: String,
       default: '60em',
       check: (value) => cssLength(value),
       attr: { reflected: true },
-      description: 'The widest its content gets (a CSS length), without the gutter.',
     },
     gutter: {
       ...gapProp,
       default: 'none' as LayoutGap,
-      description:
-        'The space on both sides, also in a narrow container: `none` (the default), `small`, `medium` or `large`.',
     },
   },
   styles: themedStyles(centerElementCss),
-  slots: {
-    '': 'The content.',
-  },
-}) {
+}) implements api.CenterElement {
   readonly #host = createHost(this);
 
   readonly #lengths = new LengthStyle();

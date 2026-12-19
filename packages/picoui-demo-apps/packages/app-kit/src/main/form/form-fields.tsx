@@ -10,6 +10,7 @@ import {
   NumberField,
   PasswordField,
   SelectField,
+  Stack,
   TextareaField,
   TextField,
 } from 'picoui/react';
@@ -46,7 +47,7 @@ function FormFields({ form, layout }: FormFieldsProps): ReactElement | null {
   const names = layout ?? [...new Set(internals.core.leaves.map((leaf) => leaf.group?.key ?? leaf.path))];
 
   return (
-    <div className="app-kit__form">
+    <Stack>
       {names.map((item) =>
         typeof item === 'string'
           ? <Item key={item} name={item} internals={internals} texts={texts} />
@@ -56,7 +57,7 @@ function FormFields({ form, layout }: FormFieldsProps): ReactElement | null {
             </div>
           )
       )}
-    </div>
+    </Stack>
   );
 }
 

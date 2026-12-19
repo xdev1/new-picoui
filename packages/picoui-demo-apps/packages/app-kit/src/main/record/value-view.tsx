@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Fragment } from 'react';
 
-import { Badge } from 'picoui/react';
+import { Badge, Link } from 'picoui/react';
 
 import type { AnyEntity, AnyFieldSpec, BaseRecord, FileRef } from '../api/index.js';
 import { RecordLink } from '../app/navigation.js';
@@ -62,13 +62,13 @@ function ValueView({ entity, path, record, texts }: ValueViewProps): ReactNode {
 
     case 'url':
       return (
-        <a className="app-kit__link" href={String(value)} target="_blank" rel="noreferrer">
+        <Link href={String(value)} target="_blank" rel="noreferrer">
           {String(value).replace(/^https?:\/\//, '')}
-        </a>
+        </Link>
       );
 
     case 'email':
-      return <a className="app-kit__link" href={`mailto:${String(value)}`}>{String(value)}</a>;
+      return <Link href={`mailto:${String(value)}`}>{String(value)}</Link>;
 
     case 'longText':
       return <span className="app-kit__long-text">{String(value)}</span>;

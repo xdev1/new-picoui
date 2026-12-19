@@ -1,0 +1,70 @@
+/** @jsxRuntime classic */
+/** @jsx h */
+/** @jsxFrag Fragment */
+import type * as api from '../../api/elements/description-list-element.js';
+import { component, createHost } from '../shared/component.js';
+import { themedStyles } from '../shared/stylesheet.js';
+import type { VElement } from '../shared/vdom/types.js';
+import { h } from '../shared/vdom/vdom.js';
+
+export { DescriptionListElement };
+
+// A grid of two columns, the labels' as wide as the longest label; an entry (a slotted item element) is a subgrid
+// of both. In a narrow list one column: each label above its value.
+const descriptionListCss = /* css */ `
+  :host {
+    display: block;
+    container-type: inline-size;
+    font-size: var(--param-large-font-size);
+  }
+
+  :host([hidden]) {
+    display: none;
+  }
+
+  .list {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.5em 1.5em;
+    color: var(--param-text-color);
+  }
+
+  @container (width < 17.5em) {
+    .list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+`;
+
+/**
+ * A description list: labels with their values, e.g. a record's fields. Its entries are its item elements
+ * (`DescriptionListItemElement`), each a label and, as its content, the value. The labels are in a column as wide
+ * as the longest one, the values beside them; in a narrow list each label is above its value. A list for assistive
+ * tech.
+ *
+ * The app registers it under a tag of its choice:
+ * ```html
+ * <app-description-list>
+ *   <app-description-list-item label="Status">Planned</app-description-list-item>
+ * </app-description-list>
+ * ```
+ */
+class DescriptionListElement extends component({
+  props: {},
+  styles: themedStyles(descriptionListCss),
+}) implements api.DescriptionListElement {
+  constructor() {
+    super();
+
+    this.attachInternals().role = 'list';
+    createHost(this, () => this.#render());
+  }
+
+  #render(): VElement {
+    return (
+      <div class="list" part="list">
+        <slot />
+      </div>
+    );
+  }
+}

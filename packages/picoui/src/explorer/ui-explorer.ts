@@ -177,6 +177,12 @@ const COMPONENT_PAGES = constant([
     description: 'A tree of nodes of any depth, one of them selected',
   },
   {
+    id: 'description-list',
+    title: 'Description list',
+    folder: 'Data',
+    description: 'Labels with their values, e.g. a record\'s fields',
+  },
+  {
     id: 'badge',
     title: 'Badge',
     folder: 'Data',
@@ -213,6 +219,18 @@ const COMPONENT_PAGES = constant([
     description: 'A page\'s title with its badges, subtitle and actions',
   },
   {
+    id: 'breadcrumb',
+    title: 'Breadcrumb',
+    folder: 'Navigation',
+    description: 'The way to the current page, each page above it a step back',
+  },
+  {
+    id: 'link',
+    title: 'Link',
+    folder: 'Navigation',
+    description: 'A link in a text, to a page of the app or another site',
+  },
+  {
     id: 'dialogs',
     title: 'Dialogs',
     folder: 'Feedback',
@@ -223,6 +241,12 @@ const COMPONENT_PAGES = constant([
     title: 'Toasts',
     folder: 'Feedback',
     description: 'Short notes that go by themselves',
+  },
+  {
+    id: 'alert',
+    title: 'Alert',
+    folder: 'Feedback',
+    description: 'A message in the page, or a banner above an app',
   },
   {
     id: 'tooltip',
@@ -253,6 +277,12 @@ const COMPONENT_PAGES = constant([
     title: 'Layout',
     folder: 'Layout',
     description: 'Stack, cluster, flank, grid and center',
+  },
+  {
+    id: 'card',
+    title: 'Card',
+    folder: 'Layout',
+    description: 'A surface with a frame, a heading, actions and a footer',
   },
   {
     id: 'typography',
@@ -508,7 +538,7 @@ class UiExplorer extends HTMLElement {
       stackSwitch.hidden = page === undefined || demoApps.some((each) => each.id === id);
 
       if (page === undefined) {
-        home.choose(id === HOME_ID ? segments[0] ?? '' : '', id === HOME_ID ? segments[1] ?? '' : '');
+        home.choose(id === HOME_ID ? segments[0] ?? '' : '', id === HOME_ID ? segments.slice(1).join('/') : '');
       } else if (fromHash) {
         // Once the cockpit shows the page (reading its shadow root runs its pending render): a section is scrolled
         // to, which needs its layout.

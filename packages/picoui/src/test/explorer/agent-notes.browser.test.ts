@@ -16,7 +16,7 @@ describe('The home\'s agent notes', () => {
     document.body.replaceChildren(notes.element);
 
     const tree = notes.element.querySelector<NavTreeElement>('ui-nav-tree')!;
-    const shown = () => notes.element.querySelector('.ui-explorer__notes-content')!;
+    const shown = () => notes.element.querySelector('.ui-explorer__files-content')!;
 
     expect(tree.items.slice(0, 2).map((item) => item.description)).toEqual(['AGENTS.md', 'CONVENTIONS.md']);
     expect(tree.items.slice(0, 2).map((item) => [item.label, item.folder])).toEqual([

@@ -1,14 +1,10 @@
+import type * as api from '../../api/elements/checkbox-group-element.js';
 import type { FieldOption } from '../../index.js';
 import { checkFieldStyles } from '../shared/check-field-styles.js';
 import { faceComponent } from '../shared/component.js';
 import type { LabelsPlacement } from '../shared/form-layout-channel.js';
 import { syncLabels } from '../shared/form-layout-channel.js';
-import {
-  OptionGroupController,
-  optionGroupEvents,
-  optionGroupParts,
-  optionGroupProps,
-} from '../shared/option-group-controller.js';
+import { OptionGroupController, optionGroupEvents, optionGroupProps } from '../shared/option-group-controller.js';
 
 export { CheckboxGroupElement };
 
@@ -27,20 +23,17 @@ export { CheckboxGroupElement };
  * Events: `input` and `change` when the user checks or unchecks an option.
  */
 class CheckboxGroupElement extends faceComponent({
-  description: 'A group of checkboxes, one per option. Form-associated.',
   props: {
     ...optionGroupProps,
     values: {
       type: Array,
       default: [] as readonly string[],
       normalize: (values) => [...new Set(values.map(String))],
-      description: 'The values of the checked options, each an entry under `name` in the form; `[]` for none.',
     },
   },
   styles: checkFieldStyles,
-  parts: optionGroupParts,
   events: optionGroupEvents,
-}) {
+}) implements api.CheckboxGroupElement {
   readonly #field = new OptionGroupController(this, 'checkbox');
 
   /** The options of the values, in the options' order. */

@@ -16,13 +16,17 @@ export type {
 };
 
 /**
- * How an action shows: a label, an icon (in the text color), or both. An action without a label needs a `tip`: its tooltip and accessible name.
+ * How an action shows: a label, an icon (in the text color), or both. An action without a label
+ * needs a `tip`: its tooltip and accessible name.
  */
 type ActionLook =
   | { label: TableText; icon?: IconContent; tip?: TableText }
   | { label?: undefined; icon: IconContent; tip: TableText };
 
-/** An action that needs no row, in the toolbar. `pinned`: at its very start, also while rows are selected. */
+/**
+ * An action that needs no row, in the toolbar. `pinned`: at its very start, also while rows are
+ * selected.
+ */
 type GeneralAction = {
   type: 'general';
   key: string;
@@ -33,8 +37,9 @@ type GeneralAction = {
 } & ActionLook;
 
 /**
- * An action on one row: in the action column (`show: 'column'`, the default), in the toolbar while exactly one row is
- * selected (`'toolbar'`), or both. `default`: a double click on a row runs it. `visible`: the rows it is there for.
+ * An action on one row: in the action column (`show: 'column'`, the default), in the toolbar while
+ * exactly one row is selected (`'toolbar'`), or both. `default`: a double click on a row runs it.
+ * `visible`: the rows it is there for.
  */
 type RowAction<Row> = {
   type: 'singleRow';

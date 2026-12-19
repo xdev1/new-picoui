@@ -48,36 +48,30 @@ const datePickerProps: PropDefinitions<DatePickerValues> = constant({
     default: 'date' as DatePickerSelectionMode,
     check: (value) => (selectionModes as readonly string[]).includes(value),
     attr: { reflected: true },
-    description: 'What is picked: a date, several, a range; of days, weeks, months, quarters, years or times.',
   },
   minDate: {
     type: String,
     default: '',
     check: (value) => value === '' || isDay(value),
     attr: { reflected: true },
-    description: 'The first selectable day (`2026-01-01`); `\'\'` for none.',
   },
   maxDate: {
     type: String,
     default: '',
     check: (value) => value === '' || isDay(value),
     attr: { reflected: true },
-    description: 'The last selectable day (`2026-12-31`); `\'\'` for none.',
   },
   maxSheetCount: {
     type: Number,
     default: 1,
     check: (value) => Number.isInteger(value) && value >= 1 && value <= 3,
     attr: { reflected: true },
-    description: 'The most calendar sheets side by side (consecutive months, years, …), from 1 to 3, as many as fit.',
   },
   calendar: {
     type: String,
     default: 'gregory',
     check: (value) => Intl.supportedValuesOf('calendar').includes(value),
     attr: { reflected: true },
-    description:
-      'The calendar system, by its id in `Intl` (`gregory`, `persian`, `hebrew`, `buddhist`, `islamic-umalqura`, …). A month, a quarter and a year of the value are its own (`1405-09`); a day and a week are ISO 8601\'s in every calendar.',
   },
 });
 

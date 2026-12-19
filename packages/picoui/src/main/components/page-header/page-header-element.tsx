@@ -1,6 +1,7 @@
 /** @jsxRuntime classic */
 /** @jsx h */
 /** @jsxFrag Fragment */
+import type * as api from '../../api/elements/page-header-element.js';
 import { component, createHost } from '../shared/component.js';
 import { themedStyles } from '../shared/stylesheet.js';
 import type { VElement } from '../shared/vdom/types.js';
@@ -90,33 +91,20 @@ const pageHeaderCss = /* css */ `
  * ```
  */
 class PageHeaderElement extends component({
-  description:
-    'The header of a page: its title with its badges, its subtitle below, and its actions at the end of the line.',
   props: {
     heading: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description: 'The page\'s title; `\'\'`: none.',
     },
     subheading: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description: 'Below the title, muted; `\'\'`: none.',
     },
   },
   styles: themedStyles(pageHeaderCss),
-  slots: {
-    badges: 'After the title (e.g. a status, as badges).',
-    actions: 'At the end of the line (e.g. buttons); in a narrow header below the title.',
-  },
-  parts: {
-    header: 'The whole header.',
-    heading: 'The title.',
-    subheading: 'The subtitle.',
-  },
-}) {
+}) implements api.PageHeaderElement {
   constructor() {
     super();
     createHost(this, () => this.#render());

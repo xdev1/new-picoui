@@ -1,10 +1,10 @@
+import type * as api from '../../api/elements/number-field-element.js';
 import { createHost, faceComponent } from '../shared/component.js';
 import type { FieldValidity } from '../shared/field-parts.js';
 import { FieldParts, setAttribute, takeFocus, UserInvalid } from '../shared/field-parts.js';
 import { fieldProps, placeholderProp, readOnlyProp } from '../shared/field-props.js';
 import type { LabelsPlacement } from '../shared/form-layout-channel.js';
 import { labelsOfParent, NO_LAYOUT, showLabels, syncLabels } from '../shared/form-layout-channel.js';
-import { textFieldParts } from '../shared/text-field-controller.js';
 import { createLocalizer, FALLBACK_LOCALE } from '../shared/texts.js';
 import { formatNumber, isNumberDraft, parseNumber } from './locale-number.js';
 import { numberFieldStyles } from './styles.js';
@@ -46,7 +46,6 @@ const CHECKED_INSERTIONS = new Set(['insertText', 'insertFromPaste', 'insertFrom
  * Events: `input` on every change of the text by the user, `change` when the user commits it or steps the value.
  */
 class NumberFieldElement extends faceComponent({
-  description: 'A field of a number, read and shown in the locale, with step buttons. Form-associated.',
   props: {
     ...fieldProps,
     value: {
@@ -54,8 +53,6 @@ class NumberFieldElement extends faceComponent({
       default: null as number | null,
       check: (value) => Number.isFinite(value),
       attr: {},
-      description:
-        'The number; `null` for none (also while the text is no number). The attribute is the start value, a plain number (`1234.5`), also after a form\'s reset.',
     },
     placeholder: placeholderProp,
     readOnly: readOnlyProp,
@@ -64,37 +61,30 @@ class NumberFieldElement extends faceComponent({
       default: -Infinity,
       check: (value) => !Number.isNaN(value),
       attr: { reflected: true },
-      description: 'The least value; `-Infinity`: none.',
     },
     max: {
       type: Number,
       default: Infinity,
       check: (value) => !Number.isNaN(value),
       attr: { reflected: true },
-      description: 'The greatest value; `Infinity`: none.',
     },
     step: {
       type: Number,
       default: null as number | null,
       check: (value) => Number.isFinite(value) && value > 0,
       attr: { reflected: true },
-      description:
-        'What the step buttons, ArrowUp and ArrowDown add or take away; `null`: no step buttons, the arrows step by 1. No rule for the value.',
     },
   },
   styles: numberFieldStyles,
-  parts: textFieldParts,
   events: {
     input: {
       type: Event,
-      description: 'Every change of the text by the user.',
     },
     change: {
       type: Event,
-      description: 'The user committed a change (leaving the field, Enter) or stepped the value.',
     },
   },
-}) {
+}) implements api.NumberFieldElement {
   readonly #host = createHost(this, undefined, () => this.#validity());
 
   readonly #parts = new FieldParts(() => this.#host.theme.errorPlacement);

@@ -3,7 +3,8 @@ import type { Component, VNode, VNodeArrayChildren } from 'vue';
 export type { VueContent };
 
 /**
- * What the app gives an element to show at one of its places (a dialog's content, a toast's message, a table's cell):
+ * What the app gives an element to show at one of its places (a dialog's content, a toast's
+ * message, a table's cell):
  *
  * - a text or a number: the element's own text;
  * - a component, or a function that renders (`() => h(…)`), whose reactive state renders it again;

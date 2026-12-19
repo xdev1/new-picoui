@@ -1,4 +1,5 @@
 import type { FormLayoutLabels } from '../../api/base.js';
+import type * as api from '../../api/elements/form-layout-element.js';
 import { component, createHost } from '../shared/component.js';
 import type { LabelsPlacement } from '../shared/form-layout-channel.js';
 import { childrenOfLayout, labelsOf, NO_LAYOUT, syncLabels } from '../shared/form-layout-channel.js';
@@ -58,23 +59,16 @@ type LabelsChild = Element & { [syncLabels]?: (placement: LabelsPlacement) => vo
  * ```
  */
 class FormLayoutElement extends component({
-  description:
-    'A form\'s layout: its fields one below the other, their labels above them or aside, in a column of their own.',
   props: {
     labels: {
       type: String,
       default: 'above' as FormLayoutLabels,
       check: (value) => LABELS.includes(value),
       attr: { reflected: true },
-      description:
-        'Where the fields\' labels go: above them, or aside in a column as wide as the longest label, aligned to its end (`aside`) or its start (`aside-start`). Narrower than 17.5em, above.',
     },
   },
   styles: themedStyles(formLayoutCss),
-  slots: {
-    '': 'The fields, and the sections (`<fieldset>`, form sections) whose fields it lays out too.',
-  },
-}) {
+}) implements api.FormLayoutElement {
   readonly #host = createHost(this);
 
   readonly #internals: ElementInternals;

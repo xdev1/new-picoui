@@ -153,7 +153,7 @@ const FileUpload: UiComponent<FileUploadProps, 'icon' | 'prompt' | 'limits'> = c
   FileUploadElement,
   {
     slots: ['icon', 'prompt', 'limits'],
-    events: { change: { values: (event) => [(event.currentTarget as FileUploadElement).items] } },
+    events: { change: { values: (element) => [element.items] } },
   },
   true,
 );

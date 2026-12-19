@@ -1,3 +1,4 @@
+import type * as api from '../../api/elements/stack-element.js';
 import { component } from '../shared/component.js';
 import { alignCss, alignProp, gapCss, gapProp } from '../shared/layout.js';
 import { themedStyles } from '../shared/stylesheet.js';
@@ -26,16 +27,12 @@ const stackElementCss = /* css */ `
  * ```
  */
 class StackElement extends component({
-  description: 'A stack: its children one below the other, with an even gap.',
   props: {
     gap: gapProp,
     align: alignProp('stretch'),
   },
   styles: themedStyles(stackElementCss),
-  slots: {
-    '': 'The children, one below the other.',
-  },
-}) {
+}) implements api.StackElement {
   constructor() {
     super();
     // The host made the shadow root for the stylesheet.

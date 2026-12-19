@@ -7,8 +7,9 @@
 // - `createHost(this, render)`: the element's host for its reactive controllers (Lit's interface), which batches its
 //   renders.
 // - The events table: per event the element fires its class (`type`), which types the element's listeners.
-// - `declarationOf(Class)`: what a class declares (its props, and the `description`, `slots`, `parts` and `events`
-//   of its config), for its manifest and its docs.
+// - `declarationOf(Class)`: the props a class has (their types, defaults and attributes), for the React and the Vue
+//   components. What an element is for its users (its description, its slots, parts and events, each prop's
+//   description) is its declaration in `src/main/api/elements/`, which its class implements.
 //
 //   const clockStyles = css`
 //     :host { color: var(--param-text-color); }
@@ -39,7 +40,6 @@ import type { VElement } from './vdom/types.js';
 import { render as renderTree } from './vdom/vdom.js';
 
 export type {
-  AccessorDefinition,
   // The two classes as types only: an element's declarations name them, nobody extends them.
   Component,
   ComponentConfig,
@@ -51,7 +51,6 @@ export type {
   FaceComponent,
   FaceHost,
   FormValidity,
-  NamedDeclaration,
   PropAttr,
   PropDeclaration,
   PropDefinition,
@@ -174,8 +173,6 @@ type PropDefinition<T> = {
   readonly attr?: string extends NonNullable<T> ? PropAttr
     : [NonNullable<T>] extends [string | number | boolean] ? PropAttr
     : never;
-  /** What the prop is, for the element's reference (its manifest, its docs). */
-  readonly description?: string;
 };
 
 /** A props table: a definition per prop of `P`, the members it gives the element. */
@@ -196,7 +193,6 @@ type RawDefinition = {
   readonly check?: (value: unknown) => boolean;
   readonly normalize?: (value: unknown, element: HTMLElement) => unknown;
   readonly attr?: PropAttr;
-  readonly description?: string;
 };
 
 // A prop of a class, as its accessors and its host use it.
@@ -210,7 +206,6 @@ type ClassProp = {
   // The attribute's name; `undefined` without an attribute.
   readonly attribute: string | undefined;
   readonly reflected: boolean;
-  readonly description: string | undefined;
 };
 
 // The props that are a form-associated element's state, by their keys, where it has them. They behave like a native
@@ -273,8 +268,6 @@ const hosts = new WeakMap<Component, Host>();
 const classStyles = new WeakMap<object, ThemedStyles>();
 
 const classProps = new WeakMap<object, readonly ClassProp[]>();
-
-const classDocs = new WeakMap<object, ClassDocs>();
 
 const classesDelegatingFocus = new WeakSet<object>();
 
@@ -806,41 +799,17 @@ type ComponentConfig<P, E = Record<never, never>> = {
    * render (the ARIA attributes it hands on to an inner control).
    */
   observedAttributes?: readonly string[];
-  /** What the element is, for its reference (its manifest, its docs). */
-  description?: string;
-  /** Its slots, each with what goes into it; the default slot's name is `''`. */
-  slots?: Readonly<Record<string, string>>;
-  /** The parts of its shadow DOM (`::part()`), each with what it is. */
-  parts?: Readonly<Record<string, string>>;
-  /** The events it fires itself. */
+  /** The events it fires itself: their classes, which type the element's listeners. */
   events?: EventDefinitions<E>;
-  /**
-   * The properties the class defines itself, as accessors (a value it works out, like the tabs' `value`): for its
-   * reference only. A prop of the table is none of them.
-   */
-  accessors?: Readonly<Record<string, AccessorDefinition>>;
-};
-
-/** A property an element's class defines itself, as its reference shows it. */
-type AccessorDefinition = {
-  /** The type of its value, like a prop's. */
-  readonly type: PropType;
-  /** Whether `null` is a value of it. */
-  readonly nullable?: boolean;
-  /** The attribute that sets it; left out: none. */
-  readonly attribute?: string;
-  readonly description: string;
 };
 
 /** An event an element fires. */
 type EventDefinition<T> = {
   /**
    * Its class, with a detail's type as its type argument: `Event`, `CustomEvent<PanelToggleDetail>`. It types the
-   * element's listeners of the event, and is the event's type in the element's reference.
+   * element's listeners of the event.
    */
   readonly type: abstract new(...parameters: never[]) => T;
-  /** When it is fired, for the element's reference. */
-  readonly description?: string;
 };
 
 /** An events table: a definition per event of `E`, its events by their names. */
@@ -858,15 +827,6 @@ type EventListeners<E> = {
     listener: (event: E[K]) => void,
     options?: boolean | EventListenerOptions,
   ): void;
-};
-
-// What a class says about itself beside its props; the events with their descriptions.
-type ClassDocs = {
-  readonly description: string | undefined;
-  readonly accessors: Readonly<Record<string, AccessorDefinition>> | undefined;
-  readonly slots: Readonly<Record<string, string>> | undefined;
-  readonly parts: Readonly<Record<string, string>> | undefined;
-  readonly events: Readonly<Record<string, string>>;
 };
 
 /** The class of an element with these props and styles. */
@@ -896,7 +856,6 @@ function define<P, E>(Base: typeof Component, config: ComponentConfig<P, E>): ty
     normalize: definition.normalize,
     attribute: definition.attr === undefined ? undefined : (definition.attr.name ?? kebabCase(key)),
     reflected: definition.attr?.reflected === true,
-    description: definition.description,
   }));
 
   class Defined extends Base {
@@ -921,15 +880,6 @@ function define<P, E>(Base: typeof Component, config: ComponentConfig<P, E>): ty
   }
 
   classProps.set(Defined, props);
-  const events = (config.events ?? {}) as Readonly<Record<string, EventDefinition<unknown>>>;
-
-  classDocs.set(Defined, {
-    description: config.description,
-    accessors: config.accessors,
-    slots: config.slots,
-    parts: config.parts,
-    events: Object.fromEntries(Object.entries(events).map(([name, event]) => [name, event.description ?? ''])),
-  });
 
   if (config.styles !== undefined) {
     classStyles.set(Defined, config.styles);
@@ -959,15 +909,9 @@ function takeOverProps(element: Component): void {
   }
 }
 
-// --- Declarations (what a class says about itself: its manifest and its docs are written from it) ---
+// --- Declarations (the props of a class, as the React and the Vue components read them) ---
 
-/** A slot, a part or an event of an element. */
-type NamedDeclaration = {
-  readonly name: string;
-  readonly description: string;
-};
-
-/** A prop of an element, as its reference shows it. */
+/** A prop of an element. */
 type PropDeclaration = {
   readonly name: string;
   /** The word of its `type`. */
@@ -978,17 +922,12 @@ type PropDeclaration = {
   /** Its attribute's name; left out: a property only. */
   readonly attribute?: string;
   readonly reflected: boolean;
-  readonly description: string;
 };
 
-/** Everything an element's class declares, its base classes' included; a description that is not given is `''`. */
+/** The props of an element's class, its base classes' included, and whether it is form-associated. */
 type ComponentDeclaration = {
-  readonly description: string;
   readonly formAssociated: boolean;
   readonly props: readonly PropDeclaration[];
-  readonly slots: readonly NamedDeclaration[];
-  readonly parts: readonly NamedDeclaration[];
-  readonly events: readonly NamedDeclaration[];
 };
 
 const typeWords = new Map<PropType, PropDeclaration['type']>([
@@ -1001,8 +940,8 @@ const typeWords = new Map<PropType, PropDeclaration['type']>([
 ]);
 
 /**
- * What a class of `component()` or `faceComponent()` declares, also a subclass of one (an element's class, the class
- * registered under a tag); `undefined` for any other class.
+ * The props of a class of `component()` or `faceComponent()`, also of a subclass of one (an element's class, the
+ * class registered under a tag); `undefined` for any other class.
  */
 function declarationOf(type: abstract new() => object): ComponentDeclaration | undefined {
   if (!(type.prototype instanceof Component)) {
@@ -1017,14 +956,8 @@ function declarationOf(type: abstract new() => object): ComponentDeclaration | u
   }
 
   const props = new Map<string, PropDeclaration>();
-  const slots = new Map<string, string>();
-  const parts = new Map<string, string>();
-  const events = new Map<string, string>();
-  let description = '';
 
   for (const each of classes) {
-    const docs = classDocs.get(each);
-
     for (const prop of classProps.get(each) ?? []) {
       props.set(prop.key, {
         name: prop.key,
@@ -1033,40 +966,12 @@ function declarationOf(type: abstract new() => object): ComponentDeclaration | u
         default: prop.initial,
         ...(prop.attribute === undefined ? {} : { attribute: prop.attribute }),
         reflected: prop.reflected,
-        description: prop.description ?? '',
       });
     }
-
-    for (const [name, accessor] of Object.entries(docs?.accessors ?? {})) {
-      props.set(name, {
-        name,
-        type: typeWords.get(accessor.type) ?? 'object',
-        nullable: accessor.nullable === true,
-        default: undefined,
-        ...(accessor.attribute === undefined ? {} : { attribute: accessor.attribute }),
-        reflected: false,
-        description: accessor.description,
-      });
-    }
-
-    for (const [target, source] of [[slots, docs?.slots], [parts, docs?.parts], [events, docs?.events]] as const) {
-      for (const [name, text] of Object.entries(source ?? {})) {
-        target.set(name, text);
-      }
-    }
-
-    description = docs?.description ?? description;
   }
 
-  const named = (entries: ReadonlyMap<string, string>): NamedDeclaration[] =>
-    [...entries].map(([name, text]) => ({ name, description: text }));
-
   return {
-    description,
     formAssociated: type.prototype instanceof FaceComponent,
     props: [...props.values()],
-    slots: named(slots),
-    parts: named(parts),
-    events: named(events),
   };
 }

@@ -1,4 +1,5 @@
 import type { FlankSide } from '../../api/base.js';
+import type * as api from '../../api/elements/flank-element.js';
 import { component, createHost } from '../shared/component.js';
 import { alignCss, alignProp, cssLength, gapCss, gapProp, LengthStyle } from '../shared/layout.js';
 import { themedStyles } from '../shared/stylesheet.js';
@@ -45,8 +46,6 @@ const flankElementCss = /* css */ `
  * ```
  */
 class FlankElement extends component({
-  description:
-    'A flank: two children side by side, one keeping its own width, the other growing into the rest; stacked when the other one would get too narrow.',
   props: {
     gap: gapProp,
     align: alignProp('start'),
@@ -55,29 +54,22 @@ class FlankElement extends component({
       default: 'start' as FlankSide,
       check: (value) => (sides as readonly string[]).includes(value),
       attr: { reflected: true },
-      description: 'Which child keeps its own width: the first (`start`) or the last (`end`).',
     },
     flankWidth: {
       type: String,
       default: '',
       check: (value) => value === '' || cssLength(value),
       attr: { reflected: true },
-      description: 'The flank\'s width (a CSS length, `15em`); `\'\'`: its content\'s.',
     },
     contentMinWidth: {
       type: String,
       default: '50%',
       check: (value) => cssLength(value),
       attr: { reflected: true },
-      description:
-        'The least width of the other child (a CSS length, `50%` of the element by default); narrower, the two are stacked.',
     },
   },
   styles: themedStyles(flankElementCss),
-  slots: {
-    '': 'The two children: the flank and the other one, in this order with `side="start"`.',
-  },
-}) {
+}) implements api.FlankElement {
   readonly #host = createHost(this);
 
   readonly #lengths = new LengthStyle();

@@ -1,12 +1,10 @@
+import type * as api from '../../api/elements/select-field-element.js';
 import type { FieldOption, SelectFieldVariant } from '../../index.js';
 import {
   ChoiceFieldController,
-  choiceFieldAccessors,
   choiceFieldEvents,
-  choiceFieldParts,
   choiceFieldProps,
   ListOptions,
-  listOptionsAccessor,
 } from '../shared/choice-field-controller.js';
 import { choiceFieldStyles } from '../shared/choice-field-styles.js';
 import { faceComponent } from '../shared/component.js';
@@ -30,8 +28,6 @@ export { SelectFieldElement };
  * ```
  */
 class SelectFieldElement extends faceComponent({
-  description:
-    'A select: one value of a fixed list (`options`, or its option elements), or several with `multiple`, as chips. Typing jumps to an option by its first letters. Form-associated.',
   props: {
     ...choiceFieldProps,
     variant: {
@@ -39,19 +35,13 @@ class SelectFieldElement extends faceComponent({
       default: 'default' as SelectFieldVariant,
       check: (value) => VARIANTS.includes(value),
       attr: { reflected: true },
-      description: 'Its look: `default` a form field, `subtle` a quiet control without a frame, as wide as its value.',
     },
   },
-  slots: {
-    '': 'Its option elements (`FieldOptionElement`), while `options` was never set.',
-  },
   styles: choiceFieldStyles,
-  parts: choiceFieldParts,
   events: choiceFieldEvents,
   observedAttributes: ['value'],
-  accessors: { ...choiceFieldAccessors, options: listOptionsAccessor },
   delegatesFocus: true,
-}) {
+}) implements api.SelectFieldElement {
   readonly #field = new ChoiceFieldController(this, 'select');
 
   readonly #options = new ListOptions(this, this.#field);

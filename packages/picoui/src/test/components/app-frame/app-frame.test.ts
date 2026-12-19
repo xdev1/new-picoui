@@ -26,6 +26,11 @@ const MODULES: readonly AppFrameModule[] = [
   },
 ];
 
+// The crumbs: in the frame's breadcrumb, an element of this package.
+const crumbsOf = (frame: AppFrameElement) => [
+  ...frame.shadowRoot!.querySelector('.crumbs')!.shadowRoot!.querySelectorAll<HTMLElement>('.crumb'),
+];
+
 // Lets the scheduled render (a microtask) and a `slotchange` happen.
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -112,7 +117,7 @@ describe('the app frame', () => {
     });
 
     const hrefs = navigations(frame);
-    const crumbs = all(frame, '.crumb');
+    const crumbs = crumbsOf(frame);
 
     expect(crumbs.map((crumb) => [crumb.localName, crumb.textContent])).toEqual([
       ['button', 'Home'],
@@ -120,8 +125,11 @@ describe('the app frame', () => {
       ['span', 'Supervisory Board'],
     ]);
     expect(crumbs[2]!.getAttribute('aria-current')).toBe('page');
+    // Only "Home" has an icon, a house.
+    expect(crumbs.map((crumb) => crumb.querySelector('.icon') !== null)).toEqual([true, false, false]);
     expect(one(frame, '.header').hasAttribute('data-crumbs')).toBe(true);
-    expect(frame.shadowRoot!.querySelector<HTMLSlotElement>('.crumb slot[name="crumb-1"]')).not.toBeNull();
+    // The app's slot of a crumb is passed on to the breadcrumb's entry (after "Home").
+    expect(one(frame, '.crumbs > slot[name="crumb-1"]')!.slot).toBe('item-2');
 
     crumbs[0]!.click();
     crumbs[1]!.click();
@@ -130,7 +138,7 @@ describe('the app frame', () => {
 
   it('on the start page "Home" is the current page', async () => {
     const frame = await mount();
-    const home = one(frame, '.crumb');
+    const home = crumbsOf(frame)[0]!;
 
     expect(home.localName).toBe('span');
     expect(home.getAttribute('aria-current')).toBe('page');
@@ -217,6 +225,6 @@ describe('the app frame', () => {
     document.body.append(provider);
     await settle();
 
-    expect(one(frame, '.crumb').textContent).toBe('Start');
+    expect(crumbsOf(frame)[0]!.textContent).toBe('Start');
   });
 });

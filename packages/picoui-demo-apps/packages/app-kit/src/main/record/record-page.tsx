@@ -1,7 +1,17 @@
 import type { ComponentType, ReactElement, ReactNode } from 'react';
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 
-import { Button, PageHeader, StatusView, Tab, TabPanel, Tabs } from 'picoui/react';
+import {
+  Button,
+  DescriptionList,
+  DescriptionListItem,
+  PageHeader,
+  Stack,
+  StatusView,
+  Tab,
+  TabPanel,
+  Tabs,
+} from 'picoui/react';
 
 import type { AnyEntity, BaseRecord, EntityModuleSpec, ListTabSpec } from '../api/index.js';
 import { moduleOf, useNavigateTo } from '../app/navigation.js';
@@ -106,7 +116,7 @@ function RecordPage({ module, id }: RecordPageProps): ReactElement | null {
   );
 
   return (
-    <div className="app-kit__record-page">
+    <Stack>
       <PageHeader
         heading={recordTitle(entity, current)}
         badges={badges.map(([path]) => (
@@ -125,7 +135,7 @@ function RecordPage({ module, id }: RecordPageProps): ReactElement | null {
             )?.render(current)}
         </TabPanel>
       </Tabs>
-    </div>
+    </Stack>
   );
 }
 
@@ -134,20 +144,15 @@ type OverviewProps = { entity: AnyEntity; record: AnyRecord; fields: readonly st
 // The record's fields as labels and values; an empty one as "–".
 function Overview({ entity, record, fields, texts }: OverviewProps) {
   return (
-    <dl className="app-kit__record-fields">
-      {fields.map((path) => {
-        const empty = isEmpty(readPath(record, path));
-
-        return (
-          <Fragment key={path}>
-            <dt className="app-kit__record-label">{texts.label(entity.name, path)}</dt>
-            <dd className="app-kit__record-value">
-              {empty ? '–' : <ValueView entity={entity} path={path} record={record} texts={texts} />}
-            </dd>
-          </Fragment>
-        );
-      })}
-    </dl>
+    <DescriptionList className="app-kit__record-fields">
+      {fields.map((path) => (
+        <DescriptionListItem key={path} label={texts.label(entity.name, path)}>
+          {isEmpty(readPath(record, path))
+            ? '–'
+            : <ValueView entity={entity} path={path} record={record} texts={texts} />}
+        </DescriptionListItem>
+      ))}
+    </DescriptionList>
   );
 }
 

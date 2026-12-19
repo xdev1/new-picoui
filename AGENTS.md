@@ -68,8 +68,9 @@ All in the root; they run the package's.
 - `npm run routes`: the route tree of the demo app with file-based routes, after a change of its route files.
 - `npm run typecheck` (every workspace), `npm test` (picoui's: jsdom and plain Node; app-kit's: `npm test` in its folder), `npm run test:browser` (Chromium, by Playwright).
 - `npm run format`: Biome's organize imports, then dprint; `npm run format:check`: both checks.
-- `npm run elements`: the reference of the elements built on the component library, from what their classes declare:
-  their Custom Elements Manifest and a Markdown page, into the package's `.generated/elements/`.
+- `npm run elements`: the reference of the elements, from their declarations (the package's
+  `src/main/api/elements/`): their Custom Elements Manifest and a Markdown page, into the package's
+  `.generated/elements/`.
 - `npm run examples`: the explorer's pages written in Markdown, into the package's `.generated/examples/` (`npm run dev`,
   `typecheck` and `test:browser` run it first).
 - `npm run statistics`: the project's numbers for the explorer's home (the lines of code, the API, the tests, the

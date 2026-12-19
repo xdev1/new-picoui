@@ -1,3 +1,4 @@
+import type * as api from '../../api/elements/tooltip-element.js';
 import { component, createHost } from '../shared/component.js';
 import { themedStyles } from '../shared/stylesheet.js';
 
@@ -67,25 +68,15 @@ const tooltipCss = /* css */ `
  * ```
  */
 class TooltipElement extends component({
-  description:
-    'A short text about its content, the trigger: shown while the pointer rests on the trigger or the keyboard\'s focus is on it.',
   props: {
     text: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description:
-        'The tooltip\'s text, a line break in it (`\\n`) a new line; empty: no tooltip. Also the trigger\'s name for assistive tech where it has none (an icon-only button), else its description.',
     },
   },
   styles: themedStyles(tooltipCss),
-  slots: {
-    '': 'The trigger: one element, e.g. a button; no box of its own.',
-  },
-  parts: {
-    tooltip: 'The box with the text.',
-  },
-}) {
+}) implements api.TooltipElement {
   readonly #host = createHost(this);
 
   readonly #popup: HTMLDivElement;

@@ -2,8 +2,9 @@ import type { HTMLAttributes, Ref } from 'react';
 
 export type { ElementProps, HtmlProps };
 
-// What a component of an element cannot take: its content and its start value are props of its own, where it has them, and
-// the browser knows the others only on elements of its own (`popoverTarget`: on a `<button>`).
+// What a component of an element cannot take: its content and its start value are props of its own,
+// where it has them, and the browser knows the others only on elements of its own (`popoverTarget`:
+// on a `<button>`).
 type UnusableProp =
   | 'children'
   | 'dangerouslySetInnerHTML'
@@ -18,7 +19,7 @@ type UnusableProp =
 type HtmlProps<E> = Omit<HTMLAttributes<E>, UnusableProp>;
 
 /**
- * The props of a component of the element `E`: its own, `ref`, and those of every HTML element, which go to the
- * element; one of its own wins over the HTML element's of the same name.
+ * The props of a component of the element `E`: its own, `ref`, and those of every HTML element,
+ * which go to the element; one of its own wins over the HTML element's of the same name.
  */
 type ElementProps<E, Own> = Own & { ref?: Ref<E> } & Omit<HtmlProps<E>, keyof Own>;

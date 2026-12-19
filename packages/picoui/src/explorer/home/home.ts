@@ -1,6 +1,7 @@
 import type { AppFrameElement, AppFrameNavigateDetail, NavTreeItem, TextFieldElement } from '../../main/index.js';
 import { overviewHtml, runOverviewDemos } from '../react/example-page.js';
 import { createAgentNotes } from './agent-notes.js';
+import type { FileList } from './file-list.js';
 import { homeHero } from './hero.js';
 import { licenseHtml } from './license.js';
 import { loadStatistics, statisticsHtml } from './statistics.js';
@@ -12,9 +13,10 @@ export { createHome, HOME_ID };
 // The explorer's home, the cockpit's own start page: this package's app frame (no title: the top bar has the project's name) with a module
 // per part: "Introduction" (a text, `home.overview.md`, with the hero of `hero.ts` after its lead),
 // "Getting started" (a text, `getting-started.overview.md`), "Components" (every page as a card, by its folder,
-// with a filter), "Agent notes" (every file of notes for coding agents, `agent-notes.ts`), "Statistics" (the
-// project's numbers, `statistics.ts`; only while they are up to date) and "MIT License" (the package's license and
-// third-party notices, `license.ts`). The hash of a module but the first is `#home/<module>`.
+// with a filter), "Agent notes" (every file of notes for coding agents, `agent-notes.ts`), "API" (the files that
+// declare the package's API, `api-files.ts`; loaded when it is shown first), "Statistics" (the project's numbers,
+// `statistics.ts`; only while they are up to date) and "MIT License" (the package's license and third-party notices,
+// `license.ts`). The hash of a module but the first is `#home/<module>`.
 
 // The first segment of the home's hashes: no page has this id.
 const HOME_ID = 'home';
@@ -25,6 +27,7 @@ const MODULE_LABELS = {
   'getting-started': 'Getting started',
   components: 'Components',
   'agent-notes': 'Agent notes',
+  api: 'API',
   statistics: 'Statistics',
   license: 'MIT License',
 } as const;
@@ -71,7 +74,8 @@ function createHome(items: readonly NavTreeItem[], open: (id: string) => void): 
       <div class="ui-explorer__home-groups"></div>
       <ui-status-view kind="no-results" hidden></ui-status-view>
     </div>
-    <div class="ui-explorer__home ui-explorer__home--notes" data-module="agent-notes" hidden></div>
+    <div class="ui-explorer__home ui-explorer__home--files" data-module="agent-notes" hidden></div>
+    <div class="ui-explorer__home ui-explorer__home--files" data-module="api" hidden></div>
     <div class="ui-explorer__home" data-module="statistics" hidden></div>
     <div class="ui-explorer__home" data-module="license" hidden>${licenseHtml}</div>
   `;
@@ -82,6 +86,24 @@ function createHome(items: readonly NavTreeItem[], open: (id: string) => void): 
   });
 
   frame.querySelector('[data-module="agent-notes"]')!.append(notes.element);
+
+  // The API's files: loaded when the module is shown first (all the files' highlighted source); a file chosen there
+  // is a new entry of the history.
+  let apiFiles: Promise<FileList> | undefined;
+
+  const loadApiFiles = (): Promise<FileList> => {
+    apiFiles ??= import('./api-files.js').then(({ createApiFiles }) => {
+      const files = createApiFiles((id) => {
+        history.pushState(null, '', `${location.pathname}${location.search}#${HOME_ID}/api/${id}`);
+      });
+
+      frame.querySelector('[data-module="api"]')!.append(files.element);
+
+      return files;
+    });
+
+    return apiFiles;
+  };
 
   runOverviewDemos(HOME_ID, frame.querySelector('[data-module="introduction"]')!);
 
@@ -129,6 +151,15 @@ function createHome(items: readonly NavTreeItem[], open: (id: string) => void): 
     // Without a part: the first file.
     if (module === 'agent-notes') {
       notes.choose(part);
+    }
+
+    // The file the hash asked for last, when several were asked for while the module loaded.
+    if (module === 'api') {
+      void loadApiFiles().then((files) => {
+        if (asked.segment === segment) {
+          files.choose(asked.part);
+        }
+      });
     }
 
     for (const part of frame.querySelectorAll<HTMLElement>('[data-module]')) {

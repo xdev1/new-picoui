@@ -22,7 +22,7 @@ the package's (its `AGENTS.md`); this file adds the file upload's own.
     first error (a custom error: the form is not submitted), the `error` slot's text too.
   - Its form value is the results of its uploaded files (`createHost`'s `formValue`); its render is imperative, in a
     controller's `hostUpdate` (the rows and the drop line again only when an option or the language changed).
-- React and Vue: `FileUpload` of `/react` and `/vue`, their props from its class's declaration. The label and the error
+- React and Vue: `FileUpload` of `/react` and `/vue`, their props from its class's props table. The label and the error
   are texts, the slots `icon`, `prompt` and `limits` content. No value to set (files cannot be made from one):
   `onChange(items)`, in Vue `@change` and no `v-model`; React's `bind` gets the results of the uploaded files
   (`wrappers/file-upload.ts`, `resultsOf`).
@@ -33,8 +33,8 @@ the package's (its `AGENTS.md`); this file adds the file upload's own.
   `UploadParams`, `FileUploadDensity`, `FileUploadDropzonePosition`), exported flat by the main entry, `/react` and
   `/vue`. The types of the component have its prefix (`FileUploadDensity`); `Upload…` only for the act of uploading
   (`UploadFunction`, `UploadParams`).
-- What the element says about itself (props, accessors, slots, parts, events, their descriptions) is its class's
-  declaration: a new one is declared there, in the same step.
+- What the element is for its users (its props, slots, parts and events, with their descriptions) is its declaration,
+  `src/main/api/elements/file-upload-element.ts`: a new one is declared there first.
 - The user's documentation: `docs/file-upload.mdx`, its page on the documentation site: what it is, live examples
   (`docs/file-upload-example.astro`, the element with its attributes as props; `docs/file-upload-react-example.tsx`,
   the React component; both with the made-up upload of `docs/fake-upload.ts`), the quick start, uploading, limits,
@@ -112,7 +112,7 @@ the package's (its `AGENTS.md`); this file adds the file upload's own.
 - Rendering: imperative, in a reactive controller's `hostUpdate`. The rows and the drop line are rendered again only
   when an option (the store's options, `previews`) or the language changed; `density`, `dropzonePosition`, the label
   and the error only set their attributes and texts. The store's changes render the list at once and fire `change`.
-- React and Vue: `FileUpload`, its props from the class's declaration (see the package's `AGENTS.md`).
+- React and Vue: `FileUpload`, its props from the class's props table (see the package's `AGENTS.md`).
   - React: `onChange(items)` (gets `items` directly; the native event stays reachable via the ref), `ref` to the
     element. Uncontrolled. The slots `icon`, `prompt`, `limits` are `ReactNode` props, rendered into the element with
     `slot="…"`.

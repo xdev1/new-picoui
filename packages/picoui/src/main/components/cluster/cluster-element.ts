@@ -1,4 +1,5 @@
 import type { LayoutJustify } from '../../api/base.js';
+import type * as api from '../../api/elements/cluster-element.js';
 import { component } from '../shared/component.js';
 import { alignCss, alignProp, gapCss, gapProp } from '../shared/layout.js';
 import { themedStyles } from '../shared/stylesheet.js';
@@ -43,7 +44,6 @@ const clusterElementCss = /* css */ `
  * ```
  */
 class ClusterElement extends component({
-  description: 'A cluster: its children side by side in a row that wraps, with an even gap.',
   props: {
     gap: gapProp,
     align: alignProp('center'),
@@ -52,15 +52,10 @@ class ClusterElement extends component({
       default: 'start' as LayoutJustify,
       check: (value) => (justifies as readonly string[]).includes(value),
       attr: { reflected: true },
-      description:
-        'Where its children are along the row: `start`, `center`, `end`, or `space-between` (the room between them).',
     },
   },
   styles: themedStyles(clusterElementCss),
-  slots: {
-    '': 'The children, side by side.',
-  },
-}) {
+}) implements api.ClusterElement {
   constructor() {
     super();
     // The host made the shadow root for the stylesheet.

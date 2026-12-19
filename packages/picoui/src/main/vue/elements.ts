@@ -1,19 +1,25 @@
 import type { Prop } from 'vue';
 
 import {
+  AlertElement,
   AppFrameElement,
   BadgeElement,
+  BreadcrumbElement,
   ButtonElement,
+  CardElement,
   CenterElement,
   ClusterElement,
   CockpitElement,
   ContextMenuElement,
   DatePickerElement,
+  DescriptionListElement,
+  DescriptionListItemElement,
   FlankElement,
   FormLayoutElement,
   FormSectionElement,
   GridElement,
   HeadingElement,
+  LinkElement,
   LoginElement,
   MenuButtonElement,
   NavTreeElement,
@@ -29,20 +35,27 @@ import {
   TreeViewElement,
 } from '../index.js';
 import type {
+  AlertProps,
   AppFrameCrumb,
   AppFrameProps,
   BadgeProps,
+  BreadcrumbItem,
+  BreadcrumbProps,
   ButtonProps,
+  CardProps,
   CenterProps,
   ClusterProps,
   CockpitProps,
   ContextMenuProps,
   DatePickerProps,
+  DescriptionListItemProps,
+  DescriptionListProps,
   FlankProps,
   FormLayoutProps,
   FormSectionProps,
   GridProps,
   HeadingProps,
+  LinkProps,
   LoginProps,
   MenuButtonProps,
   NavTreeProps,
@@ -61,19 +74,25 @@ import type {
 import { createComponent } from './create-component.js';
 
 export {
+  Alert,
   AppFrame,
   Badge,
+  Breadcrumb,
   Button,
+  Card,
   Center,
   Cluster,
   Cockpit,
   ContextMenu,
   DatePicker,
+  DescriptionList,
+  DescriptionListItem,
   Flank,
   FormLayout,
   FormSection,
   Grid,
   Heading,
+  Link,
   Login,
   MenuButton,
   NavTree,
@@ -90,10 +109,32 @@ export {
 };
 
 // The app's router navigates in place of the browser.
-const navigateEvent = { values: (event: Event) => detailOf(event, 'id', 'href'), cancel: true };
+const navigateEvent = { values: (_element: HTMLElement, event: Event) => detailOf(event, 'id', 'href'), cancel: true };
+
+/** The Vue component of the alert (`AlertElement`): a message in the color and with the icon of its tone. */
+const Alert: UiComponent<AlertProps, 'actions' | 'default'> = createComponent('alert', AlertElement, {
+  rowSlots: ['actions'],
+  events: { close: { values: () => [] } },
+});
 
 /** The Vue component of the badge (`BadgeElement`): a short text in a pill, e.g. a status. */
 const Badge: UiComponent<BadgeProps, 'default'> = createComponent('badge', BadgeElement);
+
+/** The Vue component of the breadcrumb (`BreadcrumbElement`): the way to the current page. */
+const Breadcrumb: UiComponent<BreadcrumbProps, never> = createComponent('breadcrumb', BreadcrumbElement, {
+  events: { navigate: { values: (_element, event) => detailOf(event, 'href'), cancel: true } },
+  // An entry's text is the element's own; anything else is in the entry's slot.
+  toElement: {
+    items: (items) =>
+      (items as readonly BreadcrumbItem[]).map((item) => ({ ...item, label: isText(item) ? item.label : '' })),
+  },
+  contents: ({ items = [] }) =>
+    Object.fromEntries(
+      (items as readonly BreadcrumbItem[]).flatMap((item, index) =>
+        isText(item) ? [] : [[`item-${index}`, item.label]]
+      ),
+    ),
+});
 
 /** The Vue component of the heading (`HeadingElement`): a heading of the page's outline. */
 const Heading: UiComponent<HeadingProps, 'default'> = createComponent('heading', HeadingElement);
@@ -136,6 +177,24 @@ const FormSection: UiComponent<FormSectionProps, 'actions' | 'default'> = create
   'form-section',
   FormSectionElement,
   { rowSlots: ['actions'] },
+);
+
+/** The Vue component of the card (`CardElement`): a surface with a frame, a heading, actions and a footer. */
+const Card: UiComponent<CardProps, 'actions' | 'footer' | 'default'> = createComponent('card', CardElement, {
+  slots: ['footer'],
+  rowSlots: ['actions'],
+});
+
+/** The Vue component of the description list (`DescriptionListElement`): its `DescriptionListItem`s. */
+const DescriptionList: UiComponent<DescriptionListProps, 'default'> = createComponent(
+  'description-list',
+  DescriptionListElement,
+);
+
+/** An entry of a `DescriptionList` (`DescriptionListItemElement`): its `label`, its content the value. */
+const DescriptionListItem: UiComponent<DescriptionListItemProps, 'default'> = createComponent(
+  'description-list-item',
+  DescriptionListItemElement,
 );
 
 /** The Vue component of the tabs (`TabsElement`): `Tab`s and `TabPanel`s, paired by their `value`. */
@@ -186,7 +245,7 @@ const Cockpit: UiComponent<CockpitProps, 'logo' | 'end' | 'start-page' | 'defaul
   {
     slots: ['logo'],
     rowSlots: ['end', 'start-page'],
-    events: { navigate: navigateEvent, close: { values: (event) => detailOf(event, 'id') } },
+    events: { navigate: navigateEvent, close: { values: (_element, event) => detailOf(event, 'id') } },
   },
 );
 
@@ -198,7 +257,7 @@ const AppFrame: UiComponent<AppFrameProps, 'icon' | 'end' | 'default'> = createC
     slots: ['icon'],
     rowSlots: ['end'],
     events: {
-      navigate: { values: (event) => detailOf(event, 'href'), cancel: true },
+      navigate: { values: (_element, event) => detailOf(event, 'href'), cancel: true },
       back: { values: () => [], cancel: true },
       forward: { values: () => [], cancel: true },
     },
@@ -226,6 +285,11 @@ const PageHeader: UiComponent<PageHeaderProps, 'badges' | 'actions'> = createCom
 /** The Vue component of the date picker (`DatePickerElement`): the calendar of the date field, always shown. */
 const DatePicker: UiComponent<DatePickerProps> = createComponent('date-picker', DatePickerElement, {
   models: { modelValue: { property: 'value', type: String, event: 'change' } },
+});
+
+/** The Vue component of the link (`LinkElement`): a link of its own, or the look of the link in its content. */
+const Link: UiComponent<LinkProps, 'default'> = createComponent('link', LinkElement, {
+  events: { navigate: { values: (_element, event) => detailOf(event, 'href'), cancel: true } },
 });
 
 /** The Vue component of the tooltip (`TooltipElement`) of its content, the trigger. */

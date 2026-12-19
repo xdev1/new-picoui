@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import {
   agentNotesOf,
+  apiFileOf,
+  apiFilesModule,
   decisionsHtml,
   decisionsModule,
   exampleModule,
@@ -279,15 +281,16 @@ describe('parseOverview', () => {
   });
 });
 
+// A highlighted source's text.
+function textOf(html: string): string {
+  const code = document.createElement('code');
+
+  code.innerHTML = html;
+
+  return code.textContent;
+}
+
 describe('highlight', () => {
-  const textOf = (html: string): string => {
-    const code = document.createElement('code');
-
-    code.innerHTML = html;
-
-    return code.textContent;
-  };
-
   it.each(['html', 'ts', 'tsx', 'vue'])(
     'colors a source of "%s" for both schemes, its text unchanged',
     (language) => {
@@ -331,5 +334,40 @@ describe('agentNotesOf', () => {
 
     expect(agentNotesOf('# picoui\n', 'AGENTS.md').id).toBe('package');
     expect(agentNotesOf('# picoui: conventions\n', 'CONVENTIONS.md').id).toBe('conventions');
+  });
+});
+
+describe('apiFileOf', () => {
+  it('gives a file of the API its id, its group, its name and its highlighted source', () => {
+    const file = apiFileOf('type Tone = "a" | "b";\n', 'src/main/api/elements/badge-element.ts')!;
+
+    expect(file).toMatchObject({
+      id: 'elements/badge-element',
+      group: 'Elements',
+      name: 'badge-element.ts',
+      file: 'src/main/api/elements/badge-element.ts',
+    });
+    expect(textOf(file.html)).toBe('type Tone = "a" | "b";');
+    expect(file.html).toContain('<span');
+  });
+
+  it('has a group per folder of the API, the elements\' declarations not among the types', () => {
+    const placeOf = (path: string) => {
+      const file = apiFileOf('', path);
+
+      return file && [file.id, file.group];
+    };
+
+    expect(placeOf('src/main/api/theme.ts')).toEqual(['types/theme', 'Types']);
+    expect(placeOf('src/main/api/data-table/column.ts')).toEqual(['types/data-table/column', 'Types']);
+    expect(placeOf('src/main/react/api/elements.ts')).toEqual(['react/elements', 'React']);
+    expect(placeOf('src/main/vue/api/elements.ts')).toEqual(['vue/elements', 'Vue']);
+    expect(placeOf('src/main/wrappers/api/overlays.ts')).toBeUndefined();
+  });
+
+  it('is written as a module of the files', () => {
+    const file = { id: 'types/theme', group: 'Types', name: 'theme.ts', file: 'src/main/api/theme.ts', html: '"a"' };
+
+    expect(apiFilesModule([file])).toContain(`  ${JSON.stringify(file)},`);
   });
 });

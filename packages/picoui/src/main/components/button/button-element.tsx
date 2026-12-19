@@ -1,6 +1,7 @@
 /** @jsxRuntime classic */
 /** @jsx h */
 /** @jsxFrag Fragment */
+import type * as api from '../../api/elements/button-element.js';
 import type { ButtonSize, ButtonType, ButtonVariant } from '../../index.js';
 import { buttonStyles } from '../shared/button-styles.js';
 import { createHost, faceComponent } from '../shared/component.js';
@@ -48,45 +49,34 @@ const forwardedAria = constant([
  * `aria-keyshortcuts` are the inner button's too (an icon-only button's name, a toggle's state).
  */
 class ButtonElement extends faceComponent({
-  description: 'A button in the theme\'s look. In a form it submits or resets it.',
   props: {
     type: {
       type: String,
       default: 'submit' as ButtonType,
       check: (value) => BUTTON_TYPES.includes(value),
       attr: { reflected: true },
-      description: 'What the button does in its form: it submits it, resets it, or does nothing there.',
     },
     variant: {
       type: String,
       default: 'secondary' as ButtonVariant,
       check: (value) => BUTTON_VARIANTS.includes(value),
       attr: { reflected: true },
-      description: 'The look.',
     },
     size: {
       type: String,
       default: 'medium' as ButtonSize,
       check: (value) => BUTTON_SIZES.includes(value),
       attr: { reflected: true },
-      description: 'The size: the text size, which the padding follows.',
     },
     disabled: {
       type: Boolean,
       default: false,
       attr: { reflected: true },
-      description: 'Whether it is off: no focus, no click.',
     },
   },
   styles: buttonStyles,
   observedAttributes: forwardedAria,
-  slots: {
-    '': 'The button\'s content: text, icons.',
-  },
-  parts: {
-    button: 'The native button inside.',
-  },
-}) {
+}) implements api.ButtonElement {
   readonly #host = createHost(this, () => this.#render());
 
   constructor() {

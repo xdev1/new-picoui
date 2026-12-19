@@ -76,13 +76,16 @@ type ProgressDialogHandle = ProgressDialogHandleOf<VueContent>;
 type DialogFormProps = {
   /** Run when the user confirms the dialog, in place of the dialog's own validation. */
   confirm: DialogFormConfirm;
-  /** Whether the form has changes: then a request to close the dialog asks first ("Discard your changes?"). */
+  /**
+   * Whether the form has changes: then a request to close the dialog asks first ("Discard your
+   * changes?").
+   */
   dirty?: (() => boolean) | undefined;
 };
 
 /**
- * The dialogs of the app's `AppRoot` (`useDialogs()`): the element's controller, with Vue content. Mounted in the
- * `AppRoot`, so the dialogs have its theme and texts.
+ * The dialogs of the app's `AppRoot` (`useDialogs()`): the element's controller, with Vue content.
+ * Mounted in the `AppRoot`, so the dialogs have its theme and texts.
  */
 type DialogsController = DialogsControllerOf<VueContent>;
 

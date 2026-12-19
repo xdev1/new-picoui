@@ -27,16 +27,21 @@ const {
 
 // Every component of an element, with the props it needs.
 const all: Readonly<Record<string, object>> = {
+  Alert: {},
   AppFrame: {},
   AutocompleteField: { load: async () => [] },
   Badge: {},
+  Breadcrumb: {},
   Button: {},
+  Card: {},
   Checkbox: {},
   CheckboxGroup: {},
   Cockpit: {},
   ComboField: { options: [] },
   ContextMenu: {},
   DateField: {},
+  DescriptionList: {},
+  DescriptionListItem: {},
   EmailField: {},
   FileUpload: {},
   FormLayout: {},
@@ -55,6 +60,7 @@ const all: Readonly<Record<string, object>> = {
   TextareaField: {},
   TextField: {},
   Tooltip: {},
+  Link: {},
   TopBar: {},
   TreeView: { nodes: [] },
 };

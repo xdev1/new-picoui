@@ -38,9 +38,10 @@ export type {
 };
 
 /**
- * What a dialog shows in one of its places (the title, the content, the icon, a note): anything React renders. A
- * text is the dialog's own; anything else is rendered by React inside the dialog, in the tree of the app's
- * `AppRoot`, so the app's context reaches it and it keeps its state while the dialog is open.
+ * What a dialog shows in one of its places (the title, the content, the icon, a note): anything
+ * React renders. A text is the dialog's own; anything else is rendered by React inside the dialog,
+ * in the tree of the app's `AppRoot`, so the app's context reaches it and it keeps its state while
+ * the dialog is open.
  */
 type DialogContent = ReactNode;
 
@@ -85,15 +86,18 @@ type ProgressDialogHandle = ProgressDialogHandleOf<DialogContent>;
 type DialogFormProps = {
   /** Run when the user confirms the dialog, in place of the dialog's own validation. */
   confirm: DialogFormConfirm;
-  /** Whether the form has changes: then a request to close the dialog asks first ("Discard your changes?"). */
+  /**
+   * Whether the form has changes: then a request to close the dialog asks first ("Discard your
+   * changes?").
+   */
   dirty?: () => boolean;
   /** The form's fields. */
   children?: ReactNode;
 };
 
 /**
- * The dialogs of the app's `AppRoot` (`useDialogs()`): the element's controller, with React content. Mounted in the
- * `AppRoot`, so the dialogs have its theme and texts.
+ * The dialogs of the app's `AppRoot` (`useDialogs()`): the element's controller, with React
+ * content. Mounted in the `AppRoot`, so the dialogs have its theme and texts.
  */
 type DialogsController = DialogsControllerOf<DialogContent>;
 

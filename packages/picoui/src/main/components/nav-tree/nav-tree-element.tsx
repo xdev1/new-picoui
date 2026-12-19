@@ -1,6 +1,7 @@
 /** @jsxRuntime classic */
 /** @jsx h */
 /** @jsxFrag Fragment */
+import type * as api from '../../api/elements/nav-tree-element.js';
 import type {
   IconContent,
   MenuEntry,
@@ -69,87 +70,65 @@ const collapse = (open: boolean, content: VElement) => (
  * ```
  */
 class NavTreeElement extends component({
-  description:
-    'The navigation tree of a sidebar: the groups as headings, the folders (collapsible, with an icon and a count), the items as buttons.',
   props: {
     items: {
       type: Array,
       default: [] as readonly NavTreeItem[],
-      description: 'The items, in their order; the groups and folders in the order of their first item.',
     },
     folders: {
       type: Array,
       default: [] as readonly NavTreeFolder[],
-      description: 'The folders\' icons and menus, by their name and group.',
     },
     headline: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description:
-        'The headline on top, with `headlineIcon` before it and a line between the fixed parts on top and the list; `\'\'`: none of them.',
     },
     headlineIcon: {
       type: String,
       orObject: true,
       default: '' as IconContent,
       attr: { reflected: true },
-      description: 'The icon before the headline, in the accent; `\'\'`: none.',
     },
     active: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description: 'The id of the active item (`aria-current="page"`); `\'\'`: none. The tree never changes it itself.',
     },
     marked: {
       type: Array,
       default: [] as readonly string[],
-      description: 'The ids of the items with a dot after their label (e.g. what is open).',
     },
     collapsibleGroups: {
       type: Boolean,
       default: false,
       attr: { reflected: true },
-      description:
-        'The group headings are toggles with a count. Open by default: the active item\'s group, the items without a group, and every group while there are at most 30 items.',
     },
     collapsedFolders: {
       type: Boolean,
       default: false,
       attr: { reflected: true },
-      description:
-        'The folders start closed, but the active item\'s: for a long navigation. Without it, every folder starts open.',
     },
     groupDisplay: {
       type: String,
       default: 'sections' as NavTreeGroupDisplay,
       check: (value) => GROUP_DISPLAYS.includes(value),
       attr: { reflected: true },
-      description:
-        '`sections`: every group under its heading; `select`: one group at a time, chosen in a select on top, following the active item.',
     },
     density: {
       type: String,
       default: 'normal' as NavTreeDensity,
       check: (value) => DENSITIES.includes(value),
       attr: { reflected: true },
-      description: 'The rows\' height and the gaps; a touch screen has rows of `2.75em` whatever the density.',
     },
   },
   styles: navTreeStyles,
-  slots: {
-    top: 'Fixed above the list, below the headline (e.g. a filter).',
-    bottom: 'Fixed below the list (e.g. links, a user row).',
-  },
   events: {
     navigate: {
       type: CustomEvent<NavTreeNavigateDetail>,
-      description:
-        'The user chose an item (`detail.id`, `detail.href`); not canceled, the tree opens its `href` by script.',
     },
   },
-}) {
+}) implements api.NavTreeElement {
   readonly #host = createHost(this, () => this.#render());
 
   // The active item the select's group followed last.

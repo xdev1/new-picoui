@@ -11,7 +11,7 @@ import { createLocalizer } from './texts.js';
 import { constant } from './utils.js';
 
 export type { OptionGroupValues };
-export { OptionGroupController, optionGroupEvents, optionGroupParts, optionGroupProps };
+export { OptionGroupController, optionGroupEvents, optionGroupProps };
 
 type GroupKind = 'checkbox' | 'radio';
 
@@ -45,37 +45,22 @@ const optionGroupProps: PropDefinitions<OptionGroupValues> = constant({
   options: {
     type: Array,
     default: [] as readonly FieldOption[],
-    description:
-      'The options, in their order (`description` a second line, `disabled` not choosable). The same options again change nothing.',
   },
   orientation: {
     type: String,
     default: 'vertical' as OptionsOrientation,
     check: (value) => ORIENTATIONS.includes(value),
     attr: { reflected: true },
-    description: 'How the options are laid out: a column, or a row that wraps.',
   },
-});
-
-/** The parts of the two groups. */
-const optionGroupParts: Readonly<Record<string, string>> = constant({
-  'label': 'The label.',
-  'required-mark': 'The mark of a required group, in the label.',
-  'description': 'The note below the label.',
-  'options': 'The options\' list (`data-appearance`: `default` or `segmented`).',
-  'option': 'An option: its box (or circle) and its texts.',
-  'error': 'The message of its first error.',
 });
 
 /** The events of the two groups. */
 const optionGroupEvents: EventDefinitions<{ input: Event; change: Event }> = constant({
   input: {
     type: Event,
-    description: 'The user chose an option, or took one back.',
   },
   change: {
     type: Event,
-    description: 'The user chose an option, or took one back.',
   },
 });
 

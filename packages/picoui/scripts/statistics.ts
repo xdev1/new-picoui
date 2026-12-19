@@ -337,6 +337,7 @@ function entryHooks(dist: string, file: string): number {
 // What the project uses each development dependency for. A new one gets its line here (a test checks it).
 const dependencyUses: Readonly<Record<string, string>> = {
   '@biomejs/biome': 'Sorts the imports',
+  '@custom-elements-manifest/analyzer': 'Reads the elements\' declarations for the API reference',
   '@testing-library/dom': 'Finds elements and fires events in tests',
   '@testing-library/react': 'Renders the React components in tests',
   '@types/node': 'The types of Node\'s API, for the scripts and the configs',

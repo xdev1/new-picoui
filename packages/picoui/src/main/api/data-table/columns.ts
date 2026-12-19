@@ -24,9 +24,9 @@ declare const builtInEditor: unique symbol;
 type BuiltInFilter = { readonly [builtInFilter]: true };
 
 /**
- * A filter: one of the library's, or the app's own, a function that gives its control. It is called when the filters
- * open, and again when its value changes from outside (Reset, Clear, a saved filter): not for its own `onChange`, so
- * its control keeps its state and its focus.
+ * A filter: one of the library's, or the app's own, a function that gives its control. It is called
+ * when the filters open, and again when its value changes from outside (Reset, Clear, a saved
+ * filter): not for its own `onChange`, so its control keeps its state and its focus.
  */
 type TableFilter = BuiltInFilter | ((props: FilterProps) => TableContent);
 
@@ -40,8 +40,9 @@ type TableFilters = Readonly<Record<string, TableFilter | LabeledFilter>>;
 type BuiltInColumnEditor = { readonly [builtInEditor]: true };
 
 /**
- * The editor of a field of the edit form: one of the library's, or the app's own, a function that gives its control.
- * It is called once when the form opens; the control keeps its own state and reports with `change`.
+ * The editor of a field of the edit form: one of the library's, or the app's own, a function that
+ * gives its control. It is called once when the form opens; the control keeps its own state and
+ * reports with `change`.
  */
 type ColumnEditor<Row> = BuiltInColumnEditor | ((props: EditorProps<Row>) => TableContent);
 
@@ -58,7 +59,10 @@ type TableColumn<Row> = {
   key: keyof Row & string;
   /** Its heading. Without one: the app's text of `<labels>.<key>`, else the key made readable. */
   header?: TableText;
-  /** A number: a share of the free width (default `1`); a text: a CSS length (`'8em'`, in the table's `em`). */
+  /**
+   * A number: a share of the free width (default `1`); a text: a CSS length (`'8em'`, in the
+   * table's `em`).
+   */
   width?: number | string;
   /** Its header sorts the table (default `false`). */
   sortable?: boolean;

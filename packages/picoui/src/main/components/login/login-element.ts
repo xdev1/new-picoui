@@ -1,3 +1,4 @@
+import type * as api from '../../api/elements/login-element.js';
 import type { LoginProvider } from '../../index.js';
 import { ButtonElement } from '../button/button-element.js';
 import { iconElementOf } from '../shared/app-content.js';
@@ -151,71 +152,48 @@ function spinner(): HTMLElement {
  * ```
  */
 class LoginElement extends component({
-  description:
-    'The login screen: a card with the brand, the app\'s form, the submit button and the identity providers\' buttons. The app owns the form and its checks.',
   props: {
     headline: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description:
-        'The brand: the app\'s name on top of the card, with `subheadline` and the slot `logo`; `\'\'`: none.',
     },
     subheadline: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description: 'The line below the app\'s name (only with `headline`).',
     },
     heading: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description: 'The view\'s heading, e.g. "Sign in"; `\'\'`: none.',
     },
     submitLabel: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description:
-        'The submit button below the app\'s content (e.g. "Sign in"; `\'\'`: none). It submits the app\'s form (the first `<form>` in the default slot); so does Enter in its inputs.',
     },
     submitting: {
       type: Boolean,
       default: false,
       attr: { reflected: true },
-      description: 'While the app\'s handler runs: the submit button\'s spinner, the providers disabled.',
     },
     error: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description: 'Why the sign in failed, above the submit button; `\'\'`: nothing.',
     },
     providers: {
       type: Array,
       default: [] as readonly LoginProvider[],
-      description:
-        'The identity providers: a button each below the app\'s content (after a line "or"), with `signInWith`.',
     },
     signInWith: {
       type: Function,
       default: null as ((providerId: string) => void | Promise<void>) | null,
-      description:
-        'The app signs in with a provider (a redirect, a popup); `null`: no provider buttons. A promise shows the button\'s spinner while pending; one rejected with a message shows it (else the login\'s own text).',
     },
   },
   styles: loginStyles,
-  slots: {
-    '': 'The view: the app\'s form (the submit button submits it), notes.',
-    'logo': 'With the brand (only with `headline`), in place of the default logo.',
-    'footer': 'Below a line, centered (e.g. "Not yet registered? Create an account").',
-    'hint': 'A small note below the card.',
-  },
-  parts: {
-    submit: 'The submit button.',
-  },
-}) {
+}) implements api.LoginElement {
   readonly #host = createHost(this);
 
   readonly #brand = elementOf('div', 'brand');

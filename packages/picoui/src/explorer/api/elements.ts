@@ -38,6 +38,9 @@ const pageTags: Readonly<Record<string, readonly string[]>> = constant({
   'tree-view': ['ui-tree-view'],
   'badge': ['ui-badge'],
   'typography': ['ui-heading', 'ui-text'],
+  'card': ['ui-card'],
+  'alert': ['ui-alert'],
+  'description-list': ['ui-description-list', 'ui-description-list-item'],
   'layout': ['ui-stack', 'ui-cluster', 'ui-flank', 'ui-grid', 'ui-center'],
   'status-view': ['ui-status-view'],
   'login': ['ui-login'],
@@ -48,6 +51,8 @@ const pageTags: Readonly<Record<string, readonly string[]>> = constant({
   'page-header': ['ui-page-header'],
   'menus': ['ui-menu-button', 'ui-context-menu'],
   'tooltip': ['ui-tooltip'],
+  'link': ['ui-link'],
+  'breadcrumb': ['ui-breadcrumb', 'ui-breadcrumb-item'],
 });
 
 // The components a page shows with React and with Vue (the same names), by the page's id, each with the tag of its element (whose declarations describe
@@ -79,6 +84,9 @@ const componentTags: Readonly<Record<string, Readonly<Record<string, string>>>> 
   'tree-view': { TreeView: 'ui-tree-view' },
   'badge': { Badge: 'ui-badge' },
   'typography': { Heading: 'ui-heading', Text: 'ui-text' },
+  'card': { Card: 'ui-card' },
+  'alert': { Alert: 'ui-alert' },
+  'description-list': { DescriptionList: 'ui-description-list', DescriptionListItem: 'ui-description-list-item' },
   'layout': {
     Stack: 'ui-stack',
     Cluster: 'ui-cluster',
@@ -95,6 +103,8 @@ const componentTags: Readonly<Record<string, Readonly<Record<string, string>>>> 
   'page-header': { PageHeader: 'ui-page-header' },
   'menus': { MenuButton: 'ui-menu-button', ContextMenu: 'ui-context-menu' },
   'tooltip': { Tooltip: 'ui-tooltip' },
+  'link': { Link: 'ui-link' },
+  'breadcrumb': { Breadcrumb: 'ui-breadcrumb' },
 });
 
 /** The React or Vue components a page shows, each with its element's tag; none for a page without them. */

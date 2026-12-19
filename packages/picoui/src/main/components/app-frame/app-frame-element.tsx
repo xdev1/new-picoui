@@ -1,6 +1,7 @@
 /** @jsxRuntime classic */
 /** @jsx h */
 /** @jsxFrag Fragment */
+import type * as api from '../../api/elements/app-frame-element.js';
 import type {
   AppFrameCrumb,
   AppFrameFolder,
@@ -8,12 +9,15 @@ import type {
   AppFrameModule,
   AppFrameNavigateDetail,
   AppFrameStep,
+  BreadcrumbItem,
   MenuEntry,
 } from '../../index.js';
+import { BreadcrumbElement } from '../breadcrumb/breadcrumb-element.js';
 import { ButtonElement } from '../button/button-element.js';
 import { MenuButtonElement } from '../menu-button/menu-button-element.js';
 import { iconOf } from '../nav-tree/parts.js';
 import { component, createHost } from '../shared/component.js';
+import { homeIcon } from '../shared/home-icon.js';
 import { createRegistry } from '../shared/registry.js';
 import { createLocalizer } from '../shared/texts.js';
 import type { VElement } from '../shared/vdom/types.js';
@@ -22,6 +26,7 @@ import { appFrameStyles } from './styles.js';
 
 export { AppFrameElement };
 
+const breadcrumbTag = createRegistry('app-frame-breadcrumb', () => class extends BreadcrumbElement {});
 const buttonTag = createRegistry('app-frame-button', () => class extends ButtonElement {});
 const menuButtonTag = createRegistry('app-frame-menu-button', () => class extends MenuButtonElement {});
 
@@ -44,94 +49,98 @@ const isFolder = (module: AppFrameModule): module is AppFrameFolder => 'children
  * ```
  */
 class AppFrameElement extends component({
-  description:
-    'The frame of one app: its header (the icon, the title, the modules as tabs, Back and Forward, the breadcrumb) and the app\'s content below it.',
   props: {
     heading: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description: 'The app\'s title, after its icon; `\'\'`: none.',
     },
     active: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description: 'The id of the current module (a link, also one of a folder); `\'\'`: none.',
     },
     homeHref: {
       type: String,
       default: '/',
       attr: { reflected: true },
-      description: 'Where "Home", the breadcrumb\'s first entry, leads.',
     },
     hideBreadcrumb: {
       type: Boolean,
       default: false,
       attr: { reflected: true },
-      description: 'No breadcrumb below the header\'s line: for an app without pages below its modules.',
     },
     modules: {
       type: Array,
       default: [] as readonly AppFrameModule[],
-      description: 'The app\'s modules: tabs of the header\'s line; a folder is a tab with a menu.',
     },
     crumbs: {
       type: Array,
       default: [] as readonly AppFrameCrumb[],
-      description: 'The breadcrumb after "Home"; the last one is the current page. `[]`: the app\'s start page.',
     },
     switcher: {
       type: Array,
       default: [] as readonly AppFrameLink[],
-      description:
-        'The other apps the title switches to, with this one (`activeSwitcherItem`); `[]`: the title is text.',
     },
     activeSwitcherItem: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description: 'The id of the switcher\'s entry of this app; `\'\'`: none.',
     },
     back: {
       type: Object,
       default: null as AppFrameStep | null,
-      description:
-        'Back in the history is possible (its `page` in the tooltip); `null`: not, the button is disabled. With `back` and `forward` both `null`, neither button.',
     },
     forward: {
       type: Object,
       default: null as AppFrameStep | null,
-      description: 'Forward in the history is possible; `null`: not.',
     },
   },
   styles: appFrameStyles,
-  slots: {
-    '': 'The app\'s content, below the header; it fills the rest and scrolls itself.',
-    'icon': 'The app\'s icon, in the accent before the title.',
-    'end': 'At the end of the header\'s line, before Back and Forward (a user menu).',
-    'crumb-<index>': 'In place of the label of the crumb at that index (a name that is loaded).',
-  },
   events: {
     navigate: {
       type: CustomEvent<AppFrameNavigateDetail>,
-      description:
-        'The user chose a module, a crumb, "Home" or an entry of the switcher (`detail.href`); not canceled, it is opened by script.',
     },
     back: {
       type: Event,
-      description: 'The user clicked Back; not canceled, a step back in the browser\'s history.',
     },
     forward: {
       type: Event,
-      description: 'The user clicked Forward; not canceled, a step forward in the browser\'s history.',
     },
   },
-}) {
+}) implements api.AppFrameElement {
   readonly #host = createHost(this, () => this.#render());
 
   // Whether the slot `icon` has content: its place only then.
   #hasIcon = false;
+
+  // The breadcrumb's entries, and what they were made from.
+  #items:
+    | { home: string; homeHref: string; crumbs: readonly AppFrameCrumb[]; items: readonly BreadcrumbItem[] }
+    | undefined;
+
+  // Whether the header is a phone's (below `37.5em`): the breadcrumb is short then. The stylesheet's container query
+  // decides (the header's bar is one row); the script only reads what it did, after each resize.
+  #phone = false;
+
+  readonly #resizes = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(() => {
+    const bar = this.shadowRoot?.querySelector('.bar');
+    const phone = bar != null && getComputedStyle(bar).display === 'flex';
+
+    if (phone !== this.#phone) {
+      this.#phone = phone;
+      this.#host.requestUpdate();
+    }
+  });
+
+  constructor() {
+    super();
+
+    this.#host.addController({
+      hostConnected: () => this.#resizes?.observe(this),
+      hostDisconnected: () => this.#resizes?.disconnect(),
+    });
+  }
 
   // Buttons, not links (no URL in the browser's status line): fires `navigate`; when nobody canceled it, the page
   // is opened by script.
@@ -195,16 +204,7 @@ class AppFrameElement extends component({
                 )
                 : null}
             </div>
-            {this.hideBreadcrumb ? null : (
-              <nav class="crumbs" aria-label={text('appFrameBreadcrumb', null)}>
-                <ol>
-                  <li>{this.#crumb(text('appFrameHome', null), this.homeHref, this.crumbs.length === 0, undefined)}</li>
-                  {this.crumbs.map((crumb, index) => (
-                    <li>{this.#crumb(crumb.label, crumb.href, index === this.crumbs.length - 1, index)}</li>
-                  ))}
-                </ol>
-              </nav>
-            )}
+            {this.hideBreadcrumb ? null : this.#breadcrumb(text('appFrameHome', null))}
           </div>
         </header>
         <div class="content">
@@ -302,13 +302,31 @@ class AppFrameElement extends component({
     );
   }
 
-  // A crumb: a button, the current page text. The app's slot `crumb-<index>` replaces its label.
-  #crumb(label: string, href: string | undefined, current: boolean, index: number | undefined): VElement {
-    const content = index === undefined ? label : <slot name={`crumb-${index}`}>{label}</slot>;
+  // The breadcrumb: this package's, "Home" (with a house before it) before the app's crumbs. Its `navigate` is the frame's (the same detail),
+  // and it opens a page nobody canceled itself. The app's slot `crumb-<index>` is passed on to the entry's slot, its
+  // label the fallback.
+  #breadcrumb(home: string): VElement {
+    const crumbs = this.crumbs;
+    const items = this.#breadcrumbItems(home, this.homeHref, crumbs);
 
-    return current || href === undefined
-      ? <span class="crumb" aria-current={current ? 'page' : undefined}>{content}</span>
-      : <button class="crumb" type="button" onclick={() => this.#go(href)}>{content}</button>;
+    return h(
+      breadcrumbTag(),
+      { class: 'crumbs', items, compact: this.#phone },
+      ...crumbs.map((crumb, index) => (
+        <slot key={`crumb-${index}`} name={`crumb-${index}`} slot={`item-${index + 1}`}>{crumb.label}</slot>
+      )),
+    );
+  }
+
+  // The same array while nothing of it changed: the breadcrumb renders only for a change.
+  #breadcrumbItems(home: string, homeHref: string, crumbs: readonly AppFrameCrumb[]): readonly BreadcrumbItem[] {
+    const made = this.#items;
+
+    if (made?.home !== home || made.homeHref !== homeHref || made.crumbs !== crumbs) {
+      this.#items = { home, homeHref, crumbs, items: [{ label: home, href: homeHref, icon: homeIcon }, ...crumbs] };
+    }
+
+    return this.#items!.items;
   }
 
   #stepButton(

@@ -1,13 +1,12 @@
-// The reference of the elements built on the component library (`src/main/components/shared/component.ts`), written
-// from what their classes declare (`declarationOf`): their Custom Elements Manifest and a Markdown page with a table
-// per element (`npm run elements`), into `.generated/elements/`; and the reference of the React components
-// (`react.json`) and of the Vue components (`vue.json`), read from the entries `picoui/react` and `/vue`
-// (`reactComponents`, `vueComponents`).
+// The reference of the elements, written from their declarations in `src/main/api/elements/` (a `declare class` each,
+// with its TSDoc): their Custom Elements Manifest and a Markdown page with a table per element (`npm run elements`),
+// into `.generated/elements/`; and the reference of the React components (`react.json`) and of the Vue components
+// (`vue.json`), read from the entries `picoui/react` and `/vue` (`reactComponents`, `vueComponents`).
 //
-// The classes are those the entry `picoui/all` registers: it is loaded in a DOM of jsdom, and every tag it
-// defines is noted. A prop's and an event's type is its TypeScript type, read with the
-// compiler's API (`elementTypes`).
-import { mkdirSync, writeFileSync } from 'node:fs';
+// The declarations are read by the Custom Elements Manifest analyzer (`declaredElements`). A prop's and an event's
+// type is the TypeScript type its tag's class has, read with the compiler's API (`elementTypes`): so a declared
+// member the real class does not have ends the command with an error.
+import { globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import type { Checker, Project, Type, Symbol as TypeSymbol } from 'typescript/sync';
@@ -26,6 +25,7 @@ export type {
   ComponentApi,
   ComponentProp,
   ComponentReference,
+  DeclaredElement,
   ElementDeclaration,
   ElementEntry,
   ElementMembers,
@@ -36,18 +36,20 @@ export type {
   ManifestPackage,
   NamedEntry,
 };
-export { elementsManifest, elementsMarkdown, elementTypes, reactComponents, vueComponents };
+export { declaredElements, elementsManifest, elementsMarkdown, elementTypes, reactComponents, vueComponents };
 
 const SCHEMA_VERSION = '2.1.0';
 const ENTRY = 'src/main/ui/index.ts';
-const LIBRARY = 'src/main/components/shared/component.ts';
+const DECLARATIONS = 'src/main/api/elements/*.ts';
+// The declared base of the form-associated elements.
+const FORM_BASE = 'FormAssociatedElement';
 const REACT_ENTRY = 'src/main/react/index.ts';
 const VUE_ENTRY = 'src/main/vue/index.ts';
 const OUTPUT_FOLDER = '.generated/elements';
 // String literals as the project writes them.
 const TYPE_FORMAT = TypeFormatFlags.NoTruncation | TypeFormatFlags.UseSingleQuotesForStringLiteralType;
 
-// --- What a class declares: the shape of the component library's `ComponentDeclaration` ---
+// --- What an element's declaration says ---
 
 type NamedEntry = {
   readonly name: string;
@@ -56,9 +58,8 @@ type NamedEntry = {
 
 type ElementProp = {
   readonly name: string;
-  readonly type: string;
-  readonly nullable: boolean;
-  readonly default: unknown;
+  /** Its default as source text (`'neutral'`, `[]`); left out: none (a property the class works out). */
+  readonly default?: string;
   readonly attribute?: string;
   readonly reflected: boolean;
   readonly description: string;
@@ -68,6 +69,10 @@ type ElementDeclaration = {
   readonly description: string;
   readonly formAssociated: boolean;
   readonly props: readonly ElementProp[];
+  /** Its own methods; the reference does not show them yet. */
+  readonly methods: readonly NamedEntry[];
+  /** The names of the members its declared base gives it (a form-associated element's `form`, `validity`, …). */
+  readonly inherited: readonly string[];
   readonly slots: readonly NamedEntry[];
   readonly parts: readonly NamedEntry[];
   readonly events: readonly NamedEntry[];
@@ -93,11 +98,15 @@ type ElementTypes = {
   readonly events: Readonly<Record<string, ElementType>>;
 };
 
-/** An element: its tag, the name of its class, what the class declares, and its members' TypeScript types. */
-type ElementEntry = {
+/** An element as declared: its tag, the name of its class and what its declaration says. */
+type DeclaredElement = {
   readonly tag: string;
   readonly className: string;
   readonly declaration: ElementDeclaration;
+};
+
+/** An element: its declaration and its members' TypeScript types. */
+type ElementEntry = DeclaredElement & {
   readonly types: ElementTypes;
 };
 
@@ -175,15 +184,6 @@ function typeCell({ text, resolved }: ElementType): string {
   return resolved === undefined ? code(text) : `${code(text)}: ${code(resolved)}`;
 }
 
-// A default as source text; `undefined` for one that has none (a function).
-function defaultText(value: unknown): string | undefined {
-  if (typeof value === 'function') {
-    return undefined;
-  }
-
-  return typeof value === 'string' ? `'${value}'` : JSON.stringify(value);
-}
-
 // An entry without the keys that have no value: the manifest leaves them out.
 function compact<T extends object>(entry: T): T {
   return Object.fromEntries(Object.entries(entry).filter(([, value]) => value !== undefined)) as T;
@@ -213,7 +213,7 @@ function manifestClass(element: ElementEntry): ManifestClass {
         kind: 'field',
         name: prop.name,
         type: typeOf(element, 'props', prop.name),
-        default: defaultText(prop.default),
+        default: prop.default,
         description: optional(prop.description),
         attribute: prop.attribute,
         reflects: prop.reflected ? true : undefined,
@@ -224,7 +224,7 @@ function manifestClass(element: ElementEntry): ManifestClass {
         compact({
           name: prop.attribute,
           type: typeOf(element, 'props', prop.name),
-          default: defaultText(prop.default),
+          default: prop.default,
           description: optional(prop.description),
           fieldName: prop.name,
         }),
@@ -256,6 +256,96 @@ function elementsManifest(elements: readonly ElementEntry[], modulePath: string)
       },
     ],
   };
+}
+
+// --- The declarations ---
+
+// The Custom Elements Manifest analyzer, as far as it is used here (its own types need the classic `typescript`
+// package, which this project does not have).
+type Analyzer = {
+  create(options: { modules: readonly unknown[]; plugins: readonly unknown[]; context: { dev: boolean } }): {
+    modules: { declarations?: AnalyzedClass[] }[];
+  };
+  ts: {
+    createSourceFile(path: string, text: string, languageVersion: number, setParentNodes: boolean): unknown;
+    ScriptTarget: { Latest: number };
+  };
+};
+
+type AnalyzedNamed = {
+  name: string;
+  description?: string;
+};
+
+type AnalyzedMember = AnalyzedNamed & {
+  kind: 'field' | 'method';
+  default?: string;
+  attribute?: string;
+  reflects?: boolean;
+  inheritedFrom?: { name: string };
+};
+
+type AnalyzedClass = AnalyzedNamed & {
+  kind: string;
+  tagName?: string;
+  superclass?: { name: string };
+  members?: AnalyzedMember[];
+  slots?: AnalyzedNamed[];
+  cssParts?: AnalyzedNamed[];
+  events?: AnalyzedNamed[];
+};
+
+/**
+ * The elements declared in `sources` (the path of each file with its text): every `declare class` with a
+ * `@tagname`, read by the Custom Elements Manifest analyzer. An element's props and methods are those of its own
+ * declaration (not what its base declares); it is form-associated when it extends the declared base of the
+ * form-associated elements.
+ */
+function declaredElements(sources: Readonly<Record<string, string>>): DeclaredElement[] {
+  const { create, ts } = createRequire(import.meta.url)('@custom-elements-manifest/analyzer') as Analyzer;
+
+  const modules = Object.entries(sources).map(([path, text]) =>
+    ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true)
+  );
+
+  // A description on one line: the analyzer keeps the line breaks of a comment.
+  const text = (description = ''): string => description.replaceAll(/\s*\n\s*/g, ' ');
+
+  const named = (entries: readonly AnalyzedNamed[] = []): NamedEntry[] =>
+    entries.map(({ name, description }) => ({ name, description: text(description) }));
+
+  return create({ modules, plugins: [], context: { dev: false } }).modules
+    .flatMap((module) => module.declarations ?? [])
+    .flatMap((type): DeclaredElement[] =>
+      type.kind !== 'class' || type.tagName === undefined ? [] : [{
+        tag: type.tagName,
+        className: type.name,
+        declaration: {
+          description: text(type.description),
+          formAssociated: type.superclass?.name === FORM_BASE,
+          props: (type.members ?? [])
+            .filter((member) => member.kind === 'field' && member.inheritedFrom === undefined)
+            .map((member): ElementProp =>
+              compact({
+                name: member.name,
+                default: member.default,
+                attribute: member.attribute,
+                reflected: member.reflects === true,
+                description: text(member.description),
+              })
+            ),
+          methods: named(
+            (type.members ?? []).filter((member) => member.kind === 'method' && member.inheritedFrom === undefined),
+          ),
+          inherited: (type.members ?? []).filter((member) => member.inheritedFrom !== undefined).map(({ name }) =>
+            name
+          ),
+          slots: named(type.slots),
+          parts: named(type.cssParts),
+          events: named(type.events),
+        },
+      }]
+    );
 }
 
 // --- The Markdown page ---
@@ -315,7 +405,7 @@ function page(element: ElementEntry): string[] {
         code(prop.name),
         code(prop.attribute) + (prop.reflected ? ' (reflected)' : ''),
         typeCell(typeOf(element, 'props', prop.name)),
-        code(defaultText(prop.default)),
+        code(prop.default),
         cell(prop.description),
       ]),
     ),
@@ -584,123 +674,55 @@ function isReactsOwn(prop: TypeSymbol): boolean {
 
 // --- The command ---
 
-// The script is checked without the DOM's types: what it uses of the page.
-type ElementClass = abstract new() => object;
-
-type PageWindow = Record<string, unknown> & {
-  customElements: { define(tag: string, type: ElementClass, options?: unknown): void };
-};
-
-// jsdom ships no types.
-type JsdomModule = {
-  JSDOM: new(html: string, options: { url: string }) => { window: PageWindow };
-};
-
-// The page's globals as the script's own, for the library's modules, and what they ask of the page beyond jsdom
-// while they load (the tests' stand-in of the same name).
-function prepareDom(window: PageWindow): void {
-  const target = globalThis as Record<string, unknown>;
-
-  for (const key of Object.getOwnPropertyNames(window)) {
-    if (!(key in target)) {
-      Object.defineProperty(target, key, { configurable: true, writable: true, value: window[key] });
-    }
-  }
-
-  target['ResizeObserver'] ??= class {
-    observe(): void {}
-    unobserve(): void {}
-    disconnect(): void {}
-  };
-}
-
-async function main(): Promise<void> {
+function main(): void {
   const root = join(import.meta.dirname, '..');
-  const { JSDOM } = createRequire(import.meta.url)('jsdom') as JsdomModule;
-  const { createServer } = await import('vite');
-  const { window } = new JSDOM('<!doctype html>', { url: 'http://localhost/' });
+  const files = globSync(DECLARATIONS, { cwd: root }).sort();
+  const declared = declaredElements(
+    Object.fromEntries(files.map((file) => [file, readFileSync(join(root, file), 'utf8')])),
+  );
 
-  prepareDom(window);
+  const types = elementTypes(
+    join(root, 'tsconfig.json'),
+    join(root, ENTRY),
+    Object.fromEntries(declared.map(({ tag, declaration }) => [tag, {
+      props: declaration.props.map(({ name }) => name),
+      events: declaration.events.map(({ name }) => name),
+    }])),
+  );
 
-  // Every tag the entry defines, with its class.
-  const defined: { tag: string; type: ElementClass }[] = [];
-  const define = window.customElements.define.bind(window.customElements);
+  const elements = declared.map((each): ElementEntry => ({
+    ...each,
+    types: types[each.tag] ?? { props: {}, events: {} },
+  }));
 
-  window.customElements.define = (tag, type, options) => {
-    defined.push({ tag, type });
-    define(tag, type, options);
+  const folder = join(root, OUTPUT_FOLDER);
+
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(
+    join(folder, 'custom-elements.json'),
+    `${JSON.stringify(elementsManifest(elements, ENTRY), null, 2)}\n`,
+  );
+  writeFileSync(join(folder, 'elements.md'), elementsMarkdown(elements));
+
+  const react: ComponentReference = {
+    module: REACT_ENTRY,
+    components: reactComponents(join(root, 'tsconfig.json'), join(root, REACT_ENTRY)),
   };
 
-  const server = await createServer({
-    root,
-    configFile: false,
-    logLevel: 'error',
-    appType: 'custom',
-    server: { middlewareMode: true, ws: false, watch: null },
-    optimizeDeps: { noDiscovery: true },
-  });
+  const vue: ComponentReference = {
+    module: VUE_ENTRY,
+    components: vueComponents(join(root, 'tsconfig.json'), join(root, VUE_ENTRY)),
+  };
 
-  try {
-    const library = await server.ssrLoadModule(`/${LIBRARY}`) as {
-      declarationOf: (type: ElementClass) => ElementDeclaration | undefined;
-    };
+  writeFileSync(join(folder, 'react.json'), `${JSON.stringify(react, null, 2)}\n`);
+  writeFileSync(join(folder, 'vue.json'), `${JSON.stringify(vue, null, 2)}\n`);
 
-    await server.ssrLoadModule(`/${ENTRY}`);
-
-    const declared = defined.flatMap(({ tag, type }) => {
-      const declaration = library.declarationOf(type);
-
-      // The registered class is an unnamed subclass of the element's (`defineUiElement`).
-      const className = type.name === '' ? (Object.getPrototypeOf(type) as { name: string }).name : type.name;
-
-      return declaration === undefined ? [] : [{ tag, className, declaration }];
-    });
-
-    const types = elementTypes(
-      join(root, 'tsconfig.json'),
-      join(root, ENTRY),
-      Object.fromEntries(declared.map(({ tag, declaration }) => [tag, {
-        props: declaration.props.map(({ name }) => name),
-        events: declaration.events.map(({ name }) => name),
-      }])),
-    );
-
-    const elements = declared.map((each): ElementEntry => ({
-      ...each,
-      types: types[each.tag] ?? { props: {}, events: {} },
-    }));
-
-    const folder = join(root, OUTPUT_FOLDER);
-
-    mkdirSync(folder, { recursive: true });
-    writeFileSync(
-      join(folder, 'custom-elements.json'),
-      `${JSON.stringify(elementsManifest(elements, ENTRY), null, 2)}\n`,
-    );
-    writeFileSync(join(folder, 'elements.md'), elementsMarkdown(elements));
-
-    const react: ComponentReference = {
-      module: REACT_ENTRY,
-      components: reactComponents(join(root, 'tsconfig.json'), join(root, REACT_ENTRY)),
-    };
-
-    const vue: ComponentReference = {
-      module: VUE_ENTRY,
-      components: vueComponents(join(root, 'tsconfig.json'), join(root, VUE_ENTRY)),
-    };
-
-    writeFileSync(join(folder, 'react.json'), `${JSON.stringify(react, null, 2)}\n`);
-    writeFileSync(join(folder, 'vue.json'), `${JSON.stringify(vue, null, 2)}\n`);
-
-    console.log(
-      `${elements.length} of ${defined.length} registered elements declare themselves, `
-        + `${react.components.length} React and ${vue.components.length} Vue components: ${OUTPUT_FOLDER}/`,
-    );
-  } finally {
-    await server.close();
-  }
+  console.log(
+    `${elements.length} declared elements, `
+      + `${react.components.length} React and ${vue.components.length} Vue components: ${OUTPUT_FOLDER}/`,
+  );
 }
 
 if (import.meta.main) {
-  await main();
+  main();
 }

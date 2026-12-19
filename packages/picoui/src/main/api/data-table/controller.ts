@@ -6,7 +6,9 @@ import type { CreateRow, ReorderRows, SaveRow } from './rows.js';
 
 export type { AnyTableController, TableController, TableControllerOptions, TableControllerUpdate };
 
-/** Everything of a table that depends on its rows' type: what `createDataTableController()` takes. */
+/**
+ * Everything of a table that depends on its rows' type: what `createDataTableController()` takes.
+ */
 type TableControllerOptions<Row> = {
   /** Loads a page of rows: the table itself never sorts, filters or pages. */
   source: RowSource<Row>;
@@ -17,7 +19,9 @@ type TableControllerOptions<Row> = {
   labels?: string;
   filters?: TableFilters;
   actions?: TableActions<Row>;
-  /** The details of a row, shown below it; nothing (`null`, `undefined`, `''`) for a row without. */
+  /**
+   * The details of a row, shown below it; nothing (`null`, `undefined`, `''`) for a row without.
+   */
   renderDetail?: (row: Row) => TableContent | null | undefined;
   /** Groups the rows of the page: a row's field, or a function. */
   groupBy?: GroupBy<Row>;
@@ -40,8 +44,8 @@ type TableControllerOptions<Row> = {
 };
 
 /**
- * A table's parts and its remote control: set as the element's `controller`. It serves one element at a time; without
- * one, the calls do nothing.
+ * A table's parts and its remote control: set as the element's `controller`. It serves one element
+ * at a time; without one, the calls do nothing.
  */
 type TableController<Row> = {
   /** Loads the current page again, with the same query; the selection is cleared. */
@@ -56,24 +60,25 @@ type TableController<Row> = {
   /** Reports each change of the selection; returns the function that ends the subscription. */
   onSelectionChange(listener: (rows: readonly Row[]) => void): () => void;
   /**
-   * Other parts for the table (new columns, actions, filters, a new source, …): the given ones replace the ones it
-   * has, an `undefined` one changes nothing. Nothing is reset and nothing is loaded again: the page, the sort, the
-   * selection, the hidden columns and the filters stay (a filter that is no longer defined goes, with a new load).
-   * A new `source` is asked from the next load on: call `reload()` for its rows.
+   * Other parts for the table (new columns, actions, filters, a new source, …): the given ones
+   * replace the ones it has, an `undefined` one changes nothing. Nothing is reset and nothing is
+   * loaded again: the page, the sort, the selection, the hidden columns and the filters stay (a
+   * filter that is no longer defined goes, with a new load). A new `source` is asked from the next
+   * load on: call `reload()` for its rows.
    */
   update(options: TableControllerUpdate<Row>): void;
 };
 
 /**
- * What `update()` of a controller takes: any of its options, except those that count only at the start
- * (`defaultSort`, `defaultFilters`) and the rows' identity (`rowKey`).
+ * What `update()` of a controller takes: any of its options, except those that count only at the
+ * start (`defaultSort`, `defaultFilters`) and the rows' identity (`rowKey`).
  */
 type TableControllerUpdate<Row> = Partial<
   Omit<TableControllerOptions<Row>, 'rowKey' | 'defaultSort' | 'defaultFilters'>
 >;
 
 /**
- * A controller of any row type, as the element has it (`controller`): the element does not know the rows' type, so
- * only what needs none. Only what `createDataTableController()` made is one.
+ * A controller of any row type, as the element has it (`controller`): the element does not know the
+ * rows' type, so only what needs none. Only what `createDataTableController()` made is one.
  */
 type AnyTableController = Pick<TableController<unknown>, 'reload' | 'clearRowSelection'>;

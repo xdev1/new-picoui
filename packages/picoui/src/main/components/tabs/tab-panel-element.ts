@@ -1,3 +1,4 @@
+import type * as api from '../../api/elements/tab-panel-element.js';
 import { component, createHost } from '../shared/component.js';
 import { notifyOwner } from './tab-element.js';
 
@@ -9,26 +10,14 @@ export { TabPanelElement };
  * the DOM, `hidden`, so their content keeps its state (a form, a scroll position).
  */
 class TabPanelElement extends component({
-  description:
-    'The content of a tab of the tabs, paired with its tab by the same `value`; hidden while its tab is not selected. No shadow root.',
   props: {
     value: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description: 'The value of its tab.',
     },
   },
-  accessors: {
-    active: {
-      type: Boolean,
-      description: 'Whether it is the selected tab\'s panel (read only).',
-    },
-  },
-  slots: {
-    '': 'Its content.',
-  },
-}) {
+}) implements api.TabPanelElement {
   readonly #host = createHost(this);
 
   constructor() {

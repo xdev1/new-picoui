@@ -50,10 +50,8 @@ function defaultsOf(
   defaults: Readonly<Record<string, unknown>>,
   onlyGiven: readonly string[],
 ): ReadonlyMap<string, unknown> {
-  // An accessor the class defines itself is declared without a default: `defaults` names it, where it is to be set.
-  const declared = (declarationOf(type)?.props ?? [])
-    .filter((prop) => prop.default !== undefined)
-    .map((prop) => [prop.name, prop.default] as const);
+  // An accessor the class defines itself is no prop: `defaults` names it, where it is to be set.
+  const declared = (declarationOf(type)?.props ?? []).map((prop) => [prop.name, prop.default] as const);
 
   return new Map([...declared, ...Object.entries(defaults)].filter(([name]) => !onlyGiven.includes(name)));
 }

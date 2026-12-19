@@ -33,7 +33,10 @@ const PAGE_ICONS = constant({
   'layout': icon(
     `<rect x='3' y='4' width='7' height='16' rx='1.5'/><rect x='13' y='4' width='8' height='7' rx='1.5'/><rect x='13' y='13' width='8' height='7' rx='1.5'/>`,
   ),
+  'card': icon(`<rect x='3' y='5' width='18' height='14' rx='2'/><path d='M7 9h6M7 13h10'/>`),
   'typography': icon(`<path d='M4 7V4h16v3M9 20h6M12 4v16'/>`),
+  'description-list': icon(`<path d='M4 7h4M4 12h4M4 17h4M12 7h8M12 12h8M12 17h5'/>`),
+  'alert': icon(`<path d='M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0M12 8v4M12 16h.01'/>`),
   'badge': icon(`<rect x='3' y='8' width='18' height='8' rx='4'/><path d='M8 12h8'/>`),
   'status-view': icon(`<circle cx='12' cy='12' r='9'/><path d='M12 8v4M12 16h.01'/>`),
   'login': icon(
@@ -47,6 +50,11 @@ const PAGE_ICONS = constant({
   'dialogs': icon(`<rect x='3' y='5' width='18' height='14' rx='2'/><path d='M3 9h18M13 15h4'/>`),
   'toasts': icons.bell,
   'menus': icon(`<path d='M4 6h16M4 12h16M4 18h16'/>`),
+  'breadcrumb': icon(`<path d='M3 12h4M10 8l4 4-4 4M17 12h4'/>`),
+  // Tabler's `link` (MIT).
+  'link': icon(
+    `<path d='M9 15l6-6M11 6l.5-.5a5 5 0 0 1 7 7l-.5.5M13 18l-.4.5a5 5 0 0 1-7-7l.4-.5'/>`,
+  ),
   'tooltip': icon(`<path d='M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-5l-2 3-2-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z'/>`),
 });
 

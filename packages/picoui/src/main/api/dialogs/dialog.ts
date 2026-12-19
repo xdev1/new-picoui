@@ -130,10 +130,11 @@ type ButtonRole = 'ok' | 'confirm' | 'decline' | 'cancel';
 
 interface DialogsControllerConfig {
   /**
-   * Where a dialog is mounted: read each time one opens. Default (and while it returns nothing): the page's
-   * `AppRootElement` (the first in the document that is in no other), so the dialogs have its theme and
-   * texts; `document.body` without one. A dialog takes the theme and the texts of the provider it is mounted in, like
-   * every element of this package. A modal `<dialog>` is in the top layer wherever it is.
+   * Where a dialog is mounted: read each time one opens. Default (and while it returns nothing):
+   * the page's `AppRootElement` (the first in the document that is in no other), so the dialogs
+   * have its theme and texts; `document.body` without one. A dialog takes the theme and the texts
+   * of the provider it is mounted in, like every element of this package. A modal `<dialog>` is in
+   * the top layer wherever it is.
    */
   mountTarget?: () => ParentNode | null | undefined;
   /**
@@ -210,8 +211,8 @@ interface DialogViewConfig {
   title?: DialogContent;
   subtitle?: DialogContent;
   /**
-   * The app's own controls at the end of the header, before the close button: small secondary actions of the
-   * content (clear, refresh, help). Hidden while the dialog asks a question.
+   * The app's own controls at the end of the header, before the close button: small secondary
+   * actions of the content (clear, refresh, help). Hidden while the dialog asks a question.
    */
   headerActions?: DialogContent;
   /**
@@ -310,8 +311,9 @@ interface ConfirmDialogConfig<
 }
 
 /**
- * The config of {@link DialogMethods.prompt}: what a confirming dialog shows around its content (`title`, `intro`,
- * `outro`, `buttons` for the texts of Confirm and Cancel, `width`, …), and its one text field.
+ * The config of {@link DialogMethods.prompt}: what a confirming dialog shows around its content
+ * (`title`, `intro`, `outro`, `buttons` for the texts of Confirm and Cancel, `width`, …), and its
+ * one text field.
  */
 interface PromptDialogConfig extends Omit<ConfirmDialogConfig, 'content' | 'details' | 'critical'> {
   /** The field's label. */
@@ -571,12 +573,17 @@ interface DialogMethods {
    */
   progress(config: ProgressDialogConfig): ProgressDialogHandle;
   /**
-   * Asks for one text: a form dialog with a text field, focused when it opens (its text selected); Enter confirms.
-   * The answer has the text as `value`. More than one text field's worth (other fields, a check on the server):
-   * {@link DialogMethods.form}.
+   * Asks for one text: a form dialog with a text field, focused when it opens (its text selected);
+   * Enter confirms. The answer has the text as `value`. More than one text field's worth (other
+   * fields, a check on the server): {@link DialogMethods.form}.
    *
    * ```ts
-   * const answer = await dialogs.prompt({ title: "Rename file", label: "Name", value: file.name, required: true });
+   * const answer = await dialogs.prompt({
+   *   title: "Rename file",
+   *   label: "Name",
+   *   value: file.name,
+   *   required: true,
+   * });
    * if (!answer.canceled) rename(file, answer.value);
    * ```
    */
@@ -723,15 +730,17 @@ interface FormAttempt<A extends string = never> {
    * Without a note it only stays open: for a form that shows its errors at its fields.
    */
   reject(note?: string | { message: string; title?: string }): void;
-  /** Ask a question in place of the dialog's content before deciding (see {@link FormAskConfig}). */
+  /**
+   * Ask a question in place of the dialog's content before deciding (see {@link FormAskConfig}).
+   */
   ask<A extends string = never>(config: FormAskConfig<A>): Promise<FormAskResult<A>>;
   /**
-   * Ask "Discard your changes?" in place of the content, with the dialog's own texts
-   * (translated): `askDiscard()` is `ask()` with the library's discard question, its
-   * Discard (critical) and Keep editing buttons and the title "Unsaved changes".
-   * Resolves `true` for Discard. Escape answers Discard here (a second Escape leaves the
-   * form, the usual intent), and a line below the question says so ("Press Esc to discard them.", only
-   * with a keyboard); the close button and Enter answer Keep editing.
+   * Ask "Discard your changes?" in place of the content, with the dialog's own texts (translated):
+   * `askDiscard()` is `ask()` with the library's discard question, its Discard (critical) and Keep
+   * editing buttons and the title "Unsaved changes". Resolves `true` for Discard. Escape answers
+   * Discard here (a second Escape leaves the form, the usual intent), and a line below the question
+   * says so ("Press Esc to discard them.", only with a keyboard); the close button and Enter answer
+   * Keep editing.
    */
   askDiscard(): Promise<boolean>;
 }
@@ -745,7 +754,11 @@ interface FormAttempt<A extends string = never> {
  * ```ts
  * const result = await attempt.ask({
  *   content: "Save your changes?",
- *   buttons: { confirm: "Save", cancel: "Keep editing", discard: { text: "Discard", variant: "danger" } },
+ *   buttons: {
+ *     confirm: "Save",
+ *     cancel: "Keep editing",
+ *     discard: { text: "Discard", variant: "danger" },
+ *   },
  * });
  * if (result.canceled) return; // Keep editing, Escape, the close button
  * if (result.action === "discard") … // "confirm" | "discard"
@@ -764,7 +777,10 @@ interface FormAskConfig<A extends string = never> {
    * here). Default: the dialog's "OK" and "Cancel".
    */
   buttons?: DialogButtons<'confirm' | 'cancel', A>;
-  /** A critical question (e.g. "Overwrite"): the confirm button in the danger style. Default `false`. */
+  /**
+   * A critical question (e.g. "Overwrite"): the confirm button in the danger style. Default
+   * `false`.
+   */
   critical?: boolean;
 }
 
@@ -788,15 +804,17 @@ interface FormCloseAttempt {
   accept(): void;
   /** Keep it open, with everything typed. Shows nothing. */
   reject(): void;
-  /** Ask a question in place of the dialog's content before deciding (see {@link FormAskConfig}). */
+  /**
+   * Ask a question in place of the dialog's content before deciding (see {@link FormAskConfig}).
+   */
   ask<A extends string = never>(config: FormAskConfig<A>): Promise<FormAskResult<A>>;
   /**
-   * Ask "Discard your changes?" in place of the content, with the dialog's own texts
-   * (translated): `askDiscard()` is `ask()` with the library's discard question, its
-   * Discard (critical) and Keep editing buttons and the title "Unsaved changes".
-   * Resolves `true` for Discard. Escape answers Discard here (a second Escape leaves the
-   * form, the usual intent), and a line below the question says so ("Press Esc to discard them.", only
-   * with a keyboard); the close button and Enter answer Keep editing.
+   * Ask "Discard your changes?" in place of the content, with the dialog's own texts (translated):
+   * `askDiscard()` is `ask()` with the library's discard question, its Discard (critical) and Keep
+   * editing buttons and the title "Unsaved changes". Resolves `true` for Discard. Escape answers
+   * Discard here (a second Escape leaves the form, the usual intent), and a line below the question
+   * says so ("Press Esc to discard them.", only with a keyboard); the close button and Enter answer
+   * Keep editing.
    */
   askDiscard(): Promise<boolean>;
 }

@@ -14,13 +14,16 @@ import { currentStatistics } from './scripts/statistics.js';
 // `/vue`), the themes, and the registering entries
 // (`picoui/all`, `picoui/<element>`). React and Vue stay outside the build.
 
-// The explorer's pages written in Markdown: their modules again (`npm run examples`) when one changes, so the running explorer
-// shows it. A mistake in one is logged, not the end of the server.
+// A file of the API, which the explorer's home shows as it is.
+const apiFile = /[\\/]src[\\/]main[\\/](?:react[\\/]|vue[\\/])?api[\\/].*\.ts$/;
+
+// The explorer's pages written in Markdown and the API's files: their modules again (`npm run examples`) when one
+// changes, so the running explorer shows it. A mistake in one is logged, not the end of the server.
 const examples: Plugin = {
   name: 'examples',
   configureServer(server) {
     server.watcher.on('all', (_event, path) => {
-      if (!path.endsWith('.md')) {
+      if (!path.endsWith('.md') && !apiFile.test(path)) {
         return;
       }
 
@@ -95,6 +98,11 @@ const config = defineConfig({
         'menu-button': 'src/main/ui/menu-button.ts',
         'context-menu': 'src/main/ui/context-menu.ts',
         'tooltip': 'src/main/ui/tooltip.ts',
+        'link': 'src/main/ui/link.ts',
+        'alert': 'src/main/ui/alert.ts',
+        'breadcrumb': 'src/main/ui/breadcrumb.ts',
+        'card': 'src/main/ui/card.ts',
+        'description-list': 'src/main/ui/description-list.ts',
         'data-table': 'src/main/ui/data-table.ts',
         'file-upload': 'src/main/ui/file-upload.ts',
         'form-layout': 'src/main/ui/form-layout.ts',

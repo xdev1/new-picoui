@@ -1,6 +1,8 @@
 import { useRouter } from '@tanstack/react-router';
-import type { MouseEvent, ReactElement, ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { useCallback } from 'react';
+
+import { Link } from 'picoui/react';
 
 import type { AnyEntity, AppSpec, EntityModuleSpec } from '../api/index.js';
 import { useKit } from '../shared/context.js';
@@ -59,8 +61,8 @@ type RecordLinkProps = {
 };
 
 /**
- * A link to a record's page (or an entity's list): a click goes there in the app, a click with a modifier opens a new
- * tab like a link's. Without a module of the entity, only its content.
+ * A link to a record's page (or an entity's list), picoui's: a plain click goes there in the app, any other (a
+ * modifier, the middle button) is the browser's. Without a module of the entity, only its content.
  */
 function RecordLink({ to, id, children }: RecordLinkProps): ReactElement {
   const { app } = useKit();
@@ -71,18 +73,12 @@ function RecordLink({ to, id, children }: RecordLinkProps): ReactElement {
     return <>{children}</>;
   }
 
-  const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-      return;
-    }
-
-    event.preventDefault();
-    void router.navigate({ to: path } as never);
-  };
-
   return (
-    <a className="app-kit__link" href={router.buildLocation({ to: path } as never).href} onClick={onClick}>
+    <Link
+      href={router.buildLocation({ to: path } as never).href}
+      onNavigate={() => void router.navigate({ to: path } as never)}
+    >
       {children}
-    </a>
+    </Link>
   );
 }

@@ -126,6 +126,7 @@ backend behind a port. The board manager is its first user.
     fields: { role: choice(['chair', 'member', 'guest'], { required: true }), since: date() },
   });
   ```
+- `openForm`'s dialog has the dialogs' `medium` width: room for a row of two fields.
 - `useForm` and `openForm` (a form in a dialog) take fields or an entity and give typed values; field names are
   checked at compile time (`bind`).
 - `createFormValidation(schema)` for a form outside the field types: any schema of Standard Schema (Zod, Valibot,
@@ -210,7 +211,8 @@ backend behind a port. The board manager is its first user.
   own typing unused (the types come from the definitions, so an app declares no `Register`).
 - The URL is the hash (`#/meetings/m1`): it works on any server, XWiki's too.
 - Links go to records, not to URLs, and are typed (`navigateTo(meeting, id)`, `<RecordLink to={meeting} id={id}>`);
-  a click with a modifier opens a new tab like a link.
+  a click with a modifier opens a new tab like a link. `RecordLink`, and a `url`'s and an `email`'s value, are
+  picoui's `Link`; the kit has no link look of its own.
 - The crumbs from the relations; Back and Forward from the browser's history; a table's page, sort and filters in the
   query string; a question before leaving unsaved changes; a module's code loaded on its first visit.
 - Not in it: loading data before a page shows (the kit's queries do that), nested layouts, typed search parameters of

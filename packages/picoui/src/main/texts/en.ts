@@ -180,8 +180,9 @@ const EN = {
   navTreeGroup: (_params: null) => 'Group',
   navTreeActionsFor: ({ label }: { label: string }) => `Actions for ${label}`,
   // The top bar: its navigation's name, the entry of what does not fit, a group's items without a folder, the avatar.
+  breadcrumbLabel: (_params: null) => 'Breadcrumb',
+  alertClose: (_params: null) => 'Close',
   appFrameModules: (_params: null) => 'Modules',
-  appFrameBreadcrumb: (_params: null) => 'Breadcrumb',
   appFrameHome: (_params: null) => 'Home',
   appFrameBack: (_params: null) => 'Back',
   appFrameForward: (_params: null) => 'Forward',

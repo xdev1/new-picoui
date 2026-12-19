@@ -3,14 +3,7 @@ import { popupThemeOf } from './choice-field-styles.js';
 import { comboPopup } from './combo/combo-popup.js';
 import { createCombo } from './combo/create-combo.js';
 import type { Combo, ComboItems, ComboRender, ComboState } from './combo/types.js';
-import type {
-  AccessorDefinition,
-  EventDefinitions,
-  FaceComponent,
-  FaceHost,
-  PropDefinitions,
-  ReactiveController,
-} from './component.js';
+import type { EventDefinitions, FaceComponent, FaceHost, PropDefinitions, ReactiveController } from './component.js';
 import { createHost } from './component.js';
 import type { FieldValidity } from './field-parts.js';
 import { FieldParts, setAttribute, takeFocus, UserInvalid } from './field-parts.js';
@@ -23,15 +16,7 @@ import { createLocalizer } from './texts.js';
 import { constant } from './utils.js';
 
 export type { ChoiceFieldValues, ChoiceKind };
-export {
-  ChoiceFieldController,
-  choiceFieldAccessors,
-  choiceFieldEvents,
-  choiceFieldParts,
-  choiceFieldProps,
-  ListOptions,
-  listOptionsAccessor,
-};
+export { ChoiceFieldController, choiceFieldEvents, choiceFieldProps, ListOptions };
 
 /** The three kinds: what the input does (a select: read-only) and whether there is a chevron. */
 type ChoiceKind = 'select' | 'combo' | 'autocomplete';
@@ -56,26 +41,16 @@ const CLEAR_ICON =
 /** The props table of the three choice fields; a kind adds its own. */
 const choiceFieldProps: PropDefinitions<ChoiceFieldValues> = constant({
   ...fieldProps,
-  required: {
-    ...fieldProps.required,
-    description: 'Whether a value is needed; a required field has no clear button.',
-  },
   values: {
     type: Array,
     default: [] as readonly string[],
     normalize: (values) => values.map(String),
-    description:
-      'The values, in the order picked (one at most without `multiple`); `value` is the first. A form\'s reset goes back to the values the app set last.',
   },
-  placeholder: {
-    ...placeholderProp,
-    description: 'Shown while there is no value.',
-  },
+  placeholder: placeholderProp,
   multiple: {
     type: Boolean,
     default: false,
     attr: { reflected: true },
-    description: 'Several values, as chips; a pick toggles an option, and the list stays open.',
   },
   maxChips: {
     type: Number,
@@ -83,55 +58,16 @@ const choiceFieldProps: PropDefinitions<ChoiceFieldValues> = constant({
     check: (value) => value >= 0,
     normalize: (value) => Math.floor(value),
     attr: { reflected: true },
-    description:
-      'With `multiple`: how many values show as chips, the rest as one `+N` chip; `0`: the values as text on one line. `Infinity`: every value a chip.',
   },
-});
-
-/** The members the three fields define themselves, for their reference; the select and the combo field add `options`. */
-const choiceFieldAccessors: Readonly<Record<string, AccessorDefinition>> = constant({
-  value: {
-    type: String,
-    attribute: 'value',
-    description:
-      'The first value, `\'\'` for none; setting it sets `values`. The attribute sets it too (a field written as markup); not written back.',
-  },
-  selectedOptions: {
-    type: Array,
-    description: 'The options of the values, in their order; a value without a known option has itself as its label.',
-  },
-});
-
-/** The select and the combo field's `options`. */
-const listOptionsAccessor: AccessorDefinition = constant({
-  type: Array,
-  description:
-    'The options to pick from, in their order. Set by the app, they replace the field\'s option elements for good; else they are those of its option elements.',
-});
-
-/** The parts of the three choice fields. */
-const choiceFieldParts: Readonly<Record<string, string>> = constant({
-  'label': 'The label.',
-  'required-mark': 'The mark of a required field, in the label.',
-  'description': 'The note below the label.',
-  'frame': 'The frame around the chips, the input and the buttons.',
-  'input': 'The native input.',
-  'chip': 'A value\'s chip (with `multiple`); the `+N` chip is also `chip-more`.',
-  'chip-more': 'The chip of the values that are not shown.',
-  'values': 'The values as text (`maxChips` 0).',
-  'chevron': 'The button that opens and closes the list (the select and the combo field).',
-  'error': 'The message of its first error.',
 });
 
 /** The events of the three choice fields. */
 const choiceFieldEvents: EventDefinitions<{ input: Event; change: Event }> = constant({
   input: {
     type: Event,
-    description: 'The user picked or removed a value.',
   },
   change: {
     type: Event,
-    description: 'The user picked or removed a value.',
   },
 });
 

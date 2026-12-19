@@ -1,3 +1,4 @@
+import type * as api from '../../api/elements/field-option-element.js';
 import type { FieldOption } from '../../index.js';
 import { component, createHost } from '../shared/component.js';
 import type { OptionsOwner } from '../shared/option-channel.js';
@@ -23,38 +24,20 @@ export { FieldOptionElement };
  * ```
  */
 class FieldOptionElement extends component({
-  description:
-    'An option of a select or a combo field, as its direct child: its text is the label. Never shown itself: the field reads it and follows its changes.',
   props: {
     description: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description: 'A second line in the list, dimmed; `\'\'`: none.',
     },
     disabled: {
       type: Boolean,
       default: false,
       attr: { reflected: true },
-      description: 'Whether it cannot be picked; the keyboard skips it.',
     },
   },
   observedAttributes: ['value'],
-  accessors: {
-    value: {
-      type: String,
-      attribute: 'value',
-      description: 'What the form gets, and the option\'s identity; without the attribute, the label.',
-    },
-    label: {
-      type: String,
-      description: 'What the user sees: the element\'s text, without the white space around it.',
-    },
-  },
-  slots: {
-    '': 'The label: text only.',
-  },
-}) {
+}) implements api.FieldOptionElement {
   readonly #host = createHost(this);
 
   // Its text is its label: a change of it is a change of the option.

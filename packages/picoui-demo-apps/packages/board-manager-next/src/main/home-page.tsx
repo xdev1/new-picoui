@@ -1,7 +1,7 @@
 import { RecordLink, useList, useTexts } from 'app-kit';
 import type { ReactElement } from 'react';
 
-import { PageHeader } from 'picoui/react';
+import { Card, Grid, PageHeader, Stack, Text } from 'picoui/react';
 
 import { meeting } from './definition.js';
 
@@ -13,23 +13,27 @@ const UPCOMING = {
   page: { offset: 0, limit: 5 },
 } as const;
 
-/** The start page: the next planned meetings. */
+/** The start page: the next planned meetings, in a card. */
 function HomePage(): ReactElement {
   const { records } = useList(meeting, UPCOMING);
   const { locale } = useTexts();
 
   return (
-    <section className="board-manager-next__home">
-      <PageHeader heading="Board manager" subheading="The next meetings" />
-      <ul>
-        {records.map((each) => (
-          <li key={each.id}>
-            <RecordLink to={meeting} id={each.id}>{each.title}</RecordLink>
-            {' – '}
-            {each.start.toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })}
-          </li>
-        ))}
-      </ul>
-    </section>
+    <Stack>
+      <PageHeader heading="Board manager" />
+      <Grid minColumnWidth="24em">
+        <Card heading="The next meetings">
+          <Stack gap="small">
+            {records.map((each) => (
+              <Text key={each.id}>
+                <RecordLink to={meeting} id={each.id}>{each.title}</RecordLink>
+                {' – '}
+                {each.start.toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })}
+              </Text>
+            ))}
+          </Stack>
+        </Card>
+      </Grid>
+    </Stack>
   );
 }

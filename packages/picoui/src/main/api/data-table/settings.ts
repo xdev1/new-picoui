@@ -21,9 +21,10 @@ type FooterMode = 'always' | 'auto' | 'never';
 type PagerPosition = 'footer' | 'toolbar';
 
 /**
- * Where the filters open: `window` as a drawer of this package's dialogs, at the window's end edge; `dialog` as a
- * dialog in the middle of the window; `table` in a drawer over the table itself, without a layer of its own. `auto`
- * (the default) is `window`, and `table` for a table that is itself in a modal dialog or drawer.
+ * Where the filters open: `window` as a drawer of this package's dialogs, at the window's end edge;
+ * `dialog` as a dialog in the middle of the window; `table` in a drawer over the table itself,
+ * without a layer of its own. `auto` (the default) is `window`, and `table` for a table that is
+ * itself in a modal dialog or drawer.
  */
 type FilterDrawerPlace = 'auto' | 'table' | 'window' | 'dialog';
 

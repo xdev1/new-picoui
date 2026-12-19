@@ -1,8 +1,12 @@
+import { AlertElement } from './components/alert/alert-element.js';
 import { AppFrameElement } from './components/app-frame/app-frame-element.js';
 import { AppRootElement } from './components/app-root/app-root-element.js';
 import { AutocompleteFieldElement } from './components/autocomplete-field/autocomplete-field-element.js';
 import { BadgeElement } from './components/badge/badge-element.js';
+import { BreadcrumbElement } from './components/breadcrumb/breadcrumb-element.js';
+import { BreadcrumbItemElement } from './components/breadcrumb/breadcrumb-item-element.js';
 import { ButtonElement } from './components/button/button-element.js';
+import { CardElement } from './components/card/card-element.js';
 import { CenterElement } from './components/center/center-element.js';
 import { CheckboxElement } from './components/checkbox/checkbox-element.js';
 import { CheckboxGroupElement } from './components/checkbox-group/checkbox-group-element.js';
@@ -37,6 +41,8 @@ import {
 } from './components/data-table/index.js';
 import { DateFieldElement } from './components/date-field/date-field-element.js';
 import { DatePickerElement } from './components/date-picker/date-picker-element.js';
+import { DescriptionListElement } from './components/description-list/description-list-element.js';
+import { DescriptionListItemElement } from './components/description-list/description-list-item-element.js';
 import { createDialogsController } from './components/dialogs/controller/controller.js';
 import { FormDialogData } from './components/dialogs/form-data.js';
 import { EmailFieldElement } from './components/email-field/email-field-element.js';
@@ -47,6 +53,7 @@ import { FormLayoutElement } from './components/form-layout/form-layout-element.
 import { FormSectionElement } from './components/form-section/form-section-element.js';
 import { GridElement } from './components/grid/grid-element.js';
 import { HeadingElement } from './components/heading/heading-element.js';
+import { LinkElement } from './components/link/link-element.js';
 import { LoginElement } from './components/login/login-element.js';
 import { MenuButtonElement } from './components/menu-button/menu-button-element.js';
 import { NavTreeElement } from './components/nav-tree/nav-tree-element.js';
@@ -72,6 +79,7 @@ import { TreeViewElement } from './components/tree-view/tree-view-element.js';
 
 export type * from './api/app-frame.js';
 export type * from './api/base.js';
+export type * from './api/breadcrumb.js';
 export type * from './api/cockpit.js';
 export type * from './api/content.js';
 export type * from './api/data-table/index.js';
@@ -80,6 +88,7 @@ export type * from './api/dialogs/dialog.js';
 export type * from './api/file-upload.js';
 export type * from './api/i18n.js';
 export type * from './api/icon.js';
+export type * from './api/link.js';
 export type * from './api/menu.js';
 export type * from './api/nav-tree.js';
 export type * from './api/texts.js';
@@ -89,13 +98,17 @@ export type * from './api/top-bar.js';
 export type * from './api/tree-view.js';
 export type { DatePickerCalendarSize, DatePickerSelectionMode } from './components/shared/date-picker/index.js';
 export {
+  AlertElement,
   AppFrameElement,
   AppRootElement,
   AutocompleteFieldElement,
   autocompleteFilter,
   BadgeElement,
+  BreadcrumbElement,
+  BreadcrumbItemElement,
   ButtonElement,
   booleanFilter,
+  CardElement,
   CenterElement,
   CheckboxElement,
   CheckboxGroupElement,
@@ -111,6 +124,8 @@ export {
   DataTableElement,
   DateFieldElement,
   DatePickerElement,
+  DescriptionListElement,
+  DescriptionListItemElement,
   dateColumnEditor,
   dateRangeFilter,
   EmailFieldElement,
@@ -125,6 +140,7 @@ export {
   groupAction,
   HeadingElement,
   inDateRange,
+  LinkElement,
   LoginElement,
   localPage,
   localSource,

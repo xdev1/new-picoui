@@ -46,6 +46,8 @@ for each element: `AGENTS.md`.
   `NavTreeItem`, `ToastPlacement`), so they do not collide with an app's. Never the name of a global type (`Element`, `Node`,
   `Event`, `File`, `Selection`, …). Unique within an entry.
 - `.tsx` only for a file with JSX, else `.ts`.
+- A comment line is at most 100 characters wide, with its indentation and its marker (`*`, `// `); code is at
+  most 120. No formatter wraps comments: a test checks those of the API (`src/test/api/comment-width.server.test.ts`).
 - Something to dispose (a scope, a subscription) with `using`, not `try` and `finally`: `using scope = dialogs.scope();`.
 - Constants: a number, a boolean or a short string (an id, a key, a name) with a fixed value at the top level of a module is
   named in CONSTANT_CASE. Nothing else is:
@@ -92,6 +94,15 @@ for each element: `AGENTS.md`.
   import { users } from './data.js';
   import type { User } from './user.js';
   ```
+- An import statement over several lines has an empty line before and after it, like every statement over several
+  lines: it never touches another import or the code.
+  ```ts
+  import { useMemo } from 'react';
+
+  import { Button, TextField } from 'picoui/react';
+
+  import { users } from './data.js';
+  ```
 
 ## Custom elements
 
@@ -101,6 +112,10 @@ for each element: `AGENTS.md`.
 - One name per element in every form: the class `TextFieldElement`, the tag `<ui-text-field>`, the React and Vue component
   `TextField`. Never a global name like `Element`; the one exception: the component `Text` (`<ui-text>`), as in
   every UI library, though it shadows the DOM's `Text` where an app imports it.
+- An element's API is declared before it is implemented: a `declare class` with its TSDoc in
+  `src/main/api/elements/` (its description, properties with their defaults and attributes, methods, slots, parts and
+  events; no implementation), which the element's class implements. The class's config says nothing of it again. See
+  `AGENTS.md`, "The elements' declarations".
 - "Not set": a property returns the value with its meaning; `null` only where no value exists.
   - `string`: `''`. `boolean`: `false`, the attribute missing. A set of values: its default (`density`: `'normal'`).
   - `number` with a meaning for "not set" (a limit, a count): that value as the default, no minimum `0`, no maximum

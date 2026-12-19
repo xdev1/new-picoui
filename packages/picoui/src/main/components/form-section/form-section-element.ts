@@ -1,3 +1,4 @@
+import type * as api from '../../api/elements/form-section-element.js';
 import { component, createHost } from '../shared/component.js';
 import { formSection } from '../shared/form-layout-channel.js';
 import { themedStyles } from '../shared/stylesheet.js';
@@ -52,26 +53,15 @@ const formSectionCss = /* css */ `
  * ```
  */
 class FormSectionElement extends component({
-  description:
-    'A section of a form: a heading with its actions, above its fields. No box: in a form layout its fields line up with the layout\'s others.',
   props: {
     heading: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description: 'The heading, also its name for assistive tech; `\'\'`: no header (unless it has actions).',
     },
   },
   styles: themedStyles(formSectionCss),
-  slots: {
-    '': 'The section\'s fields.',
-    'actions': 'Its actions, at the end of the header (e.g. a small subtle button).',
-  },
-  parts: {
-    header: 'The header: the heading and the actions, a line below.',
-    heading: 'The heading.',
-  },
-}) {
+}) implements api.FormSectionElement {
   readonly #host = createHost(this);
 
   readonly #internals: ElementInternals;

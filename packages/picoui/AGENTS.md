@@ -2,7 +2,7 @@
 
 `picoui`: UI elements for any stack, one provider (`<ui-app-root>`: the theme, the
 texts) for all of them: form-associated custom elements (the text, textarea, email, password and number fields, the button, the menu button, the select, combo and autocomplete fields,
-the date field, the checkbox, the switch, the checkbox and radio groups), the tabs, the context menu, the tooltip, the heading and the text, the layout elements (stack, cluster, flank, grid, center), the form layout, the form section, the status view, the login, the nav tree, the top bar, the cockpit, the app frame, the page header and the tree view, in the design language's look, and their React wrappers (`/react`) and Vue wrappers (`/vue`, see "Vue");
+the date field, the checkbox, the switch, the checkbox and radio groups), the tabs, the context menu, the tooltip, the link, the breadcrumb, the card, the description list, the alert, the heading and the text, the layout elements (stack, cluster, flank, grid, center), the form layout, the form section, the status view, the login, the nav tree, the top bar, the cockpit, the app frame, the page header and the tree view, in the design language's look, and their React wrappers (`/react`) and Vue wrappers (`/vue`, see "Vue");
 the data table, built from these elements (see "The data table"); the dialogs and the toasts, with these elements as their buttons
 (see "The dialogs", "The toasts");
 the file upload (see "The file upload"); and the date picker (`<ui-date-picker>`), on the date picker core, an
@@ -26,6 +26,8 @@ On top of it:
     show it), so the menus' tests fail.
   - `typescript` `7.1.1-rc`: the first version with the compiler's API (`typescript/sync`), which the elements'
     reference reads the props' types with; the release candidate until 7.1 is released.
+    - `@custom-elements-manifest/analyzer` (not pinned) has a TypeScript of its own, only to parse the elements'
+      declarations; the project's code is never compiled with it.
   - `playwright` `1.63.0`: the version whose Chromium is installed; a newer one needs `npx playwright install`.
 
 ## The components' decisions
@@ -68,14 +70,63 @@ On top of it:
     condition), `types`, `default`. A test checks them.
   - `.npmrc` has `ignore-scripts`, so packing builds nothing: `npm run build` first.
 
+## The elements' declarations
+
+- An element's API is written before its implementation, without any: a file per element built on the component
+  library, `src/main/api/elements/<name>-element.ts`, with a `declare class <Name>Element` and its TSDoc.
+  ```ts
+  /**
+   * A short text in a pill, e.g. a status, in the color of its tone.
+   *
+   * @tagname ui-badge
+   * @slot - The badge's content: a short text, icons.
+   * @csspart badge - The pill.
+   */
+  declare class BadgeElement extends HTMLElement {
+    /**
+     * What the color says.
+     *
+     * @default 'neutral'
+     * @attr tone
+     * @reflect
+     */
+    tone: BadgeTone;
+  }
+  ```
+  - The class: what the element is (one paragraph), `@tagname` (the tag `picoui/all` registers it under), a `@slot`
+    per slot (the default one: `@slot - …`), a `@csspart` per part, a `@fires {Type} name - …` per event it fires
+    itself.
+  - A property: a field with its description, `@default` (its default as source text: `''`, `[]`, `Infinity`; none
+    for a property the class works out), `@attr <name>` (its attribute) and `@reflect` (written back to it). One
+    that is only read is `readonly`.
+  - A method: its signature and its description.
+  - A form-associated element extends `FormAssociatedElement` (`form-associated-element.ts`: the members of the
+    browser's form controls, `form`, `validity`, `checkValidity()`, …), any other `HTMLElement`.
+  - The tags are those of the Custom Elements Manifest analyzer (`@custom-elements-manifest/analyzer`, a dev
+    dependency), which reads the declarations for the reference (`npm run elements`, see "Stack"). It skips a class
+    that its file does not export.
+- The class implements its declaration, named through the file's namespace (the two have one name): a member that
+  is missing or of another type is a `tsc` error.
+  ```ts
+  import type * as api from '../../api/elements/badge-element.js';
+
+  class BadgeElement extends component({ … }) implements api.BadgeElement { … }
+  ```
+- What the compiler cannot check, a test does (`src/test/api/element-declarations.test.ts`), per element: every
+  class of the main entry that is built on the component library is declared; its tag is the one `picoui/all`
+  registers; whether it is form-associated; each prop's default, attribute and reflection are the class's; the class
+  has no public member that is not declared; everything has a description.
+- No entry exports the declarations: an app's type of an element is its class, which the entries export.
+- Not declared: the data table and the provider (`AppRootElement`), which are not built on the component library.
+
 ## Registered elements
 
 - `picoui/all`: all of them under the design language's prefix: `<ui-text-field>`, `<ui-textarea-field>`,
   `<ui-email-field>`, `<ui-password-field>`, `<ui-number-field>`,
   `<ui-select-field>`, `<ui-combo-field>`, `<ui-option>`, `<ui-autocomplete-field>`, `<ui-date-field>`, `<ui-date-picker>`, `<ui-checkbox>`, `<ui-switch>`,
-  `<ui-checkbox-group>`, `<ui-radio-group>`, `<ui-badge>`, `<ui-heading>`, `<ui-text>`, `<ui-stack>`, `<ui-cluster>`, `<ui-flank>`, `<ui-grid>`, `<ui-center>`, `<ui-button>`, `<ui-menu-button>`, `<ui-context-menu>`, `<ui-tooltip>`, `<ui-form-layout>`, `<ui-form-section>`, `<ui-tabs>`, `<ui-tab>`, `<ui-tab-panel>`,
+  `<ui-checkbox-group>`, `<ui-radio-group>`, `<ui-badge>`, `<ui-heading>`, `<ui-text>`, `<ui-stack>`, `<ui-cluster>`, `<ui-flank>`, `<ui-grid>`, `<ui-center>`, `<ui-button>`, `<ui-menu-button>`, `<ui-context-menu>`, `<ui-tooltip>`, `<ui-link>`, `<ui-breadcrumb>`, `<ui-breadcrumb-item>`, `<ui-card>`, `<ui-alert>`, `<ui-description-list>`, `<ui-description-list-item>`, `<ui-form-layout>`, `<ui-form-section>`, `<ui-tabs>`, `<ui-tab>`, `<ui-tab-panel>`,
   `<ui-data-table>`, `<ui-file-upload>`, `<ui-status-view>`, `<ui-login>`, `<ui-nav-tree>`, `<ui-top-bar>`, `<ui-cockpit>`, `<ui-app-frame>`, `<ui-page-header>`, `<ui-tree-view>`, `<ui-app-root>`.
-- `picoui/<element>` (`text-field`, …, `tabs` (the three tab elements), `select-field` and `combo-field` (each with `<ui-option>`), `app-root`, `file-upload`): only that one, and the provider (it configures
+- `picoui/<element>` (`text-field`, …, `tabs` (the three tab elements), `breadcrumb` (with `<ui-breadcrumb-item>`), `description-list` (with `<ui-description-list-item>`), `select-field` and `combo-field` (each with `<ui-option>`), `app-root`, `file-upload`): only that one, and the provider (it configures
   every field); each imports its element's module, not the main entry, so a page loads only what it uses.
 - Each registers a subclass (the app may still register the class itself), and skips a tag that is taken (a second
   import, a second bundle, the app's own). `HTMLElementTagNameMap` has each tag's type.
@@ -105,12 +156,12 @@ On top of it:
   whatever the page's. So the theme's sizes scale a whole element, and nothing depends on the page's root (an app with
   `html { font-size: 62.5% }`; Mantine's `--mantine-scale` is in its font sizes, so no scale of our own).
   - The smaller texts have the theme's `fontSize` or `smallFontSize` themselves, on the text, not on the boxes around it, so a
-    box keeps the host's `em`. The app's content (the default slot of the cockpit, the app frame, the form layout and section, the
+    box keeps the host's `em`. The app's content (the default slot of the cockpit, the app frame, the card, the form layout and section, the
     login and the status view) has the host's size; a slot in a bar (`end`) has the bar's text size.
   - A box that holds its text directly (an input's frame, a button, a tab, a badge, a label) has the text's size, and its
     `em` are that one's; an icon button in it has `largeFontSize` again. The same for a native `<button>` or `<input>` with
     sizes, and a heading: the browser gives them a font size of their own.
-  - Not from the host: a subtle select has the text size around it; the button and the badge set theirs on their only box.
+  - Not from the host: a subtle select and a link have the text size around them; the button and the badge set theirs on their only box.
   - Only the themes' font sizes are in `rem`, so the whole follows the browser's text size.
   - Tests: no `rem` in the sources (`no-rem.server.test.ts`), and the same sizes with another root (`em-sizes.browser.test.ts`).
 - The height of a field with a frame, and of a segmented radio group: 32px at a text of 14px, from a line height of `1.4`,
@@ -145,7 +196,7 @@ On top of it:
 - `<Field>Element` for the element's class (`TextFieldElement`, `TextareaFieldElement`, `EmailFieldElement`, `PasswordFieldElement`,
   `NumberFieldElement`, `ButtonElement`, `MenuButtonElement`,
   `SelectFieldElement`, `ComboFieldElement`, `FieldOptionElement`, `AutocompleteFieldElement`, `DateFieldElement`, `DatePickerElement`, `CheckboxElement`,
-  `SwitchElement`, `CheckboxGroupElement`, `RadioGroupElement`, `HeadingElement`, `TextElement`, `StackElement`, `ClusterElement`, `FlankElement`, `GridElement`, `CenterElement`, `ContextMenuElement`, `TooltipElement`, `FormLayoutElement`, `FormSectionElement`, `TabsElement`, `TabElement`, `TabPanelElement`): a plain class, no constructor arguments, no factory. The app registers
+  `SwitchElement`, `CheckboxGroupElement`, `RadioGroupElement`, `HeadingElement`, `TextElement`, `StackElement`, `ClusterElement`, `FlankElement`, `GridElement`, `CenterElement`, `ContextMenuElement`, `TooltipElement`, `LinkElement`, `BreadcrumbElement`, `BreadcrumbItemElement`, `CardElement`, `AlertElement`, `DescriptionListElement`, `DescriptionListItemElement`, `FormLayoutElement`, `FormSectionElement`, `TabsElement`, `TabElement`, `TabPanelElement`): a plain class, no constructor arguments, no factory. The app registers
   it under a tag of its choice: `customElements.define('app-text-field', TextFieldElement)`; a second tag needs a
   subclass (`class extends TextFieldElement {}`: the browser registers a class once), as the React wrappers do.
 - The i18n namespace `'ui'`; the validity's keys after the `ValidityState` flag they explain (`valueMissing`,
@@ -161,7 +212,9 @@ On top of it:
   components in `src/test/components/` itself: `check-fields.test.ts`, `choice-fields.test.ts`, `text-kinds.browser.test.ts`).
   - `text-field/`, `textarea-field/`, `email-field/`, `password-field/`, `select-field/`, `combo-field/`,
     `autocomplete-field/`, `checkbox/`, `switch/`, `checkbox-group/`, `radio-group/`, `badge/`, `button/`, `menu-button/`,
-    `context-menu/`, `tooltip/`, `form-layout/`, `form-section/`, `heading/`, `text/`, `stack/`, `cluster/`, `flank/`, `grid/`, `center/`, `app-root/`: only the element.
+    `context-menu/`, `tooltip/`, `link/`, `card/`, `alert/`, `description-list/` (with its item element), `form-layout/`, `form-section/`, `heading/`, `text/`, `stack/`, `cluster/`, `flank/`, `grid/`, `center/`, `app-root/`: only the element.
+  - `breadcrumb/`: `breadcrumb-element.tsx`, `breadcrumb-item-element.ts`, `item-channel.ts` (what the two say to
+    each other; see "The breadcrumb").
   - `field-option/`: only the element (the select and the combo field's option as markup, see "The choice fields").
   - `number-field/`: also `styles.ts` (the text field's CSS and the step buttons), `locale-number.ts` (`parseNumber`,
     `formatNumber`, `isNumberDraft`: a number in the locale).
@@ -197,6 +250,8 @@ On top of it:
       table", "Rendering"); its tests in `src/test/components/shared/vdom/`.
     - `screen-styles.ts` (`SCREEN_CSS`, internal: a screen with a card, the brand, the footer and the hint; the status
       view's `screen` layout and the login).
+    - `home-icon.ts` (`homeIcon`, internal: Tabler's `home` as a CSS image; the cockpit's "Home" and the app
+      frame's first crumb).
     - `logo.ts` (`DEFAULT_LOGO_CSS`, internal: the default logo, four squares, two of them lighter, as a mask in
       the accent; `<span class="default-logo">` is the fallback of the slot `logo` in the top bar, the cockpit, the
       login and the status view; the cockpit gives it to the slot it passes on to its top bar, whose own fallback
@@ -252,28 +307,21 @@ On top of it:
         itself (`''` for `null`). The validity is the element's: `createHost(this, render, validate)`, `validate`
         giving its first error (`FormValidity`: the flags and the message; `undefined`: valid). An element whose value
         is none of its props gives it as `createHost`'s fourth argument, `formValue` (the file upload's results).
-      - What a class says about itself is data in its config, never a comment (a JSDoc tag): per prop a
-        `description`, a further line of its object; for the class its `description`, and `slots` and `parts`, each
-        a map of the name to its description (the default slot's name is `''`). A new prop, slot, part or event is
-        declared there in the same step.
+      - The config has only what runs (`type`, `default`, `attr`, `check`, `normalize`, `styles`, the events'
+        classes). What an element is for its users (its description, each prop's, its slots, parts and events) is
+        its declaration in `src/main/api/elements/`, which its class implements: see "The elements' declarations".
+        A new prop, slot, part or event is declared there first.
       - The React props: a prop that sets the element's property of the same name has no TSDoc of its own (the API
         reference takes the element's description); only a React-only prop has one (`onChange`, `bind`, `children`).
-        An element moved onto the component library gets its descriptions, and its React component's React-only
+        An element moved onto the component library gets its declaration, and its React component's React-only
         props their TSDoc, in the same step.
-        ```ts
-        slots: {
-          '': 'The content.',
-          actions: 'Buttons at the end of the header.',
-        },
-        ```
       - The events table (`events`): per event the element fires itself a plain object, like a prop's on several
         lines: its `type`, the event's class with a detail's type as its type argument (`Event`,
-        `CustomEvent<PanelToggleDetail>`: a value, no cast), and its `description`.
+        `CustomEvent<PanelToggleDetail>`: a value, no cast).
         ```ts
         events: {
           toggle: {
             type: CustomEvent<PanelToggleDetail>,
-            description: 'Fired when the user opens or closes it.',
           },
         },
         ```
@@ -281,18 +329,17 @@ On top of it:
           of `toggle` gets the `CustomEvent<PanelToggleDetail>`. A declared event of a name the DOM has too
           (`toggle`, `change`) has the declared type.
         - The element still dispatches its events itself; the table does not fire them.
-      - `declarationOf(Class)`: all of it as one object (`ComponentDeclaration`: the props with the word of their
-        type, their default, attribute and description; the slots, the parts, the events; whether it is
-        form-associated), also for a subclass (the class registered under a tag); `undefined` for a class that is no
-        component. The elements' reference is written from it (`npm run elements`, see "Stack").
+      - `declarationOf(Class)`: the props of a class as one object (`ComponentDeclaration`: each with the word of
+        its type, its default and its attribute; whether the class is form-associated), also for a subclass (the
+        class registered under a tag); `undefined` for a class that is no component. The React and the Vue
+        components are made from it.
       - `observedAttributes` of the config: attributes of the host that are no props, whose change renders (the
         ARIA attributes the button hands on to its inner button, read in its render; the choice fields' and the
         tabs' `value`, the start value of an accessor).
-      - `accessors` of the config: what a class declares beside its props, for its reference only: a getter (and
-        setter) of its own that cannot be a prop (TypeScript forbids an accessor over a prop): a value derived from
-        the props (the choice fields' `value` over `values`, `selectedOptions`; a tab's `selected`), or one that
-        reads its children (an option's `label`). Per accessor `{ type, nullable?, attribute?, description }`
-        (`AccessorDefinition`); in `declarationOf` among the props, without a default, not reflected.
+      - A getter (and setter) of a class's own that cannot be a prop (TypeScript forbids an accessor over a prop: a
+        value derived from the props, like the choice fields' `value` over `values`, `selectedOptions`, a tab's
+        `selected`; or one that reads its children, an option's `label`) is no part of the config: its declaration
+        has it, as a field without a `@default`.
       - `delegatesFocus` of the config: the shadow root's (the fields, the menu button).
       - `styles`: a `ThemedStyles`, from `css` or from a source made of several (`themedStyles(source)` of
         `stylesheet.ts`).
@@ -354,15 +401,15 @@ On top of it:
 - `src/main/themes/`: `index.ts` (the entry `picoui/themes`), `default.ts` (`createUiTheme`, the internal
   `DEFAULT_THEME`), `fluent.ts`, `mantine.ts`, `theme-with.ts` (a theme with an app's keys on top).
 - `src/main/texts/en.ts`: the English texts (the master); the MF2 messages in `locales/en.json` and `de.json`.
-- `src/main/api/`: `tree-view.ts` (`TreeViewNode`, `TreeViewSelectDetail`), `nav-tree.ts` (`NavTreeItem`, `NavTreeFolder`, `NavTreeGroup`, `NavTreeBadge`, `NavTreeBadgeTone`,
+- `src/main/api/`: `elements/` (the elements' declarations, see "The elements' declarations"), `tree-view.ts` (`TreeViewNode`, `TreeViewSelectDetail`), `link.ts` (`LinkNavigateDetail`), `breadcrumb.ts` (`BreadcrumbItem`, `BreadcrumbNavigateDetail`), `nav-tree.ts` (`NavTreeItem`, `NavTreeFolder`, `NavTreeGroup`, `NavTreeBadge`, `NavTreeBadgeTone`,
   `NavTreeGroupDisplay`, `NavTreeDensity`, `NavTreeNavigateDetail`), `app-frame.ts` (`AppFrameLink`, `AppFrameFolder`,
   `AppFrameModule`, `AppFrameCrumb`, `AppFrameStep`, `AppFrameNavigateDetail`), `top-bar.ts` (`TopBarAction`, `TopBarUser`), `cockpit.ts` (`CockpitNav`, `CockpitCloseDetail`), `menu.ts` (`Menu`, `MenuConfig`, `MenuSettings`, `MenuState`, `MenuHandle`, `MenuPlacement`,
   `MenuEntry`, `MenuItem`, `MenuSection`, `SubmenuItem`), `base.ts` (`ButtonType`, `ButtonVariant`, `ButtonSize`,
-  `FieldOption`, `FieldOptionLoader`, `FormLayoutLabels`, `OptionsOrientation`, `RadioGroupAppearance`, `SelectFieldVariant`, `TabsOrientation`, `TabsAlign`),
+  `AlertTone`, `BadgeTone`, `FieldOption`, `FieldOptionLoader`, `FormLayoutLabels`, `OptionsOrientation`, `RadioGroupAppearance`, `SelectFieldVariant`, `TabsOrientation`, `TabsAlign`),
   `i18n.ts` (`I18nAdapter`, `TextParams`: the master of the copy in the date picker), `file-upload.ts` (`FileItem`, `FileStatus`,
   `FileRejection`, `UploadFunction`, `UploadParams`, `FileUploadDensity`, `FileUploadDropzonePosition`), `texts.ts`, `theme.ts` (`UiTheme`).
 - `src/main/react/`: the React add-on, in one piece (removable as a whole): `app-root.tsx` (`AppRoot`),
-  `fields.ts` (every field), `create-field.ts` (`createField`: what they share), `button.tsx`, `menu-button.tsx`, `context-menu.tsx`, `tooltip.tsx`, `form-layout.tsx`, `form-section.tsx`, `tabs.tsx`,
+  `fields.ts` (every field), `create-field.ts` (`createField`: what they share), `button.tsx`, `menu-button.tsx`, `context-menu.tsx`, `tooltip.tsx`, `link.tsx`, `breadcrumb.tsx`, `card.tsx`, `alert.tsx`, `description-list.tsx`, `form-layout.tsx`, `form-section.tsx`, `tabs.tsx`,
   `app-frame.tsx`, `page-header.tsx`, `tree-view.tsx`, `status-view.tsx`, `login.tsx`, `nav-tree.tsx`, `top-bar.tsx`,
   `cockpit.tsx`,
   `data-table.tsx` (`DataTable`, `useDataTableController`), `use-form-validation.ts` (`useFormValidation`), `bind.ts` (`withBinding`: a binding's props beneath the given
@@ -473,7 +520,7 @@ On top of it:
   `use-form-validation.browser.test.tsx` (the focus, a form dialog).
 
 - The components are plain exports (`TextField`, `TextareaField`, `EmailField`, `PasswordField`, `NumberField`, `SelectField`, `ComboField`, `AutocompleteField`,
-  `DateField`, `DatePicker`, `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`, `Badge`, `Heading`, `Text`, `Stack`, `Cluster`, `Flank`, `Grid`, `Center`, `Button`, `MenuButton`, `ContextMenu`, `Tooltip`, `FormLayout`, `FormSection`, `Tabs`, `Tab`, `TabPanel`, `StatusView`, `Login`, `NavTree`, `TopBar`, `Cockpit`, `AppFrame`, `PageHeader`), no
+  `DateField`, `DatePicker`, `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`, `Badge`, `Heading`, `Text`, `Stack`, `Cluster`, `Flank`, `Grid`, `Center`, `Button`, `MenuButton`, `ContextMenu`, `Tooltip`, `Link`, `Breadcrumb`, `Card`, `Alert`, `DescriptionList`, `DescriptionListItem`, `FormLayout`, `FormSection`, `Tabs`, `Tab`, `TabPanel`, `StatusView`, `Login`, `NavTree`, `TopBar`, `Cockpit`, `AppFrame`, `PageHeader`), no
   factories. `<AppRoot i18n theme>`
   renders an internal provider element (`internal-app-root-<n>`) with them as its properties (React sets them
   before the element is connected, so the fields get them at once); a change
@@ -618,6 +665,8 @@ Vue's conventions; `vue` is an optional peer.
     its own. So a change in place (`options.push(…)`) arrives, and a list that did not change stays the same.
   - An event counts only when it is the element's own, not one that bubbles from its content (a field's `change` in a
     tab's panel, a nav tree's `navigate` in the cockpit); except `focusout`.
+  - An event's values for the app's listener (`events`, `values(element, event)`): read from the element, typed by
+    its class, or from the event's detail; the same two arguments as the React hook's `events`.
 - `v-model` on every field: `string`, `number | null`, `boolean`, `string[]` (the checkbox group); a choice field
   `string` (`''` for none), with `multiple` `string[]` (the types know which). Left out, the field keeps the user's
   value. On `input` for text and numbers, else on `change`. `Tabs`, `DatePicker`: `v-model`; `TreeView`: `v-model:selected`,
@@ -652,16 +701,17 @@ Vue's conventions; `vue` is an optional peer.
   provider, the registered entries, React, Vue; the library with and without those two), and a second table per component (its folder of `src/main/components/`; the
   parts inside `shared/` on their own); `npm run loc:files`: per file. The
   script is checked by `tsconfig.scripts.json` (`npm run typecheck`).
-- `npm run elements` (`scripts/elements.ts`): the reference of the elements built on the component library
-  (`shared/component.ts`), from what their classes declare: `.generated/elements/custom-elements.json` (their Custom
-  Elements Manifest) and `elements.md` (a table each of an element's properties, slots, parts and events).
-  - It loads the entry `picoui/all` in a DOM of jsdom (through Vite, without the package's config) and notes
-    every tag it defines; an element that is no component is left out.
+- `npm run elements` (`scripts/elements.ts`): the reference of the elements, from their declarations in
+  `src/main/api/elements/` (see "The elements' declarations"): `.generated/elements/custom-elements.json` (their
+  Custom Elements Manifest) and `elements.md` (a table each of an element's properties, slots, parts and events).
+  - The declarations are read by the Custom Elements Manifest analyzer (`declaredElements`): every declared class
+    with a `@tagname`; its properties are the fields of its own declaration (not its methods, which the reference
+    does not show yet, and not what its declared base gives it).
   - A prop's type there is its TypeScript type (`readonly MenuEntry[]`, `"horizontal" | "vertical"`), read with the
     compiler's API (`typescript/sync`; `elementTypes`): the type the tag has in `HTMLElementTagNameMap`, in the
-    program of the entry. So an element built on the component library declares its tag there, like every element.
-    An event's type likewise (`CustomEvent<PanelToggleDetail>`): the one its typed `addEventListener` gives a
-    listener. A tag, a prop or an event without a type ends the command with an error.
+    program of the entry `picoui/all`, so the real class's. An event's type likewise
+    (`CustomEvent<PanelToggleDetail>`): the one its typed `addEventListener` gives a listener. A tag, a prop or an
+    event without a type there ends the command with an error.
   - An alias's type has what it stands for beside its name (`type: { text: 'ButtonVariant', resolved: "'danger' |
     …" }`), and a class `formAssociated: true` (not of the manifest's schema): the API side of the explorer shows both.
   - `react.json`: the React components of the entry `picoui/react` (`reactComponents`): its exported
@@ -675,7 +725,8 @@ Vue's conventions; `vue` is an optional peer.
 - `npm run statistics` (`scripts/statistics.ts`): the project's numbers, into `.generated/statistics/statistics.json`:
   see "The statistics".
 - `npm run examples` (`scripts/examples.ts`): the explorer's pages written in Markdown, made into modules
-  (`.generated/examples/`), see "Pages written in Markdown". Run before `npm run dev`, `typecheck` (so `build`) and
+  (`.generated/examples/`), see "Pages written in Markdown". Also the files the explorer's home shows as they
+  are: the agent notes and the API's files (see "Explorer"). Run before `npm run dev`, `typecheck` (so `build`) and
   `test:browser`. `marked` (a dev dependency) renders the Markdown there, in Node, never in the browser.
 - `vite.config.ts` resolves with the condition `source` (like `tsconfig.json`): the package's own name
   (`picoui/react`, in the examples) is its source, not `dist/`, so no element exists twice.
@@ -721,7 +772,14 @@ Vue's conventions; `vue` is an optional peer.
     explorer's pages (a file in the folder of the page that shows its decisions), "Internal" (the parts in `shared/`); the hash `#home/agent-notes/<id>`;
     found and rendered by `npm run examples`, so a new file shows by itself; a search above the list: the files with
     every word typed, each with the number of places found, the words marked in the shown file by the CSS Custom
-    Highlight API, Enter shows the first file), "Statistics" (`home/statistics.ts`; see "The statistics") and "MIT License" (`home/license.ts`: the package's `LICENSE` and
+    Highlight API, Enter shows the first file), "API" (`home/api-files.ts`: the files that declare the package's API, as
+    they are in the source, highlighted: a list of them beside the chosen one, with its path, in the folders "Elements"
+    (`src/main/api/elements/`), "Types" (the rest of `src/main/api/`), "React" (`src/main/react/api/`) and "Vue"
+    (`src/main/vue/api/`); the hash `#home/api/<folder>/<file>` (`#home/api/elements/badge-element`); the list and the
+    search are the agent notes' (`home/file-list.ts`, `createFileList()`); written by `npm run examples` into
+    `.generated/examples/api-files.ts`, again when one of the files changes while the explorer runs, so always shown;
+    loaded when the module is shown first; not `src/main/wrappers/api/` and not the date picker core's own `api/`),
+    "Statistics" (`home/statistics.ts`; see "The statistics") and "MIT License" (`home/license.ts`: the package's `LICENSE` and
     `THIRD-PARTY-NOTICES.md` themselves, loaded as text, so the page never differs from what ships). The first module's hash is the explorer's own, another's `#home/<module>`
     (`#home/components`); the cockpit's "Home" leads to the first.
     - The decisions, a fourth side, the last ("Decisions", the hash's segment `decisions`): what was decided for the

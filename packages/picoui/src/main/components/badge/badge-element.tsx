@@ -1,6 +1,7 @@
 /** @jsxRuntime classic */
 /** @jsx h */
 /** @jsxFrag Fragment */
+import type * as api from '../../api/elements/badge-element.js';
 import type { BadgeTone } from '../../index.js';
 import { badgeCss } from '../shared/badge-styles.js';
 import { component, createHost } from '../shared/component.js';
@@ -52,24 +53,16 @@ const badgeElementCss = /* css */ `
  * ```
  */
 class BadgeElement extends component({
-  description: 'A short text in a pill, e.g. a status, in the color of its tone.',
   props: {
     tone: {
       type: String,
       default: 'neutral' as BadgeTone,
       check: (value) => badgeTones.includes(value),
       attr: { reflected: true },
-      description: 'What the color says.',
     },
   },
   styles: themedStyles(badgeElementCss),
-  slots: {
-    '': 'The badge\'s content: a short text, icons.',
-  },
-  parts: {
-    badge: 'The pill.',
-  },
-}) {
+}) implements api.BadgeElement {
   constructor() {
     super();
     createHost(this, () => this.#render());

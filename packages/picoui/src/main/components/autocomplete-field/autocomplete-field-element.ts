@@ -1,11 +1,6 @@
+import type * as api from '../../api/elements/autocomplete-field-element.js';
 import type { FieldOption, FieldOptionLoader } from '../../index.js';
-import {
-  ChoiceFieldController,
-  choiceFieldAccessors,
-  choiceFieldEvents,
-  choiceFieldParts,
-  choiceFieldProps,
-} from '../shared/choice-field-controller.js';
+import { ChoiceFieldController, choiceFieldEvents, choiceFieldProps } from '../shared/choice-field-controller.js';
 import { choiceFieldStyles } from '../shared/choice-field-styles.js';
 import { faceComponent } from '../shared/component.js';
 import type { LabelsPlacement } from '../shared/form-layout-channel.js';
@@ -22,36 +17,23 @@ export { AutocompleteFieldElement };
  * ```
  */
 class AutocompleteFieldElement extends faceComponent({
-  description:
-    'An autocomplete: one value, or several with `multiple`, as chips, of options loaded while the user types. Form-associated.',
   props: {
     ...choiceFieldProps,
     load: {
       type: Function,
       default: null as FieldOptionLoader | null,
-      description: 'Loads the options for the typed text (`signal`: aborted by the next query); `null`: no options.',
     },
     minQueryLength: {
       type: Number,
       default: 1,
       check: (value) => value >= 0,
-      description: 'The least length of the typed text before options are loaded; `0` loads on opening.',
     },
   },
   styles: choiceFieldStyles,
-  parts: choiceFieldParts,
   events: choiceFieldEvents,
   observedAttributes: ['value'],
-  accessors: {
-    ...choiceFieldAccessors,
-    selectedOptions: {
-      ...choiceFieldAccessors['selectedOptions']!,
-      description:
-        'The options of the values; set them to set the values with their labels (a value alone shows as its label).',
-    },
-  },
   delegatesFocus: true,
-}) {
+}) implements api.AutocompleteFieldElement {
   readonly #field = new ChoiceFieldController(this, 'autocomplete');
 
   constructor() {

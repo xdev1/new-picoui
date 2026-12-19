@@ -38,6 +38,12 @@ async function mount(width: string, crumbs = true): Promise<AppFrameElement> {
 const shown = (frame: AppFrameElement, selector: string) =>
   [...frame.shadowRoot!.querySelectorAll<HTMLElement>(selector)].filter((element) => element.checkVisibility());
 
+// The crumbs shown: in the frame's breadcrumb, an element of this package.
+const shownCrumbs = (frame: AppFrameElement) =>
+  [...frame.shadowRoot!.querySelector('.crumbs')!.shadowRoot!.querySelectorAll<HTMLElement>('.crumb')].filter((
+    crumb,
+  ) => crumb.checkVisibility());
+
 describe('the app frame\'s header, by its own width', () => {
   it('wide: the tabs, Back and Forward, the whole breadcrumb', async () => {
     const frame = await mount('1000px');
@@ -45,7 +51,7 @@ describe('the app frame\'s header, by its own width', () => {
     expect(shown(frame, '.tab')).toHaveLength(2);
     expect(shown(frame, '.modules-menu')).toHaveLength(0);
     expect(shown(frame, '.step')).toHaveLength(2);
-    expect(shown(frame, '.crumb').map((crumb) => crumb.textContent)).toEqual([
+    expect(shownCrumbs(frame).map((crumb) => crumb.textContent)).toEqual([
       'Home',
       'Boards',
       'Supervisory Board',
@@ -68,7 +74,7 @@ describe('the app frame\'s header, by its own width', () => {
 
   it('a phone: one row with the crumb before the current one and the current page', async () => {
     const frame = await mount('400px');
-    const crumbs = shown(frame, '.crumb');
+    const crumbs = shownCrumbs(frame);
 
     expect(crumbs.map((crumb) => crumb.textContent)).toEqual(['Supervisory Board', 'Meeting']);
     expect(shown(frame, '.title, .tile')).toHaveLength(0);
@@ -80,7 +86,7 @@ describe('the app frame\'s header, by its own width', () => {
 
     expect(
       Math.abs(
-        top('.crumb').top + top('.crumb').height / 2 - (top('.modules-menu').top + top('.modules-menu').height / 2),
+        top('.crumbs').top + top('.crumbs').height / 2 - (top('.modules-menu').top + top('.modules-menu').height / 2),
       ),
     )
       .toBeLessThan(4);
@@ -90,7 +96,7 @@ describe('the app frame\'s header, by its own width', () => {
     const frame = await mount('400px', false);
 
     expect(shown(frame, '.title, .tile')).toHaveLength(2);
-    expect(shown(frame, '.crumb')).toHaveLength(0);
+    expect(shownCrumbs(frame)).toHaveLength(0);
   });
 
   it('the content fills the rest of the frame\'s height', async () => {

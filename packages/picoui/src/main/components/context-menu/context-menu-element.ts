@@ -1,3 +1,4 @@
+import type * as api from '../../api/elements/context-menu-element.js';
 import type { MenuEntry } from '../../api/menu.js';
 import { component, createHost } from '../shared/component.js';
 import { createPopupMenu } from '../shared/menu/create-popup-menu.js';
@@ -28,31 +29,19 @@ const contextMenuCss = ':host { display: contents; } :host([hidden]) { display: 
  * ```
  */
 class ContextMenuElement extends component({
-  description:
-    'A context menu of its content: a right click inside opens it at the pointer, the ContextMenu key or Shift+F10 at the focused element\'s corner.',
   props: {
     items: {
       type: Array,
       default: [] as readonly MenuEntry[],
-      description:
-        'The menu\'s entries (the menu button\'s); none: the browser\'s own menu shows. Per clicked element: the app\'s `contextmenu` listener on it sets them.',
     },
     disabled: {
       type: Boolean,
       default: false,
       attr: { reflected: true },
-      description: 'Whether it does not open (the browser\'s own menu shows); an open one closes.',
     },
   },
   styles: themedStyles(contextMenuCss),
-  slots: {
-    '': 'The area whose context menu it is; no box of its own.',
-  },
-  parts: {
-    menu: 'Every popup of its menu.',
-    submenu: 'A submenu\'s or an item menu\'s popup (also a `menu`).',
-  },
-}) {
+}) implements api.ContextMenuElement {
   readonly #host = createHost(this);
 
   readonly #container: HTMLDivElement;

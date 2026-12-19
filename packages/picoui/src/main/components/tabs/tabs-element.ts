@@ -1,3 +1,4 @@
+import type * as api from '../../api/elements/tabs-element.js';
 import type { TabsAlign, TabsOrientation } from '../../index.js';
 import { component, createHost } from '../shared/component.js';
 import { constant } from '../shared/utils.js';
@@ -33,56 +34,33 @@ let nextPair = 0;
  * ```
  */
 class TabsElement extends component({
-  description:
-    'Tabs: its tab children make the tablist, its panel children the panels, paired by their `value`; only the selected tab\'s panel shows.',
   props: {
     orientation: {
       type: String,
       default: 'horizontal' as TabsOrientation,
       check: (value) => ORIENTATIONS.includes(value),
       attr: { reflected: true },
-      description: 'A row of tabs above the panel, or a column beside it.',
     },
     tabAlign: {
       type: String,
       default: null as TabsAlign | null,
       check: (value) => ALIGNS.includes(value),
       attr: { reflected: true },
-      description:
-        'The side the tabs hug: a row at its start or end, a column\'s labels at theirs. `null`: `start` for a row, `end` for a column (next to the panel).',
     },
     label: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description: 'The tablist\'s name for assistive tech (e.g. `\'Settings\'`); `\'\'` for none.',
     },
   },
   styles: tabsStyles,
   observedAttributes: ['value'],
-  accessors: {
-    value: {
-      type: String,
-      attribute: 'value',
-      description:
-        'The selected tab\'s value: the attribute\'s while it names a tab, else the first enabled tab\'s (the attribute stays: a tab that comes later is still found). `\'\'` without tabs.',
-    },
-  },
-  slots: {
-    '': 'The tabs (`TabElement`).',
-    'panel': 'The panels (`TabPanelElement`): each sets its slot itself.',
-  },
-  parts: {
-    tablist: 'The tablist: the row or column of tabs.',
-    panels: 'The box of the panels.',
-  },
   events: {
     change: {
       type: Event,
-      description: 'The user chose another tab.',
     },
   },
-}) {
+}) implements api.TabsElement {
   readonly #host = createHost(this);
 
   readonly #tablist: HTMLElement;

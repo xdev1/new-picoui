@@ -1,14 +1,10 @@
+import type * as api from '../../api/elements/radio-group-element.js';
 import type { FieldOption, RadioGroupAppearance } from '../../index.js';
 import { checkFieldStyles } from '../shared/check-field-styles.js';
 import { faceComponent } from '../shared/component.js';
 import type { LabelsPlacement } from '../shared/form-layout-channel.js';
 import { syncLabels } from '../shared/form-layout-channel.js';
-import {
-  OptionGroupController,
-  optionGroupEvents,
-  optionGroupParts,
-  optionGroupProps,
-} from '../shared/option-group-controller.js';
+import { OptionGroupController, optionGroupEvents, optionGroupProps } from '../shared/option-group-controller.js';
 import { constant } from '../shared/utils.js';
 
 export { RadioGroupElement };
@@ -33,27 +29,22 @@ const APPEARANCES = constant<readonly RadioGroupAppearance[]>(['radios', 'segmen
  * Events: `input` and `change` when the user chooses an option.
  */
 class RadioGroupElement extends faceComponent({
-  description: 'A group of radio buttons, one per option, also as segments. Form-associated.',
   props: {
     ...optionGroupProps,
     value: {
       type: String,
       default: '',
-      description: 'The chosen option\'s value; `\'\'` for none.',
     },
     appearance: {
       type: String,
       default: 'radios' as RadioGroupAppearance,
       check: (value) => APPEARANCES.includes(value),
       attr: { reflected: true },
-      description:
-        'How it looks: radio buttons, or the segments of one control (the options\' descriptions not shown).',
     },
   },
   styles: checkFieldStyles,
-  parts: optionGroupParts,
   events: optionGroupEvents,
-}) {
+}) implements api.RadioGroupElement {
   readonly #field = new OptionGroupController(this, 'radio');
 
   /** The options of the values, in the options' order. */

@@ -41,13 +41,16 @@ export type {
   TextContent,
 };
 
-/** A text or content of the app's own: fixed, or a function, called again when the language changes. */
+/**
+ * A text or content of the app's own: fixed, or a function, called again when the language changes.
+ */
 type TextContent = TextContentOf<VueContent>;
 
 /**
- * A filter: one of the library's, or the app's own, a function that gives its control. It is called when the filters
- * open, and again when its value changes from outside (Reset, Clear, a saved filter): not for its own `onChange`, so
- * its control keeps its state and its focus; each call's control is mounted anew.
+ * A filter: one of the library's, or the app's own, a function that gives its control. It is called
+ * when the filters open, and again when its value changes from outside (Reset, Clear, a saved
+ * filter): not for its own `onChange`, so its control keeps its state and its focus; each call's
+ * control is mounted anew.
  */
 type TableFilter = TableFilterOf<VueContent>;
 
@@ -58,8 +61,9 @@ type LabeledFilter = LabeledFilterOf<VueContent>;
 type TableFilters = TableFiltersOf<VueContent>;
 
 /**
- * The editor of a field of the edit form: one of the library's, or the app's own, a function that gives its control.
- * It is called once when the form opens; the control keeps its own state and reports with `change`.
+ * The editor of a field of the edit form: one of the library's, or the app's own, a function that
+ * gives its control. It is called once when the form opens; the control keeps its own state and
+ * reports with `change`.
  */
 type ColumnEditor<Row> = ColumnEditorOf<VueContent, Row>;
 
@@ -76,16 +80,17 @@ type ColumnGroup<Row> = ColumnGroupOf<VueContent, Row>;
 type TableColumns<Row> = TableColumnsOf<VueContent, Row>;
 
 /**
- * Everything of a table that depends on its rows' type: what `useDataTableController()` takes. A part
- * that is another value than before replaces the table's (nothing is reset or loaded again: see
- * the controller's `update()` of the main entry); `rowKey`, `defaultSort` and `defaultFilters` count only at the
- * start, and a part left out later stays as it was.
+ * Everything of a table that depends on its rows' type: what `useDataTableController()` takes. A
+ * part that is another value than before replaces the table's (nothing is reset or loaded again:
+ * see the controller's `update()` of the main entry); `rowKey`, `defaultSort` and `defaultFilters`
+ * count only at the start, and a part left out later stays as it was.
  */
 type TableControllerOptions<Row> = TableControllerOptionsOf<VueContent, Row>;
 
 /**
- * A table's remote control: what `useDataTableController()` returns, given to `DataTable` as its `controller`. It
- * serves one table at a time; without one, the calls do nothing. Its parts are the composable's options.
+ * A table's remote control: what `useDataTableController()` returns, given to `DataTable` as its
+ * `controller`. It serves one table at a time; without one, the calls do nothing. Its parts are the
+ * composable's options.
  */
 type TableController<Row> = Omit<ElementTableController<Row>, 'update'>;
 
@@ -100,8 +105,8 @@ type DataTableProps<Row> = {
   footer?: FooterMode | undefined;
   pagerPosition?: PagerPosition | undefined;
   /**
-   * Where the filters open: `auto` by default (`window`; `table` for a table in a modal dialog or drawer), `window`
-   * (the dialogs' drawer), `dialog`, or `table` (a drawer over the table itself).
+   * Where the filters open: `auto` by default (`window`; `table` for a table in a modal dialog or
+   * drawer), `window` (the dialogs' drawer), `dialog`, or `table` (a drawer over the table itself).
    */
   filterDrawer?: FilterDrawerPlace | undefined;
   striped?: boolean | undefined;
@@ -115,11 +120,17 @@ type DataTableProps<Row> = {
   pageSize?: number | undefined;
   /** The page sizes the user chooses from; the library's without it. */
   pageSizeOptions?: readonly number[] | undefined;
-  /** Saved filters in the filter drawer: the list the app stores, and how to save, remove and share one. */
+  /**
+   * Saved filters in the filter drawer: the list the app stores, and how to save, remove and share
+   * one.
+   */
   savedFilters?: SavedFilters | undefined;
 };
 
-/** The component `DataTable`; its rows' type is the controller's. Its slots `cell-<key>`: the cells of a column. */
+/**
+ * The component `DataTable`; its rows' type is the controller's. Its slots `cell-<key>`: the cells
+ * of a column.
+ */
 type DataTableComponent = new<Row>(
   props: DataTableProps<Row> & VNodeProps & AllowedComponentProps,
 ) => Omit<ComponentPublicInstance, '$props' | '$slots'> & {

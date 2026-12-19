@@ -3,10 +3,12 @@ import { h, nextTick, ref } from 'vue';
 
 import type {
   AppFrameElement,
+  BreadcrumbElement,
   CockpitElement,
   DatePickerElement,
   GridElement,
   HeadingElement,
+  LinkElement,
   MenuButtonElement,
   NavTreeElement,
   PageHeaderElement,
@@ -17,14 +19,20 @@ import type {
   TreeViewElement,
 } from '../../main/index.js';
 import {
+  Alert,
   AppFrame,
   Badge,
+  Breadcrumb,
   Button,
+  Card,
   Checkbox,
   Cockpit,
   DatePicker,
+  DescriptionList,
+  DescriptionListItem,
   Grid,
   Heading,
+  Link,
   MenuButton,
   NavTree,
   PageHeader,
@@ -197,6 +205,93 @@ describe('the Vue components of the elements', () => {
 
     plain.dispatchEvent(free);
     expect(free.defaultPrevented).toBe(false);
+  });
+
+  it('give a breadcrumb its entries, one that is no text in its slot, and let the app\'s router navigate', () => {
+    const onNavigate = vi.fn();
+    const items = [{ label: 'Boards', href: '/boards' }, { label: () => h('em', 'Supervisory Board') }];
+    const breadcrumb = mount<BreadcrumbElement>(() => h(Breadcrumb, { items, compact: true, onNavigate }));
+    const event = navigate({ href: '/boards' });
+
+    expect(breadcrumb.items).toEqual([{ label: 'Boards', href: '/boards' }, { label: '' }]);
+    expect(breadcrumb.compact).toBe(true);
+    expect(breadcrumb.querySelector('[slot="item-1"]')!.textContent).toBe('Supervisory Board');
+
+    breadcrumb.dispatchEvent(event);
+    expect(onNavigate).toHaveBeenCalledWith('/boards');
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('give a card its heading, its actions, its footer and its content', () => {
+    const card = mount<HTMLElement & { heading: string }>(() =>
+      h(Card, { heading: 'Next meetings' }, {
+        actions: () => h('b', '6'),
+        footer: () => h('i', 'All meetings'),
+        default: () => h('p', 'Content'),
+      })
+    );
+
+    expect(card.heading).toBe('Next meetings');
+    expect([...card.children].map((child) => [child.slot, child.textContent]).toSorted()).toEqual([
+      ['', 'Content'],
+      ['actions', '6'],
+      ['footer', 'All meetings'],
+    ]);
+  });
+
+  it('give an alert its tone, its heading, its actions and its message', () => {
+    const alert = mount<HTMLElement & { tone: string; heading: string; banner: boolean }>(() =>
+      h(Alert, { tone: 'warning', heading: 'Not approved', banner: true }, {
+        actions: () => h('b', 'Approve'),
+        default: () => h('p', 'The minutes can still be changed.'),
+      })
+    );
+
+    expect([alert.tone, alert.heading, alert.banner]).toEqual(['warning', 'Not approved', true]);
+    expect(alert.shadowRoot!.querySelector('[part="close"]')).toBeNull();
+    expect([...alert.children].map((child) => [child.slot, child.textContent]).toSorted()).toEqual([
+      ['', 'The minutes can still be changed.'],
+      ['actions', 'Approve'],
+    ]);
+  });
+
+  it('tell when the user closes an alert', () => {
+    const onClose = vi.fn();
+    const alert = mount<HTMLElement>(() => h(Alert, { closable: true, onClose }, { default: () => 'Sent.' }));
+
+    alert.shadowRoot!.querySelector<HTMLElement>('[part="close"]')!.click();
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(alert.hidden).toBe(true);
+  });
+
+  it('give a description list its items, each with its label and its value', () => {
+    const list = mount<HTMLElement>(() =>
+      h(DescriptionList, null, {
+        default: () => [
+          h(DescriptionListItem, { label: 'Status' }, { default: () => h('b', 'Planned') }),
+          h(DescriptionListItem, { label: 'Room' }, { default: () => 'Berlin' }),
+        ],
+      })
+    );
+
+    const items = [...list.children] as (HTMLElement & { label: string })[];
+
+    expect(items.map((item) => [item.label, item.textContent])).toEqual([['Status', 'Planned'], ['Room', 'Berlin']]);
+  });
+
+  it('set a link\'s href, and let the app\'s router navigate', () => {
+    const onNavigate = vi.fn();
+    const link = mount<LinkElement>(() =>
+      h(Link, { href: '/boards', target: '_blank', onNavigate }, { default: () => 'Boards' })
+    );
+    const event = navigate({ href: '/boards' });
+
+    expect([link.href, link.target, link.rel, link.textContent]).toEqual(['/boards', '_blank', '', 'Boards']);
+
+    link.dispatchEvent(event);
+    expect(onNavigate).toHaveBeenCalledWith('/boards');
+    expect(event.defaultPrevented).toBe(true);
   });
 
   it('tell the cockpit\'s own events from those of its content', () => {

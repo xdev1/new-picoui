@@ -1,5 +1,6 @@
+import type * as api from '../../api/elements/switch-element.js';
 import { checkFieldStyles } from '../shared/check-field-styles.js';
-import { CheckboxController, checkboxEvents, checkboxParts, checkboxProps } from '../shared/checkbox-controller.js';
+import { CheckboxController, checkboxEvents, checkboxProps } from '../shared/checkbox-controller.js';
 import { faceComponent } from '../shared/component.js';
 import type { LabelsPlacement } from '../shared/form-layout-channel.js';
 import { syncLabels } from '../shared/form-layout-channel.js';
@@ -22,12 +23,10 @@ export { SwitchElement };
  * Events: `input` and `change` when the user turns it on or off.
  */
 class SwitchElement extends faceComponent({
-  description: 'A switch to turn on and off, with its label beside it. Form-associated.',
   props: checkboxProps,
   styles: checkFieldStyles,
-  parts: checkboxParts,
   events: checkboxEvents,
-}) {
+}) implements api.SwitchElement {
   readonly #field = new CheckboxController(this, 'switch');
 
   /** Checked at the start and after a form's reset: the attribute `checked`. */

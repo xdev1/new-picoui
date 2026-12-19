@@ -1,80 +1,145 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import type { ElementEntry, ElementMembers, ElementTypes } from '../../../scripts/elements.js';
+import type { ElementEntry, ElementMembers } from '../../../scripts/elements.js';
 import {
+  declaredElements,
   elementsManifest,
   elementsMarkdown,
   elementTypes,
   reactComponents,
   vueComponents,
 } from '../../../scripts/elements.js';
-import { component, declarationOf, faceComponent } from '../../main/components/shared/component.js';
 
-class PanelElement extends component({
-  description: 'A panel with a heading.',
-  props: {
-    heading: {
-      type: String,
-      default: '',
-      attr: { reflected: true },
-      description: 'The text of its heading.',
-    },
-    maxRows: {
-      type: Number,
-      default: 3,
-      attr: {},
-    },
-    items: {
-      type: Array,
-      default: [] as readonly string[],
-      description: 'Its rows: a | b.',
-    },
-    load: {
-      type: Function,
-      default: null as (() => void) | null,
-    },
-  },
-  slots: {
-    '': 'The content.',
-    actions: 'Buttons at the end of the header.',
-  },
-  parts: {
-    header: 'The line with the heading.',
-  },
-  events: {
-    toggle: {
-      type: CustomEvent<{ open: boolean }>,
-      description: 'Fired when the user opens or closes it.',
-    },
-  },
-}) {}
+// A declaration as `src/main/api/elements/` has them.
+const panelSource = `
+import type { PanelRows } from './panel.js';
 
-// What a class declares is what the script reads: a `tsc` error here when the two shapes differ.
-function entryOf(
-  tag: string,
-  type: abstract new() => object,
-  types: ElementTypes,
-): ElementEntry {
-  const declaration = declarationOf(type);
+export type { PanelElement };
 
-  if (declaration === undefined) {
-    throw new Error(`${type.name} is no component.`);
-  }
+/**
+ * A panel with a heading.
+ *
+ * @tagname ui-panel
+ * @slot - The content.
+ * @slot actions - Buttons at the end of the header.
+ * @csspart header - The line with the heading.
+ * @fires {CustomEvent<{ open: boolean }>} toggle - Fired when the user opens or closes it.
+ */
+declare class PanelElement extends HTMLElement {
+  /**
+   * The text of its heading, a line
+   * of the comment broken.
+   *
+   * @default ''
+   * @attr heading
+   * @reflect
+   */
+  heading: string;
 
-  return { tag, className: type.name, declaration, types };
+  /**
+   * @default 3
+   * @attr max-rows
+   */
+  maxRows: PanelRows;
+
+  /**
+   * Its rows: a | b.
+   *
+   * @default []
+   */
+  items: readonly string[];
+
+  /** @default null */
+  load: (() => void) | null;
+
+  /** The rows shown. */
+  readonly shownRows: number;
+
+  /** Opens or closes it. */
+  toggle(open: boolean): void;
 }
+`;
 
-const panel = entryOf('ui-panel', PanelElement, {
-  props: {
-    heading: { text: 'string' },
-    maxRows: { text: 'PanelRows', resolved: '1 | 2 | 3' },
-    items: { text: 'readonly string[]' },
-    load: { text: '(() => void) | null' },
+const fieldSource = `
+import type { FormAssociatedElement } from './form-associated-element.js';
+
+export type { FieldElement };
+
+/** @tagname ui-field */
+declare class FieldElement extends FormAssociatedElement {}
+`;
+
+const formBaseSource = `
+export type { FormAssociatedElement };
+
+declare class FormAssociatedElement extends HTMLElement {
+  /** The form it belongs to. */
+  readonly form: HTMLFormElement | null;
+
+  /** Whether it is valid. */
+  checkValidity(): boolean;
+}
+`;
+
+const [panelDeclared, fieldDeclared] = declaredElements({
+  'api/elements/panel-element.ts': panelSource,
+  'api/elements/field-element.ts': fieldSource,
+  'api/elements/form-associated-element.ts': formBaseSource,
+});
+
+const panel: ElementEntry = {
+  ...panelDeclared!,
+  types: {
+    props: {
+      heading: { text: 'string' },
+      maxRows: { text: 'PanelRows', resolved: '1 | 2 | 3' },
+      items: { text: 'readonly string[]' },
+      load: { text: '(() => void) | null' },
+      shownRows: { text: 'number' },
+    },
+    events: {
+      toggle: { text: 'CustomEvent<{ open: boolean; }>' },
+    },
   },
-  events: {
-    toggle: { text: 'CustomEvent<{ open: boolean; }>' },
-  },
+};
+
+describe('declaredElements', () => {
+  it('reads an element\'s tag, class and description from its declaration, a base without a tag is none', () => {
+    expect([panelDeclared, fieldDeclared].map((each) => [each?.tag, each?.className])).toEqual([
+      ['ui-panel', 'PanelElement'],
+      ['ui-field', 'FieldElement'],
+    ]);
+    expect(panelDeclared?.declaration.description).toBe('A panel with a heading.');
+  });
+
+  it('gives its own fields as props, a description on one line, and its methods apart', () => {
+    expect(panelDeclared?.declaration.props).toEqual([
+      {
+        name: 'heading',
+        default: '\'\'',
+        attribute: 'heading',
+        reflected: true,
+        description: 'The text of its heading, a line of the comment broken.',
+      },
+      { name: 'maxRows', default: '3', attribute: 'max-rows', reflected: false, description: '' },
+      { name: 'items', default: '[]', reflected: false, description: 'Its rows: a | b.' },
+      { name: 'load', default: 'null', reflected: false, description: '' },
+      { name: 'shownRows', reflected: false, description: 'The rows shown.' },
+    ]);
+    expect(panelDeclared?.declaration.methods).toEqual([{ name: 'toggle', description: 'Opens or closes it.' }]);
+  });
+
+  it('knows a form-associated element by its declared base, whose members are not its props', () => {
+    expect(panelDeclared?.declaration.formAssociated).toBe(false);
+    expect(panelDeclared?.declaration.inherited).toEqual([]);
+    expect(fieldDeclared?.declaration).toMatchObject({
+      formAssociated: true,
+      props: [],
+      methods: [],
+      inherited: ['form', 'checkValidity'],
+    });
+  });
 });
 
 describe('elementsManifest', () => {
@@ -106,7 +171,7 @@ describe('elementsManifest', () => {
         name: 'heading',
         type: { text: 'string' },
         default: '\'\'',
-        description: 'The text of its heading.',
+        description: 'The text of its heading, a line of the comment broken.',
         attribute: 'heading',
         reflects: true,
       },
@@ -125,6 +190,7 @@ describe('elementsManifest', () => {
         description: 'Its rows: a | b.',
       },
       { kind: 'field', name: 'load', type: { text: '(() => void) | null' }, default: 'null' },
+      { kind: 'field', name: 'shownRows', type: { text: 'number' }, description: 'The rows shown.' },
     ]);
   });
 
@@ -134,7 +200,7 @@ describe('elementsManifest', () => {
         name: 'heading',
         type: { text: 'string' },
         default: '\'\'',
-        description: 'The text of its heading.',
+        description: 'The text of its heading, a line of the comment broken.',
         fieldName: 'heading',
       },
       { name: 'max-rows', type: { text: 'PanelRows', resolved: '1 | 2 | 3' }, default: '3', fieldName: 'maxRows' },
@@ -169,10 +235,11 @@ A panel with a heading.
 
 | Property | Attribute | Type | Default | Description |
 | --- | --- | --- | --- | --- |
-| \`heading\` | \`heading\` (reflected) | \`string\` | \`''\` | The text of its heading. |
+| \`heading\` | \`heading\` (reflected) | \`string\` | \`''\` | The text of its heading, a line of the comment broken. |
 | \`maxRows\` | \`max-rows\` | \`PanelRows\`: \`1 \\| 2 \\| 3\` | \`3\` |  |
 | \`items\` |  | \`readonly string[]\` | \`[]\` | Its rows: a \\| b. |
 | \`load\` |  | \`(() => void) \\| null\` | \`null\` |  |
+| \`shownRows\` |  | \`number\` |  | The rows shown. |
 
 ### Slots
 
@@ -196,9 +263,7 @@ A panel with a heading.
   });
 
   it('leaves out what an element does not declare', () => {
-    class FieldElement extends faceComponent({}) {}
-
-    expect(elementsMarkdown([entryOf('ui-field', FieldElement, { props: {}, events: {} })])).toBe(`# Elements
+    expect(elementsMarkdown([{ ...fieldDeclared!, types: { props: {}, events: {} } }])).toBe(`# Elements
 
 ## \`<ui-field>\`
 

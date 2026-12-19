@@ -4,9 +4,7 @@ import { themedStyles } from '../shared/stylesheet.js';
 
 export { appFrameStyles };
 
-// Tabler's `chevron-right`, `chevron-left`, `arrow-left`, `arrow-right` and `layout-grid` (MIT).
-const CHEVRON_RIGHT = svgUrl(`<path d='m9 6 6 6-6 6'/>`, '2');
-const CHEVRON_LEFT = svgUrl(`<path d='m15 6-6 6 6 6'/>`, '2');
+// Tabler's `arrow-left`, `arrow-right` and `layout-grid` (MIT).
 const ARROW_LEFT = svgUrl(`<path d='M5 12h14M5 12l6 6M5 12l6-6'/>`, '2');
 const ARROW_RIGHT = svgUrl(`<path d='M5 12h14M13 18l6-6M13 6l6 6'/>`, '2');
 
@@ -17,8 +15,8 @@ const GRID = svgUrl(
 
 // The app frame's CSS, in its shadow root. The header's layout follows the header's own width (container queries):
 // narrow (below 56em) the tabs are one menu, below 40em Back and Forward go, and below 37.5em (a phone) the
-// header is one row: below the app's start page (`data-crumbs`) the crumb before the current one and the current
-// page in place of the icon and the title, no breadcrumb line.
+// header is one row: below the app's start page (`data-crumbs`) the breadcrumb, in its short form, in place of the
+// icon and the title, no breadcrumb line.
 const APP_FRAME_CSS = /* css */ `
   :host {
     display: block;
@@ -253,65 +251,13 @@ const APP_FRAME_CSS = /* css */ `
     mask-image: ${ARROW_RIGHT};
   }
 
-  :dir(rtl) .step-icon,
-  :dir(rtl) .crumbs li + li::before {
+  :dir(rtl) .step-icon {
     transform: scaleX(-1);
   }
 
   /* The breadcrumb, below the line. */
-  .crumbs ol {
-    display: flex;
-    align-items: center;
-    min-width: 0;
-    margin: 0;
-    padding: 0.5em 0 0;
-    color: var(--param-muted-text-color);
-    list-style: none;
-  }
-
-  .crumbs li {
-    display: flex;
-    flex: 0 1 auto;
-    align-items: center;
-    min-width: 0;
-  }
-
-  .crumbs li + li::before {
-    flex: none;
-    width: 1em;
-    height: 1em;
-    margin-inline: 0.125em;
-    background: currentColor;
-    content: '';
-    mask: ${CHEVRON_RIGHT} center / contain no-repeat;
-    opacity: 0.6;
-  }
-
-  .crumb {
-    min-width: 0;
-    padding: 0.15em 0.35em;
-    overflow: hidden;
-    border: 0;
-    border-radius: var(--param-button-border-radius);
-    background: none;
-    color: inherit;
-    font-size: var(--param-small-font-size);
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  button.crumb {
-    cursor: pointer;
-  }
-
-  button.crumb:hover {
-    background: var(--param-hover-background-color);
-    color: var(--param-text-color);
-  }
-
-  .crumb[aria-current] {
-    color: var(--param-text-color);
-    font-weight: 600;
+  .crumbs {
+    padding-top: 0.5em;
   }
 
   /* The app's content: below the header, filling the rest; each child grows and scrolls itself. */
@@ -329,8 +275,7 @@ const APP_FRAME_CSS = /* css */ `
   }
 
   .tile ::slotted(*),
-  .end ::slotted(*),
-  .crumb ::slotted(*) {
+  .end ::slotted(*) {
     flex: none;
   }
 
@@ -389,7 +334,7 @@ const APP_FRAME_CSS = /* css */ `
       display: none;
     }
 
-    /* Below it: the crumb before the current one ("‹ Boards") and the current page, in their place. */
+    /* Below it: the breadcrumb, short ("‹ Boards" and the current page), in their place. */
     .header[data-crumbs] :is(.tile, .title, .gap) {
       display: none;
     }
@@ -398,43 +343,7 @@ const APP_FRAME_CSS = /* css */ `
       display: block;
       flex: 1;
       order: -1;
-      min-width: 0;
-    }
-
-    .crumbs ol {
-      padding: 0;
-    }
-
-    .crumb {
-      font-size: var(--param-font-size);
-    }
-
-    .crumbs li:not(:nth-last-child(-n + 2)) {
-      display: none;
-    }
-
-    .crumbs li:nth-last-child(2) {
-      flex: 0 1 auto;
-      max-width: 40%;
-    }
-
-    .crumbs li:nth-last-child(2)::before {
-      flex: none;
-      width: 1.125em;
-      height: 1.125em;
-      background: currentColor;
-      content: '';
-      mask: ${CHEVRON_LEFT} center / contain no-repeat;
-      opacity: 1;
-    }
-
-    .crumbs li:last-child::before {
-      display: none;
-    }
-
-    .crumbs li:last-child {
-      flex: 1;
-      margin-inline-start: 0.5em;
+      padding-top: 0;
     }
   }
 `;

@@ -6,5 +6,7 @@ type TableContent = string | Node;
 /** A text of the app: fixed, or a function, called again when the language changes. */
 type TableText = string | (() => string);
 
-/** A text or content of the app's own: fixed, or a function, called again when the language changes. */
+/**
+ * A text or content of the app's own: fixed, or a function, called again when the language changes.
+ */
 type TextContent = string | (() => TableContent);

@@ -1,6 +1,7 @@
 /** @jsxRuntime classic */
 /** @jsx h */
 /** @jsxFrag Fragment */
+import type * as api from '../../api/elements/top-bar-element.js';
 import type {
   IconContent,
   MenuEntry,
@@ -66,80 +67,59 @@ const idPart = (text: string) => text.replace(/[^a-z0-9]+/gi, '-');
  * ```
  */
 class TopBarElement extends component({
-  description:
-    'A top bar: one dark line with the brand, the navigation (the nav tree\'s data: entries, groups with two-pane menus, "More"), the app\'s own content, the actions and the user.',
   props: {
     headline: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description:
-        'The brand: the app\'s name at the start of the line, with `subheadline` and the slot `logo`; `\'\'`: none.',
     },
     subheadline: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description: 'Beside the app\'s name, muted (only with `headline`).',
     },
     startHref: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description:
-        'Where the brand leads, e.g. the app\'s start page: the brand is a button whose click fires `navigate` with the id `\'\'`; `\'\'`: the brand is no button.',
     },
     items: {
       type: Array,
       default: [] as readonly NavTreeItem[],
-      description:
-        'The navigation, the nav tree\'s items: those without a group are entries of the line, each group an entry with a two-pane menu.',
     },
     folders: {
       type: Array,
       default: [] as readonly NavTreeFolder[],
-      description: 'The folders\' icons, by their name and group (their `menu` is the nav tree\'s only).',
     },
     groups: {
       type: Array,
       default: [] as readonly NavTreeGroup[],
-      description: 'The groups\' icons, by their name: before the name of a group\'s entry of the line.',
     },
     active: {
       type: String,
       default: '',
       attr: { reflected: true },
-      description: 'The id of the active item (`aria-current="page"`; its group\'s entry is marked too); `\'\'`: none.',
     },
     actions: {
       type: Array,
       default: [] as readonly TopBarAction[],
-      description: 'The icon buttons at the end of the line (with `menu` a menu button, else `onSelect`).',
     },
     user: {
       type: Object,
       default: null as TopBarUser | null,
-      description: 'The signed-in user: an avatar at the very end (the picture, else the initials); `null`: none.',
     },
     userMenu: {
       type: Array,
       default: [] as readonly MenuEntry[],
-      description: 'The menu of the user\'s avatar (below the name); `[]`: the avatar is no button.',
     },
   },
   styles: topBarStyles,
-  slots: {
-    logo: 'Before the headline (only with `headline`), in place of the default logo.',
-    end: 'After the navigation, before the actions and the user.',
-  },
   events: {
     navigate: {
       type: CustomEvent<NavTreeNavigateDetail>,
-      description:
-        'The user chose an item or the brand (`detail.id`, `detail.href`); not canceled, it is opened by script.',
     },
   },
-}) {
+}) implements api.TopBarElement {
   readonly #host = createHost(this, () => this.#render());
 
   readonly #resizes: ResizeObserver | undefined;
