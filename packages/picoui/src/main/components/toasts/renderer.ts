@@ -1,4 +1,5 @@
 import type { ToastContent } from '../../api/toasts/toast.js';
+import { assignProvider } from '../shared/ui-context.js';
 import { actionButtonTag } from './element.js';
 import type { ToastView } from './spec.js';
 
@@ -78,6 +79,12 @@ function createToastRenderer(container: HTMLElement, tag: string): ToastRenderer
         if (!host) {
           host = document.createElement(tag);
           host.dataset.id = String(view.id);
+          host.dataset.look = view.look;
+
+          // Its buttons and the app's content ask the toast's provider, not the stack's.
+          if (view.provider !== undefined) {
+            assignProvider(host, view.provider);
+          }
         }
 
         setAttrIfChanged(host, 'type', view.type);

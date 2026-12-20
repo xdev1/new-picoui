@@ -188,24 +188,25 @@ describe('dialog options', () => {
     await result;
   });
 
-  it('icons: the controller\'s policy, overridden per dialog', async () => {
-    const dialogs = createDialogsController({ icons: (type) => type === 'error' });
+  it('icon: a dialog\'s own content, or none', async () => {
+    const dialogs = createDialogsController();
     const hasIcon = () => (dialogHost()?.querySelector('[slot="icon"]')?.childNodes.length ?? 0) > 0;
 
-    const first = dialogs.error({ content: 'x' });
-    await openDialog();
-    expect(hasIcon()).toBe(true);
-    await click('OK');
-    await first;
-
-    const second = dialogs.info({ content: 'x', icon: h('i', null, '!') });
+    const own = dialogs.info({ content: 'x', icon: h('i', null, '!') });
     await openDialog();
     await vi.waitFor(() => expect(dialogHost()?.querySelector('[slot="icon"]')?.textContent).toBe('!'));
     await click('OK');
-    await second;
+    await own;
+    await closed();
+
+    const none = dialogs.confirm({ content: 'x', icon: false });
+    await openDialog();
+    expect(hasIcon()).toBe(false);
+    await click('Cancel');
+    await none;
   });
 
-  it('icons: on by default for messages and questions, none in a form; off with icons: false', async () => {
+  it('icon: the built-in one by default for messages and questions, none in a form', async () => {
     const hasIcon = () => (dialogHost()?.querySelector('[slot="icon"]')?.childNodes.length ?? 0) > 0;
     const dialogs = createDialogsController();
 
@@ -221,13 +222,6 @@ describe('dialog options', () => {
     expect(hasIcon()).toBe(false);
     await click('Cancel');
     await input;
-    await closed();
-
-    const plain = createDialogsController({ icons: false }).confirm({ content: 'x' });
-    await openDialog();
-    expect(hasIcon()).toBe(false);
-    await click('Cancel');
-    await plain;
   });
 
   it('styles: scoped to the content', async () => {

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
+import {
+  assignProvider,
+  createProviderHandle,
+  setProviderElement,
+} from '../../../main/components/shared/ui-context.js';
 import type { I18nAdapter } from '../../../main/index.js';
 import { AppRootElement, DateFieldElement, NumberFieldElement } from '../../../main/index.js';
 import { createUiTheme } from '../../../main/themes/index.js';
@@ -75,37 +80,64 @@ describe('AppRootElement', () => {
     expect(shown(field)).toBe('1 234,5');
   });
 
-  it('an element outside every provider takes the page\'s: the first in the document that is in no other', () => {
+  it('an element outside every provider has none: English and the default theme, whatever the page has', () => {
+    document.body.replaceChildren();
+
+    const page = provider();
+    const outside = fieldWith(1234.5);
+    const plainSheet = sheetOf(fieldWith(1));
+
+    page.i18n = GERMAN;
+    page.theme = ROUND;
+    // The field first: it does not take a provider that comes beside it.
+    document.body.append(outside);
+    document.body.append(page);
+
+    expect(shown(outside)).toBe('1,234.5');
+    expect(sheetOf(outside)).toBe(plainSheet);
+
+    // Moved into the provider, it has it.
+    page.append(outside);
+    expect(shown(outside)).toBe('1.234,5');
+
+    document.body.replaceChildren();
+  });
+
+  it('an element assigned to a provider (a framework\'s tree) has it wherever it is, with what is inside it', () => {
     document.body.replaceChildren();
 
     const page = provider();
     const inner = provider();
-    const second = provider();
-    const outside = fieldWith(1234.5);
+    const handle = createProviderHandle();
+    const host = document.createElement('div');
+    const field = fieldWith(1234.5);
+    const inside = fieldWith(1234.5);
 
     page.i18n = GERMAN;
     inner.i18n = FRENCH;
-    second.i18n = FRENCH;
     page.append(inner);
-    // The field first: it asks again when a provider comes.
-    document.body.append(outside);
-    expect(shown(outside)).toBe('1,234.5');
+    host.attachShadow({ mode: 'open' }).append(inside);
+    document.body.append(page, field, host);
 
-    document.body.append(page, second);
-    expect(shown(outside)).toBe('1.234,5');
+    // Assigned before the provider has its element: nothing yet.
+    const endField = assignProvider(field, handle);
+    const endHost = assignProvider(host, handle);
 
-    // It follows the page's provider.
-    page.i18n = FRENCH;
-    expect(shown(outside)).toBe('1\u202f234,5');
+    expect([shown(field), shown(inside)]).toEqual(['1,234.5', '1,234.5']);
 
-    // A provider outside every other is a root: it takes nothing from the page's.
-    const root = provider();
-    const rooted = fieldWith(1234.5);
+    setProviderElement(handle, inner);
+    expect([shown(field), shown(inside)]).toEqual(['1\u202f234,5', '1\u202f234,5']);
 
-    root.theme = ROUND;
-    root.append(rooted);
-    document.body.append(root);
-    expect(shown(rooted)).toBe('1,234.5');
+    // It follows that provider, and what the provider takes from the one around it.
+    inner.i18n = null;
+    expect([shown(field), shown(inside)]).toEqual(['1.234,5', '1.234,5']);
+
+    // Not assigned any more: connected again, it asks the document.
+    endField();
+    endHost();
+    field.remove();
+    document.body.append(field);
+    expect(shown(field)).toBe('1,234.5');
 
     document.body.replaceChildren();
   });

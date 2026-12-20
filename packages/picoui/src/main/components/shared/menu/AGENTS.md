@@ -61,7 +61,7 @@ itself. Or, headless, the client renders items of any type from the menu's state
     then its flips. Only when none does, the popup is cut to its room (`max-height: stretch`, which counts its
     margin; it scrolls): on the first side with room for a few items (`--menu-popup-fit`: at least `10em`), else on
     the placement's side whatever its room (`--menu-popup-squeeze`).
-  - The popup menu's theme has no fixed limit (`maxHeight`: the window's height): a menu scrolls only without room for it.
+  - The popup menu has no fixed limit (at most the window's height): a menu scrolls only without room for it.
   - No `max-height: 100%` on the popup itself, and not by the most room (`most-height`): a browser then lays the
     popup out in a room of a few pixels too, and keeps the width of the scrollbar it has there.
 - A child menu of the popup menu (a submenu, an item menu; `data-child` on its popup) opens beside its item, like a
@@ -118,27 +118,31 @@ itself. Or, headless, the client renders items of any type from the menu's state
     a submenu item `aria-haspopup="menu"` and `aria-expanded`. An item with `menu`: a ⋯ at the end
     (`menu-popup__item-menu-button`, a `span`: no button inside a menu item; its click toggles the item menu and does
     not choose the item), shown on hover, on the highlighted item, while its menu is open (`data-item-menu-open`, the
-    item highlighted meanwhile) and always without hover; drawn as a mask (`itemMenuButtonIcon`, `…Color`). A pointer over an item highlights it, leaving the popup
+    item highlighted meanwhile) and always without hover; drawn as a mask. A pointer over an item highlights it, leaving the popup
     clears it, a click chooses it.
-  - The look: `theme` (`MenuTheme`, CSS values, `<area><state><cssProperty>`; default `createMenuTheme()`), of the
-    menu and its submenus: a stylesheet per theme (its `var(--param-…)` replaced, no custom properties), adopted into
-    the popups' document or shadow root, scoped to `.menu-popup[data-theme='n']` (each popup gets the class and the
-    theme's number, so menus with different themes share a document). The popup: border, background, shadow, `margin:
-    4px` (a submenu, `right-…`: `-4px 2px`, its first item level with its parent's), `padding: 3px`, `minWidth` (`9em`: a menu
-    is as wide as its longest item, at least a short button's width),
-    its own `maxHeight`, scrolling (`overscroll-behavior: none`). The highlighted item shows a ring
-    while the popup has the focus from the keyboard (`:focus-visible`, `itemFocusRingColor`). The danger color is the
-    login's error color, the design language has none.
-  - The marks of checkbox and radio items (`checkboxMark…`, `radioMark…`; `…Unchecked…` for an unchecked item, e.g. an
-    empty box, `none` by default): an icon and its color, and a second layer behind it (`…SecondaryIcon`,
-    `…SecondaryColor`, for a two-color icon; `none`), each a CSS image drawn as a `mask` (`::after`, the secondary
-    `::before`) filled with its color; a layer whose icon is `none` gets no rule (a mask of `none` would fill the whole
-    square). The defaults: a tick and a dot in the accent. The submenu's arrow: `submenuArrowIcon`,
-    `submenuArrowColor`.
-  - Sheets (`sheet: true`, switchable by `update({ sheet })`; the app decides when, e.g. by its own layout): every
+  - The look: `theme`, the package's theme (`UiTheme`; default: the default theme), of the menu and its submenus;
+    no theme of the menu's own. A stylesheet per look (its `var(--param-…)` replaced by the theme's values, no custom
+    properties; themes with the same values for the menu share one), adopted into the popups' document or shadow
+    root, scoped to `.menu-popup[data-theme='n']` (each popup gets the class and the look's number, so menus with
+    different themes share a document).
+    - From the theme: the popup's border (`borderColor`), `popupBorderRadius`, `popupBoxShadow`, its ground and
+      text (`fieldBackgroundColor`, `fieldTextColor`), `fontSize`; the highlighted item `hoverBackgroundColor`, the
+      items' radius `borderRadius`, a danger item `dangerColor`, the lines `dividerColor`; the headings, the
+      details, the icons, the submenu's arrow and the ⋯ `mutedTextColor`; the marks and the focus ring
+      `accentColor`.
+    - Fixed: `margin: 4px` (a submenu, `right-…`: `-4px 2px`, its first item level with its parent's), `padding:
+      3px`, at least `9em` wide (a menu is as wide as its longest item, at least a short button's width), at most
+      the window's height, scrolling (`overscroll-behavior: none`); a disabled item's gray; a sheet's corners
+      (`12px`) and what dims the page behind it.
+    - The highlighted item shows a ring while the popup has the focus from the keyboard (`:focus-visible`).
+  - The marks of checked checkbox and radio items: a tick and a dot, each a CSS image drawn as a `mask` (`::after`)
+    filled with the accent; an unchecked item has none. The submenu's arrow and the ⋯ likewise, muted.
+  - Sheets (`sheet`; left out: on a phone, a narrow window with a touch screen, `(max-width: 37.5em) and
+    (pointer: coarse)`, followed while the menu lives, so every menu of the package's elements is one there with
+    no property; a value given, also by `update({ sheet })`, is kept): every
     menu of it a sheet at the bottom of the window (`data-sheet`; `position: fixed`, not at its anchor or point), as
-    wide as it, at most 85% of its height, rounded on top (`sheetBorderRadius`), room for the home indicator
-    (`safe-area-inset-bottom`), rows of 44px, the page dimmed by its shadow (`sheetBackdropColor`; a popover has no
+    wide as it, at most 85% of its height, rounded on top, room for the home indicator
+    (`safe-area-inset-bottom`), rows of 44px, the page dimmed by its shadow (a popover has no
     backdrop, a pointer down there closes it), sliding up (none with reduced motion). A child sheet lies over its
     parent, which is hidden meanwhile (`data-covered`, by `submenuIndex`); its first entry is "Back to {label}" (the
     item that opened it; an arrow back, `data-back`, its own section), which closes it and puts the focus back on the

@@ -1,7 +1,8 @@
 import type { I18nAdapter } from '../../../api/i18n.js';
 import type { Menu, MenuEntry, MenuPlacement } from '../../../api/menu.js';
+import type { UiTheme } from '../../../api/theme.js';
 
-export type { MenuTheme, PopupMenu, PopupMenuConfig, PopupMenuSettings };
+export type { PopupMenu, PopupMenuConfig, PopupMenuSettings };
 
 // The ready popup menu (`createPopupMenu()`) and its look: internal, the menu button's.
 
@@ -15,7 +16,8 @@ type PopupMenuSettings = {
   returnFocus?: () => HTMLElement | null;
   /**
    * Every menu of it a sheet at the bottom of the window (a phone's layout): a child sheet over its parent, with an
-   * entry back to it first. Default: `false`.
+   * entry back to it first. Default: on a phone (a narrow window with a touch screen), and following it; a value
+   * given, also by `update()`, is kept.
    */
   sheet?: boolean;
 };
@@ -34,8 +36,8 @@ type PopupMenuConfig = PopupMenuSettings & {
   triggerElement?: HTMLElement;
   /** What the popup is placed at. Default: the trigger. */
   anchorElement?: HTMLElement;
-  /** The look, of the menu and its submenus. Default: `createMenuTheme()`. */
-  theme?: MenuTheme;
+  /** The package's theme, the look of the menu and its submenus. Default: the default theme. */
+  theme?: UiTheme;
   /** The library's texts ("Back to …" in a sheet) and the locale. Without: English. */
   i18n?: I18nAdapter;
 };
@@ -46,63 +48,4 @@ type PopupMenu = Pick<Menu<never>, 'open' | 'openAt' | 'close' | 'toggle'> & {
   update: (settings: Partial<PopupMenuSettings>) => void;
   /** Destroys the menu and its submenus and removes their popups (the container is left empty). */
   destroy: () => void;
-};
-
-/**
- * The look of the library's popup menu (`createPopupMenu()`): CSS values, put into its stylesheet. `item…`: an item
- * (`Active`: highlighted by keyboard or pointer, `Danger`, `Disabled`); `section…`: a section's heading; `separator…`:
- * the line between sections; `sheet…`: the menu as a sheet at the bottom of the window; `itemMenuButton…`: the ⋯ of an item with a menu of its own; `submenuArrow…`: the arrow of an item with a submenu; `checkboxMark…`, `radioMark…`: the
- * mark of a checkbox or radio item (`Unchecked`: not checked, e.g. an empty box; `none` by default). The default:
- * `createMenuTheme()`.
- *
- * An icon is a CSS image (`url(…)` of an SVG, or a variable of a UI library), drawn as a mask in its color: only its
- * shape counts. A two-color mark: a second layer behind it (`…SecondaryIcon`, `…SecondaryColor`; `none`: none).
- */
-type MenuTheme = {
-  backgroundColor: string;
-  borderColor: string;
-  borderRadius: string;
-  boxShadow: string;
-  checkboxMarkColor: string;
-  checkboxMarkIcon: string;
-  checkboxMarkSecondaryColor: string;
-  checkboxMarkSecondaryIcon: string;
-  checkboxMarkUncheckedColor: string;
-  checkboxMarkUncheckedIcon: string;
-  checkboxMarkUncheckedSecondaryColor: string;
-  checkboxMarkUncheckedSecondaryIcon: string;
-  /** The `detail` and the shortcut. */
-  detailTextColor: string;
-  fontFamily: string;
-  /** The base size: everything else is relative to it (`em`). */
-  fontSize: string;
-  itemActiveBackgroundColor: string;
-  itemBorderRadius: string;
-  itemDangerTextColor: string;
-  itemDisabledTextColor: string;
-  /** The ring of the highlighted item while the menu has the focus from the keyboard. */
-  itemFocusRingColor: string;
-  itemIconColor: string;
-  /** The ⋯ of an item with a menu of its own. */
-  itemMenuButtonColor: string;
-  itemMenuButtonIcon: string;
-  /** The popup's height at most (never more than the room beside its anchor). */
-  maxHeight: string;
-  minWidth: string;
-  radioMarkColor: string;
-  radioMarkIcon: string;
-  radioMarkSecondaryColor: string;
-  radioMarkSecondaryIcon: string;
-  radioMarkUncheckedColor: string;
-  radioMarkUncheckedIcon: string;
-  radioMarkUncheckedSecondaryColor: string;
-  radioMarkUncheckedSecondaryIcon: string;
-  sectionTextColor: string;
-  separatorColor: string;
-  /** What dims the page behind a sheet (`sheet`). */
-  sheetBackdropColor: string;
-  sheetBorderRadius: string;
-  submenuArrowColor: string;
-  submenuArrowIcon: string;
-  textColor: string;
 };

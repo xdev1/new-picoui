@@ -17,7 +17,7 @@ import { assignRef } from './assign-ref.js';
 import type { HostProps } from './host-props.js';
 import { useHostProps } from './host-props.js';
 import { reactRenderer, usePlacePortals } from './place-portals.js';
-import { ServerUiConfigContext } from './ui-config-context.js';
+import { ServerUiConfigContext, useProviderAssignment } from './ui-config-context.js';
 
 export { setChanged, useUiElement };
 
@@ -59,9 +59,12 @@ function useUiElement<E extends HTMLElement>(
   // (and the app's, which run after them) have it, with no second render.
   const current = useRef<E | null>(null);
 
+  const assignProvider = useProviderAssignment();
+
   const setElement = useCallback((element: E | null) => {
     current.current = element;
-  }, []);
+    assignProvider(element);
+  }, [assignProvider]);
 
   const places = usePlacePortals<E>(setElement);
   const latest = useRef(options);

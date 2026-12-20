@@ -3,7 +3,14 @@ import { defineComponent, h, nextTick, ref } from 'vue';
 
 import type { DataTableElement } from '../../main/index.js';
 import type { TableController, TableControllerOptions } from '../../main/vue/index.js';
-import { Badge, DataTable, localSource, useDataTableController } from '../../main/vue/index.js';
+import {
+  Badge,
+  DataTable,
+  localSource,
+  multiRowAction,
+  useDataTableController,
+  useDataTableSelection,
+} from '../../main/vue/index.js';
 import type { Person } from '../components/data-table/fixture.js';
 import { click, find, peopleSource, placed, rowKeys, settle, texts } from '../components/data-table/fixture.js';
 import { mount, unmount } from './helpers.js';
@@ -190,5 +197,37 @@ describe('the Vue data table', () => {
     await settled();
     expect(cell()).toBe('Berlin?');
     expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('gives the selected rows as a ref that follows the selection', async () => {
+    const People = defineComponent({
+      setup() {
+        const controller = useDataTableController<Person>({
+          source,
+          columns: [{ key: 'name' }],
+          actions: [multiRowAction<Person>('delete', () => {}, { label: 'Delete' })],
+        });
+        const selected = useDataTableSelection(controller);
+
+        return () => h('div', [h(DataTable<Person>, { controller }), h('output', `${selected.value.length} selected`)]);
+      },
+    });
+
+    const root = mount<HTMLElement>(() => h(People));
+    const table = root.firstElementChild as DataTableElement;
+    const output = root.querySelector('output')!;
+
+    await settle();
+    await nextTick();
+    expect(output.textContent).toBe('0 selected');
+
+    click(find(table, '[data-row-key="p1"] [data-select]'));
+    click(find(table, '[data-row-key="p2"] [data-select]'));
+    await nextTick();
+    expect(output.textContent).toBe('2 selected');
+
+    click(find(table, '[data-row-key="p1"] [data-select]'));
+    await nextTick();
+    expect(output.textContent).toBe('1 selected');
   });
 });

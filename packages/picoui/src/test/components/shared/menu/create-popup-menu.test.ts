@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createPopupMenu } from '../../../../main/components/shared/menu/create-popup-menu.js';
-import { createMenuTheme } from '../../../../main/components/shared/menu/default-theme.js';
 import type { PopupMenuConfig } from '../../../../main/components/shared/menu/types.js';
 import type { MenuEntry } from '../../../../main/index.js';
+import { createUiTheme } from '../../../../main/themes/index.js';
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -204,10 +204,10 @@ describe('createPopupMenu', () => {
     expect(trigger.hasAttribute('aria-haspopup')).toBe(false);
   });
 
-  it('gives each theme its own number', () => {
-    const first = mount([{ label: 'A' }], { theme: createMenuTheme({ minWidth: '9rem' }) });
-    const second = mount([{ label: 'A' }], { theme: createMenuTheme({ minWidth: '9rem' }) });
-    const third = mount([{ label: 'A' }], { theme: createMenuTheme({ minWidth: '7rem' }) });
+  it('gives each look its own number: themes with the same values share one', () => {
+    const first = mount([{ label: 'A' }], { theme: createUiTheme({ accentColor: 'teal' }) });
+    const second = mount([{ label: 'A' }], { theme: createUiTheme({ accentColor: 'teal' }) });
+    const third = mount([{ label: 'A' }], { theme: createUiTheme({ accentColor: 'navy' }) });
 
     expect(first.popup.dataset['theme']).toBe(second.popup.dataset['theme']);
     expect(first.popup.dataset['theme']).not.toBe(third.popup.dataset['theme']);
@@ -249,6 +249,56 @@ describe('createPopupMenu', () => {
 
     expect(popup.hasAttribute('data-sheet')).toBe(false);
     expect(submenu().textContent).toBe('PDF');
+  });
+
+  it('has sheets on a phone without the setting, follows it, and keeps a given value', () => {
+    // A made-up phone: the media query of a narrow window with a touch screen, which the test switches.
+    const listeners = new Set<() => void>();
+    const phone = {
+      matches: true,
+      addEventListener: (_type: string, listener: () => void) => listeners.add(listener),
+      removeEventListener: (_type: string, listener: () => void) => listeners.delete(listener),
+    };
+    const matchMedia = vi.spyOn(globalThis, 'matchMedia').mockReturnValue(phone as unknown as MediaQueryList);
+
+    const turn = (matches: boolean) => {
+      phone.matches = matches;
+
+      for (const listener of [...listeners]) {
+        listener();
+      }
+    };
+
+    const { menu, popup } = mount([{ label: 'Export', submenu: [{ label: 'PDF' }] }]);
+    const fixed = mount([{ label: 'Copy' }], { sheet: false });
+
+    expect(matchMedia).toHaveBeenCalledWith('(max-width: 37.5em) and (pointer: coarse)');
+    expect(popup.hasAttribute('data-sheet')).toBe(true);
+    expect(popup.nextElementSibling!.textContent).toBe('Back to ExportPDF');
+    expect(fixed.popup.hasAttribute('data-sheet')).toBe(false);
+
+    turn(false);
+
+    expect(popup.hasAttribute('data-sheet')).toBe(false);
+    expect(popup.nextElementSibling!.textContent).toBe('PDF');
+
+    turn(true);
+
+    expect(popup.hasAttribute('data-sheet')).toBe(true);
+    expect(fixed.popup.hasAttribute('data-sheet')).toBe(false);
+
+    // A value given later is kept, whatever the window.
+    menu.update({ sheet: false });
+    turn(false);
+    turn(true);
+
+    expect(popup.hasAttribute('data-sheet')).toBe(false);
+
+    menu.destroy();
+    fixed.menu.destroy();
+
+    expect(listeners.size).toBe(0);
+    matchMedia.mockRestore();
   });
 
   it('takes the back entry\'s text from the adapter', () => {

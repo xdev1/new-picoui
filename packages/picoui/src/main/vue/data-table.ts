@@ -1,5 +1,5 @@
-import type { MaybeRefOrGetter, Prop, PropType, Slot, VNode } from 'vue';
-import { computed, defineComponent, h, onBeforeUnmount, shallowRef, toRaw, toValue, watch } from 'vue';
+import type { MaybeRefOrGetter, Prop, PropType, ShallowRef, Slot, VNode } from 'vue';
+import { computed, defineComponent, h, onBeforeUnmount, onScopeDispose, shallowRef, toRaw, toValue, watch } from 'vue';
 
 import type { SlotMap } from '../components/data-table/slot-channel.js';
 import { slotsOf, watchSlots } from '../components/data-table/slot-channel.js';
@@ -20,8 +20,9 @@ import type {
 import { RenderContent } from './content.js';
 import { PlacePortalsContent, vueRenderer } from './place-portals.js';
 import { plain } from './plain.js';
+import { useProviderAssignment } from './provider.js';
 
-export { DataTable, useDataTableController };
+export { DataTable, useDataTableController, useDataTableSelection };
 
 // The slot of a column's cells: `cell-` and the column's key.
 const CELL_SLOT = 'cell-';
@@ -109,6 +110,25 @@ function useDataTableController<Row>(options: MaybeRefOrGetter<TableControllerOp
   return controller;
 }
 
+/**
+ * The selected rows of a data table, as a ref that follows the selection. In the order they were selected; none
+ * while the controller has no table.
+ *
+ * ```ts
+ * const controller = useDataTableController<User>({ source: loadUsers, columns: [{ key: 'name' }], actions });
+ * const selected = useDataTableSelection(controller);
+ * ```
+ */
+function useDataTableSelection<Row>(controller: TableController<Row>): Readonly<ShallowRef<readonly Row[]>> {
+  const selected = shallowRef<readonly Row[]>(controller.getSelectedRows());
+
+  onScopeDispose(controller.onSelectionChange((rows) => {
+    selected.value = rows;
+  }));
+
+  return selected;
+}
+
 // A cell of a slot: its own component, so the reactive state the slot reads renders only this cell again.
 const SlotCellContent = defineComponent({
   name: 'SlotCellContent',
@@ -148,6 +168,7 @@ const DataTable = defineComponent({
   } as Record<string, Prop<unknown>>,
   setup(props: Readonly<Record<string, unknown>>, { slots: ownSlots }) {
     let element: DataTableElement | null = null;
+    const assignProvider = useProviderAssignment();
 
     // The slots the table has for the app's content.
     const slots = shallowRef<SlotMap>(new Map());
@@ -170,6 +191,7 @@ const DataTable = defineComponent({
       const sync = ({ el }: VNode) => {
         const table = el as DataTableElement;
 
+        assignProvider(table);
         vueRenderer.register(table, portals);
 
         if (element === null) {

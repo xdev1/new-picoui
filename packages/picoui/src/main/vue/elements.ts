@@ -5,6 +5,7 @@ import {
   AppFrameElement,
   BadgeElement,
   BreadcrumbElement,
+  BreadcrumbItemElement,
   ButtonElement,
   CardElement,
   CenterElement,
@@ -14,6 +15,7 @@ import {
   DatePickerElement,
   DescriptionListElement,
   DescriptionListItemElement,
+  FieldOptionElement,
   FlankElement,
   FormLayoutElement,
   FormSectionElement,
@@ -42,6 +44,7 @@ import type {
   AppFrameProps,
   BadgeProps,
   BreadcrumbItem,
+  BreadcrumbItemProps,
   BreadcrumbProps,
   ButtonProps,
   CardProps,
@@ -61,6 +64,7 @@ import type {
   LoginProps,
   MenuButtonProps,
   NavTreeProps,
+  OptionProps,
   PageHeaderProps,
   PopoverProps,
   QuickSearchProps,
@@ -82,6 +86,7 @@ export {
   AppFrame,
   Badge,
   Breadcrumb,
+  BreadcrumbItem,
   Button,
   Card,
   Center,
@@ -100,6 +105,7 @@ export {
   Login,
   MenuButton,
   NavTree,
+  Option,
   PageHeader,
   Popover,
   QuickSearch,
@@ -127,7 +133,7 @@ const Alert: UiComponent<AlertProps, 'actions' | 'default'> = createComponent('a
 const Badge: UiComponent<BadgeProps, 'default'> = createComponent('badge', BadgeElement);
 
 /** The Vue component of the breadcrumb (`BreadcrumbElement`): the way to the current page. */
-const Breadcrumb: UiComponent<BreadcrumbProps, never> = createComponent('breadcrumb', BreadcrumbElement, {
+const Breadcrumb: UiComponent<BreadcrumbProps, 'default'> = createComponent('breadcrumb', BreadcrumbElement, {
   events: { navigate: { values: (_element, event) => detailOf(event, 'href'), cancel: true } },
   // An entry's text is the element's own; anything else is in the entry's slot.
   toElement: {
@@ -141,6 +147,21 @@ const Breadcrumb: UiComponent<BreadcrumbProps, never> = createComponent('breadcr
       ),
     ),
 });
+
+/**
+ * An entry of a `Breadcrumb` (`BreadcrumbItemElement`), in place of its `items`: its content the
+ * label, text only.
+ */
+const BreadcrumbItem: UiComponent<BreadcrumbItemProps, 'default'> = createComponent(
+  'breadcrumb-item',
+  BreadcrumbItemElement,
+);
+
+/**
+ * An option of a `SelectField` or a `ComboField` (`FieldOptionElement`), in place of the field's
+ * `options`: its content the label, text only; `value` what the form gets (left out: the label).
+ */
+const Option: UiComponent<OptionProps, 'default'> = createComponent('option', FieldOptionElement);
 
 /** The Vue component of the heading (`HeadingElement`): a heading of the page's outline. */
 const Heading: UiComponent<HeadingProps, 'default'> = createComponent('heading', HeadingElement);

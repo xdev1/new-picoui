@@ -85,3 +85,5 @@ When not:
 - The state of checkbox and radio items is the app's: a change is a new `items` array.
 - A submenu opens by a click or a key, not by the pointer alone.
 - The menus are in the browser's top layer: no dialog and no scrolling container cuts them off.
+- On a phone (a narrow window with a touch screen) a menu is a sheet at the bottom of the window, with rows for a
+  finger; a submenu is a sheet over it, with an entry back. Nothing to set.

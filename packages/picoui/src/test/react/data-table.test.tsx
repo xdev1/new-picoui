@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { DataTableElement } from '../../main/index.js';
 import type { TableColumns, TableController, TableControllerOptions } from '../../main/react/index.js';
-import { DataTable, multiRowAction, useDataTableController } from '../../main/react/index.js';
+import { DataTable, multiRowAction, useDataTableController, useDataTableSelection } from '../../main/react/index.js';
 import type { Person } from '../components/data-table/fixture.js';
 import { click, find, peopleSource, placed, rowKeys, settle, texts } from '../components/data-table/fixture.js';
 
@@ -156,6 +156,46 @@ describe('DataTable', () => {
 
     expect(controllers.size).toBe(1);
     expect([...controllers][0]!.getSelectedRows().map((person) => person.id)).toEqual(['p1']);
+  });
+
+  it('gives the selected rows as state: a render per change of the selection', async () => {
+    const seen: string[] = [];
+
+    function Selecting() {
+      const controller = useDataTableController<Person>({
+        source: SOURCE,
+        columns: [{ key: 'name' }],
+        actions: [multiRowAction<Person>('delete', () => {}, { label: 'Delete' })],
+      });
+      const selected = useDataTableSelection(controller);
+
+      seen.push(selected.map((person) => person.id).join());
+
+      return (
+        <>
+          <DataTable controller={controller} />
+          <output>{selected.length} selected</output>
+        </>
+      );
+    }
+
+    const { table, container } = await mount(<Selecting />);
+    const output = container.querySelector('output')!;
+
+    expect(output.textContent).toBe('0 selected');
+
+    await act(() => click(find(table, '[data-row-key="p1"] [data-select]')));
+    await act(() => click(find(table, '[data-row-key="p2"] [data-select]')));
+
+    expect(output.textContent).toBe('2 selected');
+    expect(seen.at(-1)).toBe('p1,p2');
+
+    const renders = seen.length;
+
+    await act(() => click(find(table, '[data-row-key="p1"] [data-select]')));
+
+    expect(output.textContent).toBe('1 selected');
+    expect(seen.length).toBe(renders + 1);
   });
 
   it('frees its controller when it goes', async () => {

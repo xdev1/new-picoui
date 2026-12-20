@@ -2,6 +2,7 @@ import type * as api from '../../api/elements/password-field-element.js';
 import { faceComponent } from '../shared/component.js';
 import type { LabelsPlacement } from '../shared/form-layout-channel.js';
 import { syncLabels } from '../shared/form-layout-channel.js';
+import type { SelectionDirection } from '../shared/text-field-controller.js';
 import { TextFieldController, textFieldEvents, textFieldProps } from '../shared/text-field-controller.js';
 import { textFieldStyles } from '../shared/text-field-styles.js';
 
@@ -45,6 +46,38 @@ class PasswordFieldElement extends faceComponent({
   /** Selects the text from `start` to `end`, like an `<input>`'s (e.g. a file's name without its extension). */
   setSelectionRange(start: number, end: number): void {
     this.#field.setSelectionRange(start, end);
+  }
+
+  /** Where the selected text starts (the caret without a selection), like an `<input>`'s. */
+  get selectionStart(): number | null {
+    return this.#field.selectionStart;
+  }
+
+  set selectionStart(value: number | null) {
+    this.#field.selectionStart = value;
+  }
+
+  /** Where the selected text ends, like an `<input>`'s. */
+  get selectionEnd(): number | null {
+    return this.#field.selectionEnd;
+  }
+
+  set selectionEnd(value: number | null) {
+    this.#field.selectionEnd = value;
+  }
+
+  /** The direction the text was selected in, like an `<input>`'s. */
+  get selectionDirection(): SelectionDirection {
+    return this.#field.selectionDirection;
+  }
+
+  set selectionDirection(value: SelectionDirection) {
+    this.#field.selectionDirection = value;
+  }
+
+  /** Selects the whole text, like an `<input>`'s. */
+  select(): void {
+    this.#field.select();
   }
 
   /** Whether the field is valid; fires `invalid` if not, but shows nothing. */

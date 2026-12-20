@@ -5,8 +5,8 @@ whose options are loaded while typing. Each takes one value, or several with `mu
 
 ## Select
 
-The options are in the markup, or data (`options`) with a `description` each; a `disabled` one cannot be picked. Typing
-jumps to an option.
+The options are written in the field's content, or given as data (`options`); each may have a `description`, a
+`disabled` one cannot be picked. Typing jumps to an option.
 
 ```html example
 <form class="app-form">
@@ -38,13 +38,7 @@ language.value = 'en';
 import { useState } from 'react';
 
 import type { FieldOption } from 'picoui/react';
-import { SelectField } from 'picoui/react';
-
-const sizes: FieldOption[] = [
-  { value: 's', label: 'Small' },
-  { value: 'm', label: 'Medium' },
-  { value: 'l', label: 'Large' },
-];
+import { Option, SelectField } from 'picoui/react';
 
 const languages: FieldOption[] = [
   { value: 'en', label: 'English' },
@@ -57,7 +51,11 @@ function Example() {
 
   return (
     <form className="app-form">
-      <SelectField name="size" label="Size" placeholder="Pick one" options={sizes} />
+      <SelectField name="size" label="Size" placeholder="Pick one">
+        <Option value="s">Small</Option>
+        <Option value="m">Medium</Option>
+        <Option value="l">Large</Option>
+      </SelectField>
       <SelectField
         name="language"
         label="Language"
@@ -75,15 +73,9 @@ function Example() {
 import { ref } from 'vue';
 
 import type { FieldOption } from 'picoui/vue';
-import { SelectField } from 'picoui/vue';
+import { Option, SelectField } from 'picoui/vue';
 
 const language = ref('en');
-
-const sizes: FieldOption[] = [
-  { value: 's', label: 'Small' },
-  { value: 'm', label: 'Medium' },
-  { value: 'l', label: 'Large' },
-];
 
 const languages: FieldOption[] = [
   { value: 'en', label: 'English' },
@@ -94,7 +86,11 @@ const languages: FieldOption[] = [
 
 <template>
   <form class="app-form">
-    <SelectField name="size" label="Size" placeholder="Pick one" :options="sizes" />
+    <SelectField name="size" label="Size" placeholder="Pick one">
+      <Option value="s">Small</Option>
+      <Option value="m">Medium</Option>
+      <Option value="l">Large</Option>
+    </SelectField>
     <SelectField v-model="language" name="language" label="Language" :options="languages" />
   </form>
 </template>

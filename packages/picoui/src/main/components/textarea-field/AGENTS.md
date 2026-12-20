@@ -2,9 +2,9 @@
 
 - `TextareaFieldElement`: the text field (its properties, validity, messages, form) with a `<textarea>`. It always
   grows with its text (no switch): `rows` (`2` by default) the least lines, `maxRows` (`max-rows`, `Infinity`: none)
-  the most, then it scrolls (`data-scrolls`); a whole number of at least 1, else a `RangeError` (an invalid attribute
-  is the default). The height by script (`field-sizing: content` is not in every browser), measured on every change
-  and when its width changes (a `ResizeObserver`); no resize handle. Enter starts a new line: no submit.
+  the most, then it scrolls; a whole number of at least 1, else a `RangeError` (an invalid attribute is the default).
+  The height by CSS (`field-sizing: content`), between a `min-height` and a `max-height` of those lines (inline:
+  only known at run time); no resize handle. Enter starts a new line: no submit.
 - `PasswordFieldElement`: the text field with a password input and a button at its end that shows the password
   (`aria-pressed`, one label `showPassword`: "Show password"; out of the Tab order, a press keeps the focus in the
   input; off while disabled). Hidden again on a form's reset.

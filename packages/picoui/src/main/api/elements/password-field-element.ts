@@ -134,4 +134,19 @@ declare class PasswordFieldElement extends FormAssociatedElement {
    * extension).
    */
   setSelectionRange(start: number, end: number): void;
+
+  /**
+   * Where the selected text starts (the caret without a selection), like an `<input>`'s; `null`
+   * where the input has none (an email field, as `<input type="email">`).
+   */
+  selectionStart: number | null;
+
+  /** Where the selected text ends, like an `<input>`'s; `null` where the input has none. */
+  selectionEnd: number | null;
+
+  /** The direction the text was selected in, like an `<input>`'s; `null` where it has none. */
+  selectionDirection: 'forward' | 'backward' | 'none' | null;
+
+  /** Selects the whole text, like an `<input>`'s. */
+  select(): void;
 }

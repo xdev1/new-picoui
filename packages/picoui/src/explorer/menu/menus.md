@@ -313,7 +313,7 @@ const items: MenuEntry[] = [{ label: 'Settings' }, { label: 'Keyboard shortcuts'
 
 `chevronless` leaves out the chevron, e.g. for a ⋯ at the end of a row. The `aria-label` names the button.
 
-```html example only
+```html example
 <ui-menu-button chevronless variant="subtle" aria-label="More actions">⋯</ui-menu-button>
 ```
 
@@ -321,6 +321,30 @@ const items: MenuEntry[] = [{ label: 'Settings' }, { label: 'Keyboard shortcuts'
 import 'picoui/menu-button';
 
 document.querySelector('ui-menu-button')!.items = [{ label: 'Rename' }, { label: 'Delete', danger: true }];
+```
+
+```tsx example
+import type { MenuEntry } from 'picoui/react';
+import { MenuButton } from 'picoui/react';
+
+const items: MenuEntry[] = [{ label: 'Rename' }, { label: 'Delete', danger: true }];
+
+function Example() {
+  return <MenuButton items={items} chevronless variant="subtle" aria-label="More actions">⋯</MenuButton>;
+}
+```
+
+```vue example
+<script setup lang="ts">
+import type { MenuEntry } from 'picoui/vue';
+import { MenuButton } from 'picoui/vue';
+
+const items: MenuEntry[] = [{ label: 'Rename' }, { label: 'Delete', danger: true }];
+</script>
+
+<template>
+  <MenuButton :items="items" chevronless variant="subtle" aria-label="More actions">⋯</MenuButton>
+</template>
 ```
 
 ## Checkbox and radio items

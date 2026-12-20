@@ -41,6 +41,27 @@ describe('ButtonElement in a form', () => {
     expect(form.querySelector('input')!.value).toBe('Berlin');
   });
 
+  it('has its name and value in the form\'s data only while it submits the form', async () => {
+    const form = mountForm(`
+      <browser-button name="action" value="save">Save</browser-button>
+      <browser-button name="action" value="close">Save and close</browser-button>`);
+    const [, close] = form.querySelectorAll<ButtonElement>('browser-button');
+    const submitted: (string | null)[][] = [];
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      submitted.push(new FormData(form).getAll('action').map(String));
+    });
+
+    expect(new FormData(form).has('action')).toBe(false);
+
+    close!.click();
+    await nextTask();
+
+    expect(submitted).toEqual([['close']]);
+    expect(new FormData(form).has('action')).toBe(false);
+  });
+
   it('does nothing in its form for a canceled click, nor as `type="button"`', async () => {
     const form = mountForm('<browser-button>Save</browser-button><browser-button type="button">Other</browser-button>');
     const [submit, other] = form.querySelectorAll<ButtonElement>('browser-button');
@@ -100,6 +121,56 @@ describe('ButtonElement in a form', () => {
     field.value = 'Jane';
     form.querySelector<ButtonElement>('browser-button')!.click();
     await nextTask();
+    expect(submits).toBe(1);
+  });
+
+  it('is clicked by Enter in a field when it is the form\'s first submit button, with its value', async () => {
+    document.body.innerHTML = `
+      <form>
+        <browser-height-text-field name="title" value="Minutes"></browser-height-text-field>
+        <browser-button type="button">Count</browser-button>
+        <browser-button name="action" value="save">Save</browser-button>
+        <browser-button name="action" value="close">Save and close</browser-button>
+      </form>`;
+
+    const form = document.querySelector('form')!;
+    const [, save] = form.querySelectorAll<ButtonElement>('browser-button');
+    const input = form.querySelector('browser-height-text-field')!.shadowRoot!.querySelector('input')!;
+    const submitted: string[][] = [];
+    const enter = () => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    let clicks = 0;
+
+    save!.addEventListener('click', () => clicks++);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      submitted.push(new FormData(form).getAll('action').map(String));
+    });
+
+    enter();
+    await nextTask();
+    expect(clicks).toBe(1);
+    expect(submitted).toEqual([['save']]);
+
+    // A disabled default button: Enter submits nothing, like a `<button>`'s.
+    save!.disabled = true;
+    enter();
+    await nextTask();
+    expect(submitted).toHaveLength(1);
+  });
+
+  it('is not needed for Enter in a field: a form without a submit button is submitted by itself', async () => {
+    document.body.innerHTML = '<form><browser-height-text-field name="title"></browser-height-text-field></form>';
+
+    const form = document.querySelector('form')!;
+    const input = form.querySelector('browser-height-text-field')!.shadowRoot!.querySelector('input')!;
+    let submits = 0;
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      submits++;
+    });
+
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     expect(submits).toBe(1);
   });
 });

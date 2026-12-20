@@ -13,6 +13,7 @@ import type { UiComponent, VueContent } from './api/index.js';
 import { RenderContent } from './content.js';
 import { PlacePortalsContent, vueRenderer } from './place-portals.js';
 import { plain } from './plain.js';
+import { useProviderAssignment } from './provider.js';
 
 export type { ComponentSettings, ModelSettings };
 export { createComponent, createField };
@@ -125,6 +126,8 @@ function createComponent<P, S extends string = never, E extends HTMLElement = HT
     } as Record<string, Prop<unknown>>,
     emits: [...modelEntries.map(([key]) => `update:${key}`), ...(isField ? ['blur'] : [])],
     setup(props: Values, { emit, slots }) {
+      const assignProvider = useProviderAssignment();
+
       // One each: a list is copied only when it changed itself, so an element gets no new list with every keystroke.
       const values = [
         ...[...properties].map(([key, property]) =>
@@ -179,6 +182,7 @@ function createComponent<P, S extends string = never, E extends HTMLElement = HT
 
         // Before the element is in the page: the first time it shows, it has its props.
         const sync = ({ el }: VNode) => {
+          assignProvider(el as HTMLElement);
           vueRenderer.register(el as HTMLElement, portals);
           syncProps(el as HTMLElement, given);
         };

@@ -12,7 +12,9 @@ export type { ButtonElement };
  */
 declare class ButtonElement extends FormAssociatedElement {
   /**
-   * What the button does in its form: it submits it, resets it, or does nothing there.
+   * What the button does in its form: it submits it, resets it, or does nothing there. The form's
+   * `submit` event has no `submitter`: the browser takes only its own buttons as submitters. Its
+   * `name` and `value` are in the form's data while it submits the form.
    *
    * @default 'submit'
    * @attr type
@@ -46,4 +48,24 @@ declare class ButtonElement extends FormAssociatedElement {
    * @reflect
    */
   disabled: boolean;
+
+  /**
+   * The name of its value in the form's data, while it submits the form (like a `<button>`'s);
+   * `''`: none.
+   *
+   * @default ''
+   * @attr name
+   * @reflect
+   */
+  name: string;
+
+  /**
+   * Its value in the form's data, under `name`, while it submits the form: tells which button
+   * submitted it (like a `<button>`'s).
+   *
+   * @default ''
+   * @attr value
+   * @reflect
+   */
+  value: string;
 }

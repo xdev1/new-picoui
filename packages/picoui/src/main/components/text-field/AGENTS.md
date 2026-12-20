@@ -11,14 +11,17 @@
   until the user or the property changes it, and after a reset), `name`, `placeholder`, `autocomplete`, `required`,
   `disabled`, `readOnly` (`readonly`), `minLength` (`0`: none), `maxLength` (`Infinity`: none; the user cannot type
   more); a negative limit throws a `RangeError`. `form`, `labels`, `validity`, `validationMessage`, `willValidate`,
-  `checkValidity()`, `reportValidity()`, `setCustomValidity()`, `setSelectionRange(start, end)` (e.g. a file's name
-  without its extension; the explorer's "Selecting the text").
+  `checkValidity()`, `reportValidity()`, `setCustomValidity()`, the selection's members (`setSelectionRange(start,
+  end)`, e.g. a file's name without its extension; `select()`, `selectionStart`, `selectionEnd`,
+  `selectionDirection`; the explorer's "Selecting the text"), so a library that gets the element as React's `ref`
+  finds what an `<input>` has. They are the inner input's, with the element's value put in first (also before a
+  render); an email field has no selection (`null`), like `<input type="email">`.
 - `autocomplete`: `off` by default in all four fields of text (also the email and the password field), and for an
   empty attribute: business forms do not want the browser's old entries. Suggestions only with a value the app gives
   (`on`, `name`, `email`, `current-password`, `new-password`, …); a login form gives `current-password`, or a
   password manager may not offer its password.
 - Form-associated: the value is submitted under `name`; a form's reset restores `defaultValue` and forgets the
-  message; a disabled fieldset disables it; Enter submits the form (`requestSubmit()`).
+  message; a disabled fieldset disables it; Enter submits the form, by a click on its default button (see "The button").
 - Validity: the app's error (`setCustomValidity`) first, then `valueMissing`, `tooShort` (only a value that is not
   empty), `tooLong`; computed by the field (not the inner input's), so also for a value set by script. A disabled or
   read-only field is not validated.

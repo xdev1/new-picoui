@@ -2,44 +2,52 @@ import type { PropType, VNode } from 'vue';
 import { defineComponent, Fragment, h, inject, onBeforeUnmount, provide, toRaw } from 'vue';
 
 import { createRegistry } from '../components/shared/registry.js';
-import type { DialogsControllerConfig, I18nAdapter, UiTheme } from '../index.js';
+import { createProviderHandle, setProviderElement } from '../components/shared/ui-context.js';
+import type { I18nAdapter, UiTheme } from '../index.js';
 import { AppRootElement } from '../index.js';
 import type { AppRootProps, UiComponent } from './api/index.js';
 import { createVueOverlays, OverlayContents, overlaysKey } from './overlays.js';
 import { plain } from './plain.js';
+import { providerKey, useProviderAssignment } from './provider.js';
 
 export { AppRoot };
 
 const tagOf = createRegistry('app-root', () => class extends AppRootElement {});
 
 /**
- * The i18n adapter and the theme of everything inside: an internal provider element (`AppRootElement`), which the
- * elements ask, and whose changes they follow in place. A prop left out is the outer provider's; without any
+ * The i18n adapter and the theme of the components inside, also of one in a `<Teleport>`: an internal provider
+ * element (`AppRootElement`), which their elements ask, and whose changes they follow in place. A prop left out is the outer provider's; without any
  * provider, English texts and the default theme.
  *
- * The outermost one also has the app's dialogs and toasts (`useDialogs()`, `useToasts()`), mounted in its element,
- * and renders their Vue content.
+ * Its dialogs and toasts (`useDialogs()`, `useToasts()`) have its theme and texts, and it renders their Vue
+ * content: the dialogs are mounted in its element, the toasts of every `AppRoot` in one stack, in the outermost one.
  */
 const AppRoot = defineComponent({
   name: 'AppRoot',
   props: {
     i18n: Object as PropType<I18nAdapter>,
     theme: Object as PropType<UiTheme>,
-    dialogs: Object as PropType<Omit<DialogsControllerConfig, 'mountTarget'>>,
   },
   setup(props, { slots }) {
     let element: AppRootElement | null = null;
     const outer = inject(overlaysKey, null);
+    // Itself a consumer of the `AppRoot` around it; then what the components inside know of this provider: they
+    // belong to it wherever the document has them.
+    const assignOuter = useProviderAssignment();
+    const handle = createProviderHandle();
 
-    const own = outer === null
-      ? createVueOverlays({ mountTarget: () => element, dialogsConfig: () => toRaw(props.dialogs) })
-      : null;
+    provide(providerKey, handle);
+    onBeforeUnmount(() => setProviderElement(handle, null));
 
-    if (own !== null) {
-      provide(overlaysKey, own);
-      // Dialogs still open have nobody to answer them, and the toasts' stack is outside Vue's tree.
-      onBeforeUnmount(() => own.dispose());
-    }
+    const own = createVueOverlays({
+      mountTarget: () => element,
+      provider: handle,
+      sharedToasts: outer?.sharedToasts ?? null,
+    });
+
+    provide(overlaysKey, own);
+    // Dialogs still open have nobody to answer them, and the toasts' stack is outside Vue's tree.
+    onBeforeUnmount(() => own.dispose());
 
     return () => {
       // The adapter itself, not a copy: it may have a state of its own.
@@ -48,13 +56,15 @@ const AppRoot = defineComponent({
 
       const sync = ({ el }: VNode) => {
         element = el as AppRootElement;
+        assignOuter(element);
+        setProviderElement(handle, element);
         element.i18n = i18n;
         element.theme = theme;
       };
 
       return h(tagOf(), { onVnodeBeforeMount: sync, onVnodeBeforeUpdate: sync }, [
         h(Fragment, { key: 'content' }, slots['default']?.()),
-        own === null ? null : h(OverlayContents, { key: 'overlays', portals: own.portals }),
+        h(OverlayContents, { key: 'overlays', portals: own.portals }),
       ]);
     };
   },

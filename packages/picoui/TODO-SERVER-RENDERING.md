@@ -143,6 +143,33 @@ Their render is JSX already; each is a step like the breadcrumb's.
 - [ ] **The docs**: a page `docs/server-rendering.mdx` (what renders, the `AppRoot` on a server, what the browser
       must have: Declarative Shadow DOM, in every current browser), and the explorer's home.
 
+## **TODO: React Server Components**
+
+Server Components run only on a server and may use no hooks; everything with hooks must be in a file marked
+`'use client'` (a Client Component). Nothing here is tested with them yet.
+
+- [ ] **`'use client'` in the built React entry.** The components use hooks, so they are Client Components. To
+      check first: whether `dist/react.js` has the directive (the build probably drops it). Without it,
+      `import { Button } from 'picoui/react'` in a Server Component ends with an error in Next.js, and the app has to
+      wrap every component in a `'use client'` file of its own.
+  - What to do: the directive as the first line of the built entry and of every chunk it imports (the build,
+    `vite.config.ts`), and a test that reads it in `dist/react.js`.
+  - Why: an app with Next.js' App Router writes Server Components by default. A library whose components cannot
+    be imported there looks broken, though the fix is one line.
+- [ ] **A test app with Server Components** (Next.js' App Router): a Server Component that renders our components
+      with plain props and React content (`children`, `actions`, `footer`), an `AppRoot` in a client file, a streamed
+      `Suspense` boundary around a card. To show: the import works, the server's template arrives in a streamed
+      part, the hold (`defer-hydration`) and the takeover work there.
+  - Why: what is said about them here is derived from the code and from React's rules, not measured.
+- [ ] **The docs** (`docs/server-rendering.mdx`): what an app has to know.
+  - Functions do not pass from a Server to a Client Component: `onChange`, `load`, `upload`, a menu item's
+    `onSelect`, a column's `render`, the `AppRoot`'s `i18n` adapter. These places belong in a client file of the
+    app's, as with every React library.
+  - The hooks (`useDialogs`, `useToasts`, `useFormValidation`, `useDataTableController`) only in client files.
+  - Texts, numbers, lists without functions and React content pass.
+- Server Components do not replace the server rendering above: a Client Component is still rendered to HTML on
+  the server, so a component that renders nothing there leaves the same hole.
+
 ## Done when
 
 - Every React component of an element renders its element on a server; none has the option `server` left

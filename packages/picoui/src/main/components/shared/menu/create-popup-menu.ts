@@ -1,13 +1,16 @@
 import type { Menu, MenuConfig, MenuEntry, MenuHandle, MenuItem, MenuState, SubmenuItem } from '../../../api/menu.js';
+import { DEFAULT_THEME } from '../../../themes/default.js';
 import { contentElementOf, iconElementOf } from '../app-content.js';
 import { createLocalizer } from '../texts.js';
 import { createMenu } from './create-menu.js';
-import { DEFAULT_THEME } from './default-theme.js';
 import { adoptSheet } from './placement.js';
 import { getPopupTheme } from './popup-styles.js';
 import type { PopupMenu, PopupMenuConfig, PopupMenuSettings } from './types.js';
 
 export { createPopupMenu };
+
+// A phone: a narrow window with a touch screen. There a menu is a sheet at the bottom of the window.
+const PHONE_QUERY = '(max-width: 37.5em) and (pointer: coarse)';
 
 // A row of the core menu: an item, its section (a line where it changes) and the section's heading. `back`: a child
 // sheet's first entry, back to its parent (the label of the item that opened it).
@@ -52,7 +55,20 @@ function createPopupMenu(config: PopupMenuConfig): PopupMenu {
 
   const look = getPopupTheme(theme);
   let entries = items;
-  let sheets = sheet === true;
+
+  // Without the setting, a phone has sheets: followed while the menu lives (a window made narrower, a tablet turned).
+  const phone = matchMedia(PHONE_QUERY);
+  let automatic = sheet === undefined;
+  let sheets = sheet ?? phone.matches;
+
+  const followPhone = () => {
+    if (automatic && phone.matches !== sheets) {
+      sheets = phone.matches;
+      rebuild();
+    }
+  };
+
+  phone.addEventListener('change', followPhone);
 
   // The texts are read on each render (the adapter's language at that time).
   const context: RenderContext = {
@@ -122,8 +138,6 @@ function createPopupMenu(config: PopupMenuConfig): PopupMenu {
     adoptSheet(popup, look.sheet);
     popup.classList.add('menu-popup');
     popup.toggleAttribute('data-child', extra.parent !== undefined);
-    // For a host whose shadow root has the container: the popups as parts (`::part(menu)`, `::part(submenu)`).
-    popup.setAttribute('part', extra.parent === undefined ? 'menu' : 'menu submenu');
     popup.dataset['theme'] = String(look.number);
     popup.addEventListener('pointerleave', onPointerLeave);
     menu.subscribe((state) => renderPopup(popup, state, menu, context));
@@ -204,6 +218,8 @@ function createPopupMenu(config: PopupMenuConfig): PopupMenu {
 
       root.menu.update(rest);
 
+      automatic &&= newSheet === undefined;
+
       if (newItems !== undefined || sheetChanged) {
         entries = newItems ?? entries;
         sheets = newSheet ?? sheets;
@@ -212,6 +228,7 @@ function createPopupMenu(config: PopupMenuConfig): PopupMenu {
     },
 
     destroy() {
+      phone.removeEventListener('change', followPhone);
       destroySubmenus(root);
       root.destroy();
       rootPopup.remove();
@@ -267,6 +284,9 @@ function renderPopup(popup: HTMLElement, state: MenuState<Row>, menu: Menu<Row>,
   popup.toggleAttribute('data-marks', marks);
   popup.toggleAttribute('data-icons', icons);
   popup.toggleAttribute('data-sheet', context.sheet());
+  // For a host whose shadow root has the container: the popups as parts (`::part(menu)`, `::part(submenu)`). A sheet
+  // is a part of its own (`::part(sheet)`): a host's look of its popups (their place, their corners) is not a sheet's.
+  popup.setAttribute('part', context.sheet() ? 'sheet' : popup.hasAttribute('data-child') ? 'menu submenu' : 'menu');
   // A sheet under its open child: hidden meanwhile.
   popup.toggleAttribute('data-covered', context.sheet() && state.submenuIndex >= 0);
 

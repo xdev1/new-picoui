@@ -2,18 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { h } from '../../../main/components/dialogs/dom.js';
 import { createDialogsController, FormDialogData } from '../../../main/index.js';
-import {
-  button,
-  buttonLabels,
-  click,
-  closeButton,
-  closed,
-  form,
-  noteText,
-  openDialog,
-  press,
-  tick,
-} from './helpers.js';
+import { button, buttonLabels, click, closeButton, form, noteText, openDialog, press, tick } from './helpers.js';
 
 const controller = () => createDialogsController();
 
@@ -62,26 +51,6 @@ describe('form dialogs', () => {
 
     expect((await handle).canceled).toBe(false);
     expect(validate).toHaveBeenCalledWith(form() ?? expect.any(HTMLFormElement));
-  });
-
-  it('nativeValidation of the controller is the default', async () => {
-    const dialogs = createDialogsController({ nativeValidation: false });
-    const handle = dialogs.form({ content: fields('', true) });
-
-    await openDialog();
-    expect(form()!.noValidate).toBe(true);
-    await click('OK');
-    expect((await handle).canceled).toBe(false);
-  });
-
-  it('a dialog\'s own nativeValidation wins over the controller\'s', async () => {
-    const dialogs = createDialogsController({ nativeValidation: false });
-    const handle = dialogs.form({ content: fields('', true), nativeValidation: true });
-
-    await openDialog();
-    expect(form()!.noValidate).toBe(false);
-    handle.abort();
-    await handle;
   });
 
   it('validate\'s false keeps it open and focuses the field marked invalid', async () => {
@@ -413,29 +382,13 @@ describe('disableInvalidConfirm', () => {
     expect((await result).canceled).toBe(false);
   });
 
-  it('off by default; the controller\'s default, a dialog\'s own value wins', async () => {
+  it('off by default', async () => {
     const plain = controller().form({ content: fields('', true) });
     await openDialog();
     await tick();
     expect(looksDisabled('OK')).toBe(false);
     plain.abort();
     await plain;
-    await closed();
-
-    const dialogs = createDialogsController({ disableInvalidConfirm: true });
-    const byDefault = dialogs.form({ content: fields('', true) });
-    await openDialog();
-    await vi.waitFor(() => expect(looksDisabled('OK')).toBe(true));
-    byDefault.abort();
-    await byDefault;
-    await closed();
-
-    const own = dialogs.form({ content: fields('', true), disableInvalidConfirm: false });
-    await openDialog();
-    await tick();
-    expect(looksDisabled('OK')).toBe(false);
-    own.abort();
-    await own;
   });
 
   it('nativeValidation off: the browser\'s constraints do not count', async () => {

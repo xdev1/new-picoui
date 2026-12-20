@@ -71,9 +71,9 @@ interface DialogProps {
    */
   progress: { value: number | null; status: string } | null;
   /**
-   * The opt-out checkbox in the footer (see DialogOptOutConfig.optOutKey), or `null` when
+   * The opt-out checkbox in the footer (see DialogDontAskAgainConfig.dontAskAgain), or `null` when
    * the dialog has none: its text ("Don't ask again", "Don't show again") and its state,
-   * which the controller holds (see DialogOptOutCheckboxRender).
+   * which the controller holds.
    */
   optOut: { label: string; checked: boolean } | null;
   onOptOutChange: (checked: boolean) => void;

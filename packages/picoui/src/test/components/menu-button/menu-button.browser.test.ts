@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { MenuEntry } from '../../../main/index.js';
 import { MenuButtonElement } from '../../../main/index.js';
@@ -76,4 +76,50 @@ describe('the menu button\'s popup in the browser', () => {
       expect(above.popup.scrollHeight).toBeGreaterThan(above.popup.clientHeight);
     },
   );
+});
+
+describe('the menu button on a phone', () => {
+  it('opens its menu as a sheet at the bottom of the window, a submenu over it', async () => {
+    // A made-up phone: the menu's media query matches (the test's window is wide, its pointer fine).
+    const real = window.matchMedia.bind(window);
+    const phone = { matches: true, addEventListener: () => {}, removeEventListener: () => {} };
+    const matchMedia = vi
+      .spyOn(window, 'matchMedia')
+      .mockImplementation((query) =>
+        query.includes('pointer: coarse') ? (phone as unknown as MediaQueryList) : real(query)
+      );
+
+    const field = document.createElement('test-browser-menu-button') as MenuButtonElement;
+
+    matchMedia.mockRestore();
+
+    field.textContent = 'Actions';
+    field.items = [{ label: 'Rename' }, { label: 'Export', submenu: [{ label: 'PDF' }] }];
+    field.style.cssText = 'position: fixed; inset: 1rem auto auto 1rem;';
+    document.body.replaceChildren(field);
+    field.shadowRoot!.querySelector<HTMLButtonElement>('.button')!.click();
+    await frames(20);
+
+    const [popup, submenu] = [...field.shadowRoot!.querySelectorAll<HTMLElement>('[data-menu-popup]')];
+    const box = popup!.getBoundingClientRect();
+
+    expect(popup!.getAttribute('part')).toBe('sheet');
+    expect(popup!.matches(':popover-open')).toBe(true);
+    expect(Math.round(box.left)).toBe(0);
+    expect(Math.round(box.width)).toBe(document.documentElement.clientWidth);
+    expect(Math.round(box.bottom)).toBe(window.innerHeight);
+
+    // Rows to touch.
+    const items = [...popup!.querySelectorAll<HTMLElement>('.menu-popup__item')];
+
+    expect(items[0]!.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+
+    items[1]!.click();
+    await frames(20);
+
+    expect(submenu!.matches(':popover-open')).toBe(true);
+    expect(getComputedStyle(popup!).visibility).toBe('hidden');
+    expect(submenu!.textContent).toBe('Back to ExportPDF');
+    expect(Math.round(submenu!.getBoundingClientRect().bottom)).toBe(window.innerHeight);
+  });
 });

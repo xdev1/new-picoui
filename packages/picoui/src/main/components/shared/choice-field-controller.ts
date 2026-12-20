@@ -1,5 +1,4 @@
 import type { FieldOption } from '../../index.js';
-import { popupThemeOf } from './choice-field-styles.js';
 import { comboPopup } from './combo/combo-popup.js';
 import { createCombo } from './combo/create-combo.js';
 import type { Combo, ComboItems, ComboRender, ComboState } from './combo/types.js';
@@ -94,7 +93,6 @@ class ChoiceFieldController implements ReactiveController {
   readonly #input: HTMLInputElement;
 
   // The input's text again, out of sight: it gives a field that is as wide as its value (a subtle select) its width.
-  readonly #sizer: HTMLSpanElement;
 
   readonly #clear: HTMLButtonElement;
 
@@ -141,12 +139,7 @@ class ChoiceFieldController implements ReactiveController {
 
     // The values and the input wrap onto more lines; the buttons stay at the end of the first one.
     const values = create('div', 'values');
-    const inputBox = create('span', 'input-box');
-
-    this.#sizer = create('span', 'sizer');
-    this.#sizer.setAttribute('aria-hidden', 'true');
-    inputBox.append(this.#sizer, this.#input);
-    values.append(this.#chips, inputBox);
+    values.append(this.#chips, this.#input);
     this.#frame.append(values, this.#clear);
 
     if (kind !== 'autocomplete') {
@@ -241,7 +234,6 @@ class ChoiceFieldController implements ReactiveController {
       render: (state, combo) => {
         this.#popupRender()(state, combo);
         this.#renderChips(state, combo);
-        this.#renderSizer();
       },
       onChange: (selected) => this.#userChange(selected),
     });
@@ -297,7 +289,7 @@ class ChoiceFieldController implements ReactiveController {
     if (this.#renderPopup === undefined || config.some((each, index) => each !== this.#popupConfig[index])) {
       this.#popupConfig = config;
       this.#renderPopup = comboPopup<FieldOption>({
-        theme: popupThemeOf(this.#host.theme),
+        theme: this.#host.theme,
         i18n: this.#host.i18n,
         renderOption,
       });
@@ -447,16 +439,6 @@ class ChoiceFieldController implements ReactiveController {
     setAttribute(this.#input, 'aria-required', element.required ? 'true' : null);
     setAttribute(this.#input, 'aria-invalid', this.#userInvalid.marked(validity) ? 'true' : null);
     setAttribute(this.#input, 'aria-describedby', this.#parts.describedBy());
-    this.#renderSizer();
-  }
-
-  // What the input shows: its text, else its placeholder.
-  #renderSizer(): void {
-    const shown = this.#input.value === '' ? this.#input.placeholder : this.#input.value;
-
-    if (this.#sizer.textContent !== shown) {
-      this.#sizer.textContent = shown;
-    }
   }
 }
 

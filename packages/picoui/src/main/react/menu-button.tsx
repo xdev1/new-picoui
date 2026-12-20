@@ -19,6 +19,7 @@ const PROPERTY_DEFAULTS = constant(
     size: 'medium',
     placement: 'bottom-start',
     disabled: false,
+    chevronless: false,
     items: NO_ITEMS,
   } as const satisfies Partial<Record<keyof MenuButtonElement, unknown>>,
 );

@@ -25,6 +25,7 @@ import {
   AppFrame,
   Badge,
   Breadcrumb,
+  BreadcrumbItem,
   Button,
   Card,
   Checkbox,
@@ -279,6 +280,26 @@ describe('the Vue components of the elements', () => {
     breadcrumb.dispatchEvent(event);
     expect(onNavigate).toHaveBeenCalledWith('/boards');
     expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('give a breadcrumb its entries as item components too', async () => {
+    const board = ref('Supervisory Board');
+    const breadcrumb = mount<BreadcrumbElement>(() =>
+      h(Breadcrumb, null, () => [
+        h(BreadcrumbItem, { href: '/boards' }, () => 'Boards'),
+        h(BreadcrumbItem, null, () => board.value),
+      ])
+    );
+    const crumbs = () =>
+      [...breadcrumb.shadowRoot!.querySelectorAll('[part~="crumb"]')].map((crumb) => crumb.textContent);
+
+    expect(breadcrumb.firstElementChild!.localName).toMatch(/^internal-breadcrumb-item-\d+$/);
+    expect(crumbs()).toEqual(['Boards', 'Supervisory Board']);
+
+    board.value = 'Audit Committee';
+    await nextTick();
+    await Promise.resolve();
+    expect(crumbs()).toEqual(['Boards', 'Audit Committee']);
   });
 
   it('give a card its heading, its actions, its footer and its content', () => {

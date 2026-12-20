@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useReducer } from 'react';
 
 import { createRegistry } from '../components/shared/registry.js';
 import type { PropSyncOptions } from '../wrappers/prop-sync.js';
@@ -41,10 +42,22 @@ function createField<E extends HTMLElement, P extends Pick<HostProps<E>, 'ref'> 
     // Its own callbacks get the value, not React's event.
     const hostProps = { ...props, onChange: undefined, onBlur: undefined } as HostProps<E>;
 
+    // A controlled field shows its prop, like React's `<input value>`: after a change by the user it renders again,
+    // and the sync puts the prop's value back where the app did not take the user's (together with the app's own
+    // render, where its `onChange` set a state).
+    const [, renderAgain] = useReducer((count: number) => count + 1, 0);
+    const controlled = Reflect.get(props, valueProp) !== undefined;
+
     const render = useUiElement<E>(tagOf, hostProps, {
       sync: (element) => syncProps(element, props),
       events: {
-        [changeEvent]: (element) => props.onChange?.(Reflect.get(element, valueProp) as never),
+        [changeEvent]: (element) => {
+          props.onChange?.(Reflect.get(element, valueProp) as never);
+
+          if (controlled) {
+            renderAgain();
+          }
+        },
         focusout: () => props.onBlur?.(),
       },
     });

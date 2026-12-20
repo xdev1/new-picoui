@@ -1,12 +1,9 @@
-import type { UiTheme } from '../../api/theme.js';
-import { createComboTheme } from './combo/combo-theme.js';
-import type { ComboTheme } from './combo/types.js';
 import type { ThemedStyles } from './component.js';
 import { FIELD_PARTS_CSS } from './field-parts.js';
 import { focusLineCss } from './focus-line-styles.js';
 import { themedStyles } from './stylesheet.js';
 
-export { choiceFieldStyles, popupThemeOf };
+export { choiceFieldStyles };
 
 // The frame of the chips, the input and the buttons: the design language's `.ui-input` (the label, the description and
 // the message: `FIELD_PARTS_CSS`), read from its `--ui-*` tokens, each with its default as the fallback. The frame is
@@ -78,17 +75,8 @@ const CSS = /* css */ `
     }
   }
 
-  /* The input and its sizer: no box of its own, except in a field as wide as its value (below). */
-  .input-box {
-    display: contents;
-  }
-
-  .sizer {
-    display: none;
-  }
-
   /* A subtle select: a quiet control, not a form field: no frame, a background only under the pointer, the size of the
-     text around it, as wide as its value (the sizer has the input's text, the input lies over it). */
+     text around it, as wide as its value (\`field-sizing\`: its text, else its placeholder). */
   :host([variant='subtle']) {
     display: inline-block;
     vertical-align: middle;
@@ -115,29 +103,10 @@ const CSS = /* css */ `
       }
     }
 
-    & .input-box {
-      display: inline-grid;
+    & .input {
+      flex: 0 1 auto;
       min-width: 0;
-    }
-
-    & .sizer,
-    & .input {
-      grid-area: 1 / 1;
-      padding: 0.1875em 0;
-      font: inherit;
-      white-space: pre;
-    }
-
-    & .sizer {
-      display: block;
-      visibility: hidden;
-    }
-
-    /* Only the sizer gives the width: the input's own (its \`size\`) must not count. */
-    & .input {
-      flex: none;
-      width: 0;
-      min-width: 100%;
+      field-sizing: content;
       font-variant-numeric: inherit;
       text-overflow: ellipsis;
     }
@@ -247,32 +216,6 @@ const CSS = /* css */ `
     font-size: 0.85em;
   }
 `;
-
-// The combo's popup in the forms' theme, one per theme.
-const popupThemes = new WeakMap<UiTheme, ComboTheme>();
-
-function popupThemeOf(theme: UiTheme): ComboTheme {
-  let popupTheme = popupThemes.get(theme);
-
-  if (popupTheme === undefined) {
-    popupTheme = createComboTheme({
-      backgroundColor: theme.fieldBackgroundColor,
-      borderColor: theme.borderColor,
-      borderRadius: theme.borderRadius,
-      boxShadow: theme.popupBoxShadow,
-      fontSize: theme.fontSize,
-      groupTextColor: theme.mutedTextColor,
-      optionActiveBackgroundColor: theme.hoverBackgroundColor,
-      optionBorderRadius: theme.borderRadius,
-      selectionMarkColor: theme.accentColor,
-      statusTextColor: theme.mutedTextColor,
-      textColor: theme.fieldTextColor,
-    });
-    popupThemes.set(theme, popupTheme);
-  }
-
-  return popupTheme;
-}
 
 // The choice fields' stylesheet: the field parts' and their own.
 const choiceFieldStyles: ThemedStyles = themedStyles(

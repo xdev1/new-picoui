@@ -26,14 +26,14 @@ import { Alert } from './alert.js';
 import { AppFrame } from './app-frame.js';
 import { AppRoot } from './app-root.js';
 import { Badge } from './badge.js';
-import { Breadcrumb } from './breadcrumb.js';
+import { Breadcrumb, BreadcrumbItem } from './breadcrumb.js';
 import { Button } from './button.js';
 import { Card } from './card.js';
 import { Center } from './center.js';
 import { Cluster } from './cluster.js';
 import { Cockpit } from './cockpit.js';
 import { ContextMenu } from './context-menu.js';
-import { DataTable, useDataTableController } from './data-table.js';
+import { DataTable, useDataTableController, useDataTableSelection } from './data-table.js';
 import { DatePicker } from './date-picker.js';
 import { DescriptionList, DescriptionListItem } from './description-list.js';
 import { DialogForm } from './dialog-form.js';
@@ -62,6 +62,7 @@ import { Link } from './link.js';
 import { Login } from './login.js';
 import { MenuButton } from './menu-button.js';
 import { NavTree } from './nav-tree.js';
+import { Option } from './option.js';
 import { useDialogs, useToasts } from './overlays.js';
 import { PageHeader } from './page-header.js';
 import { Popover } from './popover.js';
@@ -106,8 +107,8 @@ export type {
   DialogButtons,
   DialogButtonVariant,
   DialogDismissed,
-  DialogOptOutConfig,
-  DialogOptOutStore,
+  DialogDontAskAgainConfig,
+  DialogQuestionAnswered,
   DialogSurface,
   DialogsControllerConfig,
   DialogType,
@@ -152,6 +153,7 @@ export {
   autocompleteFilter,
   Badge,
   Breadcrumb,
+  BreadcrumbItem,
   Button,
   booleanFilter,
   Card,
@@ -192,6 +194,7 @@ export {
   NavTree,
   NumberField,
   numberRangeFilter,
+  Option,
   oneOf,
   PageHeader,
   PasswordField,
@@ -219,6 +222,7 @@ export {
   textColumnEditor,
   textFilter,
   useDataTableController,
+  useDataTableSelection,
   useDialogs,
   useFormValidation,
   useToasts,

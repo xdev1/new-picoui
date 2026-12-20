@@ -2,9 +2,9 @@ import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import type { I18nAdapter } from '../../main/react/index.js';
-import { AppRoot, Badge, Breadcrumb, Card } from '../../main/react/index.js';
+import { AppRoot, Badge, Breadcrumb, BreadcrumbItem, Card } from '../../main/react/index.js';
 import { createUiTheme } from '../../main/themes/index.js';
-import { BreadcrumbFixture, CardFixture } from './ssr/fixtures.js';
+import { BreadcrumbFixture, BreadcrumbItemsFixture, CardFixture } from './ssr/fixtures.js';
 
 // The React components on a server: plain Node, no DOM (the project `server`).
 
@@ -79,6 +79,21 @@ describe('Card on a server', () => {
 });
 
 describe('Breadcrumb on a server', () => {
+  it('renders the entries of its item components, and the items themselves, hidden', () => {
+    const html = renderToString(
+      <Breadcrumb>
+        <BreadcrumbItem href="/boards">Boards</BreadcrumbItem>
+        <BreadcrumbItem>Supervisory {'Board'}</BreadcrumbItem>
+      </Breadcrumb>,
+    );
+    const [template, light] = html.split('</template>');
+
+    expect(template).toContain('Boards');
+    expect(template).toContain('aria-current="page"');
+    expect(template).toContain('Supervisory Board');
+    expect(light).toContain('<internal-breadcrumb-item-1 href="/boards" hidden="">Boards</internal-breadcrumb-item-1>');
+  });
+
   const items = [{ label: 'Home', href: '/' }, { label: 'Boards', href: '/boards' }, {
     label: <em>Supervisory Board</em>,
   }];
@@ -113,5 +128,6 @@ describe('Breadcrumb on a server', () => {
 
   it('gives the markup the browser test hydrates', async () => {
     await expect(renderToString(<BreadcrumbFixture />)).toMatchFileSnapshot('./ssr/breadcrumb.html');
+    await expect(renderToString(<BreadcrumbItemsFixture />)).toMatchFileSnapshot('./ssr/breadcrumb-items.html');
   });
 });

@@ -3,10 +3,19 @@ import type { Root } from 'react-dom/client';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { TextFieldElement } from '../../main/index.js';
-import type { AppRootProps, DialogFormResult, DialogsController, ToastsController } from '../../main/react/index.js';
+import type { I18nAdapter, TextFieldElement } from '../../main/index.js';
+import type { DialogFormResult, DialogsController, ToastsController } from '../../main/react/index.js';
 import { AppRoot, DialogForm, TextField, useDialogs, useToasts } from '../../main/react/index.js';
-import { click, closed, dialogHost, form, noteText, openDialog } from '../components/dialogs/helpers.js';
+import { createUiTheme } from '../../main/themes/index.js';
+import {
+  click,
+  clickFooterCheckbox,
+  closed,
+  dialogHost,
+  form,
+  noteText,
+  openDialog,
+} from '../components/dialogs/helpers.js';
 
 const Company = createContext('none');
 
@@ -32,7 +41,7 @@ function Grab({ into }: GrabProps) {
 }
 
 // An app in an `AppRoot`, with a context of its own; its dialogs and toasts.
-async function mount(dialogs?: AppRootProps['dialogs']): Promise<Controllers> {
+async function mount(): Promise<Controllers> {
   const into: Partial<Controllers> = {};
   const host = document.createElement('div');
 
@@ -41,7 +50,7 @@ async function mount(dialogs?: AppRootProps['dialogs']): Promise<Controllers> {
 
   root.render(
     <Company value="Acme">
-      <AppRoot dialogs={dialogs}>
+      <AppRoot>
         <Grab into={into} />
       </AppRoot>
     </Company>,
@@ -228,24 +237,15 @@ describe('the dialogs and toasts of an AppRoot', () => {
     expect(document.querySelector('.toasts-container')).toBeNull();
   });
 
-  it('the dialogs prop is the controller\'s config: an opt-out store', async () => {
-    const kept = new Map([['trash', 'confirm']]);
-    const { dialogs } = await mount({
-      optOutStore: {
-        get: (key) => kept.get(key),
-        set: (key, action) => void kept.set(key, action),
-        remove: (key) => void kept.delete(key),
-      },
-    });
+  it('a question with Don\'t ask again says whether the user checked it', async () => {
+    const { dialogs } = await mount();
+    const handle = dialogs.confirm({ content: 'Move to the trash?', dontAskAgain: true });
 
-    // Answered from the store, without a dialog.
-    const answer = await dialogs.confirm({ content: 'Move to the trash?', optOutKey: 'trash' });
+    await openDialog();
+    clickFooterCheckbox();
+    await click('OK');
 
-    expect(answer.canceled).toBe(false);
-    expect(document.querySelector('dialog[open]')).toBeNull();
-
-    await dialogs.optIn('trash');
-    expect(kept.has('trash')).toBe(false);
+    expect(await handle).toMatchObject({ canceled: false, action: 'confirm', dontAskAgain: true });
   });
 
   it('a DialogForm\'s invalid field gets the focus, also when React renders its error some frames later', async () => {
@@ -362,5 +362,104 @@ describe('the dialogs and toasts of an AppRoot', () => {
     root.render(<DialogForm confirm={() => ({ ok: true })} />);
 
     return vi.waitFor(() => expect(String(errors[0])).toContain('<DialogForm> is only for the content'));
+  });
+});
+
+// The texts of the inner `AppRoot`.
+const GERMAN: I18nAdapter = {
+  currentLocale: () => 'de-DE',
+  translate: (_namespace, key) =>
+    ({ toastDismiss: 'Schließen', toastInfo: 'Hinweis', dialogButtonOk: 'Gut' })[key] ?? null,
+};
+
+const DARK_CARD = createUiTheme({ fieldBackgroundColor: 'rgb(1, 2, 3)' });
+
+type NestedProps = {
+  outer: Partial<Controllers>;
+  inner: Partial<Controllers>;
+  withInner: boolean;
+};
+
+// An app's `AppRoot` with a micro-app's `AppRoot` inside it, with texts and a theme of its own.
+function Nested({ outer, inner, withInner }: NestedProps) {
+  return (
+    <AppRoot>
+      <Grab into={outer} />
+      {withInner && (
+        <AppRoot i18n={GERMAN} theme={DARK_CARD}>
+          <Grab into={inner} />
+        </AppRoot>
+      )}
+    </AppRoot>
+  );
+}
+
+async function mountNested(): Promise<{ outer: Controllers; inner: Controllers; dropInner(): void }> {
+  const outer: Partial<Controllers> = {};
+  const inner: Partial<Controllers> = {};
+  const host = document.createElement('div');
+
+  document.body.append(host);
+  root = createRoot(host);
+  root.render(<Nested outer={outer} inner={inner} withInner />);
+  await vi.waitFor(() => expect(inner.dialogs).toBeDefined());
+
+  return {
+    outer: outer as Controllers,
+    inner: inner as Controllers,
+    dropInner: () => root!.render(<Nested outer={outer} inner={inner} withInner={false} />),
+  };
+}
+
+const toastHosts = () => [...document.querySelectorAll<HTMLElement>('.toasts-container [data-id]')];
+
+// The card's ground: the toast's host.
+const cardColor = (toast: HTMLElement) => getComputedStyle(toast).backgroundColor;
+
+describe('the dialogs and toasts of nested AppRoots', () => {
+  it('a dialog belongs to the nearest AppRoot: mounted in it, with its texts', async () => {
+    const { inner } = await mountNested();
+    const handle = inner.dialogs.info({ content: 'Hallo' });
+
+    await openDialog();
+
+    const providers = [...document.querySelectorAll('*')].filter((each) =>
+      each.localName.startsWith('internal-app-root-')
+    );
+
+    expect(providers[1]!.contains(dialogHost()!)).toBe(true);
+    await click('Gut');
+    await handle;
+  });
+
+  it('the toasts of both are in one stack, each with the texts and the theme of its AppRoot', async () => {
+    const { outer, inner } = await mountNested();
+
+    outer.toasts.info('Outer');
+    inner.toasts.info('Inner');
+    await vi.waitFor(() => expect(toastHosts()).toHaveLength(2));
+
+    expect(document.querySelectorAll('.toasts-container')).toHaveLength(1);
+
+    const [outerToast, innerToast] = toastHosts();
+
+    expect(outerToast!.getAttribute('dismiss-label')).toBe('Dismiss notification');
+    expect(innerToast!.getAttribute('dismiss-label')).toBe('Schließen');
+    expect(innerToast!.textContent).toContain('Hinweis');
+    await vi.waitFor(() => expect(cardColor(innerToast!)).toBe('rgb(1, 2, 3)'));
+    expect(cardColor(outerToast!)).not.toBe('rgb(1, 2, 3)');
+  });
+
+  it('an inner AppRoot that goes takes its toasts and aborts its dialogs; the stack stays', async () => {
+    const { outer, inner, dropInner } = await mountNested();
+    const handle = inner.dialogs.confirm({ content: 'Weiter?' });
+
+    outer.toasts.info({ message: 'Outer', duration: Infinity });
+    inner.toasts.info({ message: 'Inner', duration: Infinity });
+    await openDialog();
+    dropInner();
+
+    expect(await handle).toEqual({ canceled: true, aborted: true });
+    await vi.waitFor(() => expect(toastTexts()).toEqual([expect.stringContaining('Outer')]), { timeout: 3000 });
   });
 });

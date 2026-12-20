@@ -15,6 +15,8 @@ const PROPERTY_DEFAULTS = constant(
     variant: 'secondary',
     size: 'medium',
     disabled: false,
+    name: '',
+    value: '',
   } as const satisfies Partial<Record<keyof ButtonElement, unknown>>,
 );
 

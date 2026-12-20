@@ -30,8 +30,8 @@ type ToastHandleOf<C> = {
 };
 
 /**
- * The toasts of the app's `AppRoot` (`useToasts()`): the element's controller, with content `C`. Its stack is
- * mounted in the `AppRoot`, so the toasts have its theme and texts; the `AppRoot` ends it.
+ * The toasts of the nearest `AppRoot` (`useToasts()`), with content `C` and its theme and texts. The toasts of
+ * every `AppRoot` are in one stack, mounted in the outermost one; `configure()` and `dismissAll()` act on it.
  */
 type ToastsControllerOf<C> = Pick<ElementToastsController, 'dismissAll' | 'configure'> & {
   info(spec: ToastSpecOf<C>): ToastHandleOf<C>;

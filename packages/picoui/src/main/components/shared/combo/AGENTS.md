@@ -1,6 +1,6 @@
 # The combo
 
-The behavior of a select, combobox or autocomplete (`createCombo()`), and a ready, themeable popup (`comboPopup()`), or
+The behavior of a select, combobox or autocomplete (`createCombo()`), and a ready popup in the package's theme (`comboPopup()`), or
 headless (the client renders the popup from the state). Internal: the choice fields' engine.
 
 - `createCombo(config)`: the client's `inputElement` and `popupContainer`, optional `anchorElement` (default: the
@@ -17,29 +17,27 @@ headless (the client renders the popup from the state). Internal: the choice fie
 - The library's popup: `comboPopup({ theme, i18n, renderOption })` gives a `render`. It renders into the popup
   container, on every change, anew: the listbox (`aria-multiselectable`), a `role="group"` with its heading where
   the group changes, the options (`aria-selected`, `aria-disabled`, `data-active`; the selection mark, an empty
-  `combo-popup__selection-mark` drawn by the theme's CSS, and the content, `combo-popup__option-content`:
+  `combo-popup__selection-mark` drawn by the stylesheet, and the content, `combo-popup__option-content`:
   `renderOption(item)`, a string or a `Node`, default the label), a pointer over an option highlights it, a click
   picks it; and the status line (`role="status"`): a failed load, "Loading…" while there are no options yet,
   "No matches" for typed text, else hidden. The status element stays from render to render (only the listbox is
   new), its text set only when it changed: a live region is announced when its text changes, not when it appears. The chips stay the client's (a `render` of its own calls the popup's and
   renders them).
-  - The look: `theme` (`ComboTheme`, CSS values, `<area><state><cssProperty>`; default `createComboTheme()`):
-    a stylesheet per theme (its `var(--param-…)` replaced, no custom properties), adopted into the popup's
-    document or shadow root, scoped to `.combo-popup[data-theme='n']` (the container gets the class and the theme's
-    number, so popups with different themes share a document). The container has the look: border, background,
-    shadow, `padding: 3px`, `margin-block: 4px`, its own `maxHeight`, scrolling
-    (`overscroll-behavior: none`). BEM inside: `combo-popup__listbox`, `__group`, `__group-label`, `__option`,
+  - The look: `theme`, the package's theme (`UiTheme`; default: the default theme); no theme of the popup's own. A
+    stylesheet per look (its `var(--param-…)` replaced by the theme's values, no custom properties; themes with
+    the same values for the popup share one), adopted into the popup's document or shadow root, scoped to
+    `.combo-popup[data-theme='n']` (the container gets the class and the look's number, so popups with different
+    themes share a document). BEM inside: `combo-popup__listbox`, `__group`, `__group-label`, `__option`,
     `__selection-mark`, `__option-content`, `__status`.
-  - An option's look: `optionActive…` (highlighted), `optionSelected…` (picked: background, text color, font
-    weight; none by default, only the mark), `optionSelectedActiveBackgroundColor` (both; default the highlight's).
-  - The selection mark (`selectionMark…`: a tick, a checkbox or any shape): its position
-    (`'start' | 'end' | 'none'`, turned into `order` and `display`; a hidden unpicked mark keeps its room, so the
-    options line up), its icon and color, and a second layer behind it (`…SecondaryIcon`, `…SecondaryColor`, for a
-    two-color icon; `none`). An icon is a CSS image drawn as a `mask` (`::after`, the secondary `::before`) filled
-    with its color; a layer with the icon `none` is not drawn (a mask of `none` would fill the whole square).
-    The single mode: shown on picked options only. The multiple mode (`selectionMarkMultiple…`): its five keys are
-    optional, taken from the single mode's; an unpicked option there has its own (`selectionMarkMultipleUnselected…`,
-    e.g. an empty box; `none` by default). The default: the design language's tick at the start, in both modes.
+    - From the theme: the container's border (`borderColor`), its and the options' radius (`borderRadius`),
+      `popupBoxShadow`, its ground and text (`fieldBackgroundColor`, `fieldTextColor`), `fontSize`; the
+      highlighted option `hoverBackgroundColor`; the groups' headings and the status line `mutedTextColor`; the
+      selection mark `accentColor`.
+    - Fixed: `padding: 3px`, `margin-block: 4px`, at most `20.5em` high (never more than the room beside the
+      anchor), scrolling (`overscroll-behavior: none`); a disabled option's gray.
+  - The selection mark: the design language's tick before a picked option, in both modes, a CSS image drawn as a
+    `mask` (`::after`) filled with the accent. An option that is not picked keeps the mark's room, so the options
+    line up. A picked option has no other look.
   - The texts (namespace `ui`; `comboLoading`, `comboNoMatches`, `comboLoadError`): read on each render, no subscription to
     the adapter's `onChange` (they only show while the popup is open; an empty `update()` renders again).
 - The client's events call the combo: `highlight(index)` (a pointer over an option; a disabled one is ignored),

@@ -13,8 +13,9 @@ import type { DataTableProps, TableContent, TableController, TableControllerOpti
 import { assignRef } from './assign-ref.js';
 import { useHostProps } from './host-props.js';
 import { reactRenderer, usePlacePortals } from './place-portals.js';
+import { useProviderAssignment } from './ui-config-context.js';
 
-export { DataTable, useDataTableController };
+export { DataTable, useDataTableController, useDataTableSelection };
 
 const NO_SLOTS: SlotMap = new Map();
 
@@ -57,6 +58,27 @@ function useDataTableController<Row>(options: TableControllerOptions<Row>): Tabl
   return made.controller;
 }
 
+const NO_ROWS: readonly never[] = [];
+
+/**
+ * The selected rows of a data table, as state: the component renders again when the selection changes. In the order
+ * they were selected; none while the controller has no table.
+ *
+ * ```tsx
+ * const controller = useDataTableController<User>({ source: loadUsers, columns: [{ key: 'name' }], actions });
+ * const selected = useDataTableSelection(controller);
+ *
+ * return <Text>{selected.length} selected</Text>;
+ * ```
+ */
+function useDataTableSelection<Row>(controller: TableController<Row>): readonly Row[] {
+  return useSyncExternalStore(
+    useCallback((listener: () => void) => controller.onSelectionChange(listener), [controller]),
+    () => controller.getSelectedRows(),
+    () => NO_ROWS,
+  );
+}
+
 /**
  * The React component of the data table (`DataTableElement`), with the theme and adapter of the nearest `AppRoot`.
  * What the app's functions render (a cell, a row's details, a filter's control, …) is rendered by React, as children
@@ -72,10 +94,13 @@ function DataTable<Row>(props: DataTableProps<Row>): ReactNode {
   // `ref` has it in the app's first effects.
   const current = useRef<DataTableElement | null>(null);
 
+  const assignProvider = useProviderAssignment();
+
   const setElement = useCallback((next: DataTableElement | null) => {
     current.current = next;
+    assignProvider(next);
     setRendered(next);
-  }, []);
+  }, [assignProvider]);
 
   const places = usePlacePortals<DataTableElement>(setElement);
 

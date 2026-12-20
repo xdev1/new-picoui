@@ -20,9 +20,9 @@ export type {
   DialogButtonVariant,
   DialogConfig,
   DialogDismissed,
+  DialogDontAskAgainConfig,
   DialogHandle,
-  DialogOptOutConfig,
-  DialogOptOutStore,
+  DialogQuestionAnswered,
   DialogScope,
   DialogSurface,
   DialogsController,
@@ -137,65 +137,31 @@ interface DialogsControllerConfig {
    * the top layer wherever it is.
    */
   mountTarget?: () => ParentNode | null | undefined;
-  /**
-   * Header-icon policy for this controller's dialogs, overridden per dialog by
-   * {@link DialogViewConfig.icon}. `true` (the default) uses the built-in icon for each type
-   * (messages and questions have one, forms and progress dialogs none), `false`
-   * shows none, a function decides per type (and whether the dialog is
-   * {@link ConfirmDialogConfig.critical}) — returning `true` for the built-in one, `false`
-   * for none, or content of its own.
-   */
-  icons?: boolean | ((dialogType: DialogType, critical: boolean) => Node | boolean);
-  /**
-   * Whether the browser validates the forms of this controller's dialogs itself (see
-   * {@link FormDialogConfig.nativeValidation}, which overrides it per dialog). Default
-   * `true`. An app whose form layer shows its own errors (e.g. by a schema) sets
-   * `false` once here.
-   */
-  nativeValidation?: boolean;
-  /**
-   * The default of {@link FormDialogConfig.disableInvalidConfirm} for this controller's
-   * forms, which a dialog's own value overrides. Default `false`.
-   */
-  disableInvalidConfirm?: boolean;
-  /**
-   * Where the answers of the dialogs the user opted out of are kept (see
-   * {@link DialogOptOutConfig.optOutKey}): the app's choice, e.g. the user's settings on
-   * the server. There is no default (a browser's storage is not the user's), so a dialog
-   * with an `optOutKey` throws without one.
-   */
-  optOutStore?: DialogOptOutStore;
 }
 
-/**
- * The app's store of the dialogs the user opted out of ("Don't ask again"), by key: the
- * answer (the result's `action`, e.g. `"confirm"`). Each method may return a promise.
- */
-interface DialogOptOutStore {
-  /** The answer kept under the key, or `undefined` for none (the dialog asks then). */
-  get(key: string): string | undefined | Promise<string | undefined>;
-  /** Keeps the answer the user gave with "Don't ask again" checked. */
-  set(key: string, action: string): void | Promise<void>;
-  /** Forgets it: the dialog asks again (see {@link DialogsController.optIn}). */
-  remove(key: string): void | Promise<void>;
-}
-
-/** The opt-out of a message, confirm or decide dialog (not of a critical one). */
-interface DialogOptOutConfig {
+/** The "Don't ask again" of a message, confirm or decide dialog (not of a critical one). */
+interface DialogDontAskAgainConfig {
   /**
-   * The key under which the user can opt out of this dialog: a checkbox in the footer,
-   * "Don't ask again" (confirm, decide) or "Don't show again" (the messages). Checked,
-   * the answer (not Cancel) is kept in the controller's
-   * {@link DialogsControllerConfig.optOutStore}, and the next call with the key resolves
-   * with it at once, without a dialog. A kept answer that the dialog no longer has (a
-   * button removed) asks again.
+   * A checkbox in the footer: "Don't ask again" (confirm, decide) or "Don't show again" (the
+   * messages). The answer says whether the user checked it
+   * ({@link DialogQuestionAnswered.dontAskAgain}); the app keeps that where it keeps the user's
+   * settings, and does not open the dialog the next time:
+   *
+   * ```ts
+   * if (!settings.skipArchiveQuestion) {
+   *   const answer = await dialogs.confirm({ content: 'Archive?', dontAskAgain: true });
+   *
+   *   if (answer.canceled) return;
+   *   settings.skipArchiveQuestion = answer.dontAskAgain;
+   * }
+   * ```
    *
    * Ignored in a critical dialog (`critical` may be computed, so no type error): a
    * destructive action always asks. Not in forms and progress dialogs.
    *
    * Behavioural, so it is not part of {@link DialogViewConfig}: fixed once the dialog is open.
    */
-  optOutKey?: string;
+  dontAskAgain?: boolean;
 }
 
 /**
@@ -216,9 +182,9 @@ interface DialogViewConfig {
    */
   headerActions?: DialogContent;
   /**
-   * Header icon. `true` shows the built-in icon for this dialog type, `false` hides it,
-   * content supplies a custom icon; omit to defer to the controller's
-   * {@link DialogsControllerConfig.icons} policy.
+   * Header icon. `true` shows the built-in icon for this dialog type (messages and questions
+   * have one, forms and progress dialogs none), `false` hides it, content supplies a custom
+   * icon. Default `true`.
    */
   icon?: Node | boolean;
   intro?: DialogContent;
@@ -394,9 +360,7 @@ interface FormDialogConfig<A extends string = never> extends Omit<ConfirmDialogC
   nativeValidation?: boolean;
   /**
    * Whether the buttons that validate the form (Confirm, own ones with `validate`) look
-   * disabled while it is not valid. Default `false` (the controller's
-   * {@link DialogsControllerConfig.disableInvalidConfirm}). Only the look
-   * (`aria-disabled`): a click still
+   * disabled while it is not valid. Default `false`. Only the look (`aria-disabled`): a click still
    * validates and shows what is missing, which a really disabled button cannot (no
    * reason, no focus, skipped by screen readers).
    *
@@ -515,22 +479,22 @@ interface ProgressDialogHandle {
 // are not a built-in button's role, the keys of the dialog's own buttons.
 interface DialogMethods {
   info<A extends string = never>(
-    config: DialogConfig<A> & DialogOptOutConfig,
+    config: DialogConfig<A> & DialogDontAskAgainConfig,
   ): DialogHandle<MessageDialogResult<Exclude<A, ButtonRole>>>;
   success<A extends string = never>(
-    config: DialogConfig<A> & DialogOptOutConfig,
+    config: DialogConfig<A> & DialogDontAskAgainConfig,
   ): DialogHandle<MessageDialogResult<Exclude<A, ButtonRole>>>;
   warn<A extends string = never>(
-    config: DialogConfig<A> & DialogOptOutConfig,
+    config: DialogConfig<A> & DialogDontAskAgainConfig,
   ): DialogHandle<MessageDialogResult<Exclude<A, ButtonRole>>>;
   error<A extends string = never>(
-    config: DialogConfig<A> & DialogOptOutConfig,
+    config: DialogConfig<A> & DialogDontAskAgainConfig,
   ): DialogHandle<MessageDialogResult<Exclude<A, ButtonRole>>>;
   confirm<A extends string = never>(
-    config: ConfirmDialogConfig<A> & DialogOptOutConfig,
+    config: ConfirmDialogConfig<A> & DialogDontAskAgainConfig,
   ): DialogHandle<ConfirmDialogResult<Exclude<A, ButtonRole>>>;
   decide<A extends string = never>(
-    config: ConfirmDialogConfig<A, 'confirm' | 'decline' | 'cancel'> & DialogOptOutConfig,
+    config: ConfirmDialogConfig<A, 'confirm' | 'decline' | 'cancel'> & DialogDontAskAgainConfig,
   ): DialogHandle<DecideDialogResult<Exclude<A, ButtonRole>>>;
   /**
    * A form dialog. One method covers both submission styles, because
@@ -612,13 +576,6 @@ interface DialogsController extends DialogMethods {
    * The controller stays usable afterwards; it only lets go of what is open.
    */
   abortAll(): void;
-  /**
-   * The user wants the dialog back: forgets the answer kept under the key (see
-   * {@link DialogOptOutConfig.optOutKey}), so the next call asks again. E.g. "Show all
-   * hints again" on a settings page, for each of the app's keys. Throws without an
-   * {@link DialogsControllerConfig.optOutStore}.
-   */
-  optIn(key: string): Promise<void>;
 }
 
 interface DialogScope extends DialogMethods {
@@ -650,6 +607,15 @@ interface DialogAnswered<A extends string, T = undefined> {
   data: T;
 }
 
+/** A message acknowledged or a question answered. */
+interface DialogQuestionAnswered<A extends string> extends DialogAnswered<A> {
+  /**
+   * Whether the user checked "Don't ask again" (see
+   * {@link DialogDontAskAgainConfig.dontAskAgain}); `false` in a dialog without that checkbox.
+   */
+  dontAskAgain: boolean;
+}
+
 /** Canceled by the user: the Cancel button, the close button, Escape. */
 interface DialogDismissed {
   /** See {@link DialogAnswered.canceled}. */
@@ -673,13 +639,13 @@ interface DialogAborted {
  *
  * `A` in each: the keys of the dialog's own buttons (see {@link DialogButtons}).
  */
-type MessageDialogResult<A extends string = never> = DialogAnswered<'ok' | A> | DialogAborted;
+type MessageDialogResult<A extends string = never> = DialogQuestionAnswered<'ok' | A> | DialogAborted;
 type ConfirmDialogResult<A extends string = never> =
-  | DialogAnswered<'confirm' | A>
+  | DialogQuestionAnswered<'confirm' | A>
   | DialogDismissed
   | DialogAborted;
 type DecideDialogResult<A extends string = never> =
-  | DialogAnswered<'confirm' | 'decline' | A>
+  | DialogQuestionAnswered<'confirm' | 'decline' | A>
   | DialogDismissed
   | DialogAborted;
 /** A prompt confirmed: the field's text. */

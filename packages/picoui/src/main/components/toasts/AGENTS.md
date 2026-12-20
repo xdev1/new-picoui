@@ -20,6 +20,10 @@ Toasts: `createToastsController()`, in this package's theme, texts and elements.
   (`UiConfigLink`, connected with the first toast), and follows its changes in place.
   - Mounted where `mountTarget()` says, else in the page's provider, else in `document.body` (the dialogs' rule);
     read once, with the first toast.
+  - A toast may name its provider (internal, `toastProvider`: a framework's `AppRoot`, whose toasts share one
+    stack): it has that provider's theme and texts. The stack keeps a look per provider (`data-look` on the toast,
+    its shadow stylesheet and its action buttons' `<style>`, the provider asked by that `<style>`), dropped with its
+    last toast.
   - The look from the package's theme (`toastThemeOf`, one per theme): the card in the fields' colors with
     `popupBorderRadius`, the message muted, the error in `dangerColor`. Its own, as the theme has no keys for them:
     the colors of info, success and warning (the design language's status colors), the shadow (tighter than the

@@ -34,6 +34,19 @@ function type(field: NumberFieldElement, text: string): void {
 }
 
 describe('NumberFieldElement', () => {
+  it('selects its shown text, in the locale, also before a render', () => {
+    const field = mount('<german-provider><plain-number-field value="1234.5"></plain-number-field></german-provider>');
+
+    field.value = 98765.25;
+    field.select();
+
+    expect(inputOf(field).value).toBe('98.765,25');
+    expect([field.selectionStart, field.selectionEnd]).toEqual([0, 9]);
+
+    field.setSelectionRange(0, 6);
+    expect([field.selectionStart, field.selectionEnd, field.selectionDirection]).toEqual([0, 6, 'none']);
+  });
+
   it('shows its value in the adapter\'s locale, and starts with the attribute', () => {
     const field = mount('<german-provider><plain-number-field value="1234.5"></plain-number-field></german-provider>');
 

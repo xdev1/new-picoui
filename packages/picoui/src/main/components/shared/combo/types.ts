@@ -1,4 +1,5 @@
 import type { I18nAdapter } from '../../../api/i18n.js';
+import type { UiTheme } from '../../../api/theme.js';
 
 export type {
   Combo,
@@ -7,10 +8,8 @@ export type {
   ComboItems,
   ComboPopupConfig,
   ComboRender,
-  ComboSelectionMarkPosition,
   ComboSettings,
   ComboState,
-  ComboTheme,
 };
 
 // The combo (the behavior of the choice fields: the input's keys and typing, loading, the selection, the popup) and
@@ -146,67 +145,10 @@ type Combo<T> = {
 
 /** The library's popup (`comboPopup()`): its look, its texts, and an option's content. */
 type ComboPopupConfig<T> = {
-  /** The look. Default: `createComboTheme()`. */
-  theme?: ComboTheme;
+  /** The package's theme, the popup's look. Default: the default theme. */
+  theme?: UiTheme;
   /** The texts of the status line and the locale. Without: English. */
   i18n?: I18nAdapter;
   /** An option's content (beside the tick). Default: its label (`getLabel`). */
   renderOption?: (item: T) => string | Node;
-};
-
-/**
- * Where an option's selection mark is: before its content, after it, or none (`selectionMark…Position`).
- */
-type ComboSelectionMarkPosition = 'start' | 'end' | 'none';
-
-/**
- * The look of the library's popup (`comboPopup()`): CSS values, put into its stylesheet. `option…`: an option
- * (`Active`: highlighted by keyboard or pointer, `Selected`: picked); `group…`: a group's heading; `status…`: the
- * status line ("Loading…", "No matches"); `selectionMark…`: the mark of a picked option (a tick, a checkbox; `Multiple`:
- * with `multiple`, `MultipleUnselected`: an option that is not picked there, e.g. an empty box). The default:
- * `createComboTheme()`.
- *
- * A mark's icon is a CSS image (`url(…)` of an SVG, or a variable of a UI library), drawn as a mask in its color: only
- * its shape counts. A two-color icon: a second layer behind it (`…SecondaryIcon`, `…SecondaryColor`; `none`: none).
- */
-type ComboTheme = {
-  backgroundColor: string;
-  borderColor: string;
-  borderRadius: string;
-  boxShadow: string;
-  fontFamily: string;
-  /** The base size: everything else is relative to it (`em`). */
-  fontSize: string;
-  groupTextColor: string;
-  /** The popup's height at most (never more than the room beside the anchor). */
-  maxHeight: string;
-  optionActiveBackgroundColor: string;
-  optionBorderRadius: string;
-  optionDisabledTextColor: string;
-  /** A picked option that is highlighted. Default: `optionActiveBackgroundColor`. */
-  optionSelectedActiveBackgroundColor?: string;
-  optionSelectedBackgroundColor: string;
-  optionSelectedFontWeight: string;
-  optionSelectedTextColor: string;
-  selectionMarkColor: string;
-  selectionMarkIcon: string;
-  /** Default: `selectionMarkColor`. */
-  selectionMarkMultipleColor?: string;
-  /** Default: `selectionMarkIcon`. */
-  selectionMarkMultipleIcon?: string;
-  /** Default: `selectionMarkPosition`. */
-  selectionMarkMultiplePosition?: ComboSelectionMarkPosition;
-  /** Default: `selectionMarkSecondaryColor`. */
-  selectionMarkMultipleSecondaryColor?: string;
-  /** Default: `selectionMarkSecondaryIcon`. */
-  selectionMarkMultipleSecondaryIcon?: string;
-  selectionMarkMultipleUnselectedColor: string;
-  selectionMarkMultipleUnselectedIcon: string;
-  selectionMarkMultipleUnselectedSecondaryColor: string;
-  selectionMarkMultipleUnselectedSecondaryIcon: string;
-  selectionMarkPosition: ComboSelectionMarkPosition;
-  selectionMarkSecondaryColor: string;
-  selectionMarkSecondaryIcon: string;
-  statusTextColor: string;
-  textColor: string;
 };

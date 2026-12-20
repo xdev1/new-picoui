@@ -13,7 +13,15 @@ import { TOAST_ICONS } from './icons.js';
 import type { ToastTheme } from './toast-theme.js';
 import { DEFAULT_TOAST_THEME } from './toast-theme.js';
 
-export { actionButtonTag, DISMISS_EVENT, darkAccent, ensureElementRegistered, setToastsPaused, setToastTheme };
+export {
+  actionButtonTag,
+  DISMISS_EVENT,
+  darkAccent,
+  ensureElementRegistered,
+  forgetToastTheme,
+  setToastsPaused,
+  setToastTheme,
+};
 
 // Fired by the shadow-DOM close button and by swipe-to-dismiss; caught (composed +
 // bubbling) on the container, which maps event.target (retargeted to the host) to an id.
@@ -507,11 +515,11 @@ let tagCache: string | null = null;
 // A toast's action: the package's button, as a link.
 const actionButtonTag = createRegistry('toasts-button', () => class extends ButtonElement {});
 
-// The theme of each stack container (set by its controller), and the shadow stylesheet of
-// each theme, built once. The values are put straight into the CSS (no custom properties
-// on the container, so nothing inherits into the slotted content).
-type ContainerStyle = { theme: ToastTheme; scale: string; text: string };
-const containerStyles = new WeakMap<Element, ContainerStyle>();
+// The shadow stylesheets of each stack container, by the look of its toasts (set by its
+// controller: a look per provider the toasts belong to), and the shadow stylesheet of each
+// theme, built once. The values are put straight into the CSS (no custom properties on the
+// container, so nothing inherits into the slotted content).
+const containerStyles = new WeakMap<Element, Map<string, string>>();
 const shadowTexts = new WeakMap<ToastTheme, Map<string, string>>();
 
 function shadowText(theme: ToastTheme, scale: string): string {
@@ -530,16 +538,26 @@ function shadowText(theme: ToastTheme, scale: string): string {
 
 const defaultShadowText = (): string => shadowText(DEFAULT_TOAST_THEME, '1');
 
-// Called by the controller whenever its theme or card scale (the `size` option) is
+// Called by the controller whenever a look's theme or the card scale (the `size` option) is
 // (re)applied: the toasts already in the stack take the new stylesheet at once, later ones
 // on connect.
-function setToastTheme(container: Element, theme: ToastTheme, scale: string): void {
-  containerStyles.set(container, { theme, scale, text: shadowText(theme, scale) });
+function setToastTheme(container: Element, look: string, theme: ToastTheme, scale: string): void {
+  let looks = containerStyles.get(container);
+  if (looks === undefined) {
+    looks = new Map();
+    containerStyles.set(container, looks);
+  }
+  looks.set(look, shadowText(theme, scale));
   if (tagCache) {
     container
       .querySelectorAll(tagCache)
       .forEach((host) => (host as unknown as { syncTheme(): void }).syncTheme());
   }
+}
+
+// A look no toast of the stack has any longer.
+function forgetToastTheme(container: Element, look: string): void {
+  containerStyles.get(container)?.delete(look);
 }
 
 // Pauses or resumes the countdown rings of a stack (the tab hidden or shown): the toasts in
@@ -600,7 +618,8 @@ function ensureElementRegistered(): string {
     // paused state.
     syncTheme(): void {
       const container = this.closest('.toasts-container');
-      const text = (container && containerStyles.get(container)?.text) ?? defaultShadowText();
+      const text = (container && containerStyles.get(container)?.get(this.dataset.look ?? ''))
+        ?? defaultShadowText();
       if (text !== this.#styleText && this.#styleEl) {
         this.#styleText = text;
         this.#styleEl.textContent = text;

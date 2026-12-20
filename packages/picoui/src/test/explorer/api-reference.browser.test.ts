@@ -28,10 +28,10 @@ describe('ApiReference', () => {
     const text = reference.textContent ?? '';
 
     expect(textsOf(reference, '.api-reference__tag code')).toEqual(['<ui-button>']);
-    expect(textsOf(reference, 'h3').slice(0, 3)).toEqual(['Properties4', 'Slots1', 'Parts1']);
+    expect(textsOf(reference, 'h3').slice(0, 3)).toEqual(['Properties6', 'Slots1', 'Parts1']);
     expect(textsOf(reference.querySelector('.api-reference__hero')!, '.api-reference__badge')).toEqual([
       'Form-associated',
-      '4 properties',
+      '6 properties',
       '1 slot',
       '1 part',
     ]);
@@ -70,18 +70,28 @@ describe('ApiReference', () => {
       [...row.cells].map((cell) => cell.textContent)
     );
 
-    expect(textsOf(button, '.api-reference__badge')).toEqual(['React', '7 props']);
+    expect(textsOf(button, '.api-reference__badge')).toEqual(['React', '9 props']);
     expect(button.querySelector('.api-reference__also')?.textContent).toBe(
       'Also: ref, and the props of every HTML element',
     );
-    expect(button.nextElementSibling?.textContent).toBe('ButtonProps7');
-    expect(rows.map(([name]) => name)).toEqual(['type', 'variant', 'size', 'disabled', 'form', 'children', 'onClick']);
+    expect(button.nextElementSibling?.textContent).toBe('ButtonProps9');
+    expect(rows.map(([name]) => name)).toEqual([
+      'type',
+      'variant',
+      'size',
+      'disabled',
+      'name',
+      'value',
+      'form',
+      'children',
+      'onClick',
+    ]);
     expect(rows[1]).toEqual([
       'variant',
       'ButtonVariant\'danger\'\'link\'\'primary\'\'secondary\'\'subtle\'',
       'The look.',
     ]);
-    expect(rows[5]?.[1]).toBe('ReactNode');
+    expect(rows[7]?.[1]).toBe('ReactNode');
 
     chooseStack('vanilla');
     expect(textsOf(reference, '.api-reference__tag code')[0]).toBe('<ui-button>');

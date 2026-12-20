@@ -14,6 +14,7 @@ export type { MenuButtonElement };
  *   narrow layout).
  * @csspart menu - Every popup of its menu.
  * @csspart submenu - A submenu's or an item menu's popup (also a `menu`).
+ * @csspart sheet - A menu as a sheet at the bottom of the window, on a phone (no `menu` then).
  */
 declare class MenuButtonElement extends HTMLElement {
   /**

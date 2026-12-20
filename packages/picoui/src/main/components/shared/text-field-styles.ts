@@ -44,16 +44,14 @@ const LOOK_CSS = /* css */ `
     }
   }
 
-  /* The textarea: its height set by script (its lines); it scrolls only past its most lines. */
+  /* The textarea: as high as its lines, from its least to its most (inline, by its \`rows\` and \`maxRows\`); it
+     scrolls only past its most lines. */
   textarea.input {
     display: block;
-    overflow-y: hidden;
+    field-sizing: content;
+    overflow-y: auto;
+    overscroll-behavior: none;
     resize: none;
-
-    &[data-scrolls] {
-      overflow-y: auto;
-      overscroll-behavior: none;
-    }
   }
 
   /* The text field: the frame is the input's look (the input inside it without one), with the slot \`start\` before the

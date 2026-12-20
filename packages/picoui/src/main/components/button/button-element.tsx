@@ -5,6 +5,7 @@ import type * as api from '../../api/elements/button-element.js';
 import type { ButtonSize, ButtonType, ButtonVariant } from '../../index.js';
 import { buttonStyles } from '../shared/button-styles.js';
 import { createHost, faceComponent } from '../shared/component.js';
+import { isSubmitButton } from '../shared/implicit-submit.js';
 import { constant } from '../shared/utils.js';
 import type { VElement } from '../shared/vdom/types.js';
 import { h } from '../shared/vdom/vdom.js';
@@ -44,7 +45,8 @@ const forwardedAria = constant([
  * customElements.define('app-button', ButtonElement);
  * ```
  *
- * A form's `submit` event has no `submitter` for it: the browser takes only its own buttons as submitters.
+ * A form's `submit` event has no `submitter` for it: the browser takes only its own buttons as submitters. Its
+ * `name` and `value` are the form's while the form is submitted by it, like a `<button>`'s.
  *
  * The host's `aria-label`, `aria-description`, `aria-pressed`, `aria-expanded`, `aria-current` and
  * `aria-keyshortcuts` are the inner button's too (an icon-only button's name, a toggle's state).
@@ -74,11 +76,24 @@ class ButtonElement extends faceComponent({
       default: false,
       attr: { reflected: true },
     },
+    name: {
+      type: String,
+      default: '',
+      attr: { reflected: true },
+    },
+    value: {
+      type: String,
+      default: '',
+      attr: { reflected: true },
+    },
   },
   styles: buttonStyles,
   observedAttributes: forwardedAria,
 }) implements api.ButtonElement {
-  readonly #host = createHost(this, () => this.#render());
+  // Its `name` and `value` are in the form only while the form is submitted by it.
+  readonly #host = createHost(this, () => this.#render(), undefined, () => (this.#submitting ? this.value : null));
+
+  #submitting = false;
 
   constructor() {
     super();
@@ -103,11 +118,26 @@ class ButtonElement extends faceComponent({
     }, { capture: true });
   }
 
+  // The form's default button when it is the first that submits (Enter in a field clicks it).
+  get [isSubmitButton](): boolean {
+    return this.type === 'submit';
+  }
+
   #activate(): void {
     const form = this.#host.internals.form;
 
-    if (this.type === 'submit') {
-      form?.requestSubmit();
+    if (this.type === 'submit' && form !== null) {
+      // The `submit` event and the form's data (its listeners', the browser's own submission) come within
+      // `requestSubmit()`: only then is its value the form's.
+      this.#submitting = true;
+      this.#host.requestUpdate();
+
+      try {
+        form.requestSubmit();
+      } finally {
+        this.#submitting = false;
+        this.#host.requestUpdate();
+      }
     } else if (this.type === 'reset') {
       form?.reset();
     }

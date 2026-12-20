@@ -3,7 +3,6 @@ import type { MenuEntry } from '../../api/menu.js';
 import { component, createHost } from '../shared/component.js';
 import { createPopupMenu } from '../shared/menu/create-popup-menu.js';
 import type { PopupMenu } from '../shared/menu/types.js';
-import { menuThemeOf } from '../shared/menu-theme.js';
 import { themedStyles } from '../shared/stylesheet.js';
 
 export { ContextMenuElement };
@@ -135,7 +134,7 @@ class ContextMenuElement extends component({
     return createPopupMenu({
       container: this.#container,
       items: this.items,
-      theme: menuThemeOf(this.#host.theme),
+      theme: this.#host.theme,
       i18n: this.#host.i18n,
     });
   }

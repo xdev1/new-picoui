@@ -367,6 +367,8 @@ describe('reactComponents', () => {
       'variant',
       'size',
       'disabled',
+      'name',
+      'value',
       'form',
       'children',
       'onClick',
@@ -392,7 +394,17 @@ describe('vueComponents', () => {
 
     expect(button?.propsType).toBe('ButtonProps');
     expect(button?.slots).toEqual(['default']);
-    expect(propNames('Button')).toEqual(['type', 'variant', 'size', 'disabled', 'id', 'lang', 'onClick']);
+    expect(propNames('Button')).toEqual([
+      'type',
+      'variant',
+      'size',
+      'disabled',
+      'name',
+      'value',
+      'id',
+      'lang',
+      'onClick',
+    ]);
     expect(button?.props.find(({ name }) => name === 'variant')).toEqual({
       name: 'variant',
       type: { text: 'ButtonVariant', resolved: '\'danger\' | \'link\' | \'primary\' | \'secondary\' | \'subtle\'' },

@@ -146,73 +146,79 @@ const containerStyles = css`
 }
 `;
 
-// The colors of the slotted action buttons in one controller's theme: a <style> inside its
+// The colors of the slotted action buttons in one look's theme: a <style> inside its
 // container, scoped to it by a prelude-less `@scope` (the parent of the <style>); `:scope`
-// keeps the (0,3,1) of the rules below. Built once per theme. The values are put straight in
+// keeps the (0,3,1) of the rules below. Built once per theme and look. The values are put straight in
 // (no custom properties).
-const themedTexts = new WeakMap<ToastTheme, string>();
+const themedTexts = new WeakMap<ToastTheme, Map<string, string>>();
 
-function themedContainerStyles(theme: ToastTheme): string {
-  let text = themedTexts.get(theme);
+// `look`: the toasts of the stack that have this theme (those of one provider).
+function themedContainerStyles(theme: ToastTheme, look: string): string {
+  let texts = themedTexts.get(theme);
+  if (texts === undefined) {
+    texts = new Map();
+    themedTexts.set(theme, texts);
+  }
+  let text = texts.get(look);
   if (text === undefined) {
-    text = themedStyles(theme);
-    themedTexts.set(theme, text);
+    text = themedStyles(theme, look);
+    texts.set(look, text);
   }
   return text;
 }
 
-const themedStyles = (theme: ToastTheme): string =>
+const themedStyles = (theme: ToastTheme, look: string): string =>
   css`
 @scope {
-  :scope [data-id] [slot="action"]::part(button) {
+  :scope [data-look="${look}"] [slot="action"]::part(button) {
     color: ${theme.infoAccentColor};
   }
 
-  :scope [data-id] [slot="action"]::part(button):focus-visible {
+  :scope [data-look="${look}"] [slot="action"]::part(button):focus-visible {
     outline-offset: ${theme.focusRingOffset};
   }
 
-  :scope [data-id][type="success"] [slot="action"]::part(button) {
+  :scope [data-look="${look}"][type="success"] [slot="action"]::part(button) {
     color: ${theme.successAccentColor};
   }
 
-  :scope [data-id][type="warn"] [slot="action"]::part(button) {
+  :scope [data-look="${look}"][type="warn"] [slot="action"]::part(button) {
     color: ${theme.warnAccentColor};
   }
 
-  :scope [data-id][type="error"] [slot="action"]::part(button) {
+  :scope [data-look="${look}"][type="error"] [slot="action"]::part(button) {
     color: ${theme.errorAccentColor};
   }
 
-  :scope [data-id][type="loading"] [slot="action"]::part(button) {
+  :scope [data-look="${look}"][type="loading"] [slot="action"]::part(button) {
     color: ${theme.loadingAccentColor};
   }
 
   /* Solid appearance: light links on the accent-colored card (same dim-on-hover). */
-  :scope [data-id][appearance="solid"] [slot="action"]::part(button) {
+  :scope [data-look="${look}"][appearance="solid"] [slot="action"]::part(button) {
     color: ${theme.solidTextColor};
   }
 
   /* Dark appearance: the same lightened accent the stripe, icon and countdown ring use
      (darkAccent in element.ts), since the 600-level accents are hard to read on the dark
      card. After the per-type rules above, which they tie with or beat on specificity. */
-  :scope [data-id][appearance="dark"] [slot="action"]::part(button) {
+  :scope [data-look="${look}"][appearance="dark"] [slot="action"]::part(button) {
     color: ${darkAccent(theme.infoAccentColor)};
   }
 
-  :scope [data-id][appearance="dark"][type="success"] [slot="action"]::part(button) {
+  :scope [data-look="${look}"][appearance="dark"][type="success"] [slot="action"]::part(button) {
     color: ${darkAccent(theme.successAccentColor)};
   }
 
-  :scope [data-id][appearance="dark"][type="warn"] [slot="action"]::part(button) {
+  :scope [data-look="${look}"][appearance="dark"][type="warn"] [slot="action"]::part(button) {
     color: ${darkAccent(theme.warnAccentColor)};
   }
 
-  :scope [data-id][appearance="dark"][type="error"] [slot="action"]::part(button) {
+  :scope [data-look="${look}"][appearance="dark"][type="error"] [slot="action"]::part(button) {
     color: ${darkAccent(theme.errorAccentColor)};
   }
 
-  :scope [data-id][appearance="dark"][type="loading"] [slot="action"]::part(button) {
+  :scope [data-look="${look}"][appearance="dark"][type="loading"] [slot="action"]::part(button) {
     color: ${darkAccent(theme.loadingAccentColor)};
   }
 }

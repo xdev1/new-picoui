@@ -199,6 +199,10 @@ manager, its tests and the explorer so far.
     option that is another value than on the render before goes to the element's controller (`update()`): parts made
     on every render are fine, parts kept (`useMemo`) save the table's work. `rowKey`, `defaultSort` and
     `defaultFilters` count only at the start; an option left out later stays as it was.
+  - `useDataTableSelection(controller)`: the selected rows as state (`useSyncExternalStore` on the controller's
+    `onSelectionChange()` and `getSelectedRows()`, whose list stays the same between changes): the component
+    renders again with each change of the selection; none while the controller has no table. Vue has the same
+    composable, a ref.
   - `DataTable`: the element's settings as props (`density`, `layout`, …, `pageSize`, `pageSizeOptions`,
     `savedFilters`), set as properties only when the prop changed (what the user chose meanwhile, the page size,
     stays); `controller`, set while mounted and freed after; `ref` the element. On the server nothing.

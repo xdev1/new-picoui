@@ -153,8 +153,9 @@ On top of it:
 - The stylesheets' placeholders `var(--param-…)` are the theme's keys in kebab case (`--param-border-color`; a digit
   stays with its word: `--param-heading1-font-size`); an unknown one throws. One stylesheet per source and theme (`components/shared/stylesheet.ts`, `themedStyleSheet`), shared by the
   fields of that theme.
-- The combo's popup theme and the date picker's theme are made from it (`popupThemeOf`, `pickerThemeOf`), one per
-  theme.
+- The popups of the choice fields and of the menus read it themselves (no theme of their own). Only the date
+  picker's theme is made from it (`pickerThemeOf`, one per theme): the date picker core has its own, as it imports
+  nothing of the package.
 - Every size in an element's stylesheet is in `em` (borders, shadows and fine marks in `px`), never `rem`, also the layout of
   the cockpit and the app frame. The base is the host's font size, the theme's `largeFontSize` (`1rem`, so an `em` is 16px),
   whatever the page's. So the theme's sizes scale a whole element, and nothing depends on the page's root (an app with
@@ -387,13 +388,13 @@ On top of it:
       controller each keeps (the combo, the chips, the values the app or the user set, the validity; the popup made
       anew with the provider's theme or adapter); `ListOptions` (the select and the combo field's `options`, from
       the property or their option elements), `option-channel.ts` (what a field and
-      its option elements say to each other), `choice-field-styles.ts` (the frame, the chips, the combo's popup
-      theme).
+      its option elements say to each other), `choice-field-styles.ts` (the frame, the chips).
     - `checkbox-controller.ts` (the checkbox's and the switch's props, parts, events and `CheckboxController`, by its
       kind), `option-group-controller.ts` (the two groups' and `OptionGroupController`),
       `check-field-styles.ts` (the design language's `.ui-checkbox` and `.ui-radio`, the switch, the options).
     - `button-styles.ts` (the button: `buttonStyles`, a `css` source; and the menu button's chevron), `attributes.ts` (enum attributes),
-      `menu-theme.ts` (the popup menu's theme from the package's theme: the menu button's and the context menu's),
+      `implicit-submit.ts` (`submitImplicitly`: Enter in a field clicks the form's default button; `isSubmitButton`,
+      the button's internal key),
       `form-layout-channel.ts` (the form layout's placement of the labels, which its fields show as custom states).
     - `date-picker/`: the date picker core, internal (see "The date picker"); `date-picker-props.ts`,
       `picker-theme.ts`: what the date field and the date picker element share.
@@ -401,11 +402,11 @@ On top of it:
     - `combo/`: the combo, internal (no entry exports it; its tests in `src/test/components/shared/combo/`): `create-combo.ts`
       (`createCombo`: the state, the keys, loading, picking, the popup), `combo-popup.ts` (`comboPopup`, the ready popup),
       `options.ts` (the order by group, the highlight's steps, the type-ahead's match; no DOM), `placement.ts` (the popup's
-      placement, adopting a stylesheet), `popup-styles.ts`, `combo-theme.ts` (`createComboTheme`), `types.ts`.
+      placement, adopting a stylesheet), `popup-styles.ts`, `types.ts`.
     - `menu/`: the menu: `create-menu.ts` (`createMenu`, public: the state, the trigger, the keys, submenus, the
       point, the popup; its types in `api/menu.ts`), `create-popup-menu.ts` (`createPopupMenu`, internal: the menu
       button's popup menu), `items.ts` (the highlight's steps, the type-ahead's match; no DOM), `placement.ts`,
-      `popup-styles.ts`, `default-theme.ts` (`createMenuTheme`, internal), `types.ts` (the popup menu's, internal); its tests in
+      `popup-styles.ts`, `types.ts` (the popup menu's, internal); its tests in
       `src/test/components/shared/menu/`.
 - `src/main/ui/`: `index.ts` (the entry `picoui/all`), one file per element (`text-field.ts`, …: the entry
   `picoui/text-field`, …), `define.ts` (`defineUiElement`).
@@ -420,7 +421,7 @@ On top of it:
   `i18n.ts` (`I18nAdapter`, `TextParams`: the master of the copy in the date picker), `file-upload.ts` (`FileItem`, `FileStatus`,
   `FileRejection`, `UploadFunction`, `UploadParams`, `FileUploadDensity`, `FileUploadDropzonePosition`), `texts.ts`, `theme.ts` (`UiTheme`).
 - `src/main/react/`: the React add-on, in one piece (removable as a whole): `app-root.tsx` (`AppRoot`),
-  `fields.ts` (every field), `create-field.ts` (`createField`: what they share), `button.tsx`, `menu-button.tsx`, `context-menu.tsx`, `tooltip.tsx`, `popover.tsx`, `link.tsx`, `breadcrumb.tsx`, `card.tsx`, `alert.tsx`, `description-list.tsx`, `form-layout.tsx`, `form-section.tsx`, `tabs.tsx`,
+  `fields.ts` (every field), `option.tsx` (`Option`), `create-field.ts` (`createField`: what they share), `button.tsx`, `menu-button.tsx`, `context-menu.tsx`, `tooltip.tsx`, `popover.tsx`, `link.tsx`, `breadcrumb.tsx`, `card.tsx`, `alert.tsx`, `description-list.tsx`, `form-layout.tsx`, `form-section.tsx`, `tabs.tsx`,
   `app-frame.tsx`, `page-header.tsx`, `tree-view.tsx`, `quick-search.tsx`, `status-view.tsx`, `login.tsx`, `nav-tree.tsx`, `top-bar.tsx`,
   `cockpit.tsx`,
   `data-table.tsx` (`DataTable`, `useDataTableController`), `use-form-validation.ts` (`useFormValidation`), `bind.ts` (`withBinding`: a binding's props beneath the given
@@ -518,7 +519,7 @@ On top of it:
   `boolean`, `readonly T[]`); new objects every render, the same functions.
 - The messages are the schema's `validate`'s, checked on every change: an empty text, and an empty number that may not
   be `null`, go to it as left out (so `optional()` accepts them). An empty required text or number says so in the
-  provider's language (`valueMissing`; the provider of the `<form>`, else the page's), a list and a box the schema's.
+  provider's language (`valueMissing`; the `AppRoot` around the component, else the provider around the `<form>`), a list and a box the schema's.
   Shown by the user-invalid rule: after the user left a field they changed, or after a submit, then following the
   value. An issue without a field is the form's error, after a submit.
 - `form`: `props` (`noValidate`, `onSubmit`, `ref`; the same object), `submitting`, `valid`, `formError`, `reset()`,
@@ -531,15 +532,18 @@ On top of it:
 - Tests: `src/test/wrappers/form-validation.test.ts`, `src/test/react/use-form-validation.test.tsx`,
   `use-form-validation.browser.test.tsx` (the focus, a form dialog).
 
-- The components are plain exports (`TextField`, `TextareaField`, `EmailField`, `PasswordField`, `NumberField`, `SelectField`, `ComboField`, `AutocompleteField`,
-  `DateField`, `DatePicker`, `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`, `Badge`, `Heading`, `Text`, `Stack`, `Cluster`, `Flank`, `Grid`, `Center`, `Button`, `MenuButton`, `ContextMenu`, `Tooltip`, `Popover`, `Link`, `Breadcrumb`, `Card`, `Alert`, `DescriptionList`, `DescriptionListItem`, `FormLayout`, `FormSection`, `Tabs`, `Tab`, `TabPanel`, `StatusView`, `Login`, `NavTree`, `TopBar`, `Cockpit`, `AppFrame`, `PageHeader`, `TreeView`, `QuickSearch`), no
+- The components are plain exports (`TextField`, `TextareaField`, `EmailField`, `PasswordField`, `NumberField`, `SelectField`, `ComboField`, `Option`, `AutocompleteField`,
+  `DateField`, `DatePicker`, `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`, `Badge`, `Heading`, `Text`, `Stack`, `Cluster`, `Flank`, `Grid`, `Center`, `Button`, `MenuButton`, `ContextMenu`, `Tooltip`, `Popover`, `Link`, `Breadcrumb`, `BreadcrumbItem`, `Card`, `Alert`, `DescriptionList`, `DescriptionListItem`, `FormLayout`, `FormSection`, `Tabs`, `Tab`, `TabPanel`, `StatusView`, `Login`, `NavTree`, `TopBar`, `Cockpit`, `AppFrame`, `PageHeader`, `TreeView`, `QuickSearch`), no
   factories. `<AppRoot i18n theme>`
   renders an internal provider element (`internal-app-root-<n>`) with them as its properties (React sets them
   before the element is connected, so the fields get them at once); a change
   applies in place, nothing remounts. A prop left out is the outer provider's (an `AppRoot`'s, or a provider
   element's around the React root); without any provider, English and the default theme. The theme is kept while its values stay the same. On the server it renders only its children.
-- No React context for the adapter and the theme: the components' elements ask the provider element, like every
-  element. A field in a portal outside it (`createPortal` to `body`) asks the page's provider (see "The provider").
+- A component's element belongs to the `AppRoot` around the component in React's tree, also in a portal
+  (`createPortal` to `body`): React's context has the `AppRoot`'s provider element (`react/ui-config-context.ts`:
+  `ProviderContext`, `useProviderAssignment`), which the component's element asks, like every element its provider
+  (see "The provider"). The adapter and the theme themselves are not in React's context in the browser. Without an
+  `AppRoot` in React's tree, the provider around the element in the document.
 - Each component registers one subclass of its element on its first render on the client, under the first free tag
   of `internal-text-field-<n>`. On the server it renders nothing.
 - Every component of an element (not `AppRoot`, not `DataTable`) is written on one hook, `useUiElement(tagOf, props,
@@ -572,21 +576,27 @@ On top of it:
   - Attributes, never properties: React would set `title` as a property, and to the text "undefined" when the prop goes away.
     `false` is kept where it is a value (`aria-pressed`, `draggable`).
   - `autoFocus` focuses the element when it is new, like React's `<input>`.
-  - Not the props of a certain HTML element, which would do nothing here: a button's `name`, `value`, `formAction`,
-    `popoverTarget`. Only `form` of the button: the `id` of a form it is outside of (form association has it).
+  - Not the props of a certain HTML element, which would do nothing here: a button's `formAction`, `popoverTarget`.
+    The button's `name` and `value` are its element's (see "The button"); `form`: the `id` of a form it is outside
+    of (form association has it).
 - Every field is made by `createField(name, Class, options)` (internal), on that hook:
   - Its props are those its class declares (`declarationOf`), with the declared defaults for "not set"
     (`createPropSync`): a new prop of an element needs only its type in `react/api/`. So no table of them here.
   - `valueProp` (`value`, `values`, `checked`): set last and only when given (controlled), a list compared by its
     entries; `onChange` gets it on `changeEvent`.
+  - A controlled field shows its prop, like React's `<input value>`: after each change by the user the component
+    renders again and puts the prop's value back where the app did not take the user's (an `onChange` that
+    ignores or filters). With an `onChange` that sets a state it is the app's one render; without a value prop
+    there is none. Tested in `src/test/react/controlled-fields.test.tsx`.
   - `bind`, `onChange`, `onBlur`: once, for all of them.
   - The options are what the class does not say: `defaults` (members that are no declared props: `defaultValue`,
-    `defaultChecked`, a list's `options`), `onlyGiven` (`selectedOptions`, before the values; `indeterminate`, no prop
-    of the component: what a script set stays), `adapt` (React's names: `autoComplete`; a choice field's `value` as
+    `defaultChecked`, a group's `options`), `onlyGiven` (a choice field's `options`, else its `Option` children count,
+    and `selectedOptions`, both before the values; `indeterminate`, no prop of the component: what a script set
+    stays), `adapt` (React's names: `autoComplete`; a choice field's `value` as
     `values`), `children` (the slot `start`).
 - `SelectField` also `variant`. `SelectField`, `ComboField`, `AutocompleteField`: the common props (`name`, `label`, `description`, `placeholder`,
   `required`, `disabled`, `multiple`, `maxChips`), `values` (or `value`) set when given and different, the kind's own first
-  (`options`; `load`, `minQueryLength`, `selectedOptions`), so the values find their labels; `onChange(values)` on
+  (`options`, or `Option`s as its children; `load`, `minQueryLength`, `selectedOptions`), so the values find their labels; `onChange(values)` on
   `change`, `onBlur()`; `ref`.
 - `NumberField`: like the text field's (`defaultValue` before `value`; `value` when given, `number | null`), with
   `min`, `max`, `step`; `onChange(value)` on every `input`.
@@ -596,9 +606,9 @@ On top of it:
   `CheckboxGroup`: `options`, `orientation`, `values` (when given); `onChange(values)`. `RadioGroup`: `options`,
   `orientation`, `appearance`, `value` (when given); `onChange(value)`. `onBlur()`, `ref`.
 - `DataTable` and `useDataTableController()`: see "The data table", "React".
-- The dialogs and the toasts: `useDialogs()` and `useToasts()`, the controllers of the app's `AppRoot` (the
-  outermost one; an `AppRoot` inside it uses the same). No providers of their own, and no controller for the app to
-  make: outside an `AppRoot` the hooks throw.
+- The dialogs and the toasts: `useDialogs()` and `useToasts()`, the controllers of the nearest `AppRoot`, with its
+  theme and texts. No providers of their own, and no controller for the app to make: outside an `AppRoot` the hooks
+  throw.
   ```tsx
   const dialogs = useDialogs();
   const answer = await dialogs.confirm({
@@ -610,9 +620,14 @@ On top of it:
     ),
   });
   ```
-  - The elements' controllers (`createDialogsController()`, `createToastsController()`), mounted in the `AppRoot`'s
-    provider element, so they have its theme and texts; made with the first dialog or toast, ended with the
-    `AppRoot` (open dialogs aborted, the stack removed). The same methods, handles and answers.
+  - Each `AppRoot` has a dialogs controller of its own (`createDialogsController()`), mounted in its provider
+    element; made with the first dialog, its open dialogs aborted when the `AppRoot` goes.
+  - The toasts of every `AppRoot` are in one stack, the page's (`createToastStack()`, internal: the toasts
+    controller's), made by the outermost `AppRoot` with the first toast and mounted in it, removed with it. Each toast
+    names its `AppRoot`'s provider (`toastProvider`, `toasts/spec.ts`): it has that provider's theme and texts (a
+    look per provider in the stack, `data-look`; its buttons and content assigned to the provider), and goes when its
+    `AppRoot` goes. `configure()` and `dismissAll()` of any `AppRoot` act on the one stack.
+  - The same methods, handles and answers as the elements' controllers.
   - Content is anything React renders (`ReactNode`: a dialog's `title`, `subtitle`, `headerActions`, `icon`, `intro`, `content`,
     `outro`, `details`, also in `update()`; a toast's `title`, `icon`, `message` and its actions' `label`s). A text
     (or a number) is the element's own; for anything else the element gets an empty container (`display:
@@ -644,15 +659,14 @@ On top of it:
     - With one, `dialogs.form()` runs the handle's loop itself (the app does not iterate it then), the dialog's form
       has `novalidate` (the form validates itself) and `guardClose`: the React part sets both on the dialog's
       config, which the controller reads where it uses them.
-  - The dialogs' config: the `AppRoot`'s prop `dialogs` (`DialogsControllerConfig` without `mountTarget`: `icons`,
-    `nativeValidation`, `disableInvalidConfirm`, `optOutStore`), the outermost one's; read live, so a new value
-    counts for the next dialog. The toasts' is `toasts.configure()`.
+  - No config of the dialogs: what a dialog is like is said per dialog (see "The dialogs"). The toasts' is
+    `toasts.configure()`.
   - Tests: `src/test/react/overlays.browser.test.tsx`. Explorer: the page "Dialogs" (its view "Form component": `DialogForm`),
-    the page "Toasts" and the page "Menus". The menus' sheets, a theme of a menu's own, own rendering and a button
-    without the chevron have no React component, so only the Web Components show them.
-- `MenuButton`: `variant`, `size`, `placement`, `disabled`, `items` (a new array is a change; none: no items),
+    the page "Toasts" and the page "Menus". A theme of a menu's own and own rendering have no React component, so only
+    the Web Components show them.
+- `MenuButton`: `variant`, `size`, `placement`, `disabled`, `chevronless`, `items` (a new array is a change; none: no items),
   `children` its content; `ref` the element. The React entry exports the menu's types too.
-- `Button`: `type`, `variant`, `size`, `disabled` as properties, `form` as the attribute, `children` its content, `onClick` React's own (the
+- `Button`: `type`, `variant`, `size`, `disabled`, `name`, `value` as properties, `form` as the attribute, `children` its content, `onClick` React's own (the
   click is composed); `ref` the element.
 - The text field's props set the element's properties (in a layout effect, only those that changed; a prop that goes gets its
   default); `value` only when given (controlled), `defaultValue` for the start; `autoComplete` sets `autocomplete` (`'off'` when left out).
@@ -687,6 +701,9 @@ Vue's conventions; `vue` is an optional peer.
   value. On `input` for text and numbers, else on `change`. `Tabs`, `DatePicker`: `v-model`; `TreeView`: `v-model:selected`,
   `v-model:expanded`.
 - `@blur` (on `focusout`): the focus left the field or the group.
+- `Option` and `BreadcrumbItem`: the option and the breadcrumb's item element as components, in the default slot of
+  `SelectField`, `ComboField` and `Breadcrumb`, in place of `options` and `items` (see "The choice fields", "The
+  breadcrumb").
 - `@navigate`, `@back`, `@forward`, `@close`, `@action` get plain values (`(id, href)`), like React's `onNavigate`. They
   are props, not `emits`: the component knows whether there is a listener, and only then cancels the browser's own way.
 - No `bind` (Vue has `v-bind="…"`) and no `defaultValue`.
@@ -694,11 +711,15 @@ Vue's conventions; `vue` is an optional peer.
 - `VueContent`, what a dialog, a toast, a cell or a crumb takes: a text (the element's own), a component, a function that
   renders, a node of `h()`, a DOM node. A function is rendered by a component of its own (`RenderContent`), so the
   reactive state it reads renders only this place again.
-- `AppRoot`: `i18n` (the adapter itself, also out of a `ref`), `theme`, `dialogs`. The outermost one has the dialogs and
-  the toasts, whose content it renders through `<Teleport>`.
+- A component's element belongs to the `AppRoot` around the component in Vue's tree, also in a `<Teleport>`
+  (`vue/provider.ts`: `providerKey`, `useProviderAssignment`; see "The provider").
+- `AppRoot`: `i18n` (the adapter itself, also out of a `ref`), `theme`. Its dialogs and toasts are React's (see
+  "React"); it renders their content through `<Teleport>`.
 - `useDataTableController(options)`: the options, or a function (or a ref) of them, watched: the parts that are another
   value replace the table's, at once (`flush: 'sync'`), so a `reload()` right after a change loads from the new source.
   Cells, details and groups are rendered as functions: called once by the table (a text is its own), again by Vue.
+- `useDataTableSelection(controller)`: the selected rows as a ref that follows the selection (a `shallowRef`, ended
+  with the component's scope).
 - `DataTable`'s slots `cell-<key>` (`{ row }`) render a column's cells, in place of its `render`. The component tells the
   controller which it has (internal, `cellSlotSetters`), so the composable needs not know them. The details, the groups, the
   filters and the editors are functions only.
@@ -1071,7 +1092,7 @@ three stacks beside each other.
     marked ` ```tsx example only `, with its `vue` block; without one, it is React's only (`useFormValidation`): with
     Vue chosen, its view is not there, like a view of the markup only with React or Vue.
   - DOM nodes for a property (a dialog's content): a `<template>` in the markup, cloned by the script.
-  - A React or Vue example with an `AppRoot` of its own (for its `dialogs`) gets none around it.
+  - A React or Vue example with an `AppRoot` of its own gets none around it.
   - A relative import (`./data.js`) is one beside the `.md` file. Data goes there when it is long or in several
     examples; the first example has its data inline, so the source shows its shape. A made-up server is `server.ts`.
   - What an example needs of the app's own look is a class named in its source (`app-…`), styled in
@@ -1119,7 +1140,5 @@ three stacks beside each other.
   this package's nav tree (it shows the items without a folder before the folders, another order than the tabs') or
   a list of the frame's own.
 - The nav tree: inline actions of a row (a menu's entries as icon buttons before the ⋯), when an app needs them.
-- The data table: a hook for the selected rows as state
-  (today: `controller.onSelectionChange()` in an effect).
 - The data table: selecting text inside one cell only; browser tests (the sticky columns, dragging rows, resizing
   columns, the tooltip); TSDoc for all of its API types.

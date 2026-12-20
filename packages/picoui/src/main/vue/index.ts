@@ -23,12 +23,13 @@ import {
 } from '../components/data-table/index.js';
 import { FormDialogData } from '../components/dialogs/form-data.js';
 import { AppRoot } from './app-root.js';
-import { DataTable, useDataTableController } from './data-table.js';
+import { DataTable, useDataTableController, useDataTableSelection } from './data-table.js';
 import {
   Alert,
   AppFrame,
   Badge,
   Breadcrumb,
+  BreadcrumbItem,
   Button,
   Card,
   Center,
@@ -47,6 +48,7 @@ import {
   Login,
   MenuButton,
   NavTree,
+  Option,
   PageHeader,
   Popover,
   QuickSearch,
@@ -109,8 +111,8 @@ export type {
   DialogButtons,
   DialogButtonVariant,
   DialogDismissed,
-  DialogOptOutConfig,
-  DialogOptOutStore,
+  DialogDontAskAgainConfig,
+  DialogQuestionAnswered,
   DialogSurface,
   DialogsControllerConfig,
   DialogType,
@@ -155,6 +157,7 @@ export {
   autocompleteFilter,
   Badge,
   Breadcrumb,
+  BreadcrumbItem,
   Button,
   booleanFilter,
   Card,
@@ -195,6 +198,7 @@ export {
   NavTree,
   NumberField,
   numberRangeFilter,
+  Option,
   oneOf,
   PageHeader,
   PasswordField,
@@ -222,6 +226,7 @@ export {
   textColumnEditor,
   textFilter,
   useDataTableController,
+  useDataTableSelection,
   useDialogs,
   useToasts,
 };

@@ -1,5 +1,5 @@
+import { DEFAULT_THEME } from '../../../themes/default.js';
 import { createLocalizer } from '../texts.js';
-import { DEFAULT_THEME } from './combo-theme.js';
 import { adoptSheet } from './placement.js';
 import { getPopupTheme } from './popup-styles.js';
 import type { Combo, ComboPopupConfig, ComboRender, ComboState } from './types.js';
@@ -73,7 +73,7 @@ function renderListbox<T>(state: ComboState<T>, combo: Combo<T>, config: ComboPo
       'aria-selected': String(state.isSelected(item)),
     });
 
-    // The mark's icons are the theme's (CSS); the content is the client's.
+    // The mark is drawn by the stylesheet; the content is the client's.
     const mark = element('span', 'combo-popup__selection-mark', { 'aria-hidden': 'true' });
     const content = element('span', 'combo-popup__option-content', {});
 

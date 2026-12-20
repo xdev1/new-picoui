@@ -31,7 +31,7 @@ describe('message dialogs', () => {
     expect(buttonLabels()).toEqual(['OK']);
     await click('OK');
 
-    expect(await result).toEqual({ canceled: false, action: 'ok', data: undefined });
+    expect(await result).toEqual({ canceled: false, action: 'ok', data: undefined, dontAskAgain: false });
     await closed();
   });
 
@@ -41,7 +41,7 @@ describe('message dialogs', () => {
     await openDialog();
     press('Escape');
 
-    expect(await result).toEqual({ canceled: false, action: 'ok', data: undefined });
+    expect(await result).toEqual({ canceled: false, action: 'ok', data: undefined, dontAskAgain: false });
   });
 
   it('the dialog is modal and labelled by its title', async () => {
@@ -65,7 +65,7 @@ describe('confirm and decide', () => {
     await openDialog();
     expect(buttonLabels()).toEqual(['OK', 'Cancel']);
     await click('OK');
-    expect(await first).toEqual({ canceled: false, action: 'confirm', data: undefined });
+    expect(await first).toEqual({ canceled: false, action: 'confirm', data: undefined, dontAskAgain: false });
     await closed();
 
     const second = dialogs.confirm({ content: 'Continue?' });
@@ -96,7 +96,7 @@ describe('confirm and decide', () => {
     expect(buttonLabels()).toEqual(['Yes', 'No', 'Cancel']);
     await click('No');
 
-    expect(await result).toEqual({ canceled: false, action: 'decline', data: undefined });
+    expect(await result).toEqual({ canceled: false, action: 'decline', data: undefined, dontAskAgain: false });
   });
 
   it('buttons relabel the built-in ones', async () => {
@@ -122,7 +122,7 @@ describe('confirm and decide', () => {
     // The footer is row-reverse: from the primary button at the end to Cancel at the start.
     expect(buttonLabels()).toEqual(['Publish', 'Delete', 'Save draft', 'Cancel']);
     await click('Save draft');
-    expect(await result).toEqual({ canceled: false, action: 'draft', data: undefined });
+    expect(await result).toEqual({ canceled: false, action: 'draft', data: undefined, dontAskAgain: false });
   });
 
   it('a link button stands at the start of the footer, the other buttons at its end', async () => {
@@ -445,15 +445,5 @@ describe('critical', () => {
     expect(handle.pending).toBe(true);
     await click('OK');
     expect(await handle).toMatchObject({ canceled: false, action: 'confirm' });
-  });
-
-  it('the icons policy is told', async () => {
-    const icons = vi.fn(() => true);
-    const result = createDialogsController({ icons }).confirm({ critical: true, content: '?' });
-
-    await openDialog();
-    expect(icons).toHaveBeenCalledWith('confirm', true);
-    await click('Cancel');
-    await result;
   });
 });

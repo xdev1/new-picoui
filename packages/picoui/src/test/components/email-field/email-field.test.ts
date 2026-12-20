@@ -43,4 +43,11 @@ describe('EmailFieldElement', () => {
     field.value = 'admin@localhost';
     expect(field.validationMessage).toBe('');
   });
+
+  it('has no selection, like an email input, and selects its whole text', () => {
+    const field = mount('<plain-email-field value="ada@example.com"></plain-email-field>');
+
+    expect([field.selectionStart, field.selectionEnd, field.selectionDirection]).toEqual([null, null, null]);
+    expect(() => field.select()).not.toThrow();
+  });
 });

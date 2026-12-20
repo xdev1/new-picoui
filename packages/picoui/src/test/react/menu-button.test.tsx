@@ -24,4 +24,18 @@ describe('MenuButton', () => {
     rerender(<MenuButton>Actions</MenuButton>);
     expect([element.variant, element.placement, element.items]).toEqual(['secondary', 'bottom-start', []]);
   });
+
+  it('leaves out the chevron with `chevronless`, and names an icon-only button by `aria-label`', () => {
+    const { container, rerender } = render(
+      <MenuButton chevronless aria-label="More actions" items={ITEMS}>⋯</MenuButton>,
+    );
+    const element = container.firstElementChild as MenuButtonElement;
+
+    expect(element.chevronless).toBe(true);
+    expect(element.hasAttribute('chevronless')).toBe(true);
+    expect(element.shadowRoot!.querySelector('button')!.getAttribute('aria-label')).toBe('More actions');
+
+    rerender(<MenuButton aria-label="More actions" items={ITEMS}>⋯</MenuButton>);
+    expect(element.chevronless).toBe(false);
+  });
 });

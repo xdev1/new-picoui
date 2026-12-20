@@ -12,8 +12,17 @@
 - Form-associated: `submit` calls the form's `requestSubmit()` (so the form's fields are validated), `reset` its
   `reset()`; after the click's whole dispatch (a task), so a listener anywhere on the way (also React's on its root)
   cancels it with `preventDefault()`, like a `<button>`'s activation.
-- The form's `submit` event has no `submitter`, and the button sends no `name` and `value`: the browser takes only its
-  own buttons as submitters.
+- The form's `submit` event has no `submitter`: the browser takes only its own buttons as submitters. No stand-in
+  native button (its `submitter` would not be the element). Once the browsers let a custom element be a submit
+  button, see `WAITING-FOR-BROWSERS.md`.
+- `name` and `value` (attributes, reflected, `''` by default), like a `<button>`'s: the button's form value is its
+  `value` only while `requestSubmit()` runs from its click (the `submit` event and the form's data are made in it:
+  its listeners' `new FormData(form)`, React's form actions, the browser's own submission), else none. So only the
+  button that submits is in the form's data, and the app learns which one.
+- Enter in a field (the text kinds, the number field) clicks the form's default button, like a browser's implicit
+  submission: its first submit button in `form.elements`, native or this package's (which says so by an internal
+  key, `shared/implicit-submit.ts`: `isSubmitButton`). So its `onClick` runs, its value is sent, and a disabled one
+  submits nothing; without a submit button the form is submitted by itself (`requestSubmit()`).
 - Disabled (also by a disabled fieldset): no `click` at all (stopped before the app's listeners: a click on its
   slotted content is not stopped by the inner button's `disabled`).
 - The host's `aria-label`, `aria-description`, `aria-pressed`, `aria-expanded`, `aria-haspopup`, `aria-current`,

@@ -2,7 +2,7 @@ import { act, render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { BreadcrumbElement } from '../../main/index.js';
-import { Breadcrumb } from '../../main/react/index.js';
+import { Breadcrumb, BreadcrumbItem } from '../../main/react/index.js';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -27,6 +27,31 @@ describe('Breadcrumb', () => {
 
     expect(breadcrumb.items).toBe(set);
     expect([breadcrumb.label, breadcrumb.compact]).toEqual(['', false]);
+  });
+
+  it('takes its entries as children too, and follows them', async () => {
+    const view = (board: string) => (
+      <Breadcrumb>
+        <BreadcrumbItem href="/boards">Boards</BreadcrumbItem>
+        <BreadcrumbItem>{board}</BreadcrumbItem>
+      </Breadcrumb>
+    );
+    const { container, rerender } = render(view('Supervisory Board'));
+
+    await act(settle);
+
+    const breadcrumb = container.firstElementChild as BreadcrumbElement;
+    const crumbs = () =>
+      [...breadcrumb.shadowRoot!.querySelectorAll('[part~="crumb"]')].map((crumb) => crumb.textContent);
+
+    expect(breadcrumb.firstElementChild!.localName).toMatch(/^internal-breadcrumb-item-\d+$/);
+    expect(breadcrumb.items).toEqual([]);
+    expect(crumbs()).toEqual(['Boards', 'Supervisory Board']);
+
+    rerender(view('Audit Committee'));
+    await act(settle);
+
+    expect(crumbs()).toEqual(['Boards', 'Audit Committee']);
   });
 
   it('onNavigate is the app\'s router: the element\'s event is canceled; without it, not', async () => {

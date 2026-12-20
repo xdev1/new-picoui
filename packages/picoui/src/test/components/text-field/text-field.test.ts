@@ -240,6 +240,22 @@ describe('TextFieldElement', () => {
 
     expect([input(field).selectionStart, input(field).selectionEnd]).toEqual([0, 6]);
   });
+
+  it('has the selection members of an input, also before a render', () => {
+    const field = mount('<plain-text-field value="report.pdf"></plain-text-field>');
+
+    field.value = 'minutes.pdf';
+    field.selectionStart = 2;
+    field.selectionEnd = 7;
+    field.selectionDirection = 'backward';
+
+    expect([input(field).selectionStart, input(field).selectionEnd]).toEqual([2, 7]);
+    expect([field.selectionStart, field.selectionEnd, field.selectionDirection]).toEqual([2, 7, 'backward']);
+
+    field.select();
+
+    expect([field.selectionStart, field.selectionEnd]).toEqual([0, 11]);
+  });
 });
 
 describe('clearable and the slot start', () => {

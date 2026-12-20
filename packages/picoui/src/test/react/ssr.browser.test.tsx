@@ -7,8 +7,9 @@ import type { BreadcrumbItem } from '../../main/index.js';
 import { BreadcrumbElement, CardElement } from '../../main/index.js';
 import { Breadcrumb } from '../../main/react/index.js';
 import breadcrumbHtml from './ssr/breadcrumb.html?raw';
+import breadcrumbItemsHtml from './ssr/breadcrumb-items.html?raw';
 import serverHtml from './ssr/card.html?raw';
-import { BreadcrumbFixture, CardFixture } from './ssr/fixtures.js';
+import { BreadcrumbFixture, BreadcrumbItemsFixture, CardFixture } from './ssr/fixtures.js';
 
 // A server's markup of a component (`ssr/card.html`, written by `ssr.server.test.tsx`) in the browser: shown before
 // any script, then taken over by React and by the element.
@@ -155,6 +156,39 @@ describe('a server\'s markup of Breadcrumb', () => {
 
     expect(host.querySelector('#board')).toBe(board);
     expect(board.textContent).toBe('Advisory Board');
+  });
+
+  it('is taken over with its item components: no mismatch, the same nodes, and it follows them', async () => {
+    const container = serve(breadcrumbItemsHtml);
+    const host = container.firstElementChild as BreadcrumbElement;
+    const crumbs = crumbsOf(host);
+    const items = [...host.children];
+    const errors: unknown[] = [];
+    const logged = vi.spyOn(console, 'error');
+
+    expect(crumbs.map((crumb) => crumb.textContent)).toEqual(['Boards', 'Supervisory Board']);
+    expect(items.map((item) => (item as HTMLElement).hidden)).toEqual([true, true]);
+
+    await act(async () => {
+      root = hydrateRoot(container, <BreadcrumbItemsFixture />, {
+        onRecoverableError: (error) => errors.push(error),
+      });
+    });
+
+    expect(errors).toEqual([]);
+    expect(logged).not.toHaveBeenCalled();
+    logged.mockRestore();
+
+    expect(container.firstElementChild).toBe(host);
+    expect([...host.children]).toEqual(items);
+    expect(host.hasAttribute('defer-hydration')).toBe(false);
+    expect(crumbsOf(host)).toEqual(crumbs);
+
+    await act(async () => {
+      root!.render(<BreadcrumbItemsFixture board="Advisory Board" />);
+    });
+
+    expect(crumbsOf(host).map((crumb) => crumb.textContent)).toEqual(['Boards', 'Advisory Board']);
   });
 
   it('keeps the server\'s markup while its properties are still to come', async () => {

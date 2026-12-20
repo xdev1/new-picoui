@@ -106,15 +106,39 @@ const items = [
 
 ## Markup
 
-A page without a script writes its entries as item elements. They are never shown themselves: the breadcrumb reads
-them, and follows their changes.
+The entries written as items in the breadcrumb's content, in place of data. They are never shown themselves: the
+breadcrumb reads them, and follows their changes.
 
-```html example only
+```html example
 <ui-breadcrumb>
   <ui-breadcrumb-item href="#breadcrumb/markup">Boards</ui-breadcrumb-item>
   <ui-breadcrumb-item href="#breadcrumb/markup">Supervisory Board</ui-breadcrumb-item>
   <ui-breadcrumb-item>Meeting of December 14</ui-breadcrumb-item>
 </ui-breadcrumb>
+```
+
+```tsx example
+import { Breadcrumb, BreadcrumbItem } from 'picoui/react';
+
+<Breadcrumb>
+  <BreadcrumbItem href="#breadcrumb/markup">Boards</BreadcrumbItem>
+  <BreadcrumbItem href="#breadcrumb/markup">Supervisory Board</BreadcrumbItem>
+  <BreadcrumbItem>Meeting of December 14</BreadcrumbItem>
+</Breadcrumb>;
+```
+
+```vue example
+<script setup lang="ts">
+import { Breadcrumb, BreadcrumbItem } from 'picoui/vue';
+</script>
+
+<template>
+  <Breadcrumb>
+    <BreadcrumbItem href="#breadcrumb/markup">Boards</BreadcrumbItem>
+    <BreadcrumbItem href="#breadcrumb/markup">Supervisory Board</BreadcrumbItem>
+    <BreadcrumbItem>Meeting of December 14</BreadcrumbItem>
+  </Breadcrumb>
+</template>
 ```
 
 ## Router

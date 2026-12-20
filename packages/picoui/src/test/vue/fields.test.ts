@@ -21,6 +21,7 @@ import {
   Checkbox,
   CheckboxGroup,
   NumberField,
+  Option,
   SelectField,
   TextareaField,
   TextField,
@@ -182,6 +183,31 @@ describe('the Vue fields', () => {
     ];
 
     expect(trees).toHaveLength(4);
+  });
+
+  it('take a select\'s options as components too, with a model that finds their labels', async () => {
+    const german = ref('German');
+    const field = mount<SelectFieldElement>(() =>
+      h(SelectField, { label: 'Language', modelValue: 'en' }, () => [
+        h(Option, { value: 'de', description: 'Deutsch' }, () => german.value),
+        h(Option, { value: 'en' }, () => 'English'),
+        h(Option, { disabled: true }, () => 'French'),
+      ])
+    );
+
+    expect(field.firstElementChild!.localName).toMatch(/^internal-option-\d+$/);
+    expect(field.options.map(({ value, label, disabled }) => [value, label, disabled === true])).toEqual([
+      ['de', 'German', false],
+      ['en', 'English', false],
+      ['French', 'French', true],
+    ]);
+    expect(field.options[0]!.description).toBe('Deutsch');
+    expect(field.selectedOptions).toEqual([{ value: 'en', label: 'English' }]);
+
+    german.value = 'Deutsch';
+    await nextTick();
+    await Promise.resolve();
+    expect(field.options[0]!.label).toBe('Deutsch');
   });
 
   it('follow options changed in place, and give them no new ones when something else changes', async () => {

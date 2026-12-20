@@ -612,8 +612,8 @@ const temperature = ref<number | null>(-3.5);
 
 ## Selecting the text
 
-A field has the methods of an input for its selection. Here the focus selects the name of a file without its extension,
-so typing keeps it.
+A field has what an input has for its selection: `setSelectionRange()`, `select()`, `selectionStart`, `selectionEnd`
+and `selectionDirection`. Here the focus selects the name of a file without its extension, so typing keeps it.
 
 ```html example
 <ui-text-field label="File name" value="minutes.pdf" style="max-width: 24rem"></ui-text-field>
@@ -670,6 +670,57 @@ function selectName(event: FocusEvent) {
 
 <template>
   <TextField v-model="fileName" label="File name" style="max-width: 24rem" @focus="selectName" />
+</template>
+```
+
+The number field has them too, for its shown text. Here the focus selects the whole amount, so typing replaces it.
+
+```html example
+<ui-number-field label="Amount" value="1250.5" style="max-width: 24rem"></ui-number-field>
+```
+
+```ts example
+import 'picoui/number-field';
+
+const field = document.querySelector('ui-number-field')!;
+
+field.addEventListener('focus', () => field.select());
+```
+
+```tsx example
+import type { NumberFieldElement } from 'picoui';
+import { NumberField } from 'picoui/react';
+
+// A ref callback: it returns what ends it.
+function selectAllOnFocus(field: NumberFieldElement | null) {
+  const select = () => field?.select();
+
+  field?.addEventListener('focus', select);
+
+  return () => field?.removeEventListener('focus', select);
+}
+
+function Example() {
+  return <NumberField ref={selectAllOnFocus} label="Amount" defaultValue={1250.5} style={{ maxWidth: '24rem' }} />;
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { NumberFieldElement } from 'picoui';
+import { NumberField } from 'picoui/vue';
+
+const amount = ref<number | null>(1250.5);
+
+function selectAll(event: FocusEvent) {
+  (event.currentTarget as NumberFieldElement).select();
+}
+</script>
+
+<template>
+  <NumberField v-model="amount" label="Amount" style="max-width: 24rem" @focus="selectAll" />
 </template>
 ```
 

@@ -1,8 +1,9 @@
 import type { FormEvent } from 'react';
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { createLocalizer } from '../components/shared/texts.js';
 import { UiConfigLink } from '../components/shared/ui-config.js';
+import { assignProvider } from '../components/shared/ui-context.js';
 import type { DialogFormResult, FormValidationSchema, FormValidationSchemaInput } from '../wrappers/api/index.js';
 import type { FormSnapshot, FormStore } from '../wrappers/form-validation.js';
 import { createFormStore } from '../wrappers/form-validation.js';
@@ -13,6 +14,7 @@ import type {
   FormValidationProps,
   UseFormValidationOptions,
 } from './api/index.js';
+import { ProviderContext } from './ui-config-context.js';
 
 export { useFormValidation };
 
@@ -45,6 +47,7 @@ function useFormValidation<S extends FormValidationSchema>(
   const latest = useRef(options);
   const [keeper] = useState(() => createKeeper(schema, latest));
   const { store } = keeper;
+  const provider = useContext(ProviderContext);
   const snapshot = useSyncExternalStore(store.subscribe, store.snapshot, store.snapshot);
 
   useLayoutEffect(() => {
@@ -56,13 +59,19 @@ function useFormValidation<S extends FormValidationSchema>(
     keeper.commits.splice(0).forEach((resolve) => resolve());
   });
 
-  // The provider's language: the form's, else the page's.
+  // The provider's language: that of the `AppRoot` around the component (the form may be in a portal), else of the
+  // provider around the form in the document.
   useEffect(() => {
-    keeper.link.connect(keeper.form ?? document.body);
+    const unassign = keeper.form === null || provider === null ? undefined : assignProvider(keeper.form, provider);
+
+    keeper.link.connect(keeper.form ?? provider?.element ?? document.body);
     store.refresh();
 
-    return () => keeper.link.disconnect();
-  }, [keeper, store]);
+    return () => {
+      keeper.link.disconnect();
+      unassign?.();
+    };
+  }, [keeper, store, provider]);
 
   const form: FormValidation = {
     props: keeper.props,

@@ -185,3 +185,28 @@ describe('the size of the text', () => {
     expect(sizes).toEqual(['14px', '14px', '14px', '30px']);
   });
 });
+
+describe('the subtle select', () => {
+  it('is as wide as its value, else its placeholder', () => {
+    document.body.innerHTML =
+      '<browser-select-field variant="subtle" placeholder="Pick" required></browser-select-field>';
+
+    const field = document.querySelector<SelectFieldElement>('browser-select-field')!;
+
+    // Through the shadow root: reading it runs a pending render.
+    const width = () => field.shadowRoot!.querySelector('.frame')!.getBoundingClientRect().width;
+
+    field.options = [{ value: 'a', label: 'A' }, { value: 'b', label: 'A much longer label' }];
+
+    const empty = width();
+
+    field.value = 'a';
+    const short = width();
+
+    field.value = 'b';
+    const long = width();
+
+    expect(short).toBeLessThan(empty);
+    expect(long).toBeGreaterThan(empty);
+  });
+});

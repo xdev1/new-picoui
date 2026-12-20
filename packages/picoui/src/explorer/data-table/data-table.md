@@ -849,16 +849,18 @@ const controller = useDataTableController({
 ## Selection
 
 A table with a `multiRowAction()` has a checkbox per row. The action is for the selected ones; afterwards the app loads
-the table again.
+the table again. The app can show the selection itself: the controller tells each change.
 
 ```html example
 <ui-data-table page-size="5"></ui-data-table>
+<ui-text size="small">0 selected</ui-text>
 ```
 
 ```ts example
 import type { TableController } from 'picoui';
 import { createDataTableController, localSource, multiRowAction } from 'picoui';
 import 'picoui/data-table';
+import 'picoui/text';
 
 import type { Employee } from './data.js';
 import { employees } from './data.js';
@@ -883,6 +885,12 @@ const controller: TableController<Employee> = createDataTableController({
   ],
 });
 
+const text = document.querySelector('ui-text')!;
+
+controller.onSelectionChange((selected) => {
+  text.textContent = `${selected.length} selected`;
+});
+
 document.querySelector('ui-data-table')!.controller = controller;
 ```
 
@@ -890,7 +898,14 @@ document.querySelector('ui-data-table')!.controller = controller;
 import { useRef } from 'react';
 
 import type { RowQuery, TableController } from 'picoui/react';
-import { DataTable, localPage, multiRowAction, useDataTableController } from 'picoui/react';
+import {
+  DataTable,
+  localPage,
+  multiRowAction,
+  Text,
+  useDataTableController,
+  useDataTableSelection,
+} from 'picoui/react';
 
 import type { Employee } from './data.js';
 import { employees } from './data.js';
@@ -913,14 +928,28 @@ function Example() {
     ],
   });
 
-  return <DataTable controller={controller} pageSize={5} />;
+  const selected = useDataTableSelection(controller);
+
+  return (
+    <>
+      <DataTable controller={controller} pageSize={5} />
+      <Text size="small">{selected.length} selected</Text>
+    </>
+  );
 }
 ```
 
 ```vue example
 <script setup lang="ts">
 import type { RowQuery, TableController } from 'picoui/vue';
-import { DataTable, localPage, multiRowAction, useDataTableController } from 'picoui/vue';
+import {
+  DataTable,
+  localPage,
+  multiRowAction,
+  Text,
+  useDataTableController,
+  useDataTableSelection,
+} from 'picoui/vue';
 
 import type { Employee } from './data.js';
 import { employees } from './data.js';
@@ -941,10 +970,13 @@ const controller: TableController<Employee> = useDataTableController<Employee>({
     ),
   ],
 });
+
+const selected = useDataTableSelection(controller);
 </script>
 
 <template>
   <DataTable :controller="controller" :page-size="5" />
+  <Text size="small">{{ selected.length }} selected</Text>
 </template>
 ```
 

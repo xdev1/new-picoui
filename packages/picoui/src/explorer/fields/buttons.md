@@ -272,6 +272,90 @@ const submitted = ref('nothing yet');
 </template>
 ```
 
+With `name` and `value`, the form's data says which button submitted it, as a `<button>`'s does: the value is in it
+only while that button submits. The `submit` event's `submitter` stays empty (the browser takes only its own buttons).
+
+```html example
+<form class="app-form">
+  <ui-text-field name="title" label="Title" value="Minutes" required></ui-text-field>
+  <div>
+    <ui-button variant="primary" name="action" value="save">Save</ui-button>
+    <ui-button name="action" value="close">Save and close</ui-button>
+  </div>
+</form>
+<p>Action: <output>nothing yet</output></p>
+```
+
+```ts example
+import 'picoui/button';
+import 'picoui/text-field';
+
+const form = document.querySelector('form')!;
+const output = document.querySelector('output')!;
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  output.value = String(new FormData(form).get('action'));
+});
+```
+
+```tsx example
+import type { FormEvent } from 'react';
+import { useState } from 'react';
+
+import { Button, TextField } from 'picoui/react';
+
+function Example() {
+  const [action, setAction] = useState('nothing yet');
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setAction(String(new FormData(event.currentTarget).get('action')));
+  };
+
+  return (
+    <>
+      <form className="app-form" onSubmit={submit}>
+        <TextField name="title" label="Title" defaultValue="Minutes" required />
+        <div>
+          <Button variant="primary" name="action" value="save">Save</Button>{' '}
+          <Button name="action" value="close">Save and close</Button>
+        </div>
+      </form>
+      <p>
+        Action: <output>{action}</output>
+      </p>
+    </>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, TextField } from 'picoui/vue';
+
+const title = ref('Minutes');
+const action = ref('nothing yet');
+
+function submit(event: Event) {
+  action.value = String(new FormData(event.currentTarget as HTMLFormElement).get('action'));
+}
+</script>
+
+<template>
+  <form class="app-form" @submit.prevent="submit">
+    <TextField v-model="title" name="title" label="Title" required />
+    <div class="app-buttons">
+      <Button variant="primary" name="action" value="save">Save</Button>
+      <Button name="action" value="close">Save and close</Button>
+    </div>
+  </form>
+  <p>Action: <output>{{ action }}</output></p>
+</template>
+```
+
 ## Outside its form
 
 With `form`, the `id` of its form, a button submits a form it is not inside of, e.g. from a page's header.

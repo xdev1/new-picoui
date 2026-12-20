@@ -317,8 +317,8 @@ async function close() {
 
 ## Don't ask again
 
-With an `optOutKey` the user can skip a question from now on; the next call has the kept answer at once. Where the answers
-are kept is the app's `optOutStore` (here in memory), and `optIn` asks again.
+With `dontAskAgain` a question has a checkbox, and its answer says whether the user checked it. The app keeps that with
+the user's settings (here in a variable), and no longer asks.
 
 ```html example
 <ui-button data-archive>Archive</ui-button>
@@ -327,29 +327,31 @@ are kept is the app's `optOutStore` (here in memory), and `optIn` asks again.
 ```
 
 ```ts example
-import type { DialogOptOutStore } from 'picoui';
 import { createDialogsController } from 'picoui';
 import 'picoui/button';
 
-const kept = new Map<string, string>();
-
-const optOutStore: DialogOptOutStore = {
-  get: (key) => kept.get(key),
-  set: (key, action) => void kept.set(key, action),
-  remove: (key) => void kept.delete(key),
-};
-
-const dialogs = createDialogsController({ optOutStore });
+const dialogs = createDialogsController();
 const output = document.querySelector('output')!;
+let skipQuestion = false;
 
 document.querySelector('[data-archive]')!.addEventListener('click', async () => {
-  const answer = await dialogs.confirm({ content: 'Archive this message?', optOutKey: 'archive' });
+  if (!skipQuestion) {
+    const answer = await dialogs.confirm({ content: 'Archive this message?', dontAskAgain: true });
 
-  output.value = answer.canceled ? 'Not archived' : 'Archived';
+    if (answer.canceled) {
+      output.value = 'Not archived';
+
+      return;
+    }
+
+    skipQuestion = answer.dontAskAgain;
+  }
+
+  output.value = 'Archived';
 });
 
-document.querySelector('[data-reset]')!.addEventListener('click', async () => {
-  await dialogs.optIn('archive');
+document.querySelector('[data-reset]')!.addEventListener('click', () => {
+  skipQuestion = false;
   output.value = 'The question is asked again';
 });
 ```
@@ -357,29 +359,31 @@ document.querySelector('[data-reset]')!.addEventListener('click', async () => {
 ```tsx example
 import { useState } from 'react';
 
-import type { DialogOptOutStore } from 'picoui/react';
-import { AppRoot, Button, useDialogs } from 'picoui/react';
+import { Button, useDialogs } from 'picoui/react';
 
-const kept = new Map<string, string>();
-
-const optOutStore: DialogOptOutStore = {
-  get: (key) => kept.get(key),
-  set: (key, action) => void kept.set(key, action),
-  remove: (key) => void kept.delete(key),
-};
-
-function Archive() {
+function Example() {
   const dialogs = useDialogs();
+  const [skipQuestion, setSkipQuestion] = useState(false);
   const [result, setResult] = useState('–');
 
   const archive = async () => {
-    const answer = await dialogs.confirm({ content: 'Archive this message?', optOutKey: 'archive' });
+    if (!skipQuestion) {
+      const answer = await dialogs.confirm({ content: 'Archive this message?', dontAskAgain: true });
 
-    setResult(answer.canceled ? 'Not archived' : 'Archived');
+      if (answer.canceled) {
+        setResult('Not archived');
+
+        return;
+      }
+
+      setSkipQuestion(answer.dontAskAgain);
+    }
+
+    setResult('Archived');
   };
 
-  const reset = async () => {
-    await dialogs.optIn('archive');
+  const reset = () => {
+    setSkipQuestion(false);
     setResult('The question is asked again');
   };
 
@@ -392,33 +396,36 @@ function Archive() {
     </>
   );
 }
-
-function Example() {
-  return (
-    <AppRoot dialogs={{ optOutStore }}>
-      <Archive />
-    </AppRoot>
-  );
-}
 ```
 
-```vue example archive-message.vue
+```vue example
 <script setup lang="ts">
 import { ref } from 'vue';
 
 import { Button, useDialogs } from 'picoui/vue';
 
 const dialogs = useDialogs();
+const skipQuestion = ref(false);
 const result = ref('–');
 
 async function archive() {
-  const answer = await dialogs.confirm({ content: 'Archive this message?', optOutKey: 'archive' });
+  if (!skipQuestion.value) {
+    const answer = await dialogs.confirm({ content: 'Archive this message?', dontAskAgain: true });
 
-  result.value = answer.canceled ? 'Not archived' : 'Archived';
+    if (answer.canceled) {
+      result.value = 'Not archived';
+
+      return;
+    }
+
+    skipQuestion.value = answer.dontAskAgain;
+  }
+
+  result.value = 'Archived';
 }
 
-async function reset() {
-  await dialogs.optIn('archive');
+function reset() {
+  skipQuestion.value = false;
   result.value = 'The question is asked again';
 }
 </script>
@@ -429,29 +436,6 @@ async function reset() {
     <Button variant="subtle" @click="reset">Ask again</Button>
   </div>
   <p>Result: <output>{{ result }}</output></p>
-</template>
-```
-
-```vue example
-<script setup lang="ts">
-import type { DialogOptOutStore } from 'picoui/vue';
-import { AppRoot } from 'picoui/vue';
-
-import ArchiveMessage from './archive-message.vue';
-
-const kept = new Map<string, string>();
-
-const optOutStore: DialogOptOutStore = {
-  get: (key) => kept.get(key),
-  set: (key, action) => void kept.set(key, action),
-  remove: (key) => void kept.delete(key),
-};
-</script>
-
-<template>
-  <AppRoot :dialogs="{ optOutStore }">
-    <ArchiveMessage />
-  </AppRoot>
 </template>
 ```
 
@@ -1450,7 +1434,7 @@ async function start() {
 ## In another language
 
 The titles and the buttons are in the language of the app root they open in: the page's, unless `mountTarget` names
-another one (React, Vue: the outermost `AppRoot`). `germanI18n` is the app's `I18nAdapter`, here with the messages of
+another one (React, Vue: the nearest `AppRoot`). `germanI18n` is the app's `I18nAdapter`, here with the messages of
 `picoui/locales/de.json`.
 
 ```html example

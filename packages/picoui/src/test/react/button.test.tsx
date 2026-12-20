@@ -10,7 +10,7 @@ const buttonIn = (container: HTMLElement) => container.firstElementChild as Butt
 describe('Button', () => {
   it('renders its children in an element of an internal tag, its props as properties', () => {
     const { container, rerender } = render(
-      <Button type="button" variant="primary" size="large" disabled>
+      <Button type="button" variant="primary" size="large" name="action" value="save" disabled>
         <b>Save</b>
       </Button>,
     );
@@ -22,6 +22,7 @@ describe('Button', () => {
     expect(button.variant).toBe('primary');
     expect(button.size).toBe('large');
     expect(button.disabled).toBe(true);
+    expect([button.name, button.value]).toEqual(['action', 'save']);
 
     rerender(<Button>Save</Button>);
 
@@ -29,6 +30,7 @@ describe('Button', () => {
     expect(button.variant).toBe('secondary');
     expect(button.size).toBe('medium');
     expect(button.disabled).toBe(false);
+    expect([button.name, button.value]).toEqual(['', '']);
   });
 
   it('calls `onClick`, not while disabled, and gives the element to its ref', () => {

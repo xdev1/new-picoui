@@ -830,7 +830,7 @@ function add() {
 ## In another language
 
 The automatic titles and the name of the close button are in the language of the app root the toasts open in: the
-page's, unless `mountTarget` names another one (React, Vue: the outermost `AppRoot`). `germanI18n` is the app's
+page's, unless `mountTarget` names another one (React, Vue: the nearest `AppRoot`, whatever stack the toast is in). `germanI18n` is the app's
 `I18nAdapter`, here with the messages of `picoui/locales/de.json`.
 
 ```html example

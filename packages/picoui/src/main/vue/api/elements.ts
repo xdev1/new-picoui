@@ -6,6 +6,7 @@ import type {
   AutocompleteFieldElement,
   BadgeElement,
   BreadcrumbElement,
+  BreadcrumbItemElement,
   ButtonElement,
   CardElement,
   CenterElement,
@@ -18,8 +19,8 @@ import type {
   DatePickerElement,
   DescriptionListElement,
   DescriptionListItemElement,
-  DialogsControllerConfig,
   FieldOption,
+  FieldOptionElement,
   FieldOptionLoader,
   FileItem,
   FileUploadElement,
@@ -63,6 +64,7 @@ export type {
   AutocompleteFieldProps,
   BadgeProps,
   BreadcrumbItem,
+  BreadcrumbItemProps,
   BreadcrumbProps,
   ButtonProps,
   CardProps,
@@ -91,6 +93,7 @@ export type {
   MenuButtonProps,
   NavTreeProps,
   NumberFieldProps,
+  OptionProps,
   PageHeaderProps,
   PasswordFieldProps,
   PopoverProps,
@@ -131,11 +134,6 @@ type AppRootProps = {
    * left out, else the design language's.
    */
   theme?: UiTheme | undefined;
-  /**
-   * The config of the dialogs (`useDialogs()`): the header icons, the forms' validation, the store
-   * of the answers the user opted out of. Of the outermost `AppRoot`; read when a dialog opens.
-   */
-  dialogs?: Omit<DialogsControllerConfig, 'mountTarget'> | undefined;
 };
 
 // The element's own properties as props, all optional.
@@ -209,12 +207,23 @@ type ChoiceFieldProps = ElementProps<SelectFieldElement, CommonProp | 'placehold
 
 /** The props of the select field. */
 type SelectFieldProps = ChoiceFieldProps & ElementProps<SelectFieldElement, 'variant'> & {
-  options: readonly FieldOption[];
+  /** The options as data; once given, they replace the `Option`s in the content for good. */
+  options?: readonly FieldOption[] | undefined;
 };
+
+/** The props of an option of a select or a combo field; its content is the label, text only. */
+type OptionProps = ElementProps<FieldOptionElement, 'description' | 'disabled'> & {
+  /** What the form gets, and the option's identity; left out: the label. */
+  value?: string | undefined;
+};
+
+/** The props of an entry of a breadcrumb; its content is the label, text only. */
+type BreadcrumbItemProps = ElementProps<BreadcrumbItemElement, 'href'>;
 
 /** The props of the combo field. */
 type ComboFieldProps = ChoiceFieldProps & {
-  options: readonly FieldOption[];
+  /** The options as data; once given, they replace the `Option`s in the content for good. */
+  options?: readonly FieldOption[] | undefined;
 };
 
 /** The props of the autocomplete field. */
@@ -272,7 +281,7 @@ type FileUploadProps =
   };
 
 /** The props of the button. */
-type ButtonProps = ElementProps<ButtonElement, 'type' | 'variant' | 'size' | 'disabled'> & {
+type ButtonProps = ElementProps<ButtonElement, 'type' | 'variant' | 'size' | 'disabled' | 'name' | 'value'> & {
   /** A click; not while disabled. Canceling it keeps the form from being submitted or reset. */
   onClick?: ((event: MouseEvent) => void) | undefined;
 };
@@ -331,7 +340,7 @@ type BreadcrumbItem = {
 
 /** The props of the breadcrumb. */
 type BreadcrumbProps = ElementProps<BreadcrumbElement, 'label' | 'compact'> & {
-  /** The entries, the last one the current page. */
+  /** The entries as data, the last the current page; none: the `BreadcrumbItem`s in the content. */
   items?: readonly BreadcrumbItem[] | undefined;
   /** The app's router navigates to `href`; without a listener the browser opens the page. */
   onNavigate?: ((href: string) => void) | undefined;

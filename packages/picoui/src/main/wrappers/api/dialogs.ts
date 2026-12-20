@@ -2,7 +2,7 @@ import type {
   ButtonRole,
   ConfirmDialogResult,
   DecideDialogResult,
-  DialogOptOutConfig,
+  DialogDontAskAgainConfig,
   ConfirmDialogConfig as ElementConfirmDialogConfig,
   DialogConfig as ElementDialogConfig,
   DialogHandle as ElementDialogHandle,
@@ -104,22 +104,22 @@ type ProgressDialogHandleOf<C> = Omit<ElementProgressDialogHandle, 'update'> & {
 // The element's dialog methods, with content `C`: the same dialogs and answers.
 type DialogMethods<C> = {
   info<A extends string = never>(
-    config: DialogConfigOf<C, A> & DialogOptOutConfig,
+    config: DialogConfigOf<C, A> & DialogDontAskAgainConfig,
   ): DialogHandleOf<C, MessageDialogResult<Exclude<A, ButtonRole>>>;
   success<A extends string = never>(
-    config: DialogConfigOf<C, A> & DialogOptOutConfig,
+    config: DialogConfigOf<C, A> & DialogDontAskAgainConfig,
   ): DialogHandleOf<C, MessageDialogResult<Exclude<A, ButtonRole>>>;
   warn<A extends string = never>(
-    config: DialogConfigOf<C, A> & DialogOptOutConfig,
+    config: DialogConfigOf<C, A> & DialogDontAskAgainConfig,
   ): DialogHandleOf<C, MessageDialogResult<Exclude<A, ButtonRole>>>;
   error<A extends string = never>(
-    config: DialogConfigOf<C, A> & DialogOptOutConfig,
+    config: DialogConfigOf<C, A> & DialogDontAskAgainConfig,
   ): DialogHandleOf<C, MessageDialogResult<Exclude<A, ButtonRole>>>;
   confirm<A extends string = never>(
-    config: ConfirmDialogConfigOf<C, A> & DialogOptOutConfig,
+    config: ConfirmDialogConfigOf<C, A> & DialogDontAskAgainConfig,
   ): DialogHandleOf<C, ConfirmDialogResult<Exclude<A, ButtonRole>>>;
   decide<A extends string = never>(
-    config: ConfirmDialogConfigOf<C, A, 'confirm' | 'decline' | 'cancel'> & DialogOptOutConfig,
+    config: ConfirmDialogConfigOf<C, A, 'confirm' | 'decline' | 'cancel'> & DialogDontAskAgainConfig,
   ): DialogHandleOf<C, DecideDialogResult<Exclude<A, ButtonRole>>>;
   form<A extends string = never, G extends boolean = false>(
     config: FormDialogConfigOf<C, A> & { guardClose?: G },
@@ -144,10 +144,10 @@ type DialogFormResult = { ok: true } | { ok: false; error?: string };
 type DialogFormConfirm = () => DialogFormResult | Promise<DialogFormResult>;
 
 /**
- * The dialogs of the app's `AppRoot` (`useDialogs()`): the element's controller, with content `C`. Mounted in the
- * `AppRoot`, so the dialogs have its theme and texts.
+ * The dialogs of the nearest `AppRoot` (`useDialogs()`): the element's controller, with content `C`. Mounted in
+ * the `AppRoot`, so the dialogs have its theme and texts.
  */
-type DialogsControllerOf<C> = DialogMethods<C> & Pick<ElementDialogsController, 'abortAll' | 'optIn'> & {
+type DialogsControllerOf<C> = DialogMethods<C> & Pick<ElementDialogsController, 'abortAll'> & {
   /** A scope whose dialogs share one modal surface; an optional `signal` aborts every dialog opened in it. */
   scope(signal?: AbortSignal): DialogScopeOf<C>;
 };

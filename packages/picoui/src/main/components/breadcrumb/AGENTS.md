@@ -34,8 +34,11 @@
 - React: `Breadcrumb` (`items`: the React entry's `BreadcrumbItem`, its `label` a `ReactNode`: a text is the
   element's, anything else in the entry's slot; `label`, `compact`, `onNavigate(href)`, `ref`); a server
   renders the breadcrumb itself, its entries as markup (the package's "Server rendering"; its view is
-  `breadcrumbView`). Vue: `Breadcrumb` (`items` with a `VueContent` label, `@navigate`). No component of the
-  item element: a framework gives `items`.
+  `breadcrumbView`). Vue: `Breadcrumb` (`items` with a `VueContent` label, `@navigate`).
+  - `BreadcrumbItem` (React and Vue: `href`, its content the label, text only): the item element as a component,
+    the breadcrumb's children in place of `items`; the app chooses. A server's markup has the entries of React's
+    item components (read from the breadcrumb's children: no element reads them there) and the items themselves,
+    hidden, as the browser's render has them.
 - Tests: `src/test/components/breadcrumb/` (`breadcrumb.test.ts`; `breadcrumb.browser.test.ts`: one line, the short
   form), `src/test/react/breadcrumb.test.tsx`, `ssr.server.test.tsx` and `ssr.browser.test.tsx` (a server's
   markup), `src/test/vue/elements.test.ts`. Explorer: the page "Breadcrumb" in "Navigation"

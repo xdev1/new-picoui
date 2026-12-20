@@ -47,4 +47,6 @@ When not:
 - One primary button per view: it is the answer the user most likely gives.
 - A disabled button fires no click. With `aria-disabled="true"` it only looks disabled and still
   gets the click, e.g. to show what is missing.
-- The form's `submit` event has no `submitter`, and the button sends no `name` and `value`.
+- The form's `submit` event has no `submitter`: the browser takes only its own buttons as submitters. Which button
+  submitted the form, its `name` and `value` in the form's data tell, as a `<button>`'s; they are there only while it
+  submits. Enter in a field clicks the form's first submit button, as in a form of native buttons.

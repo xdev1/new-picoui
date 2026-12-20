@@ -134,4 +134,19 @@ declare class NumberFieldElement extends FormAssociatedElement {
 
   /** An error of the app (e.g. the server's), shown before the field's own; `''` removes it. */
   setCustomValidity(message: string): void;
+
+  /** Selects the shown text from `start` to `end`, like an `<input>`'s. */
+  setSelectionRange(start: number, end: number): void;
+
+  /** Where the selected text starts (the caret without a selection), like an `<input>`'s. */
+  selectionStart: number | null;
+
+  /** Where the selected text ends, like an `<input>`'s. */
+  selectionEnd: number | null;
+
+  /** The direction the text was selected in, like an `<input>`'s. */
+  selectionDirection: 'forward' | 'backward' | 'none' | null;
+
+  /** Selects the whole text, like an `<input>`'s. */
+  select(): void;
 }

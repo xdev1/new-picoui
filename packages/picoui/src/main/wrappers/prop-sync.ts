@@ -9,7 +9,7 @@ type PropSyncOptions = {
   // "not set" (`defaultValue`, the `options` of a select).
   defaults?: Readonly<Record<string, unknown>>;
   // What is set only when given, after the rest and in this order: the field's value (else the field keeps the
-  // user's), and what only a script may have set.
+  // user's), what only a script may have set, and a select's `options` (else it has its option elements).
   onlyGiven?: readonly string[];
 };
 
@@ -64,7 +64,13 @@ function isSameValue(a: unknown, b: unknown): boolean {
 }
 
 function isSameEntry(a: string | FieldOption, b: string | FieldOption): boolean {
-  return a === b || (typeof a === 'object' && typeof b === 'object' && a.value === b.value && a.label === b.label);
+  return a === b
+    || (typeof a === 'object'
+      && typeof b === 'object'
+      && a.value === b.value
+      && a.label === b.label
+      && a.description === b.description
+      && (a.disabled === true) === (b.disabled === true));
 }
 
 const isList = (value: unknown): value is readonly (string | FieldOption)[] => Array.isArray(value);

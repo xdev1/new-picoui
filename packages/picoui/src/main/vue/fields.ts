@@ -1,4 +1,3 @@
-import { constant } from '../components/shared/utils.js';
 import {
   AutocompleteFieldElement,
   CheckboxElement,
@@ -68,7 +67,9 @@ const choiceModel: ModelSettings = {
   },
 };
 
-const optionsSettings = { defaults: constant({ options: [] }), more: { options: Array } };
+// The options: the prop `options`, set only when given (it replaces the option elements for good), before the
+// values, which get their labels from them; else the field's content, `Option`s.
+const optionsSettings = { onlyGiven: ['options'], more: { options: Array } };
 
 /** The Vue component of the text field (`TextFieldElement`). */
 const TextField: UiComponent<TextFieldProps, 'start'> = createField('text-field', TextFieldElement, {
@@ -100,13 +101,13 @@ const DateField: UiComponent<DateFieldProps> = createField('date-field', DateFie
 });
 
 /** The Vue component of the select field (`SelectFieldElement`). */
-const SelectField: UiComponent<SelectFieldProps> = createField('select-field', SelectFieldElement, {
+const SelectField: UiComponent<SelectFieldProps, 'default'> = createField('select-field', SelectFieldElement, {
   ...optionsSettings,
   model: choiceModel,
 });
 
 /** The Vue component of the combo field (`ComboFieldElement`). */
-const ComboField: UiComponent<ComboFieldProps> = createField('combo-field', ComboFieldElement, {
+const ComboField: UiComponent<ComboFieldProps, 'default'> = createField('combo-field', ComboFieldElement, {
   ...optionsSettings,
   model: choiceModel,
 });

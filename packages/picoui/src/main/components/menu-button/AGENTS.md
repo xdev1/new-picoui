@@ -10,7 +10,7 @@
   the types (`MenuEntry`, `MenuItem`, `MenuSection`, `SubmenuItem`, `MenuPlacement`).
 - The keys, the focus and the ARIA are the menu's (`aria-haspopup`, `aria-expanded`; a click, Enter, Space or ↓
   open it, ↑ at its last item; Escape back to the button).
-- Its theme from the provider: the popup menu's theme made from the package's theme (`menuThemeOf`, one per theme), the
+- Its theme from the provider: the popup menu takes the package's theme as it is, the
   provider's adapter for the menu's one text (`menuBackTo`). A change makes the menu anew (it takes both only
   when made), also a change of the language (the popup menu does not follow the adapter itself).
 - Disabled: no click (also not one on its content), an open menu closes. Disconnected: the menu closes.
@@ -18,3 +18,6 @@
   goes to the inner button).
 - Parts: `button`; `chevron` (a host hides it, e.g. for an icon-only button in a narrow layout); `menu` (every popup of its menu) and `submenu` (a child's popup, also a `menu`; the popup menu
   sets both, so the context menu has them too): a host gives the popups a look of its own, e.g. the top bar's.
+- On a phone its menu is a sheet (see "The menu"): by itself, no property. A sheet is the part `sheet`, not `menu`
+  or `submenu`: a host's look of its popups (the top bar's square corners at the bar's line) is not a sheet's. The
+  context menu's likewise.

@@ -12,6 +12,7 @@ import type {
   BadgeElement,
   BadgeTone,
   BreadcrumbElement,
+  BreadcrumbItemElement,
   ButtonElement,
   ButtonSize,
   ButtonType,
@@ -31,9 +32,9 @@ import type {
   DatePickerSelectionMode,
   DescriptionListElement,
   DescriptionListItemElement,
-  DialogsControllerConfig,
   EmailFieldElement,
   FieldOption,
+  FieldOptionElement,
   FieldOptionLoader,
   FileItem,
   FileUploadDensity,
@@ -109,6 +110,7 @@ export type {
   AutocompleteFieldProps,
   BadgeProps,
   BreadcrumbItem,
+  BreadcrumbItemProps,
   BreadcrumbProps,
   ButtonProps,
   CardProps,
@@ -137,6 +139,7 @@ export type {
   MenuButtonProps,
   NavTreeProps,
   NumberFieldProps,
+  OptionProps,
   PageHeaderProps,
   PasswordFieldProps,
   PopoverProps,
@@ -171,12 +174,6 @@ type AppRootProps = {
    * the same values is no change.
    */
   theme?: UiTheme;
-  /**
-   * The config of the dialogs (`useDialogs()`): the header icons, the forms' validation, the store
-   * of the answers the user opted out of. Of the outermost `AppRoot`; read when a dialog opens, so
-   * a new object on every render is no change.
-   */
-  dialogs?: Omit<DialogsControllerConfig, 'mountTarget'>;
   children?: ReactNode;
 };
 
@@ -404,6 +401,8 @@ type ButtonProps = ElementProps<ButtonElement, {
   variant?: ButtonVariant;
   size?: ButtonSize;
   disabled?: boolean;
+  name?: string;
+  value?: string;
   /** The `id` of its form, for a button outside of it (like a `<button>`'s). */
   form?: string;
   /** The content: text, icons. */
@@ -660,8 +659,10 @@ type BreadcrumbItem = {
  * same name.
  */
 type BreadcrumbProps = ElementProps<BreadcrumbElement, {
-  /** The entries, the last one the current page. */
+  /** The entries as data, the last one the current page. */
   items?: readonly BreadcrumbItem[];
+  /** The entries as children, `BreadcrumbItem`s, while `items` is empty. */
+  children?: ReactNode;
   label?: string;
   compact?: boolean;
   /** The app's router navigates to `href`; without it the browser opens the page. */
@@ -693,6 +694,7 @@ type MenuButtonProps = ElementProps<MenuButtonElement, {
   size?: ButtonSize;
   disabled?: boolean;
   placement?: MenuPlacement;
+  chevronless?: boolean;
   items?: readonly MenuEntry[];
   /** The button's content: text, icons (the chevron is its own). */
   children?: ReactNode;
@@ -744,13 +746,42 @@ type ChoiceFieldCommonProps<E extends HTMLElement> = ElementProps<E, {
 
 /** The props of the select field. */
 type SelectFieldProps = ChoiceFieldProps<SelectFieldElement> & {
-  options: readonly FieldOption[];
+  /** The options as data; once given, they replace the `Option`s among the children for good. */
+  options?: readonly FieldOption[];
   variant?: SelectFieldVariant;
+  /** The options as children, `Option`s, while `options` is not given. */
+  children?: ReactNode;
 };
+
+/**
+ * The props of an option of a select or a combo field; a prop without a note of its own sets the
+ * element's property of the same name.
+ */
+type OptionProps = ElementProps<FieldOptionElement, {
+  /** What the form gets, and the option's identity; left out: the label. */
+  value?: string;
+  description?: string;
+  disabled?: boolean;
+  /** The label: text only. */
+  children?: ReactNode;
+}>;
+
+/**
+ * The props of an entry of a breadcrumb; a prop without a note of its own sets the element's
+ * property of the same name.
+ */
+type BreadcrumbItemProps = ElementProps<BreadcrumbItemElement, {
+  href?: string;
+  /** The label: text only. */
+  children?: ReactNode;
+}>;
 
 /** The props of the combo field. */
 type ComboFieldProps = ChoiceFieldProps<ComboFieldElement> & {
-  options: readonly FieldOption[];
+  /** The options as data; once given, they replace the `Option`s among the children for good. */
+  options?: readonly FieldOption[];
+  /** The options as children, `Option`s, while `options` is not given. */
+  children?: ReactNode;
 };
 
 /** The props of the autocomplete field. */

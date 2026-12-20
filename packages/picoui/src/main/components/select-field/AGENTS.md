@@ -4,7 +4,7 @@
   typing jumps to an option), `ComboFieldElement` (a fixed list, narrowed by typing: the label contains the text),
   `AutocompleteFieldElement` (loaded while typing: `load(query, signal)`, `null` for none; `minQueryLength`, `1` by
   default, `0` loads on opening, negative throws). The keys, the list, its placing and its texts are the combo's
-  (`createCombo`, `comboPopup` with a theme from the forms' theme; see "The combo").
+  (`createCombo`, `comboPopup` in the package's theme; see "The combo").
 - An option: `FieldOption` (`value`, `label`, `description` as a second line, `disabled`).
 - The options of the select and the combo field: the property `options`, or as markup, the field's option elements
   (`FieldOptionElement`, suggested tag `<ui-option>`; its direct children): the text is the label, `value` the value
@@ -14,6 +14,10 @@
     symbols), so one defined after its field counts too.
   - The property `options`, once set, replaces the option elements for good.
   - Only text: no content of the app's in an option.
+  - React and Vue: `Option` (`value`, `description`, `disabled`, its content the label), the option element as a
+    component, a `SelectField`'s or a `ComboField`'s children in place of `options`; the app chooses. So their
+    `options` is set only when given (once given, it replaces the children for good, like the property). An option
+    set again with the same value, label, description and `disabled` is no new one.
 - `value` is an attribute too (the choice fields'): the start value of a field written as markup; it sets the value
   like the property, which is not written back to it.
 - One value, or several with `multiple` (chips, each with a remove button; Backspace removes the last).
@@ -40,7 +44,6 @@
   field): `default` a form field, `subtle` a quiet control outside a form (a page size, a view's setting): no frame, a
   background only under the pointer, the buttons' radius, and as wide as its value. An invalid attribute is `default`,
   an invalid property throws.
-  - Its width without `field-sizing` (not in every browser): the input's text again in a hidden sizer beside it (its
-    value's label, else the placeholder), the input over it.
+  - Its width by CSS: the input's `field-sizing: content` (its value's label, else the placeholder).
   - The chevron is a part (`chevron`) of the select and the combo field: a host hides it for a mark of its own in its
     place.

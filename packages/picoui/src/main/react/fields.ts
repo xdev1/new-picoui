@@ -111,20 +111,28 @@ function withAutocomplete<P extends { autoComplete?: string }>(props: P): P {
 
 // --- The choice fields ---
 
-const optionsDefaults = constant({ options: [] });
+// The options: the prop `options`, set only when given (it replaces the option elements for good), before the
+// values, which get their labels from them; else the field's children, `Option`s.
+const optionsSettings = constant(
+  {
+    valueProp: 'values',
+    changeEvent: 'change',
+    onlyGiven: ['options'],
+  } as const,
+);
 
 /** The React component of the select field (`SelectFieldElement`). */
 const SelectField: (props: SelectFieldProps) => ReactNode = createField<SelectFieldElement, SelectFieldProps>(
   'select-field',
   SelectFieldElement,
-  { valueProp: 'values', changeEvent: 'change', defaults: optionsDefaults, adapt: withValues },
+  { ...optionsSettings, adapt: withValues, children: ({ children }) => children },
 );
 
 /** The React component of the combo field (`ComboFieldElement`). */
 const ComboField: (props: ComboFieldProps) => ReactNode = createField<ComboFieldElement, ComboFieldProps>(
   'combo-field',
   ComboFieldElement,
-  { valueProp: 'values', changeEvent: 'change', defaults: optionsDefaults, adapt: withValues },
+  { ...optionsSettings, adapt: withValues, children: ({ children }) => children },
 );
 
 /** The React component of the autocomplete field (`AutocompleteFieldElement`). */

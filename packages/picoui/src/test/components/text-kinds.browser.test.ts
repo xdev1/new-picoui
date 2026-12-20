@@ -54,11 +54,17 @@ describe('the textarea, the password field and the switch in a form', () => {
 
     expect(three).toBeGreaterThan(two);
     expect(most).toBeGreaterThan(three);
-    expect(textarea().hasAttribute('data-scrolls')).toBe(true);
+    expect(textarea().scrollHeight).toBeGreaterThan(textarea().clientHeight);
+
+    field.value = 'one\ntwo\nthree\nfour\nfive\nsix\nseven\neight';
+    expect(textarea().offsetHeight).toBe(most);
 
     field.value = '';
     expect(textarea().offsetHeight).toBe(two);
-    expect(textarea().hasAttribute('data-scrolls')).toBe(false);
+
+    field.maxRows = Infinity;
+    field.value = 'one\ntwo\nthree\nfour\nfive\nsix';
+    expect(textarea().offsetHeight).toBeGreaterThan(most);
   });
 
   it('stops a submit with an email field that holds no address (typeMismatch)', () => {

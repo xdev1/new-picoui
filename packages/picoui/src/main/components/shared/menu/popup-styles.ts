@@ -1,69 +1,52 @@
-import type { MenuTheme } from './types.js';
+import type { UiTheme } from '../../../api/theme.js';
+import { themedCss } from '../stylesheet.js';
 
 export { getPopupStyleText, getPopupTheme };
 
 // A theme's stylesheet and its number: the popups carry the number (`data-theme`), so menus with different themes can
-// share one document. One per theme, shared by every menu with it.
+// share one document. One per look (themes with the same values for the menu are one), shared by every menu with it.
 type PopupTheme = { readonly sheet: CSSStyleSheet; readonly number: number };
 
-// The marks of checkbox and radio items, each checked and unchecked: their theme keys' prefix, and the item that has it.
-const MARKS = [
-  { prefix: 'checkboxMark', selector: `[role='menuitemcheckbox'][aria-checked='true']` },
-  { prefix: 'checkboxMarkUnchecked', selector: `[role='menuitemcheckbox'][aria-checked='false']` },
-  { prefix: 'radioMark', selector: `[role='menuitemradio'][aria-checked='true']` },
-  { prefix: 'radioMarkUnchecked', selector: `[role='menuitemradio'][aria-checked='false']` },
-] as const;
+// An SVG's shape as a CSS image, for a mask: only its shape counts.
+const svgUrl = (shape: string) =>
+  `url("data:image/svg+xml,${
+    encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>${shape}</svg>`)
+  }")`;
+
+const STROKE = `fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round'`;
+
+// The menu's own icons, each drawn as a mask in a color of the theme.
+const checkIcon = svgUrl(`<path d='M5 12l5 5l10 -10' ${STROKE} stroke-width='2.5'/>`);
+const radioIcon = svgUrl(`<circle cx='12' cy='12' r='4.5'/>`);
+const arrowIcon = svgUrl(`<path d='M9 6l6 6l-6 6' ${STROKE} stroke-width='2'/>`);
+const itemMenuIcon = svgUrl(`<path d='M5 12h.01M12 12h.01M19 12h.01' ${STROKE} stroke-width='3'/>`);
 
 const popupThemes = new Map<string, PopupTheme>();
 
-function getPopupTheme(theme: MenuTheme): PopupTheme {
-  const key = JSON.stringify(theme);
-  let result = popupThemes.get(key);
+function getPopupTheme(theme: UiTheme): PopupTheme {
+  const body = themedCss(CSS, theme);
+  let result = popupThemes.get(body);
 
   if (result === undefined) {
     const number = popupThemes.size + 1;
     const sheet = new CSSStyleSheet();
 
-    sheet.replaceSync(getPopupStyleText(theme, number));
+    sheet.replaceSync(styleTextOf(body, number));
     result = { sheet, number };
-    popupThemes.set(key, result);
+    popupThemes.set(body, result);
   }
 
   return result;
 }
 
-// Our CSS with the theme's values put in: each `var(--param-…)` is replaced by its value (`item-icon-color` is
-// `itemIconColor`) before the browser sees the CSS, so the menu has no custom properties.
-function getPopupStyleText(theme: MenuTheme, number: number): string {
-  const body = (CSS + MARKS.map(({ prefix, selector }) => markCss(theme, prefix, selector)).join('')).replace(
-    /var\(--param-([a-z-]+)\)/g,
-    (_, name: string) => {
-      const key = name.replace(/-([a-z])/g, (_dash, letter: string) => letter.toUpperCase());
-
-      return theme[key as keyof MenuTheme];
-    },
-  );
-
-  return `.menu-popup[data-theme='${number}'] {${body}}${POSITION_TRIES}`;
+// Our CSS with the theme's values put in (each `var(--param-…)` replaced by the value of its key of the package's
+// theme, before the browser sees the CSS), scoped to the theme's number.
+function getPopupStyleText(theme: UiTheme, number: number): string {
+  return styleTextOf(themedCss(CSS, theme), number);
 }
 
-// A mark's two layers: each its icon as a mask in its color, the secondary one (`::before`) behind the main one
-// (`::after`); a layer without an icon is not drawn (a mask of `none` would fill the whole square).
-function markCss(theme: MenuTheme, prefix: (typeof MARKS)[number]['prefix'], selector: string): string {
-  const layer = (pseudo: string, part: string) => {
-    const icon = theme[`${prefix}${part}Icon` as keyof MenuTheme];
-    const name = `${prefix}${part}`.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
-
-    return icon === 'none' ? '' : /* css */ `
-  & .menu-popup__item${selector} > .menu-popup__mark::${pseudo} {
-    content: '';
-    mask-image: var(--param-${name}-icon);
-    background-color: var(--param-${name}-color);
-  }
-`;
-  };
-
-  return layer('before', 'Secondary') + layer('after', '');
+function styleTextOf(body: string, number: number): string {
+  return `.menu-popup[data-theme='${number}'] {${body}}${POSITION_TRIES}`;
 }
 
 // A child menu (a submenu, an item menu) opens beside its item, like a desktop's menus: on its right, its first item
@@ -102,18 +85,19 @@ const POSITION_TRIES = /* css */ `
 // highlighted item, while its menu is open, and always without hover (a touch screen). A submenu (`right-…`) has its first item level with its
 // parent's item. The focus is on the popup: the highlighted item shows it while it came from the keyboard.
 const CSS = /* css */ `
-  min-width: var(--param-min-width);
-  max-height: var(--param-max-height);
+  min-width: 9em;
+  /* The window's: beside its anchor the placement cuts a menu to its room, at a point only this does. */
+  max-height: calc(100dvh - 16px);
   margin: 4px;
   padding: 3px;
   overflow-y: auto;
   overscroll-behavior: none;
   border: 1px solid var(--param-border-color);
-  border-radius: var(--param-border-radius);
-  background-color: var(--param-background-color);
-  color: var(--param-text-color);
-  box-shadow: var(--param-box-shadow);
-  font-family: var(--param-font-family);
+  border-radius: var(--param-popup-border-radius);
+  background-color: var(--param-field-background-color);
+  color: var(--param-field-text-color);
+  box-shadow: var(--param-popup-box-shadow);
+  font-family: inherit;
   font-size: var(--param-font-size);
   line-height: 1.4;
   outline: none;
@@ -122,7 +106,8 @@ const CSS = /* css */ `
     margin: -4px 2px;
   }
 
-  &[data-child][data-placement='right-start'] {
+  /* Not a sheet: this rule is more specific than the sheet's, whose place it would take. */
+  &[data-child][data-placement='right-start']:not([data-sheet]) {
     position-area: span-block-end inline-end;
     position-try-order: normal;
     position-try-fallbacks:
@@ -146,8 +131,8 @@ const CSS = /* css */ `
     margin: 0;
     padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
     border: 0;
-    border-radius: var(--param-sheet-border-radius) var(--param-sheet-border-radius) 0 0;
-    box-shadow: 0 0 0 100vmax var(--param-sheet-backdrop-color);
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 32%);
     transition: translate 200ms ease-out;
 
     @starting-style {
@@ -176,17 +161,17 @@ const CSS = /* css */ `
   & .menu-popup__back-icon {
     width: 1em;
     height: 1em;
-    mask-image: var(--param-submenu-arrow-icon);
+    mask-image: ${arrowIcon};
     mask-position: center;
     mask-size: contain;
     mask-repeat: no-repeat;
-    background-color: var(--param-submenu-arrow-color);
+    background-color: var(--param-muted-text-color);
     scale: -1 1;
   }
 
   & .menu-popup__section-label {
     padding: 0.5em 0.5em 0.125em;
-    color: var(--param-section-text-color);
+    color: var(--param-muted-text-color);
     font-size: 0.85em;
     font-weight: 600;
   }
@@ -194,7 +179,7 @@ const CSS = /* css */ `
   & .menu-popup__separator {
     height: 1px;
     margin: 3px -3px;
-    background-color: var(--param-separator-color);
+    background-color: var(--param-divider-color);
   }
 
   & .menu-popup__item {
@@ -203,27 +188,27 @@ const CSS = /* css */ `
     align-items: center;
     gap: 0.5em;
     padding: 0.25em 0.5em;
-    border-radius: var(--param-item-border-radius);
+    border-radius: var(--param-border-radius);
     cursor: pointer;
     user-select: none;
 
     &[data-active],
     &[aria-expanded='true'] {
-      background-color: var(--param-item-active-background-color);
+      background-color: var(--param-hover-background-color);
     }
 
     &[data-danger] {
-      color: var(--param-item-danger-text-color);
+      color: var(--param-danger-color);
     }
 
     &[aria-disabled='true'] {
-      color: var(--param-item-disabled-text-color);
+      color: light-dark(#adb5bd, #5c5f66);
       cursor: default;
     }
   }
 
   &:focus-visible .menu-popup__item[data-active] {
-    outline: 2px solid var(--param-item-focus-ring-color);
+    outline: 2px solid var(--param-accent-color);
     outline-offset: -2px;
   }
 
@@ -248,7 +233,6 @@ const CSS = /* css */ `
     height: 1em;
   }
 
-  & .menu-popup__mark::before,
   & .menu-popup__mark::after {
     position: absolute;
     inset: 0;
@@ -264,7 +248,7 @@ const CSS = /* css */ `
   }
 
   & .menu-popup__icon {
-    color: var(--param-item-icon-color);
+    color: var(--param-muted-text-color);
   }
 
   & .menu-popup__label {
@@ -280,7 +264,7 @@ const CSS = /* css */ `
 
   & .menu-popup__description {
     overflow: hidden;
-    color: var(--param-detail-text-color);
+    color: var(--param-muted-text-color);
     font-size: 0.85em;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -294,7 +278,7 @@ const CSS = /* css */ `
     display: flex;
     align-items: center;
     gap: 0.75em;
-    color: var(--param-detail-text-color);
+    color: var(--param-muted-text-color);
     font-size: 0.85em;
   }
 
@@ -306,12 +290,12 @@ const CSS = /* css */ `
     width: 1.5em;
     height: 1.5em;
     margin-block: -0.25em;
-    border-radius: var(--param-item-border-radius);
-    mask-image: var(--param-item-menu-button-icon);
+    border-radius: var(--param-border-radius);
+    mask-image: ${itemMenuIcon};
     mask-position: center;
     mask-size: 1.15em;
     mask-repeat: no-repeat;
-    background-color: var(--param-item-menu-button-color);
+    background-color: var(--param-muted-text-color);
     visibility: hidden;
     cursor: pointer;
   }
@@ -329,11 +313,24 @@ const CSS = /* css */ `
   }
 
   & .menu-popup__item[data-item-menu-open] {
-    background-color: var(--param-item-active-background-color);
+    background-color: var(--param-hover-background-color);
   }
 
   & .menu-popup__arrow {
-    mask-image: var(--param-submenu-arrow-icon);
-    background-color: var(--param-submenu-arrow-color);
+    mask-image: ${arrowIcon};
+    background-color: var(--param-muted-text-color);
+  }
+
+  /* The marks of the checked items, in the accent: a tick and a dot. */
+  & .menu-popup__item[role='menuitemcheckbox'][aria-checked='true'] > .menu-popup__mark::after {
+    content: '';
+    mask-image: ${checkIcon};
+    background-color: var(--param-accent-color);
+  }
+
+  & .menu-popup__item[role='menuitemradio'][aria-checked='true'] > .menu-popup__mark::after {
+    content: '';
+    mask-image: ${radioIcon};
+    background-color: var(--param-accent-color);
   }
 `;

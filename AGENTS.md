@@ -88,13 +88,16 @@ All in the root; they run the package's.
 
 High priority:
 
-- [ ] Server rendering for every element (the card and the breadcrumb have it): what is left, how and why, in
+- [ ] Server rendering for every element (the card and the breadcrumb have it), and React Server Components
+  (`'use client'` in the built React entry): what is left, how and why, in
   `packages/picoui/TODO-SERVER-RENDERING.md`.
 - [ ] The API side of the explorer's pages (details to discuss): the fields of object types (`TreeViewNode`), functions
   (dialogs, toasts), the React props' defaults, `::part(…)`, backticks as code, the undocumented props of `DataTable`,
   the pages without a reference (see below).
 - [ ] The stack switch's open details (see "The explorer's stack" below).
 - [ ] Small repairs: the unused `typedoc.json`.
+- [ ] What waits for the browsers (a custom element as a submit button, one stylesheet for server-rendered elements,
+  Reference Target): `packages/picoui/WAITING-FOR-BROWSERS.md`; to look again now and then.
 
 Important, decided:
 
@@ -122,8 +125,7 @@ Open; nothing of it is decided.
   the others. A way to share more of them.
 - The pages without a reference: the data table, `<ui-app-root>` (each not yet on the component
   library).
-- No React and no Vue component for: a menu button without its chevron, a menu's sheets, a
-  menu's own theme and own rendering.
+- No React hook and no Vue composable for a menu with own rendering (`createMenu()`).
 - The explorer's stack (the top bar's switch, "Web Components", "React" or "Vue", for the whole explorer): details to discuss.
   - Comparing the stacks: no longer side by side in the sidebar, only by the switch.
   - The switch among the global settings, far from the content: a newcomer may not find it.

@@ -1,11 +1,8 @@
-import type {
-  DialogsControllerConfig,
-  DialogsController as ElementDialogsController,
-  ToastsController as ElementToastsController,
-  FormAttempt,
-  FormCloseAttempt,
-} from '../index.js';
-import { createDialogsController, createToastsController } from '../index.js';
+import type { ProviderHandle } from '../components/shared/ui-context.js';
+import { createToastStack } from '../components/toasts/controller.js';
+import { dismissProvider, toastProvider } from '../components/toasts/spec.js';
+import type { DialogsController as ElementDialogsController, FormAttempt, FormCloseAttempt } from '../index.js';
+import { createDialogsController } from '../index.js';
 import type {
   DialogFormConfirm,
   DialogFormResult,
@@ -19,22 +16,41 @@ import { createContentPortals } from './content-portals.js';
 export type { DialogFormBox, Overlays, OverlaysConfig };
 export { createOverlays };
 
-// The dialogs and the toasts of a framework's `AppRoot`: the elements' controllers, mounted in it, with content `C`,
-// which the framework renders.
+type ToastStack = ReturnType<typeof createToastStack>;
+
+// The one stack of the page's toasts, of every `AppRoot`: the outermost one's, mounted in it. Made with the first
+// toast (it builds its stack when made, and a render React drops must leave nothing behind), and again after
+// `destroy()` (an effect that runs twice in development).
+type SharedToasts = {
+  stack(): ToastStack;
+  current(): ToastStack | undefined;
+  // Where the stack is mounted unless the app names another place.
+  mountTarget: () => ParentNode | null;
+  destroy(): void;
+};
+
+// The dialogs and the toasts of a framework's `AppRoot`, with content `C`, which the framework renders: its own
+// dialogs controller, mounted in it, and its toasts in the page's one stack. Both have the `AppRoot`'s theme and
+// texts.
 type Overlays<C> = {
   dialogs: DialogsControllerOf<C>;
   toasts: ToastsControllerOf<C>;
-  // The content of the dialogs and toasts on screen, which the `AppRoot` renders.
+  // The stack its toasts are in, for the `AppRoot`s inside it.
+  sharedToasts: SharedToasts;
+  // The content of its dialogs and toasts on screen, which the `AppRoot` renders.
   portals: ContentPortals<C>;
-  // The `AppRoot` goes: open dialogs are aborted (their callers get an answer), the toasts' stack is removed.
+  // The `AppRoot` goes: its open dialogs are aborted (their callers get an answer), its toasts go; the outermost one
+  // removes the stack.
   dispose(): void;
 };
 
 type OverlaysConfig<C> = {
-  // Where the dialogs and toasts are mounted: the `AppRoot`'s element.
+  // Where its dialogs are mounted (and the toasts' stack of the outermost `AppRoot`): the `AppRoot`'s element.
   mountTarget: () => ParentNode | null;
-  // The app's config of the dialogs, as it is now.
-  dialogsConfig: () => Omit<DialogsControllerConfig, 'mountTarget'> | undefined;
+  // The `AppRoot`'s provider: its toasts have its theme and texts, wherever the stack is.
+  provider: ProviderHandle;
+  // The stack of the `AppRoot` around it; none: the outermost makes it.
+  sharedToasts: SharedToasts | null;
   // The content of a form dialog with its form's box around it (a context), for the `DialogForm` inside.
   withForm: (content: C, box: DialogFormBox) => C;
 };
@@ -60,36 +76,17 @@ const TOAST_TYPES = ['info', 'success', 'warn', 'error', 'loading'] as const;
 // How many frames a `DialogForm` has to render its errors, for the focus on the first invalid field.
 const MOST_ERROR_FRAMES = 10;
 
-// The elements' controllers are made with the first dialog or toast (the toasts' builds its stack when made, and a
-// render React drops must leave nothing behind), and again after `dispose()` (an effect that runs twice in
-// development).
-function createOverlays<C>({ mountTarget, dialogsConfig, withForm }: OverlaysConfig<C>): Overlays<C> {
+// The dialogs controller is made with the first dialog, and again after `dispose()`.
+function createOverlays<C>({ mountTarget, provider, sharedToasts, withForm }: OverlaysConfig<C>): Overlays<C> {
   const portals = createContentPortals<C>();
+  const toasts = sharedToasts ?? createSharedToasts(mountTarget);
   let dialogs: ElementDialogsController | undefined;
-  let toasts: ElementToastsController | undefined;
 
-  // The controller reads its config where it uses it: so it is the `AppRoot`'s of the last render.
-  const liveConfig: DialogsControllerConfig = {
-    mountTarget,
-    get icons() {
-      return dialogsConfig()?.icons;
-    },
-    get nativeValidation() {
-      return dialogsConfig()?.nativeValidation;
-    },
-    get disableInvalidConfirm() {
-      return dialogsConfig()?.disableInvalidConfirm;
-    },
-    get optOutStore() {
-      return dialogsConfig()?.optOutStore;
-    },
-  };
-
-  const dialogsOf = (): ElementDialogsController => (dialogs ??= createDialogsController(liveConfig));
-  const toastsOf = (): ElementToastsController => (toasts ??= createToastsController({ mountTarget }));
+  const dialogsOf = (): ElementDialogsController => (dialogs ??= createDialogsController({ mountTarget }));
 
   return {
     portals,
+    sharedToasts: toasts,
     dialogs: {
       ...dialogMethods(portals, dialogsOf, withForm),
       scope: (signal) => {
@@ -102,15 +99,33 @@ function createOverlays<C>({ mountTarget, dialogsConfig, withForm }: OverlaysCon
         };
       },
       abortAll: () => dialogs?.abortAll(),
-      optIn: (key) => dialogsOf().optIn(key),
     },
-    toasts: toastMethods(portals, mountTarget, toastsOf, () => toasts),
+    toasts: toastMethods(portals, provider, toasts),
     dispose() {
       dialogs?.abortAll();
-      toasts?.destroy();
       dialogs = undefined;
-      toasts = undefined;
+
+      if (sharedToasts === null) {
+        toasts.destroy();
+      } else {
+        toasts.current()?.[dismissProvider](provider);
+      }
+
       portals.clear();
+    },
+  };
+}
+
+function createSharedToasts(mountTarget: () => ParentNode | null): SharedToasts {
+  let stack: ToastStack | undefined;
+
+  return {
+    stack: () => (stack ??= createToastStack({ mountTarget })),
+    current: () => stack,
+    mountTarget,
+    destroy() {
+      stack?.destroy();
+      stack = undefined;
     },
   };
 }
@@ -316,22 +331,29 @@ function dialogConfigOf<T, C>(group: PortalGroup<C>, config: object, wrap?: (con
   return result as T;
 }
 
+// The toasts of one `AppRoot`, in the shared stack: each names the `AppRoot`'s provider.
 function toastMethods<C>(
   portals: ContentPortals<C>,
-  mountTarget: () => ParentNode | null,
-  target: () => ElementToastsController,
-  current: () => ElementToastsController | undefined,
+  provider: ProviderHandle,
+  toasts: SharedToasts,
 ): ToastsControllerOf<C> {
+  // A text alone is the message: an object, so it can name the provider.
+  const specOf = <T>(group: PortalGroup<C>, spec: ToastSpecOf<C>): T =>
+    ({
+      ...toastSpecOf<object, C>(group, typeof spec === 'string' ? ({ message: spec } as ToastSpecOf<C>) : spec),
+      [toastProvider]: provider,
+    }) as T;
+
   const show = (type: (typeof TOAST_TYPES)[number]) => (spec: ToastSpecOf<C>) => {
     const group = portals.group('span');
-    const handle = target()[type](toastSpecOf(group, spec));
+    const handle = toasts.stack()[type](specOf(group, spec));
 
     return {
       dismiss: () => {
         handle.dismiss();
         group.release();
       },
-      set: (descriptor: ToastSpecOf<C>) => handle.set(toastSpecOf(group, descriptor)),
+      set: (descriptor: ToastSpecOf<C>) => handle.set(specOf(group, descriptor)),
     };
   };
 
@@ -345,15 +367,17 @@ function toastMethods<C>(
       const group = portals.group('span');
       const { success, error } = messages;
 
-      return target().promise(promise, {
-        loading: toastSpecOf(group, messages.loading),
-        success: (value) => toastSpecOf(group, typeof success === 'function' ? success(value) : success),
-        error: (reason) => toastSpecOf(group, typeof error === 'function' ? error(reason) : error),
+      return toasts.stack().promise(promise, {
+        loading: specOf(group, messages.loading),
+        success: (value) => specOf(group, typeof success === 'function' ? success(value) : success),
+        error: (reason) => specOf(group, typeof error === 'function' ? error(reason) : error),
       });
     },
-    dismissAll: () => current()?.dismissAll(),
-    // The stack stays in the `AppRoot`, unless the app names another place.
-    configure: (config) => target().configure({ ...config, mountTarget: config.mountTarget ?? mountTarget }),
+    // The page's one stack: every `AppRoot`'s toasts.
+    dismissAll: () => toasts.current()?.dismissAll(),
+    // The stack stays in the outermost `AppRoot`, unless the app names another place.
+    configure: (config) =>
+      toasts.stack().configure({ ...config, mountTarget: config.mountTarget ?? toasts.mountTarget }),
   };
 }
 

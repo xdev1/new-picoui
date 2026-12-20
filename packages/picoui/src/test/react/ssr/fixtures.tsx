@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 
-import { Breadcrumb, Card } from '../../../main/react/index.js';
+import { Breadcrumb, BreadcrumbItem, Card } from '../../../main/react/index.js';
 
 export type { BreadcrumbFixtureProps, CardFixtureProps };
-export { BreadcrumbFixture, CardFixture };
+export { BreadcrumbFixture, BreadcrumbItemsFixture, CardFixture };
 
 type CardFixtureProps = {
   heading?: string;
@@ -33,4 +33,14 @@ function BreadcrumbFixture({ board = 'Supervisory Board', onNavigate }: Breadcru
   ];
 
   return <Breadcrumb items={items} label="Path" onNavigate={onNavigate} />;
+}
+
+// A breadcrumb whose entries are item components.
+function BreadcrumbItemsFixture({ board = 'Supervisory Board' }: BreadcrumbFixtureProps): ReactNode {
+  return (
+    <Breadcrumb label="Path">
+      <BreadcrumbItem href="/boards">Boards</BreadcrumbItem>
+      <BreadcrumbItem>{board}</BreadcrumbItem>
+    </Breadcrumb>
+  );
 }

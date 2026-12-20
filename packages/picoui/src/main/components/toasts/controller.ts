@@ -19,19 +19,21 @@ import type {
   ToastType,
 } from '../../api/toasts/toast.js';
 import { UiConfigLink } from '../shared/ui-config.js';
-import { overlayTarget } from '../shared/ui-context.js';
+import type { ProviderHandle } from '../shared/ui-context.js';
+import { assignProvider, overlayTarget } from '../shared/ui-context.js';
 import { constant } from '../shared/utils.js';
-import { DISMISS_EVENT, ensureElementRegistered, setToastsPaused, setToastTheme } from './element.js';
+import { DISMISS_EVENT, ensureElementRegistered, forgetToastTheme, setToastsPaused, setToastTheme } from './element.js';
 import { applyPlacement, splitPlacement } from './placement.js';
 import { createToastRenderer } from './renderer.js';
-import type { ToastView } from './spec.js';
+import type { ToastsOfProviders, ToastView, WithToastProvider } from './spec.js';
+import { dismissProvider, toastProvider } from './spec.js';
 import { injectContainerStyles, TOAST_GAP_PX, themedContainerStyles } from './styles.js';
 import type { ToastsTextKey as ToastTextKey } from './texts.js';
 import { toastText } from './texts.js';
 import { toastThemeOf } from './toast-theme.js';
 import { policyEnabled, roleFor } from './view.js';
 
-export { createToastsController };
+export { createToastStack, createToastsController };
 
 // Entering and leaving are not mirror images here, because they do not cover the same
 // ground. A toast arrives by rising its own height and fading in — a short, calm move that
@@ -81,6 +83,8 @@ const NOTIF_SCALES: Record<ToastSize, string> = {
 
 interface Toast {
   id: number;
+  // The provider it belongs to (its theme and texts); none: the one the stack is in.
+  provider: ProviderHandle | undefined;
   type: ToastType;
   title?: ToastContent | false;
   icon?: ToastContent | false;
@@ -141,7 +145,21 @@ function checkConfig(config: { maxVisible?: number }): void {
   }
 }
 
+// The theme and the texts of the toasts of one provider: `id` marks them in the stack (`data-look`), `link` follows
+// the provider, `style` has the colors of their action buttons.
+type ToastLook = {
+  id: string;
+  link: UiConfigLink;
+  style: HTMLStyleElement;
+  unassign: () => void;
+};
+
 function createToastsController(config: ToastsControllerConfig = {}): ToastsController {
+  return createToastStack(config);
+}
+
+// The controller, and what a framework's `AppRoot` needs of it beyond that (internal).
+function createToastStack(config: ToastsControllerConfig = {}): ToastsController & ToastsOfProviders {
   // Everything is read through `opts` at the point of use rather than captured here, so `configure()` can
   // replace it and the next toast simply reads what is current. Nothing on screen is
   // disturbed by that; container-level settings are re-applied in applyContainerOptions.
@@ -166,20 +184,66 @@ function createToastsController(config: ToastsControllerConfig = {}): ToastsCont
 
   const tag = ensureElementRegistered();
 
-  // The theme and the adapter of the provider the stack is mounted in (the default theme and English without one, and
-  // before the first toast): a change re-renders the stack on screen.
-  const link = new UiConfigLink({
-    config: () => {
-      applyContainerOptions();
-      update();
-    },
-    texts: () => update(),
-  });
+  // A look per provider the toasts belong to: the theme and the adapter of that provider, followed by a link of its
+  // own (a change re-renders the stack on screen). The toasts that name none have the look of the provider the stack
+  // is mounted in (`''`; the default theme and English without one, and before the first toast).
+  const looks = new Map<ProviderHandle | undefined, ToastLook>();
+  let lookIds = 0;
 
-  // The adapter's translation, else English (read at render time, so a change of the language reaches the stack on
-  // screen).
-  function text(key: ToastTextKey): string {
-    return toastText(link.i18n, key);
+  function createLook(id: string): ToastLook {
+    const look: ToastLook = {
+      id,
+      link: new UiConfigLink({
+        config: () => {
+          applyLook(look);
+          update();
+        },
+        texts: () => update(),
+      }),
+      // The theme's colors of the action buttons (see themedContainerStyles).
+      style: document.createElement('style'),
+      unassign: () => {},
+    };
+
+    return look;
+  }
+
+  const stackLook = createLook('');
+  looks.set(undefined, stackLook);
+
+  // The look of a provider's toasts, made with its first toast: its <style> is the element that asks the provider.
+  function lookOf(provider: ProviderHandle | undefined): ToastLook {
+    let look = looks.get(provider);
+
+    if (look === undefined && provider !== undefined) {
+      look = createLook(`p${++lookIds}`);
+      looks.set(provider, look);
+      container.append(look.style);
+      look.unassign = assignProvider(look.style, provider);
+      look.link.connect(look.style);
+      applyLook(look);
+    }
+
+    return look ?? stackLook;
+  }
+
+  // A provider's look goes with its last toast.
+  function dropUnusedLooks(): void {
+    for (const [provider, look] of looks) {
+      if (provider !== undefined && !toasts.some((toast) => toast.provider === provider)) {
+        looks.delete(provider);
+        look.link.disconnect();
+        look.unassign();
+        look.style.remove();
+        forgetToastTheme(container, look.id);
+      }
+    }
+  }
+
+  // The adapter's translation of the toast's provider, else English (read at render time, so a change of the language
+  // reaches the stack on screen).
+  function text(key: ToastTextKey, toast: Toast): string {
+    return toastText(lookOf(toast.provider).link.i18n, key);
   }
 
   const reducedMotionQuery = typeof window !== 'undefined' && window.matchMedia
@@ -195,9 +259,7 @@ function createToastsController(config: ToastsControllerConfig = {}): ToastsCont
   // The stack's measured layout (see syncStackIndices and applyStackLayout).
   const stackLayouts = new WeakMap<HTMLElement, { scale: number; collapsed: number; expanded: number }>();
   let stackHeights = { collapsed: 0, expanded: 0 };
-  // The theme's colors of the action buttons (see themedContainerStyles).
-  const themeStyle = document.createElement('style');
-  container.append(themeStyle);
+  container.append(stackLook.style);
 
   // Persistent aria-live regions: more reliable than announcing via a freshly-inserted
   // role="alert" host. The toasts themselves have role="none".
@@ -218,14 +280,7 @@ function createToastsController(config: ToastsControllerConfig = {}): ToastsCont
   function applyContainerOptions(): void {
     applyPlacement(container, placement());
 
-    // Merge over the defaults and put the values straight into the stylesheets: the
-    // toasts' shadow CSS (setToastTheme) and the action buttons' <style> in the container.
-    // No custom properties, so nothing inherits into the slotted content.
-    const theme = toastThemeOf(link.theme);
-    // With the card scale, which the shadow `:host` multiplies its width, padding,
-    // font size and gaps by.
-    setToastTheme(container, theme, NOTIF_SCALES[size()]);
-    themeStyle.textContent = themedContainerStyles(theme);
+    looks.forEach(applyLook);
 
     // Swipe-dismiss direction (physical, RTL-aware). Only meaningful once the container
     // is in the DOM, since it reads the resolved writing direction; the custom element
@@ -279,6 +334,17 @@ function createToastsController(config: ToastsControllerConfig = {}): ToastsCont
     }
   }
 
+  // Merge over the defaults and put the values straight into the stylesheets: the toasts'
+  // shadow CSS (setToastTheme) and the action buttons' <style> in the container, for the
+  // toasts of this look. No custom properties, so nothing inherits into the slotted content.
+  function applyLook(look: ToastLook): void {
+    const theme = toastThemeOf(look.link.theme);
+    // With the card scale, which the shadow `:host` multiplies its width, padding,
+    // font size and gaps by.
+    setToastTheme(container, look.id, theme, NOTIF_SCALES[size()]);
+    look.style.textContent = themedContainerStyles(theme, look.id);
+  }
+
   applyContainerOptions();
 
   // The stack goes into the DOM with the first toast, not here: the mount target (the
@@ -294,8 +360,8 @@ function createToastsController(config: ToastsControllerConfig = {}): ToastsCont
     injectContainerStyles(target);
     target.appendChild(container);
     // Put back after the app took it off the page: asked anew.
-    link.disconnect();
-    link.connect(container);
+    stackLook.link.disconnect();
+    stackLook.link.connect(container);
     applyContainerOptions();
   }
 
@@ -704,7 +770,7 @@ function createToastsController(config: ToastsControllerConfig = {}): ToastsCont
       title = null;
     } else if (toast.title === undefined) {
       title = defaultTitleShown
-        ? text(TYPE_TEXT_KEYS[toast.type])
+        ? text(TYPE_TEXT_KEYS[toast.type], toast)
         : null;
     } else {
       title = toast.title;
@@ -713,7 +779,7 @@ function createToastsController(config: ToastsControllerConfig = {}): ToastsCont
     // The hidden severity prefix is redundant only when a visible default
     // heading already states the severity. Punctuation is composed here so
     // the renderer renders the same string.
-    const severityLabel = defaultTitleShown ? null : `${text(TYPE_TEXT_KEYS[toast.type])}: `;
+    const severityLabel = defaultTitleShown ? null : `${text(TYPE_TEXT_KEYS[toast.type], toast)}: `;
 
     // Resolve the icon into one of three modes:
     // - "custom": caller supplied one -> slot it (light DOM).
@@ -738,9 +804,11 @@ function createToastsController(config: ToastsControllerConfig = {}): ToastsCont
 
     return {
       id: toast.id,
+      look: lookOf(toast.provider).id,
+      provider: toast.provider,
       type: toast.type,
       duration: toast.duration,
-      dismissLabel: text('toastDismiss'),
+      dismissLabel: text('toastDismiss', toast),
       iconMode,
       icon: customIcon,
       severityLabel,
@@ -841,7 +909,7 @@ function createToastsController(config: ToastsControllerConfig = {}): ToastsCont
     );
     const titleText = host?.querySelector('[slot="title"]')?.textContent?.trim() ?? '';
     const messageText = host?.querySelector('[slot="content"]')?.textContent?.trim() ?? '';
-    const message = [text(TYPE_TEXT_KEYS[toast.type]), titleText, messageText]
+    const message = [text(TYPE_TEXT_KEYS[toast.type], toast), titleText, messageText]
       .filter(Boolean)
       .join(' ');
 
@@ -904,6 +972,7 @@ function createToastsController(config: ToastsControllerConfig = {}): ToastsCont
       if (index !== -1) {
         toasts.splice(index, 1);
       }
+      dropUnusedLooks();
       return;
     }
 
@@ -926,6 +995,7 @@ function createToastsController(config: ToastsControllerConfig = {}): ToastsCont
 
       toasts.splice(index, 1);
       update(previous);
+      dropUnusedLooks();
       promoteQueued();
     };
 
@@ -1062,7 +1132,7 @@ function createToastsController(config: ToastsControllerConfig = {}): ToastsCont
   }
 
   function show(
-    descriptor: { type: ToastType } & ToastOptions,
+    descriptor: { type: ToastType } & ToastOptions & WithToastProvider,
   ): ToastHandle {
     mountContainer();
     const previous = getPositions();
@@ -1070,6 +1140,7 @@ function createToastsController(config: ToastsControllerConfig = {}): ToastsCont
 
     const toast: Toast = {
       id: nextId++,
+      provider: descriptor[toastProvider],
       type: descriptor.type,
       title: descriptor.title,
       icon: descriptor.icon,
@@ -1172,6 +1243,12 @@ function createToastsController(config: ToastsControllerConfig = {}): ToastsCont
       update();
     },
 
+    [dismissProvider](provider: ProviderHandle) {
+      for (const toast of toasts.filter((item) => item.provider === provider)) {
+        remove(toast.id);
+      }
+    },
+
     dismissAll() {
       // The waiting ones first, so a slot freed by a leaving toast promotes none of them.
       for (const toast of toasts.filter((item) => item.queued)) {
@@ -1196,7 +1273,7 @@ function createToastsController(config: ToastsControllerConfig = {}): ToastsCont
       document.removeEventListener('pointerdown', onPointerDownOutside);
       document.removeEventListener('pointermove', onPointerMoveOutside);
 
-      link.disconnect();
+      looks.forEach((look) => look.link.disconnect());
       renderer.destroy();
       container.remove();
     },

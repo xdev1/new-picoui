@@ -6,14 +6,18 @@ import type { FieldValues } from './field-props.js';
 import { fieldProps, placeholderProp, readOnlyProp } from './field-props.js';
 import type { LabelsPlacement } from './form-layout-channel.js';
 import { labelsOfParent, NO_LAYOUT, showLabels } from './form-layout-channel.js';
+import { submitImplicitly } from './implicit-submit.js';
 import { createLocalizer } from './texts.js';
 import { constant } from './utils.js';
 
-export type { TextFieldElementType, TextFieldEvents, TextFieldKind, TextFieldValues };
+export type { SelectionDirection, TextFieldElementType, TextFieldEvents, TextFieldKind, TextFieldValues };
 export { TextFieldController, textFieldEvents, textFieldProps };
 
 // The fields of text: a line, an email address (with an envelope at the end), a password (with a button that shows
 // it), several lines (a textarea that grows).
+// The direction of an input's selection; `null` where the input has none (`<input type="email">`).
+type SelectionDirection = 'forward' | 'backward' | 'none' | null;
+
 type TextFieldKind = 'text' | 'email' | 'password' | 'textarea';
 
 /** The props every field of text has. */
@@ -200,7 +204,7 @@ class TextFieldController implements ReactiveController {
     // textarea it starts a new line.
     this.#input.addEventListener('keydown', (event) => {
       if (event instanceof KeyboardEvent && event.key === 'Enter' && !event.isComposing && kind !== 'textarea') {
-        this.#host.internals.form?.requestSubmit();
+        submitImplicitly(this.#host.internals.form);
       }
     });
 
@@ -215,11 +219,6 @@ class TextFieldController implements ReactiveController {
       this.#host.requestUpdate();
       takeFocus(this.#input);
     });
-
-    // A textarea's lines follow its width.
-    if (kind === 'textarea' && typeof ResizeObserver !== 'undefined') {
-      new ResizeObserver(() => this.#fitHeight()).observe(this.#input);
-    }
 
     this.#host.addController(this);
   }
@@ -245,10 +244,6 @@ class TextFieldController implements ReactiveController {
     this.#render();
   }
 
-  hostUpdated(): void {
-    this.#fitHeight();
-  }
-
   /** An error of the app (e.g. the server's), shown before the field's own; `''` removes it. */
   setCustomValidity(message: string): void {
     this.#customMessage = String(message);
@@ -257,12 +252,45 @@ class TextFieldController implements ReactiveController {
 
   /** Selects the text from `start` to `end`, like an `<input>`'s. */
   setSelectionRange(start: number, end: number): void {
-    // The value first, also before a render (a field not connected yet): putting it in later moves the caret.
+    this.#withValue().setSelectionRange(start, end);
+  }
+
+  get selectionStart(): number | null {
+    return this.#withValue().selectionStart;
+  }
+
+  set selectionStart(value: number | null) {
+    this.#withValue().selectionStart = value;
+  }
+
+  get selectionEnd(): number | null {
+    return this.#withValue().selectionEnd;
+  }
+
+  set selectionEnd(value: number | null) {
+    this.#withValue().selectionEnd = value;
+  }
+
+  get selectionDirection(): SelectionDirection {
+    return this.#withValue().selectionDirection as SelectionDirection;
+  }
+
+  set selectionDirection(value: SelectionDirection) {
+    this.#withValue().selectionDirection = value;
+  }
+
+  select(): void {
+    this.#withValue().select();
+  }
+
+  // The input with the element's value, also before a render (a field not connected yet): a selection is of its text,
+  // and putting the value in later moves the caret.
+  #withValue(): HTMLInputElement | HTMLTextAreaElement {
     if (this.#input.value !== this.#element.value) {
       this.#input.value = this.#element.value;
     }
 
-    this.#input.setSelectionRange(start, end);
+    return this.#input;
   }
 
   /** Runs the element's `checkValidity()`: its `invalid` shows nothing (like the browser's). */
@@ -360,7 +388,13 @@ class TextFieldController implements ReactiveController {
     setAttribute(input, 'aria-describedby', this.#parts.describedBy());
 
     if (input instanceof HTMLTextAreaElement) {
-      input.rows = element.rows ?? DEFAULT_ROWS;
+      const rows = element.rows ?? DEFAULT_ROWS;
+      const maxRows = Math.max(rows, element.maxRows ?? Infinity);
+
+      // As high as its lines (`field-sizing`), from `rows` to `maxRows`.
+      input.rows = rows;
+      input.style.minHeight = linesHeight(rows);
+      input.style.maxHeight = Number.isFinite(maxRows) ? linesHeight(maxRows) : '';
     }
 
     if (this.#clear !== null) {
@@ -416,34 +450,9 @@ class TextFieldController implements ReactiveController {
 
     return button;
   }
+}
 
-  // A textarea as high as its lines: at least `rows`, at most `maxRows` (then it scrolls). By script: not every
-  // browser has `field-sizing: content`. Nothing where nothing is laid out (no line height).
-  #fitHeight(): void {
-    const input = this.#input;
-
-    if (!(input instanceof HTMLTextAreaElement) || !input.isConnected) {
-      return;
-    }
-
-    const style = getComputedStyle(input);
-    const lineHeight = Number.parseFloat(style.lineHeight);
-
-    if (!Number.isFinite(lineHeight)) {
-      return;
-    }
-
-    const padding = Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom);
-    const border = Number.parseFloat(style.borderTopWidth) + Number.parseFloat(style.borderBottomWidth);
-    const rows = this.#element.rows ?? DEFAULT_ROWS;
-    const maxRows = Math.max(rows, this.#element.maxRows ?? Infinity);
-
-    input.style.height = 'auto';
-
-    const content = input.scrollHeight - padding;
-    const height = Math.min(Math.max(content, rows * lineHeight), maxRows * lineHeight);
-
-    input.style.height = `${height + padding + border}px`;
-    setAttribute(input, 'data-scrolls', content > maxRows * lineHeight ? '' : null);
-  }
+// The height of a textarea of `count` lines: the lines, the padding and the border of `.input`.
+function linesHeight(count: number): string {
+  return `calc(${count}lh + 0.75em + 2px)`;
 }

@@ -5,6 +5,7 @@ import { FieldParts, setAttribute, takeFocus, UserInvalid } from '../shared/fiel
 import { fieldProps, placeholderProp, readOnlyProp } from '../shared/field-props.js';
 import type { LabelsPlacement } from '../shared/form-layout-channel.js';
 import { labelsOfParent, NO_LAYOUT, showLabels, syncLabels } from '../shared/form-layout-channel.js';
+import { submitImplicitly } from '../shared/implicit-submit.js';
 import { createLocalizer, FALLBACK_LOCALE } from '../shared/texts.js';
 import { formatNumber, isNumberDraft, parseNumber } from './locale-number.js';
 import { numberFieldStyles } from './styles.js';
@@ -182,7 +183,7 @@ class NumberFieldElement extends faceComponent({
     this.#input.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' && !event.isComposing) {
         this.#commit();
-        this.#host.internals.form?.requestSubmit();
+        submitImplicitly(this.#host.internals.form);
       } else if ((event.key === 'ArrowUp' || event.key === 'ArrowDown') && !this.#input.readOnly) {
         event.preventDefault();
         this.#stepBy(event.key === 'ArrowUp' ? 1 : -1);
@@ -239,6 +240,43 @@ class NumberFieldElement extends faceComponent({
   setCustomValidity(message: string): void {
     this.#customMessage = String(message);
     this.#host.requestUpdate();
+  }
+
+  /** Selects the shown text from `start` to `end`, like an `<input>`'s. */
+  setSelectionRange(start: number, end: number): void {
+    this.#withText().setSelectionRange(start, end);
+  }
+
+  /** Where the selected text starts (the caret without a selection), like an `<input>`'s. */
+  get selectionStart(): number | null {
+    return this.#withText().selectionStart;
+  }
+
+  set selectionStart(value: number | null) {
+    this.#withText().selectionStart = value;
+  }
+
+  /** Where the selected text ends, like an `<input>`'s. */
+  get selectionEnd(): number | null {
+    return this.#withText().selectionEnd;
+  }
+
+  set selectionEnd(value: number | null) {
+    this.#withText().selectionEnd = value;
+  }
+
+  /** The direction the text was selected in, like an `<input>`'s. */
+  get selectionDirection(): 'forward' | 'backward' | 'none' | null {
+    return this.#withText().selectionDirection as 'forward' | 'backward' | 'none' | null;
+  }
+
+  set selectionDirection(value: 'forward' | 'backward' | 'none' | null) {
+    this.#withText().selectionDirection = value;
+  }
+
+  /** Selects the whole text, like an `<input>`'s. */
+  select(): void {
+    this.#withText().select();
   }
 
   /** Internal: its form layout's placement of the label changed. */
@@ -411,10 +449,28 @@ class NumberFieldElement extends faceComponent({
     return undefined;
   }
 
+  // The text the input shows: the user's draft, else the value in the locale.
+  #shownText(): string {
+    return this.#draft ?? (this.value === null ? '' : formatNumber(this.value, this.#locale()));
+  }
+
+  // The input with the text it shows, also before a render: a selection is of that text, and putting it in later
+  // moves the caret.
+  #withText(): HTMLInputElement {
+    const shown = this.#shownText();
+
+    if (this.#input.value !== shown) {
+      this.#input.value = shown;
+      this.#lastText = shown;
+    }
+
+    return this.#input;
+  }
+
   #render(): void {
     const input = this.#input;
     const validity = this.#validity();
-    const shown = this.#draft ?? (this.value === null ? '' : formatNumber(this.value, this.#locale()));
+    const shown = this.#shownText();
 
     this.#parts.render({
       label: this.label,

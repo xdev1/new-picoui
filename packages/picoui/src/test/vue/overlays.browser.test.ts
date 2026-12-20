@@ -2,8 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 import type { InjectionKey } from 'vue';
 import { createApp, defineComponent, h, inject, nextTick, provide, ref } from 'vue';
 
-import type { TextFieldElement } from '../../main/index.js';
-import type { AppRootProps, DialogFormResult, DialogsController, ToastsController } from '../../main/vue/index.js';
+import type { I18nAdapter, TextFieldElement } from '../../main/index.js';
+import { createUiTheme } from '../../main/themes/index.js';
+import type { DialogFormResult, DialogsController, ToastsController } from '../../main/vue/index.js';
 import { AppRoot, DialogForm, TextField, useDialogs, useToasts } from '../../main/vue/index.js';
 import { click, closed, dialogHost, form, noteText, openDialog } from '../components/dialogs/helpers.js';
 import { mount, unmount } from './helpers.js';
@@ -13,7 +14,7 @@ const companyKey: InjectionKey<string> = Symbol('company');
 type Controllers = { dialogs: DialogsController; toasts: ToastsController };
 
 // An app in an `AppRoot`, with something it provides; its dialogs and toasts.
-function mountApp(dialogs?: AppRootProps['dialogs']): Controllers & { root: HTMLElement } {
+function mountApp(): Controllers & { root: HTMLElement } {
   const into: Partial<Controllers> = {};
 
   const Grab = defineComponent(() => {
@@ -26,7 +27,7 @@ function mountApp(dialogs?: AppRootProps['dialogs']): Controllers & { root: HTML
   const Company = defineComponent(() => {
     provide(companyKey, 'Acme');
 
-    return () => h(AppRoot, { dialogs }, { default: () => h(Grab) });
+    return () => h(AppRoot, null, { default: () => h(Grab) });
   });
 
   const root = mount(() => h(Company));
@@ -200,5 +201,97 @@ describe('the Vue dialogs and toasts', () => {
     expect((await handle).canceled).toBe(false);
     expect(save).toHaveBeenCalledTimes(2);
     await closed();
+  });
+});
+
+// The texts of the inner `AppRoot`.
+const GERMAN: I18nAdapter = {
+  currentLocale: () => 'de-DE',
+  translate: (_namespace, key) => ({ toastDismiss: 'Schließen', dialogButtonOk: 'Gut' })[key] ?? null,
+};
+
+const DARK_CARD = createUiTheme({ fieldBackgroundColor: 'rgb(1, 2, 3)' });
+
+// An app's `AppRoot` with a micro-app's `AppRoot` inside it, with texts and a theme of its own.
+function mountNested(): { outer: Controllers; inner: Controllers; withInner: { value: boolean } } {
+  const outer: Partial<Controllers> = {};
+  const inner: Partial<Controllers> = {};
+  const withInner = ref(true);
+
+  const grab = (into: Partial<Controllers>) =>
+    defineComponent(() => {
+      into.dialogs = useDialogs();
+      into.toasts = useToasts();
+
+      return () => null;
+    });
+
+  const GrabOuter = grab(outer);
+  const GrabInner = grab(inner);
+
+  mount(() =>
+    h(AppRoot, null, {
+      default: () => [
+        h(GrabOuter),
+        withInner.value ? h(AppRoot, { i18n: GERMAN, theme: DARK_CARD }, { default: () => h(GrabInner) }) : null,
+      ],
+    })
+  );
+
+  return { outer: outer as Controllers, inner: inner as Controllers, withInner };
+}
+
+const toastHosts = () => [...document.querySelectorAll<HTMLElement>('.toasts-container [data-id]')];
+
+describe('the dialogs and toasts of nested AppRoots', () => {
+  it('a dialog belongs to the nearest AppRoot: mounted in it, with its texts', async () => {
+    const { inner } = mountNested();
+    const handle = inner.dialogs.info({ content: 'Hallo' });
+
+    await openDialog();
+
+    const providers = [...document.querySelectorAll('*')].filter((each) =>
+      each.localName.startsWith('internal-app-root-')
+    );
+
+    expect(providers[1]!.contains(dialogHost()!)).toBe(true);
+    await click('Gut');
+    await handle;
+  });
+
+  it('the toasts of both are in one stack, each with the texts and the theme of its AppRoot', async () => {
+    const { outer, inner } = mountNested();
+
+    outer.toasts.info('Outer');
+    inner.toasts.info('Inner');
+    await vi.waitFor(() => expect(toastHosts()).toHaveLength(2));
+
+    expect(document.querySelectorAll('.toasts-container')).toHaveLength(1);
+
+    const [outerToast, innerToast] = toastHosts();
+
+    expect(outerToast!.getAttribute('dismiss-label')).toBe('Dismiss notification');
+    expect(innerToast!.getAttribute('dismiss-label')).toBe('Schließen');
+    await vi.waitFor(() => expect(getComputedStyle(innerToast!).backgroundColor).toBe('rgb(1, 2, 3)'));
+    expect(getComputedStyle(outerToast!).backgroundColor).not.toBe('rgb(1, 2, 3)');
+  });
+
+  it('an inner AppRoot that goes takes its toasts and aborts its dialogs; the stack stays', async () => {
+    const { outer, inner, withInner } = mountNested();
+    const handle = inner.dialogs.confirm({ content: 'Weiter?' });
+
+    outer.toasts.info({ message: 'Outer', duration: Infinity });
+    inner.toasts.info({ message: 'Inner', duration: Infinity });
+    await openDialog();
+    withInner.value = false;
+    await nextTick();
+
+    expect(await handle).toEqual({ canceled: true, aborted: true });
+    await vi.waitFor(
+      () => expect(toastHosts().map((toast) => toast.textContent)).toEqual([expect.stringContaining('Outer')]),
+      {
+        timeout: 3000,
+      },
+    );
   });
 });

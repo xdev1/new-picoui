@@ -58,10 +58,11 @@ class AppRootElement extends ElementBase {
         return;
       }
 
-      const callback = (value: UiContextValue) => event.callback(value, unsubscribe);
+      const callback = (value: UiContextValue) => event.callback(value, unsubscribe, this);
       const unsubscribe = () => this.#consumers.delete(callback);
 
-      event.stopPropagation();
+      // Also for this element's other listeners: one assigned to an outer provider would hand the request on.
+      event.stopImmediatePropagation();
       this.#consumers.add(callback);
       callback(this.#value());
     });
@@ -99,8 +100,6 @@ class AppRootElement extends ElementBase {
   }
 
   connectedCallback(): void {
-    // Known as a provider first: its own request must not go to the page's provider (it may be that one), and the
-    // elements it announces itself to ask the page's.
     providerConnected(this);
 
     this.#endOuter = requestUiConfig(this, (outer) => {

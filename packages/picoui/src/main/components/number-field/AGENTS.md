@@ -13,6 +13,8 @@
   groups of three digits (German `1.5` is no number, not 15), a plain space for a space separator (French) and `'` for
   Swiss German's `’`, a leading `-`, `+` or `−`. Shown (`formatNumber`): grouped, with all fraction digits (no
   rounding).
+- The selection's members of an input (`setSelectionRange()`, `select()`, `selectionStart`, `selectionEnd`,
+  `selectionDirection`): of the shown text, put in first (also before a render).
 - While the user types, the input keeps their text (a draft); on `change` (leaving the field, Enter) a text that is a
   number is shown in the locale's form; one that is not stays as typed. A change of the language shows the value in
   the new locale (not a draft).

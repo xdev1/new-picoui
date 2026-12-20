@@ -17,11 +17,15 @@ and elements.
   text; other fields or a check of the text: `form`), `form` (its content in a `<form>`; the answer's `data` a `FormDialogData`; `for await` its handle to
   accept or reject each submit, `reject(message)` keeps it open with a note, `reject()` without one; `ask()`, `askDiscard()`, `guardClose`,
   `createAnother`, `validate`, `disableInvalidConfirm`), `progress` (`update`, `signal`, `using`), `scope()` (several
-  dialogs on one modal surface), `abortAll()`, `optIn(key)`. A dialog never rejects: canceled and aborted are answers.
-- Its config (`DialogsControllerConfig`, all optional): `mountTarget`, `icons` (the header icons: on by default, the
-  built-in one of each type, which messages and questions have, forms and progress dialogs not; `false` for none, a
-  function per type; a dialog's `icon` wins), `nativeValidation`,
-  `disableInvalidConfirm`, `optOutStore` ("Don't ask again", `optOutKey`). No theme, no adapter, no texts in it.
+  dialogs on one modal surface), `abortAll()`. A dialog never rejects: canceled and aborted are answers.
+- Its config (`DialogsControllerConfig`): only `mountTarget`. No theme, no adapter, no texts in it, and no defaults
+  for its dialogs: what a dialog is like is said per dialog (`icon`: the built-in one of its type by default, which
+  messages and questions have, forms and progress dialogs not; `false` for none; a form's `nativeValidation` and
+  `disableInvalidConfirm`). An app with its own defaults wraps the methods.
+- "Don't ask again" (`dontAskAgain: true` of a message, confirm or decide dialog; not a critical one's): a checkbox
+  in the footer ("Don't show again" for a message), and the answer says whether the user checked it
+  (`dontAskAgain`, `false` without the checkbox; Cancel is no answer). Nothing is kept here: the app keeps it with
+  the user's settings and does not open the dialog the next time. No store, no key.
 - The theme and the texts are the provider's the dialog is mounted in, like every element here: the dialog element
   asks it (`UiConfigLink`), and follows its changes in place (the stylesheet, the dialog on screen rendered
   again; its content and what is typed stay).
@@ -37,7 +41,7 @@ and elements.
 - Its controls are this package's elements under internal tags (`internal-dialogs-button-<n>`,
   `internal-dialogs-checkbox-<n>`; the dialog itself `internal-dialogs-dialog-<n>`): the action buttons (`primary`,
   `secondary`, `danger`; an own button also `link`, a tertiary action), the close and maximize buttons (`subtle`),
-  the footer's checkbox (the opt-out, "Create another"). The dialog adds only a button's spinner (`data-loading`)
+  the footer's checkbox ("Don't ask again", "Create another"). The dialog adds only a button's spinner (`data-loading`)
   and, for an invalid form's Confirm, `aria-disabled`.
 - The footer's line: the checkbox at its start, then the link buttons, the other buttons at its end (Cancel, the
   own ones, No, the primary one last). So a tertiary action never stands between the answers.
