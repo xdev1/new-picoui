@@ -71,6 +71,7 @@ const buttonStyles = css`
 
   :host([size='large']) .button {
     font-size: var(--param-large-font-size);
+    font-family: var(--param-font-family);
   }
 
   /* The main action: filled in the accent; hovered and pressed a step towards the background. */

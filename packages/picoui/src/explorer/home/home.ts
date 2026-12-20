@@ -140,10 +140,11 @@ function createHome(items: readonly NavTreeItem[], open: (id: string) => void): 
     groups.replaceChildren(
       ...[...Map.groupBy(shown, (item) => item.folder ?? item.group ?? '')].map(([group, groupItems]) => {
         const section = document.createElement('section');
-        const heading = document.createElement('h2');
+        const heading = document.createElement('ui-heading');
         const grid = document.createElement('ui-grid');
 
         heading.className = 'ui-explorer__home-heading';
+        heading.level = 2;
         heading.textContent = group;
         grid.minColumnWidth = '16rem';
         grid.append(...groupItems.map((item) => cardOf(item, open)));

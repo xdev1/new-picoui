@@ -387,7 +387,7 @@ const DIALOG_CSS = /* css */ `
     user-select: none;
     min-width: 20em;
     font-size: var(--param-font-size);
-    font-family: inherit;
+    font-family: var(--param-font-family);
   }
 
   .dialog-content .header {

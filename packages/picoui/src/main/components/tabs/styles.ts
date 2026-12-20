@@ -12,6 +12,7 @@ const TABS_CSS = /* css */ `
     flex-direction: column;
     color: var(--param-text-color);
     font-size: var(--param-large-font-size);
+    font-family: var(--param-font-family);
   }
 
   :host([hidden]) {

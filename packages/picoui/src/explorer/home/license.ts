@@ -18,7 +18,7 @@ function blockHtml(block: string): string {
   if (heading !== null) {
     const level = heading[1]!.length + 1;
 
-    return `<h${level}>${heading[2]}</h${level}>`;
+    return `<ui-heading level="${level}" class="example-page__heading">${heading[2]}</ui-heading>`;
   }
 
   if (/^https:\/\/\S+$/.test(text)) {
@@ -32,7 +32,7 @@ const textHtml = (text: string) => text.trim().split(/\n\s*\n/).map(blockHtml).j
 
 const licenseHtml = `
   <div class="example-page">
-    <h1>MIT License</h1>
+    <ui-heading level="1" class="example-page__title">MIT License</ui-heading>
     <p>pico:ui is free to use, also in commercial products, under the MIT license.</p>
     ${textHtml(license)}
     ${textHtml(notices)}

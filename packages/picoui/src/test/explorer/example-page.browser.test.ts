@@ -52,7 +52,7 @@ describe('a page\'s overview', () => {
     expect(overview.querySelector('[data-demo] :not(:defined)')).toBeNull();
     // In its first section ("Live demo", "Playground"): at most that section's heading is before it.
     const first = overview.querySelector('[data-demo], .ui-explorer__playground')!;
-    const headingsBefore = [...overview.querySelectorAll('h2')].filter(
+    const headingsBefore = [...overview.querySelectorAll('ui-heading[level="2"]')].filter(
       (heading) => (heading.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
     );
 
@@ -335,10 +335,10 @@ describe('ExamplePage', () => {
       title: 'Page header',
       overview: `
         <div class="example-page">
-          <h1 class="example-page__title">Page header</h1>
-          <h2 class="example-page__heading">Playground</h2>
-          <h2 class="example-page__heading">When to use</h2>
-          <h3 class="example-page__heading">When not</h3>
+          <ui-heading level="1" class="example-page__title">Page header</ui-heading>
+          <ui-heading level="2" class="example-page__heading">Playground</ui-heading>
+          <ui-heading level="2" class="example-page__heading">When to use</ui-heading>
+          <ui-heading level="3" class="example-page__heading">When not</ui-heading>
         </div>
       `,
       vanilla: '<test-example-page page="page-header" stack="vanilla"></test-example-page>',
@@ -367,6 +367,41 @@ describe('ExamplePage', () => {
     page.choose([]);
     expect(tree.active).toBe('overview/playground');
     expect(page.hash()).toBe('#page-header');
+  });
+
+  it('has a page\'s playground as a side of its own, right after the overview', async () => {
+    const page = createExplorerPage({
+      id: 'page-header',
+      title: 'Page header',
+      overview: '<p class="test-overview">What it is for.</p>',
+      playground: true,
+      vanilla: '<test-example-page page="page-header" stack="vanilla"></test-example-page>',
+      components: { react: '', vue: '' },
+      api: '',
+    });
+
+    document.body.replaceChildren(page.element);
+    onTestFinished(page.destroy);
+
+    const tree = page.element.querySelector('ui-nav-tree')!;
+    const playground = page.side('playground');
+
+    await vi.waitFor(() =>
+      expect(tree.items.slice(0, 3)).toMatchObject([
+        { id: 'overview', label: 'Overview', href: '#page-header' },
+        { id: 'playground', label: 'Playground', href: '#page-header/playground' },
+        { label: 'Title', href: '#page-header/title', folder: 'Examples' },
+      ])
+    );
+    expect(playground.querySelector('.ui-explorer__playground')).not.toBeNull();
+    expect(playground.querySelector('ui-heading[level="2"]')!.textContent).toBe('Page header playground');
+    expect(playground.checkVisibility()).toBe(false);
+
+    page.choose(['playground']);
+    expect(playground.checkVisibility()).toBe(true);
+    expect(page.side('overview').checkVisibility()).toBe(false);
+    expect(tree.active).toBe('playground');
+    expect(page.hash()).toBe('#page-header/playground');
   });
 
   it('shows and hides the source of one example by its button', () => {
@@ -450,7 +485,9 @@ describe('ExamplePage', () => {
     expect(page.side('vanilla').checkVisibility()).toBe(false);
     expect(page.hash()).toBe('#menus/decisions/the-menu');
 
-    const parts = [...page.side('decisions').querySelectorAll('h2')].map((heading) => heading.textContent);
+    const parts = [...page.side('decisions').querySelectorAll('ui-heading[level="2"]')].map((heading) =>
+      heading.textContent
+    );
 
     expect(parts).toEqual(['The menu button', 'The context menu', 'The menu']);
   });

@@ -28,7 +28,7 @@ describe('ApiReference', () => {
     const text = reference.textContent ?? '';
 
     expect(textsOf(reference, '.api-reference__tag code')).toEqual(['<ui-button>']);
-    expect(textsOf(reference, 'h3').slice(0, 3)).toEqual(['Properties6', 'Slots1', 'Parts1']);
+    expect(textsOf(reference, 'ui-heading[level="3"]').slice(0, 3)).toEqual(['Properties6', 'Slots1', 'Parts1']);
     expect(textsOf(reference.querySelector('.api-reference__hero')!, '.api-reference__badge')).toEqual([
       'Form-associated',
       '6 properties',

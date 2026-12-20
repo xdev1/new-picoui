@@ -86,13 +86,13 @@ manager, its tests and the explorer so far.
     only an unchanged one, and that click does nothing else (no row is selected by it).
   - While the filters are open, the toolbar and the rows are gray (a CSS `filter`, with a transition; none with
     reduced motion).
-  - Where the filters open: `filterDrawer` (`filter-drawer`, `FilterDrawerPlace`; React's and Vue's prop too).
-    - `auto` (the default): `window`, and `table` for a table that is itself in a modal dialog (also a drawer of
+  - Where the filters open: `filterPlacement` (`filter-placement`, `TableFilterPlacement`; React's and Vue's prop too).
+    - `auto` (the default): `drawer`, and `table` for a table that is itself in a modal dialog (also a drawer of
       the dialogs): no second layer over the first. The table looks for an open modal `<dialog>` around it,
       through slots and shadow roots, at each render.
-    - `window`: the dialogs' drawer (`surface: 'drawer'`) at the window's end edge. `dialog`: a dialog in the
+    - `drawer`: the dialogs' drawer (`surface: 'drawer'`) at the window's end edge. `dialog`: a dialog in the
       middle of the window. `table`: the table's own drawer, all of the above.
-    - `window` and `dialog` are a form dialog of this package's dialogs (`view/filter-dialog.tsx`,
+    - `drawer` and `dialog` are a form dialog of this package's dialogs (`view/filter-dialog.tsx`,
       `FilterDialog`), in place of the table's own drawer.
     - The table has a dialogs controller of its own, made with its first dialog, mounted in the table's shadow
       root (`.data-table__dialogs`; a modal dialog is in the top layer wherever it is in the tree): the dialog has

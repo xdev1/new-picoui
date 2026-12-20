@@ -34,6 +34,8 @@ const fluentTheme = constant<UiTheme>({
   popupBorderRadius: 'var(--borderRadiusMedium, 4px)',
   popupBoxShadow:
     'var(--shadow16, 0 0 2px light-dark(rgb(0 0 0 / 12%), rgb(0 0 0 / 24%)), 0 8px 16px light-dark(rgb(0 0 0 / 14%), rgb(0 0 0 / 28%)))',
+  fontFamily:
+    'var(--fontFamilyBase, \'Segoe UI\', \'Segoe UI Web (West European)\', -apple-system, BlinkMacSystemFont, Roboto, \'Helvetica Neue\', sans-serif)',
   fontSize: 'var(--fontSizeBase300, 0.875rem)',
   smallFontSize: 'var(--fontSizeBase200, 0.75rem)',
   largeFontSize: 'var(--fontSizeBase400, 1rem)',

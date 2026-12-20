@@ -2,13 +2,13 @@ import type { AllowedComponentProps, ComponentPublicInstance, VNode, VNodeProps 
 
 import type {
   TableController as ElementTableController,
-  FilterDrawerPlace,
   FooterMode,
   PagerPosition,
   RowActionLook,
   SavedFilters,
   SelectionAppearance,
   TableDensity,
+  TableFilterPlacement,
   TableLayout,
 } from '../../index.js';
 import type {
@@ -105,10 +105,10 @@ type DataTableProps<Row> = {
   footer?: FooterMode | undefined;
   pagerPosition?: PagerPosition | undefined;
   /**
-   * Where the filters open: `auto` by default (`window`; `table` for a table in a modal dialog or
-   * drawer), `window` (the dialogs' drawer), `dialog`, or `table` (a drawer over the table itself).
+   * Where the filters open: `auto` by default (`drawer`; `table` for a table in a modal dialog or
+   * drawer), `drawer` (the dialogs' drawer), `dialog`, or `table` (a drawer over the table itself).
    */
-  filterDrawer?: FilterDrawerPlace | undefined;
+  filterPlacement?: TableFilterPlacement | undefined;
   striped?: boolean | undefined;
   searchable?: boolean | undefined;
   reloadable?: boolean | undefined;

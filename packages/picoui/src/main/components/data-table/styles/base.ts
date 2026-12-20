@@ -10,6 +10,7 @@ const BASE_CSS = /* css */ `
     min-height: 0;
     max-height: 100%;
     color: var(--param-text-color);
+    font-family: var(--param-font-family);
     font-size: var(--param-large-font-size);
     line-height: 1.4;
   }

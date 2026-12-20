@@ -32,10 +32,10 @@ describe('parsePage', () => {
     expect(blocks).toEqual([
       {
         kind: 'text',
-        html: '<h1 class="example-page__title">Tag</h1>\n<p>A <code>tag</code>.</p>\n',
+        html: '<ui-heading level="1" class="example-page__title">Tag</ui-heading>\n<p>A <code>tag</code>.</p>\n',
       },
       { kind: 'view', id: 'with-icon', label: 'With icon' },
-      { kind: 'text', html: '<h2 class="example-page__heading">With icon</h2>\n' },
+      { kind: 'text', html: '<ui-heading level="2" class="example-page__heading">With icon</ui-heading>\n' },
       { kind: 'example', id: 'with-icon', html: '<ui-tag></ui-tag>', tsx: '<Tag />', vue },
       { kind: 'text', html: '<p>And after.</p>\n' },
     ]);
@@ -248,7 +248,9 @@ describe('parseOverview', () => {
       'tag.overview.md',
     );
 
-    expect(overview.html).toContain('<h2 class="example-page__heading">Playground</h2>\n<!-- playground -->');
+    expect(overview.html).toContain(
+      '<ui-heading level="2" class="example-page__heading">Playground</ui-heading>\n<!-- playground -->',
+    );
     expect(overview.demos).toEqual([]);
     expect(pagesModule({}, { tag: overview })).toContain(
       `const pageOverviews: PageOverviews = {\n  "tag": { html: ${JSON.stringify(overview.html)}, demos: [\n  ] },\n};`,
@@ -340,7 +342,7 @@ describe('decisionsHtml', () => {
     const html = decisionsHtml('# The tag\n\n- A `tag`.\n\n## Open\n\nNothing.\n');
 
     expect(html).toBe(
-      '<h2 class="example-page__heading">The tag</h2>\n<ul>\n<li>A <code>tag</code>.</li>\n</ul>\n<h3>Open</h3>\n<p>Nothing.</p>\n',
+      '<ui-heading level="2" class="example-page__heading">The tag</ui-heading>\n<ul>\n<li>A <code>tag</code>.</li>\n</ul>\n<ui-heading level="3">Open</ui-heading>\n<p>Nothing.</p>\n',
     );
   });
 
@@ -357,7 +359,7 @@ describe('agentNotesOf', () => {
       id: 'shared-menu',
       file: 'src/main/components/shared/menu/AGENTS.md',
       title: 'The menu',
-      html: '<h1 class="example-page__title">The menu</h1>\n<p>Text.</p>\n',
+      html: '<ui-heading level="1" class="example-page__title">The menu</ui-heading>\n<p>Text.</p>\n',
     });
 
     expect(agentNotesOf('# picoui\n', 'AGENTS.md').id).toBe('package');

@@ -33,9 +33,10 @@
   --ui-radius-lg: 6px;
   --ui-font-size-xs: 0.75rem;
   --ui-font-size-sm: 0.875rem;
+  --ui-font-sans: 'Inter Variable', Inter, system-ui, sans-serif;
 
   color-scheme: light dark;
-  font-family: system-ui, sans-serif;
+  font-family: var(--ui-font-sans);
 
   &[data-scheme='light'] {
     color-scheme: light;
@@ -53,11 +54,6 @@ body {
 }
 
 /* Layout */
-
-.ui-heading {
-  margin: 0;
-  font-size: var(--ui-font-size-md);
-}
 
 .ui-stack {
   display: flex;

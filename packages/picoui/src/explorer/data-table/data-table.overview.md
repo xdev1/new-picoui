@@ -3,13 +3,25 @@
 Rows from a source, a page at a time: with search, sorting, filters, actions, editing and groups, each only when it is
 asked for. What the table is about is in its controller, how it looks in its attributes.
 
-## Playground
+## Live demo
 
-How the table looks is in its attributes, and each of them is a control here. What the table is about (its columns,
-filters and actions) stays the same: a control changes only the look, so the page, the sort, the selection and the
-filters stay.
+```html live
+<ui-data-table page-size="5" searchable show-total selection-appearance="accent"></ui-data-table>
+<p>Chosen: <output>nothing yet</output></p>
+```
 
-<!-- playground -->
+```ts live
+import 'picoui/data-table';
+
+import { employeesController } from './overview/controller.js';
+
+const table = document.querySelector('ui-data-table')!;
+const output = document.querySelector('output')!;
+
+table.controller = employeesController(table, (text) => {
+  output.value = text;
+});
+```
 
 ## When to use
 
@@ -46,3 +58,5 @@ When not:
 - Another page, sort, search or filter clears the selection: it is always of rows in sight.
 - The filters count on "Apply", not while they are changed.
 - Its buttons, menus and fields are this package's: one look with the forms around it.
+
+[Try its look in the playground →](#data-table/playground): a control per attribute of the element, on this table.

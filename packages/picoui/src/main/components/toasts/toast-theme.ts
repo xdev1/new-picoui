@@ -7,6 +7,7 @@ export { DEFAULT_TOAST_THEME, toastThemeOf };
 type ToastTheme = {
   backgroundColor: string;
   textColor: string;
+  fontFamily: string;
   borderRadius: string;
   boxShadow: string;
   // The type's color: the stripe, the icon, the action and the progress ring; the card of a solid toast.
@@ -49,6 +50,7 @@ function toastThemeOf(theme: UiTheme): ToastTheme {
     toastTheme = {
       backgroundColor: theme.fieldBackgroundColor,
       textColor: theme.fieldTextColor,
+      fontFamily: theme.fontFamily,
       borderRadius: theme.popupBorderRadius,
       boxShadow: BOX_SHADOW,
       infoAccentColor: INFO_COLOR,
@@ -98,6 +100,7 @@ const DEFAULT_TOAST_THEME: ToastTheme = toastThemeOf({
   buttonBorderRadius: '5px',
   popupBorderRadius: '6px',
   popupBoxShadow: 'none',
+  fontFamily: 'system-ui, sans-serif',
   fontSize: '1rem',
   smallFontSize: '0.875rem',
   largeFontSize: '1.125rem',

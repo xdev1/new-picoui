@@ -1,10 +1,10 @@
 import type {
-  FilterDrawerPlace,
   FooterMode,
   PagerPosition,
   RowActionLook,
   SelectionAppearance,
   TableDensity,
+  TableFilterPlacement,
 } from '../../../api/data-table/index.js';
 import type {
   ColumnSort,
@@ -72,7 +72,7 @@ type TableSettings = {
   footer: FooterMode;
   pagerPosition: PagerPosition;
   // Where the filters open, decided: never `auto`.
-  filterDrawer: Exclude<FilterDrawerPlace, 'auto'>;
+  filterPlacement: Exclude<TableFilterPlacement, 'auto'>;
   striped: boolean;
   searchable: boolean;
   reloadable: boolean;

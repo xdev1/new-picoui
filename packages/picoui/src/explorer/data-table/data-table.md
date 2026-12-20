@@ -387,11 +387,11 @@ const controller = useDataTableController({
 </template>
 ```
 
-With `filter-drawer="table"` the filters are a drawer over the table itself, with no layer of its own: what a table
+With `filter-placement="table"` the filters are a drawer over the table itself, with no layer of its own: what a table
 in a dialog does by default.
 
 ```html example
-<ui-data-table filter-drawer="table" page-size="5"></ui-data-table>
+<ui-data-table filter-placement="table" page-size="5"></ui-data-table>
 ```
 
 ```ts example
@@ -450,7 +450,7 @@ function Example() {
     },
   });
 
-  return <DataTable controller={controller} filterDrawer="table" pageSize={5} />;
+  return <DataTable controller={controller} filterPlacement="table" pageSize={5} />;
 }
 ```
 
@@ -483,14 +483,14 @@ const controller = useDataTableController({
 </script>
 
 <template>
-  <DataTable :controller="controller" filter-drawer="table" :page-size="5" />
+  <DataTable :controller="controller" filter-placement="table" :page-size="5" />
 </template>
 ```
 
-And with `filter-drawer="dialog"` they are a dialog in the middle of the window.
+And with `filter-placement="dialog"` they are a dialog in the middle of the window.
 
 ```html example
-<ui-data-table filter-drawer="dialog" page-size="5"></ui-data-table>
+<ui-data-table filter-placement="dialog" page-size="5"></ui-data-table>
 ```
 
 ```ts example
@@ -549,7 +549,7 @@ function Example() {
     },
   });
 
-  return <DataTable controller={controller} filterDrawer="dialog" pageSize={5} />;
+  return <DataTable controller={controller} filterPlacement="dialog" pageSize={5} />;
 }
 ```
 
@@ -582,7 +582,7 @@ const controller = useDataTableController({
 </script>
 
 <template>
-  <DataTable :controller="controller" filter-drawer="dialog" :page-size="5" />
+  <DataTable :controller="controller" filter-placement="dialog" :page-size="5" />
 </template>
 ```
 

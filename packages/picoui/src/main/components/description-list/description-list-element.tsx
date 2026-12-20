@@ -16,6 +16,7 @@ const descriptionListCss = /* css */ `
     display: block;
     container-type: inline-size;
     font-size: var(--param-large-font-size);
+    font-family: var(--param-font-family);
   }
 
   :host([hidden]) {

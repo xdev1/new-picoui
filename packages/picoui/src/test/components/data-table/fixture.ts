@@ -77,7 +77,7 @@ async function mountTable<Row>(
 
   // The filters in the table itself, unless a test says otherwise: jsdom has no modal dialogs, which the default
   // place of the filters needs.
-  table.setAttribute('filter-drawer', 'table');
+  table.setAttribute('filter-placement', 'table');
 
   for (const [name, value] of Object.entries(attributes)) {
     table.setAttribute(name, value);

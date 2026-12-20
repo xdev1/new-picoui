@@ -18,6 +18,7 @@ const descriptionListItemCss = /* css */ `
     grid-template-columns: subgrid;
     align-items: baseline;
     font-size: var(--param-large-font-size);
+    font-family: var(--param-font-family);
   }
 
   :host([hidden]) {

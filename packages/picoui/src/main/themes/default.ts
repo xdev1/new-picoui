@@ -32,6 +32,7 @@ const DEFAULT_THEME = constant<UiTheme>({
   buttonBorderRadius: ui('radius-md', '5px'),
   popupBorderRadius: ui('radius-lg', '6px'),
   popupBoxShadow: ui('shadow-md', '0 4px 12px light-dark(rgb(0 0 0 / 15%), rgb(0 0 0 / 60%))'),
+  fontFamily: ui('font-sans', '\'Inter Variable\', Inter, system-ui, sans-serif'),
   fontSize: ui('font-size-sm', '0.875rem'),
   smallFontSize: ui('font-size-xs', '0.75rem'),
   largeFontSize: ui('font-size-md', '1rem'),

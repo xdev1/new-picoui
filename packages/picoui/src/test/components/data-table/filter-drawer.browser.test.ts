@@ -86,8 +86,8 @@ const headerAction = (name: string) => headerButtons().find((button) => button.g
 const nameField = () => filtersOf().querySelector<TextFieldElement>('[data-filter-key="name"] [data-filter-control]')!;
 
 describe('the filters as a dialog', () => {
-  it('are a drawer over the table with `filter-drawer="table"`, and gray the table while open', async () => {
-    const { table } = await mountWithFilters({ 'filter-drawer': 'table' });
+  it('are a drawer over the table with `filter-placement="table"`, and gray the table while open', async () => {
+    const { table } = await mountWithFilters({ 'filter-placement': 'table' });
 
     await openFilters(table);
     expect(find(table, '[data-filter-drawer]').localName).toBe('section');
@@ -96,9 +96,9 @@ describe('the filters as a dialog', () => {
   });
 
   it.each(
-    [['dialog', 'dialog'], ['window', 'drawer']] as const,
-  )('are a form dialog of the dialogs with `filter-drawer="%s"`', async (place, surface) => {
-    const { table, queries } = await mountWithFilters({ 'filter-drawer': place });
+    [['dialog', 'dialog'], ['drawer', 'drawer']] as const,
+  )('are a form dialog of the dialogs with `filter-placement="%s"`', async (place, surface) => {
+    const { table, queries } = await mountWithFilters({ 'filter-placement': place });
 
     await openFilters(table);
 
@@ -136,7 +136,7 @@ describe('the filters as a dialog', () => {
     const { source, queries } = peopleSource();
     const { table } = await mountTable(
       { source, columns: COLUMNS, filters: { name: textFilter({ matchModes: true }) } },
-      { layout: 'table', 'filter-drawer': 'dialog' },
+      { layout: 'table', 'filter-placement': 'dialog' },
     );
 
     await openFilters(table);
@@ -176,7 +176,7 @@ describe('the filters as a dialog', () => {
   });
 
   it('drop a changed draft without a question', async () => {
-    const { table, queries } = await mountWithFilters({ 'filter-drawer': 'dialog' });
+    const { table, queries } = await mountWithFilters({ 'filter-placement': 'dialog' });
     const loads = queries.length;
 
     await openFilters(table);
@@ -195,7 +195,7 @@ describe('the filters as a dialog', () => {
   });
 
   it('go with their table, and refuse another place', async () => {
-    const { table } = await mountWithFilters({ 'filter-drawer': 'window' });
+    const { table } = await mountWithFilters({ 'filter-placement': 'drawer' });
 
     await openFilters(table);
     await openDialog();
@@ -203,16 +203,16 @@ describe('the filters as a dialog', () => {
     await closed();
 
     expect(() => {
-      table.filterDrawer = 'page' as never;
+      table.filterPlacement = 'page' as never;
     }).toThrow(RangeError);
-    table.setAttribute('filter-drawer', 'page');
-    expect(table.filterDrawer).toBe('auto');
+    table.setAttribute('filter-placement', 'page');
+    expect(table.filterPlacement).toBe('auto');
   });
 
   it('are the dialogs\' drawer by default, and the table\'s own drawer for a table in a modal dialog', async () => {
-    const { table } = await mountWithFilters({ 'filter-drawer': 'auto' });
+    const { table } = await mountWithFilters({ 'filter-placement': 'auto' });
 
-    expect(table.filterDrawer).toBe('auto');
+    expect(table.filterPlacement).toBe('auto');
     await openFilters(table);
     await openDialog();
     expect(dialogHost()!.dataset['surface']).toBe('drawer');
@@ -244,7 +244,7 @@ describe('the filters as a dialog', () => {
         columns: COLUMNS,
         filters: { name: { label: 'Name', filter: () => control } },
       },
-      { layout: 'table', 'filter-drawer': 'dialog' },
+      { layout: 'table', 'filter-placement': 'dialog' },
     );
 
     await openFilters(table);

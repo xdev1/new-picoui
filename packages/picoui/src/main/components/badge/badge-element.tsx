@@ -33,6 +33,7 @@ const badgeElementCss = /* css */ `
   ${badgeCss}
 
   .badge {
+    font-family: var(--param-font-family);
     display: flex;
     align-items: center;
     gap: 0.35em;

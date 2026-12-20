@@ -126,7 +126,7 @@ function statisticsHtml(statistics: Statistics): string {
 
   return `
     <div class="example-page ui-explorer__statistics">
-      <h1>Statistics</h1>
+      <ui-heading level="1" class="example-page__title">Statistics</ui-heading>
       <p>
         pico:ui ${escaped(statistics.version)} in numbers, measured on
         ${dateFormat.format(new Date(statistics.date))} by <code>npm run stats</code>. Shown only while no source
@@ -160,19 +160,19 @@ function statisticsHtml(statistics: Statistics): string {
         ${tile(TILE_ICONS.texts, number(texts.keys), 'Texts', `in ${number(texts.languages)} languages`)}
       </div>
 
-      <h2>Code</h2>
+      <ui-heading level="2" class="example-page__heading">Code</ui-heading>
       <p>
         Lines of code and of comments, without the empty ones. The coverage: how many of the lines that run (not
         types, not declarations) every test together ran.
       </p>
       ${linesTable('Part', statistics.project, true)}
-      <h3>The library</h3>
+      <ui-heading level="3" class="example-page__heading">The library</ui-heading>
       ${linesTable('Part', statistics.library, true, coverage.library)}
-      <h3>The components</h3>
+      <ui-heading level="3" class="example-page__heading">The components</ui-heading>
       <p>A row per folder of <code>src/main/components/</code>, the largest first.</p>
       ${linesTable('Component', components, false, coverage.components)}
 
-      <h2>API</h2>
+      <ui-heading level="2" class="example-page__heading">API</ui-heading>
       ${
     table(['', 'Count'], [
       ['Custom elements', number(api.elements)],
@@ -188,7 +188,7 @@ function statisticsHtml(statistics: Statistics): string {
     ])
   }
 
-      <h2>Tests</h2>
+      <ui-heading level="2" class="example-page__heading">Tests</ui-heading>
       ${
     table(
       ['Run in', 'Files', 'Tests', 'Passed'],
@@ -196,7 +196,7 @@ function statisticsHtml(statistics: Statistics): string {
     )
   }
 
-      <h3>Coverage</h3>
+      <ui-heading level="3" class="example-page__heading">Coverage</ui-heading>
       <p>
         What every test together ran of the library (<code>src/main/</code>), measured by V8 in a run of its own.
       </p>
@@ -211,7 +211,7 @@ function statisticsHtml(statistics: Statistics): string {
     )
   }
 
-      <h2>Sizes</h2>
+      <ui-heading level="2" class="example-page__heading">Sizes</ui-heading>
       <p>
         An entry with everything it loads, without React and Vue: as it ships (not minified: the app's bundler does
         that; the UMD file is), and compressed.
@@ -223,7 +223,7 @@ function statisticsHtml(statistics: Statistics): string {
     )
   }
 
-      <h2>Development dependencies</h2>
+      <ui-heading level="2" class="example-page__heading">Development dependencies</ui-heading>
       <p>
         ${number(statistics.developmentDependencies.length)} packages to build, test and show the project; none of
         them ships. The version that <code>package.json</code> declares, and the one installed.

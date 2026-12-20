@@ -25,6 +25,7 @@ function pickerThemeOf(theme: UiTheme): DatePickerTheme {
       cellSelectedHoverBackgroundColor: `color-mix(in srgb, ${theme.accentColor} 85%, ${theme.backgroundColor})`,
       cellSelectedTextColor: theme.accentTextColor,
       focusRingColor: theme.accentColor,
+      fontFamily: theme.fontFamily,
       fontSize: theme.fontSize,
       headerAccentuatedActiveBackgroundColor: `color-mix(in srgb, ${theme.accentColor} 70%, light-dark(#000, #fff))`,
       headerAccentuatedActiveTextColor: theme.accentTextColor,

@@ -2,13 +2,13 @@ export type {
   ActionSeparator,
   ActionVariant,
   ColumnAlign,
-  FilterDrawerPlace,
   FooterMode,
   PagerPosition,
   RowActionLook,
   SelectionAppearance,
   SelectionMode,
   TableDensity,
+  TableFilterPlacement,
   TableLayout,
 };
 
@@ -21,12 +21,12 @@ type FooterMode = 'always' | 'auto' | 'never';
 type PagerPosition = 'footer' | 'toolbar';
 
 /**
- * Where the filters open: `window` as a drawer of this package's dialogs, at the window's end edge;
+ * Where the filters open: `drawer` as a drawer of this package's dialogs, at the window's end edge;
  * `dialog` as a dialog in the middle of the window; `table` in a drawer over the table itself,
- * without a layer of its own. `auto` (the default) is `window`, and `table` for a table that is
+ * without a layer of its own. `auto` (the default) is `drawer`, and `table` for a table that is
  * itself in a modal dialog or drawer.
  */
-type FilterDrawerPlace = 'auto' | 'table' | 'window' | 'dialog';
+type TableFilterPlacement = 'auto' | 'table' | 'drawer' | 'dialog';
 
 type TableLayout = 'auto' | 'table' | 'cards';
 

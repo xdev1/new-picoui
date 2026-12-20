@@ -77,6 +77,11 @@ type UiTheme = {
   buttonBorderRadius: string;
   popupBorderRadius: string;
   popupBoxShadow: string;
+  /**
+   * The font of every element's text (a CSS `font-family`). The layout elements and the link have
+   * none of their own: they take the text's around them.
+   */
+  fontFamily: string;
   /** The controls' text. */
   fontSize: string;
   /** Descriptions, messages, small buttons. */

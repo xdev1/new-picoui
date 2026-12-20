@@ -11,6 +11,7 @@ const formSectionCss = /* css */ `
   :host {
     display: contents;
     font-size: var(--param-large-font-size);
+    font-family: var(--param-font-family);
   }
 
   :host([hidden]) {

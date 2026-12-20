@@ -20,6 +20,7 @@ const FIELD_PARTS_CSS = /* css */ `
     gap: 0.25em;
     color: var(--param-text-color);
     font-size: var(--param-large-font-size);
+    font-family: var(--param-font-family);
   }
 
   :host([hidden]),

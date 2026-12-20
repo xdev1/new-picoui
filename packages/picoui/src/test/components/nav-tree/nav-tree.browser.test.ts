@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+
+import { NavTreeElement } from '../../../main/index.js';
+
+customElements.define('browser-nav-tree', class extends NavTreeElement {});
+
+const ICON = 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27/%3E")';
+
+const frames = (count = 2) =>
+  new Promise<void>((resolve) => {
+    const step = (left: number) => (left === 0 ? resolve() : requestAnimationFrame(() => step(left - 1)));
+
+    step(count);
+  });
+
+describe('NavTreeElement in the browser', () => {
+  it('puts the icon and the text of an item without a folder in line with a folder\'s beside it', async () => {
+    document.body.innerHTML = '<browser-nav-tree style="width: 300px"></browser-nav-tree>';
+
+    const tree = document.querySelector<NavTreeElement>('browser-nav-tree')!;
+
+    tree.items = [
+      { id: 'a', label: 'A', href: '#a', icon: ICON, folder: 'Folder' },
+      { id: 'b', label: 'B', href: '#b', icon: ICON },
+      { id: 'c', label: 'C', href: '#c', icon: ICON },
+    ];
+    tree.folders = [{ name: 'Folder', icon: ICON }];
+    await frames();
+
+    const root = tree.shadowRoot!;
+    const left = (selector: string) => root.querySelector(selector)!.getBoundingClientRect().left;
+
+    expect(left('[data-aligned] .item .icon')).toBeCloseTo(left('.folder-toggle .icon'), 0);
+    expect(left('[data-aligned] .item-label')).toBeCloseTo(left('.folder-name'), 0);
+  });
+
+  it('indents a folder\'s items a level: their icons a bit before the folder\'s text, the guide line below its chevron', async () => {
+    document.body.innerHTML = '<browser-nav-tree style="width: 300px"></browser-nav-tree>';
+
+    const tree = document.querySelector<NavTreeElement>('browser-nav-tree')!;
+
+    tree.items = [
+      { id: 'a', label: 'A', href: '#a', icon: ICON, folder: 'Folder' },
+      { id: 'b', label: 'B', href: '#b', icon: ICON, folder: 'Folder' },
+    ];
+    tree.folders = [{ name: 'Folder', icon: ICON }];
+    tree.active = 'b';
+    await frames();
+
+    const root = tree.shadowRoot!;
+    const box = (selector: string) => root.querySelector(selector)!.getBoundingClientRect();
+    const chevron = box('.folder-toggle .chevron');
+    const line = root.querySelector('.folder-list > li')!;
+    const lineLeft = box('.folder-list > li').left + Number.parseFloat(getComputedStyle(line, '::after').left);
+
+    // 0.25em before it.
+    expect(box('.folder-name').left - box('.folder-list .item .icon').left).toBeCloseTo(4, 0);
+    expect(box('.folder-list .item[aria-current] .icon').left).toBeCloseTo(box('.folder-list .item .icon').left, 0);
+    expect(lineLeft).toBeCloseTo(chevron.left + chevron.width / 2, -0.5);
+  });
+
+  it('leaves the items of a group without folders as they are', async () => {
+    document.body.innerHTML = '<browser-nav-tree style="width: 300px"></browser-nav-tree>';
+
+    const tree = document.querySelector<NavTreeElement>('browser-nav-tree')!;
+
+    tree.items = [{ id: 'a', label: 'A', href: '#a', icon: ICON }];
+    await frames();
+
+    expect(tree.shadowRoot!.querySelector('[data-aligned]')).toBeNull();
+  });
+});

@@ -42,6 +42,7 @@ const tooltipCss = /* css */ `
     border: 0;
     background: none;
     overflow: visible;
+    font-family: var(--param-font-family);
     font-size: var(--param-large-font-size);
   }
 

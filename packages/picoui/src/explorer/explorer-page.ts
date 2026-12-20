@@ -14,12 +14,16 @@ export { CONTENT_ICONS, createExplorerPage };
 //
 // - A page may have an overview (the config's `overview`): a third side, the first in the navigation and the one the
 //   page opens with, the same for every stack.
+// - A page may have a playground (the config's `playground`): a side of its own right after the overview, the same for
+//   every stack: its title ("Data table playground") and an empty place (`.ui-explorer__playground`), which the
+//   explorer fills. Its hash's segment:
+//   `playground`.
 // - A page may have decisions (the config's `decisions`): a fourth side, the last, the same for every stack: what was
 //   decided for the page's components, their `AGENTS.md` (`decisions.ts`). Its hash's segment: `decisions`.
-// - A side with parts has a folder in the navigation, its parts the folder's items; else it is an item itself (beside
-//   a side with parts: a folder of one item, "Overview").
+// - A side with parts has a folder in the navigation, its parts the folder's items; else it is an item itself, at its
+//   place among the folders.
 //   - Views (elements with `data-view`, their name in `data-label`): one shows at a time, the chosen one.
-//   - Else sections: the side's headings (`.ui-heading`, a text's `h2`), which a choice scrolls to. Fewer
+//   - Else sections: the side's headings of level 2 (this package's `<ui-heading>`), which a choice scrolls to. Fewer
 //     than two: no parts.
 //   - Read from the side's content, again whenever it changes (a React side renders later).
 // - The hash's segments after the page's: `api` for that side, then the part; the first of each is left out
@@ -30,15 +34,18 @@ export { CONTENT_ICONS, createExplorerPage };
 // - A change of the stack shows the same side of the other stack, at the same part; at its first one when it has no
 //   such part (the chosen one is kept: the change back shows it again).
 
-const SIDES = constant(['overview', 'examples', 'api', 'decisions']);
+const SIDES = constant(['overview', 'playground', 'examples', 'api', 'decisions']);
 
-const SIDE_LABELS = constant({ overview: 'Overview', examples: 'Examples', api: 'API', decisions: 'Decisions' });
+const SIDE_LABELS = constant({
+  overview: 'Overview',
+  playground: 'Playground',
+  examples: 'Examples',
+  api: 'API',
+  decisions: 'Decisions',
+});
 
-// The one item of a side without parts, where it is a folder; an overview without parts is always an item.
-const FOLDER_ITEM_LABELS = constant({ examples: 'Examples', api: 'Reference', decisions: 'Notes' });
-
-// The headings of a side's sections: the design language's, and those of a text written in Markdown.
-const SECTION_HEADINGS = '.ui-heading, h2.example-page__heading';
+// The headings of a side's sections: this package's, of level 2 (also those of a text written in Markdown).
+const SECTION_HEADINGS = 'ui-heading[level="2"]';
 
 // Remix Icon's `reactjs-fill` (Apache License 2.0): the path of its 24 by 24 view box.
 const REACT_ICON_PATH =
@@ -46,10 +53,11 @@ const REACT_ICON_PATH =
 
 // The icons of the sides, of their folder or their item: the examples' of the custom elements markup's angle
 // brackets (a line icon like the pages'), the React components' React's logo (filled), the Vue components' a V after
-// Vue's; the reference an open book; the overview a window with its parts; the decisions Tabler's `clipboard-check`
-// (MIT).
+// Vue's; the reference an open book; the overview a window with its parts; the playground Tabler's
+// `player-play` and the decisions its `clipboard-check` (MIT).
 const CONTENT_ICONS = constant({
   overview: icon(`<path d='M4 5h16v14H4zM4 10h16M10 10v9'/>`),
+  playground: icon(`<path d='M7 4v16l13-8z'/>`),
   vanilla: icon(`<path d='M7 8l-4 4l4 4M17 8l4 4l-4 4M14 4l-4 16'/>`),
   react: `url("data:image/svg+xml,${
     encodeURIComponent(
@@ -67,8 +75,8 @@ const CONTENT_ICONS = constant({
 
 type ExplorerSide = (typeof SIDES)[number];
 
-// The page's contents: the overview, the examples of each stack, the reference, and the decisions.
-type ExplorerContent = ExplorerStack | 'api' | 'overview' | 'decisions';
+// The page's contents: the overview, the playground, the examples of each stack, the reference, and the decisions.
+type ExplorerContent = ExplorerStack | 'api' | 'overview' | 'playground' | 'decisions';
 
 // A part of a side, as the navigation shows it.
 type SidePart = {
@@ -93,6 +101,8 @@ type ExplorerPageConfig = {
   api: string;
   /** The overview, as markup; without one, the page has none. */
   overview?: string;
+  /** Whether the page has a playground, a side of its own; the explorer fills its place. */
+  playground?: boolean;
   /** What was decided for the page's components, as markup; without it, the page has no such side. */
   decisions?: string;
 };
@@ -115,12 +125,22 @@ function createExplorerPage(config: ExplorerPageConfig): ExplorerPage {
 
   element.className = 'ui-explorer__page';
 
+  const playground = config.playground === true
+    ? `
+      <div class="example-page ui-explorer__playground-head">
+        <ui-heading level="2" class="example-page__title">${config.title} playground</ui-heading>
+      </div>
+      <div class="ui-explorer__playground"></div>
+    `
+    : '';
+
   element.innerHTML = `
     <nav class="ui-explorer__nav" aria-label="${config.title}">
       <ui-nav-tree class="ui-explorer__tree" headline="${config.title}"></ui-nav-tree>
     </nav>
     <div class="ui-explorer__content">
       <div class="ui-explorer__side ui-stack" data-side="overview" hidden>${config.overview ?? ''}</div>
+      <div class="ui-explorer__side" data-side="playground" hidden>${playground}</div>
       <div class="ui-explorer__side ui-stack" data-side="vanilla">${config.vanilla}</div>
       <div class="ui-explorer__side ui-stack" data-side="react" hidden>${config.components.react}</div>
       <div class="ui-explorer__side ui-stack" data-side="vue" hidden>${config.components.vue}</div>
@@ -137,8 +157,14 @@ function createExplorerPage(config: ExplorerPageConfig): ExplorerPage {
 
   const content = element.querySelector<HTMLElement>('.ui-explorer__content')!;
   const hasOverview = config.overview !== undefined;
+  const hasPlayground = config.playground === true;
   const hasDecisions = config.decisions !== undefined;
-  const sides = SIDES.filter((side) => (side !== 'overview' || hasOverview) && (side !== 'decisions' || hasDecisions));
+
+  const sides = SIDES.filter((side) =>
+    (side !== 'overview' || hasOverview) && (side !== 'playground' || hasPlayground)
+    && (side !== 'decisions' || hasDecisions)
+  );
+
   const firstSide: ExplorerSide = hasOverview ? 'overview' : 'examples';
   const contentOf = (side: ExplorerSide): ExplorerContent => side === 'examples' ? currentStack() : side;
   const elementOf = (content: ExplorerContent) => element.querySelector<HTMLElement>(`[data-side="${content}"]`)!;
@@ -191,17 +217,11 @@ function createExplorerPage(config: ExplorerPageConfig): ExplorerPage {
     return `#${segments.filter((segment) => segment !== '').join('/')}`;
   };
 
-  // A side without parts beside one with parts is a folder too, of one item: the tree shows items without a folder
-  // before the folders, which would put "API" above "Examples".
-  const itemsOf = (side: ExplorerSide, folders: boolean): readonly NavTreeItem[] => {
+  const itemsOf = (side: ExplorerSide): readonly NavTreeItem[] => {
     const parts = partsOf(side);
 
     if (parts.length === 0) {
-      return [
-        folders && side !== 'overview'
-          ? { id: side, label: FOLDER_ITEM_LABELS[side], href: hashOf(side, ''), folder: SIDE_LABELS[side] }
-          : { id: side, label: SIDE_LABELS[side], href: hashOf(side, ''), icon: iconOf(side) },
-      ];
+      return [{ id: side, label: SIDE_LABELS[side], href: hashOf(side, ''), icon: iconOf(side) }];
     }
 
     return parts.map((part) => ({
@@ -217,7 +237,7 @@ function createExplorerPage(config: ExplorerPageConfig): ExplorerPage {
     const parts = partsOf(chosen.side);
     const part = parts.find((each) => each.id === chosen.part) ?? parts[0];
 
-    for (const content of ['overview', 'vanilla', 'react', 'vue', 'api', 'decisions'] as const) {
+    for (const content of ['overview', 'playground', 'vanilla', 'react', 'vue', 'api', 'decisions'] as const) {
       elementOf(content).hidden = content !== contentOf(chosen.side);
     }
 
@@ -250,8 +270,7 @@ function createExplorerPage(config: ExplorerPageConfig): ExplorerPage {
 
   // The navigation again when the sides' parts changed.
   const refresh = (): void => {
-    const folders = sides.some((side) => partsOf(side).length > 0);
-    const items = sides.flatMap((side) => itemsOf(side, folders));
+    const items = sides.flatMap(itemsOf);
     // The stack too: its folders' icons.
     const key = JSON.stringify([currentStack(), items]);
 
@@ -308,7 +327,10 @@ function createExplorerPage(config: ExplorerPageConfig): ExplorerPage {
 
       if (first === undefined) {
         choose(firstSide, '', true);
-      } else if (first === 'api' || (first === 'overview' && hasOverview) || (first === 'decisions' && hasDecisions)) {
+      } else if (
+        first === 'api' || (first === 'overview' && hasOverview) || (first === 'playground' && hasPlayground)
+        || (first === 'decisions' && hasDecisions)
+      ) {
         choose(first, second, true);
       } else {
         // `examples`: the side without parts, beside an overview.

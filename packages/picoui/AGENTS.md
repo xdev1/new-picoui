@@ -138,13 +138,18 @@ On top of it:
   navigation, their menus and tooltips); what is on them has the theme's colors of a dark scheme (`color-scheme:
   dark`). The design language's `--ui-color-background-dark`; Mantine's `dark-7`, Fluent UI's
   `colorNeutralBackgroundStatic` (dark in both of its themes). No stylesheet has a dark ground of its own.
-- `UiTheme` (`api/theme.ts`): one theme for every field, CSS values (colors, radii, the popup's shadow, three text
+- `fontFamily`: the font of every element's text, set on each element's host (and on what lies in the top layer
+  outside one: a dialog, a toast, the quick search's dialog, a popover's and a tooltip's surface); the date picker's
+  theme gets it. The default theme's: the design language's `--ui-font-sans` (`'Inter Variable', Inter, system-ui, sans-serif`:
+  Inter where the page has it, else the system's font). The layout
+  elements and the link have none: they take the text's around them.
+- `UiTheme` (`api/theme.ts`): one theme for every field, CSS values (colors, radii, the popup's shadow, the font, three text
   sizes, `fieldBorderBottomColor`: the bottom line of a field's frame, by default the `borderColor`, also an app's own, `focusRingOffset`: from a control's edge to its focus ring, `-1px`: the ring covers the border; a ring inside a control has none; a control filled in the ring's color keeps a gap of `1px` whatever the theme's offset, else the ring would not show: a primary or danger button, a checked box, radio or switch, a chosen segment). `createUiTheme(theme?)` of the entry `picoui/themes`: the default with the given keys on top.
 - `createFluentTheme(theme?)` and `createMantineTheme(theme?)` (the same entry): for an app with Fluent UI 9 or Mantine 9, or one
   that likes their look. The values are the other library's custom properties, each with that library's own value as the
   fallback (no dependency on it); the given keys on top.
   - In the style of, not identical to: only what a theme's keys say. Fluent UI's fields show the focus by a `line`.
-  - The font is the page's, as everywhere.
+  - The font: the library's property (`--fontFamilyBase`, `--mantine-font-family`), with its own stack as the fallback.
   - Fluent UI sets its properties on its `FluentProvider`, so `<ui-app-root>` belongs inside it.
   - A neutral color is a `light-dark()`: the property, and on a dark ground a value for dark (Mantine's shade `dark-N`,
     Fluent UI's fixed value, as it has no property for it). The property has only the page's side, and the top bar and the
@@ -171,7 +176,7 @@ On top of it:
   - Tests: no `rem` in the sources (`no-rem.server.test.ts`), and the same sizes with another root (`em-sizes.browser.test.ts`).
 - The height of a field with a frame, and of a segmented radio group: 32px at a text of 14px, from a line height of `1.4`,
   `0.375em` of padding and the border, no fixed height and no `rem`: it grows with its text.
-  Its text has the theme's `fontSize`, like the labels and the buttons, whatever the page's (the `font-family` is the page's);
+  Its text has the theme's `fontSize`, like the labels and the buttons, whatever the page's (the `font-family` is the theme's);
   only a subtle select has the size of the text around it.
 - How a field with a frame shows its focus is an enum of the theme too: `fieldFocusIndicator` (`FieldFocusIndicator`): `ring`
   (the default) or `line`, a line of 2px in the accent at the bottom of the frame, which grows from the middle (at once with
@@ -908,11 +913,12 @@ its children).
         (`src/explorer/date-picker/date-picker.overview.md`): text and live demos, no examples. `npm run examples`
         writes its HTML and its demos into `pages.ts` (`pageOverviews`).
       - Every component's overview shows the component in its first section: a live demo, or a playground
-        where a demo of markup is not enough (the date picker's, the data table's). A test checks it.
+        where a demo of markup is not enough (the date picker's). A test checks it.
       - Its sections, each a `##`, in this order; one that has nothing to say is left out:
         - The title and a lead: what it is, one paragraph.
         - "Live demo": the component as a newcomer should first see it, with a few of its variants.
-        - "Playground": one larger demo, without its source (see below).
+        - "Playground": one larger demo, without its source (see below), only where it stays in the text (the date
+          picker's).
         - "When to use": a few cases, then "When not:" with what to use instead, linked.
         - "Features": a bullet per capability, each linked to its example (`#date-picker/limits`).
         - What is special about it, under its own name (the date picker's "Value").
@@ -923,6 +929,9 @@ its children).
         the page is opened, registered as `<ui-<page>-overview>`, and shown where the text has the line
         `<!-- playground -->` (outside the text's width). What it needs more is in a folder `overview/` beside it.
         Written once, on the custom elements.
+        - Without that line in the text, a side of its own, "Playground", right after the overview (an item; the
+          hash `#data-table/playground`), the same for every stack: a complex component's playground,
+          which needs the room. Its overview starts with a live demo and ends with a link to it.
       - A live demo: a code block ` ```html live ` in the text, with a ` ```ts live ` one right after it for an
         element that takes data or has events (the markup's script, as an example's: its `document` is the explorer's
         place, a relative import is one beside the `.md` file). It runs in an example's frame at its place
@@ -933,8 +942,9 @@ its children).
         `##` headings, which a choice scrolls to), an item with fewer than two. The page's own hash is the
         overview's (`#date-picker`), a section's has `overview` before it (`#date-picker/overview/keyboard`), and
         the examples always have a segment (`#date-picker/date`).
-      - The data table's (`src/explorer/data-table/overview.ts`): one table with search, filters, details, editing
-        and actions, and above it a control per attribute of the element (`overview/data.ts`: a select per setting
+      - The data table's (`src/explorer/data-table/overview.ts`, on its own side): one table with search, filters,
+        details, editing and actions (`overview/controller.ts`, also the overview's live demo, there without
+        controls), and above it a control per attribute of the element (`overview/data.ts`: a select per setting
         with a set of values, a checkbox per boolean one, and one for a limited height), so only of its look. Its
         controller stays the same: a control sets an attribute, and the page, the sort, the selection and the
         filters stay.
@@ -974,13 +984,12 @@ its children).
       Read from the generated `custom-elements.json`, `react.json` and `vue.json`: `npm run dev`, `typecheck` (so `build`) and
       `test:browser` run `npm run elements` first. Tested in the browser
       (`src/test/explorer/api-reference.browser.test.ts`).
-    - A side with parts is a folder of the navigation, its parts the folder's items; a side without parts an item
-      (beside a side with parts: a folder of one item, since the tree shows items without a folder first: the
-      API's "Reference", the examples' "Examples"; an overview without parts stays an item).
+    - A side with parts is a folder of the navigation, its parts the folder's items; a side without parts an item,
+      at its place among the folders.
     - A side's parts, read from its content (again whenever it changes: a React side renders later): its views
       (elements with `data-view`, named by `data-label`: one shows at a time; the examples), else its
-      sections (its headings, `.ui-heading` or a text's `h2`, which a choice scrolls to; fewer than two: no
-      parts; the reference, the overview). The active item is the chosen one: it does not follow the scrolling.
+      sections (its headings of level 2, `ui-heading[level="2"]`, which a choice scrolls to; fewer than two:
+      no parts; the reference, the overview). The active item is the chosen one: it does not follow the scrolling.
     - A component's page: its examples of each stack (`<ui-example-page>`); without React and Vue
       examples a status view as theirs ("No React component yet").
   - The quick search (`<ui-quick-search>`, in the page's provider before the cockpit, so the first on the page: its
@@ -1014,14 +1023,19 @@ its children).
   - No user in its bar: the explorer has no sign in.
 - The themes "Fluent UI style" and "Mantine style" are the package's (`createFluentTheme()`, `createMantineTheme()`), here with
   their fallbacks. `ui-explorer.ts` (`applyTheme`) gives the design language's tokens on `<html>` the theme's values, so the
-  explorer's frame and the elements have one source; with the default theme none is set (it reads the tokens itself). `themes.css`
-  has only the page's font, by `data-theme`. Choosing a theme also chooses its accent (Fluent UI and Mantine: "Blue", there
+  explorer's frame and the elements have one source (the font too: `--ui-font-sans`); with the default theme none is set (it
+  reads the tokens itself). Choosing a theme also chooses its accent (Fluent UI and Mantine: "Blue", there
   their own one), which the accent menu may change then.
 - The language: the explorer is English, without a switch. A page whose component has texts or formats of its own has a last example
   "In another language" (one per page; the date picker's before "Theme"): an app root of its own, always German.
 - `i18n.ts`: `germanI18n`, the adapter of those examples, with the messages of `locales/` (its few lines render only the
   syntax they use; an app has its i18n library). `icons.ts` (`icons`,
   `icon()`): the line icons that the frame and the examples share.
+- The explorer is the main app on this package: it uses its elements wherever one fits, so it needs little CSS of
+  its own. Every heading is `<ui-heading>` (its size the theme's), also those `npm run examples` makes of the
+  Markdown (a `#` is level 1, the decisions' a level lower); the explorer's CSS gives them only their room.
+- The font: Inter (`@fontsource-variable/inter`, a dev dependency, imported by `main.ts`: part of the build), which
+  the default theme names first (`fontFamily`). The library loads no font.
 - `explorer.css`: only the explorer's frame. `ui/ui.css`: the design language's tokens, and the few blocks the frame uses.
 - `npm run dev` inside the package, or in the repository's root.
 
@@ -1137,8 +1151,7 @@ three stacks beside each other.
 - The page header: a subtitle that is more than a text (the board manager's meeting page has a link in it, shown as
   a line of its own below the header).
 - The app frame: the modules as a tree beside the content, collapsible to a rail (`nav="tree"`). Open: the tree as
-  this package's nav tree (it shows the items without a folder before the folders, another order than the tabs') or
-  a list of the frame's own.
+  this package's nav tree or a list of the frame's own.
 - The nav tree: inline actions of a row (a menu's entries as icon buttons before the ⋯), when an app needs them.
 - The data table: selecting text inside one cell only; browser tests (the sticky columns, dragging rows, resizing
   columns, the tooltip); TSDoc for all of its API types.

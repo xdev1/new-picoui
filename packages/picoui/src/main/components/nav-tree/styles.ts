@@ -68,6 +68,7 @@ const NAV_TREE_CSS = /* css */ `
     flex-direction: column;
     min-height: 0;
     font-size: var(--param-large-font-size);
+    font-family: var(--param-font-family);
   }
 
   :host([hidden]) {
@@ -280,6 +281,19 @@ const NAV_TREE_CSS = /* css */ `
     margin: 0.0625em;
   }
 
+  /* An item without a folder beside a folder: the room of the folder's chevron before it, and the folder's icon and
+     gap, so its icon and its text are in line with the folder's. */
+  [data-aligned] .item {
+    gap: 0.375em;
+    padding-inline-start: calc(0.4375em + var(--param-font-size) + 0.375em);
+  }
+
+  [data-aligned] .item > .icon {
+    width: 1em;
+    height: 1em;
+    margin: 0.0625em;
+  }
+
   .chevron {
     flex: none;
     font-size: var(--param-font-size);
@@ -400,10 +414,12 @@ const NAV_TREE_CSS = /* css */ `
     font-weight: 500;
   }
 
+  /* A level deeper: the guide line below the folder's chevron (0.875em in), its items' icons a bit before the
+     folder's text. Their room before them, the branch's: 0.4625em and the chevron's width (the font size). */
   .folder-list {
     margin-block: 1px 0.25em;
     margin-inline-start: 0.875em;
-    padding-inline-start: calc(0.75em + 1px);
+    padding-inline-start: calc(0.4625em + var(--param-font-size));
   }
 
   /* The guide line, a piece per item (over the list's gap to the next one): it ends at the last item's branch. */
@@ -415,10 +431,15 @@ const NAV_TREE_CSS = /* css */ `
     position: absolute;
     top: 0;
     bottom: -1px;
-    inset-inline-start: calc(-0.75em - 1px);
+    inset-inline-start: calc(-0.4625em - var(--param-font-size));
     width: 1px;
     background: var(--param-divider-color);
     content: '';
+  }
+
+  /* A gap below the folder's chevron. */
+  .folder-list > li:first-child::after {
+    top: 0.25em;
   }
 
   /* Down to the branch's lower edge: the corner is closed. */
@@ -431,8 +452,8 @@ const NAV_TREE_CSS = /* css */ `
   .folder-list > li::before {
     position: absolute;
     top: 50%;
-    inset-inline-start: -0.75em;
-    width: 0.625em;
+    inset-inline-start: calc(1px - 0.4625em - var(--param-font-size));
+    width: calc(0.2125em + var(--param-font-size) - 1px);
     height: 1px;
     background: var(--param-divider-color);
     content: '';
@@ -451,9 +472,9 @@ const NAV_TREE_CSS = /* css */ `
   /* The active item reaches back over the branch's room, up to the guide line's gap, its label in line with the
      others'. */
   .folder-list .item[aria-current='page'] {
-    width: calc(100% + 0.5em);
-    margin-inline-start: -0.5em;
-    padding-inline-start: 0.875em;
+    width: calc(100% + 0.2125em + var(--param-font-size) - 1px);
+    margin-inline-start: calc(0.25em + 1px - 0.4625em - var(--param-font-size));
+    padding-inline-start: calc(0.5875em + var(--param-font-size) - 1px);
   }
 
   .folder-list .item[aria-current='page']::before {

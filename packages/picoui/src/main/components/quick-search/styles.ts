@@ -37,6 +37,7 @@ const quickSearchCss = /* css */ `
     background: var(--param-background-color);
     color: var(--param-text-color);
     box-shadow: var(--param-popup-box-shadow);
+    font-family: var(--param-font-family);
     font-size: var(--param-large-font-size);
     overflow: hidden;
     transition: opacity 120ms, translate 120ms;

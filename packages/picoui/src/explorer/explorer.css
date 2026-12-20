@@ -83,8 +83,13 @@
   overscroll-behavior: none;
 }
 
+/* The playground's side: its title above it. */
+.ui-explorer__playground-head {
+  margin-bottom: 1.25rem;
+}
+
 /* A section the navigation scrolls to: some air above its heading. */
-.ui-explorer__content :is(.ui-heading, .example-page__heading) {
+.ui-explorer__content ui-heading {
   scroll-margin-top: 1.5rem;
 }
 
@@ -147,9 +152,8 @@
 .ui-explorer__decisions {
   font-size: var(--ui-font-size-sm);
 
-  & :is(h3, h4, h5) {
+  & ui-heading:not([level='2']) {
     margin: 1.25rem 0 0;
-    font-size: 1rem;
   }
 
   & li {

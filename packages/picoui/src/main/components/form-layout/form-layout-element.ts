@@ -21,6 +21,7 @@ const formLayoutCss = /* css */ `
     grid-template-columns: minmax(0, 1fr);
     gap: 1em;
     font-size: var(--param-large-font-size);
+    font-family: var(--param-font-family);
   }
 
   :host([hidden]) {

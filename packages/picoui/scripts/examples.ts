@@ -100,10 +100,11 @@ const marked = new Marked({
     code({ text, lang = '' }) {
       return `<pre class="example-page__snippet"><code>${highlight(text, lang)}</code></pre>\n`;
     },
+    // This package's heading (the explorer registers it), its level the Markdown's.
     heading({ tokens, depth }) {
       const className = depth === 1 ? 'example-page__title' : 'example-page__heading';
 
-      return `<h${depth} class="${className}">${this.parser.parseInline(tokens)}</h${depth}>\n`;
+      return `<ui-heading level="${depth}" class="${className}">${this.parser.parseInline(tokens)}</ui-heading>\n`;
     },
   },
 });
@@ -119,7 +120,7 @@ const decisionsMarked = new Marked({
       const level = Math.min(depth + 1, 6);
       const className = depth === 1 ? ' class="example-page__heading"' : '';
 
-      return `<h${level}${className}>${this.parser.parseInline(tokens)}</h${level}>\n`;
+      return `<ui-heading level="${level}"${className}>${this.parser.parseInline(tokens)}</ui-heading>\n`;
     },
   },
 });

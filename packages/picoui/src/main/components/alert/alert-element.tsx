@@ -43,6 +43,7 @@ const alertCss = /* css */ `
   :host {
     display: block;
     font-size: var(--param-large-font-size);
+    font-family: var(--param-font-family);
   }
 
   :host([hidden]) {

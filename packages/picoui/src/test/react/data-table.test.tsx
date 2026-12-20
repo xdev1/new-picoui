@@ -130,7 +130,7 @@ describe('DataTable', () => {
     const { table } = await mount(
       // In the table itself: jsdom has no modal dialogs.
       <People
-        table={{ filterDrawer: 'table' }}
+        table={{ filterPlacement: 'table' }}
         filters={{ name: ({ labelledBy }) => <input aria-labelledby={labelledBy} /> }}
       />,
     );

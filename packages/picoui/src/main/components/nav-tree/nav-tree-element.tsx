@@ -25,7 +25,7 @@ import type { VElement } from '../shared/vdom/types.js';
 import { h } from '../shared/vdom/vdom.js';
 import { TooltipElement } from '../tooltip/tooltip-element.js';
 import type { NavGroup } from './groups.js';
-import { foldersOf, groupsOf } from './groups.js';
+import { entriesOf, groupsOf } from './groups.js';
 import { badgeOf, iconOf } from './parts.js';
 import { navTreeStyles } from './styles.js';
 
@@ -353,46 +353,50 @@ class NavTreeElement extends component({
     );
   }
 
-  // The rows of a group: its items without a folder, then each folder (collapsible; open by default, with
-  // `collapsedFolders` only the active item's) with its items.
+  // The rows of a group, in the order of its items: an item without a folder, or a folder (collapsible; open by
+  // default, with `collapsedFolders` only the active item's) with its items, at its first item's place. Beside a
+  // folder, an item without one has the room of the folder's chevron before it (`data-aligned`), so the icons and the
+  // texts of both are in line.
   #groupRows(group: NavGroup<NavTreeItem>, actionsFor: (label: string) => string): VElement[] {
-    const { loose, folders } = foldersOf(group.items);
+    const entries = entriesOf(group.items);
+    const aligned = entries.some((entry) => 'folder' in entry) ? '' : undefined;
     const itemRow = (item: NavTreeItem) => <li key={`item:${item.id}`}>{this.#item(item, actionsFor)}</li>;
 
-    return [
-      ...loose.map(itemRow),
-      ...folders.map((folder) => {
-        const key = `${group.name}/${folder.name}`;
-        const hasActive = folder.items.some((item) => item.id === this.active);
-        const open = this.#open[key] ?? (!this.collapsedFolders || hasActive);
+    return entries.map((entry) => {
+      if ('item' in entry) {
+        return <li key={`item:${entry.item.id}`} data-aligned={aligned}>{this.#item(entry.item, actionsFor)}</li>;
+      }
 
-        const { icon, menu } = this.folders.find((each) =>
-          each.name === folder.name && (each.group ?? '') === group.name
-        ) ?? {};
+      const { folder } = entry;
+      const key = `${group.name}/${folder.name}`;
+      const hasActive = folder.items.some((item) => item.id === this.active);
+      const open = this.#open[key] ?? (!this.collapsedFolders || hasActive);
 
-        const toggle = (
-          <button
-            type="button"
-            class="folder-toggle"
-            data-toggle=""
-            aria-expanded={String(open)}
-            onclick={() => this.#setOpen(key, !open)}
-          >
-            <span class="chevron" aria-hidden="true" />
-            {iconOf(icon)}
-            <span class="folder-name">{folder.name}</span>
-            <span class="folder-count">{folder.items.length}</span>
-          </button>
-        );
+      const { icon, menu } = this.folders.find((each) => each.name === folder.name && (each.group ?? '') === group.name)
+        ?? {};
 
-        return (
-          <li key={`folder:${key}`} data-items="">
-            {hasEntries(menu) ? this.#row(menu, actionsFor(folder.name), toggle) : toggle}
-            {collapse(open, <ul class="list folder-list">{folder.items.map(itemRow)}</ul>)}
-          </li>
-        );
-      }),
-    ];
+      const toggle = (
+        <button
+          type="button"
+          class="folder-toggle"
+          data-toggle=""
+          aria-expanded={String(open)}
+          onclick={() => this.#setOpen(key, !open)}
+        >
+          <span class="chevron" aria-hidden="true" />
+          {iconOf(icon)}
+          <span class="folder-name">{folder.name}</span>
+          <span class="folder-count">{folder.items.length}</span>
+        </button>
+      );
+
+      return (
+        <li key={`folder:${key}`} data-items="">
+          {hasEntries(menu) ? this.#row(menu, actionsFor(folder.name), toggle) : toggle}
+          {collapse(open, <ul class="list folder-list">{folder.items.map(itemRow)}</ul>)}
+        </li>
+      );
+    });
   }
 
   #item(item: NavTreeItem, actionsFor: (label: string) => string): VElement {

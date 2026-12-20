@@ -55,8 +55,8 @@ function decisionsHtml(page: string): string | undefined {
     // The file's path right below its title.
     return decisions === undefined ? [] : [
       decisions.html.replace(
-        '</h2>\n',
-        `</h2>\n<p class="ui-explorer__decisions-file"><code>${decisions.file}</code></p>\n`,
+        '</ui-heading>\n',
+        `</ui-heading>\n<p class="ui-explorer__decisions-file"><code>${decisions.file}</code></p>\n`,
       ),
     ];
   });

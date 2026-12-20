@@ -1,9 +1,5 @@
-/* The overview of the page "Data table", a playground. The page is styled by the design language (`ui/ui.css`) and
-   its controls are the package's elements; this file has only what is the overview's own. */
-
-.data-table-overview {
-  margin-block-start: 1.5rem;
-}
+/* The playground of the page "Data table". The page is styled by the design language (`ui/ui.css`) and
+   its controls are the package's elements; this file has only what is the playground's own. */
 
 /* The controls: a strip above the table, which keeps the page's width. */
 .data-table-overview__controls {

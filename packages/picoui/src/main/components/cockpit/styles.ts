@@ -17,6 +17,7 @@ const COCKPIT_CSS = /* css */ `
     display: block;
     height: 100%;
     font-size: var(--param-large-font-size);
+    font-family: var(--param-font-family);
   }
 
   :host([hidden]) {

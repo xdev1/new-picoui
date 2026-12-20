@@ -10,7 +10,7 @@ const tableDefaults = constant(
     layout: 'auto',
     footer: 'auto',
     pagerPosition: 'footer',
-    filterDrawer: 'auto',
+    filterPlacement: 'auto',
     striped: false,
     searchable: false,
     reloadable: false,

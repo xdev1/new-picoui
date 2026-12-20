@@ -36,6 +36,8 @@ const mantineTheme = constant<UiTheme>({
   popupBorderRadius: 'var(--mantine-radius-default, 8px)',
   popupBoxShadow:
     'var(--mantine-shadow-md, 0 1px 3px rgb(0 0 0 / 5%), 0 20px 25px -5px rgb(0 0 0 / 5%), 0 10px 10px -5px rgb(0 0 0 / 4%))',
+  fontFamily:
+    'var(--mantine-font-family, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif)',
   fontSize: 'var(--mantine-font-size-sm, 0.875rem)',
   smallFontSize: 'var(--mantine-font-size-xs, 0.75rem)',
   largeFontSize: 'var(--mantine-font-size-md, 1rem)',

@@ -295,8 +295,13 @@ function heroOf(
   counts: readonly (readonly [count: number, one: string, other: string])[],
 ): HTMLElement {
   const hero = element('div', 'api-reference__hero');
-  const tag = element(heading ? 'h2' : 'p', heading ? 'ui-heading api-reference__tag' : 'api-reference__tag');
+  const tag = element(heading ? 'ui-heading' : 'p', 'api-reference__tag');
   const badges = element('div', 'api-reference__badges');
+
+  // A section of the page: the navigation finds it by its level, which a default does not write as an attribute.
+  if (heading) {
+    tag.setAttribute('level', '2');
+  }
 
   tag.append(element('code', '', name));
   badges.append(...marks.map((mark) => element('span', 'api-reference__badge api-reference__badge--strong', mark)));
@@ -322,10 +327,11 @@ function section(kind: string, title: string, rows: readonly ApiRow[], columns: 
     return [];
   }
 
-  const heading = element('h3', 'api-reference__section', title);
+  const heading = element('ui-heading', 'api-reference__section', title);
   const frame = element('div', 'api-reference__frame');
   const table = document.createElement('table');
 
+  heading.setAttribute('level', '3');
   heading.dataset['kind'] = kind;
   heading.append(element('span', 'api-reference__count', String(rows.length)));
   table.className = 'api-reference__table';

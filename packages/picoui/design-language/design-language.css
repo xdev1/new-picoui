@@ -136,7 +136,7 @@
   --ui-font-size-heading-6: 0.75rem;
   --ui-font-weight-heading: 600;
   /* The text, and code or results. */
-  --ui-font-sans: system-ui, sans-serif;
+  --ui-font-sans: 'Inter Variable', Inter, system-ui, sans-serif;
   --ui-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   color-scheme: light dark;

@@ -19,6 +19,7 @@ const loginCss = /* css */ `
     min-height: 100dvh;
     color: var(--param-text-color);
     font-size: var(--param-large-font-size);
+    font-family: var(--param-font-family);
     line-height: 1.5;
   }
 

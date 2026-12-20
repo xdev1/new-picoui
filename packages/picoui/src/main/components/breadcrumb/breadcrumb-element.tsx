@@ -25,6 +25,7 @@ const breadcrumbCss = /* css */ `
     display: block;
     min-width: 0;
     font-size: var(--param-large-font-size);
+    font-family: var(--param-font-family);
   }
 
   :host([hidden]) {

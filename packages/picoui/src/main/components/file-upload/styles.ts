@@ -32,6 +32,7 @@ const fileUploadStyles: ThemedStyles = themedStyles(/* css */ `
   flex-direction: column;
   color: var(--param-text-color);
   font-size: var(--param-large-font-size);
+  font-family: var(--param-font-family);
   /* Nothing is selectable except the file names (see \`.name\`). Safari still needs the prefix. */
   -webkit-user-select: none;
   user-select: none;

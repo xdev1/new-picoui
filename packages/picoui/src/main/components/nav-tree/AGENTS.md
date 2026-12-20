@@ -10,8 +10,13 @@
   `badge?`), `folders` (`NavTreeFolder`: a folder's `icon` and `menu`, found by its `name` and `group`), `active`
   (the attribute; `aria-current="page"`, a mark at the start edge), `marked` (ids: a dot after the label),
   `collapsible-groups`, `collapsed-folders`, `group-display`, `density`. Invalid attributes are the default, invalid properties throw.
-- The order: the groups and the folders by their first item; the items without a group first (a line in place of
-  their heading), a group's items without a folder before its folders (`groups.ts`).
+- The order: the groups by their first item, the items without a group first (a line in place of their heading); in
+  a group its items in the given order, an item without a folder at its place, a folder at its first item's
+  (`groups.ts`: `entriesOf`). The top bar and the cockpit put a group's items without a folder first (`foldersOf`):
+  their menus and the start page's sections.
+- Beside a folder, an item without one has the room of the folder's chevron before it, and the folder's icon size
+  and gap: its icon and its text are in line with the folder's (`data-aligned` on its row). In a group without
+  folders the items keep their own.
 - A click on an item fires the cancelable `navigate` (`NavTreeNavigateDetail`: `id`, `href`; bubbling, composed): a
   router cancels it and navigates itself, else the item is opened by script (`location.assign()`). The tree never
   changes `active` itself.
@@ -19,8 +24,9 @@
   cards, the tasks, the top bar's brand): they are buttons, so the browser shows no URL in its status line (at the window's
   bottom, over a taskbar). So no "open in a new tab" and no "copy link" from the navigation.
 - An icon (see "Icons and content") has its row's text color (the active item's: the accent).
-- A folder's items hang on its guide line, which ends at the last item's branch: a short branch (`1px`, the divider
-  color) from the line to each item, none for the active one (its mark is on the line, `2px` from its highlight); the items `2.125em` high, a bit
+- A folder's items are a level deeper: their icons `0.25em` before the folder's text. They hang on its guide line
+  (below the folder's chevron, `0.25em` below it), which ends at the last item's branch: a branch (`1px`, the divider color) from the line to each
+  item, none for the active one (its mark is on the line, `2px` from its highlight); the items `2.125em` high, a bit
   lower than those outside a folder (a `density` and a touch screen set their own).
 - `collapsible-groups`: the group headings are toggles with a count ("Other", `navTreeOther`, for the items without
   a group). Open by default: the active item's group, the one without a name, and all while there are at most 30
@@ -60,5 +66,5 @@
   `normal`, `comfortable`; a touch screen has rows of `2.75em` whatever the density.
 - React: `NavTree` (its props as properties; `top`, `bottom` in a `<span slot>` each; `onNavigate(id, href)`: the
   app's router, with it the element's `navigate` is canceled; `ref`); on the server nothing.
-- Tests: `src/test/components/nav-tree/nav-tree.test.ts`, `src/test/react/app-frame-family.test.tsx`. Explorer: the page "Nav tree"
+- Tests: `src/test/components/nav-tree/` (`nav-tree.test.ts`; `nav-tree.browser.test.ts`: the alignment), `src/test/react/app-frame-family.test.tsx`. Explorer: the page "Nav tree"
   (`src/explorer/nav-tree/nav-tree.md`, see "Pages written in Markdown"; its `data.ts`).

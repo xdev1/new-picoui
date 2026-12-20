@@ -35,7 +35,7 @@ describe('The home\'s API files', () => {
     files.choose('elements/badge-element');
 
     expect(tree.active).toBe('elements/badge-element');
-    expect(shown().querySelector('h1')!.textContent).toBe('badge-element.ts');
+    expect(shown().querySelector('ui-heading[level="1"]')!.textContent).toBe('badge-element.ts');
     expect(shown().querySelector('.ui-explorer__api-path')!.textContent).toBe('src/main/api/elements/badge-element.ts');
     expect(shown().querySelector('pre')!.textContent).toContain('declare class BadgeElement extends HTMLElement {');
     expect(shown().querySelector('pre span[style]')).not.toBeNull();

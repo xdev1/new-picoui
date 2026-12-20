@@ -9,6 +9,7 @@ const headingElementCss = /* css */ `
     display: block;
     margin: 0;
     color: var(--param-text-color);
+    font-family: var(--param-font-family);
     font-size: var(--param-heading2-font-size);
     font-weight: var(--param-heading-font-weight);
     line-height: 1.3;

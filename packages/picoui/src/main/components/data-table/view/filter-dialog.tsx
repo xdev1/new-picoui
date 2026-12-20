@@ -1,7 +1,7 @@
 /** @jsxRuntime classic */
 /** @jsx h */
 /** @jsxFrag Fragment */
-import type { DialogsController, FilterDrawerPlace, FormDialogHandle, UiTheme } from '../../../index.js';
+import type { DialogsController, FormDialogHandle, TableFilterPlacement, UiTheme } from '../../../index.js';
 import { createDialogsController } from '../../dialogs/controller/controller.js';
 import type { VElement } from '../../shared/vdom/types.js';
 import { h, render } from '../../shared/vdom/vdom.js';
@@ -34,8 +34,8 @@ type OpenDialog = {
   theme: UiTheme;
 };
 
-// The table's filters as a form dialog of this package's dialogs, with the settings `filterDrawer: 'dialog'` (in the
-// middle of the window) and `'window'` (the dialogs' drawer, at the window's end edge): in place of the table's own
+// The table's filters as a form dialog of this package's dialogs, with the settings `filterPlacement: 'dialog'` (in the
+// middle of the window) and `'drawer'` (the dialogs' drawer, at the window's end edge): in place of the table's own
 // drawer. The dialog has the close button, Cancel and Apply. The table renders the rest into it, each into an element
 // with the table's stylesheet in a shadow root of its own: the icon (the filter button's, in the accent while filters
 // are set), the title (with the number of filters set after it), the header's actions (Clear and Reset, as in the
@@ -67,7 +67,7 @@ class FilterDialog {
   prepare<Row>(context: ViewContext<Row>): FilterDialogView | undefined {
     const { settings, drawer } = context.view;
 
-    if (!drawer.isOpen || settings.filterDrawer === 'table') {
+    if (!drawer.isOpen || settings.filterPlacement === 'table') {
       return undefined;
     }
 
@@ -103,7 +103,7 @@ class FilterDialog {
   // After each render of the table: the dialog opens with the filters, follows them, and goes with them.
   sync<Row>(context: ViewContext<Row>, prepared: FilterDialogView | undefined): void {
     const { view } = context;
-    const place = view.settings.filterDrawer;
+    const place = view.settings.filterPlacement;
 
     this.#context = context as unknown as ViewContext<never>;
 
@@ -154,7 +154,7 @@ class FilterDialog {
     };
   }
 
-  #show(place: Exclude<FilterDrawerPlace, 'table'>): OpenDialog {
+  #show(place: Exclude<TableFilterPlacement, 'auto' | 'table'>): OpenDialog {
     const content = document.createElement('div');
     const root = content.attachShadow({ mode: 'open' });
     const actions = document.createElement('div');
@@ -193,7 +193,7 @@ class FilterDialog {
       title,
       icon,
       content,
-      surface: place === 'window' ? 'drawer' : 'dialog',
+      surface: place,
       width: 'medium',
       nativeValidation: false,
       buttons: { cancel: texts.cancel, confirm: texts.apply },

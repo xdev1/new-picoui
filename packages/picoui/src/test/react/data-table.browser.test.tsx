@@ -123,7 +123,7 @@ describe('a filter control of React in the filters\' dialog', () => {
       filters: { c1: { label: 'First', filter: ({ labelledBy }) => <input aria-labelledby={labelledBy} /> } },
     });
 
-    return <DataTable controller={controller} pageSize={5} layout="table" filterDrawer="dialog" />;
+    return <DataTable controller={controller} pageSize={5} layout="table" filterPlacement="dialog" />;
   }
 
   it('is shown there, still a child of the table', async () => {

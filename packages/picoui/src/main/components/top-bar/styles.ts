@@ -15,6 +15,7 @@ const TOP_BAR_CSS = /* css */ `
   :host {
     display: block;
     font-size: var(--param-large-font-size);
+    font-family: var(--param-font-family);
   }
 
   :host([hidden]) {

@@ -20,7 +20,6 @@ import { ApiReference } from './api/api-reference.js';
 import type { ExplorerStack } from './stack.js';
 import { chooseStack, currentStack, onStackChange, stackOf } from './stack.js';
 import './explorer.css';
-import './themes.css';
 
 import { examplePages } from '../../.generated/examples/pages.js';
 import { decisionsHtml } from './decisions.js';
@@ -62,6 +61,7 @@ const FRAME_TOKENS: Readonly<Record<string, keyof UiTheme>> = constant({
   'radius-md': 'buttonBorderRadius',
   'radius-lg': 'popupBorderRadius',
   'shadow-md': 'popupBoxShadow',
+  'font-sans': 'fontFamily',
   'font-size-xs': 'smallFontSize',
   'font-size-sm': 'fontSize',
   'font-size-md': 'largeFontSize',
@@ -308,8 +308,8 @@ const COMPONENT_PAGES = constant([
   },
 ]);
 
-// The playgrounds of the pages' overviews: a page with a file `overview.ts` in its folder
-// (`src/explorer/<page>/overview.ts`) has one, at the mark in its overview's text. The file exports the playground's
+// The pages' playgrounds: a page with a file `overview.ts` in its folder (`src/explorer/<page>/overview.ts`) has one, at
+// the mark in its overview's text, else on a side of its own ("Playground"). The file exports the playground's
 // element as `PageOverview` (a light DOM custom element, not registered), which is loaded when the page is opened.
 // Written once, on the custom elements: the same for every stack, and its source is not shown.
 const playgrounds = import.meta.glob<CustomElementConstructor>('./*/overview.ts', { import: 'PageOverview' });
@@ -702,6 +702,7 @@ class UiExplorer extends HTMLElement {
 
     const overview = overviewHtml(item.id);
     const decisions = decisionsHtml(item.id);
+    const loadPlayground = playgroundOf(item.id);
 
     const page = createExplorerPage({
       id: item.id,
@@ -714,14 +715,14 @@ class UiExplorer extends HTMLElement {
       },
       api: `<ui-api-reference page="${item.id}"></ui-api-reference>`,
       ...(overview === undefined ? {} : { overview }),
+      playground: loadPlayground !== undefined && overview?.includes('ui-explorer__playground') !== true,
       ...(decisions === undefined ? {} : { decisions }),
     });
 
     runOverviewDemos(item.id, page.side('overview'));
 
-    // The overview's playground comes once it is loaded.
-    const loadPlayground = playgroundOf(item.id);
-    const playground = page.side('overview').querySelector<HTMLElement>('.ui-explorer__playground');
+    // The playground comes once it is loaded: in the overview's text, or on its own side.
+    const playground = page.element.querySelector<HTMLElement>('.ui-explorer__playground');
 
     if (loadPlayground !== undefined && playground !== null) {
       void showElement(loadPlayground, `ui-${item.id}-overview`, playground);

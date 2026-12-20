@@ -23,6 +23,7 @@ const APP_FRAME_CSS = /* css */ `
     height: 100%;
     color: var(--param-text-color);
     font-size: var(--param-large-font-size);
+    font-family: var(--param-font-family);
   }
 
   :host([hidden]) {

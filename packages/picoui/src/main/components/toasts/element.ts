@@ -54,7 +54,7 @@ const shadowStyles = (theme: ToastTheme, scale: string): string =>
   background: ${theme.backgroundColor};
   color: ${theme.textColor};
   border-radius: ${theme.borderRadius};
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: ${theme.fontFamily};
   font-size: calc(1em * ${scale});
   line-height: 1.5;
   box-shadow: ${theme.boxShadow};

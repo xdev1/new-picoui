@@ -12,7 +12,7 @@ const settings = constant([
   { attribute: 'row-action-look', values: ['icon', 'label', 'iconAndLabel'], start: 'icon' },
   { attribute: 'pager-position', values: ['footer', 'toolbar'], start: 'footer' },
   { attribute: 'footer', values: ['auto', 'always', 'never'], start: 'auto' },
-  { attribute: 'filter-drawer', values: ['auto', 'window', 'dialog', 'table'], start: 'auto' },
+  { attribute: 'filter-placement', values: ['auto', 'drawer', 'dialog', 'table'], start: 'auto' },
 ]);
 
 // The table's boolean settings, and the height the page gives it: the options of one checkbox group.

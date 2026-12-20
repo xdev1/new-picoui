@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { foldersOf, groupsOf } from '../../../main/components/nav-tree/groups.js';
+import { entriesOf, foldersOf, groupsOf } from '../../../main/components/nav-tree/groups.js';
 import type {
   AppRootElement as AppRootType,
   NavTreeItem,
@@ -83,6 +83,21 @@ describe('the grouping', () => {
     expect(loose.map((item) => item.id)).toEqual(['employees']);
     expect(folders.map((folder) => [folder.name, folder.items.length])).toEqual([['Structure', 2]]);
     expect(foldersOf([])).toEqual({ loose: [], folders: [] });
+  });
+
+  it('keeps the nav tree\'s items without a folder at their place among the folders', () => {
+    const items: readonly NavTreeItem[] = [
+      { id: 'a', label: 'A', href: '#a', folder: 'First' },
+      { id: 'b', label: 'B', href: '#b' },
+      { id: 'c', label: 'C', href: '#c', folder: 'Second' },
+      { id: 'd', label: 'D', href: '#d', folder: 'First' },
+    ];
+
+    const names = entriesOf(items).map((entry) =>
+      'item' in entry ? entry.item.id : `${entry.folder.name}: ${entry.folder.items.map((item) => item.id).join()}`
+    );
+
+    expect(names).toEqual(['First: a,d', 'b', 'Second: c']);
   });
 });
 

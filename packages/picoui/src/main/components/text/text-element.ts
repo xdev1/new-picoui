@@ -27,6 +27,7 @@ const textElementCss = /* css */ `
 
   :host([size='large']) {
     font-size: var(--param-large-font-size);
+    font-family: var(--param-font-family);
   }
 `;
 

@@ -41,7 +41,7 @@ function createApiFiles(onChoose: (id: string) => void): FileList {
       group,
       file,
       html: `<div class="example-page ui-explorer__api-file">
-        <h1 class="example-page__title">${name}</h1>
+        <ui-heading level="1" class="example-page__title">${name}</ui-heading>
         <p class="ui-explorer__api-path"><code>${file}</code></p>
         <pre class="example-page__snippet"><code>${html}</code></pre>
       </div>`,

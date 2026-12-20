@@ -42,7 +42,7 @@ describe('The home\'s agent notes', () => {
     notes.choose('tooltip');
 
     expect(tree.active).toBe('tooltip');
-    expect(shown().querySelector('h1')!.textContent).toBe('The tooltip');
+    expect(shown().querySelector('ui-heading[level="1"]')!.textContent).toBe('The tooltip');
     expect(shown().querySelector('code')!.textContent).toBe('src/main/components/tooltip/AGENTS.md');
     expect(onChoose).not.toHaveBeenCalled();
 
@@ -61,7 +61,7 @@ describe('The home\'s agent notes', () => {
       }),
     );
 
-    expect(shown().querySelector('h1')!.textContent).toBe('The button');
+    expect(shown().querySelector('ui-heading[level="1"]')!.textContent).toBe('The button');
     expect(onChoose).toHaveBeenCalledWith('button');
     expect(outside).not.toHaveBeenCalled();
   });

@@ -3,13 +3,13 @@
 /** @jsxFrag Fragment */
 import type {
   AnyTableController,
-  FilterDrawerPlace,
   FooterMode,
   PagerPosition,
   RowActionLook,
   SavedFilters,
   SelectionAppearance,
   TableDensity,
+  TableFilterPlacement,
   TableLayout,
 } from '../../api/data-table/index.js';
 import { passContentOn } from '../shared/app-content.js';
@@ -40,8 +40,8 @@ const DENSITIES = constant(['compact', 'normal', 'comfortable'] as const satisfi
 const LAYOUTS = constant(['auto', 'table', 'cards'] as const satisfies readonly TableLayout[]);
 const FOOTER_MODES = constant(['always', 'auto', 'never'] as const satisfies readonly FooterMode[]);
 const PAGER_POSITIONS = constant(['footer', 'toolbar'] as const satisfies readonly PagerPosition[]);
-const FILTER_DRAWER_PLACES = constant(
-  ['auto', 'table', 'window', 'dialog'] as const satisfies readonly FilterDrawerPlace[],
+const FILTER_PLACEMENTS = constant(
+  ['auto', 'table', 'drawer', 'dialog'] as const satisfies readonly TableFilterPlacement[],
 );
 const ROW_ACTION_LOOKS = constant(['icon', 'label', 'iconAndLabel'] as const satisfies readonly RowActionLook[]);
 const SELECTION_APPEARANCES = constant(['neutral', 'accent'] as const satisfies readonly SelectionAppearance[]);
@@ -51,7 +51,7 @@ const OBSERVED_ATTRIBUTES = constant([
   'layout',
   'footer',
   'pager-position',
-  'filter-drawer',
+  'filter-placement',
   'striped',
   'searchable',
   'reloadable',
@@ -123,7 +123,7 @@ class DataTableElement extends ElementBase {
 
   #editWasOpen: number | undefined;
 
-  // The filters as a dialog or a drawer of this package's dialogs (`filterDrawer`: `window` or `dialog`).
+  // The filters as a dialog or a drawer of this package's dialogs (`filterPlacement`: `drawer` or `dialog`).
   readonly #filterDialog = new FilterDialog(
     () => this.#link.theme,
     () => this.#root.querySelector('.data-table > .data-table__dialogs'),
@@ -204,23 +204,23 @@ class DataTableElement extends ElementBase {
   }
 
   /**
-   * Where the filters open: `window` (a drawer of this package's dialogs, at the window's end edge), `dialog` (a form
+   * Where the filters open: `drawer` (a drawer of this package's dialogs, at the window's end edge), `dialog` (a form
    * dialog in the middle of the window) or `table` (a drawer over the table itself, at its end edge and as high as
-   * it). `auto`, the default: `window`, and `table` for a table that is itself in a modal dialog or drawer.
+   * it). `auto`, the default: `drawer`, and `table` for a table that is itself in a modal dialog or drawer.
    */
-  get filterDrawer(): FilterDrawerPlace {
-    return enumAttribute(this.getAttribute('filter-drawer'), FILTER_DRAWER_PLACES, 'auto');
+  get filterPlacement(): TableFilterPlacement {
+    return enumAttribute(this.getAttribute('filter-placement'), FILTER_PLACEMENTS, 'auto');
   }
 
-  set filterDrawer(value: FilterDrawerPlace) {
-    this.setAttribute('filter-drawer', checkedValue(value, FILTER_DRAWER_PLACES, 'filterDrawer'));
+  set filterPlacement(value: TableFilterPlacement) {
+    this.setAttribute('filter-placement', checkedValue(value, FILTER_PLACEMENTS, 'filterPlacement'));
   }
 
   // Where the filters open, with `auto` decided: a table in a modal dialog (also a drawer of the dialogs) keeps its
   // filters in itself, so no second layer covers the first. The dialog is looked for through slots and shadow roots:
   // the content of a dialog element is in its light DOM, the `<dialog>` in its shadow root.
-  #filterPlace(): Exclude<FilterDrawerPlace, 'auto'> {
-    const place = this.filterDrawer;
+  #filterPlace(): Exclude<TableFilterPlacement, 'auto'> {
+    const place = this.filterPlacement;
 
     if (place !== 'auto') {
       return place;
@@ -237,7 +237,7 @@ class DataTableElement extends ElementBase {
         ?? (node instanceof ShadowRoot ? node.host : null);
     }
 
-    return 'window';
+    return 'drawer';
   }
 
   /**
@@ -455,7 +455,7 @@ class DataTableElement extends ElementBase {
       layout: this.hasAttribute('layout') ? this.layout : undefined,
       footer: this.footer,
       pagerPosition: this.pagerPosition,
-      filterDrawer: this.#filterPlace(),
+      filterPlacement: this.#filterPlace(),
       striped: this.striped,
       searchable: this.searchable,
       reloadable: this.reloadable,

@@ -45,7 +45,7 @@ async function mountWithFiltersWithFakeTimers() {
   const table = document.createElement('test-data-table') as DataTableElement;
 
   // In the table itself: jsdom has no modal dialogs.
-  table.filterDrawer = 'table';
+  table.filterPlacement = 'table';
   table.controller = createDataTableController({ source: peopleSource().source, columns: COLUMNS, filters: FILTERS });
   document.body.append(table);
   await vi.advanceTimersByTimeAsync(10);

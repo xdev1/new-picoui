@@ -19,8 +19,8 @@ describe('The home\'s modules', () => {
 
     expect(home.element.active).toBe('testing');
     expect(testing.hidden).toBe(false);
-    expect(testing.querySelector('h1')!.textContent).toBe('Testing');
-    expect([...testing.querySelectorAll('h2')].map((heading) => heading.textContent)).toEqual([
+    expect(testing.querySelector('ui-heading[level="1"]')!.textContent).toBe('Testing');
+    expect([...testing.querySelectorAll('ui-heading[level="2"]')].map((heading) => heading.textContent)).toEqual([
       'In jsdom',
       'In a browser',
     ]);
