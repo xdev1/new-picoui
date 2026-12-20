@@ -66,7 +66,17 @@ function useDataTableController<Row>(options: TableControllerOptions<Row>): Tabl
  */
 function DataTable<Row>(props: DataTableProps<Row>): ReactNode {
   const { ref, controller } = props;
-  const [element, setElement] = useState<DataTableElement | null>(null);
+  const [element, setRendered] = useState<DataTableElement | null>(null);
+
+  // The element for the effects, there from the first commit on (the state only with the render after it): the app's
+  // `ref` has it in the app's first effects.
+  const current = useRef<DataTableElement | null>(null);
+
+  const setElement = useCallback((next: DataTableElement | null) => {
+    current.current = next;
+    setRendered(next);
+  }, []);
+
   const places = usePlacePortals<DataTableElement>(setElement);
 
   // The slots the table has for the app's content: a change renders at once (before the browser paints).
@@ -97,9 +107,9 @@ function DataTable<Row>(props: DataTableProps<Row>): ReactNode {
     };
   }, [element, controller]);
 
-  useLayoutEffect(() => (element === null ? undefined : assignRef(ref, element)), [element, ref]);
+  useLayoutEffect(() => (current.current === null ? undefined : assignRef(ref, current.current)), [ref]);
 
-  const hostProps = useHostProps<DataTableElement>(props, element);
+  const hostProps = useHostProps<DataTableElement>(props, current);
 
   // The server has no custom elements: nothing to render there.
   if (typeof customElements === 'undefined') {

@@ -1,7 +1,7 @@
 # Layout
 
 Five elements that place their children, without breakpoints: each follows its own width. Their gaps are steps of one
-scale (`none`, `small`, `medium`, `large`), in the size of the text around them.
+scale (`none`, `extra-small`, `small`, `medium`, `large`), in the size of the text around them.
 
 ## Stack
 
@@ -71,6 +71,40 @@ import { Button, Cluster } from 'picoui/vue';
     <Button>Cancel</Button>
     <Button>Save as draft</Button>
     <Button variant="primary">Publish</Button>
+  </Cluster>
+</template>
+```
+
+With the gap `extra-small`, what belongs together stays close: a record's badges.
+
+```html example
+<ui-cluster gap="extra-small">
+  <ui-badge tone="success">Published</ui-badge>
+  <ui-badge tone="info">3 comments</ui-badge>
+  <ui-badge>Version 2</ui-badge>
+</ui-cluster>
+```
+
+```tsx example
+import { Badge, Cluster } from 'picoui/react';
+
+<Cluster gap="extra-small">
+  <Badge tone="success">Published</Badge>
+  <Badge tone="info">3 comments</Badge>
+  <Badge>Version 2</Badge>
+</Cluster>;
+```
+
+```vue example
+<script setup lang="ts">
+import { Badge, Cluster } from 'picoui/vue';
+</script>
+
+<template>
+  <Cluster gap="extra-small">
+    <Badge tone="success">Published</Badge>
+    <Badge tone="info">3 comments</Badge>
+    <Badge>Version 2</Badge>
   </Cluster>
 </template>
 ```

@@ -1,3 +1,4 @@
+import type { RefObject } from 'react';
 import { useLayoutEffect } from 'react';
 
 import { constant } from '../components/shared/utils.js';
@@ -71,17 +72,22 @@ const enumeratedNames: ReadonlySet<string> = new Set(['contentEditable', 'dragga
  * and the events. What is neither is a prop of the component's own. `autoFocus` focuses the element once it is there, as
  * React does for an `<input>`.
  */
-function useHostProps<E extends HTMLElement>(props: HostProps<E>, element: E | null): Record<string, unknown> {
+function useHostProps<E extends HTMLElement>(
+  props: HostProps<E>,
+  current: RefObject<E | null>,
+): Record<string, unknown> {
   const { autoFocus = false } = props;
 
   useLayoutEffect(() => {
+    const element = current.current;
+
     if (autoFocus && element !== null) {
       // Reading it renders what the focus goes to.
       void element.shadowRoot;
       element.focus();
     }
     // Only when the element is new, not when the prop changes.
-  }, [element]);
+  }, []);
 
   return Object.fromEntries(Object.entries(props).flatMap(([name, value]) => hostPropOf(name, value)));
 }

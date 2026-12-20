@@ -40,7 +40,7 @@ When not:
 
 ## Features
 
-- **One scale of gaps**: `none`, `small`, `medium` and `large`, in the size of the text around.
+- **One scale of gaps**: `none`, `extra-small`, `small`, `medium` and `large`, in the size of the text around.
 - **Stack** and its alignment: see [Stack](#layout/stack).
 - **Cluster**, aligned and justified: see [Cluster](#layout/cluster).
 - **Flank**, at the start or the end: see [Flank](#layout/flank).

@@ -17,6 +17,10 @@ const centerElementCss = /* css */ `
     display: none;
   }
 
+  :host([gutter='extra-small']) {
+    padding-inline: 0.25em;
+  }
+
   :host([gutter='small']) {
     padding-inline: 0.5em;
   }

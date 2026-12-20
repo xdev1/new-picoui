@@ -19,8 +19,8 @@ declare class CenterElement extends HTMLElement {
   maxWidth: string;
 
   /**
-   * The space on both sides, also in a narrow container: `none` (the default), `small`, `medium` or
-   * `large`.
+   * The space on both sides, also in a narrow container: `none` (the default), `extra-small`,
+   * `small`, `medium` or `large`.
    *
    * @default 'none'
    * @attr gutter

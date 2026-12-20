@@ -13,8 +13,8 @@
     (`15em`); narrower than one, one column as wide as the element.
   - `CenterElement` (`<ui-center>`): its content at most `maxWidth` (`60em`) wide, centered (`margin-inline: auto`), a
     `gutter` on both sides (`none` by default).
-- The gap (`LayoutGap`): `none`, `small` (0.5em), `medium` (1em, the default), `large` (2em); a step of the scale, never a
-  free value. `align` (`LayoutAlign`): `start`, `center`, `end`, `stretch`, `baseline`. All reflected.
+- The gap (`LayoutGap`): `none`, `extra-small` (0.25em), `small` (0.5em), `medium` (1em, the default), `large`
+  (2em); a step of the scale, never a free value. `align` (`LayoutAlign`): `start`, `center`, `end`, `stretch`, `baseline`. All reflected.
 - No font size of their own (the exception to "every host has `largeFontSize`"): they leave their content's text
   alone, so their `em` are the text's around them.
 - A width (`flankWidth`, `contentMinWidth`, `minColumnWidth`, `maxWidth`) is a CSS length (`cssLength`: no braces or

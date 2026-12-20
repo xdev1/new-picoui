@@ -10,7 +10,8 @@ export type { StackElement };
  */
 declare class StackElement extends HTMLElement {
   /**
-   * The space between its children: `none`, `small` (0.5em), `medium` (1em) or `large` (2em).
+   * The space between its children: `none`, `extra-small` (0.25em), `small` (0.5em), `medium` (1em)
+   * or `large` (2em).
    *
    * @default 'medium'
    * @attr gap

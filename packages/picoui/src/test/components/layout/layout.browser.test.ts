@@ -1,10 +1,11 @@
 import { expect, it } from 'vitest';
 
-import { FlankElement, GridElement, StackElement } from '../../../main/index.js';
+import { CenterElement, FlankElement, GridElement, StackElement } from '../../../main/index.js';
 
 customElements.define('browser-stack', class extends StackElement {});
 customElements.define('browser-flank', class extends FlankElement {});
 customElements.define('browser-grid', class extends GridElement {});
+customElements.define('browser-center', class extends CenterElement {});
 
 const box = (element: Element) => element.getBoundingClientRect();
 
@@ -15,6 +16,20 @@ it('stacks the children with the gap, in the text size around it', () => {
   const [first, second] = document.querySelectorAll('browser-stack > div');
 
   expect(box(second!).top - box(first!).bottom).toBe(20);
+});
+
+it('has a quarter of the text size as its smallest gap, and as the center\'s smallest gutter', () => {
+  document.body.innerHTML = /* html */ `
+    <div style="font-size: 16px">
+      <browser-stack gap="extra-small"><div style="height: 5px"></div><div></div></browser-stack>
+      <browser-center gutter="extra-small"></browser-center>
+    </div>
+  `;
+
+  const [first, second] = document.querySelectorAll('browser-stack > div');
+
+  expect(box(second!).top - box(first!).bottom).toBe(4);
+  expect(getComputedStyle(document.querySelector('browser-center')!).paddingInlineStart).toBe('4px');
 });
 
 it('puts the flank beside the other child, and both below each other when the other one gets too narrow', () => {

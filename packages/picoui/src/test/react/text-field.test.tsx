@@ -1,5 +1,5 @@
 import { act, render } from '@testing-library/react';
-import { createRef } from 'react';
+import { createRef, useEffect, useLayoutEffect, useRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { TextFieldElement } from '../../main/index.js';
@@ -123,6 +123,28 @@ describe('TextField', () => {
 
     unmount();
     expect(ref.current).toBeNull();
+  });
+
+  it('has the element in the app\'s first effects, with its props set', () => {
+    const seen: unknown[] = [];
+
+    function App() {
+      const ref = useRef<TextFieldElement>(null);
+
+      useLayoutEffect(() => {
+        seen.push(ref.current?.label);
+      }, []);
+
+      useEffect(() => {
+        seen.push(ref.current?.label);
+      }, []);
+
+      return <TextField ref={ref} label="Name" />;
+    }
+
+    render(<App />);
+
+    expect(seen).toEqual(['Name', 'Name']);
   });
 });
 

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { createElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createElement, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 
 import { addContentRenderer } from '../components/shared/app-content.js';
 import { assignRef } from './assign-ref.js';
@@ -38,7 +38,14 @@ function useUiElement<E extends HTMLElement>(
   options: UiElementOptions<E> = {},
 ): (...children: ReactNode[]) => ReactNode {
   const { ref } = props;
-  const [element, setElement] = useState<E | null>(null);
+  // The element, there from the first commit on: React gives it before this component's first effects run, so they
+  // (and the app's, which run after them) have it, with no second render.
+  const current = useRef<E | null>(null);
+
+  const setElement = useCallback((element: E | null) => {
+    current.current = element;
+  }, []);
+
   const places = usePlacePortals<E>(setElement);
   const latest = useRef(options);
 
@@ -47,6 +54,8 @@ function useUiElement<E extends HTMLElement>(
   });
 
   useLayoutEffect(() => {
+    const element = current.current;
+
     if (element === null) {
       return;
     }
@@ -65,6 +74,8 @@ function useUiElement<E extends HTMLElement>(
   });
 
   useEffect(() => {
+    const element = current.current;
+
     if (element === null) {
       return;
     }
@@ -82,12 +93,12 @@ function useUiElement<E extends HTMLElement>(
     });
 
     return () => listeners.forEach((remove) => remove());
-  }, [element]);
+  }, []);
 
-  useLayoutEffect(() => (element === null ? undefined : assignRef(ref, element)), [element, ref]);
+  useLayoutEffect(() => (current.current === null ? undefined : assignRef(ref, current.current)), [ref]);
 
   // After the properties: a disabled field takes no focus.
-  const hostProps = useHostProps(props, element);
+  const hostProps = useHostProps(props, current);
 
   return (...children) =>
     typeof customElements === 'undefined'

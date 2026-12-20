@@ -40,6 +40,21 @@ describe('the layout elements', () => {
     expect(() => (cluster.align = 'middle' as never)).toThrow(RangeError);
   });
 
+  it('take every step of the gap scale, also as the center\'s gutter', () => {
+    const stack = mount<StackElement>('<plain-stack gap="extra-small"></plain-stack>');
+
+    expect(stack.gap).toBe('extra-small');
+
+    for (const gap of ['none', 'extra-small', 'small', 'medium', 'large'] as const) {
+      stack.gap = gap;
+      expect(stack.getAttribute('gap')).toBe(gap);
+    }
+
+    const center = mount<CenterElement>('<plain-center gutter="extra-small"></plain-center>');
+
+    expect(center.gutter).toBe('extra-small');
+  });
+
   it('take only a CSS length for a width, never a rule', () => {
     const grid = mount<GridElement>('<plain-grid min-column-width="1em; } :host { color: red"></plain-grid>');
 

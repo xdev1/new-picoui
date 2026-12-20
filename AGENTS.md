@@ -53,7 +53,10 @@ applies to the whole repository:
   - `packages/board-manager-next` in it: the board manager again, on `app-kit`; a private npm workspace. See its
     `AGENTS.md`.
 - `boxroom`: code that is kept but not used: no workspace, not built, tested or shipped (`ideas-for-components/`: elements
-  that may come back; `old-date-picker/`: a date picker core with the API of the package's, its source, tests and messages).
+  that may come back; `old-date-picker/`: a date picker core with the API of the package's, its source, tests and messages;
+  `js-element/`: a small library for custom elements written as functions with hooks, rendered with JSX (a
+  patched copy of Superfine, MIT), `lit-html` or `uhtml`, its own repository's files (source, demos, test,
+  build setup, README) without the lock files).
 - The root: the workspace (`package.json`, the lock file), `.npmrc` (`ignore-scripts=true`, `min-release-age=7`),
   `.editorconfig`, `biome.json`.
 
@@ -89,8 +92,6 @@ High priority:
   (dialogs, toasts), the React props' defaults, `::part(…)`, backticks as code, the undocumented props of `DataTable`,
   the pages without a reference (see below).
 - [ ] The stack switch's open details (see "The explorer's stack" below).
-- [ ] A bug of the React wrappers (`react/use-ui-element.ts`): the app's `ref` is still `null` in its first effects,
-  since the wrapper gives the element after a second render. `useEffect(() => ref.current!.focus(), [])` throws.
 - [ ] Small repairs: the unused `typedoc.json`.
 
 Important, decided:

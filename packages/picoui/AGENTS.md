@@ -544,6 +544,9 @@ On top of it:
   options)` (internal), so it shows only what is its own:
   - The hook: the element under its tag, the provider's config, the app's `ref`, the props of every HTML element
     (below), and the server's output (`server`; nothing by default).
+  - One render: the element is kept in a ref, not in state, so the hook's first layout effects have it (React gives
+    a host element before its parent component's effects run). The app's first effects find its `ref` set and the
+    props on the element (`useEffect(() => ref.current.focus(), [])`); `DataTable`'s `ref` likewise.
   - `properties`: a table of the props that become properties, each with its value for "not set", set in the table's
     order, only where changed.
   - `sync(element)`: what the table cannot say, after its properties: a value only when given (controlled), one
