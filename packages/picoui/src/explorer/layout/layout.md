@@ -1,6 +1,6 @@
 # Layout
 
-Five elements that place their children, without breakpoints: each follows its own width. Their gaps are steps of one
+Six elements that place their children, without breakpoints of the screen: each follows its own width. Their gaps are steps of one
 scale (`none`, `extra-small`, `small`, `medium`, `large`), in the size of the text around them.
 
 ## Stack
@@ -183,6 +183,59 @@ import { Grid } from 'picoui/vue';
     <div class="app-box">Templates</div>
     <div class="app-box">Archive</div>
   </Grid>
+</template>
+```
+
+## Columns
+
+A fixed number of columns (12 by default), each child spanning as many as it says, from the columns' medium (36em)
+and large (60em) widths on with other spans: a page's areas, a dashboard. Widen the window to see the steps.
+
+```html example
+<ui-columns>
+  <ui-column span-medium="8"><div class="app-box">Main, 8 of 12 from the medium width on</div></ui-column>
+  <ui-column span-medium="4"><div class="app-box">Side, 4 of 12</div></ui-column>
+  <ui-column span-medium="6" span-large="4"><div class="app-box">Open tasks</div></ui-column>
+  <ui-column span-medium="6" span-large="4"><div class="app-box">Meetings</div></ui-column>
+  <ui-column span-large="4"><div class="app-box">Documents</div></ui-column>
+</ui-columns>
+```
+
+```tsx example
+import { Column, Columns } from 'picoui/react';
+
+<Columns>
+  <Column spanMedium={8}>
+    <div className="app-box">Main, 8 of 12 from the medium width on</div>
+  </Column>
+  <Column spanMedium={4}>
+    <div className="app-box">Side, 4 of 12</div>
+  </Column>
+  <Column spanMedium={6} spanLarge={4}>
+    <div className="app-box">Open tasks</div>
+  </Column>
+  <Column spanMedium={6} spanLarge={4}>
+    <div className="app-box">Meetings</div>
+  </Column>
+  <Column spanLarge={4}>
+    <div className="app-box">Documents</div>
+  </Column>
+</Columns>;
+```
+
+```vue example
+<script setup lang="ts">
+import { Column, Columns } from 'picoui/vue';
+</script>
+
+<template>
+  <Columns>
+    <Column :span-medium="8"><div class="app-box">Main, 8 of 12 from the medium width on</div></Column>
+    <Column :span-medium="4"><div class="app-box">Side, 4 of 12</div></Column>
+    <Column :span-medium="6" :span-large="4"><div class="app-box">Open tasks</div></Column>
+    <Column :span-medium="6" :span-large="4"><div class="app-box">Meetings</div></Column>
+    <Column :span-large="4"><div class="app-box">Documents</div></Column>
+  </Columns>
 </template>
 ```
 

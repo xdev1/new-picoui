@@ -94,6 +94,7 @@ const config = defineConfig({
         'cluster': 'src/main/ui/cluster.ts',
         'flank': 'src/main/ui/flank.ts',
         'grid': 'src/main/ui/grid.ts',
+        'columns': 'src/main/ui/columns.ts',
         'center': 'src/main/ui/center.ts',
         'button': 'src/main/ui/button.ts',
         'menu-button': 'src/main/ui/menu-button.ts',

@@ -38,6 +38,7 @@
     "./dist/cluster.js",
     "./dist/flank.js",
     "./dist/grid.js",
+    "./dist/columns.js",
     "./dist/center.js",
     "./dist/button.js",
     "./dist/menu-button.js",
@@ -201,6 +202,11 @@
       "source": "./src/main/ui/grid.ts",
       "types": "./dist/types/ui/grid.d.ts",
       "default": "./dist/grid.js"
+    },
+    "./columns": {
+      "source": "./src/main/ui/columns.ts",
+      "types": "./dist/types/ui/columns.d.ts",
+      "default": "./dist/columns.js"
     },
     "./center": {
       "source": "./src/main/ui/center.ts",

@@ -11,6 +11,8 @@ import {
   CenterElement,
   ClusterElement,
   CockpitElement,
+  ColumnElement,
+  ColumnsElement,
   ContextMenuElement,
   DatePickerElement,
   DescriptionListElement,
@@ -51,6 +53,8 @@ import type {
   CenterProps,
   ClusterProps,
   CockpitProps,
+  ColumnProps,
+  ColumnsProps,
   ContextMenuProps,
   DatePickerProps,
   DescriptionListItemProps,
@@ -92,6 +96,8 @@ export {
   Center,
   Cluster,
   Cockpit,
+  Column,
+  Columns,
   ContextMenu,
   DatePicker,
   DescriptionList,
@@ -177,6 +183,12 @@ const Flank: UiComponent<FlankProps, 'default'> = createComponent('flank', Flank
 
 /** The Vue component of the grid (`GridElement`): its children in columns of equal width, as many as fit. */
 const Grid: UiComponent<GridProps, 'default'> = createComponent('grid', GridElement);
+
+/** The Vue component of the columns (`ColumnsElement`): a grid of a fixed number of columns, its `Column`s. */
+const Columns: UiComponent<ColumnsProps, 'default'> = createComponent('columns', ColumnsElement);
+
+/** A child of `Columns` (`ColumnElement`): how many of its columns it spans, and from which one on. */
+const Column: UiComponent<ColumnProps, 'default'> = createComponent('column', ColumnElement);
 
 /** The Vue component of the center (`CenterElement`): its content in a centered column of at most `maxWidth`. */
 const Center: UiComponent<CenterProps, 'default'> = createComponent('center', CenterElement);

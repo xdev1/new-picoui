@@ -24,6 +24,7 @@ import './stack.js';
 import './cluster.js';
 import './flank.js';
 import './grid.js';
+import './columns.js';
 import './center.js';
 import './button.js';
 import './menu-button.js';

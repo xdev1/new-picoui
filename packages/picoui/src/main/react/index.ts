@@ -32,6 +32,7 @@ import { Card } from './card.js';
 import { Center } from './center.js';
 import { Cluster } from './cluster.js';
 import { Cockpit } from './cockpit.js';
+import { Column, Columns } from './columns.js';
 import { ContextMenu } from './context-menu.js';
 import { DataTable, useDataTableController, useDataTableSelection } from './data-table.js';
 import { DatePicker } from './date-picker.js';
@@ -162,6 +163,8 @@ export {
   CheckboxGroup,
   Cluster,
   Cockpit,
+  Column,
+  Columns,
   ComboField,
   ContextMenu,
   criteriaOf,

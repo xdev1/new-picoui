@@ -24,6 +24,8 @@ import type {
   ClusterElement,
   CockpitElement,
   CockpitNav,
+  ColumnElement,
+  ColumnsElement,
   ComboFieldElement,
   ContextMenuElement,
   DateFieldElement,
@@ -120,6 +122,8 @@ export type {
   ChoiceFieldProps,
   ClusterProps,
   CockpitProps,
+  ColumnProps,
+  ColumnsProps,
   ComboFieldProps,
   ContextMenuProps,
   DateFieldProps,
@@ -378,6 +382,34 @@ type GridProps = ElementProps<GridElement, {
   gap?: LayoutGap;
   minColumnWidth?: string;
   /** The children, a cell each. */
+  children?: ReactNode;
+}>;
+
+/**
+ * The props of `Columns`; a prop without a note of its own sets the element's property of the
+ * same name.
+ */
+type ColumnsProps = ElementProps<ColumnsElement, {
+  columns?: number;
+  gap?: LayoutGap;
+  align?: LayoutAlign;
+  /** The columns: `Column`s. */
+  children?: ReactNode;
+}>;
+
+/**
+ * The props of `Column`; a prop without a note of its own sets the element's property of the same
+ * name.
+ */
+type ColumnProps = ElementProps<ColumnElement, {
+  span?: number;
+  spanMedium?: number | null;
+  spanLarge?: number | null;
+  start?: number | null;
+  startMedium?: number | null;
+  startLarge?: number | null;
+  rowSpan?: number;
+  /** The column's content. */
   children?: ReactNode;
 }>;
 

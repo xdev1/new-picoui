@@ -14,6 +14,8 @@ import type {
   CheckboxGroupElement,
   ClusterElement,
   CockpitElement,
+  ColumnElement,
+  ColumnsElement,
   ContextMenuElement,
   DateFieldElement,
   DatePickerElement,
@@ -74,6 +76,8 @@ export type {
   ChoiceFieldModel,
   ClusterProps,
   CockpitProps,
+  ColumnProps,
+  ColumnsProps,
   ComboFieldProps,
   ContextMenuProps,
   DateFieldProps,
@@ -311,6 +315,15 @@ type FlankProps = ElementProps<FlankElement, 'gap' | 'align' | 'side' | 'flankWi
 
 /** The props of `Grid`; its content is its children. */
 type GridProps = ElementProps<GridElement, 'gap' | 'minColumnWidth'>;
+
+/** The props of `Columns`; its content are its `Column`s. */
+type ColumnsProps = ElementProps<ColumnsElement, 'columns' | 'gap' | 'align'>;
+
+/** The props of `Column`; its content is its children. */
+type ColumnProps = ElementProps<
+  ColumnElement,
+  'span' | 'spanMedium' | 'spanLarge' | 'start' | 'startMedium' | 'startLarge' | 'rowSpan'
+>;
 
 /** The props of `Center`; its content is its children. */
 type CenterProps = ElementProps<CenterElement, 'maxWidth' | 'gutter'>;

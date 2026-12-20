@@ -12,6 +12,8 @@ import { CheckboxElement } from './components/checkbox/checkbox-element.js';
 import { CheckboxGroupElement } from './components/checkbox-group/checkbox-group-element.js';
 import { ClusterElement } from './components/cluster/cluster-element.js';
 import { CockpitElement } from './components/cockpit/cockpit-element.js';
+import { ColumnElement } from './components/columns/column-element.js';
+import { ColumnsElement } from './components/columns/columns-element.js';
 import { ComboFieldElement } from './components/combo-field/combo-field-element.js';
 import { ContextMenuElement } from './components/context-menu/context-menu-element.js';
 import {
@@ -117,6 +119,8 @@ export {
   CheckboxGroupElement,
   ClusterElement,
   CockpitElement,
+  ColumnElement,
+  ColumnsElement,
   ComboFieldElement,
   ContextMenuElement,
   createDataTableController,

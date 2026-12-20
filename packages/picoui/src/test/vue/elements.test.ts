@@ -5,6 +5,8 @@ import type {
   AppFrameElement,
   BreadcrumbElement,
   CockpitElement,
+  ColumnElement,
+  ColumnsElement,
   DatePickerElement,
   GridElement,
   HeadingElement,
@@ -30,6 +32,8 @@ import {
   Card,
   Checkbox,
   Cockpit,
+  Column,
+  Columns,
   DatePicker,
   DescriptionList,
   DescriptionListItem,
@@ -173,6 +177,21 @@ describe('the Vue components of the elements', () => {
     );
 
     expect([grid.gap, grid.minColumnWidth, grid.childElementCount]).toEqual(['small', '10em', 2]);
+  });
+
+  it('give the columns and a column their values', () => {
+    const columns = mount<ColumnsElement>(() =>
+      h(Columns, { columns: 6 }, { default: () => h(Column, { spanMedium: 3, rowSpan: 2 }, () => 'A') })
+    );
+    const column = columns.firstElementChild as ColumnElement;
+
+    expect([columns.columns, column.span, column.spanMedium, column.rowSpan, column.textContent]).toEqual([
+      6,
+      Infinity,
+      3,
+      2,
+      'A',
+    ]);
   });
 
   it('bind the date picker\'s value, set after its mode', async () => {
