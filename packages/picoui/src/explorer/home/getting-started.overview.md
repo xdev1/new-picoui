@@ -60,3 +60,7 @@ const city = ref('Berlin');
   <TextField v-model="city" name="city" label="City" />
 </template>
 ```
+
+## Testing
+
+How an app tests its pages with the elements, in jsdom and in a browser: [Testing](#home/testing).

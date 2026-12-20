@@ -430,6 +430,7 @@ On top of it:
   `createField`), `fields.ts`, `elements.ts` (the other elements), `data-table.ts`, `overlays.ts` (`useDialogs`,
   `useToasts`, `DialogForm`), `app-root.ts`, `content.ts` (`RenderContent`: the app's content at a place of an
   element), `plain.ts` (`plain`: a prop's value without Vue's proxies), `api/`.
+- `src/main/testing/`: `jsdom.ts` (the entry `picoui/testing/jsdom`, see "Testing in an app").
 - `src/main/wrappers/`: what the React and the Vue add-on share, internal, without any framework in it; `C` is what the
   framework renders:
   - `prop-sync.ts` (`createPropSync`: an element's properties set from a component's props, by what its class declares).
@@ -702,12 +703,36 @@ Vue's conventions; `vue` is an optional peer.
   filters and the editors are functions only.
 - Tests: `src/test/vue/`. Explorer: every component's page with Vue as the stack (see "Pages written in Markdown").
 
+## Testing in an app
+
+- `picoui/testing/jsdom` (`src/main/testing/jsdom.ts`): the setup file of an app's tests in jsdom
+  (`setupFiles: ['picoui/testing/jsdom']`), and this package's own (`src/test/setup.ts` imports it, so every jsdom
+  test here runs on what an app gets). Only side effects, no exports; it imports nothing, also no test library.
+  - Stand-ins for what jsdom lacks, each only where jsdom has none: the validity of form association (no form, so
+    no submit and no reset), `reportError`, `scrollIntoView`, `adoptedStyleSheets`, the popover API, modal dialogs,
+    `URL.createObjectURL`, `ResizeObserver`, `matchMedia` (nothing matches), Web Animations (finished at once, the
+    `finish` event in a microtask).
+  - The popover: jsdom's stylesheet hides every `[popover]`, so a shown one is displayed inline, marked
+    `data-popover-open`, and `matches(':popover-open')` is true for it (the elements ask that before they hide
+    one). So a test library finds a select's options and a menu's items while they show, and only then. No top
+    layer, no light dismiss.
+  - A new browser API an element uses that jsdom lacks gets its stand-in there, in the same step.
+- The elements' parts are in shadow roots, which Testing Library's queries do not enter: the docs name
+  `shadow-dom-testing-library` (no dependency of the package; `getByShadowRole`, not `getByShadowLabelText`, which
+  does not follow a `for` inside a shadow root), and a real browser (Playwright, Vitest's browser mode) for forms
+  that submit natively, dialogs and layout.
+- No harnesses (a test object per component): the tests speak to the elements as a user does, by role and name.
+- Docs: `docs/testing.mdx`, which the explorer's home shows as its module "Testing" (see "Explorer").
+  Its test there: `src/test/explorer/home.browser.test.ts`. Tests: `src/test/testing/jsdom.test.ts`, and
+  `src/test/react/testing-recipe.test.tsx`: the docs' recipe as an app writes it (`shadow-dom-testing-library`,
+  `@testing-library/user-event`: dev dependencies for this test only), with the limits the docs name.
+
 ## Stack
 
 - TypeScript (strict), Vite (library mode), vanilla DOM, no runtime dependencies (Temporal for the date picker: Node 26
   or newer for its server rendering, `engines`); React an optional peer (`react` and `react-dom`: `/react`;
   `react-dom` for the portals of the dialogs' and toasts' content), Vue one too (`vue`: `/vue`).
-- Tests: Vitest; jsdom (`npm test`; `setup.ts` stubs `setFormValue` and `setValidity`: jsdom has no form association)
+- Tests: Vitest; jsdom (`npm test`; `setup.ts` is the entry `picoui/testing/jsdom`, see "Testing in an app": jsdom has no form association)
   and Chromium (`npm run test:browser`, `*.browser.test.ts`: the form's data, submit, reset, a disabled fieldset), and
   plain Node (`*.server.test.ts`: what needs no DOM); `npm test` runs `jsdom` and `server`.
 - `npm run loc`: the lines of code per part (`scripts/loc.ts`, with `sloc`: tests, explorer, each field's folder, the
@@ -778,8 +803,13 @@ Vue's conventions; `vue` is an optional peer.
       scrolls, each of the explorer's stack. In a narrow window the navigation above them.
   - The start page: the explorer's home (`src/explorer/home/home.ts`, `createHome()`), in the cockpit's slot `start-page`:
     this package's app frame (no icon, no title, no breadcrumb: the top bar has the project's name and "Home") with a module per part: "Introduction" (`home/home.overview.md`: a text
-    like a page's overview, its title the project's name and what it is; after its lead a hero, `home/hero.ts`: a made-up page of a record of the package's own elements (a page header, tabs, a form) in a frame like a window, a date picker over its corner; a picture: `inert` and hidden from assistive tech), "Getting started" (`home/getting-started.overview.md`: installing it and a first use per stack; an overview's file of its own, no page has its id) "Components" (every page as a card, by its folder, with a filter;
-    made by the explorer, not the cockpit's cards), "Agent notes" (`home/agent-notes.ts`: every file of notes for
+    like a page's overview, its title the project's name and what it is; after its lead a hero, `home/hero.ts`: a made-up page of a record of the package's own elements (a page header, tabs, a form) in a frame like a window, a date picker over its corner; a picture: `inert` and hidden from assistive tech), "Getting started" (`home/getting-started.overview.md`: installing it and a first use per stack; an overview's file of its own, no page has its id)
+    "Components" (every page as a card, by its folder, with a filter;
+    made by the explorer, not the cockpit's cards),
+    "Testing" (the docs' page `docs/testing.mdx` itself, so one text for the documentation site and the explorer:
+    `npm run examples` makes it an overview, its front matter's `title` the heading (`docsOverviews`,
+    `docsMarkdown` of `scripts/examples.ts`); such a page is plain Markdown, an import or a component of the
+    documentation site ends the command with an error; again when the file changes while the explorer runs), "Agent notes" (`home/agent-notes.ts`: every file of notes for
     coding agents in the package, its `AGENTS.md`, `CONVENTIONS.md` and each component's `AGENTS.md`, not `CLAUDE.md`,
     which only includes them; a list of them beside the chosen one, with its path, in folders like a page's navigation: "General", the folders of the
     explorer's pages (a file in the folder of the page that shows its decisions), "Internal" (the parts in `shared/`); the hash `#home/agent-notes/<id>`;

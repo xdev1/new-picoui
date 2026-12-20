@@ -1,0 +1,87 @@
+---
+title: Testing
+description: How an app tests its pages with the UI elements, in jsdom and in a browser.
+---
+
+The elements keep their parts (the input, the label, the inner button) in a shadow root. A test finds them with a
+tool that looks into shadow roots, and in jsdom it needs a few stand-ins for what jsdom lacks of the browser.
+
+## In jsdom
+
+One setup file gives jsdom what the elements need: form validity, popovers, modal dialogs, stylesheets of a shadow
+root, `ResizeObserver`, `matchMedia`, animations. It imports no test library: only the DOM's globals.
+
+```ts
+// vitest.config.ts
+export default defineConfig({
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['picoui/testing/jsdom'],
+  },
+});
+```
+
+The queries of Testing Library do not look into shadow roots. `shadow-dom-testing-library` adds queries that do;
+its `screen` is used in place of Testing Library's.
+
+```tsx
+import { render } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { screen } from 'shadow-dom-testing-library';
+
+import { Button, SelectField, TextField } from 'picoui/react';
+
+const kinds = [
+  { value: 'a', label: 'Alpha' },
+  { value: 'b', label: 'Beta' },
+];
+
+it('saves the name', async () => {
+  const onSave = vi.fn();
+
+  render(
+    <>
+      <TextField label="Name" />
+      <SelectField label="Kind" options={kinds} />
+      <Button onClick={onSave}>Save</Button>
+    </>,
+  );
+
+  await userEvent.type(screen.getByShadowRole('textbox', { name: 'Name' }), 'Ada');
+  await userEvent.click(screen.getByShadowRole('combobox', { name: 'Kind' }));
+  await userEvent.click(screen.getByShadowRole('option', { name: 'Beta' }));
+  await userEvent.click(screen.getByShadowRole('button', { name: 'Save' }));
+
+  expect(onSave).toHaveBeenCalledOnce();
+});
+```
+
+What differs from a test of plain HTML:
+
+- A field is found by its role and name (`getByShadowRole('textbox', { name: 'Name' })`), not by
+  `getByShadowLabelText`: the label and its input are linked inside the shadow root, where that query does not
+  follow them.
+- `userEvent.clear()` does not work on a field (the page's focused element is the field, not its input):
+  `userEvent.type(input, '{Backspace}')`, or the field's `value`.
+- A field's value, validity and state are the element's own properties, as in the browser: `field.value`,
+  `field.validity.valid`.
+
+What jsdom cannot do, also with the setup file:
+
+- No form association: a field has no `form`, so a native submit and a reset do not reach it, and `FormData` has
+  no entry of it. A form's own state (`useFormValidation`, an app's form engine) works.
+- No layout: nothing that depends on a size or a position (a narrow layout, a popup's placement).
+- No light dismiss of a popover: Escape and a press outside do not close a popover of the browser's
+  (`<ui-popover>`, the date field's calendar).
+
+## In a browser
+
+A test in a real browser needs neither the setup file nor other queries: the locators of Playwright, and of Vitest's
+browser mode, look into open shadow roots, and the browser has all of the above.
+
+```ts
+await page.getByRole('textbox', { name: 'Name' }).fill('Ada');
+await page.getByRole('button', { name: 'Save' }).click();
+```
+
+For forms that submit natively, dialogs, and anything with layout, this is the way to test.

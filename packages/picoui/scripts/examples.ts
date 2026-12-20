@@ -19,6 +19,7 @@ export {
   apiFilesModule,
   decisionsHtml,
   decisionsModule,
+  docsMarkdown,
   exampleModule,
   highlight,
   pagesModule,
@@ -36,6 +37,10 @@ const COMPONENTS_FOLDER = 'src/main/components';
 const DECISIONS_FILE = 'AGENTS.md';
 // The end of the name of a page's overview: `date-picker.overview.md` is the overview of the page `date-picker`.
 const OVERVIEW_SUFFIX = '.overview';
+
+// The pages of the docs (`docs/`) that the explorer's home shows too, by the id of their overview: one text for
+// the documentation site and the explorer.
+const docsOverviews: Readonly<Record<string, string>> = { testing: 'docs/testing.mdx' };
 
 /** A `##` heading: it starts a view of the page, which has all blocks up to the next one. */
 type ViewBlock = {
@@ -305,6 +310,33 @@ function liveCode(token: Token | undefined, language: string): string | undefine
  * with an optional "ts live" one right after it (the markup's script, as an example's), which runs in a frame at its
  * place and shows no source. An example in it, or a script without markup, throws; `file` is named in the message.
  */
+/**
+ * A page of the docs as an overview's Markdown: its front matter's `title` as the heading, then its text. Only a
+ * page of plain Markdown: one with an import or a component (the documentation site's, which the explorer does not
+ * have) throws; `file` is named in the message.
+ */
+function docsMarkdown(mdx: string, file: string): string {
+  const parts = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(mdx);
+  const title = /^title:\s*(.+)$/m.exec(parts?.[1] ?? '')?.[1]?.trim();
+  const text = parts?.[2] ?? '';
+
+  if (title === undefined || title === '') {
+    throw new Error(`${file}: a page of the docs has a front matter with its title.`);
+  }
+
+  // What is not in a code block: there an import or a tag is only shown.
+  const outsideCode = marked.lexer(text)
+    .filter((token) => token.type !== 'code')
+    .map((token) => token.raw.replaceAll(/`[^`\n]*`/g, ''))
+    .join('');
+
+  if (/^(import|export)\s/m.test(outsideCode) || /<[A-Z][\w.]*[\s/>]/.test(outsideCode)) {
+    throw new Error(`${file}: the explorer shows this page too, so it is plain Markdown: no imports, no components.`);
+  }
+
+  return `# ${title}\n\n${text.trimStart()}`;
+}
+
 function parseOverview(markdown: string, file: string): ParsedOverview {
   const tokens = marked.lexer(markdown).filter((token) => token.type !== 'space');
   const demos: ParsedOverviewDemo[] = [];
@@ -700,6 +732,14 @@ function writeExamples(root: string): number {
         }
       }
     }
+  }
+
+  for (const [id, file] of Object.entries(docsOverviews)) {
+    if (overviews[id] !== undefined) {
+      throw new Error(`${file}: there is another overview "${id}".`);
+    }
+
+    overviews[id] = parseOverview(docsMarkdown(readFileSync(join(root, file), 'utf8'), file), file);
   }
 
   files.set('pages.ts', pagesModule(pages, overviews));

@@ -17,13 +17,13 @@ import { currentStatistics } from './scripts/stats.js';
 // A file of the API, which the explorer's home shows as it is.
 const apiFile = /[\\/]src[\\/]main[\\/](?:react[\\/]|vue[\\/])?api[\\/].*\.ts$/;
 
-// The explorer's pages written in Markdown and the API's files: their modules again (`npm run examples`) when one
+// The explorer's pages written in Markdown (also the docs' it shows) and the API's files: their modules again (`npm run examples`) when one
 // changes, so the running explorer shows it. A mistake in one is logged, not the end of the server.
 const examples: Plugin = {
   name: 'examples',
   configureServer(server) {
     server.watcher.on('all', (_event, path) => {
-      if (!path.endsWith('.md') && !apiFile.test(path)) {
+      if (!path.endsWith('.md') && !path.endsWith('.mdx') && !apiFile.test(path)) {
         return;
       }
 
@@ -71,6 +71,7 @@ const config = defineConfig({
         react: 'src/main/react/index.ts',
         vue: 'src/main/vue/index.ts',
         themes: 'src/main/themes/index.ts',
+        'testing/jsdom': 'src/main/testing/jsdom.ts',
         all: 'src/main/ui/index.ts',
         'text-field': 'src/main/ui/text-field.ts',
         'textarea-field': 'src/main/ui/textarea-field.ts',

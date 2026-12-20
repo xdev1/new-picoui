@@ -6,6 +6,7 @@ import {
   apiFilesModule,
   decisionsHtml,
   decisionsModule,
+  docsMarkdown,
   exampleModule,
   highlight,
   pagesModule,
@@ -210,6 +211,33 @@ describe('pagesModule', () => {
       }] }`,
     );
     expect(module).toContain('react: { code: "<Tag />", highlighted: [');
+  });
+});
+
+describe('docsMarkdown', () => {
+  const page = (text: string) => `---\ntitle: Testing\ndescription: How to test.\n---\n\n${text}`;
+
+  it('is the page\'s text below its title as the heading', () => {
+    expect(docsMarkdown(page('A text.\n\n## In jsdom\n'), 'docs/testing.mdx')).toBe(
+      '# Testing\n\nA text.\n\n## In jsdom\n',
+    );
+  });
+
+  it('leaves imports and components in code alone', () => {
+    const code = block('tsx', 'import { TextField } from \'picoui/react\';\n\n<TextField label="Name" />;');
+    const text = `With \`<TextField>\`.\n\n${code}`;
+
+    expect(docsMarkdown(page(text), 'docs/testing.mdx')).toBe(`# Testing\n\n${text}`);
+  });
+
+  it('throws for a page with an import, a component or no title', () => {
+    const plain = 'so it is plain Markdown';
+
+    expect(() => docsMarkdown(page('import Example from \'./example.astro\';\n\nText.\n'), 'docs/a.mdx')).toThrow(
+      plain,
+    );
+    expect(() => docsMarkdown(page('Text.\n\n<Example multiple />\n'), 'docs/a.mdx')).toThrow(plain);
+    expect(() => docsMarkdown('Text.\n', 'docs/a.mdx')).toThrow('docs/a.mdx: a page of the docs has a front matter');
   });
 });
 
