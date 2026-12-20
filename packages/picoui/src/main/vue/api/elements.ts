@@ -36,6 +36,7 @@ import type {
   NavTreeElement,
   NumberFieldElement,
   PageHeaderElement,
+  PopoverElement,
   RadioGroupElement,
   SelectFieldElement,
   StackElement,
@@ -91,6 +92,7 @@ export type {
   NumberFieldProps,
   PageHeaderProps,
   PasswordFieldProps,
+  PopoverProps,
   RadioGroupProps,
   SelectFieldProps,
   StackProps,
@@ -340,6 +342,16 @@ type BreadcrumbProps = ElementProps<BreadcrumbElement, 'label' | 'compact'> & {
 type LinkProps = ElementProps<LinkElement, 'href' | 'target' | 'rel'> & {
   /** The app's router navigates to `href`; without a listener the browser follows the link. */
   onNavigate?: ((href: string) => void) | undefined;
+};
+
+/**
+ * The props of the popover; its content is the trigger: one element, e.g. a `Button`. Its slot
+ * `content`: what the popover shows.
+ */
+type PopoverProps = ElementProps<PopoverElement, 'label'> & {
+  /** Whether it is shown (`v-model:open`); left out, the element keeps what the user did. */
+  open?: boolean | undefined;
+  'onUpdate:open'?: ((open: boolean) => void) | undefined;
 };
 
 /** The props of the tooltip; its content is the trigger: one element, e.g. a `Button`. */

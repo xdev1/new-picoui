@@ -122,6 +122,12 @@
   max-width: 24rem;
 }
 
+/* A popover's content: a width of the app's. */
+.app-popover {
+  width: 18rem;
+  max-width: 100%;
+}
+
 /* Buttons side by side. */
 .app-buttons {
   display: flex;

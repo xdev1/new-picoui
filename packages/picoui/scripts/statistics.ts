@@ -3,18 +3,29 @@
 // they are up to date: the file has the fingerprint of the sources it was measured from (`sourceFingerprint`), which
 // the explorer's server compares with the sources as they are (`currentStatistics`).
 //
-// The command builds the library and runs every test, so it takes a few minutes. It has no relative import, so the
-// Vite config and the tests import its functions.
+// The command builds the library and runs every test (and again, for their coverage), so it takes a few minutes.
+// It has no relative import, so the Vite config and the tests import its functions.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { extname, join } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { extname, join, relative, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import sloc from 'sloc';
 
-export type { ApiStatistics, DevelopmentDependency, EntrySize, LineCount, Statistics, TestStatistics };
+export type {
+  ApiStatistics,
+  Coverage,
+  CoverageCount,
+  CoverageSummary,
+  DevelopmentDependency,
+  EntrySize,
+  LineCount,
+  Statistics,
+  TestStatistics,
+};
 export {
   apiStatistics,
+  coverageStatistics,
   currentStatistics,
   dependencyUses,
   developmentDependencies,
@@ -53,6 +64,20 @@ type TestStatistics = {
   readonly passed: number;
 };
 
+/** Of some lines, branches or functions: how many the tests ran, and all. */
+type CoverageCount = {
+  readonly covered: number;
+  readonly total: number;
+};
+
+/** How much of some files the tests ran. */
+type Coverage = {
+  readonly name: string;
+  readonly lines: CoverageCount;
+  readonly branches: CoverageCount;
+  readonly functions: CoverageCount;
+};
+
 /** A built entry with everything it loads, as it ships and compressed (gzip), in bytes. */
 type EntrySize = {
   readonly name: string;
@@ -85,6 +110,11 @@ type Statistics = {
   /** The hooks the React entry and the composables the Vue entry export (`use…`). */
   readonly hooks: { readonly react: number; readonly vue: number };
   readonly tests: readonly TestStatistics[];
+  /**
+   * How much of the library every test together ran: the library by its parts (the last row all of it), and its
+   * components, a row per folder; the names are those of `library` and `components`.
+   */
+  readonly coverage: { readonly library: readonly Coverage[]; readonly components: readonly Coverage[] };
   readonly sizes: readonly EntrySize[];
   readonly explorer: { readonly pages: number; readonly examples: number; readonly agentNotes: number };
   readonly texts: { readonly keys: number; readonly languages: number };
@@ -191,7 +221,15 @@ const PROJECT_PARTS = [
   { name: 'Demo apps', folder: `${DEMO_APPS}/` },
 ] as const;
 
+const LIBRARY_PART_NAMES = [...LIBRARY_PARTS.map((part) => part.name), OTHER_LIBRARY_PART];
+
+const LIBRARY = 'src/main/';
 const COMPONENTS = 'src/main/components/';
+
+// The part of the library a file of it belongs to.
+function libraryPartOf(path: string): string {
+  return LIBRARY_PARTS.find((part) => path.startsWith(part.folder))?.name ?? OTHER_LIBRARY_PART;
+}
 
 // A folder of components with parts of their own inside: `shared/combo`, `shared/date-picker`.
 const NESTED_COMPONENTS = ['shared'];
@@ -221,7 +259,7 @@ function lineStatistics(root: string): Pick<Statistics, 'project' | 'library' | 
   });
 
   const within = (folder: string) => counted.filter((item) => item.path.startsWith(folder));
-  const library = within('src/main/');
+  const library = within(LIBRARY);
   const components = within(COMPONENTS);
 
   return {
@@ -230,11 +268,7 @@ function lineStatistics(root: string): Pick<Statistics, 'project' | 'library' | 
       sum('All', counted),
     ],
     library: [
-      ...LIBRARY_PARTS.map((part) => sum(part.name, within(part.folder))),
-      sum(
-        OTHER_LIBRARY_PART,
-        library.filter((item) => LIBRARY_PARTS.every((part) => !item.path.startsWith(part.folder))),
-      ),
+      ...LIBRARY_PART_NAMES.map((name) => sum(name, library.filter((item) => libraryPartOf(item.path) === name))),
       sum('All', library),
     ],
     components: [...new Set(components.map((item) => componentOf(item.path)))]
@@ -425,6 +459,61 @@ function runTests(root: string, name: string, projects: readonly string[]): Test
   return { name, files: testResults.length, tests: numTotalTests, passed: numPassedTests };
 }
 
+// The file Vitest's reporter `json-summary` writes (`vite.config.ts`, `coverage`): per file, by its absolute path
+// (and under `total` for all), what the tests ran of it.
+type CoverageSummary = Readonly<Record<string, Readonly<Record<'lines' | 'branches' | 'functions', CoverageCount>>>>;
+
+const COVERAGE_FILE = '.generated/coverage/coverage-summary.json';
+
+/** The coverage of the library by its parts and of its components, from the summary of its files. */
+function coverageStatistics(root: string, summary: CoverageSummary): Statistics['coverage'] {
+  const files = Object.entries(summary)
+    .filter(([path]) => path !== 'total')
+    .map(([path, counts]) => ({ path: relative(resolve(root), path).replaceAll('\\', '/'), counts }))
+    .filter((file) => file.path.startsWith(LIBRARY));
+
+  const count = (items: typeof files, kind: 'lines' | 'branches' | 'functions'): CoverageCount => ({
+    covered: items.reduce((total, item) => total + item.counts[kind].covered, 0),
+    total: items.reduce((total, item) => total + item.counts[kind].total, 0),
+  });
+
+  const sum = (name: string, items: typeof files): Coverage => ({
+    name,
+    lines: count(items, 'lines'),
+    branches: count(items, 'branches'),
+    functions: count(items, 'functions'),
+  });
+
+  const components = files.filter((file) => file.path.startsWith(COMPONENTS));
+
+  return {
+    library: [
+      ...LIBRARY_PART_NAMES.map((name) => sum(name, files.filter((file) => libraryPartOf(file.path) === name))),
+      sum('All', files),
+    ],
+    components: [...new Set(components.map((file) => componentOf(file.path)))]
+      .sort()
+      .map((name) => sum(name, components.filter((file) => componentOf(file.path) === name))),
+  };
+}
+
+// Runs every test once more, measuring what of the library they run, and gives the summary. Not the runs that
+// count the tests: measuring slows the code down, so a test of a duration may fail here, which fails nothing.
+function measureCoverage(root: string): CoverageSummary {
+  rmSync(join(root, COVERAGE_FILE), { force: true });
+  console.log('The coverage, in a run of its own: a test that fails only here (one of a duration) fails nothing.');
+  spawnSync('npx', ['vitest', 'run', '--coverage', '--coverage.reportOnFailure', '--reporter=dot'], {
+    cwd: root,
+    stdio: 'inherit',
+  });
+
+  if (!existsSync(join(root, COVERAGE_FILE))) {
+    throw new Error('The tests\' coverage was not measured: no statistics written.');
+  }
+
+  return JSON.parse(readFileSync(join(root, COVERAGE_FILE), 'utf8')) as CoverageSummary;
+}
+
 // The explorer's pages and their examples, from their Markdown files; and the files of notes for coding agents.
 function explorerStatistics(root: string): Statistics['explorer'] {
   const files = filesOf(root, 'src/explorer');
@@ -458,6 +547,7 @@ function writeStatistics(root: string): void {
     runTests(root, 'jsdom and Node', ['jsdom', 'server']),
     runTests(root, 'Chromium', ['browser']),
   ];
+  const coverage = coverageStatistics(root, measureCoverage(root));
 
   const packageJson = json<{
     version: string;
@@ -478,6 +568,7 @@ function writeStatistics(root: string): void {
     ),
     hooks: { react: entryHooks(join(root, 'dist'), 'react.js'), vue: entryHooks(join(root, 'dist'), 'vue.js') },
     tests,
+    coverage,
     sizes: entrySizes(join(root, 'dist')),
     explorer: explorerStatistics(root),
     texts: { keys: Object.keys(json<object>('locales/en.json')).length, languages: locales.length },

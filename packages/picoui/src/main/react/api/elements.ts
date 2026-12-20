@@ -66,6 +66,7 @@ import type {
   OptionsOrientation,
   PageHeaderElement,
   PasswordFieldElement,
+  PopoverElement,
   RadioGroupAppearance,
   RadioGroupElement,
   SelectFieldElement,
@@ -133,6 +134,7 @@ export type {
   NumberFieldProps,
   PageHeaderProps,
   PasswordFieldProps,
+  PopoverProps,
   RadioGroupProps,
   SelectFieldProps,
   StackProps,
@@ -589,6 +591,19 @@ type ContextMenuProps = ElementProps<ContextMenuElement, {
   disabled?: boolean;
   /** The area whose context menu it is. */
   children?: ReactNode;
+}>;
+
+/** The props of the popover of its children. */
+type PopoverProps = ElementProps<PopoverElement, {
+  /** Whether it is shown; left out, the element keeps what the user did. */
+  open?: boolean;
+  label?: string;
+  /** What the popover shows (in a `<span slot="content">`). */
+  content?: ReactNode;
+  /** The trigger: one element, e.g. a `Button`. */
+  children?: ReactNode;
+  /** It opened or closed, by the user or the app. */
+  onToggle?: (open: boolean) => void;
 }>;
 
 /** The props of the tooltip of its children. */

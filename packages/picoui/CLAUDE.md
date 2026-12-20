@@ -24,6 +24,7 @@
 @src/main/components/nav-tree/AGENTS.md
 @src/main/components/number-field/AGENTS.md
 @src/main/components/page-header/AGENTS.md
+@src/main/components/popover/AGENTS.md
 @src/main/components/select-field/AGENTS.md
 @src/main/components/shared/combo/AGENTS.md
 @src/main/components/shared/date-picker/AGENTS.md

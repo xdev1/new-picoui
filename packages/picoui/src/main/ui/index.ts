@@ -29,6 +29,7 @@ import './button.js';
 import './menu-button.js';
 import './context-menu.js';
 import './tooltip.js';
+import './popover.js';
 import './data-table.js';
 import './file-upload.js';
 import './form-layout.js';

@@ -193,10 +193,11 @@
   font-size: var(--ui-font-size-sm);
 }
 
-/* The module "Statistics": tiles of the main numbers, then tables of numbers. */
+/* The module "Statistics": tiles of the main numbers, three in a row (fewer where a tile would get narrower than
+   13rem), then tables of numbers. */
 .ui-explorer__stats {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(max(13rem, (100% - 1.5rem) / 3), 1fr));
   gap: 0.75rem;
   margin: 1.5rem 0 0.5rem;
 }

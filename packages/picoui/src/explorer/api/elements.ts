@@ -51,6 +51,7 @@ const pageTags: Readonly<Record<string, readonly string[]>> = constant({
   'page-header': ['ui-page-header'],
   'menus': ['ui-menu-button', 'ui-context-menu'],
   'tooltip': ['ui-tooltip'],
+  'popover': ['ui-popover'],
   'link': ['ui-link'],
   'breadcrumb': ['ui-breadcrumb', 'ui-breadcrumb-item'],
 });
@@ -103,6 +104,7 @@ const componentTags: Readonly<Record<string, Readonly<Record<string, string>>>> 
   'page-header': { PageHeader: 'ui-page-header' },
   'menus': { MenuButton: 'ui-menu-button', ContextMenu: 'ui-context-menu' },
   'tooltip': { Tooltip: 'ui-tooltip' },
+  'popover': { Popover: 'ui-popover' },
   'link': { Link: 'ui-link' },
   'breadcrumb': { Breadcrumb: 'ui-breadcrumb' },
 });

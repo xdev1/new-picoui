@@ -64,6 +64,7 @@ import { MenuButton } from './menu-button.js';
 import { NavTree } from './nav-tree.js';
 import { useDialogs, useToasts } from './overlays.js';
 import { PageHeader } from './page-header.js';
+import { Popover } from './popover.js';
 import { Stack } from './stack.js';
 import { StatusView } from './status-view.js';
 import { Tab, TabPanel, Tabs } from './tabs.js';
@@ -192,6 +193,7 @@ export {
   oneOf,
   PageHeader,
   PasswordField,
+  Popover,
   pagingOf,
   RadioGroup,
   SelectField,

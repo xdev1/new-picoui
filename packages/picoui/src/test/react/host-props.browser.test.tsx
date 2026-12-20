@@ -60,6 +60,7 @@ const all: Readonly<Record<string, object>> = {
   TextareaField: {},
   TextField: {},
   Tooltip: {},
+  Popover: {},
   Link: {},
   TopBar: {},
   TreeView: { nodes: [] },

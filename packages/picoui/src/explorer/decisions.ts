@@ -41,6 +41,7 @@ const pageFolders: Readonly<Record<string, readonly string[]>> = constant({
   'toasts': ['toasts'],
   'menus': ['menu-button', 'context-menu', 'shared/menu'],
   'tooltip': ['tooltip'],
+  'popover': ['popover'],
   'link': ['link'],
   'breadcrumb': ['breadcrumb'],
 });

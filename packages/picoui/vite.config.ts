@@ -98,6 +98,7 @@ const config = defineConfig({
         'menu-button': 'src/main/ui/menu-button.ts',
         'context-menu': 'src/main/ui/context-menu.ts',
         'tooltip': 'src/main/ui/tooltip.ts',
+        'popover': 'src/main/ui/popover.ts',
         'link': 'src/main/ui/link.ts',
         'alert': 'src/main/ui/alert.ts',
         'breadcrumb': 'src/main/ui/breadcrumb.ts',
@@ -125,6 +126,13 @@ const config = defineConfig({
     },
   },
   test: {
+    // The tests' coverage of the library (`--coverage`; `npm run statistics` measures it), all projects as one.
+    coverage: {
+      provider: 'v8',
+      include: ['src/main/**/*.{ts,tsx}'],
+      reporter: ['text-summary', 'json-summary', 'html'],
+      reportsDirectory: '.generated/coverage',
+    },
     projects: [
       {
         extends: true,

@@ -24,6 +24,7 @@ import {
   MenuButtonElement,
   NavTreeElement,
   PageHeaderElement,
+  PopoverElement,
   StackElement,
   StatusViewElement,
   TabElement,
@@ -60,6 +61,7 @@ import type {
   MenuButtonProps,
   NavTreeProps,
   PageHeaderProps,
+  PopoverProps,
   StackProps,
   StatusViewProps,
   TabPanelProps,
@@ -97,6 +99,7 @@ export {
   MenuButton,
   NavTree,
   PageHeader,
+  Popover,
   Stack,
   StatusView,
   Tab,
@@ -290,6 +293,12 @@ const DatePicker: UiComponent<DatePickerProps> = createComponent('date-picker', 
 /** The Vue component of the link (`LinkElement`): a link of its own, or the look of the link in its content. */
 const Link: UiComponent<LinkProps, 'default'> = createComponent('link', LinkElement, {
   events: { navigate: { values: (_element, event) => detailOf(event, 'href'), cancel: true } },
+});
+
+/** The Vue component of the popover (`PopoverElement`): its slot `content` on a surface at its content, the trigger. */
+const Popover: UiComponent<PopoverProps, 'content' | 'default'> = createComponent('popover', PopoverElement, {
+  models: { open: { property: 'open', type: Boolean, event: 'toggle' } },
+  slots: ['content'],
 });
 
 /** The Vue component of the tooltip (`TooltipElement`) of its content, the trigger. */

@@ -55,6 +55,9 @@ const PAGE_ICONS = constant({
   'link': icon(
     `<path d='M9 15l6-6M11 6l.5-.5a5 5 0 0 1 7 7l-.5.5M13 18l-.4.5a5 5 0 0 1-7-7l.4-.5'/>`,
   ),
+  'popover': icon(
+    `<path d='M5 4h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-3 3v-3H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 8h8M8 12h5'/>`,
+  ),
   'tooltip': icon(`<path d='M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-5l-2 3-2-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z'/>`),
 });
 

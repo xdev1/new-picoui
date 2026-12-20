@@ -21,6 +21,7 @@ const TAGS = [
   'ui-menu-button',
   'ui-context-menu',
   'ui-tooltip',
+  'ui-popover',
   'ui-link',
   'ui-alert',
   'ui-breadcrumb',

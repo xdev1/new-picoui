@@ -8,7 +8,8 @@
   content the header stays on top.
 - The modules (`modules`: `AppFrameModule`, a link `AppFrameLink`: `id`, `label`, `href`, `icon?`, or a folder
   `AppFrameFolder`: `id`, `label`, `icon?`, `children`, links only: two levels at most), `active` the current one's
-  id (also a folder's link): a button each (`aria-current="page"`: in the accent, a line on the header's line); a
+  id (also a folder's link): a button each, a pill (`aria-current="page"`: in the accent, on a light ground mixed
+  from it; no line below, so they do not read like the tabs of the page below the header); a
   folder this package's menu button (`internal-app-frame-menu-button-<n>`) of its links as radio items, current
   while it holds the active one. The icons: see "Icons and content".
 - The title's switcher (`switcher`: `AppFrameLink`s, `activeSwitcherItem`, the attribute `active-switcher-item`):

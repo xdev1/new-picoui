@@ -5,6 +5,14 @@ import { statisticsHtml } from '../../explorer/home/statistics.js';
 
 const line = (name: string, source: number) => ({ name, files: 2, source, comment: 1, total: source + 3 });
 
+const count = (covered: number, total: number) => ({ covered, total });
+const coverage = (name: string, lines: number) => ({
+  name,
+  lines: count(lines, 1000),
+  branches: count(400, 500),
+  functions: count(90, 100),
+});
+
 const statistics: Statistics = {
   fingerprint: 'abc',
   date: '2026-12-19',
@@ -27,6 +35,10 @@ const statistics: Statistics = {
     { name: 'jsdom and Node', files: 10, tests: 1000, passed: 1000 },
     { name: 'Chromium', files: 5, tests: 400, passed: 400 },
   ],
+  coverage: {
+    library: [coverage('Components', 950), coverage('All', 925)],
+    components: [coverage('badge', 1000), { ...coverage('data-table', 0), lines: count(0, 0) }],
+  },
   sizes: [{ name: 'picoui/button', bytes: 32768, gzip: 11264 }],
   explorer: { pages: 30, examples: 200, agentNotes: 36 },
   texts: { keys: 250, languages: 2 },
@@ -57,6 +69,7 @@ describe('the statistics module', () => {
       '38 Vue components 1 composable',
       '3,000 Lines of library code in 2 files',
       '1,400 Tests all passed, 1,500 lines of code',
+      '92.5% Test coverage of the library\'s lines; 80.0% of its branches',
       '0 Runtime dependencies optional peers: react, react-dom, vue',
       '200 Examples on 30 pages, in three stacks',
       '250 Texts in 2 languages',
@@ -81,6 +94,24 @@ describe('the statistics module', () => {
       .toEqual(['100%', '8%']);
   });
 
+  it('shows the coverage: a tile, a column of the library and the components, and a table', () => {
+    const element = page(statistics);
+    const tables = element.querySelectorAll('table');
+
+    expect(texts(element, '.ui-explorer__stat')[5]).toBe(
+      '92.5% Test coverage of the library\'s lines; 80.0% of its branches',
+    );
+    expect(texts(tables[0]!, 'thead th')).not.toContain('Coverage');
+    expect(texts(tables[1]!, 'tbody td:nth-child(5)')).toEqual(['95.0%', '92.5%']);
+    // A component without a line that runs has no coverage.
+    expect(texts(tables[2]!, 'tbody td:nth-child(5)')).toEqual(['–', '100.0%']);
+    expect(texts(tables[5]!, 'tbody td')).toEqual([
+      ...['Lines', '925 of 1,000', '92.5%'],
+      ...['Branches', '400 of 500', '80.0%'],
+      ...['Functions', '90 of 100', '90.0%'],
+    ]);
+  });
+
   it('gives a sum row no bar', () => {
     const rows = page(statistics).querySelector('table')!.querySelectorAll('tbody tr');
 
@@ -89,7 +120,7 @@ describe('the statistics module', () => {
   });
 
   it('shows the sizes in kilobytes', () => {
-    expect(texts(page(statistics).querySelectorAll('table')[5]!, 'tbody td')).toEqual([
+    expect(texts(page(statistics).querySelectorAll('table')[6]!, 'tbody td')).toEqual([
       'picoui/button',
       '32.0 kB',
       '11.0 kB',
@@ -99,7 +130,7 @@ describe('the statistics module', () => {
   it('lists the development dependencies with their declared and installed versions', () => {
     const element = page(statistics);
 
-    expect(texts(element.querySelectorAll('table')[6]!, 'tbody td')).toEqual([
+    expect(texts(element.querySelectorAll('table')[7]!, 'tbody td')).toEqual([
       'typescript',
       '7.1.1-rc',
       '7.1.1-rc',

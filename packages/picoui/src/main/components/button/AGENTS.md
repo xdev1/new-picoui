@@ -16,7 +16,7 @@
   own buttons as submitters.
 - Disabled (also by a disabled fieldset): no `click` at all (stopped before the app's listeners: a click on its
   slotted content is not stopped by the inner button's `disabled`).
-- The host's `aria-label`, `aria-description`, `aria-pressed`, `aria-expanded`, `aria-current`,
+- The host's `aria-label`, `aria-description`, `aria-pressed`, `aria-expanded`, `aria-haspopup`, `aria-current`,
   `aria-keyshortcuts` and `aria-disabled` go to the inner button (the one assistive tech meets), and follow their
   changes: an icon-only button is named by `aria-label`.
 - `aria-disabled="true"`: only the look of a disabled button; it keeps the focus and its click (a dialog's Confirm

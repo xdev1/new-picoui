@@ -118,19 +118,18 @@ const APP_FRAME_CSS = /* css */ `
     font-size: var(--param-font-size);
   }
 
-  /* The modules: tabs, or one menu in a narrow header. */
+  /* The modules: pills, or one menu in a narrow header. */
   .modules {
     display: flex;
     flex: 0 1 auto;
-    align-self: stretch;
     min-width: 0;
     margin-inline-start: 0.75em;
   }
 
   .tabs {
     display: flex;
+    gap: 0.125em;
     min-width: 0;
-    height: 100%;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -147,11 +146,10 @@ const APP_FRAME_CSS = /* css */ `
     display: flex;
     align-items: center;
     gap: 0.375em;
-    height: 100%;
     min-height: 0;
-    padding: 0 0.75em;
+    padding: 0.375em 0.625em;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--param-button-border-radius);
     background: transparent;
     color: var(--param-muted-text-color);
     font-size: inherit;
@@ -174,12 +172,12 @@ const APP_FRAME_CSS = /* css */ `
     color: var(--param-text-color);
   }
 
-  /* The current module, and the folder that has it: in the accent, with a line on the header's line. */
+  /* The current module, and the folder that has it: in the accent, on a light ground of it. No line below it: the
+     tabs of the app's page may be right below the header. */
   .tab[aria-current],
   .tab-folder[data-current]::part(button) {
+    background: color-mix(in srgb, var(--param-accent-color) 11%, transparent);
     color: var(--param-accent-color);
-    font-weight: 600;
-    box-shadow: inset 0 -2px var(--param-accent-color);
   }
 
   .icon {

@@ -1,11 +1,11 @@
-import type { LineCount, Statistics } from '../../../scripts/statistics.js';
+import type { Coverage, CoverageCount, LineCount, Statistics } from '../../../scripts/statistics.js';
 import { CONTENT_ICONS } from '../explorer-page.js';
 import { icon } from '../icons.js';
 
 export { loadStatistics, statisticsHtml };
 
 // The home's module "Statistics": the project's numbers as `npm run statistics` measured them (its lines of code, its
-// API, its tests, the sizes of what ships). The explorer's server gives them only while they are up to date (no
+// API, its tests and their coverage, the sizes of what ships). The explorer's server gives them only while they are up to date (no
 // source file changed since), so the module is shown only then.
 
 /** The statistics while they are up to date, else `null` (also where no server gives them). */
@@ -21,14 +21,22 @@ async function loadStatistics(): Promise<Statistics | null> {
 
 const numberFormat = new Intl.NumberFormat('en-US');
 const sizeFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const percentFormat = new Intl.NumberFormat('en-US', {
+  style: 'percent',
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
 const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
 
 const number = (value: number) => numberFormat.format(value);
+// The share of what the tests ran; nothing to run (a file of types only): a dash.
+const percent = (count: CoverageCount | undefined) =>
+  count === undefined || count.total === 0 ? '–' : percentFormat.format(count.covered / count.total);
 const kilobytes = (bytes: number) => `${sizeFormat.format(bytes / 1024)} kB`;
 const escaped = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 // The tiles' icons, CSS images: the stacks' from the pages' navigation, the others Tabler's (MIT): `file-code`,
-// `circle-check`, `package`, `message`.
+// `circle-check`, `shield-check`, `package`, `message`.
 const TILE_ICONS = {
   elements: CONTENT_ICONS.vanilla,
   react: CONTENT_ICONS.react,
@@ -37,6 +45,9 @@ const TILE_ICONS = {
     `<path d='M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2M10 13l-1 2l1 2M14 13l1 2l-1 2'/>`,
   ),
   tests: icon(`<path d='M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9 12l2 2l4-4'/>`),
+  coverage: icon(
+    `<path d='M11.46 20.846A12 12 0 0 1 3.5 6A12 12 0 0 0 12 3a12 12 0 0 0 8.5 3a12 12 0 0 1-.09 7.06M15 19l2 2l4-4'/>`,
+  ),
   dependencies: icon(`<path d='M12 3l8 4.5v9l-8 4.5l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5M16 5.25l-8 4.5'/>`),
   examples: CONTENT_ICONS.overview,
   texts: icon(
@@ -71,18 +82,25 @@ const bar = (value: number, largest: number) =>
     largest === 0 ? 0 : Math.max(1, Math.round((value / largest) * 100))
   }%"></span>`;
 
-// The lines of some parts, with a bar per row; `sumRow`: the last row is their sum (no bar).
-function linesTable(first: string, rows: readonly LineCount[], sumRow: boolean): string {
+// The lines of some parts, with a bar per row; `sumRow`: the last row is their sum (no bar). With `coverage` (the
+// parts' by their names), a column of how many of a part's lines the tests ran.
+function linesTable(
+  first: string,
+  rows: readonly LineCount[],
+  sumRow: boolean,
+  coverage?: readonly Coverage[],
+): string {
   const parts = sumRow ? rows.slice(0, -1) : rows;
   const largest = Math.max(0, ...parts.map((row) => row.source));
 
   return table(
-    [first, 'Files', 'Code', 'Comments', ''],
+    [first, 'Files', 'Code', 'Comments', ...(coverage === undefined ? [] : ['Coverage']), ''],
     rows.map((row, index) => [
       escaped(row.name),
       number(row.files),
       number(row.source),
       number(row.comment),
+      ...(coverage === undefined ? [] : [percent(coverage.find((each) => each.name === row.name)?.lines)]),
       index < parts.length ? bar(row.source, largest) : '',
     ]),
     sumRow,
@@ -91,7 +109,9 @@ function linesTable(first: string, rows: readonly LineCount[], sumRow: boolean):
 
 /** The module's content. */
 function statisticsHtml(statistics: Statistics): string {
-  const { api, hooks, tests, explorer, texts } = statistics;
+  const { api, hooks, tests, coverage, explorer, texts } = statistics;
+  const covered = coverage.library.at(-1);
+  const coverageNote = `of the library's lines; ${percent(covered?.branches)} of its branches`;
   const peers = statistics.optionalPeerDependencies;
   const peersNote = peers.length === 0 ? '' : `optional peers: ${escaped(peers.join(', '))}`;
   // React's word is "hook", Vue's "composable".
@@ -127,6 +147,7 @@ function statisticsHtml(statistics: Statistics): string {
     )
   }
         ${tile(TILE_ICONS.tests, number(allTests), 'Tests', testsNote)}
+        ${tile(TILE_ICONS.coverage, percent(covered?.lines), 'Test coverage', coverageNote)}
         ${tile(TILE_ICONS.dependencies, number(statistics.runtimeDependencies), 'Runtime dependencies', peersNote)}
         ${
     tile(
@@ -140,13 +161,16 @@ function statisticsHtml(statistics: Statistics): string {
       </div>
 
       <h2>Code</h2>
-      <p>Lines of code and of comments, without the empty ones.</p>
+      <p>
+        Lines of code and of comments, without the empty ones. The coverage: how many of the lines that run (not
+        types, not declarations) every test together ran.
+      </p>
       ${linesTable('Part', statistics.project, true)}
       <h3>The library</h3>
-      ${linesTable('Part', statistics.library, true)}
+      ${linesTable('Part', statistics.library, true, coverage.library)}
       <h3>The components</h3>
       <p>A row per folder of <code>src/main/components/</code>, the largest first.</p>
-      ${linesTable('Component', components, false)}
+      ${linesTable('Component', components, false, coverage.components)}
 
       <h2>API</h2>
       ${
@@ -169,6 +193,21 @@ function statisticsHtml(statistics: Statistics): string {
     table(
       ['Run in', 'Files', 'Tests', 'Passed'],
       tests.map((run) => [escaped(run.name), number(run.files), number(run.tests), number(run.passed)]),
+    )
+  }
+
+      <h3>Coverage</h3>
+      <p>
+        What every test together ran of the library (<code>src/main/</code>), measured by V8 in a run of its own.
+      </p>
+      ${
+    table(
+      ['Of the library\'s', 'Run', 'Coverage'],
+      (['lines', 'branches', 'functions'] as const).map((kind) => [
+        kind[0]!.toUpperCase() + kind.slice(1),
+        `${number(covered?.[kind].covered ?? 0)} of ${number(covered?.[kind].total ?? 0)}`,
+        percent(covered?.[kind]),
+      ]),
     )
   }
 

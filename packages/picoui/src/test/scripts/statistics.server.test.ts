@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
   apiStatistics,
+  coverageStatistics,
   currentStatistics,
   dependencyUses,
   developmentDependencies,
@@ -88,6 +89,44 @@ describe('lineStatistics', () => {
     expect(library.find((row) => row.name === 'React wrappers')).toMatchObject({ files: 1, source: 1 });
     expect(library.at(-1)).toMatchObject({ name: 'All', files: 3, source: 4 });
     expect(components.map((row) => row.name)).toEqual(['button', 'shared/combo']);
+  });
+});
+
+describe('coverageStatistics', () => {
+  it('sums the files of the library by its parts and by its components', () => {
+    const file = (lines: number, covered: number) => ({
+      lines: { total: lines, covered },
+      branches: { total: 4, covered: 2 },
+      functions: { total: 2, covered: 1 },
+    });
+
+    const { library, components } = coverageStatistics(root, {
+      total: file(100, 100),
+      [join(root, 'src/main/components/button/button-element.ts')]: file(10, 9),
+      [join(root, 'src/main/components/button/styles.ts')]: file(10, 1),
+      [join(root, 'src/main/components/shared/combo/create-combo.ts')]: file(20, 20),
+      [join(root, 'src/main/react/button.tsx')]: file(5, 5),
+      [join(root, 'src/main/index.ts')]: file(0, 0),
+      [join(root, 'src/test/setup.ts')]: file(50, 0),
+    });
+
+    expect(library.map((row) => [row.name, row.lines.covered, row.lines.total])).toEqual([
+      ['Components', 30, 40],
+      ['API types', 0, 0],
+      ['React wrappers', 5, 5],
+      ['Vue wrappers', 0, 0],
+      ['React and Vue, shared', 0, 0],
+      ['Entries, texts, themes', 0, 0],
+      ['All', 35, 45],
+    ]);
+    expect(library.at(-1)).toMatchObject({
+      branches: { covered: 10, total: 20 },
+      functions: { covered: 5, total: 10 },
+    });
+    expect(components.map((row) => [row.name, row.lines.covered, row.lines.total])).toEqual([
+      ['button', 10, 20],
+      ['shared/combo', 20, 20],
+    ]);
   });
 });
 

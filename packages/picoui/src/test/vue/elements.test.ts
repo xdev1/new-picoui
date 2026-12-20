@@ -12,6 +12,7 @@ import type {
   MenuButtonElement,
   NavTreeElement,
   PageHeaderElement,
+  PopoverElement,
   StatusViewElement,
   TabsElement,
   TextElement,
@@ -36,6 +37,7 @@ import {
   MenuButton,
   NavTree,
   PageHeader,
+  Popover,
   StatusView,
   Tab,
   TabPanel,
@@ -121,6 +123,36 @@ describe('the Vue components of the elements', () => {
     const text = mount<TextElement>(() => h(Text, { size: 'large' }, { default: () => 'Note' }));
 
     expect([text.size, text.textContent]).toEqual(['large', 'Note']);
+  });
+
+  it('give the popover its trigger and its content, and bind `open`', async () => {
+    const open = ref(false);
+    const popover = mount<PopoverElement>(() =>
+      h(
+        Popover,
+        { 'label': 'Filters', 'open': open.value, 'onUpdate:open': (value: boolean) => (open.value = value) },
+        {
+          default: () => h('button', { type: 'button' }, 'Filters'),
+          content: () => h('b', 'Status'),
+        },
+      )
+    );
+
+    expect([popover.label, popover.open]).toEqual(['Filters', false]);
+    expect([...popover.children].map((child) => [child.slot, child.textContent])).toEqual([
+      ['content', 'Status'],
+      ['', 'Filters'],
+    ]);
+
+    popover.open = true;
+    popover.dispatchEvent(new Event('toggle'));
+
+    expect(open.value).toBe(true);
+
+    open.value = false;
+    await nextTick();
+
+    expect(popover.open).toBe(false);
   });
 
   it('give the tooltip its text, around its trigger', () => {

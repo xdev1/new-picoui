@@ -60,6 +60,7 @@ import { NavTreeElement } from './components/nav-tree/nav-tree-element.js';
 import { NumberFieldElement } from './components/number-field/number-field-element.js';
 import { PageHeaderElement } from './components/page-header/page-header-element.js';
 import { PasswordFieldElement } from './components/password-field/password-field-element.js';
+import { PopoverElement } from './components/popover/popover-element.js';
 import { RadioGroupElement } from './components/radio-group/radio-group-element.js';
 import { SelectFieldElement } from './components/select-field/select-field-element.js';
 import { createMenu } from './components/shared/menu/create-menu.js';
@@ -153,6 +154,7 @@ export {
   oneOf,
   PageHeaderElement,
   PasswordFieldElement,
+  PopoverElement,
   pagingOf,
   RadioGroupElement,
   SelectFieldElement,

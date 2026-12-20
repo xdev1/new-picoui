@@ -26,6 +26,7 @@ const forwardedAria = constant([
   'aria-description',
   'aria-pressed',
   'aria-expanded',
+  'aria-haspopup',
   'aria-current',
   'aria-keyshortcuts',
   'aria-disabled',

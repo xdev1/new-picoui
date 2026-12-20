@@ -165,6 +165,12 @@ const COMPONENT_PAGES = constant([
     description: 'Menu buttons, submenus, item menus, a context menu',
   },
   {
+    id: 'popover',
+    title: 'Popover',
+    folder: 'Actions',
+    description: 'Content of the app at a button, opened by a click',
+  },
+  {
     id: 'data-table',
     title: 'Data table',
     folder: 'Data',
