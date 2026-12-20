@@ -180,10 +180,19 @@ function RowLine<Row>({ context, row, line, stripe }: RowLineProps<Row>) {
             role="cell"
             class="data-table__detail-cell"
             data-detail=""
-            style={`grid-column: ${grid.firstLeafColumn} / -1;`}
+            style={`grid-column: ${grid.firstLeafColumn} / ${view.hasActionColumn ? grid.actionColumn : -1};`}
           >
             <Content content={detail} place={place} />
           </div>
+          {/* Below the row's actions: empty, so the line before them runs on through the details. */}
+          {view.hasActionColumn && (
+            <div
+              role="cell"
+              class="data-table__detail-actions"
+              data-actions=""
+              style={`grid-column: ${grid.actionColumn};`}
+            />
+          )}
         </div>
       )}
       {edit !== undefined && <EditForm context={context} edit={edit} />}

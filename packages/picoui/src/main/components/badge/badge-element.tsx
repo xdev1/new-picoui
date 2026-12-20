@@ -2,8 +2,8 @@
 /** @jsx h */
 /** @jsxFrag Fragment */
 import type * as api from '../../api/elements/badge-element.js';
-import type { BadgeTone } from '../../index.js';
-import { badgeCss } from '../shared/badge-styles.js';
+import type { BadgeAppearance, BadgeTone } from '../../index.js';
+import { badgeCss, successColor, warningColor } from '../shared/badge-styles.js';
 import { component, createHost } from '../shared/component.js';
 import { themedStyles } from '../shared/stylesheet.js';
 import { constant } from '../shared/utils.js';
@@ -14,6 +14,10 @@ export { BadgeElement };
 
 const badgeTones = constant(
   ['neutral', 'info', 'success', 'warning', 'danger'] as const satisfies readonly BadgeTone[],
+);
+
+const badgeAppearances = constant(
+  ['filled', 'tinted', 'outlined', 'dot'] as const satisfies readonly BadgeAppearance[],
 );
 
 const badgeElementCss = /* css */ `
@@ -41,10 +45,78 @@ const badgeElementCss = /* css */ `
     background: var(--param-active-background-color);
     color: var(--param-text-color);
   }
+
+  /* Tinted and outlined: the tone's color is the text's, which the tint and the line take. */
+  .badge:is([data-appearance='tinted'], [data-appearance='outlined']) {
+    color: var(--param-accent-color);
+
+    &[data-tone='danger'] {
+      color: var(--param-danger-color);
+    }
+
+    &[data-tone='warning'] {
+      color: ${warningColor};
+    }
+
+    &[data-tone='success'] {
+      color: ${successColor};
+    }
+
+    &[data-tone='neutral'] {
+      color: var(--param-text-color);
+    }
+  }
+
+  .badge[data-appearance='tinted']:not([data-tone='neutral']) {
+    background: color-mix(in srgb, currentColor 14%, transparent);
+  }
+
+  /* The line is a shadow inside: the badge is as large as a filled one. */
+  .badge[data-appearance='outlined'] {
+    background: none;
+    box-shadow: inset 0 0 0 1px currentColor;
+
+    &[data-tone='neutral'] {
+      box-shadow: inset 0 0 0 1px var(--param-border-color);
+    }
+  }
+
+  /* A dot in the tone's color before plain text: no pill. */
+  .badge[data-appearance='dot'] {
+    padding: 0;
+    background: none;
+    color: var(--param-text-color);
+
+    &::before {
+      flex: none;
+      width: 0.6em;
+      height: 0.6em;
+      border-radius: 50%;
+      background: var(--param-accent-color);
+      content: '';
+    }
+
+    &[data-tone='danger']::before {
+      background: var(--param-danger-color);
+    }
+
+    &[data-tone='warning']::before {
+      background: ${warningColor};
+    }
+
+    &[data-tone='success']::before {
+      background: ${successColor};
+    }
+
+    &[data-tone='neutral']::before {
+      background: var(--param-muted-text-color);
+    }
+  }
 `;
 
 /**
- * A badge: a short text in a pill, e.g. a status, in the color of its `tone`. Only a display: no click, no button to
+ * A badge: a short text in a pill, e.g. a status, in the color of its `tone`; its `appearance` is how the tone shows
+ * (a filled pill, a tinted one, an outlined one, a dot before the text). Only a display: no click, no button to
  * remove it. The text says what the color means, so nothing depends on the color alone.
  *
  * The app registers it under a tag of its choice:
@@ -60,6 +132,12 @@ class BadgeElement extends component({
       check: (value) => badgeTones.includes(value),
       attr: { reflected: true },
     },
+    appearance: {
+      type: String,
+      default: 'filled' as BadgeAppearance,
+      check: (value) => badgeAppearances.includes(value),
+      attr: { reflected: true },
+    },
   },
   styles: themedStyles(badgeElementCss),
 }) implements api.BadgeElement {
@@ -70,7 +148,7 @@ class BadgeElement extends component({
 
   #render(): VElement {
     return (
-      <span class="badge" part="badge" data-tone={this.tone}>
+      <span class="badge" part="badge" data-tone={this.tone} data-appearance={this.appearance}>
         <slot />
       </span>
     );

@@ -2,6 +2,7 @@ import type { IconContent } from './icon.js';
 
 export type {
   AlertTone,
+  BadgeAppearance,
   BadgeTone,
   ButtonSize,
   ButtonType,
@@ -95,6 +96,12 @@ type SelectFieldVariant = 'default' | 'subtle';
  * the danger color, `success` and `warning` the design language's status colors.
  */
 type BadgeTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
+
+/**
+ * How a badge shows its tone: `filled` a pill in the tone's color, `tinted` a pill in a light tint
+ * of it, `outlined` only a line around it, `dot` a dot in the tone's color before plain text.
+ */
+type BadgeAppearance = 'filled' | 'tinted' | 'outlined' | 'dot';
 
 /**
  * What an alert says, and so its color and its icon: `info` (the default) the accent, `danger` the

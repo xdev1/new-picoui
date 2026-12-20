@@ -2,7 +2,7 @@
 
 - `AppFrameElement` (`<ui-app-frame>`): the frame of one app (a micro-app in a page, or in a cockpit's content): its header, and the app's
   content (the default slot) below it. Rendered with `shared/vdom/` (JSX) into its shadow root.
-- The header's line: the app's icon (the slot `icon`, in the accent, no ground), its title
+- The header's line: the app's icon (the slot `icon`, on a square filled in the accent, like a primary button: the icon in `accentTextColor`, the buttons' radius), its title
   (`heading`, an `h1`), its modules as tabs, the slot `end`, Back and Forward. Below it the breadcrumb. A light
   surface (the theme's `backgroundColor`, a line below the line); not selectable. Sticky: in a frame as high as its
   content the header stays on top.

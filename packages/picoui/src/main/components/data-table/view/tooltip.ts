@@ -1,3 +1,4 @@
+import { hasOpenPopup } from '../../shared/elements.js';
 import { closestOf, listen } from './event-path.js';
 
 export { listenForTips };
@@ -10,7 +11,8 @@ const TIP_GAP = 6;
 
 // The tips of the table's controls (`data-tip`: icon-only buttons, a sort button): one tooltip element for the whole
 // table (`tooltipOf`, a manual popover), shown above the control the pointer rests on or the keyboard focuses, below
-// when there is no room. A press, a key or leaving hides it. Returns the function that removes the listeners.
+// when there is no room. A press, a key or leaving hides it; none while the control shows a popup of its own (a
+// menu button's menu). Returns the function that removes the listeners.
 function listenForTips(root: ShadowRoot, tooltipOf: () => HTMLElement | null): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let shownFor: Element | undefined;
@@ -31,7 +33,7 @@ function listenForTips(root: ShadowRoot, tooltipOf: () => HTMLElement | null): (
     const tip = control.getAttribute('data-tip');
 
     if (
-      tooltip === null || tip === null || tip === '' || !control.isConnected
+      tooltip === null || tip === null || tip === '' || !control.isConnected || hasOpenPopup(control)
       || typeof tooltip.showPopover !== 'function'
     ) {
       return;

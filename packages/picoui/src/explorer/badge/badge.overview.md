@@ -1,17 +1,40 @@
 # Badge
 
-A short text in a pill, in one of five tones: the status of a record, a count, a mark like "New". Only a display.
+A short text in a pill, in one of five tones and four appearances: the status of a record, a count, a mark like "New". Only a display.
 
 ## Live demo
 
 ```html live
-<div class="app-buttons">
-  <ui-badge>Draft</ui-badge>
-  <ui-badge tone="info">New</ui-badge>
-  <ui-badge tone="success">Active</ui-badge>
-  <ui-badge tone="warning">Expiring</ui-badge>
-  <ui-badge tone="danger">Overdue</ui-badge>
-</div>
+<ui-stack gap="small">
+  <ui-cluster gap="small">
+    <ui-badge>Draft</ui-badge>
+    <ui-badge tone="info">New</ui-badge>
+    <ui-badge tone="success">Active</ui-badge>
+    <ui-badge tone="warning">Expiring</ui-badge>
+    <ui-badge tone="danger">Overdue</ui-badge>
+  </ui-cluster>
+  <ui-cluster gap="small">
+    <ui-badge appearance="tinted">Draft</ui-badge>
+    <ui-badge tone="info" appearance="tinted">New</ui-badge>
+    <ui-badge tone="success" appearance="tinted">Active</ui-badge>
+    <ui-badge tone="warning" appearance="tinted">Expiring</ui-badge>
+    <ui-badge tone="danger" appearance="tinted">Overdue</ui-badge>
+  </ui-cluster>
+  <ui-cluster gap="small">
+    <ui-badge appearance="outlined">Draft</ui-badge>
+    <ui-badge tone="info" appearance="outlined">New</ui-badge>
+    <ui-badge tone="success" appearance="outlined">Active</ui-badge>
+    <ui-badge tone="warning" appearance="outlined">Expiring</ui-badge>
+    <ui-badge tone="danger" appearance="outlined">Overdue</ui-badge>
+  </ui-cluster>
+  <ui-cluster gap="small">
+    <ui-badge appearance="dot">Draft</ui-badge>
+    <ui-badge tone="info" appearance="dot">New</ui-badge>
+    <ui-badge tone="success" appearance="dot">Active</ui-badge>
+    <ui-badge tone="warning" appearance="dot">Expiring</ui-badge>
+    <ui-badge tone="danger" appearance="dot">Overdue</ui-badge>
+  </ui-cluster>
+</ui-stack>
 ```
 
 ## When to use
@@ -28,6 +51,7 @@ When not:
 ## Features
 
 - **Tones**: `neutral`, `info`, `success`, `warning` and `danger`. See [Tones](#badge/tones).
+- **Appearances**: `filled`, `tinted`, `outlined` and `dot`. See [Appearances](#badge/appearances).
 - **With an icon**: any content before the text. See [Icon](#badge/icon).
 - **In a page header**: after the title. See [In a page header](#badge/in-a-page-header).
 

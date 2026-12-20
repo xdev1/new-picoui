@@ -124,7 +124,8 @@ itself. Or, headless, the client renders items of any type from the menu's state
     menu and its submenus: a stylesheet per theme (its `var(--param-…)` replaced, no custom properties), adopted into
     the popups' document or shadow root, scoped to `.menu-popup[data-theme='n']` (each popup gets the class and the
     theme's number, so menus with different themes share a document). The popup: border, background, shadow, `margin:
-    4px` (a submenu, `right-…`: `-4px 2px`, its first item level with its parent's), `padding: 3px`, `minWidth`,
+    4px` (a submenu, `right-…`: `-4px 2px`, its first item level with its parent's), `padding: 3px`, `minWidth` (`9em`: a menu
+    is as wide as its longest item, at least a short button's width),
     its own `maxHeight`, scrolling (`overscroll-behavior: none`). The highlighted item shows a ring
     while the popup has the focus from the keyboard (`:focus-visible`, `itemFocusRingColor`). The danger color is the
     login's error color, the design language has none.

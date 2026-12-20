@@ -42,7 +42,7 @@ const DEFAULT_THEME = constant<MenuTheme>({
   itemMenuButtonIcon: svgUrl(`<path d='M5 12h.01M12 12h.01M19 12h.01' ${STROKE} stroke-width='3'/>`),
   // The window's: beside its anchor the placement cuts a menu to its room, at a point only this does.
   maxHeight: 'calc(100dvh - 16px)',
-  minWidth: '13.7em',
+  minWidth: '9em',
   radioMarkColor: ACCENT,
   radioMarkIcon: svgUrl(`<circle cx='12' cy='12' r='4.5'/>`),
   radioMarkSecondaryColor: 'transparent',

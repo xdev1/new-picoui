@@ -21,7 +21,12 @@ function TableHeader<Row>({ context }: Props<Row>) {
   const selected = model.selection.stateOf(rows);
 
   return (
-    <div role="row" class="data-table__header-row" data-groups={flag(twoLines)}>
+    <div
+      role="row"
+      class="data-table__header-row"
+      data-groups={flag(twoLines)}
+      data-controls={flag(view.rowsHaveControls)}
+    >
       {grid.hasHandleColumn && (
         <div
           role="columnheader"

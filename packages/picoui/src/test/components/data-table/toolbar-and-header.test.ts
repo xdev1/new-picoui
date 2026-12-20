@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { DataTableElement, RowLoader } from '../../../main/index.js';
-import { generalAction } from '../../../main/index.js';
+import { createDataTableController, generalAction, singleRowAction } from '../../../main/index.js';
 import type { Person } from './fixture.js';
 import {
   button,
@@ -185,6 +185,48 @@ describe('loading', () => {
     });
 
     expect(find(table, '.data-table__empty').textContent).toContain('Nobody here');
+  });
+
+  it('says that the first rows load, once the load takes long, and has the action column already', async () => {
+    vi.useFakeTimers();
+
+    try {
+      let finish = (): void => {};
+
+      const source = () =>
+        new Promise<{ rows: readonly Person[]; total: number }>((resolve) => {
+          finish = () => resolve({ rows: PEOPLE.slice(0, 5), total: 5 });
+        });
+
+      const table = document.createElement('test-data-table') as DataTableElement;
+
+      table.controller = createDataTableController<Person>({
+        source,
+        columns: [{ key: 'name' }],
+        actions: [singleRowAction<Person>('open', () => {}, { label: 'Open' })],
+      });
+
+      document.body.append(table);
+      await vi.advanceTimersByTimeAsync(10);
+
+      const loadingText = () => inside(table).querySelector('.data-table__empty .data-table__empty-text');
+
+      expect(loadingText()?.textContent).toBe('Loading…');
+      expect(loadingText()?.hasAttribute('data-waiting')).toBe(true);
+      expect(inside(table).querySelector('.data-table__header-cell[data-actions]')).not.toBeNull();
+
+      await vi.advanceTimersByTimeAsync(300);
+
+      expect(loadingText()?.hasAttribute('data-waiting')).toBe(false);
+
+      finish();
+      await vi.advanceTimersByTimeAsync(10);
+
+      expect(inside(table).querySelector('.data-table__empty')).toBeNull();
+      expect(rowKeys(table)).toHaveLength(5);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('shows a failed load in place of the rows, logs the error, and loads again on Try again', async () => {

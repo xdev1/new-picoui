@@ -603,8 +603,9 @@ class TableModel<Row> {
     const rowsWithDetails = rows.filter((row) => hasContent(this.detailOf(row)));
     const hasDetails = rowsWithDetails.length > 0;
     const groupActions = grouped ? groupItems(actions) : [];
-    // Without any data row, there is no action column; a group header has one for its actions.
-    const hasActionColumn = (columnItems(actions).length > 0 && rows.length > 0)
+    // Without any data row, there is no action column (before the first rows it has its place already, so the
+    // header does not change with them); a group header has one for its actions.
+    const hasActionColumn = (columnItems(actions).length > 0 && (rows.length > 0 || !this.#loaded))
       || (groupActions.length > 0 && segments.some((segment) => segment.key !== undefined));
 
     const reorderable = options.reorder !== undefined;
@@ -653,6 +654,8 @@ class TableModel<Row> {
       // Empty groups of the source are shown too: only a page without any line is empty.
       isEmpty: this.#loaded && !this.#loadFailed && lines.length === 0 && edit?.isNew !== true,
       loadFailed: this.#loadFailed,
+      // Before the first rows: their place says that they load.
+      isFirstLoad: !this.#loaded && !this.#loadFailed,
 
       // The rows as cards: the app's layout, else the user's choice; `auto`: below the breakpoint.
       cards: layoutMode === 'cards' || (layoutMode === 'auto' && this.#narrow),
@@ -698,6 +701,9 @@ class TableModel<Row> {
       grid,
       hasDetails,
       hasActionColumn,
+      // Whether the rows have controls (the details' toggle, their actions), by what the table is made of, not by
+      // the rows shown: the header row is as high as such a row from the start.
+      rowsHaveControls: options.renderDetail !== undefined || columnItems(actions).length > 0,
       allDetailsExpanded: hasDetails && rowsWithDetails.every((row) => this.#expanded.has(this.keyOf(row))),
       isExpanded: (key: string) => this.#expanded.has(key),
 

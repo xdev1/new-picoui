@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { DataTableElement, SelectFieldElement } from '../../../main/index.js';
+import type { DataTableElement, MenuButtonElement, MenuItem, MenuSection } from '../../../main/index.js';
 import { createDataTableController } from '../../../main/index.js';
 import { button, click, inside, mountTable, PEOPLE, peopleSource, rowKeys, settle, texts } from './fixture.js';
 
@@ -82,22 +82,29 @@ describe('rows and paging', () => {
     }
   });
 
-  it('offers the page sizes in the footer as a subtle select, the current one chosen', async () => {
+  it('offers the page sizes in the footer as a menu of a quiet button, the current one checked', async () => {
     const { source, queries } = peopleSource();
     const { table } = await mountTable({ source, columns: [{ key: 'name' }] }, { 'page-size': '10' });
 
     table.pageSizeOptions = [10, 20];
     await settle();
 
-    const select = inside(table).querySelector('.data-table__footer .data-table__page-size') as SelectFieldElement;
+    const button = () => inside(table).querySelector('.data-table__footer .data-table__page-size') as MenuButtonElement;
+    const sizes = () => (button().items[0] as MenuSection).items as MenuItem[];
 
-    expect(select.variant).toBe('subtle');
-    expect(select.options.map((option) => option.label)).toEqual(['10 per page', '20 per page']);
-    expect(select.value).toBe('10');
+    expect([button().variant, button().placement, button().textContent]).toEqual(['subtle', 'top-end', '10 per page']);
+    expect((button().items[0] as MenuSection).label).toBe('Page Size');
+    expect(sizes().map((size) => [size.label, size.icon !== undefined])).toEqual([['10', true], ['20', false]]);
 
-    select.value = '20';
-    select.dispatchEvent(new Event('change', { bubbles: true }));
+    // The current size again: no load.
+    sizes()[0]!.onSelect!();
     await settle();
+    expect(queries).toHaveLength(1);
+
+    sizes()[1]!.onSelect!();
+    await settle();
+
+    expect(button().textContent).toBe('20 per page');
 
     expect(queries.at(-1)).toMatchObject({ page: 1, pageSize: 20 });
     expect(rowKeys(table)).toHaveLength(20);

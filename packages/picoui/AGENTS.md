@@ -415,7 +415,7 @@ On top of it:
   `NavTreeGroupDisplay`, `NavTreeDensity`, `NavTreeNavigateDetail`), `app-frame.ts` (`AppFrameLink`, `AppFrameFolder`,
   `AppFrameModule`, `AppFrameCrumb`, `AppFrameStep`, `AppFrameNavigateDetail`), `top-bar.ts` (`TopBarAction`, `TopBarUser`), `cockpit.ts` (`CockpitNav`, `CockpitCloseDetail`), `menu.ts` (`Menu`, `MenuConfig`, `MenuSettings`, `MenuState`, `MenuHandle`, `MenuPlacement`,
   `MenuEntry`, `MenuItem`, `MenuSection`, `SubmenuItem`), `base.ts` (`ButtonType`, `ButtonVariant`, `ButtonSize`,
-  `AlertTone`, `BadgeTone`, `FieldOption`, `FieldOptionLoader`, `FormLayoutLabels`, `OptionsOrientation`, `RadioGroupAppearance`, `SelectFieldVariant`, `TabsOrientation`, `TabsAlign`),
+  `AlertTone`, `BadgeTone`, `BadgeAppearance`, `FieldOption`, `FieldOptionLoader`, `FormLayoutLabels`, `OptionsOrientation`, `RadioGroupAppearance`, `SelectFieldVariant`, `TabsOrientation`, `TabsAlign`),
   `i18n.ts` (`I18nAdapter`, `TextParams`: the master of the copy in the date picker), `file-upload.ts` (`FileItem`, `FileStatus`,
   `FileRejection`, `UploadFunction`, `UploadParams`, `FileUploadDensity`, `FileUploadDropzonePosition`), `texts.ts`, `theme.ts` (`UiTheme`).
 - `src/main/react/`: the React add-on, in one piece (removable as a whole): `app-root.tsx` (`AppRoot`),
@@ -802,7 +802,7 @@ Vue's conventions; `vue` is an optional peer.
         (`src/explorer/date-picker/date-picker.overview.md`): text and live demos, no examples. `npm run examples`
         writes its HTML and its demos into `pages.ts` (`pageOverviews`).
       - Every component's overview shows the component in its first section: a live demo, or a playground
-        where a demo of markup is not enough (the date picker's). A test checks it.
+        where a demo of markup is not enough (the date picker's, the data table's). A test checks it.
       - Its sections, each a `##`, in this order; one that has nothing to say is left out:
         - The title and a lead: what it is, one paragraph.
         - "Live demo": the component as a newcomer should first see it, with a few of its variants.
@@ -827,6 +827,11 @@ Vue's conventions; `vue` is an optional peer.
         `##` headings, which a choice scrolls to), an item with fewer than two. The page's own hash is the
         overview's (`#date-picker`), a section's has `overview` before it (`#date-picker/overview/keyboard`), and
         the examples always have a segment (`#date-picker/date`).
+      - The data table's (`src/explorer/data-table/overview.ts`): one table with search, filters, details, editing
+        and actions, and above it a control per attribute of the element (`overview/data.ts`: a select per setting
+        with a set of values, a checkbox per boolean one, and one for a limited height), so only of its look. Its
+        controller stays the same: a control sets an attribute, and the page, the sort, the selection and the
+        filters stay.
       - The date picker's (`src/explorer/date-picker/overview.ts`): a playground of the date picker core itself
         (`shared/date-picker/`), with a control per property and one for the calendar system, this package's fields; its min. and max. date are
         fields that open that picker in a popover (`overview/popup-date-field.ts`); the German texts of

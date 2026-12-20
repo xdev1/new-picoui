@@ -138,22 +138,9 @@ const PANELS_CSS = /* css */ `
     font-variant-numeric: tabular-nums;
   }
 
-  /* The footer's page size with its ring: the ring lies in the chevron's place. */
-  .data-table__page-size-box {
-    position: relative;
-    font-size: var(--param-font-size);
-    display: inline-flex;
-    align-items: center;
-
-    &[data-pending] .data-table__page-size::part(chevron) {
-      visibility: hidden;
-    }
-
-    & > .data-table__pending-ring {
-      position: absolute;
-      inset-inline-end: 0.4em;
-      pointer-events: none;
-    }
+  /* Its menu of a few numbers: narrower than a menu's least width. */
+  .data-table__page-size::part(menu) {
+    min-width: 7em;
   }
 
   /* While a new page size loads, in the chevron's place and as large: a thin turning ring, open at the top. */

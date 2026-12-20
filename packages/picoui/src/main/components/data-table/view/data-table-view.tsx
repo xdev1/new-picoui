@@ -52,6 +52,11 @@ function DataTableView<Row>({ context }: Props<Row>) {
                           <EmptyState context={context} />
                         </div>
                       )}
+                      {view.isFirstLoad && (
+                        <div role="listitem" class="data-table__empty">
+                          <FirstLoad context={context} />
+                        </div>
+                      )}
                       {view.loadFailed && (
                         <div role="listitem" class="data-table__empty" inert={view.blocked}>
                           <LoadError context={context} />
@@ -71,6 +76,13 @@ function DataTableView<Row>({ context }: Props<Row>) {
                         <div role="row" class="data-table__empty-row" inert={view.blocked}>
                           <div role="cell" class="data-table__empty">
                             <EmptyState context={context} />
+                          </div>
+                        </div>
+                      )}
+                      {view.isFirstLoad && (
+                        <div role="row" class="data-table__empty-row">
+                          <div role="cell" class="data-table__empty">
+                            <FirstLoad context={context} />
                           </div>
                         </div>
                       )}
@@ -103,6 +115,18 @@ function DataTableView<Row>({ context }: Props<Row>) {
       {/* Where the filters' dialog is mounted (`filter-dialog.tsx`): its content is the dialogs', not rendered here. */}
       <div class="data-table__dialogs" />
     </div>
+  );
+}
+
+// The rows' place before the first load is done: as high as the empty state, its text shown with the loading bar
+// (after its delay: a fast load shows none). No icon: the bar above it is what moves.
+function FirstLoad<Row>({ context }: { context: ViewContext<Row> }) {
+  const { view } = context;
+
+  return (
+    <span class="data-table__empty-text" data-waiting={flag(!view.spinnerVisible)}>
+      {view.text('tableLoading', null)}
+    </span>
   );
 }
 

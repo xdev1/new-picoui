@@ -33,11 +33,12 @@ const KEYFRAMES_CSS = /* css */ `
 `;
 
 // The table's stylesheet into its shadow root, the one of the theme: every rule nested in the table's root
-// (`.data-table`). The host shows as a block (the app's CSS wins); a carrier of the app's content (a child of the
+// (`.data-table`). The host is a block-level flex column, so a `height` or a `max-height` of the app's limits the
+// table, whose rows scroll then (the app's CSS wins); a carrier of the app's content (a child of the
 // host, slotted to its place) has no box of its own.
 function adoptTableStyleSheet(root: ShadowRoot, theme: UiTheme): void {
   const css = `${KEYFRAMES_CSS}
-    :host { display: block; min-height: 0; }
+    :host { display: flex; flex-direction: column; min-height: 0; }
     :host([hidden]) { display: none; }
     ::slotted(*) { display: contents; }
     .data-table { ${BASE_CSS} ${ICON_CSS} ${GRID_CSS} ${PANELS_CSS} }`;

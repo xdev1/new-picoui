@@ -66,6 +66,28 @@ describe('TooltipElement', () => {
     expect(isShown(tooltip)).toBe(true);
   });
 
+  it('has no tooltip while its trigger shows a popup of its own, and hides when a click opens one', () => {
+    const { tooltip, trigger } = mount(
+      '<plain-tooltip text="More"><button aria-expanded="true">X</button></plain-tooltip>',
+    );
+
+    pointer(trigger, 'pointerover');
+    vi.advanceTimersByTime(300);
+
+    expect(isShown(tooltip)).toBe(false);
+
+    trigger.setAttribute('aria-expanded', 'false');
+    pointer(trigger, 'pointerover');
+    vi.advanceTimersByTime(300);
+
+    expect(isShown(tooltip)).toBe(true);
+
+    trigger.setAttribute('aria-expanded', 'true');
+    trigger.click();
+
+    expect(isShown(tooltip)).toBe(false);
+  });
+
   it('has no tooltip for a touch, and none without a text', () => {
     const { tooltip, trigger } = mount('<plain-tooltip text="Delete"><button>X</button></plain-tooltip>');
 

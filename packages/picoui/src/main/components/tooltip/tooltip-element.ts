@@ -1,5 +1,6 @@
 import type * as api from '../../api/elements/tooltip-element.js';
 import { component, createHost } from '../shared/component.js';
+import { hasOpenPopup } from '../shared/elements.js';
 import { themedStyles } from '../shared/stylesheet.js';
 
 export { TooltipElement };
@@ -117,8 +118,15 @@ class TooltipElement extends component({
     this.addEventListener('focusin', (event) => this.#onFocusIn(event));
     this.addEventListener('focusout', (event) => this.#onLeave(event));
 
+    // Escape hides it, and so does a key or a click that opened the trigger's popup (a menu button's menu).
     this.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' || this.#hasOpenPopup()) {
+        this.#hide();
+      }
+    });
+
+    this.addEventListener('click', () => {
+      if (this.#hasOpenPopup()) {
         this.#hide();
       }
     });
@@ -143,6 +151,13 @@ class TooltipElement extends component({
   // The trigger: the first element of its content.
   #trigger(): Element | null {
     return this.firstElementChild;
+  }
+
+  // Not while the trigger shows a popup of its own.
+  #hasOpenPopup(): boolean {
+    const trigger = this.#trigger();
+
+    return trigger !== null && hasOpenPopup(trigger);
   }
 
   // A touch has no hover: no tooltip.
@@ -176,7 +191,7 @@ class TooltipElement extends component({
     clearTimeout(this.#timer);
     this.#timer = undefined;
 
-    if (this.#shown || this.text === '' || this.#trigger() === null || !this.isConnected) {
+    if (this.#shown || this.text === '' || this.#trigger() === null || !this.isConnected || this.#hasOpenPopup()) {
       return;
     }
 

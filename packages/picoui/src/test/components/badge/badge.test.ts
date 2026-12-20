@@ -30,6 +30,20 @@ describe('BadgeElement', () => {
     expect(toneOf(badge)).toBe('success');
   });
 
+  it('shows its tone as its appearance says: filled without one, the default for an invalid attribute', () => {
+    const badge = mount('<plain-badge appearance="dot">Active</plain-badge>');
+    const appearanceOf = () => badge.shadowRoot!.querySelector<HTMLElement>('[part="badge"]')!.dataset['appearance'];
+
+    expect([badge.appearance, appearanceOf()]).toEqual(['dot', 'dot']);
+
+    badge.appearance = 'outlined';
+    expect([badge.getAttribute('appearance'), appearanceOf()]).toEqual(['outlined', 'outlined']);
+
+    badge.setAttribute('appearance', 'striped');
+    expect([badge.appearance, appearanceOf()]).toEqual(['filled', 'filled']);
+    expect(() => Reflect.set(badge, 'appearance', 'striped')).toThrow(RangeError);
+  });
+
   it('is neutral with an invalid attribute, and throws for an invalid property', () => {
     const badge = mount('<plain-badge tone="pink">Draft</plain-badge>');
 

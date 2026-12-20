@@ -6,6 +6,9 @@
 - Shown once the pointer rested 300 ms on the trigger (not a touch: it has no hover), and at once with the keyboard's
   focus (`:focus-visible`; a click's focus shows nothing). Hidden when the pointer or the focus leaves, on a press,
   on Escape, with an empty text and when disconnected.
+  - Not while the trigger shows a popup of its own (a menu button's open menu; the trigger, or the control in its
+    shadow root, has `aria-expanded="true"`), and hidden by the click or key that opens it: the tooltip would lie
+    beside the popup. The data table's own tips likewise (`shared/elements.ts`: `hasOpenPopup`).
   - The pointer may move onto the tooltip, which stays (WCAG 1.4.13): its gap to the trigger is its own transparent
     padding, so the pointer never leaves the element on the way.
 - For assistive tech the text is on the trigger, as an attribute; the popup is `aria-hidden` (an id in the shadow

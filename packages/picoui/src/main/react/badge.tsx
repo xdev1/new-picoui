@@ -10,7 +10,7 @@ export { Badge };
 
 // The props that become properties of the element, with the value for "not set".
 const propertyDefaults = constant(
-  { tone: 'neutral' } as const satisfies Partial<Record<keyof BadgeElement, unknown>>,
+  { tone: 'neutral', appearance: 'filled' } as const satisfies Partial<Record<keyof BadgeElement, unknown>>,
 );
 
 const tagOf = createRegistry('badge', () => class extends BadgeElement {});

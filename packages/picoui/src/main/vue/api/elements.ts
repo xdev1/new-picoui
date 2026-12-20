@@ -278,7 +278,7 @@ type ButtonProps = ElementProps<ButtonElement, 'type' | 'variant' | 'size' | 'di
 };
 
 /** The props of the badge. */
-type BadgeProps = ElementProps<BadgeElement, 'tone'>;
+type BadgeProps = ElementProps<BadgeElement, 'tone' | 'appearance'>;
 
 /**
  * The props of the alert; its content is the message. Its slot `actions`: at the end of the alert.

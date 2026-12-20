@@ -39,6 +39,42 @@ import { Badge } from 'picoui/vue';
 </template>
 ```
 
+## Appearances
+
+The `appearance` is how the tone shows: `filled` (the default) a pill in the tone's color, `tinted` a pill in a light
+tint of it, `outlined` a line around the text, `dot` a dot before plain text.
+
+```html example
+<ui-badge tone="success">Filled</ui-badge>
+<ui-badge tone="success" appearance="tinted">Tinted</ui-badge>
+<ui-badge tone="success" appearance="outlined">Outlined</ui-badge>
+<ui-badge tone="success" appearance="dot">Dot</ui-badge>
+```
+
+```tsx example
+import { Badge } from 'picoui/react';
+
+<>
+  <Badge tone="success">Filled</Badge> <Badge tone="success" appearance="tinted">Tinted</Badge>{' '}
+  <Badge tone="success" appearance="outlined">Outlined</Badge> <Badge tone="success" appearance="dot">Dot</Badge>
+</>;
+```
+
+```vue example
+<script setup lang="ts">
+import { Badge } from 'picoui/vue';
+</script>
+
+<template>
+  <div class="app-buttons">
+    <Badge tone="success">Filled</Badge>
+    <Badge tone="success" appearance="tinted">Tinted</Badge>
+    <Badge tone="success" appearance="outlined">Outlined</Badge>
+    <Badge tone="success" appearance="dot">Dot</Badge>
+  </div>
+</template>
+```
+
 ## Icon
 
 The content may have an icon beside the text, drawn in the text's color.

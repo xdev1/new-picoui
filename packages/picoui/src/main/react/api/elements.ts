@@ -8,6 +8,7 @@ import type {
   AppFrameModule,
   AppFrameStep,
   AutocompleteFieldElement,
+  BadgeAppearance,
   BadgeElement,
   BadgeTone,
   BreadcrumbElement,
@@ -310,6 +311,7 @@ type AlertProps = ElementProps<AlertElement, {
  */
 type BadgeProps = ElementProps<BadgeElement, {
   tone?: BadgeTone;
+  appearance?: BadgeAppearance;
   /** The content: a short text, icons. */
   children?: ReactNode;
 }>;

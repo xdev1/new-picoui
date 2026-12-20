@@ -14,9 +14,9 @@ type Props<Row> = { context: ViewContext<Row> };
 
 // The bar below the rows: the item range at the start; the pager and the page size ("10 per page") at the end. The
 // pager: previous, the page numbers (seven slots, with gaps), next, one row of circles; in a narrow footer "18 of 27"
-// in place of the numbers (a container query). The page size at the very end: it does not move while paging. It shows
-// the rows shown (the last finished load), and marks what is loading instead: a ring turns around the clicked page,
-// and in place of the page size's chevron.
+// in place of the numbers (a container query). The page size at the very end: it does not move while paging; a quiet
+// button with a menu of the sizes, which opens above it. The footer shows the rows shown (the last finished load),
+// and marks what is loading instead: a ring turns around the clicked page, and in place of the page size's chevron.
 function Footer<Row>({ context }: Props<Row>) {
   const { view, model } = context;
   const { text } = view;
@@ -60,7 +60,11 @@ function Footer<Row>({ context }: Props<Row>) {
           <PageArrows context={context} side="next" />
         </nav>
         <span class="data-table__divider" />
-        <PageSizeSelect context={context} />
+        <PageSizeMenu
+          context={context}
+          label={text('tablePerPage', { count: view.pendingPageSize ?? view.shownPageSize })}
+          placement="top-end"
+        />
       </div>
     </div>
   );
@@ -109,54 +113,26 @@ function PageArrows<Row>({ context, side }: PageArrowsProps<Row>) {
   );
 }
 
-// The page size of the footer: a subtle select of the sizes ("25 per page"). It shows the size chosen, also while its
-// rows still load: then a small turning ring is in its chevron's place.
-function PageSizeSelect<Row>({ context }: Props<Row>) {
-  const { view, model } = context;
-  const { text } = view;
-  const pending = view.pendingPageSize !== undefined;
-
-  return (
-    <span class="data-table__page-size-box" data-pending={flag(pending)}>
-      <Tag
-        of="selectField"
-        class="data-table__page-size data-table__unlabeled"
-        variant="subtle"
-        label={text('tablePageSize', null)}
-        // Always one of its sizes: no clear button.
-        required
-        options={view.pageSizeOptions.map((size) => ({
-          value: String(size),
-          label: text('tablePerPage', { count: size }),
-        }))}
-        values={[String(view.pendingPageSize ?? view.shownPageSize)]}
-        onchange={(event: Event) => {
-          const size = Number((event.currentTarget as HTMLInputElement).value);
-
-          if (Number.isInteger(size) && size > 0) {
-            model.changePageSize(size);
-          }
-        }}
-      />
-      {pending && <span class="data-table__pending-ring" aria-hidden="true" />}
-    </span>
-  );
-}
-
 type PageSizeMenuProps<Row> = Props<Row> & { label: string; placement: 'top-end' | 'bottom-end' };
 
-// The page size of the toolbar's pager: a menu button with the sizes, labeled by the item range. While a new size
-// loads, a small turning ring is in the chevron's place (at once: it replaces the chevron as the menu closes).
+// The page size: a menu button with the sizes under the heading "Page size", the current one checked. Labeled by the
+// size in the footer ("25 per page"; the menu above it), by the item range in the toolbar's pager. While a new
+// size loads, a small turning ring is in the chevron's place (at once: it replaces the chevron as the menu closes).
 function PageSizeMenu<Row>({ context, label, placement }: PageSizeMenuProps<Row>) {
   const { view, model } = context;
+  const current = view.pendingPageSize ?? view.shownPageSize;
 
   const items: MenuEntry[] = [{
     label: view.text('tablePageSize', null),
     items: view.pageSizeOptions.map((size) => ({
       label: String(size),
       // The current size has the check (an action item: choosing a size closes the menu).
-      ...(size === (view.pendingPageSize ?? view.shownPageSize) ? { icon: iconImage('check') } : {}),
-      onSelect: () => model.changePageSize(size),
+      ...(size === current ? { icon: iconImage('check') } : {}),
+      onSelect: () => {
+        if (size !== current) {
+          model.changePageSize(size);
+        }
+      },
     })),
   }];
 

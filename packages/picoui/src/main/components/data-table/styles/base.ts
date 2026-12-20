@@ -236,9 +236,10 @@ const BASE_CSS = /* css */ `
     display: inline-flex;
     align-items: stretch;
     max-width: 100%;
-    border: 1px solid var(--param-divider-color);
+    /* Outlined, no ground of its own: its texts in the text color. */
+    border: 1px solid var(--param-border-color);
     border-radius: 1em;
-    background-color: var(--param-highlight-background-color);
+    color: var(--param-text-color);
     font-size: var(--param-small-font-size);
   }
 
@@ -262,7 +263,6 @@ const BASE_CSS = /* css */ `
   .data-table__pill-remove {
     padding: 0 0.5em 0 0.3em;
     border-radius: 0 1em 1em 0;
-    color: var(--param-muted-text-color);
   }
 
   button.data-table__pill-main,
@@ -281,7 +281,6 @@ const BASE_CSS = /* css */ `
   }
 
   .data-table__pill-label {
-    color: var(--param-muted-text-color);
     white-space: nowrap;
   }
 
@@ -299,7 +298,7 @@ const BASE_CSS = /* css */ `
   }
 
   .data-table__pill-more {
-    color: var(--param-muted-text-color);
+    opacity: 0.6;
   }
 
   /* The table's tooltip: one for all its controls, placed by script. */

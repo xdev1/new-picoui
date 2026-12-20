@@ -30,9 +30,30 @@ const GRID_CSS = /* css */ `
     flex-direction: column;
     flex: 1;
     min-height: 0;
-    border: 1px solid var(--param-divider-color);
-    border-radius: var(--param-border-radius);
     background-color: var(--param-background-color);
+
+    /* No frame around the rows: a line below the header, and one where the rows end, also where they scroll (a table
+       with a limited height), so they never end open. Laid over the area's bottom edge: where the rows do not scroll
+       it covers the last row's own line, so there is no double line and nothing more to scroll. */
+    &::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      bottom: 0;
+      z-index: 2;
+      height: 1px;
+      background-color: var(--param-divider-color);
+      pointer-events: none;
+    }
+
+    /* Not below the empty state (it has no line) and not below cards (they have frames). */
+    &:has(.data-table__empty)::after {
+      display: none;
+    }
+  }
+
+  &[data-cards] .data-table__scroll-area::after {
+    display: none;
   }
 
   .data-table__scroller {
@@ -42,12 +63,15 @@ const GRID_CSS = /* css */ `
     min-height: 0;
     overflow: auto;
     overscroll-behavior: none;
+    /* The scrollbar's room is always there: the columns keep their widths when the rows start or stop to scroll. */
+    scrollbar-gutter: stable;
   }
 
+  /* As wide as its room: the columns share it (their fr tracks), and a text that does not fit is cut. Not as wide
+     as its content (max-content): one long header would then widen every column of its share, and the rows would
+     scroll sideways though there is room. They do only where fixed widths (a resized column, a length) need more. */
   .data-table__grid {
     display: grid;
-    min-width: 100%;
-    width: max-content;
   }
 
   .data-table__header-row,
@@ -95,6 +119,17 @@ const GRID_CSS = /* css */ `
     &[data-sorted] {
       color: var(--param-text-color);
     }
+  }
+
+  /* A header of one line is as high as a row: a strut without a width in each of its cells, as high as a row's
+     text, or as a row's controls where the rows have some (a button: its line, its padding, its border). */
+  .data-table__header-row:not([data-groups]) > .data-table__header-cell::before {
+    content: '';
+    height: calc(1.4 * var(--param-font-size));
+  }
+
+  .data-table__header-row[data-controls]:not([data-groups]) > .data-table__header-cell::before {
+    height: calc(2.15 * var(--param-font-size) + 2px);
   }
 
   .data-table__header-text {
@@ -165,6 +200,17 @@ const GRID_CSS = /* css */ `
     }
   }
 
+  /* The last header's handle ends at the table's edge: one that reaches out would make the rows scroll sideways. */
+  .data-table__header-cell:last-child > .data-table__resizer {
+    inset-inline-end: 0;
+    width: 5px;
+
+    &:hover::after,
+    &[data-dragging]::after {
+      inset-inline-start: 3px;
+    }
+  }
+
   /* A line moves as one while a row is dragged. */
   .data-table__line,
   .data-table__group-row {
@@ -201,12 +247,6 @@ const GRID_CSS = /* css */ `
     }
   }
 
-  .data-table__row:hover,
-  .data-table__row:hover + .data-table__detail-row,
-  .data-table__row:has(+ .data-table__detail-row:hover) {
-    background-color: var(--param-hover-background-color);
-  }
-
   .data-table__row[data-selected],
   .data-table__detail-row[data-selected] {
     background-color: var(--param-active-background-color);
@@ -214,6 +254,23 @@ const GRID_CSS = /* css */ `
 
   &[data-selection-appearance='accent'] :is(.data-table__row, .data-table__detail-row, .data-table__card)[data-selected] {
     background-color: color-mix(in srgb, var(--param-accent-color) 12%, var(--param-background-color));
+  }
+
+  /* The row under the pointer, with its details: a shade darker than the stripes (which are the lightest gray), so it
+     shows on a striped row too; with the accent as the selection's color, a tint of it a shade stronger than a
+     selected row's. After the selection's rules: a selected row under the pointer shows it too. */
+  .data-table__row:hover,
+  .data-table__row:hover + .data-table__detail-row,
+  .data-table__row:has(+ .data-table__detail-row:hover) {
+    background-color: var(--param-active-background-color);
+  }
+
+  &[data-selection-appearance='accent'] :is(
+    .data-table__row:hover,
+    .data-table__row:hover + .data-table__detail-row,
+    .data-table__row:has(+ .data-table__detail-row:hover)
+  ) {
+    background-color: color-mix(in srgb, var(--param-accent-color) 20%, var(--param-background-color));
   }
 
   &:not([data-selection='none']) .data-table__row,
@@ -283,6 +340,17 @@ const GRID_CSS = /* css */ `
     padding-inline: 0.25em;
   }
 
+  /* A line before a row's actions, through its details too: not in the header, not in a group's header. */
+  .data-table__cell[data-actions],
+  .data-table__detail-actions {
+    border-inline-start: 1px solid var(--param-divider-color);
+  }
+
+  .data-table__detail-actions {
+    border-block-end: 1px solid var(--param-divider-color);
+    background-color: inherit;
+  }
+
   .data-table__row-actions {
     display: flex;
     align-items: center;
@@ -299,6 +367,17 @@ const GRID_CSS = /* css */ `
 
     &[data-expanded] .data-table__icon {
       rotate: 90deg;
+    }
+  }
+
+  /* The header's toggle of all details never makes the header higher: the header is as high with it as without
+     (before the first rows, a page without details), in every density. A smaller button, which takes no height. */
+  .data-table__header-cell > .data-table__chevron {
+    margin-block: -1em;
+
+    & .data-table__icon-button::part(button) {
+      padding-block: 0.125em;
+      padding-inline: 0.25em;
     }
   }
 
@@ -396,6 +475,11 @@ const GRID_CSS = /* css */ `
     padding: 2.5em 1em;
     color: var(--param-muted-text-color);
     text-align: center;
+  }
+
+  /* "Loading…" before the loading bar shows: its room, not its text. */
+  .data-table__empty-text[data-waiting] {
+    visibility: hidden;
   }
 
   .data-table__load-error {

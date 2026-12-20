@@ -1,0 +1,37 @@
+/* The overview of the page "Data table", a playground. The page is styled by the design language (`ui/ui.css`) and
+   its controls are the package's elements; this file has only what is the overview's own. */
+
+.data-table-overview {
+  margin-block-start: 1.5rem;
+}
+
+/* The controls: a strip above the table, which keeps the page's width. */
+.data-table-overview__controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.75rem 1rem;
+  margin-block-end: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--ui-color-divider);
+  border-radius: var(--ui-radius-lg);
+}
+
+.data-table-overview__flags {
+  grid-column: 1 / -1;
+}
+
+/* The app's height: only the rows scroll. */
+.data-table-overview__table[data-limited] {
+  max-height: 28rem;
+}
+
+.data-table-overview__chosen {
+  margin-block: 1rem 0;
+  color: var(--ui-color-muted);
+  font-size: var(--ui-font-size-sm);
+}
+
+/* A setting always has a value: its select is required only to have no clear button, so no mark. */
+.data-table-overview__select::part(required-mark) {
+  display: none;
+}

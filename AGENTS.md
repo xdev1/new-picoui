@@ -99,6 +99,11 @@ Important, decided:
   rename, in one mechanical step: every object and array constant at the top level of a module, every source text there
   (CSS, SVG, markup: `SCREEN_CSS`, `CLEAR_ICON`) and every static field, from CONSTANT_CASE to camelCase
   (`OBSERVED_ATTRIBUTES`, `DEFAULT_THEME`, the texts' `EN`), also in the `AGENTS.md` files that name them.
+- The data table's class names: short ones, like every other element's (`footer-side`, not
+  `data-table__footer-side`): its parts are in a shadow root, so the prefix protects nothing. In one mechanical step:
+  `data-table__` removed in its views, its styles and its tests (30 files); the root `.data-table` and the names with
+  a hyphen (`data-table-spin`, the container `data-table-footer`) stay. To check: the shadow roots of the filter
+  dialog, which have the table's stylesheet too, and the sentence about BEM in the table's `AGENTS.md`.
 
 Open; nothing of it is decided.
 
@@ -107,7 +112,7 @@ Open; nothing of it is decided.
   one to add; its validity (`min`, `max`), the focus after adding and removing, what a screen reader hears. Needed by
   `app-kit`'s lists of sub-records.
 
-- The overviews' playgrounds: only the date picker's overview has one, written by hand. A generic playground built
+- The overviews' playgrounds: only the date picker's and the data table's overviews have one, written by hand. A generic playground built
   from what an element's class declares (a control per prop), shown at the mark of a page's overview.
 
 - The explorer's three stacks: each example is written three times (markup, React, Vue); a change of one must be made in

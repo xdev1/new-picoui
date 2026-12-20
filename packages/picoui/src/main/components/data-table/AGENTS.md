@@ -28,11 +28,17 @@ manager, its tests and the explorer so far.
     a load. A new `source` is asked from the next load on: `reload()` for its rows.
 - The table lives while the element is connected and has a controller: it loads then, and again when put back; without
   a controller the element is empty.
+- Before the first rows are there, their place says "Loading…" (the text `tableLoading`, in the empty state's box, so
+  as high as it): shown with the loading bar, after its delay, so a fast load shows none; no icon, the bar is what
+  moves. The action column has its place in the header already. A later load keeps the rows of the one before, dimmed.
 - A failed load shows in place of the rows (never the rows of the load before: they are another query's): a fixed
   text and "Try again", which loads again. The error itself is the developer's: logged (`console.error`), not shown.
 - Shadow DOM: the table's own parts are in its shadow root, with its stylesheet (one per theme, every rule nested in
   the table's root, `.data-table`; BEM, `data-table__…`, state as `data-*`). The page's CSS does not reach them; the
   host is a block.
+- As high as its rows; with a `height` or a `max-height` of the app's on the host (the host is a flex column) only
+  the rows scroll, the toolbar, the header row and the footer stay. The room of the rows' scrollbar is always there
+  (`scrollbar-gutter: stable`), so the columns keep their widths when the rows start or stop to scroll.
 - The app's nodes stay in the light DOM, so the app's CSS reaches them: each is in a carrier (a `<span slot>` child
   of the host, without a box: `display: contents`), assigned to a slot at its place in the shadow tree
   (`content-<id>`, an id per node). A text needs no slot: it is the place's own.
@@ -63,7 +69,7 @@ manager, its tests and the explorer so far.
     `subtle`, in the text field's slot `start`, as high as the frame with a line after it. No native control in the
     table. The first focus of the filter is the text, not the select.
 - Only the filter drawer (no filter view): the draft counts on Apply (Enter in a text input too); the applied filters
-  as pills. Saved filters: the element's `savedFilters` (`items`, `save`, `remove`, `setShared`, `sharing`), the app's
+  as pills. A pill is outlined (`borderColor`), without a ground, its texts in the text color. Saved filters: the element's `savedFilters` (`items`, `save`, `remove`, `setShared`, `sharing`), the app's
   data; no store or hook here.
   - Part of the table, not a popup: at its end edge and as high as it, with only a line and a soft shadow on its
     start side. It covers the toolbar's bar and the pills too (the element measures how far it reaches up, after each
@@ -115,9 +121,10 @@ manager, its tests and the explorer so far.
   so the pager keeps its width while paging. In a footer narrower than 28em "18 of 27" in place of the numbers.
   - It shows the rows shown, and marks what loads: a thin ring turns around the clicked page (with the loading bar,
     after its delay), and in the chevron's place of the page size (at once). The rings stand still with reduced motion.
-  - The page size in the footer: a subtle select field of the sizes ("25 per page"), always with a value (no clear
-    button). In the toolbar's pager (`pager-position="toolbar"`) a menu button: its label is the item range, which
-    is no option.
+  - The page size: a subtle menu button with a menu of the sizes under the heading "Page size" (plain numbers, the
+    current one checked; choosing another closes it and loads). In the footer its label is the size ("25 per page")
+    and the menu opens above it; in the toolbar's pager (`pager-position="toolbar"`) its label is the item range. The menu
+    is at least `7em` wide (less than a menu's least width: it has only numbers).
 - The actions by what they act on (`generalAction()`, `singleRowAction()`, `multiRowAction()`, `groupAction()`, menus
   as plain objects); the selection mode follows from them (a multi-row action: several rows; a single-row action in
   the toolbar: one; else none). Another page, sort, search or filter clears the selection.
@@ -157,8 +164,23 @@ manager, its tests and the explorer so far.
     plain modules (`row-drag.ts`, `column-resize.ts`, `row-events.ts`, `tooltip.ts`, `event-path.ts`).
   - `styles/`: `base.ts`, `grid.ts`, `panels.ts`.
   - The API types: `src/main/api/data-table/`, a file per topic.
+- The columns share the table's width (a column's `width`: a number is its share, `1` by default), whatever their
+  content: a text that does not fit is cut. The rows scroll sideways only where fixed widths (a resized column, a
+  `width` that is a length) need more than the table has. "Optimize column widths" is the way to widths by content.
 - The table as a CSS grid (`role="table"`): the rows are subgrids, the header and the meta columns (handle, selection,
   details) sticky, the action column sticky at the end; the widths of resized columns inline.
+- A header of one line is as high as a row, in every density: as a row of texts, or as a row with controls where the
+  table has details or row actions (by what it is made of, not by the rows shown, so from the start). A header with
+  column groups has its own height.
+- The header row is as high with the toggle of all details as without it (before the first rows, a page without
+  details), in every density: that toggle is a smaller button, which takes no height of its own.
+- No frame around the rows: a line below the header, and one where the rows end (also where they scroll); none
+  below the empty state and below cards.
+- A line before the action column, in the data rows and through a row's details (an empty cell below the row's
+  actions); not in the header or a group's header.
+- The rows' grounds, from the theme: a stripe `highlightBackgroundColor` (the lightest gray), the row under the
+  pointer and a selected row `activeBackgroundColor` (a shade darker, so the pointer shows on a stripe too). With
+  `selection-appearance="accent"`: a selected row a tint of the accent (12%), under the pointer a stronger one (20%).
 - The header has no band: the plain surface (`backgroundColor`, opaque for the scrolled rows), a line below it.
 - Explorer: the page "Data table" (`src/explorer/data-table/data-table.md`, see "Pages written in Markdown"): a view per
   topic. Its `data.ts`: the rows, and the made-up server's functions (`localPage()` over them, with a delay).
