@@ -32,9 +32,11 @@
   `crumb-<index>` passed on to its `item-<index + 1>`, `compact` in a phone's header. Its `navigate` is the frame's (the same name and detail, retargeted to the frame).
 - Not in it: entries collapsed into a menu ("…"), an entry of only an icon, until a page needs them.
 - React: `Breadcrumb` (`items`: the React entry's `BreadcrumbItem`, its `label` a `ReactNode`: a text is the
-  element's, anything else in the entry's slot; `label`, `compact`, `onNavigate(href)`, `ref`); on the server
-  nothing. Vue: `Breadcrumb` (`items` with a `VueContent` label, `@navigate`). No component of the item element: a
-  framework gives `items`.
+  element's, anything else in the entry's slot; `label`, `compact`, `onNavigate(href)`, `ref`); a server
+  renders the breadcrumb itself, its entries as markup (the package's "Server rendering"; its view is
+  `breadcrumbView`). Vue: `Breadcrumb` (`items` with a `VueContent` label, `@navigate`). No component of the
+  item element: a framework gives `items`.
 - Tests: `src/test/components/breadcrumb/` (`breadcrumb.test.ts`; `breadcrumb.browser.test.ts`: one line, the short
-  form), `src/test/react/breadcrumb.test.tsx`, `src/test/vue/elements.test.ts`. Explorer: the page "Breadcrumb" in
-  "Navigation" (`src/explorer/breadcrumb/breadcrumb.md`, see "Pages written in Markdown").
+  form), `src/test/react/breadcrumb.test.tsx`, `ssr.server.test.tsx` and `ssr.browser.test.tsx` (a server's
+  markup), `src/test/vue/elements.test.ts`. Explorer: the page "Breadcrumb" in "Navigation"
+  (`src/explorer/breadcrumb/breadcrumb.md`, see "Pages written in Markdown").

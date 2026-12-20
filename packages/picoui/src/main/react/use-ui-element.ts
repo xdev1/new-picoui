@@ -1,11 +1,23 @@
 import type { ReactNode } from 'react';
-import { createElement, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import {
+  Children,
+  createElement,
+  isValidElement,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+} from 'react';
 
 import { addContentRenderer } from '../components/shared/app-content.js';
+import { DEFER_HYDRATION, declarationOf, serverMarkupOf } from '../components/shared/component.js';
+import { createUiTheme } from '../themes/index.js';
 import { assignRef } from './assign-ref.js';
 import type { HostProps } from './host-props.js';
 import { useHostProps } from './host-props.js';
 import { reactRenderer, usePlacePortals } from './place-portals.js';
+import { ServerUiConfigContext } from './ui-config-context.js';
 
 export { setChanged, useUiElement };
 
@@ -22,8 +34,13 @@ type UiElementOptions<E> = {
   events?: Readonly<Record<string, (element: E, event: Event) => void>>;
   // More props of the element, set by React (a `value` that is always given).
   hostProps?: object;
-  // What the server renders (it has no custom elements); nothing by default.
+  // What a server renders (it has no custom elements) of an element without a view; nothing by default.
   server?: ReactNode;
+  // The element's class: a server renders the element with its shadow root as markup, where the class has a view.
+  type?: abstract new() => E;
+  // The values of the element's props that the component's props do not have as they are (the items it makes of
+  // its own), for the view a server renders.
+  viewProps?: Readonly<Record<string, unknown>>;
 };
 
 /**
@@ -71,6 +88,9 @@ function useUiElement<E extends HTMLElement>(
     }
 
     options.sync?.(element);
+
+    // An element of a server's markup has its properties now, and takes the markup over.
+    element.removeAttribute(DEFER_HYDRATION);
   });
 
   useEffect(() => {
@@ -100,15 +120,82 @@ function useUiElement<E extends HTMLElement>(
   // After the properties: a disabled field takes no focus.
   const hostProps = useHostProps(props, current);
 
-  return (...children) =>
-    typeof customElements === 'undefined'
-      ? (options.server ?? null)
-      : createElement(
-        tagOf(),
-        { ...hostProps, ...options.hostProps, ref: places.ref },
-        ...children,
-        places.content,
-      );
+  const served = useContext(ServerUiConfigContext);
+
+  return (...children) => {
+    // What a server's markup has more than the browser's render (the props as attributes) is no mismatch.
+    const host = { ...hostProps, ...options.hostProps, suppressHydrationWarning: true };
+
+    if (typeof customElements !== 'undefined') {
+      return createElement(tagOf(), { ...host, ref: places.ref }, ...children, places.content);
+    }
+
+    const markup = options.type === undefined ? undefined : serverMarkupOf(
+      options.type,
+      { ...props, ...options.viewProps },
+      { theme: served.theme ?? createUiTheme(), i18n: served.i18n, slots: slotsOf(children) },
+    );
+
+    if (options.type === undefined || markup === undefined) {
+      return options.server ?? null;
+    }
+
+    // The shadow root as the browser's parser makes it, before any script: gone from the element's children then,
+    // so the browser's render has no template.
+    const template = createElement('template', {
+      key: 'shadow-root',
+      shadowrootmode: 'open',
+      shadowrootdelegatesfocus: markup.delegatesFocus ? '' : undefined,
+      dangerouslySetInnerHTML: { __html: markup.html },
+    });
+
+    return createElement(
+      tagOf(),
+      // The element waits for its properties, which the component sets in the browser (below).
+      { ...host, ...attributesOf(options.type, props as Readonly<Record<string, unknown>>), [DEFER_HYDRATION]: '' },
+      template,
+      ...children,
+      places.content,
+    );
+  };
+}
+
+// The names of the slots the children fill: a child's `slot`, `''` (the default slot) for one without.
+function slotsOf(children: readonly ReactNode[]): ReadonlySet<string> {
+  const slots = new Set<string>();
+
+  for (const child of Children.toArray(children)) {
+    const slot = isValidElement<{ slot?: unknown }>(child) ? child.props.slot : undefined;
+
+    slots.add(typeof slot === 'string' ? slot : '');
+  }
+
+  return slots;
+}
+
+// The props that have an attribute, as the element itself would write them: what its styles and its first render in
+// the browser read, before the component sets its properties.
+function attributesOf(
+  type: abstract new() => object,
+  props: Readonly<Record<string, unknown>>,
+): Record<string, string> {
+  const attributes: Record<string, string> = {};
+
+  for (const prop of declarationOf(type)?.props ?? []) {
+    const value = props[prop.name];
+
+    if (prop.attribute === undefined || value == null || value === false || value === prop.default) {
+      continue;
+    }
+
+    if (
+      typeof value === 'string' || typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value))
+    ) {
+      attributes[prop.attribute] = value === true ? '' : String(value);
+    }
+  }
+
+  return attributes;
 }
 
 // Sets a property only where it changed.

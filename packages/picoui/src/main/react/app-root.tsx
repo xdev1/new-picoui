@@ -9,6 +9,7 @@ import type { PortalEntry } from '../wrappers/content-portals.js';
 import type { AppRootProps } from './api/index.js';
 import type { ReactOverlays } from './overlays.js';
 import { createReactOverlays, OverlaysContext } from './overlays.js';
+import { ServerUiConfigContext } from './ui-config-context.js';
 
 export { AppRoot };
 
@@ -22,8 +23,8 @@ const neverChanges = (): () => void => () => {};
 /**
  * The i18n adapter and the theme of the elements inside: an internal provider element (`AppRootElement`), which they
  * ask, and whose changes they follow in place. A prop left out is the outer provider's (an `AppRoot`'s, or a
- * provider element's around the React root); without any provider, English texts and the default theme. On the
- * server only its children.
+ * provider element's around the React root); without any provider, English texts and the default theme. On a
+ * server there is no provider element: its children, with both in React's context for the components inside.
  *
  * The outermost one also has the app's dialogs and toasts (`useDialogs()`, `useToasts()`), mounted in its element,
  * and renders their React content.
@@ -61,8 +62,13 @@ function AppRoot({ i18n, theme, dialogs, children }: AppRootProps): ReactNode {
     ...entries.map((entry) => createPortal(entry.content, entry.container, String(entry.id))),
   );
 
+  const outer = useContext(ServerUiConfigContext);
+
+  // A server has no provider element: the components inside get both from React's context there.
   if (typeof customElements === 'undefined') {
-    return provided;
+    const value = { i18n: i18n ?? outer.i18n, theme: look ?? outer.theme };
+
+    return createElement(ServerUiConfigContext.Provider, { value }, provided);
   }
 
   // React sets them as the element's properties, before it is connected (so the elements inside get them at once).

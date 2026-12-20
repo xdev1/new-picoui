@@ -7,6 +7,11 @@ function createRegistry(name: string, classOf: () => CustomElementConstructor): 
   let tag: string | undefined;
 
   return () => {
+    // A server has no registry: the tag the browser gives first, so its markup is the browser's element.
+    if (typeof customElements === 'undefined') {
+      return `internal-${name}-1`;
+    }
+
     if (tag === undefined) {
       tag = freeTag(`internal-${name}-`);
       customElements.define(tag, classOf());

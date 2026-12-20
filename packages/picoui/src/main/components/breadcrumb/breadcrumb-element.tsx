@@ -2,7 +2,7 @@
 /** @jsx h */
 /** @jsxFrag Fragment */
 import type * as api from '../../api/elements/breadcrumb-element.js';
-import type { BreadcrumbItem, BreadcrumbNavigateDetail } from '../../index.js';
+import type { BreadcrumbItem, BreadcrumbNavigateDetail, I18nAdapter } from '../../index.js';
 import { iconOf } from '../nav-tree/parts.js';
 import { svgUrl } from '../nav-tree/styles.js';
 import { component, createHost } from '../shared/component.js';
@@ -192,6 +192,7 @@ class BreadcrumbElement extends component({
       type: CustomEvent<BreadcrumbNavigateDetail>,
     },
   },
+  view: ({ items, label }, { i18n }) => breadcrumbView(items, label, i18n),
 }) implements api.BreadcrumbElement {
   readonly #host = createHost(this, () => this.#render());
 
@@ -211,35 +212,51 @@ class BreadcrumbElement extends component({
   }
 
   #render(): VElement {
-    const text = createLocalizer(this.#host.i18n);
     const items = this.items.length > 0 ? this.items : childItems(this);
 
-    return (
-      <nav
-        class="breadcrumb"
-        part="breadcrumb"
-        aria-label={this.label === '' ? text('breadcrumbLabel', null) : this.label}
-      >
-        <ol class="list" part="list">
-          {items.map((item, index) => (
-            <li class="item" part="item">{this.#crumb(item, index, index === items.length - 1)}</li>
-          ))}
-        </ol>
-      </nav>
+    return breadcrumbView(items, this.label, this.#host.i18n, (href) => this.#go(href));
+  }
+}
+
+// The breadcrumb's tree: the element's render, and what a server renders of it (without `onGo`: no element there).
+function breadcrumbView(
+  items: readonly BreadcrumbItem[],
+  label: string,
+  i18n: I18nAdapter | undefined,
+  onGo?: (href: string) => void,
+): VElement {
+  const text = createLocalizer(i18n);
+
+  return (
+    <nav class="breadcrumb" part="breadcrumb" aria-label={label === '' ? text('breadcrumbLabel', null) : label}>
+      <ol class="list" part="list">
+        {items.map((item, index) => (
+          <li class="item" part="item">{crumbOf(item, index, index === items.length - 1, onGo)}</li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+// An entry: a button; the current page and one without an `href` text. The slot `item-<index>` replaces its label.
+function crumbOf(
+  { label, href, icon }: BreadcrumbItem,
+  index: number,
+  current: boolean,
+  onGo: ((href: string) => void) | undefined,
+): VElement {
+  const content = [
+    iconOf(icon),
+    <span class="label">
+      <slot name={`item-${index}`}>{label}</slot>
+    </span>,
+  ];
+
+  return current || href === undefined
+    ? <span class="crumb" part="crumb" aria-current={current ? 'page' : undefined}>{content}</span>
+    : (
+      <button class="crumb" part="crumb" type="button" onclick={onGo === undefined ? undefined : () => onGo(href)}>
+        {content}
+      </button>
     );
-  }
-
-  // An entry: a button; the current page and one without an `href` text. The slot `item-<index>` replaces its label.
-  #crumb({ label, href, icon }: BreadcrumbItem, index: number, current: boolean): VElement {
-    const content = [
-      iconOf(icon),
-      <span class="label">
-        <slot name={`item-${index}`}>{label}</slot>
-      </span>,
-    ];
-
-    return current || href === undefined
-      ? <span class="crumb" part="crumb" aria-current={current ? 'page' : undefined}>{content}</span>
-      : <button class="crumb" part="crumb" type="button" onclick={() => this.#go(href)}>{content}</button>;
-  }
 }

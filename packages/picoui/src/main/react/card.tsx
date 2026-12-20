@@ -20,15 +20,15 @@ const tagOf = createRegistry('card', () => class extends CardElement {});
 /**
  * The React component of the card (`CardElement`): a surface with a frame, with a heading and its actions above
  * its content and a footer below it. Its element class is registered on the first render on the client, under a tag
- * of its own (`internal-card-1`, …); on the server it renders only its children.
+ * of its own (`internal-card-1`, …); a server renders the element with its shadow root as markup.
  */
 function Card(props: CardProps): ReactNode {
   const { actions, footer, children } = props;
 
   const render = useUiElement<CardElement>(tagOf, props, {
     properties: propertyDefaults,
-    // The server has no custom elements: the content without its card.
-    server: children,
+    // A server renders the card itself, its shadow root as markup.
+    type: CardElement,
   });
 
   return render(

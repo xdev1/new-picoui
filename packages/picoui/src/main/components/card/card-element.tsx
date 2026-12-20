@@ -91,18 +91,20 @@ class CardElement extends component({
     },
   },
   styles: themedStyles(cardCss),
+  view: ({ heading }, { slots }) => cardView(heading, { actions: slots.has('actions'), footer: slots.has('footer') }),
 }) implements api.CardElement {
   readonly #host = createHost(this, () => this.#render());
 
   readonly #internals = this.attachInternals();
 
-  // Whether the slots `actions` and `footer` have content: their room only then.
-  #filled = { actions: false, footer: false };
+  // Whether the slots `actions` and `footer` have content: their room only then. At first by the element's children
+  // (a slot of a server's markup has its content already, and tells no change), then by the slots' changes.
+  #filled: SlotsFilled | undefined;
 
-  #slotChanged(name: 'actions' | 'footer', event: Event): void {
+  #slotChanged(name: keyof SlotsFilled, event: Event): void {
     const filled = (event.target as HTMLSlotElement).assignedNodes().length > 0;
 
-    if (filled !== this.#filled[name]) {
+    if (this.#filled !== undefined && filled !== this.#filled[name]) {
       this.#filled = { ...this.#filled, [name]: filled };
       this.#host.requestUpdate();
     }
@@ -110,26 +112,44 @@ class CardElement extends component({
 
   #render(): VElement {
     const heading = this.heading;
+    const has = (slot: string) => [...this.children].some((child) => child.slot === slot);
+
+    this.#filled ??= { actions: has('actions'), footer: has('footer') };
 
     // A group only with a name: a card without a heading is only a look.
     this.#internals.role = heading === '' ? null : 'group';
     this.#internals.ariaLabel = heading === '' ? null : heading;
 
-    return (
-      <div class="card" part="card">
-        <div class="header" part="header" hidden={heading === '' && !this.#filled.actions}>
-          {heading === '' ? null : <span class="heading" part="heading">{heading}</span>}
-          <span class="actions">
-            <slot name="actions" onslotchange={(event: Event) => this.#slotChanged('actions', event)} />
-          </span>
-        </div>
-        <div class="body" part="body">
-          <slot />
-        </div>
-        <div class="footer" part="footer" hidden={!this.#filled.footer}>
-          <slot name="footer" onslotchange={(event: Event) => this.#slotChanged('footer', event)} />
-        </div>
-      </div>
-    );
+    return cardView(heading, this.#filled, (name, event) => this.#slotChanged(name, event));
   }
+}
+
+// Whether the slots that only have room with content have any.
+type SlotsFilled = { readonly actions: boolean; readonly footer: boolean };
+
+// The card's tree: the element's render, and what a server renders of it (without `onSlotChange`: no element there).
+function cardView(
+  heading: string,
+  filled: SlotsFilled,
+  onSlotChange?: (name: keyof SlotsFilled, event: Event) => void,
+): VElement {
+  const changeOf = (name: keyof SlotsFilled) =>
+    onSlotChange === undefined ? undefined : (event: Event) => onSlotChange(name, event);
+
+  return (
+    <div class="card" part="card">
+      <div class="header" part="header" hidden={heading === '' && !filled.actions}>
+        {heading === '' ? null : <span class="heading" part="heading">{heading}</span>}
+        <span class="actions">
+          <slot name="actions" onslotchange={changeOf('actions')} />
+        </span>
+      </div>
+      <div class="body" part="body">
+        <slot />
+      </div>
+      <div class="footer" part="footer" hidden={!filled.footer}>
+        <slot name="footer" onslotchange={changeOf('footer')} />
+      </div>
+    </div>
+  );
 }

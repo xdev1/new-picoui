@@ -252,7 +252,7 @@ On top of it:
     - `registry.ts` (`createRegistry`: this package's elements under internal tags, `internal-<name>-<n>`; the React
       components' and the data table's).
     - `app-content.ts` (`Icon`, `iconElementOf`, `contentElementOf`, `addContentRenderer`: the app's icons and content; see "Icons and content").
-    - `vdom/`: a virtual DOM, internal (`h`, `render` with keyed children, `Fragment`, `renderToString`; see "The data
+    - `vdom/`: a virtual DOM, internal (`h`, `render` with keyed children, `Fragment`, `renderToString`, `hydrate`; see "The data
       table", "Rendering"); its tests in `src/test/components/shared/vdom/`.
     - `screen-styles.ts` (`SCREEN_CSS`, internal: a screen with a card, the brand, the footer and the hint; the status
       view's `screen` layout and the login).
@@ -267,6 +267,7 @@ On top of it:
       login and the status view; the cockpit gives it to the slot it passes on to its top bar, whose own fallback
       does not show behind an assigned slot).
     - `elements.ts` (`elementOf()`, `slotOf()`, `isFilled()`: building a static shadow DOM by hand).
+    - `element-base.ts` (`ElementBase`: the class every element extends, see "Server rendering").
     - `component.ts`: the base of the elements, in one file, internal; with `vdom/` the whole component library. The
       elements are built on it, except the data table and the provider
       (`AppRootElement`).
@@ -702,6 +703,57 @@ Vue's conventions; `vue` is an optional peer.
   controller which it has (internal, `cellSlotSetters`), so the composable needs not know them. The details, the groups, the
   filters and the editors are functions only.
 - Tests: `src/test/vue/`. Explorer: every component's page with Vue as the stack (see "Pages written in Markdown").
+
+## Server rendering
+
+Decided and built for the card and the breadcrumb; every other element still renders nothing on a server (or only
+its children).
+
+- The library loads without a DOM: every element extends `ElementBase` (`shared/element-base.ts`: the browser's
+  `HTMLElement`, an empty class where there is none), and no module uses the DOM when it is loaded. So
+  `picoui`, `picoui/react` and `picoui/vue` can be imported on a server; no element is made there. A test loads the
+  React entry in plain Node (`src/test/react/ssr.server.test.tsx`).
+- An element's view: `view` of its config (`component({ …, view })`), its tree from the props' values and a
+  `ViewContext` (the theme, the adapter, the names of the slots with content), without an element. The element's
+  render and its `view` call one function (the card's `cardView`, the breadcrumb's `breadcrumbView`), so a server's
+  tree is the browser's first one.
+- `serverMarkupOf(Class, props, context)` (`shared/component.ts`, internal): the element's shadow root as HTML,
+  its styles in the theme (`themedCss`, a `<style data-server-style>`) and its view (`renderToString`);
+  `undefined` for a class without a view.
+- A React component on a server (`useUiElement`, its option `type`: the element's class): the element under the tag
+  the browser gives first (`internal-card-1`: `createRegistry` without a registry), its props with an attribute as
+  attributes, and its shadow root as a `<template shadowrootmode="open">` before its children (Declarative Shadow
+  DOM: shown and styled before any script).
+  - The view's props are the component's; one that the element gets in another form is given as the option
+    `viewProps` (the breadcrumb's `items`: a label of React's is in the entry's slot).
+  - The theme and the adapter there: React's context of the `AppRoot`s around it (`react/ui-config-context.ts`),
+    the nearest one's, else the default theme and English; only read on a server, the browser asks the provider
+    element.
+  - The styles are in every element's template; one stylesheet per page (declarative adopted stylesheets) once
+    the browsers have it.
+- The takeover in the browser:
+  - React: the parser took the template out of the element's children, so the browser's render has none, and the
+    children match. The element has `suppressHydrationWarning`: the server's attributes of its props are no
+    mismatch (the component sets them as properties).
+  - The element: a shadow root that is there already is kept (not `attachShadow()`, which would empty it); its
+    stylesheet is adopted and the server's `<style>` removed; its first render takes the server's elements over
+    (`hydrate` of `shared/vdom/`: the same nodes; every prop of the first render is set, as the markup has no
+    handlers and no properties; what differs is patched).
+  - The hold: the server's element has the attribute `defer-hydration` (the Web Components Community Group's
+    protocol, Lit's too). An element with a server's shadow root does not render while it has it: the class may be
+    defined before the component ran, and its properties without an attribute (`items`) are still empty then, so
+    a render would empty the server's markup. The component takes the attribute away after it set the properties
+    (`useUiElement`'s layout effect), which renders. Every component class observes the attribute.
+  - A slot of the server's markup has its content already and tells no change: an element that shows a part only
+    with content in a slot reads its children at its first render (the card's header and footer).
+- An icon (see "Icons and content") is an empty place in the server's markup: drawn once its element is defined.
+- Not yet: the tag where `internal-<name>-1` is taken in the browser (a second copy of the library: React then renders
+  that element anew); the roles of an element's internals in the server's markup; Vue; streaming and Server
+  Components are not tested.
+- Tests: `src/test/react/ssr.server.test.tsx` (plain Node; it writes `ssr/card.html`, the server's markup, as a
+  file snapshot, and `ssr/breadcrumb.html`), `ssr.browser.test.tsx` (those files parsed and hydrated in Chromium:
+  no mismatch, the same nodes, the hold),
+  `src/test/components/shared/vdom/hydrate.test.ts`.
 
 ## Testing in an app
 

@@ -34,10 +34,11 @@
 
 import type { I18nAdapter, UiTheme } from '../../index.js';
 import { passContentOn } from './app-content.js';
-import { themedStyleSheet } from './stylesheet.js';
+import { ElementBase } from './element-base.js';
+import { themedCss, themedStyleSheet } from './stylesheet.js';
 import { UiConfigLink } from './ui-config.js';
 import type { VElement } from './vdom/types.js';
-import { render as renderTree } from './vdom/vdom.js';
+import { hydrate as hydrateTree, renderToString, render as renderTree } from './vdom/vdom.js';
 
 export type {
   // The two classes as types only: an element's declarations name them, nobody extends them.
@@ -58,9 +59,11 @@ export type {
   PropType,
   ReactiveController,
   ReactiveControllerHost,
+  ServerMarkup,
   ThemedStyles,
+  ViewContext,
 };
-export { component, createHost, css, declarationOf, faceComponent };
+export { component, createHost, css, DEFER_HYDRATION, declarationOf, faceComponent, SERVER_STYLE, serverMarkupOf };
 
 // --- Reactive controllers (Lit's interface, so a controller written for a Lit host fits) ---
 
@@ -271,6 +274,17 @@ const classProps = new WeakMap<object, readonly ClassProp[]>();
 
 const classesDelegatingFocus = new WeakSet<object>();
 
+// A class's view without an element (`view` of its config): what a server renders of it.
+const classViews = new WeakMap<object, (props: never, context: ViewContext) => VElement>();
+
+// The attribute of an element of a server's markup whose properties are still to come (what has no attribute: a
+// list of items): it keeps the server's markup, and takes it over once the attribute is gone. Who set the
+// properties removes it (a framework's component). The name is the Web Components Community Group's.
+const DEFER_HYDRATION = 'defer-hydration';
+
+// The attribute of the `<style>` in a server's markup: the element takes it away for its adopted stylesheet.
+const SERVER_STYLE = 'data-server-style';
+
 function hostOf(element: Component): Host {
   const host = hosts.get(element);
 
@@ -342,6 +356,9 @@ class Host implements FaceHost {
   #formDisabled = false;
 
   #shadowRoot: ShadowRoot | undefined;
+
+  // Whether the shadow root is a server's, with its markup not taken over yet.
+  #served = false;
 
   // The stylesheet adopted for the class's styles, of the theme.
   #sheet: CSSStyleSheet | undefined;
@@ -627,13 +644,30 @@ class Host implements FaceHost {
       return true;
     }
 
+    // A server's markup stays as it is until the element has its properties.
+    if (this.#render !== undefined && this.element.hasAttribute(DEFER_HYDRATION)) {
+      this.#root();
+
+      if (this.#served) {
+        return true;
+      }
+    }
+
     this.#updating = true;
 
     try {
       this.#controllers.forEach((controller) => controller.hostUpdate?.());
 
       if (this.#render !== undefined) {
-        renderTree(this.#render(), this.#root());
+        const root = this.#root();
+
+        // The first render over a server's markup takes its elements over, any other one changes its own.
+        if (this.#served) {
+          this.#served = false;
+          hydrateTree(this.#render(), root);
+        } else {
+          renderTree(this.#render(), root);
+        }
       }
 
       this.#controllers.forEach((controller) => controller.hostUpdated?.());
@@ -653,7 +687,13 @@ class Host implements FaceHost {
   // Kept here: the element's own `shadowRoot` flushes.
   #root(): ShadowRoot {
     if (this.#shadowRoot === undefined) {
-      this.#shadowRoot = this.element.attachShadow({
+      // A server's markup gave the element its shadow root already (a declarative one): taken over as it is. Not
+      // `attachShadow()`, which would empty it.
+      const served = nativeShadowRoot.call(this.element);
+
+      this.#served = served !== null;
+
+      this.#shadowRoot = served ?? this.element.attachShadow({
         mode: 'open',
         delegatesFocus: this.element instanceof FaceComponent || this.#delegatesFocus,
       });
@@ -673,14 +713,25 @@ class Host implements FaceHost {
 
       this.#sheet = sheet;
       root.adoptedStyleSheets = [sheet, ...root.adoptedStyleSheets.filter((each) => each !== old && each !== sheet)];
+
+      // The server's copy of the styles, once the stylesheet all elements of the theme share is there.
+      root.querySelector(`style[${SERVER_STYLE}]`)?.remove();
     }
   }
 }
 
 // --- The base classes ---
 
+// The browser's `shadowRoot` of an element: the host reads it past the element's own getter, which flushes.
+const nativeShadowRoot = (typeof Element === 'undefined'
+  ? () => null
+  : Object.getOwnPropertyDescriptor(Element.prototype, 'shadowRoot')!.get!) as (this: Element) => ShadowRoot | null;
+
 /** The base of an element: it gives its host the browser's calls. An element with props or styles: `component()`. */
-class Component extends HTMLElement {
+class Component extends ElementBase {
+  // Its removal renders: the takeover of a server's markup that waited for the properties.
+  static readonly observedAttributes: readonly string[] = [DEFER_HYDRATION];
+
   constructor() {
     super();
     hosts.set(this, new Host(this));
@@ -801,6 +852,30 @@ type ComponentConfig<P, E = Record<never, never>> = {
   observedAttributes?: readonly string[];
   /** The events it fires itself: their classes, which type the element's listeners. */
   events?: EventDefinitions<E>;
+  /**
+   * What its render gives without an element, from the props' values: for a server, which has no elements
+   * (`serverMarkupOf`). The same tree as the element's first render, without its handlers. Left out: a server
+   * renders nothing of the element.
+   */
+  view?: (props: NoInfer<P>, context: ViewContext) => VElement;
+};
+
+/** What a view has besides the props, where there is no element. */
+type ViewContext = {
+  /** The provider's theme, else the default one. */
+  readonly theme: UiTheme;
+  /** The provider's adapter; none: English texts. */
+  readonly i18n: I18nAdapter | undefined;
+  /** The names of the slots that have content (`''`: the default slot). */
+  readonly slots: ReadonlySet<string>;
+};
+
+/** An element's shadow root as a server gives it: the content of its `<template shadowrootmode="open">`. */
+type ServerMarkup = {
+  /** The styles (a `<style>`, which the element replaces by its stylesheet) and the view, as HTML. */
+  readonly html: string;
+  /** Whether the template has `shadowrootdelegatesfocus`. */
+  readonly delegatesFocus: boolean;
 };
 
 /** An event an element fires. */
@@ -859,7 +934,7 @@ function define<P, E>(Base: typeof Component, config: ComponentConfig<P, E>): ty
   }));
 
   class Defined extends Base {
-    static readonly observedAttributes: readonly string[] = [
+    static override readonly observedAttributes: readonly string[] = [
       ...((Base as { observedAttributes?: readonly string[] }).observedAttributes ?? []),
       ...props.flatMap(({ attribute }) => (attribute === undefined ? [] : [attribute])),
       ...(config.observedAttributes ?? []),
@@ -887,6 +962,10 @@ function define<P, E>(Base: typeof Component, config: ComponentConfig<P, E>): ty
 
   if (config.delegatesFocus === true) {
     classesDelegatingFocus.add(Defined);
+  }
+
+  if (config.view !== undefined) {
+    classViews.set(Defined, config.view);
   }
 
   return Defined;
@@ -974,4 +1053,41 @@ function declarationOf(type: abstract new() => object): ComponentDeclaration | u
     formAssociated: type.prototype instanceof FaceComponent,
     props: [...props.values()],
   };
+}
+
+/**
+ * The shadow root of an element of the class `type` as HTML, for a server: its styles in the theme and its view of
+ * the given props (one left out: its default). `undefined` for a class without a view, of which a server renders
+ * nothing. No DOM is used.
+ */
+function serverMarkupOf(
+  type: abstract new() => object,
+  given: Readonly<Record<string, unknown>>,
+  context: ViewContext,
+): ServerMarkup | undefined {
+  let view: ((props: never, context: ViewContext) => VElement) | undefined;
+  let styles: ThemedStyles | undefined;
+  let delegatesFocus = type.prototype instanceof FaceComponent;
+  const props: Record<string, unknown> = {};
+
+  // From the class itself to the base: the nearest one counts.
+  for (let each: object | null = type; each !== null; each = Object.getPrototypeOf(each)) {
+    view ??= classViews.get(each);
+    styles ??= classStyles.get(each);
+    delegatesFocus ||= classesDelegatingFocus.has(each);
+
+    for (const prop of classProps.get(each) ?? []) {
+      if (!(prop.key in props)) {
+        props[prop.key] = given[prop.key] ?? prop.initial;
+      }
+    }
+  }
+
+  if (view === undefined) {
+    return undefined;
+  }
+
+  const style = styles === undefined ? '' : `<style ${SERVER_STYLE}>${themedCss(styles.source, context.theme)}</style>`;
+
+  return { html: style + renderToString(view(props as never, context)), delegatesFocus };
 }

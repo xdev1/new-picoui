@@ -1,4 +1,5 @@
 import type { I18nAdapter, UiTheme } from '../../index.js';
+import { ElementBase } from '../shared/element-base.js';
 import type { UiContextValue } from '../shared/ui-context.js';
 import {
   announceAppRoot,
@@ -28,7 +29,7 @@ const STYLE = ':host { display: contents; }';
  *
  * It takes no space (`display: contents`).
  */
-class AppRootElement extends HTMLElement {
+class AppRootElement extends ElementBase {
   #i18n: I18nAdapter | null = null;
 
   #theme: UiTheme | null = null;

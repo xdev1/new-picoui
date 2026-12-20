@@ -88,6 +88,8 @@ All in the root; they run the package's.
 
 High priority:
 
+- [ ] Server rendering for every element (the card and the breadcrumb have it): what is left, how and why, in
+  `packages/picoui/TODO-SERVER-RENDERING.md`.
 - [ ] The API side of the explorer's pages (details to discuss): the fields of object types (`TreeViewNode`), functions
   (dialogs, toasts), the React props' defaults, `::part(…)`, backticks as code, the undocumented props of `DataTable`,
   the pages without a reference (see below).

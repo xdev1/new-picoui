@@ -16,7 +16,7 @@
 import { constant } from '../utils.js';
 import type { VChildren, VComponent, VElement, VNode, VProps } from './types.js';
 
-export { Fragment, h, render, renderToString };
+export { Fragment, h, hydrate, render, renderToString };
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 
@@ -131,6 +131,79 @@ function render(velement: VElement, container: Element | ShadowRoot): void {
   }
 
   renderedTrees.set(container, velement);
+}
+
+/**
+ * Takes over what `renderToString(velement)` gave, parsed by the browser as the container's first element: the same
+ * elements stay (their focus, a typed text), and get what a string cannot have (the handlers, the properties). What
+ * differs from `velement` is brought up to date, like a render after another one.
+ */
+function hydrate(velement: VElement, container: Element | ShadowRoot): void {
+  const first = container.firstElementChild;
+
+  if (first === null || first.localName !== velement.tagName.toLowerCase()) {
+    container.replaceChildren(renderElement(velement, ''));
+  } else {
+    patch(first, adopted(first, velement), velement, '');
+  }
+
+  renderedTrees.set(container, velement);
+}
+
+// The value of every prop of a tree taken from a server's markup: equal to no prop's value.
+const SERVED = Object.freeze({});
+
+// The tree an element of the server's markup is, as far as it has the shape of `velement`: its attributes as the
+// props, its children as theirs. A child that is nothing (`null`, `false`) is an empty text in a rendered tree and
+// nothing in a string: the empty text is put in, so each child has its node. Where a text stands for an element or
+// an element for a text, the nodes from there on are taken as they are, and the patch replaces what does not fit.
+function adopted(element: Element, velement: VElement): VElement {
+  const props: VProps = {};
+
+  // An attribute's name with a value no prop has: the patch sets every prop of the new tree (an attribute of the
+  // server may be a property here, which only the patch sets), and takes away the attributes it does not have.
+  for (const attribute of element.attributes) {
+    props[attribute.name] = SERVED;
+  }
+
+  const children: VNode[] = [];
+  let node = element.firstChild;
+  let fits = true;
+
+  for (const child of velement.children) {
+    if (!fits) {
+      break;
+    }
+
+    if (isElement(child)) {
+      fits = node instanceof Element;
+
+      // An element of another kind is replaced by the patch; the ones after it are still taken over.
+      if (node instanceof Element) {
+        children.push(node.localName === child.tagName.toLowerCase() ? adopted(node, child) : plainTree(node));
+        node = node.nextSibling;
+      }
+    } else if (node instanceof Text && (node.data !== '' || textOf(child) === '')) {
+      children.push(node.data);
+      node = node.nextSibling;
+    } else if (textOf(child) === '') {
+      element.insertBefore(document.createTextNode(''), node);
+      children.push('');
+    } else {
+      fits = false;
+    }
+  }
+
+  for (; node !== null; node = node.nextSibling) {
+    children.push(node instanceof Element ? plainTree(node) : (node.textContent ?? ''));
+  }
+
+  return { tagName: velement.tagName, props, children };
+}
+
+// An element of the server's markup that no element of the new tree stands for, as a tree: only to be replaced.
+function plainTree(element: Element): VElement {
+  return { tagName: `${element.localName}:server`, props: null, children: [] };
 }
 
 // The tree as HTML. Only the props that are attributes in the DOM too (no event handlers, no `key`); `true` an

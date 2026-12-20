@@ -14,6 +14,7 @@ import type {
 } from '../../api/data-table/index.js';
 import { passContentOn } from '../shared/app-content.js';
 import { checkedValue, enumAttribute } from '../shared/attributes.js';
+import { ElementBase } from '../shared/element-base.js';
 import { UiConfigLink } from '../shared/ui-config.js';
 import { constant } from '../shared/utils.js';
 import { h, render } from '../shared/vdom/vdom.js';
@@ -79,7 +80,7 @@ const CARDS_BELOW = 576;
  * <app-data-table searchable reloadable striped></app-data-table>
  * ```
  */
-class DataTableElement extends HTMLElement {
+class DataTableElement extends ElementBase {
   static readonly observedAttributes = OBSERVED_ATTRIBUTES;
 
   readonly #link: UiConfigLink;

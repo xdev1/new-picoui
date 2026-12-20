@@ -17,7 +17,9 @@
 - Not in it: variants (a shadow, no frame), a padding to set (content to the card's edge, e.g. a table), a
   subheading, an image on top, a collapsible body, until a page needs them.
 - React: `Card` (`heading`, `actions` by `rowSlot`, `footer`: a `ReactNode` in a `<span slot="footer">`,
-  `children`, `ref`); on the server only its children. Vue: `Card`, its slots `actions` and `footer`.
+  `children`, `ref`); a server renders the card itself, its shadow root as markup (the package's "Server
+  rendering"; its view is `cardView`). Vue: `Card`, its slots `actions` and `footer`.
 - Tests: `src/test/components/card/` (`card.test.ts`; `card.browser.test.ts`: the frame, the footer's place),
-  `src/test/react/card.test.tsx`, `src/test/vue/elements.test.ts`. Explorer: the page "Card" in "Layout"
-  (`src/explorer/card/card.md`, see "Pages written in Markdown").
+  `src/test/react/card.test.tsx`, `ssr.server.test.tsx` and `ssr.browser.test.tsx` (a server's markup),
+  `src/test/vue/elements.test.ts`. Explorer: the page "Card" in "Layout" (`src/explorer/card/card.md`, see "Pages
+  written in Markdown").

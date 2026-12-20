@@ -26,25 +26,28 @@ const sameItems = (a: readonly ElementBreadcrumbItem[], b: readonly ElementBread
 /**
  * The React component of the breadcrumb (`BreadcrumbElement`): the way to the current page. With `onNavigate` the
  * app's router navigates (the element's `navigate` is canceled). Its element class is registered on the first
- * render on the client, under a tag of its own (`internal-breadcrumb-1`, …); on the server it renders nothing.
+ * render on the client, under a tag of its own (`internal-breadcrumb-1`, …); a server renders the element with its shadow root as markup.
  */
 function Breadcrumb(props: BreadcrumbProps): ReactNode {
   const { items = [], onNavigate, ...others } = props;
 
+  // An entry's text is the element's own; anything else React renders is in the entry's slot (below).
+  const elementItems = items.map(({ label, href, icon }): ElementBreadcrumbItem => ({
+    label: typeof label === 'string' || typeof label === 'number' ? String(label) : '',
+    ...(href === undefined ? {} : { href }),
+    ...(icon === undefined ? {} : { icon }),
+  }));
+
   const render = useUiElement<BreadcrumbElement>(tagOf, others, {
     properties: propertyDefaults,
-    // An entry's text is the element's own; anything else React renders is in the entry's slot (below).
     sync: (element) => {
-      const next = items.map(({ label, href, icon }): ElementBreadcrumbItem => ({
-        label: typeof label === 'string' || typeof label === 'number' ? String(label) : '',
-        ...(href === undefined ? {} : { href }),
-        ...(icon === undefined ? {} : { icon }),
-      }));
-
-      if (!sameItems(element.items, next)) {
-        element.items = next;
+      if (!sameItems(element.items, elementItems)) {
+        element.items = elementItems;
       }
     },
+    // A server renders the breadcrumb itself, with these entries.
+    type: BreadcrumbElement,
+    viewProps: { items: elementItems },
     events: {
       navigate: (_element, event) => {
         if (onNavigate !== undefined) {
