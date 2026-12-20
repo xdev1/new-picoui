@@ -1,3 +1,4 @@
+import { constant } from '../../main/components/shared/utils.js';
 import type { AppFrameElement, AppFrameNavigateDetail, NavTreeItem, TextFieldElement } from '../../main/index.js';
 import { overviewHtml, runOverviewDemos } from '../react/example-page.js';
 import { createAgentNotes } from './agent-notes.js';
@@ -8,7 +9,7 @@ import { loadStatistics, statisticsHtml } from './statistics.js';
 import './home.css';
 
 export type { ExplorerHome };
-export { createHome, HOME_ID };
+export { createHome, HOME_ID, homeLinks };
 
 // The explorer's home, the cockpit's own start page: this package's app frame (no title: the top bar has the project's name) with a module
 // per part: "Introduction" (a text, `home.overview.md`, with the hero of `hero.ts` after its lead),
@@ -31,6 +32,13 @@ const MODULE_LABELS = {
   statistics: 'Statistics',
   license: 'MIT License',
 } as const;
+
+// The modules that are always there, as links (the explorer's quick search); the first one's hash is the explorer's own.
+const homeLinks = constant(
+  Object.entries(MODULE_LABELS)
+    .filter(([id]) => id !== 'statistics')
+    .map(([id, label], index) => ({ id, label, href: index === 0 ? '#' : `#${HOME_ID}/${id}` })),
+);
 
 // The overview of the module "Getting started" (`getting-started.overview.md`): no page has this id.
 const GETTING_STARTED_ID = 'getting-started';

@@ -49,5 +49,6 @@ const icons = constant({
   ),
   plus: icon(`<path d='M12 5v14M5 12h14'/>`),
   dots: icon(`<path d='M12 5v.01M12 12v.01M12 19v.01'/>`),
+  search: icon(`<path d='M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-6-6'/>`),
   calendar: icon(`<rect x='4' y='5' width='16' height='16' rx='2'/><path d='M16 3v4M8 3v4M4 11h16'/>`),
 });

@@ -20,8 +20,10 @@ import { component, createHost } from '../shared/component.js';
 import { homeIcon } from '../shared/home-icon.js';
 import { createRegistry } from '../shared/registry.js';
 import { createLocalizer } from '../shared/texts.js';
+import { withTooltip } from '../shared/tooltip.js';
 import type { VElement } from '../shared/vdom/types.js';
 import { h } from '../shared/vdom/vdom.js';
+import { TooltipElement } from '../tooltip/tooltip-element.js';
 import { appFrameStyles } from './styles.js';
 
 export { AppFrameElement };
@@ -29,6 +31,7 @@ export { AppFrameElement };
 const breadcrumbTag = createRegistry('app-frame-breadcrumb', () => class extends BreadcrumbElement {});
 const buttonTag = createRegistry('app-frame-button', () => class extends ButtonElement {});
 const menuButtonTag = createRegistry('app-frame-menu-button', () => class extends MenuButtonElement {});
+const tooltipTag = createRegistry('app-frame-tooltip', () => class extends TooltipElement {});
 
 const isFolder = (module: AppFrameModule): module is AppFrameFolder => 'children' in module;
 
@@ -340,18 +343,21 @@ class AppFrameElement extends component({
       ? plain
       : text(direction === 'back' ? 'appFrameBackTo' : 'appFrameForwardTo', { page: step.page });
 
-    return h(
-      buttonTag(),
-      {
-        class: 'step',
-        type: 'button',
-        variant: 'subtle',
-        disabled: step === null,
-        title: label,
-        'aria-label': label,
-        onclick: () => this.#step(direction),
-      },
-      <span class="step-icon" data-direction={direction} aria-hidden="true" />,
+    return withTooltip(
+      tooltipTag(),
+      label,
+      h(
+        buttonTag(),
+        {
+          class: 'step',
+          type: 'button',
+          variant: 'subtle',
+          disabled: step === null,
+          'aria-label': label,
+          onclick: () => this.#step(direction),
+        },
+        <span class="step-icon" data-direction={direction} aria-hidden="true" />,
+      ),
     );
   }
 }

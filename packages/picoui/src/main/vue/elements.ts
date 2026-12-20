@@ -25,6 +25,7 @@ import {
   NavTreeElement,
   PageHeaderElement,
   PopoverElement,
+  QuickSearchElement,
   StackElement,
   StatusViewElement,
   TabElement,
@@ -62,6 +63,7 @@ import type {
   NavTreeProps,
   PageHeaderProps,
   PopoverProps,
+  QuickSearchProps,
   StackProps,
   StatusViewProps,
   TabPanelProps,
@@ -100,6 +102,7 @@ export {
   NavTree,
   PageHeader,
   Popover,
+  QuickSearch,
   Stack,
   StatusView,
   Tab,
@@ -299,6 +302,15 @@ const Link: UiComponent<LinkProps, 'default'> = createComponent('link', LinkElem
 const Popover: UiComponent<PopoverProps, 'content' | 'default'> = createComponent('popover', PopoverElement, {
   models: { open: { property: 'open', type: Boolean, event: 'toggle' } },
   slots: ['content'],
+});
+
+/**
+ * The Vue component of the quick search (`QuickSearchElement`): a dialog with a field and the entries that fit the
+ * typed text, opened by a key or by `v-model:open`.
+ */
+const QuickSearch: UiComponent<QuickSearchProps, never> = createComponent('quick-search', QuickSearchElement, {
+  models: { open: { property: 'open', type: Boolean, event: 'toggle' } },
+  events: { select: { values: (_element, event) => detailOf(event, 'id', 'href'), cancel: true } },
 });
 
 /** The Vue component of the tooltip (`TooltipElement`) of its content, the trigger. */

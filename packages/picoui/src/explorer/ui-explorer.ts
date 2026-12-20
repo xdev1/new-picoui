@@ -1,4 +1,5 @@
 import { version } from '../../package.json';
+import { matchesWords, searchWords } from '../main/components/shared/search.js';
 import { constant } from '../main/components/shared/utils.js';
 import type {
   AppRootElement,
@@ -6,6 +7,8 @@ import type {
   ErrorPlacement,
   NavTreeItem,
   NavTreeNavigateDetail,
+  QuickSearchElement,
+  QuickSearchItem,
   RadioGroupElement,
   UiTheme,
 } from '../main/index.js';
@@ -19,12 +22,13 @@ import { chooseStack, currentStack, onStackChange, stackOf } from './stack.js';
 import './explorer.css';
 import './themes.css';
 
+import { examplePages } from '../../.generated/examples/pages.js';
 import { decisionsHtml } from './decisions.js';
 import type { DemoApp } from './demo-apps.js';
 import { demoApps } from './demo-apps.js';
 import type { ExplorerPage } from './explorer-page.js';
 import { createExplorerPage } from './explorer-page.js';
-import { createHome, HOME_ID } from './home/home.js';
+import { createHome, HOME_ID, homeLinks } from './home/home.js';
 import { icons } from './icons.js';
 import { FOLDER_ICONS, GROUP_ICONS, PAGE_ICONS } from './page-icons.js';
 import { ExamplePage, hasExamples, overviewHtml, runOverviewDemos } from './react/example-page.js';
@@ -237,6 +241,12 @@ const COMPONENT_PAGES = constant([
     description: 'A link in a text, to a page of the app or another site',
   },
   {
+    id: 'quick-search',
+    title: 'Quick search',
+    folder: 'Navigation',
+    description: 'A dialog that finds pages, records and commands by a typed text, opened by a key',
+  },
+  {
     id: 'dialogs',
     title: 'Dialogs',
     folder: 'Feedback',
@@ -427,9 +437,60 @@ function saveSettings(settings: ExplorerSettings): void {
   }
 }
 
-// The frame: the page's provider around the cockpit.
+// The quick search's entries, shown also while nothing is typed: the home's modules, then every page under its folder
+// (an app under "Demo apps").
+const SEARCH_ITEMS: readonly QuickSearchItem[] = constant([
+  ...homeLinks.map((link) => ({ ...link, id: `home:${link.id}`, icon: icons.home, group: 'Home' })),
+  ...ITEMS.map(({ folder, group, ...item }) => ({ ...item, group: folder ?? group })),
+]);
+
+// The entries the user chose last in the quick search (their ids, the newest first), kept across visits like the
+// settings, under a key of their own; and how many of them it shows.
+const RECENT_KEY = 'picoui-explorer-recent';
+const RECENT_COUNT = 5;
+
+function loadRecent(): readonly string[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]');
+
+    return Array.isArray(parsed) ? parsed.filter((id) => typeof id === 'string').slice(0, RECENT_COUNT) : [];
+  } catch {
+    // Unreadable or no storage: none.
+    return [];
+  }
+}
+
+function saveRecent(recent: readonly string[]): void {
+  try {
+    localStorage.setItem(RECENT_KEY, JSON.stringify(recent));
+  } catch {
+    // No storage: they hold for this visit.
+  }
+}
+
+// Its entries only for a typed text: every example of every page, by its name and its page's.
+const SEARCH_EXAMPLES: readonly QuickSearchItem[] = constant(
+  COMPONENT_PAGES.flatMap((page) =>
+    (examplePages[page.id] ?? []).flatMap((block) =>
+      block.kind === 'view'
+        ? [{
+          id: `${page.id}/${block.id}`,
+          label: block.label,
+          description: page.title,
+          icon: PAGE_ICONS[page.id],
+          group: 'Examples',
+          href: `#${page.id}/${block.id}`,
+        }]
+        : []
+    )
+  ),
+);
+
+// The frame: the page's provider around the quick search and the cockpit. The quick search is the first on the page:
+// its shortcut is the explorer's, also on a page whose examples have quick searches of their own.
 const HTML = `
   <ui-app-root>
+    <ui-quick-search appearance="dark" placeholder="Search components, examples and pages"></ui-quick-search>
     <ui-cockpit nav="top" start-page headline="pico:ui" subheadline="Explorer"></ui-cockpit>
   </ui-app-root>
 `;
@@ -460,7 +521,36 @@ class UiExplorer extends HTMLElement {
     const provider = this.querySelector<AppRootElement>('ui-app-root')!;
     const cockpit = this.querySelector<CockpitElement>('ui-cockpit')!;
 
+    const search = this.querySelector<QuickSearchElement>('ui-quick-search')!;
+
     cockpit.items = ITEMS;
+
+    // The quick search: an entry's `href` is its hash, which the element opens itself, and the router follows.
+    search.items = SEARCH_ITEMS;
+    search.load = (query) => {
+      const words = searchWords(query);
+
+      return SEARCH_EXAMPLES.filter((example) => matchesWords(words, [example.label, example.description]));
+    };
+
+    // It hangs from the top bar, dark like that one's menus: over what the cockpit shows below its bar (the home or
+    // a page: the explorer's own elements, of which one shows), found when it opens.
+    search.addEventListener('toggle', () => {
+      if (search.open) {
+        search.anchor = [...cockpit.children].find((child) => child.slot !== 'end' && child.checkVisibility()) ?? null;
+      }
+    });
+
+    // What the user chose last is on top while nothing is typed. Only its own entries: an example is found by a text.
+    search.recent = loadRecent();
+    search.addEventListener('select', (event) => {
+      const { id } = event.detail;
+
+      if (SEARCH_ITEMS.some((item) => item.id === id)) {
+        search.recent = [id, ...search.recent.filter((each) => each !== id)].slice(0, RECENT_COUNT);
+        saveRecent(search.recent);
+      }
+    });
 
     // The cockpit's start page is the explorer's own: its home (`home/home.ts`).
     const home = createHome(ITEMS, (id) => show(id));
@@ -508,6 +598,15 @@ class UiExplorer extends HTMLElement {
       const menu = SETTINGS.map(({ key, label, choices }) => ({ label, items: radioItems(key, choices) }));
 
       cockpit.actions = [
+        {
+          id: 'search',
+          label: `Search (${search.shortcutLabel})`,
+          icon: icons.search,
+          pinned: true,
+          onSelect: () => {
+            search.open = true;
+          },
+        },
         {
           id: 'accent',
           label: 'Accent color',

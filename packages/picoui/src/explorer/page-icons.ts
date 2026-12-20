@@ -49,7 +49,11 @@ const PAGE_ICONS = constant({
   'page-header': icon(`<path d='M4 7h10M4 12h6M17 6v6M14 9h6M4 18h16'/>`),
   'dialogs': icon(`<rect x='3' y='5' width='18' height='14' rx='2'/><path d='M3 9h18M13 15h4'/>`),
   'toasts': icons.bell,
-  'menus': icon(`<path d='M4 6h16M4 12h16M4 18h16'/>`),
+  // A button with its menu open below it (not three lines: they read as a button to press).
+  'menus': icon(
+    `<rect x='3' y='3' width='11' height='5' rx='1.5'/><rect x='3' y='11' width='18' height='10' rx='2'/><path d='M7 14.5h10M7 17.5h6'/>`,
+  ),
+  'quick-search': icon(`<path d='M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-6-6'/>`),
   'breadcrumb': icon(`<path d='M3 12h4M10 8l4 4-4 4M17 12h4'/>`),
   // Tabler's `link` (MIT).
   'link': icon(

@@ -210,7 +210,7 @@ const COCKPIT_CSS = /* css */ `
     width: 16.25em;
     min-height: 0;
     padding: 0.75em;
-    background: #272a2f;
+    background: var(--param-dark-background-color);
     color: var(--param-text-color);
     color-scheme: dark;
     -webkit-user-select: none;
@@ -333,7 +333,7 @@ ${DEFAULT_LOGO_CSS}
     height: 2.72em;
     border-radius: 50%;
     object-fit: cover;
-    background: color-mix(in srgb, var(--param-accent-color) 35%, #272a2f);
+    background: color-mix(in srgb, var(--param-accent-color) 35%, var(--param-dark-background-color));
     color: #fff;
     font-size: calc(var(--param-small-font-size) * 0.92);
     font-weight: 650;
@@ -416,7 +416,7 @@ ${DEFAULT_LOGO_CSS}
     gap: 0.5em;
     height: 3em;
     padding: 0 0.5em;
-    background: #272a2f;
+    background: var(--param-dark-background-color);
     color: var(--param-text-color);
     color-scheme: dark;
   }
@@ -442,6 +442,14 @@ ${DEFAULT_LOGO_CSS}
 
   .head-pinned:empty {
     display: none;
+  }
+
+  /* The tooltips, on the navigation's ground like the top bar's: a light one (the theme's, on a dark surface) would not show
+     below the head line on a light page. */
+  .tooltip::part(tooltip) {
+    border: 1px solid var(--param-divider-color);
+    background-color: var(--param-dark-background-color);
+    color: var(--param-text-color);
   }
 
   .pinned-group .action-icon {

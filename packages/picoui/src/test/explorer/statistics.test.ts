@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Statistics } from '../../../scripts/statistics.js';
+import type { Statistics } from '../../../scripts/stats.js';
 import { statisticsHtml } from '../../explorer/home/statistics.js';
 
 const line = (name: string, source: number) => ({ name, files: 2, source, comment: 1, total: source + 3 });

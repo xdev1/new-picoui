@@ -27,11 +27,14 @@ import { component, createHost } from '../shared/component.js';
 import { isFilled } from '../shared/elements.js';
 import { homeIcon } from '../shared/home-icon.js';
 import { createRegistry } from '../shared/registry.js';
+import { matchesWords, searchWords } from '../shared/search.js';
 import { createLocalizer } from '../shared/texts.js';
+import { withTooltip } from '../shared/tooltip.js';
 import { constant } from '../shared/utils.js';
 import type { VElement } from '../shared/vdom/types.js';
 import { h } from '../shared/vdom/vdom.js';
 import { TextFieldElement } from '../text-field/text-field-element.js';
+import { TooltipElement } from '../tooltip/tooltip-element.js';
 import { TopBarElement } from '../top-bar/top-bar-element.js';
 import { initialsOf, userMenuOf } from '../top-bar/user.js';
 import { cockpitStyles } from './styles.js';
@@ -50,6 +53,7 @@ const buttonTag = createRegistry('cockpit-button', () => class extends ButtonEle
 const menuButtonTag = createRegistry('cockpit-menu-button', () => class extends MenuButtonElement {});
 const contextMenuTag = createRegistry('cockpit-context-menu', () => class extends ContextMenuElement {});
 const textFieldTag = createRegistry('cockpit-text-field', () => class extends TextFieldElement {});
+const tooltipTag = createRegistry('cockpit-tooltip', () => class extends TooltipElement {});
 
 // A section of the start page: the items without a group (no heading), a group's items without a folder (the group's
 // name), a folder (its name and icon).
@@ -524,21 +528,24 @@ class CockpitElement extends component({
       ...folders.map((folder) => ({ label: folder.name, items: entriesOf(folder.items) })),
     ];
 
-    return h(
-      menuButtonTag(),
-      {
-        key: `group-${group.name}`,
-        class: 'action pinned-group',
-        variant: 'subtle',
-        placement: 'bottom-end',
-        chevronless: true,
-        title: group.name,
-        'aria-label': group.name,
-        items: menu,
-      },
-      group.icon === undefined
-        ? <span class="pinned-initials" aria-hidden="true">{initialsOf(group.name)}</span>
-        : <Icon class="action-icon" icon={group.icon} />,
+    return withTooltip(
+      tooltipTag(),
+      group.name,
+      h(
+        menuButtonTag(),
+        {
+          key: `group-${group.name}`,
+          class: 'action pinned-group',
+          variant: 'subtle',
+          placement: 'bottom-end',
+          chevronless: true,
+          'aria-label': group.name,
+          items: menu,
+        },
+        group.icon === undefined
+          ? <span class="pinned-initials" aria-hidden="true">{initialsOf(group.name)}</span>
+          : <Icon class="action-icon" icon={group.icon} />,
+      ),
     );
   }
 
@@ -548,8 +555,8 @@ class CockpitElement extends component({
       ? <span class="avatar" aria-hidden="true">{initialsOf(user.name)}</span>
       : <img class="avatar" src={user.avatar} alt="" />;
 
-    return this.userMenu.length === 0
-      ? <span class="pinned-user" title={user.name}>{avatar}</span>
+    const trigger = this.userMenu.length === 0
+      ? <span key="user" class="pinned-user" role="img" aria-label={user.name}>{avatar}</span>
       : h(
         menuButtonTag(),
         {
@@ -558,12 +565,13 @@ class CockpitElement extends component({
           variant: 'subtle',
           placement: 'bottom-end',
           chevronless: true,
-          title: user.name,
           'aria-label': text('topBarAccount', { name: user.name }),
           items: userMenuOf(user, this.userMenu),
         },
         avatar,
       );
+
+    return withTooltip(tooltipTag(), user.name, trigger);
   }
 
   // The sidebar (`nav="side"`, and the drawer's content): the brand, the nav tree, the app's slot `end`, and a foot
@@ -666,25 +674,24 @@ class CockpitElement extends component({
       key: action.id,
       class: 'action',
       variant: 'subtle',
-      title: action.label,
       'aria-label': action.label,
     };
 
-    return action.menu === undefined
-      ? h(buttonTag(), { ...props, type: 'button', onclick: () => action.onSelect?.() }, icon)
-      : h(menuButtonTag(), { ...props, placement, chevronless: true, items: action.menu }, icon);
+    return withTooltip(
+      tooltipTag(),
+      action.label,
+      action.menu === undefined
+        ? h(buttonTag(), { ...props, type: 'button', onclick: () => action.onSelect?.() }, icon)
+        : h(menuButtonTag(), { ...props, placement, chevronless: true, items: action.menu }, icon),
+    );
   }
 
   // The sections of the start page whose items match the filter (every word in the label, the description, the group
   // or the folder).
   #startSections(): StartSection[] {
-    const words = this.#filter.toLowerCase().split(/\s+/).filter((word) => word !== '');
+    const words = searchWords(this.#filter);
 
-    const matches = (item: NavTreeItem) => {
-      const hay = [item.label, item.description, item.group, item.folder].join(' ').toLowerCase();
-
-      return words.every((word) => hay.includes(word));
-    };
+    const matches = (item: NavTreeItem) => matchesWords(words, [item.label, item.description, item.group, item.folder]);
 
     return groupsOf(this.items)
       .flatMap((group): StartSection[] => {

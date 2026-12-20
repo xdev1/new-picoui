@@ -59,6 +59,7 @@
     "./dist/page-header.js",
     "./dist/tabs.js",
     "./dist/tree-view.js",
+    "./dist/quick-search.js",
     "./dist/app-root.js",
     "*.css"
   ],
@@ -309,6 +310,11 @@
       "types": "./dist/types/ui/tree-view.d.ts",
       "default": "./dist/tree-view.js"
     },
+    "./quick-search": {
+      "source": "./src/main/ui/quick-search.ts",
+      "types": "./dist/types/ui/quick-search.d.ts",
+      "default": "./dist/quick-search.js"
+    },
     "./app-root": {
       "source": "./src/main/ui/app-root.ts",
       "types": "./dist/types/ui/app-root.d.ts",
@@ -341,7 +347,7 @@
     "format:check": "dprint check",
     "elements": "node scripts/elements.ts",
     "examples": "node scripts/examples.ts",
-    "statistics": "node scripts/statistics.ts",
+    "stats": "node scripts/stats.ts",
     "loc": "node scripts/loc.ts",
     "loc:files": "node scripts/loc.ts --files"
   },

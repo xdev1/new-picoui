@@ -19,7 +19,9 @@
     - What the app pins (`pinned: true`) is at the head line's end, at hand without the drawer: a group
       (`NavTreeGroup`: a button with its icon in the accent, else its name's initials, and this package's menu of its
       items, those without a folder first, then a section per folder; the group stays in the drawer's tree), an
-      action (`TopBarAction`) and the user (`TopBarUser`: only the avatar, with `userMenu` a menu button). A pinned
+      action (`TopBarAction`) and the user (`TopBarUser`: only the avatar, with `userMenu` a menu button). Each
+      with its name as a tooltip (this package's, `internal-cockpit-tooltip-<n>`, see "The top bar"), like the
+      foot's actions. A pinned
       action and the pinned user are not in the drawer's foot then. Outside the narrow layout `pinned` does
       nothing.
 - It fills its container (`height: 100%`; the app gives the height, `100dvh` for the window); only the content
@@ -30,7 +32,8 @@
   lines), in the nav tree's order: the items without a group first (no heading), then a group's items without a
   folder (the group's name), then each folder (its name and icon). At most `67.5em` wide, cards of at least `15em`.
   - The filter (this package's text field, `internal-cockpit-text-field-<n>`, clearable; its label only for
-    assistive tech): every word must be in the label, the description, the group or the folder; sections without a
+    assistive tech): every word must be in the label, the description, the group or the folder (`shared/search.ts`,
+    the quick search's matching); sections without a
     match go, "Nothing matches your search." (`cockpitNoMatches`) when none is left. Enter opens the first card,
     Escape clears it, Down goes to the first card. It is emptied when an item becomes active.
   - The slot `start-page`: the app's own start page, in place of the whole built-in one (title, filter, cards);
@@ -70,7 +73,10 @@
     a middle click. A task closed from inside the bar (the app sets `open` while `close` is dispatched): the focus
     goes to the task with the tab stop.
   - `nav="side"`: the open items are the nav tree's `marked` (a dot after their labels).
-- Not in it: a search panel, an app switcher, a rail, a bottom bar, loading of apps, settings menus.
+- A search of the whole app is the quick search (`<ui-quick-search>`), an element of its own beside the cockpit,
+  which knows nothing of it: one of the `actions` opens it (`pinned`, so also in the narrow layout's head line), and
+  it takes the cockpit's `items` (see "The quick search").
+- Not in it: an app switcher, a rail, a bottom bar, loading of apps, settings menus.
 - Texts: `cockpitNavigation`, `cockpitOpenNavigation`, `cockpitCloseNavigation`, `cockpitFilter`, `cockpitNoMatches`, `cockpitStart`,
   `cockpitOpenItems`, `cockpitClose` (`{ label }`), `cockpitTaskClose`, `cockpitTaskCloseOthers`,
   `cockpitTaskCloseRight`, `cockpitTaskCloseAll`.

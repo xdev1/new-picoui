@@ -5,6 +5,11 @@
 - The navigation is the nav tree's data (`items`, `folders`, `active`; `NavTreeItem`), so an app shows the same
   navigation as a tree or as a bar:
   - An item without a group: an entry of the line, a button (icon, label, badge; its `description` the tooltip).
+  - A tooltip is this package's tooltip element around its trigger (`internal-top-bar-tooltip-<n>`,
+    `shared/tooltip.ts`: `withTooltip`), never a `title`: an entry's description, an action's label, the user's
+    name. The cockpit's, the nav tree's and the app frame's likewise, each under its own tag. The top bar's and
+    the cockpit's are on the bar's ground with a line around them (`::part(tooltip)`): the theme's, light on a dark
+    surface, would not show below the bar on a light page.
   - A group: an entry (its icon, its name, a chevron) that opens a two-pane menu. The icon from `groups`
     (`NavTreeGroup`: `name`, `icon?`; found by its name), in the accent like the items'; without one, none.
   - A folder of the items without a group: an entry with a menu of one pane, with the folder's icon (`folders`).
@@ -43,8 +48,7 @@
   the two-pane menus: the bar's ground, a line on top, square corners, the shadow downwards, touching the line; a
   submenu beside its parent, a line around it. The items are the package's menu's.
 - Always dark (`color-scheme: dark` on the bar and its menus): the theme's `light-dark()` values give their dark
-  side, also in the popups and in the slots' content. Its ground (`#272a2f`) is its own: the theme has no key for a
-  dark surface. No light variant.
+  side, also in the popups and in the slots' content. Its ground is the theme's `darkBackgroundColor`. No light variant.
 - Not in it: a search, an app switcher, a kebab menu, item menus, a taskbar; no phone layout of its own (in a narrow
   bar everything is in "More").
 - Texts: `topBarNavigation` (the navigation's name), `topBarMore`, `topBarGeneral`, `topBarAccount` (`{ name }`).

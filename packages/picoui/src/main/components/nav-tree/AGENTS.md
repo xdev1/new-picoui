@@ -5,7 +5,8 @@
   guide line), the items as buttons. No landmark of its own: the app wraps it in a `<nav>`. No resizing, no rail, no
   search.
 - Rendered with `shared/vdom/` (JSX, like the data table) into its shadow root.
-- `items` (`NavTreeItem`: `id`, `label`, `href`, `icon?`, `description?` the tooltip, `group?`, `folder?`, `menu?`,
+- `items` (`NavTreeItem`: `id`, `label`, `href`, `icon?`, `description?` the tooltip (this package's tooltip element around the item,
+  `internal-nav-tree-tooltip-<n>`, see "The top bar"; for assistive tech the item's description), `group?`, `folder?`, `menu?`,
   `badge?`), `folders` (`NavTreeFolder`: a folder's `icon` and `menu`, found by its `name` and `group`), `active`
   (the attribute; `aria-current="page"`, a mark at the start edge), `marked` (ids: a dot after the label),
   `collapsible-groups`, `collapsed-folders`, `group-display`, `density`. Invalid attributes are the default, invalid properties throw.

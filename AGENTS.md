@@ -73,8 +73,8 @@ All in the root; they run the package's.
   `.generated/elements/`.
 - `npm run examples`: the explorer's pages written in Markdown, into the package's `.generated/examples/` (`npm run dev`,
   `typecheck` and `test:browser` run it first).
-- `npm run statistics`: the project's numbers for the explorer's home (the lines of code, the API, the tests, the
-  sizes of what ships), into the package's `.generated/statistics/`; it builds the library and runs every test.
+- `npm run stats`: the project's numbers for the explorer's home (the lines of code, the API, the tests, the
+  sizes of what ships), into the package's `.generated/stats/`; it builds the library and runs every test.
 - `npm run loc`: the lines of code, a table each for the library, its components, each of the explorer's apps and the whole
   project; `npm run loc:files`: one row per file.
 - `npm run release -- 1.2.3` (`scripts/release.ts`), run by the user only: a release by the steps of `CONVENTIONS.md`,

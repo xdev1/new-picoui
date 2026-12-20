@@ -13,6 +13,8 @@ const fluentTheme = constant<UiTheme>({
   textColor: neutral('colorNeutralForeground1', '#242424', '#fff'),
   mutedTextColor: neutral('colorNeutralForeground3', '#616161', '#adadad'),
   backgroundColor: neutral('colorNeutralBackground1', '#fff', '#292929'),
+  // Fluent UI's ground that is dark in both of its themes.
+  darkBackgroundColor: 'var(--colorNeutralBackgroundStatic, #333)',
   fieldBackgroundColor: neutral('colorNeutralBackground1', '#fff', '#292929'),
   fieldTextColor: neutral('colorNeutralForeground1', '#242424', '#fff'),
   borderColor: neutral('colorNeutralStroke1', '#d1d1d1', '#666'),

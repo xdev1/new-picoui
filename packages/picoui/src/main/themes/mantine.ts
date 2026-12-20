@@ -16,6 +16,7 @@ const mantineTheme = constant<UiTheme>({
   textColor: neutral('text', '#000', 'dark-0', '#c9c9c9'),
   mutedTextColor: neutral('dimmed', '#868e96', 'dark-2', '#828282'),
   backgroundColor: neutral('body', '#fff', 'dark-7', '#242424'),
+  darkBackgroundColor: palette('dark-7', '#242424'),
   fieldBackgroundColor: neutral('default', '#fff', 'dark-6', '#2e2e2e'),
   fieldTextColor: neutral('text', '#000', 'dark-0', '#c9c9c9'),
   borderColor: neutral('default-border', '#ced4da', 'dark-4', '#424242'),

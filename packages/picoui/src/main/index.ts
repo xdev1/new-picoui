@@ -61,6 +61,7 @@ import { NumberFieldElement } from './components/number-field/number-field-eleme
 import { PageHeaderElement } from './components/page-header/page-header-element.js';
 import { PasswordFieldElement } from './components/password-field/password-field-element.js';
 import { PopoverElement } from './components/popover/popover-element.js';
+import { QuickSearchElement } from './components/quick-search/quick-search-element.js';
 import { RadioGroupElement } from './components/radio-group/radio-group-element.js';
 import { SelectFieldElement } from './components/select-field/select-field-element.js';
 import { createMenu } from './components/shared/menu/create-menu.js';
@@ -92,6 +93,7 @@ export type * from './api/icon.js';
 export type * from './api/link.js';
 export type * from './api/menu.js';
 export type * from './api/nav-tree.js';
+export type * from './api/quick-search.js';
 export type * from './api/texts.js';
 export type * from './api/theme.js';
 export type * from './api/toasts/toast.js';
@@ -156,6 +158,7 @@ export {
   PasswordFieldElement,
   PopoverElement,
   pagingOf,
+  QuickSearchElement,
   RadioGroupElement,
   SelectFieldElement,
   StackElement,

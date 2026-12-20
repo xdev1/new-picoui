@@ -67,6 +67,10 @@ import type {
   PageHeaderElement,
   PasswordFieldElement,
   PopoverElement,
+  QuickSearchAppearance,
+  QuickSearchElement,
+  QuickSearchItem,
+  QuickSearchLoader,
   RadioGroupAppearance,
   RadioGroupElement,
   SelectFieldElement,
@@ -135,6 +139,7 @@ export type {
   PageHeaderProps,
   PasswordFieldProps,
   PopoverProps,
+  QuickSearchProps,
   RadioGroupProps,
   SelectFieldProps,
   StackProps,
@@ -602,6 +607,30 @@ type PopoverProps = ElementProps<PopoverElement, {
   content?: ReactNode;
   /** The trigger: one element, e.g. a `Button`. */
   children?: ReactNode;
+  /** It opened or closed, by the user or the app. */
+  onToggle?: (open: boolean) => void;
+}>;
+
+/**
+ * The props of `QuickSearch`; a prop without a note of its own sets the element's property of the
+ * same name.
+ */
+type QuickSearchProps = ElementProps<QuickSearchElement, {
+  items?: readonly QuickSearchItem[];
+  load?: QuickSearchLoader | null;
+  recent?: readonly string[];
+  /** Whether it is shown; left out, the element keeps what the user did. */
+  open?: boolean;
+  shortcut?: string;
+  placeholder?: string;
+  label?: string;
+  anchor?: Element | null;
+  appearance?: QuickSearchAppearance;
+  /**
+   * The user chose an entry without an `onSelect` of its own: the app's router navigates. With it,
+   * the element opens no `href` itself.
+   */
+  onSelect?: (id: string, href: string | undefined) => void;
   /** It opened or closed, by the user or the app. */
   onToggle?: (open: boolean) => void;
 }>;

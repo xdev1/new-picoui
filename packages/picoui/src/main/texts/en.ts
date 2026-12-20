@@ -182,6 +182,21 @@ const EN = {
   // The top bar: its navigation's name, the entry of what does not fit, a group's items without a folder, the avatar.
   breadcrumbLabel: (_params: null) => 'Breadcrumb',
   alertClose: (_params: null) => 'Close',
+  // The quick search: the dialog's name, the field's placeholder, the status line, what the keys do, the keys' names.
+  quickSearchLabel: (_params: null) => 'Search',
+  quickSearchPlaceholder: (_params: null) => 'Search…',
+  quickSearchRecent: (_params: null) => 'Recent',
+  quickSearchLoading: (_params: null) => 'Loading…',
+  quickSearchNoMatches: (_params: null) => 'No matches',
+  quickSearchLoadError: (_params: null) => 'The results could not be loaded.',
+  quickSearchCount: ({ count }: { count: number }, locale: string) =>
+    `${number(count, locale)} ${count === 1 ? 'result' : 'results'}`,
+  quickSearchHintMove: (_params: null) => 'to move',
+  quickSearchHintSelect: (_params: null) => 'to open',
+  quickSearchHintClose: (_params: null) => 'to close',
+  quickSearchKeyCtrl: (_params: null) => 'Ctrl',
+  quickSearchKeyAlt: (_params: null) => 'Alt',
+  quickSearchKeyShift: (_params: null) => 'Shift',
   appFrameModules: (_params: null) => 'Modules',
   appFrameHome: (_params: null) => 'Home',
   appFrameBack: (_params: null) => 'Back',

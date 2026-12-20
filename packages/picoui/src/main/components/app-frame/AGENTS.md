@@ -23,7 +23,7 @@
     explorer's home); a phone's header then keeps the icon and the title.
 - Back and Forward (`back`, `forward`: `AppFrameStep | null`, `{ page? }`; `null`: not possible, the button
   disabled; both `null`, the default: no buttons): this package's button (`internal-app-frame-button-<n>`), named
-  "Back" or "Back to {page}" (also its tooltip).
+  "Back" or "Back to {page}" (also its tooltip: this package's, `internal-app-frame-tooltip-<n>`, see "The top bar").
 - It never changes the URL itself. A click on a module, a crumb, "Home" or an entry of the switcher fires the
   cancelable `navigate` (`AppFrameNavigateDetail`: `href`; bubbling, composed): a router cancels it and navigates
   itself, else the page is opened by script (`location.assign()`). Back and Forward fire the cancelable `back` and

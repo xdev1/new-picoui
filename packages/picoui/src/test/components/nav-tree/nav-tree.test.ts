@@ -1,7 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { foldersOf, groupsOf } from '../../../main/components/nav-tree/groups.js';
-import type { AppRootElement as AppRootType, NavTreeItem, NavTreeNavigateDetail } from '../../../main/index.js';
+import type {
+  AppRootElement as AppRootType,
+  NavTreeItem,
+  NavTreeNavigateDetail,
+  TooltipElement,
+} from '../../../main/index.js';
 import { AppRootElement, NavTreeElement } from '../../../main/index.js';
 
 customElements.define('test-nav-tree', class extends NavTreeElement {});
@@ -59,6 +64,13 @@ const click = (target: HTMLElement) => {
   flush(target);
 };
 
+// The text of this package's tooltip around an element (`''`: no tooltip around it).
+function tooltipOf(element: Element): string {
+  const parent = element.parentElement;
+
+  return parent !== null && /^internal-.+-tooltip-\d+$/.test(parent.localName) ? (parent as TooltipElement).text : '';
+}
+
 describe('the grouping', () => {
   it('groups and folders in the order of their first item, those without a name first', () => {
     expect(groupsOf(ITEMS).map((group) => [group.name, group.items.length])).toEqual([['', 1], ['People', 3], [
@@ -86,7 +98,9 @@ describe('the nav tree', () => {
     expect(all(tree, '.item').map((each) => [each.localName, each.hasAttribute('href')])).toEqual(
       ITEMS.map(() => ['button', false]),
     );
-    expect(link(tree, 'home').title).toBe('The start page');
+    // This package's tooltip around the item, no `title`.
+    expect([tooltipOf(link(tree, 'home')), link(tree, 'home').title]).toEqual(['The start page', '']);
+    expect(link(tree, 'home').getAttribute('aria-description')).toBe('The start page');
     expect(link(tree, 'employees').querySelector<HTMLElement>('.icon')!.style.maskImage).toContain('e.svg');
     expect(link(tree, 'invoices').querySelector('.badge')!.textContent).toBe('3');
     expect(link(tree, 'invoices').querySelector('.badge')!.getAttribute('aria-hidden')).toBe('true');

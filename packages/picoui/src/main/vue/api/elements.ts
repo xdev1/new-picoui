@@ -37,6 +37,7 @@ import type {
   NumberFieldElement,
   PageHeaderElement,
   PopoverElement,
+  QuickSearchElement,
   RadioGroupElement,
   SelectFieldElement,
   StackElement,
@@ -93,6 +94,7 @@ export type {
   PageHeaderProps,
   PasswordFieldProps,
   PopoverProps,
+  QuickSearchProps,
   RadioGroupProps,
   SelectFieldProps,
   StackProps,
@@ -353,6 +355,23 @@ type PopoverProps = ElementProps<PopoverElement, 'label'> & {
   open?: boolean | undefined;
   'onUpdate:open'?: ((open: boolean) => void) | undefined;
 };
+
+/** The props of the quick search. */
+type QuickSearchProps =
+  & ElementProps<
+    QuickSearchElement,
+    'items' | 'load' | 'recent' | 'shortcut' | 'placeholder' | 'label' | 'anchor' | 'appearance'
+  >
+  & {
+    /** Whether it is shown (`v-model:open`); left out, the element keeps what the user did. */
+    open?: boolean | undefined;
+    'onUpdate:open'?: ((open: boolean) => void) | undefined;
+    /**
+     * The user chose an entry without an `onSelect` of its own: the app's router navigates; without
+     * a listener the element opens the entry's `href`.
+     */
+    onSelect?: ((id: string, href: string | undefined) => void) | undefined;
+  };
 
 /** The props of the tooltip; its content is the trigger: one element, e.g. a `Button`. */
 type TooltipProps = ElementProps<TooltipElement, 'text'>;

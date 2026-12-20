@@ -1,5 +1,5 @@
-// The project's statistics (`npm run statistics`): its lines of code, what its API has, its tests and the sizes of
-// what it ships, as one file, `.generated/statistics/statistics.json`. The explorer's home shows them, and only while
+// The project's statistics (`npm run stats`): its lines of code, what its API has, its tests and the sizes of
+// what it ships, as one file, `.generated/stats/stats.json`. The explorer's home shows them, and only while
 // they are up to date: the file has the fingerprint of the sources it was measured from (`sourceFingerprint`), which
 // the explorer's server compares with the sources as they are (`currentStatistics`).
 //
@@ -125,7 +125,7 @@ type Statistics = {
   readonly developmentDependencies: readonly DevelopmentDependency[];
 };
 
-const STATISTICS_FILE = '.generated/statistics/statistics.json';
+const STATISTICS_FILE = '.generated/stats/stats.json';
 
 // The demo apps' package, beside this one; without it, the statistics have no rows of it.
 const DEMO_APPS = '../picoui-demo-apps';
@@ -441,7 +441,7 @@ function run(root: string, command: string, args: readonly string[]): void {
 
 // Runs the tests of some of Vitest's projects and gives their numbers.
 function runTests(root: string, name: string, projects: readonly string[]): TestStatistics {
-  const report = join('.generated/statistics', `tests-${projects[0]}.json`);
+  const report = join('.generated/stats', `tests-${projects[0]}.json`);
 
   run(root, 'npx', [
     'vitest',
@@ -538,7 +538,7 @@ function writeStatistics(root: string): void {
   const json = <T>(path: string) => JSON.parse(readFileSync(join(root, path), 'utf8')) as T;
   const fingerprint = sourceFingerprint(root);
 
-  mkdirSync(join(root, '.generated/statistics'), { recursive: true });
+  mkdirSync(join(root, '.generated/stats'), { recursive: true });
 
   // The build first: it writes the elements' reference, the examples and `dist/`, which the tests and the sizes need.
   run(root, 'npm', ['run', 'build']);

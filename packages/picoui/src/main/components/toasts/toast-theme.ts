@@ -79,6 +79,7 @@ const DEFAULT_TOAST_THEME: ToastTheme = toastThemeOf({
   textColor: 'CanvasText',
   mutedTextColor: 'GrayText',
   backgroundColor: 'Canvas',
+  darkBackgroundColor: '#272a2f',
   fieldBackgroundColor: 'Canvas',
   fieldTextColor: 'CanvasText',
   borderColor: 'GrayText',

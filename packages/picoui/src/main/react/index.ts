@@ -65,6 +65,7 @@ import { NavTree } from './nav-tree.js';
 import { useDialogs, useToasts } from './overlays.js';
 import { PageHeader } from './page-header.js';
 import { Popover } from './popover.js';
+import { QuickSearch } from './quick-search.js';
 import { Stack } from './stack.js';
 import { StatusView } from './status-view.js';
 import { Tab, TabPanel, Tabs } from './tabs.js';
@@ -127,6 +128,7 @@ export type * from '../api/icon.js';
 export type * from '../api/link.js';
 export type { MenuEntry, MenuItem, MenuPlacement, MenuSection, SubmenuItem } from '../api/menu.js';
 export type * from '../api/nav-tree.js';
+export type * from '../api/quick-search.js';
 export type * from '../api/theme.js';
 export type {
   ToastAppearance,
@@ -195,6 +197,7 @@ export {
   PasswordField,
   Popover,
   pagingOf,
+  QuickSearch,
   RadioGroup,
   SelectField,
   Stack,

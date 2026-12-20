@@ -88,6 +88,8 @@
 
 :root {
   --ui-color-background: Canvas;
+  /* A surface that is dark in both color schemes: an app's top bar, its sidebar. */
+  --ui-color-background-dark: #272a2f;
   --ui-color-text: CanvasText;
   /* Secondary text: notes, results, inactive tabs. */
   --ui-color-muted: light-dark(#666, #bbb);

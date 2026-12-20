@@ -20,8 +20,10 @@ import { Icon } from '../shared/app-content.js';
 import { component, createHost } from '../shared/component.js';
 import { createRegistry } from '../shared/registry.js';
 import { createLocalizer } from '../shared/texts.js';
+import { withTooltip } from '../shared/tooltip.js';
 import type { VElement } from '../shared/vdom/types.js';
 import { h } from '../shared/vdom/vdom.js';
+import { TooltipElement } from '../tooltip/tooltip-element.js';
 import { topBarStyles } from './styles.js';
 import { initialsOf, userMenuOf } from './user.js';
 
@@ -47,6 +49,7 @@ const PANE_HOVER_DELAY = 120;
 
 const buttonTag = createRegistry('top-bar-button', () => class extends ButtonElement {});
 const menuButtonTag = createRegistry('top-bar-menu-button', () => class extends MenuButtonElement {});
+const tooltipTag = createRegistry('top-bar-tooltip', () => class extends TooltipElement {});
 
 const idPart = (text: string) => text.replace(/[^a-z0-9]+/gi, '-');
 
@@ -285,7 +288,7 @@ class TopBarElement extends component({
 
     const target = event.composedPath().find((each) => each instanceof HTMLElement && each.matches('.tab, .more'));
     const stops = [
-      ...this.shadowRoot!.querySelectorAll<HTMLElement>('.entry-list > li:not([data-overflowing]) > .tab, .more'),
+      ...this.shadowRoot!.querySelectorAll<HTMLElement>('.entry-list > li:not([data-overflowing]) .tab, .more'),
     ];
     const index = stops.indexOf(target as HTMLElement);
 
@@ -432,18 +435,19 @@ class TopBarElement extends component({
     if (entry.kind === 'item') {
       const { item } = entry;
 
-      return (
+      return withTooltip(
+        tooltipTag(),
+        item.description,
         <button
           class="tab"
           type="button"
           aria-current={item.id === active ? 'page' : undefined}
-          title={item.description}
           onclick={() => this.#open(item)}
         >
           {iconOf(item.icon)}
           <span class="tab-label">{item.label}</span>
           {badgeOf(item.badge)}
-        </button>
+        </button>,
       );
     }
 
@@ -509,13 +513,16 @@ class TopBarElement extends component({
       key: action.id,
       class: 'action',
       variant: 'subtle',
-      title: action.label,
       'aria-label': action.label,
     };
 
-    return action.menu === undefined
-      ? h(buttonTag(), { ...props, type: 'button', onclick: () => action.onSelect?.() }, icon)
-      : h(menuButtonTag(), { ...props, placement: 'bottom-end', chevronless: true, items: action.menu }, icon);
+    return withTooltip(
+      tooltipTag(),
+      action.label,
+      action.menu === undefined
+        ? h(buttonTag(), { ...props, type: 'button', onclick: () => action.onSelect?.() }, icon)
+        : h(menuButtonTag(), { ...props, placement: 'bottom-end', chevronless: true, items: action.menu }, icon),
+    );
   }
 
   // The avatar (the picture, else the initials); with a menu a button that opens it, the name on top of it.
@@ -525,21 +532,28 @@ class TopBarElement extends component({
       : <img class="avatar" src={user.avatar} alt="" />;
 
     if (this.userMenu.length === 0) {
-      return <div class="user" role="img" aria-label={user.name} title={user.name}>{avatar}</div>;
+      return withTooltip(
+        tooltipTag(),
+        user.name,
+        <div class="user" role="img" aria-label={user.name}>{avatar}</div>,
+      );
     }
 
-    return h(
-      menuButtonTag(),
-      {
-        class: 'user',
-        variant: 'subtle',
-        placement: 'bottom-end',
-        chevronless: true,
-        title: user.name,
-        'aria-label': label,
-        items: userMenuOf(user, this.userMenu),
-      },
-      avatar,
+    return withTooltip(
+      tooltipTag(),
+      user.name,
+      h(
+        menuButtonTag(),
+        {
+          class: 'user',
+          variant: 'subtle',
+          placement: 'bottom-end',
+          chevronless: true,
+          'aria-label': label,
+          items: userMenuOf(user, this.userMenu),
+        },
+        avatar,
+      ),
     );
   }
 

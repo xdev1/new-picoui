@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { AppRootElement as AppRootType, NavTreeItem, NavTreeNavigateDetail } from '../../../main/index.js';
+import type {
+  AppRootElement as AppRootType,
+  NavTreeItem,
+  NavTreeNavigateDetail,
+  TooltipElement,
+} from '../../../main/index.js';
 import { AppRootElement, TopBarElement } from '../../../main/index.js';
 
 customElements.define('test-top-bar', class extends TopBarElement {});
@@ -49,6 +54,13 @@ const entry = (bar: TopBarElement, label: string) => all(bar, '.tab').find((tab)
 const key = (target: HTMLElement, name: string) =>
   target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, composed: true, cancelable: true }));
 
+// The text of this package's tooltip around an element (`''`: no tooltip around it).
+function tooltipOf(element: Element): string {
+  const parent = element.parentElement;
+
+  return parent !== null && /^internal-.+-tooltip-\d+$/.test(parent.localName) ? (parent as TooltipElement).text : '';
+}
+
 describe('the top bar', () => {
   it('the line: the items without a group as buttons, their folders and the groups as menu entries', async () => {
     const bar = await mount();
@@ -56,7 +68,9 @@ describe('the top bar', () => {
     expect(texts(bar, '.tab')).toEqual(['Home', 'Old', 'Administration', 'Reports']);
     // A button, not a link: no URL in the browser's status line.
     expect([entry(bar, 'Home').localName, entry(bar, 'Home').hasAttribute('href')]).toEqual(['button', false]);
-    expect(entry(bar, 'Home').title).toBe('The start page');
+    // This package's tooltip around the entry, no `title`.
+    expect([tooltipOf(entry(bar, 'Home')), entry(bar, 'Home').title]).toEqual(['The start page', '']);
+    expect(entry(bar, 'Home').getAttribute('aria-description')).toBe('The start page');
     expect(entry(bar, 'Home').querySelector<HTMLElement>('.icon')!.style.maskImage).toContain('h.svg');
     expect(entry(bar, 'Administration').getAttribute('aria-expanded')).toBe('false');
     expect(all(bar, '.tab').map((tab) => iconOf(tab) !== undefined)).toEqual([true, false, false, false]);
@@ -216,7 +230,7 @@ describe('the top bar', () => {
     const [bell, settings] = all(bar, '.action') as [HTMLElement, HTMLElement & { items: unknown }];
 
     expect(bell.getAttribute('aria-label')).toBe('Notifications');
-    expect(bell.title).toBe('Notifications');
+    expect([tooltipOf(bell), bell.title]).toEqual(['Notifications', '']);
     expect(bell.querySelector<HTMLElement>('.action-icon')!.style.maskImage).toContain('b.svg');
     bell.click();
     expect(onSelect).toHaveBeenCalledTimes(1);

@@ -13,6 +13,7 @@ const DEFAULT_THEME = constant<UiTheme>({
   textColor: ui('color-text', 'CanvasText'),
   mutedTextColor: ui('color-muted', 'light-dark(#666, #bbb)'),
   backgroundColor: ui('color-background', 'Canvas'),
+  darkBackgroundColor: ui('color-background-dark', '#272a2f'),
   fieldBackgroundColor: ui('color-field', 'light-dark(#fff, #111)'),
   fieldTextColor: ui('color-field-text', 'light-dark(#111, #f5f5f5)'),
   borderColor: ui('color-border', 'light-dark(#b2b8be, #696a6c)'),

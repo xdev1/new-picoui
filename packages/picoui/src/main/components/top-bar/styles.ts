@@ -9,8 +9,8 @@ export { topBarStyles };
 const CHEVRON = svgUrl(`<path d='m9 6 6 6-6 6'/>`, '2.25');
 
 // The top bar's CSS, in its shadow root. Always a dark surface (`color-scheme: dark`): the theme's `light-dark()`
-// values give their dark side, also in its menus and in what the app puts into its slots. Its ground is its own (the
-// theme has no key for a dark surface).
+// values give their dark side, also in its menus and in what the app puts into its slots. Its ground is the theme's
+// `darkBackgroundColor`.
 const TOP_BAR_CSS = /* css */ `
   :host {
     display: block;
@@ -52,7 +52,7 @@ const TOP_BAR_CSS = /* css */ `
     gap: 0.25em;
     height: 3.25em;
     padding: 0 0.625em 0 1em;
-    background: #272a2f;
+    background: var(--param-dark-background-color);
     color: var(--param-text-color);
   }
 
@@ -301,7 +301,7 @@ ${DEFAULT_LOGO_CSS}
     border: 0;
     border-top: 1px solid var(--param-divider-color);
     border-radius: 0;
-    background-color: #272a2f;
+    background-color: var(--param-dark-background-color);
     box-shadow: 0 12px 32px rgb(0 0 0 / 24%);
   }
 
@@ -318,6 +318,14 @@ ${DEFAULT_LOGO_CSS}
     border: 1px solid var(--param-divider-color);
   }
 
+  /* The tooltips, on the bar's ground like its menus: a light one (the theme's, on a dark surface) would not show
+     below the bar on a light page. */
+  .tooltip::part(tooltip) {
+    border: 1px solid var(--param-divider-color);
+    background-color: var(--param-dark-background-color);
+    color: var(--param-text-color);
+  }
+
   .avatar {
     display: grid;
     place-items: center;
@@ -325,7 +333,7 @@ ${DEFAULT_LOGO_CSS}
     height: 2.72em;
     border-radius: 50%;
     object-fit: cover;
-    background: color-mix(in srgb, var(--param-accent-color) 35%, #272a2f);
+    background: color-mix(in srgb, var(--param-accent-color) 35%, var(--param-dark-background-color));
     color: #fff;
     font-size: calc(var(--param-small-font-size) * 0.92);
     font-weight: 650;
@@ -349,7 +357,7 @@ ${DEFAULT_LOGO_CSS}
     overflow: visible;
     border: 0;
     border-top: 1px solid var(--param-divider-color);
-    background: #272a2f;
+    background: var(--param-dark-background-color);
     color: var(--param-text-color);
     color-scheme: dark;
     box-shadow: 0 12px 32px rgb(0 0 0 / 24%);

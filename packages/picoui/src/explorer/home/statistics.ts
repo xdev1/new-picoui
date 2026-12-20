@@ -1,17 +1,17 @@
-import type { Coverage, CoverageCount, LineCount, Statistics } from '../../../scripts/statistics.js';
+import type { Coverage, CoverageCount, LineCount, Statistics } from '../../../scripts/stats.js';
 import { CONTENT_ICONS } from '../explorer-page.js';
 import { icon } from '../icons.js';
 
 export { loadStatistics, statisticsHtml };
 
-// The home's module "Statistics": the project's numbers as `npm run statistics` measured them (its lines of code, its
+// The home's module "Statistics": the project's numbers as `npm run stats` measured them (its lines of code, its
 // API, its tests and their coverage, the sizes of what ships). The explorer's server gives them only while they are up to date (no
 // source file changed since), so the module is shown only then.
 
 /** The statistics while they are up to date, else `null` (also where no server gives them). */
 async function loadStatistics(): Promise<Statistics | null> {
   try {
-    const response = await fetch('/__statistics', { cache: 'no-store' });
+    const response = await fetch('/__stats', { cache: 'no-store' });
 
     return response.ok ? ((await response.json()) as Statistics | null) : null;
   } catch {
@@ -129,7 +129,7 @@ function statisticsHtml(statistics: Statistics): string {
       <h1>Statistics</h1>
       <p>
         pico:ui ${escaped(statistics.version)} in numbers, measured on
-        ${dateFormat.format(new Date(statistics.date))} by <code>npm run statistics</code>. Shown only while no source
+        ${dateFormat.format(new Date(statistics.date))} by <code>npm run stats</code>. Shown only while no source
         file changed since.
       </p>
       <div class="ui-explorer__stats">

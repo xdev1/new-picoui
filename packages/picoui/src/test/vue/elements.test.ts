@@ -13,6 +13,7 @@ import type {
   NavTreeElement,
   PageHeaderElement,
   PopoverElement,
+  QuickSearchElement,
   StatusViewElement,
   TabsElement,
   TextElement,
@@ -38,6 +39,7 @@ import {
   NavTree,
   PageHeader,
   Popover,
+  QuickSearch,
   StatusView,
   Tab,
   TabPanel,
@@ -219,6 +221,31 @@ describe('the Vue components of the elements', () => {
     expanded.value.push('x');
     await nextTick();
     expect([tree.selected, tree.expanded]).toEqual(['y', ['x']]);
+  });
+
+  it('bind whether the quick search is open, and tell the entry the user chose', async () => {
+    const open = ref(false);
+    const onSelect = vi.fn();
+    const search = mount<QuickSearchElement>(() =>
+      h(QuickSearch, {
+        items: [{ id: 'home', label: 'Home', href: '#home' }],
+        recent: ['home'],
+        shortcut: '/',
+        open: open.value,
+        'onUpdate:open': (value) => (open.value = value),
+        onSelect,
+      })
+    );
+
+    expect([search.items.length, search.recent, search.shortcut, search.open]).toEqual([1, ['home'], '/', false]);
+
+    open.value = true;
+    await nextTick();
+    expect(search.open).toBe(true);
+
+    search.shadowRoot!.querySelector<HTMLElement>('[part="option"]')!.click();
+    expect(onSelect).toHaveBeenCalledWith('home', '#home');
+    expect(open.value).toBe(false);
   });
 
   it('let the app\'s router navigate, only with a listener', () => {

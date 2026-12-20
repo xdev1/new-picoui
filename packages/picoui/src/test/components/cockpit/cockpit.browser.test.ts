@@ -60,7 +60,11 @@ describe('the cockpit in the browser', () => {
       chosen.push((event as CustomEvent<{ id: string }>).detail.id);
     });
 
-    const pinned = [...one(cockpit, '.head-pinned').children] as (HTMLElement & { items?: readonly MenuEntry[] })[];
+    // Each in this package's tooltip, with its name.
+    const tooltips = [...one(cockpit, '.head-pinned').children] as (HTMLElement & { text: string })[];
+    const pinned = tooltips.map((each) => each.firstElementChild) as (HTMLElement & { items?: readonly MenuEntry[] })[];
+
+    expect(tooltips.map((each) => each.text)).toEqual(['Administration', 'Help', 'Anna Schmidt']);
 
     expect(pinned.map((each) => each.getAttribute('aria-label'))).toEqual([
       'Administration',

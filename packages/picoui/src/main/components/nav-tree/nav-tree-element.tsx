@@ -19,9 +19,11 @@ import { component, createHost } from '../shared/component.js';
 import { isFilled } from '../shared/elements.js';
 import { createRegistry } from '../shared/registry.js';
 import { createLocalizer } from '../shared/texts.js';
+import { withTooltip } from '../shared/tooltip.js';
 import { constant } from '../shared/utils.js';
 import type { VElement } from '../shared/vdom/types.js';
 import { h } from '../shared/vdom/vdom.js';
+import { TooltipElement } from '../tooltip/tooltip-element.js';
 import type { NavGroup } from './groups.js';
 import { foldersOf, groupsOf } from './groups.js';
 import { badgeOf, iconOf } from './parts.js';
@@ -41,6 +43,7 @@ const GROUP_VALUE_PREFIX = 'group:';
 const menuButtonTag = createRegistry('nav-tree-menu-button', () => class extends MenuButtonElement {});
 const contextMenuTag = createRegistry('nav-tree-context-menu', () => class extends ContextMenuElement {});
 const selectFieldTag = createRegistry('nav-tree-select-field', () => class extends SelectFieldElement {});
+const tooltipTag = createRegistry('nav-tree-tooltip', () => class extends TooltipElement {});
 
 const hasEntries = (menu: readonly MenuEntry[] | undefined): menu is readonly MenuEntry[] =>
   menu !== undefined && menu.length > 0;
@@ -393,19 +396,20 @@ class NavTreeElement extends component({
   }
 
   #item(item: NavTreeItem, actionsFor: (label: string) => string): VElement {
-    const button = (
+    const button = withTooltip(
+      tooltipTag(),
+      item.description,
       <button
         class="item"
         type="button"
         aria-current={item.id === this.active ? 'page' : undefined}
-        title={item.description}
         onclick={() => this.#go(item)}
       >
         {iconOf(item.icon)}
         <span class="item-label">{item.label}</span>
         {this.marked.includes(item.id) ? <span class="dot" aria-hidden="true" /> : null}
         {badgeOf(item.badge)}
-      </button>
+      </button>,
     );
 
     return hasEntries(item.menu) ? this.#row(item.menu, actionsFor(item.label), button) : button;

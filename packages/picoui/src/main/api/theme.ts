@@ -25,6 +25,12 @@ type UiTheme = {
   mutedTextColor: string;
   /** The page behind a popup (what a pressed accent mixes with). */
   backgroundColor: string;
+  /**
+   * The ground of the surfaces that are dark in every color scheme: the top bar, the cockpit's
+   * navigation, their menus and tooltips. The texts and lines on it are the theme's colors of a
+   * dark scheme.
+   */
+  darkBackgroundColor: string;
   /** Inputs, selects, popups and secondary buttons. */
   fieldBackgroundColor: string;
   fieldTextColor: string;

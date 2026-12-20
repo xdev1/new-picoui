@@ -13,7 +13,7 @@ import {
   entrySizes,
   lineStatistics,
   sourceFingerprint,
-} from '../../../scripts/statistics.js';
+} from '../../../scripts/stats.js';
 
 // A made-up package in a folder of its own.
 let root = '';
@@ -55,7 +55,7 @@ describe('sourceFingerprint', () => {
   it('leaves out what tools write', () => {
     const start = sourceFingerprint(root);
 
-    write('.generated/statistics/statistics.json', '{}');
+    write('.generated/stats/stats.json', '{}');
     write('src/node_modules/x/index.js', '');
 
     expect(sourceFingerprint(root)).toBe(start);
@@ -66,7 +66,7 @@ describe('currentStatistics', () => {
   it('gives the file only while its fingerprint is the sources\'', () => {
     expect(currentStatistics(root)).toBeUndefined();
 
-    write('.generated/statistics/statistics.json', JSON.stringify({ fingerprint: sourceFingerprint(root) }));
+    write('.generated/stats/stats.json', JSON.stringify({ fingerprint: sourceFingerprint(root) }));
 
     expect(JSON.parse(currentStatistics(root)!)).toEqual({ fingerprint: sourceFingerprint(root) });
 

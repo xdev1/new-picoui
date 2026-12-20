@@ -41,6 +41,7 @@ const TAGS = [
   'ui-nav-tree',
   'ui-top-bar',
   'ui-tree-view',
+  'ui-quick-search',
   'ui-cockpit',
   'ui-app-frame',
   'ui-page-header',

@@ -22,7 +22,7 @@
     "elements": "npm run elements -w picoui",
     "examples": "npm run examples -w picoui",
     "release": "node scripts/release.ts",
-    "statistics": "npm run statistics -w picoui",
+    "stats": "npm run stats -w picoui",
     "loc": "npm run loc -w picoui",
     "loc:files": "npm run loc:files -w picoui"
   },

@@ -156,6 +156,18 @@
   }
 }
 
+/* A small app with a bar over its content (the quick search's "Below a bar"). */
+.app-search-frame {
+  overflow: hidden;
+  border: 1px solid var(--ui-color-divider);
+  border-radius: var(--ui-radius-lg);
+}
+
+.app-search-content {
+  min-height: 12rem;
+  padding: 1rem;
+}
+
 /* Around a frame without a padding of its own. */
 .app-window--padded {
   box-sizing: border-box;

@@ -49,6 +49,7 @@ import {
   NavTree,
   PageHeader,
   Popover,
+  QuickSearch,
   Stack,
   StatusView,
   Tab,
@@ -130,6 +131,7 @@ export type * from '../api/icon.js';
 export type * from '../api/link.js';
 export type { MenuEntry, MenuItem, MenuPlacement, MenuSection, SubmenuItem } from '../api/menu.js';
 export type * from '../api/nav-tree.js';
+export type * from '../api/quick-search.js';
 export type * from '../api/theme.js';
 export type {
   ToastAppearance,
@@ -198,6 +200,7 @@ export {
   PasswordField,
   Popover,
   pagingOf,
+  QuickSearch,
   RadioGroup,
   SelectField,
   Stack,

@@ -44,6 +44,7 @@ const pageFolders: Readonly<Record<string, readonly string[]>> = constant({
   'popover': ['popover'],
   'link': ['link'],
   'breadcrumb': ['breadcrumb'],
+  'quick-search': ['quick-search'],
 });
 
 /** The decisions of the page's components, as markup; `undefined` for a page without any. */

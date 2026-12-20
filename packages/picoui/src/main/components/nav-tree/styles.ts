@@ -486,17 +486,17 @@ ${BADGE_CSS}
     position: relative;
   }
 
-  .row > .item,
+  .row .item,
   .row > .folder-toggle {
     padding-inline-end: 2em;
   }
 
   /* Its button lies over it: the row keeps its hover. */
-  .row:hover > :is(.item, .folder-toggle) {
+  .row:hover :is(.item, .folder-toggle) {
     background: var(--param-hover-background-color);
   }
 
-  .row:hover > .item {
+  .row:hover .item {
     color: var(--param-accent-color);
   }
 
@@ -582,7 +582,7 @@ ${BADGE_CSS}
       height: 2.25em;
     }
 
-    .row > :is(.item, .folder-toggle) {
+    .row :is(.item, .folder-toggle) {
       padding-inline-end: 2.75em;
     }
   }

@@ -7,7 +7,7 @@ import { defineConfig } from 'vitest/config';
 
 import { compressCssPlugin } from './scripts/compress-css.js';
 import { writeExamples } from './scripts/examples.js';
-import { currentStatistics } from './scripts/statistics.js';
+import { currentStatistics } from './scripts/stats.js';
 
 // `vite` serves the explorer (index.html), `vite build` builds the library: the main entry (src/main/index.ts), the
 // React and the Vue wrappers (src/main/react/index.ts, src/main/vue/index.ts: the subpaths `picoui/react` and
@@ -36,12 +36,12 @@ const examples: Plugin = {
   },
 };
 
-// The project's statistics for the explorer's home (`npm run statistics`): the file as JSON while it is up to date,
+// The project's statistics for the explorer's home (`npm run stats`): the file as JSON while it is up to date,
 // else `null` (none written, or a source file changed since).
 const statistics: Plugin = {
-  name: 'statistics',
+  name: 'stats',
   configureServer(server) {
-    server.middlewares.use('/__statistics', (_request, response) => {
+    server.middlewares.use('/__stats', (_request, response) => {
       response.setHeader('Content-Type', 'application/json');
       response.setHeader('Cache-Control', 'no-store');
       response.end(currentStatistics(import.meta.dirname) ?? 'null');
@@ -117,6 +117,7 @@ const config = defineConfig({
         'page-header': 'src/main/ui/page-header.ts',
         'tabs': 'src/main/ui/tabs.ts',
         'tree-view': 'src/main/ui/tree-view.ts',
+        'quick-search': 'src/main/ui/quick-search.ts',
         'app-root': 'src/main/ui/app-root.ts',
       },
       formats: ['es'],
@@ -126,7 +127,7 @@ const config = defineConfig({
     },
   },
   test: {
-    // The tests' coverage of the library (`--coverage`; `npm run statistics` measures it), all projects as one.
+    // The tests' coverage of the library (`--coverage`; `npm run stats` measures it), all projects as one.
     coverage: {
       provider: 'v8',
       include: ['src/main/**/*.{ts,tsx}'],
