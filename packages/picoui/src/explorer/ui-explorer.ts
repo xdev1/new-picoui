@@ -513,7 +513,7 @@ class UiExplorer extends HTMLElement {
       }
     }
 
-    this.classList.add('ui-explorer');
+    this.classList.add('explorer');
     this.innerHTML = html;
 
     const provider = this.querySelector<AppRootElement>('ui-app-root')!;
@@ -562,7 +562,7 @@ class UiExplorer extends HTMLElement {
     const versionText = document.createElement('span');
 
     versionText.slot = 'end';
-    versionText.className = 'ui-explorer__version';
+    versionText.className = 'explorer__version';
     versionText.textContent = version;
 
     cockpit.append(versionText, stackSwitch);
@@ -713,14 +713,14 @@ class UiExplorer extends HTMLElement {
       },
       api: `<ui-api-reference page="${item.id}"></ui-api-reference>`,
       ...(overview === undefined ? {} : { overview }),
-      playground: loadPlayground !== undefined && overview?.includes('ui-explorer__playground') !== true,
+      playground: loadPlayground !== undefined && overview?.includes('explorer__playground') !== true,
       ...(decisions === undefined ? {} : { decisions }),
     });
 
     runOverviewDemos(item.id, page.side('overview'));
 
     // The playground comes once it is loaded: in the overview's text, or on its own side.
-    const playground = page.element.querySelector<HTMLElement>('.ui-explorer__playground');
+    const playground = page.element.querySelector<HTMLElement>('.explorer__playground');
 
     if (loadPlayground !== undefined && playground !== null) {
       void showElement(loadPlayground, `ui-${item.id}-overview`, playground);
@@ -744,7 +744,7 @@ class UiExplorer extends HTMLElement {
   #createAppPage(cockpit: CockpitElement, app: DemoApp): OpenPage {
     const element = document.createElement('section');
 
-    element.className = 'ui-explorer__app';
+    element.className = 'explorer__app';
     // The app's place in its page, by which it finds the hash's segment that is its own.
     element.dataset['hashSegment'] = app.id;
     cockpit.append(element);
@@ -787,7 +787,7 @@ function createStackSwitch(): RadioGroupElement {
   const group = document.createElement('ui-radio-group') as RadioGroupElement;
 
   group.slot = 'end';
-  group.className = 'ui-explorer__stack';
+  group.className = 'explorer__stack';
   group.setAttribute('appearance', 'segmented');
   group.setAttribute('aria-label', 'The stack');
   group.options = [

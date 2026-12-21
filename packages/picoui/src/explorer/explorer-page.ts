@@ -14,7 +14,7 @@ export { contentIcons, createExplorerPage };
 // - A page may have an overview (the config's `overview`): a third side, the first in the navigation and the one the
 //   page opens with, the same for every stack.
 // - A page may have a playground (the config's `playground`): a side of its own right after the overview, the same for
-//   every stack: its title ("Data table playground") and an empty place (`.ui-explorer__playground`), which the
+//   every stack: its title ("Data table playground") and an empty place (`.explorer__playground`), which the
 //   explorer fills. Its hash's segment:
 //   `playground`.
 // - A page may have decisions (the config's `decisions`): a fourth side, the last, the same for every stack: what was
@@ -122,29 +122,29 @@ type ExplorerPage = {
 function createExplorerPage(config: ExplorerPageConfig): ExplorerPage {
   const element = document.createElement('section');
 
-  element.className = 'ui-explorer__page';
+  element.className = 'explorer__page';
 
   const playground = config.playground === true
     ? `
-      <div class="example-page ui-explorer__playground-head">
+      <div class="example-page explorer__playground-head">
         <ui-heading level="2" class="example-page__title">${config.title} playground</ui-heading>
       </div>
-      <div class="ui-explorer__playground"></div>
+      <div class="explorer__playground"></div>
     `
     : '';
 
   element.innerHTML = `
-    <nav class="ui-explorer__nav" aria-label="${config.title}">
-      <ui-nav-tree class="ui-explorer__tree" headline="${config.title}"></ui-nav-tree>
+    <nav class="explorer__nav" aria-label="${config.title}">
+      <ui-nav-tree class="explorer__tree" headline="${config.title}"></ui-nav-tree>
     </nav>
-    <div class="ui-explorer__content">
-      <div class="ui-explorer__side ui-stack" data-side="overview" hidden>${config.overview ?? ''}</div>
-      <div class="ui-explorer__side" data-side="playground" hidden>${playground}</div>
-      <div class="ui-explorer__side ui-stack" data-side="vanilla">${config.vanilla}</div>
-      <div class="ui-explorer__side ui-stack" data-side="react" hidden>${config.components.react}</div>
-      <div class="ui-explorer__side ui-stack" data-side="vue" hidden>${config.components.vue}</div>
-      <div class="ui-explorer__side ui-stack" data-side="api" hidden>${config.api}</div>
-      <div class="ui-explorer__side ui-stack" data-side="decisions" hidden>${config.decisions ?? ''}</div>
+    <div class="explorer__content">
+      <div class="explorer__side ui-stack" data-side="overview" hidden>${config.overview ?? ''}</div>
+      <div class="explorer__side" data-side="playground" hidden>${playground}</div>
+      <div class="explorer__side ui-stack" data-side="vanilla">${config.vanilla}</div>
+      <div class="explorer__side ui-stack" data-side="react" hidden>${config.components.react}</div>
+      <div class="explorer__side ui-stack" data-side="vue" hidden>${config.components.vue}</div>
+      <div class="explorer__side ui-stack" data-side="api" hidden>${config.api}</div>
+      <div class="explorer__side ui-stack" data-side="decisions" hidden>${config.decisions ?? ''}</div>
     </div>
   `;
 
@@ -154,7 +154,7 @@ function createExplorerPage(config: ExplorerPageConfig): ExplorerPage {
     tree.headlineIcon = config.icon;
   }
 
-  const content = element.querySelector<HTMLElement>('.ui-explorer__content')!;
+  const content = element.querySelector<HTMLElement>('.explorer__content')!;
   const hasOverview = config.overview !== undefined;
   const hasPlayground = config.playground === true;
   const hasDecisions = config.decisions !== undefined;

@@ -16,7 +16,7 @@ describe('The home\'s agent notes', () => {
     document.body.replaceChildren(notes.element);
 
     const tree = notes.element.querySelector<NavTreeElement>('ui-nav-tree')!;
-    const shown = () => notes.element.querySelector('.ui-explorer__files-content')!;
+    const shown = () => notes.element.querySelector('.explorer__files-content')!;
 
     expect(tree.items.slice(0, 2).map((item) => item.description)).toEqual(['AGENTS.md', 'CONVENTIONS.md']);
     expect(tree.items.slice(0, 2).map((item) => [item.label, item.folder])).toEqual([
@@ -94,12 +94,12 @@ describe('The home\'s agent notes', () => {
     search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 
     expect(onChoose).toHaveBeenCalledWith(found[0]);
-    expect(CSS.highlights.get('ui-explorer-search')?.size).toBeGreaterThan(0);
+    expect(CSS.highlights.get('explorer-search')?.size).toBeGreaterThan(0);
 
     type('no-such-word-anywhere');
     expect(tree.items).toEqual([]);
     expect(nothing.hidden).toBe(false);
-    expect(CSS.highlights.has('ui-explorer-search')).toBe(false);
+    expect(CSS.highlights.has('explorer-search')).toBe(false);
 
     type('');
     expect(tree.items).toHaveLength(all);

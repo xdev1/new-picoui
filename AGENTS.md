@@ -117,8 +117,9 @@ Open; nothing of it is decided.
   one to add; its validity (`min`, `max`), the focus after adding and removing, what a screen reader hears. Needed by
   `app-kit`'s lists of sub-records.
 
-- The overviews' playgrounds: only the date picker's and the data table's overviews have one, written by hand. A generic playground built
-  from what an element's class declares (a control per prop), shown at the mark of a page's overview.
+- The overviews' playgrounds: seven, written by hand (the date picker, the data table, the toasts, the dialogs, the file
+  upload, the nav tree, the cockpit). A generic playground built from what an element's class declares (a control per
+  prop), shown at the mark of a page's overview.
 
 - The explorer's three stacks: each example is written three times (markup, React, Vue); a change of one must be made in
   the others. A way to share more of them.

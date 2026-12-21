@@ -899,7 +899,13 @@ its children).
     they are in the source, highlighted: a list of them beside the chosen one, with its path, in the folders "Elements"
     (`src/main/api/elements/`), "Types" (the rest of `src/main/api/`), "React" (`src/main/react/api/`) and "Vue"
     (`src/main/vue/api/`); the hash `#home/api/<folder>/<file>` (`#home/api/elements/badge-element`); the list and the
-    search are the agent notes' (`home/file-list.ts`, `createFileList()`); written by `npm run examples` into
+    search are the agent notes' (`home/file-list.ts`, `createFileList()`); a name that refers to a declaration at the
+    top of one of the files (also through an import) is a link to it, a declaration's name the place such a link
+    leads to: the hash with the name after the file (`#home/api/types/base/BadgeTone`), scrolled into view and
+    marked; found by the compiler's API (`apiLinksOf` of `scripts/examples.ts`: one program of the files, the
+    symbol of each name), put in by Shiki's decorations; a file's header (its name, its path) stays while its source
+    scrolls, with Back and Forward at its end: steps in the browser's history, each only while the entry it leads to
+    is a place of the module too (the Navigation API's entries); written by `npm run examples` into
     `.generated/examples/api-files.ts`, again when one of the files changes while the explorer runs, so always shown;
     loaded when the module is shown first; not `src/main/wrappers/api/` and not the date picker core's own `api/`),
     "Statistics" (`home/statistics.ts`; see "The statistics") and "MIT License" (`home/license.ts`: the package's `LICENSE` and
@@ -981,6 +987,9 @@ its children).
       `api-reference.css`, on the design language's tokens and tints mixed from them) of its
       properties (the attribute, "reflected", the type with what an alias stands for below it, the
       default), events (their types), slots and parts; empty ones left out. An alias of literals shows a chip per value.
+      A name in a type that the API's files declare links to its declaration there (the home's "API"; the names
+      and their files: `.generated/examples/api-declarations.ts`), the stack's own file first (React's
+      `TableColumn` before the main entry's).
       With React as the stack, the page's React components (`api/elements.ts`: `pageComponents`, each with its element's tag;
       `componentApi`), a card each ("React", the number of its props; `ref` and "the props of every HTML
       element" in one line, "Also: …") with a table of its props (named by its props' type, `ButtonProps`; "required" for one that is

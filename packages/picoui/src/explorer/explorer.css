@@ -1,23 +1,23 @@
 /* The explorer fills the window: it gives the cockpit its height. */
-.ui-explorer {
+.explorer {
   display: block;
   height: 100dvh;
 }
 
 /* A page of the explorer, as high as the cockpit's content: its navigation as a sidebar of the full height, its content
    beside it; only the content scrolls. In a narrow window the navigation above it. */
-.ui-explorer__page {
+.explorer__page {
   display: grid;
   grid-template-columns: 14rem minmax(0, 1fr);
   height: 100%;
 }
 
-.ui-explorer__page[hidden] {
+.explorer__page[hidden] {
   display: none;
 }
 
 /* A whole app as a page: its element as high as the cockpit's content. */
-.ui-explorer__app {
+.explorer__app {
   height: 100%;
   padding-inline: 1rem;
 
@@ -27,23 +27,23 @@
   }
 }
 
-.ui-explorer__app[hidden] {
+.explorer__app[hidden] {
   display: none;
 }
 
 /* The switch of the explorer's stack in the cockpit's top bar: as wide as its segments, in the middle of the bar's
    height. */
-.ui-explorer__stack {
+.explorer__stack {
   align-self: center;
   width: max-content;
 }
 
-.ui-explorer__stack[hidden] {
+.explorer__stack[hidden] {
   display: none;
 }
 
 /* The package's version in the top bar: a quiet text, then a short vertical line before what follows it. */
-.ui-explorer__version {
+.explorer__version {
   display: flex;
   align-items: center;
   align-self: center;
@@ -62,7 +62,7 @@
 }
 
 /* The sidebar: the page's title on top (the nav tree's slot), the tree below (its list reaches into the padding). */
-.ui-explorer__nav {
+.explorer__nav {
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -71,12 +71,12 @@
   background: var(--ui-color-subtle);
 }
 
-.ui-explorer__tree {
+.explorer__tree {
   flex: 1 1 auto;
   min-height: 0;
 }
 
-.ui-explorer__content {
+.explorer__content {
   min-height: 0;
   padding: 1.5rem 2rem 3rem;
   overflow: auto;
@@ -84,22 +84,22 @@
 }
 
 /* The playground's side: its title above it. */
-.ui-explorer__playground-head {
+.explorer__playground-head {
   margin-bottom: 1.25rem;
 }
 
 /* A section the navigation scrolls to: some air above its heading. */
-.ui-explorer__content ui-heading {
+.explorer__content ui-heading {
   scroll-margin-top: 1.5rem;
 }
 
 @media (width < 48rem) {
-  .ui-explorer__page {
+  .explorer__page {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
   }
 
-  .ui-explorer__nav {
+  .explorer__nav {
     max-height: 40dvh;
     border-inline-end: 0;
     border-bottom: 1px solid var(--ui-color-divider);
@@ -149,7 +149,7 @@
 }
 
 /* The side "Decisions": the components' notes as they are, so long lists; a little smaller, the lead muted. */
-.ui-explorer__decisions {
+.explorer__decisions {
   font-size: var(--ui-font-size-sm);
 
   & ui-heading:not([level='2']) {
@@ -161,12 +161,12 @@
   }
 }
 
-.ui-explorer__decisions-lead {
+.explorer__decisions-lead {
   color: var(--ui-color-muted);
 }
 
 /* A file's path below its title. */
-.ui-explorer__decisions .ui-explorer__decisions-file {
+.explorer__decisions .explorer__decisions-file {
   margin-top: 0.25rem;
   color: var(--ui-color-muted);
 }

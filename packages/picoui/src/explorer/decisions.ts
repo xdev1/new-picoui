@@ -55,14 +55,14 @@ function decisionsHtml(page: string): string | undefined {
     return decisions === undefined ? [] : [
       decisions.html.replace(
         '</ui-heading>\n',
-        `</ui-heading>\n<p class="ui-explorer__decisions-file"><code>${decisions.file}</code></p>\n`,
+        `</ui-heading>\n<p class="explorer__decisions-file"><code>${decisions.file}</code></p>\n`,
       ),
     ];
   });
 
   return texts.length === 0 ? undefined : `
-    <div class="example-page ui-explorer__decisions">
-      <p class="ui-explorer__decisions-lead">
+    <div class="example-page explorer__decisions">
+      <p class="explorer__decisions-lead">
         What was decided here and why: the notes this project's coding agents work by, as they are in the source,
         each with its file's path in the package.
       </p>

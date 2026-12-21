@@ -58,19 +58,19 @@ const tileIcons = {
 // A tile: its icon (drawn as a mask in the accent, on a light ground of it), one number and what it counts, with a
 // note below where it has one.
 const tile = (image: string, value: string, label: string, note = '') => `
-  <div class="ui-explorer__stat">
-    <span class="ui-explorer__stat-icon" aria-hidden="true">
+  <div class="explorer__stat">
+    <span class="explorer__stat-icon" aria-hidden="true">
       <span style="mask-image: ${image.replaceAll('"', '&quot;')}"></span>
     </span>
-    <span class="ui-explorer__stat-value">${value}</span>
-    <span class="ui-explorer__stat-label">${label}</span>
-    ${note === '' ? '' : `<span class="ui-explorer__stat-note">${note}</span>`}
+    <span class="explorer__stat-value">${value}</span>
+    <span class="explorer__stat-label">${label}</span>
+    ${note === '' ? '' : `<span class="explorer__stat-note">${note}</span>`}
   </div>
 `;
 
 // A table of numbers: its first column the rows' names, the others numbers at the end of their cells.
 const table = (columns: readonly string[], rows: readonly (readonly string[])[], sumRow = false) => `
-  <table class="ui-explorer__stat-table"${sumRow ? ' data-sum' : ''}>
+  <table class="explorer__stat-table"${sumRow ? ' data-sum' : ''}>
     <thead><tr>${columns.map((column) => `<th>${column}</th>`).join('')}</tr></thead>
     <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody>
   </table>
@@ -78,7 +78,7 @@ const table = (columns: readonly string[], rows: readonly (readonly string[])[],
 
 // A bar as long as a value's share of the largest one: a picture of the number beside it, not read by assistive tech.
 const bar = (value: number, largest: number) =>
-  `<span class="ui-explorer__stat-bar" aria-hidden="true" style="inline-size: ${
+  `<span class="explorer__stat-bar" aria-hidden="true" style="inline-size: ${
     largest === 0 ? 0 : Math.max(1, Math.round((value / largest) * 100))
   }%"></span>`;
 
@@ -125,14 +125,14 @@ function statisticsHtml(statistics: Statistics): string {
   const components = statistics.components.toSorted((one, other) => other.source - one.source);
 
   return `
-    <div class="example-page ui-explorer__statistics">
+    <div class="example-page explorer__statistics">
       <ui-heading level="1" class="example-page__title">Statistics</ui-heading>
       <p>
         pico:ui ${escaped(statistics.version)} in numbers, measured on
         ${dateFormat.format(new Date(statistics.date))} by <code>npm run stats</code>. Shown only while no source
         file changed since.
       </p>
-      <div class="ui-explorer__stats">
+      <div class="explorer__stats">
         ${
     tile(tileIcons.elements, number(api.elements), 'Custom elements', `${number(api.formAssociated)} form-associated`)
   }

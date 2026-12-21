@@ -243,6 +243,16 @@
   font-weight: 600;
 }
 
+/* A name of the type that the API's files declare: a link to its declaration, in the accent. */
+.api-reference__type-link {
+  color: var(--ui-color-accent);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 .api-reference__hint {
   color: var(--ui-color-muted);
   font-size: var(--ui-font-size-xs);

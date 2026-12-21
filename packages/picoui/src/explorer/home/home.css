@@ -1,20 +1,20 @@
 /* The explorer's home, an app frame: some air at its sides, like an app's page. */
-.ui-explorer__home-frame {
+.explorer__home-frame {
   padding-inline: 1.5rem;
 }
 
 /* A module of the home. It scrolls itself, as the frame's content does. */
-.ui-explorer__home {
+.explorer__home {
   padding: 0.5rem 0 3rem;
   overflow: auto;
   overscroll-behavior: none;
 }
 
-.ui-explorer__home[hidden] {
+.explorer__home[hidden] {
   display: none;
 }
 
-.ui-explorer__home-filter {
+.explorer__home-filter {
   max-width: 24rem;
 
   &::part(label) {
@@ -26,7 +26,7 @@
   }
 }
 
-.ui-explorer__home-heading {
+.explorer__home-heading {
   margin: 1.75rem 0 0.75rem;
   color: var(--ui-color-muted);
   font-size: var(--ui-font-size-sm);
@@ -34,7 +34,7 @@
 }
 
 /* A page's card: its icon on a light ground of the accent, its label and its description beside it. */
-.ui-explorer__card {
+.explorer__card {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0.15rem 0.75rem;
@@ -60,7 +60,7 @@
   }
 }
 
-.ui-explorer__card-icon {
+.explorer__card-icon {
   grid-row: 1 / span 2;
   width: 1.5rem;
   height: 1.5rem;
@@ -69,11 +69,11 @@
   mask: center / contain no-repeat;
 }
 
-.ui-explorer__card-label {
+.explorer__card-label {
   font-weight: 600;
 }
 
-.ui-explorer__card-description {
+.explorer__card-description {
   color: var(--ui-color-muted);
   font-size: var(--ui-font-size-sm);
   line-height: 1.4;
@@ -81,7 +81,7 @@
 
 /* The introduction's hero (`hero.ts`): a page of the package's own elements in a frame like a window, a date picker
    over its lower end corner. As wide as its text at most. */
-.ui-explorer__hero {
+.explorer__hero {
   position: relative;
   max-width: 47.5rem;
   margin: 1.75rem 0 2.5rem;
@@ -89,7 +89,7 @@
   user-select: none;
 }
 
-.ui-explorer__hero-window {
+.explorer__hero-window {
   padding: 1.25rem 1.5rem 1.5rem;
   border: 1px solid var(--ui-color-border);
   border-radius: 0.625rem;
@@ -97,14 +97,14 @@
   box-shadow: var(--ui-shadow-md);
 }
 
-.ui-explorer__hero-form {
+.explorer__hero-form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 14rem));
   gap: 0.875rem 1.25rem;
   padding-top: 1rem;
 }
 
-.ui-explorer__hero-picker {
+.explorer__hero-picker {
   position: absolute;
   inset-block-end: -1.5rem;
   inset-inline-end: 0;
@@ -118,18 +118,18 @@
 /* The modules "Agent notes" and "API" (`file-list.ts`): the list of the files beside the chosen one; each scrolls
    itself.
    Clipped, not hidden: nothing scrolls it, also not a list's entry scrolled into view. */
-.ui-explorer__home--files {
+.explorer__home--files {
   padding: 0;
   overflow: clip;
 }
 
-.ui-explorer__files {
+.explorer__files {
   display: grid;
   grid-template-columns: 16rem minmax(0, 1fr);
   height: 100%;
 }
 
-.ui-explorer__files-nav {
+.explorer__files-nav {
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -144,7 +144,7 @@
 }
 
 /* The search above the list: its label only for assistive tech. */
-.ui-explorer__files-search {
+.explorer__files-search {
   margin-block: 0.25rem 0.5rem;
 
   &::part(label) {
@@ -157,12 +157,12 @@
 }
 
 /* The words searched for, in the shown file. */
-::highlight(ui-explorer-search) {
+::highlight(explorer-search) {
   background-color: light-dark(#ffe066, #866a00);
   color: light-dark(#1a1a1a, #fff);
 }
 
-.ui-explorer__files-content {
+.explorer__files-content {
   min-height: 0;
   padding: 1.5rem 2rem 3rem;
   overflow: auto;
@@ -170,12 +170,12 @@
 }
 
 @media (width < 48rem) {
-  .ui-explorer__files {
+  .explorer__files {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
   }
 
-  .ui-explorer__files-nav {
+  .explorer__files-nav {
     max-height: 35dvh;
     border-inline-end: 0;
     border-bottom: 1px solid var(--ui-color-divider);
@@ -183,26 +183,80 @@
 }
 
 /* The module "API": a file's source, wide enough for its lines; its path below its title, muted. */
-.ui-explorer__api-file {
+.explorer__api-file {
   max-width: 72rem;
 }
 
-.ui-explorer__api-path {
+/* A file's header: its name and path, Back and Forward at its end; it stays at the top while the source scrolls, at
+   the content's edge (a sticky offset counts from inside the padding: so the padding's height, negative). */
+.explorer__api-header {
+  position: sticky;
+  top: -1.5rem;
+  z-index: 1;
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: -1.5rem;
+  padding: 1.5rem 0 0.75rem;
+  border-bottom: 1px solid var(--ui-color-divider);
+  background: var(--ui-color-background);
+}
+
+/* A step that is not possible shows so under the pointer too. */
+.explorer__api-steps ui-button[disabled]::part(button) {
+  cursor: not-allowed;
+}
+
+/* A step's arrow, drawn in the button's text color: Tabler's `arrow-left` and `arrow-right` (MIT). */
+.explorer__api-step-icon {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.75%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%2012h14M5%2012l6%206M5%2012l6-6%27%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+
+  &[data-step-icon='forward'] {
+    mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.75%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%2012h14M13%2018l6-6M13%206l6%206%27%2F%3E%3C%2Fsvg%3E");
+  }
+
+  &:dir(rtl) {
+    scale: -1 1;
+  }
+}
+
+.explorer__api-path {
   margin-top: 0.25rem;
   color: var(--ui-color-muted);
   font-size: var(--ui-font-size-sm);
 }
 
+/* A name that refers to a declaration of the API: a link to it, in its token's color, underlined under the pointer. */
+.explorer__api-file .explorer__api-link {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+/* The declaration a link led to: on a light ground of the accent. */
+.explorer__api-file [data-current] {
+  border-radius: 0.2rem;
+  background: color-mix(in srgb, var(--ui-color-accent) 18%, transparent);
+}
+
 /* The module "Statistics": tiles of the main numbers, three in a row (fewer where a tile would get narrower than
    13rem), then tables of numbers. */
-.ui-explorer__stats {
+.explorer__stats {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(max(13rem, (100% - 1.5rem) / 3), 1fr));
   gap: 0.75rem;
   margin: 1.5rem 0 0.5rem;
 }
 
-.ui-explorer__stat {
+.explorer__stat {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0.1rem 0.875rem;
@@ -213,7 +267,7 @@
 }
 
 /* A tile's icon: in the accent on a light ground of it, beside the tile's texts. */
-.ui-explorer__stat-icon {
+.explorer__stat-icon {
   display: grid;
   grid-row: 1 / span 3;
   place-items: center;
@@ -230,29 +284,29 @@
   }
 }
 
-.ui-explorer__stat :not(.ui-explorer__stat-icon, .ui-explorer__stat-icon *) {
+.explorer__stat :not(.explorer__stat-icon, .explorer__stat-icon *) {
   grid-column: 2;
 }
 
-.ui-explorer__stat-value {
+.explorer__stat-value {
   font-size: 1.75rem;
   font-weight: 600;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
 
-.ui-explorer__stat-label {
+.explorer__stat-label {
   font-size: var(--ui-font-size-sm);
   font-weight: 600;
 }
 
-.ui-explorer__stat-note {
+.explorer__stat-note {
   color: var(--ui-color-muted);
   font-size: var(--ui-font-size-xs);
 }
 
 /* Numbers at the end of their cells, in digits of one width; a last row that is the sum stands out. */
-.ui-explorer__statistics .ui-explorer__stat-table {
+.explorer__statistics .explorer__stat-table {
   & :is(th, td):not(:first-child) {
     text-align: end;
     font-variant-numeric: tabular-nums;
@@ -274,7 +328,7 @@
   }
 
   /* The bars' column. */
-  & td:has(.ui-explorer__stat-bar),
+  & td:has(.explorer__stat-bar),
   & td:empty {
     width: 10rem;
     text-align: start;
@@ -282,7 +336,7 @@
   }
 }
 
-.ui-explorer__stat-bar {
+.explorer__stat-bar {
   display: block;
   height: 0.5rem;
   border-radius: 0 4px 4px 0;

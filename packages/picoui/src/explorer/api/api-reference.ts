@@ -1,3 +1,4 @@
+import { apiDeclarations } from '../../../.generated/examples/api-declarations.js';
 import type { ComponentApi, ElementType, ManifestClass } from '../../../scripts/elements.js';
 import type { ExplorerStack } from '../stack.js';
 import { currentStack, onStackChange } from '../stack.js';
@@ -147,7 +148,7 @@ function referenceOf(api: ManifestClass, heading: boolean): HTMLElement[] {
   const parts = named(api.cssParts);
 
   const name: ApiColumn = { header: 'Name', cell: (row) => code(row.name, 'api-reference__name') };
-  const type: ApiColumn = { header: 'Type', cell: typeCell };
+  const type: ApiColumn = { header: 'Type', cell: typeCellOf(['types', 'elements']) };
   const description: ApiColumn = { header: 'Description', cell: (row) => row.description };
 
   return [
@@ -194,11 +195,14 @@ function reactReferenceOf(api: ComponentApi, element: ManifestClass | undefined,
     addCommonProps(hero, ['ref'], ', and the props of every HTML element');
   }
 
-  return [hero, ...propsSection(api.propsType, rows)];
+  return [hero, ...propsSection(api.propsType, rows, ['react', 'types'])];
 }
 
 // The prefix of the listener that makes a prop a `v-model`.
 const UPDATE_PREFIX = 'onUpdate:';
+
+// The folders of the API's files a type of a Vue component is looked for in, in this order.
+const vueFiles = ['vue', 'types'] as const;
 
 // A Vue component's reference: a card with its name, then its props (one with `v-model` under that name), its events
 // (the listeners among the props, under the names they have in a template) and its slots.
@@ -243,8 +247,8 @@ function vueReferenceOf(api: ComponentApi, element: ManifestClass | undefined, h
 
   return [
     hero,
-    ...propsSection('Props', props),
-    ...section('events', 'Events', events, [name, { header: 'Type', cell: typeCell }, description]),
+    ...propsSection('Props', props, vueFiles),
+    ...section('events', 'Events', events, [name, { header: 'Type', cell: typeCellOf(vueFiles) }, description]),
     ...section('slots', 'Slots', slots, [name, description]),
   ];
 }
@@ -267,10 +271,11 @@ function propRow(prop: ComponentApi['props'][number], element: ManifestClass | u
   };
 }
 
-function propsSection(title: string, rows: readonly ApiRow[]): HTMLElement[] {
+// `folders`: where the props' types are looked for (`typeCellOf`).
+function propsSection(title: string, rows: readonly ApiRow[], folders: readonly string[]): HTMLElement[] {
   return section('props', title, rows, [
     { header: 'Prop', cell: propCell },
-    { header: 'Type', cell: typeCell },
+    { header: 'Type', cell: typeCellOf(folders) },
     { header: 'Description', cell: (row) => row.description },
   ]);
 }
@@ -385,33 +390,61 @@ function attributeCell(row: ApiRow): Node | string {
   return cell;
 }
 
-// A type: as the code names it, and below it what an alias stands for; a union of literals as a chip per value.
-function typeCell(row: ApiRow): Node | string {
-  if (row.type === undefined) {
-    return '';
-  }
+// A type: as the code names it, each of its names declared in the API's files a link to its declaration (the home's
+// module "API"), and below it what an alias stands for; a union of literals as a chip per value. `folders`: the
+// folders of the API's files (the first segment of their ids) a name is looked for in, in this order: a stack's own
+// types first (React's `TableColumn` before the main entry's).
+function typeCellOf(folders: readonly string[]): (row: ApiRow) => Node | string {
+  return (row) => {
+    if (row.type === undefined) {
+      return '';
+    }
 
-  const cell = element('span', 'api-reference__type');
+    const cell = element('span', 'api-reference__type');
 
-  cell.append(code(row.type.text, 'api-reference__type-name'));
+    cell.append(typeCode(row.type.text, folders));
 
-  if (row.type.resolved !== undefined) {
-    const values = literalsOf(row.type.resolved);
+    if (row.type.resolved !== undefined) {
+      const values = literalsOf(row.type.resolved);
 
-    // A long expansion (`ReactNode`'s) tells less than the name: only the name then.
-    if (values === undefined) {
-      if (row.type.resolved.length <= 60) {
-        cell.append(code(row.type.resolved, 'api-reference__hint'));
+      // A long expansion (`ReactNode`'s) tells less than the name: only the name then.
+      if (values === undefined) {
+        if (row.type.resolved.length <= 60) {
+          cell.append(code(row.type.resolved, 'api-reference__hint'));
+        }
+      } else {
+        const chips = element('span', 'api-reference__chips');
+
+        chips.append(...values.map((value) => element('code', 'api-reference__chip', value)));
+        cell.append(chips);
       }
-    } else {
-      const chips = element('span', 'api-reference__chips');
+    }
 
-      chips.append(...values.map((value) => element('code', 'api-reference__chip', value)));
-      cell.append(chips);
+    return cell;
+  };
+}
+
+// A type's text as code, its names declared in the API's files links to their declarations.
+function typeCode(text: string, folders: readonly string[]): HTMLElement {
+  const node = element('code', 'api-reference__type-name');
+
+  for (const part of text.split(/([A-Za-z_$][\w$]*)/)) {
+    const files = apiDeclarations[part] ?? [];
+    const file = folders.map((folder) => files.find((id) => id.startsWith(`${folder}/`))).find((id) =>
+      id !== undefined
+    );
+
+    if (file === undefined) {
+      node.append(part);
+    } else {
+      const link = element('a', 'api-reference__type-link', part);
+
+      link.setAttribute('href', `#home/api/${file}/${part}`);
+      node.append(link);
     }
   }
 
-  return cell;
+  return node;
 }
 
 // The values of a union of string and number literals (`'a' | 'b' | 1`); `undefined` for any other type.

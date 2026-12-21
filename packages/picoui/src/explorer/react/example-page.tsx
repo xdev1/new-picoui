@@ -88,14 +88,14 @@ function hasExamples(page: string, stack: ExplorerStack): boolean {
 }
 
 // A page's overview (`<page>.overview.md`), `undefined` without one: its text, and where the text has the mark of the
-// playground, an empty place for it (`.ui-explorer__playground`), outside the text's width. Its live demos' places are
+// playground, an empty place for it (`.explorer__playground`), outside the text's width. Its live demos' places are
 // empty until `runOverviewDemos()`.
 function overviewHtml(page: string): string | undefined {
   return pageOverviews[page]
     ?.html
     .split(playgroundMark)
     .map((text) => `<div class="example-page">${text}</div>`)
-    .join('<div class="ui-explorer__playground"></div>');
+    .join('<div class="explorer__playground"></div>');
 }
 
 // Runs the live demos of a page's overview, each in its place in the overview's text (`container` has it): the custom

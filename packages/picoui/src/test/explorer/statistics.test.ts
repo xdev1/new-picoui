@@ -63,7 +63,7 @@ const texts = (element: Element, selector: string) =>
 
 describe('the statistics module', () => {
   it('shows the main numbers as tiles', () => {
-    expect(texts(page(statistics), '.ui-explorer__stat')).toEqual([
+    expect(texts(page(statistics), '.explorer__stat')).toEqual([
       '41 Custom elements 14 form-associated',
       '39 React components 4 hooks',
       '38 Vue components 1 composable',
@@ -83,14 +83,14 @@ describe('the statistics module', () => {
   it('says how many tests failed', () => {
     const failing = { ...statistics, tests: [{ name: 'Chromium', files: 5, tests: 400, passed: 397 }] };
 
-    expect(texts(page(failing), '.ui-explorer__stat')[4]).toBe('400 Tests 3 failed, 1,500 lines of code');
+    expect(texts(page(failing), '.explorer__stat')[4]).toBe('400 Tests 3 failed, 1,500 lines of code');
   });
 
   it('lists the components by their size, each with a bar of its share', () => {
     const table = page(statistics).querySelectorAll('table')[2]!;
 
     expect(texts(table, 'tbody td:first-child')).toEqual(['data-table', 'badge']);
-    expect([...table.querySelectorAll<HTMLElement>('.ui-explorer__stat-bar')].map((bar) => bar.style.inlineSize))
+    expect([...table.querySelectorAll<HTMLElement>('.explorer__stat-bar')].map((bar) => bar.style.inlineSize))
       .toEqual(['100%', '8%']);
   });
 
@@ -98,7 +98,7 @@ describe('the statistics module', () => {
     const element = page(statistics);
     const tables = element.querySelectorAll('table');
 
-    expect(texts(element, '.ui-explorer__stat')[5]).toBe(
+    expect(texts(element, '.explorer__stat')[5]).toBe(
       '92.5% Test coverage of the library\'s lines; 80.0% of its branches',
     );
     expect(texts(tables[0]!, 'thead th')).not.toContain('Coverage');
@@ -115,8 +115,8 @@ describe('the statistics module', () => {
   it('gives a sum row no bar', () => {
     const rows = page(statistics).querySelector('table')!.querySelectorAll('tbody tr');
 
-    expect(rows[2]!.querySelector('.ui-explorer__stat-bar')).toBeNull();
-    expect(rows[0]!.querySelector('.ui-explorer__stat-bar')).not.toBeNull();
+    expect(rows[2]!.querySelector('.explorer__stat-bar')).toBeNull();
+    expect(rows[0]!.querySelector('.explorer__stat-bar')).not.toBeNull();
   });
 
   it('shows the sizes in kilobytes', () => {

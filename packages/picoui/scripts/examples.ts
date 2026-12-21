@@ -11,12 +11,17 @@ import type { Token, Tokens } from 'marked';
 import { Marked } from 'marked';
 import { createHighlighter } from 'shiki';
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
+import type { Node } from 'typescript/ast';
+import { SyntaxKind } from 'typescript/ast';
+import { API, SymbolFlags } from 'typescript/sync';
 
 export type { ParsedBlock, ParsedExample, ParsedOverview, ParsedOverviewDemo, TextBlock, ViewBlock };
 export {
   agentNotesOf,
+  apiDeclarationsModule,
   apiFileOf,
   apiFilesModule,
+  apiLinksOf,
   decisionsHtml,
   decisionsModule,
   docsMarkdown,
@@ -131,11 +136,16 @@ const decisionsMarked = new Marked({
  * A source as the HTML of a `<code>`: its text unchanged, its tokens in colors for the light and the dark scheme
  * (`light-dark()`). A language that is not loaded above has no colors.
  */
-function highlight(code: string, language: string): string {
+function highlight(code: string, language: string, marks: readonly SourceMark[] = []): string {
   const html = highlighter.codeToHtml(code, {
     lang: highlighter.getLoadedLanguages().includes(language) ? language : 'text',
     themes: { light: 'github-light', dark: 'github-dark' },
     defaultColor: 'light-dark()',
+    decorations: marks.map(({ start, end, href, declaration }) =>
+      href === undefined
+        ? { start, end, properties: { 'data-declaration': declaration } }
+        : { start, end, tagName: 'a', properties: { href, class: 'explorer__api-link' } }
+    ),
   });
 
   // Without Shiki's own `<pre>`: the page's has the background and the font.
@@ -637,23 +647,170 @@ type ApiFile = {
   readonly html: string;
 };
 
-/** A file of the API with its `source`; `file` is its path in the package. `undefined`: in none of the API's folders. */
-function apiFileOf(source: string, file: string): ApiFile | undefined {
+/**
+ * A place in a source (its offsets, as a string counts them): a name that refers to a declaration of the API, with
+ * the hash of that declaration (`href`), or the name of a declaration, which such a hash scrolls to.
+ */
+type SourceMark =
+  & { readonly start: number; readonly end: number }
+  & (
+    | { readonly href: string; readonly declaration?: undefined }
+    | { readonly href?: undefined; readonly declaration: string }
+  );
+
+/** The places of the API's files (`apiLinksOf`): per file the marks of its source, and every declaration's files. */
+type ApiLinks = {
+  readonly marks: ReadonlyMap<string, readonly SourceMark[]>;
+  /** Per name of a declaration the ids of the files that declare it (`TableColumn`: the main entry's, React's). */
+  readonly declarations: Readonly<Record<string, readonly string[]>>;
+};
+
+/** The id of a file of the API (`elements/badge-element`); `undefined`: in none of the API's folders. */
+function apiIdOf(file: string): string | undefined {
   const place = apiFolders.find(({ folder }) => file.startsWith(`${folder}/`));
 
-  if (place === undefined) {
+  return place === undefined ? undefined : `${place.id}/${file.slice(place.folder.length + 1).replace(/\.ts$/, '')}`;
+}
+
+/** The hash of a declaration in a file of the API: `#home/api/types/menu/MenuEntry`. */
+function apiHrefOf(id: string, name: string): string {
+  return `#home/api/${id}/${name}`;
+}
+
+// The kinds of a declaration with a name of its own at the top of a module.
+const declarationKinds: ReadonlySet<SyntaxKind> = new Set([
+  SyntaxKind.InterfaceDeclaration,
+  SyntaxKind.TypeAliasDeclaration,
+  SyntaxKind.ClassDeclaration,
+  SyntaxKind.EnumDeclaration,
+  SyntaxKind.FunctionDeclaration,
+  SyntaxKind.ModuleDeclaration,
+  SyntaxKind.VariableDeclaration,
+]);
+
+// The name of a declaration at the top of its module (a variable's through its statement); `undefined` for any other
+// node (a member, a parameter, a declaration in `declare global`).
+function topLevelName(node: Node): Node | undefined {
+  if (!declarationKinds.has(node.kind)) {
     return undefined;
   }
 
-  const name = file.slice(place.folder.length + 1);
+  const statement = node.kind === SyntaxKind.VariableDeclaration ? node.parent?.parent : node;
+
+  if (statement?.parent?.kind !== SyntaxKind.SourceFile) {
+    return undefined;
+  }
+
+  const name = (node as Node & { name?: Node }).name;
+
+  return name?.kind === SyntaxKind.Identifier ? name : undefined;
+}
+
+function textOf(node: Node): string {
+  return (node as Node & { text: string }).text;
+}
+
+/**
+ * The places of the API's files, read with the compiler's API (the program of the files, with the options of the
+ * tsconfig `configFile`; `root` is the package's folder, `files` the paths in it): a name that refers to a
+ * declaration at the top of one of the files (through its imports too) links to it; a declaration's name is its
+ * anchor (the first one of a name, in a file with overloads).
+ */
+function apiLinksOf(root: string, configFile: string, files: readonly string[]): ApiLinks {
+  using api = new API();
+  using program = api.createProgram(files.map((file) => join(root, file)), api.parseConfigFile(configFile).options);
+
+  const project = program.getProject();
+  const checker = project.checker;
+  const ids = new Map(files.map((file) => [join(root, file), apiIdOf(file)]));
+  const marks = new Map<string, SourceMark[]>();
+  const declarations: Record<string, string[]> = {};
+
+  for (const file of files) {
+    const path = join(root, file);
+    const id = ids.get(path);
+    const source = program.getSourceFile(path);
+
+    if (id === undefined || source === undefined) {
+      continue;
+    }
+
+    const text = readFileSync(path, 'utf8');
+    const names: Node[] = [];
+    const visit = (node: Node): void => {
+      if (node.kind === SyntaxKind.Identifier) {
+        names.push(node);
+      }
+
+      node.forEachChild(visit);
+    };
+
+    (source as unknown as Node).forEachChild(visit);
+
+    const fileMarks: SourceMark[] = [];
+    const anchors = new Set<string>();
+    const symbols = checker.getSymbolAtLocation(names);
+
+    names.forEach((name, index) => {
+      const end = name.end;
+      const start = end - textOf(name).length;
+
+      // The compiler's offsets, as a string counts them: else no mark would be at its name.
+      if (text.slice(start, end) !== textOf(name)) {
+        throw new Error(`${file}: the compiler's place of "${textOf(name)}" is not in the source.`);
+      }
+
+      const own = name.parent === undefined ? undefined : topLevelName(name.parent);
+
+      if (own === name) {
+        if (!anchors.has(textOf(name))) {
+          anchors.add(textOf(name));
+          fileMarks.push({ start, end, declaration: textOf(name) });
+          (declarations[textOf(name)] ??= []).push(id);
+        }
+
+        return;
+      }
+
+      const symbol = symbols[index];
+      const target = symbol === undefined || (symbol.flags & SymbolFlags.Alias) === 0
+        ? symbol
+        : checker.getAliasedSymbol(symbol);
+      const declaration = (target?.declarations ?? []).map((each) => each.resolve(project)).find((each) =>
+        each !== undefined && topLevelName(each) !== undefined
+      );
+      const targetName = declaration === undefined ? undefined : topLevelName(declaration);
+      const targetId = declaration === undefined ? undefined : ids.get(declaration.getSourceFile().fileName);
+
+      if (targetName !== undefined && targetId !== undefined) {
+        fileMarks.push({ start, end, href: apiHrefOf(targetId, textOf(targetName)) });
+      }
+    });
+
+    marks.set(file, fileMarks);
+  }
+
+  return { marks, declarations };
+}
+
+/** A file of the API with its `source`; `file` is its path in the package. `undefined`: in none of the API's folders. */
+function apiFileOf(source: string, file: string, marks: readonly SourceMark[] = []): ApiFile | undefined {
+  const place = apiFolders.find(({ folder }) => file.startsWith(`${folder}/`));
+  const id = apiIdOf(file);
+
+  if (place === undefined || id === undefined) {
+    return undefined;
+  }
+
+  // Without the line break at its end, which would show as an empty last line.
+  const code = source.trimEnd();
 
   return {
-    id: `${place.id}/${name.replace(/\.ts$/, '')}`,
+    id,
     group: place.group,
-    name,
+    name: file.slice(place.folder.length + 1),
     file,
-    // Without the line break at its end, which would show as an empty last line.
-    html: highlight(source.trimEnd(), 'ts'),
+    html: highlight(code, 'ts', marks.filter(({ end }) => end <= code.length)),
   };
 }
 
@@ -666,6 +823,21 @@ function apiFilesModule(files: readonly ApiFile[]): string {
     'const apiFiles: readonly { id: string; group: string; name: string; file: string; html: string }[] = [',
     ...files.map((file) => `  ${JSON.stringify(file)},`),
     '];',
+    '',
+  ].join('\n');
+}
+
+/** The module of the API's declarations (`apiDeclarations`: per name the ids of the files that declare it). */
+function apiDeclarationsModule(declarations: Readonly<Record<string, readonly string[]>>): string {
+  return [
+    '// The declarations of the API\'s files (`api-files.ts`): per name the ids of its files, by `npm run examples`.',
+    'export { apiDeclarations };',
+    '',
+    'const apiDeclarations: Readonly<Record<string, readonly string[]>> = {',
+    ...Object.keys(declarations).sort().map((name) =>
+      `  ${JSON.stringify(name)}: ${JSON.stringify(declarations[name])},`
+    ),
+    '};',
     '',
   ].join('\n');
 }
@@ -783,10 +955,15 @@ function writeExamples(root: string): number {
     ),
   ];
 
+  const links = apiLinksOf(root, join(root, 'tsconfig.json'), apiPaths);
+
   files.set(
     'api-files.ts',
-    apiFilesModule(apiPaths.flatMap((file) => apiFileOf(readFileSync(join(root, file), 'utf8'), file) ?? [])),
+    apiFilesModule(
+      apiPaths.flatMap((file) => apiFileOf(readFileSync(join(root, file), 'utf8'), file, links.marks.get(file)) ?? []),
+    ),
   );
+  files.set('api-declarations.ts', apiDeclarationsModule(links.declarations));
 
   for (const [path, content] of files) {
     const target = join(outputFolder, path);

@@ -46,6 +46,17 @@ describe('ApiReference', () => {
     expect(reference.querySelector('.api-reference__missing')).toBeNull();
   });
 
+  it('links a type\'s names to their declarations, the stack\'s own first', () => {
+    const reference = mount('menus');
+    const hrefOf = (name: string) =>
+      [...reference.querySelectorAll('a.api-reference__type-link')]
+        .find((link) => link.textContent === name)
+        ?.getAttribute('href');
+
+    expect(hrefOf('MenuEntry')).toBe('#home/api/types/menu/MenuEntry');
+    expect(textsOf(reference, '.api-reference__type-name').some((text) => text === 'readonly MenuEntry[]')).toBe(true);
+  });
+
   it('shows every element and every component of a page', () => {
     const reference = mount('menus');
 

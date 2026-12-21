@@ -1,9 +1,13 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import {
   agentNotesOf,
+  apiDeclarationsModule,
   apiFileOf,
   apiFilesModule,
+  apiLinksOf,
   decisionsHtml,
   decisionsModule,
   docsMarkdown,
@@ -399,5 +403,48 @@ describe('apiFileOf', () => {
     const file = { id: 'types/theme', group: 'Types', name: 'theme.ts', file: 'src/main/api/theme.ts', html: '"a"' };
 
     expect(apiFilesModule([file])).toContain(`  ${JSON.stringify(file)},`);
+  });
+});
+
+describe('apiLinksOf', () => {
+  const root = join(import.meta.dirname, '../../..');
+  const files = ['src/main/api/base.ts', 'src/main/api/elements/badge-element.ts'];
+  const links = apiLinksOf(root, join(root, 'tsconfig.json'), files);
+  const sourceOf = (file: string) => readFileSync(join(root, file), 'utf8');
+  const textAt = (file: string, mark: { start: number; end: number }) => sourceOf(file).slice(mark.start, mark.end);
+
+  it('links a name to its declaration in another file of the API, through its import', () => {
+    const file = 'src/main/api/elements/badge-element.ts';
+    const marks = links.marks.get(file)!.filter((mark) => mark.href !== undefined);
+
+    const hrefs = new Map(marks.map((mark) => [textAt(file, mark), mark.href]));
+
+    expect(hrefs.get('BadgeTone')).toBe('#home/api/types/base/BadgeTone');
+    // In the same file (its use in `HTMLElementTagNameMap`).
+    expect(hrefs.get('BadgeElement')).toBe('#home/api/elements/badge-element/BadgeElement');
+    expect(marks.every((mark) => mark.href.endsWith(`/${textAt(file, mark)}`))).toBe(true);
+  });
+
+  it('marks a file\'s declarations as places, and knows every declaration\'s files', () => {
+    const file = 'src/main/api/elements/badge-element.ts';
+    const places = links.marks.get(file)!.filter((mark) => mark.declaration !== undefined);
+
+    expect(places.map((mark) => textAt(file, mark))).toEqual(places.map((mark) => mark.declaration));
+    expect(places.map((mark) => mark.declaration)).toContain('BadgeElement');
+    expect(links.declarations['BadgeTone']).toEqual(['types/base']);
+    expect(links.declarations['BadgeElement']).toEqual(['elements/badge-element']);
+  });
+
+  it('gives the links and the places to the highlighted source', () => {
+    const file = 'src/main/api/elements/badge-element.ts';
+    const html = apiFileOf(sourceOf(file), file, links.marks.get(file))!.html;
+
+    expect(html).toContain('href="#home/api/types/base/BadgeTone"');
+    expect(html).toContain('data-declaration="BadgeElement"');
+    expect(textOf(html)).toBe(sourceOf(file).trimEnd());
+  });
+
+  it('writes the declarations as a module', () => {
+    expect(apiDeclarationsModule({ BadgeTone: ['types/base'] })).toContain('  "BadgeTone": ["types/base"],');
   });
 });

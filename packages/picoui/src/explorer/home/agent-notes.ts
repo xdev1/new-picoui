@@ -84,10 +84,10 @@ function createAgentNotes(pages: readonly NavTreeItem[], onChoose: (id: string) 
       label: generalLabels[note.file] ?? labelOf(note.title),
       group,
       file: note.file,
-      html: `<div class="example-page ui-explorer__decisions">${
+      html: `<div class="example-page explorer__decisions">${
         note.html.replace(
           '</ui-heading>\n',
-          `</ui-heading>\n<p class="ui-explorer__decisions-file"><code>${note.file}</code></p>\n`,
+          `</ui-heading>\n<p class="explorer__decisions-file"><code>${note.file}</code></p>\n`,
         )
       }</div>`,
     }));

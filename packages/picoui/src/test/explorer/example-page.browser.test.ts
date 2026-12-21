@@ -46,12 +46,12 @@ describe('a page\'s overview', () => {
 
     runOverviewDemos(page, overview);
 
-    expect(demos.length + overview.querySelectorAll('.ui-explorer__playground').length).toBeGreaterThan(0);
+    expect(demos.length + overview.querySelectorAll('.explorer__playground').length).toBeGreaterThan(0);
     expect(demos.every((demo) => demo.childElementCount > 0)).toBe(true);
     // Every tag of the markup is one the package registers.
     expect(overview.querySelector('[data-demo] :not(:defined)')).toBeNull();
     // In its first section ("Live demo", "Playground"): at most that section's heading is before it.
-    const first = overview.querySelector('[data-demo], .ui-explorer__playground')!;
+    const first = overview.querySelector('[data-demo], .explorer__playground')!;
     const headingsBefore = [...overview.querySelectorAll('ui-heading[level="2"]')].filter(
       (heading) => (heading.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
     );
@@ -393,7 +393,7 @@ describe('ExamplePage', () => {
         { label: 'Title', href: '#page-header/title', folder: 'Examples' },
       ])
     );
-    expect(playground.querySelector('.ui-explorer__playground')).not.toBeNull();
+    expect(playground.querySelector('.explorer__playground')).not.toBeNull();
     expect(playground.querySelector('ui-heading[level="2"]')!.textContent).toBe('Page header playground');
     expect(playground.checkVisibility()).toBe(false);
 

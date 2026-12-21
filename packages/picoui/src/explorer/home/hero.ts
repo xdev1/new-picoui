@@ -4,8 +4,8 @@ export { homeHero };
 // tabs, a form), and a date picker over its corner. A picture, not a form: nothing in it takes the pointer or the
 // focus (`inert`), and assistive tech skips it.
 const homeHero = /* html */ `
-  <div class="ui-explorer__hero" inert aria-hidden="true">
-    <div class="ui-explorer__hero-window">
+  <div class="explorer__hero" inert aria-hidden="true">
+    <div class="explorer__hero-window">
       <ui-page-header heading="Supervisory Board" subheading="Acme Inc. · 12 members">
         <ui-badge slot="badges" tone="success">Active</ui-badge>
         <ui-button slot="actions" type="button">Edit</ui-button>
@@ -16,7 +16,7 @@ const homeHero = /* html */ `
         <ui-tab value="members">Members</ui-tab>
         <ui-tab value="meetings">Meetings</ui-tab>
         <ui-tab-panel value="details">
-          <div class="ui-explorer__hero-form">
+          <div class="explorer__hero-form">
             <ui-text-field label="Name" value="Supervisory Board"></ui-text-field>
             <ui-select-field label="Type" value="statutory">
               <ui-option value="statutory">Statutory body</ui-option>
@@ -29,6 +29,6 @@ const homeHero = /* html */ `
         </ui-tab-panel>
       </ui-tabs>
     </div>
-    <ui-date-picker class="ui-explorer__hero-picker" value="2026-12-17"></ui-date-picker>
+    <ui-date-picker class="explorer__hero-picker" value="2026-12-17"></ui-date-picker>
   </div>
 `;

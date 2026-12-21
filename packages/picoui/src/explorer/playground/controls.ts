@@ -46,12 +46,12 @@ function createControls({ settings, flags = [], onChange }: ControlsConfig): HTM
     flag: (name) => group.values.includes(name),
   };
 
-  strip.className = 'ui-explorer-playground__controls';
+  strip.className = 'explorer-playground__controls';
 
   for (const setting of settings) {
     const field = document.createElement('ui-select-field') as SelectFieldElement;
 
-    field.className = 'ui-explorer-playground__select';
+    field.className = 'explorer-playground__select';
     field.label = setting.name;
     // No clear button: a setting always has a value.
     field.required = true;
@@ -63,7 +63,7 @@ function createControls({ settings, flags = [], onChange }: ControlsConfig): HTM
   }
 
   if (flags.length > 0) {
-    group.className = 'ui-explorer-playground__flags';
+    group.className = 'explorer-playground__flags';
     group.label = 'Options';
     group.orientation = 'horizontal';
     group.options = flags.map((flag) => ({ value: flag.name, label: flag.label ?? flag.name }));

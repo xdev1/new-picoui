@@ -147,7 +147,7 @@ for each element: `AGENTS.md`.
   - A part that is only a line, a ring, a bar or a mark ends in `Color` (`dividerColor`, `focusRingColor`).
   - A choice between layouts is an enum named after what it chooses (`selectionMarkPosition: 'start' | 'end' | 'none'`).
   - An icon whose color the theme sets is a CSS image (`url(…)` of an SVG), drawn as a `mask` filled with its color.
-- The explorer's CSS, and any other without shadow DOM: BEM, the block as the prefix of everything (`ui-explorer__page`), also of
+- The explorer's CSS, and any other without shadow DOM: BEM, the block as the prefix of everything (`explorer__page`), also of
   keyframes and container names.
 - A stylesheet's text in the code is marked as CSS: `/* css */` before the template, or the tag `css`. Editors color it, and
   the build compresses only what is marked.

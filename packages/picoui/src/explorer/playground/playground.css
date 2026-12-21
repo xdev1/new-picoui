@@ -2,7 +2,7 @@
    are the package's elements; this file has only the strip around them. */
 
 /* The controls: a strip above what the playground shows, which keeps the page's width. */
-.ui-explorer-playground__controls {
+.explorer-playground__controls {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
   gap: 0.75rem 1rem;
@@ -12,11 +12,11 @@
   border-radius: var(--ui-radius-lg);
 }
 
-.ui-explorer-playground__flags {
+.explorer-playground__flags {
   grid-column: 1 / -1;
 }
 
 /* A setting always has a value: its select is required only to have no clear button, so no mark. */
-.ui-explorer-playground__select::part(required-mark) {
+.explorer-playground__select::part(required-mark) {
   display: none;
 }

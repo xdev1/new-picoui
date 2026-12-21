@@ -70,24 +70,24 @@ function createHome(items: readonly NavTreeItem[], open: (id: string) => void): 
   };
 
   frame.slot = 'start-page';
-  frame.className = 'ui-explorer__home-frame';
+  frame.className = 'explorer__home-frame';
   frame.hideBreadcrumb = true;
   showTabs();
 
   frame.innerHTML = `
-    <div class="ui-explorer__home" data-module="introduction">${overviewHtml(HOME_ID) ?? ''}</div>
-    <div class="ui-explorer__home" data-module="getting-started" hidden>${overviewHtml(GETTING_STARTED_ID) ?? ''}</div>
-    <div class="ui-explorer__home" data-module="components" hidden>
-      <ui-text-field class="ui-explorer__home-filter" label="Filter" placeholder="Filter the components" clearable>
+    <div class="explorer__home" data-module="introduction">${overviewHtml(HOME_ID) ?? ''}</div>
+    <div class="explorer__home" data-module="getting-started" hidden>${overviewHtml(GETTING_STARTED_ID) ?? ''}</div>
+    <div class="explorer__home" data-module="components" hidden>
+      <ui-text-field class="explorer__home-filter" label="Filter" placeholder="Filter the components" clearable>
       </ui-text-field>
-      <div class="ui-explorer__home-groups"></div>
+      <div class="explorer__home-groups"></div>
       <ui-status-view kind="no-results" hidden></ui-status-view>
     </div>
-    <div class="ui-explorer__home" data-module="testing" hidden>${overviewHtml(TESTING_ID) ?? ''}</div>
-    <div class="ui-explorer__home ui-explorer__home--files" data-module="agent-notes" hidden></div>
-    <div class="ui-explorer__home ui-explorer__home--files" data-module="api" hidden></div>
-    <div class="ui-explorer__home" data-module="statistics" hidden></div>
-    <div class="ui-explorer__home" data-module="license" hidden>${licenseHtml}</div>
+    <div class="explorer__home" data-module="testing" hidden>${overviewHtml(TESTING_ID) ?? ''}</div>
+    <div class="explorer__home explorer__home--files" data-module="agent-notes" hidden></div>
+    <div class="explorer__home explorer__home--files" data-module="api" hidden></div>
+    <div class="explorer__home" data-module="statistics" hidden></div>
+    <div class="explorer__home" data-module="license" hidden>${licenseHtml}</div>
   `;
 
   // The agent notes: a file chosen there is a new entry of the history.
@@ -118,10 +118,10 @@ function createHome(items: readonly NavTreeItem[], open: (id: string) => void): 
   runOverviewDemos(HOME_ID, frame.querySelector('[data-module="introduction"]')!);
 
   // The hero: after the lead, before the first section.
-  frame.querySelector('.ui-explorer__home h2')?.insertAdjacentHTML('beforebegin', homeHero);
+  frame.querySelector('.explorer__home h2')?.insertAdjacentHTML('beforebegin', homeHero);
 
-  const filter = frame.querySelector<TextFieldElement>('.ui-explorer__home-filter')!;
-  const groups = frame.querySelector<HTMLElement>('.ui-explorer__home-groups')!;
+  const filter = frame.querySelector<TextFieldElement>('.explorer__home-filter')!;
+  const groups = frame.querySelector<HTMLElement>('.explorer__home-groups')!;
   const nothing = frame.querySelector<HTMLElement>('ui-status-view')!;
 
   // The cards of the pages that have every word of the filter, by their folders (else their groups) in the items' order.
@@ -140,7 +140,7 @@ function createHome(items: readonly NavTreeItem[], open: (id: string) => void): 
         const heading = document.createElement('ui-heading');
         const grid = document.createElement('ui-grid');
 
-        heading.className = 'ui-explorer__home-heading';
+        heading.className = 'explorer__home-heading';
         heading.level = 2;
         heading.textContent = group;
         grid.minColumnWidth = '16rem';
@@ -229,10 +229,10 @@ function cardOf(item: NavTreeItem, open: (id: string) => void): HTMLElement {
   const description = document.createElement('span');
 
   card.type = 'button';
-  card.className = 'ui-explorer__card';
-  icon.className = 'ui-explorer__card-icon';
-  label.className = 'ui-explorer__card-label';
-  description.className = 'ui-explorer__card-description';
+  card.className = 'explorer__card';
+  icon.className = 'explorer__card-icon';
+  label.className = 'explorer__card-label';
+  description.className = 'explorer__card-description';
 
   // The pages' icons are CSS images, drawn as a mask in the accent.
   if (typeof item.icon === 'string') {
