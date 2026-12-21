@@ -1,0 +1,183 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { ButtonElement, DialogElement } from '../../../main/index.js';
+
+customElements.define('browser-dialog', class extends DialogElement {});
+customElements.define('browser-dialog-button', class extends ButtonElement {});
+
+afterEach(() => {
+  document.body.replaceChildren();
+});
+
+function mount(
+  html: string,
+): { dialog: DialogElement; surface: HTMLDialogElement; part: (name: string) => HTMLElement } {
+  document.body.innerHTML = html;
+
+  const dialog = document.querySelector<DialogElement>('browser-dialog')!;
+  const part = (name: string) => dialog.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`)!;
+
+  return { dialog, surface: part('dialog') as HTMLDialogElement, part };
+}
+
+// Waits until the modal dialog is open or closed.
+async function toggled(dialog: DialogElement, open: boolean): Promise<void> {
+  await vi.waitFor(() => expect(dialog.shadowRoot!.querySelector('dialog')!.open).toBe(open), { timeout: 3000 });
+}
+
+function escape(target: Element): void {
+  target.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true, cancelable: true }),
+  );
+}
+
+describe('DialogElement in the browser', () => {
+  it('opens as a modal dialog by `open`, closes by it, and fires `toggle` each time', async () => {
+    const { dialog, surface } = mount('<browser-dialog heading="Settings"><p>Text</p></browser-dialog>');
+    const states: boolean[] = [];
+
+    dialog.addEventListener('toggle', () => states.push(dialog.open));
+    dialog.open = true;
+    await toggled(dialog, true);
+
+    expect(surface.matches(':modal')).toBe(true);
+    expect(dialog.getAttribute('open')).toBe('');
+
+    dialog.open = false;
+    await toggled(dialog, false);
+    await vi.waitFor(() => expect(states).toEqual([true, false]));
+  });
+
+  it('is labelled by its heading, and shows the parts only with content', async () => {
+    const { dialog, surface, part } = mount(
+      '<browser-dialog heading="Settings" open><p>Text</p></browser-dialog>',
+    );
+
+    await toggled(dialog, true);
+
+    const label = dialog.shadowRoot!.getElementById(surface.getAttribute('aria-labelledby')!)!;
+
+    expect(label.textContent).toBe('Settings');
+    expect(part('subheading').hidden).toBe(true);
+    expect(part('footer').hidden).toBe(true);
+
+    const footer = document.createElement('div');
+
+    footer.slot = 'footer';
+    footer.textContent = 'OK';
+    dialog.append(footer);
+    await vi.waitFor(() => expect(part('footer').hidden).toBe(false));
+  });
+
+  it('Escape and the close button fire `cancel`; canceled, it stays open', async () => {
+    const { dialog, part } = mount('<browser-dialog heading="Settings" open><p>Text</p></browser-dialog>');
+    let keep = true;
+    const cancels: string[] = [];
+
+    dialog.addEventListener('cancel', (event) => {
+      cancels.push(event.type);
+      if (keep) {
+        event.preventDefault();
+      }
+    });
+    await toggled(dialog, true);
+
+    escape(part('dialog'));
+    part('close').click();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(cancels).toEqual(['cancel', 'cancel']);
+    expect(dialog.open).toBe(true);
+
+    keep = false;
+    escape(part('dialog'));
+    expect(dialog.open).toBe(false);
+    await toggled(dialog, false);
+  });
+
+  it('closedby: `none` has no close button and ignores Escape; `any` also closes by the backdrop', async () => {
+    const { dialog, surface, part } = mount(
+      '<browser-dialog heading="Busy" closedby="none" open><p>Text</p></browser-dialog>',
+    );
+
+    await toggled(dialog, true);
+    expect(part('close').hidden).toBe(true);
+
+    escape(surface);
+    expect(dialog.open).toBe(true);
+
+    dialog.closedBy = 'any';
+    surface.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true, clientX: 1, clientY: 1 }));
+    expect(dialog.open).toBe(false);
+    expect(() => {
+      dialog.closedBy = 'never' as 'none';
+    }).toThrow(RangeError);
+  });
+
+  it('focuses an element with `autofocus`, else the body\'s first control, and gives the focus back', async () => {
+    document.body.innerHTML = '<button id="opener">Open</button>';
+
+    const opener = document.querySelector<HTMLButtonElement>('#opener')!;
+
+    opener.focus();
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<browser-dialog heading="Name"><input id="first"><input id="second" autofocus></browser-dialog>',
+    );
+
+    const dialog = document.querySelector<DialogElement>('browser-dialog')!;
+
+    dialog.open = true;
+    await vi.waitFor(() => expect(document.activeElement?.id).toBe('second'));
+
+    dialog.open = false;
+    await toggled(dialog, false);
+    await vi.waitFor(() => expect(document.activeElement).toBe(opener));
+  });
+
+  it('a submit button in the footer submits the body\'s form', async () => {
+    const { dialog } = mount(`
+      <browser-dialog heading="Name" open>
+        <form><input name="name" value="Ada"></form>
+        <browser-dialog-button slot="footer" variant="primary">Save</browser-dialog-button>
+      </browser-dialog>
+    `);
+    const submitted = vi.fn((event: SubmitEvent) => event.preventDefault());
+
+    dialog.querySelector('form')!.addEventListener('submit', submitted);
+    await toggled(dialog, true);
+
+    dialog.querySelector<ButtonElement>('browser-dialog-button')!.click();
+    await vi.waitFor(() => expect(submitted).toHaveBeenCalledOnce());
+  });
+
+  it('maximizable: the button toggles `maximized`, reflected', async () => {
+    const { dialog, part } = mount('<browser-dialog heading="Log" maximizable open><p>Text</p></browser-dialog>');
+
+    await toggled(dialog, true);
+    expect(part('maximize').getAttribute('aria-label')).toBe('Maximize');
+
+    part('maximize').click();
+    expect(dialog.maximized).toBe(true);
+    await vi.waitFor(() => expect(dialog.hasAttribute('maximized')).toBe(true));
+    await vi.waitFor(() => expect(part('maximize').getAttribute('aria-label')).toBe('Restore'));
+
+    await vi.waitFor(() =>
+      expect(part('dialog').getBoundingClientRect().width).toBeGreaterThan(window.innerWidth - 100)
+    );
+  });
+
+  it('a drawer reaches from the top of the window to its bottom', async () => {
+    const { dialog, part } = mount(
+      '<browser-dialog heading="Filters" surface="drawer" open><p>Text</p></browser-dialog>',
+    );
+
+    await toggled(dialog, true);
+    await vi.waitFor(() => {
+      const box = part('dialog').getBoundingClientRect();
+
+      expect(Math.round(box.height)).toBe(window.innerHeight);
+      expect(Math.round(box.right)).toBe(window.innerWidth);
+    });
+  });
+});

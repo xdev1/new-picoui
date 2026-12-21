@@ -36,7 +36,7 @@ const pageFolders: Readonly<Record<string, readonly string[]>> = {
   'cockpit': ['cockpit'],
   'app-frame': ['app-frame'],
   'page-header': ['page-header'],
-  'dialogs': ['dialogs'],
+  'dialogs': ['dialog', 'dialogs'],
   'toasts': ['toasts'],
   'menus': ['menu-button', 'context-menu', 'shared/menu'],
   'tooltip': ['tooltip'],

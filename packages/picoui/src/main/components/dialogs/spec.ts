@@ -3,13 +3,8 @@
 // an input the user has typed into survives.
 
 import type { DialogContent } from '../../api/dialogs/content.js';
-import type {
-  ButtonRole,
-  DialogButtonVariant,
-  DialogSurface,
-  DialogType,
-  DialogWidth,
-} from '../../api/dialogs/dialog.js';
+import type { ButtonRole, DialogButtonVariant, DialogType } from '../../api/dialogs/dialog.js';
+import type { DialogSurface, DialogWidth } from '../../api/elements/dialog/dialog-element.js';
 
 export type { DialogButtonView, DialogProps, DialogSlots, DialogSpec };
 
@@ -54,10 +49,7 @@ interface DialogProps {
    * Whether it fills the viewport now. Spec state, like the note: the controller owns it.
    */
   maximized: boolean;
-  /** The text of that button for its state, translated ("Maximize" or "Restore"). */
-  maximizeLabel: string;
-  /** The close button's name, translated ("Close"); also the loading placeholder's ("Loading"). */
-  closeLabel: string;
+  /** The loading placeholder's name, translated ("Loading"). */
   loadingLabel: string;
   /**
    * Whether the dialog has a close button and Escape cancels it: `false` only for a progress
@@ -119,7 +111,7 @@ interface DialogProps {
    * across the handoff. The renderer needs to do nothing about it beyond passing it on.
    */
   spinnerOnly: boolean;
-  onClose: () => void;
+  /** The user asks to close it: Escape, the close button. */
   onCancel: () => void;
   /**
    * The note the library renders inside its own box, or null for none. Plain data, not a

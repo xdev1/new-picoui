@@ -34,6 +34,10 @@ import type {
   DatePickerSelectionMode,
   DescriptionListElement,
   DescriptionListItemElement,
+  DialogClosedBy,
+  DialogElement,
+  DialogSurface,
+  DialogWidth,
   EmailFieldElement,
   FieldOption,
   FieldOptionElement,
@@ -130,6 +134,7 @@ export type {
   DatePickerProps,
   DescriptionListItemProps,
   DescriptionListProps,
+  DialogProps,
   EmailFieldProps,
   FieldBinding,
   FileUploadProps,
@@ -621,6 +626,41 @@ type DescriptionListItemProps = ElementProps<DescriptionListItemElement, {
   label?: string;
   /** The value: a text, or anything else (a `Badge`, a `Link`). */
   children?: ReactNode;
+}>;
+
+/**
+ * The props of `Dialog`; a prop without a note of its own sets the element's property of the same
+ * name.
+ */
+type DialogProps = ElementProps<DialogElement, {
+  /** Whether it is shown; left out, the element keeps what the user did. */
+  open?: boolean;
+  heading?: string;
+  subheading?: string;
+  surface?: DialogSurface;
+  width?: DialogWidth;
+  maximizable?: boolean;
+  /**
+   * Whether it fills the window: set only when this prop changes, so the user's choice by the
+   * Maximize button stays meanwhile.
+   */
+  maximized?: boolean;
+  closedBy?: DialogClosedBy;
+  /** Before the heading (in a `<span slot="icon">`). */
+  icon?: ReactNode;
+  /** At the end of the header, before the close button, e.g. a small subtle `Button`. */
+  actions?: ReactNode;
+  /** The row below the body, its content at the end: the dialog's buttons. */
+  footer?: ReactNode;
+  /** The body: the dialog's content, which scrolls. */
+  children?: ReactNode;
+  /** It opened or closed, by the user or the app. */
+  onToggle?: (open: boolean) => void;
+  /**
+   * The user asks to close it (Escape, the close button, a click on the backdrop); canceled
+   * (`preventDefault()`), it stays open.
+   */
+  onCancel?: (event: Event) => void;
 }>;
 
 /** The props of the context menu of its children. */

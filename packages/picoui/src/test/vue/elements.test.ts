@@ -8,6 +8,7 @@ import type {
   ColumnElement,
   ColumnsElement,
   DatePickerElement,
+  DialogElement,
   GridElement,
   HeadingElement,
   LinkElement,
@@ -37,6 +38,7 @@ import {
   DatePicker,
   DescriptionList,
   DescriptionListItem,
+  Dialog,
   Grid,
   Heading,
   Link,
@@ -160,6 +162,52 @@ describe('the Vue components of the elements', () => {
     await nextTick();
 
     expect(popover.open).toBe(false);
+  });
+
+  it('give the dialog its props and slots, bind `open`, and pass `cancel` on', async () => {
+    const open = ref(false);
+    const onCancel = vi.fn();
+    const dialog = mount<DialogElement>(() =>
+      h(
+        Dialog,
+        {
+          'heading': 'Settings',
+          'surface': 'drawer',
+          'closedby': 'any',
+          'open': open.value,
+          'onUpdate:open': (value: boolean) => (open.value = value),
+          onCancel,
+        },
+        {
+          default: () => h('p', 'Text'),
+          icon: () => h('b', '!'),
+          footer: () => h('button', { type: 'button' }, 'OK'),
+        },
+      )
+    );
+
+    expect([dialog.heading, dialog.surface, dialog.closedBy, dialog.open]).toEqual([
+      'Settings',
+      'drawer',
+      'any',
+      false,
+    ]);
+    expect([...dialog.children].map((child) => [child.slot, child.textContent])).toEqual([
+      ['icon', '!'],
+      ['footer', 'OK'],
+      ['', 'Text'],
+    ]);
+
+    open.value = true;
+    await nextTick();
+    expect(dialog.open).toBe(true);
+
+    dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+    expect(onCancel).toHaveBeenCalledOnce();
+
+    dialog.open = false;
+    dialog.dispatchEvent(new Event('toggle'));
+    expect(open.value).toBe(false);
   });
 
   it('give the tooltip its text, around its trigger', () => {

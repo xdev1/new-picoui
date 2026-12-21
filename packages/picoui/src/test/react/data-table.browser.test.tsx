@@ -143,9 +143,9 @@ describe('a filter control of React in the filters\' dialog', () => {
       .click();
 
     const dialog = await vi.waitFor(() => {
-      const found = table.shadowRoot!.querySelector('[id^="internal-dialog-"] > *')?.shadowRoot?.querySelector(
-        'dialog',
-      );
+      // The surface is in the dialog element (`<ui-dialog>`) in the scope's element.
+      const found = table.shadowRoot!.querySelector('[id^="internal-dialog-"] > *')?.shadowRoot?.querySelector('.shell')
+        ?.shadowRoot?.querySelector('dialog');
 
       expect(found?.open).toBe(true);
 

@@ -42,7 +42,6 @@ function mountDialog(id: string, requestRender: () => void, target: ParentNode):
   // The element emits; the handlers come from the spec actually on screen. Delegated on
   // the container (the events bubble and are composed), so both the spinner and every
   // real dialog are wired by construction — there is no second place to forget.
-  container.addEventListener('dialog-close', () => latest?.props.onClose());
   container.addEventListener('dialog-cancel', () => latest?.props.onCancel());
   container.addEventListener('dialog-toggle-maximize', () => latest?.props.onToggleMaximize());
   container.addEventListener('dialog-note-dismiss', () => latest?.props.onNoteDismiss());

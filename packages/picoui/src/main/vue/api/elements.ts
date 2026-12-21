@@ -21,6 +21,8 @@ import type {
   DatePickerElement,
   DescriptionListElement,
   DescriptionListItemElement,
+  DialogClosedBy,
+  DialogElement,
   FieldOption,
   FieldOptionElement,
   FieldOptionLoader,
@@ -84,6 +86,7 @@ export type {
   DatePickerProps,
   DescriptionListItemProps,
   DescriptionListProps,
+  DialogProps,
   EmailFieldProps,
   FieldModel,
   FileUploadProps,
@@ -377,6 +380,25 @@ type PopoverProps = ElementProps<PopoverElement, 'label'> & {
   open?: boolean | undefined;
   'onUpdate:open'?: ((open: boolean) => void) | undefined;
 };
+
+/** The props of `Dialog`; its content is the body, its slots `icon`, `actions` and `footer`. */
+type DialogProps =
+  & ElementProps<
+    DialogElement,
+    'heading' | 'subheading' | 'surface' | 'width' | 'maximizable' | 'maximized'
+  >
+  & {
+    /** What closes it, by the name it has in markup (`closedBy`). */
+    closedby?: DialogClosedBy | undefined;
+    /** Whether it is shown (`v-model:open`); left out, the element keeps what the user did. */
+    open?: boolean | undefined;
+    'onUpdate:open'?: ((open: boolean) => void) | undefined;
+    /**
+     * The user asks to close it (Escape, the close button, a click on the backdrop); canceled
+     * (`preventDefault()`), it stays open.
+     */
+    onCancel?: ((event: Event) => void) | undefined;
+  };
 
 /** The props of the quick search. */
 type QuickSearchProps =

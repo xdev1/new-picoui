@@ -45,6 +45,7 @@
     "./dist/context-menu.js",
     "./dist/tooltip.js",
     "./dist/popover.js",
+    "./dist/dialog.js",
     "./dist/link.js",
     "./dist/breadcrumb.js",
     "./dist/card.js",
@@ -242,6 +243,11 @@
       "source": "./src/main/ui/popover.ts",
       "types": "./dist/types/ui/popover.d.ts",
       "default": "./dist/popover.js"
+    },
+    "./dialog": {
+      "source": "./src/main/ui/dialog.ts",
+      "types": "./dist/types/ui/dialog.d.ts",
+      "default": "./dist/dialog.js"
     },
     "./link": {
       "source": "./src/main/ui/link.ts",

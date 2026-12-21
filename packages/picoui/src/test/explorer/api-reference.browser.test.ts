@@ -134,14 +134,14 @@ describe('ApiReference', () => {
 
   it('says so for a stack without a reference', () => {
     expect(statusOf(mount('data-table'))).toBe('No API reference yet');
-    expect(statusOf(mount('dialogs'))).toBe('No element on this page');
+    expect(statusOf(mount('toasts'))).toBe('No element on this page');
 
     chooseStack('react');
 
-    expect(statusOf(mount('dialogs'))).toBe('No React reference');
+    expect(statusOf(mount('toasts'))).toBe('No React reference');
     expect(textsOf(mount('choices'), '.api-reference__tag code')[0]).toBe('<SelectField>');
 
     chooseStack('vue');
-    expect(statusOf(mount('dialogs'))).toBe('No Vue reference');
+    expect(statusOf(mount('toasts'))).toBe('No Vue reference');
   });
 });

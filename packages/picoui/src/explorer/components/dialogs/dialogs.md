@@ -3,6 +3,259 @@
 Messages, questions and forms as promises: a call opens the dialog, its result is the user's answer. The dialogs have the
 theme and the language of the app root around them.
 
+## Element
+
+For a dialog of your own: `<ui-dialog>`, the element the dialogs above are built on. `open` shows it; its content is the
+body, `footer` its buttons. A submit button there submits the body's form; Escape and × close it.
+
+```html example
+<ui-button data-open>Rename board</ui-button>
+<p>Name: <output>Roadmap</output></p>
+<ui-dialog heading="Rename board">
+  <form>
+    <ui-text-field name="name" label="Name" value="Roadmap" required></ui-text-field>
+  </form>
+  <ui-button slot="footer" type="button" data-cancel>Cancel</ui-button>
+  <ui-button slot="footer" variant="primary">Rename</ui-button>
+</ui-dialog>
+```
+
+```ts example
+import 'picoui/button';
+import 'picoui/dialog';
+import 'picoui/text-field';
+
+const dialog = document.querySelector('ui-dialog')!;
+const form = dialog.querySelector('form')!;
+const output = document.querySelector('output')!;
+
+document.querySelector('[data-open]')!.addEventListener('click', () => (dialog.open = true));
+dialog.querySelector('[data-cancel]')!.addEventListener('click', () => (dialog.open = false));
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  output.value = String(new FormData(form).get('name'));
+  dialog.open = false;
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { Button, Dialog, TextField } from 'picoui/react';
+
+function Example() {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('Roadmap');
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Rename board</Button>
+      <p>
+        Name: <output>{name}</output>
+      </p>
+      <Dialog
+        heading="Rename board"
+        open={open}
+        onToggle={setOpen}
+        footer={
+          <>
+            <Button type="button" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button variant="primary">Rename</Button>
+          </>
+        }
+      >
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            setName(String(new FormData(event.currentTarget).get('name')));
+            setOpen(false);
+          }}
+        >
+          <TextField name="name" label="Name" defaultValue={name} required />
+        </form>
+      </Dialog>
+    </>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, Dialog, TextField } from 'picoui/vue';
+
+const open = ref(false);
+const name = ref('Roadmap');
+
+function rename(event: SubmitEvent) {
+  name.value = String(new FormData(event.target as HTMLFormElement).get('name'));
+  open.value = false;
+}
+</script>
+
+<template>
+  <Button @click="open = true">Rename board</Button>
+  <p>Name: <output>{{ name }}</output></p>
+  <Dialog v-model:open="open" heading="Rename board">
+    <form @submit.prevent="rename">
+      <TextField name="name" label="Name" :model-value="name" required />
+    </form>
+    <template #footer>
+      <Button type="button" @click="open = false">Cancel</Button>
+      <Button variant="primary">Rename</Button>
+    </template>
+  </Dialog>
+</template>
+```
+
+## Element: unsaved changes
+
+The user's request to close it (Escape, ×, a click on the backdrop with `closedby="any"`) is the `cancel` event. Canceled,
+the dialog stays open: here while the note has changes, until they are discarded.
+
+```html example
+<ui-button data-open>Edit note</ui-button>
+<ui-dialog heading="Note" closedby="any">
+  <ui-textarea-field label="Text" value="Call the printer."></ui-textarea-field>
+  <ui-alert tone="warning" heading="Unsaved changes" hidden>
+    Save them, or close again to discard them.
+  </ui-alert>
+  <ui-button slot="footer" variant="primary" type="button" data-save>Save</ui-button>
+</ui-dialog>
+```
+
+```ts example
+import 'picoui/alert';
+import 'picoui/button';
+import 'picoui/dialog';
+import 'picoui/textarea-field';
+
+const dialog = document.querySelector('ui-dialog')!;
+const field = dialog.querySelector('ui-textarea-field')!;
+const warning = dialog.querySelector('ui-alert')!;
+let saved = field.value;
+
+document.querySelector('[data-open]')!.addEventListener('click', () => {
+  field.value = saved;
+  warning.hidden = true;
+  dialog.open = true;
+});
+
+dialog.addEventListener('cancel', (event) => {
+  if (field.value !== saved && warning.hidden) {
+    event.preventDefault();
+    warning.hidden = false;
+  }
+});
+
+dialog.querySelector('[data-save]')!.addEventListener('click', () => {
+  saved = field.value;
+  dialog.open = false;
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { Alert, Button, Dialog, TextareaField } from 'picoui/react';
+
+function Example() {
+  const [open, setOpen] = useState(false);
+  const [saved, setSaved] = useState('Call the printer.');
+  const [text, setText] = useState(saved);
+  const [warned, setWarned] = useState(false);
+
+  const edit = () => {
+    setText(saved);
+    setWarned(false);
+    setOpen(true);
+  };
+
+  return (
+    <>
+      <Button onClick={edit}>Edit note</Button>
+      <Dialog
+        heading="Note"
+        closedBy="any"
+        open={open}
+        onToggle={setOpen}
+        onCancel={(event) => {
+          if (text !== saved && !warned) {
+            event.preventDefault();
+            setWarned(true);
+          }
+        }}
+        footer={
+          <Button
+            variant="primary"
+            type="button"
+            onClick={() => {
+              setSaved(text);
+              setOpen(false);
+            }}
+          >
+            Save
+          </Button>
+        }
+      >
+        <TextareaField label="Text" value={text} onChange={setText} />
+        {warned && (
+          <Alert tone="warning" heading="Unsaved changes">
+            Save them, or close again to discard them.
+          </Alert>
+        )}
+      </Dialog>
+    </>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Alert, Button, Dialog, TextareaField } from 'picoui/vue';
+
+const open = ref(false);
+const saved = ref('Call the printer.');
+const text = ref(saved.value);
+const warned = ref(false);
+
+function edit() {
+  text.value = saved.value;
+  warned.value = false;
+  open.value = true;
+}
+
+function onCancel(event: Event) {
+  if (text.value !== saved.value && !warned.value) {
+    event.preventDefault();
+    warned.value = true;
+  }
+}
+
+function save() {
+  saved.value = text.value;
+  open.value = false;
+}
+</script>
+
+<template>
+  <Button @click="edit">Edit note</Button>
+  <Dialog v-model:open="open" heading="Note" closedby="any" @cancel="onCancel">
+    <TextareaField v-model="text" label="Text" />
+    <Alert v-if="warned" tone="warning" heading="Unsaved changes">
+      Save them, or close again to discard them.
+    </Alert>
+    <template #footer>
+      <Button variant="primary" type="button" @click="save">Save</Button>
+    </template>
+  </Dialog>
+</template>
+```
+
 ## Messages
 
 A message has one button. `info`, `success`, `warn` and `error` differ in their icon and their title; an error can have

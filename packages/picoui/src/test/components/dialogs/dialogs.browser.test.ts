@@ -23,6 +23,19 @@ if (!customElements.get('test-dialogs-i18n-provider')) {
 
 const controller = () => createDialogsController();
 
+// A node's text as assistive tech reads it: through the slots it forwards (the flat tree).
+function flatText(node: Node): string {
+  if (node instanceof HTMLSlotElement) {
+    return node.assignedNodes().map(flatText).join('');
+  }
+
+  if (node.nodeType === Node.TEXT_NODE) {
+    return node.textContent ?? '';
+  }
+
+  return [...node.childNodes].map(flatText).join('');
+}
+
 describe('message dialogs', () => {
   it('info: OK answers \'ok\'', async () => {
     const result = controller().info({ title: 'Hello', content: 'Text' });
@@ -51,7 +64,7 @@ describe('message dialogs', () => {
     expect(dialog.matches(':modal')).toBe(true);
     expect(dialog.getAttribute('aria-labelledby')).toBeTruthy();
     const label = (dialog.getRootNode() as ShadowRoot).getElementById(dialog.getAttribute('aria-labelledby')!);
-    expect(label?.querySelector('slot')?.assignedElements()[0]?.textContent).toBe('Hello');
+    expect(flatText(label!).trim()).toBe('Hello');
     await click('OK');
     await result;
   });

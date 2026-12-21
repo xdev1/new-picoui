@@ -4,7 +4,17 @@ import { h } from '../../../main/components/dialogs/dom.js';
 import type { AppRootElement as AppRootType } from '../../../main/index.js';
 import { AppRootElement, createDialogsController } from '../../../main/index.js';
 import { createTheme } from '../../../main/themes/index.js';
-import { button, click, closed, dialogHost, nativeDialog, openDialog, showing, slotText } from './helpers.js';
+import {
+  button,
+  click,
+  closed,
+  dialogHost,
+  nativeDialog,
+  openDialog,
+  shellRoot,
+  showing,
+  slotText,
+} from './helpers.js';
 
 if (!customElements.get('test-dialogs-provider')) {
   customElements.define('test-dialogs-provider', class extends AppRootElement {});
@@ -15,7 +25,7 @@ describe('dialog options', () => {
     const result = createDialogsController().info({ content: 'x', maximizable: true });
 
     await openDialog();
-    const maximize = dialogHost()!.shadowRoot.querySelector<HTMLElement>('.maximize-button')!;
+    const maximize = shellRoot()!.querySelector<HTMLElement>('[part="maximize"]')!;
     expect(maximize.getAttribute('aria-label')).toBe('Maximize');
 
     maximize.click();
@@ -138,13 +148,13 @@ describe('dialog options', () => {
 
     await openDialog();
     const actions = dialogHost()!.shadowRoot.querySelector<HTMLElement>('.header-actions')!;
-    const closeBox = dialogHost()!.shadowRoot.querySelector<HTMLElement>('.header-buttons')!.getBoundingClientRect();
+    const closeBox = shellRoot()!.querySelector<HTMLElement>('.header-buttons')!.getBoundingClientRect();
 
     expect(action.assignedSlot?.parentElement ?? action.parentElement!.assignedSlot?.parentElement).toBe(actions);
     expect(action.getBoundingClientRect().width).toBeGreaterThan(0);
     expect(action.getBoundingClientRect().right).toBeLessThanOrEqual(closeBox.left);
     // A line between them and the close button, only while they are there.
-    const buttons = dialogHost()!.shadowRoot.querySelector('.header-buttons')!;
+    const buttons = shellRoot()!.querySelector('.header-buttons')!;
     const line = () => getComputedStyle(buttons, '::before').content;
 
     expect(line()).not.toBe('none');

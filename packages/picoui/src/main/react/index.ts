@@ -37,6 +37,7 @@ import { ContextMenu } from './context-menu.js';
 import { DataTable, useDataTableController, useDataTableSelection } from './data-table.js';
 import { DatePicker } from './date-picker.js';
 import { DescriptionList, DescriptionListItem } from './description-list.js';
+import { Dialog } from './dialog.js';
 import { DialogForm } from './dialog-form.js';
 import {
   AutocompleteField,
@@ -97,10 +98,8 @@ export type {
   DialogDismissed,
   DialogDontAskAgainConfig,
   DialogQuestionAnswered,
-  DialogSurface,
   DialogsControllerConfig,
   DialogType,
-  DialogWidth,
   FormAskConfig,
   FormAskResult,
   FormAttempt,
@@ -138,6 +137,7 @@ export type {
   DatePickerCalendarSize,
   DatePickerSelectionMode,
 } from '../api/elements/date-picker/date-picker-element.js';
+export type { DialogClosedBy, DialogSurface, DialogWidth } from '../api/elements/dialog/dialog-element.js';
 export type {
   FileItem,
   FileRejection,
@@ -212,6 +212,7 @@ export {
   DatePicker,
   DescriptionList,
   DescriptionListItem,
+  Dialog,
   DialogForm,
   dateColumnEditor,
   dateRangeFilter,

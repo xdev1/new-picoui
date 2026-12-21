@@ -101,6 +101,7 @@ const config = defineConfig({
         'context-menu': 'src/main/ui/context-menu.ts',
         'tooltip': 'src/main/ui/tooltip.ts',
         'popover': 'src/main/ui/popover.ts',
+        'dialog': 'src/main/ui/dialog.ts',
         'link': 'src/main/ui/link.ts',
         'alert': 'src/main/ui/alert.ts',
         'breadcrumb': 'src/main/ui/breadcrumb.ts',

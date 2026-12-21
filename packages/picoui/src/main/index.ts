@@ -45,6 +45,7 @@ import { DateFieldElement } from './components/date-field/date-field-element.js'
 import { DatePickerElement } from './components/date-picker/date-picker-element.js';
 import { DescriptionListElement } from './components/description-list/description-list-element.js';
 import { DescriptionListItemElement } from './components/description-list-item/description-list-item-element.js';
+import { DialogElement } from './components/dialog/dialog-element.js';
 import { createDialogsController } from './components/dialogs/controller/controller.js';
 import { FormDialogData } from './components/dialogs/form-data.js';
 import { EmailFieldElement } from './components/email-field/email-field-element.js';
@@ -111,6 +112,7 @@ export type {
   DatePickerCalendarSize,
   DatePickerSelectionMode,
 } from './api/elements/date-picker/date-picker-element.js';
+export type { DialogClosedBy, DialogSurface, DialogWidth } from './api/elements/dialog/dialog-element.js';
 export type {
   FileItem,
   FileRejection,
@@ -179,6 +181,7 @@ export {
   DatePickerElement,
   DescriptionListElement,
   DescriptionListItemElement,
+  DialogElement,
   dateColumnEditor,
   dateRangeFilter,
   EmailFieldElement,

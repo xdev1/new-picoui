@@ -1,7 +1,7 @@
 # The dialogs
 
 Dialogs as promises of their answers: `createDialogsController()`, in this package's theme, texts
-and elements.
+and elements, built on the dialog element (`<ui-dialog>`, see "The dialog").
 
 - Use:
   ```ts
@@ -38,10 +38,15 @@ and elements.
     status has its line also while empty (no growing with the first status).
   - The texts: the keys `dialog…` of the namespace `ui` (`dialogButtonOk`, `dialogTitleConfirm`,
     `dialogLabelClose`, …).
+- The dialog itself is `internal-dialogs-dialog-<n>`, which holds a dialog element in its shadow root
+  (`internal-dialogs-shell-<n>`) and forwards its parts into the element's slots (its title into `heading`, its
+  content's parts into the body, its footer into `footer`): the element has the surface, the animations, the
+  focus, the scroll lock, the close and the maximize button; the controller's element the rest (the buttons by
+  kind, the form's flow, the question, the spinners). A part without content is taken out of the element, so it
+  leaves no room.
 - Its controls are this package's elements under internal tags (`internal-dialogs-button-<n>`,
-  `internal-dialogs-checkbox-<n>`; the dialog itself `internal-dialogs-dialog-<n>`): the action buttons (`primary`,
-  `secondary`, `danger`; an own button also `link`, a tertiary action), the close and maximize buttons (`subtle`),
-  the footer's checkbox ("Don't ask again", "Create another"). The dialog adds only a button's spinner (`data-loading`)
+  `internal-dialogs-checkbox-<n>`): the action buttons (`primary`,
+  `secondary`, `danger`; an own button also `link`, a tertiary action), the footer's checkbox ("Don't ask again", "Create another"). The dialog adds only a button's spinner (`data-loading`)
   and, for an invalid form's Confirm, `aria-disabled`.
 - The footer's line: the checkbox at its start, then the link buttons, the other buttons at its end (Cancel, the
   own ones, No, the primary one last). So a tertiary action never stands between the answers.
@@ -66,11 +71,11 @@ and elements.
   any, and not shown while the dialog asks a question (like the close button). Tested in
   `options.browser.test.ts`; the explorer's "Header actions".
 - Layout of `src/main/components/dialogs/`: `controller/` (the controller, the buttons of each kind, the form's
-  flow and its attempts), `element/` (the dialog element with its stylesheet, icons and scroll lock; `mount.ts`: a
+  flow and its attempts), `element/` (the controller's dialog element with its stylesheet and icons; `mount.ts`: a
   scope's element in the page), `renderer.ts` (a spec into the element), `spec.ts` and `view.ts` (what the controller
   hands the element, internal), `form-data.ts` (`FormDialogData`), `texts.ts`, `dom.ts`. The API types:
   `src/main/api/dialogs/` (`dialog.ts`, `content.ts`, `form-dialog-data.ts`: `FormDialogData` declared, which the
-  class of `form-data.ts` implements).
+  class of `form-data.ts` implements); `DialogSurface` and `DialogWidth` are in the dialog element's declaration.
 - Its code keeps the long comments of where it comes from: they explain the timing of the animations, the focus and
   the form flow.
 - Tests: `src/test/components/dialogs/` in the browser (`*.browser.test.ts`: a modal `<dialog>`, the animations, the

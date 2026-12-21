@@ -32,7 +32,9 @@ type DialogHost = HTMLElement & { shadowRoot: ShadowRoot };
 // The dialog element of the table's dialogs, while there is one.
 const dialogHost = () => theTable()?.shadowRoot?.querySelector<DialogHost>('[id^="internal-dialog-"] > *') ?? null;
 
-const nativeDialog = () => dialogHost()?.shadowRoot.querySelector('dialog') ?? null;
+// The dialog's surface: in the dialog element (`<ui-dialog>`) in the scope's element.
+const nativeDialog = () =>
+  dialogHost()?.shadowRoot.querySelector('.shell')?.shadowRoot?.querySelector('dialog') ?? null;
 
 const buttons = () => [...(dialogHost()?.shadowRoot.querySelectorAll<ButtonElement>('.action-button') ?? [])];
 

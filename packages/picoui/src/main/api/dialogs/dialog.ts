@@ -5,6 +5,7 @@
 // per-dialog config and result types.
 // -------------------------------------------------------------------
 
+import type { DialogSurface, DialogWidth } from '../elements/dialog/dialog-element.js';
 import type { DialogContent } from './content.js';
 import type { FormDialogData } from './form-dialog-data.js';
 
@@ -24,12 +25,10 @@ export type {
   DialogHandle,
   DialogQuestionAnswered,
   DialogScope,
-  DialogSurface,
   DialogsController,
   DialogsControllerConfig,
   DialogType,
   DialogViewConfig,
-  DialogWidth,
   FormAskConfig,
   FormAskResult,
   FormAttempt,
@@ -56,23 +55,6 @@ type DialogType =
   | 'decide'
   | 'form'
   | 'progress';
-
-/**
- * Where a dialog is shown, independent of its type (see {@link DialogConfig.surface}):
- * `"dialog"` is the centered box, `"drawer"` a full-height panel sliding in from the
- * inline-end edge.
- */
-type DialogSurface = 'dialog' | 'drawer';
-
-/**
- * How wide a dialog or a drawer is (see {@link DialogConfig.width}): `"default"` the
- * surface's own sizing (a centered dialog fits its text, up to 26em; a drawer is
- * `"medium"`), `"medium"`, `"wide"` and `"extraWide"` the theme's `mediumWidth` (30em),
- * `wideWidth` (48em) and `extraWideWidth` (64em), `"full"` the whole viewport but a margin
- * (2em on each side of a dialog, 2em on the open side of a drawer). Never wider than the
- * viewport.
- */
-type DialogWidth = 'default' | 'medium' | 'wide' | 'extraWide' | 'full';
 
 /**
  * A footer button's look. `"primary"` is only the built-in confirm or OK button; `"danger"`

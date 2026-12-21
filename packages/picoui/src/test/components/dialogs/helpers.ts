@@ -18,8 +18,14 @@ function dialogHost(): DialogHost | null {
   return document.querySelector<DialogHost>('[id^="internal-dialog-"] > *');
 }
 
+// The scope's element is built on the dialog element (`<ui-dialog>`), in its shadow root: the
+// surface, the header's own buttons.
+function shellRoot(): ShadowRoot | null {
+  return dialogHost()?.shadowRoot.querySelector('.shell')?.shadowRoot ?? null;
+}
+
 function nativeDialog(): HTMLDialogElement | null {
-  return dialogHost()?.shadowRoot.querySelector('dialog') ?? null;
+  return shellRoot()?.querySelector('dialog') ?? null;
 }
 
 // Waits until a dialog is open and its buttons are rendered.
@@ -64,7 +70,7 @@ function clickFooterCheckbox(): void {
 }
 
 function closeButton(): HTMLElement | null {
-  return dialogHost()?.shadowRoot.querySelector<HTMLElement>('.close-button:not(.maximize-button)') ?? null;
+  return shellRoot()?.querySelector<HTMLElement>('[part="close"]') ?? null;
 }
 
 // A key on the dialog, as the browser dispatches it to the focused element.
@@ -114,6 +120,7 @@ export {
   noteText,
   openDialog,
   press,
+  shellRoot,
   showing,
   slotText,
   tick,

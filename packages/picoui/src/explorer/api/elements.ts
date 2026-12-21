@@ -19,7 +19,7 @@ const references = { react: reactJson, vue: vueJson } as unknown as Readonly<
 >;
 
 // The elements a page of the explorer shows, by the page's id: the tags of `picoui/all`. A page without one shows
-// no element (functions: the dialogs, the toasts).
+// no element (functions: the toasts).
 const pageTags: Readonly<Record<string, readonly string[]>> = {
   'inputs': ['ui-text-field', 'ui-textarea-field', 'ui-email-field', 'ui-password-field', 'ui-number-field'],
   'choices': ['ui-select-field', 'ui-combo-field', 'ui-autocomplete-field', 'ui-option'],
@@ -52,6 +52,7 @@ const pageTags: Readonly<Record<string, readonly string[]>> = {
   'menus': ['ui-menu-button', 'ui-context-menu'],
   'tooltip': ['ui-tooltip'],
   'popover': ['ui-popover'],
+  'dialogs': ['ui-dialog'],
   'link': ['ui-link'],
   'breadcrumb': ['ui-breadcrumb', 'ui-breadcrumb-item'],
 };
@@ -108,6 +109,7 @@ const componentTags: Readonly<Record<string, Readonly<Record<string, string>>>> 
   'menus': { MenuButton: 'ui-menu-button', ContextMenu: 'ui-context-menu' },
   'tooltip': { Tooltip: 'ui-tooltip' },
   'popover': { Popover: 'ui-popover' },
+  'dialogs': { Dialog: 'ui-dialog' },
   'link': { Link: 'ui-link' },
   'breadcrumb': { Breadcrumb: 'ui-breadcrumb' },
 };

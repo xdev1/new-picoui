@@ -41,6 +41,7 @@ import {
   DatePicker,
   DescriptionList,
   DescriptionListItem,
+  Dialog,
   Flank,
   FormLayout,
   FormSection,
@@ -102,10 +103,8 @@ export type {
   DialogDismissed,
   DialogDontAskAgainConfig,
   DialogQuestionAnswered,
-  DialogSurface,
   DialogsControllerConfig,
   DialogType,
-  DialogWidth,
   FormAskConfig,
   FormAskResult,
   FormAttempt,
@@ -143,6 +142,7 @@ export type {
   DatePickerCalendarSize,
   DatePickerSelectionMode,
 } from '../api/elements/date-picker/date-picker-element.js';
+export type { DialogClosedBy, DialogSurface, DialogWidth } from '../api/elements/dialog/dialog-element.js';
 export type {
   FileItem,
   FileRejection,
@@ -217,6 +217,7 @@ export {
   DatePicker,
   DescriptionList,
   DescriptionListItem,
+  Dialog,
   DialogForm,
   dateColumnEditor,
   dateRangeFilter,

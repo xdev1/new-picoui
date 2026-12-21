@@ -17,6 +17,7 @@ import {
   DatePickerElement,
   DescriptionListElement,
   DescriptionListItemElement,
+  DialogElement,
   FieldOptionElement,
   FlankElement,
   FormLayoutElement,
@@ -59,6 +60,7 @@ import type {
   DatePickerProps,
   DescriptionListItemProps,
   DescriptionListProps,
+  DialogProps,
   FlankProps,
   FormLayoutProps,
   FormSectionProps,
@@ -102,6 +104,7 @@ export {
   DatePicker,
   DescriptionList,
   DescriptionListItem,
+  Dialog,
   Flank,
   FormLayout,
   FormSection,
@@ -336,6 +339,20 @@ const Popover: UiComponent<PopoverProps, 'content' | 'default'> = createComponen
   models: { open: { property: 'open', type: Boolean, event: 'toggle' } },
   slots: ['content'],
 });
+
+/**
+ * The Vue component of the dialog (`DialogElement`): a modal dialog of the app's own content, opened by
+ * `v-model:open`; `@cancel` is the user's request to close it.
+ */
+const Dialog: UiComponent<DialogProps, 'icon' | 'actions' | 'footer' | 'default'> = createComponent(
+  'dialog',
+  DialogElement,
+  {
+    models: { open: { property: 'open', type: Boolean, event: 'toggle' } },
+    slots: ['icon'],
+    rowSlots: ['actions', 'footer'],
+  },
+);
 
 /**
  * The Vue component of the quick search (`QuickSearchElement`): a dialog with a field and the entries that fit the
