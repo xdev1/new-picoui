@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { RowQuery } from '../../../../main/api/data-table/index.js';
+import type { RowQuery } from '../../../../main/api/elements/data-table/data-table.js';
 import {
   inDateRange,
   localPage,

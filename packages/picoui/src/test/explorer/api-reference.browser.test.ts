@@ -53,7 +53,7 @@ describe('ApiReference', () => {
         .find((link) => link.textContent === name)
         ?.getAttribute('href');
 
-    expect(hrefOf('MenuEntry')).toBe('#home/api/types/menu/MenuEntry');
+    expect(hrefOf('MenuEntry')).toBe('#home/specs/types/menu/MenuEntry');
     expect(textsOf(reference, '.api-reference__type-name').some((text) => text === 'readonly MenuEntry[]')).toBe(true);
   });
 

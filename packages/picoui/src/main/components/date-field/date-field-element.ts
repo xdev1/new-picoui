@@ -1,4 +1,4 @@
-import type * as api from '../../api/elements/date-field-element.js';
+import type * as api from '../../api/elements/date-field/date-field-element.js';
 import { createHost, faceComponent } from '../shared/component.js';
 import type { DatePicker, DatePickerSelectionMode } from '../shared/date-picker/index.js';
 import { createDatePicker } from '../shared/date-picker/index.js';

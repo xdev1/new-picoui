@@ -1,4 +1,4 @@
-import type * as api from '../../api/elements/login-element.js';
+import type * as api from '../../api/elements/login/login-element.js';
 import type { LoginProvider } from '../../index.js';
 import { ButtonElement } from '../button/button-element.js';
 import { iconElementOf } from '../shared/app-content.js';

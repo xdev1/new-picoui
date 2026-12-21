@@ -1,4 +1,4 @@
-import type * as api from '../../api/elements/field-option-element.js';
+import type * as api from '../../api/elements/field-option/field-option-element.js';
 import type { FieldOption } from '../../index.js';
 import { component, createHost } from '../shared/component.js';
 import type { OptionsOwner } from '../shared/option-channel.js';

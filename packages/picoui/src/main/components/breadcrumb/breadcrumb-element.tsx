@@ -1,7 +1,7 @@
 /** @jsxRuntime classic */
 /** @jsx h */
 /** @jsxFrag Fragment */
-import type * as api from '../../api/elements/breadcrumb-element.js';
+import type * as api from '../../api/elements/breadcrumb/breadcrumb-element.js';
 import type { BreadcrumbItem, BreadcrumbNavigateDetail, I18nAdapter } from '../../index.js';
 import { iconOf } from '../nav-tree/parts.js';
 import { svgUrl } from '../nav-tree/styles.js';

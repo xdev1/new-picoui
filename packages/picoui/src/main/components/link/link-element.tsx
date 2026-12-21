@@ -1,7 +1,7 @@
 /** @jsxRuntime classic */
 /** @jsx h */
 /** @jsxFrag Fragment */
-import type * as api from '../../api/elements/link-element.js';
+import type * as api from '../../api/elements/link/link-element.js';
 import type { LinkNavigateDetail } from '../../index.js';
 import { component, createHost } from '../shared/component.js';
 import { themedStyles } from '../shared/stylesheet.js';

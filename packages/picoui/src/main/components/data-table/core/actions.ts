@@ -1,14 +1,13 @@
+import type { ButtonVariant } from '../../../api/elements/button/button-element.js';
 import type {
   ActionMenu,
   ActionSeparator,
-  ActionVariant,
   GeneralAction,
   RowAction,
-  SelectionMode,
   TableAction,
-} from '../../../api/data-table/index.js';
+} from '../../../api/elements/data-table/data-table.js';
 
-export type { ActionInput, ActionItem, ContextMenuItem };
+export type { ActionInput, ActionItem, ContextMenuItem, SelectionMode };
 export {
   columnItems,
   contextMenuItems,
@@ -21,6 +20,9 @@ export {
   selectionToolbarItems,
   variantOf,
 };
+
+// How many rows the table lets the user select, from its actions (`selectionModeOf`).
+type SelectionMode = 'none' | 'single' | 'multi';
 
 // The actions and menus as the app gives them.
 type ActionInput<Row> = TableAction<Row> | ActionMenu<Row>;
@@ -177,7 +179,7 @@ function contextMenuItems<Row>(
 }
 
 // The variant of an action or menu. Secondary is the default.
-function variantOf<Row>(item: ActionItem<Row>): ActionVariant {
+function variantOf<Row>(item: ActionItem<Row>): ButtonVariant {
   return item.variant ?? 'secondary';
 }
 

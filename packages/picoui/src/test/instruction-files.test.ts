@@ -8,8 +8,8 @@ const included = readFileSync('CLAUDE.md', 'utf8')
   .map((line) => line.slice(1));
 
 describe('The instruction files', () => {
-  it('has every AGENTS.md of the package in the list of its CLAUDE.md, and no other file', () => {
-    const files = ['AGENTS.md', ...globSync('src/**/AGENTS.md')].map((file) => file.replaceAll('\\', '/'));
+  it('has the package\'s AGENTS.md and every component\'s about.md in the list of its CLAUDE.md, and no other file', () => {
+    const files = ['AGENTS.md', ...globSync('src/**/about.md')].map((file) => file.replaceAll('\\', '/'));
 
     expect(included.toSorted()).toEqual(files.toSorted());
   });

@@ -1,5 +1,5 @@
-import type { FlankSide } from '../../api/base.js';
-import type * as api from '../../api/elements/flank-element.js';
+import type * as api from '../../api/elements/flank/flank-element.js';
+import type { FlankSide } from '../../api/elements/flank/flank-element.js';
 import { component, createHost } from '../shared/component.js';
 import { alignCss, alignProp, cssLength, gapCss, gapProp, LengthStyle } from '../shared/layout.js';
 import { themedStyles } from '../shared/stylesheet.js';

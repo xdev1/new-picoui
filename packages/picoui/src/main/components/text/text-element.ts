@@ -1,5 +1,5 @@
-import type { TextSize } from '../../api/base.js';
-import type * as api from '../../api/elements/text-element.js';
+import type * as api from '../../api/elements/text/text-element.js';
+import type { TextSize } from '../../api/elements/text/text-element.js';
 import { component } from '../shared/component.js';
 import { themedStyles } from '../shared/stylesheet.js';
 

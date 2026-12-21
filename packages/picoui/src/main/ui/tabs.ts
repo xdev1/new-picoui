@@ -1,5 +1,5 @@
-import { TabElement } from '../components/tabs/tab-element.js';
-import { TabPanelElement } from '../components/tabs/tab-panel-element.js';
+import { TabElement } from '../components/tab/tab-element.js';
+import { TabPanelElement } from '../components/tab-panel/tab-panel-element.js';
 import { TabsElement } from '../components/tabs/tabs-element.js';
 import { defineUiElement } from './define.js';
 // The provider too: it configures every field.

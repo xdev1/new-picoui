@@ -1,4 +1,4 @@
-import type * as api from '../../api/elements/radio-group-element.js';
+import type * as api from '../../api/elements/radio-group/radio-group-element.js';
 import type { FieldOption, RadioGroupAppearance } from '../../index.js';
 import { checkFieldStyles } from '../shared/check-field-styles.js';
 import { faceComponent } from '../shared/component.js';

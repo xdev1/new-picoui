@@ -1,10 +1,10 @@
-import type * as api from '../../api/elements/tabs-element.js';
+import type * as api from '../../api/elements/tabs/tabs-element.js';
 import type { TabsAlign, TabsOrientation } from '../../index.js';
 import { component, createHost } from '../shared/component.js';
+import { TabElement } from '../tab/tab-element.js';
+import { TabPanelElement } from '../tab-panel/tab-panel-element.js';
 import { tabsStyles } from './styles.js';
 import { syncTabs } from './tab-channel.js';
-import { TabElement } from './tab-element.js';
-import { TabPanelElement } from './tab-panel-element.js';
 
 export { TabsElement };
 

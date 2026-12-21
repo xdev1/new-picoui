@@ -1,4 +1,4 @@
-import type { CreateRow, SaveRow } from '../../../api/data-table/index.js';
+import type { CreateRow, SaveRow } from '../../../api/elements/data-table/data-table.js';
 
 export type { RowEdit };
 export { RowEditState };

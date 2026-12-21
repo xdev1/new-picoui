@@ -1,7 +1,7 @@
 /** @jsxRuntime classic */
 /** @jsx h */
 /** @jsxFrag Fragment */
-import type * as api from '../../api/elements/badge-element.js';
+import type * as api from '../../api/elements/badge/badge-element.js';
 import type { BadgeAppearance, BadgeTone } from '../../index.js';
 import { badgeCss, successColor, warningColor } from '../shared/badge-styles.js';
 import { component, createHost } from '../shared/component.js';

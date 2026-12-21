@@ -1,4 +1,4 @@
-import type { Theme } from '../../../api/theme.js';
+import type { Theme } from '../../../api/common/theme.js';
 import { themedCss } from '../stylesheet.js';
 
 export { getPopupStyleText, getPopupTheme };

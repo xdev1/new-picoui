@@ -11,7 +11,8 @@ const isShown = () => card()?.matches(':popover-open') === true;
 function mount(): HTMLAnchorElement {
   const root = document.createElement('div');
 
-  root.innerHTML = '<p>A <a href="#home/api/types/base/BadgeTone">BadgeTone</a> and <a href="#elsewhere">x</a>.</p>';
+  root.innerHTML =
+    '<p>A <a href="#home/specs/elements/badge/badge-element/BadgeTone">BadgeTone</a> and <a href="#elsewhere">x</a>.</p>';
   document.body.replaceChildren(root);
   addTypePreviews(root);
 
@@ -34,7 +35,9 @@ describe('a type\'s preview', () => {
 
     await wait(500);
     expect(isShown()).toBe(true);
-    expect(card()!.querySelector('.explorer-type-preview__path')!.textContent).toBe('types/base › BadgeTone');
+    expect(card()!.querySelector('.explorer-type-preview__path')!.textContent).toBe(
+      'elements/badge/badge-element › BadgeTone',
+    );
     expect(card()!.querySelector('code')!.textContent).toContain(
       'type BadgeTone = \'neutral\' | \'info\' | \'success\' | \'warning\' | \'danger\';',
     );

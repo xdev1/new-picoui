@@ -115,7 +115,7 @@
   box-shadow: var(--ui-popup-box-shadow);
 }
 
-/* The modules "Agent notes" and "API" (`file-list.ts`): the list of the files beside the chosen one; each scrolls
+/* The module "Specs" (`file-list.ts`): the list of the files beside the chosen one; each scrolls
    itself.
    Clipped, not hidden: nothing scrolls it, also not a list's entry scrolled into view. */
 .explorer__home--files {
@@ -182,47 +182,21 @@
   }
 }
 
-/* The module "API": a file's source, wide enough for its lines; its path below its title, muted. */
-.explorer__api-file {
+/* The module "Specs": a file's notes or source, wide enough for its lines; its path below its title, muted. */
+.explorer__spec-file {
   max-width: 72rem;
 }
 
-/* A file's header: its name and path, Back and Forward at its end; it stays at the top while the source scrolls, at
+/* A file's header: its name and path; it stays at the top while the source scrolls, at
    the content's edge (a sticky offset counts from inside the padding: so the padding's height, negative). */
 .explorer__api-header {
   position: sticky;
   top: -1.5rem;
   z-index: 1;
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 1rem;
   margin-top: -1.5rem;
   padding: 1.5rem 0 0.75rem;
   border-bottom: 1px solid var(--ui-divider-color);
   background: var(--ui-background-color);
-}
-
-/* A step that is not possible shows so under the pointer too. */
-.explorer__api-steps ui-button[disabled]::part(button) {
-  cursor: not-allowed;
-}
-
-/* A step's arrow, drawn in the button's text color: Tabler's `arrow-left` and `arrow-right` (MIT). */
-.explorer__api-step-icon {
-  display: block;
-  width: 1.25rem;
-  height: 1.25rem;
-  background: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.75%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%2012h14M5%2012l6%206M5%2012l6-6%27%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
-
-  &[data-step-icon='forward'] {
-    mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.75%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%2012h14M13%2018l6-6M13%206l6%206%27%2F%3E%3C%2Fsvg%3E");
-  }
-
-  &:dir(rtl) {
-    scale: -1 1;
-  }
 }
 
 .explorer__api-path {
@@ -232,7 +206,7 @@
 }
 
 /* The lines' numbers, muted, before each line (a counter: not part of a copied text, not found by the search). */
-.explorer__api-file code {
+.explorer__spec-file code {
   counter-reset: explorer-api-line;
 
   .line::before {
@@ -248,7 +222,7 @@
 }
 
 /* A name that refers to a declaration of the API: a link to it, in its token's color, underlined under the pointer. */
-.explorer__api-file .explorer__api-link {
+.explorer__spec-file .explorer__api-link {
   color: inherit;
   text-decoration: none;
 
@@ -258,7 +232,7 @@
 }
 
 /* The declaration a link led to: on a light ground of the accent. */
-.explorer__api-file [data-current] {
+.explorer__spec-file [data-current] {
   border-radius: 0.2rem;
   background: color-mix(in srgb, var(--ui-accent-color) 18%, transparent);
 }

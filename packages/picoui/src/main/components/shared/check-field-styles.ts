@@ -1,4 +1,4 @@
-import type { Theme } from '../../api/theme.js';
+import type { Theme } from '../../api/common/theme.js';
 import type { ThemedStyles } from './component.js';
 import { fieldPartsCss } from './field-parts.js';
 import { themedStyleSheet, themedStyles } from './stylesheet.js';

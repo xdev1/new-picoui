@@ -1,4 +1,4 @@
-import type { Menu, MenuConfig, MenuPlacement, MenuSettings, MenuState } from '../../../api/menu.js';
+import type { Menu, MenuConfig, MenuPlacement, MenuSettings, MenuState } from '../../../api/common/menu.js';
 import { withoutUndefined } from '../utils.js';
 import { edgeEnabled, matchByPrefix, stepEnabled } from './items.js';
 import { adoptStyles } from './placement.js';

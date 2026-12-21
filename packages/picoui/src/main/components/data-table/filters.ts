@@ -9,7 +9,7 @@ import type {
   TextFilterMatch,
   TextFilterSettings,
   TextFilterValue,
-} from '../../api/data-table/index.js';
+} from '../../api/elements/data-table/data-table.js';
 import type { FilterSummary, SummaryContext } from './core/filters.js';
 import { fallbackSummary, isRecord, optionsOf } from './core/filters.js';
 

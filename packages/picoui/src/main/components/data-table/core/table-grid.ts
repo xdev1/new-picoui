@@ -1,4 +1,4 @@
-import type { SelectionMode } from '../../../api/data-table/index.js';
+import type { SelectionMode } from './actions.js';
 import type { ColumnWidths } from './column-widths.js';
 import type { Layout } from './layout.js';
 

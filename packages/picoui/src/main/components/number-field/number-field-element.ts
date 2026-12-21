@@ -1,4 +1,4 @@
-import type * as api from '../../api/elements/number-field-element.js';
+import type * as api from '../../api/elements/number-field/number-field-element.js';
 import { createHost, faceComponent } from '../shared/component.js';
 import type { FieldValidity } from '../shared/field-parts.js';
 import { FieldParts, setAttribute, takeFocus, UserInvalid } from '../shared/field-parts.js';

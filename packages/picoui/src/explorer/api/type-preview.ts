@@ -2,7 +2,7 @@ import './type-preview.css';
 
 export { addTypePreviews };
 
-// A preview of a type: a link to a declaration of the API (`#home/api/<file>/<name>`, the home's module "API": in a
+// A preview of a type: a link to a declaration of the API (`#home/specs/<file>/<name>`, the home's module "Specs": in a
 // file's source, in an API side's types) shows that declaration in a card beside it, its TSDoc and its first lines
 // (`npm run examples`: `api-previews.ts`, loaded with the first link the pointer or the focus comes to). So a type is
 // read without leaving the page; a click still opens its file.
@@ -11,8 +11,8 @@ export { addTypePreviews };
 // may move onto the card, which stays (it scrolls, for a long declaration); it goes when the pointer or the focus
 // leaves both, on a press, and on Escape.
 
-// The start of the links' hashes; what follows is the declaration's key (`types/base/BadgeTone`).
-const PREFIX = '#home/api/';
+// The start of the links' hashes; what follows is the declaration's key (`elements/badge/badge-element/BadgeTone`).
+const PREFIX = '#home/specs/';
 
 const SHOW_DELAY = 300;
 

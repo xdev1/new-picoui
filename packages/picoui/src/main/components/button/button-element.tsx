@@ -1,7 +1,7 @@
 /** @jsxRuntime classic */
 /** @jsx h */
 /** @jsxFrag Fragment */
-import type * as api from '../../api/elements/button-element.js';
+import type * as api from '../../api/elements/button/button-element.js';
 import type { ButtonSize, ButtonType, ButtonVariant } from '../../index.js';
 import { buttonStyles } from '../shared/button-styles.js';
 import { createHost, faceComponent } from '../shared/component.js';

@@ -1,7 +1,7 @@
 /** @jsxRuntime classic */
 /** @jsx h */
 /** @jsxFrag Fragment */
-import type * as api from '../../api/elements/description-list-element.js';
+import type * as api from '../../api/elements/description-list/description-list-element.js';
 import { component, createHost } from '../shared/component.js';
 import { themedStyles } from '../shared/stylesheet.js';
 import type { VElement } from '../shared/vdom/types.js';

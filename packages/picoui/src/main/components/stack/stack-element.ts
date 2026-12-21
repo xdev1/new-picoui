@@ -1,4 +1,4 @@
-import type * as api from '../../api/elements/stack-element.js';
+import type * as api from '../../api/elements/stack/stack-element.js';
 import { component } from '../shared/component.js';
 import { alignCss, alignProp, gapCss, gapProp } from '../shared/layout.js';
 import { themedStyles } from '../shared/stylesheet.js';

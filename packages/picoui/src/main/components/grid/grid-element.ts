@@ -1,4 +1,4 @@
-import type * as api from '../../api/elements/grid-element.js';
+import type * as api from '../../api/elements/grid/grid-element.js';
 import { component, createHost } from '../shared/component.js';
 import { cssLength, gapCss, gapProp, LengthStyle } from '../shared/layout.js';
 import { themedStyles } from '../shared/stylesheet.js';

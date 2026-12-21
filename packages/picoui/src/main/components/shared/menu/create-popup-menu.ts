@@ -1,4 +1,12 @@
-import type { Menu, MenuConfig, MenuEntry, MenuHandle, MenuItem, MenuState, SubmenuItem } from '../../../api/menu.js';
+import type {
+  Menu,
+  MenuConfig,
+  MenuEntry,
+  MenuHandle,
+  MenuItem,
+  MenuState,
+  SubmenuItem,
+} from '../../../api/common/menu.js';
 import { defaultTheme } from '../../../themes/default.js';
 import { contentElementOf, iconElementOf } from '../app-content.js';
 import { createLocalizer } from '../texts.js';

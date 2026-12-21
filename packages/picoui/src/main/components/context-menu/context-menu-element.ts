@@ -1,5 +1,5 @@
-import type * as api from '../../api/elements/context-menu-element.js';
-import type { MenuEntry } from '../../api/menu.js';
+import type { MenuEntry } from '../../api/common/menu.js';
+import type * as api from '../../api/elements/context-menu/context-menu-element.js';
 import { component, createHost } from '../shared/component.js';
 import { createPopupMenu } from '../shared/menu/create-popup-menu.js';
 import type { PopupMenu } from '../shared/menu/types.js';

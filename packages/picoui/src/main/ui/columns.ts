@@ -1,4 +1,4 @@
-import { ColumnElement } from '../components/columns/column-element.js';
+import { ColumnElement } from '../components/column/column-element.js';
 import { ColumnsElement } from '../components/columns/columns-element.js';
 import { defineUiElement } from './define.js';
 

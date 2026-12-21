@@ -1,7 +1,7 @@
 /** @jsxRuntime classic */
 /** @jsx h */
 /** @jsxFrag Fragment */
-import type { ActionVariant, ButtonVariant, TableAction, TableContent, TableText } from '../../../index.js';
+import type { ButtonVariant, TableAction, TableContent, TableText } from '../../../index.js';
 import { Icon as AppIcon } from '../../shared/app-content.js';
 import type { VChildren, VProps } from '../../shared/vdom/types.js';
 import { Fragment, h } from '../../shared/vdom/vdom.js';
@@ -108,11 +108,6 @@ function IconButton(props: IconButtonProps) {
   );
 }
 
-// The app's variant as the button's: a tertiary action is a quiet button.
-function buttonVariantOf(variant: ActionVariant): ButtonVariant {
-  return variant === 'tertiary' ? 'subtle' : variant;
-}
-
 type ActionListProps<Row> = {
   items: readonly ActionItem<Row>[];
   invoke: (action: TableAction<Row>) => void;
@@ -135,7 +130,7 @@ function ActionList<Row>({ items, invoke, row = false, look, quiet = false }: Ac
         const showLabel = label !== undefined && (!row || look !== 'icon' || item.icon === undefined);
         const iconOnly = !showLabel;
         const name = iconOnly ? label ?? tip : undefined;
-        const variant = row || (quiet && variantOf(item) === 'secondary') ? 'subtle' : buttonVariantOf(variantOf(item));
+        const variant = row || (quiet && variantOf(item) === 'secondary') ? 'subtle' : variantOf(item);
 
         const shared = {
           key: item.key,

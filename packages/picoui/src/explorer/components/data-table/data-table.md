@@ -717,7 +717,7 @@ document.querySelector('ui-data-table')!.controller = createDataTableController(
   source: localSource(employees, { search: [] }),
   columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
   actions: [
-    generalAction('export', () => choose('Export'), { label: 'Export' }),
+    generalAction('export', () => choose('Export'), { label: 'Export', variant: 'subtle' }),
     singleRowAction('edit', (row: Employee) => choose(`Edit ${row.name}`), {
       icon: icons.edit,
       tip: 'Edit',
@@ -760,7 +760,7 @@ function Example() {
     source,
     columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
     actions: [
-      generalAction('export', () => setChosen('Export'), { label: 'Export' }),
+      generalAction('export', () => setChosen('Export'), { label: 'Export', variant: 'subtle' }),
       singleRowAction('edit', (row: Employee) => setChosen(`Edit ${row.name}`), {
         icon: icons.edit,
         tip: 'Edit',
@@ -815,7 +815,7 @@ const controller = useDataTableController({
   source: localSource(employees, { search: [] }),
   columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
   actions: [
-    generalAction('export', () => choose('Export'), { label: 'Export' }),
+    generalAction('export', () => choose('Export'), { label: 'Export', variant: 'subtle' }),
     singleRowAction('edit', (row: Employee) => choose(`Edit ${row.name}`), {
       icon: icons.edit,
       tip: 'Edit',

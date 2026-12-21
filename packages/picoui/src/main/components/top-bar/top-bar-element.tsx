@@ -1,7 +1,7 @@
 /** @jsxRuntime classic */
 /** @jsx h */
 /** @jsxFrag Fragment */
-import type * as api from '../../api/elements/top-bar-element.js';
+import type * as api from '../../api/elements/top-bar/top-bar-element.js';
 import type {
   IconContent,
   MenuEntry,

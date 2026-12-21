@@ -1,4 +1,4 @@
-import type { ColumnGroup, TableColumn } from '../../../api/data-table/index.js';
+import type { ColumnGroup, TableColumn } from '../../../api/elements/data-table/data-table.js';
 
 export type { Layout, ResolvedColumn, ResolvedColumns };
 export { createLayout, withoutHidden };

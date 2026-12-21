@@ -1,4 +1,4 @@
-import type { Theme } from '../api/theme.js';
+import type { Theme } from '../api/common/theme.js';
 import { themeWith } from './theme-with.js';
 
 export { createTheme, defaultTheme };

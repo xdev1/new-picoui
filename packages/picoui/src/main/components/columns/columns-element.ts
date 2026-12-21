@@ -1,4 +1,4 @@
-import type * as api from '../../api/elements/columns-element.js';
+import type * as api from '../../api/elements/columns/columns-element.js';
 import { component, createHost } from '../shared/component.js';
 import { alignCss, alignProp, gapCss, gapProp, LengthStyle } from '../shared/layout.js';
 import { themedStyles } from '../shared/stylesheet.js';

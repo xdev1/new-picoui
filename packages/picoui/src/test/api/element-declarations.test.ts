@@ -1,7 +1,7 @@
 import { globSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import { declaredElements } from '../../../scripts/elements.js';
+import { DECLARATIONS, declaredElements } from '../../../scripts/elements.js';
 import { declarationOf } from '../../main/components/shared/component.js';
 import * as entry from '../../main/index.js';
 import '../../main/ui/index.js';
@@ -9,7 +9,9 @@ import '../../main/ui/index.js';
 type ElementClass = abstract new() => object;
 
 const declared = declaredElements(
-  Object.fromEntries(globSync('src/main/api/elements/*.ts').sort().map((file) => [file, readFileSync(file, 'utf8')])),
+  Object.fromEntries(
+    globSync(DECLARATIONS).sort().map((file) => [file, readFileSync(file, 'utf8')]),
+  ),
 );
 
 // The classes of the main entry that are built on the component library, by their names.

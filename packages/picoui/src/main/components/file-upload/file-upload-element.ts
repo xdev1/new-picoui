@@ -1,4 +1,4 @@
-import type * as api from '../../api/elements/file-upload-element.js';
+import type * as api from '../../api/elements/file-upload/file-upload-element.js';
 import type {
   FileItem,
   FileUploadDensity,

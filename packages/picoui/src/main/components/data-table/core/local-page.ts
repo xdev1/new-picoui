@@ -5,7 +5,7 @@ import type {
   RowPage,
   RowQuery,
   RowSource,
-} from '../../../api/data-table/index.js';
+} from '../../../api/elements/data-table/data-table.js';
 import { groupKeyOf } from './grouping.js';
 
 export { inDateRange, localPage, localSource, matchesText, oneOf };

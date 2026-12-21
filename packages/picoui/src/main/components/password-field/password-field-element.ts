@@ -1,4 +1,4 @@
-import type * as api from '../../api/elements/password-field-element.js';
+import type * as api from '../../api/elements/password-field/password-field-element.js';
 import { faceComponent } from '../shared/component.js';
 import type { LabelsPlacement } from '../shared/form-layout-channel.js';
 import { syncLabels } from '../shared/form-layout-channel.js';

@@ -1,5 +1,5 @@
-import type { LayoutGap } from '../../api/base.js';
-import type * as api from '../../api/elements/center-element.js';
+import type { LayoutGap } from '../../api/common/layout.js';
+import type * as api from '../../api/elements/center/center-element.js';
 import { component, createHost } from '../shared/component.js';
 import { cssLength, gapProp, LengthStyle } from '../shared/layout.js';
 import { themedStyles } from '../shared/stylesheet.js';

@@ -464,7 +464,7 @@ describe('ExamplePage', () => {
     const decisions = decisionsHtml('menus');
 
     expect(decisions).toContain('The menu button');
-    expect(decisions).toContain('<code>src/main/components/shared/menu/AGENTS.md</code>');
+    expect(decisions).toContain('<code>src/main/components/shared/menu/about.md</code>');
     expect(decisionsHtml('no-such-page')).toBeUndefined();
 
     const page = createExplorerPage({

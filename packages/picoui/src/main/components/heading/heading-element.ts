@@ -1,4 +1,4 @@
-import type * as api from '../../api/elements/heading-element.js';
+import type * as api from '../../api/elements/heading/heading-element.js';
 import { component, createHost } from '../shared/component.js';
 import { themedStyles } from '../shared/stylesheet.js';
 

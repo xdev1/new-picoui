@@ -1,4 +1,4 @@
-import type * as api from '../../api/elements/autocomplete-field-element.js';
+import type * as api from '../../api/elements/autocomplete-field/autocomplete-field-element.js';
 import type { FieldOption, FieldOptionLoader } from '../../index.js';
 import { ChoiceFieldController, choiceFieldEvents, choiceFieldProps } from '../shared/choice-field-controller.js';
 import { choiceFieldStyles } from '../shared/choice-field-styles.js';

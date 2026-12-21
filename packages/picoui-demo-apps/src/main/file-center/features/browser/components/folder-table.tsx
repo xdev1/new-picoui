@@ -131,11 +131,11 @@ function FolderTable({ folder, folders, owners }: FolderTableProps) {
       }),
     ]),
     newAction('New folder', newFolder, { key: 'new-folder' }),
-    generalAction('upload', uploadFiles, { label: 'Upload', icon: iconImages.upload, variant: 'tertiary' }),
+    generalAction('upload', uploadFiles, { label: 'Upload', icon: iconImages.upload, variant: 'subtle' }),
     // The default actions (a double click): a folder opens, a file shows its details; "Open" only for folders.
     openAction((row) => navigate(folderLink(row.id)), { visible: (row) => row.entry === 'folder' }),
     singleRowAction('info', showDetails, {
-      variant: 'tertiary',
+      variant: 'subtle',
       icon: iconImages.info,
       tip: 'Details',
       show: 'both',
@@ -148,7 +148,7 @@ function FolderTable({ folder, folders, owners }: FolderTableProps) {
       type: 'menu',
       key: 'favorites',
       tip: 'Favorites',
-      variant: 'tertiary',
+      variant: 'subtle',
       icon: iconImages.star,
       actions: [
         multiRowAction('favorite-add', (rows) => markFavorites(rows, true), { label: 'Add to favorites' }),
@@ -159,7 +159,7 @@ function FolderTable({ folder, folders, owners }: FolderTableProps) {
       type: 'menu',
       key: 'download',
       tip: 'Download',
-      variant: 'tertiary',
+      variant: 'subtle',
       icon: iconImages.download,
       actions: [
         multiRowAction('download-zip', download, { label: 'Selected items as zip' }),

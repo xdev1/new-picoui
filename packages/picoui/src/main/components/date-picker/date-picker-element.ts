@@ -1,4 +1,4 @@
-import type * as api from '../../api/elements/date-picker-element.js';
+import type * as api from '../../api/elements/date-picker/date-picker-element.js';
 import { component, createHost } from '../shared/component.js';
 import type { DatePicker, DatePickerCalendarSize, DatePickerProperties } from '../shared/date-picker/index.js';
 import { createDatePicker } from '../shared/date-picker/index.js';

@@ -3,10 +3,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import {
-  agentNotesOf,
   apiDeclarationsModule,
   apiFileOf,
-  apiFilesModule,
   apiLinksOf,
   decisionsHtml,
   decisionsModule,
@@ -17,6 +15,8 @@ import {
   parseOverview,
   parsePage,
   scriptModule,
+  specFilesModule,
+  specNoteOf,
   vueModule,
 } from '../../../scripts/examples.js';
 
@@ -351,36 +351,54 @@ describe('decisionsHtml', () => {
   });
 
   it('is written as a module of the decisions by their folders', () => {
-    expect(decisionsModule({ 'shared/menu': { file: 'src/menu/AGENTS.md', html: '<p>"a"</p>' } })).toContain(
-      '  "shared/menu": { file: "src/menu/AGENTS.md", html: "<p>\\"a\\"</p>" },',
+    expect(decisionsModule({ 'shared/menu': { file: 'src/menu/about.md', html: '<p>"a"</p>' } })).toContain(
+      '  "shared/menu": { file: "src/menu/about.md", html: "<p>\\"a\\"</p>" },',
     );
   });
 });
 
-describe('agentNotesOf', () => {
-  it('gives a file of notes its id, its title and its text as a page', () => {
-    expect(agentNotesOf('# The menu\n\nText.\n', 'src/main/components/shared/menu/AGENTS.md')).toEqual({
-      id: 'shared-menu',
-      file: 'src/main/components/shared/menu/AGENTS.md',
-      title: 'The menu',
-      html: '<ui-heading level="1" class="example-page__title">The menu</ui-heading>\n<p>Text.</p>\n',
+describe('specNoteOf', () => {
+  it('gives a file of notes its id, its place in the list, its title and the rest of its text as HTML', () => {
+    expect(specNoteOf('# The badge\n\nText.\n', 'src/main/api/elements/badge/about.md')).toEqual({
+      id: 'elements/badge/about',
+      group: 'src/main/api',
+      folder: 'elements/badge',
+      name: 'about.md',
+      file: 'src/main/api/elements/badge/about.md',
+      lines: 3,
+      kind: 'notes',
+      title: 'The badge',
+      html: '<p>Text.</p>\n',
     });
+  });
 
-    expect(agentNotesOf('# picoui\n', 'AGENTS.md').id).toBe('package');
-    expect(agentNotesOf('# picoui: conventions\n', 'CONVENTIONS.md').id).toBe('conventions');
+  it('places the package\'s own notes under "General", an internal part\'s under "Internal"', () => {
+    const placeOf = (file: string) => {
+      const note = specNoteOf('# Title\n', file);
+
+      return note && [note.id, note.group, note.folder];
+    };
+
+    expect(placeOf('AGENTS.md')).toEqual(['package', 'General', undefined]);
+    expect(placeOf('CONVENTIONS.md')).toEqual(['conventions', 'General', undefined]);
+    expect(placeOf('src/main/components/shared/menu/about.md')).toEqual(['internal/menu/about', 'Internal', 'menu']);
+    expect(placeOf('src/main/api/dialogs/about.md')).toEqual(['types/dialogs/about', 'src/main/api', 'dialogs']);
+    expect(placeOf('README.md')).toBeUndefined();
   });
 });
 
 describe('apiFileOf', () => {
   it('gives a file of the API its id, its group, its name and its highlighted source', () => {
-    const file = apiFileOf('type Tone = "a" | "b";\n', 'src/main/api/elements/badge-element.ts')!;
+    const file = apiFileOf('type Tone = "a" | "b";\n', 'src/main/api/elements/badge/badge-element.ts')!;
 
     expect(file).toMatchObject({
-      id: 'elements/badge-element',
+      id: 'elements/badge/badge-element',
       group: 'src/main/api',
-      folder: 'elements',
+      folder: 'elements/badge',
       name: 'badge-element.ts',
-      file: 'src/main/api/elements/badge-element.ts',
+      file: 'src/main/api/elements/badge/badge-element.ts',
+      lines: 1,
+      kind: 'source',
     });
     expect(textOf(file.html)).toBe('type Tone = "a" | "b";');
     expect(file.html).toContain('<span');
@@ -393,11 +411,11 @@ describe('apiFileOf', () => {
       return file && [file.id, file.group, file.folder];
     };
 
-    expect(placeOf('src/main/api/theme.ts')).toEqual(['types/theme', 'src/main/api', undefined]);
-    expect(placeOf('src/main/api/data-table/column.ts')).toEqual([
-      'types/data-table/column',
+    expect(placeOf('src/main/api/common/theme.ts')).toEqual(['types/theme', 'src/main/api', 'common']);
+    expect(placeOf('src/main/api/elements/data-table/column.ts')).toEqual([
+      'elements/data-table/column',
       'src/main/api',
-      'data-table',
+      'elements/data-table',
     ]);
     expect(placeOf('src/main/react/api/elements.ts')).toEqual(['react/elements', 'src/main/react/api', undefined]);
     expect(placeOf('src/main/vue/api/elements.ts')).toEqual(['vue/elements', 'src/main/vue/api', undefined]);
@@ -408,54 +426,57 @@ describe('apiFileOf', () => {
     const file = {
       id: 'types/theme',
       group: 'src/main/api',
+      folder: 'common',
       name: 'theme.ts',
-      file: 'src/main/api/theme.ts',
+      file: 'src/main/api/common/theme.ts',
+      lines: 1,
+      kind: 'source' as const,
       html: '"a"',
     };
 
-    expect(apiFilesModule([file])).toContain(`  ${JSON.stringify(file)},`);
+    expect(specFilesModule([file])).toContain(`  ${JSON.stringify(file)},`);
   });
 });
 
 describe('apiLinksOf', () => {
   const root = join(import.meta.dirname, '../../..');
-  const files = ['src/main/api/base.ts', 'src/main/api/elements/badge-element.ts'];
+  const files = ['src/main/api/elements/badge/badge-element.ts', 'src/main/api/elements/nav-tree/nav-tree-element.ts'];
   const links = apiLinksOf(root, join(root, 'tsconfig.json'), files);
   const sourceOf = (file: string) => readFileSync(join(root, file), 'utf8');
   const textAt = (file: string, mark: { start: number; end: number }) => sourceOf(file).slice(mark.start, mark.end);
 
   it('links a name to its declaration in another file of the API, through its import', () => {
-    const file = 'src/main/api/elements/badge-element.ts';
+    const file = 'src/main/api/elements/nav-tree/nav-tree-element.ts';
     const marks = links.marks.get(file)!.filter((mark) => mark.href !== undefined);
 
     const hrefs = new Map(marks.map((mark) => [textAt(file, mark), mark.href]));
 
-    expect(hrefs.get('BadgeTone')).toBe('#home/api/types/base/BadgeTone');
-    // In the same file (its use in `HTMLElementTagNameMap`).
-    expect(hrefs.get('BadgeElement')).toBe('#home/api/elements/badge-element/BadgeElement');
+    expect(hrefs.get('BadgeTone')).toBe('#home/specs/elements/badge/badge-element/BadgeTone');
+    // In the same file (the type of a property).
+    expect(hrefs.get('NavTreeItem')).toBe('#home/specs/elements/nav-tree/nav-tree-element/NavTreeItem');
     expect(marks.every((mark) => mark.href.endsWith(`/${textAt(file, mark)}`))).toBe(true);
   });
 
   it('marks a file\'s declarations as places, and knows every declaration\'s files', () => {
-    const file = 'src/main/api/elements/badge-element.ts';
+    const file = 'src/main/api/elements/badge/badge-element.ts';
     const places = links.marks.get(file)!.filter((mark) => mark.declaration !== undefined);
 
     expect(places.map((mark) => textAt(file, mark))).toEqual(places.map((mark) => mark.declaration));
     expect(places.map((mark) => mark.declaration)).toContain('BadgeElement');
-    expect(links.declarations['BadgeTone']).toEqual(['types/base']);
-    expect(links.declarations['BadgeElement']).toEqual(['elements/badge-element']);
+    expect(links.declarations['BadgeTone']).toEqual(['elements/badge/badge-element']);
+    expect(links.declarations['BadgeElement']).toEqual(['elements/badge/badge-element']);
   });
 
   it('gives the links and the places to the highlighted source', () => {
-    const file = 'src/main/api/elements/badge-element.ts';
+    const file = 'src/main/api/elements/badge/badge-element.ts';
     const html = apiFileOf(sourceOf(file), file, links.marks.get(file))!.html;
 
-    expect(html).toContain('href="#home/api/types/base/BadgeTone"');
+    expect(html).toContain('href="#home/specs/elements/badge/badge-element/BadgeTone"');
     expect(html).toContain('data-declaration="BadgeElement"');
     expect(textOf(html)).toBe(sourceOf(file).trimEnd());
   });
 
   it('writes the declarations as a module', () => {
-    expect(apiDeclarationsModule({ BadgeTone: ['types/base'] })).toContain('  "BadgeTone": ["types/base"],');
+    expect(apiDeclarationsModule({ BadgeTone: ['types/badge'] })).toContain('  "BadgeTone": ["types/badge"],');
   });
 });

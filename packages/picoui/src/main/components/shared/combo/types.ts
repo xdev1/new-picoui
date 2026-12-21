@@ -1,5 +1,5 @@
-import type { I18nAdapter } from '../../../api/i18n.js';
-import type { Theme } from '../../../api/theme.js';
+import type { I18nAdapter } from '../../../api/common/i18n.js';
+import type { Theme } from '../../../api/common/theme.js';
 
 export type {
   Combo,

@@ -1,7 +1,7 @@
 /** @jsxRuntime classic */
 /** @jsx h */
 /** @jsxFrag Fragment */
-import type * as api from '../../api/elements/quick-search-element.js';
+import type * as api from '../../api/elements/quick-search/quick-search-element.js';
 import type {
   QuickSearchAppearance,
   QuickSearchItem,

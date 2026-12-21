@@ -449,7 +449,7 @@ function typeCode(text: string, folders: readonly string[]): HTMLElement {
     } else {
       const link = element('a', 'api-reference__type-link', part);
 
-      link.setAttribute('href', `#home/api/${file}/${part}`);
+      link.setAttribute('href', `#home/specs/${file}/${part}`);
       node.append(link);
     }
   }

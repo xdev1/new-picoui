@@ -1,4 +1,4 @@
-import type * as api from '../../api/elements/tooltip-element.js';
+import type * as api from '../../api/elements/tooltip/tooltip-element.js';
 import { component, createHost } from '../shared/component.js';
 import { hasOpenPopup } from '../shared/elements.js';
 import { themedStyles } from '../shared/stylesheet.js';

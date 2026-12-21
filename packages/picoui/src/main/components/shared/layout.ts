@@ -1,4 +1,4 @@
-import type { LayoutAlign, LayoutGap } from '../../api/base.js';
+import type { LayoutAlign, LayoutGap } from '../../api/common/layout.js';
 import type { PropDefinitions } from './component.js';
 import { constant } from './utils.js';
 

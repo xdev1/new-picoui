@@ -1,4 +1,4 @@
-import type * as api from '../../api/elements/form-section-element.js';
+import type * as api from '../../api/elements/form-section/form-section-element.js';
 import { component, createHost } from '../shared/component.js';
 import { formSection } from '../shared/form-layout-channel.js';
 import { themedStyles } from '../shared/stylesheet.js';

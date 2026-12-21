@@ -3,7 +3,7 @@ import type { NavTreeElement, NavTreeItem, NavTreeNavigateDetail, TextFieldEleme
 export type { FileList, FileListConfig, FileListEntry, FileListFolder };
 export { createFileList };
 
-// A list of files beside the chosen one, for the home's modules that show files as they are ("Agent notes", "API"):
+// A list of files beside the chosen one, for the home's module that shows files as they are ("Specs"):
 // the list at the start edge (this package's nav tree, like a page's navigation: a headline with an icon, headings
 // and folders), the chosen file's content beside it.
 //

@@ -2,9 +2,9 @@ import { componentDecisions } from '../../.generated/examples/decisions.js';
 
 export { decisionsHtml, pageOfFolder };
 
-// The side "Decisions" of a page: what was decided for its components and why, the `AGENTS.md` of each one's folder
-// (`src/main/components/<folder>/`), rendered by `npm run examples`. Shown as they are: the notes the project's
-// coding agents work by.
+// The side "Decisions" of a page: what was decided for its components and why, the `about.md` of each one's folder
+// (`src/main/api/elements/<folder>/`, `src/main/components/shared/<folder>/`), rendered by `npm run examples`. Shown
+// as they are: the notes the project's coding agents work by.
 
 // The folders whose decisions a page shows, by the page's id, in the page's order. A page without an entry has no
 // such side.

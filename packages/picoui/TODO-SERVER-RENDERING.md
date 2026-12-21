@@ -43,7 +43,7 @@ The card and the breadcrumb are the models (`card-element.tsx`, `breadcrumb-elem
      a fixture in `ssr/fixtures.tsx`.
    - `src/test/react/ssr.browser.test.tsx` (Chromium): that file parsed, shown before any script, hydrated without
      a mismatch and without `console.error`, the same nodes after it, its handlers working.
-7. **The notes**: the element's `AGENTS.md` ("on the server nothing" goes), and the list in `AGENTS.md`, "Server
+7. **The notes**: the element's `about.md` ("on the server nothing" goes), and the list in `AGENTS.md`, "Server
    rendering".
 
 ## What is left, in the proposed order

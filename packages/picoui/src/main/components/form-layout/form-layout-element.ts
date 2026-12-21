@@ -1,5 +1,5 @@
-import type { FormLayoutLabels } from '../../api/base.js';
-import type * as api from '../../api/elements/form-layout-element.js';
+import type * as api from '../../api/elements/form-layout/form-layout-element.js';
+import type { FormLayoutLabels } from '../../api/elements/form-layout/form-layout-element.js';
 import { component, createHost } from '../shared/component.js';
 import type { LabelsPlacement } from '../shared/form-layout-channel.js';
 import { childrenOfLayout, labelsOf, noLayout, syncLabels } from '../shared/form-layout-channel.js';

@@ -5,7 +5,7 @@ import type {
   SelectionAppearance,
   TableDensity,
   TableFilterPlacement,
-} from '../../../api/data-table/index.js';
+} from '../../../api/elements/data-table/data-table.js';
 import type {
   ColumnSort,
   GroupBy,

@@ -11,7 +11,7 @@ import type {
   TableDensity,
   TableFilterPlacement,
   TableLayout,
-} from '../../api/data-table/index.js';
+} from '../../api/elements/data-table/data-table.js';
 import { passContentOn } from '../shared/app-content.js';
 import { checkedValue, enumAttribute } from '../shared/attributes.js';
 import { ElementBase } from '../shared/element-base.js';

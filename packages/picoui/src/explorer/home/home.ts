@@ -1,6 +1,5 @@
 import type { AppFrameElement, AppFrameNavigateDetail, NavTreeItem, TextFieldElement } from '../../main/index.js';
 import { overviewHtml, runOverviewDemos } from '../react/example-page.js';
-import { createAgentNotes } from './agent-notes.js';
 import type { FileList } from './file-list.js';
 import { homeHero } from './hero.js';
 import { licenseHtml } from './license.js';
@@ -13,8 +12,8 @@ export { createHome, HOME_ID, homeLinks };
 // The explorer's home, the cockpit's own start page: this package's app frame (no title: the top bar has the project's name) with a module
 // per part: "Introduction" (a text, `home.overview.md`, with the hero of `hero.ts` after its lead),
 // "Getting started" (a text, `getting-started.overview.md`), "Components" (every page as a card, by its folder,
-// with a filter), "Testing" (the docs' page `docs/testing.mdx`), "Agent notes" (every file of notes for coding agents, `agent-notes.ts`), "API" (the files that
-// declare the package's API, `api-files.ts`; loaded when it is shown first), "Statistics" (the project's numbers,
+// with a filter), "Testing" (the docs' page `docs/testing.mdx`), "Specs" (the files of notes and the files that
+// declare the package's API, `specs.ts`; loaded when it is shown first), "Statistics" (the project's numbers,
 // `statistics.ts`; only while they are up to date) and "MIT License" (the package's license and third-party notices,
 // `license.ts`). The hash of a module but the first is `#home/<module>`.
 
@@ -27,8 +26,7 @@ const moduleLabels = {
   'getting-started': 'Getting started',
   components: 'Components',
   testing: 'Testing',
-  'agent-notes': 'Agent notes',
-  api: 'API',
+  specs: 'Specs',
   statistics: 'Statistics',
   license: 'MIT License',
 } as const;
@@ -52,6 +50,13 @@ type ExplorerHome = {
   /** Shows the module of the hash's segment after `home` (any other one: the first), and its part of the next one. */
   choose: (segment: string, part?: string) => void;
 };
+
+// Whether an entry of the history is a place of the module "Specs" (`#home/specs`, `#home/specs/…`).
+function isSpecsPlace(entry: NavigationHistoryEntry | undefined): boolean {
+  const hash = entry?.url === null || entry?.url === undefined ? '' : new URL(entry.url).hash;
+
+  return hash === '#home/specs' || hash.startsWith('#home/specs/');
+}
 
 /** The home of the pages `items`; `open(id)` shows one of them. */
 function createHome(items: readonly NavTreeItem[], open: (id: string) => void): ExplorerHome {
@@ -84,35 +89,27 @@ function createHome(items: readonly NavTreeItem[], open: (id: string) => void): 
       <ui-status-view kind="no-results" hidden></ui-status-view>
     </div>
     <div class="explorer__home" data-module="testing" hidden>${overviewHtml(TESTING_ID) ?? ''}</div>
-    <div class="explorer__home explorer__home--files" data-module="agent-notes" hidden></div>
-    <div class="explorer__home explorer__home--files" data-module="api" hidden></div>
+    <div class="explorer__home explorer__home--files" data-module="specs" hidden></div>
     <div class="explorer__home" data-module="statistics" hidden></div>
     <div class="explorer__home" data-module="license" hidden>${licenseHtml}</div>
   `;
 
-  // The agent notes: a file chosen there is a new entry of the history.
-  const notes = createAgentNotes(items, (id) => {
-    history.pushState(null, '', `${location.pathname}${location.search}#${HOME_ID}/agent-notes/${id}`);
-  });
+  // The specs: loaded when the module is shown first (all the files' notes and highlighted source); a file chosen
+  // there is a new entry of the history.
+  let specs: Promise<FileList> | undefined;
 
-  frame.querySelector('[data-module="agent-notes"]')!.append(notes.element);
-
-  // The API's files: loaded when the module is shown first (all the files' highlighted source); a file chosen there
-  // is a new entry of the history.
-  let apiFiles: Promise<FileList> | undefined;
-
-  const loadApiFiles = (): Promise<FileList> => {
-    apiFiles ??= import('./api-files.js').then(({ createApiFiles }) => {
-      const files = createApiFiles((id) => {
-        history.pushState(null, '', `${location.pathname}${location.search}#${HOME_ID}/api/${id}`);
+  const loadSpecs = (): Promise<FileList> => {
+    specs ??= import('./specs.js').then(({ createSpecs }) => {
+      const files = createSpecs((id) => {
+        history.pushState(null, '', `${location.pathname}${location.search}#${HOME_ID}/specs/${id}`);
       });
 
-      frame.querySelector('[data-module="api"]')!.append(files.element);
+      frame.querySelector('[data-module="specs"]')!.append(files.element);
 
       return files;
     });
 
-    return apiFiles;
+    return specs;
   };
 
   runOverviewDemos(HOME_ID, frame.querySelector('[data-module="introduction"]')!);
@@ -154,19 +151,26 @@ function createHome(items: readonly NavTreeItem[], open: (id: string) => void): 
     nothing.hidden = shown.length > 0;
   };
 
+  // Back and Forward of the frame, only in "Specs": steps in the browser's history (the frame's own, as nobody cancels
+  // its events), each possible while the entry it leads to is a place of the module too (a file, a declaration in it).
+  const showSteps = (): void => {
+    const entries = navigation.entries();
+    const index = navigation.currentEntry?.index ?? -1;
+    const inSpecs = frame.active === 'specs';
+
+    frame.back = inSpecs && index > 0 && isSpecsPlace(entries[index - 1]) ? {} : null;
+    frame.forward = inSpecs && index >= 0 && isSpecsPlace(entries[index + 1]) ? {} : null;
+  };
+
   const choose = (segment: string, part = ''): void => {
     const module = modules.find((each) => each === segment) ?? modules[0]!;
 
     asked = { segment, part };
 
-    // Without a part: the first file.
-    if (module === 'agent-notes') {
-      notes.choose(part);
-    }
-
-    // The file the hash asked for last, when several were asked for while the module loaded.
-    if (module === 'api') {
-      void loadApiFiles().then((files) => {
+    // The file the hash asked for last, when several were asked for while the module loaded; without a part: the
+    // first file.
+    if (module === 'specs') {
+      void loadSpecs().then((files) => {
         if (asked.segment === segment) {
           files.choose(asked.part);
         }
@@ -178,7 +182,11 @@ function createHome(items: readonly NavTreeItem[], open: (id: string) => void): 
     }
 
     frame.active = module;
+    showSteps();
   };
+
+  // A choice in a list, a link in a source, a step: a new current entry. The home lives as long as the page.
+  navigation.addEventListener('currententrychange', showSteps);
 
   filter.addEventListener('input', showCards);
 

@@ -17,10 +17,8 @@ import { API, SymbolFlags } from 'typescript/sync';
 
 export type { ParsedBlock, ParsedExample, ParsedOverview, ParsedOverviewDemo, TextBlock, ViewBlock };
 export {
-  agentNotesOf,
   apiDeclarationsModule,
   apiFileOf,
-  apiFilesModule,
   apiLinksOf,
   apiPreviewsModule,
   decisionsHtml,
@@ -33,15 +31,19 @@ export {
   parsePage,
   previewOf,
   scriptModule,
+  specFilesModule,
+  specNoteOf,
   vueModule,
   writeExamples,
 };
 
 const SOURCE_FOLDER = 'src/explorer';
 const OUTPUT_FOLDER = '.generated/examples';
-// The components' decisions: an `AGENTS.md` in a component's folder, shown by the explorer on the component's page.
-const COMPONENTS_FOLDER = 'src/main/components';
-const DECISIONS_FILE = 'AGENTS.md';
+// The components' decisions: an `about.md` in a component's folder, shown by the explorer on the component's page.
+// The folders that have them, the most specific first: a component's of the API (`api/elements/tabs/`, its key
+// `tabs`), the dialogs' and the toasts' (`api/dialogs/`), an internal part's (`components/shared/menu/`).
+const DECISIONS_FOLDERS: readonly string[] = ['src/main/api/elements', 'src/main/api', 'src/main/components'];
+const DECISIONS_FILE = 'about.md';
 // The end of the name of a page's overview: `date-picker.overview.md` is the overview of the page `date-picker`.
 const OVERVIEW_SUFFIX = '.overview';
 
@@ -569,64 +571,87 @@ function pagesModule(
 
 // --- The decisions ---
 
-/** A component's decisions (its `AGENTS.md`) as HTML: its title a section's heading, the others a level lower. */
+/** The key of a component's decisions, by the folder of its `about.md`: `tabs`, `shared/menu`; `.` for none. */
+function decisionsKeyOf(file: string): string {
+  const folder = DECISIONS_FOLDERS.find((each) => file.startsWith(`${each}/`));
+
+  return folder === undefined ? '.' : dirname(file.slice(folder.length + 1));
+}
+
+/** A component's decisions (its `about.md`) as HTML: its title a section's heading, the others a level lower. */
 function decisionsHtml(markdown: string): string {
   return decisionsMarked.parse(markdown, { async: false });
 }
 
-/** A file of notes for coding agents: its id (a segment of the hash), its path in the package, its title, its HTML. */
-type AgentNote = {
-  readonly id: string;
-  readonly file: string;
-  readonly title: string;
-  readonly html: string;
-};
+// The files of notes in the package's folder, by their names, before the components' (`about.md`); `CLAUDE.md` only
+// includes them.
+const generalNoteFiles: readonly string[] = ['AGENTS.md', 'CONVENTIONS.md'];
 
-// The files of notes for coding agents in the package's folder, by their names; `CLAUDE.md` only includes them.
-const agentNoteFiles: readonly string[] = ['AGENTS.md', 'CONVENTIONS.md'];
+// The ids of the package's own files of notes, by their names.
+const generalNoteIds: Readonly<Record<string, string>> = { 'AGENTS.md': 'package', 'CONVENTIONS.md': 'conventions' };
+
+// The list's headings of the package's own files of notes and of the internal parts' (`src/main/components/shared`).
+const GENERAL_GROUP = 'General';
+const INTERNAL_GROUP = 'Internal';
+const INTERNAL_FOLDER = 'src/main/components/shared';
 
 /**
- * A file of notes for coding agents as a page of its own: its text as a page's (its title the page's). `file` is its
- * path in the package: the id of `AGENTS.md` is `package`, of `CONVENTIONS.md` `conventions`, of a component's file
- * its folder (`shared-menu`).
+ * A file of notes as a file of the specs (`SpecFile`): `file` is its path in the package. Its id: `package` and
+ * `conventions` for the package's own files, an internal part's `internal/menu/about`, else the API's
+ * (`elements/badge/about`). Its title is its first heading, its HTML the rest. `undefined`: no file of notes.
  */
-function agentNotesOf(markdown: string, file: string): AgentNote {
-  const folder = dirname(file).replace(`${COMPONENTS_FOLDER}/`, '').replaceAll('/', '-');
-  const name = basename(file, '.md').toLowerCase();
-  const id = folder !== '.' ? folder : basename(file) === DECISIONS_FILE ? 'package' : name;
+function specNoteOf(markdown: string, file: string): SpecFile | undefined {
   const title = /^# (.+)$/m.exec(markdown)?.[1] ?? file;
+  const html = marked.parse(markdown.replace(/^# .+\n+/m, ''), { async: false });
+  const name = posix.basename(file);
+  const lines = linesOf(markdown);
 
-  return { id, file, title, html: marked.parse(markdown, { async: false }) };
+  if (generalNoteIds[file] !== undefined) {
+    return { id: generalNoteIds[file], group: GENERAL_GROUP, name, file, lines, kind: 'notes', title, html };
+  }
+
+  if (file.startsWith(`${INTERNAL_FOLDER}/`)) {
+    const folder = posix.dirname(file.slice(INTERNAL_FOLDER.length + 1));
+
+    return {
+      id: `internal/${folder}/about`,
+      group: INTERNAL_GROUP,
+      folder,
+      name,
+      file,
+      lines,
+      kind: 'notes',
+      title,
+      html,
+    };
+  }
+
+  const place = apiPlaceOf(file);
+
+  return place === undefined ? undefined : { ...place, name, file, lines, kind: 'notes', title, html };
 }
 
 /**
- * The module of the notes for coding agents: the components' decisions (`componentDecisions`), by their folders
- * (`shared/menu`): of each its file (the path in the package) and its HTML; and every file of notes (`agentNotes`).
+ * The module of the components' decisions (`componentDecisions`), by their folders (`shared/menu`): of each its file
+ * (the path in the package) and its HTML.
  */
-function decisionsModule(
-  decisions: Readonly<Record<string, { file: string; html: string }>>,
-  notes: readonly AgentNote[] = [],
-): string {
+function decisionsModule(decisions: Readonly<Record<string, { file: string; html: string }>>): string {
   const entries = Object.entries(decisions).map(([folder, { file, html }]) =>
     `  ${JSON.stringify(folder)}: { file: ${JSON.stringify(file)}, html: ${JSON.stringify(html)} },`
   );
 
   return [
-    '// The components\' decisions (their `AGENTS.md`), by `npm run examples`.',
-    'export { agentNotes, componentDecisions };',
+    '// The components\' decisions (their `about.md`), by `npm run examples`.',
+    'export { componentDecisions };',
     '',
     'const componentDecisions: Readonly<Record<string, { file: string; html: string }>> = {',
     ...entries,
     '};',
     '',
-    'const agentNotes: readonly { id: string; file: string; title: string; html: string }[] = [',
-    ...notes.map((note) => `  ${JSON.stringify(note)},`),
-    '];',
-    '',
   ].join('\n');
 }
 
-// --- The API's files ---
+// --- The specs: the files of notes and the API's files ---
 
 // The folders of the API's files in the package, each a heading of the explorer's list (its folders below it: its
 // files' own folders, `data-table/`), in this order.
@@ -636,24 +661,34 @@ const apiRoots: readonly string[] = ['src/main/api', 'src/main/react/api', 'src/
 // elements' declarations are not among the types).
 const apiFolders: readonly { readonly folder: string; readonly id: string }[] = [
   { folder: 'src/main/api/elements', id: 'elements' },
+  { folder: 'src/main/api/common', id: 'types' },
   { folder: 'src/main/api', id: 'types' },
   { folder: 'src/main/react/api', id: 'react' },
   { folder: 'src/main/vue/api', id: 'vue' },
 ];
 
 /**
- * A file of the API: its id (the segments of the hash, `elements/badge-element`), its place in the list (its heading,
- * the folder of the API it is in; its folder below that one, if any), its name, its path in the package, and its
- * source as the HTML of a `<code>`.
+ * A file of the specs (the home's module "Specs"): its id (the segments of the hash, `elements/badge/badge-element`),
+ * its place in the list (its heading: the folder of the API it is in, "General" or "Internal"; its folder below that
+ * one, if any), its name, its path in the package, its number of lines (without empty ones at its end), and its
+ * kind: `notes` (with its title, its Markdown as HTML) or `source` (the HTML of a `<code>`).
  */
-type ApiFile = {
+type SpecFile = {
   readonly id: string;
   readonly group: string;
   readonly folder?: string;
   readonly name: string;
   readonly file: string;
+  readonly lines: number;
+  readonly kind: 'notes' | 'source';
+  readonly title?: string;
   readonly html: string;
 };
+
+/** The number of lines of a file's text, without empty ones at its end. */
+function linesOf(text: string): number {
+  return text.trimEnd().split('\n').length;
+}
 
 /**
  * A place in a source (its offsets, as a string counts them): a name that refers to a declaration of the API, with
@@ -671,7 +706,7 @@ type ApiLinks = {
   readonly marks: ReadonlyMap<string, readonly SourceMark[]>;
   /** Per name of a declaration the ids of the files that declare it (`TableColumn`: the main entry's, React's). */
   readonly declarations: Readonly<Record<string, readonly string[]>>;
-  /** Per declaration (its file's id and its name, `types/base/BadgeTone`) its preview's source (`previewOf`). */
+  /** Per declaration (its file's id and its name, `elements/badge/badge-element/BadgeTone`) its preview's source (`previewOf`). */
   readonly previews: Readonly<Record<string, string>>;
 };
 
@@ -708,16 +743,35 @@ function previewOf(text: string, start: number, end: number): string {
   return lines.length > PREVIEW_LINES ? [...lines.slice(0, PREVIEW_LINES), '…'].join('\n') : source;
 }
 
-/** The id of a file of the API (`elements/badge-element`); `undefined`: in none of the API's folders. */
+/**
+ * The id of a file in the API's folders (`elements/badge/badge-element`, `elements/badge/about`); `undefined`: in
+ * none of them.
+ */
 function apiIdOf(file: string): string | undefined {
   const place = apiFolders.find(({ folder }) => file.startsWith(`${folder}/`));
 
-  return place === undefined ? undefined : `${place.id}/${file.slice(place.folder.length + 1).replace(/\.ts$/, '')}`;
+  return place === undefined
+    ? undefined
+    : `${place.id}/${file.slice(place.folder.length + 1).replace(/\.(ts|md)$/, '')}`;
 }
 
-/** The hash of a declaration in a file of the API: `#home/api/types/menu/MenuEntry`. */
+/** A file's id and its place in the list, in the API's folders; `undefined`: in none of them. */
+function apiPlaceOf(file: string): { id: string; group: string; folder?: string } | undefined {
+  const root = apiRoots.find((folder) => file.startsWith(`${folder}/`));
+  const id = apiIdOf(file);
+
+  if (root === undefined || id === undefined) {
+    return undefined;
+  }
+
+  const folder = posix.dirname(file.slice(root.length + 1));
+
+  return { id, group: root, ...(folder === '.' ? {} : { folder }) };
+}
+
+/** The hash of a declaration in a file of the API: `#home/specs/types/menu/MenuEntry`. */
 function apiHrefOf(id: string, name: string): string {
-  return `#home/api/${id}/${name}`;
+  return `#home/specs/${id}/${name}`;
 }
 
 // The kinds of a declaration with a name of its own at the top of a module.
@@ -844,35 +898,43 @@ function apiLinksOf(root: string, configFile: string, files: readonly string[]):
 }
 
 /** A file of the API with its `source`; `file` is its path in the package. `undefined`: in none of the API's folders. */
-function apiFileOf(source: string, file: string, marks: readonly SourceMark[] = []): ApiFile | undefined {
-  const root = apiRoots.find((folder) => file.startsWith(`${folder}/`));
-  const id = apiIdOf(file);
+function apiFileOf(source: string, file: string, marks: readonly SourceMark[] = []): SpecFile | undefined {
+  const place = apiPlaceOf(file);
 
-  if (root === undefined || id === undefined) {
+  if (place === undefined) {
     return undefined;
   }
 
   // Without the line break at its end, which would show as an empty last line.
   const code = source.trimEnd();
-  const folder = posix.dirname(file.slice(root.length + 1));
 
   return {
-    id,
-    group: root,
-    ...(folder === '.' ? {} : { folder }),
+    ...place,
     name: posix.basename(file),
     file,
+    lines: linesOf(code),
+    kind: 'source',
     html: highlight(code, 'ts', marks.filter(({ end }) => end <= code.length)),
   };
 }
 
-/** The module of the API's files (`apiFiles`), in the order given. */
-function apiFilesModule(files: readonly ApiFile[]): string {
+/** The module of the specs' files (`specFiles`), in the order given. */
+function specFilesModule(files: readonly SpecFile[]): string {
   return [
-    '// The files of the API (`src/main/api/`, the React and the Vue wrappers\' `api/`), by `npm run examples`.',
-    'export { apiFiles };',
+    '// The specs: the files of notes and the API\'s files (`src/main/api/`, the wrappers\' `api/`), by `npm run examples`.',
+    'export { specFiles };',
     '',
-    'const apiFiles: readonly { id: string; group: string; folder?: string; name: string; file: string; html: string }[] = [',
+    'const specFiles: readonly {',
+    '  id: string;',
+    '  group: string;',
+    '  folder?: string;',
+    '  name: string;',
+    '  file: string;',
+    '  lines: number;',
+    '  kind: \'notes\' | \'source\';',
+    '  title?: string;',
+    '  html: string;',
+    '}[] = [',
     ...files.map((file) => `  ${JSON.stringify(file)},`),
     '];',
     '',
@@ -882,7 +944,7 @@ function apiFilesModule(files: readonly ApiFile[]): string {
 /** The module of the API's declarations (`apiDeclarations`: per name the ids of the files that declare it). */
 function apiDeclarationsModule(declarations: Readonly<Record<string, readonly string[]>>): string {
   return [
-    '// The declarations of the API\'s files (`api-files.ts`): per name the ids of its files, by `npm run examples`.',
+    '// The declarations of the API\'s files (`spec-files.ts`): per name the ids of its files, by `npm run examples`.',
     'export { apiDeclarations };',
     '',
     'const apiDeclarations: Readonly<Record<string, readonly string[]>> = {',
@@ -897,7 +959,7 @@ function apiDeclarationsModule(declarations: Readonly<Record<string, readonly st
 /** The module of the declarations' previews (`apiPreviews`: per declaration its highlighted source). */
 function apiPreviewsModule(previews: Readonly<Record<string, string>>): string {
   return [
-    '// The previews of the API\'s declarations (`api-files.ts`), per declaration, by `npm run examples`.',
+    '// The previews of the API\'s declarations (`spec-files.ts`), per declaration, by `npm run examples`.',
     'export { apiPreviews };',
     '',
     'const apiPreviews: Readonly<Record<string, string>> = {',
@@ -984,47 +1046,44 @@ function writeExamples(root: string): number {
 
   files.set('pages.ts', pagesModule(pages, overviews));
 
-  const componentsFolder = join(root, COMPONENTS_FOLDER);
   const decisions: Record<string, { file: string; html: string }> = {};
 
-  const decisionFiles = readdirSync(componentsFolder, { recursive: true, encoding: 'utf8' })
+  const decisionFiles = readdirSync(join(root, 'src/main'), { recursive: true, encoding: 'utf8' })
     .filter((path) => basename(path) === DECISIONS_FILE)
+    .map((path) => `src/main/${path.replaceAll('\\', '/')}`)
     .sort();
 
-  for (const path of decisionFiles) {
-    const file = path.replaceAll('\\', '/');
-
-    decisions[dirname(file)] = {
-      file: `${COMPONENTS_FOLDER}/${file}`,
-      html: decisionsHtml(readFileSync(join(componentsFolder, path), 'utf8')),
-    };
+  for (const file of decisionFiles) {
+    decisions[decisionsKeyOf(file)] = { file, html: decisionsHtml(readFileSync(join(root, file), 'utf8')) };
   }
 
-  // Every file of notes: the package's own first, then the components'.
-  const noteFiles = [
-    ...agentNoteFiles.filter((name) => existsSync(join(root, name))),
-    ...decisionFiles.map((path) => `${COMPONENTS_FOLDER}/${path.replaceAll('\\', '/')}`),
-  ];
-  const notes = noteFiles.map((file) => agentNotesOf(readFileSync(join(root, file), 'utf8'), file));
+  files.set('decisions.ts', decisionsModule(decisions));
 
-  files.set('decisions.ts', decisionsModule(decisions, notes));
-
-  // The API's files, its folders in their order; a folder's own files before those of its folders.
+  // The API's folders' files (their sources and their notes), the folders in their order; a folder's own files before
+  // those of its folders, its notes first (`about.md`).
   const apiPaths = apiRoots.flatMap((folder) =>
     readdirSync(join(root, folder), { recursive: true, encoding: 'utf8' })
-      .filter((path) => path.endsWith('.ts'))
+      .filter((path) => path.endsWith('.ts') || basename(path) === DECISIONS_FILE)
       .map((path) => path.replaceAll('\\', '/'))
       .sort((one, other) => Number(one.includes('/')) - Number(other.includes('/')) || one.localeCompare(other))
       .map((path) => `${folder}/${path}`)
   );
 
-  const links = apiLinksOf(root, join(root, 'tsconfig.json'), apiPaths);
+  const sourcePaths = apiPaths.filter((path) => path.endsWith('.ts'));
+  const links = apiLinksOf(root, join(root, 'tsconfig.json'), sourcePaths);
+  const specOf = (file: string): SpecFile | undefined => {
+    const text = readFileSync(join(root, file), 'utf8');
+
+    return file.endsWith('.md') ? specNoteOf(text, file) : apiFileOf(text, file, links.marks.get(file));
+  };
+
+  // The package's own notes, the API's folders, the internal parts' notes.
+  const notePaths = generalNoteFiles.filter((name) => existsSync(join(root, name)));
+  const internalPaths = decisionFiles.filter((file) => file.startsWith(`${INTERNAL_FOLDER}/`));
 
   files.set(
-    'api-files.ts',
-    apiFilesModule(
-      apiPaths.flatMap((file) => apiFileOf(readFileSync(join(root, file), 'utf8'), file, links.marks.get(file)) ?? []),
-    ),
+    'spec-files.ts',
+    specFilesModule([...notePaths, ...apiPaths, ...internalPaths].flatMap((file) => specOf(file) ?? [])),
   );
   files.set('api-declarations.ts', apiDeclarationsModule(links.declarations));
   files.set('api-previews.ts', apiPreviewsModule(links.previews));

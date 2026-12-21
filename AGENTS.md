@@ -19,7 +19,7 @@ package, `picoui` (`packages/picoui`), and beside it the demo apps (`packages/pi
 - Never read, list or scan anything outside this repository.
   - Only the user may explicitly grant an exception for a specific path.
 - Add coding guidelines to `packages/picoui/CONVENTIONS.md`, and decisions about an element or the package to the fitting
-  `AGENTS.md`, whenever they result from our discussion, and tell the user.
+  `about.md` or `AGENTS.md`, whenever they result from our discussion, and tell the user.
 - The package has its own `AGENTS.md`, with its rules and decisions; they apply to changes in it.
 
 ## Conventions
@@ -32,9 +32,9 @@ applies to the whole repository:
 - What belongs to picoui is in `packages/picoui`, so a copy of that folder has everything; this file has only what
   concerns this repository (how we work, its layout, the TODO).
 - The instruction files: `AGENTS.md` (every coding agent's), one for the repository (this file), one for each
-  package and one for each component of picoui (in its folder). Claude Code reads them through two `CLAUDE.md` files,
+  package, and an `about.md` for each component of picoui (in its element's folder of `src/main/api/elements/`). Claude Code reads them through two `CLAUDE.md` files,
   which only include: the root's this file and the package's `CLAUDE.md`, the package's its `AGENTS.md` and each
-  component's. The demo apps' packages have a `CLAUDE.md` beside each `AGENTS.md`.
+  component's `about.md`. The demo apps' packages have a `CLAUDE.md` beside each `AGENTS.md`.
 - The package is published to npm as `picoui`, by the user only (`npm run release`, see "Commands"), and private between releases; the root and the demo apps always are. License: MIT.
 - The root and the package have the same version.
 - The root's `package.json` has no `name`: `picoui` is the package's, and a workspace of the same name as the root would
@@ -105,7 +105,7 @@ Important, decided:
   `data-table__footer-side`): its parts are in a shadow root, so the prefix protects nothing. In one mechanical step:
   `data-table__` removed in its views, its styles and its tests (30 files); the root `.data-table` and the names with
   a hyphen (`data-table-spin`, the container `data-table-footer`) stay. To check: the shadow roots of the filter
-  dialog, which have the table's stylesheet too, and the sentence about BEM in the table's `AGENTS.md`.
+  dialog, which have the table's stylesheet too, and the sentence about BEM in the table's `about.md`.
 
 Open; nothing of it is decided.
 

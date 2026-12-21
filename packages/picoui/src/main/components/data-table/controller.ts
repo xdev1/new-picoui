@@ -3,7 +3,7 @@ import type {
   TableController,
   TableControllerOptions,
   TableControllerUpdate,
-} from '../../api/data-table/index.js';
+} from '../../api/elements/data-table/data-table.js';
 import type { TableModel } from './state/table-model.js';
 
 export type { ControllerLink };

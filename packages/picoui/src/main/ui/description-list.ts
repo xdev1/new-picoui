@@ -1,5 +1,5 @@
 import { DescriptionListElement } from '../components/description-list/description-list-element.js';
-import { DescriptionListItemElement } from '../components/description-list/description-list-item-element.js';
+import { DescriptionListItemElement } from '../components/description-list-item/description-list-item-element.js';
 import { defineUiElement } from './define.js';
 // The provider too: it configures every field.
 import './app-root.js';

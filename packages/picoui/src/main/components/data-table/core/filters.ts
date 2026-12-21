@@ -1,10 +1,9 @@
-import type { FilterOption, FilterValue } from '../../../api/data-table/index.js';
+import type { FieldOption } from '../../../api/common/field-option.js';
+import type { FilterValue } from '../../../api/elements/data-table/data-table.js';
 import type { Localizer } from './texts.js';
 
-export type { FilterSummary, NormalizedOption, SummaryContext };
+export type { FilterSummary, SummaryContext };
 export { fallbackSummary, isRecord, optionsOf, sameValue, withoutKey };
-
-type NormalizedOption = { value: string; label: string };
 
 // What the pill of an active filter shows after the label of its column. `relation` is what stands between the label
 // and the value (`Status: Open`, `Amount ≥ 1,000`; `''` for `Amount 1,000–5,000`). A text filter shows its value in a
@@ -23,7 +22,7 @@ type FilterSummary = {
 // the filter (an autocomplete's options come and go).
 type SummaryContext = { locale: string; text: Localizer; labels: ReadonlyMap<string, string> };
 
-function optionsOf(options: readonly FilterOption[]): NormalizedOption[] {
+function optionsOf(options: readonly (string | FieldOption)[]): FieldOption[] {
   return options.map((option) => (typeof option === 'string' ? { value: option, label: option } : option));
 }
 

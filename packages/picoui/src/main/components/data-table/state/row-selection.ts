@@ -1,4 +1,4 @@
-import type { SelectionMode } from '../../../api/data-table/index.js';
+import type { SelectionMode } from '../core/actions.js';
 
 export { RowSelection };
 

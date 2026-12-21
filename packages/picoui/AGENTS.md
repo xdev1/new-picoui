@@ -32,16 +32,20 @@ On top of it:
 
 ## The components' decisions
 
-- What was decided for a component is in its folder: `src/main/components/<component>/AGENTS.md`, its title the
-  component's (a reference like see "The menu" names that title). This file has what spans them.
-- Decisions about several components are in the folder of the first one:
+- What was decided for a component is beside its API, in its element's folder:
+  `src/main/api/elements/<element>/about.md`, its title the component's (a reference like see "The menu" names that
+  title); the dialogs' and the toasts' in `src/main/api/dialogs/` and `src/main/api/toasts/`. This file has what spans
+  them.
+- `about.md`, not `AGENTS.md`: for people and agents alike, and the first file of its folder.
+- Decisions about several components are in the folder of the first one (a family's in its owner's: `tabs/`,
+  `columns/`'s in `stack/`):
   - `checkbox/`: the checkbox and the groups.
   - `heading/`: the heading and the text.
   - `select-field/`: the choice fields.
   - `stack/`: the layout elements.
   - `textarea-field/`: the textarea, the email and the password field.
-- The internal parts have theirs too: `shared/combo/` (the combo), `shared/menu/` (the menu), `shared/date-picker/`
-  (the date picker core).
+- The internal parts have no API folder: theirs are in `src/main/components/shared/combo/` (the combo), `shared/menu/`
+  (the menu), `shared/date-picker/` (the date picker core), each in an `about.md` too.
 - `CLAUDE.md`, beside this file, lists this file and each of them (`@<path>`): Claude Code reads what is named there.
   A new one is added to the list (`src/test/instruction-files.test.ts` checks it).
 
@@ -73,7 +77,8 @@ On top of it:
 ## The elements' declarations
 
 - An element's API is written before its implementation, without any: a file per element built on the component
-  library, `src/main/api/elements/<name>-element.ts`, with a `declare class <Name>Element` and its TSDoc.
+  library, `src/main/api/elements/<name>/<name>-element.ts` (a folder per element, also for one of a family:
+  `tab/`, `tab-panel/`), with a `declare class <Name>Element` and its TSDoc.
   ```ts
   /**
    * A short text in a pill, e.g. a status, in the color of its tone.
@@ -100,7 +105,7 @@ On top of it:
     for a property the class works out), `@attr <name>` (its attribute) and `@reflect` (written back to it). One
     that is only read is `readonly`.
   - A method: its signature and its description.
-  - A form-associated element extends `FormAssociatedElement` (`form-associated-element.ts`: the members of the
+  - A form-associated element extends `FormAssociatedElement` (`api/common/form-associated-element.ts`: the members of the
     browser's form controls, `form`, `validity`, `checkValidity()`, …), any other `HTMLElement`.
   - The tags are those of the Custom Elements Manifest analyzer (`@custom-elements-manifest/analyzer`, a dev
     dependency), which reads the declarations for the reference (`npm run elements`, see "Stack"). It skips a class
@@ -116,7 +121,9 @@ On top of it:
   class of the main entry that is built on the component library is declared; its tag is the one `picoui/all`
   registers; whether it is form-associated; each prop's default, attribute and reflection are the class's; the class
   has no public member that is not declared; everything has a description.
-- No entry exports the declarations: an app's type of an element is its class, which the entries export.
+- The file also has the element's own types (its props', its events' details), also those other elements use
+  (`ButtonVariant`, imported by the menu button's declaration). The entries export these types by name, never the
+  declared class: an app's type of an element is its class, which the entries export.
 - Not declared: the data table and the provider (`AppRootElement`), which are not built on the component library.
 
 ## Registered elements
@@ -143,7 +150,7 @@ On top of it:
   theme gets it. The default theme's: the design language's `--ui-font-sans` (`'Inter Variable', Inter, system-ui, sans-serif`:
   Inter where the page has it, else the system's font). The layout
   elements and the link have none: they take the text's around them.
-- `Theme` (`api/theme.ts`): one theme for every field, CSS values (colors, radii, the popup's shadow, the font, three text
+- `Theme` (`api/common/theme.ts`): one theme for every field, CSS values (colors, radii, the popup's shadow, the font, three text
   sizes, `fieldBorderBottomColor`: the bottom line of a field's frame, by default the `borderColor`, also an app's own, `focusRingOffset`: from a control's edge to its focus ring, `-1px`: the ring covers the border; a ring inside a control has none; a control filled in the ring's color keeps a gap of `1px` whatever the theme's offset, else the ring would not show: a primary or danger button, a checked box, radio or switch, a chosen segment). `createTheme(theme?)` of the entry `picoui/themes`: the default with the given keys on top.
 - `createFluentTheme(theme?)` and `createMantineTheme(theme?)` (the same entry): for an app with Fluent UI 9 or Mantine 9, or one
   that likes their look. The values are the other library's custom properties, each with that library's own value as the
@@ -217,24 +224,24 @@ On top of it:
 
 ## Layout
 
-- `src/main/components/`: one folder per component, named like it in kebab-case (the tag without `ui-`), with its
-  element in `<component>-element.ts`; its tests in the same folder under `src/test/components/` (a test of several
+- `src/main/components/`: one folder per element, named like its folder in `src/main/api/elements/` (the tag without
+  `ui-`), with the element in `<element>-element.ts`; what a family shares in its owner's folder; its tests in the same folder under `src/test/components/` (a test of several
   components in `src/test/components/` itself: `check-fields.test.ts`, `choice-fields.test.ts`, `text-kinds.browser.test.ts`).
   - `text-field/`, `textarea-field/`, `email-field/`, `password-field/`, `select-field/`, `combo-field/`,
     `autocomplete-field/`, `checkbox/`, `switch/`, `checkbox-group/`, `radio-group/`, `badge/`, `button/`, `menu-button/`,
-    `context-menu/`, `tooltip/`, `popover/`, `link/`, `card/`, `alert/`, `description-list/` (with its item element), `form-layout/`, `form-section/`, `heading/`, `text/`, `stack/`, `cluster/`, `flank/`, `grid/`, `center/`, `app-root/`: only the element.
-  - `columns/`: `columns-element.ts`, `column-element.ts`, `column-channel.ts` (the count the columns tell their
-    columns; see "The layout elements").
-  - `breadcrumb/`: `breadcrumb-element.tsx`, `breadcrumb-item-element.ts`, `item-channel.ts` (what the two say to
-    each other; see "The breadcrumb").
+    `context-menu/`, `tooltip/`, `popover/`, `link/`, `card/`, `alert/`, `description-list/`, `description-list-item/`, `form-layout/`, `form-section/`, `heading/`, `text/`, `stack/`, `cluster/`, `flank/`, `grid/`, `center/`, `app-root/`: only the element.
+  - `columns/`: `columns-element.ts`, `column-channel.ts` (the count the columns tell their columns; see "The layout
+    elements"); `column/`: only the element.
+  - `breadcrumb/`: `breadcrumb-element.tsx`, `item-channel.ts` (what the two say to each other; see "The
+    breadcrumb"); `breadcrumb-item/`: only the element.
   - `field-option/`: only the element (the select and the combo field's option as markup, see "The choice fields").
   - `number-field/`: also `styles.ts` (the text field's CSS and the step buttons), `locale-number.ts` (`parseNumber`,
     `formatNumber`, `isNumberDraft`: a number in the locale).
   - `date-field/`: also `format-date-value.ts` (the value in the locale), `styles.ts` (the field, the popover).
   - `date-picker/`: only the element (see "The date picker").
-  - `tabs/`: `tabs-element.ts`, `tab-element.ts`, `tab-panel-element.ts`, `tab-channel.ts` (`syncTabs`, the owner's
-    internal method a tab or panel calls on a change), `styles.ts` (the tablist, and the tabs and panels through
-    `::slotted`).
+  - `tabs/`: `tabs-element.ts`, `tab-channel.ts` (`syncTabs`, the owner's internal method a tab or panel calls on a
+    change), `styles.ts` (the tablist, and the tabs and panels through `::slotted`); `tab/`, `tab-panel/`: only the
+    element.
   - `file-upload/`: the file upload (see "The file upload").
   - `data-table/`: the data table (see "The data table", its folders there).
   - `dialogs/`: the dialogs (see "The dialogs", its folders there).
@@ -411,7 +418,7 @@ On top of it:
       `options.ts` (the order by group, the highlight's steps, the type-ahead's match; no DOM), `placement.ts` (the popup's
       placement, adopting a stylesheet), `popup-styles.ts`, `types.ts`.
     - `menu/`: the menu: `create-menu.ts` (`createMenu`, public: the state, the trigger, the keys, submenus, the
-      point, the popup; its types in `api/menu.ts`), `create-popup-menu.ts` (`createPopupMenu`, internal: the menu
+      point, the popup; its types in `api/common/menu.ts`), `create-popup-menu.ts` (`createPopupMenu`, internal: the menu
       button's popup menu), `items.ts` (the highlight's steps, the type-ahead's match; no DOM), `placement.ts`,
       `popup-styles.ts`, `types.ts` (the popup menu's, internal); its tests in
       `src/test/components/shared/menu/`.
@@ -420,13 +427,17 @@ On top of it:
 - `src/main/themes/`: `index.ts` (the entry `picoui/themes`), `default.ts` (`createTheme`, the internal
   `defaultTheme`), `fluent.ts`, `mantine.ts`, `theme-with.ts` (a theme with an app's keys on top).
 - `src/main/texts/en.ts`: the English texts (the master); the MF2 messages in `locales/en.json` and `de.json`.
-- `src/main/api/`: `elements/` (the elements' declarations, see "The elements' declarations"), `tree-view.ts` (`TreeViewNode`, `TreeViewSelectDetail`), `quick-search.ts` (`QuickSearchItem`, `QuickSearchLoader`, `QuickSearchSelectDetail`, `QuickSearchAppearance`), `link.ts` (`LinkNavigateDetail`), `breadcrumb.ts` (`BreadcrumbItem`, `BreadcrumbNavigateDetail`), `nav-tree.ts` (`NavTreeItem`, `NavTreeFolder`, `NavTreeGroup`, `NavTreeBadge`, `NavTreeBadgeTone`,
-  `NavTreeGroupDisplay`, `NavTreeDensity`, `NavTreeNavigateDetail`), `app-frame.ts` (`AppFrameLink`, `AppFrameFolder`,
-  `AppFrameModule`, `AppFrameCrumb`, `AppFrameStep`, `AppFrameNavigateDetail`), `top-bar.ts` (`TopBarAction`, `TopBarUser`), `cockpit.ts` (`CockpitNav`, `CockpitCloseDetail`), `menu.ts` (`Menu`, `MenuConfig`, `MenuSettings`, `MenuState`, `MenuHandle`, `MenuPlacement`,
-  `MenuEntry`, `MenuItem`, `MenuSection`, `SubmenuItem`), `base.ts` (`ButtonType`, `ButtonVariant`, `ButtonSize`,
-  `AlertTone`, `BadgeTone`, `BadgeAppearance`, `FieldOption`, `FieldOptionLoader`, `FormLayoutLabels`, `OptionsOrientation`, `RadioGroupAppearance`, `SelectFieldVariant`, `TabsOrientation`, `TabsAlign`),
-  `i18n.ts` (`I18nAdapter`, `TextParams`: the master of the copy in the date picker), `file-upload.ts` (`FileItem`, `FileStatus`,
-  `FileRejection`, `UploadFunction`, `UploadParams`, `FileUploadDensity`, `FileUploadDropzonePosition`), `texts.ts`, `theme.ts` (`Theme`).
+- `src/main/api/`: `elements/` (a folder per element: its declaration, see "The elements' declarations", and its
+  `about.md`; the declaration also with its element's own types: `button/button-element.ts` has `ButtonType`, `ButtonVariant`, `ButtonSize`, `nav-tree-element.ts` the
+  `NavTree…` types; a type of one element that others use too is its owner's: the menu button's `ButtonVariant`, the
+  top bar's `NavTreeItem`; `data-table/`: the data table's, which has no declaration), and `common/`, a file per topic
+  for the types of no single element: `menu.ts` (`Menu`, `MenuConfig`,
+  `MenuSettings`, `MenuState`, `MenuHandle`, `MenuPlacement`, `MenuEntry`, `MenuItem`, `MenuSection`, `SubmenuItem`),
+  `field-option.ts` (`FieldOption`, `FieldOptionLoader`: the choice fields', the groups' and the data table's
+  filters'), `option-group.ts` (`OptionsOrientation`: the two groups'), `layout.ts` (`LayoutGap`, `LayoutAlign`: the
+  layout elements'), `icon.ts`, `content.ts`, `i18n.ts` (`I18nAdapter`, `TextParams`: the master of the copy in the
+  date picker), `texts.ts`, `theme.ts` (`Theme`), `form-associated-element.ts` (the declared base of the form-associated
+  elements); `dialogs/`, `toasts/` (each with its `about.md`).
 - `src/main/react/`: the React add-on, in one piece (removable as a whole): `app-root.tsx` (`AppRoot`),
   `fields.ts` (every field), `option.tsx` (`Option`), `columns.ts`, `create-field.ts` (`createField`: what they share), `button.tsx`, `menu-button.tsx`, `context-menu.tsx`, `tooltip.tsx`, `popover.tsx`, `link.tsx`, `breadcrumb.tsx`, `card.tsx`, `alert.tsx`, `description-list.tsx`, `form-layout.tsx`, `form-section.tsx`, `tabs.tsx`,
   `app-frame.tsx`, `page-header.tsx`, `tree-view.tsx`, `quick-search.tsx`, `status-view.tsx`, `login.tsx`, `nav-tree.tsx`, `top-bar.tsx`,
@@ -471,10 +482,10 @@ On top of it:
 
 ## Icons and content
 
-- Every `icon` of an item, an action, a provider (and the nav tree's `headlineIcon`) is an `IconContent` (`api/icon.ts`): the
+- Every `icon` of an item, an action, a provider (and the nav tree's `headlineIcon`) is an `IconContent` (`api/common/icon.ts`): the
   union of the members of the interface `IconTypes`. Its own is `image`: a CSS image (`url(…)` of an SVG), drawn as a
   mask in the color of its place.
-- A menu item's `content` is an `ItemContent` (`api/content.ts`), the same with the interface `ContentTypes`. Its own is
+- A menu item's `content` is an `ItemContent` (`api/common/content.ts`), the same with the interface `ContentTypes`. Its own is
   `node`: a function that makes a DOM node (not the node: a menu may be shown at two places, e.g. ⋯ and the right click).
 - The entries `/react` and `/vue` extend both (`declare module`, in their `place-portals.ts`): `react`, a `ReactElement`; `vue`,
   a `VNode`. Each entry's `index.ts` names that file (`export type {} from './place-portals.js'`), else the built types
@@ -889,36 +900,38 @@ its children).
     "Testing" (the docs' page `docs/testing.mdx` itself, so one text for the documentation site and the explorer:
     `npm run examples` makes it an overview, its front matter's `title` the heading (`docsOverviews`,
     `docsMarkdown` of `scripts/examples.ts`); such a page is plain Markdown, an import or a component of the
-    documentation site ends the command with an error; again when the file changes while the explorer runs), "Agent notes" (`home/agent-notes.ts`: every file of notes for
-    coding agents in the package, its `AGENTS.md`, `CONVENTIONS.md` and each component's `AGENTS.md`, not `CLAUDE.md`,
-    which only includes them; a list of them beside the chosen one, with its path, in folders like a page's navigation: "General", the folders of the
-    explorer's pages (a file in the folder of the page that shows its decisions), "Internal" (the parts in `shared/`); the hash `#home/agent-notes/<id>`;
-    found and rendered by `npm run examples`, so a new file shows by itself; a search above the list: the files with
-    every word typed, each with the number of places found, the words marked in the shown file by the CSS Custom
-    Highlight API, Enter shows the first file), "API" (`home/api-files.ts`: the files that declare the package's API, as
-    they are in the source, highlighted, with the lines' numbers (a CSS counter: not copied, not searched): a list of them beside the chosen one, with its path, in their folders as in
-    the package: a folder per folder of the API (`src/main/api`, `src/main/react/api`, `src/main/vue/api`), its own
-    files first, then a subfolder per folder of its own (`data-table`, `elements`, …), each file by its name
-    (`theme.ts`); the hash `#home/api/<id>`, whose first segment says what the file declares, `elements`, `types`,
-    `react` or `vue` (`#home/api/elements/badge-element`); the list and the
-    search are the agent notes' (`home/file-list.ts`, `createFileList()`); a name that refers to a declaration at the
-    top of one of the files (also through an import) is a link to it, a declaration's name the place such a link
-    leads to: the hash with the name after the file (`#home/api/types/base/BadgeTone`), scrolled into view and
+    documentation site ends the command with an error; again when the file changes while the explorer runs), "Specs" (`home/specs.ts`: the package's files of
+    notes and the files that declare its API, in one list beside the chosen one, with its path, in their folders:
+    "General" (the package's `AGENTS.md` and `CONVENTIONS.md`; not `CLAUDE.md`, which only includes them), then a
+    folder per folder of the API as in the package (`src/main/api`, `src/main/react/api`, `src/main/vue/api`), its
+    own files first, then a subfolder per folder of its own (`common`, `elements/badge`, `elements/data-table`, …),
+    so an element's folder has its notes (`about.md`, first) beside its declaration, then "Internal" (the notes of
+    the parts in `components/shared/`); each file by its name. A file of notes rendered (its title in the header), a
+    source highlighted, with the lines' numbers (a CSS counter: not copied, not searched). The hash
+    `#home/specs/<id>`: `package`, `conventions`, `internal/<part>/about`, else a file of the API's folders, whose
+    first segment says what it declares, `elements`, `types`, `react` or `vue` (`#home/specs/elements/badge/about`,
+    `#home/specs/elements/badge/badge-element`). A search above the list (`home/file-list.ts`, `createFileList()`):
+    the files with every word typed, each with the number of places found, the words marked in the shown file by the
+    CSS Custom Highlight API, Enter shows the first file. A name that refers to a declaration at the
+    top of one of the API's files (also through an import) is a link to it, a declaration's name the place such a link
+    leads to: the hash with the name after the file (`#home/specs/types/menu/MenuEntry`), scrolled into view and
     marked; found by the compiler's API (`apiLinksOf` of `scripts/examples.ts`: one program of the files, the
     symbol of each name), put in by Shiki's decorations; a link shows its declaration in a card at it (the type
     preview, `api/type-preview.ts`: the declaration's last TSDoc and its code, at most 16 lines; once the pointer
     rested 300 ms on it, at once with the keyboard's focus; it stays while the pointer is on the card, Escape or a
     press hides it; the previews written by `npm run examples` into `.generated/examples/api-previews.ts`, loaded
-    with the first one); a file's header (its name, its path) stays while its source
-    scrolls, with Back and Forward at its end: steps in the browser's history, each only while the entry it leads to
-    is a place of the module too (the Navigation API's entries); written by `npm run examples` into
-    `.generated/examples/api-files.ts`, again when one of the files changes while the explorer runs, so always shown;
-    loaded when the module is shown first; not `src/main/wrappers/api/` and not the date picker core's own `api/`),
+    with the first one); a file's header (its name, its path, its number of lines) stays while its content
+    scrolls; Back and Forward are the home's app frame's (`back`, `forward`, set only while "Specs" is shown):
+    steps in the browser's history (the frame's own, its events not canceled), each only while the entry it leads
+    to is a place of the module too (the Navigation API's entries). Written by `npm run examples` into
+    `.generated/examples/spec-files.ts` (`specNoteOf`, `apiFileOf`), again when one of the files changes while the
+    explorer runs, so a new file shows by itself; loaded when the module is shown first; not
+    `src/main/wrappers/api/` and not the date picker core's own `api/`),
     "Statistics" (`home/statistics.ts`; see "The statistics") and "MIT License" (`home/license.ts`: the package's `LICENSE` and
     `THIRD-PARTY-NOTICES.md` themselves, loaded as text, so the page never differs from what ships). The first module's hash is the explorer's own, another's `#home/<module>`
     (`#home/components`); the cockpit's "Home" leads to the first.
     - The decisions, a fourth side, the last ("Decisions", the hash's segment `decisions`): what was decided for the
-      page's components, their `AGENTS.md` as they are (`decisions.ts`: the folders by the page's id, a section per
+      page's components, their `about.md` as they are (`decisions.ts`: the folders by the page's id, a section per
       file, its path in the package below its title; a page without an entry has none). Rendered by `npm run examples` (`scripts/examples.ts`: `decisionsHtml`,
       each heading a level lower; into `.generated/examples/decisions.ts`), again when a file changes while the
       explorer runs. A new component's folder is added to `decisions.ts`.
@@ -993,9 +1006,9 @@ its children).
       `api-reference.css`, on the theme's values and tints mixed from them) of its
       properties (the attribute, "reflected", the type with what an alias stands for below it, the
       default), events (their types), slots and parts; empty ones left out. An alias of literals shows a chip per value.
-      A name in a type that the API's files declare links to its declaration there (the home's "API"; the names
+      A name in a type that the API's files declare links to its declaration there (the home's "Specs"; the names
       and their files: `.generated/examples/api-declarations.ts`), the stack's own file first (React's
-      `TableColumn` before the main entry's), with the type preview of the home's "API".
+      `TableColumn` before the main entry's), with the type preview of the home's "Specs".
       With React as the stack, the page's React components (`api/elements.ts`: `pageComponents`, each with its element's tag;
       `componentApi`), a card each ("React", the number of its props; `ref` and "the props of every HTML
       element" in one line, "Also: …") with a table of its props (named by its props' type, `ButtonProps`; "required" for one that is

@@ -1,4 +1,4 @@
-import type * as api from '../../api/elements/checkbox-group-element.js';
+import type * as api from '../../api/elements/checkbox-group/checkbox-group-element.js';
 import type { FieldOption } from '../../index.js';
 import { checkFieldStyles } from '../shared/check-field-styles.js';
 import { faceComponent } from '../shared/component.js';

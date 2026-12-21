@@ -12,7 +12,7 @@ look again before starting.
 - **Today:** the button calls `form.requestSubmit()` without a submitter, and its `name` and `value` are its form
   value while that runs, so they are in the form's data; `submitter` stays `null`. Enter in a field clicks the
   form's first submit button, found by an internal key (`shared/implicit-submit.ts`); a native field (`<input>`)
-  passes this package's buttons by (`components/button/AGENTS.md`).
+  passes this package's buttons by (`api/elements/button/about.md`).
 - **Then:** the button declares itself a submit button through its internals; no stand-in. `event.submitter` is the
   element, its `name` and `value` are sent, Enter in any field (also a native one) clicks it as the form's default
   button, without our own lookup, and the button matches `:default`. `formAction` and the other `form…` props of React's `<button>` become possible.
@@ -44,9 +44,9 @@ look again before starting.
   `aria-labelledby`, `aria-describedby`, `popovertarget`).
 - **Today:**
   - The tooltip puts its text on the trigger itself, as `aria-label` or `aria-description`, and hides its popup
-    from assistive tech (`components/tooltip/AGENTS.md`).
+    from assistive tech (`api/elements/tooltip/about.md`).
   - The data table puts a label of an own filter or editor beside the app's node in the light DOM, hidden, so
-    `aria-labelledby` finds it (`components/data-table/AGENTS.md`).
+    `aria-labelledby` finds it (`api/elements/data-table/about.md`).
   - A `<label for>` outside a field names the element (its internals), not the inner `<input>`.
 - **Then:** each shadow root names its reference target (`shadowRoot.referenceTarget`, and
   `shadowrootreferencetarget` in a server's template): a `<label for>` and `aria-*` point at the inner control; the

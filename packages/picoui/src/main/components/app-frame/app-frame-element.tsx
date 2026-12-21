@@ -1,7 +1,7 @@
 /** @jsxRuntime classic */
 /** @jsx h */
 /** @jsxFrag Fragment */
-import type * as api from '../../api/elements/app-frame-element.js';
+import type * as api from '../../api/elements/app-frame/app-frame-element.js';
 import type {
   AppFrameCrumb,
   AppFrameFolder,

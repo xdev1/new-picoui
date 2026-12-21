@@ -1,4 +1,4 @@
-import type { RowPaging, RowSort } from 'picoui/react';
+import type { ColumnSort, RowPaging } from 'picoui/react';
 
 export type { FindRows, FoundPage };
 
@@ -11,7 +11,7 @@ type FoundPage<Row> = { items: readonly Row[]; total: number };
  */
 type FindRows<Row, Criteria, K extends string> = (
   criteria: Criteria,
-  sort: RowSort<K> | undefined,
+  sort: ColumnSort<K> | undefined,
   paging: RowPaging,
   signal: AbortSignal,
 ) => Promise<FoundPage<Row>>;

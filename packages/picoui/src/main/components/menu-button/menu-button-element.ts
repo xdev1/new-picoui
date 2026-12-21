@@ -1,5 +1,5 @@
-import type * as api from '../../api/elements/menu-button-element.js';
-import type { MenuEntry, MenuPlacement } from '../../api/menu.js';
+import type { MenuEntry, MenuPlacement } from '../../api/common/menu.js';
+import type * as api from '../../api/elements/menu-button/menu-button-element.js';
 import type { ButtonSize, ButtonVariant } from '../../index.js';
 import { buttonSizes, buttonVariants } from '../button/button-element.js';
 import { menuButtonStyles } from '../shared/button-styles.js';

@@ -36,11 +36,20 @@ export type {
   ManifestPackage,
   NamedEntry,
 };
-export { declaredElements, elementsManifest, elementsMarkdown, elementTypes, reactComponents, vueComponents };
+export {
+  DECLARATIONS,
+  declaredElements,
+  elementsManifest,
+  elementsMarkdown,
+  elementTypes,
+  reactComponents,
+  vueComponents,
+};
 
 const SCHEMA_VERSION = '2.1.0';
 const ENTRY = 'src/main/ui/index.ts';
-const DECLARATIONS = 'src/main/api/elements/*.ts';
+// The elements' declarations, and the base of the form-associated ones.
+const DECLARATIONS = ['src/main/api/elements/*/*-element.ts', 'src/main/api/common/form-associated-element.ts'];
 // The declared base of the form-associated elements.
 const FORM_BASE = 'FormAssociatedElement';
 const REACT_ENTRY = 'src/main/react/index.ts';

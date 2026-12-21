@@ -1,7 +1,7 @@
 /** @jsxRuntime classic */
 /** @jsx h */
 /** @jsxFrag Fragment */
-import type * as api from '../../api/elements/alert-element.js';
+import type * as api from '../../api/elements/alert/alert-element.js';
 import type { AlertTone } from '../../index.js';
 import { ButtonElement } from '../button/button-element.js';
 import { svgUrl } from '../nav-tree/styles.js';

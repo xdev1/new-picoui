@@ -1,4 +1,4 @@
-import type * as api from '../../api/elements/checkbox-element.js';
+import type * as api from '../../api/elements/checkbox/checkbox-element.js';
 import { checkFieldStyles } from '../shared/check-field-styles.js';
 import { CheckboxController, checkboxEvents, checkboxProps } from '../shared/checkbox-controller.js';
 import { faceComponent } from '../shared/component.js';

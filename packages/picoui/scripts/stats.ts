@@ -530,7 +530,7 @@ function explorerStatistics(root: string): Statistics['explorer'] {
 
   const notes = [
     ...['AGENTS.md', 'CONVENTIONS.md'].filter((file) => existsSync(join(root, file))),
-    ...filesOf(root, 'src/main').filter((path) => path.endsWith('/AGENTS.md')),
+    ...filesOf(root, 'src/main').filter((path) => path.endsWith('/about.md')),
   ];
 
   return { pages: pages.length, examples: examples.length, agentNotes: notes.length };

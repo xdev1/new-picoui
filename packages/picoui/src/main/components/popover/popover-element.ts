@@ -1,4 +1,4 @@
-import type * as api from '../../api/elements/popover-element.js';
+import type * as api from '../../api/elements/popover/popover-element.js';
 import { component, createHost } from '../shared/component.js';
 import { themedStyles } from '../shared/stylesheet.js';
 

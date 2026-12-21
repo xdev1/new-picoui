@@ -1,7 +1,7 @@
 /** @jsxRuntime classic */
 /** @jsx h */
 /** @jsxFrag Fragment */
-import type * as api from '../../api/elements/cockpit-element.js';
+import type * as api from '../../api/elements/cockpit/cockpit-element.js';
 import type {
   CockpitCloseDetail,
   CockpitNav,

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { DataTableElement, FilterValue, SavedFilter } from '../../../main/index.js';
+import type { DataTableElement, FilterValue, SavedFilter, SelectFieldElement } from '../../../main/index.js';
 import {
   booleanFilter,
   createDataTableController,
@@ -56,6 +56,22 @@ async function mountWithFiltersWithFakeTimers() {
 const openDrawer = (table: Element) => click(find(table, '.data-table__filter-button'));
 
 describe('the filter drawer', () => {
+  it('gives a select filter\'s options to its field, a text as its value and label', async () => {
+    const lyon = { value: 'lyon', label: 'Lyon', description: 'France', disabled: true };
+    const { table } = await mountTable({
+      source: peopleSource().source,
+      columns: columns,
+      filters: { city: selectFilter({ options: ['Berlin', lyon] }) },
+    });
+
+    await openDrawer(table);
+
+    expect(find<SelectFieldElement>(table, '[data-filter-key="city"] [data-filter-control]').options).toEqual([
+      { value: 'Berlin', label: 'Berlin' },
+      lyon,
+    ]);
+  });
+
   it('has no filter button without filters', async () => {
     const { table } = await mountTable({ source: peopleSource().source, columns: columns });
 

@@ -1,4 +1,4 @@
-import type * as api from '../../api/elements/combo-field-element.js';
+import type * as api from '../../api/elements/combo-field/combo-field-element.js';
 import type { FieldOption } from '../../index.js';
 import {
   ChoiceFieldController,

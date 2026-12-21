@@ -14,7 +14,7 @@ for each element: `AGENTS.md`.
   - `explorer/`: the explorer, "pico:ui Explorer" (`npm run dev`).
   - Tooling stays outside (`scripts/`, the configs).
 - File names in kebab-case, every kind of file: `text-field-element.ts` (it exports `TextFieldElement`).
-- Decisions (also small ones) go into `AGENTS.md`, in the same step as the code: the decision, not the rejected
+- Decisions (also small ones) go into `AGENTS.md` (a component's into its `about.md`), in the same step as the code: the decision, not the rejected
   alternatives.
 - No history, in code or docs: they say what is and why, never how it came to be (no dates, no "… before", "renamed
   from"). Git has the history. A reason stays where it is not obvious.
@@ -35,13 +35,19 @@ for each element: `AGENTS.md`.
 ## TypeScript
 
 - Strict mode. No `any`: use `unknown` and narrow it. No `@ts-ignore`; `@ts-expect-error` only with a reason.
-- The API types: in `src/main/api/`, types only, one file per topic (`base.ts`, `theme.ts`, `texts.ts`, `i18n.ts`, `menu.ts`,
-  …). The React and the Vue wrappers keep their own in their folders (`react/api/`, `vue/api/`), so each can be removed in
-  one piece.
+- The API types: in `src/main/api/`, types only, which import nothing outside it (but the English texts, whose keys
+  are the texts' types; `src/test/api/boundary.server.test.ts`). A class of the API is a `declare class` there, which the
+  real class implements (`FormDialogData`). An element's own types are in its declaration
+  (`api/elements/button/button-element.ts`: `ButtonVariant`), also those other elements use (the menu button imports
+  `ButtonVariant` from there); the types of no single element in a file per topic in `api/common/` (`theme.ts`, `menu.ts`,
+  `layout.ts`, …), and the data table's, which has no declaration, in `api/elements/data-table/`. The React and the Vue wrappers keep their own in their folders (`react/api/`, `vue/api/`), so each can be removed
+  in one piece.
   - Their comments, and those of the functions the entries export, are TSDoc (`/** … */`): the editor shows them, and the
     reference is generated from them.
-  - The entries export them flat, one line per file: `export type * from './api/theme.js'`. No namespaces, neither of types
-    nor of values.
+  - The entries export them flat: a topic's file in one line (`export type * from './api/common/theme.js'`), a declaration's
+    types by name (`export type { ButtonSize, ButtonType, ButtonVariant } from './api/elements/button-element.js'`: the
+    whole file would export its declared class too, which clashes with the element's class). A test checks that every
+    entry has them all (`src/test/api/entry-types.server.test.ts`). No namespaces, neither of types nor of values.
 - Type names: at least two words where reasonable, with the feature as the prefix of a generic word (`TableColumn`,
   `NavTreeItem`, `ToastPlacement`), so they do not collide with an app's. Never the name of a global type (`Element`, `Node`,
   `Event`, `File`, `Selection`, …). Unique within an entry.
@@ -174,10 +180,10 @@ on one page, opened straight from the file system.
 
 ## Texts and languages
 
-- The app gives an adapter for its i18n system: `I18nAdapter` (`src/main/api/i18n.ts`, with its description). picoui names no
+- The app gives an adapter for its i18n system: `I18nAdapter` (`src/main/api/common/i18n.ts`, with its description). picoui names no
   i18n library.
   - The date picker has a copy of that type in its own `api/i18n.ts` (it imports nothing from the rest). A change is
-    made in `src/main/api/i18n.ts` first, then there, in the same step.
+    made in `src/main/api/common/i18n.ts` first, then there, in the same step.
   - `translate` gives `null` when there is no translation, and picoui uses its own English text.
   - How the app gives it: the app root (`i18n`). An element subscribes to
     `onChange` while it is connected.

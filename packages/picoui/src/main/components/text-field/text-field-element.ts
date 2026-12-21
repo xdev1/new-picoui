@@ -1,4 +1,4 @@
-import type * as api from '../../api/elements/text-field-element.js';
+import type * as api from '../../api/elements/text-field/text-field-element.js';
 import { faceComponent } from '../shared/component.js';
 import type { LabelsPlacement } from '../shared/form-layout-channel.js';
 import { syncLabels } from '../shared/form-layout-channel.js';

@@ -5,8 +5,8 @@
 // per-dialog config and result types.
 // -------------------------------------------------------------------
 
-import type { FormDialogData } from '../../components/dialogs/form-data.js';
 import type { DialogContent } from './content.js';
+import type { FormDialogData } from './form-dialog-data.js';
 
 export type {
   ButtonRole,

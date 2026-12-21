@@ -1,4 +1,4 @@
-import type { FilterValue, SavedFilters } from '../../../api/data-table/index.js';
+import type { FilterValue, SavedFilters } from '../../../api/elements/data-table/data-table.js';
 import { sameValue, withoutKey } from '../core/filters.js';
 
 export type { Filters, SaveFilterForm };

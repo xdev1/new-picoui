@@ -6,14 +6,14 @@ import { createPlaceRenderer } from '../wrappers/place-portals.js';
 
 export { PlacePortalsContent, vueRenderer };
 
-declare module '../api/icon.js' {
+declare module '../api/common/icon.js' {
   interface IconTypes {
     /** A node of Vue's, e.g. `h(IconUsers)`. */
     vue: VNode;
   }
 }
 
-declare module '../api/content.js' {
+declare module '../api/common/content.js' {
   interface ContentTypes {
     /** A node of Vue's, e.g. `h(UserLine, { user })`. */
     vue: VNode;

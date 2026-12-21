@@ -1,4 +1,4 @@
-import type * as api from '../../api/elements/status-view-element.js';
+import type * as api from '../../api/elements/status-view/status-view-element.js';
 import type { StatusViewKind, StatusViewLayout, UiTextKey } from '../../index.js';
 import { ButtonElement } from '../button/button-element.js';
 import { component, createHost } from '../shared/component.js';

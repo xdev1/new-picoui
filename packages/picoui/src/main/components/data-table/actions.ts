@@ -5,7 +5,7 @@ import type {
   RowAction,
   RowGroup,
   RowsAction,
-} from '../../api/data-table/index.js';
+} from '../../api/elements/data-table/data-table.js';
 import { buildAction } from './core/action-builders.js';
 
 export { generalAction, groupAction, multiRowAction, singleRowAction };

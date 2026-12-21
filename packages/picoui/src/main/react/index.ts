@@ -77,27 +77,14 @@ import { TopBar } from './top-bar.js';
 import { TreeView } from './tree-view.js';
 import { useFormValidation } from './use-form-validation.js';
 
-export type {
-  AppFrameFolder,
-  AppFrameLink,
-  AppFrameModule,
-  AppFrameNavigateDetail,
-  AppFrameStep,
-} from '../api/app-frame.js';
-export type * from '../api/base.js';
-export type { BreadcrumbNavigateDetail } from '../api/breadcrumb.js';
-export type * from '../api/cockpit.js';
-export type * from '../api/content.js';
-export type * from '../api/data-table/actions.js';
-export type { BuiltInColumnEditor, BuiltInFilter } from '../api/data-table/columns.js';
-export type { TableText } from '../api/data-table/content.js';
-export type * from '../api/data-table/editors.js';
-export type * from '../api/data-table/filters.js';
-export type * from '../api/data-table/local-page.js';
-export type * from '../api/data-table/query.js';
-export type * from '../api/data-table/rows.js';
-export type * from '../api/data-table/saved-filters.js';
-export type * from '../api/data-table/settings.js';
+export type * from '../api/common/content.js';
+export type * from '../api/common/field-option.js';
+export type * from '../api/common/i18n.js';
+export type * from '../api/common/icon.js';
+export type * from '../api/common/layout.js';
+export type { MenuEntry, MenuItem, MenuPlacement, MenuSection, SubmenuItem } from '../api/common/menu.js';
+export type * from '../api/common/option-group.js';
+export type * from '../api/common/theme.js';
 export type {
   ButtonRole,
   ConfirmDialogResult,
@@ -124,14 +111,69 @@ export type {
   PromptDialogAnswered,
   PromptDialogResult,
 } from '../api/dialogs/dialog.js';
-export type * from '../api/file-upload.js';
-export type * from '../api/i18n.js';
-export type * from '../api/icon.js';
-export type * from '../api/link.js';
-export type { MenuEntry, MenuItem, MenuPlacement, MenuSection, SubmenuItem } from '../api/menu.js';
-export type * from '../api/nav-tree.js';
-export type * from '../api/quick-search.js';
-export type * from '../api/theme.js';
+export type { AlertTone } from '../api/elements/alert/alert-element.js';
+export type {
+  AppFrameFolder,
+  AppFrameLink,
+  AppFrameModule,
+  AppFrameNavigateDetail,
+  AppFrameStep,
+} from '../api/elements/app-frame/app-frame-element.js';
+export type { BadgeAppearance, BadgeTone } from '../api/elements/badge/badge-element.js';
+export type { BreadcrumbNavigateDetail } from '../api/elements/breadcrumb/breadcrumb-element.js';
+export type { ButtonSize, ButtonType, ButtonVariant } from '../api/elements/button/button-element.js';
+export type { LayoutJustify } from '../api/elements/cluster/cluster-element.js';
+export type { CockpitCloseDetail, CockpitNav } from '../api/elements/cockpit/cockpit-element.js';
+export type * from '../api/elements/data-table/actions.js';
+export type { BuiltInColumnEditor, BuiltInFilter } from '../api/elements/data-table/columns.js';
+export type { TableText } from '../api/elements/data-table/content.js';
+export type * from '../api/elements/data-table/editors.js';
+export type * from '../api/elements/data-table/filters.js';
+export type * from '../api/elements/data-table/local-page.js';
+export type * from '../api/elements/data-table/query.js';
+export type * from '../api/elements/data-table/rows.js';
+export type * from '../api/elements/data-table/saved-filters.js';
+export type * from '../api/elements/data-table/settings.js';
+export type {
+  DatePickerCalendarSize,
+  DatePickerSelectionMode,
+} from '../api/elements/date-picker/date-picker-element.js';
+export type {
+  FileItem,
+  FileRejection,
+  FileStatus,
+  FileUploadDensity,
+  FileUploadDropzonePosition,
+  UploadFunction,
+  UploadParams,
+} from '../api/elements/file-upload/file-upload-element.js';
+export type { FlankSide } from '../api/elements/flank/flank-element.js';
+export type { FormLayoutLabels } from '../api/elements/form-layout/form-layout-element.js';
+export type { LinkNavigateDetail } from '../api/elements/link/link-element.js';
+export type { LoginProvider } from '../api/elements/login/login-element.js';
+export type {
+  NavTreeBadge,
+  NavTreeBadgeTone,
+  NavTreeDensity,
+  NavTreeFolder,
+  NavTreeGroup,
+  NavTreeGroupDisplay,
+  NavTreeItem,
+  NavTreeNavigateDetail,
+} from '../api/elements/nav-tree/nav-tree-element.js';
+export type {
+  QuickSearchAppearance,
+  QuickSearchItem,
+  QuickSearchLoader,
+  QuickSearchSelectDetail,
+} from '../api/elements/quick-search/quick-search-element.js';
+export type { RadioGroupAppearance } from '../api/elements/radio-group/radio-group-element.js';
+export type { SelectFieldVariant } from '../api/elements/select-field/select-field-element.js';
+export type { StatusViewKind, StatusViewLayout } from '../api/elements/status-view/status-view-element.js';
+export type { TabsAlign, TabsOrientation } from '../api/elements/tabs/tabs-element.js';
+export type { TextSize } from '../api/elements/text/text-element.js';
+export type { TopBarAction, TopBarUser } from '../api/elements/top-bar/top-bar-element.js';
+export type { TreeViewNode, TreeViewSelectDetail } from '../api/elements/tree-view/tree-view-element.js';
 export type {
   ToastAppearance,
   ToastOverflow,
@@ -140,9 +182,6 @@ export type {
   ToastsControllerConfig,
   ToastType,
 } from '../api/toasts/toast.js';
-export type * from '../api/top-bar.js';
-export type * from '../api/tree-view.js';
-export type { DatePickerCalendarSize, DatePickerSelectionMode } from '../components/shared/date-picker/index.js';
 export type * from './api/index.js';
 // Adds the framework's content to `IconContent` and `ItemContent`: without it the types of the built package would not.
 export type {} from './place-portals.js';

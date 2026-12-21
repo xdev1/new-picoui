@@ -8,14 +8,14 @@ import { createPlacePortals, createPlaceRenderer } from '../wrappers/place-porta
 
 export { reactRenderer, usePlacePortals };
 
-declare module '../api/icon.js' {
+declare module '../api/common/icon.js' {
   interface IconTypes {
     /** A React element, e.g. `<IconUsers />`. */
     react: ReactElement;
   }
 }
 
-declare module '../api/content.js' {
+declare module '../api/common/content.js' {
   interface ContentTypes {
     /** A React element, e.g. `<UserLine user={user} />`. */
     react: ReactElement;

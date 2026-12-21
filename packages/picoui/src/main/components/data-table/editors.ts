@@ -4,7 +4,7 @@ import type {
   DateColumnEditorSettings,
   SelectColumnEditorSettings,
   TextColumnEditorSettings,
-} from '../../api/data-table/index.js';
+} from '../../api/elements/data-table/data-table.js';
 
 export type { BuiltInEditorSpec };
 export { builtInEditorOf, dateColumnEditor, selectColumnEditor, textColumnEditor };

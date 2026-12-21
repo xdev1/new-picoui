@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { DataTableElement, RowLoader } from '../../../main/index.js';
+import type { ButtonElement, DataTableElement, RowLoader } from '../../../main/index.js';
 import { createDataTableController, generalAction, singleRowAction } from '../../../main/index.js';
 import type { Person } from './fixture.js';
 import {
@@ -142,6 +142,16 @@ describe('the toolbar', () => {
     await click(button(table, 'New person'));
 
     expect(add).toHaveBeenCalledOnce();
+  });
+
+  it('shows an action in its button variant', async () => {
+    const { table } = await mountTable({
+      source: peopleSource().source,
+      columns: [{ key: 'name' }],
+      actions: [generalAction('upload', () => {}, { label: 'Upload', variant: 'subtle' })],
+    });
+
+    expect((button(table, 'Upload') as ButtonElement).variant).toBe('subtle');
   });
 });
 

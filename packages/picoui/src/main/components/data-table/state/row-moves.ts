@@ -1,4 +1,4 @@
-import type { ReorderRows } from '../../../api/data-table/index.js';
+import type { ReorderRows } from '../../../api/elements/data-table/data-table.js';
 import type { Segment, SegmentMove } from '../core/grouping.js';
 import { flatRows } from '../core/grouping.js';
 

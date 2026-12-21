@@ -1,4 +1,4 @@
-import type * as api from '../../api/elements/select-field-element.js';
+import type * as api from '../../api/elements/select-field/select-field-element.js';
 import type { FieldOption, SelectFieldVariant } from '../../index.js';
 import {
   ChoiceFieldController,

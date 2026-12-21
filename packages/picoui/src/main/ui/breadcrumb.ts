@@ -1,5 +1,5 @@
 import { BreadcrumbElement } from '../components/breadcrumb/breadcrumb-element.js';
-import { BreadcrumbItemElement } from '../components/breadcrumb/breadcrumb-item-element.js';
+import { BreadcrumbItemElement } from '../components/breadcrumb-item/breadcrumb-item-element.js';
 import { defineUiElement } from './define.js';
 // The provider too: it configures every field.
 import './app-root.js';

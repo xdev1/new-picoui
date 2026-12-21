@@ -18,7 +18,7 @@ export { contentIcons, createExplorerPage };
 //   explorer fills. Its hash's segment:
 //   `playground`.
 // - A page may have decisions (the config's `decisions`): a fourth side, the last, the same for every stack: what was
-//   decided for the page's components, their `AGENTS.md` (`decisions.ts`). Its hash's segment: `decisions`.
+//   decided for the page's components, their `about.md` (`decisions.ts`). Its hash's segment: `decisions`.
 // - A side with parts has a folder in the navigation, its parts the folder's items; else it is an item itself, at its
 //   place among the folders.
 //   - Views (elements with `data-view`, their name in `data-label`): one shows at a time, the chosen one.

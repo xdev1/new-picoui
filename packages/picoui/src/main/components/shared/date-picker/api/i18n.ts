@@ -1,6 +1,6 @@
 export type { I18nAdapter };
 
-// A copy of the type in picoui's `src/main/api/i18n.ts`: a change is made there first, then here.
+// A copy of the type in picoui's `src/main/api/common/i18n.ts`: a change is made there first, then here.
 
 /**
  * The app's i18n system, as a library sees it. The app writes one adapter and gives it to every library that has texts.

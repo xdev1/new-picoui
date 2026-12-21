@@ -2,7 +2,7 @@
 // # Styles & timing
 // -------------------------------------------------------------------
 
-import type { Theme } from '../../../api/theme.js';
+import type { Theme } from '../../../api/common/theme.js';
 import { themedStyleSheet } from '../../shared/stylesheet.js';
 
 export {

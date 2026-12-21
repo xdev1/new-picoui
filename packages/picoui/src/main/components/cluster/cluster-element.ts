@@ -1,5 +1,5 @@
-import type { LayoutJustify } from '../../api/base.js';
-import type * as api from '../../api/elements/cluster-element.js';
+import type * as api from '../../api/elements/cluster/cluster-element.js';
+import type { LayoutJustify } from '../../api/elements/cluster/cluster-element.js';
 import { component } from '../shared/component.js';
 import { alignCss, alignProp, gapCss, gapProp } from '../shared/layout.js';
 import { themedStyles } from '../shared/stylesheet.js';

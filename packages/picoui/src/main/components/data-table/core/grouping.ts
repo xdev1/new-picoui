@@ -1,4 +1,4 @@
-import type { GroupBy, GroupTotal, RowGroup } from '../../../api/data-table/index.js';
+import type { GroupBy, GroupTotal, RowGroup } from '../../../api/elements/data-table/data-table.js';
 
 export type { GroupedLine, Line, RowGroupEntry, Segment, SegmentMove };
 export { flatRows, groupedLinesOf, groupKeyOf, linesOf, moveInSegments, rowGroupsOf, segmentsOf };

@@ -1,4 +1,4 @@
-import type { FilterRenames, RowPaging, RowQuery, RowSort } from '../../../api/data-table/index.js';
+import type { ColumnSort, FilterRenames, RowPaging, RowQuery } from '../../../api/elements/data-table/data-table.js';
 
 export { criteriaOf, pagingOf, sortOf };
 
@@ -8,7 +8,7 @@ function pagingOf({ page, pageSize }: RowQuery): RowPaging {
 }
 
 // The sort of a query, if its key is one of `keys` (what the source can sort by); else none.
-function sortOf<K extends string>({ sort }: RowQuery, keys: readonly K[]): RowSort<K> | undefined {
+function sortOf<K extends string>({ sort }: RowQuery, keys: readonly K[]): ColumnSort<K> | undefined {
   const key = keys.find((candidate) => candidate === sort?.key);
 
   return sort === undefined || key === undefined ? undefined : { key, direction: sort.direction };

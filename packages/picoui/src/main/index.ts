@@ -4,7 +4,7 @@ import { AppRootElement } from './components/app-root/app-root-element.js';
 import { AutocompleteFieldElement } from './components/autocomplete-field/autocomplete-field-element.js';
 import { BadgeElement } from './components/badge/badge-element.js';
 import { BreadcrumbElement } from './components/breadcrumb/breadcrumb-element.js';
-import { BreadcrumbItemElement } from './components/breadcrumb/breadcrumb-item-element.js';
+import { BreadcrumbItemElement } from './components/breadcrumb-item/breadcrumb-item-element.js';
 import { ButtonElement } from './components/button/button-element.js';
 import { CardElement } from './components/card/card-element.js';
 import { CenterElement } from './components/center/center-element.js';
@@ -12,7 +12,7 @@ import { CheckboxElement } from './components/checkbox/checkbox-element.js';
 import { CheckboxGroupElement } from './components/checkbox-group/checkbox-group-element.js';
 import { ClusterElement } from './components/cluster/cluster-element.js';
 import { CockpitElement } from './components/cockpit/cockpit-element.js';
-import { ColumnElement } from './components/columns/column-element.js';
+import { ColumnElement } from './components/column/column-element.js';
 import { ColumnsElement } from './components/columns/columns-element.js';
 import { ComboFieldElement } from './components/combo-field/combo-field-element.js';
 import { ContextMenuElement } from './components/context-menu/context-menu-element.js';
@@ -44,7 +44,7 @@ import {
 import { DateFieldElement } from './components/date-field/date-field-element.js';
 import { DatePickerElement } from './components/date-picker/date-picker-element.js';
 import { DescriptionListElement } from './components/description-list/description-list-element.js';
-import { DescriptionListItemElement } from './components/description-list/description-list-item-element.js';
+import { DescriptionListItemElement } from './components/description-list-item/description-list-item-element.js';
 import { createDialogsController } from './components/dialogs/controller/controller.js';
 import { FormDialogData } from './components/dialogs/form-data.js';
 import { EmailFieldElement } from './components/email-field/email-field-element.js';
@@ -70,8 +70,8 @@ import { createMenu } from './components/shared/menu/create-menu.js';
 import { StackElement } from './components/stack/stack-element.js';
 import { StatusViewElement } from './components/status-view/status-view-element.js';
 import { SwitchElement } from './components/switch/switch-element.js';
-import { TabElement } from './components/tabs/tab-element.js';
-import { TabPanelElement } from './components/tabs/tab-panel-element.js';
+import { TabElement } from './components/tab/tab-element.js';
+import { TabPanelElement } from './components/tab-panel/tab-panel-element.js';
 import { TabsElement } from './components/tabs/tabs-element.js';
 import { TextElement } from './components/text/text-element.js';
 import { TextFieldElement } from './components/text-field/text-field-element.js';
@@ -81,27 +81,73 @@ import { TooltipElement } from './components/tooltip/tooltip-element.js';
 import { TopBarElement } from './components/top-bar/top-bar-element.js';
 import { TreeViewElement } from './components/tree-view/tree-view-element.js';
 
-export type * from './api/app-frame.js';
-export type * from './api/base.js';
-export type * from './api/breadcrumb.js';
-export type * from './api/cockpit.js';
-export type * from './api/content.js';
-export type * from './api/data-table/index.js';
+export type * from './api/common/content.js';
+export type * from './api/common/field-option.js';
+export type * from './api/common/i18n.js';
+export type * from './api/common/icon.js';
+export type * from './api/common/layout.js';
+export type * from './api/common/menu.js';
+export type * from './api/common/option-group.js';
+export type * from './api/common/texts.js';
+export type * from './api/common/theme.js';
 export type * from './api/dialogs/content.js';
 export type * from './api/dialogs/dialog.js';
-export type * from './api/file-upload.js';
-export type * from './api/i18n.js';
-export type * from './api/icon.js';
-export type * from './api/link.js';
-export type * from './api/menu.js';
-export type * from './api/nav-tree.js';
-export type * from './api/quick-search.js';
-export type * from './api/texts.js';
-export type * from './api/theme.js';
+export type { AlertTone } from './api/elements/alert/alert-element.js';
+export type {
+  AppFrameCrumb,
+  AppFrameFolder,
+  AppFrameLink,
+  AppFrameModule,
+  AppFrameNavigateDetail,
+  AppFrameStep,
+} from './api/elements/app-frame/app-frame-element.js';
+export type { BadgeAppearance, BadgeTone } from './api/elements/badge/badge-element.js';
+export type { BreadcrumbItem, BreadcrumbNavigateDetail } from './api/elements/breadcrumb/breadcrumb-element.js';
+export type { ButtonSize, ButtonType, ButtonVariant } from './api/elements/button/button-element.js';
+export type { LayoutJustify } from './api/elements/cluster/cluster-element.js';
+export type { CockpitCloseDetail, CockpitNav } from './api/elements/cockpit/cockpit-element.js';
+export type * from './api/elements/data-table/data-table.js';
+export type {
+  DatePickerCalendarSize,
+  DatePickerSelectionMode,
+} from './api/elements/date-picker/date-picker-element.js';
+export type {
+  FileItem,
+  FileRejection,
+  FileStatus,
+  FileUploadDensity,
+  FileUploadDropzonePosition,
+  UploadFunction,
+  UploadParams,
+} from './api/elements/file-upload/file-upload-element.js';
+export type { FlankSide } from './api/elements/flank/flank-element.js';
+export type { FormLayoutLabels } from './api/elements/form-layout/form-layout-element.js';
+export type { LinkNavigateDetail } from './api/elements/link/link-element.js';
+export type { LoginProvider } from './api/elements/login/login-element.js';
+export type {
+  NavTreeBadge,
+  NavTreeBadgeTone,
+  NavTreeDensity,
+  NavTreeFolder,
+  NavTreeGroup,
+  NavTreeGroupDisplay,
+  NavTreeItem,
+  NavTreeNavigateDetail,
+} from './api/elements/nav-tree/nav-tree-element.js';
+export type {
+  QuickSearchAppearance,
+  QuickSearchItem,
+  QuickSearchLoader,
+  QuickSearchSelectDetail,
+} from './api/elements/quick-search/quick-search-element.js';
+export type { RadioGroupAppearance } from './api/elements/radio-group/radio-group-element.js';
+export type { SelectFieldVariant } from './api/elements/select-field/select-field-element.js';
+export type { StatusViewKind, StatusViewLayout } from './api/elements/status-view/status-view-element.js';
+export type { TabsAlign, TabsOrientation } from './api/elements/tabs/tabs-element.js';
+export type { TextSize } from './api/elements/text/text-element.js';
+export type { TopBarAction, TopBarUser } from './api/elements/top-bar/top-bar-element.js';
+export type { TreeViewNode, TreeViewSelectDetail } from './api/elements/tree-view/tree-view-element.js';
 export type * from './api/toasts/toast.js';
-export type * from './api/top-bar.js';
-export type * from './api/tree-view.js';
-export type { DatePickerCalendarSize, DatePickerSelectionMode } from './components/shared/date-picker/index.js';
 export {
   AlertElement,
   AppFrameElement,
