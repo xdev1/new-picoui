@@ -14,10 +14,10 @@ Short notes in a corner of the window, which go by themselves and do not interru
 ```
 
 ```ts live
-import { createToastsController } from 'picoui';
+import { ToastsController } from 'picoui';
 import 'picoui/button';
 
-const toasts = createToastsController();
+const toasts = new ToastsController();
 
 function onClick(selector: string, action: () => void) {
   document.querySelector(selector)!.addEventListener('click', action);

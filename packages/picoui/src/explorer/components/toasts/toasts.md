@@ -16,10 +16,10 @@ ring around its close button; it stands still while the pointer is on the toast.
 ```
 
 ```ts example
-import { createToastsController } from 'picoui';
+import { ToastsController } from 'picoui';
 import 'picoui/button';
 
-const toasts = createToastsController();
+const toasts = new ToastsController();
 
 function onClick(selector: string, action: () => void) {
   document.querySelector(selector)!.addEventListener('click', action);
@@ -74,10 +74,10 @@ A toast with more than its text is an object: the `message`, and a `title` above
 ```
 
 ```ts example
-import { createToastsController } from 'picoui';
+import { ToastsController } from 'picoui';
 import 'picoui/button';
 
-const toasts = createToastsController();
+const toasts = new ToastsController();
 
 document.querySelector('ui-button')!.addEventListener('click', () => {
   toasts.success({ title: 'Saved', message: 'The draft is on the server.' });
@@ -120,10 +120,12 @@ With `autoTitles`, a toast without a title gets the word of its type, in the lan
 ```
 
 ```ts example
-import { createToastsController } from 'picoui';
+import { ToastsController } from 'picoui';
 import 'picoui/button';
 
-const toasts = createToastsController({ autoTitles: true });
+const toasts = new ToastsController();
+
+toasts.configure({ autoTitles: true });
 
 document.querySelector('[data-success]')!.addEventListener('click', () => {
   toasts.success('Your changes were saved.');
@@ -180,10 +182,10 @@ A button in the toast, e.g. to undo. The toast closes with the click, unless `on
 ```
 
 ```ts example
-import { createToastsController } from 'picoui';
+import { ToastsController } from 'picoui';
 import 'picoui/button';
 
-const toasts = createToastsController();
+const toasts = new ToastsController();
 const output = document.querySelector('output')!;
 
 document.querySelector('ui-button')!.addEventListener('click', () => {
@@ -271,12 +273,12 @@ A loading toast stays until the app changes it: every call gives a handle, whose
 ```
 
 ```ts example
-import { createToastsController } from 'picoui';
+import { ToastsController } from 'picoui';
 import 'picoui/button';
 
 import { exportReport } from './server.js';
 
-const toasts = createToastsController();
+const toasts = new ToastsController();
 
 document.querySelector('ui-button')!.addEventListener('click', async () => {
   const toast = toasts.loading('Exporting…');
@@ -337,12 +339,12 @@ back, so the app still handles a failure itself (here it does nothing more).
 ```
 
 ```ts example
-import { createToastsController } from 'picoui';
+import { ToastsController } from 'picoui';
 import 'picoui/button';
 
 import { importRows } from './server.js';
 
-const toasts = createToastsController();
+const toasts = new ToastsController();
 
 function start(file: string) {
   toasts
@@ -434,10 +436,10 @@ or the app does.
 ```
 
 ```ts example
-import { createToastsController } from 'picoui';
+import { ToastsController } from 'picoui';
 import 'picoui/button';
 
-const toasts = createToastsController();
+const toasts = new ToastsController();
 
 function onClick(selector: string, action: () => void) {
   document.querySelector(selector)!.addEventListener('click', action);
@@ -502,10 +504,10 @@ The message, the title, the icon and an action's label are a text or content of 
 ```
 
 ```ts example
-import { createToastsController } from 'picoui';
+import { ToastsController } from 'picoui';
 import 'picoui/button';
 
-const toasts = createToastsController();
+const toasts = new ToastsController();
 const content = document.querySelector('template')!.content;
 
 document.querySelector('ui-button')!.addEventListener('click', () => {
@@ -571,11 +573,11 @@ Where the toasts appear. `configure` replaces the settings, also for the toasts 
 
 ```ts example
 import type { ToastPlacement } from 'picoui';
-import { createToastsController } from 'picoui';
+import { ToastsController } from 'picoui';
 import 'picoui/button';
 import 'picoui/select-field';
 
-const toasts = createToastsController();
+const toasts = new ToastsController();
 const field = document.querySelector('ui-select-field')!;
 
 field.addEventListener('change', () => {
@@ -656,11 +658,11 @@ A light card, a dark one, or one filled with the color of its type.
 
 ```ts example
 import type { ToastAppearance } from 'picoui';
-import { createToastsController } from 'picoui';
+import { ToastsController } from 'picoui';
 import 'picoui/button';
 import 'picoui/select-field';
 
-const toasts = createToastsController();
+const toasts = new ToastsController();
 const field = document.querySelector('ui-select-field')!;
 
 field.addEventListener('change', () => {
@@ -736,10 +738,12 @@ Several toasts lie on each other as a pile, which opens under the pointer.
 ```
 
 ```ts example
-import { createToastsController } from 'picoui';
+import { ToastsController } from 'picoui';
 import 'picoui/button';
 
-const toasts = createToastsController({ stacked: true });
+const toasts = new ToastsController();
+
+toasts.configure({ stacked: true });
 
 let count = 0;
 
@@ -799,10 +803,12 @@ there is room.
 ```
 
 ```ts example
-import { createToastsController } from 'picoui';
+import { ToastsController } from 'picoui';
 import 'picoui/button';
 
-const toasts = createToastsController({ maxVisible: 2, overflow: 'queue' });
+const toasts = new ToastsController();
+
+toasts.configure({ maxVisible: 2, overflow: 'queue' });
 
 let count = 0;
 
@@ -859,8 +865,8 @@ function add() {
 ## In another language
 
 The automatic titles and the name of the close button are in the language of the app root the toasts open in: the
-page's, unless `mountTarget` names another one (React, Vue: the nearest `AppRoot`, whatever stack the toast is in). `germanI18n` is the app's
-`I18nAdapter`, here with the messages of `picoui/locales/de.json`.
+one the controller's host is in, else the page's (React, Vue: the nearest `AppRoot`, whatever stack the toast is in).
+`germanI18n` is the app's `I18nAdapter`, here with the messages of `picoui/locales/de.json`.
 
 ```html example
 <ui-app-root>
@@ -870,17 +876,16 @@ page's, unless `mountTarget` names another one (React, Vue: the nearest `AppRoot
 ```
 
 ```ts example
-import { createToastsController } from 'picoui';
+import { ToastsController } from 'picoui';
 import 'picoui/app-root';
 import 'picoui/button';
 
 import { germanI18n } from '../../i18n.js';
 
 const root = document.querySelector('ui-app-root')!;
-const toasts = createToastsController({
-  autoTitles: true,
-  mountTarget: () => root,
-});
+const toasts = new ToastsController(root);
+
+toasts.configure({ autoTitles: true });
 
 root.i18n = germanI18n;
 

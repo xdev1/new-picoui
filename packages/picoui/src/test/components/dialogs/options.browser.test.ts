@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { h } from '../../../main/components/dialogs/dom.js';
 import type { AppRootElement as AppRootType } from '../../../main/index.js';
-import { AppRootElement, createDialogsController } from '../../../main/index.js';
+import { AppRootElement, DialogsController } from '../../../main/index.js';
 import { createTheme } from '../../../main/themes/index.js';
 import {
   button,
@@ -22,7 +22,7 @@ if (!customElements.get('test-dialogs-provider')) {
 
 describe('dialog options', () => {
   it('maximizable: the button toggles data-maximized', async () => {
-    const result = createDialogsController().info({ content: 'x', maximizable: true });
+    const result = new DialogsController().info({ content: 'x', maximizable: true });
 
     await openDialog();
     const maximize = shellRoot()!.querySelector<HTMLElement>('[part="maximize"]')!;
@@ -39,7 +39,7 @@ describe('dialog options', () => {
   });
 
   it('details: collapsed below the content, opened by its toggle', async () => {
-    const result = createDialogsController().error({
+    const result = new DialogsController().error({
       content: 'Save failed.',
       details: 'HTTP 500\nInternal Server Error',
     });
@@ -69,7 +69,7 @@ describe('dialog options', () => {
   it('details: copied as text, markup also as HTML', async () => {
     const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
     const write = vi.spyOn(navigator.clipboard, 'write').mockResolvedValue();
-    const dialogs = createDialogsController();
+    const dialogs = new DialogsController();
     const copyButton = () => dialogHost()!.shadowRoot.querySelector<HTMLElement>('.details-copy')!;
 
     const text = dialogs.error({ content: 'x', details: 'line 1\nline 2' });
@@ -100,7 +100,7 @@ describe('dialog options', () => {
   });
 
   it('details: hidden without any, and never in a form', async () => {
-    const dialogs = createDialogsController();
+    const dialogs = new DialogsController();
     const message = dialogs.info({ content: 'x' });
 
     await openDialog();
@@ -118,7 +118,7 @@ describe('dialog options', () => {
   });
 
   it('details: the next dialog of a scope starts with them closed', async () => {
-    using scope = createDialogsController().scope();
+    using scope = new DialogsController().scope();
     const first = scope.warn({ content: 'First', details: 'a' });
 
     await openDialog();
@@ -137,7 +137,7 @@ describe('dialog options', () => {
   });
 
   it('headerActions: the app\'s controls before the close button, gone without any and while a question is asked', async () => {
-    const dialogs = createDialogsController();
+    const dialogs = new DialogsController();
     const action = h('button', { type: 'button' }, 'Refresh');
     const form = dialogs.form({
       title: 'Edit',
@@ -186,7 +186,7 @@ describe('dialog options', () => {
   });
 
   it('surface drawer: at the inline end, full height', async () => {
-    const result = createDialogsController().info({ content: 'x', surface: 'drawer' });
+    const result = new DialogsController().info({ content: 'x', surface: 'drawer' });
 
     const dialog = await openDialog();
     await vi.waitFor(() => {
@@ -199,7 +199,7 @@ describe('dialog options', () => {
   });
 
   it('icon: a dialog\'s own content, or none', async () => {
-    const dialogs = createDialogsController();
+    const dialogs = new DialogsController();
     const hasIcon = () => (dialogHost()?.querySelector('[slot="icon"]')?.childNodes.length ?? 0) > 0;
 
     const own = dialogs.info({ content: 'x', icon: h('i', null, '!') });
@@ -218,7 +218,7 @@ describe('dialog options', () => {
 
   it('icon: the built-in one by default for messages and questions, none in a form', async () => {
     const hasIcon = () => (dialogHost()?.querySelector('[slot="icon"]')?.childNodes.length ?? 0) > 0;
-    const dialogs = createDialogsController();
+    const dialogs = new DialogsController();
 
     const message = dialogs.warn({ content: 'x' });
     await openDialog();
@@ -235,7 +235,7 @@ describe('dialog options', () => {
   });
 
   it('styles: scoped to the content', async () => {
-    const result = createDialogsController().confirm({
+    const result = new DialogsController().confirm({
       content: h('p', { class: 'x' }, 'x'),
       styles: '.x { color: rgb(4, 5, 6); }',
     });
@@ -251,7 +251,7 @@ describe('dialog options', () => {
     provider.theme = createTheme({ accentColor: 'rgb(1, 2, 3)', backgroundColor: 'rgb(7, 8, 9)' });
     document.body.append(provider);
 
-    const result = createDialogsController().confirm({ content: 'x' });
+    const result = new DialogsController().confirm({ content: 'x' });
 
     await openDialog();
     expect(provider.querySelector('[id^="internal-dialog-"]')).not.toBeNull();
@@ -269,13 +269,13 @@ describe('dialog options', () => {
     provider.remove();
   });
 
-  it('without a mountTarget: the first shown provider of the page, else the body', async () => {
+  it('without a host: the first shown provider of the page, else the body', async () => {
     const hidden = document.createElement('div');
     hidden.hidden = true;
     hidden.append(document.createElement('test-dialogs-provider'));
     document.body.append(hidden);
 
-    const first = createDialogsController().info({ content: 'x' });
+    const first = new DialogsController().info({ content: 'x' });
     await openDialog();
     expect(document.querySelector('body > [id^="internal-dialog-"]')).not.toBeNull();
     await click('OK');
@@ -285,23 +285,49 @@ describe('dialog options', () => {
     const provider = document.createElement('test-dialogs-provider');
     document.body.append(provider);
 
-    const second = createDialogsController().info({ content: 'x' });
+    const second = new DialogsController().info({ content: 'x' });
     await openDialog();
     expect(provider.querySelector(':scope > [id^="internal-dialog-"]')).not.toBeNull();
     await click('OK');
     await second;
   });
 
-  it('mountTarget: the dialog\'s container goes there', async () => {
-    const target = document.createElement('div');
-    document.body.append(target);
-    const result = createDialogsController({ mountTarget: () => target }).info({
-      content: 'x',
-    });
+  it('host: the dialog goes into the provider the host is in, across shadow roots', async () => {
+    const provider = document.createElement('test-dialogs-provider');
+    const outer = document.createElement('div');
+    const host = document.createElement('span');
+
+    outer.attachShadow({ mode: 'open' }).append(host);
+    provider.append(outer);
+    const other = document.createElement('test-dialogs-provider');
+    document.body.append(other, provider);
+
+    const result = new DialogsController(host).info({ content: 'x' });
 
     await openDialog();
-    expect(target.querySelector('[id^="internal-dialog-"]')).not.toBeNull();
+    expect(provider.querySelector(':scope > [id^="internal-dialog-"]')).not.toBeNull();
     await click('OK');
     await result;
+    await closed();
+    other.remove();
+    provider.remove();
+  });
+
+  it('host of controllers: its open dialogs are aborted when it is disconnected', async () => {
+    const controllers: { hostDisconnected?(): void }[] = [];
+    const host = Object.assign(document.createElement('div'), {
+      addController: (controller: { hostDisconnected?(): void }) => controllers.push(controller),
+    });
+
+    document.body.append(host);
+
+    const result = new DialogsController(host).confirm({ content: 'x' });
+
+    await openDialog();
+    controllers.forEach((controller) => controller.hostDisconnected?.());
+
+    expect(await result).toMatchObject({ canceled: true, aborted: true });
+    await closed();
+    host.remove();
   });
 });

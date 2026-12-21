@@ -98,7 +98,6 @@ export type {
   DialogDismissed,
   DialogDontAskAgainConfig,
   DialogQuestionAnswered,
-  DialogsControllerConfig,
   DialogType,
   FormAskConfig,
   FormAskResult,

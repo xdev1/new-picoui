@@ -90,7 +90,7 @@ dialogs, the toasts, the menus, the date picker, the themes), but not the React 
 <ui-button>Report</ui-button>
 
 <script>
-  const dialogs = picoui.createDialogsController();
+  const dialogs = new picoui.DialogsController();
 
   document.querySelector('ui-button').addEventListener('click', () => {
     dialogs.info({ content: 'The report is ready.' });

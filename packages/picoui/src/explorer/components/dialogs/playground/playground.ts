@@ -1,5 +1,5 @@
 import type { DialogSurface, DialogWidth } from '../../../../main/index.js';
-import { createDialogsController } from '../../../../main/index.js';
+import { DialogsController } from '../../../../main/index.js';
 import '../../../../main/ui/index.js';
 
 import type { PlaygroundFlag, PlaygroundSetting, PlaygroundState } from '../../../playground/controls.js';
@@ -67,7 +67,7 @@ const contents: Record<DialogKind, string> = {
 // setting of it, so one dialog shows every combination. The answer below.
 // A light DOM element, exported and not registered: the explorer registers it.
 class DialogsPlayground extends HTMLElement {
-  #dialogs = createDialogsController();
+  #dialogs = new DialogsController(this);
 
   #rendered = false;
 

@@ -14,8 +14,7 @@ import type {
   DialogDismissed,
   DialogHandle,
   DialogScope,
-  DialogsController,
-  DialogsControllerConfig,
+  DialogsController as DialogsControllerShape,
   DialogType,
   DialogViewConfig,
   FormAskResult,
@@ -27,7 +26,7 @@ import type {
   PromptDialogConfig,
   PromptDialogResult,
 } from '../../../api/dialogs/dialog.js';
-import { overlayTarget } from '../../shared/ui-context.js';
+import { overlayTarget, overlayTargetOf } from '../../shared/ui-context.js';
 import { constant } from '../../shared/utils.js';
 import { defaultDialogIcon } from '../element/icons.js';
 import { mountDialog } from '../element/mount.js';
@@ -44,13 +43,29 @@ import type { ButtonConfig, ButtonTexts } from './buttons.js';
 import { builtInButtons, cancelBtn, confirmBtn, confirmBtnDanger, withOwnButtons } from './buttons.js';
 import { type Ask, type AskConfig, createFormFlow, type FormFlow } from './form-flow.js';
 
-export { createDialogsController };
+export type { DialogsMountConfig };
+export { createDialogsController, DialogsController };
+
+// Where a controller's dialogs are mounted (internal: a framework's `AppRoot`, the data table): read each time a
+// scope's first dialog opens; nothing, the page's provider, else the body.
+type DialogsMountConfig = {
+  mountTarget?: () => ParentNode | null | undefined;
+};
+
+// What a host of reactive controllers has (Lit's `ReactiveControllerHost`): the controller follows its life.
+type ControllerHost = Element & {
+  addController(controller: { hostDisconnected?(): void }): void;
+};
+
+function isControllerHost(host: Element): host is ControllerHost {
+  return typeof (host as Partial<ControllerHost>).addController === 'function';
+}
 
 // -------------------------------------------------------------------
 // # Controller
 // -------------------------------------------------------------------
 
-function createDialogsController(config: DialogsControllerConfig = {}): DialogsController {
+function createDialogsController(config: DialogsMountConfig = {}): DialogsControllerShape {
   // Every live scope, so `abortAll()` can reach them. A scope takes itself out on dispose,
   // which is the common path — the set is normally empty.
   const scopes = new Set<DialogScope>();
@@ -99,6 +114,20 @@ function createDialogsController(config: DialogsControllerConfig = {}): DialogsC
     },
   };
 }
+
+// The public controller: the methods of the one above, mounted in the provider its host is in.
+class DialogsController implements DialogsControllerShape {
+  constructor(host?: Element) {
+    Object.assign(this, createDialogsController({ mountTarget: () => overlayTargetOf(host) }));
+
+    if (host !== undefined && isControllerHost(host)) {
+      host.addController({ hostDisconnected: () => this.abortAll() });
+    }
+  }
+}
+
+// The methods, which the constructor gives each controller.
+interface DialogsController extends DialogsControllerShape {}
 
 // -------------------------------------------------------------------
 // # Scope
@@ -294,7 +323,7 @@ function handleOf<R>(
 let dialogInstanceCounter = 0;
 
 function createDialogScope(
-  config: DialogsControllerConfig,
+  config: DialogsMountConfig,
   scopeSignal?: AbortSignal,
   onClosed?: () => void,
 ): DialogScope {

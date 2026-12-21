@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { AppRootElement as AppRootType, ToastsController, ToastsControllerConfig } from '../../../main/index.js';
-import { AppRootElement, createToastsController } from '../../../main/index.js';
+import type { AppRootElement as AppRootType, ToastsControllerConfig } from '../../../main/index.js';
+import { AppRootElement, ToastsController } from '../../../main/index.js';
 import { createTheme } from '../../../main/themes/index.js';
 
 customElements.define('test-toasts-provider', class extends AppRootElement {});
@@ -17,8 +17,9 @@ afterEach(() => {
   document.body.removeAttribute('style');
 });
 
-const controller = (options: ToastsControllerConfig = {}) => {
-  current = createToastsController(options);
+const controller = (options: ToastsControllerConfig = {}, host?: Element) => {
+  current = new ToastsController(host);
+  current.configure(options);
   return current;
 };
 
@@ -410,15 +411,21 @@ describe('the provider', () => {
     expect(closeButton(hosts()[0]!).getAttribute('aria-label')).toBe('Ausblenden');
   });
 
-  it('mountTarget: the stack goes there; without a provider into the body', async () => {
-    const target = document.createElement('div');
-    document.body.append(target);
+  it('host: the stack goes into the provider it is in, across shadow roots; without one into the body', async () => {
+    const provider = document.createElement('test-toasts-provider');
+    const outer = document.createElement('div');
+    const host = document.createElement('span');
 
-    controller({ mountTarget: () => target }).info('There');
+    outer.attachShadow({ mode: 'open' }).append(host);
+    provider.append(outer);
+    document.body.append(provider);
+
+    controller({}, host).info('There');
     await settle(['There']);
-    expect(container()!.parentElement).toBe(target);
+    expect(container()!.parentElement).toBe(provider);
 
     current!.destroy();
+    provider.remove();
     controller().info('Body');
     await settle(['Body']);
     expect(container()!.parentElement).toBe(document.body);

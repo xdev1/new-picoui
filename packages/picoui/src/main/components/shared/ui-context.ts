@@ -7,6 +7,7 @@ export {
   ContextRequestEvent,
   createProviderHandle,
   overlayTarget,
+  overlayTargetOf,
   providerConnected,
   providerDisconnected,
   requestUiConfig,
@@ -63,6 +64,32 @@ function providerDisconnected(provider: Element): void {
  */
 function overlayTarget(): ParentNode {
   return pageProvider() ?? document.body;
+}
+
+/**
+ * Where an overlay of a controller made for `host` is mounted: the provider `host` is in (its nearest
+ * `<ui-app-root>`, across shadow roots, also one a framework's tree gave it; `host` itself when it is one), else
+ * the page's (`overlayTarget()`). Asked each time, so a moved host takes the provider it lands in.
+ */
+function overlayTargetOf(host: Element | undefined): ParentNode {
+  if (host === undefined) {
+    return overlayTarget();
+  }
+
+  if (providers.has(host)) {
+    return host;
+  }
+
+  let found: Element | undefined;
+
+  host.dispatchEvent(
+    new ContextRequestEvent(uiContext, host, (_value, unsubscribe, provider) => {
+      found = provider;
+      unsubscribe();
+    }),
+  );
+
+  return found ?? overlayTarget();
 }
 
 // The page's provider: the first in the document that is in no other provider and is shown.

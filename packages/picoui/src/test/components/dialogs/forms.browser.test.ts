@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { h } from '../../../main/components/dialogs/dom.js';
-import { createDialogsController, FormDialogData } from '../../../main/index.js';
+import { DialogsController, FormDialogData } from '../../../main/index.js';
 import { button, buttonLabels, click, closeButton, form, noteText, openDialog, press, tick } from './helpers.js';
 
-const controller = () => createDialogsController();
+const controller = () => new DialogsController();
 
 const fields = (value = '', required = false) =>
   h('div', null, h('input', { name: 'name', value, required }), h('input', { name: 'age', value: '42' }));

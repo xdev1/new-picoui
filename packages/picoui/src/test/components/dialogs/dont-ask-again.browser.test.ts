@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 
-import { createDialogsController } from '../../../main/index.js';
+import { DialogsController } from '../../../main/index.js';
 import { click, clickFooterCheckbox, closed, dialogHost, footerCheckbox, openDialog, tick } from './helpers.js';
 
 // The checkbox's place in the footer.
@@ -15,7 +15,7 @@ function checkOptOut(): void {
 
 describe('Don\'t ask again', () => {
   it('a link button follows the checkbox, before the other buttons', async () => {
-    const dialogs = createDialogsController();
+    const dialogs = new DialogsController();
     const result = dialogs.decide({
       content: 'Save?',
       dontAskAgain: true,
@@ -44,7 +44,7 @@ describe('Don\'t ask again', () => {
   });
 
   it('the answer says whether the box was checked', async () => {
-    const dialogs = createDialogsController();
+    const dialogs = new DialogsController();
 
     const checked = dialogs.confirm({ content: 'Move to the trash?', dontAskAgain: true });
     await openDialog();
@@ -64,7 +64,7 @@ describe('Don\'t ask again', () => {
   });
 
   it('decide: with the answer given, No too; Cancel is no answer', async () => {
-    const dialogs = createDialogsController();
+    const dialogs = new DialogsController();
 
     const declined = dialogs.decide({ content: 'Save?', dontAskAgain: true });
     await openDialog();
@@ -81,7 +81,7 @@ describe('Don\'t ask again', () => {
   });
 
   it('a message says Don\'t show again; without the option there is no checkbox, and the answer says false', async () => {
-    const dialogs = createDialogsController();
+    const dialogs = new DialogsController();
 
     const tip = dialogs.info({ content: 'Tip', dontAskAgain: true });
     await openDialog();
@@ -99,7 +99,7 @@ describe('Don\'t ask again', () => {
   });
 
   it('a critical dialog has none', async () => {
-    const dialogs = createDialogsController();
+    const dialogs = new DialogsController();
 
     const result = dialogs.confirm({ critical: true, content: 'Delete?', dontAskAgain: true });
     await openDialog();

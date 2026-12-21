@@ -4,10 +4,9 @@ import type {
   ToastOverflow,
   ToastPlacement,
   ToastSize,
-  ToastsController,
   ToastsControllerConfig,
 } from '../../../../main/index.js';
-import { createToastsController } from '../../../../main/index.js';
+import { ToastsController } from '../../../../main/index.js';
 import '../../../../main/ui/index.js';
 
 import type { PlaygroundFlag, PlaygroundSetting, PlaygroundState } from '../../../playground/controls.js';
@@ -76,7 +75,7 @@ class ToastsPlayground extends HTMLElement {
   }
 
   #render(): void {
-    const toasts = createToastsController();
+    const toasts = new ToastsController(this);
     let state: PlaygroundState | null = null;
 
     this.#toasts = toasts;

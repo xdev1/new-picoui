@@ -640,7 +640,7 @@ On top of it:
     ),
   });
   ```
-  - Each `AppRoot` has a dialogs controller of its own (`createDialogsController()`), mounted in its provider
+  - Each `AppRoot` has a dialogs controller of its own, mounted in its provider
     element; made with the first dialog, its open dialogs aborted when the `AppRoot` goes.
   - The toasts of every `AppRoot` are in one stack, the page's (`createToastStack()`, internal: the toasts
     controller's), made by the outermost `AppRoot` with the first toast and mounted in it, removed with it. Each toast

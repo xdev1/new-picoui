@@ -14,13 +14,13 @@ import type {
   ToastPlacement,
   ToastSize,
   ToastSpec,
-  ToastsController,
   ToastsControllerConfig,
+  ToastsController as ToastsControllerShape,
   ToastType,
 } from '../../api/toasts/toast.js';
 import { UiConfigLink } from '../shared/ui-config.js';
 import type { ProviderHandle } from '../shared/ui-context.js';
-import { assignProvider, overlayTarget } from '../shared/ui-context.js';
+import { assignProvider, overlayTarget, overlayTargetOf } from '../shared/ui-context.js';
 import { DISMISS_EVENT, ensureElementRegistered, forgetToastTheme, setToastsPaused, setToastTheme } from './element.js';
 import { applyPlacement, splitPlacement } from './placement.js';
 import { createToastRenderer } from './renderer.js';
@@ -32,7 +32,7 @@ import { toastText } from './texts.js';
 import { toastThemeOf } from './toast-theme.js';
 import { policyEnabled, roleFor } from './view.js';
 
-export { createToastStack, createToastsController };
+export { createToastStack, ToastsController };
 
 // Entering and leaving are not mirror images here, because they do not cover the same
 // ground. A toast arrives by rising its own height and fading in — a short, calm move that
@@ -151,12 +151,23 @@ type ToastLook = {
   unassign: () => void;
 };
 
-function createToastsController(config: ToastsControllerConfig = {}): ToastsController {
-  return createToastStack(config);
+// The public controller: the methods of the stack, mounted in the provider its host is in.
+class ToastsController implements ToastsControllerShape {
+  constructor(host?: Element) {
+    Object.assign(this, createToastStack({}, () => overlayTargetOf(host)));
+  }
 }
 
-// The controller, and what a framework's `AppRoot` needs of it beyond that (internal).
-function createToastStack(config: ToastsControllerConfig = {}): ToastsController & ToastsOfProviders {
+// The methods, which the constructor gives each controller.
+interface ToastsController extends ToastsControllerShape {}
+
+// The controller, and what a framework's `AppRoot` needs of it beyond that (internal). `mountTarget`: where the stack
+// is mounted, read with the first toast (it may not exist yet while the stack is made); nothing, the page's provider,
+// else the body.
+function createToastStack(
+  config: ToastsControllerConfig = {},
+  mountTarget?: () => ParentNode | null | undefined,
+): ToastsControllerShape & ToastsOfProviders {
   // Everything is read through `opts` at the point of use rather than captured here, so `configure()` can
   // replace it and the next toast simply reads what is current. Nothing on screen is
   // disturbed by that; container-level settings are re-applied in applyContainerOptions.
@@ -352,8 +363,8 @@ function createToastStack(config: ToastsControllerConfig = {}): ToastsController
     if (container.isConnected) {
       return;
     }
-    // Where the app says, else in the page's provider (its theme and texts), else in the body.
-    const target = opts.mountTarget?.() ?? overlayTarget();
+    // Where the controller says, else in the page's provider (its theme and texts), else in the body.
+    const target = mountTarget?.() ?? overlayTarget();
     injectContainerStyles(target);
     target.appendChild(container);
     // Put back after the app took it off the page: asked anew.

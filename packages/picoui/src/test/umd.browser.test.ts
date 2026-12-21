@@ -5,7 +5,7 @@ import umdSource from '../../dist/picoui.umd.js?raw';
 
 // A page's own script, as an app without a bundler writes it.
 const pageScript = `
-  const dialogs = picoui.createDialogsController();
+  const dialogs = new picoui.DialogsController();
   document.querySelector('ui-button').addEventListener('click', () => dialogs.info({ content: 'Ready.' }));
   document.querySelector('ui-app-root').theme = picoui.createTheme({ borderRadius: '9px' });
 `;
@@ -40,8 +40,8 @@ it('registers every element and is the global `picoui`, by a plain script', asyn
 
   for (
     const name of [
-      'createDialogsController',
-      'createToastsController',
+      'DialogsController',
+      'ToastsController',
       'createMenu',
       'DatePickerElement',
       'createDataTableController',

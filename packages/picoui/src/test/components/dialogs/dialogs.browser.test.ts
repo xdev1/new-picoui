@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import type { AppRootElement as AppRootType } from '../../../main/index.js';
-import { AppRootElement, createDialogsController } from '../../../main/index.js';
+import { AppRootElement, DialogsController } from '../../../main/index.js';
 import {
   button,
   buttonLabels,
@@ -21,7 +21,7 @@ if (!customElements.get('test-dialogs-i18n-provider')) {
   customElements.define('test-dialogs-i18n-provider', class extends AppRootElement {});
 }
 
-const controller = () => createDialogsController();
+const controller = () => new DialogsController();
 
 // A node's text as assistive tech reads it: through the slots it forwards (the flat tree).
 function flatText(node: Node): string {
@@ -409,7 +409,7 @@ describe('i18n', () => {
     };
     document.body.append(provider);
 
-    const result = createDialogsController().confirm({ content: '?' });
+    const result = new DialogsController().confirm({ content: '?' });
     await openDialog();
     expect(closeButton()!.getAttribute('aria-label')).toBe('Close');
     expect(buttonLabels()).toEqual(['OK', 'Cancel']);

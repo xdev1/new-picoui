@@ -1,7 +1,7 @@
 // -------------------------------------------------------------------
 // # The dialog vocabulary
 //
-// The controller call surface (DialogsController / DialogsControllerConfig) plus the
+// The controller call surface (DialogsController) plus the
 // per-dialog config and result types.
 // -------------------------------------------------------------------
 
@@ -26,7 +26,6 @@ export type {
   DialogQuestionAnswered,
   DialogScope,
   DialogsController,
-  DialogsControllerConfig,
   DialogType,
   DialogViewConfig,
   FormAskConfig,
@@ -109,17 +108,6 @@ type DialogButtons<R extends ButtonRole, A extends string> =
  * the four values here are exactly the outcomes a click on a built-in button can produce.
  */
 type ButtonRole = 'ok' | 'confirm' | 'decline' | 'cancel';
-
-interface DialogsControllerConfig {
-  /**
-   * Where a dialog is mounted: read each time one opens. Default (and while it returns nothing):
-   * the page's `AppRootElement` (the first in the document that is in no other), so the dialogs
-   * have its theme and texts; `document.body` without one. A dialog takes the theme and the texts
-   * of the provider it is mounted in, like every element of this package. A modal `<dialog>` is in
-   * the top layer wherever it is.
-   */
-  mountTarget?: () => ParentNode | null | undefined;
-}
 
 /** The "Don't ask again" of a message, confirm or decide dialog (not of a critical one). */
 interface DialogDontAskAgainConfig {
@@ -543,7 +531,18 @@ interface DialogMethods {
 type FormAttemptOf<G extends boolean, A extends string = never> = [G] extends [false] ? FormAttempt<A>
   : FormAttempt<A> | FormCloseAttempt;
 
-interface DialogsController extends DialogMethods {
+/**
+ * The dialogs of an app or a part of it, as promises of their answers:
+ * `const dialogs = new DialogsController(this)`. A dialog is mounted in the `<ui-app-root>`
+ * `host` is in (looked up when a scope's first dialog opens, across shadow roots), so it has that
+ * provider's theme and texts; without a `host` (or one in no provider) in the page's provider (the
+ * first in the document that is in no other and is shown), else in `document.body`.
+ *
+ * A `host` that takes reactive controllers (`addController()`, like a Lit element) has the open
+ * dialogs aborted when it is disconnected: their callers get `{ canceled: true, aborted: true }`.
+ */
+declare class DialogsController {
+  constructor(host?: Element);
   /**
    * Open a scope whose dialogs share one modal surface (the backdrop stays up for the
    * whole scope). An optional `signal` aborts every dialog opened in the scope.
@@ -559,6 +558,9 @@ interface DialogsController extends DialogMethods {
    */
   abortAll(): void;
 }
+
+// The methods that open a dialog, also the class's.
+interface DialogsController extends DialogMethods {}
 
 interface DialogScope extends DialogMethods {
   /**

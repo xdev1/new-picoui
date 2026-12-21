@@ -269,10 +269,10 @@ A message has one button. `info`, `success`, `warn` and `error` differ in their 
 ```
 
 ```ts example
-import { createDialogsController } from 'picoui';
+import { DialogsController } from 'picoui';
 import 'picoui/button';
 
-const dialogs = createDialogsController();
+const dialogs = new DialogsController();
 
 function onClick(selector: string, action: () => void) {
   document.querySelector(selector)!.addEventListener('click', action);
@@ -356,10 +356,10 @@ A question with two buttons. `canceled` says whether the user backed out, by Can
 ```
 
 ```ts example
-import { createDialogsController } from 'picoui';
+import { DialogsController } from 'picoui';
 import 'picoui/button';
 
-const dialogs = createDialogsController();
+const dialogs = new DialogsController();
 const output = document.querySelector('output')!;
 
 document.querySelector('ui-button')!.addEventListener('click', async () => {
@@ -434,10 +434,10 @@ do.
 ```
 
 ```ts example
-import { createDialogsController } from 'picoui';
+import { DialogsController } from 'picoui';
 import 'picoui/button';
 
-const dialogs = createDialogsController();
+const dialogs = new DialogsController();
 const output = document.querySelector('output')!;
 
 document.querySelector('ui-button')!.addEventListener('click', async () => {
@@ -521,10 +521,10 @@ is the key of the button.
 ```
 
 ```ts example
-import { createDialogsController } from 'picoui';
+import { DialogsController } from 'picoui';
 import 'picoui/button';
 
-const dialogs = createDialogsController();
+const dialogs = new DialogsController();
 const output = document.querySelector('output')!;
 
 document.querySelector('ui-button')!.addEventListener('click', async () => {
@@ -609,10 +609,10 @@ the user's settings (here in a variable), and no longer asks.
 ```
 
 ```ts example
-import { createDialogsController } from 'picoui';
+import { DialogsController } from 'picoui';
 import 'picoui/button';
 
-const dialogs = createDialogsController();
+const dialogs = new DialogsController();
 const output = document.querySelector('output')!;
 let skipQuestion = false;
 
@@ -740,10 +740,10 @@ Asks for one text: the answer's `value`.
 ```
 
 ```ts example
-import { createDialogsController } from 'picoui';
+import { DialogsController } from 'picoui';
 import 'picoui/button';
 
-const dialogs = createDialogsController();
+const dialogs = new DialogsController();
 const output = document.querySelector('output')!;
 
 document.querySelector('ui-button')!.addEventListener('click', async () => {
@@ -836,13 +836,13 @@ names.
 ```
 
 ```ts example
-import { createDialogsController } from 'picoui';
+import { DialogsController } from 'picoui';
 import 'picoui/button';
 import 'picoui/email-field';
 import 'picoui/form-layout';
 import 'picoui/text-field';
 
-const dialogs = createDialogsController();
+const dialogs = new DialogsController();
 const output = document.querySelector('output')!;
 const fields = document.querySelector('template')!;
 
@@ -951,7 +951,7 @@ stays open until one is accepted. The name "taken" is refused here.
 ```
 
 ```ts example
-import { createDialogsController } from 'picoui';
+import { DialogsController } from 'picoui';
 import 'picoui/button';
 import 'picoui/email-field';
 import 'picoui/form-layout';
@@ -959,7 +959,7 @@ import 'picoui/text-field';
 
 import { savePerson } from './server.js';
 
-const dialogs = createDialogsController();
+const dialogs = new DialogsController();
 const output = document.querySelector('output')!;
 const fields = document.querySelector('template')!;
 
@@ -1110,13 +1110,13 @@ stays open.
 ```
 
 ```ts example
-import { createDialogsController } from 'picoui';
+import { DialogsController } from 'picoui';
 import 'picoui/button';
 import 'picoui/email-field';
 import 'picoui/form-layout';
 import 'picoui/text-field';
 
-const dialogs = createDialogsController();
+const dialogs = new DialogsController();
 const output = document.querySelector('output')!;
 const fields = document.querySelector('template')!;
 
@@ -1245,13 +1245,13 @@ With the `surface` `drawer`, a dialog slides in from the side: more room for a l
 ```
 
 ```ts example
-import { createDialogsController } from 'picoui';
+import { DialogsController } from 'picoui';
 import 'picoui/button';
 import 'picoui/email-field';
 import 'picoui/form-layout';
 import 'picoui/text-field';
 
-const dialogs = createDialogsController();
+const dialogs = new DialogsController();
 const output = document.querySelector('output')!;
 const fields = document.querySelector('template')!;
 
@@ -1356,10 +1356,10 @@ of the content, here one that checks again.
 ```
 
 ```ts example
-import { createDialogsController } from 'picoui';
+import { DialogsController } from 'picoui';
 import 'picoui/button';
 
-const dialogs = createDialogsController();
+const dialogs = new DialogsController();
 const checked = () => `All systems are running. Checked at ${new Date().toLocaleTimeString('en-US')}.`;
 
 document.querySelector('ui-button')!.addEventListener('click', () => {
@@ -1585,12 +1585,12 @@ be stopped by the user: its `signal` is aborted then.
 ```
 
 ```ts example
-import { createDialogsController } from 'picoui';
+import { DialogsController } from 'picoui';
 import 'picoui/button';
 
 import { uploadPart } from './server.js';
 
-const dialogs = createDialogsController();
+const dialogs = new DialogsController();
 const output = document.querySelector('output')!;
 
 document.querySelector('ui-button')!.addEventListener('click', async () => {
@@ -1690,12 +1690,12 @@ the work takes long.
 ```
 
 ```ts example
-import { createDialogsController } from 'picoui';
+import { DialogsController } from 'picoui';
 import 'picoui/button';
 
 import { importRows } from './server.js';
 
-const dialogs = createDialogsController();
+const dialogs = new DialogsController();
 const output = document.querySelector('output')!;
 
 document.querySelector('ui-button')!.addEventListener('click', async () => {
@@ -1800,9 +1800,9 @@ async function start() {
 
 ## In another language
 
-The titles and the buttons are in the language of the app root they open in: the page's, unless `mountTarget` names
-another one (React, Vue: the nearest `AppRoot`). `germanI18n` is the app's `I18nAdapter`, here with the messages of
-`picoui/locales/de.json`.
+The titles and the buttons are in the language of the app root they open in: the one the controller's host is in,
+else the page's (React, Vue: the nearest `AppRoot`). `germanI18n` is the app's `I18nAdapter`, here with the messages
+of `picoui/locales/de.json`.
 
 ```html example
 <ui-app-root>
@@ -1812,14 +1812,14 @@ another one (React, Vue: the nearest `AppRoot`). `germanI18n` is the app's `I18n
 ```
 
 ```ts example
-import { createDialogsController } from 'picoui';
+import { DialogsController } from 'picoui';
 import 'picoui/app-root';
 import 'picoui/button';
 
 import { germanI18n } from '../../i18n.js';
 
 const root = document.querySelector('ui-app-root')!;
-const dialogs = createDialogsController({ mountTarget: () => root });
+const dialogs = new DialogsController(root);
 
 root.i18n = germanI18n;
 

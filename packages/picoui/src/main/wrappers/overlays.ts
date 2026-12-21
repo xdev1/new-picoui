@@ -1,8 +1,8 @@
+import { createDialogsController } from '../components/dialogs/controller/controller.js';
 import type { ProviderHandle } from '../components/shared/ui-context.js';
 import { createToastStack } from '../components/toasts/controller.js';
 import { dismissProvider, toastProvider } from '../components/toasts/spec.js';
 import type { DialogsController as ElementDialogsController, FormAttempt, FormCloseAttempt } from '../index.js';
-import { createDialogsController } from '../index.js';
 import type {
   DialogFormConfirm,
   DialogFormResult,
@@ -24,8 +24,6 @@ type ToastStack = ReturnType<typeof createToastStack>;
 type SharedToasts = {
   stack(): ToastStack;
   current(): ToastStack | undefined;
-  // Where the stack is mounted unless the app names another place.
-  mountTarget: () => ParentNode | null;
   destroy(): void;
 };
 
@@ -120,9 +118,8 @@ function createSharedToasts(mountTarget: () => ParentNode | null): SharedToasts 
   let stack: ToastStack | undefined;
 
   return {
-    stack: () => (stack ??= createToastStack({ mountTarget })),
+    stack: () => (stack ??= createToastStack({}, mountTarget)),
     current: () => stack,
-    mountTarget,
     destroy() {
       stack?.destroy();
       stack = undefined;
@@ -375,9 +372,8 @@ function toastMethods<C>(
     },
     // The page's one stack: every `AppRoot`'s toasts.
     dismissAll: () => toasts.current()?.dismissAll(),
-    // The stack stays in the outermost `AppRoot`, unless the app names another place.
-    configure: (config) =>
-      toasts.stack().configure({ ...config, mountTarget: config.mountTarget ?? toasts.mountTarget }),
+    // The stack stays in the outermost `AppRoot`.
+    configure: (config) => toasts.stack().configure(config),
   };
 }
 

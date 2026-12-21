@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { createDialogsController } from '../../../main/index.js';
+import { DialogsController } from '../../../main/index.js';
 import {
   buttonLabels,
   buttons,
@@ -15,7 +15,7 @@ import {
   tick,
 } from './helpers.js';
 
-const controller = () => createDialogsController();
+const controller = () => new DialogsController();
 
 function bar(): HTMLElement {
   return dialogHost()!.shadowRoot.querySelector<HTMLElement>('.progress')!;

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import type { TextFieldElement } from '../../../main/index.js';
-import { createDialogsController } from '../../../main/index.js';
+import { DialogsController } from '../../../main/index.js';
 import { buttonLabels, click, closed, form, nativeDialog, openDialog, press, slotText } from './helpers.js';
 
 const field = () => form()!.querySelector<TextFieldElement>('[name="value"]')!;
@@ -15,7 +15,7 @@ function type(text: string): void {
 
 describe('prompt', () => {
   it('a text field with the focus and its text selected; Confirm answers with the text', async () => {
-    const result = createDialogsController().prompt({ label: 'Name', value: 'report.pdf', placeholder: 'A name' });
+    const result = new DialogsController().prompt({ label: 'Name', value: 'report.pdf', placeholder: 'A name' });
 
     await openDialog();
     expect(slotText('title')).toBe('Input');
@@ -34,7 +34,7 @@ describe('prompt', () => {
   });
 
   it('Enter in the field confirms; the title and the buttons\' texts are the config\'s', async () => {
-    const result = createDialogsController().prompt({ title: 'Rename file', buttons: { confirm: 'Rename' } });
+    const result = new DialogsController().prompt({ title: 'Rename file', buttons: { confirm: 'Rename' } });
 
     await openDialog();
     expect(slotText('title')).toBe('Rename file');
@@ -47,7 +47,7 @@ describe('prompt', () => {
   });
 
   it('required: an empty field keeps the dialog open; maxLength limits the field', async () => {
-    const result = createDialogsController().prompt({ required: true, maxLength: 5 });
+    const result = new DialogsController().prompt({ required: true, maxLength: 5 });
 
     await openDialog();
     expect(field().maxLength).toBe(5);
@@ -62,7 +62,7 @@ describe('prompt', () => {
   });
 
   it('Cancel and Escape cancel; update() keeps the field', async () => {
-    const dialogs = createDialogsController();
+    const dialogs = new DialogsController();
     const first = dialogs.prompt({ value: 'x' });
 
     await openDialog();

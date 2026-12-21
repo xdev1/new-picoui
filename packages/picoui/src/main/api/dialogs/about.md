@@ -1,11 +1,11 @@
 # The dialogs
 
-Dialogs as promises of their answers: `createDialogsController()`, in this package's theme, texts
+Dialogs as promises of their answers: `new DialogsController(host?)`, in this package's theme, texts
 and elements, built on the dialog element (`<ui-dialog>`, see "The dialog").
 
 - Use:
   ```ts
-  const dialogs = createDialogsController();
+  const dialogs = new DialogsController(this); // in an element; anywhere else without `this`
 
   const answer = await dialogs.confirm({ critical: true, content: 'Delete the project?', buttons: { confirm: 'Delete' } });
 
@@ -18,10 +18,10 @@ and elements, built on the dialog element (`<ui-dialog>`, see "The dialog").
   accept or reject each submit, `reject(message)` keeps it open with a note, `reject()` without one; `ask()`, `askDiscard()`, `guardClose`,
   `createAnother`, `validate`, `disableInvalidConfirm`), `progress` (`update`, `signal`, `using`), `scope()` (several
   dialogs on one modal surface), `abortAll()`. A dialog never rejects: canceled and aborted are answers.
-- Its config (`DialogsControllerConfig`): only `mountTarget`. No theme, no adapter, no texts in it, and no defaults
-  for its dialogs: what a dialog is like is said per dialog (`icon`: the built-in one of its type by default, which
-  messages and questions have, forms and progress dialogs not; `false` for none; a form's `nativeValidation` and
-  `disableInvalidConfirm`). An app with its own defaults wraps the methods.
+- A class, made with `new`, like Lit's reactive controllers: `host` (optional) is the element whose dialogs they
+  are. No config: no theme, no adapter, no texts, no place to mount, and no defaults for its dialogs: what a dialog
+  is like is said per dialog (`icon`: the built-in one of its type by default, which messages and questions have,
+  forms and progress dialogs not; `false` for none; a form's `nativeValidation` and `disableInvalidConfirm`). An app with its own defaults wraps the methods.
 - "Don't ask again" (`dontAskAgain: true` of a message, confirm or decide dialog; not a critical one's): a checkbox
   in the footer ("Don't show again" for a message), and the answer says whether the user checked it
   (`dontAskAgain`, `false` without the checkbox; Cancel is no answer). Nothing is kept here: the app keeps it with
@@ -29,9 +29,16 @@ and elements, built on the dialog element (`<ui-dialog>`, see "The dialog").
 - The theme and the texts are the provider's the dialog is mounted in, like every element here: the dialog element
   asks it (`UiConfigLink`), and follows its changes in place (the stylesheet, the dialog on screen rendered
   again; its content and what is typed stay).
-  - Mounted where `mountTarget()` says, else in the page's provider (the first provider element in the document that
-    is in no other and is not hidden), else in `document.body` (English, the default theme). Read each time a scope's
-    first dialog opens.
+  - Mounted in the provider the host is in (`overlayTargetOf()` of `shared/ui-context.ts`: the context protocol's
+    request from the host, so across shadow roots and through a framework's assigned provider; the host itself when
+    it is one), else in the page's provider (the first provider element in the document that is in no other and is
+    not hidden), else in `document.body` (English, the default theme). Read each time a scope's first dialog opens,
+    so a moved host takes its new provider.
+  - A host with `addController()` (Lit's `ReactiveControllerHost`) gets a controller: its disconnect aborts the open
+    dialogs (`abortAll()`), so no caller waits for a dialog of a part of the page that is gone. Our elements have no
+    such method on the element.
+  - Internal: a framework's `AppRoot` and the data table mount theirs in a place of their own
+    (`createDialogsController({ mountTarget })`, no entry exports it).
   - The look from the package's theme (`Theme`), no tokens of its own: the surface `backgroundColor` with
     `popupBorderRadius` and the text color, the note and the details on the theme's colors, the progress bar and the
     spinner in the accent. The widths are fixed (`30em`, `48em`, `56em`). A dialog with details is at least `28em` wide (else `22em`). A progress dialog is at least `26em` wide, and its

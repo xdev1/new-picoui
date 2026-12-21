@@ -46,7 +46,7 @@ import { DatePickerElement } from './components/date-picker/date-picker-element.
 import { DescriptionListElement } from './components/description-list/description-list-element.js';
 import { DescriptionListItemElement } from './components/description-list-item/description-list-item-element.js';
 import { DialogElement } from './components/dialog/dialog-element.js';
-import { createDialogsController } from './components/dialogs/controller/controller.js';
+import { DialogsController } from './components/dialogs/controller/controller.js';
 import { FormDialogData } from './components/dialogs/form-data.js';
 import { EmailFieldElement } from './components/email-field/email-field-element.js';
 import { FieldOptionElement } from './components/field-option/field-option-element.js';
@@ -77,7 +77,7 @@ import { TabsElement } from './components/tabs/tabs-element.js';
 import { TextElement } from './components/text/text-element.js';
 import { TextFieldElement } from './components/text-field/text-field-element.js';
 import { TextareaFieldElement } from './components/textarea-field/textarea-field-element.js';
-import { createToastsController } from './components/toasts/controller.js';
+import { ToastsController } from './components/toasts/controller.js';
 import { TooltipElement } from './components/tooltip/tooltip-element.js';
 import { TopBarElement } from './components/top-bar/top-bar-element.js';
 import { TreeViewElement } from './components/tree-view/tree-view-element.js';
@@ -173,9 +173,7 @@ export {
   ComboFieldElement,
   ContextMenuElement,
   createDataTableController,
-  createDialogsController,
   createMenu,
-  createToastsController,
   criteriaOf,
   DataTableElement,
   DateFieldElement,
@@ -183,6 +181,7 @@ export {
   DescriptionListElement,
   DescriptionListItemElement,
   DialogElement,
+  DialogsController,
   dateColumnEditor,
   dateRangeFilter,
   EmailFieldElement,
@@ -228,6 +227,7 @@ export {
   TextareaFieldElement,
   TextElement,
   TextFieldElement,
+  ToastsController,
   TooltipElement,
   TopBarElement,
   TreeViewElement,

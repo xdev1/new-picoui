@@ -57,7 +57,16 @@ interface ToastHandle {
   set(descriptor: { type: ToastType } & ToastOptions): void;
 }
 
-interface ToastsController {
+/**
+ * The toasts of an app or a part of it: `const toasts = new ToastsController(this)`. Its stack
+ * is mounted in the `<ui-app-root>` `host` is in (looked up with the first toast, across shadow
+ * roots), so the toasts have that provider's theme and texts; without a `host` (or one in no
+ * provider) in the page's provider (the first in the document that is in no other and is shown),
+ * else in `document.body`. The stack is `position: fixed`: an ancestor with `transform`,
+ * `filter` or `contain` makes it position against that ancestor instead of the viewport.
+ */
+declare class ToastsController {
+  constructor(host?: Element);
   info(spec: ToastSpec): ToastHandle;
   success(spec: ToastSpec): ToastHandle;
   warn(spec: ToastSpec): ToastHandle;
@@ -75,6 +84,7 @@ interface ToastsController {
   dismissAll(): void;
   /** Replaces the config: a field left out goes back to its default. */
   configure(config: ToastsControllerConfig): void;
+  /** Closes every toast and removes the stack: the controller is not used again. */
   destroy(): void;
 }
 
@@ -91,16 +101,6 @@ type ToastOverflow = 'evict' | 'queue';
 type ToastSize = 'small' | 'medium' | 'large';
 
 interface ToastsControllerConfig {
-  /**
-   * Where the toast stack is mounted: read once, when the first toast is shown (so it may point at
-   * an element that does not exist yet when the controller is created). Default (and while it
-   * returns nothing): the page's `AppRootElement` (the first in the document that is in no other
-   * and is shown), `document.body` without one. The stack takes the theme and the texts of the
-   * provider it is mounted in, like every element of this package. The stack is `position: fixed`:
-   * an ancestor with `transform`, `filter` or `contain` makes it position against that ancestor
-   * instead of the viewport.
-   */
-  mountTarget?: () => ParentNode | null | undefined;
   size?: ToastSize;
   autoTitles?: boolean | ToastType[];
   autoIcons?: boolean | ToastType[];

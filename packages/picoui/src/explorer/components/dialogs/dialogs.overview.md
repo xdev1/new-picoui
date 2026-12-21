@@ -14,10 +14,10 @@ no state of open and closed in the app.
 ```
 
 ```ts live
-import { createDialogsController } from 'picoui';
+import { DialogsController } from 'picoui';
 import 'picoui/button';
 
-const dialogs = createDialogsController();
+const dialogs = new DialogsController();
 
 function onClick(selector: string, action: () => void) {
   document.querySelector(selector)!.addEventListener('click', action);
