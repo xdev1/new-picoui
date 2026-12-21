@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createPopupMenu } from '../../../../main/components/shared/menu/create-popup-menu.js';
 import type { PopupMenuConfig } from '../../../../main/components/shared/menu/types.js';
 import type { MenuEntry } from '../../../../main/index.js';
-import { createUiTheme } from '../../../../main/themes/index.js';
+import { createTheme } from '../../../../main/themes/index.js';
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -205,9 +205,9 @@ describe('createPopupMenu', () => {
   });
 
   it('gives each look its own number: themes with the same values share one', () => {
-    const first = mount([{ label: 'A' }], { theme: createUiTheme({ accentColor: 'teal' }) });
-    const second = mount([{ label: 'A' }], { theme: createUiTheme({ accentColor: 'teal' }) });
-    const third = mount([{ label: 'A' }], { theme: createUiTheme({ accentColor: 'navy' }) });
+    const first = mount([{ label: 'A' }], { theme: createTheme({ accentColor: 'teal' }) });
+    const second = mount([{ label: 'A' }], { theme: createTheme({ accentColor: 'teal' }) });
+    const third = mount([{ label: 'A' }], { theme: createTheme({ accentColor: 'navy' }) });
 
     expect(first.popup.dataset['theme']).toBe(second.popup.dataset['theme']);
     expect(first.popup.dataset['theme']).not.toBe(third.popup.dataset['theme']);

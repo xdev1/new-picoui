@@ -1,4 +1,4 @@
-import type { UiTheme } from '../../api/theme.js';
+import type { Theme } from '../../api/theme.js';
 import type { ThemedStyles } from './component.js';
 import { fieldPartsCss } from './field-parts.js';
 import { themedStyleSheet, themedStyles } from './stylesheet.js';
@@ -295,7 +295,7 @@ const css = /* css */ `
 `;
 
 // One stylesheet per theme, shared by its fields.
-function checkFieldStyleSheet(theme: UiTheme): CSSStyleSheet {
+function checkFieldStyleSheet(theme: Theme): CSSStyleSheet {
   return themedStyleSheet(fieldPartsCss + css, theme);
 }
 

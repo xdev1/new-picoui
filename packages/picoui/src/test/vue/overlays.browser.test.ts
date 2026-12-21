@@ -3,7 +3,7 @@ import type { InjectionKey } from 'vue';
 import { createApp, defineComponent, h, inject, nextTick, provide, ref } from 'vue';
 
 import type { I18nAdapter, TextFieldElement } from '../../main/index.js';
-import { createUiTheme } from '../../main/themes/index.js';
+import { createTheme } from '../../main/themes/index.js';
 import type { DialogFormResult, DialogsController, ToastsController } from '../../main/vue/index.js';
 import { AppRoot, DialogForm, TextField, useDialogs, useToasts } from '../../main/vue/index.js';
 import { click, closed, dialogHost, form, noteText, openDialog } from '../components/dialogs/helpers.js';
@@ -210,7 +210,7 @@ const german: I18nAdapter = {
   translate: (_namespace, key) => ({ toastDismiss: 'Schließen', dialogButtonOk: 'Gut' })[key] ?? null,
 };
 
-const darkCard = createUiTheme({ fieldBackgroundColor: 'rgb(1, 2, 3)' });
+const darkCard = createTheme({ fieldBackgroundColor: 'rgb(1, 2, 3)' });
 
 // An app's `AppRoot` with a micro-app's `AppRoot` inside it, with texts and a theme of its own.
 function mountNested(): { outer: Controllers; inner: Controllers; withInner: { value: boolean } } {

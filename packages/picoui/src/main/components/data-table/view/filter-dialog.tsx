@@ -1,7 +1,7 @@
 /** @jsxRuntime classic */
 /** @jsx h */
 /** @jsxFrag Fragment */
-import type { DialogsController, FormDialogHandle, TableFilterPlacement, UiTheme } from '../../../index.js';
+import type { DialogsController, FormDialogHandle, TableFilterPlacement, Theme } from '../../../index.js';
 import { createDialogsController } from '../../dialogs/controller/controller.js';
 import type { VElement } from '../../shared/vdom/types.js';
 import { h, render } from '../../shared/vdom/vdom.js';
@@ -31,7 +31,7 @@ type OpenDialog = {
   titleRoot: ShadowRoot;
   iconRoot: ShadowRoot;
   texts: DialogTexts;
-  theme: UiTheme;
+  theme: Theme;
 };
 
 // The table's filters as a form dialog of this package's dialogs, with the settings `filterPlacement: 'dialog'` (in the
@@ -46,7 +46,7 @@ type OpenDialog = {
 // (the name of its slot), and the content passes that slot on. So a control shows here as in the table, whoever
 // renders it (the app's node in the table's carrier, React, Vue).
 class FilterDialog {
-  readonly #theme: () => UiTheme;
+  readonly #theme: () => Theme;
 
   readonly #mountTarget: () => ParentNode | null;
 
@@ -57,7 +57,7 @@ class FilterDialog {
   // What was rendered last: the answers of the dialog act on it.
   #context: ViewContext<never> | undefined;
 
-  constructor(theme: () => UiTheme, mountTarget: () => ParentNode | null) {
+  constructor(theme: () => Theme, mountTarget: () => ParentNode | null) {
     this.#theme = theme;
     this.#mountTarget = mountTarget;
   }

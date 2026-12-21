@@ -9,9 +9,9 @@ import type {
   QuickSearchElement,
   QuickSearchItem,
   RadioGroupElement,
-  UiTheme,
+  Theme,
 } from '../main/index.js';
-import { createFluentTheme, createMantineTheme, createUiTheme } from '../main/themes/index.js';
+import { createFluentTheme, createMantineTheme, createTheme } from '../main/themes/index.js';
 // Every element under the design language's prefix (`<ui-text-field>`, …).
 import '../main/ui/index.js';
 
@@ -36,13 +36,13 @@ export { UiExplorer };
 // The themes of the settings: the package's. Each starts with an accent: of Fluent UI and Mantine "Blue", which is their own
 // one; the user may choose another one then.
 const themes = {
-  default: { create: createUiTheme, accent: 'violet' },
+  default: { create: createTheme, accent: 'violet' },
   fluent: { create: createFluentTheme, accent: 'blue' },
   mantine: { create: createMantineTheme, accent: 'blue' },
 } as const;
 
 // The design language's tokens the explorer's frame is drawn with, and the theme's key each has its value from.
-const frameTokens: Readonly<Record<string, keyof UiTheme>> = {
+const frameTokens: Readonly<Record<string, keyof Theme>> = {
   'color-text': 'textColor',
   'color-muted': 'mutedTextColor',
   'color-background': 'backgroundColor',
@@ -70,11 +70,11 @@ const frameTokens: Readonly<Record<string, keyof UiTheme>> = {
 // Gives the page the look of the settings, and returns the theme for its provider: the tokens get the theme's values, so
 // the frame and the elements have one source. The default theme reads the tokens itself: none is set then. An accent
 // other than the theme's own is the token of `explorer.css` (by `data-accent`), with the default theme's text on it.
-function applyTheme(settings: ExplorerSettings): UiTheme {
+function applyTheme(settings: ExplorerSettings): Theme {
   const root = document.documentElement;
   const { create, accent } = themes[settings.theme as keyof typeof themes];
   const errorPlacement = settings.messages as ErrorPlacement;
-  const { accentColor, accentTextColor } = createUiTheme();
+  const { accentColor, accentTextColor } = createTheme();
 
   const isDefault = settings.theme === 'default';
   const hasOwnAccent = settings.accent === accent;

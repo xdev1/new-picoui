@@ -439,6 +439,94 @@ const active = ref('openings');
 </template>
 ```
 
+## Subfolders
+
+A folder may be in a folder (a folder's `folder`): a row of it, its items a bit indented, without a guide line. One
+level: the top bar and the cockpit show a subfolder's items in its folder.
+
+```html example
+<nav style="width: 16rem">
+  <ui-nav-tree active="columns"></ui-nav-tree>
+</nav>
+```
+
+```ts example
+import 'picoui/nav-tree';
+
+import type { NavTreeFolder, NavTreeItem } from 'picoui';
+
+const tree = document.querySelector('ui-nav-tree')!;
+
+const items: NavTreeItem[] = [
+  { id: 'overview', label: 'Overview', href: '#overview', folder: 'Reports' },
+  { id: 'columns', label: 'Columns', href: '#columns', folder: 'Tables' },
+  { id: 'filters', label: 'Filters', href: '#filters', folder: 'Tables' },
+  { id: 'exports', label: 'Exports', href: '#exports', folder: 'Reports' },
+];
+
+const folders: NavTreeFolder[] = [{ name: 'Tables', folder: 'Reports' }];
+
+tree.items = items;
+tree.folders = folders;
+
+tree.addEventListener('navigate', (event) => {
+  event.preventDefault();
+  tree.active = event.detail.id;
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import type { NavTreeFolder, NavTreeItem } from 'picoui/react';
+import { NavTree } from 'picoui/react';
+
+const items: NavTreeItem[] = [
+  { id: 'overview', label: 'Overview', href: '#overview', folder: 'Reports' },
+  { id: 'columns', label: 'Columns', href: '#columns', folder: 'Tables' },
+  { id: 'filters', label: 'Filters', href: '#filters', folder: 'Tables' },
+  { id: 'exports', label: 'Exports', href: '#exports', folder: 'Reports' },
+];
+
+const folders: NavTreeFolder[] = [{ name: 'Tables', folder: 'Reports' }];
+
+function Example() {
+  const [active, setActive] = useState('columns');
+
+  return (
+    <nav style={{ width: '16rem' }}>
+      <NavTree items={items} folders={folders} active={active} onNavigate={setActive} />
+    </nav>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { NavTreeFolder, NavTreeItem } from 'picoui/vue';
+import { NavTree } from 'picoui/vue';
+
+const items: NavTreeItem[] = [
+  { id: 'overview', label: 'Overview', href: '#overview', folder: 'Reports' },
+  { id: 'columns', label: 'Columns', href: '#columns', folder: 'Tables' },
+  { id: 'filters', label: 'Filters', href: '#filters', folder: 'Tables' },
+  { id: 'exports', label: 'Exports', href: '#exports', folder: 'Reports' },
+];
+
+const folders: NavTreeFolder[] = [{ name: 'Tables', folder: 'Reports' }];
+
+const active = ref('columns');
+</script>
+
+<template>
+  <nav style="width: 16rem">
+    <NavTree :items="items" :folders="folders" :active="active" @navigate="(id) => (active = id)" />
+  </nav>
+</template>
+```
+
 ## Badges and marks
 
 A `badge` is at the end of an item's row: a text, or a dot without one. Its `label` says in words what it means. The

@@ -2,7 +2,7 @@
 
 `FileUploadElement` (`<ui-file-upload>`): a file upload field of `picoui`, in its folder
 `src/main/components/file-upload/`, built on the component library (`faceComponent`) like the other fields, with the
-provider's theme (`UiTheme`) and texts (namespace `ui`, keys `fileUpload…`). The rules, the stack and the commands are
+provider's theme (`Theme`) and texts (namespace `ui`, keys `fileUpload…`). The rules, the stack and the commands are
 the package's (its `AGENTS.md`); this file adds the file upload's own.
 
 ## The element in the package (decided)
@@ -11,7 +11,7 @@ the package's (its `AGENTS.md`); this file adds the file upload's own.
   `src/explorer/file-upload/`, its docs page `docs/file-upload.mdx`). Its spec: the sections below.
 - `FileUploadElement` (`file-upload-element.ts`; `<ui-file-upload>`, registered by `picoui/all` and
   `picoui/file-upload`): a field like the others, on the component library (`faceComponent`, its props table), its
-  theme (`UiTheme`) and texts (namespace `ui`, keys `fileUpload…`) its provider's, a change in place (the files and
+  theme (`Theme`) and texts (namespace `ui`, keys `fileUpload…`) its provider's, a change in place (the files and
   their uploads stay). No factory, no theme and no entry of its own.
   - Its buttons ("Browse", "Clear", "Upload all", a row's actions) are this package's (`internal-file-upload-button-<n>`,
     a row's `subtle` and square); the preview and the close button of its dialog stay native.

@@ -1,4 +1,4 @@
-import type { I18nAdapter, UiTheme } from '../../index.js';
+import type { I18nAdapter, Theme } from '../../index.js';
 import { ElementBase } from '../shared/element-base.js';
 import type { UiContextValue } from '../shared/ui-context.js';
 import {
@@ -32,7 +32,7 @@ const style = ':host { display: contents; }';
 class AppRootElement extends ElementBase {
   #i18n: I18nAdapter | null = null;
 
-  #theme: UiTheme | null = null;
+  #theme: Theme | null = null;
 
   #outer: UiContextValue = {};
 
@@ -85,14 +85,14 @@ class AppRootElement extends ElementBase {
   }
 
   /**
-   * The look of the fields inside (`createUiTheme()` of `picoui/themes`); `null` (the default): the outer
+   * The look of the fields inside (`createTheme()` of `picoui/themes`); `null` (the default): the outer
    * provider's, else the default. Compared by its values: a new object with the same values changes nothing.
    */
-  get theme(): UiTheme | null {
+  get theme(): Theme | null {
     return this.#theme;
   }
 
-  set theme(value: UiTheme | null) {
+  set theme(value: Theme | null) {
     if (!sameTheme(value, this.#theme)) {
       this.#theme = value;
       this.#notify();
@@ -130,6 +130,6 @@ class AppRootElement extends ElementBase {
   }
 }
 
-function sameTheme(a: UiTheme | null, b: UiTheme | null): boolean {
+function sameTheme(a: Theme | null, b: Theme | null): boolean {
   return a === b || (a !== null && b !== null && JSON.stringify(a) === JSON.stringify(b));
 }

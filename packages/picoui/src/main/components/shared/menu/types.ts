@@ -1,6 +1,6 @@
 import type { I18nAdapter } from '../../../api/i18n.js';
 import type { Menu, MenuEntry, MenuPlacement } from '../../../api/menu.js';
-import type { UiTheme } from '../../../api/theme.js';
+import type { Theme } from '../../../api/theme.js';
 
 export type { PopupMenu, PopupMenuConfig, PopupMenuSettings };
 
@@ -37,7 +37,7 @@ type PopupMenuConfig = PopupMenuSettings & {
   /** What the popup is placed at. Default: the trigger. */
   anchorElement?: HTMLElement;
   /** The package's theme, the look of the menu and its submenus. Default: the default theme. */
-  theme?: UiTheme;
+  theme?: Theme;
   /** The library's texts ("Back to …" in a sheet) and the locale. Without: English. */
   i18n?: I18nAdapter;
 };

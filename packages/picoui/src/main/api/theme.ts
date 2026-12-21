@@ -1,4 +1,4 @@
-export type { ErrorPlacement, FieldFocusIndicator, UiTheme };
+export type { ErrorPlacement, FieldFocusIndicator, Theme };
 
 /**
  * Where a field's message shows: `inline` below the field, in the form's flow (the fields below
@@ -14,11 +14,11 @@ type FieldFocusIndicator = 'ring' | 'line';
 
 /**
  * The look of the forms' fields: one theme for all of them, CSS values. The default
- * (`createUiTheme()`) reads the design language's `--ui-*` tokens, each with its own value as the
+ * (`createTheme()`) reads the design language's `--ui-*` tokens, each with its own value as the
  * fallback; `createFluentTheme()` and `createMantineTheme()` read the custom properties of those
  * libraries.
  */
-type UiTheme = {
+type Theme = {
   /** The text around the controls: labels, the checkboxes' labels. */
   textColor: string;
   /** Descriptions, placeholders, icons, the options' second lines. */

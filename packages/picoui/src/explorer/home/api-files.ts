@@ -1,16 +1,18 @@
 import { apiFiles } from '../../../.generated/examples/api-files.js';
+import { addTypePreviews } from '../api/type-preview.js';
 import { contentIcons } from '../explorer-page.js';
-import { icon } from '../icons.js';
-import type { FileList } from './file-list.js';
+import { icons } from '../icons.js';
+import type { FileList, FileListFolder } from './file-list.js';
 import { createFileList } from './file-list.js';
 
 export { createApiFiles };
 
 // The home's module "API": the files that declare the package's API, as they are in the source (highlighted by
-// `npm run examples`, again when one of them changes while the explorer runs): the elements' declarations
-// (`src/main/api/elements/`), the other types of the main entry (`src/main/api/`), and the React and the Vue
-// wrappers' own (`react/api/`, `vue/api/`). A list of them at the start edge, the chosen one beside it with its path
-// in the package, and a search (`file-list.ts`).
+// `npm run examples`, again when one of them changes while the explorer runs): the main entry's types
+// (`src/main/api/`, the elements' declarations in its `elements/`), and the React and the Vue wrappers' own
+// (`react/api/`, `vue/api/`). A list of them at the start edge in their folders as they are in the package (a folder
+// per folder of the API, a subfolder in it per folder of its own), the chosen one beside it with its path, and a
+// search (`file-list.ts`).
 
 // The steps through the places of the module, each with its label (its arrow: `home.css`).
 const stepLabels = { back: 'Back', forward: 'Forward' } as const;
@@ -43,19 +45,19 @@ function isApiPlace(entry: NavigationHistoryEntry | undefined): boolean {
   return hash === '#home/api' || hash.startsWith('#home/api/');
 }
 
-// The list's folders in their order, each with its icon: the stacks' of the pages' navigation; the types' Tabler's
-// `braces` (MIT).
-const groups = [
-  { name: 'Elements', icon: contentIcons.vanilla },
-  {
-    name: 'Types',
-    icon: icon(
-      `<path d='M7 4a2 2 0 0 0-2 2v3a2 3 0 0 1-2 3a2 3 0 0 1 2 3v3a2 2 0 0 0 2 2M17 4a2 2 0 0 1 2 2v3a2 3 0 0 0 2 3a2 3 0 0 0-2 3v3a2 2 0 0 1-2 2'/>`,
-    ),
-  },
-  { name: 'React', icon: contentIcons.react },
-  { name: 'Vue', icon: contentIcons.vue },
-] as const;
+// The list's folders, in the order of their files: a folder per folder of the API (`src/main/api`), and in it a
+// folder per folder of its own (`data-table`).
+const folders: readonly FileListFolder[] = [
+  ...new Map(
+    apiFiles.flatMap(({ group, folder }): [string, FileListFolder][] => {
+      const own: [string, FileListFolder] = [group, { name: group, icon: icons.folder }];
+
+      return folder === undefined
+        ? [own]
+        : [own, [`${group}/${folder}`, { name: folder, folder: group, icon: icons.folder }]];
+    }),
+  ).values(),
+];
 
 /**
  * `onChoose(id)`: the user chose a file in the list. Back and Forward in a file's header are steps in the browser's
@@ -66,12 +68,11 @@ function createApiFiles(onChoose: (id: string) => void): FileList {
     label: 'API',
     icon: contentIcons.api,
     searchPlaceholder: 'Search the API',
-    groups,
-    // A file's name without its extension: the list is narrow.
-    entries: apiFiles.map(({ id, group, name, file, html }) => ({
+    folders,
+    entries: apiFiles.map(({ id, group, folder, name, file, html }) => ({
       id,
-      label: name.replace(/\.ts$/, ''),
-      group,
+      label: name,
+      folder: folder ?? group,
       file,
       html: `<div class="example-page explorer__api-file">
         ${headerOf(name, file)}
@@ -95,6 +96,9 @@ function createApiFiles(onChoose: (id: string) => void): FileList {
       button.disabled = !possible[button.dataset['step'] as Step];
     }
   };
+
+  // A type's preview, on a name that links to its declaration.
+  addTypePreviews(list.element);
 
   list.element.addEventListener('click', (event) => {
     const step = (event.target as Element).closest<HTMLElement>('[data-step]')?.dataset['step'];

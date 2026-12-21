@@ -7,7 +7,7 @@ import {
 } from '../../../main/components/shared/ui-context.js';
 import type { I18nAdapter } from '../../../main/index.js';
 import { AppRootElement, DateFieldElement, NumberFieldElement } from '../../../main/index.js';
-import { createUiTheme } from '../../../main/themes/index.js';
+import { createTheme } from '../../../main/themes/index.js';
 
 customElements.define('test-ui-app-root', class extends AppRootElement {});
 customElements.define('test-provided-number-field', class extends NumberFieldElement {});
@@ -17,7 +17,7 @@ const german: I18nAdapter = { currentLocale: () => 'de-DE', translate: () => nul
 
 const french: I18nAdapter = { currentLocale: () => 'fr-FR', translate: () => null };
 
-const round = createUiTheme({ borderRadius: '7px' });
+const round = createTheme({ borderRadius: '7px' });
 
 const provider = (): AppRootElement => document.createElement('test-ui-app-root') as AppRootElement;
 
@@ -53,7 +53,7 @@ describe('AppRootElement', () => {
     const roundSheet = sheetOf(field);
 
     // The same values in a new object: no change.
-    outer.theme = createUiTheme({ borderRadius: '7px' });
+    outer.theme = createTheme({ borderRadius: '7px' });
 
     expect(sheetOf(field)).toBe(roundSheet);
 

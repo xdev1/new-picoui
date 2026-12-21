@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { AppRootElement as AppRootType, ToastsController, ToastsControllerConfig } from '../../../main/index.js';
 import { AppRootElement, createToastsController } from '../../../main/index.js';
-import { createUiTheme } from '../../../main/themes/index.js';
+import { createTheme } from '../../../main/themes/index.js';
 
 customElements.define('test-toasts-provider', class extends AppRootElement {});
 
@@ -366,7 +366,7 @@ describe('toasts and swiping', () => {
 describe('the provider', () => {
   it('the stack is mounted in the page\'s provider and has its theme, also after a change', async () => {
     const provider = document.createElement('test-toasts-provider') as AppRootType;
-    provider.theme = createUiTheme({ fieldBackgroundColor: 'rgb(1, 2, 3)' });
+    provider.theme = createTheme({ fieldBackgroundColor: 'rgb(1, 2, 3)' });
     document.body.append(provider);
 
     controller().info('Saved');
@@ -377,7 +377,7 @@ describe('the provider', () => {
     expect(container()!.parentElement).toBe(provider);
     expect(background()).toBe('rgb(1, 2, 3)');
 
-    provider.theme = createUiTheme({ fieldBackgroundColor: 'rgb(3, 2, 1)' });
+    provider.theme = createTheme({ fieldBackgroundColor: 'rgb(3, 2, 1)' });
     await vi.waitFor(() => expect(background()).toBe('rgb(3, 2, 1)'));
   });
 

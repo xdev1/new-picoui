@@ -7,7 +7,7 @@ import umdSource from '../../dist/picoui.umd.js?raw';
 const pageScript = `
   const dialogs = picoui.createDialogsController();
   document.querySelector('ui-button').addEventListener('click', () => dialogs.info({ content: 'Ready.' }));
-  document.querySelector('ui-app-root').theme = picoui.createUiTheme({ borderRadius: '9px' });
+  document.querySelector('ui-app-root').theme = picoui.createTheme({ borderRadius: '9px' });
 `;
 
 function runScript(source: string): void {
@@ -46,7 +46,7 @@ it('registers every element and is the global `picoui`, by a plain script', asyn
       'DatePickerElement',
       'createDataTableController',
       'FileUploadElement',
-      'createUiTheme',
+      'createTheme',
       'createFluentTheme',
       'createMantineTheme',
       'TextFieldElement',

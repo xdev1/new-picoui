@@ -32,7 +32,7 @@
 //     }
 //   }
 
-import type { I18nAdapter, UiTheme } from '../../index.js';
+import type { I18nAdapter, Theme } from '../../index.js';
 import { passContentOn } from './app-content.js';
 import { ElementBase } from './element-base.js';
 import { themedCss, themedStyleSheet } from './stylesheet.js';
@@ -91,7 +91,7 @@ type ReactiveControllerHost = {
 type ComponentHost = ReactiveControllerHost & {
   readonly element: HTMLElement;
   /** The provider's theme, else the default one. */
-  readonly theme: UiTheme;
+  readonly theme: Theme;
   /** The provider's adapter; `undefined` without one (English texts). */
   readonly i18n: I18nAdapter | undefined;
 };
@@ -116,7 +116,7 @@ type ThemedStyles = {
   /** The CSS source, with its `var(--ui-…)` placeholders. */
   readonly source: string;
   /** The stylesheet for a theme: one per theme, shared by every element that uses it. */
-  styleSheet(theme: UiTheme): CSSStyleSheet;
+  styleSheet(theme: Theme): CSSStyleSheet;
 };
 
 /**
@@ -412,7 +412,7 @@ class Host implements FaceHost {
     this.#applyStyles();
   }
 
-  get theme(): UiTheme {
+  get theme(): Theme {
     return this.#link.theme;
   }
 
@@ -863,7 +863,7 @@ type ComponentConfig<P, E = Record<never, never>> = {
 /** What a view has besides the props, where there is no element. */
 type ViewContext = {
   /** The provider's theme, else the default one. */
-  readonly theme: UiTheme;
+  readonly theme: Theme;
   /** The provider's adapter; none: English texts. */
   readonly i18n: I18nAdapter | undefined;
   /** The names of the slots that have content (`''`: the default slot). */

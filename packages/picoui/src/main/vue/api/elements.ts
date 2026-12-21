@@ -51,10 +51,10 @@ import type {
   TextareaFieldElement,
   TextElement,
   TextFieldElement,
+  Theme,
   TooltipElement,
   TopBarElement,
   TreeViewElement,
-  UiTheme,
 } from '../../index.js';
 import type { VueContent } from './content.js';
 
@@ -134,10 +134,10 @@ type AppRootProps = {
    */
   i18n?: I18nAdapter | undefined;
   /**
-   * The look of everything inside (`createUiTheme()` of `picoui/themes`); the outer provider's when
+   * The look of everything inside (`createTheme()` of `picoui/themes`); the outer provider's when
    * left out, else the design language's.
    */
-  theme?: UiTheme | undefined;
+  theme?: Theme | undefined;
 };
 
 // The element's own properties as props, all optional.

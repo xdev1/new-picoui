@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { AppRootElement, NumberFieldElement, TextFieldElement } from '../../../main/index.js';
-import { createUiTheme } from '../../../main/themes/index.js';
+import { createTheme } from '../../../main/themes/index.js';
 
 customElements.define('browser-error-text-field', class extends TextFieldElement {});
 customElements.define('browser-error-number-field', class extends NumberFieldElement {});
@@ -87,14 +87,14 @@ describe('a field in a form with novalidate', () => {
 
 describe('the message of a field by the theme\'s errorPlacement', () => {
   // A field with an error in a provider of the theme: the message's element, and the field's height.
-  function fieldWithError(theme: Parameters<typeof createUiTheme>[0]) {
+  function fieldWithError(theme: Parameters<typeof createTheme>[0]) {
     document.body.innerHTML =
       '<browser-error-app-root><browser-error-text-field label="Name"></browser-error-text-field></browser-error-app-root>';
 
     const root = document.querySelector<AppRootElement>('browser-error-app-root')!;
     const field = document.querySelector<TextFieldElement>('browser-error-text-field')!;
 
-    root.theme = createUiTheme(theme);
+    root.theme = createTheme(theme);
 
     // Reading the shadow root runs the pending render: the field as it shows.
     void field.shadowRoot;

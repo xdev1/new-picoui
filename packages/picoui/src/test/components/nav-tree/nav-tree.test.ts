@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { entriesOf, foldersOf, groupsOf } from '../../../main/components/nav-tree/groups.js';
+import {
+  entriesOf,
+  folderPathOf,
+  foldersOf,
+  groupsOf,
+  outerFolderOf,
+} from '../../../main/components/nav-tree/groups.js';
 import type {
   AppRootElement as AppRootType,
   NavTreeItem,
@@ -98,6 +104,107 @@ describe('the grouping', () => {
     );
 
     expect(names).toEqual(['First: a,d', 'b', 'Second: c']);
+  });
+});
+
+describe('subfolders', () => {
+  const folders = [
+    { name: 'Data', group: 'API', folder: 'Main' },
+    { name: 'Deep', group: 'API', folder: 'Data' },
+    { name: 'Loop', group: 'API', folder: 'Loop' },
+    { name: 'Data', folder: 'Elsewhere' },
+  ];
+
+  it('a folder\'s path: the folder it is in first, at most two, by the item\'s group', () => {
+    expect(folderPathOf(folders, { group: 'API', folder: 'Data' })).toEqual(['Main', 'Data']);
+    // A folder in a subfolder counts as that subfolder.
+    expect(folderPathOf(folders, { group: 'API', folder: 'Deep' })).toEqual(['Main', 'Data']);
+    expect(folderPathOf(folders, { group: 'API', folder: 'Main' })).toEqual(['Main']);
+    expect(folderPathOf(folders, { group: 'API', folder: 'Loop' })).toEqual(['Loop']);
+    expect(folderPathOf(folders, { folder: 'Data' })).toEqual(['Elsewhere', 'Data']);
+    expect(folderPathOf(folders, { group: 'API' })).toEqual([]);
+    expect(outerFolderOf(folders)({ group: 'API', folder: 'Data' })).toBe('Main');
+  });
+
+  const nested: readonly NavTreeItem[] = [
+    { id: 'base', label: 'base.ts', href: '#base', folder: 'api' },
+    { id: 'columns', label: 'columns.ts', href: '#columns', folder: 'data-table' },
+    { id: 'rows', label: 'rows.ts', href: '#rows', folder: 'data-table' },
+    { id: 'theme', label: 'theme.ts', href: '#theme', folder: 'api' },
+    { id: 'react', label: 'elements.ts', href: '#react', folder: 'react' },
+  ];
+
+  const mountNested = () =>
+    mount((tree) => {
+      tree.items = nested;
+      tree.folders = [{ name: 'data-table', folder: 'api', icon: 'url("f.svg")' }];
+    });
+
+  it('shows a subfolder as a row of its folder, its items in it, the folder\'s items first', async () => {
+    const tree = await mountNested();
+    const api = all(tree, 'li[data-items]').find((each) => each.querySelector('.folder-name')!.textContent === 'api')!;
+    const rows = [...api.querySelector('.folder-list')!.children].map((row) =>
+      row.querySelector('.folder-name, .item-label')!.textContent
+    );
+
+    expect(texts(tree, '.folder-name')).toEqual(['api', 'data-table', 'react']);
+    expect(rows).toEqual(['base.ts', 'data-table', 'theme.ts']);
+    // The folder counts its subfolder's items.
+    expect(texts(tree, '.folder-count')).toEqual(['4', '2', '1']);
+
+    const sub = one(tree, 'li[data-subfolder]');
+
+    expect([...sub.querySelectorAll('.subfolder-list .item-label')].map((each) => each.textContent)).toEqual([
+      'columns.ts',
+      'rows.ts',
+    ]);
+    expect(sub.querySelector('.folder-toggle .icon')).not.toBeNull();
+  });
+
+  it('a subfolder closes and opens on its own, and the keys go in and out of it', async () => {
+    const tree = await mountNested();
+    const focused = () => tree.shadowRoot!.activeElement;
+    const toggleOf = (name: string) =>
+      all(tree, '.folder-toggle').find((each) => each.querySelector('.folder-name')!.textContent === name)!;
+    const itemOf = (label: string) =>
+      all(tree, '.item').find((each) => each.querySelector('.item-label')!.textContent === label)!;
+
+    click(toggleOf('data-table'));
+    expect(toggleOf('data-table').getAttribute('aria-expanded')).toBe('false');
+    expect(toggleOf('api').getAttribute('aria-expanded')).toBe('true');
+    expect(itemOf('columns.ts').closest('[inert]')).not.toBeNull();
+
+    toggleOf('data-table').focus();
+    key(toggleOf('data-table'), 'ArrowRight');
+    key(toggleOf('data-table'), 'ArrowRight');
+    expect(focused()).toBe(itemOf('columns.ts'));
+    key(itemOf('rows.ts'), 'ArrowLeft');
+    expect(focused()).toBe(toggleOf('data-table'));
+
+    // Closed, Left goes to its folder.
+    key(toggleOf('data-table'), 'ArrowLeft');
+    key(toggleOf('data-table'), 'ArrowLeft');
+    expect(focused()).toBe(toggleOf('api'));
+
+    // Down from the folder's first item reaches the subfolder.
+    itemOf('base.ts').focus();
+    key(itemOf('base.ts'), 'ArrowDown');
+    expect(focused()).toBe(toggleOf('data-table'));
+  });
+
+  it('collapsed folders: the active item\'s folder and subfolder open', async () => {
+    const tree = await mount((tree) => {
+      tree.items = nested;
+      tree.folders = [{ name: 'data-table', folder: 'api' }];
+      tree.collapsedFolders = true;
+      tree.active = 'rows';
+    });
+
+    expect(all(tree, '.folder-toggle').map((each) => each.getAttribute('aria-expanded'))).toEqual([
+      'true',
+      'true',
+      'false',
+    ]);
   });
 });
 

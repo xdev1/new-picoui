@@ -76,6 +76,15 @@ describe('the top bar', () => {
     expect(all(bar, '.tab').map((tab) => iconOf(tab) !== undefined)).toEqual([true, false, false, false]);
   });
 
+  it('shows a subfolder\'s items in its folder: one level of folders', async () => {
+    const bar = await mount((each) => {
+      each.items = [...items, { id: 'old-2025', label: '2025', href: '#2025', folder: 'Years' }];
+      each.folders = [{ name: 'Years', folder: 'Old' }];
+    });
+
+    expect(texts(bar, '.tab')).toEqual(['Home', 'Old', 'Administration', 'Reports']);
+  });
+
   it('a menu entry has an icon: a group\'s from groups, a folder\'s from folders', async () => {
     const bar = await mount((each) => {
       each.groups = [{ name: 'Administration', icon: 'url("g.svg")' }, { name: 'Unknown', icon: 'url("u.svg")' }];

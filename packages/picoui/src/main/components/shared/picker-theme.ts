@@ -1,13 +1,13 @@
-import type { UiTheme } from '../../api/theme.js';
+import type { Theme } from '../../api/theme.js';
 import type { DatePickerTheme } from './date-picker/index.js';
 import { createDatePickerTheme } from './date-picker/index.js';
 
 export { pickerThemeOf };
 
 // The date picker in the forms' theme, one per theme.
-const pickerThemes = new WeakMap<UiTheme, DatePickerTheme>();
+const pickerThemes = new WeakMap<Theme, DatePickerTheme>();
 
-function pickerThemeOf(theme: UiTheme): DatePickerTheme {
+function pickerThemeOf(theme: Theme): DatePickerTheme {
   let pickerTheme = pickerThemes.get(theme);
 
   if (pickerTheme === undefined) {

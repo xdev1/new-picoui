@@ -1,5 +1,5 @@
 import type { I18nAdapter } from '../../../api/i18n.js';
-import type { UiTheme } from '../../../api/theme.js';
+import type { Theme } from '../../../api/theme.js';
 
 export type {
   Combo,
@@ -146,7 +146,7 @@ type Combo<T> = {
 /** The library's popup (`comboPopup()`): its look, its texts, and an option's content. */
 type ComboPopupConfig<T> = {
   /** The package's theme, the popup's look. Default: the default theme. */
-  theme?: UiTheme;
+  theme?: Theme;
   /** The texts of the status line and the locale. Without: English. */
   i18n?: I18nAdapter;
   /** An option's content (beside the tick). Default: its label (`getLabel`). */

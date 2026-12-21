@@ -28,6 +28,13 @@
   (below the folder's chevron, `0.25em` below it), which ends at the last item's branch: a branch (`1px`, the divider color) from the line to each
   item, none for the active one (its mark is on the line, `2px` from its highlight); the items `2.125em` high, a bit
   lower than those outside a folder (a `density` and a touch screen set their own).
+- A subfolder: a folder in a folder (`NavTreeFolder.folder`, the name of the folder it is in, in the same group;
+  an item's `folder` is its innermost one, `folderPathOf` of `groups.ts`). A row of its folder at its first item's
+  place, on the folder's guide line with a branch to its toggle's middle (none for the row of the active item, but a
+  subfolder's); its items on a guide line of its own below its chevron, with branches, like a folder's. It opens and closes like a folder (its own
+  state, `collapsed-folders` too), the keys as in a tree. One level only: a folder in a subfolder shows in the
+  subfolder. The folder's count has its subfolders' items. The top bar's menus and the cockpit's start page and pinned
+  groups show a subfolder's items in its folder (`outerFolderOf`).
 - `collapsible-groups`: the group headings are toggles with a count ("Other", `navTreeOther`, for the items without
   a group). Open by default: the active item's group, the one without a name, and all while there are at most 30
   items. Folders are always collapsible, open by default; with

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { FileUploadElement } from '../../main/index.js';
 import { AppRoot, FileUpload } from '../../main/react/index.js';
-import { createUiTheme } from '../../main/themes/index.js';
+import { createTheme } from '../../main/themes/index.js';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -42,7 +42,7 @@ describe('FileUpload', () => {
     const onChange = vi.fn();
     const bound = vi.fn();
     const { container } = render(
-      <AppRoot theme={createUiTheme({ accentColor: 'teal' })}>
+      <AppRoot theme={createTheme({ accentColor: 'teal' })}>
         <FileUpload
           label="Own"
           upload={async () => 'id-1'}

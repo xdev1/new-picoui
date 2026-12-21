@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useRef } from 'react';
 
 import type { ProviderHandle } from '../components/shared/ui-context.js';
 import { assignProvider } from '../components/shared/ui-context.js';
-import type { I18nAdapter, UiTheme } from '../index.js';
+import type { I18nAdapter, Theme } from '../index.js';
 
 export type { ServerUiConfig };
 export { ProviderContext, ServerUiConfigContext, useProviderAssignment };
@@ -11,7 +11,7 @@ export { ProviderContext, ServerUiConfigContext, useProviderAssignment };
 // there.
 type ServerUiConfig = {
   readonly i18n: I18nAdapter | undefined;
-  readonly theme: UiTheme | undefined;
+  readonly theme: Theme | undefined;
 };
 
 const ServerUiConfigContext = createContext<ServerUiConfig>({ i18n: undefined, theme: undefined });

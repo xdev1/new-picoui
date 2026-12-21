@@ -1,4 +1,4 @@
-import type { UiTheme } from '../../index.js';
+import type { Theme } from '../../index.js';
 import { themedStyleSheet } from '../shared/stylesheet.js';
 import { iconCss } from './icons.js';
 import { baseCss } from './styles/base.js';
@@ -36,7 +36,7 @@ const keyframesCss = /* css */ `
 // (`.data-table`). The host is a block-level flex column, so a `height` or a `max-height` of the app's limits the
 // table, whose rows scroll then (the app's CSS wins); a carrier of the app's content (a child of the
 // host, slotted to its place) has no box of its own.
-function adoptTableStyleSheet(root: ShadowRoot, theme: UiTheme): void {
+function adoptTableStyleSheet(root: ShadowRoot, theme: Theme): void {
   const css = `${keyframesCss}
     :host { display: flex; flex-direction: column; min-height: 0; }
     :host([hidden]) { display: none; }

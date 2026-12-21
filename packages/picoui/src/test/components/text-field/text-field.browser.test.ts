@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AppRootElement, DateFieldElement, SelectFieldElement, TextFieldElement } from '../../../main/index.js';
-import { createUiTheme } from '../../../main/themes/index.js';
+import { createTheme } from '../../../main/themes/index.js';
 
 customElements.define('browser-text-field', class extends TextFieldElement {});
 customElements.define('browser-select-field', class extends SelectFieldElement {});
@@ -11,7 +11,7 @@ customElements.define(
   class extends AppRootElement {
     constructor() {
       super();
-      this.theme = createUiTheme({ borderRadius: '7px', focusRingOffset: '3px' });
+      this.theme = createTheme({ borderRadius: '7px', focusRingOffset: '3px' });
     }
   },
 );
@@ -118,7 +118,7 @@ describe('the bottom line of the frame', () => {
     const provider = document.querySelector<AppRootElement>('browser-themed-provider')!;
     const field = document.querySelector<TextFieldElement>('browser-text-field')!;
 
-    provider.theme = createUiTheme({
+    provider.theme = createTheme({
       borderColor: 'rgb(1, 1, 1)',
       fieldBorderBottomColor: 'rgb(2, 2, 2)',
       dangerColor: 'rgb(3, 3, 3)',
@@ -137,7 +137,7 @@ describe('the focus', () => {
   const mountThemed = (fieldFocusIndicator: 'ring' | 'line') => {
     document.body.innerHTML =
       '<browser-themed-provider><browser-text-field></browser-text-field></browser-themed-provider>';
-    document.querySelector<AppRootElement>('browser-themed-provider')!.theme = createUiTheme({
+    document.querySelector<AppRootElement>('browser-themed-provider')!.theme = createTheme({
       accentColor: 'rgb(1, 1, 1)',
       fieldFocusIndicator,
     });

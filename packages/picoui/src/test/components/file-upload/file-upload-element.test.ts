@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { I18nAdapter, UploadParams } from '../../../main/index.js';
 import { AppRootElement, ButtonElement, FileUploadElement } from '../../../main/index.js';
-import { createUiTheme } from '../../../main/themes/index.js';
+import { createTheme } from '../../../main/themes/index.js';
 
 type Pending = UploadParams & {
   resolve: (result?: string) => void;
@@ -1246,7 +1246,7 @@ describe('file upload element', () => {
       const listener = vi.fn();
 
       element.upload = upload;
-      root.theme = createUiTheme({ accentColor: 'teal' });
+      root.theme = createTheme({ accentColor: 'teal' });
       root.append(element);
       document.body.append(root);
       expect(cssOf(element)).toContain('teal');
@@ -1255,7 +1255,7 @@ describe('file upload element', () => {
 
       choose(file('a.txt'));
       element.addEventListener('change', listener);
-      root.theme = createUiTheme({ accentColor: 'tomato' });
+      root.theme = createTheme({ accentColor: 'tomato' });
       expect(cssOf(element)).toContain('tomato');
       expect(cssOf(element)).not.toContain('teal');
 

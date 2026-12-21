@@ -3,7 +3,7 @@ import { defineComponent, Fragment, h, inject, onBeforeUnmount, provide, toRaw }
 
 import { createRegistry } from '../components/shared/registry.js';
 import { createProviderHandle, setProviderElement } from '../components/shared/ui-context.js';
-import type { I18nAdapter, UiTheme } from '../index.js';
+import type { I18nAdapter, Theme } from '../index.js';
 import { AppRootElement } from '../index.js';
 import type { AppRootProps, UiComponent } from './api/index.js';
 import { createVueOverlays, OverlayContents, overlaysKey } from './overlays.js';
@@ -26,7 +26,7 @@ const AppRoot = defineComponent({
   name: 'AppRoot',
   props: {
     i18n: Object as PropType<I18nAdapter>,
-    theme: Object as PropType<UiTheme>,
+    theme: Object as PropType<Theme>,
   },
   setup(props, { slots }) {
     let element: AppRootElement | null = null;
@@ -52,7 +52,7 @@ const AppRoot = defineComponent({
     return () => {
       // The adapter itself, not a copy: it may have a state of its own.
       const i18n = toRaw(props.i18n) ?? null;
-      const theme = (plain(props.theme) ?? null) as UiTheme | null;
+      const theme = (plain(props.theme) ?? null) as Theme | null;
 
       const sync = ({ el }: VNode) => {
         element = el as AppRootElement;

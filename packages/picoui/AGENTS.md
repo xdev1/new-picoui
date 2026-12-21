@@ -16,7 +16,7 @@ On top of it:
 
 - Names: `picoui` is only the name of the project and the package; no type, function, tag or i18n namespace has it.
   The tags' prefix is `ui-` (`<ui-text-field>`), the provider of the theme and the texts is the app root
-  (`AppRootElement`, `<ui-app-root>`; React's `AppRoot`), the theme `UiTheme` (`createUiTheme()`), the i18n namespace
+  (`AppRootElement`, `<ui-app-root>`; React's `AppRoot`), the theme `Theme` (`createTheme()`), the i18n namespace
   `'ui'`.
 - For any stack: no UI library, no i18n library (an `I18nAdapter`). The choice fields are built on the combo (`src/main/components/shared/combo/`, internal), the menu button and the context menu on the menu (`src/main/components/shared/menu/`), the date field and the date picker on the date picker core
   (`src/main/components/shared/date-picker/`, see "The date picker").
@@ -143,8 +143,8 @@ On top of it:
   theme gets it. The default theme's: the design language's `--ui-font-sans` (`'Inter Variable', Inter, system-ui, sans-serif`:
   Inter where the page has it, else the system's font). The layout
   elements and the link have none: they take the text's around them.
-- `UiTheme` (`api/theme.ts`): one theme for every field, CSS values (colors, radii, the popup's shadow, the font, three text
-  sizes, `fieldBorderBottomColor`: the bottom line of a field's frame, by default the `borderColor`, also an app's own, `focusRingOffset`: from a control's edge to its focus ring, `-1px`: the ring covers the border; a ring inside a control has none; a control filled in the ring's color keeps a gap of `1px` whatever the theme's offset, else the ring would not show: a primary or danger button, a checked box, radio or switch, a chosen segment). `createUiTheme(theme?)` of the entry `picoui/themes`: the default with the given keys on top.
+- `Theme` (`api/theme.ts`): one theme for every field, CSS values (colors, radii, the popup's shadow, the font, three text
+  sizes, `fieldBorderBottomColor`: the bottom line of a field's frame, by default the `borderColor`, also an app's own, `focusRingOffset`: from a control's edge to its focus ring, `-1px`: the ring covers the border; a ring inside a control has none; a control filled in the ring's color keeps a gap of `1px` whatever the theme's offset, else the ring would not show: a primary or danger button, a checked box, radio or switch, a chosen segment). `createTheme(theme?)` of the entry `picoui/themes`: the default with the given keys on top.
 - `createFluentTheme(theme?)` and `createMantineTheme(theme?)` (the same entry): for an app with Fluent UI 9 or Mantine 9, or one
   that likes their look. The values are the other library's custom properties, each with that library's own value as the
   fallback (no dependency on it); the given keys on top.
@@ -417,7 +417,7 @@ On top of it:
       `src/test/components/shared/menu/`.
 - `src/main/ui/`: `index.ts` (the entry `picoui/all`), one file per element (`text-field.ts`, …: the entry
   `picoui/text-field`, …), `define.ts` (`defineUiElement`).
-- `src/main/themes/`: `index.ts` (the entry `picoui/themes`), `default.ts` (`createUiTheme`, the internal
+- `src/main/themes/`: `index.ts` (the entry `picoui/themes`), `default.ts` (`createTheme`, the internal
   `defaultTheme`), `fluent.ts`, `mantine.ts`, `theme-with.ts` (a theme with an app's keys on top).
 - `src/main/texts/en.ts`: the English texts (the master); the MF2 messages in `locales/en.json` and `de.json`.
 - `src/main/api/`: `elements/` (the elements' declarations, see "The elements' declarations"), `tree-view.ts` (`TreeViewNode`, `TreeViewSelectDetail`), `quick-search.ts` (`QuickSearchItem`, `QuickSearchLoader`, `QuickSearchSelectDetail`, `QuickSearchAppearance`), `link.ts` (`LinkNavigateDetail`), `breadcrumb.ts` (`BreadcrumbItem`, `BreadcrumbNavigateDetail`), `nav-tree.ts` (`NavTreeItem`, `NavTreeFolder`, `NavTreeGroup`, `NavTreeBadge`, `NavTreeBadgeTone`,
@@ -426,7 +426,7 @@ On top of it:
   `MenuEntry`, `MenuItem`, `MenuSection`, `SubmenuItem`), `base.ts` (`ButtonType`, `ButtonVariant`, `ButtonSize`,
   `AlertTone`, `BadgeTone`, `BadgeAppearance`, `FieldOption`, `FieldOptionLoader`, `FormLayoutLabels`, `OptionsOrientation`, `RadioGroupAppearance`, `SelectFieldVariant`, `TabsOrientation`, `TabsAlign`),
   `i18n.ts` (`I18nAdapter`, `TextParams`: the master of the copy in the date picker), `file-upload.ts` (`FileItem`, `FileStatus`,
-  `FileRejection`, `UploadFunction`, `UploadParams`, `FileUploadDensity`, `FileUploadDropzonePosition`), `texts.ts`, `theme.ts` (`UiTheme`).
+  `FileRejection`, `UploadFunction`, `UploadParams`, `FileUploadDensity`, `FileUploadDropzonePosition`), `texts.ts`, `theme.ts` (`Theme`).
 - `src/main/react/`: the React add-on, in one piece (removable as a whole): `app-root.tsx` (`AppRoot`),
   `fields.ts` (every field), `option.tsx` (`Option`), `columns.ts`, `create-field.ts` (`createField`: what they share), `button.tsx`, `menu-button.tsx`, `context-menu.tsx`, `tooltip.tsx`, `popover.tsx`, `link.tsx`, `breadcrumb.tsx`, `card.tsx`, `alert.tsx`, `description-list.tsx`, `form-layout.tsx`, `form-section.tsx`, `tabs.tsx`,
   `app-frame.tsx`, `page-header.tsx`, `tree-view.tsx`, `quick-search.tsx`, `status-view.tsx`, `login.tsx`, `nav-tree.tsx`, `top-bar.tsx`,
@@ -896,14 +896,20 @@ its children).
     found and rendered by `npm run examples`, so a new file shows by itself; a search above the list: the files with
     every word typed, each with the number of places found, the words marked in the shown file by the CSS Custom
     Highlight API, Enter shows the first file), "API" (`home/api-files.ts`: the files that declare the package's API, as
-    they are in the source, highlighted: a list of them beside the chosen one, with its path, in the folders "Elements"
-    (`src/main/api/elements/`), "Types" (the rest of `src/main/api/`), "React" (`src/main/react/api/`) and "Vue"
-    (`src/main/vue/api/`); the hash `#home/api/<folder>/<file>` (`#home/api/elements/badge-element`); the list and the
+    they are in the source, highlighted, with the lines' numbers (a CSS counter: not copied, not searched): a list of them beside the chosen one, with its path, in their folders as in
+    the package: a folder per folder of the API (`src/main/api`, `src/main/react/api`, `src/main/vue/api`), its own
+    files first, then a subfolder per folder of its own (`data-table`, `elements`, …), each file by its name
+    (`theme.ts`); the hash `#home/api/<id>`, whose first segment says what the file declares, `elements`, `types`,
+    `react` or `vue` (`#home/api/elements/badge-element`); the list and the
     search are the agent notes' (`home/file-list.ts`, `createFileList()`); a name that refers to a declaration at the
     top of one of the files (also through an import) is a link to it, a declaration's name the place such a link
     leads to: the hash with the name after the file (`#home/api/types/base/BadgeTone`), scrolled into view and
     marked; found by the compiler's API (`apiLinksOf` of `scripts/examples.ts`: one program of the files, the
-    symbol of each name), put in by Shiki's decorations; a file's header (its name, its path) stays while its source
+    symbol of each name), put in by Shiki's decorations; a link shows its declaration in a card at it (the type
+    preview, `api/type-preview.ts`: the declaration's last TSDoc and its code, at most 16 lines; once the pointer
+    rested 300 ms on it, at once with the keyboard's focus; it stays while the pointer is on the card, Escape or a
+    press hides it; the previews written by `npm run examples` into `.generated/examples/api-previews.ts`, loaded
+    with the first one); a file's header (its name, its path) stays while its source
     scrolls, with Back and Forward at its end: steps in the browser's history, each only while the entry it leads to
     is a place of the module too (the Navigation API's entries); written by `npm run examples` into
     `.generated/examples/api-files.ts`, again when one of the files changes while the explorer runs, so always shown;
@@ -989,7 +995,7 @@ its children).
       default), events (their types), slots and parts; empty ones left out. An alias of literals shows a chip per value.
       A name in a type that the API's files declare links to its declaration there (the home's "API"; the names
       and their files: `.generated/examples/api-declarations.ts`), the stack's own file first (React's
-      `TableColumn` before the main entry's).
+      `TableColumn` before the main entry's), with the type preview of the home's "API".
       With React as the stack, the page's React components (`api/elements.ts`: `pageComponents`, each with its element's tag;
       `componentApi`), a card each ("React", the number of its props; `ref` and "the props of every HTML
       element" in one line, "Also: …") with a table of its props (named by its props' type, `ButtonProps`; "required" for one that is

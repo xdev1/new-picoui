@@ -51,7 +51,7 @@ manager, its tests and the explorer so far.
   - The listeners are on the shadow root and read the event's path (`composedPath()`, `view/event-path.ts`): a click
     in the app's content is found in its cell and row.
 - The theme and the adapter from the nearest `<ui-app-root>`, like every element here; the theme is the
-  package's (`UiTheme`): the table has no tokens of its own. Its texts: the keys `table…` of the namespace
+  package's (`Theme`): the table has no tokens of its own. Its texts: the keys `table…` of the namespace
   `ui`.
 - Its controls are this package's elements, registered under internal tags (`internal-data-table-button-<n>`, …;
   `controls.ts`): buttons, menu buttons (the actions' menus, the columns, the page size, the saved filters), the

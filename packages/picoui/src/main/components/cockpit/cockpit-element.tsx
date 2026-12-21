@@ -20,7 +20,7 @@ import type {
 import { ButtonElement } from '../button/button-element.js';
 import { ContextMenuElement } from '../context-menu/context-menu-element.js';
 import { MenuButtonElement } from '../menu-button/menu-button-element.js';
-import { foldersOf, groupsOf } from '../nav-tree/groups.js';
+import { foldersOf, groupsOf, outerFolderOf } from '../nav-tree/groups.js';
 import { NavTreeElement } from '../nav-tree/nav-tree-element.js';
 import { Icon } from '../shared/app-content.js';
 import { component, createHost } from '../shared/component.js';
@@ -513,7 +513,7 @@ class CockpitElement extends component({
       return null;
     }
 
-    const { loose, folders } = foldersOf(items);
+    const { loose, folders } = foldersOf(items, outerFolderOf(this.folders));
 
     const entriesOf = (list: readonly NavTreeItem[]): MenuItem[] =>
       list.map((item) => ({
@@ -694,7 +694,7 @@ class CockpitElement extends component({
 
     return groupsOf(this.items)
       .flatMap((group): StartSection[] => {
-        const { loose, folders } = foldersOf(group.items);
+        const { loose, folders } = foldersOf(group.items, outerFolderOf(this.folders));
 
         return [
           { key: `group:${group.name}`, label: group.name, icon: undefined, items: loose },

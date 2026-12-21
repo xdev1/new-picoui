@@ -17,7 +17,7 @@
     of the dialogs and the toasts of the elements' controllers, which then are in it. A framework's dialogs and
     toasts are its `AppRoot`'s (see the package's "React").
 - `AppRootElement` (registered by the app; `display: contents`, its content in a slot): `i18n: I18nAdapter |
-  null` and `theme: UiTheme | null`, properties only. `null` (the default): the outer provider's, else none. The theme is compared by its values (a new object with the
+  null` and `theme: Theme | null`, properties only. `null` (the default): the outer provider's, else none. The theme is compared by its values (a new object with the
   same values changes nothing), the adapter by its identity (a language switch is its `onChange`).
 - Every field and the button ask the nearest provider when connected (the Web Components Community Group's context
   protocol: a `context-request` event, bubbling and composed, so it crosses shadow roots; the key internal), and

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { I18nAdapter, NumberFieldElement } from '../../main/index.js';
 import { AppRootElement, TextFieldElement } from '../../main/index.js';
 import { AppRoot, DataTable, NumberField, useDataTableController } from '../../main/react/index.js';
-import { createUiTheme } from '../../main/themes/index.js';
+import { createTheme } from '../../main/themes/index.js';
 import type { Person } from '../components/data-table/fixture.js';
 import { find, peopleSource, settle } from '../components/data-table/fixture.js';
 
@@ -19,7 +19,7 @@ const german: I18nAdapter = { currentLocale: () => 'de-DE', translate: () => nul
 const french: I18nAdapter = { currentLocale: () => 'fr-FR', translate: () => null };
 
 const source = peopleSource().source;
-const round = createUiTheme({ borderRadius: '7px' });
+const round = createTheme({ borderRadius: '7px' });
 
 const shown = (field: Element | null | undefined) =>
   (field as NumberFieldElement).shadowRoot!.querySelector('input')!.value;

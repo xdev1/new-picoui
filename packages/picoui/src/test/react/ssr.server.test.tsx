@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { I18nAdapter } from '../../main/react/index.js';
 import { AppRoot, Badge, Breadcrumb, BreadcrumbItem, Card } from '../../main/react/index.js';
-import { createUiTheme } from '../../main/themes/index.js';
+import { createTheme } from '../../main/themes/index.js';
 import { BreadcrumbFixture, BreadcrumbItemsFixture, CardFixture } from './ssr/fixtures.js';
 
 // The React components on a server: plain Node, no DOM (the project `server`).
@@ -33,7 +33,7 @@ describe('Card on a server', () => {
     const html = renderToString(<Card>Content</Card>);
     const styles = /<style data-server-style>([\s\S]*?)<\/style>/.exec(html)![1]!;
 
-    expect(styles).toContain(createUiTheme().dividerColor);
+    expect(styles).toContain(createTheme().dividerColor);
     expect(styles).not.toMatch(/var\(--ui-[a-z0-9-]+\)/);
   });
 
@@ -49,8 +49,8 @@ describe('Card on a server', () => {
   });
 
   it('has the theme of the AppRoot around it, the nearest one\'s', () => {
-    const outer = createUiTheme({ dividerColor: 'rebeccapurple' });
-    const inner = createUiTheme({ dividerColor: 'papayawhip' });
+    const outer = createTheme({ dividerColor: 'rebeccapurple' });
+    const inner = createTheme({ dividerColor: 'papayawhip' });
 
     const html = renderToString(
       <AppRoot theme={outer}>

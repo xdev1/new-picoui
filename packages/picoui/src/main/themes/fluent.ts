@@ -1,4 +1,4 @@
-import type { UiTheme } from '../api/theme.js';
+import type { Theme } from '../api/theme.js';
 import { themeWith } from './theme-with.js';
 
 export { createFluentTheme };
@@ -8,7 +8,7 @@ export { createFluentTheme };
 // dark on a light page too. A page that is dark without saying so by `color-scheme` gets the property.
 const neutral = (name: string, light: string, dark: string) => `light-dark(var(--${name}, ${light}), ${dark})`;
 
-const fluentTheme: UiTheme = {
+const fluentTheme: Theme = {
   textColor: neutral('colorNeutralForeground1', '#242424', '#fff'),
   mutedTextColor: neutral('colorNeutralForeground3', '#616161', '#adadad'),
   backgroundColor: neutral('colorNeutralBackground1', '#fff', '#292929'),
@@ -50,9 +50,9 @@ const fluentTheme: UiTheme = {
 /**
  * A theme in the style of Microsoft's Fluent UI 9, for an app that has it, or likes its look: its custom properties
  * (`--colorNeutralForeground1`, …), each with Fluent UI's own value as the fallback, so it also works without it. The
- * given keys on top, like `createUiTheme()`. Fluent UI sets its properties on its `FluentProvider`, not on the page:
+ * given keys on top, like `createTheme()`. Fluent UI sets its properties on its `FluentProvider`, not on the page:
  * the app root belongs inside it. The font is the page's.
  */
-function createFluentTheme(theme: Partial<UiTheme> = {}): UiTheme {
+function createFluentTheme(theme: Partial<Theme> = {}): Theme {
   return themeWith(fluentTheme, theme);
 }

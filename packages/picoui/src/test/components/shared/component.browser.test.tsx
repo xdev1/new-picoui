@@ -7,7 +7,7 @@ import type { FormValidity } from '../../../main/components/shared/component.js'
 import { createHost, css, faceComponent } from '../../../main/components/shared/component.js';
 import { h } from '../../../main/components/shared/vdom/vdom.js';
 import { AppRootElement } from '../../../main/index.js';
-import { createUiTheme } from '../../../main/themes/index.js';
+import { createTheme } from '../../../main/themes/index.js';
 
 // What jsdom cannot do: a constructed stylesheet in a shadow root, and form association.
 
@@ -92,7 +92,7 @@ customElements.define(
   class extends AppRootElement {
     constructor() {
       super();
-      this.theme = createUiTheme({ borderRadius: '7px' });
+      this.theme = createTheme({ borderRadius: '7px' });
     }
   },
 );
@@ -126,7 +126,7 @@ describe('the styles', () => {
       'browser-component-field',
     );
 
-    expect(field.shadowRoot?.adoptedStyleSheets).toEqual([fieldStyles.styleSheet(createUiTheme())]);
+    expect(field.shadowRoot?.adoptedStyleSheets).toEqual([fieldStyles.styleSheet(createTheme())]);
   });
 
   it('are adopted with the provider\'s theme', () => {

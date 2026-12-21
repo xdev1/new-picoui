@@ -22,7 +22,7 @@ declare class NavTreeElement extends HTMLElement {
   items: readonly NavTreeItem[];
 
   /**
-   * The folders' icons and menus, by their name and group.
+   * The folders' icons and menus, and the folder a subfolder is in, by their name and group.
    *
    * @default []
    */

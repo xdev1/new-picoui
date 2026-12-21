@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from 'vitest';
 
 import type { AppRootElement, NavTreeElement } from '../../../main/index.js';
-import { createUiTheme } from '../../../main/themes/index.js';
+import { createTheme } from '../../../main/themes/index.js';
 import '../../../main/ui/index.js';
 
 afterEach(() => {
@@ -27,7 +27,7 @@ async function heights(fontSize: number): Promise<number[]> {
 
   // As much wider as the text, so it wraps the same.
   root.style.width = `${fontSize * 40}px`;
-  root.theme = createUiTheme({
+  root.theme = createTheme({
     fontSize: `${fontSize}px`,
     smallFontSize: `${fontSize * 0.75}px`,
     largeFontSize: `${fontSize * 1.25}px`,
@@ -62,7 +62,7 @@ it('the app\'s content has the element\'s font size (the theme\'s `largeFontSize
       <ui-status-view><p>Text</p></ui-status-view>
     </ui-app-root>
   `;
-  document.querySelector<AppRootElement>('ui-app-root')!.theme = createUiTheme({
+  document.querySelector<AppRootElement>('ui-app-root')!.theme = createTheme({
     fontSize: '14px',
     largeFontSize: '20px',
   });

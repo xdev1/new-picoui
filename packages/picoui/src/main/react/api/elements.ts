@@ -93,13 +93,13 @@ import type {
   TextElement,
   TextFieldElement,
   TextSize,
+  Theme,
   TooltipElement,
   TopBarAction,
   TopBarElement,
   TopBarUser,
   TreeViewElement,
   TreeViewNode,
-  UiTheme,
   UploadFunction,
 } from '../../index.js';
 import type { ElementProps } from './element-props.js';
@@ -173,11 +173,11 @@ type AppRootProps = {
    */
   i18n?: I18nAdapter;
   /**
-   * The look of the fields and buttons inside (`createUiTheme()` of `picoui/themes`); the outer
+   * The look of the fields and buttons inside (`createTheme()` of `picoui/themes`); the outer
    * provider's when left out, else the design language's. Compared by its values: a new object with
    * the same values is no change.
    */
-  theme?: UiTheme;
+  theme?: Theme;
   children?: ReactNode;
 };
 

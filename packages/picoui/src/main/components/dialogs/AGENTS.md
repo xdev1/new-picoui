@@ -32,7 +32,7 @@ and elements.
   - Mounted where `mountTarget()` says, else in the page's provider (the first provider element in the document that
     is in no other and is not hidden), else in `document.body` (English, the default theme). Read each time a scope's
     first dialog opens.
-  - The look from the package's theme (`UiTheme`), no tokens of its own: the surface `backgroundColor` with
+  - The look from the package's theme (`Theme`), no tokens of its own: the surface `backgroundColor` with
     `popupBorderRadius` and the text color, the note and the details on the theme's colors, the progress bar and the
     spinner in the accent. The widths are fixed (`30em`, `48em`, `56em`). A dialog with details is at least `28em` wide (else `22em`). A progress dialog is at least `26em` wide, and its
     status has its line also while empty (no growing with the first status).

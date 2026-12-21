@@ -24,7 +24,7 @@ import type { VElement } from '../shared/vdom/types.js';
 import { h } from '../shared/vdom/vdom.js';
 import { TooltipElement } from '../tooltip/tooltip-element.js';
 import type { NavGroup } from './groups.js';
-import { entriesOf, groupsOf } from './groups.js';
+import { entriesOf, folderPathOf, groupsOf } from './groups.js';
 import { badgeOf, iconOf } from './parts.js';
 import { navTreeStyles } from './styles.js';
 
@@ -214,7 +214,12 @@ class NavTreeElement extends component({
       if (inward && !open) {
         target.click();
       } else if (inward) {
-        next = target.closest('[data-items]')?.querySelector<HTMLElement>('.collapse .item, .collapse [data-toggle]');
+        // Its own box's first row (a subfolder's toggle is in its folder's box too).
+        const box = [...(target.closest('[data-items]')?.children ?? [])].find((child) =>
+          child.classList.contains('collapse')
+        );
+
+        next = box?.querySelector<HTMLElement>('.item, [data-toggle]');
       } else if (open) {
         target.click();
       } else {
@@ -355,47 +360,77 @@ class NavTreeElement extends component({
   // The rows of a group, in the order of its items: an item without a folder, or a folder (collapsible; open by
   // default, with `collapsedFolders` only the active item's) with its items, at its first item's place. Beside a
   // folder, an item without one has the room of the folder's chevron before it (`data-aligned`), so the icons and the
-  // texts of both are in line.
+  // texts of both are in line. A folder's subfolders (`NavTreeFolder.folder`) are rows of it the same way.
   #groupRows(group: NavGroup<NavTreeItem>, actionsFor: (label: string) => string): VElement[] {
-    const entries = entriesOf(group.items);
+    const pathOf = (item: NavTreeItem) => folderPathOf(this.folders, item);
+    const entries = entriesOf(group.items, (item) => pathOf(item)[0]);
     const aligned = entries.some((entry) => 'folder' in entry) ? '' : undefined;
-    const itemRow = (item: NavTreeItem) => <li key={`item:${item.id}`}>{this.#item(item, actionsFor)}</li>;
 
     return entries.map((entry) => {
       if ('item' in entry) {
         return <li key={`item:${entry.item.id}`} data-aligned={aligned}>{this.#item(entry.item, actionsFor)}</li>;
       }
 
-      const { folder } = entry;
-      const key = `${group.name}/${folder.name}`;
-      const hasActive = folder.items.some((item) => item.id === this.active);
-      const open = this.#open[key] ?? (!this.collapsedFolders || hasActive);
-
-      const { icon, menu } = this.folders.find((each) => each.name === folder.name && (each.group ?? '') === group.name)
-        ?? {};
-
-      const toggle = (
-        <button
-          type="button"
-          class="folder-toggle"
-          data-toggle=""
-          aria-expanded={String(open)}
-          onclick={() => this.#setOpen(key, !open)}
-        >
-          <span class="chevron" aria-hidden="true" />
-          {iconOf(icon)}
-          <span class="folder-name">{folder.name}</span>
-          <span class="folder-count">{folder.items.length}</span>
-        </button>
+      const rows = entriesOf(entry.folder.items, (item) => pathOf(item)[1]).map((inner) =>
+        'item' in inner
+          ? <li key={`item:${inner.item.id}`}>{this.#item(inner.item, actionsFor)}</li>
+          : this.#folderRow(
+            group.name,
+            [entry.folder.name, inner.folder.name],
+            inner.folder,
+            <ul class="list folder-list subfolder-list">
+              {inner.folder.items.map((item) => <li key={`item:${item.id}`}>{this.#item(item, actionsFor)}</li>)}
+            </ul>,
+            actionsFor,
+          )
       );
 
-      return (
-        <li key={`folder:${key}`} data-items="">
-          {hasEntries(menu) ? this.#row(menu, actionsFor(folder.name), toggle) : toggle}
-          {collapse(open, <ul class="list folder-list">{folder.items.map(itemRow)}</ul>)}
-        </li>
+      return this.#folderRow(
+        group.name,
+        [entry.folder.name],
+        entry.folder,
+        <ul class="list folder-list">{rows}</ul>,
+        actionsFor,
       );
     });
+  }
+
+  // A folder's row (`path`: the folders it is in, then its own name): its toggle, then its rows, sliding open and closed.
+  #folderRow(
+    group: string,
+    path: readonly string[],
+    folder: NavGroup<NavTreeItem>,
+    content: VElement,
+    actionsFor: (label: string) => string,
+  ): VElement {
+    const key = [group, ...path].join('/');
+    const hasActive = folder.items.some((item) => item.id === this.active);
+    const open = this.#open[key] ?? (!this.collapsedFolders || hasActive);
+
+    const { icon, menu } = this.folders.find((each) => each.name === folder.name && (each.group ?? '') === group)
+      ?? {};
+
+    const toggle = (
+      <button
+        type="button"
+        class="folder-toggle"
+        data-toggle=""
+        aria-expanded={String(open)}
+        onclick={() => this.#setOpen(key, !open)}
+      >
+        <span class="chevron" aria-hidden="true" />
+        {iconOf(icon)}
+        <span class="folder-name">{folder.name}</span>
+        <span class="folder-count">{folder.items.length}</span>
+      </button>
+    );
+
+    return (
+      <li key={`folder:${key}`} data-items="" data-subfolder={path.length > 1 ? '' : undefined}>
+        {hasEntries(menu) ? this.#row(menu, actionsFor(folder.name), toggle) : toggle}
+        {collapse(open, content)}
+      </li>
+    );
   }
 
   #item(item: NavTreeItem, actionsFor: (label: string) => string): VElement {

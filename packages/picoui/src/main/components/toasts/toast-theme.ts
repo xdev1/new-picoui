@@ -1,4 +1,4 @@
-import type { UiTheme } from '../../api/theme.js';
+import type { Theme } from '../../api/theme.js';
 
 export type { ToastTheme };
 export { defaultToastTheme, toastThemeOf };
@@ -39,11 +39,11 @@ const infoColor = 'light-dark(#1971c2, #4dabf7)';
 const successColor = 'light-dark(#2f9e44, #51cf66)';
 const warnColor = 'light-dark(#e8590c, #ffa94d)';
 
-const toastThemes = new WeakMap<UiTheme, ToastTheme>();
+const toastThemes = new WeakMap<Theme, ToastTheme>();
 
 // The toasts in the package's theme: a card in the fields' colors with the popups' radius, the error in the danger
 // color.
-function toastThemeOf(theme: UiTheme): ToastTheme {
+function toastThemeOf(theme: Theme): ToastTheme {
   let toastTheme = toastThemes.get(theme);
 
   if (toastTheme === undefined) {

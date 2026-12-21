@@ -107,9 +107,9 @@ texts.
 
 ```tsx
 import { AppRoot, TextField } from 'picoui/react';
-import { createUiTheme } from 'picoui/themes';
+import { createTheme } from 'picoui/themes';
 
-const theme = createUiTheme({ borderRadius: '8px', buttonBorderRadius: '999px' });
+const theme = createTheme({ borderRadius: '8px', buttonBorderRadius: '999px' });
 
 function App() {
   return (

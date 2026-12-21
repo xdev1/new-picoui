@@ -231,6 +231,22 @@
   font-size: var(--ui-font-size-sm);
 }
 
+/* The lines' numbers, muted, before each line (a counter: not part of a copied text, not found by the search). */
+.explorer__api-file code {
+  counter-reset: explorer-api-line;
+
+  .line::before {
+    content: counter(explorer-api-line);
+    counter-increment: explorer-api-line;
+    display: inline-block;
+    min-width: 4ch;
+    margin-inline-end: 1.5ch;
+    color: var(--ui-color-muted);
+    text-align: end;
+    user-select: none;
+  }
+}
+
 /* A name that refers to a declaration of the API: a link to it, in its token's color, underlined under the pointer. */
 .explorer__api-file .explorer__api-link {
   color: inherit;

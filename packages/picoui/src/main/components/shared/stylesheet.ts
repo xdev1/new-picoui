@@ -1,21 +1,21 @@
-import type { UiTheme } from '../../api/theme.js';
+import type { Theme } from '../../api/theme.js';
 import type { ThemedStyles } from './component.js';
 
 export { themedCss, themedStyleSheet, themedStyles };
 
 // One stylesheet per source and theme, shared by every field of that theme.
-const sheets = new WeakMap<UiTheme, Map<string, CSSStyleSheet>>();
+const sheets = new WeakMap<Theme, Map<string, CSSStyleSheet>>();
 
 // A theme's key by its placeholder's name (`border-color` is `borderColor`). An unknown one throws: a typo would else
 // go unnoticed.
-function keyOf(name: string, theme: UiTheme): keyof UiTheme {
+function keyOf(name: string, theme: Theme): keyof Theme {
   const key = name.replaceAll(/-([a-z])/g, (_match, letter: string) => letter.toUpperCase());
 
   if (!(key in theme)) {
     throw new Error(`Unknown theme value: --ui-${name}`);
   }
 
-  return key as keyof UiTheme;
+  return key as keyof Theme;
 }
 
 /**
@@ -26,7 +26,7 @@ function keyOf(name: string, theme: UiTheme): keyof UiTheme {
  * `@supports (--ui-error-placement: overlay) { … }`: valid CSS for the tooling, decided here, before the browser
  * sees it (the block applies always, or never).
  */
-function themedCss(css: string, theme: UiTheme): string {
+function themedCss(css: string, theme: Theme): string {
   const decided = css.replaceAll(
     /@supports \(--ui-([a-z-]+): ([a-z-]+)\)/g,
     (_, name: string, value: string) => (theme[keyOf(name, theme)] === value ? '@media all' : '@media not all'),
@@ -36,7 +36,7 @@ function themedCss(css: string, theme: UiTheme): string {
 }
 
 /** The stylesheet of a source for a theme (`themedCss`): one per source and theme. */
-function themedStyleSheet(css: string, theme: UiTheme): CSSStyleSheet {
+function themedStyleSheet(css: string, theme: Theme): CSSStyleSheet {
   let byCss = sheets.get(theme);
 
   if (byCss === undefined) {

@@ -459,7 +459,7 @@ const navTreeCss = /* css */ `
     content: '';
   }
 
-  .folder-list > li:has(.item[aria-current='page'])::before {
+  .folder-list > li:not([data-subfolder]):has(.item[aria-current='page'])::before {
     content: none;
   }
 
@@ -481,6 +481,19 @@ const navTreeCss = /* css */ `
     top: 0.375em;
     bottom: 0.375em;
     inset-inline-start: -0.3125em;
+  }
+
+  /* A subfolder (a folder in a folder): a row of its folder like an item, its branch at its toggle's middle (not at
+     its rows'); as the last row, the guide line ends there. Its items hang on a guide line of their own, below its
+     chevron, like a folder's (a folder list too). */
+  .folder-list > li[data-subfolder] {
+    &::before {
+      top: 1em;
+    }
+
+    &:last-child::after {
+      bottom: calc(100% - 1em - 1px);
+    }
   }
 
   /* The group select, fixed above the list: this package's select field, its label only for assistive tech (a field
@@ -568,6 +581,16 @@ ${navTreeBadgeCss}
     min-height: 1.875em;
   }
 
+  :host([density='compact']) .folder-list > li[data-subfolder] {
+    &::before {
+      top: 0.9375em;
+    }
+
+    &:last-child::after {
+      bottom: calc(100% - 0.9375em - 1px);
+    }
+  }
+
   :host([density='compact']) :is(.section, .group) + :is(.section, .group) {
     margin-top: 0.5em;
   }
@@ -579,6 +602,16 @@ ${navTreeBadgeCss}
 
   :host([density='comfortable']) .folder-toggle {
     min-height: 2.125em;
+  }
+
+  :host([density='comfortable']) .folder-list > li[data-subfolder] {
+    &::before {
+      top: 1.0625em;
+    }
+
+    &:last-child::after {
+      bottom: calc(100% - 1.0625em - 1px);
+    }
   }
 
   :host([density='comfortable']) :is(.section, .group) + :is(.section, .group) {
@@ -596,6 +629,17 @@ ${navTreeBadgeCss}
 
     .group-toggle {
       height: 2.5em;
+    }
+
+    :host .folder-list > li[data-subfolder],
+    :host([density]) .folder-list > li[data-subfolder] {
+      &::before {
+        top: 1.375em;
+      }
+
+      &:last-child::after {
+        bottom: calc(100% - 1.375em - 1px);
+      }
     }
 
     .row-menu::part(button) {

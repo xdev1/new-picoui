@@ -25,8 +25,8 @@ type NavTreeItem = {
   /** The heading it is under; the items without one come first. */
   group?: string;
   /**
-   * The folder inside its group (collapsible, with a count); the group's items without one come
-   * first.
+   * The folder inside its group (collapsible, with a count): its innermost one, a subfolder's name
+   * for an item in it (see `NavTreeFolder.folder`). The group's items without one come first.
    */
   folder?: string;
   /**
@@ -47,6 +47,12 @@ type NavTreeFolder = {
   name: string;
   /** The group it is in; without one, the folder of the items without a group. */
   group?: string;
+  /**
+   * The folder it is in (by its name, in the same group): a subfolder, a row of that folder with
+   * its items a bit indented. One level: a folder in a subfolder shows in the subfolder. The top
+   * bar and the cockpit show a subfolder's items in its folder.
+   */
+  folder?: string;
   /** Like an item's. */
   icon?: IconContent;
   /** Its menu, like an item's. */

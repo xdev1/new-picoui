@@ -13,7 +13,7 @@ import type {
   TextareaFieldElement,
   TextFieldElement,
 } from '../../main/index.js';
-import { createUiTheme } from '../../main/themes/index.js';
+import { createTheme } from '../../main/themes/index.js';
 import {
   AppRoot,
   AutocompleteField,
@@ -266,7 +266,7 @@ describe('the Vue button and app root', () => {
   });
 
   it('provide the theme and the adapter, changed in place', async () => {
-    const theme = createUiTheme();
+    const theme = createTheme();
     const i18n = ref({ currentLocale: () => 'de-DE', translate: () => null });
     const given = ref<typeof theme | undefined>(theme);
     const root = mount<AppRootElement>(() =>

@@ -1,14 +1,14 @@
-import type { UiTheme } from '../api/theme.js';
+import type { Theme } from '../api/theme.js';
 import { themeWith } from './theme-with.js';
 
-export { createUiTheme, defaultTheme };
+export { createTheme, defaultTheme };
 
 // The design language's token with its own value as the fallback: the page's look where the page has the design
 // language, the same look without it. A change of a token's value is made in `design-language.css` first, then here.
 const ui = (token: string, fallback: string) => `var(--ui-${token}, ${fallback})`;
 
-// The default theme, used when the config has none. Internal: an app starts from `createUiTheme({ … })`.
-const defaultTheme: UiTheme = {
+// The default theme, used when the config has none. Internal: an app starts from `createTheme({ … })`.
+const defaultTheme: Theme = {
   textColor: ui('color-text', 'CanvasText'),
   mutedTextColor: ui('color-muted', 'light-dark(#666, #bbb)'),
   backgroundColor: ui('color-background', 'Canvas'),
@@ -49,6 +49,6 @@ const defaultTheme: UiTheme = {
  * keys on top (an `undefined` key hides nothing): a new object each call. A `borderColor` without a
  * `fieldBorderBottomColor` is the whole frame's.
  */
-function createUiTheme(theme: Partial<UiTheme> = {}): UiTheme {
+function createTheme(theme: Partial<Theme> = {}): Theme {
   return themeWith(defaultTheme, theme);
 }

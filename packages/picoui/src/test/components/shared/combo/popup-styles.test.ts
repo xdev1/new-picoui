@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { getPopupStyleText } from '../../../../main/components/shared/combo/popup-styles.js';
-import type { UiTheme } from '../../../../main/index.js';
-import { createUiTheme } from '../../../../main/themes/index.js';
+import type { Theme } from '../../../../main/index.js';
+import { createTheme } from '../../../../main/themes/index.js';
 
 // The CSS of one theme, without line breaks, so a rule and its values can be matched on one line.
-const css = (theme: Partial<UiTheme> = {}, number = 1) =>
-  getPopupStyleText(createUiTheme(theme), number).replace(/\s+/g, ' ');
+const css = (theme: Partial<Theme> = {}, number = 1) =>
+  getPopupStyleText(createTheme(theme), number).replace(/\s+/g, ' ');
 
 describe('the combo popup\'s stylesheet', () => {
   it('has the values of the package\'s theme, scoped to its number, with no placeholder left', () => {

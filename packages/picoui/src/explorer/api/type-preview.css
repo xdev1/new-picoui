@@ -1,0 +1,30 @@
+/* A type's preview: a card beside its link (the popover's source, so its anchor), below it, else above it; the
+   declaration's highlighted source in it, scrolling when long. */
+.explorer-type-preview {
+  position-area: block-end span-inline-end;
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  max-width: min(44rem, calc(100vw - 2rem));
+  max-height: min(22rem, calc(100dvh - 2rem));
+  margin: 0.25rem 0;
+  padding: 0.5rem 0.875rem 0.75rem;
+  overflow: auto;
+  overscroll-behavior: none;
+  border: 1px solid var(--ui-color-divider);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-color-subtle);
+  box-shadow: var(--ui-shadow-md);
+  color: var(--ui-color-text);
+}
+
+.explorer-type-preview__path {
+  margin: 0 0 0.375rem;
+  color: var(--ui-color-muted);
+  font-size: var(--ui-font-size-xs);
+}
+
+.explorer-type-preview__code {
+  margin: 0;
+  font-family: ui-monospace, monospace;
+  font-size: var(--ui-font-size-xs);
+  line-height: 1.5;
+}

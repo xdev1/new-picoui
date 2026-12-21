@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { getPopupStyleText } from '../../../../main/components/shared/menu/popup-styles.js';
-import type { UiTheme } from '../../../../main/index.js';
-import { createUiTheme } from '../../../../main/themes/index.js';
+import type { Theme } from '../../../../main/index.js';
+import { createTheme } from '../../../../main/themes/index.js';
 
-const css = (theme: Partial<UiTheme> = {}, number = 1) =>
-  getPopupStyleText(createUiTheme(theme), number).replace(/\s+/g, ' ');
+const css = (theme: Partial<Theme> = {}, number = 1) =>
+  getPopupStyleText(createTheme(theme), number).replace(/\s+/g, ' ');
 
 describe('the popup menu\'s stylesheet', () => {
   it('has the values of the package\'s theme, scoped to its number, with no placeholder left', () => {

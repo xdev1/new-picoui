@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 
 import { createRegistry } from '../components/shared/registry.js';
 import { createProviderHandle, setProviderElement } from '../components/shared/ui-context.js';
-import type { UiTheme } from '../index.js';
+import type { Theme } from '../index.js';
 import { AppRootElement } from '../index.js';
 import type { AppRootProps } from './api/index.js';
 import { createReactOverlays, OverlaysContext } from './overlays.js';
@@ -79,7 +79,7 @@ function AppRoot({ i18n, theme, children }: AppRootProps): ReactNode {
 }
 
 // The theme as last given while its values stay the same (a theme made in a render is no change).
-function useSameTheme(theme: UiTheme | undefined): UiTheme | undefined {
+function useSameTheme(theme: Theme | undefined): Theme | undefined {
   const last = useRef(theme);
 
   if (theme !== last.current && JSON.stringify(theme) !== JSON.stringify(last.current)) {

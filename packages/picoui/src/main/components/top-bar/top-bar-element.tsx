@@ -14,7 +14,7 @@ import type {
 } from '../../index.js';
 import { ButtonElement } from '../button/button-element.js';
 import { MenuButtonElement } from '../menu-button/menu-button-element.js';
-import { foldersOf, groupsOf } from '../nav-tree/groups.js';
+import { foldersOf, groupsOf, outerFolderOf } from '../nav-tree/groups.js';
 import { badgeOf, iconOf } from '../nav-tree/parts.js';
 import { Icon } from '../shared/app-content.js';
 import { component, createHost } from '../shared/component.js';
@@ -165,7 +165,7 @@ class TopBarElement extends component({
       this.folders.find((each) => each.name === name && (each.group ?? '') === group)?.icon;
 
     return groupsOf(this.items).flatMap((group): Entry[] => {
-      const { loose, folders } = foldersOf(group.items);
+      const { loose, folders } = foldersOf(group.items, outerFolderOf(this.folders));
 
       const folderPanes = folders.map((folder): Pane => ({
         key: folder.name,

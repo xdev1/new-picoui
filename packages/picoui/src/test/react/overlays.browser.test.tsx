@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { I18nAdapter, TextFieldElement } from '../../main/index.js';
 import type { DialogFormResult, DialogsController, ToastsController } from '../../main/react/index.js';
 import { AppRoot, DialogForm, TextField, useDialogs, useToasts } from '../../main/react/index.js';
-import { createUiTheme } from '../../main/themes/index.js';
+import { createTheme } from '../../main/themes/index.js';
 import {
   click,
   clickFooterCheckbox,
@@ -372,7 +372,7 @@ const german: I18nAdapter = {
     ({ toastDismiss: 'Schließen', toastInfo: 'Hinweis', dialogButtonOk: 'Gut' })[key] ?? null,
 };
 
-const darkCard = createUiTheme({ fieldBackgroundColor: 'rgb(1, 2, 3)' });
+const darkCard = createTheme({ fieldBackgroundColor: 'rgb(1, 2, 3)' });
 
 type NestedProps = {
   outer: Partial<Controllers>;

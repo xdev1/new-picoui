@@ -1,7 +1,7 @@
 import './ui/index.js';
 
 export * from './index.js';
-export { createFluentTheme, createMantineTheme, createUiTheme } from './themes/index.js';
+export { createFluentTheme, createMantineTheme, createTheme } from './themes/index.js';
 
 // The UMD file's entry (`dist/picoui.umd.js`, `vite.umd.config.ts`), for a page without a bundler: every element
 // registered (`<ui-…>`), and everything the entries export as the global `picoui`. Without the React and the Vue

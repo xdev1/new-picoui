@@ -1,4 +1,4 @@
-import type { UiTheme } from '../api/theme.js';
+import type { Theme } from '../api/theme.js';
 import { themeWith } from './theme-with.js';
 
 export { createMantineTheme };
@@ -11,7 +11,7 @@ const palette = (shade: string, fallback: string) => `var(--mantine-color-${shad
 const neutral = (name: string, light: string, darkShade: string, dark: string) =>
   `light-dark(${palette(name, light)}, ${palette(darkShade, dark)})`;
 
-const mantineTheme: UiTheme = {
+const mantineTheme: Theme = {
   textColor: neutral('text', '#000', 'dark-0', '#c9c9c9'),
   mutedTextColor: neutral('dimmed', '#868e96', 'dark-2', '#828282'),
   backgroundColor: neutral('body', '#fff', 'dark-7', '#242424'),
@@ -52,8 +52,8 @@ const mantineTheme: UiTheme = {
 /**
  * A theme in the style of Mantine 9, for an app that has it, or likes its look: its custom properties
  * (`--mantine-color-body`, …), each with Mantine's own value as the fallback, so it also works without it. The given
- * keys on top, like `createUiTheme()`. The font is the page's.
+ * keys on top, like `createTheme()`. The font is the page's.
  */
-function createMantineTheme(theme: Partial<UiTheme> = {}): UiTheme {
+function createMantineTheme(theme: Partial<Theme> = {}): Theme {
   return themeWith(mantineTheme, theme);
 }

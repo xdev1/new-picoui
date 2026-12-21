@@ -6,7 +6,7 @@ import type { NavTreeElement, TextFieldElement } from '../../main/index.js';
 import '../../main/ui/index.js';
 
 describe('The home\'s API files', () => {
-  it('lists the files of the three APIs in their folders, and shows the chosen one\'s source with its path', () => {
+  it('lists the files of the API in their folders as in the package, and shows the chosen one\'s source with its path', () => {
     const onChoose = vi.fn();
     const files = createApiFiles(onChoose);
 
@@ -17,16 +17,26 @@ describe('The home\'s API files', () => {
     const itemOf = (id: string) => tree.items.find((item) => item.id === id);
 
     expect(tree.headline).toBe('API');
-    expect(tree.folders.map((folder) => folder.name)).toEqual(['Elements', 'Types', 'React', 'Vue']);
-    expect([...new Set(tree.items.map((item) => item.folder))]).toEqual(['Elements', 'Types', 'React', 'Vue']);
+    // A folder per folder of the API, a subfolder in it per folder of its own.
+    expect(tree.folders.map(({ name, folder }) => (folder === undefined ? name : `${folder} › ${name}`))).toEqual([
+      'src/main/api',
+      'src/main/api › data-table',
+      'src/main/api › dialogs',
+      'src/main/api › elements',
+      'src/main/api › toasts',
+      'src/main/react/api',
+      'src/main/vue/api',
+    ]);
+    expect(tree.items.every((item) => item.group === undefined)).toBe(true);
 
     expect(itemOf('elements/badge-element')).toMatchObject({
-      label: 'badge-element',
-      folder: 'Elements',
+      label: 'badge-element.ts',
+      folder: 'elements',
       href: '#home/api/elements/badge-element',
       description: 'src/main/api/elements/badge-element.ts',
     });
-    expect(itemOf('types/theme')?.folder).toBe('Types');
+    expect(itemOf('types/theme')).toMatchObject({ label: 'theme.ts', folder: 'src/main/api' });
+    expect(itemOf('types/data-table/columns')?.folder).toBe('data-table');
     expect(itemOf('react/elements')?.description).toBe('src/main/react/api/elements.ts');
     expect(itemOf('vue/elements')?.description).toBe('src/main/vue/api/elements.ts');
 
@@ -40,6 +50,13 @@ describe('The home\'s API files', () => {
     expect(shown().querySelector('.explorer__api-path')!.textContent).toBe('src/main/api/elements/badge-element.ts');
     expect(shown().querySelector('pre')!.textContent).toContain('declare class BadgeElement extends HTMLElement {');
     expect(shown().querySelector('pre span[style]')).not.toBeNull();
+
+    // The lines' numbers, not part of the source's text.
+    const lines = shown().querySelectorAll('pre .line');
+
+    expect(getComputedStyle(lines[0]!, '::before').content).toBe('counter(explorer-api-line)');
+    expect(getComputedStyle(lines[0]!, '::before').userSelect).toBe('none');
+    expect(lines[0]!.textContent).toBe('import type { BadgeAppearance, BadgeTone } from \'../base.js\';');
     expect(onChoose).not.toHaveBeenCalled();
   });
 

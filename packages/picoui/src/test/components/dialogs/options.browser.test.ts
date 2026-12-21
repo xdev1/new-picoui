@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { h } from '../../../main/components/dialogs/dom.js';
 import type { AppRootElement as AppRootType } from '../../../main/index.js';
 import { AppRootElement, createDialogsController } from '../../../main/index.js';
-import { createUiTheme } from '../../../main/themes/index.js';
+import { createTheme } from '../../../main/themes/index.js';
 import { button, click, closed, dialogHost, nativeDialog, openDialog, showing, slotText } from './helpers.js';
 
 if (!customElements.get('test-dialogs-provider')) {
@@ -238,7 +238,7 @@ describe('dialog options', () => {
 
   it('the provider\'s theme: the dialog and its buttons have it, and follow its change', async () => {
     const provider = document.createElement('test-dialogs-provider') as AppRootType;
-    provider.theme = createUiTheme({ accentColor: 'rgb(1, 2, 3)', backgroundColor: 'rgb(7, 8, 9)' });
+    provider.theme = createTheme({ accentColor: 'rgb(1, 2, 3)', backgroundColor: 'rgb(7, 8, 9)' });
     document.body.append(provider);
 
     const result = createDialogsController().confirm({ content: 'x' });
@@ -249,7 +249,7 @@ describe('dialog options', () => {
     expect(getComputedStyle(inner()).backgroundColor).toBe('rgb(1, 2, 3)');
     expect(getComputedStyle(nativeDialog()!).backgroundColor).toBe('rgb(7, 8, 9)');
 
-    provider.theme = createUiTheme({ accentColor: 'rgb(3, 2, 1)', backgroundColor: 'rgb(9, 8, 7)' });
+    provider.theme = createTheme({ accentColor: 'rgb(3, 2, 1)', backgroundColor: 'rgb(9, 8, 7)' });
     await vi.waitFor(() => expect(getComputedStyle(nativeDialog()!).backgroundColor).toBe('rgb(9, 8, 7)'));
     expect(getComputedStyle(inner()).backgroundColor).toBe('rgb(3, 2, 1)');
 

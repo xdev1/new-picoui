@@ -377,7 +377,8 @@ describe('apiFileOf', () => {
 
     expect(file).toMatchObject({
       id: 'elements/badge-element',
-      group: 'Elements',
+      group: 'src/main/api',
+      folder: 'elements',
       name: 'badge-element.ts',
       file: 'src/main/api/elements/badge-element.ts',
     });
@@ -385,22 +386,32 @@ describe('apiFileOf', () => {
     expect(file.html).toContain('<span');
   });
 
-  it('has a group per folder of the API, the elements\' declarations not among the types', () => {
+  it('places a file by its folders in the package, the elements\' declarations not among the types\' ids', () => {
     const placeOf = (path: string) => {
       const file = apiFileOf('', path);
 
-      return file && [file.id, file.group];
+      return file && [file.id, file.group, file.folder];
     };
 
-    expect(placeOf('src/main/api/theme.ts')).toEqual(['types/theme', 'Types']);
-    expect(placeOf('src/main/api/data-table/column.ts')).toEqual(['types/data-table/column', 'Types']);
-    expect(placeOf('src/main/react/api/elements.ts')).toEqual(['react/elements', 'React']);
-    expect(placeOf('src/main/vue/api/elements.ts')).toEqual(['vue/elements', 'Vue']);
+    expect(placeOf('src/main/api/theme.ts')).toEqual(['types/theme', 'src/main/api', undefined]);
+    expect(placeOf('src/main/api/data-table/column.ts')).toEqual([
+      'types/data-table/column',
+      'src/main/api',
+      'data-table',
+    ]);
+    expect(placeOf('src/main/react/api/elements.ts')).toEqual(['react/elements', 'src/main/react/api', undefined]);
+    expect(placeOf('src/main/vue/api/elements.ts')).toEqual(['vue/elements', 'src/main/vue/api', undefined]);
     expect(placeOf('src/main/wrappers/api/overlays.ts')).toBeUndefined();
   });
 
   it('is written as a module of the files', () => {
-    const file = { id: 'types/theme', group: 'Types', name: 'theme.ts', file: 'src/main/api/theme.ts', html: '"a"' };
+    const file = {
+      id: 'types/theme',
+      group: 'src/main/api',
+      name: 'theme.ts',
+      file: 'src/main/api/theme.ts',
+      html: '"a"',
+    };
 
     expect(apiFilesModule([file])).toContain(`  ${JSON.stringify(file)},`);
   });

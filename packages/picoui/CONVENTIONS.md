@@ -45,6 +45,8 @@ for each element: `AGENTS.md`.
 - Type names: at least two words where reasonable, with the feature as the prefix of a generic word (`TableColumn`,
   `NavTreeItem`, `ToastPlacement`), so they do not collide with an app's. Never the name of a global type (`Element`, `Node`,
   `Event`, `File`, `Selection`, …). Unique within an entry.
+  - The exception: the package's theme, `Theme` (`createTheme()`), the one theme of every element, named like a UI
+    library's own; an app with a `Theme` of its own imports it under another name.
 - `.tsx` only for a file with JSX, else `.ts`.
 - A comment line is at most 100 characters wide, with its indentation and its marker (`*`, `// `); code is at
   most 120. No formatter wraps comments: a test checks those of the API (`src/test/api/comment-width.server.test.ts`).
@@ -140,7 +142,7 @@ for each element: `AGENTS.md`.
   before the browser sees the CSS: no custom property at run time, and valid CSS for editors and formatters.
   - The name is a theme key's (`textColor`), never a token's (`--ui-color-text`); none has a fallback. A token of
     the design language is read only by the default theme's values, with its fallback.
-- Ready themes are functions, never exported constants: `createUiTheme(theme?)`, `createFluentTheme(theme?)`.
+- Ready themes are functions, never exported constants: `createTheme(theme?)`, `createFluentTheme(theme?)`.
   The argument is put on top of the theme's values (an `undefined` key hides nothing); a new object each call.
 - Theme keys: `<area><state><cssProperty>` in camelCase, the full name of the CSS property they set last; no area for the
   whole: `textColor`, `borderRadius`, `buttonHoverBackgroundColor`, `dialogBorderRadius`.

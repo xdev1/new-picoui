@@ -1,4 +1,4 @@
-import type { I18nAdapter, UiTheme } from '../../index.js';
+import type { I18nAdapter, Theme } from '../../index.js';
 import { defaultTheme } from '../../themes/default.js';
 import { requestUiConfig } from './ui-context.js';
 
@@ -18,7 +18,7 @@ class UiConfigLink {
 
   #i18n: I18nAdapter | undefined;
 
-  #theme: UiTheme = defaultTheme;
+  #theme: Theme = defaultTheme;
 
   #host: Element | undefined;
 
@@ -34,7 +34,7 @@ class UiConfigLink {
     return this.#i18n;
   }
 
-  get theme(): UiTheme {
+  get theme(): Theme {
     return this.#theme;
   }
 

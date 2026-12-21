@@ -2,7 +2,7 @@
 // # Styles & timing
 // -------------------------------------------------------------------
 
-import type { UiTheme } from '../../../api/theme.js';
+import type { Theme } from '../../../api/theme.js';
 import { themedStyleSheet } from '../../shared/stylesheet.js';
 
 export {
@@ -1000,6 +1000,6 @@ const placeholderCss = /* css */ `
 
 // One stylesheet per theme, shared by its dialogs: the theme's values are put straight into the CSS (no custom
 // properties, so nothing inherits into the slotted content).
-function dialogStyleSheet(theme: UiTheme): CSSStyleSheet {
+function dialogStyleSheet(theme: Theme): CSSStyleSheet {
   return themedStyleSheet(dialogCss + placeholderCss, theme);
 }

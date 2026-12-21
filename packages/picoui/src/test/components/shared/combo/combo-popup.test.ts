@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { comboPopup } from '../../../../main/components/shared/combo/combo-popup.js';
 import { createCombo } from '../../../../main/components/shared/combo/create-combo.js';
 import type { I18nAdapter } from '../../../../main/index.js';
-import { createUiTheme } from '../../../../main/themes/index.js';
+import { createTheme } from '../../../../main/themes/index.js';
 
 type Fruit = { id: number; name: string; kind: string; soldOut?: boolean };
 
@@ -130,9 +130,9 @@ describe('comboPopup', () => {
   });
 
   it('gives each theme its own number, and the same theme the same', () => {
-    const first = mount({ theme: createUiTheme({ accentColor: 'teal' }) });
-    const second = mount({ theme: createUiTheme({ accentColor: 'teal' }) });
-    const third = mount({ theme: createUiTheme({ accentColor: 'red' }) });
+    const first = mount({ theme: createTheme({ accentColor: 'teal' }) });
+    const second = mount({ theme: createTheme({ accentColor: 'teal' }) });
+    const third = mount({ theme: createTheme({ accentColor: 'red' }) });
 
     for (const each of [first, second, third]) {
       each.combo.open();

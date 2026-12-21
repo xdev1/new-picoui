@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactElement, ReactNode } from 'react';
 import { useMemo, useState } from 'react';
 
-import type { I18nAdapter, UiTheme } from 'picoui/react';
+import type { I18nAdapter, Theme } from 'picoui/react';
 import { AppRoot as UiRoot } from 'picoui/react';
 
 import type { AppSpec, DataProvider, FileStore, UserProvider } from '../api/index.js';
@@ -26,7 +26,7 @@ type AppRootProps = {
   /** The texts: the kit's, the app's, picoui's. Without one, English. */
   i18n?: I18nAdapter;
   /** picoui's theme; without one, the provider's around, else the default. */
-  theme?: UiTheme;
+  theme?: Theme;
   children?: ReactNode;
 };
 

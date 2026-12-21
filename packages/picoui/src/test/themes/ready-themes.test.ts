@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { createFluentTheme, createMantineTheme, createUiTheme } from '../../main/themes/index.js';
+import { createFluentTheme, createMantineTheme, createTheme } from '../../main/themes/index.js';
 
 describe.each([
   {
@@ -21,7 +21,7 @@ describe.each([
   });
 
   it('has every key of the default theme', () => {
-    expect(Object.keys(create()).sort()).toEqual(Object.keys(createUiTheme()).sort());
+    expect(Object.keys(create()).sort()).toEqual(Object.keys(createTheme()).sort());
   });
 
   it('puts the given keys on top, skipping undefined ones, in a new object each call', () => {

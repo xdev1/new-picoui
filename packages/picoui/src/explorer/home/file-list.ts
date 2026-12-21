@@ -1,11 +1,11 @@
 import type { NavTreeElement, NavTreeItem, NavTreeNavigateDetail, TextFieldElement } from '../../main/index.js';
 
-export type { FileList, FileListConfig, FileListEntry, FileListGroup };
+export type { FileList, FileListConfig, FileListEntry, FileListFolder };
 export { createFileList };
 
 // A list of files beside the chosen one, for the home's modules that show files as they are ("Agent notes", "API"):
-// the list at the start edge (this package's nav tree, like a page's navigation: a headline with an icon, a folder per
-// group), the chosen file's content beside it.
+// the list at the start edge (this package's nav tree, like a page's navigation: a headline with an icon, headings
+// and folders), the chosen file's content beside it.
 //
 // A search above the list (the tree's slot `top`): the files that have every word typed, each with the number of
 // places found, the words marked in the shown file.
@@ -55,8 +55,10 @@ type FileListEntry = {
   id: string;
   /** Its name in the list. */
   label: string;
-  /** Its folder in the list: the name of one of the groups. */
-  group: string;
+  /** Its heading in the list; left out: none. */
+  group?: string;
+  /** Its folder in the list (under its heading): the name of one of the folders; left out: none. */
+  folder?: string;
   /** Its path in the package: its entry's tooltip. */
   file: string;
   /** What is shown for it: its content as HTML. */
@@ -64,8 +66,12 @@ type FileListEntry = {
 };
 
 /** A folder of the list. */
-type FileListGroup = {
+type FileListFolder = {
   name: string;
+  /** The heading it is under; left out: none. */
+  group?: string;
+  /** The folder it is in (a subfolder of the list); left out: none. */
+  folder?: string;
   /** A CSS image; left out: none. */
   icon?: string;
 };
@@ -77,8 +83,8 @@ type FileListConfig = {
   icon: string;
   /** The text in the empty search field. */
   searchPlaceholder: string;
-  /** The folders, in the list's order. */
-  groups: readonly FileListGroup[];
+  /** The folders, in the list's order under each heading. */
+  folders: readonly FileListFolder[];
   /** The files, each folder's in their order. */
   entries: readonly FileListEntry[];
   /** The hash of a file. */
@@ -98,7 +104,7 @@ type FileList = {
 };
 
 function createFileList(config: FileListConfig): FileList {
-  const { groups, hrefOf, onChoose } = config;
+  const { folders, hrefOf, onChoose } = config;
   const element = document.createElement('div');
 
   element.className = 'explorer__files';
@@ -123,13 +129,18 @@ function createFileList(config: FileListConfig): FileList {
   tree.headlineIcon = config.icon;
   search.placeholder = config.searchPlaceholder;
 
-  // The files in the folders' order (the tree has the folders by their first items), each with its text as the search
-  // reads it.
-  const names = groups.map(({ name }) => name);
+  // The files by their headings in the order they first come, under each the files without a folder first, then the
+  // folders in their order (the tree has the headings and the folders by their first items); each file with its
+  // text as the search reads it.
+  const headings = [...new Set(config.entries.map(({ group }) => group ?? ''))];
+  const folderIndex = (entry: FileListEntry): number =>
+    folders.findIndex(({ name, group }) => name === entry.folder && (group ?? '') === (entry.group ?? ''));
 
   const entries = config.entries
     .map((entry) => ({ ...entry, text: textOf(entry.html) }))
-    .toSorted((one, other) => names.indexOf(one.group) - names.indexOf(other.group));
+    .toSorted((one, other) =>
+      headings.indexOf(one.group ?? '') - headings.indexOf(other.group ?? '') || folderIndex(one) - folderIndex(other)
+    );
 
   // The words searched for, in lower case; none: no search.
   let words: readonly string[] = [];
@@ -143,13 +154,14 @@ function createFileList(config: FileListConfig): FileList {
       return words.every((word) => entry.text.includes(word)) ? [{ ...entry, count }] : [];
     });
 
-    tree.items = found.map(({ id, label, file, group, count }): NavTreeItem => ({
+    tree.items = found.map(({ id, label, file, group, folder, count }): NavTreeItem => ({
       id,
       label,
       href: hrefOf(id),
       description: file,
+      ...(group === undefined ? {} : { group }),
       ...(words.length === 0
-        ? { folder: group }
+        ? folder === undefined ? {} : { folder }
         : { badge: { text: String(count), tone: 'neutral', label: `${count} found` } }),
     }));
 
@@ -172,7 +184,12 @@ function createFileList(config: FileListConfig): FileList {
     }
   };
 
-  tree.folders = groups.map(({ name, icon }) => ({ name, icon }));
+  tree.folders = folders.map(({ name, group, folder, icon }) => ({
+    name,
+    ...(group === undefined ? {} : { group }),
+    ...(folder === undefined ? {} : { folder }),
+    ...(icon === undefined ? {} : { icon }),
+  }));
 
   let shown: string | undefined;
 

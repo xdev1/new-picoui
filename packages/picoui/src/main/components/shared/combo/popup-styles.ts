@@ -1,4 +1,4 @@
-import type { UiTheme } from '../../../api/theme.js';
+import type { Theme } from '../../../api/theme.js';
 import { themedCss } from '../stylesheet.js';
 
 export { getPopupStyleText, getPopupTheme };
@@ -17,7 +17,7 @@ const tickIcon = `url("data:image/svg+xml,${
 
 const popupThemes = new Map<string, PopupTheme>();
 
-function getPopupTheme(theme: UiTheme): PopupTheme {
+function getPopupTheme(theme: Theme): PopupTheme {
   const text = themedCss(css, theme);
   let result = popupThemes.get(text);
 
@@ -35,7 +35,7 @@ function getPopupTheme(theme: UiTheme): PopupTheme {
 
 // Our CSS with the theme's values put in (each `var(--ui-…)` replaced by the value of its key of the package's
 // theme, before the browser sees the CSS), scoped to the theme's number.
-function getPopupStyleText(theme: UiTheme, number: number): string {
+function getPopupStyleText(theme: Theme, number: number): string {
   return styleTextOf(themedCss(css, theme), number);
 }
 

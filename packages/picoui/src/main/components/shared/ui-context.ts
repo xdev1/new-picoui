@@ -1,4 +1,4 @@
-import type { I18nAdapter, UiTheme } from '../../index.js';
+import type { I18nAdapter, Theme } from '../../index.js';
 
 export type { ProviderHandle, UiContextValue };
 export {
@@ -17,7 +17,7 @@ export {
 // What a provider gives: what it leaves out is none (English, the default theme).
 type UiContextValue = {
   i18n?: I18nAdapter;
-  theme?: UiTheme;
+  theme?: Theme;
 };
 
 // `provider`: the provider element that answers.

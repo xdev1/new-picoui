@@ -12,7 +12,7 @@ import {
 
 import { addContentRenderer } from '../components/shared/app-content.js';
 import { DEFER_HYDRATION, declarationOf, serverMarkupOf } from '../components/shared/component.js';
-import { createUiTheme } from '../themes/index.js';
+import { createTheme } from '../themes/index.js';
 import { assignRef } from './assign-ref.js';
 import type { HostProps } from './host-props.js';
 import { useHostProps } from './host-props.js';
@@ -136,7 +136,7 @@ function useUiElement<E extends HTMLElement>(
     const markup = options.type === undefined ? undefined : serverMarkupOf(
       options.type,
       { ...props, ...options.viewProps },
-      { theme: served.theme ?? createUiTheme(), i18n: served.i18n, slots: slotsOf(children) },
+      { theme: served.theme ?? createTheme(), i18n: served.i18n, slots: slotsOf(children) },
     );
 
     if (options.type === undefined || markup === undefined) {

@@ -6,6 +6,7 @@ import './api-reference.css';
 
 import type { ComponentStack } from './elements.js';
 import { componentApi, elementApi, pageComponents, pageElements } from './elements.js';
+import { addTypePreviews } from './type-preview.js';
 
 export { ApiReference };
 
@@ -38,6 +39,12 @@ class ApiReference extends HTMLElement {
   #shown: ExplorerStack | undefined;
 
   #unsubscribe: (() => void) | undefined;
+
+  constructor() {
+    super();
+    // A type's preview, on a name that links to its declaration.
+    addTypePreviews(this);
+  }
 
   connectedCallback(): void {
     this.classList.add('ui-stack', 'api-reference');

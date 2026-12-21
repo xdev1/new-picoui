@@ -464,9 +464,9 @@ Its look is the app root's theme, like every element's: here its accent and its 
 ```ts example
 import 'picoui/app-root';
 import 'picoui/date-picker';
-import { createUiTheme } from 'picoui/themes';
+import { createTheme } from 'picoui/themes';
 
-document.querySelector('ui-app-root')!.theme = createUiTheme({
+document.querySelector('ui-app-root')!.theme = createTheme({
   accentColor: 'light-dark(#0c8599, #3bc9db)',
   buttonBorderRadius: '0',
 });
@@ -474,10 +474,10 @@ document.querySelector('ui-app-root')!.theme = createUiTheme({
 
 ```tsx example
 import { AppRoot, DatePicker } from 'picoui/react';
-import { createUiTheme } from 'picoui/themes';
+import { createTheme } from 'picoui/themes';
 
 function Example() {
-  const theme = createUiTheme({ accentColor: 'light-dark(#0c8599, #3bc9db)', buttonBorderRadius: '0' });
+  const theme = createTheme({ accentColor: 'light-dark(#0c8599, #3bc9db)', buttonBorderRadius: '0' });
 
   return (
     <AppRoot theme={theme}>
@@ -490,9 +490,9 @@ function Example() {
 ```vue example
 <script setup lang="ts">
 import { AppRoot, DatePicker } from 'picoui/vue';
-import { createUiTheme } from 'picoui/themes';
+import { createTheme } from 'picoui/themes';
 
-const theme = createUiTheme({ accentColor: 'light-dark(#0c8599, #3bc9db)', buttonBorderRadius: '0' });
+const theme = createTheme({ accentColor: 'light-dark(#0c8599, #3bc9db)', buttonBorderRadius: '0' });
 </script>
 
 <template>

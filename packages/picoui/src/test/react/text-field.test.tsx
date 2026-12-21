@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { TextFieldElement } from '../../main/index.js';
 import type { I18nAdapter } from '../../main/react/index.js';
 import { AppRoot, TextField } from '../../main/react/index.js';
-import { createUiTheme } from '../../main/themes/index.js';
+import { createTheme } from '../../main/themes/index.js';
 
 const adapterOf = (locale: string): I18nAdapter => ({ currentLocale: () => locale, translate: () => null });
 
@@ -35,7 +35,7 @@ describe('TextField', () => {
     const sheet = field.shadowRoot!.adoptedStyleSheets[0];
 
     first.rerender(
-      <AppRoot i18n={german} theme={createUiTheme({ borderRadius: '7px' })}>
+      <AppRoot i18n={german} theme={createTheme({ borderRadius: '7px' })}>
         <TextField />
       </AppRoot>,
     );
@@ -46,7 +46,7 @@ describe('TextField', () => {
 
   it('takes from an outer provider what an inner one leaves out', () => {
     const german = adapterOf('de-DE');
-    const theme = createUiTheme({ borderRadius: '7px' });
+    const theme = createTheme({ borderRadius: '7px' });
 
     const nested = render(
       <AppRoot i18n={german}>

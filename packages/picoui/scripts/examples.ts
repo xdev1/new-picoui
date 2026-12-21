@@ -22,6 +22,7 @@ export {
   apiFileOf,
   apiFilesModule,
   apiLinksOf,
+  apiPreviewsModule,
   decisionsHtml,
   decisionsModule,
   docsMarkdown,
@@ -30,6 +31,7 @@ export {
   pagesModule,
   parseOverview,
   parsePage,
+  previewOf,
   scriptModule,
   vueModule,
   writeExamples,
@@ -625,23 +627,28 @@ function decisionsModule(
 
 // --- The API's files ---
 
-// The folders of the API's files in the package, each with the group of its files in the explorer's list and the
-// first segment of their ids. A file belongs to the first folder that has it (the elements' declarations are not
-// among the types).
-const apiFolders: readonly { readonly folder: string; readonly group: string; readonly id: string }[] = [
-  { folder: 'src/main/api/elements', group: 'Elements', id: 'elements' },
-  { folder: 'src/main/api', group: 'Types', id: 'types' },
-  { folder: 'src/main/react/api', group: 'React', id: 'react' },
-  { folder: 'src/main/vue/api', group: 'Vue', id: 'vue' },
+// The folders of the API's files in the package, each a heading of the explorer's list (its folders below it: its
+// files' own folders, `data-table/`), in this order.
+const apiRoots: readonly string[] = ['src/main/api', 'src/main/react/api', 'src/main/vue/api'];
+
+// The first segment of the API's files' ids, by their folders: a file has the first folder that has it (the
+// elements' declarations are not among the types).
+const apiFolders: readonly { readonly folder: string; readonly id: string }[] = [
+  { folder: 'src/main/api/elements', id: 'elements' },
+  { folder: 'src/main/api', id: 'types' },
+  { folder: 'src/main/react/api', id: 'react' },
+  { folder: 'src/main/vue/api', id: 'vue' },
 ];
 
 /**
- * A file of the API: its id (the segments of the hash, `elements/badge-element`), its group in the list, its name
- * there (its path below its folder), its path in the package, and its source as the HTML of a `<code>`.
+ * A file of the API: its id (the segments of the hash, `elements/badge-element`), its place in the list (its heading,
+ * the folder of the API it is in; its folder below that one, if any), its name, its path in the package, and its
+ * source as the HTML of a `<code>`.
  */
 type ApiFile = {
   readonly id: string;
   readonly group: string;
+  readonly folder?: string;
   readonly name: string;
   readonly file: string;
   readonly html: string;
@@ -663,7 +670,42 @@ type ApiLinks = {
   readonly marks: ReadonlyMap<string, readonly SourceMark[]>;
   /** Per name of a declaration the ids of the files that declare it (`TableColumn`: the main entry's, React's). */
   readonly declarations: Readonly<Record<string, readonly string[]>>;
+  /** Per declaration (its file's id and its name, `types/base/BadgeTone`) its preview's source (`previewOf`). */
+  readonly previews: Readonly<Record<string, string>>;
 };
+
+// The most lines of a declaration's preview: its TSDoc and its start, enough to see what it is.
+const PREVIEW_LINES = 16;
+
+// Where a statement's code starts in `text`, from `start` (its full start): past the spaces and comments before it.
+function codeStartOf(text: string, start: number): number {
+  let index = start;
+
+  for (;;) {
+    const rest = text.slice(index);
+    const skipped = /^(?:\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/)/.exec(rest)?.[0].length ?? 0;
+
+    if (skipped === 0) {
+      return index;
+    }
+
+    index += skipped;
+  }
+}
+
+/**
+ * A declaration's preview: its TSDoc (the last `/** … *\/` right before it) and its code, at most `PREVIEW_LINES`
+ * lines, then `…`. `start` and `end`: the statement's full start (with what is before it) and its end.
+ */
+function previewOf(text: string, start: number, end: number): string {
+  const code = codeStartOf(text, start);
+  const before = text.slice(start, code);
+  const doc = /\/\*\*[\s\S]*?\*\/\s*$/.exec(before);
+  const source = text.slice(doc === null ? code : start + doc.index, end);
+  const lines = source.split('\n');
+
+  return lines.length > PREVIEW_LINES ? [...lines.slice(0, PREVIEW_LINES), '…'].join('\n') : source;
+}
 
 /** The id of a file of the API (`elements/badge-element`); `undefined`: in none of the API's folders. */
 function apiIdOf(file: string): string | undefined {
@@ -725,6 +767,7 @@ function apiLinksOf(root: string, configFile: string, files: readonly string[]):
   const ids = new Map(files.map((file) => [join(root, file), apiIdOf(file)]));
   const marks = new Map<string, SourceMark[]>();
   const declarations: Record<string, string[]> = {};
+  const previews: Record<string, string> = {};
 
   for (const file of files) {
     const path = join(root, file);
@@ -764,9 +807,15 @@ function apiLinksOf(root: string, configFile: string, files: readonly string[]):
 
       if (own === name) {
         if (!anchors.has(textOf(name))) {
+          const declaration = name.parent!;
+          const statement = declaration.kind === SyntaxKind.VariableDeclaration
+            ? declaration.parent!.parent!
+            : declaration;
+
           anchors.add(textOf(name));
           fileMarks.push({ start, end, declaration: textOf(name) });
           (declarations[textOf(name)] ??= []).push(id);
+          previews[`${id}/${textOf(name)}`] = previewOf(text, statement.pos, statement.end);
         }
 
         return;
@@ -790,25 +839,27 @@ function apiLinksOf(root: string, configFile: string, files: readonly string[]):
     marks.set(file, fileMarks);
   }
 
-  return { marks, declarations };
+  return { marks, declarations, previews };
 }
 
 /** A file of the API with its `source`; `file` is its path in the package. `undefined`: in none of the API's folders. */
 function apiFileOf(source: string, file: string, marks: readonly SourceMark[] = []): ApiFile | undefined {
-  const place = apiFolders.find(({ folder }) => file.startsWith(`${folder}/`));
+  const root = apiRoots.find((folder) => file.startsWith(`${folder}/`));
   const id = apiIdOf(file);
 
-  if (place === undefined || id === undefined) {
+  if (root === undefined || id === undefined) {
     return undefined;
   }
 
   // Without the line break at its end, which would show as an empty last line.
   const code = source.trimEnd();
+  const folder = posix.dirname(file.slice(root.length + 1));
 
   return {
     id,
-    group: place.group,
-    name: file.slice(place.folder.length + 1),
+    group: root,
+    ...(folder === '.' ? {} : { folder }),
+    name: posix.basename(file),
     file,
     html: highlight(code, 'ts', marks.filter(({ end }) => end <= code.length)),
   };
@@ -820,7 +871,7 @@ function apiFilesModule(files: readonly ApiFile[]): string {
     '// The files of the API (`src/main/api/`, the React and the Vue wrappers\' `api/`), by `npm run examples`.',
     'export { apiFiles };',
     '',
-    'const apiFiles: readonly { id: string; group: string; name: string; file: string; html: string }[] = [',
+    'const apiFiles: readonly { id: string; group: string; folder?: string; name: string; file: string; html: string }[] = [',
     ...files.map((file) => `  ${JSON.stringify(file)},`),
     '];',
     '',
@@ -836,6 +887,21 @@ function apiDeclarationsModule(declarations: Readonly<Record<string, readonly st
     'const apiDeclarations: Readonly<Record<string, readonly string[]>> = {',
     ...Object.keys(declarations).sort().map((name) =>
       `  ${JSON.stringify(name)}: ${JSON.stringify(declarations[name])},`
+    ),
+    '};',
+    '',
+  ].join('\n');
+}
+
+/** The module of the declarations' previews (`apiPreviews`: per declaration its highlighted source). */
+function apiPreviewsModule(previews: Readonly<Record<string, string>>): string {
+  return [
+    '// The previews of the API\'s declarations (`api-files.ts`), per declaration, by `npm run examples`.',
+    'export { apiPreviews };',
+    '',
+    'const apiPreviews: Readonly<Record<string, string>> = {',
+    ...Object.keys(previews).sort().map((key) =>
+      `  ${JSON.stringify(key)}: ${JSON.stringify(highlight(previews[key]!, 'ts'))},`
     ),
     '};',
     '',
@@ -942,18 +1008,14 @@ function writeExamples(root: string): number {
 
   files.set('decisions.ts', decisionsModule(decisions, notes));
 
-  // The API's files, the folders in their order; a folder's own files before those of its folders.
-  const apiPaths = [
-    ...new Set(
-      apiFolders.flatMap(({ folder }) =>
-        readdirSync(join(root, folder), { recursive: true, encoding: 'utf8' })
-          .filter((path) => path.endsWith('.ts'))
-          .map((path) => path.replaceAll('\\', '/'))
-          .sort((one, other) => Number(one.includes('/')) - Number(other.includes('/')) || one.localeCompare(other))
-          .map((path) => `${folder}/${path}`)
-      ),
-    ),
-  ];
+  // The API's files, its folders in their order; a folder's own files before those of its folders.
+  const apiPaths = apiRoots.flatMap((folder) =>
+    readdirSync(join(root, folder), { recursive: true, encoding: 'utf8' })
+      .filter((path) => path.endsWith('.ts'))
+      .map((path) => path.replaceAll('\\', '/'))
+      .sort((one, other) => Number(one.includes('/')) - Number(other.includes('/')) || one.localeCompare(other))
+      .map((path) => `${folder}/${path}`)
+  );
 
   const links = apiLinksOf(root, join(root, 'tsconfig.json'), apiPaths);
 
@@ -964,6 +1026,7 @@ function writeExamples(root: string): number {
     ),
   );
   files.set('api-declarations.ts', apiDeclarationsModule(links.declarations));
+  files.set('api-previews.ts', apiPreviewsModule(links.previews));
 
   for (const [path, content] of files) {
     const target = join(outputFolder, path);

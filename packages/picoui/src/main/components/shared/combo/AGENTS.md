@@ -23,7 +23,7 @@ headless (the client renders the popup from the state). Internal: the choice fie
   "No matches" for typed text, else hidden. The status element stays from render to render (only the listbox is
   new), its text set only when it changed: a live region is announced when its text changes, not when it appears. The chips stay the client's (a `render` of its own calls the popup's and
   renders them).
-  - The look: `theme`, the package's theme (`UiTheme`; default: the default theme); no theme of the popup's own. A
+  - The look: `theme`, the package's theme (`Theme`; default: the default theme); no theme of the popup's own. A
     stylesheet per look (its `var(--ui-…)` replaced by the theme's values, no custom properties; themes with
     the same values for the popup share one), adopted into the popup's document or shadow root, scoped to
     `.combo-popup[data-theme='n']` (the container gets the class and the look's number, so popups with different

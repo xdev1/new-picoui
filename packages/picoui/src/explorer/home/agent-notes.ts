@@ -82,7 +82,7 @@ function createAgentNotes(pages: readonly NavTreeItem[], onChoose: (id: string) 
     .map(({ note, group }): FileListEntry => ({
       id: note.id,
       label: generalLabels[note.file] ?? labelOf(note.title),
-      group,
+      folder: group,
       file: note.file,
       html: `<div class="example-page explorer__decisions">${
         note.html.replace(
@@ -96,7 +96,7 @@ function createAgentNotes(pages: readonly NavTreeItem[], onChoose: (id: string) 
     label: 'Agent notes',
     icon: headlineIcon,
     searchPlaceholder: 'Search the notes',
-    groups: groups.map((name) => ({ name, icon: ownIcons[name] ?? pageFolderIcons[name] })),
+    folders: groups.map((name) => ({ name, icon: ownIcons[name] ?? pageFolderIcons[name] })),
     entries,
     hrefOf: (id) => `#home/agent-notes/${id}`,
     onChoose,

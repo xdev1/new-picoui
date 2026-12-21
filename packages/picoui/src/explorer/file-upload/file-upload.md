@@ -446,7 +446,7 @@ const upload = ({ file, signal, onProgress }: UploadParams) => sendFile(file, si
 ## Own texts and look
 
 The slots `prompt`, `icon` and `limits` replace the parts of the dropzone. The look and the language are those of the
-app root, as for every field: here an app root with a theme of its own (`createUiTheme({ … })` of `picoui/themes`).
+app root, as for every field: here an app root with a theme of its own (`createTheme({ … })` of `picoui/themes`).
 
 ```html example
 <ui-app-root>
@@ -460,11 +460,11 @@ app root, as for every field: here an app root with a theme of its own (`createU
 import 'picoui/app-root';
 import 'picoui/file-upload';
 
-import { createUiTheme } from 'picoui/themes';
+import { createTheme } from 'picoui/themes';
 
 import { sendFile } from './server.js';
 
-document.querySelector('ui-app-root')!.theme = createUiTheme({
+document.querySelector('ui-app-root')!.theme = createTheme({
   accentColor: 'light-dark(#0ca678, #20c997)',
   buttonBorderRadius: '2px',
   popupBorderRadius: '2px',
@@ -475,11 +475,11 @@ document.querySelector('ui-file-upload')!.upload = ({ file, signal, onProgress }
 
 ```tsx example
 import { AppRoot, FileUpload } from 'picoui/react';
-import { createUiTheme } from 'picoui/themes';
+import { createTheme } from 'picoui/themes';
 
 import { sendFile } from './server.js';
 
-const theme = createUiTheme({
+const theme = createTheme({
   accentColor: 'light-dark(#0ca678, #20c997)',
   buttonBorderRadius: '2px',
   popupBorderRadius: '2px',
@@ -503,11 +503,11 @@ function Example() {
 <script setup lang="ts">
 import type { UploadParams } from 'picoui/vue';
 import { AppRoot, FileUpload } from 'picoui/vue';
-import { createUiTheme } from 'picoui/themes';
+import { createTheme } from 'picoui/themes';
 
 import { sendFile } from './server.js';
 
-const theme = createUiTheme({
+const theme = createTheme({
   accentColor: 'light-dark(#0ca678, #20c997)',
   buttonBorderRadius: '2px',
   popupBorderRadius: '2px',
