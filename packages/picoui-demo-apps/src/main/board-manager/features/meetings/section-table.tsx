@@ -12,7 +12,7 @@ import {
 import type { AgendaEntry, SectionDraft } from '../../domain/index.js';
 import { agendaNumbers, withSections } from '../../domain/index.js';
 import { translate, useTranslate } from '../../shared/lib/i18n/index.js';
-import { ICON_IMAGES } from '../../shared/shared.js';
+import { iconImages } from '../../shared/shared.js';
 
 export { SectionTable };
 
@@ -49,9 +49,9 @@ function useActions(
 
   return [
     newAction(t('meetings.sections.add'), () => tableCtrl.addRow({ id: '', title: '', number: '' })),
-    singleRowAction('edit', tableCtrl.editRow, { icon: ICON_IMAGES.edit, tip: t('common.edit'), default: true }),
+    singleRowAction('edit', tableCtrl.editRow, { icon: iconImages.edit, tip: t('common.edit'), default: true }),
     singleRowAction('delete', (row) => setDraft((current) => current.filter((section) => section.id !== row.id)), {
-      icon: ICON_IMAGES.remove,
+      icon: iconImages.remove,
       tip: t('common.delete'),
     }),
     deleteAction((rows) => {

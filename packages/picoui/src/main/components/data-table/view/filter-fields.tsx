@@ -5,14 +5,7 @@ import type { FieldOption, FilterValue } from '../../../index.js';
 import { h } from '../../shared/vdom/vdom.js';
 import { optionsOf } from '../core/filters.js';
 import type { BuiltInFilterSpec } from '../filters.js';
-import {
-  builtInFilterOf,
-  dateRangeOf,
-  numberRangeOf,
-  selectedValuesOf,
-  TEXT_MATCHES,
-  textValueOf,
-} from '../filters.js';
+import { builtInFilterOf, dateRangeOf, numberRangeOf, selectedValuesOf, textMatches, textValueOf } from '../filters.js';
 import type { FilterEntry } from '../state/table-model.js';
 import type { ViewContext } from './context.js';
 import { Content, Tag } from './parts.js';
@@ -112,7 +105,7 @@ function TextControl<Row>({ context, entry, value, change, matchModes, placehold
   const current = textValueOf(value);
   const match = current?.match ?? 'contains';
   const emit = (typed: string, nextMatch: string) => {
-    const known = TEXT_MATCHES.find((candidate) => candidate === nextMatch) ?? 'contains';
+    const known = textMatches.find((candidate) => candidate === nextMatch) ?? 'contains';
 
     change(typed.trim() === '' ? undefined : { text: typed.trim(), match: known });
   };

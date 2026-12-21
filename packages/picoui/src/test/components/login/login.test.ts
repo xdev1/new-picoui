@@ -6,9 +6,9 @@ import { AppRootElement, LoginElement } from '../../../main/index.js';
 customElements.define('test-login', class extends LoginElement {});
 customElements.define('test-login-provider', class extends AppRootElement {});
 
-const FORM = '<form><input name="username"><input name="password" type="password"></form>';
+const form = '<form><input name="username"><input name="password" type="password"></form>';
 
-function mount(attributes: Readonly<Record<string, string>> = {}, html = FORM): LoginElement {
+function mount(attributes: Readonly<Record<string, string>> = {}, html = form): LoginElement {
   const login = document.createElement('test-login') as LoginElement;
 
   for (const [name, value] of Object.entries(attributes)) {

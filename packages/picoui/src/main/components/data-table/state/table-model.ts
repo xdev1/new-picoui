@@ -52,17 +52,17 @@ import { RowMoves } from './row-moves.js';
 import { RowSelection } from './row-selection.js';
 
 export type { ContextTarget, FilterEntry, FormField, TableModelHost, TableSettings, TableView };
-export { DEFAULT_PAGE_SIZE, DEFAULT_PAGE_SIZE_OPTIONS, TableModel };
+export { DEFAULT_PAGE_SIZE, defaultPageSizeOptions, TableModel };
 
 const DEFAULT_PAGE_SIZE = 25;
-const DEFAULT_PAGE_SIZE_OPTIONS: readonly number[] = [10, 25, 50, 100];
+const defaultPageSizeOptions: readonly number[] = [10, 25, 50, 100];
 
 // The loading indicator shows only after this long (ms): a fast load shows none.
 const SPINNER_DELAY = 200;
 
-const NO_KEYS: ReadonlySet<string> = new Set();
-const NO_FILTERS: Filters = {};
-const NO_LABELS: ReadonlyMap<string, string> = new Map();
+const noKeys: ReadonlySet<string> = new Set();
+const noFilters: Filters = {};
+const noLabels: ReadonlyMap<string, string> = new Map();
 
 // The settings of a table that do not depend on its rows: the element's attributes and properties.
 type TableSettings = {
@@ -162,10 +162,10 @@ class TableModel<Row> {
 
   #loadAbort: AbortController | undefined;
 
-  #expanded = NO_KEYS;
+  #expanded = noKeys;
 
   // Collapsed groups, by key: a matter of the view (no new load), kept across loads.
-  #collapsed = NO_KEYS;
+  #collapsed = noKeys;
 
   // The layout the user chose in the column menu (only while the app fixes none).
   #layoutChoice: TableLayout = 'auto';
@@ -392,7 +392,7 @@ class TableModel<Row> {
   // All filters go; an open drawer closes, its draft dropped.
   clearFilters(): void {
     this.drawer.close();
-    this.applyFilters(NO_FILTERS);
+    this.applyFilters(noFilters);
   }
 
   toggleDetails(key: string): void {
@@ -404,7 +404,7 @@ class TableModel<Row> {
   toggleAllDetails(): void {
     const keys = this.#rows().filter((row) => hasContent(this.detailOf(row))).map(this.keyOf);
 
-    this.#expanded = keys.every((key) => this.#expanded.has(key)) ? NO_KEYS : new Set(keys);
+    this.#expanded = keys.every((key) => this.#expanded.has(key)) ? noKeys : new Set(keys);
     this.#host.render();
   }
 
@@ -468,7 +468,7 @@ class TableModel<Row> {
   }
 
   filterLabelsOf(key: string): ReadonlyMap<string, string> {
-    return this.#filterLabels.get(key) ?? NO_LABELS;
+    return this.#filterLabels.get(key) ?? noLabels;
   }
 
   // What the app renders in a cell (`render`); `undefined` without it (the row's value as text). Asked once per row.
@@ -624,7 +624,7 @@ class TableModel<Row> {
       columnWidths: this.columns.widths,
     });
 
-    const pageSizeOptions = [...new Set([...(settings.pageSizeOptions ?? DEFAULT_PAGE_SIZE_OPTIONS), this.#pageSize])]
+    const pageSizeOptions = [...new Set([...(settings.pageSizeOptions ?? defaultPageSizeOptions), this.#pageSize])]
       .sort((a, b) => a - b);
     const shownPageCount = this.#pageCount(this.#shown.pageSize);
     const layoutMode = settings.layout ?? this.#layoutChoice;
@@ -806,7 +806,7 @@ class TableModel<Row> {
   // cleared. So the selection never spans pages.
   #resetView(): void {
     this.selection.clear();
-    this.#expanded = NO_KEYS;
+    this.#expanded = noKeys;
   }
 
   // A new search starts on the first page, like a new sorting.
@@ -947,7 +947,7 @@ function hasContent(content: TableContent | null | undefined): boolean {
 // ignored, and said so while developing.
 function initialFilters(defaults: Filters | undefined, filters: TableFilters | undefined): Filters {
   if (defaults === undefined) {
-    return NO_FILTERS;
+    return noFilters;
   }
 
   const keys = new Set(Object.keys(filters ?? {}));

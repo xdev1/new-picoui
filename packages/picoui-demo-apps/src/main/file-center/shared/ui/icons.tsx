@@ -1,13 +1,12 @@
 import type { ReactElement } from 'react';
 
 import { icon } from '../../../kit/core/icon.js';
-import { constant } from '../../../kit/core/utils.js';
 import type { FileKind } from '../../domain/index.js';
 
-export { appIcons, ICON_IMAGES, kindIcon };
+export { appIcons, iconImages, kindIcon };
 
 // Tabler's icons (MIT), each as the paths of its SVG (24 by 24): outlines, drawn with a stroke.
-const ICON_PATHS = constant({
+const iconPaths = {
   app: [
     'M9 3h3l2 2h5a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2',
     'M17 16v2a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2h2',
@@ -102,20 +101,20 @@ const ICON_PATHS = constant({
     'M13 15l-1 0',
   ],
   other: ['M14 3v4a1 1 0 0 0 1 1h4', 'M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2'],
-});
+} as const;
 
 // The filled ones, drawn with a fill: the tables' folder (the trees have the outline) and the star of a favorite.
-const FILLED_PATHS = constant({
+const filledPaths = {
   folder: [
     'M9 3a1 1 0 0 1 .608 .206l.1 .087l2.706 2.707h6.586a3 3 0 0 1 2.995 2.824l.005 .176v8a3 3 0 0 1 -2.824 2.995l-.176 .005h-14a3 3 0 0 1 -2.995 -2.824l-.005 -.176v-11a3 3 0 0 1 2.824 -2.995l.176 -.005h4z',
   ],
   starFilled: [
     'M8.243 7.34l-6.38 .925l-.113 .023a1 1 0 0 0 -.44 1.684l4.622 4.499l-1.09 6.355l-.013 .11a1 1 0 0 0 1.464 .944l5.706 -3l5.693 3l.1 .046a1 1 0 0 0 1.352 -1.1l-1.091 -6.355l4.624 -4.5l.078 -.085a1 1 0 0 0 -.633 -1.62l-6.38 -.926l-2.852 -5.78a1 1 0 0 0 -1.794 0l-2.853 5.78z',
   ],
-});
+} as const;
 
-type IconName = keyof typeof ICON_PATHS;
-type FilledName = keyof typeof FILLED_PATHS;
+type IconName = keyof typeof iconPaths;
+type FilledName = keyof typeof filledPaths;
 
 type AppIconProps = {
   paths: readonly string[];
@@ -143,25 +142,23 @@ function AppIcon({ paths, filled = false, size = 'text' }: AppIconProps) {
   );
 }
 
-const names = Object.keys(ICON_PATHS) as IconName[];
-const filledNames = Object.keys(FILLED_PATHS) as FilledName[];
+const names = Object.keys(iconPaths) as IconName[];
+const filledNames = Object.keys(filledPaths) as FilledName[];
 
 // The icons of the app as content (a tree's node, a card, a name in a table).
 const appIcons = {
   ...Object.fromEntries(
-    names.map((name) => [name, <AppIcon paths={ICON_PATHS[name]} size={name === 'app' ? 'fill' : 'text'} />]),
+    names.map((name) => [name, <AppIcon paths={iconPaths[name]} size={name === 'app' ? 'fill' : 'text'} />]),
   ),
-  ...Object.fromEntries(filledNames.map((name) => [name, <AppIcon paths={FILLED_PATHS[name]} filled />])),
+  ...Object.fromEntries(filledNames.map((name) => [name, <AppIcon paths={filledPaths[name]} filled />])),
 } as Record<IconName | FilledName, ReactElement>;
 
 // The outlines as CSS images, drawn as masks: the app frame's modules, the tables' actions.
-const ICON_IMAGES = constant(
-  Object.fromEntries(
-    names.map((name) => [name, icon(ICON_PATHS[name].map((path) => `<path d='${path}'/>`).join(''))]),
-  ) as Record<IconName, string>,
-);
+const iconImages = Object.fromEntries(
+  names.map((name) => [name, icon(iconPaths[name].map((path) => `<path d='${path}'/>`).join(''))]),
+) as Record<IconName, string>;
 
 // The icon of a kind of file; `large` in a file's preview.
 function kindIcon(kind: FileKind, large = false): ReactElement {
-  return large ? <AppIcon paths={ICON_PATHS[kind]} size="large" /> : appIcons[kind];
+  return large ? <AppIcon paths={iconPaths[kind]} size="large" /> : appIcons[kind];
 }

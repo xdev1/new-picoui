@@ -32,13 +32,13 @@ const quickSearchCss = /* css */ `
     max-width: calc(100vw - 2em);
     margin: 12vh auto auto;
     padding: 0;
-    border: 1px solid var(--param-divider-color);
-    border-radius: var(--param-popup-border-radius);
-    background: var(--param-background-color);
-    color: var(--param-text-color);
-    box-shadow: var(--param-popup-box-shadow);
-    font-family: var(--param-font-family);
-    font-size: var(--param-large-font-size);
+    border: 1px solid var(--ui-divider-color);
+    border-radius: var(--ui-popup-border-radius);
+    background: var(--ui-background-color);
+    color: var(--ui-text-color);
+    box-shadow: var(--ui-popup-box-shadow);
+    font-family: var(--ui-font-family);
+    font-size: var(--ui-large-font-size);
     overflow: hidden;
     transition: opacity 120ms, translate 120ms;
 
@@ -59,7 +59,7 @@ const quickSearchCss = /* css */ `
   /* Dark in every color scheme, like a top bar's menus: the theme's dark ground, and its colors of a dark scheme
      for all that is in it. */
   .dialog[data-appearance='dark'] {
-    background: var(--param-dark-background-color);
+    background: var(--ui-dark-background-color);
     color-scheme: dark;
   }
 
@@ -92,10 +92,10 @@ const quickSearchCss = /* css */ `
     align-items: center;
     gap: 0.625em;
     padding: 0 0.875em;
-    border-bottom: 1px solid var(--param-divider-color);
+    border-bottom: 1px solid var(--ui-divider-color);
 
     &:focus-within {
-      outline: 2px solid var(--param-accent-color);
+      outline: 2px solid var(--ui-accent-color);
       outline-offset: -2px;
     }
   }
@@ -104,7 +104,7 @@ const quickSearchCss = /* css */ `
     flex: none;
     width: 1.25em;
     height: 1.25em;
-    background: var(--param-muted-text-color);
+    background: var(--ui-muted-text-color);
     mask: ${searchIcon} center / contain no-repeat;
   }
 
@@ -119,7 +119,7 @@ const quickSearchCss = /* css */ `
     outline: none;
 
     &::placeholder {
-      color: var(--param-muted-text-color);
+      color: var(--ui-muted-text-color);
     }
   }
 
@@ -141,13 +141,13 @@ const quickSearchCss = /* css */ `
   .section + .section:not(:has(.heading)) {
     margin-top: 0.375em;
     padding-top: 0.375em;
-    border-top: 1px solid var(--param-divider-color);
+    border-top: 1px solid var(--ui-divider-color);
   }
 
   .heading {
     padding: 0.625em 0.625em 0.25em;
-    color: var(--param-muted-text-color);
-    font-size: var(--param-small-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-small-font-size);
     font-weight: 600;
   }
 
@@ -156,11 +156,11 @@ const quickSearchCss = /* css */ `
     align-items: center;
     gap: 0.75em;
     padding: 0.5em 0.625em;
-    border-radius: var(--param-button-border-radius);
+    border-radius: var(--ui-button-border-radius);
     cursor: pointer;
 
     &[data-active] {
-      background: var(--param-hover-background-color);
+      background: var(--ui-hover-background-color);
     }
   }
 
@@ -168,7 +168,7 @@ const quickSearchCss = /* css */ `
     flex: none;
     width: 1.25em;
     height: 1.25em;
-    color: var(--param-accent-color);
+    color: var(--ui-accent-color);
   }
 
   .text {
@@ -180,7 +180,7 @@ const quickSearchCss = /* css */ `
 
   .label {
     overflow: hidden;
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -188,14 +188,14 @@ const quickSearchCss = /* css */ `
   /* Where the typed text is: stronger, in the accent, no ground of its own. */
   .mark {
     background: none;
-    color: var(--param-accent-color);
+    color: var(--ui-accent-color);
     font-weight: 650;
   }
 
   .description {
     overflow: hidden;
-    color: var(--param-muted-text-color);
-    font-size: var(--param-small-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-small-font-size);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -207,22 +207,22 @@ const quickSearchCss = /* css */ `
     justify-content: space-between;
     gap: 1em;
     padding: 0.5em 0.875em;
-    border-top: 1px solid var(--param-divider-color);
-    color: var(--param-muted-text-color);
+    border-top: 1px solid var(--ui-divider-color);
+    color: var(--ui-muted-text-color);
   }
 
   .status {
-    font-size: var(--param-small-font-size);
+    font-size: var(--ui-small-font-size);
 
     &[data-failed] {
-      color: var(--param-danger-color);
+      color: var(--ui-danger-color);
     }
   }
 
   .footer {
     display: flex;
     gap: 1em;
-    font-size: var(--param-small-font-size);
+    font-size: var(--ui-small-font-size);
     white-space: nowrap;
   }
 
@@ -236,7 +236,7 @@ const quickSearchCss = /* css */ `
     min-width: 1.5em;
     box-sizing: border-box;
     padding: 0 0.375em;
-    border: 1px solid var(--param-divider-color);
+    border: 1px solid var(--ui-divider-color);
     border-radius: 0.25em;
     font: inherit;
     line-height: 1.5;

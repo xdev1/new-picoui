@@ -7,7 +7,7 @@ import { Checkbox, RadioGroup, TextField } from '../../main/react/index.js';
 
 // A controlled field shows its prop, like React's `<input value>`, whatever the user did.
 
-const OPTIONS = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }];
+const options = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }];
 
 function elementIn<E extends HTMLElement>(container: HTMLElement, type: new() => E): E {
   return [...container.querySelectorAll('*')].find((each) => each instanceof type) as E;
@@ -65,7 +65,7 @@ describe('a controlled field', () => {
   });
 
   it('keeps a radio group at its prop', () => {
-    const { container } = render(<RadioGroup label="Kind" options={OPTIONS} value="a" onChange={() => {}} />);
+    const { container } = render(<RadioGroup label="Kind" options={options} value="a" onChange={() => {}} />);
     const group = elementIn(container, RadioGroupElement);
     const inputsOf = () => [...group.shadowRoot!.querySelectorAll('input')];
 

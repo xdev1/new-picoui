@@ -9,7 +9,7 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-const LANGUAGES: readonly FieldOption[] = [
+const languages: readonly FieldOption[] = [
   { value: 'de', label: 'German' },
   { value: 'en', label: 'English' },
 ];
@@ -20,7 +20,7 @@ function mountForm(attributes: string): { form: HTMLFormElement; field: SelectFi
   const form = document.querySelector('form')!;
   const field = form.querySelector<SelectFieldElement>('browser-select-field')!;
 
-  field.options = LANGUAGES;
+  field.options = languages;
 
   return { form, field };
 }

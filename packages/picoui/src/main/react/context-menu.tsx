@@ -10,11 +10,11 @@ import { useUiElement } from './use-ui-element.js';
 export { ContextMenu };
 
 // No items: one array, so an unchanged prop is no change.
-const NO_ITEMS = constant<readonly MenuEntry[]>([]);
+const noItems = constant<readonly MenuEntry[]>([]);
 
 // The props that become properties of the element, with the value for "not set".
-const PROPERTY_DEFAULTS = constant(
-  { items: NO_ITEMS, disabled: false } as const satisfies Partial<Record<keyof ContextMenuElement, unknown>>,
+const propertyDefaults = constant(
+  { items: noItems, disabled: false } as const satisfies Partial<Record<keyof ContextMenuElement, unknown>>,
 );
 
 const tagOf = createRegistry('context-menu', () => class extends ContextMenuElement {});
@@ -26,7 +26,7 @@ const tagOf = createRegistry('context-menu', () => class extends ContextMenuElem
  */
 function ContextMenu(props: ContextMenuProps): ReactNode {
   const render = useUiElement<ContextMenuElement>(tagOf, props, {
-    properties: PROPERTY_DEFAULTS,
+    properties: propertyDefaults,
     // The server has no custom elements: the content without its menu.
     server: props.children,
   });

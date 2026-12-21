@@ -10,7 +10,7 @@ import { useUiElement } from './use-ui-element.js';
 
 export { FileUpload };
 
-const SLOTS = ['icon', 'prompt', 'limits'] as const;
+const slots = ['icon', 'prompt', 'limits'] as const;
 
 const tagOf = createRegistry('file-upload', () => class extends FileUploadElement {});
 
@@ -39,6 +39,6 @@ function FileUpload(given: FileUploadProps): ReactNode {
   });
 
   return render(
-    ...SLOTS.map((slot) => given[slot] === undefined ? null : <span key={slot} slot={slot}>{given[slot]}</span>),
+    ...slots.map((slot) => given[slot] === undefined ? null : <span key={slot} slot={slot}>{given[slot]}</span>),
   );
 }

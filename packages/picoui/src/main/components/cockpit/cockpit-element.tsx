@@ -30,7 +30,6 @@ import { createRegistry } from '../shared/registry.js';
 import { matchesWords, searchWords } from '../shared/search.js';
 import { createLocalizer } from '../shared/texts.js';
 import { withTooltip } from '../shared/tooltip.js';
-import { constant } from '../shared/utils.js';
 import type { VElement } from '../shared/vdom/types.js';
 import { h } from '../shared/vdom/vdom.js';
 import { TextFieldElement } from '../text-field/text-field-element.js';
@@ -42,7 +41,7 @@ import { taskMenuOf } from './task-menu.js';
 
 export { CockpitElement };
 
-const NAVS = constant(['top', 'side'] as const);
+const navs = ['top', 'side'] as const;
 
 // Narrower than this (its own width, in px), the navigation is a drawer.
 const NARROW = 720;
@@ -112,7 +111,7 @@ class CockpitElement extends component({
     nav: {
       type: String,
       default: 'top' as CockpitNav,
-      check: (value) => NAVS.includes(value),
+      check: (value) => navs.includes(value),
       attr: { reflected: true },
     },
     startPage: {

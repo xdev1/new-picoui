@@ -1,6 +1,6 @@
 import type { TableFilter } from '../../../kit/table/index.js';
 import { selectFilter } from '../../../kit/table/index.js';
-import { MEETING_STATUSES } from '../../domain/index.js';
+import { meetingStatuses } from '../../domain/index.js';
 import type { Translate } from '../../shared/lib/i18n/index.js';
 
 export { documentTypeFilter, meetingStatusFilter, minutesFilter };
@@ -8,7 +8,7 @@ export { documentTypeFilter, meetingStatusFilter, minutesFilter };
 // The filter of the status of a meeting, in the language of `t`.
 function meetingStatusFilter(t: Translate): TableFilter {
   return selectFilter({
-    options: MEETING_STATUSES.map((value) => ({ value, label: t(`statuses.${value}`) })),
+    options: meetingStatuses.map((value) => ({ value, label: t(`statuses.${value}`) })),
     multiple: true,
   });
 }

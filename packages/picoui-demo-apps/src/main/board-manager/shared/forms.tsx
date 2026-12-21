@@ -27,7 +27,7 @@ import type {
   Role,
   SuggestPeople,
 } from '../domain/index.js';
-import { normalizeWebsite, ROLES } from '../domain/index.js';
+import { normalizeWebsite, roles } from '../domain/index.js';
 import { countryOptions } from './lib/countries.js';
 import { useTranslate } from './lib/i18n/index.js';
 import { Group, Stack } from './ui/layout.js';
@@ -134,13 +134,13 @@ type MeetingFormValues = Omit<z.output<typeof meetingSchema>, 'date' | 'time'> &
 
 // The times of the time select: every quarter of an hour from 7:00 to 20:45, and a meeting's own time if it is
 // another one (e.g. 6:30), so it is shown.
-const TIMES = Array.from({ length: 56 }, (_, index) => {
+const times = Array.from({ length: 56 }, (_, index) => {
   const minutes = 7 * 60 + index * 15;
 
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 });
 const timeOptions = (own: string | undefined) =>
-  (own === undefined || TIMES.includes(own) ? TIMES : [...TIMES, own].sort()).map((time) => ({
+  (own === undefined || times.includes(own) ? times : [...times, own].sort()).map((time) => ({
     value: time,
     label: time,
   }));
@@ -442,7 +442,7 @@ function OrganizationForm({
 // no person to choose): with people, the person is a field too (a second schema, so it is required only there).
 const memberSchema = z.object({
   personId: z.string().optional(),
-  role: z.enum(ROLES),
+  role: z.enum(roles),
 });
 const memberWithPersonSchema = memberSchema.extend({ personId: z.string() });
 
@@ -485,7 +485,7 @@ function MemberForm({
           />
         )}
         <SelectField
-          options={ROLES.map((value) => ({ value, label: t(`roles.${value}`) }))}
+          options={roles.map((value) => ({ value, label: t(`roles.${value}`) }))}
           bind={field.role}
         />
       </Stack>

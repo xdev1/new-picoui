@@ -29,7 +29,7 @@ type PopupDateFieldParts = {
   onChange: () => void;
 };
 
-const TAB_STOP_SELECTOR = '[role="gridcell"][tabindex="0"]';
+const tabStopSelector = '[role="gridcell"][tabindex="0"]';
 
 // The fields made so far: each has an anchor name of its own.
 let fieldCount = 0;
@@ -98,7 +98,7 @@ function createPopupDateField({ field, popup, i18n, theme, onChange }: PopupDate
   // The keyboard goes on in the picker, on the cell in its tab order. Closed, the browser gives the focus back.
   popup.addEventListener('toggle', (event) => {
     if ((event as ToggleEvent).newState === 'open') {
-      container.shadowRoot?.querySelector<HTMLElement>(TAB_STOP_SELECTOR)?.focus();
+      container.shadowRoot?.querySelector<HTMLElement>(tabStopSelector)?.focus();
     }
   });
 

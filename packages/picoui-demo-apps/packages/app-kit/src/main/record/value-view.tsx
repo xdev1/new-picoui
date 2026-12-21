@@ -78,9 +78,9 @@ function ValueView({ entity, path, record, texts }: ValueViewProps): ReactNode {
   }
 }
 
-const DATE: Intl.DateTimeFormatOptions = { dateStyle: 'medium' };
-const DATE_TIME: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' };
-const TIME: Intl.DateTimeFormatOptions = { timeStyle: 'short' };
+const date: Intl.DateTimeFormatOptions = { dateStyle: 'medium' };
+const dateTime: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' };
+const time: Intl.DateTimeFormatOptions = { timeStyle: 'short' };
 
 /** A value as a text in the language's format: a number, a date, yes or no, a list's number of items. */
 function formatValue(field: AnyFieldSpec, value: unknown, texts: KitTexts): string {
@@ -97,13 +97,13 @@ function formatValue(field: AnyFieldSpec, value: unknown, texts: KitTexts): stri
       return texts.kit(value === true ? 'yes' : 'no');
 
     case 'date':
-      return (value as Temporal.PlainDate).toLocaleString(texts.locale, DATE);
+      return (value as Temporal.PlainDate).toLocaleString(texts.locale, date);
 
     case 'dateTime':
-      return (value as Temporal.PlainDateTime).toLocaleString(texts.locale, DATE_TIME);
+      return (value as Temporal.PlainDateTime).toLocaleString(texts.locale, dateTime);
 
     case 'time':
-      return (value as Temporal.PlainTime).toLocaleString(texts.locale, TIME);
+      return (value as Temporal.PlainTime).toLocaleString(texts.locale, time);
 
     case 'files':
       return (value as readonly FileRef[]).map((file) => file.name).join(', ');

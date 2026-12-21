@@ -14,8 +14,8 @@ export { CardElement };
 const cardCss = /* css */ `
   :host {
     display: block;
-    font-size: var(--param-large-font-size);
-    font-family: var(--param-font-family);
+    font-size: var(--ui-large-font-size);
+    font-family: var(--ui-font-family);
   }
 
   :host([hidden]) {
@@ -27,10 +27,10 @@ const cardCss = /* css */ `
     flex-direction: column;
     box-sizing: border-box;
     height: 100%;
-    border: 1px solid var(--param-divider-color);
-    border-radius: var(--param-popup-border-radius);
-    background: var(--param-background-color);
-    color: var(--param-text-color);
+    border: 1px solid var(--ui-divider-color);
+    border-radius: var(--ui-popup-border-radius);
+    background: var(--ui-background-color);
+    color: var(--ui-text-color);
   }
 
   .header {
@@ -64,7 +64,7 @@ const cardCss = /* css */ `
 
   .footer {
     padding: 0.75em 1em;
-    border-top: 1px solid var(--param-divider-color);
+    border-top: 1px solid var(--ui-divider-color);
   }
 
   [hidden] {

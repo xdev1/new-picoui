@@ -5,7 +5,6 @@ import { addContentRenderer } from '../components/shared/app-content.js';
 import type { PropDeclaration } from '../components/shared/component.js';
 import { declarationOf } from '../components/shared/component.js';
 import { createRegistry } from '../components/shared/registry.js';
-import { constant } from '../components/shared/utils.js';
 import { createPlacePortals } from '../wrappers/place-portals.js';
 import type { PropSyncOptions } from '../wrappers/prop-sync.js';
 import { createPropSync } from '../wrappers/prop-sync.js';
@@ -58,16 +57,14 @@ type EventSettings<E extends HTMLElement> = {
   cancel?: boolean;
 };
 
-const constructors = constant(
-  {
-    string: String,
-    number: Number,
-    boolean: Boolean,
-    array: Array,
-    object: Object,
-    function: Function,
-  } as const satisfies Record<PropDeclaration['type'], unknown>,
-);
+const constructors = {
+  string: String,
+  number: Number,
+  boolean: Boolean,
+  array: Array,
+  object: Object,
+  function: Function,
+} as const satisfies Record<PropDeclaration['type'], unknown>;
 
 /** The Vue component of a field: like `createComponent`, with its `v-model` and the event `blur`. */
 function createField<P, S extends string = never, E extends HTMLElement = HTMLElement>(

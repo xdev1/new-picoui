@@ -12,7 +12,7 @@ import {
 
 export { AppRootElement };
 
-const STYLE = ':host { display: contents; }';
+const style = ':host { display: contents; }';
 
 /**
  * The i18n adapter and the theme of the fields and buttons inside it (also inside their shadow roots): they ask the
@@ -46,7 +46,7 @@ class AppRootElement extends ElementBase {
     const root = this.attachShadow({ mode: 'open' });
     const sheet = new CSSStyleSheet();
 
-    sheet.replaceSync(STYLE);
+    sheet.replaceSync(style);
     root.adoptedStyleSheets = [sheet];
     root.append(document.createElement('slot'));
 

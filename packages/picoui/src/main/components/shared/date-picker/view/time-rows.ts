@@ -4,7 +4,6 @@ import { dayPeriodNames, partText, steppedTime, typedTime, uses12HourClock } fro
 import type { PickerModel } from '../model/picker-model.js';
 import type { TimeSlot } from '../model/picker-selection.js';
 import type { Localizer } from '../texts/localizer.js';
-import { constant } from '../utils.js';
 import type { HtmlText } from './html.js';
 import { attr, classNames, html } from './html.js';
 
@@ -23,7 +22,7 @@ type TimeRowsContext = Readonly<{
 const WHEEL_STEP_DISTANCE = 50;
 
 // A wheel's delta in pixels, by its `deltaMode` (pixels, lines, pages).
-const wheelDeltaFactors = constant([1, 40, 800]);
+const wheelDeltaFactors = [1, 40, 800] as const;
 
 // The time rows: per time two boxes of digits, hour and minute, and an AM/PM switch where the locale has a 12-hour
 // clock. One row in a mode with one time, "From" and "To" in a range mode. They can be used before a date is chosen:

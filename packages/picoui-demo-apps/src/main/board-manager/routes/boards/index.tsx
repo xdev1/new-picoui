@@ -12,13 +12,13 @@ import {
   useTableActions,
 } from '../../../kit/table/index.js';
 import type { BoardCriteria, BoardSummary } from '../../domain/index.js';
-import { BOARD_SORT_KEYS } from '../../domain/index.js';
+import { boardSortKeys } from '../../domain/index.js';
 import { useBoardService } from '../../features/boards/board-data.js';
 import { useBoardFlows } from '../../features/boards/board-flows.js';
 import { useMemberService } from '../../features/members/member-data.js';
 import { personFilter } from '../../features/members/member-filters.js';
 import { useTranslate } from '../../shared/lib/i18n/index.js';
-import { PAGE_SIZE_OPTIONS } from '../../shared/shared.js';
+import { pageSizeOptions } from '../../shared/shared.js';
 
 export const Route = createFileRoute('/boards/')({ component: BoardTable });
 
@@ -54,7 +54,7 @@ function BoardTable() {
 
   const source = useFindSource(
     ['boards'],
-    BOARD_SORT_KEYS,
+    boardSortKeys,
     criteriaOf<BoardCriteria>('text'),
     service.find,
   );
@@ -86,7 +86,7 @@ function BoardTable() {
         editAction(flows.edit),
         deleteAction(flows.remove),
       ]}
-      pageSizeOptions={PAGE_SIZE_OPTIONS}
+      pageSizeOptions={pageSizeOptions}
       savedFilters={savedFilters}
       defaultSort={{ key: 'name', direction: 'asc' }}
     />

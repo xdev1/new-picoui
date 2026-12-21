@@ -22,13 +22,13 @@ declare module '../api/content.js' {
   }
 }
 
-const NO_ENTRIES: readonly PlaceEntry<ReactElement>[] = [];
+const noEntries: readonly PlaceEntry<ReactElement>[] = [];
 
 // What is in the places of an element: a component of its own, so it does not render the element's component again.
 // Always a child of that element, also without any content: a text as its only child React would replace with all the
 // element's children, the containers too.
 function PlacePortalsContent({ portals }: { portals: PlacePortals<ReactElement> }): ReactNode {
-  const entries = useSyncExternalStore(portals.subscribe, portals.snapshot, () => NO_ENTRIES);
+  const entries = useSyncExternalStore(portals.subscribe, portals.snapshot, () => noEntries);
 
   return entries.map(({ id, container, content }) => createPortal(content, container, String(id)));
 }

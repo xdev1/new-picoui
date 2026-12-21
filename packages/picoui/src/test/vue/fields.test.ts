@@ -28,7 +28,7 @@ import {
 } from '../../main/vue/index.js';
 import { mount, unmount } from './helpers.js';
 
-const LANGUAGES: readonly FieldOption[] = [
+const languageOptions: readonly FieldOption[] = [
   { value: 'de', label: 'German' },
   { value: 'en', label: 'English' },
 ];
@@ -127,7 +127,7 @@ describe('the Vue fields', () => {
     unmount();
 
     const group = mount<CheckboxGroupElement>(() =>
-      h(CheckboxGroup, { options: LANGUAGES, modelValue: ['en'], 'onUpdate:modelValue': onValues })
+      h(CheckboxGroup, { options: languageOptions, modelValue: ['en'], 'onUpdate:modelValue': onValues })
     );
 
     expect(group.values).toEqual(['en']);
@@ -139,13 +139,13 @@ describe('the Vue fields', () => {
     const language = ref('en');
     const field = mount<SelectFieldElement>(() =>
       h(SelectField, {
-        options: LANGUAGES,
+        options: languageOptions,
         modelValue: language.value,
         'onUpdate:modelValue': (value: string) => (language.value = value),
       })
     );
 
-    expect(field.selectedOptions).toEqual([LANGUAGES[1]]);
+    expect(field.selectedOptions).toEqual([languageOptions[1]]);
     change(field, 'values', ['de'], 'change');
     expect(language.value).toBe('de');
     change(field, 'values', [], 'change');
@@ -156,7 +156,7 @@ describe('the Vue fields', () => {
     const several = mount<SelectFieldElement>(() =>
       h(SelectField, {
         multiple: true,
-        options: LANGUAGES,
+        options: languageOptions,
         modelValue: languages.value,
         'onUpdate:modelValue': (value: string[]) => (languages.value = value),
       })
@@ -174,10 +174,10 @@ describe('the Vue fields', () => {
   it('have the type of the model that fits `multiple`', () => {
     // Only checked by `tsc`.
     const trees = [
-      () => h(SelectField, { options: LANGUAGES, modelValue: 'de' }),
-      () => h(SelectField, { options: LANGUAGES, multiple: true, modelValue: ['de'] }),
+      () => h(SelectField, { options: languageOptions, modelValue: 'de' }),
+      () => h(SelectField, { options: languageOptions, multiple: true, modelValue: ['de'] }),
       // @ts-expect-error: several values need `multiple`.
-      () => h(SelectField, { options: LANGUAGES, modelValue: ['de'] }),
+      () => h(SelectField, { options: languageOptions, modelValue: ['de'] }),
       // @ts-expect-error: a number field's value is no text.
       () => h(NumberField, { modelValue: '5' }),
     ];
@@ -229,7 +229,7 @@ describe('the Vue fields', () => {
   });
 
   it('give the autocomplete its loader and the labels of its values', () => {
-    const load = () => Promise.resolve(LANGUAGES);
+    const load = () => Promise.resolve(languageOptions);
     const field = mount<AutocompleteFieldElement>(() =>
       h(AutocompleteField, { load, modelValue: 'u1', selectedOptions: [{ value: 'u1', label: 'Jane Doe' }] })
     );

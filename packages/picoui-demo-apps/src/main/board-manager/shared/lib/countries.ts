@@ -4,7 +4,7 @@ export { countryName, countryOptions };
 // the page's language (`Intl.DisplayNames`: "Germany", "Deutschland").
 
 // One string, split: as an array, the formatter would put each code on a line of its own.
-const COUNTRY_CODES = (
+const countryCodes = (
   'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT '
   + 'BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH '
   + 'ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT '
@@ -26,7 +26,7 @@ function countryName(code: string): string {
 function countryOptions(): { value: string; label: string }[] {
   const names = new Intl.DisplayNames([locale()], { type: 'region', fallback: 'code' });
 
-  return COUNTRY_CODES
+  return countryCodes
     .map((code) => ({ value: code, label: names.of(code) ?? code }))
     .sort((a, b) => a.label.localeCompare(b.label, locale()));
 }

@@ -11,7 +11,7 @@ import type {
 import type { FieldBinding } from '../../main/react/index.js';
 import { Checkbox, CheckboxGroup, NumberField, SelectField, TextField } from '../../main/react/index.js';
 
-const OPTIONS = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }];
+const options = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }];
 
 const binding = <V,>(value: V, more: Partial<FieldBinding<V>> = {}): FieldBinding<V> => ({
   value,
@@ -79,7 +79,7 @@ describe('bind', () => {
 
   it('binds a select field to one value or, with multiple, to several', () => {
     const single = binding('b');
-    const { container, unmount } = render(<SelectField options={OPTIONS} bind={single} />);
+    const { container, unmount } = render(<SelectField options={options} bind={single} />);
     const field = container.firstElementChild as SelectFieldElement;
 
     expect(field.value).toBe('b');
@@ -93,7 +93,7 @@ describe('bind', () => {
     unmount();
 
     const several = binding<readonly string[]>(['a', 'b']);
-    const second = render(<SelectField options={OPTIONS} multiple bind={several} />);
+    const second = render(<SelectField options={options} multiple bind={several} />);
     const multiple = second.container.firstElementChild as SelectFieldElement;
 
     expect(multiple.values).toEqual(['a', 'b']);
@@ -113,9 +113,9 @@ describe('bind', () => {
     const several = binding<readonly string[]>(['a']);
 
     // @ts-expect-error: `multiple` with a binding of one value
-    expect(() => render(<SelectField options={OPTIONS} bind={one} multiple />)).toThrow(/must match the binding/);
+    expect(() => render(<SelectField options={options} bind={one} multiple />)).toThrow(/must match the binding/);
     // @ts-expect-error: no `multiple` with a binding of several values
-    expect(() => render(<SelectField options={OPTIONS} bind={several} />)).toThrow(/must match the binding/);
+    expect(() => render(<SelectField options={options} bind={several} />)).toThrow(/must match the binding/);
 
     vi.restoreAllMocks();
   });
@@ -126,7 +126,7 @@ describe('bind', () => {
     const { container } = render(
       <>
         <Checkbox bind={checked} />
-        <CheckboxGroup options={OPTIONS} bind={values} />
+        <CheckboxGroup options={options} bind={values} />
       </>,
     );
     const box = container.children[0] as CheckboxElement;

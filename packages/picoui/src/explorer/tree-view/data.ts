@@ -1,4 +1,3 @@
-import { constant } from '../../main/components/shared/utils.js';
 import type { TreeViewNode } from '../../main/index.js';
 import { icon } from '../icons.js';
 
@@ -19,7 +18,7 @@ const folder = (id: string, label: string, children: readonly TreeViewNode[] = [
 });
 
 // The explorer's tree: storages with their folders.
-const folders: readonly TreeViewNode[] = constant([
+const folders: readonly TreeViewNode[] = [
   {
     id: 'share',
     label: 'Company share',
@@ -40,10 +39,10 @@ const folders: readonly TreeViewNode[] = constant([
     children: [folder('photos', 'Photos'), folder('videos', 'Videos'), folder('audio', 'Audio')],
   },
   { id: 'archive', label: 'Archive', icon: storageIcon },
-]);
+];
 
 const idsOf = (nodes: readonly TreeViewNode[]): string[] =>
   nodes.flatMap(({ id, children = [] }) => children.length === 0 ? [] : [id, ...idsOf(children)]);
 
 // The ids of the nodes that expand: those with nodes below them.
-const folderIds: readonly string[] = constant(idsOf(folders));
+const folderIds: readonly string[] = idsOf(folders);

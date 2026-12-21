@@ -1,19 +1,18 @@
-import { constant } from '../main/components/shared/utils.js';
 import { icon, icons } from './icons.js';
 
-export { FOLDER_ICONS, GROUP_ICONS, PAGE_ICONS };
+export { folderIcons, groupIcons, pageIcons };
 
-const FRAME = `<rect x='4' y='4' width='16' height='16' rx='2'/>`;
+const frame = `<rect x='4' y='4' width='16' height='16' rx='2'/>`;
 
-const CALENDAR = `<rect x='4' y='5' width='16' height='16' rx='2'/><path d='M16 3v4M8 3v4M4 11h16'/>`;
+const calendar = `<rect x='4' y='5' width='16' height='16' rx='2'/><path d='M16 3v4M8 3v4M4 11h16'/>`;
 
 // The icons of the explorer's pages, by their ids: in the cockpit's menus and on the start page's cards. The explorer's own
 // line icons (plain shapes, drawn like Tabler's), two of them shared with the examples (`icons.ts`).
-const PAGE_ICONS = constant({
+const pageIcons = {
   'inputs': icon(`<rect x='3' y='7' width='18' height='10' rx='2'/><path d='M7 10.5v3'/>`),
   'choices': icon(`<rect x='3' y='7' width='18' height='10' rx='2'/><path d='M13 11l2 2l2-2'/>`),
-  'date-field': icon(CALENDAR),
-  'checkbox': icon(`${FRAME}<path d='M9 12l2 2l4-4'/>`),
+  'date-field': icon(calendar),
+  'checkbox': icon(`${frame}<path d='M9 12l2 2l4-4'/>`),
   'switch': icon(`<rect x='2' y='7' width='20' height='10' rx='5'/><circle cx='16' cy='12' r='2'/>`),
   'checkbox-group': icon(
     `<path d='M3.5 5.5l1.5 1.5l2.5-2.5M3.5 11.5l1.5 1.5l2.5-2.5M3.5 17.5l1.5 1.5l2.5-2.5M11 6h9M11 12h9M11 18h9'/>`,
@@ -27,7 +26,7 @@ const PAGE_ICONS = constant({
     `<path d='M3 8h4M3 16h4'/><rect x='10' y='5' width='11' height='6' rx='1.5'/><rect x='10' y='13' width='11' height='6' rx='1.5'/>`,
   ),
   'data-table': icon(`<rect x='3' y='4' width='18' height='16' rx='2'/><path d='M3 10h18M10 4v16'/>`),
-  'date-picker': icon(`${CALENDAR}<path d='M8 15h2v2H8z'/>`),
+  'date-picker': icon(`${calendar}<path d='M8 15h2v2H8z'/>`),
   'file-upload': icon(`<path d='M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 9l5-5l5 5M12 4v12'/>`),
   'tree-view': icon(`<path d='M9 6h11M12 12h8M15 18h5M5 6v.01M8 12v.01M11 18v.01'/>`),
   'layout': icon(
@@ -42,10 +41,10 @@ const PAGE_ICONS = constant({
   'login': icon(
     `<rect x='5' y='11' width='14' height='10' rx='2'/><path d='M8 11V7a4 4 0 0 1 8 0v4'/><circle cx='12' cy='16' r='1'/>`,
   ),
-  'nav-tree': icon(`${FRAME}<path d='M9 4v16'/>`),
-  'top-bar': icon(`${FRAME}<path d='M4 9h16'/>`),
-  'cockpit': icon(`${FRAME}<path d='M4 9h16M9 9v11'/>`),
-  'app-frame': icon(`${FRAME}<path d='M4 9h16M7 13h5'/>`),
+  'nav-tree': icon(`${frame}<path d='M9 4v16'/>`),
+  'top-bar': icon(`${frame}<path d='M4 9h16'/>`),
+  'cockpit': icon(`${frame}<path d='M4 9h16M9 9v11'/>`),
+  'app-frame': icon(`${frame}<path d='M4 9h16M7 13h5'/>`),
   'page-header': icon(`<path d='M4 7h10M4 12h6M17 6v6M14 9h6M4 18h16'/>`),
   'dialogs': icon(`<rect x='3' y='5' width='18' height='14' rx='2'/><path d='M3 9h18M13 15h4'/>`),
   'toasts': icons.bell,
@@ -63,27 +62,27 @@ const PAGE_ICONS = constant({
     `<path d='M5 4h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-3 3v-3H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 8h8M8 12h5'/>`,
   ),
   'tooltip': icon(`<path d='M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-5l-2 3-2-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z'/>`),
-});
+} as const;
 
 // The icons of the pages' groups, by their names: on the top bar's entries. Tabler's `stack-2` and `apps` (MIT),
 // simplified.
-const GROUP_ICONS = constant({
+const groupIcons = {
   'Components': icon(`<path d='M12 4l-8 4l8 4l8-4zM4 12l8 4l8-4M4 16l8 4l8-4'/>`),
   'Demo apps': icon(
     `<rect x='4' y='4' width='6' height='6' rx='1'/><rect x='14' y='4' width='6' height='6' rx='1'/><rect x='4' y='14' width='6' height='6' rx='1'/><rect x='14' y='14' width='6' height='6' rx='1'/>`,
   ),
-});
+} as const;
 
 // The icons of the folders of the group "Components", by their names: in its menu. Tabler's `forms`, `database` and
 // `app-window` (MIT), simplified; the others are a page's.
-const FOLDER_ICONS = constant({
+const folderIcons = {
   'Forms': icon(`<rect x='3' y='4' width='18' height='6' rx='2'/><rect x='3' y='14' width='18' height='6' rx='2'/>`),
-  'Actions': PAGE_ICONS['buttons'],
+  'Actions': pageIcons['buttons'],
   'Data': icon(
     `<ellipse cx='12' cy='6' rx='8' ry='3'/><path d='M4 6v6a8 3 0 0 0 16 0V6M4 12v6a8 3 0 0 0 16 0v-6'/>`,
   ),
-  'Navigation': PAGE_ICONS['nav-tree'],
-  'Feedback': PAGE_ICONS['tooltip'],
+  'Navigation': pageIcons['nav-tree'],
+  'Feedback': pageIcons['tooltip'],
   'App': icon(`<rect x='3' y='5' width='18' height='14' rx='2'/><path d='M3 9h18M6 7h.01M9 7h.01'/>`),
-  'Layout': PAGE_ICONS['layout'],
-});
+  'Layout': pageIcons['layout'],
+} as const;

@@ -3,7 +3,6 @@
 // -------------------------------------------------------------------
 
 import type { ButtonRole, DialogButton, DialogButtonVariant, DialogType } from '../../../api/dialogs/dialog.js';
-import { constant } from '../../shared/utils.js';
 import type { DialogsTextKey } from '../texts.js';
 
 export type { ButtonConfig, ButtonTexts };
@@ -28,7 +27,7 @@ interface ButtonConfig {
 // `buttons` as the controller reads it: by any key (the types of the methods check the keys).
 type ButtonTexts = Readonly<Record<string, string | DialogButton | undefined>>;
 
-const BUTTON_ROLES: readonly string[] = constant(['ok', 'confirm', 'decline', 'cancel'] satisfies ButtonRole[]);
+const buttonRoles: readonly string[] = ['ok', 'confirm', 'decline', 'cancel'] satisfies ButtonRole[];
 
 // All built-in buttons, built by one small factory. Buttons that submit + validate the form
 // are exactly the non-secondary ones, so `validate` is derived rather than repeated.
@@ -71,7 +70,7 @@ function builtInButtons(dialogType: DialogType, critical: boolean): ButtonConfig
 // so they read in that order from left to right), then Cancel.
 function withOwnButtons(builtIn: ButtonConfig[], buttons: ButtonTexts | undefined): ButtonConfig[] {
   const own = Object.entries(buttons ?? {})
-    .filter(([key, value]) => !BUTTON_ROLES.includes(key) && value !== undefined)
+    .filter(([key, value]) => !buttonRoles.includes(key) && value !== undefined)
     .map(([key, value]): ButtonConfig => {
       const options = typeof value === 'string' ? { text: value } : value!;
       return {

@@ -6,10 +6,9 @@
 // `type` attribute at runtime.
 
 import type { ToastType } from '../../api/toasts/toast.js';
-import { constant } from '../shared/utils.js';
 import { errorIconSvg, infoIconSvg, successIconSvg, warnIconSvg } from './icon-shapes.js';
 
-export { TOAST_ICONS };
+export { toastIcons };
 
 // A single arc that spins via CSS (see :host([type="loading"]) .icon svg).
 const loadingIcon = `
@@ -19,10 +18,10 @@ const loadingIcon = `
   </svg>
 `;
 
-const TOAST_ICONS: Record<ToastType, string> = constant({
+const toastIcons: Record<ToastType, string> = {
   info: infoIconSvg,
   success: successIconSvg,
   warn: warnIconSvg,
   error: errorIconSvg,
   loading: loadingIcon,
-});
+};

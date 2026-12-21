@@ -1,4 +1,4 @@
-export { EN };
+export { en };
 
 // The English (en-US) messages as functions of their values and the locale (the formatting follows it, e.g. `en-GB`
 // dates): the library's default when the adapter has no translation, and the master of the MessageFormat 2 messages in
@@ -10,7 +10,7 @@ const date = (value: Date, locale: string) => new Intl.DateTimeFormat(locale, { 
 const characters = (count: number, locale: string) =>
   `${number(count, locale)} ${count === 1 ? 'character' : 'characters'}`;
 
-const EN = {
+const en = {
   // A required field is empty.
   required: () => 'Please fill out this field.',
   // Any other invalid value without a message of its own.

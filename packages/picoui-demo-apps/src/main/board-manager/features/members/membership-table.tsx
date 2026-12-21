@@ -4,9 +4,9 @@ import { AnchorLink, useFormat } from '../../../kit/index.js';
 import type { TableColumns } from '../../../kit/table/index.js';
 import { DataTable, useFindSource, useTableActions } from '../../../kit/table/index.js';
 import type { PersonMembership } from '../../domain/index.js';
-import { PERSON_MEMBERSHIP_SORT_KEYS } from '../../domain/index.js';
+import { personMembershipSortKeys } from '../../domain/index.js';
 import { useTranslate } from '../../shared/lib/i18n/index.js';
-import { PAGE_SIZE_OPTIONS } from '../../shared/shared.js';
+import { pageSizeOptions } from '../../shared/shared.js';
 import { useMemberService } from './member-data.js';
 
 export { MembershipTable };
@@ -43,7 +43,7 @@ function MembershipTable({ personId }: { personId: string }) {
 
   const source = useFindSource(
     ['people', 'boards', personId],
-    PERSON_MEMBERSHIP_SORT_KEYS,
+    personMembershipSortKeys,
     (query) => query.search.trim() || undefined,
     (...args) => service.findMemberships(personId, ...args),
   );
@@ -66,7 +66,7 @@ function MembershipTable({ personId }: { personId: string }) {
           tip: t('members.openBoard'),
         }),
       ]}
-      pageSizeOptions={PAGE_SIZE_OPTIONS}
+      pageSizeOptions={pageSizeOptions}
       footer="auto"
     />
   );

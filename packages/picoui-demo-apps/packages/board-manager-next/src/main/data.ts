@@ -14,8 +14,8 @@ import {
   membership,
   organization,
   person,
-  ROLES,
   recordMinutes,
+  roles,
 } from './definition.js';
 
 export { createData };
@@ -106,7 +106,7 @@ function createData(): DataProvider {
       computedValues(person, {
         boards: (record, db) => db.all(membership).flatMap((each) => (each.person === record.id ? [each.board] : [])),
         roles: (record, db) =>
-          ROLES.filter((role) => db.all(membership).some((each) => each.person === record.id && each.role === role)),
+          roles.filter((role) => db.all(membership).some((each) => each.person === record.id && each.role === role)),
       }),
       computedValues(board, {
         chair: (record, db) =>

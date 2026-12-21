@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { AppRootElement, ButtonElement, DateFieldElement, TextFieldElement } from '../../main/index.js';
 
-const TAGS = [
+const tags = [
   'ui-text-field',
   'ui-textarea-field',
   'ui-email-field',
@@ -55,7 +55,7 @@ describe('picoui/all', () => {
     customElements.define('ui-button', OwnButton);
     await import('../../main/ui/index.js');
 
-    for (const tag of TAGS) {
+    for (const tag of tags) {
       expect(customElements.get(tag), tag).toBeDefined();
     }
 

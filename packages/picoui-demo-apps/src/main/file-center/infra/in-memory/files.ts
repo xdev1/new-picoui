@@ -1,6 +1,6 @@
 import type { FileDetails, FileRepository, MediaFile } from '../../domain/index.js';
 import { kindOf, ROOT_ID, typeOf } from '../../domain/index.js';
-import { OWNERS } from './seed.js';
+import { owners } from './seed.js';
 import type { Store } from './store.js';
 import {
   CURRENT_USER,
@@ -15,9 +15,9 @@ import {
 
 export { createFileRepository };
 
-const TAGS = ['final', 'draft', 'approved', 'internal', 'external', 'print', 'web', 'archive', 'review', 'legal'];
+const tags = ['final', 'draft', 'approved', 'internal', 'external', 'print', 'web', 'archive', 'review', 'legal'];
 
-const DESCRIPTIONS = [
+const descriptions = [
   'The current version, shared with the whole team.',
   'Prepared for the next review round.',
   'Received from the agency, not changed since.',
@@ -75,7 +75,7 @@ function createFileRepository(store: Store): FileRepository {
     async owners(signal) {
       await wait(LOADING_TIME, signal);
 
-      return [...OWNERS];
+      return [...owners];
     },
 
     async details(id, signal) {
@@ -89,8 +89,8 @@ function createFileRepository(store: Store): FileRepository {
 
       const seed = hash(file.id + file.name);
       const details: FileDetails = {
-        description: DESCRIPTIONS[seed % DESCRIPTIONS.length] ?? '',
-        tags: [TAGS[seed % TAGS.length] ?? '', TAGS[(seed >>> 4) % TAGS.length] ?? ''].filter((tag, index, all) =>
+        description: descriptions[seed % descriptions.length] ?? '',
+        tags: [tags[seed % tags.length] ?? '', tags[(seed >>> 4) % tags.length] ?? ''].filter((tag, index, all) =>
           all.indexOf(tag) === index
         ),
         versions: 1 + (seed % 6),

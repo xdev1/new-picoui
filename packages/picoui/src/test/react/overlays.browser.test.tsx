@@ -366,13 +366,13 @@ describe('the dialogs and toasts of an AppRoot', () => {
 });
 
 // The texts of the inner `AppRoot`.
-const GERMAN: I18nAdapter = {
+const german: I18nAdapter = {
   currentLocale: () => 'de-DE',
   translate: (_namespace, key) =>
     ({ toastDismiss: 'Schließen', toastInfo: 'Hinweis', dialogButtonOk: 'Gut' })[key] ?? null,
 };
 
-const DARK_CARD = createUiTheme({ fieldBackgroundColor: 'rgb(1, 2, 3)' });
+const darkCard = createUiTheme({ fieldBackgroundColor: 'rgb(1, 2, 3)' });
 
 type NestedProps = {
   outer: Partial<Controllers>;
@@ -386,7 +386,7 @@ function Nested({ outer, inner, withInner }: NestedProps) {
     <AppRoot>
       <Grab into={outer} />
       {withInner && (
-        <AppRoot i18n={GERMAN} theme={DARK_CARD}>
+        <AppRoot i18n={german} theme={darkCard}>
           <Grab into={inner} />
         </AppRoot>
       )}

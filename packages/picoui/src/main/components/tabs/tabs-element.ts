@@ -1,7 +1,6 @@
 import type * as api from '../../api/elements/tabs-element.js';
 import type { TabsAlign, TabsOrientation } from '../../index.js';
 import { component, createHost } from '../shared/component.js';
-import { constant } from '../shared/utils.js';
 import { tabsStyles } from './styles.js';
 import { syncTabs } from './tab-channel.js';
 import { TabElement } from './tab-element.js';
@@ -9,9 +8,9 @@ import { TabPanelElement } from './tab-panel-element.js';
 
 export { TabsElement };
 
-const ORIENTATIONS = constant(['horizontal', 'vertical'] as const satisfies readonly TabsOrientation[]);
+const orientations = ['horizontal', 'vertical'] as const satisfies readonly TabsOrientation[];
 
-const ALIGNS = constant(['start', 'end'] as const satisfies readonly TabsAlign[]);
+const aligns = ['start', 'end'] as const satisfies readonly TabsAlign[];
 
 // Unique ids for the pairs of tabs and panels that have none.
 let nextPair = 0;
@@ -38,13 +37,13 @@ class TabsElement extends component({
     orientation: {
       type: String,
       default: 'horizontal' as TabsOrientation,
-      check: (value) => ORIENTATIONS.includes(value),
+      check: (value) => orientations.includes(value),
       attr: { reflected: true },
     },
     tabAlign: {
       type: String,
       default: null as TabsAlign | null,
-      check: (value) => ALIGNS.includes(value),
+      check: (value) => aligns.includes(value),
       attr: { reflected: true },
     },
     label: {

@@ -6,7 +6,7 @@ import { FieldParts, setAttribute, takeFocus, UserInvalid } from './field-parts.
 import type { FieldValues } from './field-props.js';
 import { fieldProps } from './field-props.js';
 import type { LabelsPlacement } from './form-layout-channel.js';
-import { labelsOfParent, NO_LAYOUT, showLabels } from './form-layout-channel.js';
+import { labelsOfParent, noLayout, showLabels } from './form-layout-channel.js';
 import { createLocalizer } from './texts.js';
 import { constant } from './utils.js';
 
@@ -29,7 +29,7 @@ type OptionGroupElementType = FaceComponent & OptionGroupValues & {
   appearance?: string;
 };
 
-const ORIENTATIONS = constant<readonly OptionsOrientation[]>(['vertical', 'horizontal']);
+const orientations: readonly OptionsOrientation[] = ['vertical', 'horizontal'];
 
 /** The props table of the two groups; each adds its value. */
 const optionGroupProps: PropDefinitions<OptionGroupValues> = constant({
@@ -49,20 +49,20 @@ const optionGroupProps: PropDefinitions<OptionGroupValues> = constant({
   orientation: {
     type: String,
     default: 'vertical' as OptionsOrientation,
-    check: (value) => ORIENTATIONS.includes(value),
+    check: (value) => orientations.includes(value),
     attr: { reflected: true },
   },
 });
 
 /** The events of the two groups. */
-const optionGroupEvents: EventDefinitions<{ input: Event; change: Event }> = constant({
+const optionGroupEvents: EventDefinitions<{ input: Event; change: Event }> = {
   input: {
     type: Event,
   },
   change: {
     type: Event,
   },
-});
+};
 
 /**
  * What the checkbox group and the radio group do: a label, a description, the options (each a box or a circle with
@@ -170,7 +170,7 @@ class OptionGroupController implements ReactiveController {
   }
 
   hostDisconnected(): void {
-    showLabels(this.#host.internals, NO_LAYOUT);
+    showLabels(this.#host.internals, noLayout);
   }
 
   hostUpdate(): void {

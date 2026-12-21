@@ -7,7 +7,7 @@ import { meeting } from './definition.js';
 
 export { HomePage };
 
-const UPCOMING = {
+const upcoming = {
   where: { status: 'planned' },
   sort: [{ field: 'start', direction: 'asc' }],
   page: { offset: 0, limit: 5 },
@@ -15,7 +15,7 @@ const UPCOMING = {
 
 /** The start page: the next planned meetings, in a card. */
 function HomePage(): ReactElement {
-  const { records } = useList(meeting, UPCOMING);
+  const { records } = useList(meeting, upcoming);
   const { locale } = useTexts();
 
   return (

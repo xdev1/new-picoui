@@ -5,7 +5,7 @@ import type { AppFrameElement } from '../../main/index.js';
 import type { AppFrameModule } from '../../main/react/index.js';
 import { AppFrame } from '../../main/react/index.js';
 
-const MODULES: readonly AppFrameModule[] = [
+const modules: readonly AppFrameModule[] = [
   { id: 'overview', label: 'Overview', href: '/' },
   { id: 'boards', label: 'Boards', href: '/boards' },
 ];
@@ -15,7 +15,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 describe('AppFrame', () => {
   it('sets the element\'s properties, and renders the icon, the end and the content', async () => {
     const { container } = render(
-      <AppFrame heading="Board Manager" modules={MODULES} active="boards" icon={<svg />} end={<b>End</b>}>
+      <AppFrame heading="Board Manager" modules={modules} active="boards" icon={<svg />} end={<b>End</b>}>
         <main>Content</main>
       </AppFrame>,
     );
@@ -25,7 +25,7 @@ describe('AppFrame', () => {
     const frame = container.firstElementChild as AppFrameElement;
 
     expect(frame.heading).toBe('Board Manager');
-    expect(frame.modules).toBe(MODULES);
+    expect(frame.modules).toBe(modules);
     expect(frame.active).toBe('boards');
     expect(frame.homeHref).toBe('/');
     expect(frame.back).toBeNull();
@@ -56,7 +56,7 @@ describe('AppFrame', () => {
   it('onNavigate, onBack and onForward are the app\'s router: the element\'s events are canceled', async () => {
     const onNavigate = vi.fn();
     const onBack = vi.fn();
-    const { container } = render(<AppFrame modules={MODULES} back={{}} onNavigate={onNavigate} onBack={onBack} />);
+    const { container } = render(<AppFrame modules={modules} back={{}} onNavigate={onNavigate} onBack={onBack} />);
 
     await act(settle);
 

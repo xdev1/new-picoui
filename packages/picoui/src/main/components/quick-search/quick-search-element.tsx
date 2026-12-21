@@ -12,7 +12,6 @@ import { Icon } from '../shared/app-content.js';
 import { component, createHost } from '../shared/component.js';
 import { markedRanges, matchesWords, rankOf, searchWords } from '../shared/search.js';
 import { createLocalizer } from '../shared/texts.js';
-import { constant } from '../shared/utils.js';
 import type { VElement } from '../shared/vdom/types.js';
 import { Fragment, h } from '../shared/vdom/vdom.js';
 import { isMac, matchesShortcut, parseShortcut, shortcutLabelOf, shortcutText } from './shortcut.js';
@@ -28,7 +27,7 @@ const PAGE = 10;
 
 const LIST_ID = 'list';
 
-const appearances = constant(['default', 'dark'] as const satisfies readonly QuickSearchAppearance[]);
+const appearances = ['default', 'dark'] as const satisfies readonly QuickSearchAppearance[];
 
 // A section of the list: the entries of one group of one source (`items`, or what `load` gave).
 type Section = { key: string; label: string; items: readonly QuickSearchItem[] };

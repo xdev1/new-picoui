@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { AutocompleteFieldElement, FieldOption, SelectFieldElement } from '../../main/index.js';
 import { AutocompleteField, ComboField, Option, SelectField } from '../../main/react/index.js';
 
-const LANGUAGES: readonly FieldOption[] = [
+const languages: readonly FieldOption[] = [
   { value: 'de', label: 'German' },
   { value: 'en', label: 'English' },
 ];
@@ -13,20 +13,20 @@ describe('the choice field components', () => {
   it('set the options before the values, and report the user\'s changes', () => {
     const onChange = vi.fn();
     const { container, rerender } = render(
-      <SelectField label="Language" options={LANGUAGES} value="en" onChange={onChange} />,
+      <SelectField label="Language" options={languages} value="en" onChange={onChange} />,
     );
     const field = container.firstElementChild as SelectFieldElement;
 
     expect(field.localName).toMatch(/^internal-select-field-\d+$/);
     expect(field.label).toBe('Language');
-    expect(field.selectedOptions).toEqual([LANGUAGES[1]]);
+    expect(field.selectedOptions).toEqual([languages[1]]);
 
     act(() => {
       field.dispatchEvent(new Event('change'));
     });
     expect(onChange).toHaveBeenCalledWith(['en']);
 
-    rerender(<SelectField options={LANGUAGES} values={['de', 'en']} multiple onChange={onChange} />);
+    rerender(<SelectField options={languages} values={['de', 'en']} multiple onChange={onChange} />);
     expect(field.multiple).toBe(true);
     expect(field.values).toEqual(['de', 'en']);
     expect(field.label).toBe('');
@@ -58,11 +58,11 @@ describe('the choice field components', () => {
     ]);
 
     rerender(
-      <SelectField label="Language" options={LANGUAGES}>
+      <SelectField label="Language" options={languages}>
         <Option>Spanish</Option>
       </SelectField>,
     );
-    expect(field.options).toEqual(LANGUAGES);
+    expect(field.options).toEqual(languages);
   });
 
   it('a combo field takes options as children', () => {
@@ -77,7 +77,7 @@ describe('the choice field components', () => {
   });
 
   it('give the autocomplete its loader and its values with their labels', () => {
-    const load = () => Promise.resolve(LANGUAGES);
+    const load = () => Promise.resolve(languages);
     const { container } = render(
       <AutocompleteField load={load} minQueryLength={2} selectedOptions={[{ value: 'u1', label: 'Jane Doe' }]} />,
     );
@@ -92,12 +92,12 @@ describe('the choice field components', () => {
 
 describe('maxChips', () => {
   it('sets the element\'s maxChips, all of them when the prop goes', () => {
-    const { container, rerender } = render(<SelectField options={LANGUAGES} multiple maxChips={0} />);
+    const { container, rerender } = render(<SelectField options={languages} multiple maxChips={0} />);
     const field = container.firstElementChild as SelectFieldElement;
 
     expect(field.maxChips).toBe(0);
 
-    rerender(<SelectField options={LANGUAGES} multiple />);
+    rerender(<SelectField options={languages} multiple />);
     expect(field.maxChips).toBe(Infinity);
   });
 });

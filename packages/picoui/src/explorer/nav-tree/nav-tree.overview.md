@@ -69,3 +69,6 @@ When not:
 - The items are buttons, not links: there is no "open in a new tab" from the navigation.
 - It is no landmark: the app wraps it in a `<nav>`.
 - With a height from the app only the list scrolls; without one the tree is as tall as its content.
+
+[Try its settings in the playground →](#nav-tree/playground): a control per attribute, badges, menus and a dark
+sidebar.

@@ -1,5 +1,5 @@
 import type { I18nAdapter, UiTheme } from '../../index.js';
-import { DEFAULT_THEME } from '../../themes/default.js';
+import { defaultTheme } from '../../themes/default.js';
 import { requestUiConfig } from './ui-context.js';
 
 export { UiConfigLink };
@@ -18,7 +18,7 @@ class UiConfigLink {
 
   #i18n: I18nAdapter | undefined;
 
-  #theme: UiTheme = DEFAULT_THEME;
+  #theme: UiTheme = defaultTheme;
 
   #host: Element | undefined;
 
@@ -56,7 +56,7 @@ class UiConfigLink {
   #request(host: Element): void {
     this.#endRequest = requestUiConfig(host, (value) => {
       const i18n = value.i18n;
-      const theme = value.theme ?? DEFAULT_THEME;
+      const theme = value.theme ?? defaultTheme;
 
       if (i18n === this.#i18n && theme === this.#theme) {
         return;

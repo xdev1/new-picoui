@@ -1,27 +1,24 @@
 import type * as api from '../../api/elements/menu-button-element.js';
 import type { MenuEntry, MenuPlacement } from '../../api/menu.js';
 import type { ButtonSize, ButtonVariant } from '../../index.js';
-import { BUTTON_SIZES, BUTTON_VARIANTS } from '../button/button-element.js';
+import { buttonSizes, buttonVariants } from '../button/button-element.js';
 import { menuButtonStyles } from '../shared/button-styles.js';
 import { component, createHost } from '../shared/component.js';
 import { createPopupMenu } from '../shared/menu/create-popup-menu.js';
 import type { PopupMenu } from '../shared/menu/types.js';
-import { constant } from '../shared/utils.js';
 
 export { MenuButtonElement };
 
-const PLACEMENTS = constant(
-  [
-    'bottom-start',
-    'bottom-end',
-    'top-start',
-    'top-end',
-    'right-start',
-    'right-end',
-  ] as const satisfies readonly MenuPlacement[],
-);
+const placements = [
+  'bottom-start',
+  'bottom-end',
+  'top-start',
+  'top-end',
+  'right-start',
+  'right-end',
+] as const satisfies readonly MenuPlacement[];
 
-const CHEVRON_ICON =
+const chevronIcon =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6"/></svg>';
 
 /**
@@ -45,19 +42,19 @@ class MenuButtonElement extends component({
     placement: {
       type: String,
       default: 'bottom-start' as MenuPlacement,
-      check: (value) => PLACEMENTS.includes(value),
+      check: (value) => placements.includes(value),
       attr: { reflected: true },
     },
     variant: {
       type: String,
       default: 'secondary' as ButtonVariant,
-      check: (value) => BUTTON_VARIANTS.includes(value),
+      check: (value) => buttonVariants.includes(value),
       attr: { reflected: true },
     },
     size: {
       type: String,
       default: 'medium' as ButtonSize,
-      check: (value) => BUTTON_SIZES.includes(value),
+      check: (value) => buttonSizes.includes(value),
       attr: { reflected: true },
     },
     chevronless: {
@@ -103,7 +100,7 @@ class MenuButtonElement extends component({
 
     chevron.className = 'chevron';
     chevron.setAttribute('part', 'chevron');
-    chevron.innerHTML = CHEVRON_ICON;
+    chevron.innerHTML = chevronIcon;
     this.#button.append(document.createElement('slot'), chevron);
     this.#container = document.createElement('div');
     // The host made the shadow root for the stylesheet.

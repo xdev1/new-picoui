@@ -5,10 +5,10 @@ import { themedStyles } from '../shared/stylesheet.js';
 export { appFrameStyles };
 
 // Tabler's `arrow-left`, `arrow-right` and `layout-grid` (MIT).
-const ARROW_LEFT = svgUrl(`<path d='M5 12h14M5 12l6 6M5 12l6-6'/>`, '2');
-const ARROW_RIGHT = svgUrl(`<path d='M5 12h14M13 18l6-6M13 6l6 6'/>`, '2');
+const arrowLeftIcon = svgUrl(`<path d='M5 12h14M5 12l6 6M5 12l6-6'/>`, '2');
+const arrowRightIcon = svgUrl(`<path d='M5 12h14M13 18l6-6M13 6l6 6'/>`, '2');
 
-const GRID = svgUrl(
+const gridIcon = svgUrl(
   `<path d='M4 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM14 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1zM4 15a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM14 15a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z'/>`,
   '2',
 );
@@ -17,13 +17,13 @@ const GRID = svgUrl(
 // narrow (below 56em) the tabs are one menu, below 40em Back and Forward go, and below 37.5em (a phone) the
 // header is one row: below the app's start page (`data-crumbs`) the breadcrumb, in its short form, in place of the
 // icon and the title, no breadcrumb line.
-const APP_FRAME_CSS = /* css */ `
+const appFrameCss = /* css */ `
   :host {
     display: block;
     height: 100%;
-    color: var(--param-text-color);
-    font-size: var(--param-large-font-size);
-    font-family: var(--param-font-family);
+    color: var(--ui-text-color);
+    font-size: var(--ui-large-font-size);
+    font-family: var(--ui-font-family);
   }
 
   :host([hidden]) {
@@ -42,7 +42,7 @@ const APP_FRAME_CSS = /* css */ `
 
 
   :focus-visible {
-    outline: 2px solid var(--param-accent-color);
+    outline: 2px solid var(--ui-accent-color);
     outline-offset: -2px;
   }
 
@@ -58,7 +58,7 @@ const APP_FRAME_CSS = /* css */ `
     top: 0;
     z-index: 1;
     flex: none;
-    background: var(--param-background-color);
+    background: var(--ui-background-color);
     container: app-frame-header / inline-size;
     -webkit-user-select: none;
     user-select: none;
@@ -69,7 +69,7 @@ const APP_FRAME_CSS = /* css */ `
     align-items: center;
     gap: 0.5em;
     height: 3em;
-    border-bottom: 1px solid var(--param-divider-color);
+    border-bottom: 1px solid var(--ui-divider-color);
   }
 
   /* The app's icon, on the accent like a primary button's text. */
@@ -79,9 +79,9 @@ const APP_FRAME_CSS = /* css */ `
     place-items: center;
     width: 1.75em;
     height: 1.75em;
-    border-radius: var(--param-button-border-radius);
-    background: var(--param-accent-color);
-    color: var(--param-accent-text-color);
+    border-radius: var(--ui-button-border-radius);
+    background: var(--ui-accent-color);
+    color: var(--ui-accent-text-color);
   }
 
   .tile[hidden] {
@@ -99,7 +99,7 @@ const APP_FRAME_CSS = /* css */ `
     min-width: 0;
     margin: 0;
     overflow: hidden;
-    font-size: var(--param-large-font-size);
+    font-size: var(--ui-large-font-size);
     font-weight: 600;
     letter-spacing: -0.01em;
     white-space: nowrap;
@@ -120,7 +120,7 @@ const APP_FRAME_CSS = /* css */ `
 
   .tab-label,
   .end slot {
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
   }
 
   /* The modules: pills, or one menu in a narrow header. */
@@ -154,9 +154,9 @@ const APP_FRAME_CSS = /* css */ `
     min-height: 0;
     padding: 0.375em 0.625em;
     border: 0;
-    border-radius: var(--param-button-border-radius);
+    border-radius: var(--ui-button-border-radius);
     background: transparent;
-    color: var(--param-muted-text-color);
+    color: var(--ui-muted-text-color);
     font-size: inherit;
     font-weight: 500;
     white-space: nowrap;
@@ -168,21 +168,21 @@ const APP_FRAME_CSS = /* css */ `
   }
 
   .tab-folder::part(chevron) {
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
   }
 
   .tab:hover,
   .tab-folder:hover::part(button) {
-    background: var(--param-hover-background-color);
-    color: var(--param-text-color);
+    background: var(--ui-hover-background-color);
+    color: var(--ui-text-color);
   }
 
   /* The current module, and the folder that has it: in the accent, on a light ground of it. No line below it: the
      tabs of the app's page may be right below the header. */
   .tab[aria-current],
   .tab-folder[data-current]::part(button) {
-    background: color-mix(in srgb, var(--param-accent-color) 11%, transparent);
-    color: var(--param-accent-color);
+    background: color-mix(in srgb, var(--ui-accent-color) 11%, transparent);
+    color: var(--ui-accent-color);
   }
 
   .icon {
@@ -204,11 +204,11 @@ const APP_FRAME_CSS = /* css */ `
 
   .modules-icon {
     display: none;
-    font-size: var(--param-large-font-size);
+    font-size: var(--ui-large-font-size);
     width: 1.25em;
     height: 1.25em;
     background: currentColor;
-    mask: ${GRID} center / contain no-repeat;
+    mask: ${gridIcon} center / contain no-repeat;
   }
 
   .modules-label {
@@ -238,8 +238,8 @@ const APP_FRAME_CSS = /* css */ `
     height: 2em;
     min-height: 0;
     padding: 0;
-    color: var(--param-muted-text-color);
-    font-size: var(--param-large-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-large-font-size);
   }
 
   .step-icon {
@@ -247,11 +247,11 @@ const APP_FRAME_CSS = /* css */ `
     width: 1.125em;
     height: 1.125em;
     background: currentColor;
-    mask: ${ARROW_LEFT} center / contain no-repeat;
+    mask: ${arrowLeftIcon} center / contain no-repeat;
   }
 
   .step-icon[data-direction='forward'] {
-    mask-image: ${ARROW_RIGHT};
+    mask-image: ${arrowRightIcon};
   }
 
   :dir(rtl) .step-icon {
@@ -305,7 +305,7 @@ const APP_FRAME_CSS = /* css */ `
       align-items: center;
       gap: 0.25em;
       height: 3em;
-      border-bottom: 1px solid var(--param-divider-color);
+      border-bottom: 1px solid var(--ui-divider-color);
     }
 
     .line {
@@ -351,4 +351,4 @@ const APP_FRAME_CSS = /* css */ `
   }
 `;
 
-const appFrameStyles: ThemedStyles = themedStyles(APP_FRAME_CSS);
+const appFrameStyles: ThemedStyles = themedStyles(appFrameCss);

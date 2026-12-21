@@ -11,7 +11,7 @@ import type {
 import type { NavTreeItem } from '../../main/react/index.js';
 import { Cockpit, Login, NavTree, StatusView, TopBar } from '../../main/react/index.js';
 
-const ITEMS: readonly NavTreeItem[] = [
+const items: readonly NavTreeItem[] = [
   { id: 'home', label: 'Home', href: '/' },
   { id: 'employees', label: 'Employees', href: '/employees', group: 'People' },
 ];
@@ -77,13 +77,13 @@ describe('Login', () => {
 describe('NavTree', () => {
   it('sets the element\'s properties; onNavigate is the app\'s router', async () => {
     const onNavigate = vi.fn();
-    const { container } = render(<NavTree items={ITEMS} active="home" onNavigate={onNavigate} top={<b>Top</b>} />);
+    const { container } = render(<NavTree items={items} active="home" onNavigate={onNavigate} top={<b>Top</b>} />);
 
     await act(settle);
 
     const tree = container.firstElementChild as NavTreeElement;
 
-    expect(tree.items).toBe(ITEMS);
+    expect(tree.items).toBe(items);
     expect(tree.active).toBe('home');
     expect(tree.querySelector('[slot="top"]')!.textContent).toBe('Top');
 
@@ -95,14 +95,14 @@ describe('NavTree', () => {
 describe('TopBar', () => {
   it('sets the element\'s properties; onNavigate is the app\'s router', async () => {
     const onNavigate = vi.fn();
-    const { container } = render(<TopBar headline="Back Office" items={ITEMS} onNavigate={onNavigate} />);
+    const { container } = render(<TopBar headline="Back Office" items={items} onNavigate={onNavigate} />);
 
     await act(settle);
 
     const bar = container.firstElementChild as TopBarElement;
 
     expect(bar.headline).toBe('Back Office');
-    expect(bar.items).toBe(ITEMS);
+    expect(bar.items).toBe(items);
 
     clickOn(bar, '.tab', 'Home');
     expect(onNavigate).toHaveBeenCalledWith('home', '/');
@@ -114,7 +114,7 @@ describe('Cockpit', () => {
     const onNavigate = vi.fn();
     const onClose = vi.fn();
     const { container } = render(
-      <Cockpit headline="Back Office" items={ITEMS} open={['home']} startPage onNavigate={onNavigate} onClose={onClose}>
+      <Cockpit headline="Back Office" items={items} open={['home']} startPage onNavigate={onNavigate} onClose={onClose}>
         <main>Content</main>
       </Cockpit>,
     );
@@ -139,7 +139,7 @@ describe('Cockpit', () => {
     const onInner = vi.fn();
     const { container } = render(
       <Cockpit onNavigate={onNavigate}>
-        <NavTree items={ITEMS} onNavigate={onInner} />
+        <NavTree items={items} onNavigate={onInner} />
       </Cockpit>,
     );
 

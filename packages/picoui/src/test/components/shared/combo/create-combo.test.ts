@@ -5,7 +5,7 @@ import type { Combo, ComboConfig, ComboState } from '../../../../main/components
 
 type Fruit = { id: number; name: string; color: string; soldOut?: boolean };
 
-const FRUITS: readonly Fruit[] = [
+const fruitList: readonly Fruit[] = [
   { id: 1, name: 'Apple', color: 'Red' },
   { id: 2, name: 'Banana', color: 'Yellow' },
   { id: 3, name: 'Cherry', color: 'Red', soldOut: true },
@@ -91,7 +91,7 @@ function mount<T>(config: MountConfig<T>): Mounted<T> {
 
 function fruits(config: Partial<MountConfig<Fruit>> = {}): Mounted<Fruit> {
   return mount<Fruit>({
-    items: FRUITS,
+    items: fruitList,
     getValue: (fruit) => fruit.id,
     getLabel: (fruit) => fruit.name,
     isDisabled: (fruit) => fruit.soldOut === true,
@@ -182,11 +182,11 @@ describe('createCombo', () => {
     expect(input.value).toBe('Banana');
     expect(expanded(input)).toBe('false');
     expect(combo.state.selected.map((fruit) => fruit.name)).toEqual(['Banana']);
-    expect(onChange).toHaveBeenCalledWith([FRUITS[1]]);
+    expect(onChange).toHaveBeenCalledWith([fruitList[1]]);
   });
 
   it('opens at the picked option', () => {
-    const { input, popup } = fruits({ selected: [FRUITS[3]!] });
+    const { input, popup } = fruits({ selected: [fruitList[3]!] });
 
     expect(input.value).toBe('Lemon');
     press(input, 'ArrowDown');
@@ -212,12 +212,12 @@ describe('createCombo', () => {
   });
 
   it('Escape closes and keeps the value; closed, it clears the text', () => {
-    const { combo, input } = fruits({ selected: [FRUITS[0]!] });
+    const { combo, input } = fruits({ selected: [fruitList[0]!] });
 
     type(input, 'Ba');
     press(input, 'Escape');
     expect(expanded(input)).toBe('false');
-    expect(combo.state.selected).toEqual([FRUITS[0]]);
+    expect(combo.state.selected).toEqual([fruitList[0]]);
 
     press(input, 'Escape');
     expect(input.value).toBe('');
@@ -225,7 +225,7 @@ describe('createCombo', () => {
 
   it('on blur, unpicked text goes back to the label; an emptied input clears the pick', () => {
     const onChange = vi.fn();
-    const { combo, input } = fruits({ selected: [FRUITS[0]!], onChange });
+    const { combo, input } = fruits({ selected: [fruitList[0]!], onChange });
 
     type(input, 'Ba');
     input.dispatchEvent(new FocusEvent('blur'));
@@ -255,7 +255,7 @@ describe('createCombo', () => {
     expect(combo.state.selected).toEqual([]);
 
     popup.querySelectorAll<HTMLElement>('.option')[3]!.click();
-    expect(combo.state.selected).toEqual([FRUITS[3]]);
+    expect(combo.state.selected).toEqual([fruitList[3]]);
   });
 
   it('orders the options by their groups; the keyboard follows that order', () => {
@@ -290,10 +290,10 @@ describe('multiple', () => {
 
     expect(expanded(input)).toBe('true');
     expect(chipTexts(chips)).toEqual(['Apple', 'Banana']);
-    expect(onChange).toHaveBeenLastCalledWith([FRUITS[0], FRUITS[1]]);
+    expect(onChange).toHaveBeenLastCalledWith([fruitList[0], fruitList[1]]);
 
     press(input, 'Enter');
-    expect(combo.state.selected).toEqual([FRUITS[0]]);
+    expect(combo.state.selected).toEqual([fruitList[0]]);
   });
 
   it('a pick clears the typed text, the highlight stays on the picked option', () => {
@@ -308,13 +308,13 @@ describe('multiple', () => {
   });
 
   it('Backspace in an empty input removes the last chip; × removes its chip', () => {
-    const { combo, input, chips } = fruits({ multiple: true, selected: [FRUITS[0]!, FRUITS[1]!, FRUITS[3]!] });
+    const { combo, input, chips } = fruits({ multiple: true, selected: [fruitList[0]!, fruitList[1]!, fruitList[3]!] });
 
     press(input, 'Backspace');
     expect(chipTexts(chips)).toEqual(['Apple', 'Banana']);
 
     chips.querySelector<HTMLButtonElement>('.chip button')!.click();
-    expect(combo.state.selected).toEqual([FRUITS[1]]);
+    expect(combo.state.selected).toEqual([fruitList[1]]);
   });
 });
 
@@ -329,7 +329,7 @@ describe('a select (editable: false)', () => {
     expect(expanded(input)).toBe('true');
 
     press(input, ' ');
-    expect(combo.state.selected).toEqual([FRUITS[0]]);
+    expect(combo.state.selected).toEqual([fruitList[0]]);
   });
 
   it('typing jumps to an option by its first letters', () => {
@@ -383,7 +383,7 @@ describe('a source', () => {
         signals.push(signal);
 
         return new Promise((resolve) =>
-          setTimeout(() => resolve(FRUITS.filter((fruit) => fruit.name.toLowerCase().includes(query))), 300)
+          setTimeout(() => resolve(fruitList.filter((fruit) => fruit.name.toLowerCase().includes(query))), 300)
         );
       },
     });
@@ -513,7 +513,7 @@ describe('the client API', () => {
   });
 
   it('open, close and toggle (a chevron); open puts the focus into the input', () => {
-    const { combo, input, popup } = fruits({ selected: [FRUITS[1]!] });
+    const { combo, input, popup } = fruits({ selected: [fruitList[1]!] });
 
     input.blur();
     combo.open();
@@ -539,7 +539,7 @@ describe('the client API', () => {
       minQueryLength: 2,
       items: (query) => {
         queries.push(query);
-        return FRUITS.filter((fruit) => fruit.name.toLowerCase().includes(query));
+        return fruitList.filter((fruit) => fruit.name.toLowerCase().includes(query));
       },
     });
 
@@ -582,14 +582,14 @@ describe('the combo', () => {
     const onChange = vi.fn();
     const { combo, input } = fruits({ onChange });
 
-    combo.setSelected([FRUITS[4]!]);
+    combo.setSelected([fruitList[4]!]);
 
     expect(input.value).toBe('Blueberry');
     expect(onChange).not.toHaveBeenCalled();
   });
 
   it('update changes settings live', () => {
-    const { combo, input, chips } = fruits({ selected: [FRUITS[0]!] });
+    const { combo, input, chips } = fruits({ selected: [fruitList[0]!] });
 
     combo.update({ multiple: true });
     expect(input.value).toBe('');
@@ -613,7 +613,7 @@ describe('the combo', () => {
   });
 
   it('destroy gives the elements back as they were', () => {
-    const { combo, input, popup } = fruits({ multiple: true, selected: [FRUITS[0]!] });
+    const { combo, input, popup } = fruits({ multiple: true, selected: [fruitList[0]!] });
 
     combo.destroy();
 

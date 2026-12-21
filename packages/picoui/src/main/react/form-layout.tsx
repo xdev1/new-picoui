@@ -9,7 +9,7 @@ import { useUiElement } from './use-ui-element.js';
 export { FormLayout };
 
 // The props that become properties of the element, with the value for "not set".
-const PROPERTY_DEFAULTS = constant(
+const propertyDefaults = constant(
   { labels: 'above' } as const satisfies Partial<Record<keyof FormLayoutElement, unknown>>,
 );
 
@@ -22,7 +22,7 @@ const tagOf = createRegistry('form-layout', () => class extends FormLayoutElemen
  */
 function FormLayout(props: FormLayoutProps): ReactNode {
   const render = useUiElement<FormLayoutElement>(tagOf, props, {
-    properties: PROPERTY_DEFAULTS,
+    properties: propertyDefaults,
     // The server has no custom elements: the fields without their layout.
     server: props.children,
   });

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { I18nAdapter } from '../../../main/index.js';
 import { AppRootElement, NumberFieldElement } from '../../../main/index.js';
 
-const GERMAN: I18nAdapter = { currentLocale: () => 'de-DE', translate: () => null };
+const german: I18nAdapter = { currentLocale: () => 'de-DE', translate: () => null };
 
 customElements.define('plain-number-field', class extends NumberFieldElement {});
 customElements.define(
@@ -11,7 +11,7 @@ customElements.define(
   class extends AppRootElement {
     constructor() {
       super();
-      this.i18n = GERMAN;
+      this.i18n = german;
     }
   },
 );

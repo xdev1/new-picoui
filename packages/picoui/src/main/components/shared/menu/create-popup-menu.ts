@@ -1,5 +1,5 @@
 import type { Menu, MenuConfig, MenuEntry, MenuHandle, MenuItem, MenuState, SubmenuItem } from '../../../api/menu.js';
-import { DEFAULT_THEME } from '../../../themes/default.js';
+import { defaultTheme } from '../../../themes/default.js';
 import { contentElementOf, iconElementOf } from '../app-content.js';
 import { createLocalizer } from '../texts.js';
 import { createMenu } from './create-menu.js';
@@ -10,7 +10,7 @@ import type { PopupMenu, PopupMenuConfig, PopupMenuSettings } from './types.js';
 export { createPopupMenu };
 
 // A phone: a narrow window with a touch screen. There a menu is a sheet at the bottom of the window.
-const PHONE_QUERY = '(max-width: 37.5em) and (pointer: coarse)';
+const phoneQuery = '(max-width: 37.5em) and (pointer: coarse)';
 
 // A row of the core menu: an item, its section (a line where it changes) and the section's heading. `back`: a child
 // sheet's first entry, back to its parent (the label of the item that opened it).
@@ -46,7 +46,7 @@ function createPopupMenu(config: PopupMenuConfig): PopupMenu {
     container,
     triggerElement,
     anchorElement,
-    theme = DEFAULT_THEME,
+    theme = defaultTheme,
     items,
     i18n,
     sheet,
@@ -57,7 +57,7 @@ function createPopupMenu(config: PopupMenuConfig): PopupMenu {
   let entries = items;
 
   // Without the setting, a phone has sheets: followed while the menu lives (a window made narrower, a tablet turned).
-  const phone = matchMedia(PHONE_QUERY);
+  const phone = matchMedia(phoneQuery);
   let automatic = sheet === undefined;
   let sheets = sheet ?? phone.matches;
 

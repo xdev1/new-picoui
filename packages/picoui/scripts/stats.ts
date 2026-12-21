@@ -135,7 +135,7 @@ const REPOSITORY = '../..';
 
 // What the statistics are measured from, in the package's folder: a change of any file in these is a change of the
 // fingerprint.
-const SOURCES = [
+const sources = [
   'src',
   'locales',
   'scripts',
@@ -148,7 +148,7 @@ const SOURCES = [
 ];
 
 // Folders that are no sources: what is installed and what tools write.
-const NO_SOURCES = ['node_modules', '.generated', 'dist', '.git'];
+const noSources = ['node_modules', '.generated', 'dist', '.git'];
 
 /**
  * The fingerprint of the package's sources (and the demo apps'): a hash of their paths and contents. The same
@@ -157,7 +157,7 @@ const NO_SOURCES = ['node_modules', '.generated', 'dist', '.git'];
 function sourceFingerprint(root: string): string {
   const hash = createHash('sha256');
 
-  for (const path of SOURCES.flatMap((source) => filesOf(root, source))) {
+  for (const path of sources.flatMap((source) => filesOf(root, source))) {
     hash.update(path).update('\0').update(readFileSync(join(root, path))).update('\0');
   }
 
@@ -175,7 +175,7 @@ function filesOf(root: string, source: string): string[] {
   }
 
   return readdirSync(join(root, source), { withFileTypes: true })
-    .filter((entry) => !NO_SOURCES.includes(entry.name))
+    .filter((entry) => !noSources.includes(entry.name))
     .flatMap((entry) => {
       const path = `${source}/${entry.name}`;
 
@@ -202,7 +202,7 @@ function currentStatistics(root: string): string | undefined {
 }
 
 // The parts of the library, by their folders in `src/main/`; a file in none of them is one of "Entries, texts, themes".
-const LIBRARY_PARTS = [
+const libraryParts = [
   { name: 'Components', folder: 'src/main/components/' },
   { name: 'API types', folder: 'src/main/api/' },
   { name: 'React wrappers', folder: 'src/main/react/' },
@@ -210,10 +210,10 @@ const LIBRARY_PARTS = [
   { name: 'React and Vue, shared', folder: 'src/main/wrappers/' },
 ] as const;
 
-const OTHER_LIBRARY_PART = 'Entries, texts, themes';
+const otherLibraryPart = 'Entries, texts, themes';
 
 // The parts of the project, by their folders.
-const PROJECT_PARTS = [
+const projectParts = [
   { name: 'Library', folder: 'src/main/' },
   { name: 'Tests', folder: 'src/test/' },
   { name: 'Explorer', folder: 'src/explorer/' },
@@ -221,25 +221,25 @@ const PROJECT_PARTS = [
   { name: 'Demo apps', folder: `${DEMO_APPS}/` },
 ] as const;
 
-const LIBRARY_PART_NAMES = [...LIBRARY_PARTS.map((part) => part.name), OTHER_LIBRARY_PART];
+const libraryPartNames = [...libraryParts.map((part) => part.name), otherLibraryPart];
 
 const LIBRARY = 'src/main/';
 const COMPONENTS = 'src/main/components/';
 
 // The part of the library a file of it belongs to.
 function libraryPartOf(path: string): string {
-  return LIBRARY_PARTS.find((part) => path.startsWith(part.folder))?.name ?? OTHER_LIBRARY_PART;
+  return libraryParts.find((part) => path.startsWith(part.folder))?.name ?? otherLibraryPart;
 }
 
 // A folder of components with parts of their own inside: `shared/combo`, `shared/date-picker`.
-const NESTED_COMPONENTS = ['shared'];
+const nestedComponents = ['shared'];
 
 // The component a file belongs to: its folder below `components/`; one level deeper where the folder holds parts of
 // their own (the rest of it under the folder's name).
 function componentOf(path: string): string {
   const [folder = '', sub, ...rest] = path.slice(COMPONENTS.length).split('/');
 
-  return NESTED_COMPONENTS.includes(folder) && sub !== undefined && rest.length > 0 ? `${folder}/${sub}` : folder;
+  return nestedComponents.includes(folder) && sub !== undefined && rest.length > 0 ? `${folder}/${sub}` : folder;
 }
 
 /** The lines of code of the project, of the library and of its components. */
@@ -264,11 +264,11 @@ function lineStatistics(root: string): Pick<Statistics, 'project' | 'library' | 
 
   return {
     project: [
-      ...PROJECT_PARTS.map((part) => sum(part.name, within(part.folder))).filter((row) => row.files > 0),
+      ...projectParts.map((part) => sum(part.name, within(part.folder))).filter((row) => row.files > 0),
       sum('All', counted),
     ],
     library: [
-      ...LIBRARY_PART_NAMES.map((name) => sum(name, library.filter((item) => libraryPartOf(item.path) === name))),
+      ...libraryPartNames.map((name) => sum(name, library.filter((item) => libraryPartOf(item.path) === name))),
       sum('All', library),
     ],
     components: [...new Set(components.map((item) => componentOf(item.path)))]
@@ -311,7 +311,7 @@ function apiStatistics(manifest: ElementsManifest, react: ComponentsFile, vue: C
 }
 
 // The built entries whose sizes are shown, by their files in `dist/`.
-const SIZED_ENTRIES = [
+const sizedEntries = [
   { name: 'picoui (the main entry)', file: 'index.js' },
   { name: 'picoui/all (every element)', file: 'all.js' },
   { name: 'picoui/button', file: 'button.js' },
@@ -344,7 +344,7 @@ function entrySizes(dist: string): EntrySize[] {
     return seen;
   };
 
-  return SIZED_ENTRIES.filter((entry) => existsSync(join(dist, entry.file))).map((entry) => {
+  return sizedEntries.filter((entry) => existsSync(join(dist, entry.file))).map((entry) => {
     // The UMD file is one file, and a text in it that looks like an import is none.
     const files = entry.file.endsWith('.umd.js') ? [entry.file] : [...loaded(entry.file, new Set())];
     const contents = files.map((file) => readFileSync(join(dist, file)));
@@ -491,7 +491,7 @@ function coverageStatistics(root: string, summary: CoverageSummary): Statistics[
 
   return {
     library: [
-      ...LIBRARY_PART_NAMES.map((name) => sum(name, files.filter((file) => libraryPartOf(file.path) === name))),
+      ...libraryPartNames.map((name) => sum(name, files.filter((file) => libraryPartOf(file.path) === name))),
       sum('All', files),
     ],
     components: [...new Set(components.map((file) => componentOf(file.path)))]

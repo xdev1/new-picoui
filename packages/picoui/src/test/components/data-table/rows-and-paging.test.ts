@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { DataTableElement, MenuButtonElement, MenuItem, MenuSection } from '../../../main/index.js';
 import { createDataTableController } from '../../../main/index.js';
-import { button, click, inside, mountTable, PEOPLE, peopleSource, rowKeys, settle, texts } from './fixture.js';
+import { allPeople, button, click, inside, mountTable, peopleSource, rowKeys, settle, texts } from './fixture.js';
 
 describe('rows and paging', () => {
   it('shows the first page of the source, a cell per column', async () => {
@@ -11,7 +11,7 @@ describe('rows and paging', () => {
       'page-size': '10',
     });
 
-    expect(rowKeys(table)).toEqual(PEOPLE.slice(0, 10).map((person) => person.id));
+    expect(rowKeys(table)).toEqual(allPeople.slice(0, 10).map((person) => person.id));
     expect(texts(table, '[role="columnheader"]')).toEqual(['Name', 'Age']);
     expect(texts(table, '[data-row-key="p1"] [role="cell"]')).toEqual(['Person 01', '20']);
     expect(inside(table).querySelector('.data-table__item-range')?.textContent).toBe('1-10 of 30');
@@ -44,10 +44,10 @@ describe('rows and paging', () => {
       const pages: (() => void)[] = [];
 
       const source = (query: { page: number; pageSize: number }) =>
-        new Promise<{ rows: typeof PEOPLE; total: number }>((resolve) => {
+        new Promise<{ rows: typeof allPeople; total: number }>((resolve) => {
           const start = (query.page - 1) * query.pageSize;
 
-          pages.push(() => resolve({ rows: PEOPLE.slice(start, start + query.pageSize), total: PEOPLE.length }));
+          pages.push(() => resolve({ rows: allPeople.slice(start, start + query.pageSize), total: allPeople.length }));
         });
 
       const table = document.createElement('test-data-table') as DataTableElement;

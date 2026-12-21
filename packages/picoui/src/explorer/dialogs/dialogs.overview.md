@@ -60,3 +60,6 @@ When not:
 - The dialogs have the theme and the language of the app root they are mounted in.
 - A form dialog confirms only when its fields are valid.
 - React and Vue: `useDialogs()`; the content of a dialog is then anything the framework renders.
+
+[Try its settings in the playground →](#dialogs/playground): a control per setting of a dialog, and a button that opens
+it.

@@ -20,34 +20,34 @@ import { useUiElement } from './use-ui-element.js';
 export { Cockpit };
 
 // None: one array each, so an unchanged prop is no change.
-const NO_ITEMS = constant<readonly NavTreeItem[]>([]);
+const noItems = constant<readonly NavTreeItem[]>([]);
 
-const NO_FOLDERS = constant<readonly NavTreeFolder[]>([]);
+const noFolders = constant<readonly NavTreeFolder[]>([]);
 
-const NO_GROUPS = constant<readonly NavTreeGroup[]>([]);
+const noGroups = constant<readonly NavTreeGroup[]>([]);
 
-const NO_ACTIONS = constant<readonly TopBarAction[]>([]);
+const noActions = constant<readonly TopBarAction[]>([]);
 
-const NO_ENTRIES = constant<readonly MenuEntry[]>([]);
+const noEntries = constant<readonly MenuEntry[]>([]);
 
-const NO_IDS = constant<readonly string[]>([]);
+const noIds = constant<readonly string[]>([]);
 
 // The props that become properties of the element, with the value for "not set".
-const PROPERTY_DEFAULTS = constant(
+const propertyDefaults = constant(
   {
     headline: '',
     subheadline: '',
-    items: NO_ITEMS,
-    folders: NO_FOLDERS,
-    groups: NO_GROUPS,
+    items: noItems,
+    folders: noFolders,
+    groups: noGroups,
     active: '',
     nav: 'top',
     startPage: false,
     startHref: '#',
-    actions: NO_ACTIONS,
+    actions: noActions,
     user: null,
-    userMenu: NO_ENTRIES,
-    open: NO_IDS,
+    userMenu: noEntries,
+    open: noIds,
   } as const satisfies Partial<Record<keyof CockpitElement, unknown>>,
 );
 
@@ -66,7 +66,7 @@ function Cockpit(props: CockpitProps): ReactNode {
   const others = startPage === undefined ? rest : { ...rest, startPage: startPage !== false };
 
   const render = useUiElement<CockpitElement>(tagOf, others, {
-    properties: PROPERTY_DEFAULTS,
+    properties: propertyDefaults,
     events: {
       navigate: (_element, event) => {
         if (onNavigate !== undefined) {

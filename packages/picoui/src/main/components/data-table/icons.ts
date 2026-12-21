@@ -1,11 +1,9 @@
-import { constant } from '../shared/utils.js';
-
 export type { TableIcon };
-export { ICON_CSS, iconImage };
+export { iconCss, iconImage };
 
 // The paths of the table's icons. Outlined: Tabler's (MIT), on a 24×24 grid; `fitWidth` and `deselect` are drawn in
 // their style.
-const OUTLINED_PATHS = constant({
+const outlinedPaths = {
   fitWidth: ['M4 5v14', 'M20 5v14', 'M8 12h8', 'M10 10l-2 2l2 2', 'M14 10l2 2l-2 2'],
   arrowBackUp: ['M9 14l-4 -4l4 -4', 'M5 10h11a4 4 0 1 1 0 8h-1'],
   chevronRight: ['M9 6l6 6l-6 6'],
@@ -62,12 +60,12 @@ const OUTLINED_PATHS = constant({
     'M12 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0',
     'M12 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0',
   ],
-});
+} as const;
 
 // Filled: Bootstrap's (MIT) sort arrows, columns and filter (its `funnel`), on a 16×16 grid; Tabler's
 // filled caret on 24×24. `sortHeads`: the heads of the two sort arrows without their shafts (a sortable column that is
 // not sorted).
-const FILLED_PATHS = constant({
+const filledPaths = {
   caretRight: {
     grid: 24,
     paths: [
@@ -105,19 +103,19 @@ const FILLED_PATHS = constant({
       'M0 1.5A1.5 1.5 0 0 1 1.5 0h13A1.5 1.5 0 0 1 16 1.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 14.5zM1.5 1a.5.5 0 0 0-.5.5v13a.5.5 0 0 0 .5.5H5V1zM10 15V1H6v14zm1 0h3.5a.5.5 0 0 0 .5-.5v-13a.5.5 0 0 0-.5-.5H11z',
     ],
   },
-});
+} as const;
 
-type OutlinedIcon = keyof typeof OUTLINED_PATHS;
+type OutlinedIcon = keyof typeof outlinedPaths;
 
-type FilledIcon = keyof typeof FILLED_PATHS;
+type FilledIcon = keyof typeof filledPaths;
 
 // An icon of the table, by its name (`data-icon` of a `data-table__icon`).
 type TableIcon = OutlinedIcon | FilledIcon;
 
-const TABLE_ICONS = constant([
-  ...(Object.keys(OUTLINED_PATHS) as OutlinedIcon[]),
-  ...(Object.keys(FILLED_PATHS) as FilledIcon[]),
-]);
+const tableIcons = [
+  ...(Object.keys(outlinedPaths) as OutlinedIcon[]),
+  ...(Object.keys(filledPaths) as FilledIcon[]),
+] as const;
 
 // An icon as a CSS image (`url(…)` of its SVG): what a mask draws it from, in the stylesheet and in a menu's items.
 function iconImage(name: TableIcon): string {
@@ -125,14 +123,14 @@ function iconImage(name: TableIcon): string {
 }
 
 function svgOf(name: TableIcon): string {
-  if (name in FILLED_PATHS) {
-    const { grid, paths } = FILLED_PATHS[name as FilledIcon];
+  if (name in filledPaths) {
+    const { grid, paths } = filledPaths[name as FilledIcon];
     const shapes = paths.map((path) => `<path d="${path}"/>`).join('');
 
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${grid} ${grid}">${shapes}</svg>`;
   }
 
-  const lines = OUTLINED_PATHS[name as OutlinedIcon].map((path) => `<path d="${path}"/>`).join('');
+  const lines = outlinedPaths[name as OutlinedIcon].map((path) => `<path d="${path}"/>`).join('');
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" `
     + `stroke-linecap="round" stroke-linejoin="round">${lines}</svg>`;
@@ -140,7 +138,7 @@ function svgOf(name: TableIcon): string {
 
 // A built-in icon is an empty element in the text's color, cut out by its image, which `data-icon` names. An action's own
 // draws itself (`components/shared/app-content.ts`).
-const ICON_CSS = /* css */ `
+const iconCss = /* css */ `
   .data-table__icon {
     display: inline-block;
     flex: none;
@@ -154,7 +152,5 @@ const ICON_CSS = /* css */ `
     mask: center / contain no-repeat;
   }
 
-  ${
-  TABLE_ICONS.map((name) => `.data-table__icon[data-icon='${name}'] { mask-image: ${iconImage(name)}; }`).join('\n  ')
-}
+  ${tableIcons.map((name) => `.data-table__icon[data-icon='${name}'] { mask-image: ${iconImage(name)}; }`).join('\n  ')}
 `;

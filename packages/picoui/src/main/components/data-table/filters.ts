@@ -10,7 +10,6 @@ import type {
   TextFilterSettings,
   TextFilterValue,
 } from '../../api/data-table/index.js';
-import { constant } from '../shared/utils.js';
 import type { FilterSummary, SummaryContext } from './core/filters.js';
 import { fallbackSummary, isRecord, optionsOf } from './core/filters.js';
 
@@ -26,8 +25,8 @@ export {
   selectedValuesOf,
   selectFilter,
   summaryOf,
-  TEXT_MATCHES,
   textFilter,
+  textMatches,
   textValueOf,
 };
 
@@ -41,7 +40,7 @@ type BuiltInFilterSpec =
   | { kind: 'numberRange' }
   | { kind: 'boolean' };
 
-const TEXT_MATCHES = constant(['contains', 'startsWith', 'endsWith'] as const satisfies readonly TextFilterMatch[]);
+const textMatches = ['contains', 'startsWith', 'endsWith'] as const satisfies readonly TextFilterMatch[];
 
 // A long list of values is summarized in its pill: the first one and how many more (`Open +2`).
 const LONG_SUMMARY = 16;
@@ -97,7 +96,7 @@ function textValueOf(value: FilterValue | undefined): TextFilterValue | undefine
   }
 
   const { text, match } = value;
-  const known = TEXT_MATCHES.find((candidate) => candidate === match);
+  const known = textMatches.find((candidate) => candidate === match);
 
   return typeof text === 'string' && known !== undefined ? { text, match: known } : undefined;
 }

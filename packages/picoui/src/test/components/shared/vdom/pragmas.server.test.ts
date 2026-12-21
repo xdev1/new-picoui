@@ -5,9 +5,9 @@ import { describe, expect, it } from 'vitest';
 // Every `.tsx` file outside `react/` renders with the internal vdom, and names its JSX factory itself, in its first
 // lines: so a copy of the package compiles the same in any project, whatever its JSX setting. The React wrappers
 // (`react/` folders) use React's JSX.
-const PRAGMAS = ['/** @jsxRuntime classic */', '/** @jsx h */', '/** @jsxFrag Fragment */'];
+const pragmas = ['/** @jsxRuntime classic */', '/** @jsx h */', '/** @jsxFrag Fragment */'];
 
-const SRC = join(import.meta.dirname, '../../../..');
+const src = join(import.meta.dirname, '../../../..');
 
 function tsxFiles(folder: string): string[] {
   return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
@@ -22,15 +22,15 @@ function tsxFiles(folder: string): string[] {
 }
 
 describe('the JSX pragmas', () => {
-  const files = tsxFiles(SRC);
+  const files = tsxFiles(src);
 
   it('finds the files', () => {
     expect(files.length).toBeGreaterThan(0);
   });
 
-  it.each(files.map((file) => relative(SRC, file)))('%s starts with the three pragmas', (file) => {
-    const lines = readFileSync(join(SRC, file), 'utf8').split('\n').slice(0, PRAGMAS.length);
+  it.each(files.map((file) => relative(src, file)))('%s starts with the three pragmas', (file) => {
+    const lines = readFileSync(join(src, file), 'utf8').split('\n').slice(0, pragmas.length);
 
-    expect(lines).toEqual(PRAGMAS);
+    expect(lines).toEqual(pragmas);
   });
 });

@@ -10,8 +10,8 @@ export { FormSectionElement };
 const formSectionCss = /* css */ `
   :host {
     display: contents;
-    font-size: var(--param-large-font-size);
-    font-family: var(--param-font-family);
+    font-size: var(--ui-large-font-size);
+    font-family: var(--ui-font-family);
   }
 
   :host([hidden]) {
@@ -27,12 +27,12 @@ const formSectionCss = /* css */ `
     min-height: 1.75em;
     margin-top: 0.5em;
     padding-bottom: 0.25em;
-    border-bottom: 1px solid var(--param-divider-color);
-    color: var(--param-text-color);
+    border-bottom: 1px solid var(--ui-divider-color);
+    color: var(--ui-text-color);
   }
 
   .heading {
-    font-size: var(--param-large-font-size);
+    font-size: var(--ui-large-font-size);
     font-weight: 600;
   }
 

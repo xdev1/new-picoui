@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { createElement } from 'react';
 
-import { constant } from '../components/shared/utils.js';
 import {
   AutocompleteFieldElement,
   CheckboxElement,
@@ -53,7 +52,7 @@ export {
 
 // --- The fields of text, the number field, the date field ---
 
-const textDefaults = constant({ defaultValue: '' });
+const textDefaults = { defaultValue: '' } as const;
 
 /** The React component of the text field (`TextFieldElement`). */
 const TextField: (props: TextFieldProps) => ReactNode = createField<TextFieldElement, TextFieldProps>(
@@ -113,13 +112,11 @@ function withAutocomplete<P extends { autoComplete?: string }>(props: P): P {
 
 // The options: the prop `options`, set only when given (it replaces the option elements for good), before the
 // values, which get their labels from them; else the field's children, `Option`s.
-const optionsSettings = constant(
-  {
-    valueProp: 'values',
-    changeEvent: 'change',
-    onlyGiven: ['options'],
-  } as const,
-);
+const optionsSettings = {
+  valueProp: 'values',
+  changeEvent: 'change',
+  onlyGiven: ['options'],
+} as const;
 
 /** The React component of the select field (`SelectFieldElement`). */
 const SelectField: (props: SelectFieldProps) => ReactNode = createField<SelectFieldElement, SelectFieldProps>(

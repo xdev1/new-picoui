@@ -3,6 +3,7 @@ import { createDataTableController, DataTableElement } from '../../../main/index
 
 export type { Person };
 export {
+  allPeople,
   button,
   change,
   click,
@@ -10,7 +11,6 @@ export {
   find,
   inside,
   mountTable,
-  PEOPLE,
   peopleSource,
   placed,
   rowKeys,
@@ -22,7 +22,7 @@ export {
 
 type Person = { id: string; name: string; age: number; city: string };
 
-const PEOPLE: readonly Person[] = Array.from({ length: 30 }, (_, index) => ({
+const allPeople: readonly Person[] = Array.from({ length: 30 }, (_, index) => ({
   id: `p${index + 1}`,
   name: `Person ${String(index + 1).padStart(2, '0')}`,
   age: 20 + index,
@@ -34,7 +34,7 @@ if (customElements.get('test-data-table') === undefined) {
 }
 
 // A source over a fixed list: sorted by the query's sort, cut to its page; it notes each query.
-function peopleSource(people: readonly Person[] = PEOPLE) {
+function peopleSource(people: readonly Person[] = allPeople) {
   const queries: unknown[] = [];
 
   const source: TableControllerOptions<Person>['source'] = async (query) => {

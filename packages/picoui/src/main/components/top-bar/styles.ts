@@ -1,21 +1,21 @@
-import { BADGE_CSS, svgUrl } from '../nav-tree/styles.js';
+import { navTreeBadgeCss, svgUrl } from '../nav-tree/styles.js';
 import type { ThemedStyles } from '../shared/component.js';
-import { DEFAULT_LOGO_CSS } from '../shared/logo.js';
+import { defaultLogoCss } from '../shared/logo.js';
 import { themedStyles } from '../shared/stylesheet.js';
 
 export { topBarStyles };
 
 // Tabler's `chevron-right` (MIT).
-const CHEVRON = svgUrl(`<path d='m9 6 6 6-6 6'/>`, '2.25');
+const chevronIcon = svgUrl(`<path d='m9 6 6 6-6 6'/>`, '2.25');
 
 // The top bar's CSS, in its shadow root. Always a dark surface (`color-scheme: dark`): the theme's `light-dark()`
 // values give their dark side, also in its menus and in what the app puts into its slots. Its ground is the theme's
 // `darkBackgroundColor`.
-const TOP_BAR_CSS = /* css */ `
+const topBarCss = /* css */ `
   :host {
     display: block;
-    font-size: var(--param-large-font-size);
-    font-family: var(--param-font-family);
+    font-size: var(--ui-large-font-size);
+    font-family: var(--ui-font-family);
   }
 
   :host([hidden]) {
@@ -37,7 +37,7 @@ const TOP_BAR_CSS = /* css */ `
   }
 
   :focus-visible {
-    outline: 2px solid var(--param-accent-color);
+    outline: 2px solid var(--ui-accent-color);
     outline-offset: -2px;
   }
 
@@ -53,8 +53,8 @@ const TOP_BAR_CSS = /* css */ `
     gap: 0.25em;
     height: 3.25em;
     padding: 0 0.625em 0 1em;
-    background: var(--param-dark-background-color);
-    color: var(--param-text-color);
+    background: var(--ui-dark-background-color);
+    color: var(--ui-text-color);
   }
 
   /* The bar's texts. */
@@ -63,7 +63,7 @@ const TOP_BAR_CSS = /* css */ `
   .pane-tab-label,
   .pane-item-label,
   .end slot {
-    font-size: calc(var(--param-font-size) * 13 / 14);
+    font-size: calc(var(--ui-font-size) * 13 / 14);
   }
 
   /* The brand: the logo, then the title and the subtitle side by side on one baseline, then a thin divider before
@@ -83,7 +83,7 @@ const TOP_BAR_CSS = /* css */ `
   button.brand {
     padding: 0;
     border: 0;
-    border-radius: var(--param-button-border-radius);
+    border-radius: var(--ui-button-border-radius);
     background: none;
     text-align: start;
     cursor: pointer;
@@ -93,7 +93,7 @@ const TOP_BAR_CSS = /* css */ `
     display: grid;
     flex: none;
     place-items: center;
-    color: var(--param-accent-color);
+    color: var(--ui-accent-color);
   }
 
   .logo ::slotted(*),
@@ -102,14 +102,14 @@ const TOP_BAR_CSS = /* css */ `
     width: 1.5em;
     height: 1.5em;
   }
-${DEFAULT_LOGO_CSS}
+${defaultLogoCss}
   .brand-text {
     display: flex;
     align-items: baseline;
     gap: 0.625em;
     min-width: 0;
     padding-inline-end: 1.25em;
-    border-inline-end: 1px solid color-mix(in srgb, var(--param-muted-text-color) 50%, transparent);
+    border-inline-end: 1px solid color-mix(in srgb, var(--ui-muted-text-color) 50%, transparent);
   }
 
   .title,
@@ -122,14 +122,14 @@ ${DEFAULT_LOGO_CSS}
 
   .title {
     flex: 0 1 auto;
-    font-size: calc(var(--param-font-size) * 15 / 14);
+    font-size: calc(var(--ui-font-size) * 15 / 14);
     font-weight: 600;
     letter-spacing: -0.01em;
   }
 
   .subtitle {
     flex: 0 1000 auto;
-    color: var(--param-muted-text-color);
+    color: var(--ui-muted-text-color);
   }
 
   /* The entries. Those that do not fit wrap into a second row, which is cut off (counted, and listed in "More"). */
@@ -173,7 +173,7 @@ ${DEFAULT_LOGO_CSS}
     padding: 0 0.75em;
     border: 0;
     background: transparent;
-    color: var(--param-muted-text-color);
+    color: var(--ui-muted-text-color);
     font-weight: 500;
     white-space: nowrap;
     cursor: pointer;
@@ -182,8 +182,8 @@ ${DEFAULT_LOGO_CSS}
 
   .tab:hover,
   .tab[aria-expanded='true'] {
-    background: var(--param-hover-background-color);
-    color: var(--param-text-color);
+    background: var(--ui-hover-background-color);
+    color: var(--ui-text-color);
   }
 
   /* The line under the chosen entry. */
@@ -200,12 +200,12 @@ ${DEFAULT_LOGO_CSS}
 
   /* The active item and the group that has it: bright, bold, underlined in the accent. */
   .tab[aria-current] {
-    color: var(--param-text-color);
+    color: var(--ui-text-color);
     font-weight: 600;
   }
 
   .tab[aria-current]::after {
-    background: var(--param-accent-color);
+    background: var(--ui-accent-color);
   }
 
   .icon {
@@ -213,16 +213,16 @@ ${DEFAULT_LOGO_CSS}
     width: 0.9em;
     height: 0.9em;
     margin: 0.175em;
-    color: var(--param-accent-color);
+    color: var(--ui-accent-color);
   }
 
   .chevron {
     flex: none;
-    font-size: calc(var(--param-font-size) * 13 / 14);
+    font-size: calc(var(--ui-font-size) * 13 / 14);
     width: 1em;
     height: 1em;
     background: currentColor;
-    mask: ${CHEVRON} center / contain no-repeat;
+    mask: ${chevronIcon} center / contain no-repeat;
     rotate: 90deg;
     transition: rotate 150ms cubic-bezier(0.2, 0, 0, 1);
   }
@@ -242,13 +242,13 @@ ${DEFAULT_LOGO_CSS}
     height: 100%;
     padding: 0 0.9em;
     border-radius: 0;
-    color: var(--param-muted-text-color);
-    font-size: calc(var(--param-font-size) * 13 / 14);
+    color: var(--ui-muted-text-color);
+    font-size: calc(var(--ui-font-size) * 13 / 14);
     font-weight: 500;
   }
 
   .more[data-current]::part(button) {
-    color: var(--param-text-color);
+    color: var(--ui-text-color);
     font-weight: 600;
   }
 
@@ -265,12 +265,12 @@ ${DEFAULT_LOGO_CSS}
     height: 2em;
     min-height: 0;
     padding: 0;
-    color: var(--param-muted-text-color);
-    font-size: var(--param-large-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-large-font-size);
   }
 
   .action:hover::part(button) {
-    color: var(--param-text-color);
+    color: var(--ui-text-color);
   }
 
   .action-icon {
@@ -300,9 +300,9 @@ ${DEFAULT_LOGO_CSS}
   .user::part(menu) {
     margin: 0;
     border: 0;
-    border-top: 1px solid var(--param-divider-color);
+    border-top: 1px solid var(--ui-divider-color);
     border-radius: 0;
-    background-color: var(--param-dark-background-color);
+    background-color: var(--ui-dark-background-color);
     box-shadow: 0 12px 32px rgb(0 0 0 / 24%);
   }
 
@@ -316,15 +316,15 @@ ${DEFAULT_LOGO_CSS}
   .action::part(submenu),
   .user::part(submenu) {
     margin: -4px 2px;
-    border: 1px solid var(--param-divider-color);
+    border: 1px solid var(--ui-divider-color);
   }
 
   /* The tooltips, on the bar's ground like its menus: a light one (the theme's, on a dark surface) would not show
      below the bar on a light page. */
   .tooltip::part(tooltip) {
-    border: 1px solid var(--param-divider-color);
-    background-color: var(--param-dark-background-color);
-    color: var(--param-text-color);
+    border: 1px solid var(--ui-divider-color);
+    background-color: var(--ui-dark-background-color);
+    color: var(--ui-text-color);
   }
 
   .avatar {
@@ -334,9 +334,9 @@ ${DEFAULT_LOGO_CSS}
     height: 2.72em;
     border-radius: 50%;
     object-fit: cover;
-    background: color-mix(in srgb, var(--param-accent-color) 35%, var(--param-dark-background-color));
+    background: color-mix(in srgb, var(--ui-accent-color) 35%, var(--ui-dark-background-color));
     color: #fff;
-    font-size: calc(var(--param-small-font-size) * 0.92);
+    font-size: calc(var(--ui-small-font-size) * 0.92);
     font-weight: 650;
     letter-spacing: 0.02em;
   }
@@ -357,9 +357,9 @@ ${DEFAULT_LOGO_CSS}
     padding: 0;
     overflow: visible;
     border: 0;
-    border-top: 1px solid var(--param-divider-color);
-    background: var(--param-dark-background-color);
-    color: var(--param-text-color);
+    border-top: 1px solid var(--ui-divider-color);
+    background: var(--ui-dark-background-color);
+    color: var(--ui-text-color);
     color-scheme: dark;
     box-shadow: 0 12px 32px rgb(0 0 0 / 24%);
     position-try-fallbacks: --top-bar-pane-menu-end;
@@ -387,7 +387,7 @@ ${DEFAULT_LOGO_CSS}
     padding: 0.375em;
     overflow: auto;
     overscroll-behavior: none;
-    border-inline-end: 1px solid var(--param-divider-color);
+    border-inline-end: 1px solid var(--ui-divider-color);
   }
 
   /* A folder: its icon, its name, a chevron; the shown one tinted, the active item's in the accent. */
@@ -399,7 +399,7 @@ ${DEFAULT_LOGO_CSS}
     min-height: 2.125em;
     padding: 0.25em 0.5em;
     border: 0;
-    border-radius: var(--param-button-border-radius);
+    border-radius: var(--ui-button-border-radius);
     background: transparent;
     color: inherit;
     font-weight: 500;
@@ -410,18 +410,18 @@ ${DEFAULT_LOGO_CSS}
 
   .pane-tab:hover,
   .pane-tab[aria-selected='true'] {
-    background: color-mix(in srgb, var(--param-text-color) 9%, transparent);
+    background: color-mix(in srgb, var(--ui-text-color) 9%, transparent);
   }
 
   .pane-tab[data-current] {
-    color: var(--param-accent-color);
+    color: var(--ui-accent-color);
     font-weight: 600;
   }
 
   .pane-tab > .chevron {
     margin-inline-start: auto;
-    color: var(--param-muted-text-color);
-    font-size: calc(var(--param-font-size) * 11 / 14);
+    color: var(--ui-muted-text-color);
+    font-size: calc(var(--ui-font-size) * 11 / 14);
     rotate: none;
   }
 
@@ -454,14 +454,14 @@ ${DEFAULT_LOGO_CSS}
     gap: 0.5em;
     margin: 0.375em 0;
     padding: 0 0.5em;
-    color: var(--param-muted-text-color);
-    font-size: var(--param-large-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-large-font-size);
     font-weight: 600;
     text-transform: uppercase;
   }
 
   .pane-heading-label {
-    font-size: calc(var(--param-small-font-size) * 0.85);
+    font-size: calc(var(--ui-small-font-size) * 0.85);
     letter-spacing: 0.06em;
   }
 
@@ -485,7 +485,7 @@ ${DEFAULT_LOGO_CSS}
     width: 100%;
     padding: 0.5em;
     border: 0;
-    border-radius: var(--param-button-border-radius);
+    border-radius: var(--ui-button-border-radius);
     background: none;
     color: inherit;
     text-align: start;
@@ -494,15 +494,15 @@ ${DEFAULT_LOGO_CSS}
   }
 
   .pane-item:hover {
-    background: color-mix(in srgb, var(--param-text-color) 9%, transparent);
+    background: color-mix(in srgb, var(--ui-text-color) 9%, transparent);
   }
 
   .pane-item[aria-current='page'] {
-    background: color-mix(in srgb, var(--param-accent-color) 11%, transparent);
+    background: color-mix(in srgb, var(--ui-accent-color) 11%, transparent);
   }
 
   .pane-item[aria-current='page'] .pane-item-label {
-    color: var(--param-accent-color);
+    color: var(--ui-accent-color);
     font-weight: 600;
   }
 
@@ -522,14 +522,14 @@ ${DEFAULT_LOGO_CSS}
   .pane-item-description {
     display: -webkit-box;
     overflow: hidden;
-    color: var(--param-muted-text-color);
-    font-size: calc(var(--param-small-font-size) * 0.95);
+    color: var(--ui-muted-text-color);
+    font-size: calc(var(--ui-small-font-size) * 0.95);
     line-height: 1.35;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
   }
 
-${BADGE_CSS}
+${navTreeBadgeCss}
   .tab > .badge {
     margin-inline-start: 0.2em;
   }
@@ -545,4 +545,4 @@ ${BADGE_CSS}
   }
 `;
 
-const topBarStyles: ThemedStyles = themedStyles(TOP_BAR_CSS);
+const topBarStyles: ThemedStyles = themedStyles(topBarCss);

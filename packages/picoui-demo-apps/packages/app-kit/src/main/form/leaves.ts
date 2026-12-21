@@ -171,7 +171,7 @@ function messageOf(spec: AnyFieldSpec, issue: z.core.$ZodIssue | undefined): Fie
   }
 }
 
-const MINUTES = { smallestUnit: 'minute' } as const;
+const minutes = { smallestUnit: 'minute' } as const;
 
 /** A typed value as its picoui field shows it: `''`, `null`, `false` or `[]` while empty, a date as the picker's text. */
 function shownValue(spec: AnyFieldSpec, value: unknown): unknown {
@@ -191,13 +191,13 @@ function shownValue(spec: AnyFieldSpec, value: unknown): unknown {
 
     case 'dateTime':
       if (value instanceof Temporal.ZonedDateTime) {
-        return value.toPlainDateTime().toString(MINUTES);
+        return value.toPlainDateTime().toString(minutes);
       }
 
-      return value instanceof Temporal.PlainDateTime ? value.toString(MINUTES) : '';
+      return value instanceof Temporal.PlainDateTime ? value.toString(minutes) : '';
 
     case 'time':
-      return value instanceof Temporal.PlainTime ? value.toString(MINUTES) : '';
+      return value instanceof Temporal.PlainTime ? value.toString(minutes) : '';
 
     default:
       return typeof value === 'string' ? value : '';

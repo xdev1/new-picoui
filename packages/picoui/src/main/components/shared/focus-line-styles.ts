@@ -12,12 +12,12 @@ function focusLineCss(
   { frame, focused, invalid }: { frame: string; focused: string; invalid: string },
 ): string {
   return /* css */ `
-  @supports (--param-field-focus-indicator: line) {
+  @supports (--ui-field-focus-indicator: line) {
     ${frame} {
       border-bottom-color: transparent;
       background-image:
-        linear-gradient(var(--param-accent-color) 0 0),
-        linear-gradient(var(--param-field-border-bottom-color) 0 0);
+        linear-gradient(var(--ui-accent-color) 0 0),
+        linear-gradient(var(--ui-field-border-bottom-color) 0 0);
       background-origin: border-box;
       background-position: bottom;
       background-repeat: no-repeat;
@@ -26,7 +26,7 @@ function focusLineCss(
 
       &${invalid} {
         border-bottom-color: transparent;
-        background-image: linear-gradient(var(--param-danger-color) 0 0), linear-gradient(var(--param-danger-color) 0 0);
+        background-image: linear-gradient(var(--ui-danger-color) 0 0), linear-gradient(var(--ui-danger-color) 0 0);
       }
 
       &${focused},

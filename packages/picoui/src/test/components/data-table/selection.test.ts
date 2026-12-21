@@ -15,13 +15,13 @@ import {
   settle,
 } from './fixture.js';
 
-const COLUMNS = [{ key: 'name' as const }];
+const columns = [{ key: 'name' as const }];
 
 afterEach(() => document.body.replaceChildren());
 
 describe('row selection', () => {
   it('has no selection without an action on rows', async () => {
-    const { table } = await mountTable({ source: peopleSource().source, columns: COLUMNS });
+    const { table } = await mountTable({ source: peopleSource().source, columns: columns });
 
     await clickCell(table, 'p1');
 
@@ -31,7 +31,7 @@ describe('row selection', () => {
 
   it('selects one row at a time with a single row action of the toolbar', async () => {
     const actions = [singleRowAction<Person>('open', () => {}, { label: 'Open', show: 'toolbar' })];
-    const { table, controller } = await mountTable({ source: peopleSource().source, columns: COLUMNS, actions });
+    const { table, controller } = await mountTable({ source: peopleSource().source, columns: columns, actions });
 
     await clickCell(table, 'p1');
     await clickCell(table, 'p3');
@@ -42,7 +42,7 @@ describe('row selection', () => {
 
   it('selects several rows with a multi row action: a click, Ctrl and Shift', async () => {
     const actions = [multiRowAction<Person>('delete', () => {}, { label: 'Delete' })];
-    const { table } = await mountTable({ source: peopleSource().source, columns: COLUMNS, actions });
+    const { table } = await mountTable({ source: peopleSource().source, columns: columns, actions });
 
     await clickCell(table, 'p2');
     await clickCell(table, 'p4', { ctrlKey: true });
@@ -56,7 +56,7 @@ describe('row selection', () => {
 
   it('toggles a row by its checkbox cell, and all rows of the page by the header checkbox', async () => {
     const actions = [multiRowAction<Person>('delete', () => {}, { label: 'Delete' })];
-    const { table } = await mountTable({ source: peopleSource().source, columns: COLUMNS, actions }, {
+    const { table } = await mountTable({ source: peopleSource().source, columns: columns, actions }, {
       'page-size': '10',
     });
 
@@ -82,7 +82,7 @@ describe('row selection', () => {
   it('shows the selection bar with the actions on the selection, and runs one with the rows', async () => {
     const remove = vi.fn();
     const actions = [multiRowAction<Person>('delete', remove, { label: 'Delete' })];
-    const { table } = await mountTable({ source: peopleSource().source, columns: COLUMNS, actions });
+    const { table } = await mountTable({ source: peopleSource().source, columns: columns, actions });
 
     await clickCell(table, 'p2');
     await clickCell(table, 'p3', { ctrlKey: true });
@@ -96,7 +96,7 @@ describe('row selection', () => {
 
   it('clears the selection by the pill, by Escape and by the controller, and reports each change', async () => {
     const actions = [multiRowAction<Person>('delete', () => {}, { label: 'Delete' })];
-    const { table, controller } = await mountTable({ source: peopleSource().source, columns: COLUMNS, actions });
+    const { table, controller } = await mountTable({ source: peopleSource().source, columns: columns, actions });
     const listener = vi.fn();
     const stop = controller.onSelectionChange(listener);
 
@@ -132,7 +132,7 @@ describe('row selection', () => {
   it('clears the selection on another page', async () => {
     const actions = [multiRowAction<Person>('delete', () => {}, { label: 'Delete' })];
     const { table, controller } = await mountTable(
-      { source: peopleSource().source, columns: COLUMNS, actions },
+      { source: peopleSource().source, columns: columns, actions },
       { 'page-size': '10' },
     );
 

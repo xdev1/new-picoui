@@ -5,7 +5,7 @@ import { FieldParts, setAttribute, takeFocus, UserInvalid } from './field-parts.
 import type { FieldValues } from './field-props.js';
 import { fieldProps, placeholderProp, readOnlyProp } from './field-props.js';
 import type { LabelsPlacement } from './form-layout-channel.js';
-import { labelsOfParent, NO_LAYOUT, showLabels } from './form-layout-channel.js';
+import { labelsOfParent, noLayout, showLabels } from './form-layout-channel.js';
 import { submitImplicitly } from './implicit-submit.js';
 import { createLocalizer } from './texts.js';
 import { constant } from './utils.js';
@@ -93,14 +93,14 @@ const textFieldProps: PropDefinitions<TextFieldValues> = constant({
 });
 
 /** The events every field of text fires. */
-const textFieldEvents: EventDefinitions<TextFieldEvents> = constant({
+const textFieldEvents: EventDefinitions<TextFieldEvents> = {
   input: {
     type: Event,
   },
   change: {
     type: Event,
   },
-});
+};
 
 /**
  * What every field of text does, by its kind: its shadow DOM (the label, the description, the control, its message),
@@ -237,7 +237,7 @@ class TextFieldController implements ReactiveController {
   }
 
   hostDisconnected(): void {
-    showLabels(this.#host.internals, NO_LAYOUT);
+    showLabels(this.#host.internals, noLayout);
   }
 
   hostUpdate(): void {

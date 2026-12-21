@@ -4,7 +4,6 @@ import manifestJson from '../../../.generated/elements/custom-elements.json';
 import reactJson from '../../../.generated/elements/react.json';
 import vueJson from '../../../.generated/elements/vue.json';
 import type { ComponentApi, ComponentReference, ManifestClass, ManifestPackage } from '../../../scripts/elements.js';
-import { constant } from '../../main/components/shared/utils.js';
 
 export type { ComponentStack };
 export { componentApi, elementApi, pageComponents, pageElements };
@@ -21,7 +20,7 @@ const references = { react: reactJson, vue: vueJson } as unknown as Readonly<
 
 // The elements a page of the explorer shows, by the page's id: the tags of `picoui/all`. A page without one shows
 // no element (functions: the dialogs, the toasts).
-const pageTags: Readonly<Record<string, readonly string[]>> = constant({
+const pageTags: Readonly<Record<string, readonly string[]>> = {
   'inputs': ['ui-text-field', 'ui-textarea-field', 'ui-email-field', 'ui-password-field', 'ui-number-field'],
   'choices': ['ui-select-field', 'ui-combo-field', 'ui-autocomplete-field', 'ui-option'],
   'date-field': ['ui-date-field'],
@@ -55,11 +54,11 @@ const pageTags: Readonly<Record<string, readonly string[]>> = constant({
   'popover': ['ui-popover'],
   'link': ['ui-link'],
   'breadcrumb': ['ui-breadcrumb', 'ui-breadcrumb-item'],
-});
+};
 
 // The components a page shows with React and with Vue (the same names), by the page's id, each with the tag of its element (whose declarations describe
 // the props of the same name that have no TSDoc of their own).
-const componentTags: Readonly<Record<string, Readonly<Record<string, string>>>> = constant({
+const componentTags: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   'inputs': {
     TextField: 'ui-text-field',
     TextareaField: 'ui-textarea-field',
@@ -111,7 +110,7 @@ const componentTags: Readonly<Record<string, Readonly<Record<string, string>>>> 
   'popover': { Popover: 'ui-popover' },
   'link': { Link: 'ui-link' },
   'breadcrumb': { Breadcrumb: 'ui-breadcrumb' },
-});
+};
 
 /** The React or Vue components a page shows, each with its element's tag; none for a page without them. */
 function pageComponents(page: string): readonly (readonly [name: string, tag: string])[] {

@@ -1,14 +1,14 @@
 import type { UiTheme } from '../../index.js';
 import { themedStyleSheet } from '../shared/stylesheet.js';
-import { ICON_CSS } from './icons.js';
-import { BASE_CSS } from './styles/base.js';
-import { GRID_CSS } from './styles/grid.js';
-import { PANELS_CSS } from './styles/panels.js';
+import { iconCss } from './icons.js';
+import { baseCss } from './styles/base.js';
+import { gridCss } from './styles/grid.js';
+import { panelsCss } from './styles/panels.js';
 
 export { adoptTableStyleSheet };
 
 // The keyframes, the same for every theme (their names carry the block).
-const KEYFRAMES_CSS = /* css */ `
+const keyframesCss = /* css */ `
   @keyframes data-table-spin {
     to {
       rotate: 360deg;
@@ -37,10 +37,10 @@ const KEYFRAMES_CSS = /* css */ `
 // table, whose rows scroll then (the app's CSS wins); a carrier of the app's content (a child of the
 // host, slotted to its place) has no box of its own.
 function adoptTableStyleSheet(root: ShadowRoot, theme: UiTheme): void {
-  const css = `${KEYFRAMES_CSS}
+  const css = `${keyframesCss}
     :host { display: flex; flex-direction: column; min-height: 0; }
     :host([hidden]) { display: none; }
     ::slotted(*) { display: contents; }
-    .data-table { ${BASE_CSS} ${ICON_CSS} ${GRID_CSS} ${PANELS_CSS} }`;
+    .data-table { ${baseCss} ${iconCss} ${gridCss} ${panelsCss} }`;
   root.adoptedStyleSheets = [themedStyleSheet(css, theme)];
 }

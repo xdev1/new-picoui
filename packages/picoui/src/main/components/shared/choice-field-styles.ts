@@ -1,14 +1,14 @@
 import type { ThemedStyles } from './component.js';
-import { FIELD_PARTS_CSS } from './field-parts.js';
+import { fieldPartsCss } from './field-parts.js';
 import { focusLineCss } from './focus-line-styles.js';
 import { themedStyles } from './stylesheet.js';
 
 export { choiceFieldStyles };
 
 // The frame of the chips, the input and the buttons: the design language's `.ui-input` (the label, the description and
-// the message: `FIELD_PARTS_CSS`), read from its `--ui-*` tokens, each with its default as the fallback. The frame is
+// the message: `fieldPartsCss`), its values the theme's. The frame is
 // the popup's anchor; the popup itself is the combo's (`POPUP_THEME`), in the same shadow root.
-const CSS = /* css */ `
+const css = /* css */ `
   .frame {
     display: flex;
     align-items: center;
@@ -16,17 +16,17 @@ const CSS = /* css */ `
     box-sizing: border-box;
     min-height: calc(1.4em + 0.75em + 2px);
     padding: 0.1875em 0.375em 0.1875em 0.625em;
-    border: 1px solid var(--param-border-color);
-    border-bottom-color: var(--param-field-border-bottom-color);
-    border-radius: var(--param-border-radius);
-    background-color: var(--param-field-background-color);
-    color: var(--param-field-text-color);
-    font-size: var(--param-font-size);
+    border: 1px solid var(--ui-border-color);
+    border-bottom-color: var(--ui-field-border-bottom-color);
+    border-radius: var(--ui-border-radius);
+    background-color: var(--ui-field-background-color);
+    color: var(--ui-field-text-color);
+    font-size: var(--ui-font-size);
     line-height: 1.4;
 
     &:focus-within {
-      outline: 2px solid var(--param-accent-color);
-      outline-offset: var(--param-focus-ring-offset);
+      outline: 2px solid var(--ui-accent-color);
+      outline-offset: var(--ui-focus-ring-offset);
     }
 
     &[data-disabled] {
@@ -34,11 +34,11 @@ const CSS = /* css */ `
     }
 
     &[data-invalid] {
-      border-color: var(--param-danger-color);
+      border-color: var(--ui-danger-color);
     }
 
     &[data-invalid]:focus-within {
-      outline-color: var(--param-danger-color);
+      outline-color: var(--ui-danger-color);
     }
   }
 
@@ -67,7 +67,7 @@ const CSS = /* css */ `
     outline: none;
 
     &::placeholder {
-      color: var(--param-muted-text-color);
+      color: var(--ui-muted-text-color);
     }
 
     &:read-only:not(:disabled) {
@@ -87,7 +87,7 @@ const CSS = /* css */ `
       max-width: 100%;
       padding-inline: 0.5em 0.25em;
       border-color: transparent;
-      border-radius: var(--param-button-border-radius);
+      border-radius: var(--ui-button-border-radius);
       background-color: transparent;
       color: inherit;
       font-size: inherit;
@@ -95,11 +95,11 @@ const CSS = /* css */ `
       transition: background-color 0.1s;
 
       &:hover:not([data-disabled]) {
-        background-color: var(--param-hover-background-color);
+        background-color: var(--ui-hover-background-color);
       }
 
       &[data-invalid] {
-        border-color: var(--param-danger-color);
+        border-color: var(--ui-danger-color);
       }
     }
 
@@ -131,9 +131,9 @@ const CSS = /* css */ `
     gap: 0.125em;
     max-width: 100%;
     padding-inline: 0.5em 0.125em;
-    border-radius: var(--param-border-radius);
-    background-color: var(--param-active-background-color);
-    font-size: var(--param-font-size);
+    border-radius: var(--ui-border-radius);
+    background-color: var(--ui-active-background-color);
+    font-size: var(--ui-font-size);
     line-height: 1.6;
   }
 
@@ -174,15 +174,15 @@ const CSS = /* css */ `
     height: 1.25em;
     padding: 0;
     border: 0;
-    border-radius: var(--param-border-radius);
+    border-radius: var(--ui-border-radius);
     background: transparent;
-    color: var(--param-muted-text-color);
-    font-size: var(--param-large-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-large-font-size);
     cursor: pointer;
 
     &:hover:not(:disabled) {
-      background-color: var(--param-hover-background-color);
-      color: var(--param-field-text-color);
+      background-color: var(--ui-hover-background-color);
+      color: var(--ui-field-text-color);
     }
 
     &:disabled {
@@ -212,14 +212,14 @@ const CSS = /* css */ `
 
   .option-description {
     display: block;
-    color: var(--param-muted-text-color);
+    color: var(--ui-muted-text-color);
     font-size: 0.85em;
   }
 `;
 
 // The choice fields' stylesheet: the field parts' and their own.
 const choiceFieldStyles: ThemedStyles = themedStyles(
-  FIELD_PARTS_CSS + CSS
+  fieldPartsCss + css
     // Not a subtle select: it has no frame.
     + focusLineCss({
       frame: ':host(:not([variant=\'subtle\'])) .frame',

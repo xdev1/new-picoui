@@ -12,7 +12,6 @@ import type { FaceHost, FormValidity } from '../shared/component.js';
 import { createHost, faceComponent } from '../shared/component.js';
 import { createRegistry } from '../shared/registry.js';
 import { createLocalizer, localeOf } from '../shared/texts.js';
-import { constant } from '../shared/utils.js';
 import { createIcon } from './icons.js';
 import { createPreviewUrl } from './preview.js';
 import type { StoreOptions } from './store.js';
@@ -67,9 +66,9 @@ const LEAVE_TIME = 300;
 // On hover, a tooltip appears only after this delay (ms), so a pointer passing over the buttons shows none.
 const TOOLTIP_DELAY = 500;
 
-const densities = constant(['compact', 'normal', 'comfortable'] as const satisfies readonly FileUploadDensity[]);
+const densities = ['compact', 'normal', 'comfortable'] as const satisfies readonly FileUploadDensity[];
 
-const dropzonePositions = constant(['top', 'bottom'] as const satisfies readonly FileUploadDropzonePosition[]);
+const dropzonePositions = ['top', 'bottom'] as const satisfies readonly FileUploadDropzonePosition[];
 
 // Its buttons are this package's, under an internal tag.
 const buttonTag = createRegistry('file-upload-button', () => class extends ButtonElement {});

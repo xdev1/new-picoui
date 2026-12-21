@@ -5,7 +5,7 @@ import type { ActionVariant, ButtonVariant, TableAction, TableContent, TableText
 import { Icon as AppIcon } from '../../shared/app-content.js';
 import type { VChildren, VProps } from '../../shared/vdom/types.js';
 import { Fragment, h } from '../../shared/vdom/vdom.js';
-import { CONTROL_TAGS } from '../controls.js';
+import { controlTags } from '../controls.js';
 import type { ActionItem } from '../core/actions.js';
 import { variantOf } from '../core/actions.js';
 import { textOf } from '../core/headers.js';
@@ -59,15 +59,15 @@ function Content({ content, place, label }: ContentProps) {
 }
 
 type TagProps = {
-  // An internal control's tag (`CONTROL_TAGS`).
-  of: keyof typeof CONTROL_TAGS;
+  // An internal control's tag (`controlTags`).
+  of: keyof typeof controlTags;
   children?: unknown;
   [prop: string]: unknown;
 };
 
 // One of the table's controls (this package's elements, under their internal tags).
 function Tag({ of, children, ...props }: TagProps) {
-  return h(CONTROL_TAGS[of](), props as VProps, children as VChildren);
+  return h(controlTags[of](), props as VProps, children as VChildren);
 }
 
 type IconButtonProps = {

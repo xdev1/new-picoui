@@ -11,21 +11,21 @@ import { useUiElement } from './use-ui-element.js';
 export { NavTree };
 
 // None: one array each, so an unchanged prop is no change.
-const NO_ITEMS = constant<readonly NavTreeItem[]>([]);
+const noItems = constant<readonly NavTreeItem[]>([]);
 
-const NO_FOLDERS = constant<readonly NavTreeFolder[]>([]);
+const noFolders = constant<readonly NavTreeFolder[]>([]);
 
-const NO_IDS = constant<readonly string[]>([]);
+const noIds = constant<readonly string[]>([]);
 
 // The props that become properties of the element, with the value for "not set".
-const PROPERTY_DEFAULTS = constant(
+const propertyDefaults = constant(
   {
-    items: NO_ITEMS,
-    folders: NO_FOLDERS,
+    items: noItems,
+    folders: noFolders,
     headline: '',
     headlineIcon: '',
     active: '',
-    marked: NO_IDS,
+    marked: noIds,
     collapsibleGroups: false,
     collapsedFolders: false,
     groupDisplay: 'sections',
@@ -44,7 +44,7 @@ function NavTree(props: NavTreeProps): ReactNode {
   const { top, bottom, onNavigate, ...others } = props;
 
   const render = useUiElement<NavTreeElement>(tagOf, others, {
-    properties: PROPERTY_DEFAULTS,
+    properties: propertyDefaults,
     events: {
       navigate: (_element, event) => {
         if (onNavigate !== undefined) {

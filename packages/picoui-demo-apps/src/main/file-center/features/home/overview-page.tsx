@@ -10,7 +10,7 @@ import type { Folder } from '../../domain/index.js';
 import { formatSize } from '../../shared/lib/format.js';
 import { appIcons, kindIcon } from '../../shared/ui/icons.js';
 import type { Overview } from '../browser/index.js';
-import { browserKeys, folderLink, KIND_LABELS, useBrowserService } from '../browser/index.js';
+import { browserKeys, folderLink, kindLabels, useBrowserService } from '../browser/index.js';
 
 export { OverviewPage };
 
@@ -160,7 +160,7 @@ function ByKind({ overview }: OverviewProps) {
             name={
               <span className="file-center__entry" data-kind={entry.kind}>
                 <span className="file-center__kind">{kindIcon(entry.kind)}</span>
-                {KIND_LABELS[entry.kind]}
+                {kindLabels[entry.kind]}
               </span>
             }
             figures={`${formatSize(format, entry.size)} · ${entry.files}`}

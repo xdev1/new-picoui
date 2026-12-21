@@ -14,7 +14,7 @@ const MOST_COLUMNS = 20;
 // A row of `MOST_COLUMNS` fields (`c1`, `c2`, …).
 type Wide = { id: string } & Record<string, string>;
 
-const MANY: readonly Wide[] = Array.from({ length: PAGE_SIZE * 2 }, (_, row) => ({
+const many: readonly Wide[] = Array.from({ length: PAGE_SIZE * 2 }, (_, row) => ({
   id: `r${row + 1}`,
   ...Object.fromEntries(
     Array.from({ length: MOST_COLUMNS }, (_, column) => [`c${column + 1}`, `${row + 1}.${column + 1}`]),
@@ -22,8 +22,8 @@ const MANY: readonly Wide[] = Array.from({ length: PAGE_SIZE * 2 }, (_, row) => 
 }));
 
 const load = async (query: RowQuery) => ({
-  rows: MANY.slice((query.page - 1) * query.pageSize, query.page * query.pageSize),
-  total: MANY.length,
+  rows: many.slice((query.page - 1) * query.pageSize, query.page * query.pageSize),
+  total: many.length,
 });
 
 // The first `count` columns, each rendered by `render`.

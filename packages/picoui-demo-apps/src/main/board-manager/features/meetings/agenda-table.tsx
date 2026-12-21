@@ -11,7 +11,7 @@ import {
 import type { Meeting } from '../../domain/index.js';
 import { agendaNumbers, agendaOf } from '../../domain/index.js';
 import { useTranslate } from '../../shared/lib/i18n/index.js';
-import { ICON_IMAGES } from '../../shared/shared.js';
+import { iconImages } from '../../shared/shared.js';
 import { Stack, Text } from '../../shared/ui/layout.js';
 import type { AgendaRow } from './agenda.js';
 import { agendaPage, numbered } from './agenda.js';
@@ -135,9 +135,9 @@ function AgendaTable({ meeting }: { meeting: Meeting }) {
       columns={columns}
       actions={[
         newAction(t('meetings.agenda.addItem'), addItem),
-        generalAction('sections', manageSections, { label: t('meetings.sections.manage'), icon: ICON_IMAGES.section }),
+        generalAction('sections', manageSections, { label: t('meetings.sections.manage'), icon: iconImages.section }),
         singleRowAction('minutes', recordMinutes, {
-          icon: ICON_IMAGES.minutes,
+          icon: iconImages.minutes,
           label: t('meetings.agenda.columns.minutes'),
           show: 'both',
           default: true,

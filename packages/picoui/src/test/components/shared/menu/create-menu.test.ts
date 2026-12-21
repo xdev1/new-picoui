@@ -5,7 +5,7 @@ import { createMenu } from '../../../../main/index.js';
 
 type Entry = { label: string; disabled?: boolean; check?: boolean; submenu?: boolean };
 
-const FILE: readonly Entry[] = [
+const file: readonly Entry[] = [
   { label: 'New' },
   { label: 'Open' },
   { label: 'Save', disabled: true },
@@ -13,7 +13,7 @@ const FILE: readonly Entry[] = [
   { label: 'Print' },
 ];
 
-const SHARE: readonly Entry[] = [{ label: 'Email' }, { label: 'Link' }];
+const share: readonly Entry[] = [{ label: 'Email' }, { label: 'Link' }];
 
 afterEach(() => {
   vi.useRealTimers();
@@ -48,7 +48,7 @@ function mount(settings: Partial<MenuConfig<Entry>> = {}) {
   let menu: Menu<Entry> | undefined;
 
   menu = createMenu<Entry>({
-    items: FILE,
+    items: file,
     triggerElement: trigger,
     popupContainer: popup,
     getLabel: (entry) => entry.label,
@@ -156,7 +156,7 @@ describe('createMenu', () => {
     press(popup, 'ArrowDown');
     press(popup, 'Enter');
 
-    expect(onSelect).toHaveBeenCalledWith(FILE[1]);
+    expect(onSelect).toHaveBeenCalledWith(file[1]);
     expect(menu.state.open).toBe(false);
     expect(document.activeElement).toBe(trigger);
   });
@@ -170,7 +170,7 @@ describe('createMenu', () => {
     expect(menu.state.open).toBe(true);
 
     popup.querySelectorAll<HTMLElement>('.item')[4]!.click();
-    expect(onSelect).toHaveBeenCalledWith(FILE[4]);
+    expect(onSelect).toHaveBeenCalledWith(file[4]);
   });
 
   it('keepOpen: a check item keeps the menu open', () => {
@@ -271,7 +271,7 @@ describe('createMenu', () => {
     const { menu, trigger, popup } = mount();
 
     press(trigger, 'ArrowUp');
-    menu.update({ items: FILE.slice(0, 2) });
+    menu.update({ items: file.slice(0, 2) });
 
     expect(menu.state.activeIndex).toBe(-1);
     expect(popup.querySelectorAll('.item')).toHaveLength(2);
@@ -303,7 +303,7 @@ describe('a context menu', () => {
     area.focus();
 
     const onSelect = vi.fn();
-    const menu = createMenu<Entry>({ items: FILE, popupContainer: popup, getLabel: (entry) => entry.label, onSelect });
+    const menu = createMenu<Entry>({ items: file, popupContainer: popup, getLabel: (entry) => entry.label, onSelect });
 
     menu.openAt(40, 60, 'first');
     expect(menu.state.open).toBe(true);
@@ -329,7 +329,7 @@ describe('a submenu', () => {
     let childMenu: Menu<Entry> | undefined;
 
     childMenu = createMenu<Entry>({
-      items: SHARE,
+      items: share,
       popupContainer: childPopup,
       parent: parent.menu,
       getLabel: (entry) => entry.label,
@@ -388,7 +388,7 @@ describe('a submenu', () => {
     press(child.popup, 'ArrowDown');
     press(child.popup, 'Enter');
 
-    expect(child.onSelect).toHaveBeenCalledWith(SHARE[1]);
+    expect(child.onSelect).toHaveBeenCalledWith(share[1]);
     expect(child.menu.state.open).toBe(false);
     expect(parent.menu.state.open).toBe(false);
     expect(document.activeElement).toBe(parent.trigger);
@@ -432,7 +432,7 @@ describe('an item menu', () => {
     let childMenu: Menu<Entry> | undefined;
 
     childMenu = createMenu<Entry>({
-      items: SHARE,
+      items: share,
       popupContainer: childPopup,
       parent: parent.menu,
       getLabel: (entry) => entry.label,
@@ -451,7 +451,7 @@ describe('an item menu', () => {
     parent.menu.open();
     parent.menu.select(1);
 
-    expect(parent.onSelect).toHaveBeenCalledWith(FILE[1]);
+    expect(parent.onSelect).toHaveBeenCalledWith(file[1]);
     expect(child.menu.state.open).toBe(false);
     expect(parent.menu.state.open).toBe(false);
   });

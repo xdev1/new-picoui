@@ -1,4 +1,3 @@
-import { constant } from '../utils.js';
 import type { CalendarSystem, CalendarUnit, NameLength, SelectableUnit } from './calendar-system.js';
 import { isAfter, isBefore, isoText } from './dates.js';
 
@@ -18,13 +17,13 @@ const FIRST_YEAR = 1;
 const LAST_YEAR = 9999;
 
 // The value's text of a period, per unit: `2026-12-04`, `2026-W49`, `2026-12`, `2026-Q4`, `2026`.
-const valuePatterns = constant({
+const valuePatterns = {
   day: /^(\d{4})-(\d{2})-(\d{2})$/,
   week: /^(\d{4})-W(\d{2})$/,
   month: /^(\d{4})-(\d{2})$/,
   quarter: /^(\d{4})-Q(\d)$/,
   year: /^(\d{4})$/,
-});
+} as const;
 
 // What `Intl` gives per locale is expensive to make, and a sheet formats many days: each is made once, for every
 // picker of the page.

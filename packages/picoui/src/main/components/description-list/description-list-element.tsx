@@ -15,8 +15,8 @@ const descriptionListCss = /* css */ `
   :host {
     display: block;
     container-type: inline-size;
-    font-size: var(--param-large-font-size);
-    font-family: var(--param-font-family);
+    font-size: var(--ui-large-font-size);
+    font-family: var(--ui-font-family);
   }
 
   :host([hidden]) {
@@ -27,7 +27,7 @@ const descriptionListCss = /* css */ `
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
     gap: 0.5em 1.5em;
-    color: var(--param-text-color);
+    color: var(--ui-text-color);
   }
 
   @container (width < 17.5em) {

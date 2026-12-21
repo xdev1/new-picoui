@@ -2,9 +2,9 @@ import { useFormat } from '../../../kit/index.js';
 import type { TableColumns } from '../../../kit/table/index.js';
 import { criteriaOf, DataTable, dateRangeFilter, useFindSource, useTableActions } from '../../../kit/table/index.js';
 import type { Board, BoardMember, BoardMemberCriteria } from '../../domain/index.js';
-import { BOARD_MEMBER_SORT_KEYS } from '../../domain/index.js';
+import { boardMemberSortKeys } from '../../domain/index.js';
 import { useTranslate } from '../../shared/lib/i18n/index.js';
-import { PAGE_SIZE_OPTIONS } from '../../shared/shared.js';
+import { pageSizeOptions } from '../../shared/shared.js';
 import { useMemberService } from '../members/member-data.js';
 import { personFilter, roleFilter } from '../members/member-filters.js';
 import { useOrganizationService } from '../organizations/organization-data.js';
@@ -50,7 +50,7 @@ function BoardMemberTable({ board }: { board: Board }) {
 
   const source = useFindSource(
     ['boards', 'members', board.id],
-    BOARD_MEMBER_SORT_KEYS,
+    boardMemberSortKeys,
     criteriaOf<BoardMemberCriteria>('text'),
     (...args) => service.findMembers(board.id, ...args),
   );
@@ -82,7 +82,7 @@ function BoardMemberTable({ board }: { board: Board }) {
         editAction(changeRole, { label: t('boards.changeRole'), default: true }),
         deleteAction(removeMembers, { key: 'remove', label: t('common.remove') }),
       ]}
-      pageSizeOptions={PAGE_SIZE_OPTIONS}
+      pageSizeOptions={pageSizeOptions}
     />
   );
 }

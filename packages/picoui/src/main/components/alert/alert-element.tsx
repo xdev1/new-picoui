@@ -9,7 +9,6 @@ import { component, createHost } from '../shared/component.js';
 import { createRegistry } from '../shared/registry.js';
 import { themedStyles } from '../shared/stylesheet.js';
 import { createLocalizer } from '../shared/texts.js';
-import { constant } from '../shared/utils.js';
 import type { VElement } from '../shared/vdom/types.js';
 import { h } from '../shared/vdom/vdom.js';
 
@@ -17,33 +16,31 @@ export { AlertElement };
 
 const buttonTag = createRegistry('alert-button', () => class extends ButtonElement {});
 
-const alertTones = constant(['info', 'success', 'warning', 'danger'] as const satisfies readonly AlertTone[]);
+const alertTones = ['info', 'success', 'warning', 'danger'] as const satisfies readonly AlertTone[];
 
 // Tabler's `info-circle`, `circle-check`, `alert-triangle`, `alert-circle` and `x` (MIT), as CSS images.
 const closeIcon = svgUrl(`<path d='M18 6 6 18M6 6l12 12'/>`, '1.75');
 
 const circle = 'M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0';
 
-const toneIcons = constant(
-  {
-    info: svgUrl(`<path d='${circle}M12 9h.01M11 12h1v4h1'/>`, '1.75'),
-    success: svgUrl(`<path d='${circle}M9 12l2 2l4-4'/>`, '1.75'),
-    warning: svgUrl(
-      `<path d='M12 9v4M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 `
-        + `1.636-2.871l-8.106-13.534a1.914 1.914 0 0 0-3.274 0zM12 16h.01'/>`,
-      '1.75',
-    ),
-    danger: svgUrl(`<path d='${circle}M12 8v4M12 16h.01'/>`, '1.75'),
-  } as const satisfies Record<AlertTone, string>,
-);
+const toneIcons = {
+  info: svgUrl(`<path d='${circle}M12 9h.01M11 12h1v4h1'/>`, '1.75'),
+  success: svgUrl(`<path d='${circle}M9 12l2 2l4-4'/>`, '1.75'),
+  warning: svgUrl(
+    `<path d='M12 9v4M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 `
+      + `1.636-2.871l-8.106-13.534a1.914 1.914 0 0 0-3.274 0zM12 16h.01'/>`,
+    '1.75',
+  ),
+  danger: svgUrl(`<path d='${circle}M12 8v4M12 16h.01'/>`, '1.75'),
+} as const satisfies Record<AlertTone, string>;
 
 // The box has its tone's color as its text color: the frame, the ground (a light mix with the surface) and the icon
 // take it from there, the texts have the theme's again. So a tone is one rule.
 const alertCss = /* css */ `
   :host {
     display: block;
-    font-size: var(--param-large-font-size);
-    font-family: var(--param-font-family);
+    font-size: var(--ui-large-font-size);
+    font-family: var(--ui-font-family);
   }
 
   :host([hidden]) {
@@ -56,10 +53,10 @@ const alertCss = /* css */ `
     gap: 0.625em;
     box-sizing: border-box;
     padding: 0.625em 0.875em;
-    border: 1px solid color-mix(in srgb, currentColor 40%, var(--param-background-color));
-    border-radius: var(--param-popup-border-radius);
-    background: color-mix(in srgb, currentColor 9%, var(--param-background-color));
-    color: var(--param-accent-color);
+    border: 1px solid color-mix(in srgb, currentColor 40%, var(--ui-background-color));
+    border-radius: var(--ui-popup-border-radius);
+    background: color-mix(in srgb, currentColor 9%, var(--ui-background-color));
+    color: var(--ui-accent-color);
   }
 
   .alert[data-tone='success'] {
@@ -71,7 +68,7 @@ const alertCss = /* css */ `
   }
 
   .alert[data-tone='danger'] {
-    color: var(--param-danger-color);
+    color: var(--ui-danger-color);
   }
 
   :host([banner]) .alert {
@@ -93,8 +90,8 @@ const alertCss = /* css */ `
   .text {
     flex: 1 1 auto;
     min-width: 0;
-    color: var(--param-text-color);
-    font-size: var(--param-font-size);
+    color: var(--ui-text-color);
+    font-size: var(--ui-font-size);
     line-height: 1.5;
     overflow-wrap: anywhere;
   }
@@ -108,7 +105,7 @@ const alertCss = /* css */ `
     flex: none;
     align-items: center;
     gap: 0.5em;
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
   }
 
   /* The close button: this package's subtle button with only its icon, as high as a line of the message. */
@@ -122,8 +119,8 @@ const alertCss = /* css */ `
     height: 1.75em;
     min-height: 0;
     padding: 0;
-    color: var(--param-muted-text-color);
-    font-size: var(--param-large-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-large-font-size);
   }
 
   .close-icon {

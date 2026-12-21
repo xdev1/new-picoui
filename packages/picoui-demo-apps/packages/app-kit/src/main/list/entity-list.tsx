@@ -57,7 +57,7 @@ type EntityListProps = {
   removeLabel?: string;
 };
 
-const UNSORTED = new Set(['group', 'list', 'files', 'password']);
+const unsorted = new Set(['group', 'list', 'files', 'password']);
 
 /**
  * An entity's records as picoui's data table: the columns by their fields' types (a relation as links, a choice's
@@ -81,7 +81,7 @@ function EntityList(props: EntityListProps): ReactElement {
         return {
           key: path,
           header: texts.label(entity.name, path),
-          sortable: field !== undefined && !UNSORTED.has(field.kind),
+          sortable: field !== undefined && !unsorted.has(field.kind),
           hideable: true,
           hidden: hidden.includes(path),
           align: field?.kind === 'number' || field?.kind === 'count' ? 'end' : 'start',

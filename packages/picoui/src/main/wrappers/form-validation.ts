@@ -55,7 +55,7 @@ type FormStore = {
 
 // An issue of an empty text or number that must not be empty: its message is ours (`valueMissing`), not the schema's
 // (a list's and a box's are the schema's: `min(1, …)`, `literal(true, …)`).
-const MISSING = Symbol('missing');
+const missingValue = Symbol('missing');
 
 // The limits that mean none (a JavaScript number's own, e.g. `z.int()`'s).
 const isBounded = (value: unknown): value is number =>
@@ -282,8 +282,8 @@ function createFormStore<Output>(config: FormStoreConfig<Output>): FormStore {
 
   const values = new Map(start);
   const listeners = new Set<() => void>();
-  // The schema's messages, by path; `MISSING` for an empty field that must not be.
-  let issues = new Map<string, string | typeof MISSING>();
+  // The schema's messages, by path; `missingValue` for an empty field that must not be.
+  let issues = new Map<string, string | typeof missingValue>();
   let formIssue = '';
   let valid = false;
   let validation = 0;
@@ -302,7 +302,7 @@ function createFormStore<Output>(config: FormStoreConfig<Output>): FormStore {
     for (const path of fields.keys()) {
       const server = serverErrors.get(path);
       const issue = shown.has(path) ? issues.get(path) : undefined;
-      const message = server ?? (issue === MISSING ? config.valueMissing() : issue);
+      const message = server ?? (issue === missingValue ? config.valueMissing() : issue);
 
       if (message !== undefined && message !== '') {
         errors.set(path, message);
@@ -346,7 +346,7 @@ function createFormStore<Output>(config: FormStoreConfig<Output>): FormStore {
   }
 
   function apply(result: FormValidationResult<Output>): void {
-    const next = new Map<string, string | typeof MISSING>();
+    const next = new Map<string, string | typeof missingValue>();
     let nextFormIssue = '';
 
     for (const issue of result.issues ?? []) {
@@ -359,7 +359,7 @@ function createFormStore<Output>(config: FormStoreConfig<Output>): FormStore {
         const missing = rules.required && (rules.kind === 'string' || rules.kind === 'number')
           && isEmpty(values.get(path));
 
-        next.set(path, missing ? MISSING : issue.message);
+        next.set(path, missing ? missingValue : issue.message);
       }
     }
 

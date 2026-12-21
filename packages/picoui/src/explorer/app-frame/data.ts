@@ -1,11 +1,10 @@
-import { constant } from '../../main/components/shared/utils.js';
 import type { AppFrameCrumb, AppFrameModule } from '../../main/index.js';
 import { icons } from '../icons.js';
 
 export { crumbsOf, moduleOf, modules };
 
 // A made-up app's modules.
-const modules: readonly AppFrameModule[] = constant([
+const modules: readonly AppFrameModule[] = [
   { id: 'overview', label: 'Overview', href: '/', icon: icons.home },
   { id: 'boards', label: 'Boards', href: '/boards', icon: icons.folder },
   { id: 'meetings', label: 'Meetings', href: '/meetings', icon: icons.calendar },
@@ -18,17 +17,17 @@ const modules: readonly AppFrameModule[] = constant([
       { id: 'guests', label: 'Guests', href: '/guests' },
     ],
   },
-]);
+];
 
 // The names of the pages, by the last part of their paths.
-const labels: Readonly<Record<string, string>> = constant({
+const labels: Readonly<Record<string, string>> = {
   boards: 'Boards',
   supervisory: 'Supervisory Board',
   meeting: 'Meeting of December 3',
   meetings: 'Meetings',
   members: 'Members',
   guests: 'Guests',
-});
+};
 
 // The module of a path: its first part.
 function moduleOf(href: string): string {

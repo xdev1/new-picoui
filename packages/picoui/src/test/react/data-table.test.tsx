@@ -9,7 +9,7 @@ import { DataTable, multiRowAction, useDataTableController, useDataTableSelectio
 import type { Person } from '../components/data-table/fixture.js';
 import { click, find, peopleSource, placed, rowKeys, settle, texts } from '../components/data-table/fixture.js';
 
-const SOURCE = peopleSource().source;
+const source = peopleSource().source;
 
 type PeopleProps = Partial<TableControllerOptions<Person>> & {
   table?: Partial<Parameters<typeof DataTable<Person>>[0]>;
@@ -17,7 +17,7 @@ type PeopleProps = Partial<TableControllerOptions<Person>> & {
 };
 
 function People({ table, onController, ...options }: PeopleProps) {
-  const controller = useDataTableController<Person>({ source: SOURCE, columns: [{ key: 'name' }], ...options });
+  const controller = useDataTableController<Person>({ source: source, columns: [{ key: 'name' }], ...options });
 
   onController?.(controller);
 
@@ -163,7 +163,7 @@ describe('DataTable', () => {
 
     function Selecting() {
       const controller = useDataTableController<Person>({
-        source: SOURCE,
+        source: source,
         columns: [{ key: 'name' }],
         actions: [multiRowAction<Person>('delete', () => {}, { label: 'Delete' })],
       });

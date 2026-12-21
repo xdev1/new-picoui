@@ -2,13 +2,12 @@ import type { FormLayoutLabels } from '../../api/base.js';
 import type * as api from '../../api/elements/form-layout-element.js';
 import { component, createHost } from '../shared/component.js';
 import type { LabelsPlacement } from '../shared/form-layout-channel.js';
-import { childrenOfLayout, labelsOf, NO_LAYOUT, syncLabels } from '../shared/form-layout-channel.js';
+import { childrenOfLayout, labelsOf, noLayout, syncLabels } from '../shared/form-layout-channel.js';
 import { themedStyles } from '../shared/stylesheet.js';
-import { constant } from '../shared/utils.js';
 
 export { FormLayoutElement };
 
-const LABELS = constant<readonly FormLayoutLabels[]>(['above', 'aside', 'aside-start']);
+const labels: readonly FormLayoutLabels[] = ['above', 'aside', 'aside-start'];
 
 // Below this width (in the layout's `em`) the labels go above their fields: beside them there is no room.
 const MIN_ASIDE_WIDTH_EM = 17.5;
@@ -20,8 +19,8 @@ const formLayoutCss = /* css */ `
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 1em;
-    font-size: var(--param-large-font-size);
-    font-family: var(--param-font-family);
+    font-size: var(--ui-large-font-size);
+    font-family: var(--ui-font-family);
   }
 
   :host([hidden]) {
@@ -64,7 +63,7 @@ class FormLayoutElement extends component({
     labels: {
       type: String,
       default: 'above' as FormLayoutLabels,
-      check: (value) => LABELS.includes(value),
+      check: (value) => labels.includes(value),
       attr: { reflected: true },
     },
   },
@@ -78,7 +77,7 @@ class FormLayoutElement extends component({
 
   #wide = true;
 
-  #placement: LabelsPlacement = NO_LAYOUT;
+  #placement: LabelsPlacement = noLayout;
 
   constructor() {
     super();

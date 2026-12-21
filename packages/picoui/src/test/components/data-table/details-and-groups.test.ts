@@ -4,13 +4,13 @@ import type { RowMove } from '../../../main/index.js';
 import { groupAction, localSource, multiRowAction } from '../../../main/index.js';
 import type { Person } from './fixture.js';
 import {
+  allPeople,
   button,
   change,
   click,
   find,
   inside,
   mountTable,
-  PEOPLE,
   peopleSource,
   placed,
   rowKeys,
@@ -19,9 +19,9 @@ import {
   texts,
 } from './fixture.js';
 
-const COLUMNS = [{ key: 'name' as const }];
+const columns = [{ key: 'name' as const }];
 // The groups follow the rows' order: the source sorts by the group.
-const SIX = [...PEOPLE.slice(0, 6)].sort((a, b) => a.city.localeCompare(b.city));
+const six = [...allPeople.slice(0, 6)].sort((a, b) => a.city.localeCompare(b.city));
 
 afterEach(() => document.body.replaceChildren());
 
@@ -29,7 +29,7 @@ describe('row details', () => {
   const renderDetail = (person: Person) => (person.city === 'Paris' ? `Lives in ${person.city}` : null);
 
   it('has a chevron only for a row with details, which shows them below the row', async () => {
-    const { table } = await mountTable({ source: peopleSource().source, columns: COLUMNS, renderDetail });
+    const { table } = await mountTable({ source: peopleSource().source, columns: columns, renderDetail });
 
     expect(inside(table).querySelector('[data-line] [data-row-key="p1"] .data-table__chevron [class*="button"]'))
       .toBeNull();
@@ -45,7 +45,7 @@ describe('row details', () => {
   });
 
   it('expands and collapses all rows by the header chevron', async () => {
-    const { table } = await mountTable({ source: peopleSource().source, columns: COLUMNS, renderDetail }, {
+    const { table } = await mountTable({ source: peopleSource().source, columns: columns, renderDetail }, {
       'page-size': '10',
     });
     const all = () => find(table, '.data-table__header-row .data-table__chevron').firstElementChild!;
@@ -62,7 +62,7 @@ describe('row details', () => {
   it('shows a node of the app as the details', async () => {
     const { table } = await mountTable({
       source: peopleSource().source,
-      columns: COLUMNS,
+      columns: columns,
       renderDetail: (person) => {
         const node = document.createElement('strong');
 
@@ -111,7 +111,7 @@ describe('cells', () => {
 });
 
 describe('groups', () => {
-  const grouped = () => ({ source: localSource(SIX, { search: [] }), columns: COLUMNS, groupBy: 'city' as const });
+  const grouped = () => ({ source: localSource(six, { search: [] }), columns: columns, groupBy: 'city' as const });
 
   it('shows a header per group with its count, in the order of the rows', async () => {
     const { table } = await mountTable<Person>(grouped());
@@ -124,8 +124,8 @@ describe('groups', () => {
   it('shows a group again when its rows are not together, and warns', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { table } = await mountTable<Person>({
-      source: localSource(PEOPLE.slice(0, 3), { search: [] }),
-      columns: COLUMNS,
+      source: localSource(allPeople.slice(0, 3), { search: [] }),
+      columns: columns,
       groupBy: 'city',
     });
 
@@ -138,7 +138,7 @@ describe('groups', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     const { table } = await mountTable<Person>(
-      { source: localSource(PEOPLE, { search: [], groupBy: 'city' }), columns: COLUMNS, groupBy: 'city' },
+      { source: localSource(allPeople, { search: [], groupBy: 'city' }), columns: columns, groupBy: 'city' },
       { 'page-size': '10' },
     );
 
@@ -190,8 +190,8 @@ describe('reordering', () => {
     const moves: RowMove<Person>[] = [];
 
     const { table } = await mountTable<Person>({
-      source: localSource(PEOPLE.slice(0, 6), { search: [] }),
-      columns: COLUMNS,
+      source: localSource(allPeople.slice(0, 6), { search: [] }),
+      columns: columns,
       reorder: (move) => void moves.push(move),
     });
 
@@ -209,8 +209,8 @@ describe('reordering', () => {
 
   it('keeps a row\'s elements when it moves, so its handle moves it again', async () => {
     const { table } = await mountTable<Person>({
-      source: localSource(PEOPLE.slice(0, 6), { search: [] }),
-      columns: COLUMNS,
+      source: localSource(allPeople.slice(0, 6), { search: [] }),
+      columns: columns,
       reorder: () => {},
     });
 
@@ -234,7 +234,7 @@ describe('reordering', () => {
 
   it('cannot be sorted while rows can be moved', async () => {
     const { table } = await mountTable<Person>({
-      source: localSource(PEOPLE.slice(0, 6), { search: [] }),
+      source: localSource(allPeople.slice(0, 6), { search: [] }),
       columns: [{ key: 'name', sortable: true }],
       reorder: () => {},
     });

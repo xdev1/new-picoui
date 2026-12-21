@@ -24,8 +24,8 @@ const breadcrumbCss = /* css */ `
   :host {
     display: block;
     min-width: 0;
-    font-size: var(--param-large-font-size);
-    font-family: var(--param-font-family);
+    font-size: var(--ui-large-font-size);
+    font-family: var(--ui-font-family);
   }
 
   :host([hidden]) {
@@ -44,7 +44,7 @@ const breadcrumbCss = /* css */ `
     min-width: 0;
     margin: 0;
     padding: 0;
-    color: var(--param-muted-text-color);
+    color: var(--ui-muted-text-color);
     list-style: none;
     user-select: none;
   }
@@ -78,11 +78,11 @@ const breadcrumbCss = /* css */ `
     min-width: 0;
     padding: 0.15em 0.35em;
     border: 0;
-    border-radius: var(--param-button-border-radius);
+    border-radius: var(--ui-button-border-radius);
     background: none;
     color: inherit;
     font: inherit;
-    font-size: var(--param-small-font-size);
+    font-size: var(--ui-small-font-size);
   }
 
   /* An entry's icon, in its text's color and a bit larger than its text. */
@@ -104,23 +104,23 @@ const breadcrumbCss = /* css */ `
   }
 
   button.crumb:hover {
-    background: var(--param-hover-background-color);
-    color: var(--param-text-color);
+    background: var(--ui-hover-background-color);
+    color: var(--ui-text-color);
   }
 
   .crumb:focus-visible {
-    outline: 2px solid var(--param-accent-color);
+    outline: 2px solid var(--ui-accent-color);
     outline-offset: -2px;
   }
 
   .crumb[aria-current] {
-    color: var(--param-text-color);
+    color: var(--ui-text-color);
     font-weight: 600;
   }
 
   :host([compact]) {
     .crumb {
-      font-size: var(--param-font-size);
+      font-size: var(--ui-font-size);
     }
 
     .item:not(:nth-last-child(-n + 2)) {

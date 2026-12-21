@@ -4,8 +4,8 @@ import { themedStyles } from './stylesheet.js';
 
 export { buttonStyles, menuButtonStyles };
 
-// The look of the design language's `.ui-button` and its variants (the host's `variant` and `size`), read from its
-// `--ui-*` tokens, each with its default as the fallback (`withUiFallbacks`).
+// The look of the design language's `.ui-button` and its variants (the host's `variant` and `size`), its values
+// the theme's.
 const buttonStyles = css`
   :host {
     display: inline-flex;
@@ -25,12 +25,12 @@ const buttonStyles = css`
     /* As high as a field of the same text size (32px at the medium size). In em: the size sets only the text size, the
        padding follows it. */
     padding: 0.375em 1em;
-    border: 1px solid var(--param-border-color);
-    border-radius: var(--param-button-border-radius);
-    background-color: var(--param-field-background-color);
-    color: var(--param-field-text-color);
+    border: 1px solid var(--ui-border-color);
+    border-radius: var(--ui-button-border-radius);
+    background-color: var(--ui-field-background-color);
+    color: var(--ui-field-text-color);
     font: inherit;
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
     line-height: 1.4;
     cursor: pointer;
 
@@ -41,11 +41,11 @@ const buttonStyles = css`
     }
 
     &:hover:not(:disabled) {
-      background-color: var(--param-hover-background-color);
+      background-color: var(--ui-hover-background-color);
     }
 
     &:active:not(:disabled) {
-      background-color: var(--param-active-background-color);
+      background-color: var(--ui-active-background-color);
     }
 
     &:disabled {
@@ -60,32 +60,32 @@ const buttonStyles = css`
     }
 
     &:focus-visible {
-      outline: 2px solid var(--param-accent-color);
-      outline-offset: var(--param-focus-ring-offset);
+      outline: 2px solid var(--ui-accent-color);
+      outline-offset: var(--ui-focus-ring-offset);
     }
   }
 
   :host([size='small']) .button {
-    font-size: var(--param-small-font-size);
+    font-size: var(--ui-small-font-size);
   }
 
   :host([size='large']) .button {
-    font-size: var(--param-large-font-size);
-    font-family: var(--param-font-family);
+    font-size: var(--ui-large-font-size);
+    font-family: var(--ui-font-family);
   }
 
   /* The main action: filled in the accent; hovered and pressed a step towards the background. */
   :host([variant='primary']) .button {
-    border-color: var(--param-accent-color);
-    background-color: var(--param-accent-color);
-    color: var(--param-accent-text-color);
+    border-color: var(--ui-accent-color);
+    background-color: var(--ui-accent-color);
+    color: var(--ui-accent-text-color);
 
     &:hover:not(:disabled) {
-      background-color: color-mix(in srgb, var(--param-accent-color) 85%, var(--param-background-color));
+      background-color: color-mix(in srgb, var(--ui-accent-color) 85%, var(--ui-background-color));
     }
 
     &:active:not(:disabled) {
-      background-color: color-mix(in srgb, var(--param-accent-color) 72%, var(--param-background-color));
+      background-color: color-mix(in srgb, var(--ui-accent-color) 72%, var(--ui-background-color));
     }
 
     /* A fill in the ring's color: the ring at a gap, whatever the theme's offset. */
@@ -96,20 +96,20 @@ const buttonStyles = css`
 
   /* A destructive main action: filled in the danger color, its ring too (an accent ring next to red looks foreign). */
   :host([variant='danger']) .button {
-    border-color: var(--param-danger-color);
-    background-color: var(--param-danger-color);
-    color: var(--param-accent-text-color);
+    border-color: var(--ui-danger-color);
+    background-color: var(--ui-danger-color);
+    color: var(--ui-accent-text-color);
 
     &:hover:not(:disabled) {
-      background-color: color-mix(in srgb, var(--param-danger-color) 85%, var(--param-background-color));
+      background-color: color-mix(in srgb, var(--ui-danger-color) 85%, var(--ui-background-color));
     }
 
     &:active:not(:disabled) {
-      background-color: color-mix(in srgb, var(--param-danger-color) 72%, var(--param-background-color));
+      background-color: color-mix(in srgb, var(--ui-danger-color) 72%, var(--ui-background-color));
     }
 
     &:focus-visible {
-      outline-color: var(--param-danger-color);
+      outline-color: var(--ui-danger-color);
       outline-offset: 1px;
     }
   }
@@ -121,11 +121,11 @@ const buttonStyles = css`
 
     /* Again: the rule above is as specific as the base's hover, and comes later. */
     &:hover:not(:disabled) {
-      background-color: var(--param-hover-background-color);
+      background-color: var(--ui-hover-background-color);
     }
 
     &:active:not(:disabled) {
-      background-color: var(--param-active-background-color);
+      background-color: var(--ui-active-background-color);
     }
   }
 
@@ -135,7 +135,7 @@ const buttonStyles = css`
     padding: 0;
     border-color: transparent;
     border-radius: 0;
-    color: var(--param-accent-color);
+    color: var(--ui-accent-color);
 
     &,
     &:hover:not(:disabled),
@@ -148,7 +148,7 @@ const buttonStyles = css`
     }
 
     &:active:not(:disabled) {
-      color: color-mix(in srgb, var(--param-accent-color) 80%, var(--param-text-color));
+      color: color-mix(in srgb, var(--ui-accent-color) 80%, var(--ui-text-color));
     }
 
     &:focus-visible {
@@ -158,7 +158,7 @@ const buttonStyles = css`
 `;
 
 // The menu button: the button with a chevron at its end, turned while the menu is open.
-const MENU_BUTTON_CSS = /* css */ `
+const menuButtonCss = /* css */ `
   .chevron {
     display: inline-grid;
     margin-inline-end: -0.25em;
@@ -186,4 +186,4 @@ const MENU_BUTTON_CSS = /* css */ `
 `;
 
 // The menu button's: the button's and the chevron.
-const menuButtonStyles: ThemedStyles = themedStyles(buttonStyles.source + MENU_BUTTON_CSS);
+const menuButtonStyles: ThemedStyles = themedStyles(buttonStyles.source + menuButtonCss);

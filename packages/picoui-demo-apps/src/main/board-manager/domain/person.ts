@@ -11,7 +11,7 @@ export type {
   PersonValues,
   SuggestPeople,
 };
-export { PERSON_SORT_KEYS };
+export { personSortKeys };
 
 // `organizationId`: `''` for none.
 type Person = { id: string; name: string; email: string; organizationId: string };
@@ -39,9 +39,9 @@ type PersonCriteria = {
 };
 
 // What the people can be sorted by.
-const PERSON_SORT_KEYS = ['name', 'organization'] as const;
+const personSortKeys = ['name', 'organization'] as const;
 
-type PersonSortKey = (typeof PERSON_SORT_KEYS)[number];
+type PersonSortKey = (typeof personSortKeys)[number];
 
 // A person to choose (an autocomplete): the name, the organization as its second line.
 type PersonOption = { id: string; name: string; organization: string };

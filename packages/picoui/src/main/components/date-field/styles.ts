@@ -1,5 +1,5 @@
 import type { ThemedStyles } from '../shared/component.js';
-import { FIELD_PARTS_CSS } from '../shared/field-parts.js';
+import { fieldPartsCss } from '../shared/field-parts.js';
 import { focusLineCss } from '../shared/focus-line-styles.js';
 import { themedStyles } from '../shared/stylesheet.js';
 
@@ -7,24 +7,24 @@ export { dateFieldStyles };
 
 // The field: a button in the design language's `.ui-input` look with the value (or the placeholder), the clear button
 // and the calendar icon; the popover with the date picker, placed at the button by anchor positioning (its name set
-// inline: one per field). Read from the `--ui-*` tokens, each with its default as the fallback.
-const CSS = /* css */ `
+// inline: one per field). Its values the theme's.
+const css = /* css */ `
   .frame {
     display: flex;
     align-items: center;
     gap: 0.3em;
     box-sizing: border-box;
     padding-inline-end: 0.375em;
-    border: 1px solid var(--param-border-color);
-    border-bottom-color: var(--param-field-border-bottom-color);
-    border-radius: var(--param-border-radius);
-    background-color: var(--param-field-background-color);
-    color: var(--param-field-text-color);
-    font-size: var(--param-font-size);
+    border: 1px solid var(--ui-border-color);
+    border-bottom-color: var(--ui-field-border-bottom-color);
+    border-radius: var(--ui-border-radius);
+    background-color: var(--ui-field-background-color);
+    color: var(--ui-field-text-color);
+    font-size: var(--ui-font-size);
 
     &:focus-within {
-      outline: 2px solid var(--param-accent-color);
-      outline-offset: var(--param-focus-ring-offset);
+      outline: 2px solid var(--ui-accent-color);
+      outline-offset: var(--ui-focus-ring-offset);
     }
 
     &[data-disabled] {
@@ -32,11 +32,11 @@ const CSS = /* css */ `
     }
 
     &[data-invalid] {
-      border-color: var(--param-danger-color);
+      border-color: var(--ui-danger-color);
     }
 
     &[data-invalid]:focus-within {
-      outline-color: var(--param-danger-color);
+      outline-color: var(--ui-danger-color);
     }
   }
 
@@ -66,7 +66,7 @@ const CSS = /* css */ `
   }
 
   .placeholder {
-    color: var(--param-muted-text-color);
+    color: var(--ui-muted-text-color);
   }
 
   .calendar-icon {
@@ -75,8 +75,8 @@ const CSS = /* css */ `
     place-items: center;
     width: 1.25em;
     height: 1.25em;
-    color: var(--param-muted-text-color);
-    font-size: var(--param-large-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-large-font-size);
     pointer-events: none;
 
     & svg {
@@ -93,15 +93,15 @@ const CSS = /* css */ `
     height: 1.25em;
     padding: 0;
     border: 0;
-    border-radius: var(--param-border-radius);
+    border-radius: var(--ui-border-radius);
     background: transparent;
-    color: var(--param-muted-text-color);
-    font-size: var(--param-large-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-large-font-size);
     cursor: pointer;
 
     &:hover {
-      background-color: var(--param-hover-background-color);
-      color: var(--param-field-text-color);
+      background-color: var(--ui-hover-background-color);
+      color: var(--ui-field-text-color);
     }
 
     /* As specific as \`display: grid\` above, so it comes after it. */
@@ -117,7 +117,7 @@ const CSS = /* css */ `
 
   /* The picker's text size, so the \`em\` of its width (\`maxSheetCount\`) are the picker's. */
   .calendar {
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
   }
 
   /* A range's footer, always as high as its button: what is picked so far, and Clear. */
@@ -128,7 +128,7 @@ const CSS = /* css */ `
     gap: 0.65em;
     min-height: 2.35em;
     margin-top: 0.35em;
-    font-size: var(--param-small-font-size);
+    font-size: var(--ui-small-font-size);
 
     &[hidden] {
       display: none;
@@ -146,15 +146,15 @@ const CSS = /* css */ `
     flex: none;
     height: 2.35em;
     padding: 0 1em;
-    border: 1px solid var(--param-border-color);
-    border-radius: var(--param-button-border-radius);
+    border: 1px solid var(--ui-border-color);
+    border-radius: var(--ui-button-border-radius);
     background: transparent;
-    color: var(--param-field-text-color);
+    color: var(--ui-field-text-color);
     font: inherit;
     cursor: pointer;
 
     &:hover {
-      background-color: var(--param-hover-background-color);
+      background-color: var(--ui-hover-background-color);
     }
 
     &[hidden] {
@@ -167,11 +167,11 @@ const CSS = /* css */ `
     inset: auto;
     margin: 4px 0;
     padding: 0.5em;
-    border: 1px solid var(--param-border-color);
-    border-radius: var(--param-popup-border-radius);
-    background-color: var(--param-field-background-color);
-    color: var(--param-field-text-color);
-    box-shadow: var(--param-popup-box-shadow);
+    border: 1px solid var(--ui-border-color);
+    border-radius: var(--ui-popup-border-radius);
+    background-color: var(--ui-field-background-color);
+    color: var(--ui-field-text-color);
+    box-shadow: var(--ui-popup-box-shadow);
     position-area: block-end span-inline-end;
     position-try-fallbacks: flip-block;
     position-visibility: anchors-visible;
@@ -181,5 +181,5 @@ const CSS = /* css */ `
 
 // The date field's stylesheet: the field parts' and its own.
 const dateFieldStyles: ThemedStyles = themedStyles(
-  FIELD_PARTS_CSS + CSS + focusLineCss({ frame: '.frame', focused: ':focus-within', invalid: '[data-invalid]' }),
+  fieldPartsCss + css + focusLineCss({ frame: '.frame', focused: ':focus-within', invalid: '[data-invalid]' }),
 );

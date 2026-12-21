@@ -6,7 +6,7 @@ customElements.define('plain-tabs', class extends TabsElement {});
 customElements.define('plain-tab', class extends TabElement {});
 customElements.define('plain-tab-panel', class extends TabPanelElement {});
 
-const HTML = `
+const tabsHtml = `
   <plain-tabs label="Settings">
     <plain-tab value="account">Account</plain-tab>
     <plain-tab value="security">Security</plain-tab>
@@ -27,7 +27,7 @@ function settle(tabs: TabsElement): void {
   }
 }
 
-function mount(html = HTML): TabsElement {
+function mount(html = tabsHtml): TabsElement {
   document.body.innerHTML = html;
 
   const tabs = document.querySelector<TabsElement>('plain-tabs')!;

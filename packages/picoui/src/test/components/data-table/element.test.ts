@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { DataTableElement, I18nAdapter } from '../../../main/index.js';
 import { createDataTableController, multiRowAction, selectFilter, textFilter } from '../../../main/index.js';
 import type { Person } from './fixture.js';
-import { button, click, find, inside, mountTable, PEOPLE, peopleSource, rowKeys, settle, texts } from './fixture.js';
+import { allPeople, button, click, find, inside, mountTable, peopleSource, rowKeys, settle, texts } from './fixture.js';
 
-const COLUMNS = [{ key: 'name' as const }, { key: 'city' as const }];
+const columns = [{ key: 'name' as const }, { key: 'city' as const }];
 
 afterEach(() => document.body.replaceChildren());
 
@@ -21,7 +21,7 @@ describe('the element', () => {
   });
 
   it('takes only a controller of createDataTableController(), used by one element', async () => {
-    const { controller } = await mountTable({ source: peopleSource().source, columns: COLUMNS });
+    const { controller } = await mountTable({ source: peopleSource().source, columns: columns });
     const other = document.createElement('test-data-table') as DataTableElement;
 
     expect(() => {
@@ -35,7 +35,7 @@ describe('the element', () => {
 
   it('loads when connected, stops when removed, and loads again when put back', async () => {
     const { source, queries } = peopleSource();
-    const { table } = await mountTable({ source, columns: COLUMNS });
+    const { table } = await mountTable({ source, columns: columns });
 
     table.remove();
     await settle();
@@ -50,7 +50,7 @@ describe('the element', () => {
   });
 
   it('shows another controller\'s table, and none for null', async () => {
-    const { table } = await mountTable({ source: peopleSource().source, columns: COLUMNS });
+    const { table } = await mountTable({ source: peopleSource().source, columns: columns });
 
     table.controller = createDataTableController({ source: peopleSource().source, columns: [{ key: 'age' }] });
     await settle();
@@ -93,8 +93,8 @@ describe('the element', () => {
 
   it('asks a new source of update() from the next load on', async () => {
     const first = peopleSource();
-    const second = peopleSource(PEOPLE.slice(20));
-    const { table, controller } = await mountTable<Person>({ source: first.source, columns: COLUMNS });
+    const second = peopleSource(allPeople.slice(20));
+    const { table, controller } = await mountTable<Person>({ source: first.source, columns: columns });
 
     controller.update({ source: second.source });
     await settle();
@@ -113,7 +113,7 @@ describe('the element', () => {
 
     const { table, controller } = await mountTable<Person>({
       source,
-      columns: COLUMNS,
+      columns: columns,
       filters: { name: textFilter(), city: selectFilter({ options: ['Berlin', 'Paris'] }) },
       defaultFilters: { name: { text: 'Person 1', match: 'contains' }, city: ['Paris'] },
     });
@@ -127,7 +127,7 @@ describe('the element', () => {
   });
 
   it('reflects its settings as attributes, with defaults for missing and invalid ones', async () => {
-    const { table } = await mountTable({ source: peopleSource().source, columns: COLUMNS }, { density: 'nonsense' });
+    const { table } = await mountTable({ source: peopleSource().source, columns: columns }, { density: 'nonsense' });
 
     expect(table.density).toBe('normal');
     expect(table.pageSize).toBe(25);
@@ -146,7 +146,7 @@ describe('the element', () => {
   });
 
   it('refuses a page size that is no positive integer', async () => {
-    const { table } = await mountTable({ source: peopleSource().source, columns: COLUMNS });
+    const { table } = await mountTable({ source: peopleSource().source, columns: columns });
 
     expect(() => {
       table.pageSize = 0;
@@ -158,7 +158,7 @@ describe('the element', () => {
   });
 
   it('shows cards with layout="cards": a card per row, a label per value', async () => {
-    const { table } = await mountTable({ source: peopleSource().source, columns: COLUMNS }, {
+    const { table } = await mountTable({ source: peopleSource().source, columns: columns }, {
       layout: 'cards',
       'page-size': '5',
     });
@@ -175,7 +175,7 @@ describe('the element', () => {
   it('builds its controls from this package\'s elements under internal tags', async () => {
     const { table } = await mountTable<Person>({
       source: peopleSource().source,
-      columns: COLUMNS,
+      columns: columns,
       actions: [multiRowAction<Person>('delete', () => {}, { label: 'Delete' })],
     }, { searchable: '' });
 
@@ -187,7 +187,7 @@ describe('the element', () => {
 
 describe('texts', () => {
   it('are English without a provider', async () => {
-    const { table } = await mountTable({ source: peopleSource([]).source, columns: COLUMNS }, { searchable: '' });
+    const { table } = await mountTable({ source: peopleSource([]).source, columns: columns }, { searchable: '' });
 
     expect(find<HTMLInputElement>(table, '.data-table__search').placeholder).toBe('Search');
   });
@@ -218,7 +218,7 @@ describe('texts', () => {
 
     provider.i18n = i18n;
     table.setAttribute('searchable', '');
-    table.controller = createDataTableController({ source: peopleSource().source, columns: COLUMNS });
+    table.controller = createDataTableController({ source: peopleSource().source, columns: columns });
     provider.append(table);
     document.body.append(provider);
     await settle();

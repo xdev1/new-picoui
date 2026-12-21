@@ -10,17 +10,17 @@ import { useUiElement } from './use-ui-element.js';
 export { MenuButton };
 
 // No items: one array, so an unchanged prop is no change.
-const NO_ITEMS = constant<readonly MenuEntry[]>([]);
+const noItems = constant<readonly MenuEntry[]>([]);
 
 // The props that become properties of the element, with the value for "not set".
-const PROPERTY_DEFAULTS = constant(
+const propertyDefaults = constant(
   {
     variant: 'secondary',
     size: 'medium',
     placement: 'bottom-start',
     disabled: false,
     chevronless: false,
-    items: NO_ITEMS,
+    items: noItems,
   } as const satisfies Partial<Record<keyof MenuButtonElement, unknown>>,
 );
 
@@ -32,7 +32,7 @@ const tagOf = createRegistry('menu-button', () => class extends MenuButtonElemen
  * (`internal-menu-button-1`, …); on the server it renders nothing.
  */
 function MenuButton(props: MenuButtonProps): ReactNode {
-  const render = useUiElement<MenuButtonElement>(tagOf, props, { properties: PROPERTY_DEFAULTS });
+  const render = useUiElement<MenuButtonElement>(tagOf, props, { properties: propertyDefaults });
 
   return render(props.children);
 }

@@ -22,9 +22,9 @@ import {
   typeInto,
 } from './fixture.js';
 
-const COLUMNS = [{ key: 'name' as const }, { key: 'city' as const }, { key: 'age' as const }];
+const columns = [{ key: 'name' as const }, { key: 'city' as const }, { key: 'age' as const }];
 
-const FILTERS = {
+const filters = {
   name: textFilter(),
   city: selectFilter({ options: ['Berlin', 'Paris'] }),
   age: numberRangeFilter(),
@@ -35,7 +35,7 @@ afterEach(() => document.body.replaceChildren());
 
 async function mountWithFilters(defaultFilters?: Record<string, FilterValue>) {
   const { source, queries } = peopleSource();
-  const mounted = await mountTable({ source, columns: COLUMNS, filters: FILTERS, defaultFilters });
+  const mounted = await mountTable({ source, columns: columns, filters: filters, defaultFilters });
 
   return { ...mounted, queries };
 }
@@ -46,7 +46,7 @@ async function mountWithFiltersWithFakeTimers() {
 
   // In the table itself: jsdom has no modal dialogs.
   table.filterPlacement = 'table';
-  table.controller = createDataTableController({ source: peopleSource().source, columns: COLUMNS, filters: FILTERS });
+  table.controller = createDataTableController({ source: peopleSource().source, columns: columns, filters: filters });
   document.body.append(table);
   await vi.advanceTimersByTimeAsync(10);
 
@@ -57,7 +57,7 @@ const openDrawer = (table: Element) => click(find(table, '.data-table__filter-bu
 
 describe('the filter drawer', () => {
   it('has no filter button without filters', async () => {
-    const { table } = await mountTable({ source: peopleSource().source, columns: COLUMNS });
+    const { table } = await mountTable({ source: peopleSource().source, columns: columns });
 
     expect(inside(table).querySelector('.data-table__filter-button')).toBeNull();
   });
@@ -97,7 +97,7 @@ describe('the filter drawer', () => {
   it('names an app\'s own control by the filter\'s label', async () => {
     const { table } = await mountTable({
       source: peopleSource().source,
-      columns: COLUMNS,
+      columns: columns,
       filters: {
         name: ({ labelledBy }) => {
           const input = document.createElement('input');

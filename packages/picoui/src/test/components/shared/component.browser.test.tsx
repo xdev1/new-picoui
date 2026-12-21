@@ -13,7 +13,7 @@ import { createUiTheme } from '../../../main/themes/index.js';
 
 const fieldStyles = css`
   input {
-    border-radius: var(--param-border-radius);
+    border-radius: var(--ui-border-radius);
   }
 `;
 

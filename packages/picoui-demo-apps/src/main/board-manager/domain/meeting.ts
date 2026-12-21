@@ -10,11 +10,11 @@ export type {
   MeetingValues,
   MinutesState,
 };
-export { MEETING_SORT_KEYS, MEETING_STATUSES };
+export { meetingSortKeys, meetingStatuses };
 
-const MEETING_STATUSES = ['Planned', 'Held', 'Cancelled'] as const;
+const meetingStatuses = ['Planned', 'Held', 'Cancelled'] as const;
 
-type MeetingStatus = (typeof MEETING_STATUSES)[number];
+type MeetingStatus = (typeof meetingStatuses)[number];
 
 // `start` is a local date and time without a time zone (`2026-09-15T10:00`): ISO dates compare as strings.
 type Meeting = {
@@ -52,9 +52,9 @@ type MeetingCriteria = {
 };
 
 // What the meetings can be sorted by.
-const MEETING_SORT_KEYS = ['start', 'title', 'board', 'status', 'items', 'documents'] as const;
+const meetingSortKeys = ['start', 'title', 'board', 'status', 'items', 'documents'] as const;
 
-type MeetingSortKey = (typeof MEETING_SORT_KEYS)[number];
+type MeetingSortKey = (typeof meetingSortKeys)[number];
 
 // What can be done with meetings. A new meeting gets the two standard items and "Any other business", presented by the
 // board's chair. Deleting a meeting deletes its agenda and documents.

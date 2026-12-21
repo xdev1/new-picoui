@@ -1,11 +1,11 @@
 import type { SavedTableFilter } from '../../domain/index.js';
 
-export { COLLEAGUES_FILTERS };
+export { colleaguesFilters };
 
 type Filters = Readonly<Record<string, unknown>>;
 
 // The colleagues' shared filters (made up, to show sharing), first in each table's list.
-const COLLEAGUES_FILTERS: Readonly<Record<string, readonly SavedTableFilter[]>> = {
+const colleaguesFilters: Readonly<Record<string, readonly SavedTableFilter[]>> = {
   boards: [
     sharedBy('Maria Keller', 'Committees', { name: { text: 'Committee', match: 'contains' } }),
     sharedBy('Jonas Weber', 'Meeting in the next 30 days', {

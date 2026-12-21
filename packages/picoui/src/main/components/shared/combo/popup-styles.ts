@@ -18,7 +18,7 @@ const tickIcon = `url("data:image/svg+xml,${
 const popupThemes = new Map<string, PopupTheme>();
 
 function getPopupTheme(theme: UiTheme): PopupTheme {
-  const text = themedCss(CSS, theme);
+  const text = themedCss(css, theme);
   let result = popupThemes.get(text);
 
   if (result === undefined) {
@@ -33,10 +33,10 @@ function getPopupTheme(theme: UiTheme): PopupTheme {
   return result;
 }
 
-// Our CSS with the theme's values put in (each `var(--param-…)` replaced by the value of its key of the package's
+// Our CSS with the theme's values put in (each `var(--ui-…)` replaced by the value of its key of the package's
 // theme, before the browser sees the CSS), scoped to the theme's number.
 function getPopupStyleText(theme: UiTheme, number: number): string {
-  return styleTextOf(themedCss(CSS, theme), number);
+  return styleTextOf(themedCss(css, theme), number);
 }
 
 function styleTextOf(body: string, number: number): string {
@@ -46,19 +46,19 @@ function styleTextOf(body: string, number: number): string {
 // The popup container's look and its content's (the placement is `styles.ts`'s). Its own `max-height` within the
 // room beside the anchor; it scrolls. The selection mark: a tick before a picked option, drawn as a mask in the
 // accent; an option that is not picked keeps its room, so the options line up.
-const CSS = /* css */ `
+const css = /* css */ `
   max-height: 20.5em;
   margin-block: 4px;
   padding: 3px;
   overflow-y: auto;
   overscroll-behavior: none;
-  border: 1px solid var(--param-border-color);
-  border-radius: var(--param-border-radius);
-  background-color: var(--param-field-background-color);
-  color: var(--param-field-text-color);
-  box-shadow: var(--param-popup-box-shadow);
+  border: 1px solid var(--ui-border-color);
+  border-radius: var(--ui-border-radius);
+  background-color: var(--ui-field-background-color);
+  color: var(--ui-field-text-color);
+  box-shadow: var(--ui-popup-box-shadow);
   font-family: inherit;
-  font-size: var(--param-font-size);
+  font-size: var(--ui-font-size);
   line-height: 1.4;
 
   & .combo-popup__listbox[hidden],
@@ -68,7 +68,7 @@ const CSS = /* css */ `
 
   & .combo-popup__group-label {
     padding: 0.5em 0.5em 0.125em;
-    color: var(--param-muted-text-color);
+    color: var(--ui-muted-text-color);
     font-size: 0.85em;
     font-weight: 600;
   }
@@ -78,12 +78,12 @@ const CSS = /* css */ `
     align-items: center;
     gap: 0.375em;
     padding: 0.25em 0.5em;
-    border-radius: var(--param-border-radius);
+    border-radius: var(--ui-border-radius);
     cursor: pointer;
     user-select: none;
 
     &[data-active] {
-      background-color: var(--param-hover-background-color);
+      background-color: var(--ui-hover-background-color);
     }
 
     &[aria-disabled='true'] {
@@ -113,11 +113,11 @@ const CSS = /* css */ `
     mask-position: center;
     mask-size: contain;
     mask-repeat: no-repeat;
-    background-color: var(--param-accent-color);
+    background-color: var(--ui-accent-color);
   }
 
   & .combo-popup__status {
     padding: 0.375em 0.5em;
-    color: var(--param-muted-text-color);
+    color: var(--ui-muted-text-color);
   }
 `;

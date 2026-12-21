@@ -155,8 +155,8 @@ On top of it:
     Fluent UI's fixed value, as it has no property for it). The property has only the page's side, and the top bar and the
     cockpit's navigation are dark on a light page too. So an app's own dark neutral colors of Fluent UI are given as keys.
   - Accent, text on it, danger, corners, shadow and font sizes: the property alone.
-- The stylesheets' placeholders `var(--param-…)` are the theme's keys in kebab case (`--param-border-color`; a digit
-  stays with its word: `--param-heading1-font-size`); an unknown one throws. One stylesheet per source and theme (`components/shared/stylesheet.ts`, `themedStyleSheet`), shared by the
+- The stylesheets' placeholders `var(--ui-…)` are the theme's keys in kebab case (`--ui-border-color`; a digit
+  stays with its word: `--ui-heading1-font-size`); an unknown one throws. One stylesheet per source and theme (`components/shared/stylesheet.ts`, `themedStyleSheet`), shared by the
   fields of that theme.
 - The popups of the choice fields and of the menus read it themselves (no theme of their own). Only the date
   picker's theme is made from it (`pickerThemeOf`, one per theme): the date picker core has its own, as it imports
@@ -194,7 +194,7 @@ On top of it:
     made by `FieldMessage`; its `anchor-name` is the shadow tree's own, no custom property); gone with a field
     scrolled out of view (`position-visibility`). Every field's parts get the theme's placement as a function
     (`new FieldParts(() => theme.errorPlacement)`; the checkbox its own `FieldMessage`).
-  - Its rules are a block `@supports (--param-error-placement: overlay) { … }` in the stylesheet source: valid CSS
+  - Its rules are a block `@supports (--ui-error-placement: overlay) { … }` in the stylesheet source: valid CSS
     for the tooling, decided by `themedStyleSheet` before the browser sees it (`@media all` or `@media not all`); no
     custom property, no `if()` or style query at run time.
 - The theme of a field is its provider's (see "The provider"), the default without one.
@@ -242,7 +242,7 @@ On top of it:
   - `status-view/`: only the element (see "The status view").
   - `login/`: only the element (see "The login").
   - `nav-tree/`: `nav-tree-element.tsx`, `groups.ts` (`groupsOf`, `foldersOf`: the grouping, no DOM), `parts.tsx`
-    (`iconOf`, `badgeOf`: shared with the top bar), `styles.ts` (with `BADGE_CSS`; see "The nav tree").
+    (`iconOf`, `badgeOf`: shared with the top bar), `styles.ts` (with `navTreeBadgeCss`; see "The nav tree").
   - `top-bar/`: `top-bar-element.tsx`, `user.ts` (`initialsOf`, `userMenuOf`: shared with the cockpit), `styles.ts`
     (see "The top bar").
   - `cockpit/`: `cockpit-element.tsx`, `task-menu.ts` (`taskMenuOf`: a task's context menu), `styles.ts` (see
@@ -254,7 +254,7 @@ On top of it:
     `matchesShortcut`, `shortcutLabelOf`; no DOM), `styles.ts` (see "The quick search").
   - `shared/`: the code of several components, never of one, and it never imports a component's folder; public or
     internal is decided by the entries' exports (`createMenu()` of `menu/` is public), not by the folder:
-    - `utils.ts` (`constant`; `react/` and `themes/` use it too).
+    - `utils.ts` (`constant`, for fixed data that reaches the app; `react/` uses it too).
     - `badge-styles.ts` (`badgeCss`, internal: a badge's pill and the colors of its tones; the badge's, the nav tree's
       and the top bar's).
     - `registry.ts` (`createRegistry`: this package's elements under internal tags, `internal-<name>-<n>`; the React
@@ -262,7 +262,7 @@ On top of it:
     - `app-content.ts` (`Icon`, `iconElementOf`, `contentElementOf`, `addContentRenderer`: the app's icons and content; see "Icons and content").
     - `vdom/`: a virtual DOM, internal (`h`, `render` with keyed children, `Fragment`, `renderToString`, `hydrate`; see "The data
       table", "Rendering"); its tests in `src/test/components/shared/vdom/`.
-    - `screen-styles.ts` (`SCREEN_CSS`, internal: a screen with a card, the brand, the footer and the hint; the status
+    - `screen-styles.ts` (`screenCss`, internal: a screen with a card, the brand, the footer and the hint; the status
       view's `screen` layout and the login).
     - `search.ts` (`searchWords`, `matchesWords`, `rankOf`, `markedRanges`, internal: searching a list by a typed
       text, no DOM; the quick search's and the cockpit's start page's).
@@ -270,7 +270,7 @@ On top of it:
       the top bar's, the cockpit's, the nav tree's and the app frame's).
     - `home-icon.ts` (`homeIcon`, internal: Tabler's `home` as a CSS image; the cockpit's "Home" and the app
       frame's first crumb).
-    - `logo.ts` (`DEFAULT_LOGO_CSS`, internal: the default logo, four squares, two of them lighter, as a mask in
+    - `logo.ts` (`defaultLogoCss`, internal: the default logo, four squares, two of them lighter, as a mask in
       the accent; `<span class="default-logo">` is the fallback of the slot `logo` in the top bar, the cockpit, the
       login and the status view; the cockpit gives it to the slot it passes on to its top bar, whose own fallback
       does not show behind an assigned slot).
@@ -418,7 +418,7 @@ On top of it:
 - `src/main/ui/`: `index.ts` (the entry `picoui/all`), one file per element (`text-field.ts`, …: the entry
   `picoui/text-field`, …), `define.ts` (`defineUiElement`).
 - `src/main/themes/`: `index.ts` (the entry `picoui/themes`), `default.ts` (`createUiTheme`, the internal
-  `DEFAULT_THEME`), `fluent.ts`, `mantine.ts`, `theme-with.ts` (a theme with an app's keys on top).
+  `defaultTheme`), `fluent.ts`, `mantine.ts`, `theme-with.ts` (a theme with an app's keys on top).
 - `src/main/texts/en.ts`: the English texts (the master); the MF2 messages in `locales/en.json` and `de.json`.
 - `src/main/api/`: `elements/` (the elements' declarations, see "The elements' declarations"), `tree-view.ts` (`TreeViewNode`, `TreeViewSelectDetail`), `quick-search.ts` (`QuickSearchItem`, `QuickSearchLoader`, `QuickSearchSelectDetail`, `QuickSearchAppearance`), `link.ts` (`LinkNavigateDetail`), `breadcrumb.ts` (`BreadcrumbItem`, `BreadcrumbNavigateDetail`), `nav-tree.ts` (`NavTreeItem`, `NavTreeFolder`, `NavTreeGroup`, `NavTreeBadge`, `NavTreeBadgeTone`,
   `NavTreeGroupDisplay`, `NavTreeDensity`, `NavTreeNavigateDetail`), `app-frame.ts` (`AppFrameLink`, `AppFrameFolder`,
@@ -858,9 +858,9 @@ its children).
   - `<ui-cockpit nav="top" start-page>`, with the default logo, and at the bar's end (its slot `end`, a muted text and a short vertical line before the
     stack switch) the package's version (`package.json`'s, as it is, also `-SNAPSHOT`): its items
     are the pages, in two groups (an entry with a menu each); the start page shows them as cards (an item's
-    `description`). Each has an icon (`page-icons.ts`: `PAGE_ICONS`, the explorer's own line icons, by the page's id), and so has
-    each group (`GROUP_ICONS`, by its name: the cockpit's `groups`) and each folder (`FOLDER_ICONS`: its `folders`).
-    - "Components": a page per component or per family of them (`COMPONENT_PAGES`), each written in Markdown (see
+    `description`). Each has an icon (`page-icons.ts`: `pageIcons`, the explorer's own line icons, by the page's id), and so has
+    each group (`groupIcons`, by its name: the cockpit's `groups`) and each folder (`folderIcons`: its `folders`).
+    - "Components": a page per component or per family of them (`componentPages`), each written in Markdown (see
       "Pages written in Markdown"), in folders by what an app does with them, so the entry's menu has two panes:
       "Forms", "Actions", "Data", "Navigation", "Feedback", "App" and "Layout".
     - "Demo apps": the whole apps of the packages beside this one (`demo-apps.ts`); without any, the group is not there.
@@ -931,6 +931,15 @@ its children).
         the page is opened, registered as `<ui-<page>-overview>`, and shown where the text has the line
         `<!-- playground -->` (outside the text's width). What it needs more is in a folder `overview/` beside it.
         Written once, on the custom elements.
+        - Its controls above the component: `src/explorer/playground/controls.ts` (`createControls()`: a select
+          per setting with a set of values, one checkbox group of the flags; `playground.css`), shared by every
+          playground but the date picker's.
+        - On a side of their own: the data table's, the toasts' (the controller's config, a button per type),
+          the dialogs' (a dialog's type, surface, width and parts; its answer below), the file upload's (its
+          attributes, limits, a failing upload, sample files to drop), the nav tree's and the cockpit's (their
+          attributes and data; a navigation the playground follows, as an app's router would).
+        - Tests: `src/test/explorer/playgrounds.browser.test.ts` (each mounts without an error, and a
+          control per playground does what it says).
         - Without that line in the text, a side of its own, "Playground", right after the overview (an item; the
           hash `#data-table/playground`), the same for every stack: a complex component's playground,
           which needs the room. Its overview starts with a live demo and ends with a link to it.
@@ -962,7 +971,7 @@ its children).
       shown with a component's page, not on the start page or an app's page); in the URL's query (`?stack=react`, `?stack=vue`, none
       for the custom elements: a link opens with it; replaced, no entry of the history). Another stack shows the same
       side at the same part, at its first one when it has no such part.
-    - Each side has its icon, on its folder or its item (`CONTENT_ICONS`): the examples' by the stack, angle brackets,
+    - Each side has its icon, on its folder or its item (`contentIcons`): the examples' by the stack, angle brackets,
       React's or Vue's logo (Remix Icon's, Apache License 2.0); the reference an open book.
     - The API side (`api/api-reference.ts`, `ApiReference`, `<ui-api-reference page="…">`): generated from what the
       page's elements declare (the manifest of `npm run elements`, imported as JSON; `api/elements.ts`: the page's

@@ -1,7 +1,7 @@
 import type { GeneralAction, RowAction, RowsAction } from 'picoui/react';
 import { generalAction, multiRowAction, singleRowAction } from 'picoui/react';
 
-import { ICON_IMAGES } from '../micro-app/icons.js';
+import { iconImages } from '../micro-app/icons.js';
 import { useTexts } from '../micro-app/use-texts.js';
 import type { TableActionOptions } from './api/table.js';
 
@@ -24,14 +24,14 @@ function useTableActions() {
       label: string,
       onClick: () => unknown,
       { key = 'new', ...options }: Pick<TableActionOptions, 'key' | 'contextMenu'> = {},
-    ): GeneralAction => generalAction(key, onClick, { label, icon: ICON_IMAGES.add, variant: 'primary', ...options }),
+    ): GeneralAction => generalAction(key, onClick, { label, icon: iconImages.add, variant: 'primary', ...options }),
 
     openAction: <Row,>(
       onClick: (row: Row) => unknown,
       { key = 'open', label, ...options }: TableActionOptions<Row> = {},
     ): RowAction<Row> =>
       singleRowAction(key, onClick, {
-        icon: ICON_IMAGES.open,
+        icon: iconImages.open,
         ...look(label, text('tableOpen')),
         show: 'column',
         default: true,
@@ -43,7 +43,7 @@ function useTableActions() {
       { key = 'edit', label, ...options }: TableActionOptions<Row> = {},
     ): RowAction<Row> =>
       singleRowAction(key, onClick, {
-        icon: ICON_IMAGES.edit,
+        icon: iconImages.edit,
         ...look(label, text('tableEdit')),
         show: 'both',
         ...options,
@@ -55,7 +55,7 @@ function useTableActions() {
     ): RowsAction<Row> =>
       multiRowAction(key, onClick, {
         label: label ?? text('tableDelete'),
-        icon: ICON_IMAGES.remove,
+        icon: iconImages.remove,
         variant: 'danger',
         ...options,
       }),

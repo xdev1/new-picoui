@@ -16,7 +16,6 @@ import { passContentOn } from '../shared/app-content.js';
 import { checkedValue, enumAttribute } from '../shared/attributes.js';
 import { ElementBase } from '../shared/element-base.js';
 import { UiConfigLink } from '../shared/ui-config.js';
-import { constant } from '../shared/utils.js';
 import { h, render } from '../shared/vdom/vdom.js';
 import type { ControllerLink } from './controller.js';
 import { linkOf } from './controller.js';
@@ -36,17 +35,15 @@ import { listenForTips } from './view/tooltip.js';
 
 export { DataTableElement };
 
-const DENSITIES = constant(['compact', 'normal', 'comfortable'] as const satisfies readonly TableDensity[]);
-const LAYOUTS = constant(['auto', 'table', 'cards'] as const satisfies readonly TableLayout[]);
-const FOOTER_MODES = constant(['always', 'auto', 'never'] as const satisfies readonly FooterMode[]);
-const PAGER_POSITIONS = constant(['footer', 'toolbar'] as const satisfies readonly PagerPosition[]);
-const FILTER_PLACEMENTS = constant(
-  ['auto', 'table', 'drawer', 'dialog'] as const satisfies readonly TableFilterPlacement[],
-);
-const ROW_ACTION_LOOKS = constant(['icon', 'label', 'iconAndLabel'] as const satisfies readonly RowActionLook[]);
-const SELECTION_APPEARANCES = constant(['neutral', 'accent'] as const satisfies readonly SelectionAppearance[]);
+const densities = ['compact', 'normal', 'comfortable'] as const satisfies readonly TableDensity[];
+const layouts = ['auto', 'table', 'cards'] as const satisfies readonly TableLayout[];
+const footerModes = ['always', 'auto', 'never'] as const satisfies readonly FooterMode[];
+const pagerPositions = ['footer', 'toolbar'] as const satisfies readonly PagerPosition[];
+const filterPlacements = ['auto', 'table', 'drawer', 'dialog'] as const satisfies readonly TableFilterPlacement[];
+const rowActionLooks = ['icon', 'label', 'iconAndLabel'] as const satisfies readonly RowActionLook[];
+const selectionAppearances = ['neutral', 'accent'] as const satisfies readonly SelectionAppearance[];
 
-const OBSERVED_ATTRIBUTES = constant([
+const observedAttributes = [
   'density',
   'layout',
   'footer',
@@ -60,10 +57,10 @@ const OBSERVED_ATTRIBUTES = constant([
   'row-action-look',
   'selection-appearance',
   'page-size',
-]);
+] as const;
 
 // No slots of a host's own content.
-const NO_SLOTS: SlotMap = new Map();
+const noSlots: SlotMap = new Map();
 
 // Below this width of the table (px) its rows are cards, with the layout `auto`.
 const CARDS_BELOW = 576;
@@ -81,7 +78,7 @@ const CARDS_BELOW = 576;
  * ```
  */
 class DataTableElement extends ElementBase {
-  static readonly observedAttributes = OBSERVED_ATTRIBUTES;
+  static readonly observedAttributes = observedAttributes;
 
   readonly #link: UiConfigLink;
 
@@ -107,7 +104,7 @@ class DataTableElement extends ElementBase {
   readonly #placeIds = new WeakMap<Node, string>();
 
   // The slots of a host's own content (see `slot-channel.ts`): those of the last render, and who is told a change.
-  #slots: SlotMap = NO_SLOTS;
+  #slots: SlotMap = noSlots;
 
   #slotListener: (() => void) | undefined;
 
@@ -184,7 +181,7 @@ class DataTableElement extends ElementBase {
       this.#root.replaceChildren();
       this.#placed = new Map();
       this.#dropCarriers();
-      this.#setSlots(NO_SLOTS);
+      this.#setSlots(noSlots);
     }
 
     if (this.isConnected) {
@@ -196,11 +193,11 @@ class DataTableElement extends ElementBase {
 
   /** The rows' vertical padding: `normal` (the default), `compact` or `comfortable`. */
   get density(): TableDensity {
-    return enumAttribute(this.getAttribute('density'), DENSITIES, 'normal');
+    return enumAttribute(this.getAttribute('density'), densities, 'normal');
   }
 
   set density(value: TableDensity) {
-    this.setAttribute('density', checkedValue(value, DENSITIES, 'density'));
+    this.setAttribute('density', checkedValue(value, densities, 'density'));
   }
 
   /**
@@ -209,11 +206,11 @@ class DataTableElement extends ElementBase {
    * it). `auto`, the default: `drawer`, and `table` for a table that is itself in a modal dialog or drawer.
    */
   get filterPlacement(): TableFilterPlacement {
-    return enumAttribute(this.getAttribute('filter-placement'), FILTER_PLACEMENTS, 'auto');
+    return enumAttribute(this.getAttribute('filter-placement'), filterPlacements, 'auto');
   }
 
   set filterPlacement(value: TableFilterPlacement) {
-    this.setAttribute('filter-placement', checkedValue(value, FILTER_PLACEMENTS, 'filterPlacement'));
+    this.setAttribute('filter-placement', checkedValue(value, filterPlacements, 'filterPlacement'));
   }
 
   // Where the filters open, with `auto` decided: a table in a modal dialog (also a drawer of the dialogs) keeps its
@@ -245,11 +242,11 @@ class DataTableElement extends ElementBase {
    * column menu), or fixed as `table` or `cards` (no choice then).
    */
   get layout(): TableLayout {
-    return enumAttribute(this.getAttribute('layout'), LAYOUTS, 'auto');
+    return enumAttribute(this.getAttribute('layout'), layouts, 'auto');
   }
 
   set layout(value: TableLayout) {
-    this.setAttribute('layout', checkedValue(value, LAYOUTS, 'layout'));
+    this.setAttribute('layout', checkedValue(value, layouts, 'layout'));
   }
 
   /**
@@ -257,20 +254,20 @@ class DataTableElement extends ElementBase {
    * or `never`.
    */
   get footer(): FooterMode {
-    return enumAttribute(this.getAttribute('footer'), FOOTER_MODES, 'auto');
+    return enumAttribute(this.getAttribute('footer'), footerModes, 'auto');
   }
 
   set footer(value: FooterMode) {
-    this.setAttribute('footer', checkedValue(value, FOOTER_MODES, 'footer'));
+    this.setAttribute('footer', checkedValue(value, footerModes, 'footer'));
   }
 
   /** Where the pager is: in the `footer` (the default), or at the end of the `toolbar` (no footer then). */
   get pagerPosition(): PagerPosition {
-    return enumAttribute(this.getAttribute('pager-position'), PAGER_POSITIONS, 'footer');
+    return enumAttribute(this.getAttribute('pager-position'), pagerPositions, 'footer');
   }
 
   set pagerPosition(value: PagerPosition) {
-    this.setAttribute('pager-position', checkedValue(value, PAGER_POSITIONS, 'pagerPosition'));
+    this.setAttribute('pager-position', checkedValue(value, pagerPositions, 'pagerPosition'));
   }
 
   /** Every other row with a background. */
@@ -320,20 +317,20 @@ class DataTableElement extends ElementBase {
 
   /** What a row's action shows when it has an icon and a label: the `icon` (the default), the `label`, or both. */
   get rowActionLook(): RowActionLook {
-    return enumAttribute(this.getAttribute('row-action-look'), ROW_ACTION_LOOKS, 'icon');
+    return enumAttribute(this.getAttribute('row-action-look'), rowActionLooks, 'icon');
   }
 
   set rowActionLook(value: RowActionLook) {
-    this.setAttribute('row-action-look', checkedValue(value, ROW_ACTION_LOOKS, 'rowActionLook'));
+    this.setAttribute('row-action-look', checkedValue(value, rowActionLooks, 'rowActionLook'));
   }
 
   /** A selected row's background: `neutral` (the default) or tinted in the `accent`. */
   get selectionAppearance(): SelectionAppearance {
-    return enumAttribute(this.getAttribute('selection-appearance'), SELECTION_APPEARANCES, 'neutral');
+    return enumAttribute(this.getAttribute('selection-appearance'), selectionAppearances, 'neutral');
   }
 
   set selectionAppearance(value: SelectionAppearance) {
-    this.setAttribute('selection-appearance', checkedValue(value, SELECTION_APPEARANCES, 'selectionAppearance'));
+    this.setAttribute('selection-appearance', checkedValue(value, selectionAppearances, 'selectionAppearance'));
   }
 
   /**

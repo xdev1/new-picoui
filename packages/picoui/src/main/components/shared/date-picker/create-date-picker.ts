@@ -4,7 +4,7 @@ import { PickerModel } from './model/picker-model.js';
 import { selectionModes } from './model/selection-modes.js';
 import { createLocalizer } from './texts/localizer.js';
 import { createDatePickerTheme } from './themes/default.js';
-import { constant, withoutUndefined } from './utils.js';
+import { withoutUndefined } from './utils.js';
 import { PickerView } from './view/picker-view.js';
 import { SHEET_WIDTH_EM, styleSheetOf, styleTextOf } from './view/styles.js';
 
@@ -22,9 +22,9 @@ const MAX_MINUTE_STEP = 60;
 // The font size when none can be read (no layout, as in a test without a browser).
 const FALLBACK_FONT_SIZE = 16;
 
-const calendarSizes: readonly DatePickerCalendarSize[] = constant(['default', 'minimal', 'maximal']);
+const calendarSizes: readonly DatePickerCalendarSize[] = ['default', 'minimal', 'maximal'];
 
-const defaultProperties: DatePickerProperties = constant({
+const defaultProperties: DatePickerProperties = {
   selectionMode: 'date',
   maxSheetCount: 1,
   calendarSize: 'minimal',
@@ -37,7 +37,7 @@ const defaultProperties: DatePickerProperties = constant({
   minuteStep: 1,
   minDate: null,
   maxDate: null,
-});
+};
 
 /**
  * A date picker without a custom element: it renders into the shadow root of any container (`render`), or as the

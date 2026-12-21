@@ -5,18 +5,17 @@ import { createDatePicker } from '../shared/date-picker/index.js';
 import { datePickerProps, plainDate, sheetsWidth } from '../shared/date-picker-props.js';
 import { pickerThemeOf } from '../shared/picker-theme.js';
 import { themedStyles } from '../shared/stylesheet.js';
-import { constant } from '../shared/utils.js';
 
 export { DatePickerElement };
 
-const calendarSizes = constant(['default', 'minimal', 'maximal'] as const satisfies readonly DatePickerCalendarSize[]);
+const calendarSizes = ['default', 'minimal', 'maximal'] as const satisfies readonly DatePickerCalendarSize[];
 
 const datePickerElementCss = /* css */ `
   :host {
     display: block;
-    color: var(--param-text-color);
-    font-size: var(--param-large-font-size);
-    font-family: var(--param-font-family);
+    color: var(--ui-text-color);
+    font-size: var(--ui-large-font-size);
+    font-family: var(--ui-font-family);
   }
 
   :host([hidden]) {
@@ -25,7 +24,7 @@ const datePickerElementCss = /* css */ `
 
   .calendar {
     max-width: 100%;
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
   }
 `;
 

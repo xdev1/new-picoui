@@ -10,7 +10,7 @@ the package.
 ## The rules
 
 - Vanilla: no runtime dependency, no framework, no custom element.
-- Self-contained: the folder imports nothing outside itself, not even the rest of picoui (its own `constant` in
+- Self-contained: the folder imports nothing outside itself, not even the rest of picoui (its own `withoutUndefined` in
   `utils.ts`, its own `I18nAdapter` in `api/i18n.ts`, a copy of picoui's), and the rest of picoui uses only its
   `index.ts`. A copy of the folder is all it takes to use it elsewhere (with its tests, and its messages from
   `locales/`). `boundary.server.test.ts` checks both.

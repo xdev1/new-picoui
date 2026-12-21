@@ -9,7 +9,7 @@ import { setChanged, useUiElement } from './use-ui-element.js';
 export { Tab, TabPanel, Tabs };
 
 // The props of the tabs that become properties of the element, with the value for "not set".
-const PROPERTY_DEFAULTS = constant(
+const propertyDefaults = constant(
   { orientation: 'horizontal', tabAlign: null, label: '' } as const satisfies Partial<
     Record<keyof TabsElement, unknown>
   >,
@@ -31,7 +31,7 @@ function Tabs(props: TabsProps): ReactNode {
   const { value } = others;
 
   const render = useUiElement<TabsElement>(tabsTagOf, others, {
-    properties: PROPERTY_DEFAULTS,
+    properties: propertyDefaults,
     // Controlled only with a value.
     sync: (element) => {
       if (value !== undefined) {

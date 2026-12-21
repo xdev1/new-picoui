@@ -31,13 +31,13 @@ const popoverCss = /* css */ `
     max-height: calc(100dvh - 1em);
     margin: 0.25em 0;
     padding: 1em;
-    border: 1px solid var(--param-divider-color);
-    border-radius: var(--param-popup-border-radius);
-    background-color: var(--param-background-color);
-    color: var(--param-text-color);
-    box-shadow: var(--param-popup-box-shadow);
-    font-family: var(--param-font-family);
-    font-size: var(--param-large-font-size);
+    border: 1px solid var(--ui-divider-color);
+    border-radius: var(--ui-popup-border-radius);
+    background-color: var(--ui-background-color);
+    color: var(--ui-text-color);
+    box-shadow: var(--ui-popup-box-shadow);
+    font-family: var(--ui-font-family);
+    font-size: var(--ui-large-font-size);
     overflow: auto;
     overscroll-behavior: none;
   }

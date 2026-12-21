@@ -14,8 +14,8 @@ export { PageHeaderElement };
 const pageHeaderCss = /* css */ `
   :host {
     display: block;
-    font-size: var(--param-large-font-size);
-    font-family: var(--param-font-family);
+    font-size: var(--ui-large-font-size);
+    font-family: var(--ui-font-family);
   }
 
   :host([hidden]),
@@ -29,7 +29,7 @@ const pageHeaderCss = /* css */ `
     align-items: flex-start;
     justify-content: space-between;
     gap: 0.5em 1em;
-    color: var(--param-text-color);
+    color: var(--ui-text-color);
     -webkit-user-select: none;
     user-select: none;
   }
@@ -50,7 +50,7 @@ const pageHeaderCss = /* css */ `
   .heading {
     min-width: 0;
     margin: 0;
-    font-size: calc(var(--param-large-font-size) * 1.25);
+    font-size: calc(var(--ui-large-font-size) * 1.25);
     font-weight: 600;
     letter-spacing: -0.01em;
     line-height: 1.3;
@@ -63,7 +63,7 @@ const pageHeaderCss = /* css */ `
     flex-wrap: wrap;
     align-items: center;
     gap: 0.6em;
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
   }
 
   .actions {
@@ -73,8 +73,8 @@ const pageHeaderCss = /* css */ `
 
   .subheading {
     margin: 0.15em 0 0;
-    color: var(--param-muted-text-color);
-    font-size: var(--param-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-font-size);
   }
 `;
 

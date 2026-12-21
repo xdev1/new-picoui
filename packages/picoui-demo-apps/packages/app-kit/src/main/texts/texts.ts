@@ -5,7 +5,7 @@ import type { I18nAdapter } from 'picoui/react';
 import type { AnyEntity, AppTexts, FieldMessage } from '../api/index.js';
 import { useKit } from '../shared/context.js';
 import { humanize, textKey } from '../shared/utils.js';
-import { EN } from './en.js';
+import { en } from './en.js';
 
 export type { KitTextKey, KitTexts };
 export { createTexts, KIT_NAMESPACE, useKitTexts };
@@ -16,7 +16,7 @@ const KIT_NAMESPACE = 'appKit';
 /** Without an adapter: English and `en-US` formatting. */
 const DEFAULT_LOCALE = 'en-US';
 
-type KitTextKey = keyof typeof EN;
+type KitTextKey = keyof typeof en;
 
 type Params = Readonly<Record<string, unknown>>;
 
@@ -39,7 +39,7 @@ function createTexts(adapter: I18nAdapter | undefined, master: AppTexts): KitTex
   const locale = adapter?.currentLocale() ?? DEFAULT_LOCALE;
 
   const kit = (key: KitTextKey, params: Params = {}) => {
-    const english = EN[key] as (values: Params, locale: string) => string;
+    const english = en[key] as (values: Params, locale: string) => string;
 
     return adapter?.translate(KIT_NAMESPACE, key, params, locale) ?? english(params, locale);
   };
@@ -57,7 +57,7 @@ function createTexts(adapter: I18nAdapter | undefined, master: AppTexts): KitTex
     label,
     entity: (entity, plural = false) =>
       plural ? (app(textKey(entity.name, 'plural')) ?? `${humanize(entity.name)}s`) : label(entity.name),
-    message: ({ key, params }) => (key in EN ? kit(key as KitTextKey, params) : (app(key, params) ?? key)),
+    message: ({ key, params }) => (key in en ? kit(key as KitTextKey, params) : (app(key, params) ?? key)),
   };
 }
 

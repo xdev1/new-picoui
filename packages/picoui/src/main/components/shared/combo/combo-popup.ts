@@ -1,4 +1,4 @@
-import { DEFAULT_THEME } from '../../../themes/default.js';
+import { defaultTheme } from '../../../themes/default.js';
 import { createLocalizer } from '../texts.js';
 import { adoptSheet } from './placement.js';
 import { getPopupTheme } from './popup-styles.js';
@@ -12,7 +12,7 @@ export { comboPopup };
  * (`renderOption`, default its label), and keeps the field and the chips.
  */
 function comboPopup<T>(config: ComboPopupConfig<T> = {}): ComboRender<T> {
-  const { sheet, number } = getPopupTheme(config.theme ?? DEFAULT_THEME);
+  const { sheet, number } = getPopupTheme(config.theme ?? defaultTheme);
 
   return (state, combo) => {
     const popup = combo.popupContainer;

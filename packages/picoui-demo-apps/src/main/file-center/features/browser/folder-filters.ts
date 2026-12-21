@@ -1,13 +1,13 @@
 import type { TableFilter } from '../../../kit/table/index.js';
 import { selectFilter } from '../../../kit/table/index.js';
-import { FILE_KINDS } from '../../domain/index.js';
-import { KIND_LABELS } from './labels.js';
+import { fileKinds } from '../../domain/index.js';
+import { kindLabels } from './labels.js';
 
 export { fileKindFilter, ownerFilter };
 
 // The filter of a file's kind (document, image, …).
 const fileKindFilter = selectFilter({
-  options: FILE_KINDS.map((kind) => ({ value: kind, label: KIND_LABELS[kind] })),
+  options: fileKinds.map((kind) => ({ value: kind, label: kindLabels[kind] })),
   multiple: true,
 });
 

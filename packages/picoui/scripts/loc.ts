@@ -7,7 +7,7 @@ import sloc from 'sloc';
 type Row = { name: string; files: number; source: number; comment: number; total: number };
 
 // The explorer's whole apps, each in a folder of its own, in the package beside this one (without it, no rows of them).
-const APPS = [
+const apps = [
   { name: 'board manager', path: '../picoui-demo-apps/src/main/board-manager/' },
   { name: 'file center', path: '../picoui-demo-apps/src/main/file-center/' },
 ] as const;
@@ -15,9 +15,9 @@ const APPS = [
 const APP_KIT = '../picoui-demo-apps/src/main/kit/';
 
 // The parts, in order. Every file belongs to the first part that matches it.
-const PARTS = [
+const parts = [
   { name: 'tests', matches: (path: string) => path.startsWith('src/test/') },
-  ...APPS.map((app) => ({ name: app.name, matches: (path: string) => path.startsWith(app.path) })),
+  ...apps.map((app) => ({ name: app.name, matches: (path: string) => path.startsWith(app.path) })),
   { name: 'app kit', matches: (path: string) => path.startsWith(APP_KIT) },
   { name: 'explorer', matches: (path: string) => path.startsWith('src/explorer/') },
   { name: 'api', matches: (path: string) => path.startsWith('src/main/api/') || path === 'src/main/index.ts' },
@@ -37,7 +37,7 @@ const PARTS = [
   { name: 'react, vue (shared)', matches: (path: string) => path.startsWith('src/main/wrappers/') },
 ];
 
-const NOT_LIBRARY: readonly string[] = ['tests', ...APPS.map((app) => app.name), 'app kit', 'explorer', 'other'];
+const notLibrary: readonly string[] = ['tests', ...apps.map((app) => app.name), 'app kit', 'explorer', 'other'];
 
 const files = ['src', '../picoui-demo-apps/src']
   .filter((folder) => existsSync(folder))
@@ -56,9 +56,9 @@ const sum = (name: string, items: typeof stats): Row => ({
   total: items.reduce((total, item) => total + item.total, 0),
 });
 
-const partOf = (path: string) => PARTS.find((part) => part.matches(path))?.name ?? 'other';
+const partOf = (path: string) => parts.find((part) => part.matches(path))?.name ?? 'other';
 
-const library = stats.filter((item) => !NOT_LIBRARY.includes(partOf(item.path)));
+const library = stats.filter((item) => !notLibrary.includes(partOf(item.path)));
 
 const partRow = (name: string) => sum(name, stats.filter((item) => partOf(item.path) === name));
 
@@ -76,20 +76,20 @@ if (process.argv.includes('--files')) {
 const COMPONENTS = 'src/main/components/';
 
 // A folder with a part of its own inside: `shared/combo`, `shared/date-picker`.
-const NESTED = ['shared'];
+const nested = ['shared'];
 
 // The component a file belongs to: its folder below `components/`; one level deeper where the folder holds parts of
 // their own (the rest of it under the folder's name).
 function componentOf(path: string): string {
   const [folder = '', sub, ...rest] = path.slice(COMPONENTS.length).split('/');
 
-  return NESTED.includes(folder) && sub !== undefined && rest.length > 0 ? `${folder}/${sub}` : folder;
+  return nested.includes(folder) && sub !== undefined && rest.length > 0 ? `${folder}/${sub}` : folder;
 }
 
 if (!process.argv.includes('--files')) {
   // The library by its parts.
   table([
-    ...PARTS.filter((part) => !NOT_LIBRARY.includes(part.name)).map((part) => partRow(part.name)),
+    ...parts.filter((part) => !notLibrary.includes(part.name)).map((part) => partRow(part.name)),
     sum(
       'library without react and vue',
       library.filter((item) => !['react', 'vue', 'react, vue (shared)'].includes(partOf(item.path))),
@@ -107,7 +107,7 @@ if (!process.argv.includes('--files')) {
   ]);
 
   // An app without its fake server (`infra/`: no part of the app's client), and that server.
-  const appParts = APPS.filter((app) => existsSync(app.path)).map((app) => {
+  const appParts = apps.filter((app) => existsSync(app.path)).map((app) => {
     const all = stats.filter((item) => item.path.startsWith(app.path));
     const isInfra = (path: string) => path.startsWith(`${app.path}infra/`);
 

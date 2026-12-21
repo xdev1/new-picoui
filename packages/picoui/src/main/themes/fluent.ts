@@ -1,5 +1,4 @@
 import type { UiTheme } from '../api/theme.js';
-import { constant } from '../components/shared/utils.js';
 import { themeWith } from './theme-with.js';
 
 export { createFluentTheme };
@@ -9,7 +8,7 @@ export { createFluentTheme };
 // dark on a light page too. A page that is dark without saying so by `color-scheme` gets the property.
 const neutral = (name: string, light: string, dark: string) => `light-dark(var(--${name}, ${light}), ${dark})`;
 
-const fluentTheme = constant<UiTheme>({
+const fluentTheme: UiTheme = {
   textColor: neutral('colorNeutralForeground1', '#242424', '#fff'),
   mutedTextColor: neutral('colorNeutralForeground3', '#616161', '#adadad'),
   backgroundColor: neutral('colorNeutralBackground1', '#fff', '#292929'),
@@ -46,7 +45,7 @@ const fluentTheme = constant<UiTheme>({
   heading5FontSize: 'var(--fontSizeBase400, 1rem)',
   heading6FontSize: 'var(--fontSizeBase300, 0.875rem)',
   headingFontWeight: 'var(--fontWeightSemibold, 600)',
-});
+};
 
 /**
  * A theme in the style of Microsoft's Fluent UI 9, for an app that has it, or likes its look: its custom properties

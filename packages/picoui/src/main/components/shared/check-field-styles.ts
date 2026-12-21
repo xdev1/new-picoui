@@ -1,6 +1,6 @@
 import type { UiTheme } from '../../api/theme.js';
 import type { ThemedStyles } from './component.js';
-import { FIELD_PARTS_CSS } from './field-parts.js';
+import { fieldPartsCss } from './field-parts.js';
 import { themedStyleSheet, themedStyles } from './stylesheet.js';
 
 export { checkFieldStyleSheet, checkFieldStyles };
@@ -8,7 +8,7 @@ export { checkFieldStyleSheet, checkFieldStyles };
 // The checkbox, the radio and the switch drawn by us, the same in every browser (the design language's `.ui-checkbox` and
 // `.ui-radio`): a square or a circle with the border of the controls; checked, filled in the accent color with the
 // check mark or the dot in the text on the accent. An option: the box, then its label and description.
-const CSS = /* css */ `
+const css = /* css */ `
   /* A checkbox or switch in a form layout with the labels aside: in the fields' column, its label after its box. */
   :host(:state(aside-control)) {
     grid-column: 2;
@@ -33,12 +33,12 @@ const CSS = /* css */ `
     align-items: start;
     /* Only as wide as its box and text (the field fills its container): a click beside it changes nothing. */
     align-self: flex-start;
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
     line-height: 1.43;
     cursor: pointer;
 
     &:has(> :disabled) {
-      color: var(--param-muted-text-color);
+      color: var(--ui-muted-text-color);
       cursor: default;
     }
   }
@@ -49,8 +49,8 @@ const CSS = /* css */ `
   }
 
   .option-description {
-    color: var(--param-muted-text-color);
-    font-size: var(--param-small-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-small-font-size);
     line-height: 1.3;
   }
 
@@ -66,19 +66,19 @@ const CSS = /* css */ `
     width: 1em;
     height: 1em;
     margin: 0.125em 0 0;
-    border: 1px solid var(--param-border-color);
-    background-color: var(--param-field-background-color);
-    font-size: var(--param-large-font-size);
+    border: 1px solid var(--ui-border-color);
+    background-color: var(--ui-field-background-color);
+    font-size: var(--ui-large-font-size);
     appearance: none;
     cursor: pointer;
 
     &:hover {
-      background-color: var(--param-hover-background-color);
+      background-color: var(--ui-hover-background-color);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--param-accent-color);
-      outline-offset: var(--param-focus-ring-offset);
+      outline: 2px solid var(--ui-accent-color);
+      outline-offset: var(--ui-focus-ring-offset);
     }
 
     /* A fill in the ring's color: the ring at a gap, whatever the theme's offset. */
@@ -92,7 +92,7 @@ const CSS = /* css */ `
     }
 
     &[aria-invalid='true'] {
-      border-color: var(--param-danger-color);
+      border-color: var(--ui-danger-color);
     }
   }
 
@@ -105,15 +105,15 @@ const CSS = /* css */ `
       content: '';
       width: 0.75em;
       height: 0.75em;
-      background-color: var(--param-accent-text-color);
+      background-color: var(--ui-accent-text-color);
       mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E")
         center / contain no-repeat;
       visibility: hidden;
     }
 
     &:checked {
-      border-color: var(--param-accent-color);
-      background-color: var(--param-accent-color);
+      border-color: var(--ui-accent-color);
+      background-color: var(--ui-accent-color);
 
       &::before {
         visibility: visible;
@@ -122,8 +122,8 @@ const CSS = /* css */ `
 
     /* Neither checked nor not (some of its rows): a short dash in place of the tick. */
     &:indeterminate {
-      border-color: var(--param-accent-color);
-      background-color: var(--param-accent-color);
+      border-color: var(--ui-accent-color);
+      background-color: var(--ui-accent-color);
 
       &::before {
         height: 2px;
@@ -137,10 +137,10 @@ const CSS = /* css */ `
     border-radius: 50%;
 
     &:checked {
-      border-color: var(--param-accent-color);
+      border-color: var(--ui-accent-color);
       /* The dot: 0.375em wide, with a 1px soft edge. */
-      background: radial-gradient(circle, var(--param-accent-text-color) 0.1875em, transparent calc(0.1875em + 1px))
-        var(--param-accent-color);
+      background: radial-gradient(circle, var(--ui-accent-text-color) 0.1875em, transparent calc(0.1875em + 1px))
+        var(--ui-accent-color);
     }
   }
 
@@ -154,10 +154,10 @@ const CSS = /* css */ `
     height: 1em;
     margin: 0.125em 0 0;
     padding: 1px;
-    border: 1px solid var(--param-border-color);
+    border: 1px solid var(--ui-border-color);
     border-radius: 999px;
-    background-color: var(--param-hover-background-color);
-    font-size: var(--param-large-font-size);
+    background-color: var(--ui-hover-background-color);
+    font-size: var(--ui-large-font-size);
     appearance: none;
     cursor: pointer;
     transition: background-color 0.15s, border-color 0.15s;
@@ -167,16 +167,16 @@ const CSS = /* css */ `
       width: 0.625em;
       height: 0.625em;
       border-radius: 50%;
-      background-color: var(--param-muted-text-color);
+      background-color: var(--ui-muted-text-color);
       transition: translate 0.15s, background-color 0.15s;
     }
 
     &:checked {
-      border-color: var(--param-accent-color);
-      background-color: var(--param-accent-color);
+      border-color: var(--ui-accent-color);
+      background-color: var(--ui-accent-color);
 
       &::before {
-        background-color: var(--param-accent-text-color);
+        background-color: var(--ui-accent-text-color);
         translate: 0.75em;
       }
     }
@@ -186,8 +186,8 @@ const CSS = /* css */ `
     }
 
     &:focus-visible {
-      outline: 2px solid var(--param-accent-color);
-      outline-offset: var(--param-focus-ring-offset);
+      outline: 2px solid var(--ui-accent-color);
+      outline-offset: var(--ui-focus-ring-offset);
     }
 
     /* A fill in the ring's color: the ring at a gap, whatever the theme's offset. */
@@ -201,7 +201,7 @@ const CSS = /* css */ `
     }
 
     &[aria-invalid='true'] {
-      border-color: var(--param-danger-color);
+      border-color: var(--ui-danger-color);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -220,48 +220,48 @@ const CSS = /* css */ `
     flex-wrap: nowrap;
     gap: 0;
     align-self: flex-start;
-    border: 1px solid var(--param-border-color);
-    border-radius: var(--param-border-radius);
-    background-color: var(--param-field-background-color);
+    border: 1px solid var(--ui-border-color);
+    border-radius: var(--ui-border-radius);
+    background-color: var(--ui-field-background-color);
 
     &[aria-invalid='true'] {
-      border-color: var(--param-danger-color);
+      border-color: var(--ui-danger-color);
     }
 
     & .option {
       display: block;
       padding: 0.375em 0.75em;
-      color: var(--param-field-text-color);
+      color: var(--ui-field-text-color);
       line-height: 1.4;
       white-space: nowrap;
 
       &:not(:first-child) {
-        border-inline-start: 1px solid var(--param-border-color);
+        border-inline-start: 1px solid var(--ui-border-color);
       }
 
       &:first-child {
-        border-start-start-radius: var(--param-border-radius);
-        border-end-start-radius: var(--param-border-radius);
+        border-start-start-radius: var(--ui-border-radius);
+        border-end-start-radius: var(--ui-border-radius);
       }
 
       &:last-child {
-        border-start-end-radius: var(--param-border-radius);
-        border-end-end-radius: var(--param-border-radius);
+        border-start-end-radius: var(--ui-border-radius);
+        border-end-end-radius: var(--ui-border-radius);
       }
 
       /* Not the chosen one: it keeps the accent. */
       &:hover:not(:has(:disabled), :has(:checked)) {
-        background-color: var(--param-hover-background-color);
+        background-color: var(--ui-hover-background-color);
       }
 
       &:has(:checked) {
-        background-color: var(--param-accent-color);
-        color: var(--param-accent-text-color);
+        background-color: var(--ui-accent-color);
+        color: var(--ui-accent-text-color);
       }
 
       &:has(:focus-visible) {
-        outline: 2px solid var(--param-accent-color);
-        outline-offset: var(--param-focus-ring-offset);
+        outline: 2px solid var(--ui-accent-color);
+        outline-offset: var(--ui-focus-ring-offset);
         position: relative;
       }
 
@@ -296,8 +296,8 @@ const CSS = /* css */ `
 
 // One stylesheet per theme, shared by its fields.
 function checkFieldStyleSheet(theme: UiTheme): CSSStyleSheet {
-  return themedStyleSheet(FIELD_PARTS_CSS + CSS, theme);
+  return themedStyleSheet(fieldPartsCss + css, theme);
 }
 
 // As a component's styles.
-const checkFieldStyles: ThemedStyles = themedStyles(FIELD_PARTS_CSS + CSS);
+const checkFieldStyles: ThemedStyles = themedStyles(fieldPartsCss + css);

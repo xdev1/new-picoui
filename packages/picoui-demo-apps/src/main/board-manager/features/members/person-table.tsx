@@ -10,7 +10,7 @@ import {
   useTableActions,
 } from '../../../kit/table/index.js';
 import type { PersonCriteria, PersonSummary } from '../../domain/index.js';
-import { PERSON_SORT_KEYS } from '../../domain/index.js';
+import { personSortKeys } from '../../domain/index.js';
 import { useTranslate } from '../../shared/lib/i18n/index.js';
 import { useBoardList } from '../boards/board-data.js';
 import { boardFilter } from '../boards/board-filters.js';
@@ -80,7 +80,7 @@ function PersonTable({ organizationId, title, subtitle }: PersonTableProps) {
 
   const source = useFindSource(
     ['people', 'people', organizationId ?? ''],
-    PERSON_SORT_KEYS,
+    personSortKeys,
     (query) => ({ ...toCriteria(query), organizationId }),
     members.find,
   );

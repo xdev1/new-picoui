@@ -14,14 +14,14 @@ import { CockpitElement, TopBarElement } from '../../../main/index.js';
 customElements.define('test-cockpit', class extends CockpitElement {});
 customElements.define('test-cockpit-top-bar', class extends TopBarElement {});
 
-const ITEMS: readonly NavTreeItem[] = [
+const navItems: readonly NavTreeItem[] = [
   { id: 'home', label: 'Home', href: '#home', icon: 'url("h.svg")' },
   { id: 'files', label: 'File Center', href: '#files', group: 'Administration', description: 'Storages and files' },
   { id: 'users', label: 'Users', href: '#users', group: 'Administration', folder: 'Access' },
   { id: 'roles', label: 'Roles', href: '#roles', group: 'Administration', folder: 'Access' },
 ];
 
-const GROUPS: readonly NavTreeGroup[] = [{ name: 'Administration', icon: 'url("g.svg")' }];
+const groups: readonly NavTreeGroup[] = [{ name: 'Administration', icon: 'url("g.svg")' }];
 
 // Lets the scheduled render (a microtask) and a `slotchange` happen.
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -30,7 +30,7 @@ async function mount(set: (cockpit: CockpitElement) => void = () => {}, html = '
   const cockpit = document.createElement('test-cockpit') as CockpitElement;
 
   cockpit.headline = 'Back Office';
-  cockpit.items = ITEMS;
+  cockpit.items = navItems;
   set(cockpit);
   cockpit.innerHTML = html;
   document.body.append(cockpit);
@@ -67,7 +67,7 @@ describe('the cockpit', () => {
     const cockpit = await mount((each) => {
       each.subheadline = 'Acme';
       each.active = 'roles';
-      each.groups = GROUPS;
+      each.groups = groups;
       each.user = user;
     }, '<svg slot="logo"></svg><span slot="end">End</span><main>Page</main>');
     const bar = one<TopBarElement>(cockpit, '.bar');
@@ -75,8 +75,8 @@ describe('the cockpit', () => {
     expect(one(cockpit, '.frame').dataset.layout).toBe('top');
     expect(bar).toBeInstanceOf(TopBarElement);
     expect([bar.headline, bar.subheadline, bar.active, bar.startHref]).toEqual(['Back Office', 'Acme', 'roles', '']);
-    expect(bar.items).toEqual(ITEMS);
-    expect(bar.groups).toEqual(GROUPS);
+    expect(bar.items).toEqual(navItems);
+    expect(bar.groups).toEqual(groups);
     expect(bar.user).toBe(user);
     // The app's slots are passed on to the bar.
     expect([...bar.children].map((child) => [child.localName, child.slot])).toEqual([['slot', 'logo'], [
@@ -102,7 +102,7 @@ describe('the cockpit', () => {
     expect(one(cockpit, '.bar')).toBeNull();
     expect(one(cockpit, '.sidebar .title').textContent).toBe('Back Office');
     expect(one(cockpit, '.nav').getAttribute('aria-label')).toBe('Menu');
-    expect(tree.items).toEqual(ITEMS);
+    expect(tree.items).toEqual(navItems);
     expect(tree.active).toBe('users');
     expect(one(cockpit, '.avatar').textContent).toBe('AS');
     expect(texts(cockpit, '.user-name, .user-detail')).toEqual(['Anna Schmidt', 'Administrator']);
@@ -231,9 +231,9 @@ describe('the cockpit', () => {
     const start = { id: '', label: 'Home', href: '#start' };
 
     expect(bar.items[0]).toMatchObject(start);
-    expect(bar.items.slice(1)).toEqual(ITEMS);
+    expect(bar.items.slice(1)).toEqual(navItems);
     // The cards are the app's items only.
-    expect(all(cockpit, '.card')).toHaveLength(ITEMS.length);
+    expect(all(cockpit, '.card')).toHaveLength(navItems.length);
 
     const entry = bar.shadowRoot!.querySelector<HTMLElement>('[aria-current="page"]')!;
     const details = navigations(cockpit);
@@ -261,7 +261,7 @@ describe('the cockpit', () => {
     cockpit.startPage = false;
     await settle();
 
-    expect(one<NavTreeElement>(cockpit, '.tree').items).toBe(ITEMS);
+    expect(one<NavTreeElement>(cockpit, '.tree').items).toBe(navItems);
   });
 
   it('the brand is no button, also with a start page: the navigation\'s first entry leads there', async () => {

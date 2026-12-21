@@ -75,7 +75,7 @@ const BUTTON_SPINNER_DELAY_MS = 150;
 // Belt-and-braces close timeout in case the close animation's `animationend` never fires.
 const CLOSE_ANIMATION_FALLBACK_MS = DIALOG_CLOSE_ANIM_MS + 100;
 
-const DIALOG_CSS = /* css */ `
+const dialogCss = /* css */ `
   dialog {
     outline: none;
     position: fixed;
@@ -102,10 +102,10 @@ const DIALOG_CSS = /* css */ `
     max-height: calc(100dvh - 4em);
     margin-inline: auto;
     margin-block: 0;
-    color: var(--param-text-color);
-    background-color: var(--param-background-color);
+    color: var(--ui-text-color);
+    background-color: var(--ui-background-color);
     border: none;
-    border-radius: var(--param-popup-border-radius);
+    border-radius: var(--ui-popup-border-radius);
     min-width: 22em;
     box-sizing: border-box;
     padding: 0;
@@ -372,13 +372,13 @@ const DIALOG_CSS = /* css */ `
   :host([data-dialog-type="confirm"]) #icon,
   :host([data-dialog-type="decide"]) #icon,
   :host([data-dialog-type="success"]) #icon {
-    color: var(--param-accent-color);
+    color: var(--ui-accent-color);
   }
 
   :host([data-dialog-type="warn"]) #icon,
   :host([data-dialog-type="error"]) #icon,
   :host([data-critical]) #icon {
-    color: var(--param-danger-color);
+    color: var(--ui-danger-color);
   }
 
   .dialog-content {
@@ -386,8 +386,8 @@ const DIALOG_CSS = /* css */ `
        into text selection below so error messages can be copied. */
     user-select: none;
     min-width: 20em;
-    font-size: var(--param-font-size);
-    font-family: var(--param-font-family);
+    font-size: var(--ui-font-size);
+    font-family: var(--ui-font-family);
   }
 
   .dialog-content .header {
@@ -460,14 +460,14 @@ const DIALOG_CSS = /* css */ `
     cursor: pointer;
     user-select: none;
     border-radius: 2px;
-    color: var(--param-text-color);
+    color: var(--ui-text-color);
   }
   .details-toggle::-webkit-details-marker {
     display: none;
   }
   .details-toggle:focus-visible {
-    outline: 2px solid var(--param-accent-color);
-    outline-offset: var(--param-focus-ring-offset);
+    outline: 2px solid var(--ui-accent-color);
+    outline-offset: var(--ui-focus-ring-offset);
   }
   .details-chevron {
     display: flex;
@@ -492,7 +492,7 @@ const DIALOG_CSS = /* css */ `
     margin-top: 0.25em;
     overflow: hidden;
     border-radius: 2px;
-    background-color: color-mix(in srgb, var(--param-text-color) 10%, transparent);
+    background-color: color-mix(in srgb, var(--ui-text-color) 10%, transparent);
   }
   .progress-part {
     display: flex;
@@ -513,13 +513,13 @@ const DIALOG_CSS = /* css */ `
     white-space: nowrap;
     text-overflow: ellipsis;
     font-size: 0.85em;
-    color: color-mix(in srgb, var(--param-text-color) 65%, transparent);
+    color: color-mix(in srgb, var(--ui-text-color) 65%, transparent);
   }
   .progress-fill {
     width: 0;
     height: 100%;
     border-radius: 2px;
-    background-color: var(--param-accent-color);
+    background-color: var(--ui-accent-color);
     transition: width ${PROGRESS_ANIM_MS}ms ease-out;
   }
   .progress[data-indeterminate] .progress-fill {
@@ -572,7 +572,7 @@ const DIALOG_CSS = /* css */ `
     background: none;
     font: inherit;
     line-height: inherit;
-    color: var(--param-text-color);
+    color: var(--ui-text-color);
     cursor: pointer;
     opacity: 0.75;
     transition: opacity ${DETAILS_TOGGLE_ANIM_MS}ms linear;
@@ -581,8 +581,8 @@ const DIALOG_CSS = /* css */ `
     opacity: 1;
   }
   .details-copy:focus-visible {
-    outline: 2px solid var(--param-accent-color);
-    outline-offset: var(--param-focus-ring-offset);
+    outline: 2px solid var(--ui-accent-color);
+    outline-offset: var(--ui-focus-ring-offset);
   }
   .details:not([data-expanded]) .details-copy {
     opacity: 0;
@@ -600,7 +600,7 @@ const DIALOG_CSS = /* css */ `
     overscroll-behavior: none;
     padding: 0.5em 0.75em;
     border-radius: 2px;
-    background-color: color-mix(in srgb, var(--param-text-color) 5%, transparent);
+    background-color: color-mix(in srgb, var(--ui-text-color) 5%, transparent);
     overflow-wrap: anywhere;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -644,10 +644,10 @@ const DIALOG_CSS = /* css */ `
     justify-content: center;
     font-size: 1.6em;
     line-height: 1;
-    color: var(--param-accent-color);
+    color: var(--ui-accent-color);
   }
   :host([data-asking]) #ask-icon[data-tone="error"] {
-    color: var(--param-danger-color);
+    color: var(--ui-danger-color);
   }
   #ask-icon svg {
     display: block;
@@ -821,7 +821,7 @@ const DIALOG_CSS = /* css */ `
     width: 1px;
     height: 1.1em;
     margin-inline-end: 0.45em;
-    background-color: var(--param-divider-color);
+    background-color: var(--ui-divider-color);
   }
 
   /* The maximize button has the look of the close button (it carries both classes). */
@@ -867,7 +867,7 @@ const DIALOG_CSS = /* css */ `
     border-top: 1px solid #e8e8e8;
     border-bottom: 1px solid #e8e8e8;
     border-radius: 0;
-    color: var(--param-text-color);
+    color: var(--ui-text-color);
     background-color: #f8f8f8;
     font-size: 0.85em;
     line-height: 1.35;
@@ -888,16 +888,16 @@ const DIALOG_CSS = /* css */ `
     align-items: center;
     font-size: 1.5em;
     line-height: 1;
-    color: var(--param-danger-color);
+    color: var(--ui-danger-color);
   }
 
   /* A question (FormAttempt.ask): not an error, so the primary color on a light ground of
      it, with a question mark. */
   .note[data-tone="question"] {
-    background-color: color-mix(in srgb, var(--param-accent-color) 8%, transparent);
+    background-color: color-mix(in srgb, var(--ui-accent-color) 8%, transparent);
   }
   .note[data-tone="question"] .note-icon {
-    color: var(--param-accent-color);
+    color: var(--ui-accent-color);
   }
 
   .note-body {
@@ -968,7 +968,7 @@ const DIALOG_CSS = /* css */ `
   }
 `;
 
-const PLACEHOLDER_CSS = /* css */ `
+const placeholderCss = /* css */ `
   :host {
     display: contents;
   }
@@ -987,7 +987,7 @@ const PLACEHOLDER_CSS = /* css */ `
     width: 2.2em;
     height: 2.2em;
     border: 3px solid color-mix(in srgb, currentColor 20%, transparent);
-    border-top: 3px solid var(--param-accent-color);
+    border-top: 3px solid var(--ui-accent-color);
     border-radius: 50%;
     animation: spin-plain 1s linear infinite;
     box-sizing: border-box;
@@ -1001,5 +1001,5 @@ const PLACEHOLDER_CSS = /* css */ `
 // One stylesheet per theme, shared by its dialogs: the theme's values are put straight into the CSS (no custom
 // properties, so nothing inherits into the slotted content).
 function dialogStyleSheet(theme: UiTheme): CSSStyleSheet {
-  return themedStyleSheet(DIALOG_CSS + PLACEHOLDER_CSS, theme);
+  return themedStyleSheet(dialogCss + placeholderCss, theme);
 }

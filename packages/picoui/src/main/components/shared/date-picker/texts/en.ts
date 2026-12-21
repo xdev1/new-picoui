@@ -1,11 +1,9 @@
-import { constant } from '../utils.js';
-
 export type { PickerTextKey };
 export { en };
 
 // The English (en-US) texts: the picker's own when the adapter has no translation. The names of months and weekdays
 // come from `Intl`, not from here.
-const en = constant({
+const en = {
   // The labels of the time rows: a range's two, a date's time.
   timeFrom: () => 'From',
   timeTo: () => 'To',
@@ -25,6 +23,6 @@ const en = constant({
   navNextCentury: () => 'Next century',
   // The column of the week numbers, for assistive tech.
   weekNumberHeader: () => 'Week',
-});
+} as const;
 
 type PickerTextKey = keyof typeof en;

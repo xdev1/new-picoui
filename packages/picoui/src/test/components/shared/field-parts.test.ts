@@ -12,7 +12,7 @@ import {
 
 type FieldWithError = HTMLElement & { error: string; validationMessage: string };
 
-const FIELDS = {
+const fields = {
   'error-text-field': class extends TextFieldElement {},
   'error-number-field': class extends NumberFieldElement {},
   'error-select-field': class extends SelectFieldElement {},
@@ -22,13 +22,13 @@ const FIELDS = {
   'error-radio-group': class extends RadioGroupElement {},
 };
 
-for (const [tag, fieldClass] of Object.entries(FIELDS)) {
+for (const [tag, fieldClass] of Object.entries(fields)) {
   customElements.define(tag, fieldClass);
 }
 
 const messageOf = (field: FieldWithError) => field.shadowRoot!.querySelector<HTMLElement>('[part="error"]')!;
 
-describe.each(Object.keys(FIELDS))('the error of <%s>', (tag) => {
+describe.each(Object.keys(fields))('the error of <%s>', (tag) => {
   it('shows at once and goes with \'\'', () => {
     document.body.innerHTML = `<${tag}></${tag}>`;
 

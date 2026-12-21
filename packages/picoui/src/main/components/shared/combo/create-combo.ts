@@ -1,4 +1,4 @@
-import { constant, withoutUndefined } from '../utils.js';
+import { withoutUndefined } from '../utils.js';
 import { matchByPrefix, orderByGroup, stepActive } from './options.js';
 import { adoptStyles } from './placement.js';
 import type { Combo, ComboConfig, ComboItemSource, ComboSettings, ComboState } from './types.js';
@@ -13,7 +13,7 @@ const PAGE_STEP = 10;
 const TYPEAHEAD_MS = 500;
 
 // The input's attributes the combo sets; `destroy()` gives back what the caller had.
-const INPUT_ATTRIBUTES = constant([
+const inputAttributes = [
   'role',
   'aria-autocomplete',
   'aria-haspopup',
@@ -21,13 +21,13 @@ const INPUT_ATTRIBUTES = constant([
   'aria-controls',
   'aria-activedescendant',
   'autocomplete',
-]);
+] as const;
 
 // ARIA by element reference (`ariaActiveDescendantElement`): all the latest browsers; not a test's DOM.
 const ELEMENT_REFERENCES = typeof Element !== 'undefined' && 'ariaActiveDescendantElement' in Element.prototype;
 
 // Mixed into the ids, so they stay unique beside another copy of this module on the page.
-const INSTANCE = Math.random().toString(36).slice(2, 8);
+const instance = Math.random().toString(36).slice(2, 8);
 let counter = 0;
 
 // Where the highlight goes once the options are there: the picked option (else the first or the last enabled one), the
@@ -52,11 +52,11 @@ type Settings<T> = Required<Omit<ComboSettings<T>, 'getGroup' | 'onChange' | 're
 function createCombo<T>(config: ComboConfig<T>): Combo<T> {
   const { inputElement: input, popupContainer: popup, anchorElement, selected: initial, ...given } = config;
   const anchor = anchorElement ?? input;
-  const id = `combo-${INSTANCE}-${++counter}`;
+  const id = `combo-${instance}-${++counter}`;
   const anchorName = `--${id}`;
   const listboxId = `${id}-listbox`;
   const optionId = (index: number) => `${id}-option-${index}`;
-  const savedAttributes = new Map(INPUT_ATTRIBUTES.map((name) => [name, input.getAttribute(name)]));
+  const savedAttributes = new Map(inputAttributes.map((name) => [name, input.getAttribute(name)]));
   const savedReadOnly = input.readOnly;
 
   let settings = withDefaults(given);

@@ -42,16 +42,16 @@ const tooltipCss = /* css */ `
     border: 0;
     background: none;
     overflow: visible;
-    font-family: var(--param-font-family);
-    font-size: var(--param-large-font-size);
+    font-family: var(--ui-font-family);
+    font-size: var(--ui-large-font-size);
   }
 
   .tooltip {
     padding: 0.25em 0.6em;
-    border-radius: var(--param-border-radius);
-    background-color: var(--param-text-color);
-    color: var(--param-background-color);
-    font-size: var(--param-small-font-size);
+    border-radius: var(--ui-border-radius);
+    background-color: var(--ui-text-color);
+    color: var(--ui-background-color);
+    font-size: var(--ui-small-font-size);
     line-height: 1.4;
     /* A line break of the text is one of the tooltip. */
     white-space: pre-line;

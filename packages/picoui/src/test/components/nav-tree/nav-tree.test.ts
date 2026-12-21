@@ -12,7 +12,7 @@ import { AppRootElement, NavTreeElement } from '../../../main/index.js';
 customElements.define('test-nav-tree', class extends NavTreeElement {});
 customElements.define('test-nav-tree-provider', class extends AppRootElement {});
 
-const ITEMS: readonly NavTreeItem[] = [
+const items: readonly NavTreeItem[] = [
   { id: 'home', label: 'Home', href: '#home', description: 'The start page' },
   { id: 'employees', label: 'Employees', href: '#employees', group: 'People', icon: 'url("e.svg")' },
   { id: 'teams', label: 'Teams', href: '#teams', group: 'People', folder: 'Structure' },
@@ -32,7 +32,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 async function mount(set: (tree: NavTreeElement) => void = () => {}, html = ''): Promise<NavTreeElement> {
   const tree = document.createElement('test-nav-tree') as NavTreeElement;
 
-  tree.items = ITEMS;
+  tree.items = items;
   set(tree);
   tree.innerHTML = html;
   document.body.append(tree);
@@ -44,9 +44,9 @@ async function mount(set: (tree: NavTreeElement) => void = () => {}, html = ''):
 const all = (tree: NavTreeElement, selector: string) => [...tree.shadowRoot!.querySelectorAll<HTMLElement>(selector)];
 const one = (tree: NavTreeElement, selector: string) => tree.shadowRoot!.querySelector<HTMLElement>(selector)!;
 const texts = (tree: NavTreeElement, selector: string) => all(tree, selector).map((each) => each.textContent);
-// The button of an item of `ITEMS`, found by its label.
+// The button of an item of `items`, found by its label.
 const link = (tree: NavTreeElement, id: string) => {
-  const label = ITEMS.find((item) => item.id === id)!.label;
+  const label = items.find((item) => item.id === id)!.label;
 
   return all(tree, '.item').find((each) => each.querySelector('.item-label')!.textContent === label)!;
 };
@@ -73,12 +73,12 @@ function tooltipOf(element: Element): string {
 
 describe('the grouping', () => {
   it('groups and folders in the order of their first item, those without a name first', () => {
-    expect(groupsOf(ITEMS).map((group) => [group.name, group.items.length])).toEqual([['', 1], ['People', 3], [
+    expect(groupsOf(items).map((group) => [group.name, group.items.length])).toEqual([['', 1], ['People', 3], [
       'Finance',
       1,
     ]]);
 
-    const { loose, folders } = foldersOf(ITEMS.filter((item) => item.group === 'People'));
+    const { loose, folders } = foldersOf(items.filter((item) => item.group === 'People'));
 
     expect(loose.map((item) => item.id)).toEqual(['employees']);
     expect(folders.map((folder) => [folder.name, folder.items.length])).toEqual([['Structure', 2]]);
@@ -111,7 +111,7 @@ describe('the nav tree', () => {
     expect(one(tree, '.folder-count').textContent).toBe('2');
     // Buttons, not links: no URL in the browser's status line.
     expect(all(tree, '.item').map((each) => [each.localName, each.hasAttribute('href')])).toEqual(
-      ITEMS.map(() => ['button', false]),
+      items.map(() => ['button', false]),
     );
     // This package's tooltip around the item, no `title`.
     expect([tooltipOf(link(tree, 'home')), link(tree, 'home').title]).toEqual(['The start page', '']);
@@ -400,7 +400,7 @@ describe('the nav tree', () => {
 
     const tree = document.createElement('test-nav-tree') as NavTreeElement;
 
-    tree.items = ITEMS;
+    tree.items = items;
     tree.collapsibleGroups = true;
     provider.append(tree);
     document.body.append(provider);

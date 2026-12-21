@@ -10,7 +10,7 @@ import { useUiElement } from './use-ui-element.js';
 export { PageHeader };
 
 // The props that become properties of the element, with the value for "not set".
-const PROPERTY_DEFAULTS = constant(
+const propertyDefaults = constant(
   { heading: '', subheading: '' } as const satisfies Partial<Record<keyof PageHeaderElement, unknown>>,
 );
 
@@ -23,7 +23,7 @@ const tagOf = createRegistry('page-header', () => class extends PageHeaderElemen
  */
 function PageHeader(props: PageHeaderProps): ReactNode {
   const { badges, actions } = props;
-  const render = useUiElement<PageHeaderElement>(tagOf, props, { properties: PROPERTY_DEFAULTS });
+  const render = useUiElement<PageHeaderElement>(tagOf, props, { properties: propertyDefaults });
 
   return render(
     rowSlot('badges', badges),

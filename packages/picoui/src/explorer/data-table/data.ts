@@ -1,4 +1,3 @@
-import { constant } from '../../main/components/shared/utils.js';
 import type { RowPage, RowQuery } from '../../main/index.js';
 import { localPage } from '../../main/index.js';
 
@@ -20,11 +19,11 @@ type Employee = {
 
 type Task = { id: string; title: string; status: string; owner: string; estimate: number };
 
-const departments = constant(['Engineering', 'Design', 'Sales', 'Support', 'Finance']);
+const departments = ['Engineering', 'Design', 'Sales', 'Support', 'Finance'] as const;
 
-const statuses = constant(['Backlog', 'In progress', 'Review', 'Done']);
+const statuses = ['Backlog', 'In progress', 'Review', 'Done'] as const;
 
-const firstNames = constant([
+const firstNames = [
   'Ada',
   'Ben',
   'Clara',
@@ -37,9 +36,9 @@ const firstNames = constant([
   'Jonas',
   'Kira',
   'Liam',
-]);
+] as const;
 
-const lastNames = constant([
+const lastNames = [
   'Abel',
   'Brandt',
   'Conrad',
@@ -52,9 +51,9 @@ const lastNames = constant([
   'Keller',
   'Lorenz',
   'Maurer',
-]);
+] as const;
 
-const cities = constant(['Berlin', 'Hamburg', 'Munich', 'Cologne', 'Vienna', 'Zurich']);
+const cities = ['Berlin', 'Hamburg', 'Munich', 'Cologne', 'Vienna', 'Zurich'] as const;
 
 // Made-up people, the same on every load: each value follows from the index.
 const employees: readonly Employee[] = Array.from({ length: 137 }, (_, index) => {
@@ -79,7 +78,7 @@ const employees: readonly Employee[] = Array.from({ length: 137 }, (_, index) =>
   };
 });
 
-const titles = constant([
+const titles = [
   'Write the release notes',
   'Review the pull requests',
   'Plan the next sprint',
@@ -92,7 +91,7 @@ const titles = constant([
   'Prepare the explorer',
   'Translate the texts',
   'Archive old projects',
-]);
+] as const;
 
 const tasks: readonly Task[] = titles.map((title, index) => ({
   id: `t${index + 1}`,

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { matchByPrefix, orderByGroup, stepActive } from '../../../../main/components/shared/combo/options.js';
 
-const ALL = () => true;
+const all = () => true;
 
 describe('orderByGroup', () => {
   it('groups the items by their heading, in the order the headings first appear', () => {
@@ -20,8 +20,8 @@ describe('stepActive', () => {
   const enabled = (index: number) => index !== 2;
 
   it('starts at the first or the last enabled option', () => {
-    expect(stepActive(5, ALL, -1, 1)).toBe(0);
-    expect(stepActive(5, ALL, -1, -1)).toBe(4);
+    expect(stepActive(5, all, -1, 1)).toBe(0);
+    expect(stepActive(5, all, -1, -1)).toBe(4);
   });
 
   it('skips disabled options', () => {
@@ -30,13 +30,13 @@ describe('stepActive', () => {
   });
 
   it('does not wrap around', () => {
-    expect(stepActive(5, ALL, 4, 1)).toBe(4);
-    expect(stepActive(5, ALL, 0, -1)).toBe(0);
+    expect(stepActive(5, all, 4, 1)).toBe(4);
+    expect(stepActive(5, all, 0, -1)).toBe(0);
   });
 
   it('moves by a page, at most to the end', () => {
-    expect(stepActive(25, ALL, 3, 10)).toBe(13);
-    expect(stepActive(25, ALL, 20, 10)).toBe(24);
+    expect(stepActive(25, all, 3, 10)).toBe(13);
+    expect(stepActive(25, all, 20, 10)).toBe(24);
   });
 
   it('stays when everything beyond is disabled', () => {
@@ -52,13 +52,13 @@ describe('matchByPrefix', () => {
   const labels = ['Apple', 'Banana', 'Blueberry', 'Cherry'];
 
   it('finds the first option starting with the text, any case', () => {
-    expect(matchByPrefix(labels, ALL, -1, 'b')).toBe(1);
-    expect(matchByPrefix(labels, ALL, -1, 'BLU')).toBe(2);
+    expect(matchByPrefix(labels, all, -1, 'b')).toBe(1);
+    expect(matchByPrefix(labels, all, -1, 'BLU')).toBe(2);
   });
 
   it('the same letter again goes to the next match, round', () => {
-    expect(matchByPrefix(labels, ALL, 1, 'b')).toBe(2);
-    expect(matchByPrefix(labels, ALL, 2, 'b')).toBe(1);
+    expect(matchByPrefix(labels, all, 1, 'b')).toBe(2);
+    expect(matchByPrefix(labels, all, 2, 'b')).toBe(1);
   });
 
   it('skips disabled options', () => {
@@ -66,6 +66,6 @@ describe('matchByPrefix', () => {
   });
 
   it('finds nothing', () => {
-    expect(matchByPrefix(labels, ALL, -1, 'x')).toBe(-1);
+    expect(matchByPrefix(labels, all, -1, 'x')).toBe(-1);
   });
 });

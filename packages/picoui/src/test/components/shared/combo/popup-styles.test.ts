@@ -16,7 +16,7 @@ describe('the combo popup\'s stylesheet', () => {
     expect(text).toContain('border-radius: 3px');
     expect(text).toContain('&[data-active] { background-color: gainsboro; }');
     expect(text).toContain('& .combo-popup__status { padding: 0.375em 0.5em; color: gray; }');
-    expect(text).not.toContain('--param-');
+    expect(text).not.toMatch(/var\(--ui-[a-z0-9-]+\)/);
   });
 
   it('draws the mark of a picked option only, before its content, in the accent', () => {

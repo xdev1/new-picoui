@@ -3,11 +3,10 @@ import type * as api from '../../api/elements/cluster-element.js';
 import { component } from '../shared/component.js';
 import { alignCss, alignProp, gapCss, gapProp } from '../shared/layout.js';
 import { themedStyles } from '../shared/stylesheet.js';
-import { constant } from '../shared/utils.js';
 
 export { ClusterElement };
 
-const justifies = constant(['start', 'center', 'end', 'space-between'] as const satisfies readonly LayoutJustify[]);
+const justifies = ['start', 'center', 'end', 'space-between'] as const satisfies readonly LayoutJustify[];
 
 const clusterElementCss = /* css */ `
   :host {

@@ -6,7 +6,7 @@ export { createInMemorySavedFilters };
 type Filters = Readonly<Record<string, unknown>>;
 
 // The colleagues' shared filters (made up, to show sharing), first in each table's list.
-const COLLEAGUES_FILTERS: Readonly<Record<string, readonly SavedTableFilter[]>> = {
+const colleaguesFilters: Readonly<Record<string, readonly SavedTableFilter[]>> = {
   files: [
     sharedBy('Anna Schröder', 'Images', { kinds: ['image'] }),
     sharedBy('Ben Carter', 'Office documents', { kinds: ['document', 'spreadsheet', 'presentation'] }),
@@ -24,7 +24,7 @@ const COLLEAGUES_FILTERS: Readonly<Record<string, readonly SavedTableFilter[]>> 
 
 // The saved filters of the tables: the colleagues' and the user's own (per browser).
 function createInMemorySavedFilters() {
-  return createSavedFilterRepository('file-center:saved-filters', COLLEAGUES_FILTERS);
+  return createSavedFilterRepository('file-center:saved-filters', colleaguesFilters);
 }
 
 // A made-up colleague's shared filter.

@@ -10,10 +10,10 @@ import type {
   Paging,
   Sort,
 } from '../../domain/index.js';
-import { ancestorsOf, childrenOf, FILE_KINDS, isInside, ROOT_ID } from '../../domain/index.js';
+import { ancestorsOf, childrenOf, fileKinds, isInside, ROOT_ID } from '../../domain/index.js';
 
 export type { BrowserService, EntryCriteria, EntryRow, Overview, TrashRow, TrashSortKey };
-export { createBrowserService, TRASH_SORT_KEYS };
+export { createBrowserService, trashSortKeys };
 
 // A row of the folder table: a folder or a file, with what the table shows of it. `key` is unique over both
 // (`d:<id>`, `f:<id>`); `size` of a folder is the number of its entries.
@@ -61,9 +61,9 @@ type TrashRow = {
 };
 
 // What the trash can be sorted by.
-const TRASH_SORT_KEYS = ['name', 'size', 'from', 'deletedAt', 'owner'] as const;
+const trashSortKeys = ['name', 'size', 'from', 'deletedAt', 'owner'] as const;
 
-type TrashSortKey = (typeof TRASH_SORT_KEYS)[number];
+type TrashSortKey = (typeof trashSortKeys)[number];
 
 // The feature's service: what the UI calls. Mostly the repositories' own methods; the logic is the folder's contents
 // (its subfolders first, then its files, paged together), and the actions on a mix of folders and files.
@@ -363,7 +363,7 @@ function createBrowserService(repositories: { folders: FolderRepository; files: 
         folders: all.length - 1 - storages.length,
         storages: storages.length,
         thisWeek: page.items.filter((file) => new Date(file.modified).getTime() >= weekAgo).length,
-        byKind: FILE_KINDS
+        byKind: fileKinds
           .map((kind) => {
             const ofKind = page.items.filter((file) => file.kind === kind);
 

@@ -25,7 +25,7 @@ import {
   url,
 } from 'app-kit';
 
-import { COUNTRIES } from './countries.js';
+import { countries } from './countries.js';
 import { HomePage } from './home-page.js';
 import { en } from './texts/en.js';
 
@@ -42,18 +42,18 @@ export {
   membership,
   organization,
   person,
-  ROLES,
   recordMinutes,
+  roles,
 };
 
 // A choice sorts by the order of its values: the chair first.
-const ROLES = ['chair', 'viceChair', 'secretary', 'member'] as const;
+const roles = ['chair', 'viceChair', 'secretary', 'member'] as const;
 
 const address = fields({
   street: text(),
   zipCode: text(),
   city: text(),
-  country: choice(COUNTRIES),
+  country: choice(countries),
 });
 
 const organization = entity('organization', {
@@ -74,7 +74,7 @@ const person = entity('person', {
     organization: belongsTo(() => organization, { onDelete: 'clear' }),
     // Computed by the backend, of any field type: links to the boards, the roles as a choice.
     boards: computed(belongsTo(() => board, { multiple: true })),
-    roles: computed(choice(ROLES, { multiple: true })),
+    roles: computed(choice(roles, { multiple: true })),
   },
   title: 'name',
 });
@@ -94,7 +94,7 @@ const board = entity('board', {
 const membership = link('membership', {
   between: { board: () => board, person: () => person },
   fields: {
-    role: choice(ROLES, { required: true }),
+    role: choice(roles, { required: true }),
     since: date(),
   },
   sort: 'role',

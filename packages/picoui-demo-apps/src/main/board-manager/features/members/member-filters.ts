@@ -1,7 +1,7 @@
 import type { TableFilter } from '../../../kit/table/index.js';
 import { autocompleteFilter, selectFilter } from '../../../kit/table/index.js';
 import type { SuggestPeople } from '../../domain/index.js';
-import { ROLES } from '../../domain/index.js';
+import { roles } from '../../domain/index.js';
 import type { Translate } from '../../shared/lib/i18n/index.js';
 
 export { personFilter, roleFilter };
@@ -23,5 +23,5 @@ function personFilter(suggest: SuggestPeople): TableFilter {
 
 // The filter of a role on a board (chair, vice chair, secretary, member), in the language of `t`.
 function roleFilter(t: Translate): TableFilter {
-  return selectFilter({ options: ROLES.map((value) => ({ value, label: t(`roles.${value}`) })), multiple: true });
+  return selectFilter({ options: roles.map((value) => ({ value, label: t(`roles.${value}`) })), multiple: true });
 }

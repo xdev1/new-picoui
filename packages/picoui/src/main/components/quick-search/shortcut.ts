@@ -1,5 +1,3 @@
-import { constant } from '../shared/utils.js';
-
 export type { Shortcut, ShortcutKeyNames };
 export { isMac, matchesShortcut, parseShortcut, shortcutLabelOf, shortcutText };
 
@@ -23,13 +21,13 @@ type ShortcutKeyNames = { ctrl: string; alt: string; shift: string };
 type Modifier = Exclude<keyof Shortcut, 'key'>;
 
 // The modifiers in the order a shortcut is written in.
-const modifiers = constant(['mod', 'ctrl', 'alt', 'shift', 'meta'] as const satisfies readonly Modifier[]);
+const modifiers = ['mod', 'ctrl', 'alt', 'shift', 'meta'] as const satisfies readonly Modifier[];
 
 // A key's name in a shortcut where it is not the event's.
-const keyNames = constant<Readonly<Record<string, string>>>({ space: ' ', esc: 'escape', plus: '+' });
+const keyNames: Readonly<Record<string, string>> = { space: ' ', esc: 'escape', plus: '+' };
 
 // The modifiers' symbols on a Mac, in Apple's order.
-const macSymbols = constant([['ctrl', '⌃'], ['alt', '⌥'], ['shift', '⇧'], ['meta', '⌘']] as const);
+const macSymbols = [['ctrl', '⌃'], ['alt', '⌥'], ['shift', '⇧'], ['meta', '⌘']] as const;
 
 /** The shortcut a text names; `null` for `''` (none), `undefined` for a text that is none. */
 function parseShortcut(text: string): Shortcut | null | undefined {

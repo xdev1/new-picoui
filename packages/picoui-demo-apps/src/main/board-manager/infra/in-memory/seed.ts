@@ -8,7 +8,7 @@ import type {
   Organization,
   Person,
 } from '../../domain/index.js';
-import { localDate, localDateTime, ROLES } from '../../domain/index.js';
+import { localDate, localDateTime, roles } from '../../domain/index.js';
 import { CURRENT_USER, typeOf } from './helpers.js';
 import type { Db } from './store.js';
 
@@ -51,7 +51,7 @@ function lowerFirst(text: string): string {
 }
 
 // A person and the name of their organization (`''`: none, an independent member).
-const PEOPLE: readonly (readonly [string, string])[] = [
+const peopleSeeds: readonly (readonly [string, string])[] = [
   ['Helena Brandt', 'Brandt Holding'],
   ['Markus Weller', 'Company'],
   ['Sofia Lindqvist', 'Nordic Capital Partners'],
@@ -83,7 +83,7 @@ const PEOPLE: readonly (readonly [string, string])[] = [
 ];
 
 // The organizations of the people (by name), without the id. Not random: the random seed of the rest stays the same.
-const ORGANIZATIONS: readonly Omit<Organization, 'id'>[] = [
+const organizationSeeds: readonly Omit<Organization, 'id'>[] = [
   {
     name: 'Company',
     description: 'The company itself: its managers and employees.',
@@ -170,7 +170,7 @@ type BoardSeed = {
   topics: readonly string[];
 };
 
-const BOARD_SEEDS: readonly BoardSeed[] = [
+const boardSeeds: readonly BoardSeed[] = [
   {
     name: 'Supervisory Board',
     description: 'Oversees the Executive Board, appoints its members and approves the annual financial statements.',
@@ -291,11 +291,11 @@ const BOARD_SEEDS: readonly BoardSeed[] = [
   },
 ];
 
-const LOCATIONS = ['Board room, headquarters', 'Conference room 2.14', 'Video conference', 'Hotel am Park, Stuttgart'];
+const locations = ['Board room, headquarters', 'Conference room 2.14', 'Video conference', 'Hotel am Park, Stuttgart'];
 
-const TIMES = [[9, 0], [10, 0], [14, 0], [15, 30]] as const;
+const times = [[9, 0], [10, 0], [14, 0], [15, 30]] as const;
 
-const DISCUSSION = [
+const discussion = [
   'The members asked about the assumptions and the risks.',
   'The members discussed the proposal in detail.',
   'There were several questions, all of which were answered.',
@@ -308,8 +308,8 @@ function seedDb(): Db {
   const id = (prefix: string) => `${prefix}${nextId++}`;
   const now = new Date();
   // The organizations have ids of their own (`o1`, ...), so the ids of everything else do not change with them.
-  const organizations: Organization[] = ORGANIZATIONS.map((seed, index) => ({ id: `o${index + 1}`, ...seed }));
-  const people: Person[] = PEOPLE.map(([name, organization]) => ({
+  const organizations: Organization[] = organizationSeeds.map((seed, index) => ({ id: `o${index + 1}`, ...seed }));
+  const people: Person[] = peopleSeeds.map(([name, organization]) => ({
     id: id('p'),
     name,
     email: `${name.toLowerCase().replace(/[^a-z]+/g, '.')}@example.com`,
@@ -324,7 +324,7 @@ function seedDb(): Db {
   // The sections have ids of their own (`s1`, ...), so the ids of everything else do not change with them.
   let nextSection = 1;
 
-  for (const seed of BOARD_SEEDS) {
+  for (const seed of boardSeeds) {
     const board: Board = { id: id('b'), name: seed.name, description: seed.description };
     const members = shuffled(people).slice(0, seed.size);
 
@@ -334,7 +334,7 @@ function seedDb(): Db {
         id: id('ms'),
         boardId: board.id,
         personId: person.id,
-        role: ROLES[Math.min(index, 3)] ?? 'Member',
+        role: roles[Math.min(index, 3)] ?? 'Member',
         since: localDate(new Date(now.getFullYear() - 1 - Math.floor(random() * 6), Math.floor(random() * 12), 1)),
       });
     });
@@ -343,7 +343,7 @@ function seedDb(): Db {
     const boardMeetings: Meeting[] = [];
 
     for (let month = seed.from; month <= seed.to; month += seed.every) {
-      const [hours, minutes] = pick(TIMES);
+      const [hours, minutes] = pick(times);
       const date = new Date(now.getFullYear(), now.getMonth() + month, 8 + Math.floor(random() * 18), hours, minutes);
 
       // Not on a weekend.
@@ -358,7 +358,7 @@ function seedDb(): Db {
           ? `${seed.kind} Q${Math.floor(date.getMonth() / 3) + 1} ${date.getFullYear()}`
           : `${seed.kind} ${period}`,
         start: localDateTime(date),
-        location: pick(LOCATIONS),
+        location: pick(locations),
         status: held ? (random() < 0.08 ? 'Cancelled' : 'Held') : 'Planned',
         minutesApproved: false,
       };
@@ -419,7 +419,7 @@ function seedDb(): Db {
             presenterId,
             duration: pick([10, 15, 20, 30, 45]),
             description: `${presenter} presents the ${lowerFirst(topic)}. The documents are in the meeting documents.`,
-            minutes: recorded ? `${presenter} presented the ${lowerFirst(topic)}. ${pick(DISCUSSION)}` : '',
+            minutes: recorded ? `${presenter} presented the ${lowerFirst(topic)}. ${pick(discussion)}` : '',
             decision: recorded ? decision : '',
           };
         }),

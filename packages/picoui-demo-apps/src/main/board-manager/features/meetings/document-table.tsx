@@ -11,9 +11,9 @@ import {
   useTableActions,
 } from '../../../kit/table/index.js';
 import type { DocumentCriteria, Meeting, MeetingDocument } from '../../domain/index.js';
-import { DOCUMENT_SORT_KEYS } from '../../domain/index.js';
+import { documentSortKeys } from '../../domain/index.js';
 import { useTranslate } from '../../shared/lib/i18n/index.js';
-import { formatSize, ICON_IMAGES, PAGE_SIZE_OPTIONS } from '../../shared/shared.js';
+import { formatSize, iconImages, pageSizeOptions } from '../../shared/shared.js';
 import {
   useDeleteDocumentsFlow,
   useDownloadDocumentFlow,
@@ -55,7 +55,7 @@ function DocumentTable({ meeting }: { meeting: Meeting }) {
 
   const source = useFindSource(
     ['meetings', 'documents', meeting.id],
-    DOCUMENT_SORT_KEYS,
+    documentSortKeys,
     criteriaOf<DocumentCriteria>('text'),
     (...args) => service.findDocuments(meeting.id, ...args),
   );
@@ -84,7 +84,7 @@ function DocumentTable({ meeting }: { meeting: Meeting }) {
       actions={[
         generalAction('upload', uploadDocuments, {
           label: t('meetings.documents.upload'),
-          icon: ICON_IMAGES.upload,
+          icon: iconImages.upload,
           variant: 'primary',
         }),
         singleRowAction('download', downloadDocument, {
@@ -94,19 +94,19 @@ function DocumentTable({ meeting }: { meeting: Meeting }) {
         }),
         deleteAction(deleteDocuments, { key: 'delete-selected' }),
         singleRowAction('rename', renameDocument, {
-          icon: ICON_IMAGES.edit,
+          icon: iconImages.edit,
           tip: t('meetings.documents.renameTitle'),
           label: t('meetings.documents.rename'),
           show: 'column',
         }),
         singleRowAction('delete', (row: MeetingDocument) => deleteDocuments([row]), {
-          icon: ICON_IMAGES.remove,
+          icon: iconImages.remove,
           tip: t('meetings.documents.deleteTip'),
           show: 'column',
           contextMenu: false,
         }),
       ]}
-      pageSizeOptions={PAGE_SIZE_OPTIONS}
+      pageSizeOptions={pageSizeOptions}
       defaultSort={{ key: 'uploaded', direction: 'asc' }}
     />
   );

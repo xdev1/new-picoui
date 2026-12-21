@@ -5,7 +5,7 @@ import { generalAction, multiRowAction, singleRowAction } from '../../../main/in
 import type { Person } from './fixture.js';
 import { button, click, clickCell, find, inside, mountTable, peopleSource, selectedKeys, settle } from './fixture.js';
 
-const COLUMNS = [{ key: 'name' as const }];
+const columns = [{ key: 'name' as const }];
 
 afterEach(() => document.body.replaceChildren());
 
@@ -26,7 +26,7 @@ describe('row actions', () => {
   it('shows a single row action in each row and runs it with the row', async () => {
     const open = vi.fn();
     const actions = [singleRowAction<Person>('open', open, { label: 'Open', tip: 'Open' })];
-    const { table } = await mountTable({ source: peopleSource().source, columns: COLUMNS, actions });
+    const { table } = await mountTable({ source: peopleSource().source, columns: columns, actions });
 
     await click(button(find(table, '[role="row"][data-row-key="p3"]'), 'Open'));
 
@@ -38,7 +38,7 @@ describe('row actions', () => {
     const actions = [
       singleRowAction<Person>('open', () => {}, { label: 'Open', visible: (person) => person.city === 'Paris' }),
     ];
-    const { table } = await mountTable({ source: peopleSource().source, columns: COLUMNS, actions });
+    const { table } = await mountTable({ source: peopleSource().source, columns: columns, actions });
 
     expect(find(table, '[role="row"][data-row-key="p1"]').querySelector('[data-action]')).toBeNull();
     expect(find(table, '[role="row"][data-row-key="p2"]').querySelector('[data-action]')).not.toBeNull();
@@ -47,7 +47,7 @@ describe('row actions', () => {
   it('runs the default action on a double click', async () => {
     const open = vi.fn();
     const actions = [singleRowAction<Person>('open', open, { label: 'Open', default: true })];
-    const { table } = await mountTable({ source: peopleSource().source, columns: COLUMNS, actions });
+    const { table } = await mountTable({ source: peopleSource().source, columns: columns, actions });
 
     await clickCell(table, 'p4', { detail: 2 }, 'dblclick');
 
@@ -59,7 +59,7 @@ describe('row actions', () => {
 
     const { table } = await mountTable<Person>({
       source: peopleSource().source,
-      columns: COLUMNS,
+      columns: columns,
       actions: [{
         type: 'menu',
         key: 'more',
@@ -100,7 +100,7 @@ describe('the context menu', () => {
       singleRowAction<Person>('open', open, { label: 'Open', show: 'both' }),
     ];
 
-    const { table } = await mountTable({ source: peopleSource().source, columns: COLUMNS, actions });
+    const { table } = await mountTable({ source: peopleSource().source, columns: columns, actions });
     const entries = await contextMenuOf(table, 'p5');
     const flat = entries.flatMap((entry) => ('items' in entry ? entry.items : [entry]));
 
@@ -110,7 +110,7 @@ describe('the context menu', () => {
 
   it('keeps a selection that contains the row, and offers the actions on it', async () => {
     const actions = [multiRowAction<Person>('delete', () => {}, { label: 'Delete' })];
-    const { table } = await mountTable({ source: peopleSource().source, columns: COLUMNS, actions });
+    const { table } = await mountTable({ source: peopleSource().source, columns: columns, actions });
 
     await clickCell(table, 'p2');
     await clickCell(table, 'p3', { ctrlKey: true });
@@ -123,7 +123,7 @@ describe('the context menu', () => {
   });
 
   it('is empty without actions', async () => {
-    const { table } = await mountTable({ source: peopleSource().source, columns: COLUMNS });
+    const { table } = await mountTable({ source: peopleSource().source, columns: columns });
 
     expect(
       inside(table).querySelector('.data-table__context-menu') === null

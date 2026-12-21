@@ -10,12 +10,12 @@ import { SelectFieldElement } from '../select-field/select-field-element.js';
 import { createRegistry } from '../shared/registry.js';
 import { TextFieldElement } from '../text-field/text-field-element.js';
 
-export { CONTROL_TAGS };
+export { controlTags };
 
 // The table's controls are this package's elements, each registered on first use as a subclass of its own under an
 // internal tag (`internal-data-table-button-1`): the app's tags are its own business. They take the theme and the
 // texts from the same provider as the table.
-const CONTROL_TAGS = {
+const controlTags = {
   button: createRegistry('data-table-button', () => class extends ButtonElement {}),
   menuButton: createRegistry('data-table-menu-button', () => class extends MenuButtonElement {}),
   checkbox: createRegistry('data-table-checkbox', () => class extends CheckboxElement {}),

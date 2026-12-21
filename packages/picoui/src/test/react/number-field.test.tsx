@@ -9,9 +9,9 @@ import { AppRoot, NumberField } from '../../main/react/index.js';
 
 const adapterOf = (locale: string): I18nAdapter => ({ currentLocale: () => locale, translate: () => null });
 
-const GERMAN = adapterOf('de-DE');
+const german = adapterOf('de-DE');
 
-const FRENCH = adapterOf('fr-FR');
+const french = adapterOf('fr-FR');
 
 customElements.define('dom-ui-app-root', class extends AppRootElement {});
 
@@ -48,9 +48,9 @@ describe('NumberField', () => {
     let switchToFrench = () => {};
 
     function Form() {
-      const [adapter, setAdapter] = useState(GERMAN);
+      const [adapter, setAdapter] = useState(german);
 
-      switchToFrench = () => setAdapter(FRENCH);
+      switchToFrench = () => setAdapter(french);
 
       return (
         <AppRoot i18n={adapter}>
@@ -72,7 +72,7 @@ describe('NumberField', () => {
     const outer = document.createElement('dom-ui-app-root') as AppRootElement;
     const container = document.createElement('div');
 
-    outer.i18n = GERMAN;
+    outer.i18n = german;
     outer.append(container);
     document.body.append(outer);
     render(<NumberField value={1234.5} />, { container });

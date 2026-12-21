@@ -1,9 +1,7 @@
-import { constant } from './utils.js';
-
 export { iconImages, PencilIcon, TrashIcon };
 
 // Tabler's icons (MIT), each as the paths of its SVG (24 by 24).
-const iconPaths = constant({
+const iconPaths = {
   open: ['M5 12l14 0', 'M13 18l6 -6', 'M13 6l6 6'],
   add: ['M12 5l0 14', 'M5 12l14 0'],
   edit: ['M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4', 'M13.5 6.5l4 4'],
@@ -14,7 +12,7 @@ const iconPaths = constant({
     'M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12',
     'M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3',
   ],
-});
+} as const;
 
 type IconName = keyof typeof iconPaths;
 
@@ -29,12 +27,12 @@ const imageOf = (paths: readonly string[]) =>
   }")`;
 
 // The icons of the tables' standard actions.
-const iconImages = constant({
+const iconImages = {
   open: imageOf(iconPaths.open),
   add: imageOf(iconPaths.add),
   edit: imageOf(iconPaths.edit),
   remove: imageOf(iconPaths.remove),
-});
+} as const;
 
 type IconProps = {
   name: IconName;

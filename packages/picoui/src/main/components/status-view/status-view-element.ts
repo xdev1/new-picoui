@@ -4,81 +4,74 @@ import { ButtonElement } from '../button/button-element.js';
 import { component, createHost } from '../shared/component.js';
 import { elementOf, isFilled, slotOf } from '../shared/elements.js';
 import { createRegistry } from '../shared/registry.js';
-import { SCREEN_CSS } from '../shared/screen-styles.js';
+import { screenCss } from '../shared/screen-styles.js';
 import { themedStyles } from '../shared/stylesheet.js';
 import { createLocalizer } from '../shared/texts.js';
-import { constant } from '../shared/utils.js';
 
 export { StatusViewElement };
 
-const LAYOUTS = constant(['inline', 'screen'] as const satisfies readonly StatusViewLayout[]);
+const layouts = ['inline', 'screen'] as const satisfies readonly StatusViewLayout[];
 
-const KINDS = constant(
-  [
-    'default',
-    'empty',
-    'no-results',
-    'not-found',
-    'forbidden',
-    'expired',
-    'maintenance',
-    'error',
-  ] as const satisfies readonly StatusViewKind[],
-);
+const kinds = [
+  'default',
+  'empty',
+  'no-results',
+  'not-found',
+  'forbidden',
+  'expired',
+  'maintenance',
+  'error',
+] as const satisfies readonly StatusViewKind[];
 
 type Preset = Exclude<StatusViewKind, 'default'>;
 
 // The icon of each preset: its paths on a 24×24 grid (Tabler's, MIT: `inbox`, `search`, `file-unknown`, `lock`,
 // `clock`, `tool`, `alert-triangle`).
-const KIND_ICONS = constant(
-  {
-    empty: [
-      'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z',
-      'M4 13h3l3 3h4l3-3h3',
-    ],
-    'no-results': ['M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0', 'M21 21l-6-6'],
-    'not-found': [
-      'M14 3v4a1 1 0 0 0 1 1h4',
-      'M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z',
-      'M12 17v.01',
-      'M12 14a1.5 1.5 0 1 0-1.14-2.474',
-    ],
-    forbidden: [
-      'M5 13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6z',
-      'M11 16a1 1 0 1 0 2 0a1 1 0 0 0-2 0',
-      'M8 11V7a4 4 0 1 1 8 0v4',
-    ],
-    expired: ['M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0', 'M12 7v5l3 3'],
-    maintenance: ['M7 10h3V7L6.5 3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1-3 3l-6-6a6 6 0 0 1-8-8L7 10'],
-    error: [
-      'M12 9v4',
-      'M12 16h.01',
-      'M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636-2.87L13.637 3.59a1.914 1.914 0 0 0-3.274 0z',
-    ],
-  } as const satisfies Record<Preset, readonly string[]>,
-);
+const kindIcons = {
+  empty: [
+    'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z',
+    'M4 13h3l3 3h4l3-3h3',
+  ],
+  'no-results': ['M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0', 'M21 21l-6-6'],
+  'not-found': [
+    'M14 3v4a1 1 0 0 0 1 1h4',
+    'M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z',
+    'M12 17v.01',
+    'M12 14a1.5 1.5 0 1 0-1.14-2.474',
+  ],
+  forbidden: [
+    'M5 13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6z',
+    'M11 16a1 1 0 1 0 2 0a1 1 0 0 0-2 0',
+    'M8 11V7a4 4 0 1 1 8 0v4',
+  ],
+  expired: ['M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0', 'M12 7v5l3 3'],
+  maintenance: ['M7 10h3V7L6.5 3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1-3 3l-6-6a6 6 0 0 1-8-8L7 10'],
+  error: [
+    'M12 9v4',
+    'M12 16h.01',
+    'M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636-2.87L13.637 3.59a1.914 1.914 0 0 0-3.274 0z',
+  ],
+} as const satisfies Record<Preset, readonly string[]>;
 
 // The default heading and message of each preset.
-const KIND_TEXTS = constant(
-  {
-    empty: ['statusViewEmpty', 'statusViewEmptyMessage'],
-    'no-results': ['statusViewNoResults', 'statusViewNoResultsMessage'],
-    'not-found': ['statusViewNotFound', 'statusViewNotFoundMessage'],
-    forbidden: ['statusViewForbidden', 'statusViewForbiddenMessage'],
-    expired: ['statusViewExpired', 'statusViewExpiredMessage'],
-    maintenance: ['statusViewMaintenance', 'statusViewMaintenanceMessage'],
-    error: ['statusViewError', 'statusViewErrorMessage'],
-  } as const satisfies Record<Preset, readonly [UiTextKey, UiTextKey]>,
-);
+const kindTexts = {
+  empty: ['statusViewEmpty', 'statusViewEmptyMessage'],
+  'no-results': ['statusViewNoResults', 'statusViewNoResultsMessage'],
+  'not-found': ['statusViewNotFound', 'statusViewNotFoundMessage'],
+  forbidden: ['statusViewForbidden', 'statusViewForbiddenMessage'],
+  expired: ['statusViewExpired', 'statusViewExpiredMessage'],
+  maintenance: ['statusViewMaintenance', 'statusViewMaintenanceMessage'],
+  error: ['statusViewError', 'statusViewErrorMessage'],
+} as const satisfies Record<Preset, readonly [UiTextKey, UiTextKey]>;
 
 // The status (the icon on a light ground of the accent, an error's in the danger color; the heading and the message,
-// centered), inline (no background of its own) or on a screen (`SCREEN_CSS`: a card, the brand, the footer, the hint).
+// centered), inline (no background of its own) or on a screen (`screenCss`: a card, the brand, the footer, the hint).
 const statusViewCss = /* css */ `
   :host {
     display: block;
-    color: var(--param-text-color);
-    font-size: var(--param-large-font-size);
-    font-family: var(--param-font-family);
+    color: var(--ui-text-color);
+    font-size: var(--ui-large-font-size);
+    font-family: var(--ui-font-family);
     line-height: 1.5;
   }
 
@@ -127,8 +120,8 @@ const statusViewCss = /* css */ `
     height: 3.5em;
     margin-bottom: 0.5em;
     border-radius: 50%;
-    background: color-mix(in srgb, var(--param-accent-color) 12%, transparent);
-    color: var(--param-accent-color);
+    background: color-mix(in srgb, var(--ui-accent-color) 12%, transparent);
+    color: var(--ui-accent-color);
   }
 
   .status-icon[hidden],
@@ -149,8 +142,8 @@ const statusViewCss = /* css */ `
   }
 
   [data-kind='error'] > .status-icon {
-    background: color-mix(in srgb, var(--param-danger-color) 12%, transparent);
-    color: var(--param-danger-color);
+    background: color-mix(in srgb, var(--ui-danger-color) 12%, transparent);
+    color: var(--ui-danger-color);
   }
 
   .inline .status-icon {
@@ -167,13 +160,13 @@ const statusViewCss = /* css */ `
 
   .heading {
     margin: 0;
-    font-size: calc(var(--param-large-font-size) * 1.2);
+    font-size: calc(var(--ui-large-font-size) * 1.2);
     font-weight: 700;
     line-height: 1.25;
   }
 
   .inline .heading {
-    font-size: var(--param-large-font-size);
+    font-size: var(--ui-large-font-size);
     font-weight: 600;
     line-height: 1.5;
   }
@@ -181,8 +174,8 @@ const statusViewCss = /* css */ `
   .message {
     max-width: 28.5em;
     margin: 0;
-    color: var(--param-muted-text-color);
-    font-size: var(--param-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-font-size);
   }
 
   /* On a screen the button is as wide as the card. */
@@ -195,7 +188,7 @@ const statusViewCss = /* css */ `
     justify-content: center;
     min-height: 2.6em;
   }
-${SCREEN_CSS}`;
+${screenCss}`;
 
 const statusViewStyles = themedStyles(statusViewCss);
 
@@ -208,7 +201,7 @@ function iconOf(kind: Preset): SVGSVGElement {
 
   svg.setAttribute('viewBox', '0 0 24 24');
 
-  for (const d of KIND_ICONS[kind]) {
+  for (const d of kindIcons[kind]) {
     const path = document.createElementNS(SVG, 'path');
 
     path.setAttribute('d', d);
@@ -234,13 +227,13 @@ class StatusViewElement extends component({
     layout: {
       type: String,
       default: 'inline' as StatusViewLayout,
-      check: (value) => LAYOUTS.includes(value),
+      check: (value) => layouts.includes(value),
       attr: { reflected: true },
     },
     kind: {
       type: String,
       default: 'default' as StatusViewKind,
-      check: (value) => KINDS.includes(value),
+      check: (value) => kinds.includes(value),
       attr: { reflected: true },
     },
     headline: {
@@ -347,7 +340,7 @@ class StatusViewElement extends component({
     const text = createLocalizer(this.#host.i18n);
     const kind = this.kind;
     const screen = this.layout === 'screen';
-    const texts = kind === 'default' ? undefined : KIND_TEXTS[kind];
+    const texts = kind === 'default' ? undefined : kindTexts[kind];
     const heading = this.heading !== '' ? this.heading : texts === undefined ? '' : text(texts[0], null);
 
     this.#root.className = screen ? 'screen' : 'inline';

@@ -52,16 +52,21 @@ for each element: `AGENTS.md`.
 - Constants: a number, a boolean or a short string (an id, a key, a name) with a fixed value at the top level of a module is
   named in CONSTANT_CASE. Nothing else is:
   - A source text (a stylesheet's CSS, an SVG, markup) is camelCase.
-  - Objects and arrays of fixed data (lookup tables, lists, a default theme) are camelCase, made through `constant(…)`
-    (`components/shared/utils.ts`): it freezes the value deeply, and its type is that of the literal (like `as const`, which
-    is needed only before a `satisfies`).
+  - Objects and arrays of fixed data (lookup tables, lists, a default theme) are camelCase and `readonly`: `as const`
+    (before a `satisfies`: `as const satisfies …`), or a type annotation with `readonly` where the type is wider than
+    the literal.
+    - One that reaches the app (a prop's default, as the shared `[]` of every element; an object the public API gives) is
+      made through `constant(…)` (`components/shared/utils.ts`): it freezes the value deeply, so a change by the app
+      throws, and its type is that of the literal. Not for the rest: a call at the top level of a module is a side
+      effect to a bundler, which then keeps the value also where nothing uses it.
   - So are functions, symbols, objects with behavior (an adapter, a context), local variables and class fields, also
     `static readonly` ones (like the browser's `formAssociated`, `observedAttributes`).
   ```ts
   const ERROR_ID = 'error';
   const clearIcon = '<svg viewBox="0 0 24 24">…</svg>';
-  const defaultPageSizes = constant([25, 50, 100, 200, 500]);
-  const statusIcons = constant({ ready: 'file', done: 'done' } as const satisfies Record<Status, Icon>);
+  const defaultPageSizes = [25, 50, 100, 200, 500] as const;
+  const statusIcons = { ready: 'file', done: 'done' } as const satisfies Record<Status, Icon>;
+  const noItems = constant<readonly MenuEntry[]>([]); // a prop's default: the app gets it
   ```
 - "Not set" in plain objects (configs, items) and React props: an optional field, left out (`maxFiles?: number`), so
   `undefined`. `null` only for an argument that is always passed and explicitly has no value. Never a magic number (`-1`,
@@ -131,8 +136,10 @@ for each element: `AGENTS.md`.
   (see `AGENTS.md`, "Exceptions to the conventions").
   - Values come from the theme (a JS object), put into the CSS by script, or are plain values or a local calc.
   - A value only known at run time is set as the real CSS property inline (`style.gridColumn = '3 / span 2'`).
-- Placeholders in a stylesheet source: `var(--param-…)`, e.g. `var(--param-text-color)`. Script replaces each by a value
+- Placeholders in a stylesheet source: `var(--ui-…)`, e.g. `var(--ui-text-color)`. Script replaces each by a value
   before the browser sees the CSS: no custom property at run time, and valid CSS for editors and formatters.
+  - The name is a theme key's (`textColor`), never a token's (`--ui-color-text`); none has a fallback. A token of
+    the design language is read only by the default theme's values, with its fallback.
 - Ready themes are functions, never exported constants: `createUiTheme(theme?)`, `createFluentTheme(theme?)`.
   The argument is put on top of the theme's values (an `undefined` key hides nothing); a new object each call.
 - Theme keys: `<area><state><cssProperty>` in camelCase, the full name of the CSS property they set last; no area for the
@@ -145,7 +152,7 @@ for each element: `AGENTS.md`.
 - A stylesheet's text in the code is marked as CSS: `/* css */` before the template, or the tag `css`. Editors color it, and
   the build compresses only what is marked.
 - Sizes in the library's CSS: `em`, never `rem`; `px` for borders. Every host has the theme's `largeFontSize`
-  (`font-size: var(--param-large-font-size)`, 16px), so there `0.5em` is 8px. A smaller text gets its font size on the text
+  (`font-size: var(--ui-large-font-size)`, 16px), so there `0.5em` is 8px. A smaller text gets its font size on the text
   itself, not on the box around it. Where a box holds its text directly, its `em` are the text's. `rem` only in the themes' font
   sizes, and in the explorer's pages.
 - Native CSS nesting, two or three levels; no preprocessors. Full BEM names (no `&__element`).

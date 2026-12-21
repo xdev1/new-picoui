@@ -14,29 +14,27 @@ type DatePickerValues = {
   calendar: string;
 };
 
-const selectionModes = constant(
-  [
-    'date',
-    'dates',
-    'dateRange',
-    'dateTime',
-    'dateTimeRange',
-    'time',
-    'timeRange',
-    'week',
-    'weeks',
-    'weekRange',
-    'month',
-    'months',
-    'monthRange',
-    'quarter',
-    'quarters',
-    'quarterRange',
-    'year',
-    'years',
-    'yearRange',
-  ] as const satisfies readonly DatePickerSelectionMode[],
-);
+const selectionModes = [
+  'date',
+  'dates',
+  'dateRange',
+  'dateTime',
+  'dateTimeRange',
+  'time',
+  'timeRange',
+  'week',
+  'weeks',
+  'weekRange',
+  'month',
+  'months',
+  'monthRange',
+  'quarter',
+  'quarters',
+  'quarterRange',
+  'year',
+  'years',
+  'yearRange',
+] as const satisfies readonly DatePickerSelectionMode[];
 
 // The date picker's least width of a sheet (its `SHEET_WIDTH_EM`, internal there).
 const SHEET_WIDTH_EM = 17.5;

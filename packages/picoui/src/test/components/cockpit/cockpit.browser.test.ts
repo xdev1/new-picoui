@@ -5,7 +5,7 @@ import { CockpitElement } from '../../../main/index.js';
 
 customElements.define('test-browser-cockpit', class extends CockpitElement {});
 
-const ITEMS: readonly NavTreeItem[] = [
+const items: readonly NavTreeItem[] = [
   { id: 'home', label: 'Home', href: '#home' },
   { id: 'users', label: 'Users', href: '#users', group: 'Administration' },
 ];
@@ -17,7 +17,7 @@ async function mount(width: string, set: (cockpit: CockpitElement) => void = () 
 
   cockpit.style.cssText = `display: block; width: ${width}; height: 30rem`;
   cockpit.headline = 'Back Office';
-  cockpit.items = ITEMS;
+  cockpit.items = items;
   set(cockpit);
   cockpit.innerHTML = '<main style="height: 80rem">Page</main>';
   document.body.replaceChildren(cockpit);

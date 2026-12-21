@@ -7,7 +7,7 @@ import { Fragment, h } from '../shared/vdom/vdom.js';
 
 export { badgeOf, iconOf };
 
-// What the navigation elements share (the nav tree, the top bar); their CSS: `.icon` each its own, `BADGE_CSS`.
+// What the navigation elements share (the nav tree, the top bar); their CSS: `.icon` each its own, `navTreeBadgeCss`.
 
 // An icon of the app; none without one.
 function iconOf(icon: IconContent | undefined) {

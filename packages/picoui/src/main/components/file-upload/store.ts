@@ -17,7 +17,7 @@ type StoreOptions = {
 };
 
 const DEFAULT_MAX_PARALLEL = 3;
-const NO_FILES: readonly FileItem[] = constant([]);
+const noFiles: readonly FileItem[] = constant([]);
 
 // All state and behavior of the file upload, without any framework: validation of the added files, the list with the
 // state of each file, the queue (at most `maxParallel` uploads at a time) and the abort of running uploads.
@@ -25,7 +25,7 @@ const NO_FILES: readonly FileItem[] = constant([]);
 // be passed around unbound.
 class FileUploadStore {
   #options: StoreOptions;
-  #items = NO_FILES;
+  #items = noFiles;
   #counter = 0;
   readonly #controllers = new Map<string, AbortController>();
   readonly #listeners = new Set<() => void>();
@@ -64,7 +64,7 @@ class FileUploadStore {
     }
 
     // Without `multiple` a new file replaces the current one.
-    const kept = multiple ? this.#items : NO_FILES;
+    const kept = multiple ? this.#items : noFiles;
     const chosen = multiple ? incoming : incoming.slice(0, 1);
 
     if (!multiple) {
@@ -135,7 +135,7 @@ class FileUploadStore {
       this.#abort(item.id);
     }
 
-    this.#commit(NO_FILES);
+    this.#commit(noFiles);
   };
 
   // Aborts every running and waiting upload (e.g. when the element is removed from the page).

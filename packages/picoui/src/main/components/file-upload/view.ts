@@ -1,5 +1,4 @@
 import type { FileItem, FileStatus, UiParams, UiTextKey } from '../../index.js';
-import { constant } from '../shared/utils.js';
 
 export type { Action, Invalidity, Limits, Localizer, StatusIcon };
 export { actionsOf, actionTexts, formatSize, hintsOf, invalidityOf, statusIconOf, statusTextOf };
@@ -25,30 +24,26 @@ type Limits = {
   maxFileSize: number;
 };
 
-const ACTIONS = constant(
-  {
-    ready: ['upload', 'remove'],
-    queued: ['cancel'],
-    uploading: ['stop'],
-    done: ['remove'],
-    error: ['retry', 'remove'],
-    aborted: ['retry', 'remove'],
-    rejected: ['remove'],
-  } as const satisfies Record<FileStatus, readonly Action[]>,
-);
+const actions = {
+  ready: ['upload', 'remove'],
+  queued: ['cancel'],
+  uploading: ['stop'],
+  done: ['remove'],
+  error: ['retry', 'remove'],
+  aborted: ['retry', 'remove'],
+  rejected: ['remove'],
+} as const satisfies Record<FileStatus, readonly Action[]>;
 
 // The label of each action.
-const actionTexts = constant(
-  {
-    upload: 'fileUploadUpload',
-    cancel: 'fileUploadCancel',
-    stop: 'fileUploadStop',
-    retry: 'fileUploadRetry',
-    remove: 'fileUploadRemove',
-  } as const satisfies Record<Action, UiTextKey>,
-);
+const actionTexts = {
+  upload: 'fileUploadUpload',
+  cancel: 'fileUploadCancel',
+  stop: 'fileUploadStop',
+  retry: 'fileUploadRetry',
+  remove: 'fileUploadRemove',
+} as const satisfies Record<Action, UiTextKey>;
 
-const sizeUnits = constant(['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte']);
+const sizeUnits = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte'] as const;
 
 // A size in bytes with the unit that fits (1 kB = 1024 bytes), in the locale.
 function formatSize(bytes: number, locale: string): string {
@@ -69,23 +64,21 @@ function formatSize(bytes: number, locale: string): string {
 }
 
 function actionsOf(status: FileStatus): readonly Action[] {
-  return ACTIONS[status];
+  return actions[status];
 }
 
-const STATUS_ICONS = constant(
-  {
-    ready: 'file',
-    queued: 'file',
-    uploading: 'spinner',
-    done: 'done',
-    error: 'warning',
-    aborted: 'file',
-    rejected: 'warning',
-  } as const satisfies Record<FileStatus, StatusIcon>,
-);
+const statusIcons = {
+  ready: 'file',
+  queued: 'file',
+  uploading: 'spinner',
+  done: 'done',
+  error: 'warning',
+  aborted: 'file',
+  rejected: 'warning',
+} as const satisfies Record<FileStatus, StatusIcon>;
 
 function statusIconOf(status: FileStatus): StatusIcon {
-  return STATUS_ICONS[status];
+  return statusIcons[status];
 }
 
 // The hints below the drop area: only for the limits that are set.

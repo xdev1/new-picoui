@@ -1,9 +1,8 @@
 import { agentNotes } from '../../../.generated/examples/decisions.js';
-import { constant } from '../../main/components/shared/utils.js';
 import type { NavTreeItem } from '../../main/index.js';
 import { pageOfFolder } from '../decisions.js';
 import { icon } from '../icons.js';
-import { FOLDER_ICONS } from '../page-icons.js';
+import { folderIcons } from '../page-icons.js';
 import type { FileList, FileListEntry } from './file-list.js';
 import { createFileList } from './file-list.js';
 
@@ -22,31 +21,31 @@ const GENERAL_GROUP = 'General';
 const INTERNAL_GROUP = 'Internal';
 
 // The labels of the package's own files, by their paths.
-const generalLabels: Readonly<Record<string, string>> = constant({
+const generalLabels: Readonly<Record<string, string>> = {
   'AGENTS.md': 'Package',
   'CONVENTIONS.md': 'Conventions',
-});
+};
 
 // The groups of the components on no page, by their folders.
-const ownGroups: Readonly<Record<string, string>> = constant({
+const ownGroups: Readonly<Record<string, string>> = {
   'app-root': 'App',
-});
+};
 
 // The icons of the list's own folders, by their names: Tabler's `file-text` and `box` (MIT). The others have their
 // folder's of the explorer's pages.
-const ownIcons: Readonly<Record<string, string>> = constant({
+const ownIcons: Readonly<Record<string, string>> = {
   [GENERAL_GROUP]: icon(
     `<path d='M14 3v4a1 1 0 0 0 1 1h4'/><path d='M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2zM9 9h1M9 13h6M9 17h6'/>`,
   ),
   [INTERNAL_GROUP]: icon(`<path d='M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5'/>`),
-});
+};
 
 // The list's headline's: Tabler's `robot` (MIT), simplified.
 const headlineIcon = icon(
   `<rect x='6' y='8' width='12' height='10' rx='2'/><path d='M12 8V5M10 5h4M3 12v3M21 12v3M9.5 12v.01M14.5 12v.01M10 15h4'/>`,
 );
 
-const folderIcons: Readonly<Record<string, string>> = FOLDER_ICONS;
+const pageFolderIcons: Readonly<Record<string, string>> = folderIcons;
 
 // A file's label: its title without its article ("The tooltip" is "Tooltip").
 function labelOf(title: string): string {
@@ -97,7 +96,7 @@ function createAgentNotes(pages: readonly NavTreeItem[], onChoose: (id: string) 
     label: 'Agent notes',
     icon: headlineIcon,
     searchPlaceholder: 'Search the notes',
-    groups: groups.map((name) => ({ name, icon: ownIcons[name] ?? folderIcons[name] })),
+    groups: groups.map((name) => ({ name, icon: ownIcons[name] ?? pageFolderIcons[name] })),
     entries,
     hrefOf: (id) => `#home/agent-notes/${id}`,
     onChoose,

@@ -1,17 +1,16 @@
-import { constant } from '../../main/components/shared/utils.js';
 import type { FieldOption } from '../../main/index.js';
 
 export { countries, languages, loadPeople };
 
 // Made-up options of the choice fields' examples.
 
-const languages: readonly FieldOption[] = constant([
+const languages: readonly FieldOption[] = [
   { value: 'de', label: 'German' },
   { value: 'en', label: 'English' },
   { value: 'fr', label: 'French' },
   { value: 'it', label: 'Italian' },
   { value: 'es', label: 'Spanish' },
-]);
+];
 
 const countries: readonly FieldOption[] = [
   'Austria',

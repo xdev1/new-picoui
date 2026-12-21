@@ -1,5 +1,3 @@
-import { constant } from '../shared/utils.js';
-
 // -------------------------------------------------------------------
 // # FormDialogData
 // -------------------------------------------------------------------
@@ -7,7 +5,7 @@ import { constant } from '../shared/utils.js';
 export { FormDialogData };
 
 /** Values treated as `false` by `boolean()`, compared case-insensitively. */
-const FALSY_FORM_VALUES: readonly string[] = constant(['', '0', 'false', 'off', 'no']);
+const falsyFormValues: readonly string[] = ['', '0', 'false', 'off', 'no'];
 
 /** True if `value` is a File. Guards against `File` being undefined off the DOM. */
 function isFile(value: unknown): value is File {
@@ -68,7 +66,7 @@ class FormDialogData extends FormData {
     const value = this.get(key);
     if (value == null) return false;
     if (typeof value !== 'string') return true; // a submitted File counts as present
-    return !FALSY_FORM_VALUES.includes(value.trim().toLowerCase());
+    return !falsyFormValues.includes(value.trim().toLowerCase());
   }
 
   /** First value for `key` as an integer; `null` if absent, blank, or not a whole number. */

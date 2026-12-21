@@ -1,5 +1,4 @@
 import { slottedContent } from '../components/data-table/slot-channel.js';
-import { constant } from '../components/shared/utils.js';
 import type {
   ColumnEditor as ElementColumnEditor,
   ColumnGroup as ElementColumnGroup,
@@ -31,32 +30,30 @@ type OptionsConverter<C, Row> = (
 type SlotValue<C> = (content: C, render: (() => C) | undefined) => unknown;
 
 // The options a controller's `update()` takes.
-const UPDATE_KEYS = constant(
-  [
-    'source',
-    'columns',
-    'labels',
-    'filters',
-    'actions',
-    'renderDetail',
-    'groupBy',
-    'renderGroup',
-    'reorder',
-    'saveRow',
-    'createRow',
-    'editFields',
-    'title',
-    'subtitle',
-    'empty',
-  ] as const satisfies readonly (keyof TableControllerOptionsOf<unknown, unknown>)[],
-);
+const updateKeys = [
+  'source',
+  'columns',
+  'labels',
+  'filters',
+  'actions',
+  'renderDetail',
+  'groupBy',
+  'renderGroup',
+  'reorder',
+  'saveRow',
+  'createRow',
+  'editFields',
+  'title',
+  'subtitle',
+  'empty',
+] as const satisfies readonly (keyof TableControllerOptionsOf<unknown, unknown>)[];
 
 // The options that are another value than before; `undefined` when none is. One left out stays as it was.
 function changedOptions<C, Row>(
   before: TableControllerOptionsOf<C, Row>,
   now: TableControllerOptionsOf<C, Row>,
 ): Partial<TableControllerOptionsOf<C, Row>> | undefined {
-  const changed = UPDATE_KEYS.filter((key) => now[key] !== undefined && now[key] !== before[key]);
+  const changed = updateKeys.filter((key) => now[key] !== undefined && now[key] !== before[key]);
 
   return changed.length === 0 ? undefined : Object.fromEntries(changed.map((key) => [key, now[key]]));
 }

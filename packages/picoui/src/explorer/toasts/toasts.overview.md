@@ -61,3 +61,6 @@ When not:
 - An action in a toast must not be the only way to it: the toast may be gone.
 - The toasts have the theme and the language of the app root they are mounted in.
 - React and Vue: `useToasts()`.
+
+[Try its settings in the playground →](#toasts/playground): a control per setting of the controller, and a button per
+type.

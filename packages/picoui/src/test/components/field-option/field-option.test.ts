@@ -6,7 +6,7 @@ customElements.define('option-select-field', class extends SelectFieldElement {}
 customElements.define('option-combo-field', class extends ComboFieldElement {});
 customElements.define('some-option', class extends FieldOptionElement {});
 
-const MARKUP = `
+const markup = `
   <some-option value="de">German</some-option>
   <some-option value="en" description="The default"> English </some-option>
   <some-option value="fr" disabled>French</some-option>
@@ -24,7 +24,7 @@ const inputOf = (field: HTMLElement) => field.shadowRoot!.querySelector<HTMLInpu
 describe('FieldOptionElement', () => {
   it('gives a select field its options: the text the label, without `value` also the value', () => {
     const field = mount<SelectFieldElement>(
-      `<option-select-field label="Language" value="en">${MARKUP}</option-select-field>`,
+      `<option-select-field label="Language" value="en">${markup}</option-select-field>`,
     );
 
     expect(field.options).toEqual([
@@ -38,14 +38,14 @@ describe('FieldOptionElement', () => {
   });
 
   it('gives a combo field its options', () => {
-    const field = mount<ComboFieldElement>(`<option-combo-field value="de">${MARKUP}</option-combo-field>`);
+    const field = mount<ComboFieldElement>(`<option-combo-field value="de">${markup}</option-combo-field>`);
 
     expect(field.options).toHaveLength(4);
     expect(inputOf(field).value).toBe('German');
   });
 
   it('tells its field when it comes, goes or changes', async () => {
-    const field = mount<SelectFieldElement>(`<option-select-field value="pt">${MARKUP}</option-select-field>`);
+    const field = mount<SelectFieldElement>(`<option-select-field value="pt">${markup}</option-select-field>`);
     const option = document.createElement('some-option') as FieldOptionElement;
 
     expect(inputOf(field).value).toBe('pt');
@@ -70,7 +70,7 @@ describe('FieldOptionElement', () => {
   });
 
   it('counts only while the property `options` was never set', () => {
-    const field = mount<SelectFieldElement>(`<option-select-field value="en">${MARKUP}</option-select-field>`);
+    const field = mount<SelectFieldElement>(`<option-select-field value="en">${markup}</option-select-field>`);
 
     field.options = [{ value: 'en', label: 'Englisch' }];
     expect(inputOf(field).value).toBe('Englisch');

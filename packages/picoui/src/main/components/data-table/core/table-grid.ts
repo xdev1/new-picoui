@@ -1,5 +1,4 @@
 import type { SelectionMode } from '../../../api/data-table/index.js';
-import { constant } from '../../shared/utils.js';
 import type { ColumnWidths } from './column-widths.js';
 import type { Layout } from './layout.js';
 
@@ -10,7 +9,7 @@ type MetaColumn = 'handle' | 'selection' | 'details';
 
 // The meta columns have fixed widths (a handle, a checkbox, a toggle: their content never varies), so each one's
 // place is known without measuring when they stay fixed while the columns scroll sideways.
-const META_COLUMN_WIDTHS = constant({ handle: '2em', selection: '2.5em', details: '2.25em' });
+const metaColumnWidths = { handle: '2em', selection: '2.5em', details: '2.25em' } as const;
 
 type GridParams<Row> = {
   reorderable: boolean;
@@ -39,7 +38,7 @@ function gridOf<Row>({ reorderable, selection, hasDetails, hasActionColumn, layo
   const firstLeafColumn = leafTrackStart + 1;
 
   const tracks = [
-    ...metaColumns.map((column) => META_COLUMN_WIDTHS[column]),
+    ...metaColumns.map((column) => metaColumnWidths[column]),
     // A number is a share of the free width (`fr`), a string a CSS length of its own (a fixed track, e.g. `8em`); a
     // column the user resized has its width in pixels (see `ColumnWidths`).
     ...layout.leaves.map(({ column }) => {
@@ -68,7 +67,7 @@ function gridOf<Row>({ reorderable, selection, hasDetails, hasActionColumn, layo
     // Where a meta cell stays while the columns scroll sideways (`inset-inline-start`): after the meta columns before
     // it.
     metaOffset: (column: MetaColumn) => {
-      const before = metaColumns.slice(0, metaColumns.indexOf(column)).map((each) => META_COLUMN_WIDTHS[each]);
+      const before = metaColumns.slice(0, metaColumns.indexOf(column)).map((each) => metaColumnWidths[each]);
 
       return before.length === 0 ? '0' : `calc(${before.join(' + ')})`;
     },

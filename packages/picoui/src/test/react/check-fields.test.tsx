@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { CheckboxElement, CheckboxGroupElement, RadioGroupElement } from '../../main/index.js';
 import { Checkbox, CheckboxGroup, RadioGroup } from '../../main/react/index.js';
 
-const OPTIONS = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }];
+const options = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }];
 
 describe('the check field components', () => {
   it('set their props and report the user\'s changes', () => {
@@ -14,8 +14,8 @@ describe('the check field components', () => {
     const { container } = render(
       <>
         <Checkbox label="Accept" checked onChange={onCheck} />
-        <CheckboxGroup label="Fruit" options={OPTIONS} values={['b']} onChange={onValues} />
-        <RadioGroup label="Size" options={OPTIONS} value="a" onChange={onValue} />
+        <CheckboxGroup label="Fruit" options={options} values={['b']} onChange={onValues} />
+        <RadioGroup label="Size" options={options} value="a" onChange={onValue} />
       </>,
     );
     const [box, group, radios] = [...container.children] as [
@@ -42,12 +42,12 @@ describe('the check field components', () => {
 
 describe('the radio group\'s appearance', () => {
   it('sets it, radios when the prop goes', () => {
-    const { container, rerender } = render(<RadioGroup options={OPTIONS} appearance="segmented" />);
+    const { container, rerender } = render(<RadioGroup options={options} appearance="segmented" />);
     const group = container.firstElementChild as RadioGroupElement;
 
     expect(group.appearance).toBe('segmented');
 
-    rerender(<RadioGroup options={OPTIONS} />);
+    rerender(<RadioGroup options={options} />);
     expect(group.appearance).toBe('radios');
   });
 });

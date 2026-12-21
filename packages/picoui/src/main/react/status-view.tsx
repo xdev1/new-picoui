@@ -10,7 +10,7 @@ import { useUiElement } from './use-ui-element.js';
 export { StatusView };
 
 // The props that become properties of the element, with the value for "not set".
-const PROPERTY_DEFAULTS = constant(
+const propertyDefaults = constant(
   {
     layout: 'inline',
     kind: 'default',
@@ -33,7 +33,7 @@ function StatusView(props: StatusViewProps): ReactNode {
   const { icon, logo, footer, hint, children, onAction, ...others } = props;
 
   const render = useUiElement<StatusViewElement>(tagOf, others, {
-    properties: PROPERTY_DEFAULTS,
+    properties: propertyDefaults,
     events: { action: () => onAction?.() },
   });
 

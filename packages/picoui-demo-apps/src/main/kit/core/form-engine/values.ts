@@ -36,10 +36,10 @@ function coerce(info: FieldInfo, raw: unknown): unknown {
 
 // A date or date-time without a zone (e.g. `2026-11-25`, `2026-11-25 14:30:00`) in local time: `new Date()` reads a
 // date alone as UTC (the day before, west of UTC), and a date-time with a space differently per browser.
-const LOCAL_DATE_TIME = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$/;
+const localDateTime = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$/;
 
 function toDate(raw: string): Date {
-  const m = LOCAL_DATE_TIME.exec(raw.trim());
+  const m = localDateTime.exec(raw.trim());
   if (!m) return new Date(raw);
   const [, y, mo, d, h = '0', mi = '0', s = '0'] = m;
   return new Date(Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi), Number(s));

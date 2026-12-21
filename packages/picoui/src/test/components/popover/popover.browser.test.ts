@@ -39,12 +39,12 @@ function press(target: Element): void {
   target.dispatchEvent(new MouseEvent('click', init));
 }
 
-const CONTENT = '<div slot="content" style="width: 200px; height: 100px"><button id="inside">Apply</button></div>';
+const content = '<div slot="content" style="width: 200px; height: 100px"><button id="inside">Apply</button></div>';
 
 describe('PopoverElement in the browser', () => {
   it('opens and closes by a click on its trigger, and says so', async () => {
     const { popover, trigger, surface } = mount(
-      `<browser-popover label="Filters"><button>Filters</button>${CONTENT}</browser-popover>`,
+      `<browser-popover label="Filters"><button>Filters</button>${content}</browser-popover>`,
     );
     const states: boolean[] = [];
 
@@ -64,7 +64,7 @@ describe('PopoverElement in the browser', () => {
 
   it('opens below its trigger, from its start edge', async () => {
     const { popover, trigger, surface } = mount(
-      `<div style="padding: 100px"><browser-popover><button>Filters</button>${CONTENT}</browser-popover></div>`,
+      `<div style="padding: 100px"><browser-popover><button>Filters</button>${content}</browser-popover></div>`,
     );
 
     popover.open = true;
@@ -81,7 +81,7 @@ describe('PopoverElement in the browser', () => {
   it('opens from the trigger\'s end edge and above it where there is no room', async () => {
     const { popover, trigger, surface } = mount(
       `<div style="position: fixed; right: 0; bottom: 0">
-        <browser-popover><button>Filters</button>${CONTENT}</browser-popover>
+        <browser-popover><button>Filters</button>${content}</browser-popover>
       </div>`,
     );
 
@@ -97,7 +97,7 @@ describe('PopoverElement in the browser', () => {
 
   it('is closed by the app, and follows when the browser closes it', async () => {
     const { popover, surface } = mount(
-      `<browser-popover open><button>Filters</button>${CONTENT}</browser-popover>`,
+      `<browser-popover open><button>Filters</button>${content}</browser-popover>`,
     );
 
     await settle();
@@ -121,7 +121,7 @@ describe('PopoverElement in the browser', () => {
 
   it('stays open for a click in its content', async () => {
     const { popover, surface } = mount(
-      `<browser-popover><button>Filters</button>${CONTENT}</browser-popover>`,
+      `<browser-popover><button>Filters</button>${content}</browser-popover>`,
     );
 
     popover.open = true;
@@ -170,7 +170,7 @@ describe('PopoverElement in the browser', () => {
       `<div style="padding: 100px">
         <browser-popover>
           <browser-popover-tooltip text="Filters"><browser-popover-button>F</browser-popover-button></browser-popover-tooltip>
-          ${CONTENT}
+          ${content}
         </browser-popover>
       </div>`,
     );
@@ -190,7 +190,7 @@ describe('PopoverElement in the browser', () => {
   });
 
   it('closes when it leaves the page', async () => {
-    const { popover, surface } = mount(`<browser-popover open><button>Filters</button>${CONTENT}</browser-popover>`);
+    const { popover, surface } = mount(`<browser-popover open><button>Filters</button>${content}</browser-popover>`);
 
     await settle();
     popover.remove();

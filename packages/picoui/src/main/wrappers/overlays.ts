@@ -67,11 +67,11 @@ type DialogFormBox = {
 type Config = Readonly<Record<string, unknown>>;
 
 // The places of a dialog that take content.
-const DIALOG_PLACES = ['title', 'subtitle', 'headerActions', 'icon', 'intro', 'content', 'outro', 'details'] as const;
+const dialogPlaces = ['title', 'subtitle', 'headerActions', 'icon', 'intro', 'content', 'outro', 'details'] as const;
 
-const DIALOG_METHODS = ['info', 'success', 'warn', 'error', 'confirm', 'decide', 'form', 'prompt'] as const;
+const dialogMethodNames = ['info', 'success', 'warn', 'error', 'confirm', 'decide', 'form', 'prompt'] as const;
 
-const TOAST_TYPES = ['info', 'success', 'warn', 'error', 'loading'] as const;
+const toastTypes = ['info', 'success', 'warn', 'error', 'loading'] as const;
 
 // How many frames a `DialogForm` has to render its errors, for the focus on the first invalid field.
 const MOST_ERROR_FRAMES = 10;
@@ -134,10 +134,10 @@ function createSharedToasts(mountTarget: () => ParentNode | null): SharedToasts 
 // that of the handle's `update()`.
 function dialogMethods<C>(
   portals: ContentPortals<C>,
-  target: () => Pick<ElementDialogsController, (typeof DIALOG_METHODS)[number] | 'progress'>,
+  target: () => Pick<ElementDialogsController, (typeof dialogMethodNames)[number] | 'progress'>,
   withForm: OverlaysConfig<C>['withForm'],
-): Pick<DialogsControllerOf<C>, (typeof DIALOG_METHODS)[number] | 'progress'> {
-  const open = (method: (typeof DIALOG_METHODS)[number]) => (config: Config) => {
+): Pick<DialogsControllerOf<C>, (typeof dialogMethodNames)[number] | 'progress'> {
+  const open = (method: (typeof dialogMethodNames)[number]) => (config: Config) => {
     const group = portals.group('div');
     const form = method === 'form' ? createDialogFormLink(withForm) : undefined;
     const elementConfig = dialogConfigOf<Config, C>(group, config, form?.wrap);
@@ -164,10 +164,10 @@ function dialogMethods<C>(
     };
   };
 
-  const methods = Object.fromEntries(DIALOG_METHODS.map((method) => [method, open(method)]));
+  const methods = Object.fromEntries(dialogMethodNames.map((method) => [method, open(method)]));
 
   return {
-    ...(methods as Pick<DialogsControllerOf<C>, (typeof DIALOG_METHODS)[number]>),
+    ...(methods as Pick<DialogsControllerOf<C>, (typeof dialogMethodNames)[number]>),
     progress: (config) => {
       const group = portals.group('div');
       const handle = target().progress(dialogConfigOf(group, config));
@@ -319,7 +319,7 @@ function focusFirstInvalid(form: HTMLFormElement | null, frames = MOST_ERROR_FRA
 function dialogConfigOf<T, C>(group: PortalGroup<C>, config: object, wrap?: (content: C) => C): T {
   const result: Record<string, unknown> = { ...config };
 
-  for (const place of DIALOG_PLACES) {
+  for (const place of dialogPlaces) {
     if (place in result) {
       const given = result[place];
 
@@ -344,7 +344,7 @@ function toastMethods<C>(
       [toastProvider]: provider,
     }) as T;
 
-  const show = (type: (typeof TOAST_TYPES)[number]) => (spec: ToastSpecOf<C>) => {
+  const show = (type: (typeof toastTypes)[number]) => (spec: ToastSpecOf<C>) => {
     const group = portals.group('span');
     const handle = toasts.stack()[type](specOf(group, spec));
 
@@ -358,9 +358,9 @@ function toastMethods<C>(
   };
 
   return {
-    ...(Object.fromEntries(TOAST_TYPES.map((type) => [type, show(type)])) as unknown as Pick<
+    ...(Object.fromEntries(toastTypes.map((type) => [type, show(type)])) as unknown as Pick<
       ToastsControllerOf<C>,
-      (typeof TOAST_TYPES)[number]
+      (typeof toastTypes)[number]
     >),
     promise: (promise, messages) => {
       // One toast, so one group: its content is made when it shows, not before (the loading toast has the places).

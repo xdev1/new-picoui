@@ -1,4 +1,3 @@
-import { constant } from '../../main/components/shared/utils.js';
 import type { AppFrameElement, AppFrameNavigateDetail, NavTreeItem, TextFieldElement } from '../../main/index.js';
 import { overviewHtml, runOverviewDemos } from '../react/example-page.js';
 import { createAgentNotes } from './agent-notes.js';
@@ -23,7 +22,7 @@ export { createHome, HOME_ID, homeLinks };
 const HOME_ID = 'home';
 
 // The modules, the first the one the home opens with.
-const MODULE_LABELS = {
+const moduleLabels = {
   introduction: 'Introduction',
   'getting-started': 'Getting started',
   components: 'Components',
@@ -35,11 +34,9 @@ const MODULE_LABELS = {
 } as const;
 
 // The modules that are always there, as links (the explorer's quick search); the first one's hash is the explorer's own.
-const homeLinks = constant(
-  Object.entries(MODULE_LABELS)
-    .filter(([id]) => id !== 'statistics')
-    .map(([id, label], index) => ({ id, label, href: index === 0 ? '#' : `#${HOME_ID}/${id}` })),
-);
+const homeLinks = Object.entries(moduleLabels)
+  .filter(([id]) => id !== 'statistics')
+  .map(([id, label], index) => ({ id, label, href: index === 0 ? '#' : `#${HOME_ID}/${id}` }));
 
 // The overview of the module "Getting started" (`getting-started.overview.md`): no page has this id.
 const GETTING_STARTED_ID = 'getting-started';
@@ -47,7 +44,7 @@ const GETTING_STARTED_ID = 'getting-started';
 // The overview of the module "Testing": the docs' page `docs/testing.mdx`, as it is; no page has this id.
 const TESTING_ID = 'testing';
 
-type HomeModule = keyof typeof MODULE_LABELS;
+type HomeModule = keyof typeof moduleLabels;
 
 type ExplorerHome = {
   /** The app frame, for the cockpit's slot `start-page`. */
@@ -59,7 +56,7 @@ type ExplorerHome = {
 /** The home of the pages `items`; `open(id)` shows one of them. */
 function createHome(items: readonly NavTreeItem[], open: (id: string) => void): ExplorerHome {
   const frame = document.createElement('ui-app-frame');
-  const allModules = Object.keys(MODULE_LABELS) as HomeModule[];
+  const allModules = Object.keys(moduleLabels) as HomeModule[];
   const hrefOf = (module: HomeModule) => (module === allModules[0] ? '#' : `#${HOME_ID}/${module}`);
 
   // The modules shown: "Statistics" only while the server has statistics that are up to date.
@@ -69,7 +66,7 @@ function createHome(items: readonly NavTreeItem[], open: (id: string) => void): 
   let asked = { segment: '', part: '' };
 
   const showTabs = (): void => {
-    frame.modules = modules.map((module) => ({ id: module, label: MODULE_LABELS[module], href: hrefOf(module) }));
+    frame.modules = modules.map((module) => ({ id: module, label: moduleLabels[module], href: hrefOf(module) }));
   };
 
   frame.slot = 'start-page';

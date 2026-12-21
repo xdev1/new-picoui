@@ -7,13 +7,16 @@ export { taskMenuOf };
 // The menu's icons, as CSS images. Close: Tabler's `x` (MIT). The others are the package's own, in the line icons'
 // style: a task as a small upright tab, an × for what goes (the task between two ×; the task and an × on its right;
 // a stack of tasks, the front one crossed out).
-const CLOSE = svgUrl(`<path d='M18 6 6 18M6 6l12 12'/>`, '1.75');
-const CLOSE_OTHERS = svgUrl(
+const closeIcon = svgUrl(`<path d='M18 6 6 18M6 6l12 12'/>`, '1.75');
+const closeOthersIcon = svgUrl(
   `<rect x='9' y='6.5' width='6' height='11' rx='1.5'/><path d='m2.5 10 4 4m0-4-4 4M17.5 10l4 4m0-4-4 4'/>`,
   '1.75',
 );
-const CLOSE_RIGHT = svgUrl(`<rect x='3' y='6.5' width='6' height='11' rx='1.5'/><path d='m14 9 6 6m0-6-6 6'/>`, '1.75');
-const CLOSE_ALL = svgUrl(
+const closeRightIcon = svgUrl(
+  `<rect x='3' y='6.5' width='6' height='11' rx='1.5'/><path d='m14 9 6 6m0-6-6 6'/>`,
+  '1.75',
+);
+const closeAllIcon = svgUrl(
   `<path d='M8 4h10a2 2 0 0 1 2 2v10'/><rect x='4' y='8' width='12' height='12' rx='2'/><path d='m8 12 4 4m0-4-4 4'/>`,
   '1.75',
 );
@@ -42,9 +45,9 @@ function taskMenuOf(
   });
 
   return [
-    entry(text('cockpitTaskClose', null), CLOSE, [id]),
-    ...(others.length === 0 ? [] : [entry(text('cockpitTaskCloseOthers', null), CLOSE_OTHERS, others)]),
-    ...(right.length === 0 ? [] : [entry(text('cockpitTaskCloseRight', null), CLOSE_RIGHT, right)]),
-    ...(others.length === 0 ? [] : [entry(text('cockpitTaskCloseAll', null), CLOSE_ALL, ids)]),
+    entry(text('cockpitTaskClose', null), closeIcon, [id]),
+    ...(others.length === 0 ? [] : [entry(text('cockpitTaskCloseOthers', null), closeOthersIcon, others)]),
+    ...(right.length === 0 ? [] : [entry(text('cockpitTaskCloseRight', null), closeRightIcon, right)]),
+    ...(others.length === 0 ? [] : [entry(text('cockpitTaskCloseAll', null), closeAllIcon, ids)]),
   ];
 }

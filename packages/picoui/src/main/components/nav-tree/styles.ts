@@ -2,7 +2,7 @@ import { badgeCss } from '../shared/badge-styles.js';
 import type { ThemedStyles } from '../shared/component.js';
 import { themedStyles } from '../shared/stylesheet.js';
 
-export { BADGE_CSS, navTreeStyles, svgUrl };
+export { navTreeBadgeCss, navTreeStyles, svgUrl };
 
 const svgUrl = (path: string, width: string) =>
   `url("data:image/svg+xml,${
@@ -12,14 +12,14 @@ const svgUrl = (path: string, width: string) =>
   }")`;
 
 // Tabler's `chevron-right` and `dots` (MIT).
-const CHEVRON = svgUrl(`<path d='m9 6 6 6-6 6'/>`, '2.25');
-const DOTS = svgUrl(
+const chevronIcon = svgUrl(`<path d='m9 6 6 6-6 6'/>`, '2.25');
+const dotsIcon = svgUrl(
   `<path d='M4 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M18 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0'/>`,
   '2',
 );
 
 // The badges of the navigation elements (the nav tree's rows, the top bar's entries): `badgeOf()` of `parts.tsx`.
-const BADGE_CSS = /* css */ `
+const navTreeBadgeCss = /* css */ `
   ${badgeCss}
 
   /* A badge: at the end of its row or entry. */
@@ -29,7 +29,7 @@ const BADGE_CSS = /* css */ `
     height: 1.65em;
     margin-inline-start: auto;
     padding: 0 0.55em;
-    font-size: calc(var(--param-small-font-size) * 0.92);
+    font-size: calc(var(--ui-small-font-size) * 0.92);
     line-height: 1.65em;
     text-align: center;
   }
@@ -38,7 +38,7 @@ const BADGE_CSS = /* css */ `
     min-width: 0;
     padding: 0;
     background: none;
-    color: var(--param-muted-text-color);
+    color: var(--ui-muted-text-color);
     font-weight: 500;
   }
 
@@ -62,13 +62,13 @@ const BADGE_CSS = /* css */ `
 
 // The nav tree's CSS, in its shadow root. The text color and the font are inherited (the host's); the colors follow the
 // theme, so in a dark surface (`color-scheme: dark` on a host with `light-dark()` values) their dark side.
-const NAV_TREE_CSS = /* css */ `
+const navTreeCss = /* css */ `
   :host {
     display: flex;
     flex-direction: column;
     min-height: 0;
-    font-size: var(--param-large-font-size);
-    font-family: var(--param-font-family);
+    font-size: var(--ui-large-font-size);
+    font-family: var(--ui-font-family);
   }
 
   :host([hidden]) {
@@ -109,7 +109,7 @@ const NAV_TREE_CSS = /* css */ `
   .head[data-headline] {
     margin: 0 -0.75em 0.75em;
     padding-inline: 0.75em;
-    border-bottom: 1px solid var(--param-divider-color);
+    border-bottom: 1px solid var(--ui-divider-color);
   }
 
   .headline {
@@ -127,7 +127,7 @@ const NAV_TREE_CSS = /* css */ `
     flex: none;
     width: 1.25em;
     height: 1.25em;
-    color: var(--param-accent-color);
+    color: var(--ui-accent-color);
   }
 
   /* Its own display would show it. */
@@ -137,19 +137,19 @@ const NAV_TREE_CSS = /* css */ `
 
   .headline-text {
     overflow: hidden;
-    font-size: calc(var(--param-font-size) * 1.15);
+    font-size: calc(var(--ui-font-size) * 1.15);
     white-space: nowrap;
     text-overflow: ellipsis;
   }
 
   .top {
     margin-bottom: 0.85em;
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
   }
 
   .bottom {
     margin-top: 0.85em;
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
   }
 
   /* The scrolling list. Reaching 0.75em out on both sides (the host's padding), so the active item's mark at the
@@ -162,11 +162,11 @@ const NAV_TREE_CSS = /* css */ `
     overflow-y: auto;
     overscroll-behavior: none;
     scrollbar-width: thin;
-    scrollbar-color: var(--param-divider-color) transparent;
+    scrollbar-color: var(--ui-divider-color) transparent;
   }
 
   :focus-visible {
-    outline: 2px solid var(--param-accent-color);
+    outline: 2px solid var(--ui-accent-color);
     outline-offset: -2px;
   }
 
@@ -189,8 +189,8 @@ const NAV_TREE_CSS = /* css */ `
   .section-label {
     margin: 0 0 0.4em;
     padding: 0 1em;
-    color: var(--param-muted-text-color);
-    font-size: calc(var(--param-small-font-size) * 0.85);
+    color: var(--ui-muted-text-color);
+    font-size: calc(var(--ui-small-font-size) * 0.85);
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -201,7 +201,7 @@ const NAV_TREE_CSS = /* css */ `
     height: 1px;
     margin: 0 0.5em 0.75em;
     border: 0;
-    background: var(--param-divider-color);
+    background: var(--ui-divider-color);
   }
 
   .section:first-child > .section-rule {
@@ -218,7 +218,7 @@ const NAV_TREE_CSS = /* css */ `
     min-height: 2.25em;
     padding: 0.25em 0.5em 0.25em 0.375em;
     border: 0;
-    border-radius: var(--param-button-border-radius);
+    border-radius: var(--ui-button-border-radius);
     background: none;
     color: inherit;
     text-align: start;
@@ -228,13 +228,13 @@ const NAV_TREE_CSS = /* css */ `
 
   /* Under the pointer: its ground, and its text (with its icon) in the accent. */
   .item:hover {
-    background: var(--param-hover-background-color);
-    color: var(--param-accent-color);
+    background: var(--ui-hover-background-color);
+    color: var(--ui-accent-color);
   }
 
   .item[aria-current='page'] {
-    background: color-mix(in srgb, var(--param-accent-color) 11%, transparent);
-    color: var(--param-accent-color);
+    background: color-mix(in srgb, var(--ui-accent-color) 11%, transparent);
+    color: var(--ui-accent-color);
     font-weight: 600;
   }
 
@@ -245,13 +245,13 @@ const NAV_TREE_CSS = /* css */ `
     inset-inline-start: -0.75em;
     width: 3px;
     border-radius: 0 3px 3px 0;
-    background: var(--param-accent-color);
+    background: var(--ui-accent-color);
     content: '';
   }
 
   .item-label {
     overflow: hidden;
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
     white-space: nowrap;
     text-overflow: ellipsis;
   }
@@ -263,7 +263,7 @@ const NAV_TREE_CSS = /* css */ `
     height: 5px;
     margin-inline-start: -5px;
     border-radius: 50%;
-    background: var(--param-accent-color);
+    background: var(--ui-accent-color);
     translate: 0 -4px;
   }
 
@@ -285,7 +285,7 @@ const NAV_TREE_CSS = /* css */ `
      gap, so its icon and its text are in line with the folder's. */
   [data-aligned] .item {
     gap: 0.375em;
-    padding-inline-start: calc(0.4375em + var(--param-font-size) + 0.375em);
+    padding-inline-start: calc(0.4375em + var(--ui-font-size) + 0.375em);
   }
 
   [data-aligned] .item > .icon {
@@ -296,11 +296,11 @@ const NAV_TREE_CSS = /* css */ `
 
   .chevron {
     flex: none;
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
     width: 1em;
     height: 1em;
     background: currentColor;
-    mask: ${CHEVRON} center / contain no-repeat;
+    mask: ${chevronIcon} center / contain no-repeat;
     transition: rotate 150ms cubic-bezier(0.2, 0, 0, 1);
   }
 
@@ -322,16 +322,16 @@ const NAV_TREE_CSS = /* css */ `
     margin-bottom: 2px;
     padding: 0 0.5em 0 0.375em;
     border: 0;
-    border-radius: var(--param-button-border-radius);
+    border-radius: var(--ui-button-border-radius);
     background: transparent;
-    color: var(--param-muted-text-color);
+    color: var(--ui-muted-text-color);
     font-weight: 600;
     text-transform: uppercase;
     cursor: pointer;
   }
 
   .group-toggle:hover {
-    background: var(--param-hover-background-color);
+    background: var(--ui-hover-background-color);
     color: inherit;
   }
 
@@ -346,19 +346,19 @@ const NAV_TREE_CSS = /* css */ `
 
   .group-name,
   .group-count {
-    font-size: calc(var(--param-small-font-size) * 0.85);
+    font-size: calc(var(--ui-small-font-size) * 0.85);
     letter-spacing: 0.06em;
   }
 
   .folder-name {
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
   }
 
   .group-count {
     min-width: 2.15em;
     padding: 0 0.6em;
     border-radius: 999px;
-    background: var(--param-divider-color);
+    background: var(--ui-divider-color);
     letter-spacing: 0;
     text-align: center;
   }
@@ -394,23 +394,23 @@ const NAV_TREE_CSS = /* css */ `
     min-height: 2em;
     padding: 0 0.5em 0 0.4375em;
     border: 0;
-    border-radius: var(--param-button-border-radius);
+    border-radius: var(--ui-button-border-radius);
     background: transparent;
     font-weight: 600;
     cursor: pointer;
   }
 
   .folder-toggle:hover {
-    background: var(--param-hover-background-color);
+    background: var(--ui-hover-background-color);
   }
 
   .folder-toggle > .chevron {
-    color: var(--param-muted-text-color);
+    color: var(--ui-muted-text-color);
   }
 
   .folder-count {
-    color: var(--param-muted-text-color);
-    font-size: calc(var(--param-small-font-size) * 0.85);
+    color: var(--ui-muted-text-color);
+    font-size: calc(var(--ui-small-font-size) * 0.85);
     font-weight: 500;
   }
 
@@ -419,7 +419,7 @@ const NAV_TREE_CSS = /* css */ `
   .folder-list {
     margin-block: 1px 0.25em;
     margin-inline-start: 0.875em;
-    padding-inline-start: calc(0.4625em + var(--param-font-size));
+    padding-inline-start: calc(0.4625em + var(--ui-font-size));
   }
 
   /* The guide line, a piece per item (over the list's gap to the next one): it ends at the last item's branch. */
@@ -431,9 +431,9 @@ const NAV_TREE_CSS = /* css */ `
     position: absolute;
     top: 0;
     bottom: -1px;
-    inset-inline-start: calc(-0.4625em - var(--param-font-size));
+    inset-inline-start: calc(-0.4625em - var(--ui-font-size));
     width: 1px;
-    background: var(--param-divider-color);
+    background: var(--ui-divider-color);
     content: '';
   }
 
@@ -452,10 +452,10 @@ const NAV_TREE_CSS = /* css */ `
   .folder-list > li::before {
     position: absolute;
     top: 50%;
-    inset-inline-start: calc(1px - 0.4625em - var(--param-font-size));
-    width: calc(0.2125em + var(--param-font-size) - 1px);
+    inset-inline-start: calc(1px - 0.4625em - var(--ui-font-size));
+    width: calc(0.2125em + var(--ui-font-size) - 1px);
     height: 1px;
-    background: var(--param-divider-color);
+    background: var(--ui-divider-color);
     content: '';
   }
 
@@ -472,9 +472,9 @@ const NAV_TREE_CSS = /* css */ `
   /* The active item reaches back over the branch's room, up to the guide line's gap, its label in line with the
      others'. */
   .folder-list .item[aria-current='page'] {
-    width: calc(100% + 0.2125em + var(--param-font-size) - 1px);
-    margin-inline-start: calc(0.25em + 1px - 0.4625em - var(--param-font-size));
-    padding-inline-start: calc(0.5875em + var(--param-font-size) - 1px);
+    width: calc(100% + 0.2125em + var(--ui-font-size) - 1px);
+    margin-inline-start: calc(0.25em + 1px - 0.4625em - var(--ui-font-size));
+    padding-inline-start: calc(0.5875em + var(--ui-font-size) - 1px);
   }
 
   .folder-list .item[aria-current='page']::before {
@@ -499,7 +499,7 @@ const NAV_TREE_CSS = /* css */ `
     white-space: nowrap;
   }
 
-${BADGE_CSS}
+${navTreeBadgeCss}
   /* A row with a menu (an item's, a folder's): its menu button (this package's, a ⋯) at its end, over the row's room
      kept for it; shown on hover, with the focus in the row (also while its menu is open), always without hover (a
      touch screen). */
@@ -514,11 +514,11 @@ ${BADGE_CSS}
 
   /* Its button lies over it: the row keeps its hover. */
   .row:hover :is(.item, .folder-toggle) {
-    background: var(--param-hover-background-color);
+    background: var(--ui-hover-background-color);
   }
 
   .row:hover .item {
-    color: var(--param-accent-color);
+    color: var(--ui-accent-color);
   }
 
   .row-menu {
@@ -546,8 +546,8 @@ ${BADGE_CSS}
     height: 1.5em;
     min-height: 0;
     padding: 0;
-    color: var(--param-muted-text-color);
-    font-size: var(--param-large-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-large-font-size);
   }
 
   .dots {
@@ -555,7 +555,7 @@ ${BADGE_CSS}
     width: 1em;
     height: 1em;
     background: currentColor;
-    mask: ${DOTS} center / contain no-repeat;
+    mask: ${dotsIcon} center / contain no-repeat;
   }
 
   /* The density: the rows and the gaps a bit closer or a bit wider. */
@@ -618,4 +618,4 @@ ${BADGE_CSS}
   }
 `;
 
-const navTreeStyles: ThemedStyles = themedStyles(NAV_TREE_CSS);
+const navTreeStyles: ThemedStyles = themedStyles(navTreeCss);

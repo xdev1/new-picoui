@@ -1,9 +1,9 @@
-export { GRID_CSS };
+export { gridCss };
 
 // The rows as a grid: the scroll area, the header row, the lines (group headers, rows, detail rows), the empty state
 // and the loading bar. A row is a subgrid of the table's columns, so a row is one box (its background, its move while
 // dragged) and its cells still line up.
-const GRID_CSS = /* css */ `
+const gridCss = /* css */ `
   .data-table__stack {
     position: relative;
     display: flex;
@@ -30,7 +30,7 @@ const GRID_CSS = /* css */ `
     flex-direction: column;
     flex: 1;
     min-height: 0;
-    background-color: var(--param-background-color);
+    background-color: var(--ui-background-color);
 
     /* No frame around the rows: a line below the header, and one where the rows end, also where they scroll (a table
        with a limited height), so they never end open. Laid over the area's bottom edge: where the rows do not scroll
@@ -42,7 +42,7 @@ const GRID_CSS = /* css */ `
       bottom: 0;
       z-index: 2;
       height: 1px;
-      background-color: var(--param-divider-color);
+      background-color: var(--ui-divider-color);
       pointer-events: none;
     }
 
@@ -92,8 +92,8 @@ const GRID_CSS = /* css */ `
     position: sticky;
     top: 0;
     z-index: 3;
-    background-color: var(--param-background-color);
-    color: var(--param-muted-text-color);
+    background-color: var(--ui-background-color);
+    color: var(--ui-muted-text-color);
     font-weight: 600;
     user-select: none;
   }
@@ -104,7 +104,7 @@ const GRID_CSS = /* css */ `
     align-items: center;
     min-width: 0;
     padding: 0.5em 0.75em;
-    border-block-end: 1px solid var(--param-divider-color);
+    border-block-end: 1px solid var(--ui-divider-color);
     background-color: inherit;
 
     &[data-align='end'] {
@@ -117,7 +117,7 @@ const GRID_CSS = /* css */ `
     }
 
     &[data-sorted] {
-      color: var(--param-text-color);
+      color: var(--ui-text-color);
     }
   }
 
@@ -125,15 +125,15 @@ const GRID_CSS = /* css */ `
      text, or as a row's controls where the rows have some (a button: its line, its padding, its border). */
   .data-table__header-row:not([data-groups]) > .data-table__header-cell::before {
     content: '';
-    height: calc(1.4 * var(--param-font-size));
+    height: calc(1.4 * var(--ui-font-size));
   }
 
   .data-table__header-row[data-controls]:not([data-groups]) > .data-table__header-cell::before {
-    height: calc(2.15 * var(--param-font-size) + 2px);
+    height: calc(2.15 * var(--ui-font-size) + 2px);
   }
 
   .data-table__header-text {
-    font-size: var(--param-small-font-size);
+    font-size: var(--ui-small-font-size);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -149,7 +149,7 @@ const GRID_CSS = /* css */ `
     background: none;
     color: inherit;
     font: inherit;
-    font-size: var(--param-small-font-size);
+    font-size: var(--ui-small-font-size);
     cursor: pointer;
 
     & .data-table__icon {
@@ -159,12 +159,12 @@ const GRID_CSS = /* css */ `
     }
 
     &:hover {
-      color: var(--param-text-color);
+      color: var(--ui-text-color);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--param-accent-color);
-      outline-offset: var(--param-focus-ring-offset);
+      outline: 2px solid var(--ui-accent-color);
+      outline-offset: var(--ui-focus-ring-offset);
     }
   }
 
@@ -188,7 +188,7 @@ const GRID_CSS = /* css */ `
       inset-block: 25%;
       inset-inline-start: 4px;
       width: 1px;
-      background-color: var(--param-divider-color);
+      background-color: var(--ui-divider-color);
     }
 
     &:hover::after,
@@ -196,7 +196,7 @@ const GRID_CSS = /* css */ `
       inset-block: 0;
       width: 2px;
       inset-inline-start: 3.5px;
-      background-color: var(--param-accent-color);
+      background-color: var(--ui-accent-color);
     }
   }
 
@@ -214,7 +214,7 @@ const GRID_CSS = /* css */ `
   /* A line moves as one while a row is dragged. */
   .data-table__line,
   .data-table__group-row {
-    background-color: var(--param-background-color);
+    background-color: var(--ui-background-color);
   }
 
   [data-dragging] .data-table__line,
@@ -225,16 +225,16 @@ const GRID_CSS = /* css */ `
   [data-dragging] [data-drag='dragged'] {
     position: relative;
     z-index: 2;
-    box-shadow: var(--param-popup-box-shadow);
+    box-shadow: var(--ui-popup-box-shadow);
     transition: none;
   }
 
   .data-table__row,
   .data-table__detail-row {
-    background-color: var(--param-background-color);
+    background-color: var(--ui-background-color);
 
     &[data-stripe] {
-      background-color: var(--param-highlight-background-color);
+      background-color: var(--ui-highlight-background-color);
     }
 
     &[data-blocked] {
@@ -249,11 +249,11 @@ const GRID_CSS = /* css */ `
 
   .data-table__row[data-selected],
   .data-table__detail-row[data-selected] {
-    background-color: var(--param-active-background-color);
+    background-color: var(--ui-active-background-color);
   }
 
   &[data-selection-appearance='accent'] :is(.data-table__row, .data-table__detail-row, .data-table__card)[data-selected] {
-    background-color: color-mix(in srgb, var(--param-accent-color) 12%, var(--param-background-color));
+    background-color: color-mix(in srgb, var(--ui-accent-color) 12%, var(--ui-background-color));
   }
 
   /* The row under the pointer, with its details: a shade darker than the stripes (which are the lightest gray), so it
@@ -262,7 +262,7 @@ const GRID_CSS = /* css */ `
   .data-table__row:hover,
   .data-table__row:hover + .data-table__detail-row,
   .data-table__row:has(+ .data-table__detail-row:hover) {
-    background-color: var(--param-active-background-color);
+    background-color: var(--ui-active-background-color);
   }
 
   &[data-selection-appearance='accent'] :is(
@@ -270,7 +270,7 @@ const GRID_CSS = /* css */ `
     .data-table__row:hover + .data-table__detail-row,
     .data-table__row:has(+ .data-table__detail-row:hover)
   ) {
-    background-color: color-mix(in srgb, var(--param-accent-color) 20%, var(--param-background-color));
+    background-color: color-mix(in srgb, var(--ui-accent-color) 20%, var(--ui-background-color));
   }
 
   &:not([data-selection='none']) .data-table__row,
@@ -279,7 +279,7 @@ const GRID_CSS = /* css */ `
   }
 
   .data-table__row:focus-visible {
-    outline: 2px solid var(--param-accent-color);
+    outline: 2px solid var(--ui-accent-color);
     outline-offset: -2px;
   }
 
@@ -288,7 +288,7 @@ const GRID_CSS = /* css */ `
     align-items: center;
     min-width: 0;
     padding: 0.5em 0.75em;
-    border-block-end: 1px solid var(--param-divider-color);
+    border-block-end: 1px solid var(--ui-divider-color);
     background-color: inherit;
 
     &[data-align='end'] {
@@ -343,11 +343,11 @@ const GRID_CSS = /* css */ `
   /* A line before a row's actions, through its details too: not in the header, not in a group's header. */
   .data-table__cell[data-actions],
   .data-table__detail-actions {
-    border-inline-start: 1px solid var(--param-divider-color);
+    border-inline-start: 1px solid var(--ui-divider-color);
   }
 
   .data-table__detail-actions {
-    border-block-end: 1px solid var(--param-divider-color);
+    border-block-end: 1px solid var(--ui-divider-color);
     background-color: inherit;
   }
 
@@ -385,10 +385,10 @@ const GRID_CSS = /* css */ `
     display: inline-flex;
     padding: 0.2em;
     border: 0;
-    border-radius: var(--param-border-radius);
+    border-radius: var(--ui-border-radius);
     background: none;
-    color: var(--param-muted-text-color);
-    font-size: var(--param-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-font-size);
     cursor: grab;
     touch-action: none;
 
@@ -397,19 +397,19 @@ const GRID_CSS = /* css */ `
     }
 
     &:hover {
-      color: var(--param-text-color);
+      color: var(--ui-text-color);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--param-accent-color);
+      outline: 2px solid var(--ui-accent-color);
     }
   }
 
   .data-table__detail-cell {
     min-width: 0;
     padding: 0.6em 0.85em 0.85em;
-    font-size: var(--param-font-size);
-    border-block-end: 1px solid var(--param-divider-color);
+    font-size: var(--ui-font-size);
+    border-block-end: 1px solid var(--ui-divider-color);
   }
 
   /* A row with details shown has no line between it and them. */
@@ -418,7 +418,7 @@ const GRID_CSS = /* css */ `
   }
 
   .data-table__group-row {
-    background-color: var(--param-highlight-background-color);
+    background-color: var(--ui-highlight-background-color);
     user-select: none;
 
     &[data-blocked] {
@@ -431,7 +431,7 @@ const GRID_CSS = /* css */ `
     align-items: center;
     min-width: 0;
     padding: 0.35em 0.75em;
-    border-block-end: 1px solid var(--param-divider-color);
+    border-block-end: 1px solid var(--ui-divider-color);
     background-color: inherit;
 
     &[data-select-group] {
@@ -447,21 +447,21 @@ const GRID_CSS = /* css */ `
     min-width: 0;
     padding: 0.15em 0.3em;
     border: 0;
-    border-radius: var(--param-border-radius);
+    border-radius: var(--ui-border-radius);
     background: none;
     color: inherit;
     font: inherit;
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
     font-weight: 600;
     cursor: pointer;
 
     &:focus-visible {
-      outline: 2px solid var(--param-accent-color);
+      outline: 2px solid var(--ui-accent-color);
     }
   }
 
   .data-table__group-count {
-    color: var(--param-muted-text-color);
+    color: var(--ui-muted-text-color);
     font-weight: 400;
     font-variant-numeric: tabular-nums;
   }
@@ -473,7 +473,7 @@ const GRID_CSS = /* css */ `
     gap: 0.5em;
     grid-column: 1 / -1;
     padding: 2.5em 1em;
-    color: var(--param-muted-text-color);
+    color: var(--ui-muted-text-color);
     text-align: center;
   }
 
@@ -483,7 +483,7 @@ const GRID_CSS = /* css */ `
   }
 
   .data-table__load-error {
-    color: var(--param-danger-color);
+    color: var(--ui-danger-color);
   }
 
   /* The rows of the last load while the next one takes long. */
@@ -503,7 +503,7 @@ const GRID_CSS = /* css */ `
   .data-table__loading-bar {
     width: 40%;
     height: 100%;
-    background-color: var(--param-accent-color);
+    background-color: var(--ui-accent-color);
     animation: data-table-loading 1.1s ease-in-out infinite;
   }
 `;

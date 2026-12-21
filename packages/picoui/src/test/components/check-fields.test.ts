@@ -7,7 +7,7 @@ customElements.define('plain-checkbox', class extends CheckboxElement {});
 customElements.define('plain-checkbox-group', class extends CheckboxGroupElement {});
 customElements.define('plain-radio-group', class extends RadioGroupElement {});
 
-const OPTIONS: readonly FieldOption[] = [
+const fruitOptions: readonly FieldOption[] = [
   { value: 'a', label: 'Apple', description: 'Red or green' },
   { value: 'b', label: 'Banana' },
   { value: 'c', label: 'Cherry', disabled: true },
@@ -83,7 +83,7 @@ describe('CheckboxGroupElement', () => {
     const group = mount<CheckboxGroupElement>('<plain-checkbox-group label="Fruit"></plain-checkbox-group>');
     const changes = vi.fn();
 
-    group.options = OPTIONS;
+    group.options = fruitOptions;
     group.values = ['b'];
     group.addEventListener('change', changes);
 
@@ -105,7 +105,7 @@ describe('CheckboxGroupElement', () => {
   it('needs one option when required', () => {
     const group = mount<CheckboxGroupElement>('<plain-checkbox-group required></plain-checkbox-group>');
 
-    group.options = OPTIONS;
+    group.options = fruitOptions;
     expect(group.validationMessage).toBe('Please choose an option.');
 
     group.values = ['a'];
@@ -118,7 +118,7 @@ describe('RadioGroupElement', () => {
     const group = mount<RadioGroupElement>('<plain-radio-group label="Fruit"></plain-radio-group>');
     const changes = vi.fn();
 
-    group.options = OPTIONS;
+    group.options = fruitOptions;
     group.value = 'a';
     group.addEventListener('change', changes);
 
@@ -139,11 +139,11 @@ describe('RadioGroupElement', () => {
   it('keeps its inputs when the same options are set again, and takes other ones', () => {
     const group = mount<RadioGroupElement>('<plain-radio-group label="Fruit"></plain-radio-group>');
 
-    group.options = OPTIONS;
+    group.options = fruitOptions;
 
     const first = inputsOf(group)[0];
 
-    group.options = OPTIONS.map((option) => ({ ...option }));
+    group.options = fruitOptions.map((option) => ({ ...option }));
 
     expect(inputsOf(group)[0]).toBe(first);
 
@@ -173,7 +173,7 @@ describe('the radio group segmented', () => {
     // Through the shadow root: reading it runs a pending render.
     const options = () => group.shadowRoot!.querySelector<HTMLElement>('[part="options"]')!;
 
-    group.options = OPTIONS;
+    group.options = fruitOptions;
     expect(group.appearance).toBe('radios');
     expect(options().dataset['appearance']).toBe('default');
 

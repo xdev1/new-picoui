@@ -1,7 +1,7 @@
 import type { UiTheme } from '../../api/theme.js';
 
 export type { ToastTheme };
-export { DEFAULT_TOAST_THEME, toastThemeOf };
+export { defaultToastTheme, toastThemeOf };
 
 // The values the toasts' stylesheets take (internal): made from the package's theme, one per theme.
 type ToastTheme = {
@@ -34,10 +34,10 @@ type ToastTheme = {
 // dark and the solid card.
 // The shadow is tighter than the gap between the cards on purpose: one that reaches further lands on the card below,
 // and a list of toasts reads as one shaded column.
-const BOX_SHADOW = '0 4px 10px rgba(0, 0, 0, 0.10), 0 1px 2px rgba(0, 0, 0, 0.06)';
-const INFO_COLOR = 'light-dark(#1971c2, #4dabf7)';
-const SUCCESS_COLOR = 'light-dark(#2f9e44, #51cf66)';
-const WARN_COLOR = 'light-dark(#e8590c, #ffa94d)';
+const boxShadow = '0 4px 10px rgba(0, 0, 0, 0.10), 0 1px 2px rgba(0, 0, 0, 0.06)';
+const infoColor = 'light-dark(#1971c2, #4dabf7)';
+const successColor = 'light-dark(#2f9e44, #51cf66)';
+const warnColor = 'light-dark(#e8590c, #ffa94d)';
 
 const toastThemes = new WeakMap<UiTheme, ToastTheme>();
 
@@ -52,13 +52,13 @@ function toastThemeOf(theme: UiTheme): ToastTheme {
       textColor: theme.fieldTextColor,
       fontFamily: theme.fontFamily,
       borderRadius: theme.popupBorderRadius,
-      boxShadow: BOX_SHADOW,
-      infoAccentColor: INFO_COLOR,
-      successAccentColor: SUCCESS_COLOR,
-      warnAccentColor: WARN_COLOR,
+      boxShadow: boxShadow,
+      infoAccentColor: infoColor,
+      successAccentColor: successColor,
+      warnAccentColor: warnColor,
       errorAccentColor: theme.dangerColor,
       // The info's blue: a gray spinner reads as disabled, and a promise's toast changes its color when it settles.
-      loadingAccentColor: INFO_COLOR,
+      loadingAccentColor: infoColor,
       titleColor: theme.fieldTextColor,
       messageColor: theme.mutedTextColor,
       closeButtonColor: theme.mutedTextColor,
@@ -77,7 +77,7 @@ function toastThemeOf(theme: UiTheme): ToastTheme {
 }
 
 // A toast outside a stack (never the case in use).
-const DEFAULT_TOAST_THEME: ToastTheme = toastThemeOf({
+const defaultToastTheme: ToastTheme = toastThemeOf({
   textColor: 'CanvasText',
   mutedTextColor: 'GrayText',
   backgroundColor: 'Canvas',

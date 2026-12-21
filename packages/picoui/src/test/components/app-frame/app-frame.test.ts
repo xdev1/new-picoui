@@ -13,7 +13,7 @@ import { AppFrameElement, AppRootElement } from '../../../main/index.js';
 customElements.define('test-app-frame', class extends AppFrameElement {});
 customElements.define('test-app-frame-provider', class extends AppRootElement {});
 
-const MODULES: readonly AppFrameModule[] = [
+const modules: readonly AppFrameModule[] = [
   { id: 'overview', label: 'Overview', href: '#/' },
   { id: 'boards', label: 'Boards', href: '#/boards', icon: 'url("b.svg")' },
   {
@@ -38,7 +38,7 @@ async function mount(set: (frame: AppFrameElement) => void = () => {}, html = ''
   const frame = document.createElement('test-app-frame') as AppFrameElement;
 
   frame.heading = 'Board Manager';
-  frame.modules = MODULES;
+  frame.modules = modules;
   set(frame);
   frame.innerHTML = html;
   document.body.append(frame);

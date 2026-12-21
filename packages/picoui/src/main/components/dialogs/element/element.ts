@@ -14,7 +14,6 @@ import { ButtonElement } from '../../button/button-element.js';
 import { CheckboxElement } from '../../checkbox/checkbox-element.js';
 import { createRegistry } from '../../shared/registry.js';
 import { UiConfigLink } from '../../shared/ui-config.js';
-import { constant } from '../../shared/utils.js';
 import { deepActiveElement, h, parseSvg } from '../dom.js';
 import type { DialogProps } from '../spec.js';
 import type { DialogButtonView } from '../view.js';
@@ -93,9 +92,9 @@ function reducedMotion(): boolean {
 }
 
 // The body's slots, each in a part of its own (see #buildChrome).
-const BODY_PARTS = constant(['intro', 'content', 'outro']);
+const bodyParts = ['intro', 'content', 'outro'] as const;
 // Every part of the body that holds a slot: those, and the details (a <details> of its own).
-const SLOT_PARTS = constant([...BODY_PARTS, 'details']);
+const slotParts = [...bodyParts, 'details'] as const;
 
 // -------------------------------------------------------------------
 // # Lazy element registration + per-instance CSS scope
@@ -702,7 +701,7 @@ class Dialog extends DialogElementBase {
         },
         onchange: () => this.#reportValidity(),
       },
-      BODY_PARTS.map(part),
+      bodyParts.map(part),
       this.#progressPartEl,
       this.#detailsEl,
     );
@@ -1115,7 +1114,7 @@ class Dialog extends DialogElementBase {
     this.#subtitleEl.classList.toggle('pre-line', isTextOnly(subtitle));
     this.#headerActionsEl.hidden = !hasContent(slotWrapper(this, 'headerActions'));
 
-    for (const name of SLOT_PARTS) {
+    for (const name of slotParts) {
       const wrapper = slotWrapper(this, name);
       const part = this.#partEls.get(name)!;
       part.hidden = !hasContent(wrapper);

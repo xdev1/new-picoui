@@ -17,19 +17,19 @@ import { useUiElement } from './use-ui-element.js';
 export { AppFrame };
 
 // None: one array each, so an unchanged prop is no change.
-const NO_MODULES = constant<readonly AppFrameModule[]>([]);
+const noModules = constant<readonly AppFrameModule[]>([]);
 
-const NO_LINKS = constant<readonly AppFrameLink[]>([]);
+const noLinks = constant<readonly AppFrameLink[]>([]);
 
 // The props that become properties of the element, with the value for "not set".
-const PROPERTY_DEFAULTS = constant(
+const propertyDefaults = constant(
   {
     heading: '',
     active: '',
     homeHref: '/',
     hideBreadcrumb: false,
-    modules: NO_MODULES,
-    switcher: NO_LINKS,
+    modules: noModules,
+    switcher: noLinks,
     activeSwitcherItem: '',
     back: null,
     forward: null,
@@ -52,7 +52,7 @@ function AppFrame(props: AppFrameProps): ReactNode {
   const { icon, end, crumbs = [], children, onNavigate, onBack, onForward, ...others } = props;
 
   const render = useUiElement<AppFrameElement>(tagOf, others, {
-    properties: PROPERTY_DEFAULTS,
+    properties: propertyDefaults,
     // A crumb's text is the element's own; anything else React renders is in the crumb's slot (below).
     sync: (element) => {
       const next = crumbs.map(({ label, href }): ElementAppFrameCrumb => ({

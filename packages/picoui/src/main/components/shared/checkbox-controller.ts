@@ -5,7 +5,7 @@ import { FieldMessage, setAttribute, takeFocus, UserInvalid } from './field-part
 import type { FieldValues } from './field-props.js';
 import { fieldProps } from './field-props.js';
 import type { LabelsPlacement } from './form-layout-channel.js';
-import { labelsOfParent, NO_LAYOUT, showLabels } from './form-layout-channel.js';
+import { labelsOfParent, noLayout, showLabels } from './form-layout-channel.js';
 import { createLocalizer } from './texts.js';
 import { constant } from './utils.js';
 
@@ -44,14 +44,14 @@ const checkboxProps: PropDefinitions<CheckboxValues> = constant({
 });
 
 /** The events of the checkbox and the switch. */
-const checkboxEvents: EventDefinitions<{ input: Event; change: Event }> = constant({
+const checkboxEvents: EventDefinitions<{ input: Event; change: Event }> = {
   input: {
     type: Event,
   },
   change: {
     type: Event,
   },
-});
+};
 
 /**
  * What the checkbox and the switch do, by their kind: a native checkbox input with its label beside it, a description
@@ -175,7 +175,7 @@ class CheckboxController implements ReactiveController {
   }
 
   hostDisconnected(): void {
-    showLabels(this.#host.internals, NO_LAYOUT);
+    showLabels(this.#host.internals, noLayout);
   }
 
   hostUpdate(): void {

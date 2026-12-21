@@ -81,3 +81,6 @@ The navigation has the keys of the [top bar](#top-bar/overview/keyboard) or of t
 - It fills its container: the app gives the height (`100dvh` for the window), and only the content scrolls.
 - It loads nothing and opens nothing: `active` and `open` are the app's, set on `navigate` and `close`.
 - The taskbar does not show in the narrow layout.
+
+[Try its settings in the playground →](#cockpit/playground): both navigations, the narrow layout with its drawer,
+and the taskbar.

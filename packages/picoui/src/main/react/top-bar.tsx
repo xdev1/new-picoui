@@ -19,29 +19,29 @@ import { useUiElement } from './use-ui-element.js';
 export { TopBar };
 
 // None: one array each, so an unchanged prop is no change.
-const NO_ITEMS = constant<readonly NavTreeItem[]>([]);
+const noItems = constant<readonly NavTreeItem[]>([]);
 
-const NO_FOLDERS = constant<readonly NavTreeFolder[]>([]);
+const noFolders = constant<readonly NavTreeFolder[]>([]);
 
-const NO_GROUPS = constant<readonly NavTreeGroup[]>([]);
+const noGroups = constant<readonly NavTreeGroup[]>([]);
 
-const NO_ACTIONS = constant<readonly TopBarAction[]>([]);
+const noActions = constant<readonly TopBarAction[]>([]);
 
-const NO_ENTRIES = constant<readonly MenuEntry[]>([]);
+const noEntries = constant<readonly MenuEntry[]>([]);
 
 // The props that become properties of the element, with the value for "not set".
-const PROPERTY_DEFAULTS = constant(
+const propertyDefaults = constant(
   {
     headline: '',
     subheadline: '',
     startHref: '',
-    items: NO_ITEMS,
-    folders: NO_FOLDERS,
-    groups: NO_GROUPS,
+    items: noItems,
+    folders: noFolders,
+    groups: noGroups,
     active: '',
-    actions: NO_ACTIONS,
+    actions: noActions,
     user: null,
-    userMenu: NO_ENTRIES,
+    userMenu: noEntries,
   } as const satisfies Partial<Record<keyof TopBarElement, unknown>>,
 );
 
@@ -57,7 +57,7 @@ function TopBar(props: TopBarProps): ReactNode {
   const { logo, end, onNavigate, ...others } = props;
 
   const render = useUiElement<TopBarElement>(tagOf, others, {
-    properties: PROPERTY_DEFAULTS,
+    properties: propertyDefaults,
     events: {
       navigate: (_element, event) => {
         if (onNavigate !== undefined) {

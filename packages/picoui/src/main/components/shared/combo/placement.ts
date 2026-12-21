@@ -8,7 +8,7 @@ export { adoptSheet, adoptStyles };
 // room (the client makes it scroll): on the first side with room for a few options (`--combo-popup-fit`), else below
 // whatever its room (`--combo-popup-squeeze`). So no `max-height: 100%` on the popup itself, and no `most-height`: a
 // browser would lay the popup out in a room of a few pixels too, and keep the width of the scrollbar it has there.
-const CSS = /* css */ `
+const css = /* css */ `
   @position-try --combo-popup-fit {
     min-height: 10em;
     max-height: stretch;
@@ -36,7 +36,7 @@ let sheet: CSSStyleSheet | undefined;
 function adoptStyles(node: Node): void {
   if (sheet === undefined) {
     sheet = new CSSStyleSheet();
-    sheet.replaceSync(CSS);
+    sheet.replaceSync(css);
   }
 
   adoptSheet(node, sheet);

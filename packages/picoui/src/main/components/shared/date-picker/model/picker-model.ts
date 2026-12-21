@@ -1,7 +1,6 @@
 import type { DatePickerProperties } from '../api/date-picker.js';
 import type { CalendarSystem, CalendarUnit, SelectableUnit } from '../calendar/calendar-system.js';
 import { earliest, isAfter, isBefore, isSameDay, latest } from '../calendar/dates.js';
-import { constant } from '../utils.js';
 import type { PickerSelection, TimeSlot } from './picker-selection.js';
 import { emptySelection, isChosen, togglePeriod, withTime } from './picker-selection.js';
 import type { SelectionModeInfo } from './selection-modes.js';
@@ -16,29 +15,25 @@ export { PickerModel };
 // The views of the calendar, from the closest one up.
 type SheetView = 'month' | 'year' | 'decade' | 'century';
 
-const viewOrder: readonly SheetView[] = constant(['month', 'year', 'decade', 'century']);
+const viewOrder: readonly SheetView[] = ['month', 'year', 'decade', 'century'];
 
 // What a view shows: the periods of one unit (the cells) of a period of a larger one (the sheet). The year view has
 // quarters as its cells in a quarter mode.
-const views = constant(
-  {
-    month: { sheetUnit: 'month', cellUnit: 'day' },
-    year: { sheetUnit: 'year', cellUnit: 'month' },
-    decade: { sheetUnit: 'decade', cellUnit: 'year' },
-    century: { sheetUnit: 'century', cellUnit: 'decade' },
-  } as const satisfies Record<SheetView, { sheetUnit: CalendarUnit; cellUnit: CellUnit }>,
-);
+const views = {
+  month: { sheetUnit: 'month', cellUnit: 'day' },
+  year: { sheetUnit: 'year', cellUnit: 'month' },
+  decade: { sheetUnit: 'decade', cellUnit: 'year' },
+  century: { sheetUnit: 'century', cellUnit: 'decade' },
+} as const satisfies Record<SheetView, { sheetUnit: CalendarUnit; cellUnit: CellUnit }>;
 
 // The view in which the periods of a unit are chosen. In a view above it, a click on a cell leads down a view.
-const homeViews = constant(
-  {
-    day: 'month',
-    week: 'month',
-    month: 'year',
-    quarter: 'year',
-    year: 'decade',
-  } as const satisfies Record<SelectableUnit, SheetView>,
-);
+const homeViews = {
+  day: 'month',
+  week: 'month',
+  month: 'year',
+  quarter: 'year',
+  year: 'decade',
+} as const satisfies Record<SelectableUnit, SheetView>;
 
 // How a cell is filled. `chosen`: its period is chosen (an end of a range); `inRange`: it is in the range;
 // `inProposedRange`: in the one the pointer proposes, from the range's start to the cell under it.
@@ -48,7 +43,7 @@ type CellState = Readonly<{
   inProposedRange: boolean;
 }>;
 
-const unfilled: CellState = constant({ chosen: false, inRange: false, inProposedRange: false });
+const unfilled: CellState = { chosen: false, inRange: false, inProposedRange: false };
 
 type KeyModifiers = Readonly<{
   shiftKey: boolean;

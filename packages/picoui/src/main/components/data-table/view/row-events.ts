@@ -5,14 +5,14 @@ export { isTextEditingTarget, listenToRows };
 
 // Elements that do something of their own: a click on them (or inside them) is theirs. The table's own controls are
 // marked (`data-control`: they are custom elements).
-const CONTROLS = 'a, button, input, select, textarea, label, summary, details, video, audio, iframe, '
+const controls = 'a, button, input, select, textarea, label, summary, details, video, audio, iframe, '
   + '[role="button"], [role="link"], [role="checkbox"], [role="switch"], [role="menuitem"], [role="tab"], '
   + '[tabindex], [contenteditable], [data-control]';
 
 // In the detail cell, pictures are their own targets too.
-const OWN_TARGETS = `${CONTROLS}, img, svg, canvas`;
+const ownTargets = `${controls}, img, svg, canvas`;
 
-const TEXT_EDITING_ELEMENTS = 'textarea, select, input:not([type="checkbox"], [type="radio"]), [contenteditable]';
+const textEditingElements = 'textarea, select, input:not([type="checkbox"], [type="radio"]), [contenteditable]';
 
 // A row of the page as the events find it: a data row, its detail row or its card (`data-row-key`).
 type RowHit = { element: HTMLElement; key: string };
@@ -175,14 +175,14 @@ function isRowTarget(event: MouseEvent, row: HTMLElement): boolean {
     return target === cell || isLayoutSpace(target, inside);
   }
 
-  return !inside.some((element) => element.matches(CONTROLS));
+  return !inside.some((element) => element.matches(controls));
 }
 
 // A layout element inside the detail cell: no text of its own and not a control (nor inside one). A click on it is a
 // click on the empty space beside the content. An element with text of its own stays its own target, so its words can
 // be selected and copied. `inside`: the elements from it to the cell.
 function isLayoutSpace(target: Element, inside: readonly Element[]): boolean {
-  if (inside.some((element) => element.matches(OWN_TARGETS))) {
+  if (inside.some((element) => element.matches(ownTargets))) {
     return false;
   }
 
@@ -193,5 +193,5 @@ function isLayoutSpace(target: Element, inside: readonly Element[]): boolean {
 
 // Is this inside something where the user selects or edits text themselves?
 function isTextEditingTarget(target: EventTarget | null): boolean {
-  return target instanceof Element && target.closest(TEXT_EDITING_ELEMENTS) !== null;
+  return target instanceof Element && target.closest(textEditingElements) !== null;
 }

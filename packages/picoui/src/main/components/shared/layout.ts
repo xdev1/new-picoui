@@ -4,9 +4,9 @@ import { constant } from './utils.js';
 
 export { alignCss, alignProp, cssLength, gapCss, gapProp, LengthStyle };
 
-const gaps = constant(['none', 'extra-small', 'small', 'medium', 'large'] as const satisfies readonly LayoutGap[]);
+const gaps = ['none', 'extra-small', 'small', 'medium', 'large'] as const satisfies readonly LayoutGap[];
 
-const aligns = constant(['start', 'center', 'end', 'stretch', 'baseline'] as const satisfies readonly LayoutAlign[]);
+const aligns = ['start', 'center', 'end', 'stretch', 'baseline'] as const satisfies readonly LayoutAlign[];
 
 /** The gap of a layout element: a step of the scale, never a free value. */
 const gapProp: PropDefinitions<{ gap: LayoutGap }>['gap'] = constant({

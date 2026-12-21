@@ -20,7 +20,6 @@ import { isFilled } from '../shared/elements.js';
 import { createRegistry } from '../shared/registry.js';
 import { createLocalizer } from '../shared/texts.js';
 import { withTooltip } from '../shared/tooltip.js';
-import { constant } from '../shared/utils.js';
 import type { VElement } from '../shared/vdom/types.js';
 import { h } from '../shared/vdom/vdom.js';
 import { TooltipElement } from '../tooltip/tooltip-element.js';
@@ -31,8 +30,8 @@ import { navTreeStyles } from './styles.js';
 
 export { NavTreeElement };
 
-const GROUP_DISPLAYS = constant(['sections', 'select'] as const);
-const DENSITIES = constant(['compact', 'normal', 'comfortable'] as const);
+const groupDisplays = ['sections', 'select'] as const;
+const densities = ['compact', 'normal', 'comfortable'] as const;
 
 // Above this many items, collapsible groups start closed (but the active item's and the one without a name).
 const MANY = 30;
@@ -115,13 +114,13 @@ class NavTreeElement extends component({
     groupDisplay: {
       type: String,
       default: 'sections' as NavTreeGroupDisplay,
-      check: (value) => GROUP_DISPLAYS.includes(value),
+      check: (value) => groupDisplays.includes(value),
       attr: { reflected: true },
     },
     density: {
       type: String,
       default: 'normal' as NavTreeDensity,
-      check: (value) => DENSITIES.includes(value),
+      check: (value) => densities.includes(value),
       attr: { reflected: true },
     },
   },

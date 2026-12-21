@@ -12,7 +12,7 @@
 //   description) is its declaration in `src/main/api/elements/`, which its class implements.
 //
 //   const clockStyles = css`
-//     :host { color: var(--param-text-color); }
+//     :host { color: var(--ui-text-color); }
 //   `;
 //
 //   class ClockElement extends component({
@@ -113,7 +113,7 @@ type FaceHost = ComponentHost & {
 
 /** A stylesheet source and its stylesheet per theme. */
 type ThemedStyles = {
-  /** The CSS source, with its `var(--param-…)` placeholders. */
+  /** The CSS source, with its `var(--ui-…)` placeholders. */
   readonly source: string;
   /** The stylesheet for a theme: one per theme, shared by every element that uses it. */
   styleSheet(theme: UiTheme): CSSStyleSheet;
@@ -121,7 +121,7 @@ type ThemedStyles = {
 
 /**
  * A stylesheet source as a tagged template; another one's source is put in by `${…}`. Only themed styles may be put
- * in: every value comes from the theme (`var(--param-…)`).
+ * in: every value comes from the theme (`var(--ui-…)`).
  */
 function css(strings: TemplateStringsArray, ...parts: readonly ThemedStyles[]): ThemedStyles {
   // The raw strings: a CSS escape (`\2014`) is no escape of JavaScript.

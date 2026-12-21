@@ -1,5 +1,3 @@
-import { constant } from '../main/components/shared/utils.js';
-
 export { icon, icons };
 
 // A line icon as a CSS image, from the content of its SVG (24 by 24).
@@ -11,7 +9,7 @@ const icon = (path: string) =>
   }")`;
 
 // Tabler's icons (MIT), shared by the explorer's frame and the examples.
-const icons = constant({
+const icons = {
   home: icon(
     `<path d='M5 12H3l9-9l9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7'/><path d='M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6'/>`,
   ),
@@ -62,4 +60,4 @@ const icons = constant({
   ),
   search: icon(`<path d='M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-6-6'/>`),
   calendar: icon(`<rect x='4' y='5' width='16' height='16' rx='2'/><path d='M16 3v4M8 3v4M4 11h16'/>`),
-});
+} as const;

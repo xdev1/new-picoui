@@ -1,5 +1,4 @@
 import { isSameDay } from '../calendar/dates.js';
-import { constant } from '../utils.js';
 import type { SelectionCount } from './selection-modes.js';
 
 export type { PickerSelection, TimeSlot };
@@ -19,7 +18,7 @@ type PickerSelection = Readonly<{
 
 const midnight = new Temporal.PlainTime();
 
-const emptySelection: PickerSelection = constant({ periods: [], times: [midnight, midnight] });
+const emptySelection: PickerSelection = { periods: [], times: [midnight, midnight] };
 
 function isChosen(selection: PickerSelection, period: Temporal.PlainDate): boolean {
   return selection.periods.some((each) => isSameDay(each, period));

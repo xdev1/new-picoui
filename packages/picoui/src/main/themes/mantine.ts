@@ -1,5 +1,4 @@
 import type { UiTheme } from '../api/theme.js';
-import { constant } from '../components/shared/utils.js';
 import { themeWith } from './theme-with.js';
 
 export { createMantineTheme };
@@ -12,7 +11,7 @@ const palette = (shade: string, fallback: string) => `var(--mantine-color-${shad
 const neutral = (name: string, light: string, darkShade: string, dark: string) =>
   `light-dark(${palette(name, light)}, ${palette(darkShade, dark)})`;
 
-const mantineTheme = constant<UiTheme>({
+const mantineTheme: UiTheme = {
   textColor: neutral('text', '#000', 'dark-0', '#c9c9c9'),
   mutedTextColor: neutral('dimmed', '#868e96', 'dark-2', '#828282'),
   backgroundColor: neutral('body', '#fff', 'dark-7', '#242424'),
@@ -48,7 +47,7 @@ const mantineTheme = constant<UiTheme>({
   heading5FontSize: 'var(--mantine-h5-font-size, 1rem)',
   heading6FontSize: 'var(--mantine-h6-font-size, 0.875rem)',
   headingFontWeight: 'var(--mantine-heading-font-weight, 700)',
-});
+};
 
 /**
  * A theme in the style of Mantine 9, for an app that has it, or likes its look: its custom properties

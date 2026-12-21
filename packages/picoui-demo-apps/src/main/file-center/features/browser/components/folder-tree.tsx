@@ -7,7 +7,7 @@ import { TreeView } from 'picoui/react';
 
 import type { Folder } from '../../../domain/index.js';
 import { ancestorsOf, childrenOf, ROOT_ID } from '../../../domain/index.js';
-import { appIcons, ICON_IMAGES } from '../../../shared/ui/icons.js';
+import { appIcons, iconImages } from '../../../shared/ui/icons.js';
 import { useBrowserService } from '../context.js';
 import { browserKeys } from '../keys.js';
 
@@ -21,7 +21,7 @@ function toTreeNodes(folders: readonly Folder[], id: string, disabled?: (id: str
     .map((folder) => ({
       id: folder.id,
       label: folder.name,
-      icon: folder.storage === true ? ICON_IMAGES.storage : ICON_IMAGES.treeFolder,
+      icon: folder.storage === true ? iconImages.storage : iconImages.treeFolder,
       ...(disabled?.(folder.id) === true ? { disabled: true } : {}),
       children: toTreeNodes(folders, folder.id, disabled),
     }));

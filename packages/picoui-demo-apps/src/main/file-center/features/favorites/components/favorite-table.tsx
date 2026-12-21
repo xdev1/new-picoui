@@ -14,16 +14,16 @@ import {
   useTableActions,
 } from '../../../../kit/table/index.js';
 import type { Folder } from '../../../domain/index.js';
-import { ancestorsOf, FILE_SORT_KEYS } from '../../../domain/index.js';
+import { ancestorsOf, fileSortKeys } from '../../../domain/index.js';
 import { countText, formatSize } from '../../../shared/lib/format.js';
-import { ICON_IMAGES } from '../../../shared/ui/icons.js';
+import { iconImages } from '../../../shared/ui/icons.js';
 import type { EntryCriteria, EntryRow } from '../../browser/index.js';
 import {
   browserKeys,
   EntryName,
   fileKindFilter,
   folderLink,
-  KIND_LABELS,
+  kindLabels,
   ownerFilter,
   useBrowserService,
   useSetFavoriteFlow,
@@ -60,7 +60,7 @@ function useColumns(folders: readonly Folder[]): TableColumns<EntryRow> {
       width: 1.7,
       hideable: true,
       render: (row) =>
-        row.entry === 'folder' ? (row.folder.storage === true ? 'Storage' : 'Folder') : KIND_LABELS[row.kind],
+        row.entry === 'folder' ? (row.folder.storage === true ? 'Storage' : 'Folder') : kindLabels[row.kind],
     },
     {
       key: 'size',
@@ -112,7 +112,7 @@ function FavoriteTable() {
 
   const source = useFindSource(
     browserKeys.favorites(),
-    FILE_SORT_KEYS,
+    fileSortKeys,
     criteriaOf<EntryCriteria>('text'),
     service.favorites,
   );
@@ -130,14 +130,14 @@ function FavoriteTable() {
       }}
       actions={[
         openAction((row: EntryRow) => (row.entry === 'folder' ? navigate(folderLink(row.id)) : showDetails(row))),
-        singleRowAction('info', showDetails, { icon: ICON_IMAGES.info, tip: 'Details', show: 'both' }),
+        singleRowAction('info', showDetails, { icon: iconImages.info, tip: 'Details', show: 'both' }),
         multiRowAction(
           'favorite-remove',
           (rows: readonly EntryRow[]) =>
             setFavorite(rows, false).then(() =>
               toasts.success(`${countText(rows.map((row: EntryRow) => row.name), 'items')} removed from favorites`)
             ),
-          { label: 'Remove from favorites', icon: ICON_IMAGES.star },
+          { label: 'Remove from favorites', icon: iconImages.star },
         ),
       ]}
       savedFilters={savedFilters}

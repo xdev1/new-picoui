@@ -205,12 +205,12 @@ describe('the Vue dialogs and toasts', () => {
 });
 
 // The texts of the inner `AppRoot`.
-const GERMAN: I18nAdapter = {
+const german: I18nAdapter = {
   currentLocale: () => 'de-DE',
   translate: (_namespace, key) => ({ toastDismiss: 'Schließen', dialogButtonOk: 'Gut' })[key] ?? null,
 };
 
-const DARK_CARD = createUiTheme({ fieldBackgroundColor: 'rgb(1, 2, 3)' });
+const darkCard = createUiTheme({ fieldBackgroundColor: 'rgb(1, 2, 3)' });
 
 // An app's `AppRoot` with a micro-app's `AppRoot` inside it, with texts and a theme of its own.
 function mountNested(): { outer: Controllers; inner: Controllers; withInner: { value: boolean } } {
@@ -233,7 +233,7 @@ function mountNested(): { outer: Controllers; inner: Controllers; withInner: { v
     h(AppRoot, null, {
       default: () => [
         h(GrabOuter),
-        withInner.value ? h(AppRoot, { i18n: GERMAN, theme: DARK_CARD }, { default: () => h(GrabInner) }) : null,
+        withInner.value ? h(AppRoot, { i18n: german, theme: darkCard }, { default: () => h(GrabInner) }) : null,
       ],
     })
   );

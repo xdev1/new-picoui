@@ -570,7 +570,7 @@ type AgentNote = {
 };
 
 // The files of notes for coding agents in the package's folder, by their names; `CLAUDE.md` only includes them.
-const AGENT_NOTE_FILES: readonly string[] = ['AGENTS.md', 'CONVENTIONS.md'];
+const agentNoteFiles: readonly string[] = ['AGENTS.md', 'CONVENTIONS.md'];
 
 /**
  * A file of notes for coding agents as a page of its own: its text as a page's (its title the page's). `file` is its
@@ -618,7 +618,7 @@ function decisionsModule(
 // The folders of the API's files in the package, each with the group of its files in the explorer's list and the
 // first segment of their ids. A file belongs to the first folder that has it (the elements' declarations are not
 // among the types).
-const API_FOLDERS: readonly { readonly folder: string; readonly group: string; readonly id: string }[] = [
+const apiFolders: readonly { readonly folder: string; readonly group: string; readonly id: string }[] = [
   { folder: 'src/main/api/elements', group: 'Elements', id: 'elements' },
   { folder: 'src/main/api', group: 'Types', id: 'types' },
   { folder: 'src/main/react/api', group: 'React', id: 'react' },
@@ -639,7 +639,7 @@ type ApiFile = {
 
 /** A file of the API with its `source`; `file` is its path in the package. `undefined`: in none of the API's folders. */
 function apiFileOf(source: string, file: string): ApiFile | undefined {
-  const place = API_FOLDERS.find(({ folder }) => file.startsWith(`${folder}/`));
+  const place = apiFolders.find(({ folder }) => file.startsWith(`${folder}/`));
 
   if (place === undefined) {
     return undefined;
@@ -763,7 +763,7 @@ function writeExamples(root: string): number {
 
   // Every file of notes: the package's own first, then the components'.
   const noteFiles = [
-    ...AGENT_NOTE_FILES.filter((name) => existsSync(join(root, name))),
+    ...agentNoteFiles.filter((name) => existsSync(join(root, name))),
     ...decisionFiles.map((path) => `${COMPONENTS_FOLDER}/${path.replaceAll('\\', '/')}`),
   ];
   const notes = noteFiles.map((file) => agentNotesOf(readFileSync(join(root, file), 'utf8'), file));
@@ -773,7 +773,7 @@ function writeExamples(root: string): number {
   // The API's files, the folders in their order; a folder's own files before those of its folders.
   const apiPaths = [
     ...new Set(
-      API_FOLDERS.flatMap(({ folder }) =>
+      apiFolders.flatMap(({ folder }) =>
         readdirSync(join(root, folder), { recursive: true, encoding: 'utf8' })
           .filter((path) => path.endsWith('.ts'))
           .map((path) => path.replaceAll('\\', '/'))

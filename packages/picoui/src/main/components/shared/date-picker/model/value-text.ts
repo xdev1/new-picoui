@@ -10,7 +10,7 @@ export { formatValue, parseValue };
 // The value's text: the chosen periods, comma-separated, each as its calendar writes it (`2026-12-04`, `2026-W49`),
 // with its time after a `T` in a mode with times (`2026-12-04T14:30`); in a time mode only the times (`14:30`).
 
-const TIME_PATTERN = /^(\d{1,2}):(\d{2})$/;
+const timePattern = /^(\d{1,2}):(\d{2})$/;
 
 // A period of the value's text, with its time in a mode with times.
 type ValueEntry = Readonly<{
@@ -99,7 +99,7 @@ function parseEntry(
 }
 
 function parseTime(text: string): Temporal.PlainTime | null {
-  const match = TIME_PATTERN.exec(text);
+  const match = timePattern.exec(text);
 
   if (match === null) {
     return null;

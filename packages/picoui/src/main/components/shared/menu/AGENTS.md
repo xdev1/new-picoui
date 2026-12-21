@@ -121,7 +121,7 @@ itself. Or, headless, the client renders items of any type from the menu's state
     item highlighted meanwhile) and always without hover; drawn as a mask. A pointer over an item highlights it, leaving the popup
     clears it, a click chooses it.
   - The look: `theme`, the package's theme (`UiTheme`; default: the default theme), of the menu and its submenus;
-    no theme of the menu's own. A stylesheet per look (its `var(--param-…)` replaced by the theme's values, no custom
+    no theme of the menu's own. A stylesheet per look (its `var(--ui-…)` replaced by the theme's values, no custom
     properties; themes with the same values for the menu share one), adopted into the popups' document or shadow
     root, scoped to `.menu-popup[data-theme='n']` (each popup gets the class and the look's number, so menus with
     different themes share a document).

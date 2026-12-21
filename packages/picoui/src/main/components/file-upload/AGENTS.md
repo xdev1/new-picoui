@@ -69,7 +69,7 @@ the package's (its `AGENTS.md`); this file adds the file upload's own.
 
 ## CSS guidelines
 
-- The CSS: `styles.ts`, a themed source (`var(--param-…)` replaced by the theme's values, see `CONVENTIONS.md`).
+- The CSS: `styles.ts`, a themed source (`var(--ui-…)` replaced by the theme's values, see `CONVENTIONS.md`).
 - Never rely on the tag name: `:host`, not the tag.
 - Sizes and spacings in `em` (the host has the theme's `largeFontSize`); the small texts (limits, size, status,
   error, tooltip) the theme's `smallFontSize`, the names and the prompt its `fontSize`. Icons are sized in `em` too

@@ -15,11 +15,11 @@ import { find, peopleSource, settle } from '../components/data-table/fixture.js'
 customElements.define('test-react-plain-app-root', class extends AppRootElement {});
 customElements.define('test-react-plain-text-field', class extends TextFieldElement {});
 
-const GERMAN: I18nAdapter = { currentLocale: () => 'de-DE', translate: () => null };
-const FRENCH: I18nAdapter = { currentLocale: () => 'fr-FR', translate: () => null };
+const german: I18nAdapter = { currentLocale: () => 'de-DE', translate: () => null };
+const french: I18nAdapter = { currentLocale: () => 'fr-FR', translate: () => null };
 
-const SOURCE = peopleSource().source;
-const ROUND = createUiTheme({ borderRadius: '7px' });
+const source = peopleSource().source;
+const round = createUiTheme({ borderRadius: '7px' });
 
 const shown = (field: Element | null | undefined) =>
   (field as NumberFieldElement).shadowRoot!.querySelector('input')!.value;
@@ -34,7 +34,7 @@ afterEach(() => {
 describe('AppRoot and React\'s tree', () => {
   it('a component in a portal has the AppRoot around it in React\'s tree, not the outermost one', () => {
     const view = (inner: I18nAdapter) => (
-      <AppRoot i18n={GERMAN}>
+      <AppRoot i18n={german}>
         <AppRoot i18n={inner}>
           {inPortal(<NumberField id="portal" value={1234.5} />)}
           <NumberField id="inner" value={1234.5} />
@@ -42,7 +42,7 @@ describe('AppRoot and React\'s tree', () => {
         {inPortal(<NumberField id="outer" value={1234.5} />)}
       </AppRoot>
     );
-    const { rerender } = render(view(FRENCH));
+    const { rerender } = render(view(french));
     const field = (id: string) => document.getElementById(id);
 
     expect(field('portal')!.parentElement).toBe(document.body);
@@ -51,13 +51,13 @@ describe('AppRoot and React\'s tree', () => {
     expect(shown(field('outer'))).toBe('1.234,5');
 
     // It follows its provider.
-    rerender(view(GERMAN));
+    rerender(view(german));
     expect(shown(field('portal'))).toBe('1.234,5');
   });
 
   it('a component mounted later into a portal has its AppRoot too, and an inner AppRoot in a portal its outer one', () => {
     const view = (open: boolean) => (
-      <AppRoot i18n={GERMAN}>
+      <AppRoot i18n={german}>
         {open
           ? inPortal(
             <AppRoot>
@@ -75,7 +75,7 @@ describe('AppRoot and React\'s tree', () => {
 
   it('the elements inside a component in a portal have its AppRoot: a data table\'s controls', async () => {
     function Table(): ReactNode {
-      const controller = useDataTableController<Person>({ source: SOURCE, columns: [{ key: 'name' }] });
+      const controller = useDataTableController<Person>({ source: source, columns: [{ key: 'name' }] });
 
       return <DataTable id="table" controller={controller} searchable />;
     }
@@ -87,7 +87,7 @@ describe('AppRoot and React\'s tree', () => {
     const plain = document.createElement('test-react-plain-text-field');
 
     document.body.append(plain);
-    render(<AppRoot i18n={i18n} theme={ROUND}>{inPortal(<Table />)}</AppRoot>);
+    render(<AppRoot i18n={i18n} theme={round}>{inPortal(<Table />)}</AppRoot>);
     await act(settle);
 
     const table = document.getElementById('table')!;
@@ -103,7 +103,7 @@ describe('AppRoot and React\'s tree', () => {
     const plain = document.createElement('test-react-plain-app-root') as AppRootElement;
     const container = document.createElement('div');
 
-    plain.i18n = GERMAN;
+    plain.i18n = german;
     plain.append(container);
     document.body.append(plain);
 

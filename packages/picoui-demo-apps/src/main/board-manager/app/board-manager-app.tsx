@@ -12,7 +12,7 @@ import { createInMemoryRepositories } from '../infra/in-memory/index.js';
 import { formErrorMessage } from '../shared/lib/form-error.js';
 import { i18n } from '../shared/lib/i18n/index.js';
 import { withChanges } from '../shared/lib/with-changes.js';
-import { PAGE_SIZE_OPTIONS } from '../shared/shared.js';
+import { pageSizeOptions } from '../shared/shared.js';
 import type { createAppRouter } from './router.js';
 
 export { App as BoardManagerApp };
@@ -58,7 +58,7 @@ function Services({ children }: ServicesProps) {
 }
 
 // Every table searchable and reloadable, with the app's page sizes, unless it says otherwise.
-const TABLE_DEFAULTS = { searchable: true, reloadable: true, pageSizeOptions: PAGE_SIZE_OPTIONS };
+const tableDefaults = { searchable: true, reloadable: true, pageSizeOptions };
 
 type AppProps = {
   router: ReturnType<typeof createAppRouter>['router'];
@@ -73,7 +73,7 @@ function App({ router }: AppProps) {
         i18n={i18n}
         savedFilters={repositories.savedFilters}
         formErrorMessage={formErrorMessage}
-        tableDefaults={TABLE_DEFAULTS}
+        tableDefaults={tableDefaults}
       >
         <div className="board-manager">
           <RouterProvider router={router} />

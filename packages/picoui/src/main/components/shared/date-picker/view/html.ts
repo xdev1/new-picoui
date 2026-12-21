@@ -1,5 +1,3 @@
-import { constant } from '../utils.js';
-
 export type { HtmlValue };
 export { attr, classNames, HtmlText, html };
 
@@ -20,13 +18,13 @@ class HtmlText {
 // them.
 type HtmlValue = HtmlText | string | number | boolean | null | undefined | readonly HtmlValue[];
 
-const escapedCharacters: Readonly<Record<string, string>> = constant({
+const escapedCharacters: Readonly<Record<string, string>> = {
   '&': '&amp;',
   '<': '&lt;',
   '>': '&gt;',
   '"': '&quot;',
   '\'': '&#39;',
-});
+};
 
 // A tagged template: html`<b>${name}</b>`. Every value is escaped (in a text and in a quoted attribute alike), except
 // markup made by `html` or `attr`.

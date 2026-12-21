@@ -3,11 +3,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { selectColumnEditor, textColumnEditor } from '../../../main/index.js';
 import type { Person } from './fixture.js';
 import {
+  allPeople,
   click,
   find,
   inside,
   mountTable,
-  PEOPLE,
   peopleSource,
   placed,
   rowKeys,
@@ -16,13 +16,13 @@ import {
   typeInto,
 } from './fixture.js';
 
-const COLUMNS = [
+const columns = [
   { key: 'name' as const, edit: textColumnEditor() },
   { key: 'city' as const, edit: selectColumnEditor({ options: ['Berlin', 'Paris'] }) },
   { key: 'age' as const },
 ];
 
-const FIRST = PEOPLE[0] as Person;
+const first = allPeople[0] as Person;
 
 afterEach(() => document.body.replaceChildren());
 
@@ -30,11 +30,11 @@ describe('editing a row', () => {
   it('opens a form below the row with a field per editable column', async () => {
     const { table, controller } = await mountTable<Person>({
       source: peopleSource().source,
-      columns: COLUMNS,
+      columns: columns,
       saveRow: () => {},
     });
 
-    controller.editRow(FIRST);
+    controller.editRow(first);
     await settle();
 
     const form = find(table, '[data-edit-form]');
@@ -50,16 +50,16 @@ describe('editing a row', () => {
     const saveRow = vi.fn((_row: Person, draft: Person) => ({ ...draft, age: 99 }));
     const { table, controller } = await mountTable<Person>({
       source: peopleSource().source,
-      columns: COLUMNS,
+      columns: columns,
       saveRow,
     });
 
-    controller.editRow(FIRST);
+    controller.editRow(first);
     await settle();
     await typeInto(find(table, '[data-edit-key="name"] .data-table__editor'), 'Renamed');
     await click(find(table, '[data-edit-save]'));
 
-    expect(saveRow).toHaveBeenCalledWith(FIRST, { ...FIRST, name: 'Renamed' });
+    expect(saveRow).toHaveBeenCalledWith(first, { ...first, name: 'Renamed' });
     expect(inside(table).querySelector('[data-edit-form]')).toBeNull();
     expect(texts(table, '[role="row"][data-row-key="p1"] .data-table__cell:not([data-actions])')).toEqual([
       'Renamed',
@@ -72,11 +72,11 @@ describe('editing a row', () => {
     const saveRow = vi.fn();
     const { table, controller } = await mountTable<Person>({
       source: peopleSource().source,
-      columns: COLUMNS,
+      columns: columns,
       saveRow,
     });
 
-    controller.editRow(FIRST);
+    controller.editRow(first);
     await settle();
     await typeInto(find(table, '[data-edit-key="name"] .data-table__editor'), 'Renamed');
     await click(find(table, '[data-edit-cancel]'));
@@ -84,7 +84,7 @@ describe('editing a row', () => {
     expect(inside(table).querySelector('[data-edit-form]')).toBeNull();
     expect(texts(table, '[role="row"][data-row-key="p1"] .data-table__cell')[0]).toBe('Person 01');
 
-    controller.editRow(FIRST);
+    controller.editRow(first);
     await settle();
     find(table, '[data-edit-form]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await settle();
@@ -97,11 +97,11 @@ describe('editing a row', () => {
     const saveRow = vi.fn();
     const { table, controller } = await mountTable<Person>({
       source: peopleSource().source,
-      columns: COLUMNS,
+      columns: columns,
       saveRow,
     });
 
-    controller.editRow(FIRST);
+    controller.editRow(first);
     await settle();
 
     const field = find(table, '[data-edit-key="name"] .data-table__editor');
@@ -120,11 +120,11 @@ describe('editing a row', () => {
     const saveRow = vi.fn();
     const { table, controller } = await mountTable<Person>({
       source: peopleSource().source,
-      columns: COLUMNS,
+      columns: columns,
       saveRow,
     });
 
-    controller.editRow(FIRST);
+    controller.editRow(first);
     await settle();
     await click(find(table, '[data-edit-save]'));
 
@@ -135,11 +135,11 @@ describe('editing a row', () => {
   it('keeps the form with the message of a failed save', async () => {
     const { table, controller } = await mountTable<Person>({
       source: peopleSource().source,
-      columns: COLUMNS,
+      columns: columns,
       saveRow: () => Promise.reject(new Error('The name is taken')),
     });
 
-    controller.editRow(FIRST);
+    controller.editRow(first);
     await settle();
     await typeInto(find(table, '[data-edit-key="name"] .data-table__editor'), 'Renamed');
     await click(find(table, '[data-edit-save]'));
@@ -159,7 +159,7 @@ describe('editing a row', () => {
       saveRow,
     });
 
-    controller.editRow(FIRST);
+    controller.editRow(first);
     await settle();
 
     const select = find<HTMLElement & { value: string; values: readonly string[]; required: boolean }>(
@@ -181,7 +181,7 @@ describe('editing a row', () => {
 
     await click(find(table, '[data-edit-save]'));
 
-    expect(saveRow).toHaveBeenCalledWith(FIRST, { ...FIRST, city: '' });
+    expect(saveRow).toHaveBeenCalledWith(first, { ...first, city: '' });
   });
 
   it('has a field for an edit field that is no column', async () => {
@@ -192,7 +192,7 @@ describe('editing a row', () => {
       saveRow: () => {},
     });
 
-    controller.editRow(FIRST);
+    controller.editRow(first);
     await settle();
 
     expect(find<HTMLInputElement & { label: string }>(table, '[data-edit-key="city"] .data-table__editor').label).toBe(
@@ -220,7 +220,7 @@ describe('editing a row', () => {
       saveRow,
     });
 
-    controller.editRow(FIRST);
+    controller.editRow(first);
     await settle();
 
     const input = placed<HTMLInputElement>(table, '[data-edit-key="age"]', 'input');
@@ -233,7 +233,7 @@ describe('editing a row', () => {
 
     await click(find(table, '[data-edit-save]'));
 
-    expect(saveRow).toHaveBeenCalledWith(FIRST, { ...FIRST, age: 41 });
+    expect(saveRow).toHaveBeenCalledWith(first, { ...first, age: 41 });
   });
 });
 
@@ -242,7 +242,7 @@ describe('adding a row', () => {
     const createRow = vi.fn((draft: Person) => ({ ...draft, id: 'new' }));
     const { table, controller } = await mountTable<Person>({
       source: peopleSource().source,
-      columns: COLUMNS,
+      columns: columns,
       createRow,
     }, { 'page-size': '5' });
 

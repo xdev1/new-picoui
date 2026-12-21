@@ -1,33 +1,33 @@
 import type { ThemedStyles } from './component.js';
-import { FIELD_PARTS_CSS } from './field-parts.js';
+import { fieldPartsCss } from './field-parts.js';
 import { focusLineCss } from './focus-line-styles.js';
 import { themedStyles } from './stylesheet.js';
 
-export { TEXT_FIELD_CSS, textFieldStyles };
+export { textFieldCss, textFieldStyles };
 
 // The input's look, the design language's `.ui-input` (the label, the description and the message:
-// `FIELD_PARTS_CSS`), read from its `--ui-*` tokens, each with its default as the fallback (`withUiFallbacks`).
-const LOOK_CSS = /* css */ `
+// `fieldPartsCss`), its values the theme's.
+const lookCss = /* css */ `
   .input {
     box-sizing: border-box;
     width: 100%;
     padding: 0.375em 0.625em;
-    border: 1px solid var(--param-border-color);
-    border-bottom-color: var(--param-field-border-bottom-color);
-    border-radius: var(--param-border-radius);
-    background-color: var(--param-field-background-color);
-    color: var(--param-field-text-color);
+    border: 1px solid var(--ui-border-color);
+    border-bottom-color: var(--ui-field-border-bottom-color);
+    border-radius: var(--ui-border-radius);
+    background-color: var(--ui-field-background-color);
+    color: var(--ui-field-text-color);
     font: inherit;
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
     line-height: 1.4;
 
     &::placeholder {
-      color: var(--param-muted-text-color);
+      color: var(--ui-muted-text-color);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--param-accent-color);
-      outline-offset: var(--param-focus-ring-offset);
+      outline: 2px solid var(--ui-accent-color);
+      outline-offset: var(--ui-focus-ring-offset);
     }
 
     &:disabled {
@@ -36,11 +36,11 @@ const LOOK_CSS = /* css */ `
     }
 
     &[aria-invalid='true'] {
-      border-color: var(--param-danger-color);
+      border-color: var(--ui-danger-color);
     }
 
     &[aria-invalid='true']:focus-visible {
-      outline-color: var(--param-danger-color);
+      outline-color: var(--ui-danger-color);
     }
   }
 
@@ -60,16 +60,16 @@ const LOOK_CSS = /* css */ `
     display: flex;
     align-items: center;
     box-sizing: border-box;
-    border: 1px solid var(--param-border-color);
-    border-bottom-color: var(--param-field-border-bottom-color);
-    border-radius: var(--param-border-radius);
-    background-color: var(--param-field-background-color);
-    color: var(--param-field-text-color);
-    font-size: var(--param-font-size);
+    border: 1px solid var(--ui-border-color);
+    border-bottom-color: var(--ui-field-border-bottom-color);
+    border-radius: var(--ui-border-radius);
+    background-color: var(--ui-field-background-color);
+    color: var(--ui-field-text-color);
+    font-size: var(--ui-font-size);
 
     &:focus-within {
-      outline: 2px solid var(--param-accent-color);
-      outline-offset: var(--param-focus-ring-offset);
+      outline: 2px solid var(--ui-accent-color);
+      outline-offset: var(--ui-focus-ring-offset);
     }
 
     &:has(.input:disabled) {
@@ -77,11 +77,11 @@ const LOOK_CSS = /* css */ `
     }
 
     &:has(.input[aria-invalid='true']) {
-      border-color: var(--param-danger-color);
+      border-color: var(--ui-danger-color);
     }
 
     &:has(.input[aria-invalid='true']):focus-within {
-      outline-color: var(--param-danger-color);
+      outline-color: var(--ui-danger-color);
     }
 
     & .input {
@@ -115,15 +115,15 @@ const LOOK_CSS = /* css */ `
     margin-inline-end: 0.3em;
     padding: 0;
     border: 0;
-    border-radius: var(--param-border-radius);
+    border-radius: var(--ui-border-radius);
     background: transparent;
-    color: var(--param-muted-text-color);
-    font-size: var(--param-large-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-large-font-size);
     cursor: pointer;
 
     &:hover {
-      background-color: var(--param-hover-background-color);
-      color: var(--param-field-text-color);
+      background-color: var(--ui-hover-background-color);
+      color: var(--ui-field-text-color);
     }
 
     /* As specific as \`display: grid\` above, so it comes after it. */
@@ -153,7 +153,7 @@ const LOOK_CSS = /* css */ `
     display: grid;
     place-items: center;
     width: 1.5em;
-    color: var(--param-muted-text-color);
+    color: var(--ui-muted-text-color);
     pointer-events: none;
 
     & svg {
@@ -173,14 +173,14 @@ const LOOK_CSS = /* css */ `
     margin-block: auto;
     padding: 0;
     border: 0;
-    border-radius: var(--param-border-radius);
+    border-radius: var(--ui-border-radius);
     background: transparent;
-    color: var(--param-muted-text-color);
-    font-size: var(--param-large-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-large-font-size);
     cursor: pointer;
 
     &:hover:not(:disabled) {
-      color: var(--param-field-text-color);
+      color: var(--ui-field-text-color);
     }
 
     &:disabled {
@@ -196,13 +196,13 @@ const LOOK_CSS = /* css */ `
 `;
 
 // The input without a frame around it, and the frame.
-const FOCUS_LINE_CSS = focusLineCss({
+const textFieldFocusLineCss = focusLineCss({
   frame: '.input:not(.frame *)',
   focused: ':focus-visible',
   invalid: '[aria-invalid=\'true\']',
 }) + focusLineCss({ frame: '.frame', focused: ':focus-within', invalid: ':has(.input[aria-invalid=\'true\'])' });
 
-const TEXT_FIELD_CSS = LOOK_CSS + FOCUS_LINE_CSS;
+const textFieldCss = lookCss + textFieldFocusLineCss;
 
 // The fields of text's stylesheet: the field parts' and their own.
-const textFieldStyles: ThemedStyles = themedStyles(FIELD_PARTS_CSS + TEXT_FIELD_CSS);
+const textFieldStyles: ThemedStyles = themedStyles(fieldPartsCss + textFieldCss);

@@ -1,5 +1,5 @@
 import type { I18nAdapter, UiParams, UiTextKey } from '../../index.js';
-import { EN } from '../../texts/en.js';
+import { en } from '../../texts/en.js';
 
 export { createLocalizer, FALLBACK_LOCALE, localeOf, NAMESPACE };
 
@@ -13,7 +13,7 @@ function createLocalizer(i18n: I18nAdapter | undefined) {
   const locale = localeOf(i18n);
 
   return <K extends UiTextKey>(key: K, params: UiParams[K]): string => {
-    const english = EN[key] as (values: UiParams[K], locale: string) => string;
+    const english = en[key] as (values: UiParams[K], locale: string) => string;
 
     return i18n?.translate(NAMESPACE, key, params, locale) ?? english(params, locale);
   };

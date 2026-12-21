@@ -17,8 +17,8 @@ const descriptionListItemCss = /* css */ `
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
     align-items: baseline;
-    font-size: var(--param-large-font-size);
-    font-family: var(--param-font-family);
+    font-size: var(--ui-large-font-size);
+    font-family: var(--ui-font-family);
   }
 
   :host([hidden]) {
@@ -30,14 +30,14 @@ const descriptionListItemCss = /* css */ `
   }
 
   .label {
-    color: var(--param-muted-text-color);
-    font-size: var(--param-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-font-size);
     line-height: 1.5;
   }
 
   .value {
     min-width: 0;
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
     line-height: 1.5;
     overflow-wrap: anywhere;
   }

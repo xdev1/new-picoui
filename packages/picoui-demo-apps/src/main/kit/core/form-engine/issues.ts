@@ -11,7 +11,7 @@ export { DEFAULT_MESSAGE, issueToError };
  */
 const DEFAULT_MESSAGE = '\u0000ui:default';
 
-const FORMAT_KEYS: Record<string, string> = {
+const formatKeys: Record<string, string> = {
   email: 'email',
   url: 'url',
   date: 'date.type',
@@ -71,7 +71,7 @@ function issueToError(iss: z.core.$ZodIssue, info: FieldInfo | undefined, value:
     }
 
     case 'invalid_format':
-      return { key: FORMAT_KEYS[(iss as any).format] ?? 'format' };
+      return { key: formatKeys[(iss as any).format] ?? 'format' };
 
     case 'not_multiple_of':
       return { key: 'number.step', params: { step: (iss as any).divisor } };

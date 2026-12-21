@@ -1,5 +1,5 @@
 import type { Menu, MenuConfig, MenuPlacement, MenuSettings, MenuState } from '../../../api/menu.js';
-import { constant, withoutUndefined } from '../utils.js';
+import { withoutUndefined } from '../utils.js';
 import { edgeEnabled, matchByPrefix, stepEnabled } from './items.js';
 import { adoptStyles } from './placement.js';
 
@@ -11,8 +11,8 @@ const TYPEAHEAD_MS = 500;
 const POINT_MARGIN = 8;
 
 // The attributes the menu sets; `destroy()` gives back what the caller had.
-const TRIGGER_ATTRIBUTES = constant(['aria-haspopup', 'aria-expanded', 'aria-controls']);
-const POPUP_ATTRIBUTES = constant([
+const triggerAttributes = ['aria-haspopup', 'aria-expanded', 'aria-controls'] as const;
+const popupAttributes = [
   'role',
   'tabindex',
   'popover',
@@ -20,13 +20,13 @@ const POPUP_ATTRIBUTES = constant([
   'data-menu-popup',
   'data-placement',
   'data-at-point',
-]);
+] as const;
 
 // ARIA by element reference (`ariaActiveDescendantElement`): all the latest browsers; not a test's DOM.
 const ELEMENT_REFERENCES = typeof Element !== 'undefined' && 'ariaActiveDescendantElement' in Element.prototype;
 
 // Mixed into the ids, so they stay unique beside another copy of this module on the page.
-const INSTANCE = Math.random().toString(36).slice(2, 8);
+const instance = Math.random().toString(36).slice(2, 8);
 let counter = 0;
 
 type Settings<T> =
@@ -49,7 +49,7 @@ type Internal = {
   childClosed: () => void;
 };
 
-const INTERNALS = new WeakMap<object, Internal>();
+const internals = new WeakMap<object, Internal>();
 
 /**
  * Makes the client's popup a menu (WAI-ARIA's menu button pattern), opened by a trigger, at a point (a context menu)
@@ -58,12 +58,12 @@ const INTERNALS = new WeakMap<object, Internal>();
  */
 function createMenu<T>(config: MenuConfig<T>): Menu<T> {
   const { popupContainer: popup, triggerElement: trigger, anchorElement, parent: parentMenu, ...given } = config;
-  const parent = parentMenu === undefined ? undefined : INTERNALS.get(parentMenu);
-  const id = `menu-${INSTANCE}-${++counter}`;
+  const parent = parentMenu === undefined ? undefined : internals.get(parentMenu);
+  const id = `menu-${instance}-${++counter}`;
   const anchorName = `--${id}`;
   const itemId = (index: number) => `${id}-item-${index}`;
-  const savedTrigger = saveAttributes(trigger, TRIGGER_ATTRIBUTES);
-  const savedPopup = saveAttributes(popup, POPUP_ATTRIBUTES);
+  const savedTrigger = saveAttributes(trigger, triggerAttributes);
+  const savedPopup = saveAttributes(popup, popupAttributes);
   const savedPopupId = popup.id;
   const listeners = new Set<(state: MenuState<T>) => void>();
 
@@ -89,7 +89,7 @@ function createMenu<T>(config: MenuConfig<T>): Menu<T> {
     const item = settings.items[index];
     const menu = item === undefined ? undefined : settings[kind]?.(item);
 
-    return menu === undefined ? undefined : INTERNALS.get(menu);
+    return menu === undefined ? undefined : internals.get(menu);
   };
 
   const submenuOf = (index: number) => childOf(index, 'submenu');
@@ -597,7 +597,7 @@ function createMenu<T>(config: MenuConfig<T>): Menu<T> {
       cancelAnimationFrame(scrollFrame);
       cancelAnimationFrame(linkFrame);
       listeners.clear();
-      INTERNALS.delete(menu);
+      internals.delete(menu);
 
       popup.removeEventListener('keydown', onPopupKeyDown);
       popup.removeEventListener('contextmenu', preventDefault);
@@ -622,7 +622,7 @@ function createMenu<T>(config: MenuConfig<T>): Menu<T> {
     },
   };
 
-  INTERNALS.set(menu, internal);
+  internals.set(menu, internal);
 
   return menu;
 }

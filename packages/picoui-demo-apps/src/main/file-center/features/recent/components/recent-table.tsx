@@ -13,15 +13,15 @@ import {
   useSavedTableFilters,
 } from '../../../../kit/table/index.js';
 import type { FileCriteria, Folder, MediaFile } from '../../../domain/index.js';
-import { ancestorsOf, FILE_SORT_KEYS } from '../../../domain/index.js';
+import { ancestorsOf, fileSortKeys } from '../../../domain/index.js';
 import { formatSize } from '../../../shared/lib/format.js';
-import { ICON_IMAGES, kindIcon } from '../../../shared/ui/icons.js';
+import { iconImages, kindIcon } from '../../../shared/ui/icons.js';
 import {
   browserKeys,
   FavoriteStar,
   fileKindFilter,
   folderLink,
-  KIND_LABELS,
+  kindLabels,
   ownerFilter,
   useBrowserService,
   useSetFavoriteFlow,
@@ -74,7 +74,7 @@ function useColumns(folders: readonly Folder[]): TableColumns<MediaFile> {
       header: 'Kind',
       width: 1.7,
       hideable: true,
-      render: (file) => KIND_LABELS[file.kind],
+      render: (file) => kindLabels[file.kind],
     },
     {
       key: 'size',
@@ -124,7 +124,7 @@ function RecentTable() {
 
   const source = useFindSource(
     browserKeys.files(),
-    FILE_SORT_KEYS,
+    fileSortKeys,
     criteriaOf<FileCriteria>('text'),
     service.findFiles,
   );
@@ -142,13 +142,13 @@ function RecentTable() {
       }}
       actions={[
         singleRowAction('info', showFileDetails, {
-          icon: ICON_IMAGES.info,
+          icon: iconImages.info,
           tip: 'Details',
           show: 'both',
           default: true,
         }),
         singleRowAction('open-folder', (file: MediaFile) => navigate(folderLink(file.folderId)), {
-          icon: ICON_IMAGES.openFolder,
+          icon: iconImages.openFolder,
           tip: 'Open folder',
           show: 'both',
         }),

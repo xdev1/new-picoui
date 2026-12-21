@@ -6,23 +6,20 @@ import type { ButtonSize, ButtonType, ButtonVariant } from '../../index.js';
 import { buttonStyles } from '../shared/button-styles.js';
 import { createHost, faceComponent } from '../shared/component.js';
 import { isSubmitButton } from '../shared/implicit-submit.js';
-import { constant } from '../shared/utils.js';
 import type { VElement } from '../shared/vdom/types.js';
 import { h } from '../shared/vdom/vdom.js';
 
-export { BUTTON_SIZES, BUTTON_VARIANTS, ButtonElement };
+export { ButtonElement, buttonSizes, buttonVariants };
 
-const BUTTON_TYPES = constant(['submit', 'reset', 'button'] as const satisfies readonly ButtonType[]);
+const buttonTypes = ['submit', 'reset', 'button'] as const satisfies readonly ButtonType[];
 
-const BUTTON_VARIANTS = constant(
-  ['secondary', 'primary', 'danger', 'subtle', 'link'] as const satisfies readonly ButtonVariant[],
-);
+const buttonVariants = ['secondary', 'primary', 'danger', 'subtle', 'link'] as const satisfies readonly ButtonVariant[];
 
-const BUTTON_SIZES = constant(['small', 'medium', 'large'] as const satisfies readonly ButtonSize[]);
+const buttonSizes = ['small', 'medium', 'large'] as const satisfies readonly ButtonSize[];
 
 // The host's ARIA attributes that describe the button: handed on to the inner button, which assistive tech reads (the
 // host has no role). So an icon-only button gets its name (`aria-label`), a toggle its state (`aria-pressed`).
-const forwardedAria = constant([
+const forwardedAria = [
   'aria-label',
   'aria-description',
   'aria-pressed',
@@ -31,7 +28,7 @@ const forwardedAria = constant([
   'aria-current',
   'aria-keyshortcuts',
   'aria-disabled',
-]);
+] as const;
 
 /**
  * A button in the theme's look (the design language's by default): its content is the element's (text, icons), its look
@@ -56,19 +53,19 @@ class ButtonElement extends faceComponent({
     type: {
       type: String,
       default: 'submit' as ButtonType,
-      check: (value) => BUTTON_TYPES.includes(value),
+      check: (value) => buttonTypes.includes(value),
       attr: { reflected: true },
     },
     variant: {
       type: String,
       default: 'secondary' as ButtonVariant,
-      check: (value) => BUTTON_VARIANTS.includes(value),
+      check: (value) => buttonVariants.includes(value),
       attr: { reflected: true },
     },
     size: {
       type: String,
       default: 'medium' as ButtonSize,
-      check: (value) => BUTTON_SIZES.includes(value),
+      check: (value) => buttonSizes.includes(value),
       attr: { reflected: true },
     },
     disabled: {

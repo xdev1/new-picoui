@@ -4,7 +4,7 @@ import type { FieldValidity } from '../shared/field-parts.js';
 import { FieldParts, setAttribute, takeFocus, UserInvalid } from '../shared/field-parts.js';
 import { fieldProps, placeholderProp, readOnlyProp } from '../shared/field-props.js';
 import type { LabelsPlacement } from '../shared/form-layout-channel.js';
-import { labelsOfParent, NO_LAYOUT, showLabels, syncLabels } from '../shared/form-layout-channel.js';
+import { labelsOfParent, noLayout, showLabels, syncLabels } from '../shared/form-layout-channel.js';
 import { submitImplicitly } from '../shared/implicit-submit.js';
 import { createLocalizer, FALLBACK_LOCALE } from '../shared/texts.js';
 import { formatNumber, isNumberDraft, parseNumber } from './locale-number.js';
@@ -12,10 +12,10 @@ import { numberFieldStyles } from './styles.js';
 
 export { NumberFieldElement };
 
-const MINUS_ICON =
+const minusIcon =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0"/></svg>';
 
-const PLUS_ICON =
+const plusIcon =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14"/><path d="M5 12l14 0"/></svg>';
 
 // A step button held down: the first repeat after `REPEAT_DELAY`, then every `REPEAT_INTERVAL` (ms).
@@ -25,7 +25,7 @@ const REPEAT_INTERVAL = 60;
 
 // The insertions checked before they happen (typed, pasted, dropped, a correction); a composition is checked when it
 // ends (its text is the input method's until then).
-const CHECKED_INSERTIONS = new Set(['insertText', 'insertFromPaste', 'insertFromDrop', 'insertReplacementText']);
+const checkedInsertions = new Set(['insertText', 'insertFromPaste', 'insertFromDrop', 'insertReplacementText']);
 
 /**
  * A number field: a label, a description, a text input for a number in the adapter's locale (`1,234.5`, German
@@ -127,8 +127,8 @@ class NumberFieldElement extends faceComponent({
     this.#input.type = 'text';
     this.#input.autocomplete = 'off';
     this.#input.setAttribute('part', 'input');
-    this.#stepDown = this.#stepButton(MINUS_ICON, -1);
-    this.#stepUp = this.#stepButton(PLUS_ICON, 1);
+    this.#stepDown = this.#stepButton(minusIcon, -1);
+    this.#stepUp = this.#stepButton(plusIcon, 1);
     this.#steps = document.createElement('div');
     this.#steps.className = 'steps';
     this.#steps.append(this.#stepDown, this.#stepUp);
@@ -139,7 +139,7 @@ class NumberFieldElement extends faceComponent({
     this.shadowRoot!.append(this.#parts.label, this.#parts.description, this.#control, this.#parts.error);
 
     this.#input.addEventListener('beforeinput', (event) => {
-      if (CHECKED_INSERTIONS.has(event.inputType) && !this.#mayBecomeNumber(this.#textAfter(event))) {
+      if (checkedInsertions.has(event.inputType) && !this.#mayBecomeNumber(this.#textAfter(event))) {
         event.preventDefault();
       }
     });
@@ -205,7 +205,7 @@ class NumberFieldElement extends faceComponent({
     this.#host.addController({
       hostConnected: () => showLabels(this.#host.internals, labelsOfParent(this)),
       hostDisconnected: () => {
-        showLabels(this.#host.internals, NO_LAYOUT);
+        showLabels(this.#host.internals, noLayout);
         this.#stopRepeat();
       },
       hostUpdate: () => this.#render(),

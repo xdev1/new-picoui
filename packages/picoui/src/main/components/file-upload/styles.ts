@@ -1,19 +1,16 @@
 import type { FileUploadDensity } from '../../index.js';
 import type { ThemedStyles } from '../shared/component.js';
 import { themedStyles } from '../shared/stylesheet.js';
-import { constant } from '../shared/utils.js';
 
 export { fileUploadStyles };
 
 // The vertical padding (in em) of the rows of the list and of the drop line, per density. Only these change. The rows
 // match the data table's (4px, 8px, 16px at 14px).
-const densityPadding = constant(
-  {
-    compact: { row: 0.286, drop: 0.571 },
-    normal: { row: 0.571, drop: 0.857 },
-    comfortable: { row: 1.143, drop: 1.429 },
-  } as const satisfies Record<FileUploadDensity, { row: number; drop: number }>,
-);
+const densityPadding = {
+  compact: { row: 0.286, drop: 0.571 },
+  normal: { row: 0.571, drop: 0.857 },
+  comfortable: { row: 1.143, drop: 1.429 },
+} as const satisfies Record<FileUploadDensity, { row: number; drop: number }>;
 
 // The color of a done file: fixed, the design language's status color (the badge's `success`); the theme has none.
 const successColor = 'light-dark(#2b8a3e, #69db7c)';
@@ -21,18 +18,18 @@ const successColor = 'light-dark(#2b8a3e, #69db7c)';
 // The height of the empty element (the dropzone only), in the frame's text size (the theme's `fontSize`): a button's
 // (2.15em and its border, 2px), the padding (per density) and the frame's border (2px).
 const emptyHeight = (density: FileUploadDensity) =>
-  `calc(var(--param-font-size) * ${Number((2.15 + 2 * densityPadding[density].drop).toFixed(3))} + 4px)`;
+  `calc(var(--ui-font-size) * ${Number((2.15 + 2 * densityPadding[density].drop).toFixed(3))} + 4px)`;
 
-// The file upload's stylesheet source, its `var(--param-…)` the theme's values.
+// The file upload's stylesheet source, its `var(--ui-…)` the theme's values.
 const fileUploadStyles: ThemedStyles = themedStyles(/* css */ `
 :host {
   /* A column: our label (if any) and the frame. With a height limit on the element (e.g. \`max-height\`), the frame
      shrinks and its list scrolls, so the line below the list stays visible. Without one, it is as high as its content. */
   display: flex;
   flex-direction: column;
-  color: var(--param-text-color);
-  font-size: var(--param-large-font-size);
-  font-family: var(--param-font-family);
+  color: var(--ui-text-color);
+  font-size: var(--ui-large-font-size);
+  font-family: var(--ui-font-family);
   /* Nothing is selectable except the file names (see \`.name\`). Safari still needs the prefix. */
   -webkit-user-select: none;
   user-select: none;
@@ -62,7 +59,7 @@ const fileUploadStyles: ThemedStyles = themedStyles(/* css */ `
 /* Our own label, above the element (only when it has one). */
 .label {
   margin-block-end: 0.429em;
-  font-size: var(--param-font-size);
+  font-size: var(--ui-font-size);
   font-weight: 500;
 }
 
@@ -70,8 +67,8 @@ const fileUploadStyles: ThemedStyles = themedStyles(/* css */ `
    frame turns to the danger color with it. */
 .error {
   margin-block-start: 0.5em;
-  color: var(--param-danger-color);
-  font-size: var(--param-small-font-size);
+  color: var(--ui-danger-color);
+  font-size: var(--ui-small-font-size);
   font-weight: 500;
 }
 
@@ -84,13 +81,13 @@ const fileUploadStyles: ThemedStyles = themedStyles(/* css */ `
   min-height: 0;
   /* For the narrow layout (see \`@container\` below). The element takes its width from outside. */
   container: file-upload / inline-size;
-  border: 1px solid var(--param-divider-color);
-  border-radius: var(--param-popup-border-radius);
+  border: 1px solid var(--ui-divider-color);
+  border-radius: var(--ui-popup-border-radius);
   /* The frame's texts and the spacings around them (\`em\`). */
-  font-size: var(--param-font-size);
+  font-size: var(--ui-font-size);
 
   &[data-invalid] {
-    border-color: var(--param-danger-color);
+    border-color: var(--ui-danger-color);
   }
 
   &[inert] {
@@ -98,8 +95,8 @@ const fileUploadStyles: ThemedStyles = themedStyles(/* css */ `
   }
 
   &[data-dragging] {
-    border-color: var(--param-accent-color);
-    background-color: color-mix(in srgb, var(--param-accent-color) 10%, transparent);
+    border-color: var(--ui-accent-color);
+    background-color: color-mix(in srgb, var(--ui-accent-color) 10%, transparent);
   }
   /* The dropzone above the list (\`dropzonePosition\`): the list's line below the dropzone. */
   &[data-dropzone-position='top'] {
@@ -140,8 +137,8 @@ const fileUploadStyles: ThemedStyles = themedStyles(/* css */ `
 
 .limits {
   margin-inline-start: auto;
-  color: var(--param-muted-text-color);
-  font-size: var(--param-small-font-size);
+  color: var(--ui-muted-text-color);
+  font-size: var(--ui-small-font-size);
 }
 
 /* The package's buttons ("Browse", "Clear", "Upload all"): their icons in their text size. */
@@ -157,15 +154,15 @@ button {
   justify-content: center;
   margin: 0;
   border: 1px solid transparent;
-  border-radius: var(--param-button-border-radius);
+  border-radius: var(--ui-button-border-radius);
   background: none;
   color: inherit;
   font: inherit;
   cursor: pointer;
 
   &:focus-visible {
-    outline: 2px solid var(--param-accent-color);
-    outline-offset: var(--param-focus-ring-offset);
+    outline: 2px solid var(--ui-accent-color);
+    outline-offset: var(--ui-focus-ring-offset);
   }
 }
 
@@ -191,11 +188,11 @@ button {
   overscroll-behavior: none;
   margin: 0;
   padding: 0;
-  border-bottom: 1px solid var(--param-divider-color);
+  border-bottom: 1px solid var(--ui-divider-color);
   list-style: none;
 
   :where(.root[data-dropzone-position='top']) & {
-    border-top: 1px solid var(--param-divider-color);
+    border-top: 1px solid var(--ui-divider-color);
     border-bottom: 0;
   }
 }
@@ -222,7 +219,7 @@ button {
   }
 
   & + & {
-    border-top: 1px solid var(--param-divider-color);
+    border-top: 1px solid var(--ui-divider-color);
   }
 }
 
@@ -240,9 +237,9 @@ button {
   justify-content: center;
   width: 1.714em;
   height: 1.714em;
-  border-radius: var(--param-border-radius);
-  background-color: var(--param-hover-background-color);
-  color: var(--param-muted-text-color);
+  border-radius: var(--ui-border-radius);
+  background-color: var(--ui-hover-background-color);
+  color: var(--ui-muted-text-color);
 
   & img {
     width: 100%;
@@ -273,7 +270,7 @@ button {
   }
 
   .row:is([data-status='error'], [data-status='rejected']) & {
-    color: var(--param-danger-color);
+    color: var(--ui-danger-color);
   }
 
   & [data-icon='spinner'] {
@@ -296,12 +293,12 @@ button {
     pointer-events: none;
 
     .row:is([data-status='error'], [data-status='rejected']) & {
-      background-color: var(--param-danger-color);
+      background-color: var(--ui-danger-color);
     }
 
     /* While uploading: a dot with a ring that grows and fades. */
     &[data-badge='pulse'] {
-      background-color: var(--param-accent-color);
+      background-color: var(--ui-accent-color);
       animation: file-upload-pulse 1.2s ease-out infinite;
     }
 
@@ -321,7 +318,7 @@ button {
 
 @keyframes file-upload-pulse {
   from {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--param-accent-color) 60%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ui-accent-color) 60%, transparent);
   }
 
   to {
@@ -349,8 +346,8 @@ button {
 
 .size {
   grid-column: 3;
-  color: var(--param-muted-text-color);
-  font-size: var(--param-small-font-size);
+  color: var(--ui-muted-text-color);
+  font-size: var(--ui-small-font-size);
 }
 
 .progress {
@@ -361,26 +358,26 @@ button {
   border: none;
   border-radius: 999px;
   appearance: none;
-  background-color: var(--param-divider-color);
-  color: var(--param-accent-color);
+  background-color: var(--ui-divider-color);
+  color: var(--ui-accent-color);
 
   &::-webkit-progress-bar {
-    background-color: var(--param-divider-color);
+    background-color: var(--ui-divider-color);
   }
 
   &::-webkit-progress-value {
-    background-color: var(--param-accent-color);
+    background-color: var(--ui-accent-color);
   }
 
   &::-moz-progress-bar {
-    background-color: var(--param-accent-color);
+    background-color: var(--ui-accent-color);
   }
 }
 
 .status {
   grid-column: 5;
-  color: var(--param-muted-text-color);
-  font-size: var(--param-small-font-size);
+  color: var(--ui-muted-text-color);
+  font-size: var(--ui-small-font-size);
   font-weight: 500;
 
   .row[data-status='done'] & {
@@ -388,7 +385,7 @@ button {
   }
 
   .row:is([data-status='error'], [data-status='rejected']) & {
-    color: var(--param-danger-color);
+    color: var(--ui-danger-color);
   }
 }
 
@@ -441,11 +438,11 @@ button {
 .action-button {
   &::part(button) {
     padding-inline: 0.5em;
-    color: var(--param-muted-text-color);
+    color: var(--ui-muted-text-color);
   }
 
   &:hover::part(button) {
-    color: var(--param-text-color);
+    color: var(--ui-text-color);
   }
 
   & svg {
@@ -459,7 +456,7 @@ button {
   width: 2em;
   height: 2em;
   padding: 0;
-  color: var(--param-muted-text-color);
+  color: var(--ui-muted-text-color);
 
   & svg {
     width: 1.143em;
@@ -467,7 +464,7 @@ button {
   }
 
   &:hover {
-    background-color: var(--param-hover-background-color);
+    background-color: var(--ui-hover-background-color);
     color: inherit;
   }
 }
@@ -486,10 +483,10 @@ button {
   margin: 0.5em;
   padding: 0.25em 0.6em;
   border: none;
-  border-radius: var(--param-border-radius);
-  background-color: var(--param-text-color);
-  color: var(--param-background-color);
-  font-size: var(--param-small-font-size);
+  border-radius: var(--ui-border-radius);
+  background-color: var(--ui-text-color);
+  color: var(--ui-background-color);
+  font-size: var(--ui-small-font-size);
   pointer-events: none;
 }
 
@@ -499,11 +496,11 @@ button {
   max-height: 90vh;
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--param-divider-color);
-  border-radius: var(--param-popup-border-radius);
-  background-color: var(--param-background-color);
-  color: var(--param-text-color);
-  font-size: var(--param-font-size);
+  border: 1px solid var(--ui-divider-color);
+  border-radius: var(--ui-popup-border-radius);
+  background-color: var(--ui-background-color);
+  color: var(--ui-text-color);
+  font-size: var(--ui-font-size);
   /* Fades in and grows a little when it opens (\`@starting-style\` below). When it closes, \`data-closing\` plays the
      same the other way round, and the dialog is closed when that has ended. */
   transition:
@@ -538,8 +535,8 @@ button {
     inset-block-start: 0;
     inset-inline-end: 0;
     border-radius: 0;
-    border-end-start-radius: var(--param-popup-border-radius);
-    background-color: var(--param-background-color);
+    border-end-start-radius: var(--ui-popup-border-radius);
+    background-color: var(--ui-background-color);
     color: inherit;
 
     &:focus-visible {

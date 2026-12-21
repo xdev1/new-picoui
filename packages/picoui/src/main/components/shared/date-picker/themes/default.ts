@@ -1,5 +1,5 @@
 import type { DatePickerTheme } from '../api/theme.js';
-import { constant, withoutUndefined } from '../utils.js';
+import { withoutUndefined } from '../utils.js';
 
 export { createDatePickerTheme };
 
@@ -12,7 +12,7 @@ const hoverBackgroundColor = 'light-dark(#f5f5f5, #1d1d1d)';
 const mutedTextColor = 'light-dark(#666, #bbb)';
 
 // The picker's own look: the page's text and font, a nearly black accent.
-const defaultTheme = constant<DatePickerTheme>({
+const defaultTheme: DatePickerTheme = {
   backgroundColor: 'transparent',
   textColor: 'inherit',
   fontFamily: 'inherit',
@@ -46,7 +46,7 @@ const defaultTheme = constant<DatePickerTheme>({
   cellDisabledTextColor: 'light-dark(#adb5bd, #5c5f66)',
   cellAdjacentTextColor: mutedTextColor,
   cellAdjacentDisabledTextColor: 'light-dark(#ced4da, #424242)',
-});
+};
 
 /**
  * The picker's default theme with the given keys on top (an `undefined` key hides nothing): a new object each call.

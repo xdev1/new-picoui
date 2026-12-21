@@ -10,7 +10,7 @@ export type {
   OrganizationValues,
   SuggestOrganizations,
 };
-export { normalizeWebsite, ORGANIZATION_SORT_KEYS };
+export { normalizeWebsite, organizationSortKeys };
 
 // The address is optional, each of its parts; `country` is an ISO code (`DE`, see `countries.ts`), `website` a full URL
 // (`https://…`, see `normalizeWebsite()`).
@@ -58,9 +58,9 @@ type OrganizationCriteria = {
 
 // `country`: by the country's name in the page's language.
 // What the organizations can be sorted by.
-const ORGANIZATION_SORT_KEYS = ['name', 'city', 'country', 'people'] as const;
+const organizationSortKeys = ['name', 'city', 'country', 'people'] as const;
 
-type OrganizationSortKey = (typeof ORGANIZATION_SORT_KEYS)[number];
+type OrganizationSortKey = (typeof organizationSortKeys)[number];
 
 // An organization to choose (an autocomplete): the name, the city as its second line.
 type OrganizationOption = { name: string; city: string };

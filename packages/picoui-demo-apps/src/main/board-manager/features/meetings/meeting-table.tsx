@@ -13,9 +13,9 @@ import {
   useTableActions,
 } from '../../../kit/table/index.js';
 import type { MeetingCriteria, MeetingSummary } from '../../domain/index.js';
-import { MEETING_SORT_KEYS } from '../../domain/index.js';
+import { meetingSortKeys } from '../../domain/index.js';
 import { useTranslate } from '../../shared/lib/i18n/index.js';
-import { PAGE_SIZE_OPTIONS } from '../../shared/shared.js';
+import { pageSizeOptions } from '../../shared/shared.js';
 import { useBoardList } from '../boards/board-data.js';
 import { boardFilter } from '../boards/board-filters.js';
 import { MinutesBadge, StatusBadge } from './meeting-components.js';
@@ -111,7 +111,7 @@ function MeetingTable({ boardId, personId, title, subtitle }: MeetingTableProps)
 
   const source = useFindSource(
     ['meetings', 'meetings', boardId ?? '', personId ?? ''],
-    MEETING_SORT_KEYS,
+    meetingSortKeys,
     (query) => ({ ...toCriteria(query), boardId, personId }),
     service.find,
   );
@@ -154,7 +154,7 @@ function MeetingTable({ boardId, personId, title, subtitle }: MeetingTableProps)
         singleRowAction('cancel', cancelMeeting, { label: t('meetings.cancel'), show: 'toolbar' }),
         deleteAction(flows.remove),
       ]}
-      pageSizeOptions={PAGE_SIZE_OPTIONS}
+      pageSizeOptions={pageSizeOptions}
       defaultSort={{ key: 'start', direction: 'desc' }}
       savedFilters={main ? savedFilters : undefined}
     />

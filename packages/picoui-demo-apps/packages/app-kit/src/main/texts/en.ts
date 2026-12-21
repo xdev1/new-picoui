@@ -1,6 +1,4 @@
-import { constant } from '../shared/utils.js';
-
-export { EN };
+export { en };
 
 // The kit's English texts (the namespace `appKit`), as functions of their values and the locale: its default where the
 // app's adapter has no translation, and the master of its translations. Only values, `number()` and the plural by
@@ -11,7 +9,7 @@ const number = (value: number, locale: string) => new Intl.NumberFormat(locale).
 const characters = (count: number, locale: string) =>
   `${number(count, locale)} ${count === 1 ? 'character' : 'characters'}`;
 
-const EN = constant({
+const en = {
   // The messages of the fields.
   required: () => 'Please fill out this field.',
   invalid: () => 'Please check your input.',
@@ -70,4 +68,4 @@ const EN = constant({
   yes: () => 'Yes',
   no: () => 'No',
   home: () => 'Home',
-});
+} as const;

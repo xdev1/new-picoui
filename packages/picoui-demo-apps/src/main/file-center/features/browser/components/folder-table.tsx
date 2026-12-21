@@ -14,9 +14,9 @@ import {
   useTableActions,
 } from '../../../../kit/table/index.js';
 import type { Folder } from '../../../domain/index.js';
-import { FILE_SORT_KEYS, ROOT_ID } from '../../../domain/index.js';
+import { fileSortKeys, ROOT_ID } from '../../../domain/index.js';
 import { formatSize } from '../../../shared/lib/format.js';
-import { ICON_IMAGES } from '../../../shared/ui/icons.js';
+import { iconImages } from '../../../shared/ui/icons.js';
 import { folderLink, useBrowserService } from '../context.js';
 import { useSetFavoriteFlow, useShowDetailsFlow } from '../entry-flows.js';
 import { fileKindFilter, ownerFilter } from '../folder-filters.js';
@@ -30,7 +30,7 @@ import {
   useUploadFilesFlow,
 } from '../folder-flows.js';
 import { browserKeys } from '../keys.js';
-import { KIND_LABELS } from '../labels.js';
+import { kindLabels } from '../labels.js';
 import type { EntryCriteria, EntryRow } from '../service.js';
 import { EntryName } from './entry-name.js';
 
@@ -54,7 +54,7 @@ function useColumns(): TableColumns<EntryRow> {
       width: 1.7,
       hideable: true,
       render: (row) =>
-        row.entry === 'folder' ? (row.folder.storage === true ? 'Storage' : 'Folder') : KIND_LABELS[row.kind],
+        row.entry === 'folder' ? (row.folder.storage === true ? 'Storage' : 'Folder') : kindLabels[row.kind],
     },
     {
       key: 'type',
@@ -103,7 +103,7 @@ function FolderTable({ folder, folders, owners }: FolderTableProps) {
 
   const source = useFindSource(
     [...browserKeys.entries(), folder.id],
-    FILE_SORT_KEYS,
+    fileSortKeys,
     criteriaOf<EntryCriteria>('text'),
     (...args) => service.entries(folder.id, ...args),
   );
@@ -125,31 +125,31 @@ function FolderTable({ folder, folders, owners }: FolderTableProps) {
     ...(parent === undefined ? [] : [
       generalAction('up', () => navigate(folderLink(parent.id)), {
         label: 'Up',
-        icon: ICON_IMAGES.up,
+        icon: iconImages.up,
         tip: `Up to "${parent.name}"`,
         pinned: true,
       }),
     ]),
     newAction('New folder', newFolder, { key: 'new-folder' }),
-    generalAction('upload', uploadFiles, { label: 'Upload', icon: ICON_IMAGES.upload, variant: 'tertiary' }),
+    generalAction('upload', uploadFiles, { label: 'Upload', icon: iconImages.upload, variant: 'tertiary' }),
     // The default actions (a double click): a folder opens, a file shows its details; "Open" only for folders.
     openAction((row) => navigate(folderLink(row.id)), { visible: (row) => row.entry === 'folder' }),
     singleRowAction('info', showDetails, {
       variant: 'tertiary',
-      icon: ICON_IMAGES.info,
+      icon: iconImages.info,
       tip: 'Details',
       show: 'both',
       default: true,
     }),
-    singleRowAction('rename', renameEntry, { label: 'Rename', icon: ICON_IMAGES.rename, show: 'both' }),
-    multiRowAction('move', moveEntries, { label: 'Move', icon: ICON_IMAGES.move }),
+    singleRowAction('rename', renameEntry, { label: 'Rename', icon: iconImages.rename, show: 'both' }),
+    multiRowAction('move', moveEntries, { label: 'Move', icon: iconImages.move }),
     deleteAction(trashEntries),
     {
       type: 'menu',
       key: 'favorites',
       tip: 'Favorites',
       variant: 'tertiary',
-      icon: ICON_IMAGES.star,
+      icon: iconImages.star,
       actions: [
         multiRowAction('favorite-add', (rows) => markFavorites(rows, true), { label: 'Add to favorites' }),
         multiRowAction('favorite-remove', (rows) => markFavorites(rows, false), { label: 'Remove from favorites' }),
@@ -160,7 +160,7 @@ function FolderTable({ folder, folders, owners }: FolderTableProps) {
       key: 'download',
       tip: 'Download',
       variant: 'tertiary',
-      icon: ICON_IMAGES.download,
+      icon: iconImages.download,
       actions: [
         multiRowAction('download-zip', download, { label: 'Selected items as zip' }),
         multiRowAction('download-tgz', download, { label: 'Selected items as tar.gz' }),

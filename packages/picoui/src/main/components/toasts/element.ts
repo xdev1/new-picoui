@@ -9,9 +9,9 @@ import type { ToastType } from '../../api/toasts/toast.js';
 import { ButtonElement } from '../button/button-element.js';
 import { createRegistry } from '../shared/registry.js';
 import { css } from './css.js';
-import { TOAST_ICONS } from './icons.js';
+import { toastIcons } from './icons.js';
 import type { ToastTheme } from './toast-theme.js';
-import { DEFAULT_TOAST_THEME } from './toast-theme.js';
+import { defaultToastTheme } from './toast-theme.js';
 
 export {
   actionButtonTag,
@@ -482,7 +482,7 @@ slot {
 }
 `;
 
-const SHADOW_HTML = `
+const shadowHtml = `
 <style></style>
 <span class="accent"></span>
 <span class="icon" aria-hidden="true"></span>
@@ -536,7 +536,7 @@ function shadowText(theme: ToastTheme, scale: string): string {
   return text;
 }
 
-const defaultShadowText = (): string => shadowText(DEFAULT_TOAST_THEME, '1');
+const defaultShadowText = (): string => shadowText(defaultToastTheme, '1');
 
 // Called by the controller whenever a look's theme or the card scale (the `size` option) is
 // (re)applied: the toasts already in the stack take the new stylesheet at once, later ones
@@ -595,7 +595,7 @@ function ensureElementRegistered(): string {
     constructor() {
       super();
       const root = this.attachShadow({ mode: 'open' });
-      root.innerHTML = SHADOW_HTML;
+      root.innerHTML = shadowHtml;
       this.#styleEl = root.querySelector<HTMLStyleElement>('style');
       this.#button = root.querySelector<HTMLButtonElement>('button.close');
       this.#iconEl = root.querySelector<HTMLElement>('.icon');
@@ -662,7 +662,7 @@ function ensureElementRegistered(): string {
         // Swap in the severity icon. Decorative only (aria-hidden), since the
         // severity is already conveyed by the live region + the sr-only prefix.
         const icon = value
-          ? TOAST_ICONS[value as ToastType]
+          ? toastIcons[value as ToastType]
           : undefined;
         this.#iconEl.innerHTML = icon ?? '';
       }

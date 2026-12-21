@@ -4,7 +4,7 @@ import { NavTreeElement } from '../../../main/index.js';
 
 customElements.define('browser-nav-tree', class extends NavTreeElement {});
 
-const ICON = 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27/%3E")';
+const icon = 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27/%3E")';
 
 const frames = (count = 2) =>
   new Promise<void>((resolve) => {
@@ -20,11 +20,11 @@ describe('NavTreeElement in the browser', () => {
     const tree = document.querySelector<NavTreeElement>('browser-nav-tree')!;
 
     tree.items = [
-      { id: 'a', label: 'A', href: '#a', icon: ICON, folder: 'Folder' },
-      { id: 'b', label: 'B', href: '#b', icon: ICON },
-      { id: 'c', label: 'C', href: '#c', icon: ICON },
+      { id: 'a', label: 'A', href: '#a', icon: icon, folder: 'Folder' },
+      { id: 'b', label: 'B', href: '#b', icon: icon },
+      { id: 'c', label: 'C', href: '#c', icon: icon },
     ];
-    tree.folders = [{ name: 'Folder', icon: ICON }];
+    tree.folders = [{ name: 'Folder', icon: icon }];
     await frames();
 
     const root = tree.shadowRoot!;
@@ -40,10 +40,10 @@ describe('NavTreeElement in the browser', () => {
     const tree = document.querySelector<NavTreeElement>('browser-nav-tree')!;
 
     tree.items = [
-      { id: 'a', label: 'A', href: '#a', icon: ICON, folder: 'Folder' },
-      { id: 'b', label: 'B', href: '#b', icon: ICON, folder: 'Folder' },
+      { id: 'a', label: 'A', href: '#a', icon: icon, folder: 'Folder' },
+      { id: 'b', label: 'B', href: '#b', icon: icon, folder: 'Folder' },
     ];
-    tree.folders = [{ name: 'Folder', icon: ICON }];
+    tree.folders = [{ name: 'Folder', icon: icon }];
     tree.active = 'b';
     await frames();
 
@@ -64,7 +64,7 @@ describe('NavTreeElement in the browser', () => {
 
     const tree = document.querySelector<NavTreeElement>('browser-nav-tree')!;
 
-    tree.items = [{ id: 'a', label: 'A', href: '#a', icon: ICON }];
+    tree.items = [{ id: 'a', label: 'A', href: '#a', icon: icon }];
     await frames();
 
     expect(tree.shadowRoot!.querySelector('[data-aligned]')).toBeNull();

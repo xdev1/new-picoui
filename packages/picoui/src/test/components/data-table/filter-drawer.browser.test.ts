@@ -4,13 +4,13 @@ import type { ButtonElement, DataTableElement, TextFieldElement } from '../../..
 import { textFilter } from '../../../main/index.js';
 import { click, find, inside, mountTable, peopleSource, rowKeys, settle, typeInto } from './fixture.js';
 
-const COLUMNS = [{ key: 'name' as const }, { key: 'city' as const }];
-const FILTERS = { name: textFilter(), city: textFilter() };
+const columns = [{ key: 'name' as const }, { key: 'city' as const }];
+const filters = { name: textFilter(), city: textFilter() };
 
 // A table with two text filters, and the queries its source got.
 async function mountWithFilters(attributes: Readonly<Record<string, string>> = {}) {
   const { source, queries } = peopleSource();
-  const { table } = await mountTable({ source, columns: COLUMNS, filters: FILTERS }, {
+  const { table } = await mountTable({ source, columns: columns, filters: filters }, {
     layout: 'table',
     ...attributes,
   });
@@ -135,7 +135,7 @@ describe('the filters as a dialog', () => {
   it('have the match modes of a text filter in a select field of the package, as high as the field', async () => {
     const { source, queries } = peopleSource();
     const { table } = await mountTable(
-      { source, columns: COLUMNS, filters: { name: textFilter({ matchModes: true }) } },
+      { source, columns: columns, filters: { name: textFilter({ matchModes: true }) } },
       { layout: 'table', 'filter-placement': 'dialog' },
     );
 
@@ -241,7 +241,7 @@ describe('the filters as a dialog', () => {
     const { table } = await mountTable(
       {
         source: peopleSource().source,
-        columns: COLUMNS,
+        columns: columns,
         filters: { name: { label: 'Name', filter: () => control } },
       },
       { layout: 'table', 'filter-placement': 'dialog' },

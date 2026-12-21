@@ -26,7 +26,7 @@ describe('the popup menu\'s stylesheet', () => {
     expect(text).toContain('&[data-danger] { color: crimson; }');
     expect(text).toContain(`&[aria-expanded='true'] { background-color: gainsboro; }`);
     expect(text).toContain('& .menu-popup__icon { color: gray; }');
-    expect(text).not.toContain('--param-');
+    expect(text).not.toMatch(/var\(--ui-[a-z0-9-]+\)/);
   });
 
   it('draws the marks of checked items only, in the accent', () => {

@@ -1,6 +1,6 @@
 import type { FormValidationTextKey, I18nAdapter } from './api/index.js';
 import type { FormCoreConfig } from './define-use-form.js';
-import { EN } from './texts/en.js';
+import { en } from './texts/en.js';
 
 export type { ErrorData };
 export { createTranslator, humanize, isDev, LIBRARY_NAMESPACE, warnOnce };
@@ -44,7 +44,7 @@ function createTranslator(config: FormCoreConfig) {
     const locale = adapter?.currentLocale() ?? DEFAULT_LOCALE;
     if (err.custom) return adapter?.translate(appNamespace, err.key, params, locale) ?? err.key;
     // The keys and their values come from `issues.ts`, which only gives keys of `EN` with their values.
-    const english = (EN[err.key as FormValidationTextKey] ?? EN.invalid) as (values: unknown, locale: string) => string;
+    const english = (en[err.key as FormValidationTextKey] ?? en.invalid) as (values: unknown, locale: string) => string;
     return adapter?.translate(LIBRARY_NAMESPACE, err.key, params && withFormattedDates(params, locale), locale)
       ?? english(params ?? {}, locale);
   }

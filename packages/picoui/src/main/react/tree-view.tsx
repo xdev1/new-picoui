@@ -10,7 +10,7 @@ import { setChanged, useUiElement } from './use-ui-element.js';
 export { TreeView };
 
 // The props that become properties of the element, with the value for "not set".
-const PROPERTY_DEFAULTS = constant(
+const propertyDefaults = constant(
   { nodes: [], label: '' } as const satisfies Partial<Record<keyof TreeViewElement, unknown>>,
 );
 
@@ -30,7 +30,7 @@ function TreeView(props: TreeViewProps): ReactNode {
   const { selected, expanded } = others;
 
   const render = useUiElement<TreeViewElement>(tagOf, others, {
-    properties: PROPERTY_DEFAULTS,
+    properties: propertyDefaults,
     // Controlled only when given; the selected node after the nodes, so its path can be expanded, the expanded
     // nodes last, so they are exactly the given ones.
     sync: (element) => {

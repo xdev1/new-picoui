@@ -11,7 +11,7 @@ import { AppRootElement, TopBarElement } from '../../../main/index.js';
 customElements.define('test-top-bar', class extends TopBarElement {});
 customElements.define('test-top-bar-provider', class extends AppRootElement {});
 
-const ITEMS: readonly NavTreeItem[] = [
+const items: readonly NavTreeItem[] = [
   { id: 'home', label: 'Home', href: '#home', description: 'The start page', icon: 'url("h.svg")' },
   { id: 'files', label: 'Files', href: '#files', group: 'Administration', description: 'Storages and files' },
   { id: 'users', label: 'Users', href: '#users', group: 'Administration', folder: 'Access' },
@@ -33,7 +33,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 async function mount(set: (bar: TopBarElement) => void = () => {}, html = ''): Promise<TopBarElement> {
   const bar = document.createElement('test-top-bar') as TopBarElement;
 
-  bar.items = ITEMS;
+  bar.items = items;
   set(bar);
   bar.innerHTML = html;
   document.body.append(bar);
@@ -269,7 +269,7 @@ describe('the top bar', () => {
 
     const bar = document.createElement('test-top-bar') as TopBarElement;
 
-    bar.items = ITEMS;
+    bar.items = items;
     provider.append(bar);
     document.body.append(provider);
     await settle();

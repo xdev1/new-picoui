@@ -7,32 +7,39 @@ import type { FieldValidity } from '../shared/field-parts.js';
 import { FieldParts, setAttribute, takeFocus, UserInvalid } from '../shared/field-parts.js';
 import { fieldProps, placeholderProp } from '../shared/field-props.js';
 import type { LabelsPlacement } from '../shared/form-layout-channel.js';
-import { labelsOfParent, NO_LAYOUT, showLabels, syncLabels } from '../shared/form-layout-channel.js';
+import { labelsOfParent, noLayout, showLabels, syncLabels } from '../shared/form-layout-channel.js';
 import { pickerThemeOf } from '../shared/picker-theme.js';
 import { createLocalizer, FALLBACK_LOCALE } from '../shared/texts.js';
-import { constant } from '../shared/utils.js';
 import { formatDateValue } from './format-date-value.js';
 import { dateFieldStyles } from './styles.js';
 
 export { DateFieldElement };
 
 // The modes of several values and of times: the popover stays open for more (a click outside or Escape closes it).
-const OPEN_MODES = constant(
-  ['dates', 'weeks', 'months', 'quarters', 'years', 'time', 'timeRange', 'dateTime', 'dateTimeRange'] as const,
-);
+const openModes = [
+  'dates',
+  'weeks',
+  'months',
+  'quarters',
+  'years',
+  'time',
+  'timeRange',
+  'dateTime',
+  'dateTimeRange',
+] as const;
 
-const CALENDAR_ICON =
+const calendarIcon =
   '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1z"/></svg>';
 
 // Bootstrap Icons' "clock": the icon of the time mode (its popup has no calendar).
-const CLOCK_ICON =
+const clockIcon =
   '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71z"/><path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0"/></svg>';
 
 // The clock with a dotted stretch of its dial (a span of time): the icon of the time range mode.
-const TIME_RANGE_ICON =
+const timeRangeIcon =
   '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8.515 1.019A7 7 0 0 0 8 1V0a8 8 0 0 1 .589.022zm2.004.45a7 7 0 0 0-.985-.299l.219-.976q.576.129 1.126.342zm1.37.71a7 7 0 0 0-.439-.27l.493-.87a8 8 0 0 1 .979.654l-.615.789a7 7 0 0 0-.418-.302zm1.834 1.79a7 7 0 0 0-.653-.796l.724-.69q.406.429.747.91zm.744 1.352a7 7 0 0 0-.214-.468l.893-.45a8 8 0 0 1 .45 1.088l-.95.313a7 7 0 0 0-.179-.483m.53 2.507a7 7 0 0 0-.1-1.025l.985-.17q.1.58.116 1.17zm-.131 1.538q.05-.254.081-.51l.993.123a8 8 0 0 1-.23 1.155l-.964-.267q.069-.247.12-.501m-.952 2.379q.276-.436.486-.908l.914.405q-.24.54-.555 1.038zm-.964 1.205q.183-.183.35-.378l.758.653a8 8 0 0 1-.401.432z"/><path d="M8 1a7 7 0 1 0 4.95 11.95l.707.707A8.001 8.001 0 1 1 8 0z"/><path d="M7.5 3a.5.5 0 0 1 .5.5v5.21l3.248 1.856a.5.5 0 0 1-.496.868l-3.5-2A.5.5 0 0 1 7 9V3.5a.5.5 0 0 1 .5-.5"/></svg>';
 
-const CLEAR_ICON =
+const clearIcon =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg>';
 
 // Each field's rule of its value (what does not fit the mode is left out): its picker's, in the field's mode.
@@ -143,7 +150,7 @@ class DateFieldElement extends faceComponent({
     this.#clear = element('button', 'icon-button');
     this.#clear.type = 'button';
     this.#clear.tabIndex = -1;
-    this.#clear.innerHTML = CLEAR_ICON;
+    this.#clear.innerHTML = clearIcon;
 
     this.#icon = element('span', 'calendar-icon');
     this.#frame.append(this.#button, this.#clear, this.#icon);
@@ -238,7 +245,7 @@ class DateFieldElement extends faceComponent({
 
     this.#host.addController({
       hostConnected: () => showLabels(this.#host.internals, labelsOfParent(this)),
-      hostDisconnected: () => showLabels(this.#host.internals, NO_LAYOUT),
+      hostDisconnected: () => showLabels(this.#host.internals, noLayout),
       hostUpdate: () => this.#render(),
     });
   }
@@ -345,7 +352,7 @@ class DateFieldElement extends faceComponent({
   // What opens: the time modes' popup a clock, every other mode's a calendar.
   #showIcon(): void {
     const mode = this.selectionMode;
-    const icon = mode === 'time' ? CLOCK_ICON : mode === 'timeRange' ? TIME_RANGE_ICON : CALENDAR_ICON;
+    const icon = mode === 'time' ? clockIcon : mode === 'timeRange' ? timeRangeIcon : calendarIcon;
 
     if (this.#icon.innerHTML !== icon) {
       this.#icon.innerHTML = icon;
@@ -496,7 +503,7 @@ function pickedText(value: string, mode: DatePickerSelectionMode, locale: string
 function isComplete(mode: DatePickerSelectionMode, value: string): boolean {
   const count = value === '' ? 0 : value.split(',').length;
 
-  if ((OPEN_MODES as readonly string[]).includes(mode)) {
+  if ((openModes as readonly string[]).includes(mode)) {
     return false;
   }
 

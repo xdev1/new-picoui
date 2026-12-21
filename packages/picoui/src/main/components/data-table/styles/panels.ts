@@ -1,7 +1,7 @@
-export { PANELS_CSS };
+export { panelsCss };
 
 // What is not the grid: the footer with the pager, the rows as cards, the filter drawer and the edit form.
-const PANELS_CSS = /* css */ `
+const panelsCss = /* css */ `
   .data-table__footer {
     container: data-table-footer / inline-size;
     display: flex;
@@ -11,7 +11,7 @@ const PANELS_CSS = /* css */ `
     gap: 0.75em;
     /* A little more room between the table and the footer. */
     padding: 0.75em 0.5em 0.5em;
-    color: var(--param-muted-text-color);
+    color: var(--ui-muted-text-color);
     font-variant-numeric: tabular-nums;
     user-select: none;
 
@@ -80,26 +80,26 @@ const PANELS_CSS = /* css */ `
     border: 0;
     border-radius: 999px;
     background: none;
-    color: var(--param-text-color);
+    color: var(--ui-text-color);
     font: inherit;
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
     font-variant-numeric: tabular-nums;
     cursor: pointer;
     transition: background-color 0.1s;
 
     &:hover {
-      background-color: var(--param-hover-background-color);
+      background-color: var(--ui-hover-background-color);
     }
 
     &:active {
-      background-color: var(--param-active-background-color);
+      background-color: var(--ui-active-background-color);
     }
 
     /* The current page: filled like a primary button, the number bold. It does nothing when clicked, so it has no
        pointer and keeps its look under it. */
     &[aria-current='page'] {
-      background-color: var(--param-accent-color);
-      color: var(--param-accent-text-color);
+      background-color: var(--ui-accent-color);
+      color: var(--ui-accent-text-color);
       font-weight: 600;
       cursor: default;
     }
@@ -113,7 +113,7 @@ const PANELS_CSS = /* css */ `
       left: 50%;
       aspect-ratio: 1;
       translate: -50% 0;
-      border: 1.5px solid var(--param-accent-color);
+      border: 1.5px solid var(--ui-accent-color);
       border-top-color: transparent;
       border-radius: 999px;
       animation: data-table-spin 0.8s linear infinite;
@@ -122,15 +122,15 @@ const PANELS_CSS = /* css */ `
     }
 
     &:focus-visible {
-      outline: 2px solid var(--param-accent-color);
-      outline-offset: var(--param-focus-ring-offset);
+      outline: 2px solid var(--ui-accent-color);
+      outline-offset: var(--ui-focus-ring-offset);
     }
   }
 
   /* The pages left out: a dimmed "…", as wide as a page number. */
   .data-table__pager-gap {
     flex: none;
-    color: var(--param-muted-text-color);
+    color: var(--ui-muted-text-color);
     text-align: center;
   }
 
@@ -148,11 +148,11 @@ const PANELS_CSS = /* css */ `
     display: inline-block;
     flex: none;
     box-sizing: border-box;
-    font-size: var(--param-large-font-size);
+    font-size: var(--ui-large-font-size);
     width: 0.9em;
     height: 0.9em;
     margin-inline-start: 0.25em;
-    border: 1.5px solid var(--param-accent-color);
+    border: 1.5px solid var(--ui-accent-color);
     border-top-color: transparent;
     border-radius: 50%;
     vertical-align: middle;
@@ -186,18 +186,18 @@ const PANELS_CSS = /* css */ `
     grid-template-columns: max-content minmax(0, 1fr);
     gap: 0.25em 0.75em;
     padding: 0.6em 0.75em;
-    border-block-end: 1px solid var(--param-divider-color);
+    border-block-end: 1px solid var(--ui-divider-color);
 
     &[data-blocked] {
       opacity: 0.45;
     }
 
     &[data-selected] {
-      background-color: var(--param-active-background-color);
+      background-color: var(--ui-active-background-color);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--param-accent-color);
+      outline: 2px solid var(--ui-accent-color);
       outline-offset: -2px;
     }
   }
@@ -220,25 +220,25 @@ const PANELS_CSS = /* css */ `
   }
 
   .data-table__card-label {
-    color: var(--param-muted-text-color);
-    font-size: var(--param-small-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-small-font-size);
     line-height: 1.6;
   }
 
   .data-table__card-value {
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
     min-width: 0;
   }
 
   .data-table__card-detail {
     padding-block-start: 0.4em;
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
   }
 
   .data-table__card-group {
     padding: 0.35em 0.75em;
-    border-block-end: 1px solid var(--param-divider-color);
-    background-color: var(--param-highlight-background-color);
+    border-block-end: 1px solid var(--ui-divider-color);
+    background-color: var(--ui-highlight-background-color);
 
     & .data-table__row-actions {
       margin-inline-start: auto;
@@ -259,10 +259,10 @@ const PANELS_CSS = /* css */ `
     width: min(28em, 100%);
     /* Its width decides between one and two columns of filters. */
     container: data-table-drawer / inline-size;
-    border-inline-start: 1px solid var(--param-divider-color);
-    background-color: var(--param-background-color);
+    border-inline-start: 1px solid var(--ui-divider-color);
+    background-color: var(--ui-background-color);
     /* The negative spread keeps the shadow off the top and the bottom. */
-    box-shadow: -12px 0 16px -12px var(--param-divider-color);
+    box-shadow: -12px 0 16px -12px var(--ui-divider-color);
     /* It opens from the end edge: uncovered by a clip (a translate would reach past the table), which leaves room for
        the shadow on the start side only. */
     clip-path: inset(0 0 0 -3em);
@@ -285,7 +285,7 @@ const PANELS_CSS = /* css */ `
     }
 
     &:dir(rtl) {
-      box-shadow: 12px 0 16px -12px var(--param-divider-color);
+      box-shadow: 12px 0 16px -12px var(--ui-divider-color);
       clip-path: inset(0 -3em 0 0);
 
       &[data-closing] {
@@ -317,11 +317,11 @@ const PANELS_CSS = /* css */ `
     align-items: center;
     gap: 0.45em;
     min-width: 0;
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
     white-space: nowrap;
 
     &[data-active] > .data-table__icon {
-      color: var(--param-accent-color);
+      color: var(--ui-accent-color);
     }
   }
 
@@ -352,7 +352,7 @@ const PANELS_CSS = /* css */ `
     justify-content: flex-end;
     min-height: 2.3em;
     overflow: hidden;
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
     text-align: end;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -365,7 +365,7 @@ const PANELS_CSS = /* css */ `
     height: 6px;
     margin-inline-start: 0.3em;
     border-radius: 50%;
-    background-color: var(--param-accent-color);
+    background-color: var(--ui-accent-color);
     visibility: hidden;
 
     &[data-set] {
@@ -443,8 +443,8 @@ const PANELS_CSS = /* css */ `
      it and the text. */
   .data-table__match-select {
     align-self: stretch;
-    border-inline-end: 1px solid var(--param-divider-color);
-    color: var(--param-muted-text-color);
+    border-inline-end: 1px solid var(--ui-divider-color);
+    color: var(--ui-muted-text-color);
   }
 
   /* The saved filters: the bottom row of the drawer, below the filters (only they scroll): their menu at the start,
@@ -482,7 +482,7 @@ const PANELS_CSS = /* css */ `
     font-size: inherit;
 
     &[data-active] > .data-table__icon {
-      color: var(--param-accent-color);
+      color: var(--ui-accent-color);
     }
   }
 
@@ -521,8 +521,8 @@ const PANELS_CSS = /* css */ `
   .data-table__edit-cell {
     grid-column: 1 / -1;
     min-width: 0;
-    border-block-end: 1px solid var(--param-divider-color);
-    background-color: var(--param-highlight-background-color);
+    border-block-end: 1px solid var(--ui-divider-color);
+    background-color: var(--ui-highlight-background-color);
   }
 
   .data-table__edit-form {

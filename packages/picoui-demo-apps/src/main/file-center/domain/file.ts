@@ -1,12 +1,12 @@
 import type { Page, Paging, Range, Sort } from './query.js';
 
 export type { FileCriteria, FileDetails, FileKind, FileRepository, FileSortKey, MediaFile };
-export { FILE_KINDS, FILE_SORT_KEYS, kindOf, typeOf };
+export { fileKinds, fileSortKeys, kindOf, typeOf };
 
 // What a file is, by its extension.
-const FILE_KINDS = ['image', 'video', 'audio', 'document', 'spreadsheet', 'presentation', 'archive', 'other'] as const;
+const fileKinds = ['image', 'video', 'audio', 'document', 'spreadsheet', 'presentation', 'archive', 'other'] as const;
 
-type FileKind = (typeof FILE_KINDS)[number];
+type FileKind = (typeof fileKinds)[number];
 
 // A file of the media library, in one folder.
 type MediaFile = {
@@ -53,9 +53,9 @@ type FileCriteria = {
 };
 
 // What the files can be sorted by.
-const FILE_SORT_KEYS = ['name', 'type', 'size', 'modified', 'owner'] as const;
+const fileSortKeys = ['name', 'type', 'size', 'modified', 'owner'] as const;
 
-type FileSortKey = (typeof FILE_SORT_KEYS)[number];
+type FileSortKey = (typeof fileSortKeys)[number];
 
 // The files, independent of where they are kept. Everything but `trash()` sees only the files outside the trash
 // (neither in it nor in a folder that is).
@@ -90,7 +90,7 @@ interface FileRepository {
   setFavorite(ids: readonly string[], favorite: boolean): Promise<void>;
 }
 
-const EXTENSIONS: Readonly<Record<Exclude<FileKind, 'other'>, readonly string[]>> = {
+const extensions: Readonly<Record<Exclude<FileKind, 'other'>, readonly string[]>> = {
   image: ['JPG', 'JPEG', 'PNG', 'GIF', 'SVG', 'WEBP', 'HEIC', 'TIFF'],
   video: ['MP4', 'MOV', 'WEBM', 'AVI', 'MKV'],
   audio: ['MP3', 'WAV', 'M4A', 'FLAC', 'OGG'],
@@ -110,6 +110,6 @@ function typeOf(name: string): string {
 function kindOf(name: string): FileKind {
   const type = typeOf(name);
 
-  return (Object.entries(EXTENSIONS) as [FileKind, readonly string[]][]).find(([, types]) => types.includes(type))?.[0]
+  return (Object.entries(extensions) as [FileKind, readonly string[]][]).find(([, types]) => types.includes(type))?.[0]
     ?? 'other';
 }

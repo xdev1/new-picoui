@@ -11,14 +11,14 @@ import {
   useTableActions,
 } from '../../../kit/table/index.js';
 import type { OrganizationCriteria, OrganizationSummary } from '../../domain/index.js';
-import { ORGANIZATION_SORT_KEYS } from '../../domain/index.js';
+import { organizationSortKeys } from '../../domain/index.js';
 import { WebsiteLink } from '../../features/organizations/organization-components.js';
 import { useOrganizationList, useOrganizationService } from '../../features/organizations/organization-data.js';
 import { countryFilter, organizationFilter } from '../../features/organizations/organization-filters.js';
 import { useOrganizationFlows } from '../../features/organizations/organization-flows.js';
 import { countryName } from '../../shared/lib/countries.js';
 import { useTranslate } from '../../shared/lib/i18n/index.js';
-import { PAGE_SIZE_OPTIONS } from '../../shared/shared.js';
+import { pageSizeOptions } from '../../shared/shared.js';
 
 export const Route = createFileRoute('/organizations/')({ component: OrganizationTable });
 
@@ -77,7 +77,7 @@ function OrganizationTable() {
 
   const source = useFindSource(
     ['organizations'],
-    ORGANIZATION_SORT_KEYS,
+    organizationSortKeys,
     criteriaOf<OrganizationCriteria>('text'),
     service.find,
   );
@@ -110,7 +110,7 @@ function OrganizationTable() {
         editAction(flows.edit),
         deleteAction(flows.remove),
       ]}
-      pageSizeOptions={PAGE_SIZE_OPTIONS}
+      pageSizeOptions={pageSizeOptions}
       savedFilters={savedFilters}
       defaultSort={{ key: 'name', direction: 'asc' }}
     />

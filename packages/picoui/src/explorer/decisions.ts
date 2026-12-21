@@ -1,5 +1,4 @@
 import { componentDecisions } from '../../.generated/examples/decisions.js';
-import { constant } from '../main/components/shared/utils.js';
 
 export { decisionsHtml, pageOfFolder };
 
@@ -9,7 +8,7 @@ export { decisionsHtml, pageOfFolder };
 
 // The folders whose decisions a page shows, by the page's id, in the page's order. A page without an entry has no
 // such side.
-const pageFolders: Readonly<Record<string, readonly string[]>> = constant({
+const pageFolders: Readonly<Record<string, readonly string[]>> = {
   'inputs': ['text-field', 'textarea-field', 'number-field'],
   'choices': ['select-field', 'shared/combo'],
   'date-field': ['date-field'],
@@ -45,7 +44,7 @@ const pageFolders: Readonly<Record<string, readonly string[]>> = constant({
   'link': ['link'],
   'breadcrumb': ['breadcrumb'],
   'quick-search': ['quick-search'],
-});
+};
 
 /** The decisions of the page's components, as markup; `undefined` for a page without any. */
 function decisionsHtml(page: string): string | undefined {

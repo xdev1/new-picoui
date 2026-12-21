@@ -1,13 +1,13 @@
 import type { ThemedStyles } from '../shared/component.js';
-import { FIELD_PARTS_CSS } from '../shared/field-parts.js';
+import { fieldPartsCss } from '../shared/field-parts.js';
 import { themedStyles } from '../shared/stylesheet.js';
-import { TEXT_FIELD_CSS } from '../shared/text-field-styles.js';
+import { textFieldCss } from '../shared/text-field-styles.js';
 
 export { numberFieldStyles };
 
 // The text field's input, and the step buttons at its end (with a step): inside the input's frame, which leaves them
 // room.
-const CSS = /* css */ `
+const css = /* css */ `
   .control {
     position: relative;
   }
@@ -36,16 +36,16 @@ const CSS = /* css */ `
     height: 1.5em;
     padding: 0;
     border: 0;
-    border-radius: var(--param-border-radius);
+    border-radius: var(--ui-border-radius);
     background: transparent;
-    color: var(--param-muted-text-color);
-    font-size: var(--param-large-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-large-font-size);
     cursor: pointer;
     touch-action: manipulation;
 
     &:hover:not(:disabled) {
-      background-color: var(--param-hover-background-color);
-      color: var(--param-field-text-color);
+      background-color: var(--ui-hover-background-color);
+      color: var(--ui-field-text-color);
     }
 
     &:disabled {
@@ -61,4 +61,4 @@ const CSS = /* css */ `
 `;
 
 // The text field's stylesheet and the step buttons.
-const numberFieldStyles: ThemedStyles = themedStyles(FIELD_PARTS_CSS + TEXT_FIELD_CSS + CSS);
+const numberFieldStyles: ThemedStyles = themedStyles(fieldPartsCss + textFieldCss + css);

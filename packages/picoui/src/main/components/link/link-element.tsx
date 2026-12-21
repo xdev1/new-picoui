@@ -13,7 +13,7 @@ export { LinkElement };
 // The look of a link, the same for the element's own `<a>` and for one in its content. Underlined: a link in a text
 // must not differ from it by its color alone.
 const linkRules = /* css */ `
-  color: var(--param-accent-color);
+  color: var(--ui-accent-color);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
@@ -26,11 +26,11 @@ const hoverRules = /* css */ `
 `;
 
 const activeRules = /* css */ `
-  color: color-mix(in srgb, var(--param-accent-color) 80%, var(--param-text-color));
+  color: color-mix(in srgb, var(--ui-accent-color) 80%, var(--ui-text-color));
 `;
 
 const focusRules = /* css */ `
-  outline: 2px solid var(--param-accent-color);
+  outline: 2px solid var(--ui-accent-color);
   outline-offset: 2px;
 `;
 

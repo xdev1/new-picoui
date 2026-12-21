@@ -56,7 +56,7 @@ adds itself.
   CSS on the design language's tokens (`shared/ui/layout.tsx`: `Stack`, `Group`, `Grid`, `Text`, `Title`, `Badge`,
   `Paper`, `Avatar`, `Anchor`; `app/board-manager.css`, the block `board-manager`; the kit's `kit.css`, the block
   `app-kit`). An icon is given once as its paths (`shared/shared.tsx`): as content (`appIcons`) and as a CSS image
-  (`ICON_IMAGES`: the app frame's modules, the tables' actions).
+  (`iconImages`: the app frame's modules, the tables' actions).
 - The minutes of an agenda item are a plain text (a textarea field), shown with their line breaks.
 - It has no theme of its own: the page's provider's reaches it, so it follows the explorer's settings.
 - The route tree is generated from `routes/` into `app/route-tree.ts` (`tsr.config.json` beside the routes) by
@@ -85,4 +85,4 @@ favorites, the recent files and a trash, on a fake server in memory. Built like 
 - English only: its texts are in its code, its i18next instance (the building blocks' texts) stays English.
 - Its layout: plain elements with the app's CSS on the design language's tokens (`app/file-center.css`, the block
   `file-center`); a share is a `<progress>`. Its icons like the board manager's (`shared/ui/icons.tsx`: `appIcons`,
-  `ICON_IMAGES`), with filled ones (a table's folder, a favorite's star) as content only.
+  `iconImages`), with filled ones (a table's folder, a favorite's star) as content only.

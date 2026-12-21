@@ -9,11 +9,11 @@ export { adoptSheet, adoptStyles };
 // (`--menu-popup-fit`), else on the placement's side whatever its room (`--menu-popup-squeeze`). So no `max-height:
 // 100%` on the popup itself, and no `most-height`: a browser would lay the popup out in a room of a few pixels too,
 // and keep the width of the scrollbar it has there.
-const FLIPS = 'flip-block, flip-inline, flip-block flip-inline';
-const SIDE_FLIPS = 'flip-inline, flip-block, flip-inline flip-block';
-const CUTS = '--menu-popup-fit, --menu-popup-fit flip-block, --menu-popup-squeeze';
+const flips = 'flip-block, flip-inline, flip-block flip-inline';
+const sideFlips = 'flip-inline, flip-block, flip-inline flip-block';
+const cuts = '--menu-popup-fit, --menu-popup-fit flip-block, --menu-popup-squeeze';
 
-const CSS = /* css */ `
+const css = /* css */ `
   @position-try --menu-popup-fit {
     min-height: 10em;
     max-height: stretch;
@@ -33,32 +33,32 @@ const CSS = /* css */ `
 
   :where([data-menu-popup][data-placement='bottom-start']) {
     position-area: block-end span-inline-end;
-    position-try-fallbacks: ${FLIPS}, ${CUTS};
+    position-try-fallbacks: ${flips}, ${cuts};
   }
 
   :where([data-menu-popup][data-placement='bottom-end']) {
     position-area: block-end span-inline-start;
-    position-try-fallbacks: ${FLIPS}, ${CUTS};
+    position-try-fallbacks: ${flips}, ${cuts};
   }
 
   :where([data-menu-popup][data-placement='top-start']) {
     position-area: block-start span-inline-end;
-    position-try-fallbacks: ${FLIPS}, ${CUTS};
+    position-try-fallbacks: ${flips}, ${cuts};
   }
 
   :where([data-menu-popup][data-placement='top-end']) {
     position-area: block-start span-inline-start;
-    position-try-fallbacks: ${FLIPS}, ${CUTS};
+    position-try-fallbacks: ${flips}, ${cuts};
   }
 
   :where([data-menu-popup][data-placement='right-start']) {
     position-area: inline-end span-block-end;
-    position-try-fallbacks: ${SIDE_FLIPS}, ${CUTS};
+    position-try-fallbacks: ${sideFlips}, ${cuts};
   }
 
   :where([data-menu-popup][data-placement='right-end']) {
     position-area: inline-end span-block-start;
-    position-try-fallbacks: ${SIDE_FLIPS}, ${CUTS};
+    position-try-fallbacks: ${sideFlips}, ${cuts};
   }
 
   :where([data-menu-popup][data-at-point]) {
@@ -75,7 +75,7 @@ let sheet: CSSStyleSheet | undefined;
 function adoptStyles(node: Node): void {
   if (sheet === undefined) {
     sheet = new CSSStyleSheet();
-    sheet.replaceSync(CSS);
+    sheet.replaceSync(css);
   }
 
   adoptSheet(node, sheet);

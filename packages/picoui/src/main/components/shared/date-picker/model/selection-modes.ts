@@ -1,6 +1,5 @@
 import type { DatePickerSelectionMode } from '../api/date-picker.js';
 import type { SelectableUnit } from '../calendar/calendar-system.js';
-import { constant } from '../utils.js';
 
 export type { SelectionCount, SelectionModeInfo };
 export { selectionModes };
@@ -16,7 +15,7 @@ type SelectionModeInfo = Readonly<{
   withTime: boolean;
 }>;
 
-const selectionModes = constant<Record<DatePickerSelectionMode, SelectionModeInfo>>({
+const selectionModes: Record<DatePickerSelectionMode, SelectionModeInfo> = {
   date: { unit: 'day', count: 'single', withTime: false },
   dates: { unit: 'day', count: 'multi', withTime: false },
   dateRange: { unit: 'day', count: 'range', withTime: false },
@@ -36,4 +35,4 @@ const selectionModes = constant<Record<DatePickerSelectionMode, SelectionModeInf
   year: { unit: 'year', count: 'single', withTime: false },
   years: { unit: 'year', count: 'multi', withTime: false },
   yearRange: { unit: 'year', count: 'range', withTime: false },
-});
+};

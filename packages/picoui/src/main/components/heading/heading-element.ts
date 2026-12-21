@@ -8,10 +8,10 @@ const headingElementCss = /* css */ `
   :host {
     display: block;
     margin: 0;
-    color: var(--param-text-color);
-    font-family: var(--param-font-family);
-    font-size: var(--param-heading2-font-size);
-    font-weight: var(--param-heading-font-weight);
+    color: var(--ui-text-color);
+    font-family: var(--ui-font-family);
+    font-size: var(--ui-heading2-font-size);
+    font-weight: var(--ui-heading-font-weight);
     line-height: 1.3;
     text-wrap: balance;
   }
@@ -21,23 +21,23 @@ const headingElementCss = /* css */ `
   }
 
   :host([level='1']) {
-    font-size: var(--param-heading1-font-size);
+    font-size: var(--ui-heading1-font-size);
   }
 
   :host([level='3']) {
-    font-size: var(--param-heading3-font-size);
+    font-size: var(--ui-heading3-font-size);
   }
 
   :host([level='4']) {
-    font-size: var(--param-heading4-font-size);
+    font-size: var(--ui-heading4-font-size);
   }
 
   :host([level='5']) {
-    font-size: var(--param-heading5-font-size);
+    font-size: var(--ui-heading5-font-size);
   }
 
   :host([level='6']) {
-    font-size: var(--param-heading6-font-size);
+    font-size: var(--ui-heading6-font-size);
   }
 `;
 

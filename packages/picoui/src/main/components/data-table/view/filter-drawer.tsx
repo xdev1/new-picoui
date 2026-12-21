@@ -271,7 +271,7 @@ function focusFilter(drawer: Element | null, key: string | undefined): void {
   firstControlOf(filter ?? null, '[data-filter-control]')?.focus();
 }
 
-const FOCUSABLE = 'input, select, textarea, button, [tabindex]';
+const focusable = 'input, select, textarea, button, [tabindex]';
 
 // The first control inside `area`: one of the table's own (`own`), else the first focusable element of the app's
 // content that is slotted there.
@@ -284,7 +284,7 @@ function firstControlOf(area: Element | null, own: string): HTMLElement | null {
 
   for (const slot of area?.querySelectorAll('slot') ?? []) {
     for (const element of slot.assignedElements({ flatten: true })) {
-      const found = element.matches(FOCUSABLE) ? element : element.querySelector(FOCUSABLE);
+      const found = element.matches(focusable) ? element : element.querySelector(focusable);
 
       if (found instanceof HTMLElement) {
         return found;

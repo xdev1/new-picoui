@@ -1,23 +1,23 @@
 import { svgUrl } from '../nav-tree/styles.js';
 import type { ThemedStyles } from '../shared/component.js';
-import { DEFAULT_LOGO_CSS } from '../shared/logo.js';
+import { defaultLogoCss } from '../shared/logo.js';
 import { themedStyles } from '../shared/stylesheet.js';
 
 export { cockpitStyles };
 
 // Tabler's `menu-2` and `x` (MIT).
-const MENU = svgUrl(`<path d='M4 6h16M4 12h16M4 18h16'/>`, '2');
-const CLOSE = svgUrl(`<path d='M18 6 6 18M6 6l12 12'/>`, '2');
+const menuIcon = svgUrl(`<path d='M4 6h16M4 12h16M4 18h16'/>`, '2');
+const closeIcon = svgUrl(`<path d='M18 6 6 18M6 6l12 12'/>`, '2');
 
 // The cockpit's CSS, in its shadow root: the frame (the navigation and the content), the sidebar, the narrow layout's
 // head line and drawer, the start page. The navigation is always a dark surface (`color-scheme: dark`, the top bar's
 // ground); the content has the page's scheme.
-const COCKPIT_CSS = /* css */ `
+const cockpitCss = /* css */ `
   :host {
     display: block;
     height: 100%;
-    font-size: var(--param-large-font-size);
-    font-family: var(--param-font-family);
+    font-size: var(--ui-large-font-size);
+    font-family: var(--ui-font-family);
   }
 
   :host([hidden]) {
@@ -39,8 +39,8 @@ const COCKPIT_CSS = /* css */ `
   }
 
   :focus-visible {
-    outline: 2px solid var(--param-accent-color);
-    outline-offset: var(--param-focus-ring-offset);
+    outline: 2px solid var(--ui-accent-color);
+    outline-offset: var(--ui-focus-ring-offset);
   }
 
   .frame {
@@ -75,9 +75,9 @@ const COCKPIT_CSS = /* css */ `
     overflow-x: auto;
     overscroll-behavior-x: none;
     scrollbar-width: none;
-    border-top: 1px solid var(--param-divider-color);
-    background: var(--param-hover-background-color);
-    color: var(--param-muted-text-color);
+    border-top: 1px solid var(--ui-divider-color);
+    background: var(--ui-hover-background-color);
+    color: var(--ui-muted-text-color);
     -webkit-user-select: none;
     user-select: none;
   }
@@ -94,14 +94,14 @@ const COCKPIT_CSS = /* css */ `
   }
 
   .task:hover {
-    background: color-mix(in srgb, var(--param-text-color) 7%, transparent);
-    color: var(--param-text-color);
+    background: color-mix(in srgb, var(--ui-text-color) 7%, transparent);
+    color: var(--ui-text-color);
   }
 
   .task[data-active] {
-    border-top-color: var(--param-accent-color);
-    background: var(--param-background-color);
-    color: var(--param-text-color);
+    border-top-color: var(--ui-accent-color);
+    background: var(--ui-background-color);
+    color: var(--ui-text-color);
   }
 
   .task-button {
@@ -128,7 +128,7 @@ const COCKPIT_CSS = /* css */ `
     flex: none;
     width: 1.125em;
     height: 1.125em;
-    color: var(--param-accent-color);
+    color: var(--ui-accent-color);
   }
 
   /* Without an icon: the label's initials in a frame, like the start page's cards. */
@@ -138,15 +138,15 @@ const COCKPIT_CSS = /* css */ `
     place-items: center;
     width: 2em;
     height: 2em;
-    border: 1px solid var(--param-divider-color);
+    border: 1px solid var(--ui-divider-color);
     border-radius: 4px;
-    font-size: calc(var(--param-font-size) * 10 / 14);
+    font-size: calc(var(--ui-font-size) * 10 / 14);
     font-weight: 650;
   }
 
   .task-label {
     overflow: hidden;
-    font-size: calc(var(--param-font-size) * 13 / 14);
+    font-size: calc(var(--ui-font-size) * 13 / 14);
     white-space: nowrap;
     text-overflow: ellipsis;
   }
@@ -161,9 +161,9 @@ const COCKPIT_CSS = /* css */ `
     margin-inline-end: 0.375em;
     padding: 0;
     border: 0;
-    border-radius: var(--param-button-border-radius);
+    border-radius: var(--ui-button-border-radius);
     background: none;
-    color: var(--param-muted-text-color);
+    color: var(--ui-muted-text-color);
     cursor: pointer;
     opacity: 0;
   }
@@ -175,8 +175,8 @@ const COCKPIT_CSS = /* css */ `
   }
 
   .task-close:hover {
-    background: var(--param-active-background-color);
-    color: var(--param-text-color);
+    background: var(--ui-active-background-color);
+    color: var(--ui-text-color);
   }
 
   .task-close > .action-icon {
@@ -197,8 +197,8 @@ const COCKPIT_CSS = /* css */ `
     min-height: 0;
     overflow: auto;
     overscroll-behavior: none;
-    background: var(--param-background-color);
-    color: var(--param-text-color);
+    background: var(--ui-background-color);
+    color: var(--ui-text-color);
   }
 
   /* The sidebar (nav="side", and the narrow layout's drawer): the brand, the nav tree (it scrolls), the app's slot,
@@ -211,8 +211,8 @@ const COCKPIT_CSS = /* css */ `
     width: 16.25em;
     min-height: 0;
     padding: 0.75em;
-    background: var(--param-dark-background-color);
-    color: var(--param-text-color);
+    background: var(--ui-dark-background-color);
+    color: var(--ui-text-color);
     color-scheme: dark;
     -webkit-user-select: none;
     user-select: none;
@@ -227,7 +227,7 @@ const COCKPIT_CSS = /* css */ `
     margin-inline: -0.75em;
     padding: 0 0.875em 0.75em 1.25em;
     overflow: hidden;
-    border-bottom: 1px solid var(--param-divider-color);
+    border-bottom: 1px solid var(--ui-divider-color);
     color: inherit;
   }
 
@@ -235,7 +235,7 @@ const COCKPIT_CSS = /* css */ `
     display: grid;
     flex: none;
     place-items: center;
-    color: var(--param-accent-color);
+    color: var(--ui-accent-color);
   }
 
   .logo ::slotted(*),
@@ -244,7 +244,7 @@ const COCKPIT_CSS = /* css */ `
     width: 1.5em;
     height: 1.5em;
   }
-${DEFAULT_LOGO_CSS}
+${defaultLogoCss}
   .brand-text {
     display: flex;
     flex-direction: column;
@@ -260,14 +260,14 @@ ${DEFAULT_LOGO_CSS}
   }
 
   .title {
-    font-size: calc(var(--param-font-size) * 15 / 14);
+    font-size: calc(var(--ui-font-size) * 15 / 14);
     font-weight: 650;
     letter-spacing: -0.01em;
   }
 
   .subtitle {
-    color: var(--param-muted-text-color);
-    font-size: var(--param-small-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-small-font-size);
   }
 
   .nav {
@@ -291,7 +291,7 @@ ${DEFAULT_LOGO_CSS}
   }
 
   .sidebar-end slot {
-    font-size: calc(var(--param-font-size) * 13 / 14);
+    font-size: calc(var(--ui-font-size) * 13 / 14);
   }
 
   .sidebar-end:not([data-filled]) {
@@ -305,7 +305,7 @@ ${DEFAULT_LOGO_CSS}
     gap: 0.25em;
     margin: 0 -0.75em -0.75em;
     padding: 0.5em 0.75em;
-    border-top: 1px solid var(--param-divider-color);
+    border-top: 1px solid var(--ui-divider-color);
   }
 
   .user {
@@ -322,7 +322,7 @@ ${DEFAULT_LOGO_CSS}
     width: 100%;
     min-height: 0;
     padding: 0.25em;
-    font-size: var(--param-large-font-size);
+    font-size: var(--ui-large-font-size);
     text-align: start;
   }
 
@@ -334,9 +334,9 @@ ${DEFAULT_LOGO_CSS}
     height: 2.72em;
     border-radius: 50%;
     object-fit: cover;
-    background: color-mix(in srgb, var(--param-accent-color) 35%, var(--param-dark-background-color));
+    background: color-mix(in srgb, var(--ui-accent-color) 35%, var(--ui-dark-background-color));
     color: #fff;
-    font-size: calc(var(--param-small-font-size) * 0.92);
+    font-size: calc(var(--ui-small-font-size) * 0.92);
     font-weight: 650;
     letter-spacing: 0.02em;
   }
@@ -356,13 +356,13 @@ ${DEFAULT_LOGO_CSS}
   }
 
   .user-name {
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
     font-weight: 600;
   }
 
   .user-detail {
-    color: var(--param-muted-text-color);
-    font-size: var(--param-small-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-small-font-size);
     font-weight: 400;
   }
 
@@ -378,13 +378,13 @@ ${DEFAULT_LOGO_CSS}
     height: 2em;
     min-height: 0;
     padding: 0;
-    color: var(--param-muted-text-color);
-    font-size: var(--param-large-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-large-font-size);
   }
 
   .action:hover::part(button),
   .icon-button:hover::part(button) {
-    color: var(--param-text-color);
+    color: var(--ui-text-color);
   }
 
   .action-icon {
@@ -401,12 +401,12 @@ ${DEFAULT_LOGO_CSS}
 
   /* The button that opens the drawer, in the accent: the head line's mark, which has no logo. */
   .action-icon[data-icon='menu'] {
-    color: var(--param-accent-color);
-    mask-image: ${MENU};
+    color: var(--ui-accent-color);
+    mask-image: ${menuIcon};
   }
 
   .action-icon[data-icon='close'] {
-    mask-image: ${CLOSE};
+    mask-image: ${closeIcon};
   }
 
   /* The narrow layout: a head line with the button that opens the drawer, and the app's name. */
@@ -417,8 +417,8 @@ ${DEFAULT_LOGO_CSS}
     gap: 0.5em;
     height: 3em;
     padding: 0 0.5em;
-    background: var(--param-dark-background-color);
-    color: var(--param-text-color);
+    background: var(--ui-dark-background-color);
+    color: var(--ui-text-color);
     color-scheme: dark;
   }
 
@@ -427,7 +427,7 @@ ${DEFAULT_LOGO_CSS}
     min-width: 0;
     overflow: hidden;
     color: inherit;
-    font-size: calc(var(--param-font-size) * 15 / 14);
+    font-size: calc(var(--ui-font-size) * 15 / 14);
     font-weight: 600;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -448,18 +448,18 @@ ${DEFAULT_LOGO_CSS}
   /* The tooltips, on the navigation's ground like the top bar's: a light one (the theme's, on a dark surface) would not show
      below the head line on a light page. */
   .tooltip::part(tooltip) {
-    border: 1px solid var(--param-divider-color);
-    background-color: var(--param-dark-background-color);
-    color: var(--param-text-color);
+    border: 1px solid var(--ui-divider-color);
+    background-color: var(--ui-dark-background-color);
+    color: var(--ui-text-color);
   }
 
   .pinned-group .action-icon {
-    color: var(--param-accent-color);
+    color: var(--ui-accent-color);
   }
 
   .pinned-initials {
-    color: var(--param-accent-color);
-    font-size: var(--param-small-font-size);
+    color: var(--ui-accent-color);
+    font-size: var(--ui-small-font-size);
     font-weight: 650;
     letter-spacing: 0.02em;
   }
@@ -472,7 +472,7 @@ ${DEFAULT_LOGO_CSS}
   .pinned-user::part(button) {
     min-height: 0;
     padding: 0.125em;
-    font-size: var(--param-large-font-size);
+    font-size: var(--ui-large-font-size);
     border-radius: 50%;
   }
 
@@ -543,15 +543,15 @@ ${DEFAULT_LOGO_CSS}
 
   .start-title {
     margin: 0;
-    font-size: calc(var(--param-large-font-size) * 1.2);
+    font-size: calc(var(--ui-large-font-size) * 1.2);
     font-weight: 700;
     line-height: 1.25;
   }
 
   .start-subtitle {
     margin: 0.15em 0 0;
-    color: var(--param-muted-text-color);
-    font-size: var(--param-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-font-size);
   }
 
   .start-filter {
@@ -577,14 +577,14 @@ ${DEFAULT_LOGO_CSS}
     align-items: center;
     gap: 0.5em;
     margin: 0 0 0.625em;
-    color: var(--param-muted-text-color);
-    font-size: var(--param-large-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-large-font-size);
     font-weight: 600;
     text-transform: uppercase;
   }
 
   .start-heading-label {
-    font-size: calc(var(--param-small-font-size) * 0.92);
+    font-size: calc(var(--ui-small-font-size) * 0.92);
     letter-spacing: 0.06em;
   }
 
@@ -609,9 +609,9 @@ ${DEFAULT_LOGO_CSS}
     width: 100%;
     height: 100%;
     padding: 0.875em;
-    border: 1px solid var(--param-divider-color);
-    border-radius: var(--param-popup-border-radius);
-    background: var(--param-field-background-color);
+    border: 1px solid var(--ui-divider-color);
+    border-radius: var(--ui-popup-border-radius);
+    background: var(--ui-field-background-color);
     color: inherit;
     text-align: start;
     cursor: pointer;
@@ -619,7 +619,7 @@ ${DEFAULT_LOGO_CSS}
   }
 
   .card:hover {
-    border-color: var(--param-accent-color);
+    border-color: var(--ui-accent-color);
     box-shadow: 0 1px 4px rgb(0 0 0 / 8%);
   }
 
@@ -630,21 +630,21 @@ ${DEFAULT_LOGO_CSS}
     place-items: center;
     width: 3em;
     height: 3em;
-    border-radius: var(--param-button-border-radius);
-    background: color-mix(in srgb, var(--param-accent-color) 11%, transparent);
-    color: var(--param-accent-color);
-    font-size: var(--param-small-font-size);
+    border-radius: var(--ui-button-border-radius);
+    background: color-mix(in srgb, var(--ui-accent-color) 11%, transparent);
+    color: var(--ui-accent-color);
+    font-size: var(--ui-small-font-size);
     font-weight: 650;
   }
 
   .card-icon:not([data-icon]) {
-    border: 1px solid var(--param-divider-color);
+    border: 1px solid var(--ui-divider-color);
     background: none;
-    color: var(--param-muted-text-color);
+    color: var(--ui-muted-text-color);
   }
 
   .card-icon > .icon {
-    font-size: var(--param-large-font-size);
+    font-size: var(--ui-large-font-size);
     width: 1.25em;
     height: 1.25em;
   }
@@ -657,15 +657,15 @@ ${DEFAULT_LOGO_CSS}
   }
 
   .card-label {
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
     font-weight: 600;
   }
 
   .card-description {
     display: -webkit-box;
     overflow: hidden;
-    color: var(--param-muted-text-color);
-    font-size: var(--param-small-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-small-font-size);
     line-height: 1.35;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -673,8 +673,8 @@ ${DEFAULT_LOGO_CSS}
 
   .start-empty {
     margin: 2.3em 0;
-    color: var(--param-muted-text-color);
-    font-size: var(--param-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-font-size);
     text-align: center;
   }
 
@@ -686,4 +686,4 @@ ${DEFAULT_LOGO_CSS}
   }
 `;
 
-const cockpitStyles: ThemedStyles = themedStyles(COCKPIT_CSS);
+const cockpitStyles: ThemedStyles = themedStyles(cockpitCss);

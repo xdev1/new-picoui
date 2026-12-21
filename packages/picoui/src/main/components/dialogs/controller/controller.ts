@@ -142,21 +142,19 @@ interface OpenDialogSpec {
 // form dialog goes through its flow.
 type DialogAnswer = { resolve: (result: AnyDialogResult) => void } | { formFlow: FormFlow };
 
-const DISMISSED: DialogDismissed = constant({ canceled: true, aborted: false });
-const ABORTED: DialogAborted = constant({ canceled: true, aborted: true });
+const dismissed: DialogDismissed = constant({ canceled: true, aborted: false });
+const aborted: DialogAborted = constant({ canceled: true, aborted: true });
 
-const DEFAULT_TITLES = constant(
-  {
-    info: 'dialogTitleInfo',
-    success: 'dialogTitleSuccess',
-    warn: 'dialogTitleWarn',
-    error: 'dialogTitleError',
-    confirm: 'dialogTitleConfirm',
-    decide: 'dialogTitleDecide',
-    form: 'dialogTitleForm',
-    progress: 'dialogTitleProgress',
-  } as const satisfies Record<DialogType, DialogsTextKey>,
-);
+const defaultTitles = {
+  info: 'dialogTitleInfo',
+  success: 'dialogTitleSuccess',
+  warn: 'dialogTitleWarn',
+  error: 'dialogTitleError',
+  confirm: 'dialogTitleConfirm',
+  decide: 'dialogTitleDecide',
+  form: 'dialogTitleForm',
+  progress: 'dialogTitleProgress',
+} as const satisfies Record<DialogType, DialogsTextKey>;
 
 function noop(): void {}
 
@@ -164,7 +162,7 @@ function noop(): void {}
 function answerOf(button: ButtonConfig): DialogAnswered<string> | DialogDismissed {
   const action = button.action ?? button.role;
   return action === null || action === 'cancel'
-    ? DISMISSED
+    ? dismissed
     : { canceled: false, action, data: undefined };
 }
 
@@ -421,7 +419,7 @@ function createDialogScope(
     const settleAborted = (): void => {
       teardownCurrent();
       formFlow?.abort();
-      resolve?.(ABORTED);
+      resolve?.(aborted);
     };
 
     if (userSignal?.aborted) {
@@ -540,19 +538,19 @@ function createDialogScope(
         const asked = {
           note: { message: askConfig.content, tone: askConfig.critical ? 'error' : 'question' } as const,
           title: askConfig.title,
-          dismiss: () => reply(DISMISSED),
-          abort: () => reply(ABORTED),
+          dismiss: () => reply(dismissed),
+          abort: () => reply(aborted),
           escape: () =>
             reply(
               askConfig.escapeConfirms
                 ? { canceled: false, action: 'confirm', data: undefined }
-                : DISMISSED,
+                : dismissed,
             ),
           views: buttons.map((button) => buttonView(button, buttonText(button, texts), () => reply(answerOf(button)))),
         };
 
         if (cleanupSignal.aborted) {
-          resolveAsk(ABORTED);
+          resolveAsk(aborted);
           return;
         }
 
@@ -812,7 +810,7 @@ function createDialogScope(
       },
       slots: {
         icon: currentIcon(),
-        title: spec.config.title ?? getText(spec.titleKey ?? DEFAULT_TITLES[spec.dialogType]),
+        title: spec.config.title ?? getText(spec.titleKey ?? defaultTitles[spec.dialogType]),
         subtitle: spec.config.subtitle,
         headerActions: spec.config.headerActions,
         intro: spec.config.intro,
@@ -929,7 +927,7 @@ function createDialogScope(
       },
     });
 
-    const dispose = (): void => settlement.settle(DISMISSED);
+    const dispose = (): void => settlement.settle(dismissed);
     return {
       signal: stop.signal,
       update: (patch) => {

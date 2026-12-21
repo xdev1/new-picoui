@@ -9,7 +9,7 @@ import { useUiElement } from './use-ui-element.js';
 export { Button };
 
 // The props that become properties of the element, with the value for "not set".
-const PROPERTY_DEFAULTS = constant(
+const propertyDefaults = constant(
   {
     type: 'submit',
     variant: 'secondary',
@@ -31,7 +31,7 @@ function Button(props: ButtonProps): ReactNode {
   const { form } = props;
 
   const render = useUiElement<ButtonElement>(tagOf, props, {
-    properties: PROPERTY_DEFAULTS,
+    properties: propertyDefaults,
     // An attribute: the element's property `form` is the form itself.
     sync: (element) => {
       if (form === undefined) {

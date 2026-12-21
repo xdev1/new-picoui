@@ -9,7 +9,7 @@ import type {
   Person,
   PersonRepository,
 } from '../../domain/index.js';
-import { agendaOf, ROLES } from '../../domain/index.js';
+import { agendaOf, roles } from '../../domain/index.js';
 import { useRead, useRecord } from '../../shared/lib/queries.js';
 import { createServiceContext } from '../../shared/lib/service-context.js';
 import { withChanges } from '../../shared/lib/with-changes.js';
@@ -46,7 +46,7 @@ function createMeetingService(
 
     return list
       .filter((membership) => membership.boardId === boardId)
-      .toSorted((a, b) => ROLES.indexOf(a.role) - ROLES.indexOf(b.role))
+      .toSorted((a, b) => roles.indexOf(a.role) - roles.indexOf(b.role))
       .flatMap((membership) => all.find((person) => person.id === membership.personId) ?? []);
   }
 

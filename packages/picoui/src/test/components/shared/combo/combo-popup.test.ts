@@ -7,7 +7,7 @@ import { createUiTheme } from '../../../../main/themes/index.js';
 
 type Fruit = { id: number; name: string; kind: string; soldOut?: boolean };
 
-const FRUITS: readonly Fruit[] = [
+const fruits: readonly Fruit[] = [
   { id: 1, name: 'Apple', kind: 'Pome' },
   { id: 2, name: 'Pear', kind: 'Pome', soldOut: true },
   { id: 3, name: 'Cherry', kind: 'Stone fruit' },
@@ -27,7 +27,7 @@ function mount(popupConfig: Parameters<typeof comboPopup<Fruit>>[0] = {}) {
   const combo = createCombo<Fruit>({
     inputElement: input,
     popupContainer: popup,
-    items: FRUITS,
+    items: fruits,
     getValue: (fruit) => fruit.id,
     getLabel: (fruit) => fruit.name,
     getGroup: (fruit) => fruit.kind,
@@ -85,7 +85,7 @@ describe('comboPopup', () => {
   it('marks the picked options', () => {
     const { combo, options } = mount();
 
-    combo.setSelected([FRUITS[0]!]);
+    combo.setSelected([fruits[0]!]);
     combo.open();
 
     expect(options().map((option) => option.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false']);

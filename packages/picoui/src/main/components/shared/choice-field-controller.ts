@@ -9,7 +9,7 @@ import { FieldParts, setAttribute, takeFocus, UserInvalid } from './field-parts.
 import type { FieldValues } from './field-props.js';
 import { fieldProps, placeholderProp } from './field-props.js';
 import type { LabelsPlacement } from './form-layout-channel.js';
-import { labelsOfParent, NO_LAYOUT, showLabels } from './form-layout-channel.js';
+import { labelsOfParent, noLayout, showLabels } from './form-layout-channel.js';
 import { childOptions } from './option-channel.js';
 import { createLocalizer } from './texts.js';
 import { constant } from './utils.js';
@@ -31,10 +31,10 @@ type ChoiceFieldValues = FieldValues & {
 // A field as its controller sees it: the autocomplete field's `minQueryLength` too.
 type ChoiceFieldElementType = FaceComponent & ChoiceFieldValues & { minQueryLength?: number };
 
-const CHEVRON_ICON =
+const chevronIcon =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6"/></svg>';
 
-const CLEAR_ICON =
+const clearIcon =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg>';
 
 /** The props table of the three choice fields; a kind adds its own. */
@@ -61,14 +61,14 @@ const choiceFieldProps: PropDefinitions<ChoiceFieldValues> = constant({
 });
 
 /** The events of the three choice fields. */
-const choiceFieldEvents: EventDefinitions<{ input: Event; change: Event }> = constant({
+const choiceFieldEvents: EventDefinitions<{ input: Event; change: Event }> = {
   input: {
     type: Event,
   },
   change: {
     type: Event,
   },
-});
+};
 
 /**
  * What the select, combo and autocomplete fields do: the label, the description, the frame with the chips, the input
@@ -132,7 +132,7 @@ class ChoiceFieldController implements ReactiveController {
     this.#chips = create('span', 'chips');
     this.#input = create('input', 'input');
     this.#input.id = 'control';
-    this.#clear = iconButton(CLEAR_ICON);
+    this.#clear = iconButton(clearIcon);
     this.#popup = create('div', 'popup');
     this.#frame.setAttribute('part', 'frame');
     this.#input.setAttribute('part', 'input');
@@ -143,7 +143,7 @@ class ChoiceFieldController implements ReactiveController {
     this.#frame.append(values, this.#clear);
 
     if (kind !== 'autocomplete') {
-      const chevron = iconButton(CHEVRON_ICON);
+      const chevron = iconButton(chevronIcon);
 
       chevron.setAttribute('aria-hidden', 'true');
       chevron.setAttribute('part', 'chevron');
@@ -242,7 +242,7 @@ class ChoiceFieldController implements ReactiveController {
   }
 
   hostDisconnected(): void {
-    showLabels(this.#host.internals, NO_LAYOUT);
+    showLabels(this.#host.internals, noLayout);
     this.#combo?.destroy();
     this.#combo = undefined;
   }
@@ -377,7 +377,7 @@ class ChoiceFieldController implements ReactiveController {
     const chips = selected.slice(0, maxChips).map((option) => {
       const chip = create('span', 'chip');
       const label = create('span', 'chip-label');
-      const remove = iconButton(CLEAR_ICON);
+      const remove = iconButton(clearIcon);
 
       chip.setAttribute('part', 'chip');
       label.textContent = option.label;

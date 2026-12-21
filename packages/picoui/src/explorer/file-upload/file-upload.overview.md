@@ -48,3 +48,6 @@ When not:
 - A value cannot be set: a browser lets no script make files. The app reads the items on `change`.
 - Its error is always below it, in the flow, whatever the theme's placement of errors.
 - A file that breaks a limit is not sent: it stays in the list with its reason, for the user to remove.
+
+[Try its settings in the playground →](#file-upload/playground): a control per attribute, sample files to drop, and a
+server that fails on request.

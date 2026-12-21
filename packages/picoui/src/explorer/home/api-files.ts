@@ -1,6 +1,5 @@
 import { apiFiles } from '../../../.generated/examples/api-files.js';
-import { constant } from '../../main/components/shared/utils.js';
-import { CONTENT_ICONS } from '../explorer-page.js';
+import { contentIcons } from '../explorer-page.js';
 import { icon } from '../icons.js';
 import type { FileList } from './file-list.js';
 import { createFileList } from './file-list.js';
@@ -15,23 +14,23 @@ export { createApiFiles };
 
 // The list's folders in their order, each with its icon: the stacks' of the pages' navigation; the types' Tabler's
 // `braces` (MIT).
-const groups = constant([
-  { name: 'Elements', icon: CONTENT_ICONS.vanilla },
+const groups = [
+  { name: 'Elements', icon: contentIcons.vanilla },
   {
     name: 'Types',
     icon: icon(
       `<path d='M7 4a2 2 0 0 0-2 2v3a2 3 0 0 1-2 3a2 3 0 0 1 2 3v3a2 2 0 0 0 2 2M17 4a2 2 0 0 1 2 2v3a2 3 0 0 0 2 3a2 3 0 0 0-2 3v3a2 2 0 0 1-2 2'/>`,
     ),
   },
-  { name: 'React', icon: CONTENT_ICONS.react },
-  { name: 'Vue', icon: CONTENT_ICONS.vue },
-]);
+  { name: 'React', icon: contentIcons.react },
+  { name: 'Vue', icon: contentIcons.vue },
+] as const;
 
 /** `onChoose(id)`: the user chose a file in the list. */
 function createApiFiles(onChoose: (id: string) => void): FileList {
   return createFileList({
     label: 'API',
-    icon: CONTENT_ICONS.api,
+    icon: contentIcons.api,
     searchPlaceholder: 'Search the API',
     groups,
     // A file's name without its extension: the list is narrow.

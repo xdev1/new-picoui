@@ -9,14 +9,14 @@ const successColor = 'light-dark(#2b8a3e, #69db7c)';
 const badgeCss = /* css */ `
   .badge {
     border-radius: 999px;
-    background: var(--param-accent-color);
-    color: var(--param-accent-text-color);
+    background: var(--ui-accent-color);
+    color: var(--ui-accent-text-color);
     font-weight: 600;
     white-space: nowrap;
   }
 
   .badge[data-tone='danger'] {
-    background: var(--param-danger-color);
+    background: var(--ui-danger-color);
   }
 
   .badge[data-tone='warning'] {

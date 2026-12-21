@@ -34,7 +34,7 @@ describe('Card on a server', () => {
     const styles = /<style data-server-style>([\s\S]*?)<\/style>/.exec(html)![1]!;
 
     expect(styles).toContain(createUiTheme().dividerColor);
-    expect(styles).not.toContain('--param-');
+    expect(styles).not.toMatch(/var\(--ui-[a-z0-9-]+\)/);
   });
 
   it('shows the header and the footer only with something in them', () => {

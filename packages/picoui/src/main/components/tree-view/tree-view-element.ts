@@ -12,9 +12,9 @@ export { TreeViewElement };
 const treeViewCss = /* css */ `
   :host {
     display: block;
-    color: var(--param-text-color);
-    font-size: var(--param-large-font-size);
-    font-family: var(--param-font-family);
+    color: var(--ui-text-color);
+    font-size: var(--ui-large-font-size);
+    font-family: var(--ui-font-family);
     -webkit-user-select: none;
     user-select: none;
   }
@@ -44,27 +44,27 @@ const treeViewCss = /* css */ `
     gap: 0.25em;
     min-height: 1.9em;
     padding: 0.125em 0.5em 0.125em 0.125em;
-    border-radius: var(--param-border-radius);
+    border-radius: var(--ui-border-radius);
     cursor: pointer;
   }
 
   .row:hover {
-    background: var(--param-hover-background-color);
+    background: var(--ui-hover-background-color);
   }
 
   [role='treeitem']:focus-visible > .row {
-    outline: 2px solid var(--param-accent-color);
+    outline: 2px solid var(--ui-accent-color);
     outline-offset: -2px;
   }
 
   [aria-selected='true'] > .row {
-    background: color-mix(in srgb, var(--param-accent-color) 11%, transparent);
-    color: var(--param-accent-color);
+    background: color-mix(in srgb, var(--ui-accent-color) 11%, transparent);
+    color: var(--ui-accent-color);
     font-weight: 600;
   }
 
   [aria-disabled='true'] > .row {
-    color: var(--param-muted-text-color);
+    color: var(--ui-muted-text-color);
     cursor: not-allowed;
   }
 
@@ -77,8 +77,8 @@ const treeViewCss = /* css */ `
     flex: none;
     width: 1.25em;
     height: 1.25em;
-    border-radius: var(--param-border-radius);
-    background: var(--param-muted-text-color);
+    border-radius: var(--ui-border-radius);
+    background: var(--ui-muted-text-color);
     cursor: pointer;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6l-6 6'/%3E%3C/svg%3E")
       center / 0.8em no-repeat;
@@ -107,7 +107,7 @@ const treeViewCss = /* css */ `
   }
 
   .label {
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
     min-width: 0;
     margin-inline-start: 0.125em;
     overflow: hidden;

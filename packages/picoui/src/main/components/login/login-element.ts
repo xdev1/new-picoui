@@ -5,28 +5,28 @@ import { iconElementOf } from '../shared/app-content.js';
 import { component, createHost } from '../shared/component.js';
 import { elementOf, isFilled, slotOf } from '../shared/elements.js';
 import { createRegistry } from '../shared/registry.js';
-import { SCREEN_CSS } from '../shared/screen-styles.js';
+import { screenCss } from '../shared/screen-styles.js';
 import { themedStyles } from '../shared/stylesheet.js';
 import { createLocalizer } from '../shared/texts.js';
 
 export { LoginElement };
 
-// The screen's (`SCREEN_CSS`: the card, the brand, the footer, the hint), at least the window's height, and the
+// The screen's (`screenCss`: the card, the brand, the footer, the hint), at least the window's height, and the
 // login's own parts: the heading, the alert, the buttons with their spinner, the line "or", the providers.
 const loginCss = /* css */ `
   :host {
     display: grid;
     min-height: 100dvh;
-    color: var(--param-text-color);
-    font-size: var(--param-large-font-size);
-    font-family: var(--param-font-family);
+    color: var(--ui-text-color);
+    font-size: var(--ui-large-font-size);
+    font-family: var(--ui-font-family);
     line-height: 1.5;
   }
 
   :host([hidden]) {
     display: none;
   }
-${SCREEN_CSS}
+${screenCss}
   /* The screen is as high as the element (a grid item, stretched). */
   .screen {
     min-height: auto;
@@ -34,7 +34,7 @@ ${SCREEN_CSS}
 
   .heading {
     margin: 0;
-    font-size: calc(var(--param-large-font-size) * 1.2);
+    font-size: calc(var(--ui-large-font-size) * 1.2);
     font-weight: 700;
     line-height: 1.25;
   }
@@ -51,10 +51,10 @@ ${SCREEN_CSS}
   .alert {
     margin: 0;
     padding: 0.7em 0.85em;
-    border-radius: var(--param-button-border-radius);
-    background: color-mix(in srgb, var(--param-danger-color) 12%, transparent);
-    color: var(--param-danger-color);
-    font-size: var(--param-font-size);
+    border-radius: var(--ui-button-border-radius);
+    background: color-mix(in srgb, var(--ui-danger-color) 12%, transparent);
+    color: var(--ui-danger-color);
+    font-size: var(--ui-font-size);
   }
 
   .submit,
@@ -75,14 +75,14 @@ ${SCREEN_CSS}
     display: flex;
     align-items: center;
     gap: 1em;
-    color: var(--param-muted-text-color);
-    font-size: var(--param-small-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-small-font-size);
   }
 
   .or::before,
   .or::after {
     flex: 1;
-    border-top: 1px solid var(--param-divider-color);
+    border-top: 1px solid var(--ui-divider-color);
     content: '';
   }
 
@@ -95,7 +95,7 @@ ${SCREEN_CSS}
   /* A provider's icon, in its own colors. */
   .provider-icon {
     flex: none;
-    font-size: var(--param-large-font-size);
+    font-size: var(--ui-large-font-size);
     width: 1.125em;
     height: 1.125em;
   }
@@ -104,7 +104,7 @@ ${SCREEN_CSS}
   .spinner {
     flex: none;
     box-sizing: border-box;
-    font-size: var(--param-large-font-size);
+    font-size: var(--ui-large-font-size);
     width: 1em;
     height: 1em;
     border: 2px solid currentColor;

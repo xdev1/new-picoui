@@ -10,7 +10,7 @@ import { useUiElement } from './use-ui-element.js';
 export { FormSection };
 
 // The props that become properties of the element, with the value for "not set".
-const PROPERTY_DEFAULTS = constant(
+const propertyDefaults = constant(
   { heading: '' } as const satisfies Partial<Record<keyof FormSectionElement, unknown>>,
 );
 
@@ -25,7 +25,7 @@ function FormSection(props: FormSectionProps): ReactNode {
   const { actions, children } = props;
 
   const render = useUiElement<FormSectionElement>(tagOf, props, {
-    properties: PROPERTY_DEFAULTS,
+    properties: propertyDefaults,
     // The server has no custom elements: the fields without their section.
     server: children,
   });

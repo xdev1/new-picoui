@@ -19,8 +19,8 @@ type PickerViewParts = Readonly<{
   requestRender: () => void;
 }>;
 
-const CELL_SELECTOR = '[role="gridcell"][data-date]';
-const TAB_STOP_SELECTOR = '[role="gridcell"][tabindex="0"]';
+const cellSelector = '[role="gridcell"][data-date]';
+const tabStopSelector = '[role="gridcell"][tabindex="0"]';
 
 // What the model says, as markup, and the user's actions on it, told to the model. The markup is the same in the
 // browser and on the server (`renderToString`). In the browser it is updated in place, and its events are handled on
@@ -72,12 +72,12 @@ class PickerView {
   // to, also on another sheet.
   render(base: HTMLElement): void {
     const root = base.getRootNode() as Document | ShadowRoot;
-    const cellHasFocus = root.activeElement?.matches(CELL_SELECTOR) ?? false;
+    const cellHasFocus = root.activeElement?.matches(cellSelector) ?? false;
 
     updateDom(base, this.renderToString());
 
     if (cellHasFocus) {
-      base.querySelector<HTMLElement>(TAB_STOP_SELECTOR)?.focus();
+      base.querySelector<HTMLElement>(tabStopSelector)?.focus();
     }
   }
 
@@ -114,7 +114,7 @@ class PickerView {
   // The keys of the grid: Enter and Space choose the cell, the others move the keyboard's cell.
   #onKeyDown(event: KeyboardEvent): void {
     const model = this.#model;
-    const cell = closest(event, CELL_SELECTOR);
+    const cell = closest(event, cellSelector);
 
     if (cell === null || event.altKey || event.ctrlKey || event.metaKey) {
       return;
@@ -135,7 +135,7 @@ class PickerView {
 
   // A cell with the focus is the keyboard's (a click gives it the focus too), and so the tab stop.
   #onFocusIn(event: Event): void {
-    const cell = closest(event, CELL_SELECTOR);
+    const cell = closest(event, cellSelector);
 
     if (cell !== null) {
       this.#perform(() => this.#model.activate(this.#dateOf(cell)));

@@ -8,13 +8,13 @@ customElements.define('plain-text-field', class extends TextFieldElement {});
 let language = 'en-US';
 const languageListeners = new Set<() => void>();
 
-const GERMAN: Record<string, string> = {
+const german: Record<string, string> = {
   valueMissing: 'Bitte füllen Sie dieses Feld aus.',
 };
 
 const adapter: I18nAdapter = {
   currentLocale: () => language,
-  translate: (namespace, key, _params, locale) => namespace === 'ui' && locale === 'de-DE' ? GERMAN[key] ?? null : null,
+  translate: (namespace, key, _params, locale) => namespace === 'ui' && locale === 'de-DE' ? german[key] ?? null : null,
   onChange: (listener) => {
     languageListeners.add(listener);
 

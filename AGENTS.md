@@ -101,10 +101,6 @@ High priority:
 
 Important, decided:
 
-- The constants' names (`CONVENTIONS.md`, "TypeScript"): new files follow the rule; the existing code does not yet. To
-  rename, in one mechanical step: every object and array constant at the top level of a module, every source text there
-  (CSS, SVG, markup: `SCREEN_CSS`, `CLEAR_ICON`) and every static field, from CONSTANT_CASE to camelCase
-  (`OBSERVED_ATTRIBUTES`, `DEFAULT_THEME`, the texts' `EN`), also in the `AGENTS.md` files that name them.
 - The data table's class names: short ones, like every other element's (`footer-side`, not
   `data-table__footer-side`): its parts are in a shadow root, so the prefix protects nothing. In one mechanical step:
   `data-table__` removed in its views, its styles and its tests (30 files); the root `.data-table` and the names with
@@ -112,6 +108,9 @@ Important, decided:
   dialog, which have the table's stylesheet too, and the sentence about BEM in the table's `AGENTS.md`.
 
 Open; nothing of it is decided.
+
+- `constant(…)` for class members: whether an object or array of fixed data in a static class field is made
+  through it too, like a module's top-level one (`CONVENTIONS.md`, "TypeScript").
 
 - A list field (`ListFieldElement`, `<ui-list-field>`): a form field whose value is a list of items, each item the
   app's fields (a `<template>`, in React a function per item), a row per item with buttons to remove and move it and

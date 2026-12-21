@@ -3,7 +3,6 @@ import type {
   DatePickerProperties,
   DatePickerSelectionMode,
 } from '../../../main/components/shared/date-picker/index.js';
-import { constant } from '../../../main/components/shared/utils.js';
 import type { FieldOption } from '../../../main/index.js';
 
 export type { PickerFlag };
@@ -20,7 +19,7 @@ export {
   sheetCounts,
 };
 
-const selectionModes: readonly DatePickerSelectionMode[] = constant([
+const selectionModes: readonly DatePickerSelectionMode[] = [
   'date',
   'dates',
   'dateRange',
@@ -40,10 +39,10 @@ const selectionModes: readonly DatePickerSelectionMode[] = constant([
   'year',
   'years',
   'yearRange',
-]);
+];
 
 // The modes whose sheet is made of days: only they have weekends and week numbers.
-const modesOfDays: readonly DatePickerSelectionMode[] = constant([
+const modesOfDays: readonly DatePickerSelectionMode[] = [
   'date',
   'dates',
   'dateRange',
@@ -52,13 +51,13 @@ const modesOfDays: readonly DatePickerSelectionMode[] = constant([
   'week',
   'weeks',
   'weekRange',
-]);
+];
 
 // The modes with time boxes: only they have a minute step.
-const modesWithTimes: readonly DatePickerSelectionMode[] = constant(['dateTime', 'dateTimeRange', 'time', 'timeRange']);
+const modesWithTimes: readonly DatePickerSelectionMode[] = ['dateTime', 'dateTimeRange', 'time', 'timeRange'];
 
 // Different first days of the week, weekends, clocks, digits and directions.
-const locales = constant([
+const locales = [
   'en-US',
   'en-GB',
   'en-GB-u-hc-h12',
@@ -70,28 +69,28 @@ const locales = constant([
   'it-IT',
   'ja-JP',
   'ar-SA',
-]);
+] as const;
 
-const sheetCounts = constant(['1', '2', '3']);
+const sheetCounts = ['1', '2', '3'] as const;
 
 // Some of the calendar systems `Intl` has, by their ids there.
-const calendars: readonly FieldOption[] = constant([
+const calendars: readonly FieldOption[] = [
   { value: 'gregory', label: 'Gregorian' },
   { value: 'persian', label: 'Persian' },
   { value: 'hebrew', label: 'Hebrew' },
   { value: 'islamic-umalqura', label: 'Islamic (Umm al-Qura)' },
   { value: 'buddhist', label: 'Buddhist' },
   { value: 'japanese', label: 'Japanese' },
-]);
+];
 
-const calendarSizes: readonly (FieldOption & { value: DatePickerCalendarSize })[] = constant([
+const calendarSizes: readonly (FieldOption & { value: DatePickerCalendarSize })[] = [
   { value: 'default', label: 'Default' },
   { value: 'minimal', label: 'Minimal' },
   { value: 'maximal', label: 'Maximal' },
-]);
+];
 
 // Divisors of 60, so the steps are even across the hour.
-const minuteSteps = constant(['1', '5', '10', '15', '30', '60']);
+const minuteSteps = ['1', '5', '10', '15', '30', '60'] as const;
 
 // The picker's properties that are on or off.
 type PickerFlag = {
@@ -99,22 +98,22 @@ type PickerFlag = {
 }[keyof DatePickerProperties];
 
 // The on/off properties, with their labels; `ofDays`: only the modes of days have it.
-const flags: readonly { value: PickerFlag; label: string; ofDays: boolean }[] = constant([
+const flags: readonly { value: PickerFlag; label: string; ofDays: boolean }[] = [
   { value: 'accentuateHeader', label: 'Accentuate header', ofDays: false },
   { value: 'highlightCurrent', label: 'Highlight current', ofDays: false },
   { value: 'highlightWeekends', label: 'Highlight weekends', ofDays: true },
   { value: 'disableWeekends', label: 'Disable weekends', ofDays: true },
   { value: 'showWeekNumbers', label: 'Show week numbers', ofDays: true },
   { value: 'enableCenturyView', label: 'Enable century view', ofDays: false },
-]);
+];
 
 // On at the start; the others off.
-const flagsOn: readonly PickerFlag[] = constant([
+const flagsOn: readonly PickerFlag[] = [
   'accentuateHeader',
   'highlightCurrent',
   'highlightWeekends',
   'showWeekNumbers',
-]);
+];
 
 function hasDays(mode: DatePickerSelectionMode): boolean {
   return modesOfDays.includes(mode);

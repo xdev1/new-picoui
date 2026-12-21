@@ -13,7 +13,6 @@
 //   /** @jsx h */
 //   /** @jsxFrag Fragment */
 
-import { constant } from '../utils.js';
 import type { VChildren, VComponent, VElement, VNode, VProps } from './types.js';
 
 export { Fragment, h, hydrate, render, renderToString };
@@ -21,7 +20,7 @@ export { Fragment, h, hydrate, render, renderToString };
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 
 // The elements of HTML without an end tag.
-const VOID_ELEMENTS = constant<readonly string[]>([
+const voidElements: readonly string[] = [
   'area',
   'base',
   'br',
@@ -35,14 +34,14 @@ const VOID_ELEMENTS = constant<readonly string[]>([
   'source',
   'track',
   'wbr',
-]);
+];
 
-const ESCAPED_CHARACTERS = constant<Readonly<Record<string, string>>>({
+const escapedCharacters: Readonly<Record<string, string>> = {
   '&': '&amp;',
   '<': '&lt;',
   '>': '&gt;',
   '"': '&quot;',
-});
+};
 
 // An old child in the middle of a patch of children: its tree, its DOM node, its index among its siblings.
 type OldChild = {
@@ -151,7 +150,7 @@ function hydrate(velement: VElement, container: Element | ShadowRoot): void {
 }
 
 // The value of every prop of a tree taken from a server's markup: equal to no prop's value.
-const SERVED = Object.freeze({});
+const served = Object.freeze({});
 
 // The tree an element of the server's markup is, as far as it has the shape of `velement`: its attributes as the
 // props, its children as theirs. A child that is nothing (`null`, `false`) is an empty text in a rendered tree and
@@ -163,7 +162,7 @@ function adopted(element: Element, velement: VElement): VElement {
   // An attribute's name with a value no prop has: the patch sets every prop of the new tree (an attribute of the
   // server may be a property here, which only the patch sets), and takes away the attributes it does not have.
   for (const attribute of element.attributes) {
-    props[attribute.name] = SERVED;
+    props[attribute.name] = served;
   }
 
   const children: VNode[] = [];
@@ -228,13 +227,13 @@ function renderToString(vnode: VNode): string {
     attributes += value === true ? ` ${name}` : ` ${name}="${escape(String(value))}"`;
   }
 
-  return VOID_ELEMENTS.includes(vnode.tagName)
+  return voidElements.includes(vnode.tagName)
     ? `<${vnode.tagName}${attributes}>`
     : `<${vnode.tagName}${attributes}>${vnode.children.map(renderToString).join('')}</${vnode.tagName}>`;
 }
 
 function escape(text: string): string {
-  return text.replace(/[&<>"]/g, (character) => ESCAPED_CHARACTERS[character] ?? character);
+  return text.replace(/[&<>"]/g, (character) => escapedCharacters[character] ?? character);
 }
 
 function renderElement(velement: VElement, namespace: string): Element {

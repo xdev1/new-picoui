@@ -1,5 +1,5 @@
 import type { Coverage, CoverageCount, LineCount, Statistics } from '../../../scripts/stats.js';
-import { CONTENT_ICONS } from '../explorer-page.js';
+import { contentIcons } from '../explorer-page.js';
 import { icon } from '../icons.js';
 
 export { loadStatistics, statisticsHtml };
@@ -37,10 +37,10 @@ const escaped = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', 
 
 // The tiles' icons, CSS images: the stacks' from the pages' navigation, the others Tabler's (MIT): `file-code`,
 // `circle-check`, `shield-check`, `package`, `message`.
-const TILE_ICONS = {
-  elements: CONTENT_ICONS.vanilla,
-  react: CONTENT_ICONS.react,
-  vue: CONTENT_ICONS.vue,
+const tileIcons = {
+  elements: contentIcons.vanilla,
+  react: contentIcons.react,
+  vue: contentIcons.vue,
   code: icon(
     `<path d='M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2M10 13l-1 2l1 2M14 13l1 2l-1 2'/>`,
   ),
@@ -49,7 +49,7 @@ const TILE_ICONS = {
     `<path d='M11.46 20.846A12 12 0 0 1 3.5 6A12 12 0 0 0 12 3a12 12 0 0 0 8.5 3a12 12 0 0 1-.09 7.06M15 19l2 2l4-4'/>`,
   ),
   dependencies: icon(`<path d='M12 3l8 4.5v9l-8 4.5l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5M16 5.25l-8 4.5'/>`),
-  examples: CONTENT_ICONS.overview,
+  examples: contentIcons.overview,
   texts: icon(
     `<path d='M8 9h8M8 13h6M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z'/>`,
   ),
@@ -134,30 +134,30 @@ function statisticsHtml(statistics: Statistics): string {
       </p>
       <div class="ui-explorer__stats">
         ${
-    tile(TILE_ICONS.elements, number(api.elements), 'Custom elements', `${number(api.formAssociated)} form-associated`)
+    tile(tileIcons.elements, number(api.elements), 'Custom elements', `${number(api.formAssociated)} form-associated`)
   }
-        ${tile(TILE_ICONS.react, number(api.reactComponents), 'React components', countNote(hooks.react, 'hook'))}
-        ${tile(TILE_ICONS.vue, number(api.vueComponents), 'Vue components', countNote(hooks.vue, 'composable'))}
+        ${tile(tileIcons.react, number(api.reactComponents), 'React components', countNote(hooks.react, 'hook'))}
+        ${tile(tileIcons.vue, number(api.vueComponents), 'Vue components', countNote(hooks.vue, 'composable'))}
         ${
     tile(
-      TILE_ICONS.code,
+      tileIcons.code,
       number(library?.source ?? 0),
       'Lines of library code',
       `in ${number(library?.files ?? 0)} files`,
     )
   }
-        ${tile(TILE_ICONS.tests, number(allTests), 'Tests', testsNote)}
-        ${tile(TILE_ICONS.coverage, percent(covered?.lines), 'Test coverage', coverageNote)}
-        ${tile(TILE_ICONS.dependencies, number(statistics.runtimeDependencies), 'Runtime dependencies', peersNote)}
+        ${tile(tileIcons.tests, number(allTests), 'Tests', testsNote)}
+        ${tile(tileIcons.coverage, percent(covered?.lines), 'Test coverage', coverageNote)}
+        ${tile(tileIcons.dependencies, number(statistics.runtimeDependencies), 'Runtime dependencies', peersNote)}
         ${
     tile(
-      TILE_ICONS.examples,
+      tileIcons.examples,
       number(explorer.examples),
       'Examples',
       `on ${number(explorer.pages)} pages, in three stacks`,
     )
   }
-        ${tile(TILE_ICONS.texts, number(texts.keys), 'Texts', `in ${number(texts.languages)} languages`)}
+        ${tile(tileIcons.texts, number(texts.keys), 'Texts', `in ${number(texts.languages)} languages`)}
       </div>
 
       <ui-heading level="2" class="example-page__heading">Code</ui-heading>

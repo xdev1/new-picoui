@@ -3,11 +3,10 @@ import type * as api from '../../api/elements/flank-element.js';
 import { component, createHost } from '../shared/component.js';
 import { alignCss, alignProp, cssLength, gapCss, gapProp, LengthStyle } from '../shared/layout.js';
 import { themedStyles } from '../shared/stylesheet.js';
-import { constant } from '../shared/utils.js';
 
 export { FlankElement };
 
-const sides = constant(['start', 'end'] as const satisfies readonly FlankSide[]);
+const sides = ['start', 'end'] as const satisfies readonly FlankSide[];
 
 // Two children in a row that wraps: the flank as wide as its content (or `flankWidth`), the other one growing into the
 // rest. Once the other one would be narrower than `contentMinWidth`, the row wraps: each child on its own line, as wide

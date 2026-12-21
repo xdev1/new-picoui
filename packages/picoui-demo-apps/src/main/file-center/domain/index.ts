@@ -2,7 +2,7 @@
 // Pure TypeScript; imports nothing from outside.
 
 export type { FileCriteria, FileDetails, FileKind, FileRepository, FileSortKey, MediaFile } from './file.js';
-export { FILE_KINDS, FILE_SORT_KEYS, kindOf, typeOf } from './file.js';
+export { fileKinds, fileSortKeys, kindOf, typeOf } from './file.js';
 export type { Folder, FolderRepository } from './folder.js';
 export { ancestorsOf, childrenOf, isInside, ROOT_ID } from './folder.js';
 export type { Page, Paging, Range, Sort } from './query.js';

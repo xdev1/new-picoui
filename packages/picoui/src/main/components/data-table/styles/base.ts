@@ -1,17 +1,17 @@
-export { BASE_CSS };
+export { baseCss };
 
 // The root, the toolbar (the heading, the bar, the selection bar, the pills) and what the parts share (buttons,
 // dividers, badges, the tooltip). The selectors are nested in the root's (see `stylesheet.ts`).
-const BASE_CSS = /* css */ `
+const baseCss = /* css */ `
   & {
     position: relative;
     display: flex;
     flex-direction: column;
     min-height: 0;
     max-height: 100%;
-    color: var(--param-text-color);
-    font-family: var(--param-font-family);
-    font-size: var(--param-large-font-size);
+    color: var(--ui-text-color);
+    font-family: var(--ui-font-family);
+    font-size: var(--ui-large-font-size);
     line-height: 1.4;
   }
 
@@ -47,7 +47,7 @@ const BASE_CSS = /* css */ `
   .data-table__edit-label,
   .data-table__empty-text,
   .data-table__load-error {
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
   }
 
   /* A select editor is required only to have no clear button: no mark beside the other editors' labels. */
@@ -85,23 +85,23 @@ const BASE_CSS = /* css */ `
     align-self: center;
     width: 1px;
     height: 1.1em;
-    background-color: var(--param-divider-color);
+    background-color: var(--ui-divider-color);
   }
 
   .data-table__badge {
     min-width: 1.5em;
     padding: 0 0.4em;
     border-radius: 1em;
-    background-color: var(--param-accent-color);
-    color: var(--param-accent-text-color);
-    font-size: var(--param-small-font-size);
+    background-color: var(--ui-accent-color);
+    color: var(--ui-accent-text-color);
+    font-size: var(--ui-small-font-size);
     font-variant-numeric: tabular-nums;
     text-align: center;
   }
 
   .data-table__error {
-    color: var(--param-danger-color);
-    font-size: var(--param-small-font-size);
+    color: var(--ui-danger-color);
+    font-size: var(--ui-small-font-size);
   }
 
   /* An icon-only button of the table: square. */
@@ -111,7 +111,7 @@ const BASE_CSS = /* css */ `
   }
 
   .data-table__action[data-danger][variant='subtle']::part(button) {
-    color: var(--param-danger-color);
+    color: var(--ui-danger-color);
   }
 
   [data-busy] .data-table__icon {
@@ -141,14 +141,14 @@ const BASE_CSS = /* css */ `
     display: flex;
     align-items: baseline;
     gap: 0.5em;
-    font-size: var(--param-large-font-size);
+    font-size: var(--ui-large-font-size);
     font-weight: 600;
   }
 
   .data-table__title-total,
   .data-table__subtitle {
-    color: var(--param-muted-text-color);
-    font-size: var(--param-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-font-size);
     font-weight: 400;
   }
 
@@ -186,7 +186,7 @@ const BASE_CSS = /* css */ `
   .data-table__search-icon {
     display: inline-flex;
     padding-inline-start: 0.5em;
-    color: var(--param-muted-text-color);
+    color: var(--ui-muted-text-color);
   }
 
   .data-table__filter-button-group {
@@ -195,7 +195,7 @@ const BASE_CSS = /* css */ `
   }
 
   .data-table__filter-button[data-active] .data-table__icon {
-    color: var(--param-accent-color);
+    color: var(--ui-accent-color);
   }
 
   .data-table__selection-pill {
@@ -205,20 +205,20 @@ const BASE_CSS = /* css */ `
     padding: 0.25em 0.75em;
     border: 0;
     border-radius: 1em;
-    background-color: color-mix(in srgb, var(--param-accent-color) 12%, var(--param-background-color));
+    background-color: color-mix(in srgb, var(--ui-accent-color) 12%, var(--ui-background-color));
     color: inherit;
     font: inherit;
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
     font-variant-numeric: tabular-nums;
     cursor: pointer;
 
     &:hover {
-      background-color: color-mix(in srgb, var(--param-accent-color) 20%, var(--param-background-color));
+      background-color: color-mix(in srgb, var(--ui-accent-color) 20%, var(--ui-background-color));
     }
 
     &:focus-visible {
-      outline: 2px solid var(--param-accent-color);
-      outline-offset: var(--param-focus-ring-offset);
+      outline: 2px solid var(--ui-accent-color);
+      outline-offset: var(--ui-focus-ring-offset);
     }
   }
 
@@ -238,10 +238,10 @@ const BASE_CSS = /* css */ `
     align-items: stretch;
     max-width: 100%;
     /* Outlined, no ground of its own: its texts in the text color. */
-    border: 1px solid var(--param-border-color);
+    border: 1px solid var(--ui-border-color);
     border-radius: 1em;
-    color: var(--param-text-color);
-    font-size: var(--param-small-font-size);
+    color: var(--ui-text-color);
+    font-size: var(--ui-small-font-size);
   }
 
   .data-table__pill-main,
@@ -271,12 +271,12 @@ const BASE_CSS = /* css */ `
     cursor: pointer;
 
     &:hover {
-      background-color: var(--param-active-background-color);
-      color: var(--param-text-color);
+      background-color: var(--ui-active-background-color);
+      color: var(--ui-text-color);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--param-accent-color);
+      outline: 2px solid var(--ui-accent-color);
       outline-offset: 1px;
     }
   }
@@ -309,10 +309,10 @@ const BASE_CSS = /* css */ `
     margin: 0;
     padding: 0.25em 0.6em;
     border: 0;
-    border-radius: var(--param-border-radius);
-    background-color: var(--param-text-color);
-    color: var(--param-background-color);
-    font-size: var(--param-small-font-size);
+    border-radius: var(--ui-border-radius);
+    background-color: var(--ui-text-color);
+    color: var(--ui-background-color);
+    font-size: var(--ui-small-font-size);
     white-space: nowrap;
     pointer-events: none;
   }

@@ -19,8 +19,8 @@ function cached<F>(cache: Map<string, F>, locale: string, options: object | unde
   return format;
 }
 
-const DATE_TIME: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' };
-const DAY: Intl.DateTimeFormatOptions = { dateStyle: 'medium' };
+const dateTime: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' };
+const day: Intl.DateTimeFormatOptions = { dateStyle: 'medium' };
 
 const formatters = new Map<string, LocaleFormatter>();
 
@@ -39,11 +39,11 @@ function localeFormatterOf(locale: string): LocaleFormatter {
     locale,
     number: (value, options) =>
       cached(numberFormats, locale, options, () => new Intl.NumberFormat(locale, options)).format(value),
-    dateTime: (value, options = DATE_TIME) =>
+    dateTime: (value, options = dateTime) =>
       value === '' ? '' : dateTimeFormat(options).format(typeof value === 'string' ? new Date(value) : value),
     // Midnight in UTC, formatted in UTC: the day itself, whatever the time zone (`new Date('2026-09-15')` is UTC
     // midnight, shown as the day before west of UTC).
-    day: (value, options = DAY) =>
+    day: (value, options = day) =>
       value === ''
         ? ''
         : dateTimeFormat({ ...options, timeZone: 'UTC' }).format(new Date(`${value.slice(0, 10)}T00:00:00Z`)),

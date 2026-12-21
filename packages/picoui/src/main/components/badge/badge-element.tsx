@@ -6,19 +6,14 @@ import type { BadgeAppearance, BadgeTone } from '../../index.js';
 import { badgeCss, successColor, warningColor } from '../shared/badge-styles.js';
 import { component, createHost } from '../shared/component.js';
 import { themedStyles } from '../shared/stylesheet.js';
-import { constant } from '../shared/utils.js';
 import type { VElement } from '../shared/vdom/types.js';
 import { h } from '../shared/vdom/vdom.js';
 
 export { BadgeElement };
 
-const badgeTones = constant(
-  ['neutral', 'info', 'success', 'warning', 'danger'] as const satisfies readonly BadgeTone[],
-);
+const badgeTones = ['neutral', 'info', 'success', 'warning', 'danger'] as const satisfies readonly BadgeTone[];
 
-const badgeAppearances = constant(
-  ['filled', 'tinted', 'outlined', 'dot'] as const satisfies readonly BadgeAppearance[],
-);
+const badgeAppearances = ['filled', 'tinted', 'outlined', 'dot'] as const satisfies readonly BadgeAppearance[];
 
 const badgeElementCss = /* css */ `
   :host {
@@ -33,26 +28,26 @@ const badgeElementCss = /* css */ `
   ${badgeCss}
 
   .badge {
-    font-family: var(--param-font-family);
+    font-family: var(--ui-font-family);
     display: flex;
     align-items: center;
     gap: 0.35em;
     padding: 0 0.65em;
-    font-size: var(--param-small-font-size);
+    font-size: var(--ui-small-font-size);
     line-height: 1.85em;
   }
 
   .badge[data-tone='neutral'] {
-    background: var(--param-active-background-color);
-    color: var(--param-text-color);
+    background: var(--ui-active-background-color);
+    color: var(--ui-text-color);
   }
 
   /* Tinted and outlined: the tone's color is the text's, which the tint and the line take. */
   .badge:is([data-appearance='tinted'], [data-appearance='outlined']) {
-    color: var(--param-accent-color);
+    color: var(--ui-accent-color);
 
     &[data-tone='danger'] {
-      color: var(--param-danger-color);
+      color: var(--ui-danger-color);
     }
 
     &[data-tone='warning'] {
@@ -64,7 +59,7 @@ const badgeElementCss = /* css */ `
     }
 
     &[data-tone='neutral'] {
-      color: var(--param-text-color);
+      color: var(--ui-text-color);
     }
   }
 
@@ -78,7 +73,7 @@ const badgeElementCss = /* css */ `
     box-shadow: inset 0 0 0 1px currentColor;
 
     &[data-tone='neutral'] {
-      box-shadow: inset 0 0 0 1px var(--param-border-color);
+      box-shadow: inset 0 0 0 1px var(--ui-border-color);
     }
   }
 
@@ -86,19 +81,19 @@ const badgeElementCss = /* css */ `
   .badge[data-appearance='dot'] {
     padding: 0;
     background: none;
-    color: var(--param-text-color);
+    color: var(--ui-text-color);
 
     &::before {
       flex: none;
       width: 0.6em;
       height: 0.6em;
       border-radius: 50%;
-      background: var(--param-accent-color);
+      background: var(--ui-accent-color);
       content: '';
     }
 
     &[data-tone='danger']::before {
-      background: var(--param-danger-color);
+      background: var(--ui-danger-color);
     }
 
     &[data-tone='warning']::before {
@@ -110,7 +105,7 @@ const badgeElementCss = /* css */ `
     }
 
     &[data-tone='neutral']::before {
-      background: var(--param-muted-text-color);
+      background: var(--ui-muted-text-color);
     }
   }
 `;

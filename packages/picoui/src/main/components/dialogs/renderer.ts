@@ -1,5 +1,4 @@
 import type { DialogContent } from '../../api/dialogs/content.js';
-import { constant } from '../shared/utils.js';
 import type { DialogSlots, DialogSpec } from './spec.js';
 
 export type { DialogRenderer };
@@ -13,7 +12,7 @@ type DialogRenderer = {
 };
 
 // The wrapper element per place, as the dialog element's shadow chrome expects them.
-const SLOT_TAGS: Record<keyof DialogSlots, string> = constant({
+const slotTags: Record<keyof DialogSlots, string> = {
   icon: 'span',
   title: 'span',
   subtitle: 'span',
@@ -22,9 +21,9 @@ const SLOT_TAGS: Record<keyof DialogSlots, string> = constant({
   content: 'div', // a <form> in a form dialog, see below
   outro: 'div',
   details: 'div',
-});
+};
 
-const SLOT_KEYS = Object.keys(SLOT_TAGS) as (keyof DialogSlots)[];
+const slotKeys = Object.keys(slotTags) as (keyof DialogSlots)[];
 
 function createDialogRenderer(host: HTMLElement): DialogRenderer {
   let hasForm: boolean | null = null;
@@ -61,10 +60,10 @@ function createDialogRenderer(host: HTMLElement): DialogRenderer {
         (wrappers.get('content') as HTMLFormElement).noValidate = !props.nativeValidation;
       }
 
-      for (const key of SLOT_KEYS) {
+      for (const key of slotKeys) {
         let wrapper = wrappers.get(key);
         if (!wrapper) {
-          wrapper = document.createElement(SLOT_TAGS[key]);
+          wrapper = document.createElement(slotTags[key]);
           wrapper.setAttribute('slot', key);
           wrappers.set(key, wrapper);
         }

@@ -1,5 +1,5 @@
 import type { BoardMember, Membership, MembershipRepository, PersonMembership } from '../../domain/index.js';
-import { localDate, ROLES } from '../../domain/index.js';
+import { localDate, roles } from '../../domain/index.js';
 import { getBoard, getPerson, organizationOf } from './lookups.js';
 import { containsText, inList, inRange, pageOf, sorted } from './query.js';
 import { db, LOADING_TIME, newId, save, wait } from './store.js';
@@ -7,7 +7,7 @@ import { db, LOADING_TIME, newId, save, wait } from './store.js';
 export { createMembershipRepository };
 
 // Chair first, then vice chair, secretary, members.
-const byRole = (a: Membership, b: Membership) => ROLES.indexOf(a.role) - ROLES.indexOf(b.role);
+const byRole = (a: Membership, b: Membership) => roles.indexOf(a.role) - roles.indexOf(b.role);
 
 // The memberships of the in-memory store.
 function createMembershipRepository(): MembershipRepository {

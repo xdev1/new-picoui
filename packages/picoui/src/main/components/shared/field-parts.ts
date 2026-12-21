@@ -1,7 +1,7 @@
 import type { ErrorPlacement } from '../../index.js';
 
 export type { FieldValidity };
-export { FIELD_PARTS_CSS, FieldMessage, FieldParts, setAttribute, takeFocus, UserInvalid };
+export { FieldMessage, FieldParts, fieldPartsCss, setAttribute, takeFocus, UserInvalid };
 
 /**
  * A field's first error: its flags and message; `shown` for the app's `error`, which shows at once (not after the
@@ -11,16 +11,16 @@ type FieldValidity = { flags: ValidityStateFlags; message: string; shown?: true 
 
 // What every field has around its control: the label, the description, the message. The control's id is `control`:
 // the label points to it, its `aria-describedby` to the description and the message (`describedBy()`).
-const FIELD_PARTS_CSS = /* css */ `
+const fieldPartsCss = /* css */ `
   /* A block: a field fills its container's width (a form's column, a dialog), like a form's rows; a narrower one
      gets its width from its container (a grid's track, a flex item's size). */
   :host {
     display: flex;
     flex-direction: column;
     gap: 0.25em;
-    color: var(--param-text-color);
-    font-size: var(--param-large-font-size);
-    font-family: var(--param-font-family);
+    color: var(--ui-text-color);
+    font-size: var(--ui-large-font-size);
+    font-family: var(--ui-font-family);
   }
 
   :host([hidden]),
@@ -29,23 +29,23 @@ const FIELD_PARTS_CSS = /* css */ `
   }
 
   .label {
-    font-size: var(--param-font-size);
+    font-size: var(--ui-font-size);
     font-weight: 600;
   }
 
   .required-mark {
     margin-inline-start: 0.25em;
-    color: var(--param-danger-color);
+    color: var(--ui-danger-color);
   }
 
   .description {
-    color: var(--param-muted-text-color);
-    font-size: var(--param-small-font-size);
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-small-font-size);
   }
 
   .error {
-    color: var(--param-danger-color);
-    font-size: var(--param-small-font-size);
+    color: var(--ui-danger-color);
+    font-size: var(--ui-small-font-size);
   }
 
   /* The place of an overlay message, right below the field: only with the theme's overlay messages. */
@@ -58,7 +58,7 @@ const FIELD_PARTS_CSS = /* css */ `
      the focus is in the field), so no container cuts it off (a dialog's body, a scrolling form); placed by CSS anchor
      positioning at its place in the field (\`.error-anchor\`: no height, the gap before it taken back; with the labels
      aside, right below the control, over the description). The anchor's name is the shadow tree's own. */
-  @supports (--param-error-placement: overlay) {
+  @supports (--ui-error-placement: overlay) {
     .error-anchor {
       display: block;
       height: 0;
@@ -84,10 +84,10 @@ const FIELD_PARTS_CSS = /* css */ `
       max-width: max(anchor-size(width), 19em);
       margin: 2px 0 0;
       padding: 0.35em 0.65em;
-      border: 1px solid var(--param-danger-color);
-      border-radius: var(--param-border-radius);
-      background: var(--param-field-background-color);
-      color: var(--param-danger-color);
+      border: 1px solid var(--ui-danger-color);
+      border-radius: var(--ui-border-radius);
+      background: var(--ui-field-background-color);
+      color: var(--ui-danger-color);
       font-weight: 500;
       line-height: 1.35;
       box-shadow: 0 1px 4px rgb(0 0 0 / 25%);

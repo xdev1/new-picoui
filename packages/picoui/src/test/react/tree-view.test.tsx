@@ -6,7 +6,7 @@ import { TreeView } from '../../main/react/index.js';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-const NODES: readonly TreeViewNode[] = [
+const nodes: readonly TreeViewNode[] = [
   { id: 'share', label: 'Company share', children: [{ id: 'logos', label: 'Logos' }] },
   { id: 'archive', label: 'Archive' },
 ];
@@ -21,14 +21,14 @@ describe('TreeView', () => {
     const onSelect = vi.fn();
 
     const { container, rerender } = render(
-      <TreeView nodes={NODES} label="Folders" selected="logos" onSelect={onSelect} />,
+      <TreeView nodes={nodes} label="Folders" selected="logos" onSelect={onSelect} />,
     );
 
     await act(settle);
 
     const tree = container.firstElementChild as TreeViewElement;
 
-    expect(tree.nodes).toBe(NODES);
+    expect(tree.nodes).toBe(nodes);
     expect(tree.label).toBe('Folders');
     expect(tree.selected).toBe('logos');
     expect(tree.expanded).toEqual(['share']);
@@ -37,7 +37,7 @@ describe('TreeView', () => {
 
     expect(onSelect).toHaveBeenCalledWith('archive');
 
-    rerender(<TreeView nodes={NODES} selected="logos" onSelect={onSelect} />);
+    rerender(<TreeView nodes={nodes} selected="logos" onSelect={onSelect} />);
     await act(settle);
 
     expect(tree.selected).toBe('logos');
@@ -46,7 +46,7 @@ describe('TreeView', () => {
 
   it('sets the expanded nodes when given, and reports the user\'s', async () => {
     const onToggle = vi.fn();
-    const { container, rerender } = render(<TreeView nodes={NODES} expanded={['share']} onToggle={onToggle} />);
+    const { container, rerender } = render(<TreeView nodes={nodes} expanded={['share']} onToggle={onToggle} />);
 
     await act(settle);
 
@@ -58,7 +58,7 @@ describe('TreeView', () => {
 
     expect(onToggle).toHaveBeenCalledWith([]);
 
-    rerender(<TreeView nodes={NODES} expanded={['share']} onToggle={onToggle} />);
+    rerender(<TreeView nodes={nodes} expanded={['share']} onToggle={onToggle} />);
     await act(settle);
 
     expect(tree.expanded).toEqual(['share']);

@@ -2,7 +2,6 @@ import './file-center.css';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
 
-import { constant } from '../../kit/core/utils.js';
 import { AppRoot } from '../../kit/index.js';
 import { BrowserServiceContext, createBrowserService } from '../features/browser/index.js';
 import { createInMemoryRepositories, createInMemorySavedFilters } from '../infra/in-memory/index.js';
@@ -23,7 +22,7 @@ const service = createBrowserService(createInMemoryRepositories());
 const savedFilters = createInMemorySavedFilters();
 
 // What every table of the app shares; a table says only what differs.
-const TABLE_DEFAULTS = constant({ searchable: true, reloadable: true, pageSizeOptions: [25, 50, 100] });
+const tableDefaults = { searchable: true, reloadable: true, pageSizeOptions: [25, 50, 100] } as const;
 
 type AppProps = {
   router: ReturnType<typeof createAppRouter>['router'];
@@ -35,7 +34,7 @@ function App({ router }: AppProps) {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserServiceContext.Provider value={service}>
-        <AppRoot i18n={i18n} savedFilters={savedFilters} tableDefaults={TABLE_DEFAULTS}>
+        <AppRoot i18n={i18n} savedFilters={savedFilters} tableDefaults={tableDefaults}>
           <div className="file-center">
             <RouterProvider router={router} />
           </div>

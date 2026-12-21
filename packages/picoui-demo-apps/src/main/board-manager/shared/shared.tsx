@@ -1,36 +1,35 @@
 import { icon } from '../../kit/core/icon.js';
-import { constant } from '../../kit/core/utils.js';
 import type { LocaleFormatter } from '../../kit/index.js';
 
-export { appIcons, formatSize, ICON_IMAGES, PAGE_SIZE_OPTIONS };
+export { appIcons, formatSize, iconImages, pageSizeOptions };
 
 // What the pages share: the size of a file, the page sizes and the icons.
 
 // The page sizes of the paged tables (not the agenda and the sections, which show one page).
-const PAGE_SIZE_OPTIONS = constant([10, 25, 50]);
+const pageSizeOptions = [10, 25, 50] as const;
 
-const SIZE_UNITS = constant(['byte', 'kilobyte', 'megabyte', 'gigabyte']);
+const sizeUnits = ['byte', 'kilobyte', 'megabyte', 'gigabyte'] as const;
 
 // A size with the unit that fits (1 kB = 1024 bytes), like the file upload shows it.
 function formatSize(format: LocaleFormatter, bytes: number): string {
   let value = bytes;
   let unit = 0;
 
-  while (value >= 1024 && unit < SIZE_UNITS.length - 1) {
+  while (value >= 1024 && unit < sizeUnits.length - 1) {
     value /= 1024;
     unit++;
   }
 
   return format.number(value, {
     style: 'unit',
-    unit: SIZE_UNITS[unit] ?? 'byte',
+    unit: sizeUnits[unit] ?? 'byte',
     unitDisplay: 'short',
     maximumFractionDigits: unit === 0 ? 0 : 1,
   });
 }
 
 // Tabler's icons (MIT), each as the paths of its SVG (24 by 24).
-const ICON_PATHS = constant({
+const iconPaths = {
   app: [
     'M3 4l18 0',
     'M4 4v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-10',
@@ -101,9 +100,9 @@ const ICON_PATHS = constant({
   ],
   upload: ['M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2', 'M7 9l5 -5l5 5', 'M12 4l0 12'],
   external: ['M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6', 'M11 13l9 -9', 'M15 4h5v5'],
-});
+} as const;
 
-type IconName = keyof typeof ICON_PATHS;
+type IconName = keyof typeof iconPaths;
 
 type AppIconProps = {
   name: IconName;
@@ -125,12 +124,12 @@ function AppIcon({ name, fill = false }: AppIconProps) {
       strokeLinejoin="round"
       aria-hidden
     >
-      {ICON_PATHS[name].map((path) => <path key={path} d={path} />)}
+      {iconPaths[name].map((path) => <path key={path} d={path} />)}
     </svg>
   );
 }
 
-const names = Object.keys(ICON_PATHS) as IconName[];
+const names = Object.keys(iconPaths) as IconName[];
 
 // The icons of the app as content (a tab, a table's action, a card).
 const appIcons = Object.fromEntries(
@@ -138,8 +137,6 @@ const appIcons = Object.fromEntries(
 ) as Record<IconName, React.ReactElement>;
 
 // The same icons as CSS images, drawn as masks: the app frame's modules, the tables' actions.
-const ICON_IMAGES = constant(
-  Object.fromEntries(
-    names.map((name) => [name, icon(ICON_PATHS[name].map((path) => `<path d='${path}'/>`).join(''))]),
-  ) as Record<IconName, string>,
-);
+const iconImages = Object.fromEntries(
+  names.map((name) => [name, icon(iconPaths[name].map((path) => `<path d='${path}'/>`).join(''))]),
+) as Record<IconName, string>;

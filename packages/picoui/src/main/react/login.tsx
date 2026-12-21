@@ -11,10 +11,10 @@ import { useUiElement } from './use-ui-element.js';
 export { Login };
 
 // None: one array, so an unchanged prop is no change.
-const NO_PROVIDERS = constant<readonly LoginProvider[]>([]);
+const noProviders = constant<readonly LoginProvider[]>([]);
 
 // The props that become properties of the element, with the value for "not set".
-const PROPERTY_DEFAULTS = constant(
+const propertyDefaults = constant(
   {
     headline: '',
     subheadline: '',
@@ -22,7 +22,7 @@ const PROPERTY_DEFAULTS = constant(
     submitLabel: '',
     submitting: false,
     error: '',
-    providers: NO_PROVIDERS,
+    providers: noProviders,
     signInWith: null,
   } as const satisfies Partial<Record<keyof LoginElement, unknown>>,
 );
@@ -38,7 +38,7 @@ function Login(props: LoginProps): ReactNode {
   const { logo, footer, hint, children } = props;
 
   const render = useUiElement<LoginElement>(tagOf, props, {
-    properties: PROPERTY_DEFAULTS,
+    properties: propertyDefaults,
     server: children,
   });
 

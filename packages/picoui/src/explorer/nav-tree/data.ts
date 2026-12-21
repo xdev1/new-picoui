@@ -1,11 +1,10 @@
-import { constant } from '../../main/components/shared/utils.js';
 import type { NavTreeFolder, NavTreeGroup, NavTreeItem } from '../../main/index.js';
 import { icons } from '../icons.js';
 
 export { navFolders, navGroups, navItems };
 
 // A made-up app's navigation, for the pages of the nav tree, the top bar and the cockpit.
-const navItems: readonly NavTreeItem[] = constant([
+const navItems: readonly NavTreeItem[] = [
   {
     id: 'home',
     label: 'Home',
@@ -81,15 +80,15 @@ const navItems: readonly NavTreeItem[] = constant([
     group: 'Reports',
     description: 'The figures of each month',
   },
-]);
+];
 
-const navFolders: readonly NavTreeFolder[] = constant([
+const navFolders: readonly NavTreeFolder[] = [
   { name: 'Recruiting', group: 'People', icon: icons.folder },
   { name: 'Access', group: 'Administration', icon: icons.settings },
-]);
+];
 
-const navGroups: readonly NavTreeGroup[] = constant([
+const navGroups: readonly NavTreeGroup[] = [
   { name: 'People', icon: icons.users },
   { name: 'Administration', icon: icons.settings },
   { name: 'Reports', icon: icons.file },
-]);
+];

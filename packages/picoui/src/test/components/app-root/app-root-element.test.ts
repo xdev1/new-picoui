@@ -13,11 +13,11 @@ customElements.define('test-ui-app-root', class extends AppRootElement {});
 customElements.define('test-provided-number-field', class extends NumberFieldElement {});
 customElements.define('test-provided-date-field', class extends DateFieldElement {});
 
-const GERMAN: I18nAdapter = { currentLocale: () => 'de-DE', translate: () => null };
+const german: I18nAdapter = { currentLocale: () => 'de-DE', translate: () => null };
 
-const FRENCH: I18nAdapter = { currentLocale: () => 'fr-FR', translate: () => null };
+const french: I18nAdapter = { currentLocale: () => 'fr-FR', translate: () => null };
 
-const ROUND = createUiTheme({ borderRadius: '7px' });
+const round = createUiTheme({ borderRadius: '7px' });
 
 const provider = (): AppRootElement => document.createElement('test-ui-app-root') as AppRootElement;
 
@@ -40,13 +40,13 @@ describe('AppRootElement', () => {
     const field = fieldWith(1234.5);
     const plainSheet = sheetOf(field);
 
-    outer.i18n = GERMAN;
+    outer.i18n = german;
     outer.append(field);
     document.body.append(outer);
 
     expect(shown(field)).toBe('1.234,5');
 
-    outer.theme = ROUND;
+    outer.theme = round;
 
     expect(sheetOf(field)).not.toBe(plainSheet);
 
@@ -67,15 +67,15 @@ describe('AppRootElement', () => {
     const inner = provider();
     const field = fieldWith(1234.5);
 
-    outer.i18n = GERMAN;
-    inner.theme = ROUND;
+    outer.i18n = german;
+    inner.theme = round;
     inner.append(field);
     outer.append(inner);
     document.body.append(outer);
 
     expect(shown(field)).toBe('1.234,5');
 
-    inner.i18n = FRENCH;
+    inner.i18n = french;
 
     expect(shown(field)).toBe('1 234,5');
   });
@@ -87,8 +87,8 @@ describe('AppRootElement', () => {
     const outside = fieldWith(1234.5);
     const plainSheet = sheetOf(fieldWith(1));
 
-    page.i18n = GERMAN;
-    page.theme = ROUND;
+    page.i18n = german;
+    page.theme = round;
     // The field first: it does not take a provider that comes beside it.
     document.body.append(outside);
     document.body.append(page);
@@ -113,8 +113,8 @@ describe('AppRootElement', () => {
     const field = fieldWith(1234.5);
     const inside = fieldWith(1234.5);
 
-    page.i18n = GERMAN;
-    inner.i18n = FRENCH;
+    page.i18n = german;
+    inner.i18n = french;
     page.append(inner);
     host.attachShadow({ mode: 'open' }).append(inside);
     document.body.append(page, field, host);
@@ -148,7 +148,7 @@ describe('AppRootElement', () => {
     const field = fieldWith(1234.5);
 
     host.attachShadow({ mode: 'open' }).append(field);
-    outer.i18n = GERMAN;
+    outer.i18n = german;
     outer.append(host);
     document.body.append(outer);
 
@@ -165,7 +165,7 @@ describe('AppRootElement', () => {
     expect(shown(field)).toBe('1,234.5');
 
     customElements.define('test-late-ui-app-root', class extends AppRootElement {});
-    outer.i18n = GERMAN;
+    outer.i18n = german;
 
     expect(shown(field)).toBe('1.234,5');
   });
@@ -178,7 +178,7 @@ describe('AppRootElement', () => {
     field.value = '2026-12';
     outer.append(field);
     document.body.append(outer);
-    outer.theme = ROUND;
+    outer.theme = round;
 
     expect(field.value).toBe('2026-12');
 

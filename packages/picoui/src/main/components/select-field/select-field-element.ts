@@ -11,9 +11,8 @@ import { faceComponent } from '../shared/component.js';
 import type { LabelsPlacement } from '../shared/form-layout-channel.js';
 import { syncLabels } from '../shared/form-layout-channel.js';
 import { syncOptions } from '../shared/option-channel.js';
-import { constant } from '../shared/utils.js';
 
-const VARIANTS = constant<readonly SelectFieldVariant[]>(['default', 'subtle']);
+const variants: readonly SelectFieldVariant[] = ['default', 'subtle'];
 
 export { SelectFieldElement };
 
@@ -33,7 +32,7 @@ class SelectFieldElement extends faceComponent({
     variant: {
       type: String,
       default: 'default' as SelectFieldVariant,
-      check: (value) => VARIANTS.includes(value),
+      check: (value) => variants.includes(value),
       attr: { reflected: true },
     },
   },

@@ -12,7 +12,7 @@ import './example-page.css';
 export { ExamplePage, hasExamples, overviewHtml, runOverviewDemos };
 
 // Where an overview's text has its playground: a line of its own in the Markdown.
-const PLAYGROUND_MARK = '<!-- playground -->';
+const playgroundMark = '<!-- playground -->';
 
 // A page written in Markdown (`src/explorer/**/*.md`, made into modules by `npm run examples`), as a light DOM custom
 // element: its text, and each example running, with its source below it, which a button shows. Each `##` part
@@ -93,7 +93,7 @@ function hasExamples(page: string, stack: ExplorerStack): boolean {
 function overviewHtml(page: string): string | undefined {
   return pageOverviews[page]
     ?.html
-    .split(PLAYGROUND_MARK)
+    .split(playgroundMark)
     .map((text) => `<div class="example-page">${text}</div>`)
     .join('<div class="ui-explorer__playground"></div>');
 }

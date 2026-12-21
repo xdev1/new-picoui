@@ -49,7 +49,7 @@ type EntityOptions<F extends FieldMap, T extends string, X extends FieldMap> = {
   };
 };
 
-const SEARCHED = new Set(['text', 'longText', 'email', 'url']);
+const searched = new Set(['text', 'longText', 'email', 'url']);
 
 /** An entity of the business: its fields, its record's title field, and what else the backend knows of it. */
 function entity<
@@ -67,7 +67,7 @@ function entity<
     : options.fields;
 
   const search = options.search
-    ?? Object.entries(own).flatMap(([key, field]) => (SEARCHED.has(field.kind) && !field.computed ? [key] : []));
+    ?? Object.entries(own).flatMap(([key, field]) => (searched.has(field.kind) && !field.computed ? [key] : []));
 
   return Object.freeze({
     kind: 'entity',

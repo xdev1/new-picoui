@@ -1,14 +1,12 @@
-import { constant } from './utils.js';
-
 export type { LabelsPlacement };
-export { childrenOfLayout, formSection, labelsOf, labelsOfParent, NO_LAYOUT, showLabels, syncLabels };
+export { childrenOfLayout, formSection, labelsOf, labelsOfParent, noLayout, showLabels, syncLabels };
 
 // Where a field's label goes: beside its control (`aside`, in the form layout's label column), aligned to its start
 // (`start`) or its end.
 type LabelsPlacement = { aside: boolean; start: boolean };
 
 // Outside a form layout: the label above the control.
-const NO_LAYOUT = constant<LabelsPlacement>({ aside: false, start: false });
+const noLayout: LabelsPlacement = { aside: false, start: false };
 
 // The field's internal method the form layout calls on its children when the placement changes.
 const syncLabels = Symbol('syncLabels');
@@ -27,7 +25,7 @@ function isSection(element: Element): boolean {
 }
 
 /**
- * The placement of a field's form layout, `NO_LAYOUT` outside one: only a direct child counts, or a child of sections
+ * The placement of a field's form layout, `noLayout` outside one: only a direct child counts, or a child of sections
  * (`<fieldset>`, form sections) between it and the layout.
  */
 function labelsOfParent(host: Element): LabelsPlacement {
@@ -37,7 +35,7 @@ function labelsOfParent(host: Element): LabelsPlacement {
     parent = parent.parentElement;
   }
 
-  return parent?.[labelsOf]?.() ?? NO_LAYOUT;
+  return parent?.[labelsOf]?.() ?? noLayout;
 }
 
 /** The elements a form layout tells its placement: its children, and the children of its sections, as deep as they go. */

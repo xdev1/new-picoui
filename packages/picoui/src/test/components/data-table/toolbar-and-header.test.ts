@@ -4,12 +4,12 @@ import type { DataTableElement, RowLoader } from '../../../main/index.js';
 import { createDataTableController, generalAction, singleRowAction } from '../../../main/index.js';
 import type { Person } from './fixture.js';
 import {
+  allPeople,
   button,
   click,
   find,
   inside,
   mountTable,
-  PEOPLE,
   peopleSource,
   rowKeys,
   settle,
@@ -103,7 +103,7 @@ describe('the toolbar', () => {
     await settle();
 
     expect(queries.at(-1)).toMatchObject({ search: 'Person 2', page: 1 });
-    expect(rowKeys(table)).toEqual(PEOPLE.slice(19, 29).map((person) => person.id));
+    expect(rowKeys(table)).toEqual(allPeople.slice(19, 29).map((person) => person.id));
 
     search().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     await settle();
@@ -195,7 +195,7 @@ describe('loading', () => {
 
       const source = () =>
         new Promise<{ rows: readonly Person[]; total: number }>((resolve) => {
-          finish = () => resolve({ rows: PEOPLE.slice(0, 5), total: 5 });
+          finish = () => resolve({ rows: allPeople.slice(0, 5), total: 5 });
         });
 
       const table = document.createElement('test-data-table') as DataTableElement;
@@ -284,17 +284,17 @@ describe('loading', () => {
   });
 
   it('ignores the result of an older load', async () => {
-    const answers: ((rows: typeof PEOPLE) => void)[] = [];
+    const answers: ((rows: typeof allPeople) => void)[] = [];
 
-    const { table, controller } = await mountTable<(typeof PEOPLE)[number]>({
+    const { table, controller } = await mountTable<(typeof allPeople)[number]>({
       source: () => new Promise((resolve) => answers.push((rows) => resolve({ rows: [...rows], total: rows.length }))),
       columns: [{ key: 'name' }],
     });
 
     controller.reload();
     await settle();
-    answers[1]?.(PEOPLE.slice(0, 2));
-    answers[0]?.(PEOPLE.slice(5, 9));
+    answers[1]?.(allPeople.slice(0, 2));
+    answers[0]?.(allPeople.slice(5, 9));
     await settle();
 
     expect(rowKeys(table)).toEqual(['p1', 'p2']);

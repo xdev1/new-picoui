@@ -11,7 +11,6 @@ import {
 } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
-import { constant } from '../../kit/core/utils.js';
 import type { CrumbItem } from '../../kit/index.js';
 import { AppFrame, mirrorInHash, pathFromHash } from '../../kit/index.js';
 import { ancestorsOf, ROOT_ID } from '../domain/index.js';
@@ -20,18 +19,18 @@ import { FavoritesPage } from '../features/favorites/index.js';
 import { OverviewPage } from '../features/home/index.js';
 import { RecentPage } from '../features/recent/index.js';
 import { TrashPage } from '../features/trash/index.js';
-import { appIcons, ICON_IMAGES } from '../shared/ui/icons.js';
+import { appIcons, iconImages } from '../shared/ui/icons.js';
 
 export { createAppRouter };
 
 // The app's modules, the tabs of its frame.
-const MODULES = constant([
-  { to: '/', label: 'Overview', icon: ICON_IMAGES.overview, exact: true },
-  { to: '/files', label: 'Files', icon: ICON_IMAGES.app },
-  { to: '/recent', label: 'Recent', icon: ICON_IMAGES.recent },
-  { to: '/favorites', label: 'Favorites', icon: ICON_IMAGES.star },
-  { to: '/trash', label: 'Trash', icon: ICON_IMAGES.trash },
-]);
+const modules = [
+  { to: '/', label: 'Overview', icon: iconImages.overview, exact: true },
+  { to: '/files', label: 'Files', icon: iconImages.app },
+  { to: '/recent', label: 'Recent', icon: iconImages.recent },
+  { to: '/favorites', label: 'Favorites', icon: iconImages.star },
+  { to: '/trash', label: 'Trash', icon: iconImages.trash },
+] as const;
 
 function useFolders() {
   const service = useBrowserService();
@@ -81,7 +80,7 @@ function Layout() {
 
   return (
     <div className="file-center__app">
-      <AppFrame icon={appIcons.app} title="File Center" modules={MODULES} {...(crumbs === undefined ? {} : { crumbs })}>
+      <AppFrame icon={appIcons.app} title="File Center" modules={modules} {...(crumbs === undefined ? {} : { crumbs })}>
         <Outlet />
       </AppFrame>
     </div>

@@ -5,11 +5,10 @@ import { faceComponent } from '../shared/component.js';
 import type { LabelsPlacement } from '../shared/form-layout-channel.js';
 import { syncLabels } from '../shared/form-layout-channel.js';
 import { OptionGroupController, optionGroupEvents, optionGroupProps } from '../shared/option-group-controller.js';
-import { constant } from '../shared/utils.js';
 
 export { RadioGroupElement };
 
-const APPEARANCES = constant<readonly RadioGroupAppearance[]>(['radios', 'segmented']);
+const appearances: readonly RadioGroupAppearance[] = ['radios', 'segmented'];
 
 /**
  * A group of radio buttons: a label, a description, one radio button per option (`options`), the message. Its value
@@ -38,7 +37,7 @@ class RadioGroupElement extends faceComponent({
     appearance: {
       type: String,
       default: 'radios' as RadioGroupAppearance,
-      check: (value) => APPEARANCES.includes(value),
+      check: (value) => appearances.includes(value),
       attr: { reflected: true },
     },
   },

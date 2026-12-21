@@ -5,7 +5,7 @@ import { TopBarElement } from '../../../main/index.js';
 
 customElements.define('test-browser-top-bar', class extends TopBarElement {});
 
-const ITEMS: readonly NavTreeItem[] = [
+const items: readonly NavTreeItem[] = [
   ...Array.from(
     { length: 8 },
     (_unused, index) => ({ id: `i${index}`, label: `Entry number ${index}`, href: `#i${index}` }),
@@ -24,7 +24,7 @@ async function mount(width: string): Promise<TopBarElement> {
   const bar = document.createElement('test-browser-top-bar') as TopBarElement;
 
   bar.style.width = width;
-  bar.items = ITEMS;
+  bar.items = items;
   document.body.replaceChildren(bar);
   await frames();
 
@@ -40,7 +40,7 @@ describe('the top bar in the browser', () => {
     const more = bar.shadowRoot!.querySelector<HTMLElement & { items: readonly { label: string }[] }>('.more')!;
 
     expect(hidden.length).toBeGreaterThan(0);
-    expect(hidden.length).toBeLessThan(ITEMS.length);
+    expect(hidden.length).toBeLessThan(items.length);
     expect(hidden.every((entry) => getComputedStyle(entry).visibility === 'hidden' && entry.inert)).toBe(true);
     expect(more.items).toHaveLength(hidden.length);
     expect(more.items.at(-1)!.label).toBe('Administration');

@@ -21,7 +21,6 @@ import type {
 import { UiConfigLink } from '../shared/ui-config.js';
 import type { ProviderHandle } from '../shared/ui-context.js';
 import { assignProvider, overlayTarget } from '../shared/ui-context.js';
-import { constant } from '../shared/utils.js';
 import { DISMISS_EVENT, ensureElementRegistered, forgetToastTheme, setToastsPaused, setToastTheme } from './element.js';
 import { applyPlacement, splitPlacement } from './placement.js';
 import { createToastRenderer } from './renderer.js';
@@ -51,9 +50,9 @@ const ENTER_MS = 400;
 // on screen move aside at the same moment, and any difference in curve or duration reads
 // as them setting off at a different time.
 const ENTER_EASING = 'ease';
-const ENTER_TRANSITION = `transform ${ENTER_MS}ms ${ENTER_EASING}, opacity ${ENTER_MS}ms ${ENTER_EASING},`
+const enterTransition = `transform ${ENTER_MS}ms ${ENTER_EASING}, opacity ${ENTER_MS}ms ${ENTER_EASING},`
   + ` translate ${ENTER_MS}ms ${ENTER_EASING}, scale ${ENTER_MS}ms ${ENTER_EASING}`;
-const EXIT_TRANSITION = 'transform 700ms ease-in-out, translate 400ms ease, scale 400ms ease';
+const exitTransition = 'transform 700ms ease-in-out, translate 400ms ease, scale 400ms ease';
 const EXIT_MS = 700;
 const OFFSCREEN_DISTANCE = '120vw';
 const OFFSCREEN_DISTANCE_V = '120vh';
@@ -66,7 +65,7 @@ const STACK_SCALE_STEP = 0.05;
 const STACK_MAX_DEPTH = 3;
 
 // Cap-eviction exit: a quick fade in place (see remove()'s "fade" mode).
-const FADE_TRANSITION = 'opacity 500ms ease';
+const fadeTransition = 'opacity 500ms ease';
 const FADE_MS = 500;
 
 // Auto-dismiss default for a toast that doesn't specify its own `duration`. Loading
@@ -75,7 +74,7 @@ const DEFAULT_DURATION_MS = 5000;
 
 // The `size` option maps to a unitless multiplier the shadow `:host` scales its
 // dimensions by. "medium" = 1, so the default leaves the card at its base dimensions.
-const NOTIF_SCALES: Record<ToastSize, string> = {
+const notifScales: Record<ToastSize, string> = {
   small: '0.875',
   medium: '1',
   large: '1.125',
@@ -127,15 +126,13 @@ function durationOf(descriptor: { type: ToastType; duration?: number }): number 
 }
 
 // The key of each type's word: its automatic title, and its name for screen readers.
-const TYPE_TEXT_KEYS = constant(
-  {
-    info: 'toastInfo',
-    success: 'toastSuccess',
-    warn: 'toastWarn',
-    error: 'toastError',
-    loading: 'toastLoading',
-  } as const satisfies Record<ToastType, ToastTextKey>,
-);
+const typeTextKeys = {
+  info: 'toastInfo',
+  success: 'toastSuccess',
+  warn: 'toastWarn',
+  error: 'toastError',
+  loading: 'toastLoading',
+} as const satisfies Record<ToastType, ToastTextKey>;
 
 // The limits a config may not break: `maxVisible` is at least 1 (Infinity: no limit).
 function checkConfig(config: { maxVisible?: number }): void {
@@ -341,7 +338,7 @@ function createToastStack(config: ToastsControllerConfig = {}): ToastsController
     const theme = toastThemeOf(look.link.theme);
     // With the card scale, which the shadow `:host` multiplies its width, padding,
     // font size and gaps by.
-    setToastTheme(container, look.id, theme, NOTIF_SCALES[size()]);
+    setToastTheme(container, look.id, theme, notifScales[size()]);
     look.style.textContent = themedContainerStyles(theme, look.id);
   }
 
@@ -770,7 +767,7 @@ function createToastStack(config: ToastsControllerConfig = {}): ToastsController
       title = null;
     } else if (toast.title === undefined) {
       title = defaultTitleShown
-        ? text(TYPE_TEXT_KEYS[toast.type], toast)
+        ? text(typeTextKeys[toast.type], toast)
         : null;
     } else {
       title = toast.title;
@@ -779,7 +776,7 @@ function createToastStack(config: ToastsControllerConfig = {}): ToastsController
     // The hidden severity prefix is redundant only when a visible default
     // heading already states the severity. Punctuation is composed here so
     // the renderer renders the same string.
-    const severityLabel = defaultTitleShown ? null : `${text(TYPE_TEXT_KEYS[toast.type], toast)}: `;
+    const severityLabel = defaultTitleShown ? null : `${text(typeTextKeys[toast.type], toast)}: `;
 
     // Resolve the icon into one of three modes:
     // - "custom": caller supplied one -> slot it (light DOM).
@@ -909,7 +906,7 @@ function createToastStack(config: ToastsControllerConfig = {}): ToastsController
     );
     const titleText = host?.querySelector('[slot="title"]')?.textContent?.trim() ?? '';
     const messageText = host?.querySelector('[slot="content"]')?.textContent?.trim() ?? '';
-    const message = [text(TYPE_TEXT_KEYS[toast.type], toast), titleText, messageText]
+    const message = [text(typeTextKeys[toast.type], toast), titleText, messageText]
       .filter(Boolean)
       .join(' ');
 
@@ -939,7 +936,7 @@ function createToastStack(config: ToastsControllerConfig = {}): ToastsController
       // computed change and the toast pops in instead of sliding.
       void element.offsetWidth;
 
-      element.style.transition = ENTER_TRANSITION;
+      element.style.transition = enterTransition;
       element.style.transform = '';
       element.style.opacity = '';
 
@@ -1008,7 +1005,7 @@ function createToastStack(config: ToastsControllerConfig = {}): ToastsController
     }
 
     if (mode === 'fade') {
-      element.style.transition = FADE_TRANSITION;
+      element.style.transition = fadeTransition;
 
       requestAnimationFrame(() => {
         element.style.opacity = '0';
@@ -1021,7 +1018,7 @@ function createToastStack(config: ToastsControllerConfig = {}): ToastsController
     // The at-rest translateX(0) has already been painted in previous frames, so
     // enabling the transition and then flipping the transform in the next frame
     // animates cleanly.
-    element.style.transition = EXIT_TRANSITION;
+    element.style.transition = exitTransition;
 
     requestAnimationFrame(() => {
       element.style.transform = exitTransform();

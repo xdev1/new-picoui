@@ -2,12 +2,12 @@ import type { Folder, MediaFile } from '../../domain/index.js';
 import { kindOf, ROOT_ID, typeOf } from '../../domain/index.js';
 import { localDateTime } from './store.js';
 
-export { OWNERS, seed };
+export { owners, seed };
 
 // The made-up media library: a tree of folders and their files. Stable (a seeded random generator); the dates are
 // relative to today.
 
-const OWNERS = ['Anna Schröder', 'Ben Carter', 'Claire Dubois', 'Daniel Fischer', 'Admin'] as const;
+const owners = ['Anna Schröder', 'Ben Carter', 'Claire Dubois', 'Daniel Fischer', 'Admin'] as const;
 
 // A small seeded generator (mulberry32): the same seed, the same data.
 function createRandom(seed: number): () => number {
@@ -24,10 +24,10 @@ function createRandom(seed: number): () => number {
 
 // The storages without files of their own (id, name), directly in the root. A folder of the tree directly in the root
 // is a storage too (the archive: its files are in it).
-const STORAGES: readonly (readonly [string, string])[] = [['company', 'Company share'], ['media', 'Media library']];
+const storages: readonly (readonly [string, string])[] = [['company', 'Company share'], ['media', 'Media library']];
 
 // The folders (id, parent, name) and the files in each.
-const TREE: readonly (readonly [string, string, string, readonly string[]])[] = [
+const tree: readonly (readonly [string, string, string, readonly string[]])[] = [
   ['projects', 'company', 'Projects', ['Project overview.xlsx', 'Kick-off notes.docx']],
   ['website', 'projects', 'Website relaunch', [
     'Sitemap.pdf',
@@ -171,7 +171,7 @@ const TREE: readonly (readonly [string, string, string, readonly string[]])[] = 
 ];
 
 // A plausible size per kind, in bytes.
-const SIZES: Readonly<Record<string, readonly [number, number]>> = {
+const sizes: Readonly<Record<string, readonly [number, number]>> = {
   image: [180_000, 6_000_000],
   video: [20_000_000, 900_000_000],
   audio: [2_000_000, 60_000_000],
@@ -192,13 +192,13 @@ function seed(): { folders: Folder[]; files: MediaFile[] } {
   // Set up with the root (no random numbers taken: the rest stays as it was before the storages).
   const folders: Folder[] = [
     root,
-    ...STORAGES.map(([id, name]): Folder => ({ ...root, id, parentId: ROOT_ID, name, storage: true })),
+    ...storages.map(([id, name]): Folder => ({ ...root, id, parentId: ROOT_ID, name, storage: true })),
   ];
   const files: MediaFile[] = [];
   let next = 1;
 
-  for (const [id, parentId, name, names] of TREE) {
-    const owner = pick(OWNERS);
+  for (const [id, parentId, name, names] of tree) {
+    const owner = pick(owners);
 
     folders.push({
       id,
@@ -211,7 +211,7 @@ function seed(): { folders: Folder[]; files: MediaFile[] } {
 
     for (const fileName of names) {
       const kind = kindOf(fileName);
-      const [min, max] = SIZES[kind] ?? [1_000, 100_000];
+      const [min, max] = sizes[kind] ?? [1_000, 100_000];
 
       files.push({
         id: `f${next++}`,
@@ -222,16 +222,16 @@ function seed(): { folders: Folder[]; files: MediaFile[] } {
         size: Math.round(min + random() * random() * (max - min)),
         modified: daysAgo(0, 180),
         // Mostly the folder's owner.
-        owner: random() < 0.7 ? owner : pick(OWNERS),
+        owner: random() < 0.7 ? owner : pick(owners),
       });
     }
   }
 
   // A few favorites (2026-10-08; no random numbers taken): two folders and every 15th file.
   return {
-    folders: folders.map((folder) => (FAVORITE_FOLDERS.includes(folder.id) ? { ...folder, favorite: true } : folder)),
+    folders: folders.map((folder) => (favoriteFolders.includes(folder.id) ? { ...folder, favorite: true } : folder)),
     files: files.map((file, index) => (index % 15 === 4 ? { ...file, favorite: true } : file)),
   };
 }
 
-const FAVORITE_FOLDERS: readonly string[] = ['logos', 'website'];
+const favoriteFolders: readonly string[] = ['logos', 'website'];

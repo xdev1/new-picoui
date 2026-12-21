@@ -6,9 +6,9 @@ import { AppRootElement, NumberFieldElement } from '../../../main/index.js';
 customElements.define('test-browser-ui-app-root', class extends AppRootElement {});
 customElements.define('test-browser-provided-number-field', class extends NumberFieldElement {});
 
-const GERMAN: I18nAdapter = { currentLocale: () => 'de-DE', translate: () => null };
+const germanI18n: I18nAdapter = { currentLocale: () => 'de-DE', translate: () => null };
 
-const FRENCH: I18nAdapter = { currentLocale: () => 'fr-FR', translate: () => null };
+const frenchI18n: I18nAdapter = { currentLocale: () => 'fr-FR', translate: () => null };
 
 const provider = (): AppRootElement => document.createElement('test-browser-ui-app-root') as AppRootElement;
 
@@ -30,8 +30,8 @@ describe('AppRootElement', () => {
     const french = provider();
     const field = fieldWith(1234.5);
 
-    german.i18n = GERMAN;
-    french.i18n = FRENCH;
+    german.i18n = germanI18n;
+    french.i18n = frenchI18n;
     german.append(field);
     document.body.append(german, french);
     french.append(field);

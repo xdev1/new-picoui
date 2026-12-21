@@ -5,12 +5,11 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { ReactiveController } from '../../../main/components/shared/component.js';
 import { component, createHost, css, declarationOf, faceComponent } from '../../../main/components/shared/component.js';
-import { constant } from '../../../main/components/shared/utils.js';
 import { h } from '../../../main/components/shared/vdom/vdom.js';
 
 type Orientation = 'horizontal' | 'vertical';
 
-const orientations = constant<readonly string[]>(['horizontal', 'vertical']);
+const orientations: readonly string[] = ['horizontal', 'vertical'];
 
 const renders = vi.fn();
 
@@ -438,10 +437,10 @@ describe('the host', () => {
 
 describe('css', () => {
   it('puts another source in', () => {
-    const base = css`a { color: var(--param-text-color); }`;
+    const base = css`a { color: var(--ui-text-color); }`;
     const styles = css`${base} b { content: '\2014'; }`;
 
-    expect(styles.source).toBe(`a { color: var(--param-text-color); } b { content: '\\2014'; }`);
+    expect(styles.source).toBe(`a { color: var(--ui-text-color); } b { content: '\\2014'; }`);
   });
 });
 

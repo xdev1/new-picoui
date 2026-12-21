@@ -5,7 +5,7 @@ import { TreeViewElement } from '../../../main/index.js';
 
 customElements.define('plain-tree-view', class extends TreeViewElement {});
 
-const NODES: readonly TreeViewNode[] = [
+const nodes: readonly TreeViewNode[] = [
   {
     id: 'share',
     label: 'Company share',
@@ -26,7 +26,7 @@ function mount(html = '<plain-tree-view label="Folders"></plain-tree-view>'): Tr
 
   const tree = document.body.firstElementChild as TreeViewElement;
 
-  tree.nodes = NODES;
+  tree.nodes = nodes;
 
   return tree;
 }
@@ -143,7 +143,7 @@ describe('TreeViewElement', () => {
     expect(items(tree).map((element) => element.tabIndex)).toEqual([0, -1]);
 
     tree.selected = 'archive';
-    tree.nodes = NODES;
+    tree.nodes = nodes;
 
     expect(items(tree).map((element) => element.tabIndex)).toEqual([0, -1]);
 
@@ -214,7 +214,7 @@ describe('TreeViewElement', () => {
 
     const tree = document.body.firstElementChild as TreeViewElement;
 
-    tree.nodes = NODES;
+    tree.nodes = nodes;
     customElements.define('late-tree-view', class extends TreeViewElement {});
 
     expect(shown(tree)).toEqual(['share', 'archive']);

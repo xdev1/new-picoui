@@ -2,18 +2,17 @@ import type { TextSize } from '../../api/base.js';
 import type * as api from '../../api/elements/text-element.js';
 import { component } from '../shared/component.js';
 import { themedStyles } from '../shared/stylesheet.js';
-import { constant } from '../shared/utils.js';
 
 export { TextElement };
 
-const textSizes = constant(['small', 'medium', 'large'] as const satisfies readonly TextSize[]);
+const textSizes = ['small', 'medium', 'large'] as const satisfies readonly TextSize[];
 
 const textElementCss = /* css */ `
   :host {
     display: block;
     margin: 0;
-    color: var(--param-text-color);
-    font-size: var(--param-font-size);
+    color: var(--ui-text-color);
+    font-size: var(--ui-font-size);
     line-height: 1.5;
   }
 
@@ -22,12 +21,12 @@ const textElementCss = /* css */ `
   }
 
   :host([size='small']) {
-    font-size: var(--param-small-font-size);
+    font-size: var(--ui-small-font-size);
   }
 
   :host([size='large']) {
-    font-size: var(--param-large-font-size);
-    font-family: var(--param-font-family);
+    font-size: var(--ui-large-font-size);
+    font-family: var(--ui-font-family);
   }
 `;
 

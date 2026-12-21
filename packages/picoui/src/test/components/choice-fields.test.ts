@@ -7,7 +7,7 @@ customElements.define('plain-select-field', class extends SelectFieldElement {})
 customElements.define('plain-combo-field', class extends ComboFieldElement {});
 customElements.define('plain-autocomplete-field', class extends AutocompleteFieldElement {});
 
-const LANGUAGES: readonly FieldOption[] = [
+const languages: readonly FieldOption[] = [
   { value: 'de', label: 'German' },
   { value: 'en', label: 'English', description: 'The default' },
   { value: 'fr', label: 'French', disabled: true },
@@ -47,7 +47,7 @@ describe('SelectFieldElement', () => {
     field.value = 'en';
     expect(field.selectedOptions).toEqual([{ value: 'en', label: 'en' }]);
 
-    field.options = LANGUAGES;
+    field.options = languages;
     expect(field.selectedOptions[0]!.label).toBe('English');
     expect(inputOf(field).value).toBe('English');
     expect(inputOf(field).readOnly).toBe(true);
@@ -59,7 +59,7 @@ describe('SelectFieldElement', () => {
     const changes = vi.fn();
     const inputs = vi.fn();
 
-    field.options = LANGUAGES;
+    field.options = languages;
     field.addEventListener('change', changes);
     field.addEventListener('input', inputs);
     inputOf(field).focus();
@@ -76,7 +76,7 @@ describe('SelectFieldElement', () => {
     const field = mount<SelectFieldElement>('<plain-select-field multiple></plain-select-field>');
     const changes = vi.fn();
 
-    field.options = LANGUAGES;
+    field.options = languages;
     field.values = ['de', 'it'];
     field.addEventListener('change', changes);
 
@@ -93,7 +93,7 @@ describe('SelectFieldElement', () => {
     const field = mount<SelectFieldElement>('<plain-select-field></plain-select-field>');
     const changes = vi.fn();
 
-    field.options = LANGUAGES;
+    field.options = languages;
     field.addEventListener('change', changes);
     expect(clearOf(field).hidden).toBe(true);
 
@@ -114,7 +114,7 @@ describe('SelectFieldElement', () => {
   it('is invalid while required and empty, and shows its message on a submit', () => {
     const field = mount<SelectFieldElement>('<plain-select-field required></plain-select-field>');
 
-    field.options = LANGUAGES;
+    field.options = languages;
     expect(field.validationMessage).toBe('Please fill in this field.');
     expect(errorOf(field).hidden).toBe(true);
 
@@ -129,7 +129,7 @@ describe('SelectFieldElement', () => {
   it('goes back to the values the app set last on a form\'s reset', () => {
     const field = mount<SelectFieldElement>('<plain-select-field></plain-select-field>');
 
-    field.options = LANGUAGES;
+    field.options = languages;
     field.value = 'de';
     inputOf(field).focus();
     press(inputOf(field), 'ArrowDown');
@@ -146,7 +146,7 @@ describe('SelectFieldElement', () => {
     const field = mount<ComboFieldElement>('<plain-combo-field></plain-combo-field>');
     const inputs = vi.fn();
 
-    field.options = LANGUAGES;
+    field.options = languages;
     field.addEventListener('input', inputs);
     type(inputOf(field), 'ger');
 
@@ -158,7 +158,7 @@ describe('ComboFieldElement', () => {
   it('narrows its list by the typed text, and picks', () => {
     const field = mount<ComboFieldElement>('<plain-combo-field></plain-combo-field>');
 
-    field.options = LANGUAGES;
+    field.options = languages;
     inputOf(field).focus();
     type(inputOf(field), 'ital');
     press(inputOf(field), 'Enter');
@@ -175,7 +175,7 @@ describe('AutocompleteFieldElement', () => {
 
     const field = mount<AutocompleteFieldElement>('<plain-autocomplete-field></plain-autocomplete-field>');
     const load = vi.fn((query: string) =>
-      Promise.resolve(LANGUAGES.filter((each) => each.label.toLowerCase().includes(query.toLowerCase())))
+      Promise.resolve(languages.filter((each) => each.label.toLowerCase().includes(query.toLowerCase())))
     );
 
     field.load = load;
@@ -186,7 +186,7 @@ describe('AutocompleteFieldElement', () => {
     expect(load).toHaveBeenCalledWith('eng', expect.any(AbortSignal));
 
     press(inputOf(field), 'Enter');
-    expect(field.selectedOptions).toEqual([LANGUAGES[1]]);
+    expect(field.selectedOptions).toEqual([languages[1]]);
     vi.useRealTimers();
   });
 
@@ -217,7 +217,7 @@ describe('maxChips', () => {
   it('shows every value as a chip by default, at most maxChips and +N with it, the values as text with 0', () => {
     const field = mount<SelectFieldElement>('<plain-select-field multiple></plain-select-field>');
 
-    field.options = LANGUAGES;
+    field.options = languages;
     field.values = ['de', 'en', 'it'];
     expect(field.maxChips).toBe(Infinity);
     expect(chipsOf(field)).toEqual(['German', 'English', 'Italian']);

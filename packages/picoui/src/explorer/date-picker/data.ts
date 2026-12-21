@@ -1,9 +1,8 @@
 import type { DatePickerSelectionMode } from '../../main/components/shared/date-picker/index.js';
-import { constant } from '../../main/components/shared/utils.js';
 
 export { selectionModes };
 
-const selectionModes: readonly DatePickerSelectionMode[] = constant([
+const selectionModes: readonly DatePickerSelectionMode[] = [
   'date',
   'dates',
   'dateRange',
@@ -23,4 +22,4 @@ const selectionModes: readonly DatePickerSelectionMode[] = constant([
   'year',
   'years',
   'yearRange',
-]);
+];

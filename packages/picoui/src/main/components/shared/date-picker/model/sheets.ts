@@ -1,6 +1,5 @@
 import type { CalendarSystem, CalendarUnit } from '../calendar/calendar-system.js';
 import { isAfter, isBefore, isSameDay } from '../calendar/dates.js';
-import { constant } from '../utils.js';
 
 export type { CalendarSheet, CellUnit, DayLimits, SheetCell, SheetColumn, SheetLayout };
 export { buildSheet, columnCounts, isDisabled, lastDayOf, shownCells };
@@ -10,11 +9,11 @@ export { buildSheet, columnCounts, isDisabled, lastDayOf, shownCells };
 type CellUnit = 'day' | 'month' | 'quarter' | 'year' | 'decade';
 
 // The columns of a sheet, by its cells' unit.
-const columnCounts = constant({ day: 7, month: 4, quarter: 2, year: 4, decade: 4 });
+const columnCounts = { day: 7, month: 4, quarter: 2, year: 4, decade: 4 } as const;
 
 // The cells before a sheet's own that start its first row: a year before a decade, a decade before a century (so
 // both have three full rows). A month has the days back to the start of its first week.
-const leadingCellCounts = constant({ month: 0, quarter: 0, year: 1, decade: 1 });
+const leadingCellCounts = { month: 0, quarter: 0, year: 1, decade: 1 } as const;
 
 // The cells of a month's sheet with six weeks.
 const SIX_WEEKS_OF_DAYS = 42;

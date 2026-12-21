@@ -1,6 +1,5 @@
 import { version } from '../../package.json';
 import { matchesWords, searchWords } from '../main/components/shared/search.js';
-import { constant } from '../main/components/shared/utils.js';
 import type {
   AppRootElement,
   CockpitElement,
@@ -29,24 +28,25 @@ import type { ExplorerPage } from './explorer-page.js';
 import { createExplorerPage } from './explorer-page.js';
 import { createHome, HOME_ID, homeLinks } from './home/home.js';
 import { icons } from './icons.js';
-import { FOLDER_ICONS, GROUP_ICONS, PAGE_ICONS } from './page-icons.js';
+import { folderIcons, groupIcons, pageIcons } from './page-icons.js';
 import { ExamplePage, hasExamples, overviewHtml, runOverviewDemos } from './react/example-page.js';
 
 export { UiExplorer };
 
 // The themes of the settings: the package's. Each starts with an accent: of Fluent UI and Mantine "Blue", which is their own
 // one; the user may choose another one then.
-const THEMES = constant({
+const themes = {
   default: { create: createUiTheme, accent: 'violet' },
   fluent: { create: createFluentTheme, accent: 'blue' },
   mantine: { create: createMantineTheme, accent: 'blue' },
-});
+} as const;
 
 // The design language's tokens the explorer's frame is drawn with, and the theme's key each has its value from.
-const FRAME_TOKENS: Readonly<Record<string, keyof UiTheme>> = constant({
+const frameTokens: Readonly<Record<string, keyof UiTheme>> = {
   'color-text': 'textColor',
   'color-muted': 'mutedTextColor',
   'color-background': 'backgroundColor',
+  'color-background-dark': 'darkBackgroundColor',
   'color-field': 'fieldBackgroundColor',
   'color-field-text': 'fieldTextColor',
   'color-border': 'borderColor',
@@ -65,14 +65,14 @@ const FRAME_TOKENS: Readonly<Record<string, keyof UiTheme>> = constant({
   'font-size-xs': 'smallFontSize',
   'font-size-sm': 'fontSize',
   'font-size-md': 'largeFontSize',
-});
+};
 
 // Gives the page the look of the settings, and returns the theme for its provider: the tokens get the theme's values, so
 // the frame and the elements have one source. The default theme reads the tokens itself: none is set then. An accent
 // other than the theme's own is the token of `explorer.css` (by `data-accent`), with the default theme's text on it.
 function applyTheme(settings: ExplorerSettings): UiTheme {
   const root = document.documentElement;
-  const { create, accent } = THEMES[settings.theme as keyof typeof THEMES];
+  const { create, accent } = themes[settings.theme as keyof typeof themes];
   const errorPlacement = settings.messages as ErrorPlacement;
   const { accentColor, accentTextColor } = createUiTheme();
 
@@ -83,7 +83,7 @@ function applyTheme(settings: ExplorerSettings): UiTheme {
   root.dataset['theme'] = settings.theme;
   root.dataset['accent'] = settings.accent;
 
-  for (const [token, key] of Object.entries(FRAME_TOKENS)) {
+  for (const [token, key] of Object.entries(frameTokens)) {
     const isPageToken = isDefault || (!hasOwnAccent && (key === 'accentColor' || key === 'accentTextColor'));
 
     // A token that had its value from itself would have none.
@@ -95,7 +95,7 @@ function applyTheme(settings: ExplorerSettings): UiTheme {
 
 // The pages of the components, each written in Markdown (`src/explorer/**/<id>.md`): the group "Components", in the
 // folders' order.
-const COMPONENT_PAGES = constant([
+const componentPages = [
   {
     id: 'inputs',
     title: 'Inputs',
@@ -306,7 +306,7 @@ const COMPONENT_PAGES = constant([
     folder: 'Layout',
     description: 'Headings and texts in the theme\'s sizes',
   },
-]);
+] as const;
 
 // The pages' playgrounds: a page with a file `overview.ts` in its folder (`src/explorer/<page>/overview.ts`) has one, at
 // the mark in its overview's text, else on a side of its own ("Playground"). The file exports the playground's
@@ -340,8 +340,8 @@ function examplesHtml(page: string, stack: ExplorerStack): string {
 const COMPONENTS_GROUP = 'Components';
 
 // The cockpit's navigation: a page's id is the first segment of its hash (`#inputs`).
-const ITEMS: readonly NavTreeItem[] = constant([
-  ...COMPONENT_PAGES.map((page) => ({ ...page, group: COMPONENTS_GROUP, icon: PAGE_ICONS[page.id] })),
+const items: readonly NavTreeItem[] = [
+  ...componentPages.map((page) => ({ ...page, group: COMPONENTS_GROUP, icon: pageIcons[page.id] })),
   ...demoApps.map((app) => ({ ...app, group: 'Demo apps', folder: undefined })),
 ].map(({ id, title, group, folder, description, icon }) => ({
   id,
@@ -351,11 +351,11 @@ const ITEMS: readonly NavTreeItem[] = constant([
   group,
   ...(folder === undefined ? {} : { folder }),
   description,
-})));
+}));
 
 // The page's settings, each a section of radio items in the menu of the top bar's settings action; the first choice
 // is the start.
-const SETTINGS = constant([
+const settingChoices = [
   {
     key: 'scheme',
     label: 'Color scheme',
@@ -378,11 +378,11 @@ const SETTINGS = constant([
     label: 'Field messages',
     choices: [{ value: 'overlay', label: 'Below the field' }, { value: 'inline', label: 'In the flow' }],
   },
-]);
+] as const;
 
 // The accent colors, the menu of the top bar's accent action (their colors: `explorer.css`, by `data-accent`); the start
 // is violet.
-const ACCENTS = constant([
+const accents = [
   { value: 'blue', label: 'Blue' },
   { value: 'indigo', label: 'Indigo' },
   { value: 'violet', label: 'Violet' },
@@ -393,10 +393,10 @@ const ACCENTS = constant([
   { value: 'teal', label: 'Teal' },
   { value: 'green', label: 'Green' },
   { value: 'cyan', label: 'Cyan' },
-]);
+] as const;
 
 // The chosen value of each setting.
-type ExplorerSettings = Record<(typeof SETTINGS)[number]['key'] | 'accent', string>;
+type ExplorerSettings = Record<(typeof settingChoices)[number]['key'] | 'accent', string>;
 
 // The key of the settings in the browser's `localStorage`: the user's own preferences, kept across visits (not in the
 // URL, unlike the stack: a link does not carry them).
@@ -423,10 +423,10 @@ function loadSettings(): ExplorerSettings {
   };
 
   const settings = Object.fromEntries(
-    SETTINGS.map(({ key, choices }) => [key, pick(key, choices, choices[0].value)]),
+    settingChoices.map(({ key, choices }) => [key, pick(key, choices, choices[0].value)]),
   ) as Omit<ExplorerSettings, 'accent'>;
 
-  return { ...settings, accent: pick('accent', ACCENTS, 'violet') };
+  return { ...settings, accent: pick('accent', accents, 'violet') };
 }
 
 function saveSettings(settings: ExplorerSettings): void {
@@ -439,10 +439,10 @@ function saveSettings(settings: ExplorerSettings): void {
 
 // The quick search's entries, shown also while nothing is typed: the home's modules, then every page under its folder
 // (an app under "Demo apps").
-const SEARCH_ITEMS: readonly QuickSearchItem[] = constant([
+const searchItems: readonly QuickSearchItem[] = [
   ...homeLinks.map((link) => ({ ...link, id: `home:${link.id}`, icon: icons.home, group: 'Home' })),
-  ...ITEMS.map(({ folder, group, ...item }) => ({ ...item, group: folder ?? group })),
-]);
+  ...items.map(({ folder, group, ...item }) => ({ ...item, group: folder ?? group })),
+];
 
 // The entries the user chose last in the quick search (their ids, the newest first), kept across visits like the
 // settings, under a key of their own; and how many of them it shows.
@@ -469,26 +469,24 @@ function saveRecent(recent: readonly string[]): void {
 }
 
 // Its entries only for a typed text: every example of every page, by its name and its page's.
-const SEARCH_EXAMPLES: readonly QuickSearchItem[] = constant(
-  COMPONENT_PAGES.flatMap((page) =>
-    (examplePages[page.id] ?? []).flatMap((block) =>
-      block.kind === 'view'
-        ? [{
-          id: `${page.id}/${block.id}`,
-          label: block.label,
-          description: page.title,
-          icon: PAGE_ICONS[page.id],
-          group: 'Examples',
-          href: `#${page.id}/${block.id}`,
-        }]
-        : []
-    )
-  ),
+const searchExamples: readonly QuickSearchItem[] = componentPages.flatMap((page) =>
+  (examplePages[page.id] ?? []).flatMap((block) =>
+    block.kind === 'view'
+      ? [{
+        id: `${page.id}/${block.id}`,
+        label: block.label,
+        description: page.title,
+        icon: pageIcons[page.id],
+        group: 'Examples',
+        href: `#${page.id}/${block.id}`,
+      }]
+      : []
+  )
 );
 
 // The frame: the page's provider around the quick search and the cockpit. The quick search is the first on the page:
 // its shortcut is the explorer's, also on a page whose examples have quick searches of their own.
-const HTML = `
+const html = `
   <ui-app-root>
     <ui-quick-search appearance="dark" placeholder="Search components, examples and pages"></ui-quick-search>
     <ui-cockpit nav="top" start-page headline="pico:ui" subheadline="Explorer"></ui-cockpit>
@@ -516,21 +514,21 @@ class UiExplorer extends HTMLElement {
     }
 
     this.classList.add('ui-explorer');
-    this.innerHTML = HTML;
+    this.innerHTML = html;
 
     const provider = this.querySelector<AppRootElement>('ui-app-root')!;
     const cockpit = this.querySelector<CockpitElement>('ui-cockpit')!;
 
     const search = this.querySelector<QuickSearchElement>('ui-quick-search')!;
 
-    cockpit.items = ITEMS;
+    cockpit.items = items;
 
     // The quick search: an entry's `href` is its hash, which the element opens itself, and the router follows.
-    search.items = SEARCH_ITEMS;
+    search.items = searchItems;
     search.load = (query) => {
       const words = searchWords(query);
 
-      return SEARCH_EXAMPLES.filter((example) => matchesWords(words, [example.label, example.description]));
+      return searchExamples.filter((example) => matchesWords(words, [example.label, example.description]));
     };
 
     // It hangs from the top bar, dark like that one's menus: over what the cockpit shows below its bar (the home or
@@ -546,14 +544,14 @@ class UiExplorer extends HTMLElement {
     search.addEventListener('select', (event) => {
       const { id } = event.detail;
 
-      if (SEARCH_ITEMS.some((item) => item.id === id)) {
+      if (searchItems.some((item) => item.id === id)) {
         search.recent = [id, ...search.recent.filter((each) => each !== id)].slice(0, RECENT_COUNT);
         saveRecent(search.recent);
       }
     });
 
     // The cockpit's start page is the explorer's own: its home (`home/home.ts`).
-    const home = createHome(ITEMS, (id) => show(id));
+    const home = createHome(items, (id) => show(id));
 
     cockpit.append(home.element);
 
@@ -571,8 +569,8 @@ class UiExplorer extends HTMLElement {
     this.#cleanups.push(onStackChange(() => {
       stackSwitch.value = currentStack();
     }));
-    cockpit.groups = Object.entries(GROUP_ICONS).map(([name, icon]) => ({ name, icon }));
-    cockpit.folders = Object.entries(FOLDER_ICONS).map(([name, icon]) => ({ name, group: COMPONENTS_GROUP, icon }));
+    cockpit.groups = Object.entries(groupIcons).map(([name, icon]) => ({ name, icon }));
+    cockpit.folders = Object.entries(folderIcons).map(([name, icon]) => ({ name, group: COMPONENTS_GROUP, icon }));
 
     // The color scheme is the page's (`<html>`), the theme the page's provider's: so every page of
     // the explorer follows, also the dialogs and the React roots. The menu's state is the explorer's:
@@ -587,7 +585,7 @@ class UiExplorer extends HTMLElement {
           kind: 'radio' as const,
           checked: settings[key] === choice.value,
           onSelect: () => {
-            const accent = key === 'theme' ? THEMES[choice.value as keyof typeof THEMES].accent : undefined;
+            const accent = key === 'theme' ? themes[choice.value as keyof typeof themes].accent : undefined;
             const chosen = { ...settings, ...(accent === undefined ? {} : { accent }), [key]: choice.value };
 
             saveSettings(chosen);
@@ -595,7 +593,7 @@ class UiExplorer extends HTMLElement {
           },
         }));
 
-      const menu = SETTINGS.map(({ key, label, choices }) => ({ label, items: radioItems(key, choices) }));
+      const menu = settingChoices.map(({ key, label, choices }) => ({ label, items: radioItems(key, choices) }));
 
       cockpit.actions = [
         {
@@ -612,7 +610,7 @@ class UiExplorer extends HTMLElement {
           label: 'Accent color',
           icon: icons.palette,
           // One section, for its heading: the menu says what its colors are.
-          menu: [{ label: 'Accent color', items: radioItems('accent', ACCENTS) }],
+          menu: [{ label: 'Accent color', items: radioItems('accent', accents) }],
           pinned: true,
         },
         { id: 'settings', label: 'Settings', icon: icons.settings, menu, pinned: true },
@@ -625,7 +623,7 @@ class UiExplorer extends HTMLElement {
     // page keeps its choice.
     const route = (fromHash: boolean): void => {
       const [id = '', ...segments] = location.hash.slice(1).split('/');
-      const item = ITEMS.find((each) => each.id === id);
+      const item = items.find((each) => each.id === id);
 
       // Another page, or the start page: the one shown goes.
       if (this.#shown !== undefined && this.#shown.id !== item?.id) {

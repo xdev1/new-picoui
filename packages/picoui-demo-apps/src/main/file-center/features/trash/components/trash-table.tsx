@@ -2,9 +2,9 @@ import { useFormat } from '../../../../kit/index.js';
 import type { TableColumns } from '../../../../kit/table/index.js';
 import { DataTable, generalAction, multiRowAction, useFindSource } from '../../../../kit/table/index.js';
 import { formatSize } from '../../../shared/lib/format.js';
-import { appIcons, ICON_IMAGES, kindIcon } from '../../../shared/ui/icons.js';
+import { appIcons, iconImages, kindIcon } from '../../../shared/ui/icons.js';
 import type { TrashRow } from '../../browser/index.js';
-import { browserKeys, KIND_LABELS, TRASH_SORT_KEYS, useBrowserService } from '../../browser/index.js';
+import { browserKeys, kindLabels, trashSortKeys, useBrowserService } from '../../browser/index.js';
 import { useEmptyTrashFlow, usePurgeFlow, useRestoreFlow } from '../trash-flows.js';
 
 export { TrashTable };
@@ -31,7 +31,7 @@ function useColumns(): TableColumns<TrashRow> {
       header: 'Kind',
       width: 1.7,
       hideable: true,
-      render: (row) => (row.kind === 'folder' ? 'Folder' : KIND_LABELS[row.kind]),
+      render: (row) => (row.kind === 'folder' ? 'Folder' : kindLabels[row.kind]),
     },
     {
       key: 'size',
@@ -57,7 +57,7 @@ function useColumns(): TableColumns<TrashRow> {
 
 function TrashTable() {
   const service = useBrowserService();
-  const source = useFindSource(browserKeys.trash(), TRASH_SORT_KEYS, (query) => query.search, service.trash);
+  const source = useFindSource(browserKeys.trash(), trashSortKeys, (query) => query.search, service.trash);
   const columns = useColumns();
   const emptyTrash = useEmptyTrashFlow();
   const restore = useRestoreFlow();
@@ -71,9 +71,9 @@ function TrashTable() {
       rowKey="key"
       columns={columns}
       actions={[
-        generalAction('empty', emptyTrash, { label: 'Empty trash', icon: ICON_IMAGES.trash, variant: 'danger' }),
-        multiRowAction('restore', restore, { label: 'Restore', icon: ICON_IMAGES.restore }),
-        multiRowAction('purge', purge, { label: 'Delete permanently', icon: ICON_IMAGES.trash, variant: 'danger' }),
+        generalAction('empty', emptyTrash, { label: 'Empty trash', icon: iconImages.trash, variant: 'danger' }),
+        multiRowAction('restore', restore, { label: 'Restore', icon: iconImages.restore }),
+        multiRowAction('purge', purge, { label: 'Delete permanently', icon: iconImages.trash, variant: 'danger' }),
       ]}
       defaultSort={{ key: 'deletedAt', direction: 'desc' }}
       empty="The trash is empty."

@@ -17,7 +17,7 @@ import { useProviderAssignment } from './ui-config-context.js';
 
 export { DataTable, useDataTableController, useDataTableSelection };
 
-const NO_SLOTS: SlotMap = new Map();
+const noSlots: SlotMap = new Map();
 
 addContentRenderer(reactRenderer);
 
@@ -58,7 +58,7 @@ function useDataTableController<Row>(options: TableControllerOptions<Row>): Tabl
   return made.controller;
 }
 
-const NO_ROWS: readonly never[] = [];
+const noRows: readonly never[] = [];
 
 /**
  * The selected rows of a data table, as state: the component renders again when the selection changes. In the order
@@ -75,7 +75,7 @@ function useDataTableSelection<Row>(controller: TableController<Row>): readonly 
   return useSyncExternalStore(
     useCallback((listener: () => void) => controller.onSelectionChange(listener), [controller]),
     () => controller.getSelectedRows(),
-    () => NO_ROWS,
+    () => noRows,
   );
 }
 
@@ -111,7 +111,7 @@ function DataTable<Row>(props: DataTableProps<Row>): ReactNode {
     return () => element?.[watchSlots](null);
   }, [element]);
 
-  const slots = useSyncExternalStore(subscribe, () => element?.[slotsOf]() ?? NO_SLOTS, () => NO_SLOTS);
+  const slots = useSyncExternalStore(subscribe, () => element?.[slotsOf]() ?? noSlots, () => noSlots);
 
   useLayoutEffect(() => {
     if (element !== null) {

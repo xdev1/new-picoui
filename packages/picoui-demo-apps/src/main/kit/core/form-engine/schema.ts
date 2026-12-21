@@ -19,7 +19,7 @@ interface FieldInfo {
   maxLength?: number;
 }
 
-const WRAPPERS = new Set(['optional', 'nullable', 'default', 'prefault', 'readonly', 'catch', 'nonoptional']);
+const wrappers = new Set(['optional', 'nullable', 'default', 'prefault', 'readonly', 'catch', 'nonoptional']);
 
 function def(schema: z.ZodType): any {
   return (schema as any)._zod.def;
@@ -30,7 +30,7 @@ function unwrap(schema: z.ZodType): z.ZodType {
   let current = schema;
   for (;;) {
     const d = def(current);
-    if (WRAPPERS.has(d.type)) current = d.innerType;
+    if (wrappers.has(d.type)) current = d.innerType;
     else if (d.type === 'pipe') current = d.in;
     else break;
   }

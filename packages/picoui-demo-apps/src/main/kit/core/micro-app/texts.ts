@@ -7,7 +7,7 @@ import formValidationEn from '../../locales/en.json' with { type: 'json' };
 export { appKitResources };
 
 // The kit's own texts (the namespace `appKit`): MessageFormat 2 messages, like the app's.
-const APP_KIT_TEXTS = {
+const appKitTexts = {
   en: {
     tableOpen: 'Open',
     tableEdit: 'Edit',
@@ -33,12 +33,12 @@ const APP_KIT_TEXTS = {
  */
 const appKitResources = {
   en: {
-    appKit: APP_KIT_TEXTS.en,
+    appKit: appKitTexts.en,
     ui: uiEn,
     formValidation: formValidationEn,
   },
   de: {
-    appKit: APP_KIT_TEXTS.de,
+    appKit: appKitTexts.de,
     ui: uiDe,
     formValidation: formValidationDe,
   },

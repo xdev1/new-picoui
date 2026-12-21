@@ -19,7 +19,7 @@ type ControllerLink<Row> = {
   readonly selectionListeners: Set<(rows: readonly Row[]) => void>;
 };
 
-const NO_ROWS: readonly never[] = [];
+const noRows: readonly never[] = [];
 
 const links = new WeakMap<object, ControllerLink<never>>();
 
@@ -39,7 +39,7 @@ function createDataTableController<Row>(options: TableControllerOptions<Row>): T
   const controller: TableController<Row> = {
     reload: () => link.model?.reload(),
     clearRowSelection: () => link.model?.selection.clear(),
-    getSelectedRows: () => link.model?.selection.selectedRows ?? NO_ROWS,
+    getSelectedRows: () => link.model?.selection.selectedRows ?? noRows,
     editRow: (row) => link.model?.edit.editRow(row),
     addRow: (template) => link.model?.edit.addRow(template),
 
