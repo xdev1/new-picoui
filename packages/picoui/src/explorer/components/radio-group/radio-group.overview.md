@@ -14,9 +14,22 @@ import 'picoui/radio-group';
 const group = document.querySelector('ui-radio-group')!;
 
 group.options = [
-  { value: 'standard', label: 'Standard', description: '3 to 5 days, free' },
-  { value: 'express', label: 'Express', description: 'Next day, 9.90' },
-  { value: 'drone', label: 'Drone', description: 'Not in your region', disabled: true },
+  {
+    value: 'standard',
+    label: 'Standard',
+    description: '3 to 5 days, free',
+  },
+  {
+    value: 'express',
+    label: 'Express',
+    description: 'Next day, 9.90',
+  },
+  {
+    value: 'drone',
+    label: 'Drone',
+    description: 'Not in your region',
+    disabled: true,
+  },
 ];
 
 group.value = 'standard';

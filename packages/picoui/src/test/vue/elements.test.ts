@@ -478,6 +478,28 @@ describe('the Vue components of the elements', () => {
     expect(onBack).toHaveBeenCalledOnce();
   });
 
+  it('give the app frame its `nav`, and bind `collapsed`', async () => {
+    const collapsed = ref(false);
+    const frame = mount<AppFrameElement>(() =>
+      h(AppFrame, {
+        'nav': 'tree',
+        'collapsed': collapsed.value,
+        'onUpdate:collapsed': (value: boolean) => (collapsed.value = value),
+      })
+    );
+
+    expect([frame.nav, frame.collapsed]).toEqual(['tree', false]);
+
+    frame.collapsed = true;
+    frame.dispatchEvent(new Event('toggle'));
+    expect(collapsed.value).toBe(true);
+    await nextTick();
+
+    collapsed.value = false;
+    await nextTick();
+    expect(frame.collapsed).toBe(false);
+  });
+
   it('give a menu its items, also changed in place', async () => {
     const onSelect = vi.fn();
     const items = ref([{ label: 'Edit', onSelect }]);

@@ -247,7 +247,10 @@ function archive() {
   toasts.info({
     message: 'The message was archived.',
     duration: 8000,
-    actions: [{ label: 'Undo', onClick: () => void (result.value = 'Restored') }],
+    actions: [{
+      label: 'Undo',
+      onClick: () => void (result.value = 'Restored'),
+    }],
   });
 }
 </script>
@@ -346,7 +349,10 @@ function start(file: string) {
     .promise(importRows(file), {
       loading: 'Importing…',
       success: (count) => `${count} rows were imported.`,
-      error: (error) => ({ title: 'The import failed', message: (error as Error).message }),
+      error: (error) => ({
+        title: 'The import failed',
+        message: (error as Error).message,
+      }),
     })
     .catch(() => {});
 }
@@ -369,7 +375,10 @@ function Example() {
       .promise(importRows(file), {
         loading: 'Importing…',
         success: (count) => `${count} rows were imported.`,
-        error: (error) => ({ title: 'The import failed', message: (error as Error).message }),
+        error: (error) => ({
+          title: 'The import failed',
+          message: (error as Error).message,
+        }),
       })
       .catch(() => {});
   };
@@ -396,7 +405,10 @@ function start(file: string) {
     .promise(importRows(file), {
       loading: 'Importing…',
       success: (count) => `${count} rows were imported.`,
-      error: (error) => ({ title: 'The import failed', message: (error as Error).message }),
+      error: (error) => ({
+        title: 'The import failed',
+        message: (error as Error).message,
+      }),
     })
     .catch(() => {});
 }
@@ -431,8 +443,16 @@ function onClick(selector: string, action: () => void) {
   document.querySelector(selector)!.addEventListener('click', action);
 }
 
-onClick('[data-short]', () => toasts.info({ message: 'Copied.', duration: 2000 }));
-onClick('[data-sticky]', () => toasts.warn({ message: 'The license ends today.', duration: Infinity }));
+onClick('[data-short]', () =>
+  toasts.info({
+    message: 'Copied.',
+    duration: 2000,
+  }));
+onClick('[data-sticky]', () =>
+  toasts.warn({
+    message: 'The license ends today.',
+    duration: Infinity,
+  }));
 onClick('[data-dismiss]', () => toasts.dismissAll());
 ```
 
@@ -522,7 +542,9 @@ import { Button, useToasts } from 'picoui/vue';
 const toasts = useToasts();
 
 function show() {
-  toasts.success({ message: h('span', [h('strong', 'report.pdf'), ' was exported.']) });
+  toasts.success({
+    message: h('span', [h('strong', 'report.pdf'), ' was exported.']),
+  });
 }
 </script>
 
@@ -691,7 +713,10 @@ import { Button, SelectField, useToasts } from 'picoui/vue';
 
 const toasts = useToasts();
 const appearance = ref<ToastAppearance>('light');
-const appearances = ['light', 'dark', 'solid'].map((value) => ({ value, label: value }));
+const appearances = ['light', 'dark', 'solid'].map((value) => ({
+  value,
+  label: value,
+}));
 
 watchEffect(() => toasts.configure({ appearance: appearance.value }));
 </script>
@@ -796,7 +821,11 @@ function Example() {
   const toasts = useToasts();
   const count = useRef(0);
 
-  useEffect(() => toasts.configure({ maxVisible: 2, overflow: 'queue' }), [toasts]);
+  useEffect(() =>
+    toasts.configure({
+      maxVisible: 2,
+      overflow: 'queue',
+    }), [toasts]);
 
   const add = () => {
     count.current++;
@@ -848,7 +877,10 @@ import 'picoui/button';
 import { germanI18n } from '../../i18n.js';
 
 const root = document.querySelector('ui-app-root')!;
-const toasts = createToastsController({ autoTitles: true, mountTarget: () => root });
+const toasts = createToastsController({
+  autoTitles: true,
+  mountTarget: () => root,
+});
 
 root.i18n = germanI18n;
 

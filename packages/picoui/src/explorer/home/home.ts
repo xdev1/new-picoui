@@ -115,7 +115,7 @@ function createHome(items: readonly NavTreeItem[], open: (id: string) => void): 
   runOverviewDemos(HOME_ID, frame.querySelector('[data-module="introduction"]')!);
 
   // The hero: after the lead, before the first section.
-  frame.querySelector('.explorer__home h2')?.insertAdjacentHTML('beforebegin', homeHero);
+  frame.querySelector('.explorer__home ui-heading[level="2"]')?.insertAdjacentHTML('beforebegin', homeHero);
 
   const filter = frame.querySelector<TextFieldElement>('.explorer__home-filter')!;
   const groups = frame.querySelector<HTMLElement>('.explorer__home-groups')!;

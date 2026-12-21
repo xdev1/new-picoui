@@ -4,6 +4,18 @@ import { createHome } from '../../explorer/home/home.js';
 import '../../main/ui/index.js';
 
 describe('The home\'s modules', () => {
+  it('shows the hero in "Introduction", after the lead and before the first section', () => {
+    const home = createHome([], () => {});
+
+    document.body.replaceChildren(home.element);
+
+    const hero = home.element.querySelector('[data-module="introduction"] .explorer__hero');
+
+    expect(hero).not.toBeNull();
+    expect(hero!.nextElementSibling!.matches('ui-heading[level="2"]')).toBe(true);
+    expect(hero!.querySelector('ui-date-picker')).not.toBeNull();
+  });
+
   it('shows the docs\' page "Testing" as a module of its own, after "Components"', () => {
     const home = createHome([], () => {});
 

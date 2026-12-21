@@ -19,9 +19,22 @@ const group = document.querySelector('ui-radio-group')!;
 const output = document.querySelector('output')!;
 
 group.options = [
-  { value: 'standard', label: 'Standard', description: '3 to 5 days, free' },
-  { value: 'express', label: 'Express', description: 'Next day, 9.90' },
-  { value: 'drone', label: 'Drone', description: 'Not in your region', disabled: true },
+  {
+    value: 'standard',
+    label: 'Standard',
+    description: '3 to 5 days, free',
+  },
+  {
+    value: 'express',
+    label: 'Express',
+    description: 'Next day, 9.90',
+  },
+  {
+    value: 'drone',
+    label: 'Drone',
+    description: 'Not in your region',
+    disabled: true,
+  },
 ];
 
 group.value = 'standard';
@@ -38,9 +51,22 @@ import type { FieldOption } from 'picoui/react';
 import { RadioGroup } from 'picoui/react';
 
 const deliveries: FieldOption[] = [
-  { value: 'standard', label: 'Standard', description: '3 to 5 days, free' },
-  { value: 'express', label: 'Express', description: 'Next day, 9.90' },
-  { value: 'drone', label: 'Drone', description: 'Not in your region', disabled: true },
+  {
+    value: 'standard',
+    label: 'Standard',
+    description: '3 to 5 days, free',
+  },
+  {
+    value: 'express',
+    label: 'Express',
+    description: 'Next day, 9.90',
+  },
+  {
+    value: 'drone',
+    label: 'Drone',
+    description: 'Not in your region',
+    disabled: true,
+  },
 ];
 
 function Example() {
@@ -67,9 +93,22 @@ import { RadioGroup } from 'picoui/vue';
 const delivery = ref('standard');
 
 const deliveries: FieldOption[] = [
-  { value: 'standard', label: 'Standard', description: '3 to 5 days, free' },
-  { value: 'express', label: 'Express', description: 'Next day, 9.90' },
-  { value: 'drone', label: 'Drone', description: 'Not in your region', disabled: true },
+  {
+    value: 'standard',
+    label: 'Standard',
+    description: '3 to 5 days, free',
+  },
+  {
+    value: 'express',
+    label: 'Express',
+    description: 'Next day, 9.90',
+  },
+  {
+    value: 'drone',
+    label: 'Drone',
+    description: 'Not in your region',
+    disabled: true,
+  },
 ];
 </script>
 
@@ -97,7 +136,10 @@ document.querySelector('ui-radio-group')!.options = ['Small', 'Medium', 'Large']
 ```tsx example
 import { RadioGroup } from 'picoui/react';
 
-const sizes = ['Small', 'Medium', 'Large'].map((size) => ({ value: size.toLowerCase(), label: size }));
+const sizes = ['Small', 'Medium', 'Large'].map((size) => ({
+  value: size.toLowerCase(),
+  label: size,
+}));
 
 function Example() {
   return <RadioGroup label="Size" orientation="horizontal" options={sizes} />;
@@ -108,7 +150,10 @@ function Example() {
 <script setup lang="ts">
 import { RadioGroup } from 'picoui/vue';
 
-const sizes = ['Small', 'Medium', 'Large'].map((size) => ({ value: size.toLowerCase(), label: size }));
+const sizes = ['Small', 'Medium', 'Large'].map((size) => ({
+  value: size.toLowerCase(),
+  label: size,
+}));
 </script>
 
 <template>
@@ -144,7 +189,11 @@ import { useState } from 'react';
 
 import { RadioGroup } from 'picoui/react';
 
-const answers = [{ value: 'all', label: 'All' }, { value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }];
+const answers = [
+  { value: 'all', label: 'All' },
+  { value: 'yes', label: 'Yes' },
+  { value: 'no', label: 'No' },
+];
 
 function Example() {
   const [paid, setPaid] = useState('all');
@@ -159,7 +208,11 @@ import { ref } from 'vue';
 
 import { RadioGroup } from 'picoui/vue';
 
-const answers = [{ value: 'all', label: 'All' }, { value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }];
+const answers = [
+  { value: 'all', label: 'All' },
+  { value: 'yes', label: 'Yes' },
+  { value: 'no', label: 'No' },
+];
 const paid = ref('all');
 </script>
 
@@ -205,7 +258,10 @@ import { useState } from 'react';
 
 import { Button, RadioGroup } from 'picoui/react';
 
-const sizes = ['Small', 'Medium', 'Large'].map((size) => ({ value: size.toLowerCase(), label: size }));
+const sizes = ['Small', 'Medium', 'Large'].map((size) => ({
+  value: size.toLowerCase(),
+  label: size,
+}));
 
 function Example() {
   const [submitted, setSubmitted] = useState('nothing yet');
@@ -237,7 +293,10 @@ import { ref } from 'vue';
 
 import { Button, RadioGroup } from 'picoui/vue';
 
-const sizes = ['Small', 'Medium', 'Large'].map((size) => ({ value: size.toLowerCase(), label: size }));
+const sizes = ['Small', 'Medium', 'Large'].map((size) => ({
+  value: size.toLowerCase(),
+  label: size,
+}));
 const submitted = ref('nothing yet');
 
 function submit(event: Event) {
@@ -291,7 +350,10 @@ import { AppRoot, Button, RadioGroup } from 'picoui/react';
 
 import { germanI18n } from '../../i18n.js';
 
-const sizes = ['Klein', 'Mittel', 'Groß'].map((size) => ({ value: size.toLowerCase(), label: size }));
+const sizes = ['Klein', 'Mittel', 'Groß'].map((size) => ({
+  value: size.toLowerCase(),
+  label: size,
+}));
 
 function Example() {
   return (
@@ -313,7 +375,10 @@ import { AppRoot, Button, RadioGroup } from 'picoui/vue';
 
 import { germanI18n } from '../../i18n.js';
 
-const sizes = ['Klein', 'Mittel', 'Groß'].map((size) => ({ value: size.toLowerCase(), label: size }));
+const sizes = ['Klein', 'Mittel', 'Groß'].map((size) => ({
+  value: size.toLowerCase(),
+  label: size,
+}));
 </script>
 
 <template>

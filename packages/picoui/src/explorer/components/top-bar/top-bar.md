@@ -20,9 +20,24 @@ import { icons } from '../../icons.js';
 const bar = document.querySelector('ui-top-bar')!;
 
 bar.items = [
-  { id: 'home', label: 'Home', href: '/', icon: icons.home },
-  { id: 'employees', label: 'Employees', href: '/employees', icon: icons.users },
-  { id: 'files', label: 'Files', href: '/files', icon: icons.folder },
+  {
+    id: 'home',
+    label: 'Home',
+    href: '/',
+    icon: icons.home,
+  },
+  {
+    id: 'employees',
+    label: 'Employees',
+    href: '/employees',
+    icon: icons.users,
+  },
+  {
+    id: 'files',
+    label: 'Files',
+    href: '/files',
+    icon: icons.folder,
+  },
 ];
 
 bar.addEventListener('navigate', (event) => {
@@ -40,9 +55,24 @@ import { TopBar } from 'picoui/react';
 import { icons } from '../../icons.js';
 
 const items: NavTreeItem[] = [
-  { id: 'home', label: 'Home', href: '/', icon: icons.home },
-  { id: 'employees', label: 'Employees', href: '/employees', icon: icons.users },
-  { id: 'files', label: 'Files', href: '/files', icon: icons.folder },
+  {
+    id: 'home',
+    label: 'Home',
+    href: '/',
+    icon: icons.home,
+  },
+  {
+    id: 'employees',
+    label: 'Employees',
+    href: '/employees',
+    icon: icons.users,
+  },
+  {
+    id: 'files',
+    label: 'Files',
+    href: '/files',
+    icon: icons.folder,
+  },
 ];
 
 function Example() {
@@ -64,9 +94,24 @@ import { icons } from '../../icons.js';
 const active = ref('home');
 
 const items: NavTreeItem[] = [
-  { id: 'home', label: 'Home', href: '/', icon: icons.home },
-  { id: 'employees', label: 'Employees', href: '/employees', icon: icons.users },
-  { id: 'files', label: 'Files', href: '/files', icon: icons.folder },
+  {
+    id: 'home',
+    label: 'Home',
+    href: '/',
+    icon: icons.home,
+  },
+  {
+    id: 'employees',
+    label: 'Employees',
+    href: '/employees',
+    icon: icons.users,
+  },
+  {
+    id: 'files',
+    label: 'Files',
+    href: '/files',
+    icon: icons.folder,
+  },
 ];
 </script>
 
@@ -251,20 +296,38 @@ const choose = (text: string) => () => {
 };
 
 bar.actions = [
-  { id: 'notifications', label: 'Notifications', icon: icons.bell, onSelect: choose('Notifications') },
+  {
+    id: 'notifications',
+    label: 'Notifications',
+    icon: icons.bell,
+    onSelect: choose('Notifications'),
+  },
   {
     id: 'settings',
     label: 'Settings',
     icon: icons.settings,
-    menu: [{ label: 'Preferences', onSelect: choose('Preferences') }, { label: 'About', onSelect: choose('About') }],
+    menu: [
+      { label: 'Preferences', onSelect: choose('Preferences') },
+      { label: 'About', onSelect: choose('About') },
+    ],
   },
 ];
 
 bar.user = { name: 'Anna Schmidt', detail: 'Administrator' };
 
 bar.userMenu = [
-  { label: 'Profile', icon: icons.user, onSelect: choose('Profile') },
-  { items: [{ label: 'Sign out', icon: icons.logout, onSelect: choose('Sign out') }] },
+  {
+    label: 'Profile',
+    icon: icons.user,
+    onSelect: choose('Profile'),
+  },
+  {
+    items: [{
+      label: 'Sign out',
+      icon: icons.logout,
+      onSelect: choose('Sign out'),
+    }],
+  },
 ];
 ```
 
@@ -298,8 +361,18 @@ function Example() {
   ];
 
   const userMenu: MenuEntry[] = [
-    { label: 'Profile', icon: icons.user, onSelect: () => setChosen('Profile') },
-    { items: [{ label: 'Sign out', icon: icons.logout, onSelect: () => setChosen('Sign out') }] },
+    {
+      label: 'Profile',
+      icon: icons.user,
+      onSelect: () => setChosen('Profile'),
+    },
+    {
+      items: [{
+        label: 'Sign out',
+        icon: icons.logout,
+        onSelect: () => setChosen('Sign out'),
+      }],
+    },
   ];
 
   return (
@@ -349,8 +422,18 @@ const actions: TopBarAction[] = [
 ];
 
 const userMenu: MenuEntry[] = [
-  { label: 'Profile', icon: icons.user, onSelect: () => (chosen.value = 'Profile') },
-  { items: [{ label: 'Sign out', icon: icons.logout, onSelect: () => (chosen.value = 'Sign out') }] },
+  {
+    label: 'Profile',
+    icon: icons.user,
+    onSelect: () => (chosen.value = 'Profile'),
+  },
+  {
+    items: [{
+      label: 'Sign out',
+      icon: icons.logout,
+      onSelect: () => (chosen.value = 'Sign out'),
+    }],
+  },
 ];
 </script>
 
@@ -466,11 +549,37 @@ document.querySelector('ui-app-root')!.i18n = germanI18n;
 const bar = document.querySelector('ui-top-bar')!;
 
 bar.items = [
-  { id: 'home', label: 'Startseite', href: '/' },
-  { id: 'employees', label: 'Mitarbeitende', href: '/employees', group: 'Personal' },
-  { id: 'openings', label: 'Stellen', href: '/openings', group: 'Personal', folder: 'Bewerbungen' },
-  { id: 'candidates', label: 'Bewerber', href: '/candidates', group: 'Personal', folder: 'Bewerbungen' },
-  { id: 'users', label: 'Benutzer', href: '/users', group: 'Verwaltung' },
+  {
+    id: 'home',
+    label: 'Startseite',
+    href: '/',
+  },
+  {
+    id: 'employees',
+    label: 'Mitarbeitende',
+    href: '/employees',
+    group: 'Personal',
+  },
+  {
+    id: 'openings',
+    label: 'Stellen',
+    href: '/openings',
+    group: 'Personal',
+    folder: 'Bewerbungen',
+  },
+  {
+    id: 'candidates',
+    label: 'Bewerber',
+    href: '/candidates',
+    group: 'Personal',
+    folder: 'Bewerbungen',
+  },
+  {
+    id: 'users',
+    label: 'Benutzer',
+    href: '/users',
+    group: 'Verwaltung',
+  },
 ];
 
 bar.addEventListener('navigate', (event) => {
@@ -488,11 +597,37 @@ import { AppRoot, TopBar } from 'picoui/react';
 import { germanI18n } from '../../i18n.js';
 
 const items: NavTreeItem[] = [
-  { id: 'home', label: 'Startseite', href: '/' },
-  { id: 'employees', label: 'Mitarbeitende', href: '/employees', group: 'Personal' },
-  { id: 'openings', label: 'Stellen', href: '/openings', group: 'Personal', folder: 'Bewerbungen' },
-  { id: 'candidates', label: 'Bewerber', href: '/candidates', group: 'Personal', folder: 'Bewerbungen' },
-  { id: 'users', label: 'Benutzer', href: '/users', group: 'Verwaltung' },
+  {
+    id: 'home',
+    label: 'Startseite',
+    href: '/',
+  },
+  {
+    id: 'employees',
+    label: 'Mitarbeitende',
+    href: '/employees',
+    group: 'Personal',
+  },
+  {
+    id: 'openings',
+    label: 'Stellen',
+    href: '/openings',
+    group: 'Personal',
+    folder: 'Bewerbungen',
+  },
+  {
+    id: 'candidates',
+    label: 'Bewerber',
+    href: '/candidates',
+    group: 'Personal',
+    folder: 'Bewerbungen',
+  },
+  {
+    id: 'users',
+    label: 'Benutzer',
+    href: '/users',
+    group: 'Verwaltung',
+  },
 ];
 
 function Example() {
@@ -518,11 +653,37 @@ import { germanI18n } from '../../i18n.js';
 const active = ref('employees');
 
 const items: NavTreeItem[] = [
-  { id: 'home', label: 'Startseite', href: '/' },
-  { id: 'employees', label: 'Mitarbeitende', href: '/employees', group: 'Personal' },
-  { id: 'openings', label: 'Stellen', href: '/openings', group: 'Personal', folder: 'Bewerbungen' },
-  { id: 'candidates', label: 'Bewerber', href: '/candidates', group: 'Personal', folder: 'Bewerbungen' },
-  { id: 'users', label: 'Benutzer', href: '/users', group: 'Verwaltung' },
+  {
+    id: 'home',
+    label: 'Startseite',
+    href: '/',
+  },
+  {
+    id: 'employees',
+    label: 'Mitarbeitende',
+    href: '/employees',
+    group: 'Personal',
+  },
+  {
+    id: 'openings',
+    label: 'Stellen',
+    href: '/openings',
+    group: 'Personal',
+    folder: 'Bewerbungen',
+  },
+  {
+    id: 'candidates',
+    label: 'Bewerber',
+    href: '/candidates',
+    group: 'Personal',
+    folder: 'Bewerbungen',
+  },
+  {
+    id: 'users',
+    label: 'Benutzer',
+    href: '/users',
+    group: 'Verwaltung',
+  },
 ];
 </script>
 

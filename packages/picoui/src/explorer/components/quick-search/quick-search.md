@@ -28,11 +28,34 @@ const search = document.querySelector('ui-quick-search')!;
 const chosen = document.querySelector('ui-text')!;
 
 search.items = [
-  { id: 'home', label: 'Home', description: 'What happens today' },
-  { id: 'boards', label: 'Boards', description: 'All boards and their members', group: 'Meetings' },
-  { id: 'minutes', label: 'Minutes', description: 'Of every board meeting', group: 'Meetings' },
-  { id: 'users', label: 'Users', description: 'Who may sign in', group: 'Administration' },
-  { id: 'settings', label: 'Settings', group: 'Administration' },
+  {
+    id: 'home',
+    label: 'Home',
+    description: 'What happens today',
+  },
+  {
+    id: 'boards',
+    label: 'Boards',
+    description: 'All boards and their members',
+    group: 'Meetings',
+  },
+  {
+    id: 'minutes',
+    label: 'Minutes',
+    description: 'Of every board meeting',
+    group: 'Meetings',
+  },
+  {
+    id: 'users',
+    label: 'Users',
+    description: 'Who may sign in',
+    group: 'Administration',
+  },
+  {
+    id: 'settings',
+    label: 'Settings',
+    group: 'Administration',
+  },
 ];
 
 document.querySelector('ui-button')!.addEventListener('click', () => {
@@ -51,11 +74,34 @@ import type { QuickSearchItem } from 'picoui/react';
 import { Button, Cluster, QuickSearch, Text } from 'picoui/react';
 
 const items: QuickSearchItem[] = [
-  { id: 'home', label: 'Home', description: 'What happens today' },
-  { id: 'boards', label: 'Boards', description: 'All boards and their members', group: 'Meetings' },
-  { id: 'minutes', label: 'Minutes', description: 'Of every board meeting', group: 'Meetings' },
-  { id: 'users', label: 'Users', description: 'Who may sign in', group: 'Administration' },
-  { id: 'settings', label: 'Settings', group: 'Administration' },
+  {
+    id: 'home',
+    label: 'Home',
+    description: 'What happens today',
+  },
+  {
+    id: 'boards',
+    label: 'Boards',
+    description: 'All boards and their members',
+    group: 'Meetings',
+  },
+  {
+    id: 'minutes',
+    label: 'Minutes',
+    description: 'Of every board meeting',
+    group: 'Meetings',
+  },
+  {
+    id: 'users',
+    label: 'Users',
+    description: 'Who may sign in',
+    group: 'Administration',
+  },
+  {
+    id: 'settings',
+    label: 'Settings',
+    group: 'Administration',
+  },
 ];
 
 function Example() {
@@ -80,11 +126,34 @@ import type { QuickSearchItem } from 'picoui/vue';
 import { Button, Cluster, QuickSearch, Text } from 'picoui/vue';
 
 const items: QuickSearchItem[] = [
-  { id: 'home', label: 'Home', description: 'What happens today' },
-  { id: 'boards', label: 'Boards', description: 'All boards and their members', group: 'Meetings' },
-  { id: 'minutes', label: 'Minutes', description: 'Of every board meeting', group: 'Meetings' },
-  { id: 'users', label: 'Users', description: 'Who may sign in', group: 'Administration' },
-  { id: 'settings', label: 'Settings', group: 'Administration' },
+  {
+    id: 'home',
+    label: 'Home',
+    description: 'What happens today',
+  },
+  {
+    id: 'boards',
+    label: 'Boards',
+    description: 'All boards and their members',
+    group: 'Meetings',
+  },
+  {
+    id: 'minutes',
+    label: 'Minutes',
+    description: 'Of every board meeting',
+    group: 'Meetings',
+  },
+  {
+    id: 'users',
+    label: 'Users',
+    description: 'Who may sign in',
+    group: 'Administration',
+  },
+  {
+    id: 'settings',
+    label: 'Settings',
+    group: 'Administration',
+  },
 ];
 
 const open = ref(false);
@@ -119,11 +188,34 @@ import 'picoui/quick-search';
 const search = document.querySelector('ui-quick-search')!;
 
 search.items = [
-  { id: 'home', label: 'Home', description: 'What happens today' },
-  { id: 'boards', label: 'Boards', description: 'All boards and their members', group: 'Meetings' },
-  { id: 'minutes', label: 'Minutes', description: 'Of every board meeting', group: 'Meetings' },
-  { id: 'users', label: 'Users', description: 'Who may sign in', group: 'Administration' },
-  { id: 'settings', label: 'Settings', group: 'Administration' },
+  {
+    id: 'home',
+    label: 'Home',
+    description: 'What happens today',
+  },
+  {
+    id: 'boards',
+    label: 'Boards',
+    description: 'All boards and their members',
+    group: 'Meetings',
+  },
+  {
+    id: 'minutes',
+    label: 'Minutes',
+    description: 'Of every board meeting',
+    group: 'Meetings',
+  },
+  {
+    id: 'users',
+    label: 'Users',
+    description: 'Who may sign in',
+    group: 'Administration',
+  },
+  {
+    id: 'settings',
+    label: 'Settings',
+    group: 'Administration',
+  },
 ];
 
 search.recent = ['minutes'];
@@ -146,11 +238,34 @@ import type { QuickSearchItem } from 'picoui/react';
 import { Button, Cluster, QuickSearch } from 'picoui/react';
 
 const items: QuickSearchItem[] = [
-  { id: 'home', label: 'Home', description: 'What happens today' },
-  { id: 'boards', label: 'Boards', description: 'All boards and their members', group: 'Meetings' },
-  { id: 'minutes', label: 'Minutes', description: 'Of every board meeting', group: 'Meetings' },
-  { id: 'users', label: 'Users', description: 'Who may sign in', group: 'Administration' },
-  { id: 'settings', label: 'Settings', group: 'Administration' },
+  {
+    id: 'home',
+    label: 'Home',
+    description: 'What happens today',
+  },
+  {
+    id: 'boards',
+    label: 'Boards',
+    description: 'All boards and their members',
+    group: 'Meetings',
+  },
+  {
+    id: 'minutes',
+    label: 'Minutes',
+    description: 'Of every board meeting',
+    group: 'Meetings',
+  },
+  {
+    id: 'users',
+    label: 'Users',
+    description: 'Who may sign in',
+    group: 'Administration',
+  },
+  {
+    id: 'settings',
+    label: 'Settings',
+    group: 'Administration',
+  },
 ];
 
 function Example() {
@@ -181,11 +296,34 @@ import type { QuickSearchItem } from 'picoui/vue';
 import { Button, Cluster, QuickSearch } from 'picoui/vue';
 
 const items: QuickSearchItem[] = [
-  { id: 'home', label: 'Home', description: 'What happens today' },
-  { id: 'boards', label: 'Boards', description: 'All boards and their members', group: 'Meetings' },
-  { id: 'minutes', label: 'Minutes', description: 'Of every board meeting', group: 'Meetings' },
-  { id: 'users', label: 'Users', description: 'Who may sign in', group: 'Administration' },
-  { id: 'settings', label: 'Settings', group: 'Administration' },
+  {
+    id: 'home',
+    label: 'Home',
+    description: 'What happens today',
+  },
+  {
+    id: 'boards',
+    label: 'Boards',
+    description: 'All boards and their members',
+    group: 'Meetings',
+  },
+  {
+    id: 'minutes',
+    label: 'Minutes',
+    description: 'Of every board meeting',
+    group: 'Meetings',
+  },
+  {
+    id: 'users',
+    label: 'Users',
+    description: 'Who may sign in',
+    group: 'Administration',
+  },
+  {
+    id: 'settings',
+    label: 'Settings',
+    group: 'Administration',
+  },
 ];
 
 const open = ref(false);
@@ -322,9 +460,24 @@ const set = (text: string, tone: 'neutral' | 'success' | 'danger') => () => {
 };
 
 search.items = [
-  { id: 'approve', label: 'Approve the minutes', group: 'Minutes', onSelect: set('Approved', 'success') },
-  { id: 'reject', label: 'Reject the minutes', group: 'Minutes', onSelect: set('Rejected', 'danger') },
-  { id: 'draft', label: 'Back to draft', group: 'Minutes', onSelect: set('Draft', 'neutral') },
+  {
+    id: 'approve',
+    label: 'Approve the minutes',
+    group: 'Minutes',
+    onSelect: set('Approved', 'success'),
+  },
+  {
+    id: 'reject',
+    label: 'Reject the minutes',
+    group: 'Minutes',
+    onSelect: set('Rejected', 'danger'),
+  },
+  {
+    id: 'draft',
+    label: 'Back to draft',
+    group: 'Minutes',
+    onSelect: set('Draft', 'neutral'),
+  },
 ];
 
 document.querySelector('ui-button')!.addEventListener('click', () => {
@@ -340,14 +493,36 @@ import { Badge, Button, Cluster, QuickSearch } from 'picoui/react';
 
 function Example() {
   const [open, setOpen] = useState(false);
-  const [status, setStatus] = useState<{ text: string; tone: BadgeTone }>({ text: 'Draft', tone: 'neutral' });
+  const [status, setStatus] = useState<{ text: string; tone: BadgeTone }>({
+    text: 'Draft',
+    tone: 'neutral',
+  });
 
-  const set = (text: string, tone: BadgeTone) => () => setStatus({ text, tone });
+  const set = (text: string, tone: BadgeTone) => () =>
+    setStatus({
+      text,
+      tone,
+    });
 
   const items: QuickSearchItem[] = [
-    { id: 'approve', label: 'Approve the minutes', group: 'Minutes', onSelect: set('Approved', 'success') },
-    { id: 'reject', label: 'Reject the minutes', group: 'Minutes', onSelect: set('Rejected', 'danger') },
-    { id: 'draft', label: 'Back to draft', group: 'Minutes', onSelect: set('Draft', 'neutral') },
+    {
+      id: 'approve',
+      label: 'Approve the minutes',
+      group: 'Minutes',
+      onSelect: set('Approved', 'success'),
+    },
+    {
+      id: 'reject',
+      label: 'Reject the minutes',
+      group: 'Minutes',
+      onSelect: set('Rejected', 'danger'),
+    },
+    {
+      id: 'draft',
+      label: 'Back to draft',
+      group: 'Minutes',
+      onSelect: set('Draft', 'neutral'),
+    },
   ];
 
   return (
@@ -368,16 +543,34 @@ import type { BadgeTone, QuickSearchItem } from 'picoui/vue';
 import { Badge, Button, Cluster, QuickSearch } from 'picoui/vue';
 
 const open = ref(false);
-const status = ref<{ text: string; tone: BadgeTone }>({ text: 'Draft', tone: 'neutral' });
+const status = ref<{ text: string; tone: BadgeTone }>({
+  text: 'Draft',
+  tone: 'neutral',
+});
 
 const set = (text: string, tone: BadgeTone) => () => {
   status.value = { text, tone };
 };
 
 const items: QuickSearchItem[] = [
-  { id: 'approve', label: 'Approve the minutes', group: 'Minutes', onSelect: set('Approved', 'success') },
-  { id: 'reject', label: 'Reject the minutes', group: 'Minutes', onSelect: set('Rejected', 'danger') },
-  { id: 'draft', label: 'Back to draft', group: 'Minutes', onSelect: set('Draft', 'neutral') },
+  {
+    id: 'approve',
+    label: 'Approve the minutes',
+    group: 'Minutes',
+    onSelect: set('Approved', 'success'),
+  },
+  {
+    id: 'reject',
+    label: 'Reject the minutes',
+    group: 'Minutes',
+    onSelect: set('Rejected', 'danger'),
+  },
+  {
+    id: 'draft',
+    label: 'Back to draft',
+    group: 'Minutes',
+    onSelect: set('Draft', 'neutral'),
+  },
 ];
 </script>
 
@@ -524,7 +717,12 @@ function Example() {
     <div className="app-search-frame">
       <TopBar
         headline="Back Office"
-        actions={[{ id: 'search', label: 'Search', icon: icons.search, onSelect: () => setOpen(true) }]}
+        actions={[{
+          id: 'search',
+          label: 'Search',
+          icon: icons.search,
+          onSelect: () => setOpen(true),
+        }]}
       />
       <main className="app-search-content" ref={setContent}>
         <Text>The search opens below the bar.</Text>
@@ -774,8 +972,18 @@ const search = document.querySelector('ui-quick-search')!;
 document.querySelector('ui-app-root')!.i18n = germanI18n;
 
 search.items = [
-  { id: 'boards', label: 'Gremien', description: 'Alle Gremien und ihre Mitglieder', group: 'Sitzungen' },
-  { id: 'minutes', label: 'Protokolle', description: 'Von jeder Sitzung', group: 'Sitzungen' },
+  {
+    id: 'boards',
+    label: 'Gremien',
+    description: 'Alle Gremien und ihre Mitglieder',
+    group: 'Sitzungen',
+  },
+  {
+    id: 'minutes',
+    label: 'Protokolle',
+    description: 'Von jeder Sitzung',
+    group: 'Sitzungen',
+  },
 ];
 
 document.querySelector('ui-button')!.addEventListener('click', () => {
@@ -792,8 +1000,18 @@ import { AppRoot, Button, Cluster, QuickSearch } from 'picoui/react';
 import { germanI18n } from '../../i18n.js';
 
 const items: QuickSearchItem[] = [
-  { id: 'boards', label: 'Gremien', description: 'Alle Gremien und ihre Mitglieder', group: 'Sitzungen' },
-  { id: 'minutes', label: 'Protokolle', description: 'Von jeder Sitzung', group: 'Sitzungen' },
+  {
+    id: 'boards',
+    label: 'Gremien',
+    description: 'Alle Gremien und ihre Mitglieder',
+    group: 'Sitzungen',
+  },
+  {
+    id: 'minutes',
+    label: 'Protokolle',
+    description: 'Von jeder Sitzung',
+    group: 'Sitzungen',
+  },
 ];
 
 function Example() {
@@ -820,8 +1038,18 @@ import { AppRoot, Button, Cluster, QuickSearch } from 'picoui/vue';
 import { germanI18n } from '../../i18n.js';
 
 const items: QuickSearchItem[] = [
-  { id: 'boards', label: 'Gremien', description: 'Alle Gremien und ihre Mitglieder', group: 'Sitzungen' },
-  { id: 'minutes', label: 'Protokolle', description: 'Von jeder Sitzung', group: 'Sitzungen' },
+  {
+    id: 'boards',
+    label: 'Gremien',
+    description: 'Alle Gremien und ihre Mitglieder',
+    group: 'Sitzungen',
+  },
+  {
+    id: 'minutes',
+    label: 'Protokolle',
+    description: 'Von jeder Sitzung',
+    group: 'Sitzungen',
+  },
 ];
 
 const open = ref(false);

@@ -229,7 +229,13 @@ import { DatePicker } from 'picoui/react';
 function Example() {
   const today = Temporal.Now.plainDateISO();
 
-  return <DatePicker minDate={today.toString()} maxDate={today.add({ days: 60 }).toString()} disableWeekends />;
+  return (
+    <DatePicker
+      minDate={today.toString()}
+      maxDate={today.add({ days: 60 }).toString()}
+      disableWeekends
+    />
+  );
 }
 ```
 
@@ -477,7 +483,10 @@ import { AppRoot, DatePicker } from 'picoui/react';
 import { createTheme } from 'picoui/themes';
 
 function Example() {
-  const theme = createTheme({ accentColor: 'light-dark(#0c8599, #3bc9db)', buttonBorderRadius: '0' });
+  const theme = createTheme({
+    accentColor: 'light-dark(#0c8599, #3bc9db)',
+    buttonBorderRadius: '0',
+  });
 
   return (
     <AppRoot theme={theme}>
@@ -492,7 +501,10 @@ function Example() {
 import { AppRoot, DatePicker } from 'picoui/vue';
 import { createTheme } from 'picoui/themes';
 
-const theme = createTheme({ accentColor: 'light-dark(#0c8599, #3bc9db)', buttonBorderRadius: '0' });
+const theme = createTheme({
+  accentColor: 'light-dark(#0c8599, #3bc9db)',
+  buttonBorderRadius: '0',
+});
 </script>
 
 <template>

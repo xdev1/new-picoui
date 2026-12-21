@@ -23,9 +23,19 @@ function onClick(selector: string, action: () => void) {
   document.querySelector(selector)!.addEventListener('click', action);
 }
 
-onClick('[data-info]', () => dialogs.info({ content: 'The report is ready.' }));
-onClick('[data-confirm]', () => dialogs.confirm({ content: 'Send the invitation now?' }));
-onClick('[data-delete]', () => dialogs.confirm({ critical: true, content: 'Delete the board for good?' }));
+onClick('[data-info]', () =>
+  dialogs.info({
+    content: 'The report is ready.',
+  }));
+onClick('[data-confirm]', () =>
+  dialogs.confirm({
+    content: 'Send the invitation now?',
+  }));
+onClick('[data-delete]', () =>
+  dialogs.confirm({
+    critical: true,
+    content: 'Delete the board for good?',
+  }));
 ```
 
 ## When to use

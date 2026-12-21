@@ -177,6 +177,8 @@
   "appFrameForward": "Forward",
   "appFrameBackTo": "Back to {$page}",
   "appFrameForwardTo": "Forward to {$page}",
+  "appFrameCollapse": "Collapse navigation",
+  "appFrameExpand": "Expand navigation",
   "topBarNavigation": "Menu",
   "topBarMore": "More",
   "topBarGeneral": "General",

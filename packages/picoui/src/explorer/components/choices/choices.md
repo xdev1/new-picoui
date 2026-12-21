@@ -27,8 +27,17 @@ const language = document.querySelector<SelectFieldElement>('[data-language]')!;
 
 language.options = [
   { value: 'en', label: 'English' },
-  { value: 'de', label: 'German', description: 'Also for Austria and Switzerland' },
-  { value: 'it', label: 'Italian', description: 'Not offered this year', disabled: true },
+  {
+    value: 'de',
+    label: 'German',
+    description: 'Also for Austria and Switzerland',
+  },
+  {
+    value: 'it',
+    label: 'Italian',
+    description: 'Not offered this year',
+    disabled: true,
+  },
 ];
 
 language.value = 'en';
@@ -42,8 +51,17 @@ import { Option, SelectField } from 'picoui/react';
 
 const languages: FieldOption[] = [
   { value: 'en', label: 'English' },
-  { value: 'de', label: 'German', description: 'Also for Austria and Switzerland' },
-  { value: 'it', label: 'Italian', description: 'Not offered this year', disabled: true },
+  {
+    value: 'de',
+    label: 'German',
+    description: 'Also for Austria and Switzerland',
+  },
+  {
+    value: 'it',
+    label: 'Italian',
+    description: 'Not offered this year',
+    disabled: true,
+  },
 ];
 
 function Example() {
@@ -79,8 +97,17 @@ const language = ref('en');
 
 const languages: FieldOption[] = [
   { value: 'en', label: 'English' },
-  { value: 'de', label: 'German', description: 'Also for Austria and Switzerland' },
-  { value: 'it', label: 'Italian', description: 'Not offered this year', disabled: true },
+  {
+    value: 'de',
+    label: 'German',
+    description: 'Also for Austria and Switzerland',
+  },
+  {
+    value: 'it',
+    label: 'Italian',
+    description: 'Not offered this year',
+    disabled: true,
+  },
 ];
 </script>
 
@@ -130,7 +157,12 @@ import { languages } from './data.js';
 function Example() {
   const [values, setValues] = useState<readonly string[]>(['de', 'en', 'fr']);
 
-  const props = { options: languages, values, onChange: setValues, multiple: true };
+  const props = {
+    options: languages,
+    values,
+    onChange: setValues,
+    multiple: true,
+  };
 
   return (
     <form className="app-form">
@@ -186,7 +218,10 @@ import { useState } from 'react';
 
 import { SelectField } from 'picoui/react';
 
-const pageSizes = ['10', '25', '100'].map((size) => ({ value: size, label: `${size} per page` }));
+const pageSizes = ['10', '25', '100'].map((size) => ({
+  value: size,
+  label: `${size} per page`,
+}));
 
 function Example() {
   const [pageSize, setPageSize] = useState('25');
@@ -209,7 +244,10 @@ import { ref } from 'vue';
 
 import { SelectField } from 'picoui/vue';
 
-const pageSizes = ['10', '25', '100'].map((size) => ({ value: size, label: `${size} per page` }));
+const pageSizes = ['10', '25', '100'].map((size) => ({
+  value: size,
+  label: `${size} per page`,
+}));
 const pageSize = ref('25');
 </script>
 
@@ -461,7 +499,10 @@ import { AppRoot, Button, ComboField } from 'picoui/react';
 
 import { germanI18n } from '../../i18n.js';
 
-const cities = ['Berlin', 'Hamburg', 'München', 'Köln'].map((city) => ({ value: city, label: city }));
+const cities = ['Berlin', 'Hamburg', 'München', 'Köln'].map((city) => ({
+  value: city,
+  label: city,
+}));
 
 function Example() {
   return (
@@ -483,7 +524,10 @@ import { AppRoot, Button, ComboField } from 'picoui/vue';
 
 import { germanI18n } from '../../i18n.js';
 
-const cities = ['Berlin', 'Hamburg', 'München', 'Köln'].map((city) => ({ value: city, label: city }));
+const cities = ['Berlin', 'Hamburg', 'München', 'Köln'].map((city) => ({
+  value: city,
+  label: city,
+}));
 </script>
 
 <template>

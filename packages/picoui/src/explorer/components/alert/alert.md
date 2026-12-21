@@ -155,7 +155,12 @@ With a close button the user takes the alert away. An app that wants to remember
 ```tsx example
 import { Alert } from 'picoui/react';
 
-<Alert closable style={{ maxWidth: '36rem' }}>The agenda was sent to all members on December 1.</Alert>;
+<Alert
+  closable
+  style={{ maxWidth: '36rem' }}
+>
+  The agenda was sent to all members on December 1.
+</Alert>;
 ```
 
 ```vue example

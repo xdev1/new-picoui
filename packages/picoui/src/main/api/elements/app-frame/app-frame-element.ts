@@ -6,13 +6,15 @@ export type {
   AppFrameFolder,
   AppFrameLink,
   AppFrameModule,
+  AppFrameNav,
   AppFrameNavigateDetail,
   AppFrameStep,
 };
 
 /**
  * The frame of one app: its header (the icon, the title, the modules as tabs, Back and Forward, the
- * breadcrumb) and the app's content below it.
+ * breadcrumb) and the app's content below it; with `nav="tree"` the icon, the title and the modules
+ * in a column at its start.
  *
  * @tagname ui-app-frame
  * @slot - The app's content, below the header; it fills the rest and scrolls itself.
@@ -24,6 +26,8 @@ export type {
  * @fires {Event} back - The user clicked Back; not canceled, a step back in the browser's history.
  * @fires {Event} forward - The user clicked Forward; not canceled, a step forward in the browser's
  *   history.
+ * @fires {Event} toggle - The user collapsed or expanded the column of `nav="tree"` (`collapsed`
+ *   is set already).
  */
 declare class AppFrameElement extends HTMLElement {
   /**
@@ -61,6 +65,28 @@ declare class AppFrameElement extends HTMLElement {
    * @reflect
    */
   hideBreadcrumb: boolean;
+
+  /**
+   * Where the modules are: `tabs` in the header's line; `tree` in a column at the frame's start,
+   * with the icon and the title on top (the header's line then starts with the breadcrumb). By the
+   * frame's own width: below `64em` the column is a rail, below `45em` it goes (the tabs' narrow
+   * header). `auto`: the column where it fits open (from `64em`), else the tabs.
+   *
+   * @default 'tabs'
+   * @attr nav
+   * @reflect
+   */
+  nav: AppFrameNav;
+
+  /**
+   * With `nav="tree"`: the column as a rail of the modules' icons. Its button and the app's icon
+   * switch it (then `toggle`); the app keeps it.
+   *
+   * @default false
+   * @attr collapsed
+   * @reflect
+   */
+  collapsed: boolean;
 
   /**
    * The app's modules: tabs of the header's line; a folder is a tab with a menu.
@@ -135,6 +161,12 @@ type AppFrameLink = {
   /** In the link's color. */
   icon?: IconContent;
 };
+
+/**
+ * Where the app frame's modules are: tabs in the header's line, a tree in a column at its start,
+ * or by its width (`auto`).
+ */
+type AppFrameNav = 'tabs' | 'tree' | 'auto';
 
 /** A module of the app: a link, or a folder of links. */
 type AppFrameModule = AppFrameLink | AppFrameFolder;

@@ -204,7 +204,11 @@ const page = document.querySelector('main')!;
 
 cockpit.items = navItems;
 cockpit.folders = navFolders;
-cockpit.groups = [{ name: 'Administration', icon: icons.settings, pinned: true }];
+cockpit.groups = [{
+  name: 'Administration',
+  icon: icons.settings,
+  pinned: true,
+}];
 cockpit.user = { name: 'Anna Schmidt', pinned: true };
 
 cockpit.addEventListener('navigate', (event) => {
@@ -223,7 +227,11 @@ import { Cockpit } from 'picoui/react';
 import { icons } from '../../icons.js';
 import { navFolders, navItems } from '../nav-tree/data.js';
 
-const groups: NavTreeGroup[] = [{ name: 'Administration', icon: icons.settings, pinned: true }];
+const groups: NavTreeGroup[] = [{
+  name: 'Administration',
+  icon: icons.settings,
+  pinned: true,
+}];
 
 function Example() {
   const [active, setActive] = useState('home');
@@ -258,7 +266,11 @@ import { icons } from '../../icons.js';
 import { navFolders, navItems } from '../nav-tree/data.js';
 
 const active = ref('home');
-const groups: NavTreeGroup[] = [{ name: 'Administration', icon: icons.settings, pinned: true }];
+const groups: NavTreeGroup[] = [{
+  name: 'Administration',
+  icon: icons.settings,
+  pinned: true,
+}];
 </script>
 
 <template>
@@ -509,14 +521,29 @@ const choose = (text: string) => () => {
 };
 
 cockpit.actions = [
-  { id: 'notifications', label: 'Notifications', icon: icons.bell, onSelect: choose('Notifications') },
+  {
+    id: 'notifications',
+    label: 'Notifications',
+    icon: icons.bell,
+    onSelect: choose('Notifications'),
+  },
 ];
 
 cockpit.user = { name: 'Anna Schmidt', detail: 'Administrator' };
 
 cockpit.userMenu = [
-  { label: 'Profile', icon: icons.user, onSelect: choose('Profile') },
-  { items: [{ label: 'Sign out', icon: icons.logout, onSelect: choose('Sign out') }] },
+  {
+    label: 'Profile',
+    icon: icons.user,
+    onSelect: choose('Profile'),
+  },
+  {
+    items: [{
+      label: 'Sign out',
+      icon: icons.logout,
+      onSelect: choose('Sign out'),
+    }],
+  },
 ];
 ```
 
@@ -541,8 +568,18 @@ function Example() {
   ];
 
   const userMenu: MenuEntry[] = [
-    { label: 'Profile', icon: icons.user, onSelect: () => setChosen('Profile') },
-    { items: [{ label: 'Sign out', icon: icons.logout, onSelect: () => setChosen('Sign out') }] },
+    {
+      label: 'Profile',
+      icon: icons.user,
+      onSelect: () => setChosen('Profile'),
+    },
+    {
+      items: [{
+        label: 'Sign out',
+        icon: icons.logout,
+        onSelect: () => setChosen('Sign out'),
+      }],
+    },
   ];
 
   return (
@@ -584,8 +621,18 @@ const actions: TopBarAction[] = [
 ];
 
 const userMenu: MenuEntry[] = [
-  { label: 'Profile', icon: icons.user, onSelect: () => (chosen.value = 'Profile') },
-  { items: [{ label: 'Sign out', icon: icons.logout, onSelect: () => (chosen.value = 'Sign out') }] },
+  {
+    label: 'Profile',
+    icon: icons.user,
+    onSelect: () => (chosen.value = 'Profile'),
+  },
+  {
+    items: [{
+      label: 'Sign out',
+      icon: icons.logout,
+      onSelect: () => (chosen.value = 'Sign out'),
+    }],
+  },
 ];
 </script>
 
@@ -666,7 +713,10 @@ type Tasks = {
 };
 
 function Example() {
-  const [{ active, open }, setTasks] = useState<Tasks>({ active: 'home', open: ['home', 'time'] });
+  const [{ active, open }, setTasks] = useState<Tasks>({
+    active: 'home',
+    open: ['home', 'time'],
+  });
 
   const show = (id: string) =>
     setTasks((tasks) => ({
@@ -678,7 +728,10 @@ function Example() {
     setTasks((tasks) => {
       const left = tasks.open.filter((each) => each !== id);
 
-      return { active: tasks.active === id ? left.at(-1) ?? '' : tasks.active, open: left };
+      return {
+        active: tasks.active === id ? left.at(-1) ?? '' : tasks.active,
+        open: left,
+      };
     });
 
   return (
@@ -775,11 +828,37 @@ document.querySelector('ui-app-root')!.i18n = germanI18n;
 const cockpit = document.querySelector('ui-cockpit')!;
 
 cockpit.items = [
-  { id: 'home', label: 'Startseite', href: '/' },
-  { id: 'employees', label: 'Mitarbeitende', href: '/employees', group: 'Personal' },
-  { id: 'openings', label: 'Stellen', href: '/openings', group: 'Personal', folder: 'Bewerbungen' },
-  { id: 'candidates', label: 'Bewerber', href: '/candidates', group: 'Personal', folder: 'Bewerbungen' },
-  { id: 'users', label: 'Benutzer', href: '/users', group: 'Verwaltung' },
+  {
+    id: 'home',
+    label: 'Startseite',
+    href: '/',
+  },
+  {
+    id: 'employees',
+    label: 'Mitarbeitende',
+    href: '/employees',
+    group: 'Personal',
+  },
+  {
+    id: 'openings',
+    label: 'Stellen',
+    href: '/openings',
+    group: 'Personal',
+    folder: 'Bewerbungen',
+  },
+  {
+    id: 'candidates',
+    label: 'Bewerber',
+    href: '/candidates',
+    group: 'Personal',
+    folder: 'Bewerbungen',
+  },
+  {
+    id: 'users',
+    label: 'Benutzer',
+    href: '/users',
+    group: 'Verwaltung',
+  },
 ];
 cockpit.open = ['employees', 'users'];
 
@@ -798,11 +877,37 @@ import { AppRoot, Cockpit } from 'picoui/react';
 import { germanI18n } from '../../i18n.js';
 
 const items: NavTreeItem[] = [
-  { id: 'home', label: 'Startseite', href: '/' },
-  { id: 'employees', label: 'Mitarbeitende', href: '/employees', group: 'Personal' },
-  { id: 'openings', label: 'Stellen', href: '/openings', group: 'Personal', folder: 'Bewerbungen' },
-  { id: 'candidates', label: 'Bewerber', href: '/candidates', group: 'Personal', folder: 'Bewerbungen' },
-  { id: 'users', label: 'Benutzer', href: '/users', group: 'Verwaltung' },
+  {
+    id: 'home',
+    label: 'Startseite',
+    href: '/',
+  },
+  {
+    id: 'employees',
+    label: 'Mitarbeitende',
+    href: '/employees',
+    group: 'Personal',
+  },
+  {
+    id: 'openings',
+    label: 'Stellen',
+    href: '/openings',
+    group: 'Personal',
+    folder: 'Bewerbungen',
+  },
+  {
+    id: 'candidates',
+    label: 'Bewerber',
+    href: '/candidates',
+    group: 'Personal',
+    folder: 'Bewerbungen',
+  },
+  {
+    id: 'users',
+    label: 'Benutzer',
+    href: '/users',
+    group: 'Verwaltung',
+  },
 ];
 
 function Example() {
@@ -839,11 +944,37 @@ import { germanI18n } from '../../i18n.js';
 const active = ref('employees');
 
 const items: NavTreeItem[] = [
-  { id: 'home', label: 'Startseite', href: '/' },
-  { id: 'employees', label: 'Mitarbeitende', href: '/employees', group: 'Personal' },
-  { id: 'openings', label: 'Stellen', href: '/openings', group: 'Personal', folder: 'Bewerbungen' },
-  { id: 'candidates', label: 'Bewerber', href: '/candidates', group: 'Personal', folder: 'Bewerbungen' },
-  { id: 'users', label: 'Benutzer', href: '/users', group: 'Verwaltung' },
+  {
+    id: 'home',
+    label: 'Startseite',
+    href: '/',
+  },
+  {
+    id: 'employees',
+    label: 'Mitarbeitende',
+    href: '/employees',
+    group: 'Personal',
+  },
+  {
+    id: 'openings',
+    label: 'Stellen',
+    href: '/openings',
+    group: 'Personal',
+    folder: 'Bewerbungen',
+  },
+  {
+    id: 'candidates',
+    label: 'Bewerber',
+    href: '/candidates',
+    group: 'Personal',
+    folder: 'Bewerbungen',
+  },
+  {
+    id: 'users',
+    label: 'Benutzer',
+    href: '/users',
+    group: 'Verwaltung',
+  },
 ];
 </script>
 

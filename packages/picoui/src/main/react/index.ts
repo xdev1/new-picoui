@@ -115,6 +115,7 @@ export type {
   AppFrameFolder,
   AppFrameLink,
   AppFrameModule,
+  AppFrameNav,
   AppFrameNavigateDetail,
   AppFrameStep,
 } from '../api/elements/app-frame/app-frame-element.js';

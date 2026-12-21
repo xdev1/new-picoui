@@ -71,7 +71,12 @@ function Example() {
 
   return (
     <>
-      <TextField label="Name" value={name} onChange={setName} style={{ maxWidth: '24rem' }} />
+      <TextField
+        label="Name"
+        value={name}
+        onChange={setName}
+        style={{ maxWidth: '24rem' }}
+      />
       <p>
         Hello <output>{name}</output>
       </p>
@@ -371,7 +376,10 @@ import { useState } from 'react';
 
 import { SelectField, TextField } from 'picoui/react';
 
-const matches = [{ value: 'contains', label: 'Contains' }, { value: 'starts', label: 'Starts with' }];
+const matches = [
+  { value: 'contains', label: 'Contains' },
+  { value: 'starts', label: 'Starts with' },
+];
 
 function Example() {
   const [match, setMatch] = useState('contains');
@@ -402,7 +410,10 @@ import { ref } from 'vue';
 
 import { SelectField, TextField } from 'picoui/vue';
 
-const matches = [{ value: 'contains', label: 'Contains' }, { value: 'starts', label: 'Starts with' }];
+const matches = [
+  { value: 'contains', label: 'Contains' },
+  { value: 'starts', label: 'Starts with' },
+];
 const search = ref('Smith');
 const match = ref('contains');
 </script>
@@ -701,7 +712,14 @@ function selectAllOnFocus(field: NumberFieldElement | null) {
 }
 
 function Example() {
-  return <NumberField ref={selectAllOnFocus} label="Amount" defaultValue={1250.5} style={{ maxWidth: '24rem' }} />;
+  return (
+    <NumberField
+      ref={selectAllOnFocus}
+      label="Amount"
+      defaultValue={1250.5}
+      style={{ maxWidth: '24rem' }}
+    />
+  );
 }
 ```
 

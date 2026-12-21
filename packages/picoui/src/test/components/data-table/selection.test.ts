@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { multiRowAction, singleRowAction } from '../../../main/index.js';
+import { generalAction, multiRowAction, singleRowAction } from '../../../main/index.js';
 import type { Person } from './fixture.js';
 import {
   button,
@@ -92,6 +92,26 @@ describe('row selection', () => {
     await click(button(table, 'Delete'));
 
     expect(remove.mock.calls[0]?.[0].map((person: Person) => person.id)).toEqual(['p2', 'p3']);
+  });
+
+  it('keeps the general actions in the selection bar, after the actions on the selection', async () => {
+    const add = vi.fn();
+    const actions = [
+      generalAction('new', add, { label: 'New' }),
+      multiRowAction<Person>('delete', () => {}, { label: 'Delete' }),
+    ];
+    const { table } = await mountTable({ source: peopleSource().source, columns: columns, actions });
+
+    await clickCell(table, 'p2');
+
+    const bar = find(table, '.data-table__bar[data-mode="selection"]');
+    const labels = [...bar.querySelectorAll('[data-part] *')].map((element) => element.textContent?.trim());
+
+    expect(labels.indexOf('Delete')).toBeLessThan(labels.indexOf('New'));
+
+    await click(button(table, 'New'));
+
+    expect(add).toHaveBeenCalledOnce();
   });
 
   it('clears the selection by the pill, by Escape and by the controller, and reports each change', async () => {

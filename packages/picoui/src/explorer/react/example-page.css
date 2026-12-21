@@ -172,6 +172,12 @@
   padding: 0 1rem;
 }
 
+/* An app frame whose column of modules is at the window's start edge. */
+.app-window--padded-end {
+  box-sizing: border-box;
+  padding-inline-end: 1rem;
+}
+
 .app-page {
   padding: 1.5rem;
 }

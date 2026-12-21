@@ -25,8 +25,18 @@ const choose = (text: string) => () => {
 };
 
 document.querySelector('ui-menu-button')!.items = [
-  { label: 'Edit', icon: icons.edit, shortcut: 'E', onSelect: choose('Edit') },
-  { label: 'Duplicate', icon: icons.copy, shortcut: 'Ctrl D', onSelect: choose('Duplicate') },
+  {
+    label: 'Edit',
+    icon: icons.edit,
+    shortcut: 'E',
+    onSelect: choose('Edit'),
+  },
+  {
+    label: 'Duplicate',
+    icon: icons.copy,
+    shortcut: 'Ctrl D',
+    onSelect: choose('Duplicate'),
+  },
   {
     label: 'Organize',
     items: [
@@ -34,7 +44,14 @@ document.querySelector('ui-menu-button')!.items = [
       { label: 'Move to…', onSelect: choose('Move to…') },
     ],
   },
-  { items: [{ label: 'Delete', icon: icons.trash, danger: true, onSelect: choose('Delete') }] },
+  {
+    items: [{
+      label: 'Delete',
+      icon: icons.trash,
+      danger: true,
+      onSelect: choose('Delete'),
+    }],
+  },
 ];
 ```
 
@@ -50,8 +67,18 @@ function Example() {
   const [chosen, setChosen] = useState('nothing yet');
 
   const items: MenuEntry[] = [
-    { label: 'Edit', icon: icons.edit, shortcut: 'E', onSelect: () => setChosen('Edit') },
-    { label: 'Duplicate', icon: icons.copy, shortcut: 'Ctrl D', onSelect: () => setChosen('Duplicate') },
+    {
+      label: 'Edit',
+      icon: icons.edit,
+      shortcut: 'E',
+      onSelect: () => setChosen('Edit'),
+    },
+    {
+      label: 'Duplicate',
+      icon: icons.copy,
+      shortcut: 'Ctrl D',
+      onSelect: () => setChosen('Duplicate'),
+    },
     {
       label: 'Organize',
       items: [
@@ -59,7 +86,14 @@ function Example() {
         { label: 'Move to…', onSelect: () => setChosen('Move to…') },
       ],
     },
-    { items: [{ label: 'Delete', icon: icons.trash, danger: true, onSelect: () => setChosen('Delete') }] },
+    {
+      items: [{
+        label: 'Delete',
+        icon: icons.trash,
+        danger: true,
+        onSelect: () => setChosen('Delete'),
+      }],
+    },
   ];
 
   return (
@@ -85,8 +119,18 @@ import { icons } from '../../icons.js';
 const chosen = ref('nothing yet');
 
 const items: MenuEntry[] = [
-  { label: 'Edit', icon: icons.edit, shortcut: 'E', onSelect: () => (chosen.value = 'Edit') },
-  { label: 'Duplicate', icon: icons.copy, shortcut: 'Ctrl D', onSelect: () => (chosen.value = 'Duplicate') },
+  {
+    label: 'Edit',
+    icon: icons.edit,
+    shortcut: 'E',
+    onSelect: () => (chosen.value = 'Edit'),
+  },
+  {
+    label: 'Duplicate',
+    icon: icons.copy,
+    shortcut: 'Ctrl D',
+    onSelect: () => (chosen.value = 'Duplicate'),
+  },
   {
     label: 'Organize',
     items: [
@@ -94,7 +138,14 @@ const items: MenuEntry[] = [
       { label: 'Move to…', onSelect: () => (chosen.value = 'Move to…') },
     ],
   },
-  { items: [{ label: 'Delete', icon: icons.trash, danger: true, onSelect: () => (chosen.value = 'Delete') }] },
+  {
+    items: [{
+      label: 'Delete',
+      icon: icons.trash,
+      danger: true,
+      onSelect: () => (chosen.value = 'Delete'),
+    }],
+  },
 ];
 </script>
 
@@ -143,8 +194,18 @@ function userLine(name: string, email: string) {
 }
 
 document.querySelector('ui-menu-button')!.items = [
-  { label: 'Ada Abel', description: 'ada@example.com', icon: icons.user, onSelect: choose('Ada') },
-  { label: 'Ben Hahn', description: 'ben@example.com', icon: icons.user, onSelect: choose('Ben') },
+  {
+    label: 'Ada Abel',
+    description: 'ada@example.com',
+    icon: icons.user,
+    onSelect: choose('Ada'),
+  },
+  {
+    label: 'Ben Hahn',
+    description: 'ben@example.com',
+    icon: icons.user,
+    onSelect: choose('Ben'),
+  },
   {
     items: [{
       label: 'Clara Conrad',
@@ -177,8 +238,18 @@ function Example() {
   const [chosen, setChosen] = useState('nobody yet');
 
   const items: MenuEntry[] = [
-    { label: 'Ada Abel', description: 'ada@example.com', icon: icons.user, onSelect: () => setChosen('Ada') },
-    { label: 'Ben Hahn', description: 'ben@example.com', icon: icons.user, onSelect: () => setChosen('Ben') },
+    {
+      label: 'Ada Abel',
+      description: 'ada@example.com',
+      icon: icons.user,
+      onSelect: () => setChosen('Ada'),
+    },
+    {
+      label: 'Ben Hahn',
+      description: 'ben@example.com',
+      icon: icons.user,
+      onSelect: () => setChosen('Ben'),
+    },
     {
       items: [{
         label: 'Clara Conrad',
@@ -233,13 +304,26 @@ const choose = (text: string) => () => {
 };
 
 const items: MenuEntry[] = [
-  { label: 'Ada Abel', description: 'ada@example.com', icon: icons.user, onSelect: choose('Ada') },
-  { label: 'Ben Hahn', description: 'ben@example.com', icon: icons.user, onSelect: choose('Ben') },
+  {
+    label: 'Ada Abel',
+    description: 'ada@example.com',
+    icon: icons.user,
+    onSelect: choose('Ada'),
+  },
+  {
+    label: 'Ben Hahn',
+    description: 'ben@example.com',
+    icon: icons.user,
+    onSelect: choose('Ben'),
+  },
   {
     items: [{
       label: 'Clara Conrad',
       description: 'clara@example.com',
-      content: h(UserLine, { name: 'Clara Conrad', email: 'clara@example.com' }),
+      content: h(UserLine, {
+        name: 'Clara Conrad',
+        email: 'clara@example.com',
+      }),
       icon: icons.user,
       onSelect: choose('Clara'),
     }],
@@ -269,7 +353,11 @@ there is no room.
 import 'picoui/menu-button';
 
 for (const button of document.querySelectorAll('ui-menu-button')) {
-  button.items = [{ label: 'Settings' }, { label: 'Keyboard shortcuts' }, { label: 'About' }];
+  button.items = [
+    { label: 'Settings' },
+    { label: 'Keyboard shortcuts' },
+    { label: 'About' },
+  ];
 }
 ```
 
@@ -277,7 +365,11 @@ for (const button of document.querySelectorAll('ui-menu-button')) {
 import type { MenuEntry } from 'picoui/react';
 import { MenuButton } from 'picoui/react';
 
-const items: MenuEntry[] = [{ label: 'Settings' }, { label: 'Keyboard shortcuts' }, { label: 'About' }];
+const items: MenuEntry[] = [
+  { label: 'Settings' },
+  { label: 'Keyboard shortcuts' },
+  { label: 'About' },
+];
 
 function Example() {
   return (
@@ -296,7 +388,11 @@ function Example() {
 import type { MenuEntry } from 'picoui/vue';
 import { MenuButton } from 'picoui/vue';
 
-const items: MenuEntry[] = [{ label: 'Settings' }, { label: 'Keyboard shortcuts' }, { label: 'About' }];
+const items: MenuEntry[] = [
+  { label: 'Settings' },
+  { label: 'Keyboard shortcuts' },
+  { label: 'About' },
+];
 </script>
 
 <template>
@@ -320,14 +416,20 @@ const items: MenuEntry[] = [{ label: 'Settings' }, { label: 'Keyboard shortcuts'
 ```ts example
 import 'picoui/menu-button';
 
-document.querySelector('ui-menu-button')!.items = [{ label: 'Rename' }, { label: 'Delete', danger: true }];
+document.querySelector('ui-menu-button')!.items = [
+  { label: 'Rename' },
+  { label: 'Delete', danger: true },
+];
 ```
 
 ```tsx example
 import type { MenuEntry } from 'picoui/react';
 import { MenuButton } from 'picoui/react';
 
-const items: MenuEntry[] = [{ label: 'Rename' }, { label: 'Delete', danger: true }];
+const items: MenuEntry[] = [
+  { label: 'Rename' },
+  { label: 'Delete', danger: true },
+];
 
 function Example() {
   return <MenuButton items={items} chevronless variant="subtle" aria-label="More actions">⋯</MenuButton>;
@@ -339,7 +441,10 @@ function Example() {
 import type { MenuEntry } from 'picoui/vue';
 import { MenuButton } from 'picoui/vue';
 
-const items: MenuEntry[] = [{ label: 'Rename' }, { label: 'Delete', danger: true }];
+const items: MenuEntry[] = [
+  { label: 'Rename' },
+  { label: 'Delete', danger: true },
+];
 </script>
 
 <template>
@@ -411,7 +516,12 @@ function Example() {
   const items: MenuEntry[] = [
     {
       label: 'Show',
-      items: [{ label: 'Grid', kind: 'checkbox', checked: grid, onSelect: () => setGrid(!grid) }],
+      items: [{
+        label: 'Grid',
+        kind: 'checkbox',
+        checked: grid,
+        onSelect: () => setGrid(!grid),
+      }],
     },
     {
       label: 'Sort by',
@@ -597,7 +707,10 @@ document.querySelector('ui-menu-button')!.items = ['Human Resources', 'Time Trac
   label: app,
   onSelect: choose(`Open ${app}`),
   menu: [
-    { label: 'Open in a new tab', onSelect: choose(`Open ${app} in a new tab`) },
+    {
+      label: 'Open in a new tab',
+      onSelect: choose(`Open ${app} in a new tab`),
+    },
     { label: 'Pin', onSelect: choose(`Pin ${app}`) },
   ],
 }));
@@ -616,7 +729,10 @@ function Example() {
     label: app,
     onSelect: () => setChosen(`Open ${app}`),
     menu: [
-      { label: 'Open in a new tab', onSelect: () => setChosen(`Open ${app} in a new tab`) },
+      {
+        label: 'Open in a new tab',
+        onSelect: () => setChosen(`Open ${app} in a new tab`),
+      },
       { label: 'Pin', onSelect: () => setChosen(`Pin ${app}`) },
     ],
   }));
@@ -645,7 +761,10 @@ const items: MenuEntry[] = ['Human Resources', 'Time Tracker'].map((app) => ({
   label: app,
   onSelect: () => (chosen.value = `Open ${app}`),
   menu: [
-    { label: 'Open in a new tab', onSelect: () => (chosen.value = `Open ${app} in a new tab`) },
+    {
+      label: 'Open in a new tab',
+      onSelect: () => (chosen.value = `Open ${app} in a new tab`),
+    },
     { label: 'Pin', onSelect: () => (chosen.value = `Pin ${app}`) },
   ],
 }));
@@ -679,9 +798,21 @@ const choose = (text: string) => () => {
 };
 
 document.querySelector('ui-context-menu')!.items = [
-  { label: 'Cut', shortcut: 'Ctrl X', onSelect: choose('Cut') },
-  { label: 'Copy', shortcut: 'Ctrl C', onSelect: choose('Copy') },
-  { label: 'Paste', shortcut: 'Ctrl V', disabled: true },
+  {
+    label: 'Cut',
+    shortcut: 'Ctrl X',
+    onSelect: choose('Cut'),
+  },
+  {
+    label: 'Copy',
+    shortcut: 'Ctrl C',
+    onSelect: choose('Copy'),
+  },
+  {
+    label: 'Paste',
+    shortcut: 'Ctrl V',
+    disabled: true,
+  },
 ];
 ```
 
@@ -695,9 +826,21 @@ function Example() {
   const [chosen, setChosen] = useState('nothing yet');
 
   const items: MenuEntry[] = [
-    { label: 'Cut', shortcut: 'Ctrl X', onSelect: () => setChosen('Cut') },
-    { label: 'Copy', shortcut: 'Ctrl C', onSelect: () => setChosen('Copy') },
-    { label: 'Paste', shortcut: 'Ctrl V', disabled: true },
+    {
+      label: 'Cut',
+      shortcut: 'Ctrl X',
+      onSelect: () => setChosen('Cut'),
+    },
+    {
+      label: 'Copy',
+      shortcut: 'Ctrl C',
+      onSelect: () => setChosen('Copy'),
+    },
+    {
+      label: 'Paste',
+      shortcut: 'Ctrl V',
+      disabled: true,
+    },
   ];
 
   return (
@@ -723,9 +866,21 @@ import { ContextMenu } from 'picoui/vue';
 const chosen = ref('nothing yet');
 
 const items: MenuEntry[] = [
-  { label: 'Cut', shortcut: 'Ctrl X', onSelect: () => (chosen.value = 'Cut') },
-  { label: 'Copy', shortcut: 'Ctrl C', onSelect: () => (chosen.value = 'Copy') },
-  { label: 'Paste', shortcut: 'Ctrl V', disabled: true },
+  {
+    label: 'Cut',
+    shortcut: 'Ctrl X',
+    onSelect: () => (chosen.value = 'Cut'),
+  },
+  {
+    label: 'Copy',
+    shortcut: 'Ctrl C',
+    onSelect: () => (chosen.value = 'Copy'),
+  },
+  {
+    label: 'Paste',
+    shortcut: 'Ctrl V',
+    disabled: true,
+  },
 ];
 </script>
 

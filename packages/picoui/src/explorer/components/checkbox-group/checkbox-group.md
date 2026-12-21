@@ -21,7 +21,12 @@ const output = document.querySelector('output')!;
 group.options = [
   { value: 'cheese', label: 'Cheese' },
   { value: 'olives', label: 'Olives' },
-  { value: 'truffle', label: 'Truffle', description: 'Sold out', disabled: true },
+  {
+    value: 'truffle',
+    label: 'Truffle',
+    description: 'Sold out',
+    disabled: true,
+  },
 ];
 
 group.values = ['cheese'];
@@ -40,7 +45,12 @@ import { CheckboxGroup } from 'picoui/react';
 const toppings: FieldOption[] = [
   { value: 'cheese', label: 'Cheese' },
   { value: 'olives', label: 'Olives' },
-  { value: 'truffle', label: 'Truffle', description: 'Sold out', disabled: true },
+  {
+    value: 'truffle',
+    label: 'Truffle',
+    description: 'Sold out',
+    disabled: true,
+  },
 ];
 
 function Example() {
@@ -75,7 +85,12 @@ const values = ref(['cheese']);
 const toppings: FieldOption[] = [
   { value: 'cheese', label: 'Cheese' },
   { value: 'olives', label: 'Olives' },
-  { value: 'truffle', label: 'Truffle', description: 'Sold out', disabled: true },
+  {
+    value: 'truffle',
+    label: 'Truffle',
+    description: 'Sold out',
+    disabled: true,
+  },
 ];
 </script>
 
@@ -103,7 +118,10 @@ document.querySelector('ui-checkbox-group')!.options = ['Monday', 'Wednesday', '
 ```tsx example
 import { CheckboxGroup } from 'picoui/react';
 
-const days = ['Monday', 'Wednesday', 'Friday'].map((day) => ({ value: day.toLowerCase(), label: day }));
+const days = ['Monday', 'Wednesday', 'Friday'].map((day) => ({
+  value: day.toLowerCase(),
+  label: day,
+}));
 
 function Example() {
   return <CheckboxGroup label="Days" orientation="horizontal" options={days} />;
@@ -114,7 +132,10 @@ function Example() {
 <script setup lang="ts">
 import { CheckboxGroup } from 'picoui/vue';
 
-const days = ['Monday', 'Wednesday', 'Friday'].map((day) => ({ value: day.toLowerCase(), label: day }));
+const days = ['Monday', 'Wednesday', 'Friday'].map((day) => ({
+  value: day.toLowerCase(),
+  label: day,
+}));
 </script>
 
 <template>
@@ -159,7 +180,10 @@ import { useState } from 'react';
 
 import { Button, CheckboxGroup } from 'picoui/react';
 
-const days = ['Monday', 'Wednesday', 'Friday'].map((day) => ({ value: day.toLowerCase(), label: day }));
+const days = ['Monday', 'Wednesday', 'Friday'].map((day) => ({
+  value: day.toLowerCase(),
+  label: day,
+}));
 
 function Example() {
   const [submitted, setSubmitted] = useState('nothing yet');
@@ -191,7 +215,10 @@ import { ref } from 'vue';
 
 import { Button, CheckboxGroup } from 'picoui/vue';
 
-const days = ['Monday', 'Wednesday', 'Friday'].map((day) => ({ value: day.toLowerCase(), label: day }));
+const days = ['Monday', 'Wednesday', 'Friday'].map((day) => ({
+  value: day.toLowerCase(),
+  label: day,
+}));
 const submitted = ref('nothing yet');
 
 function submit(event: Event) {
@@ -245,7 +272,10 @@ import { AppRoot, Button, CheckboxGroup } from 'picoui/react';
 
 import { germanI18n } from '../../i18n.js';
 
-const days = ['Montag', 'Mittwoch', 'Freitag'].map((day) => ({ value: day.toLowerCase(), label: day }));
+const days = ['Montag', 'Mittwoch', 'Freitag'].map((day) => ({
+  value: day.toLowerCase(),
+  label: day,
+}));
 
 function Example() {
   return (
@@ -267,7 +297,10 @@ import { AppRoot, Button, CheckboxGroup } from 'picoui/vue';
 
 import { germanI18n } from '../../i18n.js';
 
-const days = ['Montag', 'Mittwoch', 'Freitag'].map((day) => ({ value: day.toLowerCase(), label: day }));
+const days = ['Montag', 'Mittwoch', 'Freitag'].map((day) => ({
+  value: day.toLowerCase(),
+  label: day,
+}));
 </script>
 
 <template>

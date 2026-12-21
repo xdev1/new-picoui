@@ -21,8 +21,16 @@ import 'picoui/menu-button';
 import { icons } from '../../icons.js';
 
 document.querySelector('ui-menu-button')!.items = [
-  { label: 'Edit', icon: icons.edit, shortcut: 'E' },
-  { label: 'Duplicate', icon: icons.copy, shortcut: 'Ctrl D' },
+  {
+    label: 'Edit',
+    icon: icons.edit,
+    shortcut: 'E',
+  },
+  {
+    label: 'Duplicate',
+    icon: icons.copy,
+    shortcut: 'Ctrl D',
+  },
   {
     label: 'Organize',
     items: [
@@ -30,13 +38,23 @@ document.querySelector('ui-menu-button')!.items = [
       { label: 'Move to…' },
     ],
   },
-  { items: [{ label: 'Delete', icon: icons.trash, danger: true }] },
+  {
+    items: [{
+      label: 'Delete',
+      icon: icons.trash,
+      danger: true,
+    }],
+  },
 ];
 
 document.querySelector('ui-context-menu')!.items = [
   { label: 'Cut', shortcut: 'Ctrl X' },
   { label: 'Copy', shortcut: 'Ctrl C' },
-  { label: 'Paste', shortcut: 'Ctrl V', disabled: true },
+  {
+    label: 'Paste',
+    shortcut: 'Ctrl V',
+    disabled: true,
+  },
 ];
 ```
 

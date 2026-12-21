@@ -1127,6 +1127,20 @@ of the three stacks beside each other.
   example. The stacks show the same content, with the same names, values and results.
 - The controls in an example are this package's elements (`<ui-button>`, `<ui-select-field>`), never native ones, except
   the triggers of a menu with own rendering (elements of the client).
+- An object literal in an example's code (and in an overview's live demo) has one property per line when it has three
+  or more, when its line would be 80 characters or more on one line, or when it has another object literal inside
+  (one pair of braces per line); also the rows of a list (then a row per line). Each one inside by the same rule.
+  In a JSX tag's attribute, the tag's attributes go one per line first (as dprint writes them), then the object by
+  its own line; a tag with one attribute stays as it is.
+  ```ts
+  dialogs.form({
+    title: 'New person',
+    content: PersonFields,
+    buttons: {
+      later: { text: 'Ask later', variant: 'link' },
+    },
+  });
+  ```
 - `# …` is the page's title, the introduction below it. Each `## …` starts a view: an item of the page's navigation,
   one shown at a time, the title and the introduction above each. Two views of one name are an error.
 - An example: a code block ` ```html example `, then ` ```tsx example ` and ` ```vue example ` (without
@@ -1192,8 +1206,6 @@ of the three stacks beside each other.
 - The top bar: a phone layout.
 - The page header: a subtitle that is more than a text (the board manager's meeting page has a link in it, shown as
   a line of its own below the header).
-- The app frame: the modules as a tree beside the content, collapsible to a rail (`nav="tree"`). Open: the tree as
-  this package's nav tree or a list of the frame's own.
 - The nav tree: inline actions of a row (a menu's entries as icon buttons before the ⋯), when an app needs them.
 - The data table: selecting text inside one cell only; browser tests (the sticky columns, dragging rows, resizing
   columns, the tooltip); TSDoc for all of its API types.

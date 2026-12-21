@@ -12,6 +12,23 @@
   from it; no line below, so they do not read like the tabs of the page below the header); a
   folder this package's menu button (`internal-app-frame-menu-button-<n>`) of its links as radio items, current
   while it holds the active one. The icons: see "Icons and content".
+- `nav` (`AppFrameNav`, reflected; an invalid attribute is `tabs`, an invalid property throws): `tabs` (the default),
+  `tree` or `auto` (below). `tree`: a column at the frame's start (`14.5em`, a line at its end, sticky like the header) with the icon and
+  the title (or the switcher) on top, on the line's height, the modules, and at the bottom a button that switches the
+  rail; the header's line then has the breadcrumb first, the slot `end`, Back and Forward.
+  - The modules there are this package's nav tree (`internal-app-frame-nav-tree-<n>`): a link an item, a folder's
+    links the items of a folder of its label (`collapsed-folders`: open while it holds the active module, until the
+    user opens or closes one). Its `navigate` is the frame's: stopped on the frame (only that of its own nav tree,
+    not one in the app's content) and fired again with the frame's detail.
+  - `collapsed` (reflected): the column as a rail (`3.5em`): a module its icon (else its label's initials in a
+    frame) with its label as a tooltip, a folder a menu button of its links (`right-start`). The rail's button and the
+    app's icon (a button then) switch it: the frame sets `collapsed` and fires `toggle` (a plain `Event`, not
+    bubbling); the app keeps it, the frame stores nothing.
+  - By the frame's own width (a `ResizeObserver`, in its `em`; unmeasured, as `collapsed` says): below `64em` always
+    the rail (no button), below `45em` no column (the tabs' narrow header with its modules' menu).
+  - `auto`: the column only where it fits open (from `64em`; the user may still collapse it), else the tabs with
+    their own narrow steps; no rail of its own. Not the default: `tabs` is.
+  - Texts: `appFrameCollapse`, `appFrameExpand`.
 - The title's switcher (`switcher`: `AppFrameLink`s, `activeSwitcherItem`, the attribute `active-switcher-item`):
   with entries the title is a menu button of the apps as radio items, this one checked; without, text.
 - The breadcrumb: this package's (`internal-app-frame-breadcrumb-<n>`, see "The breadcrumb"), its entries "Home"
@@ -39,11 +56,12 @@
     reads what it did after each resize (a `ResizeObserver`), so the two never disagree.
 - The content: `1em` below the header, filling the rest of the frame (`height: 100%`: the app gives the height);
   each slotted child grows and scrolls itself.
-- Not in it: the modules as a tree beside the content with a rail (`nav="tree"`), a link to a cockpit around it, a
+- Not in it: a link to a cockpit around it, a
   description in the switcher's entries, the names of the pages of Back and Forward as slots.
 - Texts: `appFrameModules`, `appFrameHome`, `appFrameBack`, `appFrameForward`,
   `appFrameBackTo` (`{ page }`), `appFrameForwardTo` (`{ page }`).
-- React: `AppFrame` (`heading`, `modules`, `active`, `homeHref`, `switcher`, `activeSwitcherItem`, `back`,
+- React: `AppFrame` (`heading`, `nav`, `collapsed` (controlled only when given), `onToggle(collapsed)`, `modules`,
+  `active`, `homeHref`, `switcher`, `activeSwitcherItem`, `back`,
   `forward`, `children`, `ref`; `icon` and `end`: a `ReactNode` in a `<span slot>`; `crumbs`: the React entry's
   `AppFrameCrumb`, its `label` a `ReactNode`: a text is the element's, anything else in the crumb's slot).
   `onNavigate(href)`, `onBack()`, `onForward()`: the app's router; with one, the element's event is canceled. On

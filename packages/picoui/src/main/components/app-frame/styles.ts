@@ -8,6 +8,17 @@ export { appFrameStyles };
 const arrowLeftIcon = svgUrl(`<path d='M5 12h14M5 12l6 6M5 12l6-6'/>`, '2');
 const arrowRightIcon = svgUrl(`<path d='M5 12h14M13 18l6-6M13 6l6 6'/>`, '2');
 
+// Tabler's `layout-sidebar-left-collapse` and `layout-sidebar-left-expand` (MIT).
+const sidebarCollapseIcon = svgUrl(
+  `<path d='M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM9 4v16M15 10l-2 2 2 2'/>`,
+  '2',
+);
+
+const sidebarExpandIcon = svgUrl(
+  `<path d='M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM9 4v16M14 10l2 2-2 2'/>`,
+  '2',
+);
+
 const gridIcon = svgUrl(
   `<path d='M4 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM14 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1zM4 15a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM14 15a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z'/>`,
   '2',
@@ -16,7 +27,8 @@ const gridIcon = svgUrl(
 // The app frame's CSS, in its shadow root. The header's layout follows the header's own width (container queries):
 // narrow (below 56em) the tabs are one menu, below 40em Back and Forward go, and below 37.5em (a phone) the
 // header is one row: below the app's start page (`data-crumbs`) the breadcrumb, in its short form, in place of the
-// icon and the title, no breadcrumb line.
+// icon and the title, no breadcrumb line. With `nav="tree"` (`data-tree`), a column at the start (`open`, or `rail`)
+// beside the header and the content (`.main`).
 const appFrameCss = /* css */ `
   :host {
     display: block;
@@ -48,8 +60,163 @@ const appFrameCss = /* css */ `
 
   .frame {
     display: flex;
-    flex-direction: column;
     height: 100%;
+  }
+
+  .main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .frame[data-tree] .main {
+    padding-inline-start: 1em;
+  }
+
+  /* The column of nav="tree": the head on the line's height (its line below continues the header's), the
+     modules, the button that switches the rail at the bottom; a line at its end. Sticky like the header. */
+  .side {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    width: 14.5em;
+    max-height: 100vh;
+    border-inline-end: 1px solid var(--ui-divider-color);
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .frame[data-tree='rail'] .side {
+    width: 3.5em;
+  }
+
+  .side-head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5em;
+    height: 3em;
+    padding-inline: 0.75em;
+    border-bottom: 1px solid var(--ui-divider-color);
+  }
+
+  .frame[data-tree='rail'] .side-head {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .side-modules {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0.5em 0.75em;
+  }
+
+  .tree {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .side-foot {
+    display: flex;
+    flex: none;
+    padding: 0.375em 0.75em;
+    border-top: 1px solid var(--ui-divider-color);
+  }
+
+  .frame[data-tree='rail'] .side-foot {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .collapse::part(button) {
+    width: 2em;
+    height: 2em;
+    min-height: 0;
+    padding: 0;
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-large-font-size);
+  }
+
+  .collapse-icon {
+    display: block;
+    width: 1.125em;
+    height: 1.125em;
+    background: currentColor;
+    mask: ${sidebarCollapseIcon} center / contain no-repeat;
+  }
+
+  .collapse-icon[data-collapsed] {
+    mask-image: ${sidebarExpandIcon};
+  }
+
+  :dir(rtl) .collapse-icon {
+    transform: scaleX(-1);
+  }
+
+  /* The rail: a module its icon, in a square button; the current one (and the folder that has it) as a tab. */
+  .rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25em;
+    margin: 0;
+    padding: 0;
+    overflow: auto;
+    overscroll-behavior: none;
+    list-style: none;
+  }
+
+  .rail > li {
+    display: flex;
+  }
+
+  .rail-item,
+  .rail-folder::part(button) {
+    display: grid;
+    place-items: center;
+    width: 2.5em;
+    height: 2.5em;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-button-border-radius);
+    background: transparent;
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-large-font-size);
+    cursor: pointer;
+  }
+
+  .rail-item:hover,
+  .rail-folder:hover::part(button) {
+    background: var(--ui-hover-background-color);
+    color: var(--ui-text-color);
+  }
+
+  .rail-item[aria-current],
+  .rail-folder[data-current]::part(button) {
+    background: color-mix(in srgb, var(--ui-accent-color) 11%, transparent);
+    color: var(--ui-accent-color);
+  }
+
+  .rail .icon {
+    width: 1.25em;
+    height: 1.25em;
+  }
+
+  .rail-initials {
+    display: grid;
+    place-items: center;
+    width: 1.75em;
+    height: 1.75em;
+    border: 1px solid currentColor;
+    border-radius: var(--ui-button-border-radius);
+    font-size: var(--ui-small-font-size);
+    font-weight: 600;
   }
 
   /* Sticky: in a frame as high as its content (a page that scrolls) the header stays on top. */
@@ -82,6 +249,12 @@ const appFrameCss = /* css */ `
     border-radius: var(--ui-button-border-radius);
     background: var(--ui-accent-color);
     color: var(--ui-accent-text-color);
+  }
+
+  button.tile {
+    padding: 0;
+    border: 0;
+    cursor: pointer;
   }
 
   .tile[hidden] {
@@ -258,9 +431,15 @@ const appFrameCss = /* css */ `
     transform: scaleX(-1);
   }
 
-  /* The breadcrumb, below the line. */
+  /* The breadcrumb, below the line; with nav="tree" in it, first. */
   .crumbs {
     padding-top: 0.5em;
+  }
+
+  .frame[data-tree] .crumbs {
+    flex: 0 1 auto;
+    min-width: 0;
+    padding-top: 0;
   }
 
   /* The app's content: below the header, filling the rest; each child grows and scrolls itself. */

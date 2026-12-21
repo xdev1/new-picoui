@@ -81,14 +81,14 @@ function withoutUselessSeparators<Child extends { type: string }>(children: read
   return result;
 }
 
-// The general actions: in the toolbar's bar while nothing is selected. Not the pinned ones (below); in a menu, `pinned`
-// does nothing.
+// The general actions: always shown, in the toolbar's bar and in the selection bar (after the actions on the
+// selection). Not the pinned ones (below); in a menu, `pinned` does nothing.
 function generalToolbarItems<Row>(items: readonly ActionInput<Row>[]): readonly ActionItem<Row>[] {
   return filterItems(items.filter((item) => !isPinned(item)), (action) => action.type === 'general');
 }
 
-// The pinned general actions (`pinned: true`, e.g. "Up" to the parent folder): at the very start of the bar,
-// and kept in the selection bar too, in the order of the app.
+// The pinned general actions (`pinned: true`, e.g. "Up" to the parent folder): at the very start of the bar and
+// of the selection bar, in the order of the app.
 function pinnedToolbarItems<Row>(items: readonly ActionInput<Row>[]): readonly ActionItem<Row>[] {
   return items.filter(isPinned);
 }

@@ -25,6 +25,7 @@ const noLinks = constant<readonly AppFrameLink[]>([]);
 const propertyDefaults = constant(
   {
     heading: '',
+    nav: 'tabs',
     active: '',
     homeHref: '/',
     hideBreadcrumb: false,
@@ -49,12 +50,17 @@ const sameCrumbs = (a: readonly ElementAppFrameCrumb[], b: readonly ElementAppFr
  * children.
  */
 function AppFrame(props: AppFrameProps): ReactNode {
-  const { icon, end, crumbs = [], children, onNavigate, onBack, onForward, ...others } = props;
+  const { icon, end, crumbs = [], collapsed, children, onNavigate, onBack, onForward, onToggle, ...others } = props;
 
   const render = useUiElement<AppFrameElement>(tagOf, others, {
     properties: propertyDefaults,
     // A crumb's text is the element's own; anything else React renders is in the crumb's slot (below).
     sync: (element) => {
+      // Controlled only when given: else the element keeps what the user chose.
+      if (collapsed !== undefined && element.collapsed !== collapsed) {
+        element.collapsed = collapsed;
+      }
+
       const next = crumbs.map(({ label, href }): ElementAppFrameCrumb => ({
         label: typeof label === 'string' || typeof label === 'number' ? String(label) : '',
         ...(href === undefined ? {} : { href }),
@@ -83,6 +89,7 @@ function AppFrame(props: AppFrameProps): ReactNode {
           onForward();
         }
       },
+      toggle: (element) => onToggle?.(element.collapsed),
     },
     // The server has no custom elements: the app's content without its frame.
     server: children,

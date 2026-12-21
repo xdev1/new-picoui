@@ -104,7 +104,11 @@ The footer is below the content, after a line: what leads on from the card.
 ```tsx example
 import { Card, Link, Stack, Text } from 'picoui/react';
 
-<Card heading="Next meetings" style={{ maxWidth: '24rem' }} footer={<Link href="#card/footer">All meetings</Link>}>
+<Card
+  heading="Next meetings"
+  style={{ maxWidth: '24rem' }}
+  footer={<Link href="#card/footer">All meetings</Link>}
+>
   <Stack gap="small">
     <Text>December 14: Supervisory Board</Text>
     <Text>December 18: Audit Committee</Text>

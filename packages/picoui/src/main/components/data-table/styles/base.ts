@@ -86,6 +86,11 @@ const baseCss = /* css */ `
     width: 1px;
     height: 1.1em;
     background-color: var(--ui-divider-color);
+
+    /* Half the bar's gap on each side. */
+    &[data-close] {
+      margin-inline: -0.25em;
+    }
   }
 
   .data-table__badge {
@@ -237,9 +242,10 @@ const baseCss = /* css */ `
     display: inline-flex;
     align-items: stretch;
     max-width: 100%;
-    /* Outlined, no ground of its own: its texts in the text color. */
-    border: 1px solid var(--ui-border-color);
+    /* Gray, no frame: its texts in the text color; under the pointer a shade darker. */
+    border: 0;
     border-radius: 1em;
+    background: var(--ui-hover-background-color);
     color: var(--ui-text-color);
     font-size: var(--ui-small-font-size);
   }

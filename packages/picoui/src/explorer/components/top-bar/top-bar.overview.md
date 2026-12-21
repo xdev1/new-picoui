@@ -20,9 +20,19 @@ const bar = document.querySelector('ui-top-bar')!;
 bar.items = navItems;
 bar.folders = navFolders;
 bar.groups = navGroups;
-bar.actions = [{ id: 'notifications', label: 'Notifications', icon: icons.bell, onSelect: () => {} }];
+bar.actions = [{
+  id: 'notifications',
+  label: 'Notifications',
+  icon: icons.bell,
+  onSelect: () => {},
+}];
 bar.user = { name: 'Anna Schmidt', detail: 'Administrator' };
-bar.userMenu = [{ label: 'Profile', icon: icons.user }, { items: [{ label: 'Sign out', icon: icons.logout }] }];
+bar.userMenu = [
+  { label: 'Profile', icon: icons.user },
+  {
+    items: [{ label: 'Sign out', icon: icons.logout }],
+  },
+];
 
 bar.addEventListener('navigate', (event) => {
   event.preventDefault();

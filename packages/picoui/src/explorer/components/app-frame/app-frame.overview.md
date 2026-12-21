@@ -48,6 +48,9 @@ When not:
 ## Features
 
 - **Modules** as tabs, a folder of modules as a menu. See [Modules](#app-frame/modules).
+- **Navigation at the start**: the modules in a column beside the content, collapsible to a rail of icons. See
+  [Navigation at the start](#app-frame/navigation-at-the-start); by the width, the column or the tabs: see
+  [Navigation by the width](#app-frame/navigation-by-the-width).
 - **A breadcrumb** from "Home" to the current page, or none. See [Breadcrumb](#app-frame/breadcrumb) and
   [Without a breadcrumb](#app-frame/without-a-breadcrumb).
 - **Back and Forward** buttons, named by their pages. See [Back and Forward](#app-frame/back-and-forward).

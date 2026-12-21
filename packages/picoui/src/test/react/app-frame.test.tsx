@@ -74,4 +74,22 @@ describe('AppFrame', () => {
     expect(onBack).toHaveBeenCalledTimes(1);
     expect(canceled).toEqual([true, true]);
   });
+
+  it('nav="tree": `collapsed` is controlled when given, `onToggle` gets the user\'s choice', async () => {
+    const onToggle = vi.fn();
+    const { container, rerender } = render(<AppFrame nav="tree" modules={modules} collapsed onToggle={onToggle} />);
+
+    await act(settle);
+
+    const frame = container.firstElementChild as AppFrameElement;
+
+    expect([frame.nav, frame.collapsed]).toEqual(['tree', true]);
+
+    frame.shadowRoot!.querySelector<HTMLElement>('.collapse')!.click();
+    expect(onToggle).toHaveBeenCalledWith(false);
+
+    rerender(<AppFrame nav="tree" modules={modules} collapsed onToggle={onToggle} />);
+    await act(settle);
+    expect(frame.collapsed).toBe(true);
+  });
 });

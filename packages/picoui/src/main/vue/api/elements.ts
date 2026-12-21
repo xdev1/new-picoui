@@ -577,6 +577,7 @@ type AppFrameProps =
   & ElementProps<
     AppFrameElement,
     | 'heading'
+    | 'nav'
     | 'active'
     | 'homeHref'
     | 'hideBreadcrumb'
@@ -595,6 +596,12 @@ type AppFrameProps =
     onBack?: (() => void) | undefined;
     /** The app's router goes forward; without it the browser's history does. */
     onForward?: (() => void) | undefined;
+    /**
+     * The column of `nav="tree"` as a rail (`v-model:collapsed`); left out, the user's choice
+     * stays.
+     */
+    collapsed?: boolean | undefined;
+    'onUpdate:collapsed'?: ((collapsed: boolean) => void) | undefined;
   };
 
 /**

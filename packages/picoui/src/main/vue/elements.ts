@@ -298,6 +298,7 @@ const AppFrame: UiComponent<AppFrameProps, 'icon' | 'end' | 'default'> = createC
   {
     slots: ['icon'],
     rowSlots: ['end'],
+    models: { collapsed: { property: 'collapsed', type: Boolean, event: 'toggle' } },
     events: {
       navigate: { values: (_element, event) => detailOf(event, 'href'), cancel: true },
       back: { values: () => [], cancel: true },

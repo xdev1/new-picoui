@@ -47,7 +47,14 @@ const nodes: TreeViewNode[] = [
 ];
 
 function Example() {
-  return <TreeView label="Folders" nodes={nodes} selected="contracts" style={{ width: '18rem' }} />;
+  return (
+    <TreeView
+      label="Folders"
+      nodes={nodes}
+      selected="contracts"
+      style={{ width: '18rem' }}
+    />
+  );
 }
 ```
 
@@ -99,11 +106,23 @@ tree.nodes = [
     label: 'Media library',
     icon: storageIcon,
     children: [
-      { id: 'photos', label: 'Photos', icon: folderIcon },
-      { id: 'videos', label: 'Videos', icon: folderIcon },
+      {
+        id: 'photos',
+        label: 'Photos',
+        icon: folderIcon,
+      },
+      {
+        id: 'videos',
+        label: 'Videos',
+        icon: folderIcon,
+      },
     ],
   },
-  { id: 'archive', label: 'Archive', icon: storageIcon },
+  {
+    id: 'archive',
+    label: 'Archive',
+    icon: storageIcon,
+  },
 ];
 ```
 
@@ -119,15 +138,34 @@ const nodes: TreeViewNode[] = [
     label: 'Media library',
     icon: storageIcon,
     children: [
-      { id: 'photos', label: 'Photos', icon: folderIcon },
-      { id: 'videos', label: 'Videos', icon: folderIcon },
+      {
+        id: 'photos',
+        label: 'Photos',
+        icon: folderIcon,
+      },
+      {
+        id: 'videos',
+        label: 'Videos',
+        icon: folderIcon,
+      },
     ],
   },
-  { id: 'archive', label: 'Archive', icon: storageIcon },
+  {
+    id: 'archive',
+    label: 'Archive',
+    icon: storageIcon,
+  },
 ];
 
 function Example() {
-  return <TreeView label="Folders" nodes={nodes} selected="photos" style={{ width: '18rem' }} />;
+  return (
+    <TreeView
+      label="Folders"
+      nodes={nodes}
+      selected="photos"
+      style={{ width: '18rem' }}
+    />
+  );
 }
 ```
 
@@ -148,11 +186,23 @@ const nodes: TreeViewNode[] = [
     label: 'Media library',
     icon: storageIcon,
     children: [
-      { id: 'photos', label: 'Photos', icon: folderIcon },
-      { id: 'videos', label: 'Videos', icon: folderIcon },
+      {
+        id: 'photos',
+        label: 'Photos',
+        icon: folderIcon,
+      },
+      {
+        id: 'videos',
+        label: 'Videos',
+        icon: folderIcon,
+      },
     ],
   },
-  { id: 'archive', label: 'Archive', icon: storageIcon },
+  {
+    id: 'archive',
+    label: 'Archive',
+    icon: storageIcon,
+  },
 ];
 </script>
 
@@ -181,7 +231,11 @@ tree.nodes = [
     disabled: true,
     children: [
       { id: 'brand', label: 'Brand assets' },
-      { id: 'campaigns', label: 'Campaigns', disabled: true },
+      {
+        id: 'campaigns',
+        label: 'Campaigns',
+        disabled: true,
+      },
     ],
   },
   { id: 'projects', label: 'Projects' },
@@ -199,14 +253,25 @@ const nodes: TreeViewNode[] = [
     disabled: true,
     children: [
       { id: 'brand', label: 'Brand assets' },
-      { id: 'campaigns', label: 'Campaigns', disabled: true },
+      {
+        id: 'campaigns',
+        label: 'Campaigns',
+        disabled: true,
+      },
     ],
   },
   { id: 'projects', label: 'Projects' },
 ];
 
 function Example() {
-  return <TreeView label="Folders" nodes={nodes} selected="brand" style={{ width: '18rem' }} />;
+  return (
+    <TreeView
+      label="Folders"
+      nodes={nodes}
+      selected="brand"
+      style={{ width: '18rem' }}
+    />
+  );
 }
 ```
 
@@ -226,7 +291,11 @@ const nodes: TreeViewNode[] = [
     disabled: true,
     children: [
       { id: 'brand', label: 'Brand assets' },
-      { id: 'campaigns', label: 'Campaigns', disabled: true },
+      {
+        id: 'campaigns',
+        label: 'Campaigns',
+        disabled: true,
+      },
     ],
   },
   { id: 'projects', label: 'Projects' },

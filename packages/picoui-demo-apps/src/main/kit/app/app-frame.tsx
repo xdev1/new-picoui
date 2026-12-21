@@ -23,7 +23,8 @@ const textOf = (node: ReactNode) => (typeof node === 'string' ? node : undefined
  * `onForward`).
  */
 function AppFrame(
-  { children, icon, title, modules, actions, crumbs, switcher = [], activeSwitcherItem = '' }: AppFrameProps,
+  { children, icon, title, nav = 'tabs', modules, actions, crumbs, switcher = [], activeSwitcherItem = '' }:
+    AppFrameProps,
 ): ReactElement {
   const router = useRouter();
   const matchRoute = useMatchRoute();
@@ -66,6 +67,7 @@ function AppFrame(
   return (
     <UiFrame
       heading={title}
+      nav={nav}
       icon={icon}
       end={actions}
       switcher={switcher}

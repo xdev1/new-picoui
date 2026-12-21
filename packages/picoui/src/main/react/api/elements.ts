@@ -6,6 +6,7 @@ import type {
   AppFrameElement,
   AppFrameLink,
   AppFrameModule,
+  AppFrameNav,
   AppFrameStep,
   AutocompleteFieldElement,
   BadgeAppearance,
@@ -553,6 +554,12 @@ type AppFrameProps = ElementProps<AppFrameElement, {
   /** The app's icon, on a tile before the title (in a `<span slot="icon">`). */
   icon?: ReactNode;
   heading?: string;
+  nav?: AppFrameNav;
+  /**
+   * The column of `nav="tree"` as a rail; controlled only when given, else the user's choice
+   * stays.
+   */
+  collapsed?: boolean;
   modules?: readonly AppFrameModule[];
   active?: string;
   homeHref?: string;
@@ -571,6 +578,8 @@ type AppFrameProps = ElementProps<AppFrameElement, {
   onBack?: () => void;
   /** The app's router goes forward; without it the browser's history does. */
   onForward?: () => void;
+  /** The user collapsed or expanded the column of `nav="tree"`. */
+  onToggle?: (collapsed: boolean) => void;
   /** The app's content, below the header. */
   children?: ReactNode;
 }>;

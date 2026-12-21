@@ -406,9 +406,21 @@ const frame = document.querySelector('ui-app-frame')!;
 const page = document.querySelector('main')!;
 
 frame.switcher = [
-  { id: 'board-manager', label: 'Board Manager', href: '/' },
-  { id: 'human-resources', label: 'Human Resources', href: '/human-resources' },
-  { id: 'time-tracker', label: 'Time Tracker', href: '/time-tracker' },
+  {
+    id: 'board-manager',
+    label: 'Board Manager',
+    href: '/',
+  },
+  {
+    id: 'human-resources',
+    label: 'Human Resources',
+    href: '/human-resources',
+  },
+  {
+    id: 'time-tracker',
+    label: 'Time Tracker',
+    href: '/time-tracker',
+  },
 ];
 
 frame.addEventListener('navigate', (event) => {
@@ -424,9 +436,21 @@ import type { AppFrameLink } from 'picoui/react';
 import { AppFrame, Button } from 'picoui/react';
 
 const switcher: AppFrameLink[] = [
-  { id: 'board-manager', label: 'Board Manager', href: '/' },
-  { id: 'human-resources', label: 'Human Resources', href: '/human-resources' },
-  { id: 'time-tracker', label: 'Time Tracker', href: '/time-tracker' },
+  {
+    id: 'board-manager',
+    label: 'Board Manager',
+    href: '/',
+  },
+  {
+    id: 'human-resources',
+    label: 'Human Resources',
+    href: '/human-resources',
+  },
+  {
+    id: 'time-tracker',
+    label: 'Time Tracker',
+    href: '/time-tracker',
+  },
 ];
 
 function Example() {
@@ -464,9 +488,21 @@ import { AppFrame, Button } from 'picoui/vue';
 const path = ref('/');
 
 const switcher: AppFrameLink[] = [
-  { id: 'board-manager', label: 'Board Manager', href: '/' },
-  { id: 'human-resources', label: 'Human Resources', href: '/human-resources' },
-  { id: 'time-tracker', label: 'Time Tracker', href: '/time-tracker' },
+  {
+    id: 'board-manager',
+    label: 'Board Manager',
+    href: '/',
+  },
+  {
+    id: 'human-resources',
+    label: 'Human Resources',
+    href: '/human-resources',
+  },
+  {
+    id: 'time-tracker',
+    label: 'Time Tracker',
+    href: '/time-tracker',
+  },
 ];
 </script>
 
@@ -485,6 +521,194 @@ const switcher: AppFrameLink[] = [
         </svg>
       </template>
       <template #end><Button size="small">Feedback</Button></template>
+      <main class="app-page">{{ path }}</main>
+    </AppFrame>
+  </div>
+</template>
+```
+
+## Navigation at the start
+
+With `nav="tree"` the icon, the title and the modules are in a column at the frame's start, a folder opens and closes,
+and the header's line starts with the breadcrumb. The button at the column's bottom makes it a rail of the modules'
+icons (`collapsed`, then `toggle`); in a frame narrower than `64em` it is always a rail, below `45em` the tabs' narrow
+header takes over.
+
+```html example
+<div class="app-window app-window--padded-end">
+  <ui-app-frame heading="Board Manager" nav="tree" active="members">
+    <main class="app-page">/members</main>
+  </ui-app-frame>
+</div>
+```
+
+```ts example
+import 'picoui/app-frame';
+
+import { crumbsOf, modules, moduleOf } from './data.js';
+
+const frame = document.querySelector('ui-app-frame')!;
+const page = document.querySelector('main')!;
+
+frame.modules = modules;
+frame.crumbs = crumbsOf('/members');
+
+frame.addEventListener('navigate', (event) => {
+  const { href } = event.detail;
+
+  event.preventDefault();
+  frame.active = moduleOf(href);
+  frame.crumbs = crumbsOf(href);
+  page.textContent = href;
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { AppFrame } from 'picoui/react';
+
+import { crumbsOf, modules, moduleOf } from './data.js';
+
+function Example() {
+  const [href, setHref] = useState('/members');
+  const [collapsed, setCollapsed] = useState(false);
+
+  return (
+    <div className="app-window app-window--padded-end">
+      <AppFrame
+        heading="Board Manager"
+        nav="tree"
+        collapsed={collapsed}
+        onToggle={setCollapsed}
+        modules={modules}
+        active={moduleOf(href)}
+        crumbs={crumbsOf(href)}
+        onNavigate={setHref}
+      >
+        <main className="app-page">{href}</main>
+      </AppFrame>
+    </div>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { AppFrame } from 'picoui/vue';
+
+import { crumbsOf, modules, moduleOf } from './data.js';
+
+const path = ref('/members');
+const collapsed = ref(false);
+</script>
+
+<template>
+  <div class="app-window app-window--padded-end">
+    <AppFrame
+      v-model:collapsed="collapsed"
+      heading="Board Manager"
+      nav="tree"
+      :modules="modules"
+      :active="moduleOf(path)"
+      :crumbs="crumbsOf(path)"
+      @navigate="(href) => (path = href)"
+    >
+      <main class="app-page">{{ path }}</main>
+    </AppFrame>
+  </div>
+</template>
+```
+
+## Navigation by the width
+
+With `nav="auto"` the frame shows the column where it fits open (from `64em` of its own width), else the tabs. Make
+the window narrower to see it switch.
+
+```html example
+<div class="app-window app-window--padded">
+  <ui-app-frame heading="Board Manager" nav="auto" active="members">
+    <main class="app-page">/members</main>
+  </ui-app-frame>
+</div>
+```
+
+```ts example
+import 'picoui/app-frame';
+
+import { crumbsOf, modules, moduleOf } from './data.js';
+
+const frame = document.querySelector('ui-app-frame')!;
+const page = document.querySelector('main')!;
+
+frame.modules = modules;
+frame.crumbs = crumbsOf('/members');
+
+frame.addEventListener('navigate', (event) => {
+  const { href } = event.detail;
+
+  event.preventDefault();
+  frame.active = moduleOf(href);
+  frame.crumbs = crumbsOf(href);
+  page.textContent = href;
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { AppFrame } from 'picoui/react';
+
+import { crumbsOf, modules, moduleOf } from './data.js';
+
+function Example() {
+  const [href, setHref] = useState('/members');
+  const [collapsed, setCollapsed] = useState(false);
+
+  return (
+    <div className="app-window app-window--padded">
+      <AppFrame
+        heading="Board Manager"
+        nav="auto"
+        collapsed={collapsed}
+        onToggle={setCollapsed}
+        modules={modules}
+        active={moduleOf(href)}
+        crumbs={crumbsOf(href)}
+        onNavigate={setHref}
+      >
+        <main className="app-page">{href}</main>
+      </AppFrame>
+    </div>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { AppFrame } from 'picoui/vue';
+
+import { crumbsOf, modules, moduleOf } from './data.js';
+
+const path = ref('/members');
+const collapsed = ref(false);
+</script>
+
+<template>
+  <div class="app-window app-window--padded">
+    <AppFrame
+      v-model:collapsed="collapsed"
+      heading="Board Manager"
+      nav="auto"
+      :modules="modules"
+      :active="moduleOf(path)"
+      :crumbs="crumbsOf(path)"
+      @navigate="(href) => (path = href)"
+    >
       <main class="app-page">{{ path }}</main>
     </AppFrame>
   </div>
@@ -603,11 +827,22 @@ document.querySelector('ui-app-root')!.i18n = germanI18n;
 const frame = document.querySelector('ui-app-frame')!;
 
 frame.modules = [
-  { id: 'overview', label: 'Übersicht', href: '/' },
-  { id: 'boards', label: 'Gremien', href: '/boards' },
+  {
+    id: 'overview',
+    label: 'Übersicht',
+    href: '/',
+  },
+  {
+    id: 'boards',
+    label: 'Gremien',
+    href: '/boards',
+  },
 ];
 
-frame.crumbs = [{ label: 'Gremien', href: '/boards' }, { label: 'Aufsichtsrat', href: '/boards/supervisory' }];
+frame.crumbs = [{
+  label: 'Gremien',
+  href: '/boards',
+}, { label: 'Aufsichtsrat', href: '/boards/supervisory' }];
 frame.back = { page: 'Übersicht' };
 frame.addEventListener('navigate', (event) => event.preventDefault());
 ```
@@ -619,8 +854,16 @@ import { AppFrame, AppRoot } from 'picoui/react';
 import { germanI18n } from '../../i18n.js';
 
 const modules: AppFrameModule[] = [
-  { id: 'overview', label: 'Übersicht', href: '/' },
-  { id: 'boards', label: 'Gremien', href: '/boards' },
+  {
+    id: 'overview',
+    label: 'Übersicht',
+    href: '/',
+  },
+  {
+    id: 'boards',
+    label: 'Gremien',
+    href: '/boards',
+  },
 ];
 
 const crumbs: AppFrameCrumb[] = [{ label: 'Gremien', href: '/boards' }, {
@@ -656,11 +899,22 @@ import { AppFrame, AppRoot } from 'picoui/vue';
 import { germanI18n } from '../../i18n.js';
 
 const modules: AppFrameModule[] = [
-  { id: 'overview', label: 'Übersicht', href: '/' },
-  { id: 'boards', label: 'Gremien', href: '/boards' },
+  {
+    id: 'overview',
+    label: 'Übersicht',
+    href: '/',
+  },
+  {
+    id: 'boards',
+    label: 'Gremien',
+    href: '/boards',
+  },
 ];
 
-const crumbs: AppFrameCrumb[] = [{ label: 'Gremien', href: '/boards' }, { label: 'Aufsichtsrat', href: '/boards/supervisory' }];
+const crumbs: AppFrameCrumb[] = [{
+  label: 'Gremien',
+  href: '/boards',
+}, { label: 'Aufsichtsrat', href: '/boards/supervisory' }];
 </script>
 
 <template>

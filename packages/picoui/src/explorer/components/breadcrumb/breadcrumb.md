@@ -66,7 +66,11 @@ import { homeIcon } from './data.js';
 const breadcrumb = document.querySelector('ui-breadcrumb')!;
 
 breadcrumb.items = [
-  { label: 'Home', href: '#breadcrumb/icons', icon: homeIcon },
+  {
+    label: 'Home',
+    href: '#breadcrumb/icons',
+    icon: homeIcon,
+  },
   { label: 'Boards', href: '#breadcrumb/icons' },
   { label: 'Supervisory Board' },
 ];
@@ -79,7 +83,11 @@ import { homeIcon } from './data.js';
 
 <Breadcrumb
   items={[
-    { label: 'Home', href: '#breadcrumb/icons', icon: homeIcon },
+    {
+      label: 'Home',
+      href: '#breadcrumb/icons',
+      icon: homeIcon,
+    },
     { label: 'Boards', href: '#breadcrumb/icons' },
     { label: 'Supervisory Board' },
   ]}
@@ -93,7 +101,11 @@ import { Breadcrumb } from 'picoui/vue';
 import { homeIcon } from './data.js';
 
 const items = [
-  { label: 'Home', href: '#breadcrumb/icons', icon: homeIcon },
+  {
+    label: 'Home',
+    href: '#breadcrumb/icons',
+    icon: homeIcon,
+  },
   { label: 'Boards', href: '#breadcrumb/icons' },
   { label: 'Supervisory Board' },
 ];

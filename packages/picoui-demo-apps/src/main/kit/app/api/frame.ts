@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import type { AppFrameLink } from 'picoui/react';
+import type { AppFrameLink, AppFrameNav } from 'picoui/react';
 
 export type { AppFrameProps, AppModule, CrumbItem, ModuleFolder, ModuleLink, RouteCrumb };
 
@@ -23,6 +23,8 @@ type AppFrameProps = {
   /** The app's icon, before its title. */
   icon: ReactNode;
   title: string;
+  /** Where the modules are: tabs (the default), a column at the start, or by the frame's width (`auto`). */
+  nav?: AppFrameNav;
   /** The app's modules; the start page's first, with `exact: true`. */
   modules: readonly AppModule[];
   /** The app's own buttons at the end of the header's line, e.g. a user menu. */

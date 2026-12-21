@@ -16,7 +16,12 @@ const group = document.querySelector('ui-checkbox-group')!;
 group.options = [
   { value: 'cheese', label: 'Cheese' },
   { value: 'olives', label: 'Olives' },
-  { value: 'truffle', label: 'Truffle', description: 'Sold out', disabled: true },
+  {
+    value: 'truffle',
+    label: 'Truffle',
+    description: 'Sold out',
+    disabled: true,
+  },
 ];
 
 group.values = ['cheese'];

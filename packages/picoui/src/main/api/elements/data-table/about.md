@@ -69,7 +69,7 @@ manager, its tests and the explorer so far.
     `subtle`, in the text field's slot `start`, as high as the frame with a line after it. No native control in the
     table. The first focus of the filter is the text, not the select.
 - Only the filter drawer (no filter view): the draft counts on Apply (Enter in a text input too); the applied filters
-  as pills. A pill is outlined (`borderColor`), without a ground, its texts in the text color. Saved filters: the element's `savedFilters` (`items`, `save`, `remove`, `setShared`, `sharing`), the app's
+  as pills. A pill is gray (`hoverBackgroundColor`, under the pointer `activeBackgroundColor`), without a frame, its texts in the text color. Saved filters: the element's `savedFilters` (`items`, `save`, `remove`, `setShared`, `sharing`), the app's
   data; no store or hook here.
   - Part of the table, not a popup: at its end edge and as high as it, with only a line and a soft shadow on its
     start side. It covers the toolbar's bar and the pills too (the element measures how far it reaches up, after each
@@ -128,6 +128,8 @@ manager, its tests and the explorer so far.
 - The actions by what they act on (`generalAction()`, `singleRowAction()`, `multiRowAction()`, `groupAction()`, menus
   as plain objects); the selection mode follows from them (a multi-row action: several rows; a single-row action in
   the toolbar: one; else none). Another page, sort, search or filter clears the selection.
+  - The general actions are always shown: while rows are selected, in the selection bar after the actions on the
+    selection (near their place in the bar). `pinned` only puts one at the bar's very start.
 - Editing: one form at a time below its row (`editRow`), or above the rows (`addRow`); an unchanged row closes without
   `saveRow`; a failed save keeps the form with the error's message. The table is inert around it.
   - The select editor always has one of its options: no clear button (its field is `required`, the mark hidden). A

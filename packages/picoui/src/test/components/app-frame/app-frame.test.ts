@@ -7,6 +7,7 @@ import type {
   MenuButtonElement,
   MenuItem,
   MenuSection,
+  NavTreeElement,
 } from '../../../main/index.js';
 import { AppFrameElement, AppRootElement } from '../../../main/index.js';
 
@@ -209,6 +210,86 @@ describe('the app frame', () => {
     const withIcon = await mount(() => {}, '<svg slot="icon"></svg>');
 
     await vi.waitFor(() => expect(one(withIcon, '.tile').hidden).toBe(false));
+  });
+
+  it('nav="tree": the modules in this package\'s nav tree, a folder its folder, the breadcrumb in the line', async () => {
+    const frame = await mount((each) => {
+      each.nav = 'tree';
+      each.active = 'guests';
+      each.crumbs = [{ label: 'Guests' }];
+    });
+
+    const tree = one(frame, '.side .tree') as unknown as NavTreeElement;
+
+    expect(frame.getAttribute('nav')).toBe('tree');
+    expect(one(frame, '.side-head .title').textContent).toBe('Board Manager');
+    expect(all(frame, '.tab')).toHaveLength(0);
+    expect(one(frame, '.line .crumbs')).not.toBeNull();
+    expect(tree.active).toBe('guests');
+    expect(tree.collapsedFolders).toBe(true);
+    expect(tree.items.map((item) => [item.id, item.href, item.folder])).toEqual([
+      ['overview', '#/', undefined],
+      ['boards', '#/boards', undefined],
+      ['members', '#/members', 'People'],
+      ['guests', '#/guests', 'People'],
+    ]);
+    expect(tree.folders.map((folder) => folder.name)).toEqual(['People']);
+  });
+
+  it('nav="tree": a click in the nav tree is the frame\'s navigate, with its detail; the nav tree\'s is not heard', async () => {
+    const frame = await mount((each) => (each.nav = 'tree'));
+    const hrefs = navigations(frame);
+    const outer = vi.fn();
+
+    document.body.addEventListener('navigate', outer);
+
+    const tree = one(frame, '.tree');
+    const boards = [...tree.shadowRoot!.querySelectorAll<HTMLElement>('.item')].find((item) =>
+      item.textContent?.includes('Boards')
+    )!;
+
+    boards.click();
+    document.body.removeEventListener('navigate', outer);
+
+    expect(hrefs).toEqual(['#/boards']);
+    expect(outer.mock.calls.map(([event]) => Object.keys((event as CustomEvent).detail))).toEqual([['href']]);
+  });
+
+  it('nav="tree": its button switches the rail (`toggle`); the rail has the modules\' icons, a folder a menu', async () => {
+    const frame = await mount((each) => {
+      each.nav = 'tree';
+      each.active = 'members';
+    });
+
+    const toggles = vi.fn();
+
+    frame.addEventListener('toggle', toggles);
+    one(frame, '.collapse').click();
+    await settle();
+
+    expect(frame.collapsed).toBe(true);
+    expect(toggles).toHaveBeenCalledOnce();
+    expect(frame.shadowRoot!.querySelector('.tree')).toBeNull();
+    expect(frame.shadowRoot!.querySelector('.side-head .title')).toBeNull();
+    expect(all(frame, '.rail-item').map((item) => item.getAttribute('aria-label'))).toEqual(['Overview', 'Boards']);
+    expect(all(frame, '.rail-initials').map((mark) => mark.textContent)).toEqual(['OV', 'PE']);
+
+    const folder = one(frame, '.rail-folder') as MenuButtonElement;
+
+    expect(folder.hasAttribute('data-current')).toBe(true);
+    expect(folder.placement).toBe('right-start');
+    expect((folder.items as readonly MenuItem[]).map((item) => item.label)).toEqual(['Members', 'Guests']);
+    expect(one(frame, '.collapse').getAttribute('aria-label')).toBe('Expand navigation');
+  });
+
+  it('nav: an invalid attribute is `tabs`, an invalid property throws', async () => {
+    const frame = await mount();
+
+    frame.setAttribute('nav', 'side');
+    expect(frame.nav).toBe('tabs');
+    expect(() => {
+      frame.nav = 'side' as never;
+    }).toThrow(RangeError);
   });
 
   it('takes its texts from the provider', async () => {

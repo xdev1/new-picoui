@@ -111,3 +111,78 @@ describe('the app frame\'s header, by its own width', () => {
     expect(main.height).toBeGreaterThan(250);
   });
 });
+
+describe('the app frame\'s column of nav="tree", by its own width', () => {
+  async function mountTree(width: string, collapsed = false): Promise<AppFrameElement> {
+    const frame = await mount(width);
+
+    frame.nav = 'tree';
+    frame.collapsed = collapsed;
+    await frames();
+
+    return frame;
+  }
+
+  it('wide: the nav tree, and the button that switches the rail', async () => {
+    const frame = await mountTree('1100px');
+
+    expect(shown(frame, '.side .tree')).toHaveLength(1);
+    expect(shown(frame, '.collapse')).toHaveLength(1);
+    expect(shown(frame, '.tab')).toHaveLength(0);
+    expect(frame.shadowRoot!.querySelector<HTMLElement>('.side')!.getBoundingClientRect().width).toBeCloseTo(232, 0);
+  });
+
+  it('wide and collapsed: the rail', async () => {
+    const frame = await mountTree('1100px', true);
+
+    expect(shown(frame, '.rail-item')).toHaveLength(2);
+    expect(frame.shadowRoot!.querySelector<HTMLElement>('.side')!.getBoundingClientRect().width).toBeCloseTo(56, 0);
+  });
+
+  it('below 64em: always the rail, without its button', async () => {
+    const frame = await mountTree('900px');
+
+    expect(shown(frame, '.rail-item')).toHaveLength(2);
+    expect(shown(frame, '.collapse')).toHaveLength(0);
+  });
+
+  it('below 45em: no column, the tabs\' narrow header', async () => {
+    const frame = await mountTree('600px');
+
+    expect(frame.shadowRoot!.querySelector('.side')).toBeNull();
+    expect(shown(frame, '.modules-menu')).toHaveLength(1);
+  });
+});
+
+describe('the app frame with nav="auto", by its own width', () => {
+  async function mountAuto(width: string): Promise<AppFrameElement> {
+    const frame = await mount(width);
+
+    frame.nav = 'auto';
+    await frames();
+
+    return frame;
+  }
+
+  it('from 64em: the column, with its button', async () => {
+    const frame = await mountAuto('1100px');
+
+    expect(shown(frame, '.side .tree')).toHaveLength(1);
+    expect(shown(frame, '.collapse')).toHaveLength(1);
+    expect(shown(frame, '.tab')).toHaveLength(0);
+  });
+
+  it('below 64em: the tabs, no rail', async () => {
+    const frame = await mountAuto('960px');
+
+    expect(frame.shadowRoot!.querySelector('.side')).toBeNull();
+    expect(shown(frame, '.tab')).toHaveLength(2);
+  });
+
+  it('below 56em: the tabs\' menu', async () => {
+    const frame = await mountAuto('800px');
+
+    expect(frame.shadowRoot!.querySelector('.side')).toBeNull();
+    expect(shown(frame, '.modules-menu')).toHaveLength(1);
+  });
+});

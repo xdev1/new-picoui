@@ -78,7 +78,12 @@ document.querySelector('ui-data-table')!.controller = createDataTableController(
   source: localSource(employees, { search: [] }),
   columns: [
     { key: 'name', width: 2 },
-    { key: 'salary', header: 'Salary (EUR)', align: 'end', render: ({ salary }) => salary.toLocaleString() },
+    {
+      key: 'salary',
+      header: 'Salary (EUR)',
+      align: 'end',
+      render: ({ salary }) => salary.toLocaleString(),
+    },
     {
       key: 'active',
       header: 'Status',
@@ -108,7 +113,12 @@ function Example() {
     source,
     columns: [
       { key: 'name', width: 2 },
-      { key: 'salary', header: 'Salary (EUR)', align: 'end', render: ({ salary }) => salary.toLocaleString() },
+      {
+        key: 'salary',
+        header: 'Salary (EUR)',
+        align: 'end',
+        render: ({ salary }) => salary.toLocaleString(),
+      },
       {
         key: 'active',
         header: 'Status',
@@ -132,8 +142,17 @@ const controller = useDataTableController({
   source: localSource(employees, { search: [] }),
   columns: [
     { key: 'name', width: 2 },
-    { key: 'salary', header: 'Salary (EUR)', align: 'end', render: ({ salary }) => salary.toLocaleString() },
-    { key: 'active', header: 'Status', width: '8rem' },
+    {
+      key: 'salary',
+      header: 'Salary (EUR)',
+      align: 'end',
+      render: ({ salary }) => salary.toLocaleString(),
+    },
+    {
+      key: 'active',
+      header: 'Status',
+      width: '8rem',
+    },
   ],
 });
 </script>
@@ -310,7 +329,12 @@ import { departments, employees } from './data.js';
 
 document.querySelector('ui-data-table')!.controller = createDataTableController({
   source: localSource(employees, { search: [] }),
-  columns: [{ key: 'name' }, { key: 'department' }, { key: 'started' }, { key: 'salary' }],
+  columns: [
+    { key: 'name' },
+    { key: 'department' },
+    { key: 'started' },
+    { key: 'salary' },
+  ],
   filters: {
     name: textFilter({ matchModes: true }),
     department: selectFilter({ options: departments, multiple: true }),
@@ -340,7 +364,12 @@ const source = localSource(employees, { search: [] });
 function Example() {
   const controller = useDataTableController({
     source,
-    columns: [{ key: 'name' }, { key: 'department' }, { key: 'started' }, { key: 'salary' }],
+    columns: [
+      { key: 'name' },
+      { key: 'department' },
+      { key: 'started' },
+      { key: 'salary' },
+    ],
     filters: {
       name: textFilter({ matchModes: true }),
       department: selectFilter({ options: departments, multiple: true }),
@@ -371,7 +400,12 @@ import { departments, employees } from './data.js';
 
 const controller = useDataTableController({
   source: localSource(employees, { search: [] }),
-  columns: [{ key: 'name' }, { key: 'department' }, { key: 'started' }, { key: 'salary' }],
+  columns: [
+    { key: 'name' },
+    { key: 'department' },
+    { key: 'started' },
+    { key: 'salary' },
+  ],
   filters: {
     name: textFilter({ matchModes: true }),
     department: selectFilter({ options: departments, multiple: true }),
@@ -410,7 +444,12 @@ import { departments, employees } from './data.js';
 
 document.querySelector('ui-data-table')!.controller = createDataTableController({
   source: localSource(employees, { search: [] }),
-  columns: [{ key: 'name' }, { key: 'department' }, { key: 'started' }, { key: 'salary' }],
+  columns: [
+    { key: 'name' },
+    { key: 'department' },
+    { key: 'started' },
+    { key: 'salary' },
+  ],
   filters: {
     name: textFilter({ matchModes: true }),
     department: selectFilter({ options: departments, multiple: true }),
@@ -440,7 +479,12 @@ const source = localSource(employees, { search: [] });
 function Example() {
   const controller = useDataTableController({
     source,
-    columns: [{ key: 'name' }, { key: 'department' }, { key: 'started' }, { key: 'salary' }],
+    columns: [
+      { key: 'name' },
+      { key: 'department' },
+      { key: 'started' },
+      { key: 'salary' },
+    ],
     filters: {
       name: textFilter({ matchModes: true }),
       department: selectFilter({ options: departments, multiple: true }),
@@ -471,7 +515,12 @@ import { departments, employees } from './data.js';
 
 const controller = useDataTableController({
   source: localSource(employees, { search: [] }),
-  columns: [{ key: 'name' }, { key: 'department' }, { key: 'started' }, { key: 'salary' }],
+  columns: [
+    { key: 'name' },
+    { key: 'department' },
+    { key: 'started' },
+    { key: 'salary' },
+  ],
   filters: {
     name: textFilter({ matchModes: true }),
     department: selectFilter({ options: departments, multiple: true }),
@@ -509,7 +558,12 @@ import { departments, employees } from './data.js';
 
 document.querySelector('ui-data-table')!.controller = createDataTableController({
   source: localSource(employees, { search: [] }),
-  columns: [{ key: 'name' }, { key: 'department' }, { key: 'started' }, { key: 'salary' }],
+  columns: [
+    { key: 'name' },
+    { key: 'department' },
+    { key: 'started' },
+    { key: 'salary' },
+  ],
   filters: {
     name: textFilter({ matchModes: true }),
     department: selectFilter({ options: departments, multiple: true }),
@@ -539,7 +593,12 @@ const source = localSource(employees, { search: [] });
 function Example() {
   const controller = useDataTableController({
     source,
-    columns: [{ key: 'name' }, { key: 'department' }, { key: 'started' }, { key: 'salary' }],
+    columns: [
+      { key: 'name' },
+      { key: 'department' },
+      { key: 'started' },
+      { key: 'salary' },
+    ],
     filters: {
       name: textFilter({ matchModes: true }),
       department: selectFilter({ options: departments, multiple: true }),
@@ -570,7 +629,12 @@ import { departments, employees } from './data.js';
 
 const controller = useDataTableController({
   source: localSource(employees, { search: [] }),
-  columns: [{ key: 'name' }, { key: 'department' }, { key: 'started' }, { key: 'salary' }],
+  columns: [
+    { key: 'name' },
+    { key: 'department' },
+    { key: 'started' },
+    { key: 'salary' },
+  ],
   filters: {
     name: textFilter({ matchModes: true }),
     department: selectFilter({ options: departments, multiple: true }),
@@ -606,17 +670,31 @@ const table = document.querySelector('ui-data-table')!;
 function show(items: readonly SavedFilter[]) {
   table.savedFilters = {
     items,
-    save: async (name, filters) => show([...items, { id: crypto.randomUUID(), name, filters }]),
+    save: async (name, filters) =>
+      show([
+        ...items,
+        {
+          id: crypto.randomUUID(),
+          name,
+          filters,
+        },
+      ]),
     remove: (id) => show(items.filter((item) => item.id !== id)),
   };
 }
 
-show([{ id: 'builders', name: 'Who builds it', filters: { department: ['Engineering', 'Design'] } }]);
+show([{
+  id: 'builders',
+  name: 'Who builds it',
+  filters: { department: ['Engineering', 'Design'] },
+}]);
 
 table.controller = createDataTableController({
   source: localSource(employees, { search: [] }),
   columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
-  filters: { department: selectFilter({ options: departments, multiple: true }) },
+  filters: {
+    department: selectFilter({ options: departments, multiple: true }),
+  },
 });
 ```
 
@@ -632,13 +710,25 @@ const source = localSource(employees, { search: [] });
 
 function Example() {
   const [items, setItems] = useState<readonly SavedFilter[]>([
-    { id: 'builders', name: 'Who builds it', filters: { department: ['Engineering', 'Design'] } },
+    {
+      id: 'builders',
+      name: 'Who builds it',
+      filters: { department: ['Engineering', 'Design'] },
+    },
   ]);
 
   const savedFilters = useMemo<SavedFilters>(
     () => ({
       items,
-      save: async (name, filters) => setItems([...items, { id: crypto.randomUUID(), name, filters }]),
+      save: async (name, filters) =>
+        setItems([
+          ...items,
+          {
+            id: crypto.randomUUID(),
+            name,
+            filters,
+          },
+        ]),
       remove: (id) => setItems(items.filter((item) => item.id !== id)),
     }),
     [items],
@@ -647,7 +737,9 @@ function Example() {
   const controller = useDataTableController({
     source,
     columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
-    filters: { department: selectFilter({ options: departments, multiple: true }) },
+    filters: {
+      department: selectFilter({ options: departments, multiple: true }),
+    },
   });
 
   return <DataTable controller={controller} savedFilters={savedFilters} pageSize={5} />;
@@ -664,13 +756,24 @@ import { DataTable, localSource, selectFilter, useDataTableController } from 'pi
 import { departments, employees } from './data.js';
 
 const items = ref<SavedFilter[]>([
-  { id: 'builders', name: 'Who builds it', filters: { department: ['Engineering', 'Design'] } },
+  {
+    id: 'builders',
+    name: 'Who builds it',
+    filters: { department: ['Engineering', 'Design'] },
+  },
 ]);
 
 const savedFilters = computed<SavedFilters>(() => ({
   items: items.value,
   save: async (name, filters) => {
-    items.value = [...items.value, { id: crypto.randomUUID(), name, filters }];
+    items.value = [
+      ...items.value,
+      {
+        id: crypto.randomUUID(),
+        name,
+        filters,
+      },
+    ];
   },
   remove: (id) => {
     items.value = items.value.filter((item) => item.id !== id);
@@ -680,7 +783,9 @@ const savedFilters = computed<SavedFilters>(() => ({
 const controller = useDataTableController({
   source: localSource(employees, { search: [] }),
   columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
-  filters: { department: selectFilter({ options: departments, multiple: true }) },
+  filters: {
+    department: selectFilter({ options: departments, multiple: true }),
+  },
 });
 </script>
 
@@ -717,7 +822,10 @@ document.querySelector('ui-data-table')!.controller = createDataTableController(
   source: localSource(employees, { search: [] }),
   columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
   actions: [
-    generalAction('export', () => choose('Export'), { label: 'Export', variant: 'subtle' }),
+    generalAction('export', () => choose('Export'), {
+      label: 'Export',
+      variant: 'subtle',
+    }),
     singleRowAction('edit', (row: Employee) => choose(`Edit ${row.name}`), {
       icon: icons.edit,
       tip: 'Edit',
@@ -730,7 +838,9 @@ document.querySelector('ui-data-table')!.controller = createDataTableController(
       tip: 'More',
       chevron: false,
       actions: [
-        singleRowAction('copy', (row: Employee) => choose(`Copy ${row.name}`), { label: 'Copy' }),
+        singleRowAction('copy', (row: Employee) => choose(`Copy ${row.name}`), {
+          label: 'Copy',
+        }),
         { type: 'separator' },
         singleRowAction('delete', (row: Employee) => choose(`Delete ${row.name}`), {
           label: 'Delete',
@@ -760,7 +870,10 @@ function Example() {
     source,
     columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
     actions: [
-      generalAction('export', () => setChosen('Export'), { label: 'Export', variant: 'subtle' }),
+      generalAction('export', () => setChosen('Export'), {
+        label: 'Export',
+        variant: 'subtle',
+      }),
       singleRowAction('edit', (row: Employee) => setChosen(`Edit ${row.name}`), {
         icon: icons.edit,
         tip: 'Edit',
@@ -773,7 +886,9 @@ function Example() {
         tip: 'More',
         chevron: false,
         actions: [
-          singleRowAction('copy', (row: Employee) => setChosen(`Copy ${row.name}`), { label: 'Copy' }),
+          singleRowAction('copy', (row: Employee) => setChosen(`Copy ${row.name}`), {
+            label: 'Copy',
+          }),
           { type: 'separator' },
           singleRowAction('delete', (row: Employee) => setChosen(`Delete ${row.name}`), {
             label: 'Delete',
@@ -815,7 +930,10 @@ const controller = useDataTableController({
   source: localSource(employees, { search: [] }),
   columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
   actions: [
-    generalAction('export', () => choose('Export'), { label: 'Export', variant: 'subtle' }),
+    generalAction('export', () => choose('Export'), {
+      label: 'Export',
+      variant: 'subtle',
+    }),
     singleRowAction('edit', (row: Employee) => choose(`Edit ${row.name}`), {
       icon: icons.edit,
       tip: 'Edit',
@@ -828,7 +946,9 @@ const controller = useDataTableController({
       tip: 'More',
       chevron: false,
       actions: [
-        singleRowAction('copy', (row: Employee) => choose(`Copy ${row.name}`), { label: 'Copy' }),
+        singleRowAction('copy', (row: Employee) => choose(`Copy ${row.name}`), {
+          label: 'Copy',
+        }),
         { type: 'separator' },
         singleRowAction('delete', (row: Employee) => choose(`Delete ${row.name}`), {
           label: 'Delete',
@@ -867,7 +987,10 @@ import { employees } from './data.js';
 
 let rows = employees;
 
-const sourceOf = (list: readonly Employee[]) => localSource(list, { search: [] });
+const sourceOf = (list: readonly Employee[]) =>
+  localSource(list, {
+    search: [],
+  });
 
 const controller: TableController<Employee> = createDataTableController({
   source: sourceOf(rows),
@@ -914,7 +1037,10 @@ function Example() {
   const rows = useRef<readonly Employee[]>(employees);
 
   const controller: TableController<Employee> = useDataTableController({
-    source: async (query: RowQuery) => localPage(rows.current, query, { search: [] }),
+    source: async (query: RowQuery) =>
+      localPage(rows.current, query, {
+        search: [],
+      }),
     columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
     actions: [
       multiRowAction(
@@ -1077,10 +1203,17 @@ const controller: TableController<Employee> = createDataTableController({
   source: async (query: RowQuery) => localPage(rows, query, { search: [] }),
   columns: [
     { key: 'name', edit: textColumnEditor() },
-    { key: 'department', edit: selectColumnEditor({ options: departments }) },
+    {
+      key: 'department',
+      edit: selectColumnEditor({ options: departments }),
+    },
     { key: 'started', edit: dateColumnEditor() },
   ],
-  editFields: [{ key: 'email', label: 'Email', edit: textColumnEditor() }],
+  editFields: [{
+    key: 'email',
+    label: 'Email',
+    edit: textColumnEditor(),
+  }],
   saveRow: async (row, draft) => {
     check(draft);
     rows = rows.map((each) => (each.id === row.id ? draft : each));
@@ -1094,7 +1227,10 @@ const controller: TableController<Employee> = createDataTableController({
     return draft;
   },
   actions: [
-    generalAction('new', () => controller.addRow(newEmployee()), { label: 'New employee', variant: 'primary' }),
+    generalAction('new', () => controller.addRow(newEmployee()), {
+      label: 'New employee',
+      variant: 'primary',
+    }),
     singleRowAction('edit', (row: Employee) => controller.editRow(row), {
       icon: icons.edit,
       tip: 'Edit',
@@ -1135,13 +1271,23 @@ function Example() {
   const rows = useRef<readonly Employee[]>(employees);
 
   const controller: TableController<Employee> = useDataTableController({
-    source: async (query: RowQuery) => localPage(rows.current, query, { search: [] }),
+    source: async (query: RowQuery) =>
+      localPage(rows.current, query, {
+        search: [],
+      }),
     columns: [
       { key: 'name', edit: textColumnEditor() },
-      { key: 'department', edit: selectColumnEditor({ options: departments }) },
+      {
+        key: 'department',
+        edit: selectColumnEditor({ options: departments }),
+      },
       { key: 'started', edit: dateColumnEditor() },
     ],
-    editFields: [{ key: 'email', label: 'Email', edit: textColumnEditor() }],
+    editFields: [{
+      key: 'email',
+      label: 'Email',
+      edit: textColumnEditor(),
+    }],
     saveRow: async (row, draft) => {
       check(draft);
       rows.current = rows.current.map((each) => (each.id === row.id ? draft : each));
@@ -1155,7 +1301,10 @@ function Example() {
       return draft;
     },
     actions: [
-      generalAction('new', () => controller.addRow(newEmployee()), { label: 'New employee', variant: 'primary' }),
+      generalAction('new', () => controller.addRow(newEmployee()), {
+        label: 'New employee',
+        variant: 'primary',
+      }),
       singleRowAction('edit', (row: Employee) => controller.editRow(row), {
         icon: icons.edit,
         tip: 'Edit',
@@ -1198,10 +1347,17 @@ const controller: TableController<Employee> = useDataTableController<Employee>({
   source: async (query: RowQuery) => localPage(rows, query, { search: [] }),
   columns: [
     { key: 'name', edit: textColumnEditor() },
-    { key: 'department', edit: selectColumnEditor({ options: departments }) },
+    {
+      key: 'department',
+      edit: selectColumnEditor({ options: departments }),
+    },
     { key: 'started', edit: dateColumnEditor() },
   ],
-  editFields: [{ key: 'email', label: 'Email', edit: textColumnEditor() }],
+  editFields: [{
+    key: 'email',
+    label: 'Email',
+    edit: textColumnEditor(),
+  }],
   saveRow: async (row, draft) => {
     check(draft);
     rows = rows.map((each) => (each.id === row.id ? draft : each));
@@ -1215,7 +1371,10 @@ const controller: TableController<Employee> = useDataTableController<Employee>({
     return draft;
   },
   actions: [
-    generalAction('new', () => controller.addRow(newEmployee()), { label: 'New employee', variant: 'primary' }),
+    generalAction('new', () => controller.addRow(newEmployee()), {
+      label: 'New employee',
+      variant: 'primary',
+    }),
     singleRowAction('edit', (row: Employee) => controller.editRow(row), {
       icon: icons.edit,
       tip: 'Edit',
@@ -1250,8 +1409,18 @@ document.querySelector('ui-data-table')!.controller = createDataTableController(
   columns: [
     { key: 'name', width: 2 },
     { key: 'city', hideable: true },
-    { header: 'Contract', columns: [{ key: 'started', hideable: true }, { key: 'salary', hideable: true }] },
-    { key: 'manager', hideable: true, hidden: true },
+    {
+      header: 'Contract',
+      columns: [
+        { key: 'started', hideable: true },
+        { key: 'salary', hideable: true },
+      ],
+    },
+    {
+      key: 'manager',
+      hideable: true,
+      hidden: true,
+    },
   ],
 });
 ```
@@ -1269,8 +1438,18 @@ function Example() {
     columns: [
       { key: 'name', width: 2 },
       { key: 'city', hideable: true },
-      { header: 'Contract', columns: [{ key: 'started', hideable: true }, { key: 'salary', hideable: true }] },
-      { key: 'manager', hideable: true, hidden: true },
+      {
+        header: 'Contract',
+        columns: [
+          { key: 'started', hideable: true },
+          { key: 'salary', hideable: true },
+        ],
+      },
+      {
+        key: 'manager',
+        hideable: true,
+        hidden: true,
+      },
     ],
   });
 
@@ -1289,8 +1468,18 @@ const controller = useDataTableController({
   columns: [
     { key: 'name', width: 2 },
     { key: 'city', hideable: true },
-    { header: 'Contract', columns: [{ key: 'started', hideable: true }, { key: 'salary', hideable: true }] },
-    { key: 'manager', hideable: true, hidden: true },
+    {
+      header: 'Contract',
+      columns: [
+        { key: 'started', hideable: true },
+        { key: 'salary', hideable: true },
+      ],
+    },
+    {
+      key: 'manager',
+      hideable: true,
+      hidden: true,
+    },
   ],
 });
 </script>
@@ -1321,7 +1510,11 @@ import { statuses, tasks } from './data.js';
 const output = document.querySelector('output')!;
 
 document.querySelector('ui-data-table')!.controller = createDataTableController({
-  source: localSource(tasks, { search: [], groupBy: 'status', groupOrder: statuses }),
+  source: localSource(tasks, {
+    search: [],
+    groupBy: 'status',
+    groupOrder: statuses,
+  }),
   columns: [{ key: 'title', width: 2 }, { key: 'owner' }],
   groupBy: 'status',
   actions: [
@@ -1352,7 +1545,11 @@ import { icons } from '../../icons.js';
 import type { Task } from './data.js';
 import { statuses, tasks } from './data.js';
 
-const source = localSource(tasks, { search: [], groupBy: 'status', groupOrder: statuses });
+const source = localSource(tasks, {
+  search: [],
+  groupBy: 'status',
+  groupOrder: statuses,
+});
 
 function Example() {
   const [chosen, setChosen] = useState('nothing yet');
@@ -1396,7 +1593,11 @@ import { statuses, tasks } from './data.js';
 const chosen = ref('nothing yet');
 
 const controller = useDataTableController({
-  source: localSource(tasks, { search: [], groupBy: 'status', groupOrder: statuses }),
+  source: localSource(tasks, {
+    search: [],
+    groupBy: 'status',
+    groupOrder: statuses,
+  }),
   columns: [{ key: 'title', width: 2 }, { key: 'owner' }],
   groupBy: 'status',
   actions: [
@@ -1661,8 +1862,16 @@ document.querySelector('ui-data-table')!.controller = createDataTableController(
   title: 'Mitarbeitende',
   source: localSource(employees, { search: ['name', 'city'] }),
   columns: [
-    { key: 'name', header: 'Name', sortable: true },
-    { key: 'city', header: 'Stadt', sortable: true },
+    {
+      key: 'name',
+      header: 'Name',
+      sortable: true,
+    },
+    {
+      key: 'city',
+      header: 'Stadt',
+      sortable: true,
+    },
     { key: 'started', header: 'Eintritt' },
   ],
   filters: {
@@ -1685,8 +1894,16 @@ function Example() {
     title: 'Mitarbeitende',
     source,
     columns: [
-      { key: 'name', header: 'Name', sortable: true },
-      { key: 'city', header: 'Stadt', sortable: true },
+      {
+        key: 'name',
+        header: 'Name',
+        sortable: true,
+      },
+      {
+        key: 'city',
+        header: 'Stadt',
+        sortable: true,
+      },
       { key: 'started', header: 'Eintritt' },
     ],
     filters: {
@@ -1721,8 +1938,16 @@ const controller = useDataTableController({
   title: 'Mitarbeitende',
   source: localSource(employees, { search: ['name', 'city'] }),
   columns: [
-    { key: 'name', header: 'Name', sortable: true },
-    { key: 'city', header: 'Stadt', sortable: true },
+    {
+      key: 'name',
+      header: 'Name',
+      sortable: true,
+    },
+    {
+      key: 'city',
+      header: 'Stadt',
+      sortable: true,
+    },
     { key: 'started', header: 'Eintritt' },
   ],
   filters: {

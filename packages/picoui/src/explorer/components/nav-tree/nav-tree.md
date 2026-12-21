@@ -22,9 +22,24 @@ import { icons } from '../../icons.js';
 const tree = document.querySelector('ui-nav-tree')!;
 
 tree.items = [
-  { id: 'home', label: 'Home', href: '/', icon: icons.home },
-  { id: 'employees', label: 'Employees', href: '/employees', icon: icons.users },
-  { id: 'files', label: 'Files', href: '/files', icon: icons.folder },
+  {
+    id: 'home',
+    label: 'Home',
+    href: '/',
+    icon: icons.home,
+  },
+  {
+    id: 'employees',
+    label: 'Employees',
+    href: '/employees',
+    icon: icons.users,
+  },
+  {
+    id: 'files',
+    label: 'Files',
+    href: '/files',
+    icon: icons.folder,
+  },
 ];
 
 tree.addEventListener('navigate', (event) => {
@@ -42,9 +57,24 @@ import { NavTree } from 'picoui/react';
 import { icons } from '../../icons.js';
 
 const items: NavTreeItem[] = [
-  { id: 'home', label: 'Home', href: '/', icon: icons.home },
-  { id: 'employees', label: 'Employees', href: '/employees', icon: icons.users },
-  { id: 'files', label: 'Files', href: '/files', icon: icons.folder },
+  {
+    id: 'home',
+    label: 'Home',
+    href: '/',
+    icon: icons.home,
+  },
+  {
+    id: 'employees',
+    label: 'Employees',
+    href: '/employees',
+    icon: icons.users,
+  },
+  {
+    id: 'files',
+    label: 'Files',
+    href: '/files',
+    icon: icons.folder,
+  },
 ];
 
 function Example() {
@@ -70,9 +100,24 @@ import { icons } from '../../icons.js';
 const active = ref('home');
 
 const items: NavTreeItem[] = [
-  { id: 'home', label: 'Home', href: '/', icon: icons.home },
-  { id: 'employees', label: 'Employees', href: '/employees', icon: icons.users },
-  { id: 'files', label: 'Files', href: '/files', icon: icons.folder },
+  {
+    id: 'home',
+    label: 'Home',
+    href: '/',
+    icon: icons.home,
+  },
+  {
+    id: 'employees',
+    label: 'Employees',
+    href: '/employees',
+    icon: icons.users,
+  },
+  {
+    id: 'files',
+    label: 'Files',
+    href: '/files',
+    icon: icons.folder,
+  },
 ];
 </script>
 
@@ -102,15 +147,53 @@ import { icons } from '../../icons.js';
 const tree = document.querySelector('ui-nav-tree')!;
 
 tree.items = [
-  { id: 'employees', label: 'Employees', href: '/employees', group: 'People' },
-  { id: 'openings', label: 'Openings', href: '/openings', group: 'People', folder: 'Recruiting' },
-  { id: 'candidates', label: 'Candidates', href: '/candidates', group: 'People', folder: 'Recruiting' },
-  { id: 'files', label: 'Files', href: '/files', group: 'Administration' },
-  { id: 'users', label: 'Users', href: '/users', group: 'Administration', folder: 'Access' },
-  { id: 'roles', label: 'Roles', href: '/roles', group: 'Administration', folder: 'Access' },
+  {
+    id: 'employees',
+    label: 'Employees',
+    href: '/employees',
+    group: 'People',
+  },
+  {
+    id: 'openings',
+    label: 'Openings',
+    href: '/openings',
+    group: 'People',
+    folder: 'Recruiting',
+  },
+  {
+    id: 'candidates',
+    label: 'Candidates',
+    href: '/candidates',
+    group: 'People',
+    folder: 'Recruiting',
+  },
+  {
+    id: 'files',
+    label: 'Files',
+    href: '/files',
+    group: 'Administration',
+  },
+  {
+    id: 'users',
+    label: 'Users',
+    href: '/users',
+    group: 'Administration',
+    folder: 'Access',
+  },
+  {
+    id: 'roles',
+    label: 'Roles',
+    href: '/roles',
+    group: 'Administration',
+    folder: 'Access',
+  },
 ];
 
-tree.folders = [{ name: 'Recruiting', group: 'People', icon: icons.folder }];
+tree.folders = [{
+  name: 'Recruiting',
+  group: 'People',
+  icon: icons.folder,
+}];
 
 tree.addEventListener('navigate', (event) => {
   event.preventDefault();
@@ -127,15 +210,53 @@ import { NavTree } from 'picoui/react';
 import { icons } from '../../icons.js';
 
 const items: NavTreeItem[] = [
-  { id: 'employees', label: 'Employees', href: '/employees', group: 'People' },
-  { id: 'openings', label: 'Openings', href: '/openings', group: 'People', folder: 'Recruiting' },
-  { id: 'candidates', label: 'Candidates', href: '/candidates', group: 'People', folder: 'Recruiting' },
-  { id: 'files', label: 'Files', href: '/files', group: 'Administration' },
-  { id: 'users', label: 'Users', href: '/users', group: 'Administration', folder: 'Access' },
-  { id: 'roles', label: 'Roles', href: '/roles', group: 'Administration', folder: 'Access' },
+  {
+    id: 'employees',
+    label: 'Employees',
+    href: '/employees',
+    group: 'People',
+  },
+  {
+    id: 'openings',
+    label: 'Openings',
+    href: '/openings',
+    group: 'People',
+    folder: 'Recruiting',
+  },
+  {
+    id: 'candidates',
+    label: 'Candidates',
+    href: '/candidates',
+    group: 'People',
+    folder: 'Recruiting',
+  },
+  {
+    id: 'files',
+    label: 'Files',
+    href: '/files',
+    group: 'Administration',
+  },
+  {
+    id: 'users',
+    label: 'Users',
+    href: '/users',
+    group: 'Administration',
+    folder: 'Access',
+  },
+  {
+    id: 'roles',
+    label: 'Roles',
+    href: '/roles',
+    group: 'Administration',
+    folder: 'Access',
+  },
 ];
 
-const folders: NavTreeFolder[] = [{ name: 'Recruiting', group: 'People', icon: icons.folder }];
+const folders: NavTreeFolder[] = [{
+  name: 'Recruiting',
+  group: 'People',
+  icon: icons.folder,
+}];
 
 function Example() {
   const [active, setActive] = useState('openings');
@@ -160,15 +281,53 @@ import { icons } from '../../icons.js';
 const active = ref('openings');
 
 const items: NavTreeItem[] = [
-  { id: 'employees', label: 'Employees', href: '/employees', group: 'People' },
-  { id: 'openings', label: 'Openings', href: '/openings', group: 'People', folder: 'Recruiting' },
-  { id: 'candidates', label: 'Candidates', href: '/candidates', group: 'People', folder: 'Recruiting' },
-  { id: 'files', label: 'Files', href: '/files', group: 'Administration' },
-  { id: 'users', label: 'Users', href: '/users', group: 'Administration', folder: 'Access' },
-  { id: 'roles', label: 'Roles', href: '/roles', group: 'Administration', folder: 'Access' },
+  {
+    id: 'employees',
+    label: 'Employees',
+    href: '/employees',
+    group: 'People',
+  },
+  {
+    id: 'openings',
+    label: 'Openings',
+    href: '/openings',
+    group: 'People',
+    folder: 'Recruiting',
+  },
+  {
+    id: 'candidates',
+    label: 'Candidates',
+    href: '/candidates',
+    group: 'People',
+    folder: 'Recruiting',
+  },
+  {
+    id: 'files',
+    label: 'Files',
+    href: '/files',
+    group: 'Administration',
+  },
+  {
+    id: 'users',
+    label: 'Users',
+    href: '/users',
+    group: 'Administration',
+    folder: 'Access',
+  },
+  {
+    id: 'roles',
+    label: 'Roles',
+    href: '/roles',
+    group: 'Administration',
+    folder: 'Access',
+  },
 ];
 
-const folders: NavTreeFolder[] = [{ name: 'Recruiting', group: 'People', icon: icons.folder }];
+const folders: NavTreeFolder[] = [{
+  name: 'Recruiting',
+  group: 'People',
+  icon: icons.folder,
+}];
 </script>
 
 <template>
@@ -229,8 +388,18 @@ function Example() {
   const [unread, setUnread] = useState(true);
 
   const items: NavTreeItem[] = [
-    { id: 'home', label: 'Home', href: '/', icon: <IconHome /> },
-    { id: 'mail', label: 'Mail', href: '/mail', icon: <IconMail unread={unread} /> },
+    {
+      id: 'home',
+      label: 'Home',
+      href: '/',
+      icon: <IconHome />,
+    },
+    {
+      id: 'mail',
+      label: 'Mail',
+      href: '/mail',
+      icon: <IconMail unread={unread} />,
+    },
   ];
 
   return (
@@ -283,8 +452,18 @@ const active = ref('home');
 const unread = ref(true);
 
 const items = computed((): NavTreeItem[] => [
-  { id: 'home', label: 'Home', href: '/', icon: h(HomeIcon) },
-  { id: 'mail', label: 'Mail', href: '/mail', icon: h(MailIcon, { unread: unread.value }) },
+  {
+    id: 'home',
+    label: 'Home',
+    href: '/',
+    icon: h(HomeIcon),
+  },
+  {
+    id: 'mail',
+    label: 'Mail',
+    href: '/mail',
+    icon: h(MailIcon, { unread: unread.value }),
+  },
 ]);
 
 function open(id: string) {
@@ -458,10 +637,30 @@ import type { NavTreeFolder, NavTreeItem } from 'picoui';
 const tree = document.querySelector('ui-nav-tree')!;
 
 const items: NavTreeItem[] = [
-  { id: 'overview', label: 'Overview', href: '#overview', folder: 'Reports' },
-  { id: 'columns', label: 'Columns', href: '#columns', folder: 'Tables' },
-  { id: 'filters', label: 'Filters', href: '#filters', folder: 'Tables' },
-  { id: 'exports', label: 'Exports', href: '#exports', folder: 'Reports' },
+  {
+    id: 'overview',
+    label: 'Overview',
+    href: '#overview',
+    folder: 'Reports',
+  },
+  {
+    id: 'columns',
+    label: 'Columns',
+    href: '#columns',
+    folder: 'Tables',
+  },
+  {
+    id: 'filters',
+    label: 'Filters',
+    href: '#filters',
+    folder: 'Tables',
+  },
+  {
+    id: 'exports',
+    label: 'Exports',
+    href: '#exports',
+    folder: 'Reports',
+  },
 ];
 
 const folders: NavTreeFolder[] = [{ name: 'Tables', folder: 'Reports' }];
@@ -482,10 +681,30 @@ import type { NavTreeFolder, NavTreeItem } from 'picoui/react';
 import { NavTree } from 'picoui/react';
 
 const items: NavTreeItem[] = [
-  { id: 'overview', label: 'Overview', href: '#overview', folder: 'Reports' },
-  { id: 'columns', label: 'Columns', href: '#columns', folder: 'Tables' },
-  { id: 'filters', label: 'Filters', href: '#filters', folder: 'Tables' },
-  { id: 'exports', label: 'Exports', href: '#exports', folder: 'Reports' },
+  {
+    id: 'overview',
+    label: 'Overview',
+    href: '#overview',
+    folder: 'Reports',
+  },
+  {
+    id: 'columns',
+    label: 'Columns',
+    href: '#columns',
+    folder: 'Tables',
+  },
+  {
+    id: 'filters',
+    label: 'Filters',
+    href: '#filters',
+    folder: 'Tables',
+  },
+  {
+    id: 'exports',
+    label: 'Exports',
+    href: '#exports',
+    folder: 'Reports',
+  },
 ];
 
 const folders: NavTreeFolder[] = [{ name: 'Tables', folder: 'Reports' }];
@@ -509,10 +728,30 @@ import type { NavTreeFolder, NavTreeItem } from 'picoui/vue';
 import { NavTree } from 'picoui/vue';
 
 const items: NavTreeItem[] = [
-  { id: 'overview', label: 'Overview', href: '#overview', folder: 'Reports' },
-  { id: 'columns', label: 'Columns', href: '#columns', folder: 'Tables' },
-  { id: 'filters', label: 'Filters', href: '#filters', folder: 'Tables' },
-  { id: 'exports', label: 'Exports', href: '#exports', folder: 'Reports' },
+  {
+    id: 'overview',
+    label: 'Overview',
+    href: '#overview',
+    folder: 'Reports',
+  },
+  {
+    id: 'columns',
+    label: 'Columns',
+    href: '#columns',
+    folder: 'Tables',
+  },
+  {
+    id: 'filters',
+    label: 'Filters',
+    href: '#filters',
+    folder: 'Tables',
+  },
+  {
+    id: 'exports',
+    label: 'Exports',
+    href: '#exports',
+    folder: 'Reports',
+  },
 ];
 
 const folders: NavTreeFolder[] = [{ name: 'Tables', folder: 'Reports' }];
@@ -544,11 +783,38 @@ import 'picoui/nav-tree';
 const tree = document.querySelector('ui-nav-tree')!;
 
 tree.items = [
-  { id: 'home', label: 'Home', href: '/' },
-  { id: 'time', label: 'Time tracking', href: '/time', badge: { text: '3', tone: 'info', label: '3 open requests' } },
-  { id: 'candidates', label: 'Candidates', href: '/candidates', badge: { text: 'New', tone: 'success' } },
-  { id: 'roles', label: 'Roles', href: '/roles', badge: { tone: 'danger', label: 'Needs attention' } },
-  { id: 'files', label: 'Files', href: '/files' },
+  {
+    id: 'home',
+    label: 'Home',
+    href: '/',
+  },
+  {
+    id: 'time',
+    label: 'Time tracking',
+    href: '/time',
+    badge: {
+      text: '3',
+      tone: 'info',
+      label: '3 open requests',
+    },
+  },
+  {
+    id: 'candidates',
+    label: 'Candidates',
+    href: '/candidates',
+    badge: { text: 'New', tone: 'success' },
+  },
+  {
+    id: 'roles',
+    label: 'Roles',
+    href: '/roles',
+    badge: { tone: 'danger', label: 'Needs attention' },
+  },
+  {
+    id: 'files',
+    label: 'Files',
+    href: '/files',
+  },
 ];
 
 tree.marked = ['files'];
@@ -566,11 +832,38 @@ import type { NavTreeItem } from 'picoui/react';
 import { NavTree } from 'picoui/react';
 
 const items: NavTreeItem[] = [
-  { id: 'home', label: 'Home', href: '/' },
-  { id: 'time', label: 'Time tracking', href: '/time', badge: { text: '3', tone: 'info', label: '3 open requests' } },
-  { id: 'candidates', label: 'Candidates', href: '/candidates', badge: { text: 'New', tone: 'success' } },
-  { id: 'roles', label: 'Roles', href: '/roles', badge: { tone: 'danger', label: 'Needs attention' } },
-  { id: 'files', label: 'Files', href: '/files' },
+  {
+    id: 'home',
+    label: 'Home',
+    href: '/',
+  },
+  {
+    id: 'time',
+    label: 'Time tracking',
+    href: '/time',
+    badge: {
+      text: '3',
+      tone: 'info',
+      label: '3 open requests',
+    },
+  },
+  {
+    id: 'candidates',
+    label: 'Candidates',
+    href: '/candidates',
+    badge: { text: 'New', tone: 'success' },
+  },
+  {
+    id: 'roles',
+    label: 'Roles',
+    href: '/roles',
+    badge: { tone: 'danger', label: 'Needs attention' },
+  },
+  {
+    id: 'files',
+    label: 'Files',
+    href: '/files',
+  },
 ];
 
 const marked = ['files'];
@@ -596,11 +889,38 @@ import { NavTree } from 'picoui/vue';
 const active = ref('home');
 
 const items: NavTreeItem[] = [
-  { id: 'home', label: 'Home', href: '/' },
-  { id: 'time', label: 'Time tracking', href: '/time', badge: { text: '3', tone: 'info', label: '3 open requests' } },
-  { id: 'candidates', label: 'Candidates', href: '/candidates', badge: { text: 'New', tone: 'success' } },
-  { id: 'roles', label: 'Roles', href: '/roles', badge: { tone: 'danger', label: 'Needs attention' } },
-  { id: 'files', label: 'Files', href: '/files' },
+  {
+    id: 'home',
+    label: 'Home',
+    href: '/',
+  },
+  {
+    id: 'time',
+    label: 'Time tracking',
+    href: '/time',
+    badge: {
+      text: '3',
+      tone: 'info',
+      label: '3 open requests',
+    },
+  },
+  {
+    id: 'candidates',
+    label: 'Candidates',
+    href: '/candidates',
+    badge: { text: 'New', tone: 'success' },
+  },
+  {
+    id: 'roles',
+    label: 'Roles',
+    href: '/roles',
+    badge: { tone: 'danger', label: 'Needs attention' },
+  },
+  {
+    id: 'files',
+    label: 'Files',
+    href: '/files',
+  },
 ];
 </script>
 
@@ -644,8 +964,18 @@ const menuOf = (label: string) => [
 ];
 
 tree.items = [
-  { id: 'home', label: 'Home', href: '/', menu: menuOf('Home') },
-  { id: 'files', label: 'Files', href: '/files', menu: menuOf('Files') },
+  {
+    id: 'home',
+    label: 'Home',
+    href: '/',
+    menu: menuOf('Home'),
+  },
+  {
+    id: 'files',
+    label: 'Files',
+    href: '/files',
+    menu: menuOf('Files'),
+  },
 ];
 
 tree.addEventListener('navigate', (event) => {
@@ -665,13 +995,29 @@ function Example() {
   const [chosen, setChosen] = useState('nothing yet');
 
   const menuOf = (label: string) => [
-    { label: 'Open in a new tab', onSelect: () => setChosen(`Open ${label} in a new tab`) },
-    { label: 'Add to favorites', onSelect: () => setChosen(`Add ${label} to the favorites`) },
+    {
+      label: 'Open in a new tab',
+      onSelect: () => setChosen(`Open ${label} in a new tab`),
+    },
+    {
+      label: 'Add to favorites',
+      onSelect: () => setChosen(`Add ${label} to the favorites`),
+    },
   ];
 
   const items: NavTreeItem[] = [
-    { id: 'home', label: 'Home', href: '/', menu: menuOf('Home') },
-    { id: 'files', label: 'Files', href: '/files', menu: menuOf('Files') },
+    {
+      id: 'home',
+      label: 'Home',
+      href: '/',
+      menu: menuOf('Home'),
+    },
+    {
+      id: 'files',
+      label: 'Files',
+      href: '/files',
+      menu: menuOf('Files'),
+    },
   ];
 
   return (
@@ -698,13 +1044,29 @@ const active = ref('home');
 const chosen = ref('nothing yet');
 
 const menuOf = (label: string) => [
-  { label: 'Open in a new tab', onSelect: () => (chosen.value = `Open ${label} in a new tab`) },
-  { label: 'Add to favorites', onSelect: () => (chosen.value = `Add ${label} to the favorites`) },
+  {
+    label: 'Open in a new tab',
+    onSelect: () => (chosen.value = `Open ${label} in a new tab`),
+  },
+  {
+    label: 'Add to favorites',
+    onSelect: () => (chosen.value = `Add ${label} to the favorites`),
+  },
 ];
 
 const items: NavTreeItem[] = [
-  { id: 'home', label: 'Home', href: '/', menu: menuOf('Home') },
-  { id: 'files', label: 'Files', href: '/files', menu: menuOf('Files') },
+  {
+    id: 'home',
+    label: 'Home',
+    href: '/',
+    menu: menuOf('Home'),
+  },
+  {
+    id: 'files',
+    label: 'Files',
+    href: '/files',
+    menu: menuOf('Files'),
+  },
 ];
 </script>
 
@@ -819,9 +1181,21 @@ import 'picoui/nav-tree';
 
 for (const tree of document.querySelectorAll('ui-nav-tree')) {
   tree.items = [
-    { id: 'home', label: 'Home', href: '/' },
-    { id: 'employees', label: 'Employees', href: '/employees' },
-    { id: 'files', label: 'Files', href: '/files' },
+    {
+      id: 'home',
+      label: 'Home',
+      href: '/',
+    },
+    {
+      id: 'employees',
+      label: 'Employees',
+      href: '/employees',
+    },
+    {
+      id: 'files',
+      label: 'Files',
+      href: '/files',
+    },
   ];
 
   tree.addEventListener('navigate', (event) => {
@@ -840,9 +1214,21 @@ import { NavTree } from 'picoui/react';
 const densities: NavTreeDensity[] = ['compact', 'normal', 'comfortable'];
 
 const items: NavTreeItem[] = [
-  { id: 'home', label: 'Home', href: '/' },
-  { id: 'employees', label: 'Employees', href: '/employees' },
-  { id: 'files', label: 'Files', href: '/files' },
+  {
+    id: 'home',
+    label: 'Home',
+    href: '/',
+  },
+  {
+    id: 'employees',
+    label: 'Employees',
+    href: '/employees',
+  },
+  {
+    id: 'files',
+    label: 'Files',
+    href: '/files',
+  },
 ];
 
 function Example() {
@@ -871,9 +1257,21 @@ const active = ref('home');
 const densities: NavTreeDensity[] = ['compact', 'normal', 'comfortable'];
 
 const items: NavTreeItem[] = [
-  { id: 'home', label: 'Home', href: '/' },
-  { id: 'employees', label: 'Employees', href: '/employees' },
-  { id: 'files', label: 'Files', href: '/files' },
+  {
+    id: 'home',
+    label: 'Home',
+    href: '/',
+  },
+  {
+    id: 'employees',
+    label: 'Employees',
+    href: '/employees',
+  },
+  {
+    id: 'files',
+    label: 'Files',
+    href: '/files',
+  },
 ];
 </script>
 
@@ -910,11 +1308,37 @@ document.querySelector('ui-app-root')!.i18n = germanI18n;
 const tree = document.querySelector('ui-nav-tree')!;
 
 tree.items = [
-  { id: 'home', label: 'Startseite', href: '/' },
-  { id: 'employees', label: 'Mitarbeitende', href: '/employees', group: 'Personal' },
-  { id: 'openings', label: 'Stellen', href: '/openings', group: 'Personal', folder: 'Bewerbungen' },
-  { id: 'candidates', label: 'Bewerber', href: '/candidates', group: 'Personal', folder: 'Bewerbungen' },
-  { id: 'users', label: 'Benutzer', href: '/users', group: 'Verwaltung' },
+  {
+    id: 'home',
+    label: 'Startseite',
+    href: '/',
+  },
+  {
+    id: 'employees',
+    label: 'Mitarbeitende',
+    href: '/employees',
+    group: 'Personal',
+  },
+  {
+    id: 'openings',
+    label: 'Stellen',
+    href: '/openings',
+    group: 'Personal',
+    folder: 'Bewerbungen',
+  },
+  {
+    id: 'candidates',
+    label: 'Bewerber',
+    href: '/candidates',
+    group: 'Personal',
+    folder: 'Bewerbungen',
+  },
+  {
+    id: 'users',
+    label: 'Benutzer',
+    href: '/users',
+    group: 'Verwaltung',
+  },
 ];
 
 tree.addEventListener('navigate', (event) => {
@@ -932,11 +1356,37 @@ import { AppRoot, NavTree } from 'picoui/react';
 import { germanI18n } from '../../i18n.js';
 
 const items: NavTreeItem[] = [
-  { id: 'home', label: 'Startseite', href: '/' },
-  { id: 'employees', label: 'Mitarbeitende', href: '/employees', group: 'Personal' },
-  { id: 'openings', label: 'Stellen', href: '/openings', group: 'Personal', folder: 'Bewerbungen' },
-  { id: 'candidates', label: 'Bewerber', href: '/candidates', group: 'Personal', folder: 'Bewerbungen' },
-  { id: 'users', label: 'Benutzer', href: '/users', group: 'Verwaltung' },
+  {
+    id: 'home',
+    label: 'Startseite',
+    href: '/',
+  },
+  {
+    id: 'employees',
+    label: 'Mitarbeitende',
+    href: '/employees',
+    group: 'Personal',
+  },
+  {
+    id: 'openings',
+    label: 'Stellen',
+    href: '/openings',
+    group: 'Personal',
+    folder: 'Bewerbungen',
+  },
+  {
+    id: 'candidates',
+    label: 'Bewerber',
+    href: '/candidates',
+    group: 'Personal',
+    folder: 'Bewerbungen',
+  },
+  {
+    id: 'users',
+    label: 'Benutzer',
+    href: '/users',
+    group: 'Verwaltung',
+  },
 ];
 
 function Example() {
@@ -964,11 +1414,37 @@ import { germanI18n } from '../../i18n.js';
 const active = ref('home');
 
 const items: NavTreeItem[] = [
-  { id: 'home', label: 'Startseite', href: '/' },
-  { id: 'employees', label: 'Mitarbeitende', href: '/employees', group: 'Personal' },
-  { id: 'openings', label: 'Stellen', href: '/openings', group: 'Personal', folder: 'Bewerbungen' },
-  { id: 'candidates', label: 'Bewerber', href: '/candidates', group: 'Personal', folder: 'Bewerbungen' },
-  { id: 'users', label: 'Benutzer', href: '/users', group: 'Verwaltung' },
+  {
+    id: 'home',
+    label: 'Startseite',
+    href: '/',
+  },
+  {
+    id: 'employees',
+    label: 'Mitarbeitende',
+    href: '/employees',
+    group: 'Personal',
+  },
+  {
+    id: 'openings',
+    label: 'Stellen',
+    href: '/openings',
+    group: 'Personal',
+    folder: 'Bewerbungen',
+  },
+  {
+    id: 'candidates',
+    label: 'Bewerber',
+    href: '/candidates',
+    group: 'Personal',
+    folder: 'Bewerbungen',
+  },
+  {
+    id: 'users',
+    label: 'Benutzer',
+    href: '/users',
+    group: 'Verwaltung',
+  },
 ];
 </script>
 

@@ -7,14 +7,19 @@ import type {
   AppFrameFolder,
   AppFrameLink,
   AppFrameModule,
+  AppFrameNav,
   AppFrameNavigateDetail,
   AppFrameStep,
   BreadcrumbItem,
   MenuEntry,
+  NavTreeFolder,
+  NavTreeItem,
+  NavTreeNavigateDetail,
 } from '../../index.js';
 import { BreadcrumbElement } from '../breadcrumb/breadcrumb-element.js';
 import { ButtonElement } from '../button/button-element.js';
 import { MenuButtonElement } from '../menu-button/menu-button-element.js';
+import { NavTreeElement } from '../nav-tree/nav-tree-element.js';
 import { iconOf } from '../nav-tree/parts.js';
 import { component, createHost } from '../shared/component.js';
 import { homeIcon } from '../shared/home-icon.js';
@@ -22,8 +27,9 @@ import { createRegistry } from '../shared/registry.js';
 import { createLocalizer } from '../shared/texts.js';
 import { withTooltip } from '../shared/tooltip.js';
 import type { VElement } from '../shared/vdom/types.js';
-import { h } from '../shared/vdom/vdom.js';
+import { Fragment, h } from '../shared/vdom/vdom.js';
 import { TooltipElement } from '../tooltip/tooltip-element.js';
+import { initialsOf } from '../top-bar/user.js';
 import { appFrameStyles } from './styles.js';
 
 export { AppFrameElement };
@@ -32,6 +38,17 @@ const breadcrumbTag = createRegistry('app-frame-breadcrumb', () => class extends
 const buttonTag = createRegistry('app-frame-button', () => class extends ButtonElement {});
 const menuButtonTag = createRegistry('app-frame-menu-button', () => class extends MenuButtonElement {});
 const tooltipTag = createRegistry('app-frame-tooltip', () => class extends TooltipElement {});
+const navTreeTag = createRegistry('app-frame-nav-tree', () => class extends NavTreeElement {});
+
+const navs = ['tabs', 'tree', 'auto'] as const;
+
+// The frame's own widths (in its `em`) where the column of `nav="tree"` changes: below the first a rail (`auto`: the
+// tabs), below the second none (the tabs' narrow header).
+const RAIL_WIDTH = 64;
+const NO_TREE_WIDTH = 45;
+
+// How the column of `nav="tree"` shows at the frame's width: as the app chose (`collapsed`), always a rail, or not.
+type TreeBand = 'free' | 'rail' | 'none';
 
 const isFolder = (module: AppFrameModule): module is AppFrameFolder => 'children' in module;
 
@@ -39,7 +56,9 @@ const isFolder = (module: AppFrameModule): module is AppFrameFolder => 'children
  * The frame of an app: its header, and the app's content (the default slot) below it. The header: one line with the
  * app's icon (the slot `icon`), its title (`heading`; a switcher with `switcher`), its modules as tabs (`modules`,
  * `active`; a menu in a narrow frame), the app's own content (the slot `end`) and Back and Forward (`back`,
- * `forward`); below it the breadcrumb ("Home", then `crumbs`).
+ * `forward`); below it the breadcrumb ("Home", then `crumbs`). With `nav="tree"` the icon, the title and the modules
+ * are in a column at its start (this package's nav tree; a rail of icons while `collapsed`), and the header's line
+ * starts with the breadcrumb.
  *
  * It never changes the URL itself: a click on a module, a crumb, "Home" or an entry of the switcher fires the
  * cancelable `navigate` (`AppFrameNavigateDetail`, bubbling, composed): a router cancels it and navigates itself;
@@ -56,6 +75,17 @@ class AppFrameElement extends component({
     heading: {
       type: String,
       default: '',
+      attr: { reflected: true },
+    },
+    nav: {
+      type: String,
+      default: 'tabs' as AppFrameNav,
+      check: (value) => navs.includes(value),
+      attr: { reflected: true },
+    },
+    collapsed: {
+      type: Boolean,
+      default: false,
       attr: { reflected: true },
     },
     active: {
@@ -110,6 +140,9 @@ class AppFrameElement extends component({
     forward: {
       type: Event,
     },
+    toggle: {
+      type: Event,
+    },
   },
 }) implements api.AppFrameElement {
   readonly #host = createHost(this, () => this.#render());
@@ -126,12 +159,22 @@ class AppFrameElement extends component({
   // decides (the header's bar is one row); the script only reads what it did, after each resize.
   #phone = false;
 
+  // The column of `nav="tree"` at the frame's own width; `free` until measured (also where nothing is laid out).
+  #band: TreeBand = 'free';
+
+  // The nav tree's items and folders, and the modules they were made from.
+  #tree:
+    | { modules: readonly AppFrameModule[]; items: readonly NavTreeItem[]; folders: readonly NavTreeFolder[] }
+    | undefined;
+
   readonly #resizes = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(() => {
     const bar = this.shadowRoot?.querySelector('.bar');
     const phone = bar != null && getComputedStyle(bar).display === 'flex';
+    const band = this.#measuredBand();
 
-    if (phone !== this.#phone) {
+    if (phone !== this.#phone || band !== this.#band) {
       this.#phone = phone;
+      this.#band = band;
       this.#host.requestUpdate();
     }
   });
@@ -142,6 +185,18 @@ class AppFrameElement extends component({
     this.#host.addController({
       hostConnected: () => this.#resizes?.observe(this),
       hostDisconnected: () => this.#resizes?.disconnect(),
+    });
+
+    // The nav tree's `navigate` (retargeted to the frame, with the nav tree's detail) is the frame's: stopped before
+    // anyone else hears it, and fired again with the frame's detail. Not one of a nav tree in the app's content.
+    this.addEventListener('navigate', (event) => {
+      const origin = event.composedPath()[0];
+
+      if (origin instanceof NavTreeElement && origin.getRootNode() === this.shadowRoot) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        this.#go((event as CustomEvent<NavTreeNavigateDetail>).detail.href);
+      }
     });
   }
 
@@ -155,6 +210,25 @@ class AppFrameElement extends component({
     }
   }
 
+  // The band of the frame's width, in its own `em`; a frame without a width (not laid out) keeps the one before.
+  #measuredBand(): TreeBand {
+    const width = this.getBoundingClientRect().width;
+
+    if (width === 0) {
+      return this.#band;
+    }
+
+    const em = width / (Number.parseFloat(getComputedStyle(this).fontSize) || 16);
+
+    return em < NO_TREE_WIDTH ? 'none' : em < RAIL_WIDTH ? 'rail' : 'free';
+  }
+
+  // The column's button or the app's icon: the app keeps `collapsed`, told by `toggle`.
+  #toggleCollapsed(): void {
+    this.collapsed = !this.collapsed;
+    this.dispatchEvent(new Event('toggle'));
+  }
+
   // Back or Forward: when nobody canceled the event, a step in the browser's history.
   #step(direction: 'back' | 'forward'): void {
     if (this.dispatchEvent(new Event(direction, { bubbles: true, composed: true, cancelable: true }))) {
@@ -166,54 +240,218 @@ class AppFrameElement extends component({
     const text = createLocalizer(this.#host.i18n);
     const active = this.active;
     const steps = this.back !== null || this.forward !== null;
+    // `auto`: the column only where it fits open, else the tabs.
+    const tree = this.nav === 'tree' ? this.#band !== 'none' : this.nav === 'auto' && this.#band === 'free';
+    const rail = tree && (this.#band === 'rail' || this.collapsed);
+    const breadcrumb = this.hideBreadcrumb ? null : this.#breadcrumb(text('appFrameHome', null));
 
     return (
-      <div class="frame">
-        <header class="header" data-crumbs={this.crumbs.length > 0 && !this.hideBreadcrumb ? '' : undefined}>
-          <div class="bar">
-            <div class="line">
-              <span class="tile" hidden={!this.#hasIcon} aria-hidden="true">
-                <slot
-                  name="icon"
-                  onslotchange={(event: Event) => {
-                    const filled = (event.target as HTMLSlotElement).assignedNodes().length > 0;
-
-                    if (filled !== this.#hasIcon) {
-                      this.#hasIcon = filled;
-                      this.#host.requestUpdate();
-                    }
-                  }}
-                />
-              </span>
-              {this.#title()}
-              {this.modules.length === 0 ? null : (
-                <nav class="modules" aria-label={text('appFrameModules', null)}>
-                  <ul class="tabs">
-                    {this.modules.map((module) => <li key={module.id}>{this.#tab(module, active)}</li>)}
-                  </ul>
-                  {this.#modulesMenu(active, text('appFrameModules', null))}
-                </nav>
-              )}
-              <span class="gap" />
-              <div class="end">
-                <slot name="end" />
+      <div class="frame" data-tree={tree ? (rail ? 'rail' : 'open') : undefined}>
+        {tree ? this.#side(rail, active, text) : null}
+        <div class="main">
+          <header class="header" data-crumbs={this.crumbs.length > 0 && !this.hideBreadcrumb ? '' : undefined}>
+            <div class="bar">
+              <div class="line">
+                {tree ? breadcrumb : (
+                  <>
+                    {this.#tile(false, text)}
+                    {this.#title()}
+                    {this.modules.length === 0 ? null : (
+                      <nav class="modules" aria-label={text('appFrameModules', null)}>
+                        <ul class="tabs">
+                          {this.modules.map((module) => <li key={module.id}>{this.#tab(module, active)}</li>)}
+                        </ul>
+                        {this.#modulesMenu(active, text('appFrameModules', null))}
+                      </nav>
+                    )}
+                  </>
+                )}
+                <span class="gap" />
+                <div class="end">
+                  <slot name="end" />
+                </div>
+                {steps
+                  ? (
+                    <div class="steps">
+                      {this.#stepButton('back', this.back, text)}
+                      {this.#stepButton('forward', this.forward, text)}
+                    </div>
+                  )
+                  : null}
               </div>
-              {steps
-                ? (
-                  <div class="steps">
-                    {this.#stepButton('back', this.back, text)}
-                    {this.#stepButton('forward', this.forward, text)}
-                  </div>
-                )
-                : null}
+              {tree ? null : breadcrumb}
             </div>
-            {this.hideBreadcrumb ? null : this.#breadcrumb(text('appFrameHome', null))}
+          </header>
+          <div class="content">
+            <slot />
           </div>
-        </header>
-        <div class="content">
-          <slot />
         </div>
       </div>
+    );
+  }
+
+  // The app's icon on its tile. In the column, where the app may switch the rail (not in a band that is always a
+  // rail), a button that does.
+  #tile(toggles: boolean, text: ReturnType<typeof createLocalizer>): VElement {
+    const slot = (
+      <slot
+        name="icon"
+        onslotchange={(event: Event) => {
+          const filled = (event.target as HTMLSlotElement).assignedNodes().length > 0;
+
+          if (filled !== this.#hasIcon) {
+            this.#hasIcon = filled;
+            this.#host.requestUpdate();
+          }
+        }}
+      />
+    );
+
+    if (!toggles) {
+      return <span class="tile" hidden={!this.#hasIcon} aria-hidden="true">{slot}</span>;
+    }
+
+    const label = text(this.collapsed ? 'appFrameExpand' : 'appFrameCollapse', null);
+
+    return (
+      <button
+        class="tile"
+        type="button"
+        hidden={!this.#hasIcon}
+        aria-label={label}
+        aria-expanded={this.collapsed ? 'false' : 'true'}
+        onclick={() => this.#toggleCollapsed()}
+      >
+        {slot}
+      </button>
+    );
+  }
+
+  // The column of `nav="tree"`: the icon and the title on top (the line's height, a line below them), the modules,
+  // and at the bottom the button that switches the rail (only where the app may).
+  #side(rail: boolean, active: string, text: ReturnType<typeof createLocalizer>): VElement {
+    const toggles = this.#band === 'free';
+    const toggleLabel = text(this.collapsed ? 'appFrameExpand' : 'appFrameCollapse', null);
+
+    return (
+      <aside class="side">
+        <div class="side-head">
+          {this.#tile(toggles, text)}
+          {rail ? null : this.#title()}
+        </div>
+        <nav class="side-modules" aria-label={text('appFrameModules', null)}>
+          {rail ? this.#rail(active) : this.#navTree(active)}
+        </nav>
+        {toggles
+          ? (
+            <div class="side-foot">
+              {withTooltip(
+                tooltipTag(),
+                toggleLabel,
+                h(
+                  buttonTag(),
+                  {
+                    class: 'collapse',
+                    type: 'button',
+                    variant: 'subtle',
+                    'aria-label': toggleLabel,
+                    'aria-expanded': this.collapsed ? 'false' : 'true',
+                    onclick: () => this.#toggleCollapsed(),
+                  },
+                  <span class="collapse-icon" data-collapsed={this.collapsed ? '' : undefined} aria-hidden="true" />,
+                ),
+              )}
+            </div>
+          )
+          : null}
+      </aside>
+    );
+  }
+
+  // The modules as this package's nav tree: a folder a folder of it, which shows open while it has the active module
+  // (`collapsed-folders`). Its `navigate` is the frame's (see the constructor).
+  #navTree(active: string): VElement {
+    const { items, folders } = this.#treeData(this.modules);
+
+    return h(navTreeTag(), {
+      class: 'tree',
+      items,
+      folders,
+      active,
+      collapsedFolders: true,
+    });
+  }
+
+  // The same arrays while the modules stay the same: the nav tree renders only for a change.
+  #treeData(modules: readonly AppFrameModule[]): { items: readonly NavTreeItem[]; folders: readonly NavTreeFolder[] } {
+    if (this.#tree?.modules !== modules) {
+      const link = (module: AppFrameLink, folder?: string): NavTreeItem => ({
+        id: module.id,
+        label: module.label,
+        href: module.href,
+        ...(module.icon === undefined ? {} : { icon: module.icon }),
+        ...(folder === undefined ? {} : { folder }),
+      });
+
+      this.#tree = {
+        modules,
+        items: modules.flatMap((module) =>
+          isFolder(module) ? module.children.map((child) => link(child, module.label)) : [link(module)]
+        ),
+        folders: modules.filter(isFolder).map((folder) => ({
+          name: folder.label,
+          ...(folder.icon === undefined ? {} : { icon: folder.icon }),
+        })),
+      };
+    }
+
+    return this.#tree;
+  }
+
+  // The rail: a module its icon (without one its label's initials in a frame), its label a tooltip; a folder a menu
+  // button of its links, opening beside it.
+  #rail(active: string): VElement {
+    const mark = (module: AppFrameModule) =>
+      module.icon === undefined
+        ? <span class="rail-initials" aria-hidden="true">{initialsOf(module.label)}</span>
+        : iconOf(module.icon);
+
+    return (
+      <ul class="rail">
+        {this.modules.map((module) => (
+          <li key={module.id}>
+            {withTooltip(
+              tooltipTag(),
+              module.label,
+              isFolder(module)
+                ? h(
+                  menuButtonTag(),
+                  {
+                    class: 'rail-folder',
+                    variant: 'subtle',
+                    chevronless: true,
+                    placement: 'right-start',
+                    'aria-label': module.label,
+                    'data-current': module.children.some((child) => child.id === active) ? '' : undefined,
+                    items: module.children.map((child) => this.#menuItem(child, active)),
+                  },
+                  mark(module),
+                )
+                : (
+                  <button
+                    class="rail-item"
+                    type="button"
+                    aria-label={module.label}
+                    aria-current={module.id === active ? 'page' : undefined}
+                    onclick={() => this.#go(module.href)}
+                  >
+                    {mark(module)}
+                  </button>
+                ),
+            )}
+          </li>
+        ))}
+      </ul>
     );
   }
 

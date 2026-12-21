@@ -278,12 +278,25 @@ function onClick(selector: string, action: () => void) {
   document.querySelector(selector)!.addEventListener('click', action);
 }
 
-onClick('[data-info]', () => dialogs.info({ content: 'The report is ready.' }));
-onClick('[data-success]', () => dialogs.success({ content: 'Your changes were saved.' }));
-onClick('[data-warn]', () => dialogs.warn({ content: 'Three files were skipped.' }));
+onClick('[data-info]', () =>
+  dialogs.info({
+    content: 'The report is ready.',
+  }));
+onClick('[data-success]', () =>
+  dialogs.success({
+    content: 'Your changes were saved.',
+  }));
+onClick('[data-warn]', () =>
+  dialogs.warn({
+    content: 'Three files were skipped.',
+  }));
 onClick(
   '[data-error]',
-  () => dialogs.error({ content: 'The server could not be reached.', details: 'GET /api/report 503' }),
+  () =>
+    dialogs.error({
+      content: 'The server could not be reached.',
+      details: 'GET /api/report 503',
+    }),
 );
 ```
 
@@ -299,7 +312,11 @@ function Example() {
       <Button onClick={() => dialogs.success({ content: 'Your changes were saved.' })}>Success</Button>{' '}
       <Button onClick={() => dialogs.warn({ content: 'Three files were skipped.' })}>Warning</Button>{' '}
       <Button
-        onClick={() => dialogs.error({ content: 'The server could not be reached.', details: 'GET /api/report 503' })}
+        onClick={() =>
+          dialogs.error({
+            content: 'The server could not be reached.',
+            details: 'GET /api/report 503',
+          })}
       >
         Error
       </Button>
@@ -346,7 +363,9 @@ const dialogs = createDialogsController();
 const output = document.querySelector('output')!;
 
 document.querySelector('ui-button')!.addEventListener('click', async () => {
-  const answer = await dialogs.confirm({ content: 'Send the invitation now?' });
+  const answer = await dialogs.confirm({
+    content: 'Send the invitation now?',
+  });
 
   output.value = answer.canceled ? 'Not sent' : 'Sent';
 });
@@ -362,7 +381,9 @@ function Example() {
   const [result, setResult] = useState('–');
 
   const send = async () => {
-    const answer = await dialogs.confirm({ content: 'Send the invitation now?' });
+    const answer = await dialogs.confirm({
+      content: 'Send the invitation now?',
+    });
 
     setResult(answer.canceled ? 'Not sent' : 'Sent');
   };
@@ -388,7 +409,9 @@ const dialogs = useDialogs();
 const result = ref('–');
 
 async function send() {
-  const answer = await dialogs.confirm({ content: 'Send the invitation now?' });
+  const answer = await dialogs.confirm({
+    content: 'Send the invitation now?',
+  });
 
   result.value = answer.canceled ? 'Not sent' : 'Sent';
 }
@@ -507,7 +530,9 @@ const output = document.querySelector('output')!;
 document.querySelector('ui-button')!.addEventListener('click', async () => {
   const answer = await dialogs.decide({
     content: 'Save your changes before closing?',
-    buttons: { later: { text: 'Ask later', variant: 'link' } },
+    buttons: {
+      later: { text: 'Ask later', variant: 'link' },
+    },
   });
 
   output.value = answer.canceled ? 'Canceled' : answer.action;
@@ -526,7 +551,9 @@ function Example() {
   const close = async () => {
     const answer = await dialogs.decide({
       content: 'Save your changes before closing?',
-      buttons: { later: { text: 'Ask later', variant: 'link' } },
+      buttons: {
+        later: { text: 'Ask later', variant: 'link' },
+      },
     });
 
     setResult(answer.canceled ? 'Canceled' : answer.action);
@@ -555,7 +582,9 @@ const result = ref('–');
 async function close() {
   const answer = await dialogs.decide({
     content: 'Save your changes before closing?',
-    buttons: { later: { text: 'Ask later', variant: 'link' } },
+    buttons: {
+      later: { text: 'Ask later', variant: 'link' },
+    },
   });
 
   result.value = answer.canceled ? 'Canceled' : answer.action;
@@ -589,7 +618,10 @@ let skipQuestion = false;
 
 document.querySelector('[data-archive]')!.addEventListener('click', async () => {
   if (!skipQuestion) {
-    const answer = await dialogs.confirm({ content: 'Archive this message?', dontAskAgain: true });
+    const answer = await dialogs.confirm({
+      content: 'Archive this message?',
+      dontAskAgain: true,
+    });
 
     if (answer.canceled) {
       output.value = 'Not archived';
@@ -621,7 +653,10 @@ function Example() {
 
   const archive = async () => {
     if (!skipQuestion) {
-      const answer = await dialogs.confirm({ content: 'Archive this message?', dontAskAgain: true });
+      const answer = await dialogs.confirm({
+        content: 'Archive this message?',
+        dontAskAgain: true,
+      });
 
       if (answer.canceled) {
         setResult('Not archived');
@@ -663,7 +698,10 @@ const result = ref('–');
 
 async function archive() {
   if (!skipQuestion.value) {
-    const answer = await dialogs.confirm({ content: 'Archive this message?', dontAskAgain: true });
+    const answer = await dialogs.confirm({
+      content: 'Archive this message?',
+      dontAskAgain: true,
+    });
 
     if (answer.canceled) {
       result.value = 'Not archived';
@@ -809,7 +847,10 @@ const output = document.querySelector('output')!;
 const fields = document.querySelector('template')!;
 
 document.querySelector('ui-button')!.addEventListener('click', async () => {
-  const answer = await dialogs.form({ title: 'New person', content: fields.content.cloneNode(true) });
+  const answer = await dialogs.form({
+    title: 'New person',
+    content: fields.content.cloneNode(true),
+  });
 
   output.value = answer.canceled ? 'Canceled' : answer.data.string('name', '');
 });
@@ -834,7 +875,10 @@ function Example() {
   const [result, setResult] = useState('–');
 
   const create = async () => {
-    const answer = await dialogs.form({ title: 'New person', content: <PersonFields /> });
+    const answer = await dialogs.form({
+      title: 'New person',
+      content: <PersonFields />,
+    });
 
     setResult(answer.canceled ? 'Canceled' : answer.data.string('name', ''));
   };
@@ -875,7 +919,10 @@ const dialogs = useDialogs();
 const result = ref('–');
 
 async function create() {
-  const answer = await dialogs.form({ title: 'New person', content: PersonFields });
+  const answer = await dialogs.form({
+    title: 'New person',
+    content: PersonFields,
+  });
 
   result.value = answer.canceled ? 'Canceled' : answer.data.string('name', '');
 }
@@ -960,7 +1007,11 @@ function Example() {
   const [result, setResult] = useState('–');
 
   const create = async () => {
-    const dialog = dialogs.form({ title: 'New person', content: <PersonFields />, buttons: { confirm: 'Save' } });
+    const dialog = dialogs.form({
+      title: 'New person',
+      content: <PersonFields />,
+      buttons: { confirm: 'Save' },
+    });
 
     for await (const attempt of dialog) {
       const error = await savePerson(attempt.data.string('name', ''));
@@ -1014,7 +1065,11 @@ const dialogs = useDialogs();
 const result = ref('–');
 
 async function create() {
-  const dialog = dialogs.form({ title: 'New person', content: PersonFields, buttons: { confirm: 'Save' } });
+  const dialog = dialogs.form({
+    title: 'New person',
+    content: PersonFields,
+    buttons: { confirm: 'Save' },
+  });
 
   for await (const attempt of dialog) {
     const error = await savePerson(attempt.data.string('name', ''));
@@ -1067,7 +1122,11 @@ const fields = document.querySelector('template')!;
 
 document.querySelector('ui-button')!.addEventListener('click', async () => {
   const names: string[] = [];
-  const dialog = dialogs.form({ title: 'New person', content: fields.content.cloneNode(true), createAnother: true });
+  const dialog = dialogs.form({
+    title: 'New person',
+    content: fields.content.cloneNode(true),
+    createAnother: true,
+  });
 
   for await (const attempt of dialog) {
     names.push(attempt.data.string('name', ''));
@@ -1098,7 +1157,11 @@ function Example() {
 
   const create = async () => {
     const names: string[] = [];
-    const dialog = dialogs.form({ title: 'New person', content: <PersonFields />, createAnother: true });
+    const dialog = dialogs.form({
+      title: 'New person',
+      content: <PersonFields />,
+      createAnother: true,
+    });
 
     for await (const attempt of dialog) {
       names.push(attempt.data.string('name', ''));
@@ -1145,7 +1208,11 @@ const result = ref('–');
 
 async function create() {
   const names: string[] = [];
-  const dialog = dialogs.form({ title: 'New person', content: PersonFields, createAnother: true });
+  const dialog = dialogs.form({
+    title: 'New person',
+    content: PersonFields,
+    createAnother: true,
+  });
 
   for await (const attempt of dialog) {
     names.push(attempt.data.string('name', ''));
@@ -1218,7 +1285,11 @@ function Example() {
   const [result, setResult] = useState('–');
 
   const edit = async () => {
-    const answer = await dialogs.form({ title: 'Edit person', content: <PersonFields />, surface: 'drawer' });
+    const answer = await dialogs.form({
+      title: 'Edit person',
+      content: <PersonFields />,
+      surface: 'drawer',
+    });
 
     setResult(answer.canceled ? 'Canceled' : answer.data.string('name', ''));
   };
@@ -1259,7 +1330,11 @@ const dialogs = useDialogs();
 const result = ref('–');
 
 async function edit() {
-  const answer = await dialogs.form({ title: 'Edit person', content: PersonFields, surface: 'drawer' });
+  const answer = await dialogs.form({
+    title: 'Edit person',
+    content: PersonFields,
+    surface: 'drawer',
+  });
 
   result.value = answer.canceled ? 'Canceled' : answer.data.string('name', '');
 }
@@ -1295,9 +1370,16 @@ document.querySelector('ui-button')!.addEventListener('click', () => {
   refresh.type = 'button';
   refresh.textContent = 'Check again';
 
-  const status = dialogs.info({ title: 'Status', headerActions: refresh, content: checked() });
+  const status = dialogs.info({
+    title: 'Status',
+    headerActions: refresh,
+    content: checked(),
+  });
 
-  refresh.addEventListener('click', () => status.update({ content: checked() }));
+  refresh.addEventListener('click', () =>
+    status.update({
+      content: checked(),
+    }));
 });
 ```
 
@@ -1344,7 +1426,12 @@ function show() {
     title: 'Status',
     headerActions: h(
       Button,
-      { variant: 'subtle', size: 'small', type: 'button', onClick: () => status.update({ content: checked() }) },
+      {
+        variant: 'subtle',
+        size: 'small',
+        type: 'button',
+        onClick: () => status.update({ content: checked() }),
+      },
       () => 'Check again',
     ),
     content: checked(),
@@ -1406,7 +1493,10 @@ function Example() {
   const [result, setResult] = useState('–');
 
   const create = async () => {
-    const answer = await dialogs.form({ title: 'New person', content: <PersonForm /> });
+    const answer = await dialogs.form({
+      title: 'New person',
+      content: <PersonForm />,
+    });
 
     setResult(answer.canceled ? 'Canceled' : 'Saved');
   };
@@ -1469,7 +1559,10 @@ const dialogs = useDialogs();
 const result = ref('–');
 
 async function create() {
-  const answer = await dialogs.form({ title: 'New person', content: PersonForm });
+  const answer = await dialogs.form({
+    title: 'New person',
+    content: PersonForm,
+  });
 
   result.value = answer.canceled ? 'Canceled' : 'Saved';
 }
@@ -1501,7 +1594,11 @@ const dialogs = createDialogsController();
 const output = document.querySelector('output')!;
 
 document.querySelector('ui-button')!.addEventListener('click', async () => {
-  using progress = dialogs.progress({ title: 'Uploading', value: 0, cancelable: true });
+  using progress = dialogs.progress({
+    title: 'Uploading',
+    value: 0,
+    cancelable: true,
+  });
 
   for (let part = 1; part <= 10 && !progress.signal.aborted; part++) {
     await uploadPart();
@@ -1524,7 +1621,11 @@ function Example() {
   const [result, setResult] = useState('–');
 
   const upload = async () => {
-    using progress = dialogs.progress({ title: 'Uploading', value: 0, cancelable: true });
+    using progress = dialogs.progress({
+      title: 'Uploading',
+      value: 0,
+      cancelable: true,
+    });
 
     for (let part = 1; part <= 10 && !progress.signal.aborted; part++) {
       await uploadPart();
@@ -1557,7 +1658,11 @@ const dialogs = useDialogs();
 const result = ref('–');
 
 async function upload() {
-  using progress = dialogs.progress({ title: 'Uploading', value: 0, cancelable: true });
+  using progress = dialogs.progress({
+    title: 'Uploading',
+    value: 0,
+    cancelable: true,
+  });
 
   for (let part = 1; part <= 10 && !progress.signal.aborted; part++) {
     await uploadPart();
@@ -1596,7 +1701,10 @@ const output = document.querySelector('output')!;
 document.querySelector('ui-button')!.addEventListener('click', async () => {
   using scope = dialogs.scope();
 
-  const answer = await scope.confirm({ content: 'Start the import?', buttons: { confirm: 'Import' } });
+  const answer = await scope.confirm({
+    content: 'Start the import?',
+    buttons: { confirm: 'Import' },
+  });
 
   if (answer.canceled) {
     output.value = 'Canceled';
@@ -1625,7 +1733,10 @@ function Example() {
   const start = async () => {
     using scope = dialogs.scope();
 
-    const answer = await scope.confirm({ content: 'Start the import?', buttons: { confirm: 'Import' } });
+    const answer = await scope.confirm({
+      content: 'Start the import?',
+      buttons: { confirm: 'Import' },
+    });
 
     if (answer.canceled) {
       setResult('Canceled');
@@ -1664,7 +1775,10 @@ const result = ref('–');
 async function start() {
   using scope = dialogs.scope();
 
-  const answer = await scope.confirm({ content: 'Start the import?', buttons: { confirm: 'Import' } });
+  const answer = await scope.confirm({
+    content: 'Start the import?',
+    buttons: { confirm: 'Import' },
+  });
 
   if (answer.canceled) {
     result.value = 'Canceled';
@@ -1714,7 +1828,10 @@ document.querySelector('[data-confirm]')!.addEventListener('click', () => {
 });
 
 document.querySelector('[data-error]')!.addEventListener('click', () => {
-  void dialogs.error({ content: 'Der Server ist nicht erreichbar.', details: 'GET /api/report 503' });
+  void dialogs.error({
+    content: 'Der Server ist nicht erreichbar.',
+    details: 'GET /api/report 503',
+  });
 });
 ```
 
@@ -1730,7 +1847,11 @@ function GermanButtons() {
     <>
       <Button onClick={() => dialogs.confirm({ content: 'Die Einladung jetzt senden?' })}>Senden</Button>{' '}
       <Button
-        onClick={() => dialogs.error({ content: 'Der Server ist nicht erreichbar.', details: 'GET /api/report 503' })}
+        onClick={() =>
+          dialogs.error({
+            content: 'Der Server ist nicht erreichbar.',
+            details: 'GET /api/report 503',
+          })}
       >
         Fehler
       </Button>

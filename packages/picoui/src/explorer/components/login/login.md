@@ -246,7 +246,11 @@ const output = document.querySelector('output')!;
 
 login.providers = [
   { id: 'sso', label: 'SSO' },
-  { id: 'acme', label: 'Acme ID', icon: acmeIcon },
+  {
+    id: 'acme',
+    label: 'Acme ID',
+    icon: acmeIcon,
+  },
 ];
 
 login.signInWith = async (providerId) => {
@@ -265,7 +269,11 @@ import { acmeIcon, signInWith } from './server.js';
 
 const providers: LoginProvider[] = [
   { id: 'sso', label: 'SSO' },
-  { id: 'acme', label: 'Acme ID', icon: acmeIcon },
+  {
+    id: 'acme',
+    label: 'Acme ID',
+    icon: acmeIcon,
+  },
 ];
 
 function Example() {
@@ -302,7 +310,11 @@ const provider = ref('nothing yet');
 
 const providers: LoginProvider[] = [
   { id: 'sso', label: 'SSO' },
-  { id: 'acme', label: 'Acme ID', icon: acmeIcon },
+  {
+    id: 'acme',
+    label: 'Acme ID',
+    icon: acmeIcon,
+  },
 ];
 
 async function signIn(providerId: string) {
