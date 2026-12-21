@@ -9,22 +9,22 @@
   padding: 0.5rem 0.875rem 0.75rem;
   overflow: auto;
   overscroll-behavior: none;
-  border: 1px solid var(--ui-color-divider);
-  border-radius: var(--ui-radius-lg);
-  background: var(--ui-color-subtle);
-  box-shadow: var(--ui-shadow-md);
-  color: var(--ui-color-text);
+  border: 1px solid var(--ui-divider-color);
+  border-radius: var(--ui-popup-border-radius);
+  background: var(--ui-highlight-background-color);
+  box-shadow: var(--ui-popup-box-shadow);
+  color: var(--ui-text-color);
 }
 
 .explorer-type-preview__path {
   margin: 0 0 0.375rem;
-  color: var(--ui-color-muted);
-  font-size: var(--ui-font-size-xs);
+  color: var(--ui-muted-text-color);
+  font-size: var(--ui-small-font-size);
 }
 
 .explorer-type-preview__code {
   margin: 0;
   font-family: ui-monospace, monospace;
-  font-size: var(--ui-font-size-xs);
+  font-size: var(--ui-small-font-size);
   line-height: 1.5;
 }

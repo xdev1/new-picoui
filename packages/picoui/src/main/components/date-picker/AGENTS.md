@@ -28,5 +28,5 @@
   - React: `DatePicker` (its props as properties, `value` when given, `onChange(value)`, `ref`); on the server
     nothing. Vue: `DatePicker` with `v-model`.
   - Tests: `src/test/components/date-picker/date-picker.test.ts`, `src/test/react/date-picker.test.tsx`,
-    `src/test/vue/elements.test.ts`. Explorer: the page "Date picker" (`src/explorer/date-picker/date-picker.md`, see "Pages
+    `src/test/vue/elements.test.ts`. Explorer: the page "Date picker" (`src/explorer/components/date-picker/date-picker.md`, see "Pages
     written in Markdown"; its `data.ts` has the selection modes).

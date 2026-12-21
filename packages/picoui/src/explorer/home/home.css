@@ -28,8 +28,8 @@
 
 .explorer__home-heading {
   margin: 1.75rem 0 0.75rem;
-  color: var(--ui-color-muted);
-  font-size: var(--ui-font-size-sm);
+  color: var(--ui-muted-text-color);
+  font-size: var(--ui-font-size);
   font-weight: 600;
 }
 
@@ -41,21 +41,21 @@
   align-content: start;
   align-items: start;
   padding: 0.875rem 1rem;
-  border: 1px solid var(--ui-color-divider);
-  border-radius: var(--ui-radius-lg);
-  background: var(--ui-color-background);
-  color: var(--ui-color-text);
+  border: 1px solid var(--ui-divider-color);
+  border-radius: var(--ui-popup-border-radius);
+  background: var(--ui-background-color);
+  color: var(--ui-text-color);
   font: inherit;
   text-align: start;
   cursor: pointer;
 
   &:hover {
-    border-color: var(--ui-color-border);
-    background: var(--ui-color-hover);
+    border-color: var(--ui-border-color);
+    background: var(--ui-hover-background-color);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--ui-color-accent);
+    outline: 2px solid var(--ui-accent-color);
     outline-offset: 2px;
   }
 }
@@ -65,7 +65,7 @@
   width: 1.5rem;
   height: 1.5rem;
   margin-top: 0.15rem;
-  background: var(--ui-color-accent);
+  background: var(--ui-accent-color);
   mask: center / contain no-repeat;
 }
 
@@ -74,8 +74,8 @@
 }
 
 .explorer__card-description {
-  color: var(--ui-color-muted);
-  font-size: var(--ui-font-size-sm);
+  color: var(--ui-muted-text-color);
+  font-size: var(--ui-font-size);
   line-height: 1.4;
 }
 
@@ -91,10 +91,10 @@
 
 .explorer__hero-window {
   padding: 1.25rem 1.5rem 1.5rem;
-  border: 1px solid var(--ui-color-border);
+  border: 1px solid var(--ui-border-color);
   border-radius: 0.625rem;
-  background: var(--ui-color-background);
-  box-shadow: var(--ui-shadow-md);
+  background: var(--ui-background-color);
+  box-shadow: var(--ui-popup-box-shadow);
 }
 
 .explorer__hero-form {
@@ -109,10 +109,10 @@
   inset-block-end: -1.5rem;
   inset-inline-end: 0;
   padding: 0.5rem;
-  border: 1px solid var(--ui-color-divider);
+  border: 1px solid var(--ui-divider-color);
   border-radius: 0.5rem;
-  background: var(--ui-color-background);
-  box-shadow: var(--ui-shadow-md);
+  background: var(--ui-background-color);
+  box-shadow: var(--ui-popup-box-shadow);
 }
 
 /* The modules "Agent notes" and "API" (`file-list.ts`): the list of the files beside the chosen one; each scrolls
@@ -134,7 +134,7 @@
   flex-direction: column;
   min-height: 0;
   padding: 0.75rem 0.75rem 0.75rem 0;
-  border-inline-end: 1px solid var(--ui-color-divider);
+  border-inline-end: 1px solid var(--ui-divider-color);
 
   & > ui-nav-tree {
     flex: 1 1 auto;
@@ -178,7 +178,7 @@
   .explorer__files-nav {
     max-height: 35dvh;
     border-inline-end: 0;
-    border-bottom: 1px solid var(--ui-color-divider);
+    border-bottom: 1px solid var(--ui-divider-color);
   }
 }
 
@@ -199,8 +199,8 @@
   gap: 1rem;
   margin-top: -1.5rem;
   padding: 1.5rem 0 0.75rem;
-  border-bottom: 1px solid var(--ui-color-divider);
-  background: var(--ui-color-background);
+  border-bottom: 1px solid var(--ui-divider-color);
+  background: var(--ui-background-color);
 }
 
 /* A step that is not possible shows so under the pointer too. */
@@ -227,8 +227,8 @@
 
 .explorer__api-path {
   margin-top: 0.25rem;
-  color: var(--ui-color-muted);
-  font-size: var(--ui-font-size-sm);
+  color: var(--ui-muted-text-color);
+  font-size: var(--ui-font-size);
 }
 
 /* The lines' numbers, muted, before each line (a counter: not part of a copied text, not found by the search). */
@@ -241,7 +241,7 @@
     display: inline-block;
     min-width: 4ch;
     margin-inline-end: 1.5ch;
-    color: var(--ui-color-muted);
+    color: var(--ui-muted-text-color);
     text-align: end;
     user-select: none;
   }
@@ -260,7 +260,7 @@
 /* The declaration a link led to: on a light ground of the accent. */
 .explorer__api-file [data-current] {
   border-radius: 0.2rem;
-  background: color-mix(in srgb, var(--ui-color-accent) 18%, transparent);
+  background: color-mix(in srgb, var(--ui-accent-color) 18%, transparent);
 }
 
 /* The module "Statistics": tiles of the main numbers, three in a row (fewer where a tile would get narrower than
@@ -278,8 +278,8 @@
   gap: 0.1rem 0.875rem;
   align-content: start;
   padding: 0.875rem 1rem;
-  border: 1px solid var(--ui-color-divider);
-  border-radius: var(--ui-radius-lg);
+  border: 1px solid var(--ui-divider-color);
+  border-radius: var(--ui-popup-border-radius);
 }
 
 /* A tile's icon: in the accent on a light ground of it, beside the tile's texts. */
@@ -289,13 +289,13 @@
   place-items: center;
   width: 2.25rem;
   height: 2.25rem;
-  border-radius: var(--ui-radius-md);
-  background: color-mix(in srgb, var(--ui-color-accent) 12%, transparent);
+  border-radius: var(--ui-button-border-radius);
+  background: color-mix(in srgb, var(--ui-accent-color) 12%, transparent);
 
   & > span {
     width: 1.25rem;
     height: 1.25rem;
-    background: var(--ui-color-accent);
+    background: var(--ui-accent-color);
     mask: center / contain no-repeat;
   }
 }
@@ -312,13 +312,13 @@
 }
 
 .explorer__stat-label {
-  font-size: var(--ui-font-size-sm);
+  font-size: var(--ui-font-size);
   font-weight: 600;
 }
 
 .explorer__stat-note {
-  color: var(--ui-color-muted);
-  font-size: var(--ui-font-size-xs);
+  color: var(--ui-muted-text-color);
+  font-size: var(--ui-small-font-size);
 }
 
 /* Numbers at the end of their cells, in digits of one width; a last row that is the sum stands out. */
@@ -356,5 +356,5 @@
   display: block;
   height: 0.5rem;
   border-radius: 0 4px 4px 0;
-  background: var(--ui-color-accent);
+  background: var(--ui-accent-color);
 }

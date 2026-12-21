@@ -47,7 +47,7 @@ class ApiReference extends HTMLElement {
   }
 
   connectedCallback(): void {
-    this.classList.add('ui-stack', 'api-reference');
+    this.classList.add('api-reference');
     this.#stacks ??= referencesOf(this.getAttribute('page') ?? '');
     this.#unsubscribe = onStackChange(() => this.#show());
     this.#show();
@@ -62,7 +62,10 @@ class ApiReference extends HTMLElement {
 
     if (this.#stacks !== undefined && this.#shown !== stack) {
       this.#shown = stack;
-      this.replaceChildren(...this.#stacks[stack]);
+      const content = document.createElement('ui-stack');
+
+      content.append(...this.#stacks[stack]);
+      this.replaceChildren(content);
     }
   }
 }

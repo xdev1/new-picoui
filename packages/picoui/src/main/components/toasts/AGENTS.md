@@ -40,4 +40,4 @@ Toasts: `createToastsController()`, in this package's theme, texts and elements.
   `toast-theme.ts`, `placement.ts`, `view.ts`, `icons.ts`, `icon-shapes.ts`, `texts.ts`, `css.ts`. The API types:
   `src/main/api/toasts/toast.ts`.
 - Tests: `src/test/components/toasts/toasts.browser.test.ts` (the Web Animations API and real focus). Explorer: the page
-  "Toasts" (`src/explorer/toasts/toasts.md`, see "Pages written in Markdown").
+  "Toasts" (`src/explorer/components/toasts/toasts.md`, see "Pages written in Markdown").

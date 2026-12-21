@@ -20,4 +20,4 @@
 - The part `badge`. The look from the package's theme, no keys of its own; no texts.
 - React: `Badge` (`tone`, `appearance`, `children`, `ref`); on the server nothing.
 - Tests: `src/test/components/badge/badge.test.ts`, `src/test/react/badge.test.tsx`. Explorer: the page "Badge" in "Data"
-  (`src/explorer/badge/badge.md`, see "Pages written in Markdown"), and in the page header's.
+  (`src/explorer/components/badge/badge.md`, see "Pages written in Markdown"), and in the page header's.

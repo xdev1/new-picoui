@@ -1,0 +1,12 @@
+/* The playground of the page "Data table": only what is its own (the controls: `playground/playground.css`). */
+
+/* The app's height: only the rows scroll. */
+.data-table-playground__table[data-limited] {
+  max-height: 28rem;
+}
+
+.data-table-playground__chosen {
+  margin-block: 1rem 0;
+  color: var(--ui-muted-text-color);
+  font-size: var(--ui-font-size);
+}

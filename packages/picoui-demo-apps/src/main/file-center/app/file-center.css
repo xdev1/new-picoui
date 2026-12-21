@@ -2,8 +2,8 @@
 
 .file-center {
   height: 100%;
-  color: var(--ui-color-text);
-  font-size: var(--ui-font-size-sm);
+  color: var(--ui-text-color);
+  font-size: var(--ui-font-size);
 }
 
 /* The app fills the height of its element: the app frame stays, the body below it takes the rest. */
@@ -26,7 +26,7 @@
 /* A line on its right separates it from the table. */
 .file-center__side {
   padding: 0.5rem 0.5rem 0.5rem 0.25rem;
-  border-inline-end: 1px solid var(--ui-color-divider);
+  border-inline-end: 1px solid var(--ui-divider-color);
   overflow: auto;
   overscroll-behavior: none;
   user-select: none;
@@ -103,11 +103,11 @@
 
 .file-center__muted {
   margin: 0;
-  color: var(--ui-color-muted);
+  color: var(--ui-muted-text-color);
 }
 
 .file-center__small {
-  font-size: var(--ui-font-size-xs);
+  font-size: var(--ui-small-font-size);
 }
 
 .file-center__strong {
@@ -127,8 +127,8 @@
 
 /* A small heading in capitals: a card's label, the tree's "Folders". */
 .file-center__caption {
-  color: var(--ui-color-muted);
-  font-size: var(--ui-font-size-xs);
+  color: var(--ui-muted-text-color);
+  font-size: var(--ui-small-font-size);
   font-weight: 600;
   text-transform: uppercase;
 }
@@ -167,18 +167,18 @@
   block-size: 1.6rem;
   padding: 0;
   border: 0;
-  border-radius: var(--ui-radius-sm);
+  border-radius: var(--ui-border-radius);
   background: none;
-  color: var(--ui-color-muted);
+  color: var(--ui-muted-text-color);
   font: inherit;
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    background: var(--ui-color-hover);
+    background: var(--ui-hover-background-color);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--ui-color-accent);
+    outline: 2px solid var(--ui-accent-color);
     outline-offset: 1px;
   }
 
@@ -222,18 +222,18 @@
   gap: 0.25rem;
   min-width: 0;
   padding: 1rem;
-  border: 1px solid var(--ui-color-divider);
-  border-radius: var(--ui-radius-md);
+  border: 1px solid var(--ui-divider-color);
+  border-radius: var(--ui-button-border-radius);
   color: inherit;
   text-decoration: none;
   transition: border-color 120ms;
 
   &[data-link]:hover {
-    border-color: var(--ui-color-accent);
+    border-color: var(--ui-accent-color);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--ui-color-accent);
+    outline: 2px solid var(--ui-accent-color);
     outline-offset: 2px;
   }
 }
@@ -250,14 +250,14 @@
   flex: none;
   align-items: center;
   gap: 2px;
-  color: var(--ui-color-muted);
-  font-size: var(--ui-font-size-xs);
+  color: var(--ui-muted-text-color);
+  font-size: var(--ui-small-font-size);
   white-space: nowrap;
   transition: color 120ms;
 }
 
 .file-center__card[data-link]:hover .file-center__card-target {
-  color: var(--ui-color-accent);
+  color: var(--ui-accent-color);
 }
 
 .file-center__panel-title {
@@ -275,21 +275,21 @@
   border: 0;
   border-radius: 999px;
   overflow: hidden;
-  background: var(--ui-color-active);
+  background: var(--ui-active-background-color);
   appearance: none;
 
   &::-webkit-progress-bar {
-    background: var(--ui-color-active);
+    background: var(--ui-active-background-color);
   }
 
   &::-webkit-progress-value {
     border-radius: 999px;
-    background: var(--ui-color-accent);
+    background: var(--ui-accent-color);
   }
 
   &::-moz-progress-bar {
     border-radius: 999px;
-    background: var(--ui-color-accent);
+    background: var(--ui-accent-color);
   }
 }
 
@@ -303,15 +303,15 @@
   justify-content: space-between;
   margin-bottom: 0.25rem;
   padding-inline-start: 0.4rem;
-  background: var(--ui-color-background);
+  background: var(--ui-background-color);
 }
 
 /* The Move dialog's tree, in a frame of its own height. */
 .file-center__move-tree {
   max-height: 20rem;
   padding: 0.25rem;
-  border: 1px solid var(--ui-color-border);
-  border-radius: var(--ui-radius-sm);
+  border: 1px solid var(--ui-border-color);
+  border-radius: var(--ui-border-radius);
   overflow: auto;
   overscroll-behavior: none;
 }
@@ -320,10 +320,10 @@
 .file-center__move-note {
   min-height: 1.4em;
   margin: 0.5rem 0 0;
-  color: var(--ui-color-muted);
+  color: var(--ui-muted-text-color);
 
   &[data-error] {
-    color: var(--ui-color-danger);
+    color: var(--ui-danger-color);
   }
 }
 
@@ -360,12 +360,12 @@
 .file-center__kind {
   display: inline-flex;
   flex: none;
-  color: var(--ui-color-muted);
+  color: var(--ui-muted-text-color);
 }
 
 .file-center__entry {
   &[data-kind='folder'] .file-center__kind {
-    color: var(--ui-color-accent);
+    color: var(--ui-accent-color);
   }
 
   &[data-kind='image'] .file-center__kind {
@@ -405,7 +405,7 @@
   margin: 0;
 
   & dt {
-    color: var(--ui-color-muted);
+    color: var(--ui-muted-text-color);
     font-weight: 500;
   }
 
@@ -430,9 +430,9 @@
 .file-center__tag {
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--ui-color-accent) 12%, transparent);
-  color: var(--ui-color-accent);
-  font-size: var(--ui-font-size-xs);
+  background: color-mix(in srgb, var(--ui-accent-color) 12%, transparent);
+  color: var(--ui-accent-color);
+  font-size: var(--ui-small-font-size);
   font-weight: 600;
 }
 
@@ -441,9 +441,9 @@
   display: grid;
   place-items: center;
   aspect-ratio: 16 / 10;
-  border-radius: var(--ui-radius-md);
-  background: var(--ui-color-hover);
-  color: var(--ui-color-muted);
+  border-radius: var(--ui-button-border-radius);
+  background: var(--ui-hover-background-color);
+  color: var(--ui-muted-text-color);
 
   &[data-kind='image'] {
     color: rgb(255 255 255 / 85%);

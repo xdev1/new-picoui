@@ -1,9 +1,8 @@
 /*
   design-language.css: a small, general-purpose design language, plain CSS without dependencies.
 
-  The look of picoui's elements, whose default theme has the tokens' values as its fallbacks, and of the explorer's page
-  around them. This file is the master (its demo: `demo.html`). The explorer keeps its own `src/explorer/ui/ui.css` with only the
-  parts of this file it really uses. The tabs' behavior is no part of it.
+  The look of picoui's elements, whose default theme has the tokens' values as its fallbacks. This file is the master
+  (its demo: `demo.html`). The tabs' behavior is no part of it.
 
   Principles
   - Calm: neutral grays, one accent color (focus, links, the selected tab). Controls look as harmless as possible.

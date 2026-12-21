@@ -80,5 +80,5 @@
   `quick-search.browser.test.ts`: the modal dialog, the focus, a hidden part of the page),
   `src/test/components/shared/search.test.ts`, `src/test/react/quick-search.test.tsx`,
   `src/test/vue/elements.test.ts`. Explorer: the page "Quick search" in "Navigation"
-  (`src/explorer/quick-search/quick-search.md`, see "Pages written in Markdown"; its `data.ts`, its made-up server
+  (`src/explorer/components/quick-search/quick-search.md`, see "Pages written in Markdown"; its `data.ts`, its made-up server
   `server.ts`).

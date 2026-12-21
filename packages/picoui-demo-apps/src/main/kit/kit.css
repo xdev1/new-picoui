@@ -15,7 +15,7 @@
 /* A subtitle that is more than a text (a link): the page's own line right below the header. */
 .app-kit__record-subtitle {
   margin: -0.75rem 0 0;
-  color: var(--ui-color-muted);
+  color: var(--ui-muted-text-color);
 }
 
 .app-kit__record-panel {
@@ -36,7 +36,7 @@
 
 .app-kit__panel-title {
   margin: 0;
-  font-size: var(--ui-font-size-md);
+  font-size: var(--ui-large-font-size);
   font-weight: 700;
 }
 
@@ -54,7 +54,7 @@
 }
 
 .app-kit__record-label {
-  color: var(--ui-color-muted);
+  color: var(--ui-muted-text-color);
 }
 
 .app-kit__record-value {
@@ -62,7 +62,7 @@
 }
 
 .app-kit__link {
-  color: var(--ui-color-accent);
+  color: var(--ui-accent-color);
   text-decoration: none;
 
   &:hover {
@@ -70,7 +70,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--ui-color-accent);
+    outline: 2px solid var(--ui-accent-color);
     outline-offset: 2px;
   }
 }

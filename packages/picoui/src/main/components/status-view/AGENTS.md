@@ -23,4 +23,4 @@
 - React: `StatusView` (its props as properties; `icon`, `logo`, `footer`, `hint`: a `ReactNode` in a `<span slot>`
   each; `children` the extras; `onAction()`, `ref`); on the server nothing.
 - Tests: `src/test/components/status-view/status-view.test.ts`, `src/test/react/app-frame-family.test.tsx`. Explorer: the page "Status view"
-  (`src/explorer/status-view/status-view.md`, see "Pages written in Markdown").
+  (`src/explorer/components/status-view/status-view.md`, see "Pages written in Markdown").

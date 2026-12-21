@@ -861,7 +861,7 @@ its children).
     `description`). Each has an icon (`page-icons.ts`: `pageIcons`, the explorer's own line icons, by the page's id), and so has
     each group (`groupIcons`, by its name: the cockpit's `groups`) and each folder (`folderIcons`: its `folders`).
     - "Components": a page per component or per family of them (`componentPages`), each written in Markdown (see
-      "Pages written in Markdown"), in folders by what an app does with them, so the entry's menu has two panes:
+      "Pages written in Markdown"), each in its folder in `src/explorer/components/`; in the menu in folders by what an app does with them, so the entry's menu has two panes:
       "Forms", "Actions", "Data", "Navigation", "Feedback", "App" and "Layout".
     - "Demo apps": the whole apps of the packages beside this one (`demo-apps.ts`); without any, the group is not there.
       - Each such package has a file `demo-apps.ts` that exports its apps as `demoApps` (the type: `DemoApp`). Vite finds
@@ -924,7 +924,7 @@ its children).
       explorer runs. A new component's folder is added to `decisions.ts`.
     - The overview, a third side that a page may have: what the component is for, the same for every stack.
       - A page has one when there is a file `<page>.overview.md` beside its Markdown
-        (`src/explorer/date-picker/date-picker.overview.md`): text and live demos, no examples. `npm run examples`
+        (`src/explorer/components/date-picker/date-picker.overview.md`): text and live demos, no examples. `npm run examples`
         writes its HTML and its demos into `pages.ts` (`pageOverviews`).
       - Every component's overview shows the component in its first section: a live demo, or a playground
         where a demo of markup is not enough (the date picker's). A test checks it.
@@ -938,10 +938,10 @@ its children).
         - What is special about it, under its own name (the date picker's "Value").
         - "Keyboard": a table of the keys and what they do.
         - "Good to know": only what surprises.
-      - The playground: a file `overview.ts` in the page's folder (`src/explorer/<page>/overview.ts`, found by
-        `import.meta.glob`) exports it as `PageOverview`, a light DOM custom element, not registered; loaded when
-        the page is opened, registered as `<ui-<page>-overview>`, and shown where the text has the line
-        `<!-- playground -->` (outside the text's width). What it needs more is in a folder `overview/` beside it.
+      - The playground: a file `playground/playground.ts` in the page's folder (`src/explorer/components/<page>/playground/playground.ts`, found by
+        `import.meta.glob`) exports it as `PagePlayground`, a light DOM custom element, not registered; loaded when
+        the page is opened, registered as `<ui-<page>-playground>`, and shown where the text has the line
+        `<!-- playground -->` (outside the text's width). What it needs more is in that folder too.
         Written once, on the custom elements.
         - Its controls above the component: `src/explorer/playground/controls.ts` (`createControls()`: a select
           per setting with a set of values, one checkbox group of the flags; `playground.css`), shared by every
@@ -965,16 +965,16 @@ its children).
         `##` headings, which a choice scrolls to), an item with fewer than two. The page's own hash is the
         overview's (`#date-picker`), a section's has `overview` before it (`#date-picker/overview/keyboard`), and
         the examples always have a segment (`#date-picker/date`).
-      - The data table's (`src/explorer/data-table/overview.ts`, on its own side): one table with search, filters,
-        details, editing and actions (`overview/controller.ts`, also the overview's live demo, there without
-        controls), and above it a control per attribute of the element (`overview/data.ts`: a select per setting
+      - The data table's (`src/explorer/components/data-table/playground/playground.ts`, on its own side): one table with search, filters,
+        details, editing and actions (`playground/controller.ts`, also the overview's live demo, there without
+        controls), and above it a control per attribute of the element (`playground/data.ts`: a select per setting
         with a set of values, a checkbox per boolean one, and one for a limited height), so only of its look. Its
         controller stays the same: a control sets an attribute, and the page, the sort, the selection and the
         filters stay.
-      - The date picker's (`src/explorer/date-picker/overview.ts`): a playground of the date picker core itself
+      - The date picker's (`src/explorer/components/date-picker/playground/playground.ts`): a playground of the date picker core itself
         (`shared/date-picker/`), with a control per property and one for the calendar system, this package's fields; its min. and max. date are
-        fields that open that picker in a popover (`overview/popup-date-field.ts`); the German texts of
-        `locales/de.json` through an adapter of its own (`overview/i18n.ts`), whose locale the page chooses; its
+        fields that open that picker in a popover (`playground/popup-date-field.ts`); the German texts of
+        `locales/de.json` through an adapter of its own (`playground/i18n.ts`), whose locale the page chooses; its
         theme the explorer's (the provider's, through `pickerThemeOf`; no theme control of its own), another theme a new
         picker with the value of the one before.
     - The stack (`stack.ts`: `currentStack()`, `chooseStack()`, `onStackChange()`): "Web Components" (the elements
@@ -990,7 +990,7 @@ its children).
       tags, `pageElements`, and an element's entry, `elementApi`). Per element a card (its tag, a heading on a page of
       several; its badges: "Form-associated" and its counts; its description), then a plain table each (`<table>`
       in a rounded frame, the header row sticky; a section heading with an icon of its kind and its count;
-      `api-reference.css`, on the design language's tokens and tints mixed from them) of its
+      `api-reference.css`, on the theme's values and tints mixed from them) of its
       properties (the attribute, "reflected", the type with what an alias stands for below it, the
       default), events (their types), slots and parts; empty ones left out. An alias of literals shows a chip per value.
       A name in a type that the API's files declare links to its declaration there (the home's "API"; the names
@@ -1048,9 +1048,10 @@ its children).
     stack: they are the user's preferences, not part of a link.
   - No user in its bar: the explorer has no sign in.
 - The themes "Fluent UI style" and "Mantine style" are the package's (`createFluentTheme()`, `createMantineTheme()`), here with
-  their fallbacks. `ui-explorer.ts` (`applyTheme`) gives the design language's tokens on `<html>` the theme's values, so the
-  explorer's frame and the elements have one source (the font too: `--ui-font-sans`); with the default theme none is set (it
-  reads the tokens itself). Choosing a theme also chooses its accent (Fluent UI and Mantine: "Blue", there
+  their fallbacks. `ui-explorer.ts` (`applyTheme`) gives `<html>` each of the theme's values as a custom property, named
+  like the stylesheets' placeholder of its key (`textColor`: `--ui-text-color`), for every theme: the explorer's CSS and
+  the demo apps' read them, so the frame, the apps and the elements have one source; no tokens of the design language
+  of their own. Choosing a theme also chooses its accent (Fluent UI and Mantine: "Blue", there
   their own one), which the accent menu may change then.
 - The language: the explorer is English, without a switch. A page whose component has texts or formats of its own has a last example
   "In another language" (one per page; the date picker's before "Theme"): an app root of its own, always German.
@@ -1062,7 +1063,7 @@ its children).
   Markdown (a `#` is level 1, the decisions' a level lower); the explorer's CSS gives them only their room.
 - The font: Inter (`@fontsource-variable/inter`, a dev dependency, imported by `main.ts`: part of the build), which
   the default theme names first (`fontFamily`). The library loads no font.
-- `explorer.css`: only the explorer's frame. `ui/ui.css`: the design language's tokens, and the few blocks the frame uses.
+- `explorer.css`: the page (its color scheme, its font, `body`) and the explorer's frame, on the theme's values (above).
 - `npm run dev` inside the package, or in the repository's root.
 
 ### The statistics
@@ -1103,9 +1104,9 @@ its children).
 
 ### Pages written in Markdown
 
-The examples of every component's page as one file, `src/explorer/<component>/<page>.md` (its name is the page's id; the
-field pages, the buttons, the tabs and the form layout: `src/explorer/fields/`): the text, and small named examples of the
-three stacks beside each other.
+The examples of every component's page as one file, `src/explorer/components/<page>/<page>.md` (its name is the page's id, and so
+is its folder's, with everything of the page: its overview, its data, its playground): the text, and small named examples
+of the three stacks beside each other.
 
 - An example shows one thing, with as little else as it needs; it has no settings to switch, another setting is another
   example. The stacks show the same content, with the same names, values and results.

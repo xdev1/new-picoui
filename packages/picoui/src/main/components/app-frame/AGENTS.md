@@ -49,5 +49,5 @@
   `onNavigate(href)`, `onBack()`, `onForward()`: the app's router; with one, the element's event is canceled. On
   the server only its children.
 - Tests: `src/test/components/app-frame/` (`app-frame.test.ts`; `app-frame.browser.test.ts`: the header by its
-  width), `src/test/react/app-frame.test.tsx`. Explorer: the page "App frame" (`src/explorer/app-frame/app-frame.md`,
+  width), `src/test/react/app-frame.test.tsx`. Explorer: the page "App frame" (`src/explorer/components/app-frame/app-frame.md`,
   see "Pages written in Markdown"; its `data.ts`).

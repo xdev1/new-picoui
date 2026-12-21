@@ -19,5 +19,5 @@
 - React: `TreeView` (`nodes`, `label`, `selected` and `expanded` controlled only when given, `onSelect(id)`,
   `onToggle(expanded)`, `ref`); on the server nothing.
 - Tests: `src/test/components/tree-view/tree-view.test.ts`, `src/test/react/tree-view.test.tsx`. Explorer: the page
-  "Tree view" in "Data" (`src/explorer/tree-view/tree-view.md`, see "Pages written in Markdown"; its `data.ts`); the file center's side tree and Move dialog.
+  "Tree view" in "Data" (`src/explorer/components/tree-view/tree-view.md`, see "Pages written in Markdown"; its `data.ts`); the file center's side tree and Move dialog.
 - Later, not in it: see "Later".

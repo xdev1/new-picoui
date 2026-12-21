@@ -16,4 +16,4 @@
     own (`display: contents`), so the content's parts are the row's items, with its gap, like the element's own
     children.
 - Tests: `src/test/components/page-header/page-header.test.ts`, `src/test/react/page-header.test.tsx`. Explorer: the
-  page "Page header" (`src/explorer/page-header/page-header.md`, see "Pages written in Markdown").
+  page "Page header" (`src/explorer/components/page-header/page-header.md`, see "Pages written in Markdown").

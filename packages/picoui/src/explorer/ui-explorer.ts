@@ -41,60 +41,30 @@ const themes = {
   mantine: { create: createMantineTheme, accent: 'blue' },
 } as const;
 
-// The design language's tokens the explorer's frame is drawn with, and the theme's key each has its value from.
-const frameTokens: Readonly<Record<string, keyof Theme>> = {
-  'color-text': 'textColor',
-  'color-muted': 'mutedTextColor',
-  'color-background': 'backgroundColor',
-  'color-background-dark': 'darkBackgroundColor',
-  'color-field': 'fieldBackgroundColor',
-  'color-field-text': 'fieldTextColor',
-  'color-border': 'borderColor',
-  'color-divider': 'dividerColor',
-  'color-hover': 'hoverBackgroundColor',
-  'color-active': 'activeBackgroundColor',
-  'color-subtle': 'highlightBackgroundColor',
-  'color-accent': 'accentColor',
-  'color-on-accent': 'accentTextColor',
-  'color-danger': 'dangerColor',
-  'radius-sm': 'borderRadius',
-  'radius-md': 'buttonBorderRadius',
-  'radius-lg': 'popupBorderRadius',
-  'shadow-md': 'popupBoxShadow',
-  'font-sans': 'fontFamily',
-  'font-size-xs': 'smallFontSize',
-  'font-size-sm': 'fontSize',
-  'font-size-md': 'largeFontSize',
-};
-
-// Gives the page the look of the settings, and returns the theme for its provider: the tokens get the theme's values, so
-// the frame and the elements have one source. The default theme reads the tokens itself: none is set then. An accent
-// other than the theme's own is the token of `explorer.css` (by `data-accent`), with the default theme's text on it.
+// Gives the page the look of the settings, and returns the theme for its provider: each of the theme's values is a
+// custom property of the page, named like the stylesheets' placeholder of its key (`textColor`: `--ui-text-color`),
+// which the explorer's CSS and the demo apps' read. So the frame, the apps and the elements have one source. An accent
+// other than the theme's own is the default theme's, which reads the token of `explorer.css` (by `data-accent`).
 function applyTheme(settings: ExplorerSettings): Theme {
   const root = document.documentElement;
   const { create, accent } = themes[settings.theme as keyof typeof themes];
   const errorPlacement = settings.messages as ErrorPlacement;
   const { accentColor, accentTextColor } = createTheme();
-
-  const isDefault = settings.theme === 'default';
   const hasOwnAccent = settings.accent === accent;
   const theme = create({ errorPlacement, ...(hasOwnAccent ? {} : { accentColor, accentTextColor }) });
 
   root.dataset['theme'] = settings.theme;
   root.dataset['accent'] = settings.accent;
 
-  for (const [token, key] of Object.entries(frameTokens)) {
-    const isPageToken = isDefault || (!hasOwnAccent && (key === 'accentColor' || key === 'accentTextColor'));
-
-    // A token that had its value from itself would have none.
-    root.style.setProperty(`--ui-${token}`, isPageToken ? null : theme[key]);
+  for (const [key, value] of Object.entries(theme)) {
+    root.style.setProperty(`--ui-${key.replaceAll(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`, value);
   }
 
   return theme;
 }
 
-// The pages of the components, each written in Markdown (`src/explorer/**/<id>.md`): the group "Components", in the
-// folders' order.
+// The pages of the components, each written in Markdown (`src/explorer/components/<id>/<id>.md`): the group
+// "Components", in the folders' order.
 const componentPages = [
   {
     id: 'inputs',
@@ -308,13 +278,16 @@ const componentPages = [
   },
 ] as const;
 
-// The pages' playgrounds: a page with a file `overview.ts` in its folder (`src/explorer/<page>/overview.ts`) has one, at
-// the mark in its overview's text, else on a side of its own ("Playground"). The file exports the playground's
-// element as `PageOverview` (a light DOM custom element, not registered), which is loaded when the page is opened.
+// The pages' playgrounds: a page with a file `playground/playground.ts` in its folder
+// (`src/explorer/components/<page>/playground/playground.ts`) has one, at the mark in its overview's text, else on a
+// side of its own ("Playground"). The file exports the playground's element as `PagePlayground` (a light DOM custom
+// element, not registered), which is loaded when the page is opened. What else it needs is in that folder too.
 // Written once, on the custom elements: the same for every stack, and its source is not shown.
-const playgrounds = import.meta.glob<CustomElementConstructor>('./*/overview.ts', { import: 'PageOverview' });
+const playgrounds = import.meta.glob<CustomElementConstructor>('./components/*/playground/playground.ts', {
+  import: 'PagePlayground',
+});
 
-const playgroundOf = (page: string) => playgrounds[`./${page}/overview.ts`];
+const playgroundOf = (page: string) => playgrounds[`./components/${page}/playground/playground.ts`];
 
 // The side of a framework (`React`, `Vue`) for a component that has none there yet.
 function noComponentHtml(framework: string): string {
@@ -723,7 +696,7 @@ class UiExplorer extends HTMLElement {
     const playground = page.element.querySelector<HTMLElement>('.explorer__playground');
 
     if (loadPlayground !== undefined && playground !== null) {
-      void showElement(loadPlayground, `ui-${item.id}-overview`, playground);
+      void showElement(loadPlayground, `ui-${item.id}-playground`, playground);
     }
 
     const open: OpenPage = {

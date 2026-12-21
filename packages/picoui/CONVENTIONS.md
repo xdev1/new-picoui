@@ -164,13 +164,12 @@ for each element: `AGENTS.md`.
 
 ## The design language
 
-The look of picoui's elements and of its explorer: `design-language/design-language.css` (plain CSS), and `demo.html`, every
-class and token on one page, opened straight from the file system.
+The look of picoui's elements: `design-language/design-language.css` (plain CSS), and `demo.html`, every class and token
+on one page, opened straight from the file system.
 
-- It is the master of the tokens (`--ui-*`). The default theme has their values as fallbacks: a change of a token is made
-  in both.
-- The explorer has only the parts it uses (`src/explorer/ui/ui.css`), taken from the master; an improvement made there comes back to
-  it.
+- It is the master of the tokens (`--ui-*`). The default theme (`themes/default.ts`) reads them, with their values as its
+  fallbacks.
+- The explorer has none of its own: its CSS reads the theme's values (see `AGENTS.md`, "Explorer").
 - The rules for changing it are in the header of `design-language.css`.
 
 ## Texts and languages

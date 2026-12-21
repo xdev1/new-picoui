@@ -20,5 +20,5 @@
   children. Vue: the same two.
 - Tests: `src/test/components/description-list/` (`description-list.test.ts`; `description-list.browser.test.ts`:
   the columns, the narrow list), `src/test/react/description-list.test.tsx`, `src/test/vue/elements.test.ts`.
-  Explorer: the page "Description list" in "Data" (`src/explorer/description-list/description-list.md`, see "Pages
+  Explorer: the page "Description list" in "Data" (`src/explorer/components/description-list/description-list.md`, see "Pages
   written in Markdown").

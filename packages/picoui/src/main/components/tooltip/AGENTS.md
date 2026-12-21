@@ -29,5 +29,5 @@
 - React and Vue: `Tooltip` (`text`, the trigger as its children; React's `ref`); React's on the server only its
   children.
 - Tests: `src/test/components/tooltip/` (`tooltip.test.ts`; `tooltip.browser.test.ts`: the placement),
-  `src/test/react/tooltip.test.tsx`. Explorer: the page "Tooltip" in "Feedback" (`src/explorer/tooltip/tooltip.md`, see
+  `src/test/react/tooltip.test.tsx`. Explorer: the page "Tooltip" in "Feedback" (`src/explorer/components/tooltip/tooltip.md`, see
   "Pages written in Markdown").

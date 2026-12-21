@@ -138,13 +138,13 @@ function createExplorerPage(config: ExplorerPageConfig): ExplorerPage {
       <ui-nav-tree class="explorer__tree" headline="${config.title}"></ui-nav-tree>
     </nav>
     <div class="explorer__content">
-      <div class="explorer__side ui-stack" data-side="overview" hidden>${config.overview ?? ''}</div>
+      <ui-stack class="explorer__side" data-side="overview" hidden>${config.overview ?? ''}</ui-stack>
       <div class="explorer__side" data-side="playground" hidden>${playground}</div>
-      <div class="explorer__side ui-stack" data-side="vanilla">${config.vanilla}</div>
-      <div class="explorer__side ui-stack" data-side="react" hidden>${config.components.react}</div>
-      <div class="explorer__side ui-stack" data-side="vue" hidden>${config.components.vue}</div>
-      <div class="explorer__side ui-stack" data-side="api" hidden>${config.api}</div>
-      <div class="explorer__side ui-stack" data-side="decisions" hidden>${config.decisions ?? ''}</div>
+      <ui-stack class="explorer__side" data-side="vanilla">${config.vanilla}</ui-stack>
+      <ui-stack class="explorer__side" data-side="react" hidden>${config.components.react}</ui-stack>
+      <ui-stack class="explorer__side" data-side="vue" hidden>${config.components.vue}</ui-stack>
+      <ui-stack class="explorer__side" data-side="api" hidden>${config.api}</ui-stack>
+      <ui-stack class="explorer__side" data-side="decisions" hidden>${config.decisions ?? ''}</ui-stack>
     </div>
   `;
 

@@ -28,7 +28,7 @@ the package.
 - Its users in picoui: the date field and the date picker element (`<ui-date-picker>`), with what they share
   (`shared/date-picker-props.ts`, `shared/picker-theme.ts`: its theme from picoui's). No entry exports it, only its
   types `DatePickerSelectionMode` and `DatePickerCalendarSize`.
-- Its playground: the overview of the explorer's page "Date picker" (`src/explorer/date-picker/overview.ts`).
+- Its playground: the explorer's page "Date picker" (`src/explorer/components/date-picker/playground/playground.ts`).
 
 ## The API
 

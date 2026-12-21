@@ -26,4 +26,4 @@
   router whose component is named `Link` too, one of the two is imported under another name.
 - Tests: `src/test/components/link/` (`link.test.ts`; `link.browser.test.ts`: the look of both forms, the focus),
   `src/test/react/link.test.tsx`, `src/test/vue/elements.test.ts`. Explorer: the page "Link" in "Navigation"
-  (`src/explorer/link/link.md`, see "Pages written in Markdown").
+  (`src/explorer/components/link/link.md`, see "Pages written in Markdown").

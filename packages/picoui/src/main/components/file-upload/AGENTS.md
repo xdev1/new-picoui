@@ -8,7 +8,7 @@ the package's (its `AGENTS.md`); this file adds the file upload's own.
 ## The element in the package (decided)
 
 - In its own folder: `src/main/components/file-upload/` (its tests `src/test/components/file-upload/`, its page of the explorer
-  `src/explorer/file-upload/`, its docs page `docs/file-upload.mdx`). Its spec: the sections below.
+  `src/explorer/components/file-upload/`, its docs page `docs/file-upload.mdx`). Its spec: the sections below.
 - `FileUploadElement` (`file-upload-element.ts`; `<ui-file-upload>`, registered by `picoui/all` and
   `picoui/file-upload`): a field like the others, on the component library (`faceComponent`, its props table), its
   theme (`Theme`) and texts (namespace `ui`, keys `fileUpload…`) its provider's, a change in place (the files and
@@ -54,7 +54,7 @@ the package's (its `AGENTS.md`); this file adds the file upload's own.
 - The English texts are in the package's `texts/en.ts`, the translations in its `locales/` (keys `fileUpload…`).
 - `src/test/components/file-upload/`: `file-upload-element.test.ts` (the whole element, with the store and the view;
   jsdom), `file-upload-element.browser.test.ts` (form association, sizes, the provider, the focus), `accept.test.ts`.
-- `src/explorer/file-upload/`: the page "File upload" of the explorer (`file-upload.md`, see "Pages written in Markdown" in
+- `src/explorer/components/file-upload/`: the page "File upload" of the explorer (`file-upload.md`, see "Pages written in Markdown" in
   the package's `AGENTS.md`), a view per topic, in every stack; `server.ts` is the made-up server.
 
 ## Code rules

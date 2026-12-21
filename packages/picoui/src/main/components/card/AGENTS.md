@@ -21,5 +21,5 @@
   rendering"; its view is `cardView`). Vue: `Card`, its slots `actions` and `footer`.
 - Tests: `src/test/components/card/` (`card.test.ts`; `card.browser.test.ts`: the frame, the footer's place),
   `src/test/react/card.test.tsx`, `ssr.server.test.tsx` and `ssr.browser.test.tsx` (a server's markup),
-  `src/test/vue/elements.test.ts`. Explorer: the page "Card" in "Layout" (`src/explorer/card/card.md`, see "Pages
+  `src/test/vue/elements.test.ts`. Explorer: the page "Card" in "Layout" (`src/explorer/components/card/card.md`, see "Pages
   written in Markdown").

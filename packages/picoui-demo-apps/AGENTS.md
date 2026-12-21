@@ -12,8 +12,8 @@ Optional: without this package the explorer has no such group, and everything el
   opened.
   - picoui's explorer names this package nowhere; this one depends on `picoui` and uses its public entries only.
 - The package has no explorer and no server of its own: `npm run dev` in the root shows the apps.
-- An app is a custom element around a React root, as high as its container. Its look (the provider's theme, the design
-  language's tokens, the color scheme) is the page's, its language `<html lang>`, its routes are mirrored in the hash after
+- An app is a custom element around a React root, as high as its container. Its look (the provider's theme, its values as
+  the page's custom properties, `--ui-text-color` and so on, the color scheme) is the page's, its language `<html lang>`, its routes are mirrored in the hash after
   its id.
 - The router's types (`Register`, in each app's `app/router-types.ts`) are the app's own: the package's check leaves those
   files out (`tsconfig.json`: the routes untyped there), and each app has a `tsconfig.json` that checks it with its own
@@ -53,7 +53,7 @@ adds itself.
   `<html lang>`), with picoui's translations as it ships them (`locales/`: `ui`) and
   the form engine's (the kit's `locales/`, `formValidation`).
 - Its layout: plain elements with the app's
-  CSS on the design language's tokens (`shared/ui/layout.tsx`: `Stack`, `Group`, `Grid`, `Text`, `Title`, `Badge`,
+  CSS on the theme's values (the page's `--ui-…` properties; `shared/ui/layout.tsx`: `Stack`, `Group`, `Grid`, `Text`, `Title`, `Badge`,
   `Paper`, `Avatar`, `Anchor`; `app/board-manager.css`, the block `board-manager`; the kit's `kit.css`, the block
   `app-kit`). An icon is given once as its paths (`shared/shared.tsx`): as content (`appIcons`) and as a CSS image
   (`iconImages`: the app frame's modules, the tables' actions).
@@ -83,6 +83,6 @@ favorites, the recent files and a trash, on a fake server in memory. Built like 
 - Its dialogs' forms are picoui's `DialogForm` with their own state (a name, a target folder), without the
   kit's form engine: one field each.
 - English only: its texts are in its code, its i18next instance (the building blocks' texts) stays English.
-- Its layout: plain elements with the app's CSS on the design language's tokens (`app/file-center.css`, the block
+- Its layout: plain elements with the app's CSS on the theme's values (the page's `--ui-…` properties; `app/file-center.css`, the block
   `file-center`); a share is a `<progress>`. Its icons like the board manager's (`shared/ui/icons.tsx`: `appIcons`,
   `iconImages`), with filled ones (a table's folder, a favorite's star) as content only.

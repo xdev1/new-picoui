@@ -1,3 +1,24 @@
+/* The page: the color scheme of the settings (else the system's), the theme's font and colors (custom properties
+   of the page, which `applyTheme` gives it). */
+:root {
+  color-scheme: light dark;
+  font-family: var(--ui-font-family);
+
+  &[data-scheme='light'] {
+    color-scheme: light;
+  }
+
+  &[data-scheme='dark'] {
+    color-scheme: dark;
+  }
+}
+
+body {
+  margin: 0;
+  background-color: var(--ui-background-color);
+  color: var(--ui-text-color);
+}
+
 /* The explorer fills the window: it gives the cockpit its height. */
 .explorer {
   display: block;
@@ -49,14 +70,14 @@
   align-self: center;
   gap: 0.75rem;
   margin-inline-end: 0.5rem;
-  color: var(--ui-color-muted);
-  font-size: var(--ui-font-size-xs);
+  color: var(--ui-muted-text-color);
+  font-size: var(--ui-small-font-size);
   white-space: nowrap;
 
   &::after {
     width: 1px;
     height: 1.25rem;
-    background: var(--ui-color-border);
+    background: var(--ui-border-color);
     content: '';
   }
 }
@@ -67,8 +88,8 @@
   flex-direction: column;
   min-height: 0;
   padding: 0.75rem;
-  border-inline-end: 1px solid var(--ui-color-divider);
-  background: var(--ui-color-subtle);
+  border-inline-end: 1px solid var(--ui-divider-color);
+  background: var(--ui-highlight-background-color);
 }
 
 .explorer__tree {
@@ -102,7 +123,7 @@
   .explorer__nav {
     max-height: 40dvh;
     border-inline-end: 0;
-    border-bottom: 1px solid var(--ui-color-divider);
+    border-bottom: 1px solid var(--ui-divider-color);
   }
 }
 
@@ -150,7 +171,7 @@
 
 /* The side "Decisions": the components' notes as they are, so long lists; a little smaller, the lead muted. */
 .explorer__decisions {
-  font-size: var(--ui-font-size-sm);
+  font-size: var(--ui-font-size);
 
   & ui-heading:not([level='2']) {
     margin: 1.25rem 0 0;
@@ -162,11 +183,11 @@
 }
 
 .explorer__decisions-lead {
-  color: var(--ui-color-muted);
+  color: var(--ui-muted-text-color);
 }
 
 /* A file's path below its title. */
 .explorer__decisions .explorer__decisions-file {
   margin-top: 0.25rem;
-  color: var(--ui-color-muted);
+  color: var(--ui-muted-text-color);
 }

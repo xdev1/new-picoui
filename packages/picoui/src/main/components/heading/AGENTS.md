@@ -16,4 +16,4 @@
   content.
 - Tests: `src/test/components/heading/` (the role in jsdom, the sizes in the browser), `src/test/components/text/`,
   `src/test/react/typography.test.tsx`, `src/test/vue/elements.test.ts`. Explorer: the page "Typography"
-  (`src/explorer/typography/typography.md`, in the folder "Layout").
+  (`src/explorer/components/typography/typography.md`, in the folder "Layout").

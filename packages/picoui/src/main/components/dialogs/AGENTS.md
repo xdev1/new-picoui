@@ -73,5 +73,5 @@ and elements.
 - Its code keeps the long comments of where it comes from: they explain the timing of the animations, the focus and
   the form flow.
 - Tests: `src/test/components/dialogs/` in the browser (`*.browser.test.ts`: a modal `<dialog>`, the animations, the
-  form's validity), `form-data.test.ts` in jsdom. Explorer: the page "Dialogs" (`src/explorer/dialogs/dialogs.md`,
+  form's validity), `form-data.test.ts` in jsdom. Explorer: the page "Dialogs" (`src/explorer/components/dialogs/dialogs.md`,
   see "Pages written in Markdown"; its made-up server `server.ts`).

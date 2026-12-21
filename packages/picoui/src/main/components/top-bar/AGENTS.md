@@ -55,4 +55,4 @@
 - React: `TopBar` (its props as properties; `logo`, `end` in a `<span slot>` each; `onNavigate(id, href)` like the
   nav tree's; `ref`); on the server nothing.
 - Tests: `src/test/react/app-frame-family.test.tsx`, `src/test/components/top-bar/` (`top-bar.test.ts`; `top-bar.browser.test.ts`: "More" and the popover need
-  layout). Explorer: the page "Top bar" (`src/explorer/top-bar/top-bar.md`, see "Pages written in Markdown").
+  layout). Explorer: the page "Top bar" (`src/explorer/components/top-bar/top-bar.md`, see "Pages written in Markdown").

@@ -2,8 +2,8 @@
 
 .board-manager {
   height: 100%;
-  color: var(--ui-color-text);
-  font-size: var(--ui-font-size-sm);
+  color: var(--ui-text-color);
+  font-size: var(--ui-font-size);
 }
 
 /* The app fills the height of its element: the app frame stays, the page below it scrolls
@@ -140,19 +140,19 @@
 
 .board-manager__text {
   &[data-size='xs'] {
-    font-size: var(--ui-font-size-xs);
+    font-size: var(--ui-small-font-size);
   }
 
   &[data-size='sm'] {
-    font-size: var(--ui-font-size-sm);
+    font-size: var(--ui-font-size);
   }
 
   &[data-size='md'] {
-    font-size: var(--ui-font-size-md);
+    font-size: var(--ui-large-font-size);
   }
 
   &[data-dimmed] {
-    color: var(--ui-color-muted);
+    color: var(--ui-muted-text-color);
   }
 
   &[data-strong] {
@@ -186,7 +186,7 @@ h3.board-manager__title {
 
 h4.board-manager__title {
   margin-block-start: 0.5rem;
-  font-size: var(--ui-font-size-md);
+  font-size: var(--ui-large-font-size);
 }
 
 .board-manager__badge {
@@ -196,33 +196,33 @@ h4.board-manager__title {
   padding: 0.1em 0.65em;
   border: 1px solid transparent;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--ui-color-accent) 12%, transparent);
-  color: var(--ui-color-accent);
-  font-size: var(--ui-font-size-xs);
+  background: color-mix(in srgb, var(--ui-accent-color) 12%, transparent);
+  color: var(--ui-accent-color);
+  font-size: var(--ui-small-font-size);
   font-weight: 600;
   line-height: 1.5;
   white-space: nowrap;
 
   &[data-variant='filled'] {
-    background: var(--ui-color-accent);
-    color: var(--ui-color-background);
+    background: var(--ui-accent-color);
+    color: var(--ui-background-color);
   }
 
   &[data-variant='outline'] {
-    border-color: var(--ui-color-accent);
+    border-color: var(--ui-accent-color);
     background: none;
   }
 
   &[data-gray] {
-    background: var(--ui-color-active);
-    color: var(--ui-color-muted);
+    background: var(--ui-active-background-color);
+    color: var(--ui-muted-text-color);
   }
 }
 
 .board-manager__paper {
   padding: 1rem;
-  border: 1px solid var(--ui-color-divider);
-  border-radius: var(--ui-radius-md);
+  border: 1px solid var(--ui-divider-color);
+  border-radius: var(--ui-button-border-radius);
 
   &[data-narrow] {
     max-inline-size: 820px;
@@ -238,9 +238,9 @@ h4.board-manager__title {
   inline-size: 1.75rem;
   block-size: 1.75rem;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--ui-color-accent) 12%, transparent);
-  color: var(--ui-color-accent);
-  font-size: var(--ui-font-size-xs);
+  background: color-mix(in srgb, var(--ui-accent-color) 12%, transparent);
+  color: var(--ui-accent-color);
+  font-size: var(--ui-small-font-size);
   font-weight: 600;
 }
 
@@ -277,17 +277,17 @@ h4.board-manager__title {
 .board-manager__card {
   display: block;
   padding: 1rem;
-  border: 1px solid var(--ui-color-divider);
-  border-radius: var(--ui-radius-md);
+  border: 1px solid var(--ui-divider-color);
+  border-radius: var(--ui-button-border-radius);
   color: inherit;
   text-decoration: none;
 
   &:hover {
-    background: var(--ui-color-hover);
+    background: var(--ui-hover-background-color);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--ui-color-accent);
+    outline: 2px solid var(--ui-accent-color);
     outline-offset: 2px;
   }
 }
@@ -299,9 +299,9 @@ h4.board-manager__title {
   justify-content: center;
   inline-size: 2.25rem;
   block-size: 2.25rem;
-  border-radius: var(--ui-radius-md);
-  background: color-mix(in srgb, var(--ui-color-accent) 12%, transparent);
-  color: var(--ui-color-accent);
+  border-radius: var(--ui-button-border-radius);
+  background: color-mix(in srgb, var(--ui-accent-color) 12%, transparent);
+  color: var(--ui-accent-color);
   font-size: 1.15rem;
 }
 
@@ -314,12 +314,12 @@ h4.board-manager__title {
   flex-direction: column;
   align-items: center;
   line-height: 1.1;
-  border-radius: var(--ui-radius-md);
-  background: var(--ui-color-active);
+  border-radius: var(--ui-button-border-radius);
+  background: var(--ui-active-background-color);
 }
 
 .board-manager-home-date__month {
-  font-size: var(--ui-font-size-xs);
+  font-size: var(--ui-small-font-size);
   text-transform: uppercase;
 }
 
@@ -345,7 +345,7 @@ h4.board-manager__title {
 
 /* The minutes as written: their line breaks kept. */
 .board-manager__minutes-text {
-  font-size: var(--ui-font-size-sm);
+  font-size: var(--ui-font-size);
   white-space: pre-wrap;
 }
 

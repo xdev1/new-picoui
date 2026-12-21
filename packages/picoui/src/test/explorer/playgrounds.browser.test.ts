@@ -11,14 +11,14 @@ import '../../main/ui/index.js';
 import { click, closed, dialogHost, openDialog } from '../components/dialogs/helpers.js';
 
 // Every page's playground, as the explorer finds them.
-const playgrounds = import.meta.glob<CustomElementConstructor>('../../explorer/*/overview.ts', {
-  import: 'PageOverview',
+const playgrounds = import.meta.glob<CustomElementConstructor>('../../explorer/components/*/playground/playground.ts', {
+  import: 'PagePlayground',
 });
 
-const pageOf = (file: string) => file.split('/').at(-2)!;
+const pageOf = (file: string) => file.split('/').at(-3)!;
 
 async function mount(page: string): Promise<HTMLElement> {
-  const Playground = await playgrounds[`../../explorer/${page}/overview.ts`]!();
+  const Playground = await playgrounds[`../../explorer/components/${page}/playground/playground.ts`]!();
   const tag = `test-${page}-playground`;
 
   if (customElements.get(tag) === undefined) {

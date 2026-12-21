@@ -182,7 +182,7 @@ manager, its tests and the explorer so far.
   pointer and a selected row `activeBackgroundColor` (a shade darker, so the pointer shows on a stripe too). With
   `selection-appearance="accent"`: a selected row a tint of the accent (12%), under the pointer a stronger one (20%).
 - The header has no band: the plain surface (`backgroundColor`, opaque for the scrolled rows), a line below it.
-- Explorer: the page "Data table" (`src/explorer/data-table/data-table.md`, see "Pages written in Markdown"): a view per
+- Explorer: the page "Data table" (`src/explorer/components/data-table/data-table.md`, see "Pages written in Markdown"): a view per
   topic. Its `data.ts`: the rows, and the made-up server's functions (`localPage()` over them, with a delay).
 - Tests: `src/test/components/data-table/` (`fixture.ts`: a table in the document with a made-up source, its helpers
   search the shadow root, `placed()` the app's content of a place; a file per topic; `core/` for the logic;

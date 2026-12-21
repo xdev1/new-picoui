@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { addTypePreviews } from '../../explorer/api/type-preview.js';
-import '../../explorer/ui/ui.css';
 
 const wait = (time: number) => new Promise((resolve) => setTimeout(resolve, time));
 

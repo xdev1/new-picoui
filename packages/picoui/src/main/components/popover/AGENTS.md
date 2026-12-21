@@ -31,4 +31,4 @@
   `v-model:open`, its slot `content`.
 - Tests: `src/test/components/popover/` (`popover.test.ts`; `popover.browser.test.ts`: opening, closing, the
   placement, a field's popup in it), `src/test/react/popover.test.tsx`, `src/test/vue/elements.test.ts`. Explorer:
-  the page "Popover" in "Actions" (`src/explorer/popover/popover.md`, see "Pages written in Markdown").
+  the page "Popover" in "Actions" (`src/explorer/components/popover/popover.md`, see "Pages written in Markdown").

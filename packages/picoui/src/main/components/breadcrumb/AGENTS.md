@@ -42,4 +42,4 @@
 - Tests: `src/test/components/breadcrumb/` (`breadcrumb.test.ts`; `breadcrumb.browser.test.ts`: one line, the short
   form), `src/test/react/breadcrumb.test.tsx`, `ssr.server.test.tsx` and `ssr.browser.test.tsx` (a server's
   markup), `src/test/vue/elements.test.ts`. Explorer: the page "Breadcrumb" in "Navigation"
-  (`src/explorer/breadcrumb/breadcrumb.md`, see "Pages written in Markdown").
+  (`src/explorer/components/breadcrumb/breadcrumb.md`, see "Pages written in Markdown").

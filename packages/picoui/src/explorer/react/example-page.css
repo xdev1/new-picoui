@@ -10,13 +10,13 @@
   }
 
   & a {
-    color: var(--ui-color-accent);
+    color: var(--ui-accent-color);
   }
 
   & :not(pre) > code {
     padding: 0.1em 0.35em;
-    border-radius: var(--ui-radius-sm);
-    background: var(--ui-color-subtle);
+    border-radius: var(--ui-border-radius);
+    background: var(--ui-highlight-background-color);
     font-size: 0.9em;
   }
 }
@@ -27,27 +27,27 @@
   padding: 1rem 1.5rem;
   overflow-x: auto;
   overscroll-behavior-x: none;
-  border-radius: var(--ui-radius-lg);
-  background: var(--ui-color-subtle);
+  border-radius: var(--ui-popup-border-radius);
+  background: var(--ui-highlight-background-color);
   font-family: ui-monospace, monospace;
-  font-size: var(--ui-font-size-sm);
+  font-size: var(--ui-font-size);
 }
 
 /* A table of the text: only as wide as its content, a line below each row. */
 .example-page table {
   margin: 0.75rem 0 0;
   border-collapse: collapse;
-  font-size: var(--ui-font-size-sm);
+  font-size: var(--ui-font-size);
 
   & :is(th, td) {
     padding: 0.4rem 1.5rem 0.4rem 0;
-    border-bottom: 1px solid var(--ui-color-divider);
+    border-bottom: 1px solid var(--ui-divider-color);
     text-align: start;
     vertical-align: top;
   }
 
   & th {
-    color: var(--ui-color-muted);
+    color: var(--ui-muted-text-color);
     font-weight: 600;
   }
 }
@@ -64,8 +64,8 @@
 .example-page__example {
   margin-top: 1rem;
   overflow: hidden;
-  border: 1px solid var(--ui-color-divider);
-  border-radius: var(--ui-radius-lg);
+  border: 1px solid var(--ui-divider-color);
+  border-radius: var(--ui-popup-border-radius);
 }
 
 .example-page__preview {
@@ -78,7 +78,7 @@
   display: flex;
   justify-content: flex-end;
   padding: 0.25rem 0.5rem;
-  border-top: 1px solid var(--ui-color-divider);
+  border-top: 1px solid var(--ui-divider-color);
 }
 
 /* A long source scrolls. The page scrolls on at its ends: else the wheel would stand still over a short source, which
@@ -88,8 +88,8 @@
   max-height: 30rem;
   overflow: auto;
   overscroll-behavior-x: none;
-  border-top: 1px solid var(--ui-color-divider);
-  background: var(--ui-color-subtle);
+  border-top: 1px solid var(--ui-divider-color);
+  background: var(--ui-highlight-background-color);
 }
 
 .example-page__source[hidden] {
@@ -104,10 +104,10 @@
   margin: 0;
   padding: 1rem 1.5rem;
   font-family: ui-monospace, monospace;
-  font-size: var(--ui-font-size-sm);
+  font-size: var(--ui-font-size);
 
   & + & {
-    border-top: 1px solid var(--ui-color-divider);
+    border-top: 1px solid var(--ui-divider-color);
   }
 }
 
@@ -146,8 +146,8 @@
   height: 32rem;
   overflow: auto;
   overscroll-behavior: none;
-  border: 1px solid var(--ui-color-divider);
-  border-radius: var(--ui-radius-lg);
+  border: 1px solid var(--ui-divider-color);
+  border-radius: var(--ui-popup-border-radius);
 
   & > * {
     min-height: 100%;
@@ -157,8 +157,8 @@
 /* A small app with a bar over its content (the quick search's "Below a bar"). */
 .app-search-frame {
   overflow: hidden;
-  border: 1px solid var(--ui-color-divider);
-  border-radius: var(--ui-radius-lg);
+  border: 1px solid var(--ui-divider-color);
+  border-radius: var(--ui-popup-border-radius);
 }
 
 .app-search-content {
@@ -183,17 +183,17 @@
   width: 16rem;
   height: 22rem;
   padding: 0.75rem;
-  border: 1px solid var(--ui-color-divider);
-  border-radius: var(--ui-radius-lg);
-  background: var(--ui-color-subtle);
+  border: 1px solid var(--ui-divider-color);
+  border-radius: var(--ui-popup-border-radius);
+  background: var(--ui-highlight-background-color);
 }
 
 /* A box that shows where a layout puts a child. */
 .app-box {
   padding: 0.5rem 0.75rem;
-  border: 1px dashed var(--ui-color-border);
-  border-radius: var(--ui-radius-md);
-  background: var(--ui-color-subtle);
+  border: 1px dashed var(--ui-border-color);
+  border-radius: var(--ui-button-border-radius);
+  background: var(--ui-highlight-background-color);
 }
 
 /* The area of a context menu. */
@@ -201,13 +201,13 @@
   display: grid;
   place-items: center;
   min-height: 8rem;
-  border: 1px dashed var(--ui-color-border);
-  border-radius: var(--ui-radius-lg);
-  color: var(--ui-color-muted);
+  border: 1px dashed var(--ui-border-color);
+  border-radius: var(--ui-popup-border-radius);
+  color: var(--ui-muted-text-color);
   user-select: none;
 
   &:focus-visible {
-    outline: 2px solid var(--ui-color-accent);
+    outline: 2px solid var(--ui-accent-color);
     outline-offset: 2px;
   }
 }
@@ -217,21 +217,21 @@
   min-width: 12rem;
   margin: 4px 0;
   padding: 4px;
-  border: 1px solid var(--ui-color-border);
-  border-radius: var(--ui-radius-lg);
-  background: var(--ui-color-field);
-  color: var(--ui-color-field-text);
-  box-shadow: var(--ui-shadow-md);
+  border: 1px solid var(--ui-border-color);
+  border-radius: var(--ui-popup-border-radius);
+  background: var(--ui-field-background-color);
+  color: var(--ui-field-text-color);
+  box-shadow: var(--ui-popup-box-shadow);
 
   & > * {
     padding: 0.25rem 0.5rem;
-    border-radius: var(--ui-radius-sm);
+    border-radius: var(--ui-border-radius);
     cursor: pointer;
   }
 
   & > [data-active] {
-    background: var(--ui-color-accent);
-    color: var(--ui-color-background);
+    background: var(--ui-accent-color);
+    color: var(--ui-background-color);
   }
 }
 

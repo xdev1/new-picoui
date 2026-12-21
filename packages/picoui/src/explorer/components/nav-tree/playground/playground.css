@@ -1,0 +1,29 @@
+/* The playground of the page "Nav tree": only what is its own (the controls: `playground/playground.css`). */
+
+/* The app's sidebar around the tree: as high as its content, or lower (only the list scrolls). */
+.nav-tree-playground__sidebar {
+  display: flex;
+  flex-direction: column;
+  width: 16rem;
+  padding: 0.75rem;
+  border: 1px solid var(--ui-divider-color);
+  border-radius: var(--ui-popup-border-radius);
+  background: var(--ui-highlight-background-color);
+
+  &[data-limited] {
+    height: 24rem;
+  }
+
+  /* A dark surface: the tree takes the theme's dark side by itself. */
+  &[data-dark] {
+    color-scheme: dark;
+    background: var(--ui-dark-background-color);
+    color: CanvasText;
+  }
+}
+
+.nav-tree-playground__chosen {
+  margin-block: 1rem 0;
+  color: var(--ui-muted-text-color);
+  font-size: var(--ui-font-size);
+}

@@ -1,4 +1,4 @@
-/* What every playground has: its controls. The page is styled by the design language (`ui/ui.css`), and the controls
+/* What every playground has: its controls. The page has the theme's values (`explorer.css`), and the controls
    are the package's elements; this file has only the strip around them. */
 
 /* The controls: a strip above what the playground shows, which keeps the page's width. */
@@ -8,8 +8,8 @@
   gap: 0.75rem 1rem;
   margin-block-end: 1.5rem;
   padding: 1rem;
-  border: 1px solid var(--ui-color-divider);
-  border-radius: var(--ui-radius-lg);
+  border: 1px solid var(--ui-divider-color);
+  border-radius: var(--ui-popup-border-radius);
 }
 
 .explorer-playground__flags {

@@ -410,7 +410,8 @@ function moveImports(source: string, pathOf: (path: string) => string): string {
   );
 }
 
-// The way from the folder of a page's modules to the one of its file (`src/explorer/tree-view/tree-view.md`).
+// The way from the folder of a page's modules to the one of its file
+// (`src/explorer/components/tree-view/tree-view.md`).
 function sourceFolderOf(file: string): string {
   return posix.join(posix.relative(`${OUTPUT_FOLDER}/page`, '.'), posix.dirname(file));
 }

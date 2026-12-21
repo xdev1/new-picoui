@@ -74,4 +74,4 @@
 - React: `NavTree` (its props as properties; `top`, `bottom` in a `<span slot>` each; `onNavigate(id, href)`: the
   app's router, with it the element's `navigate` is canceled; `ref`); on the server nothing.
 - Tests: `src/test/components/nav-tree/` (`nav-tree.test.ts`; `nav-tree.browser.test.ts`: the alignment), `src/test/react/app-frame-family.test.tsx`. Explorer: the page "Nav tree"
-  (`src/explorer/nav-tree/nav-tree.md`, see "Pages written in Markdown"; its `data.ts`).
+  (`src/explorer/components/nav-tree/nav-tree.md`, see "Pages written in Markdown"; its `data.ts`).

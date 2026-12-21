@@ -23,5 +23,5 @@
 - Texts: `loginContinueWith` (`{ provider }`), `loginOr`, `loginProviderFailed`.
 - React: `Login` (its props as properties, also `providers` and `signInWith`; `logo`, `footer`, `hint` in a
   `<span slot>` each; `children` the app's form; `ref`); on the server nothing.
-- Tests: `src/test/components/login/login.test.ts`, `src/test/react/app-frame-family.test.tsx`. Explorer: the page "Login" (`src/explorer/login/login.md`,
+- Tests: `src/test/components/login/login.test.ts`, `src/test/react/app-frame-family.test.tsx`. Explorer: the page "Login" (`src/explorer/components/login/login.md`,
   see "Pages written in Markdown"; its made-up server `server.ts`: `signIn()` and the provider "Acme ID" always fail).

@@ -37,5 +37,5 @@
 - Not in it: a splitter, an aspect ratio, a switcher, a reel (until a page needs one).
 - Tests: `src/test/components/layout/` (the props and the rules in jsdom, the layout in the browser),
   `src/test/components/columns/`,
-  `src/test/react/layout.test.tsx`, `src/test/vue/elements.test.ts`. Explorer: the page "Layout" (`src/explorer/layout/layout.md`)
+  `src/test/react/layout.test.tsx`, `src/test/vue/elements.test.ts`. Explorer: the page "Layout" (`src/explorer/components/layout/layout.md`)
   in the group "Layout", with "Typography".

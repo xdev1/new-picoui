@@ -31,4 +31,4 @@
   on the server only its children. Vue: `Alert`, its slot `actions`, `@close`.
 - Tests: `src/test/components/alert/` (`alert.test.ts`; `alert.browser.test.ts`: the frame, the banner),
   `src/test/react/alert.test.tsx`, `src/test/vue/elements.test.ts`. Explorer: the page "Alert" in "Feedback"
-  (`src/explorer/alert/alert.md`, see "Pages written in Markdown").
+  (`src/explorer/components/alert/alert.md`, see "Pages written in Markdown").
