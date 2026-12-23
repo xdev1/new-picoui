@@ -6,3 +6,15 @@
   color: var(--ui-muted-text-color);
   font-size: var(--ui-font-size);
 }
+
+/* The app's own details of an event (`team-calendar.ts`). */
+.team-calendar__details {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.team-calendar__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}

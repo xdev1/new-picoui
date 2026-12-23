@@ -13,7 +13,7 @@ export { ButtonElement, buttonSizes, buttonVariants };
 
 const buttonTypes = ['submit', 'reset', 'button'] as const satisfies readonly ButtonType[];
 
-const buttonVariants = ['secondary', 'primary', 'danger', 'subtle', 'link'] as const satisfies readonly ButtonVariant[];
+const buttonVariants = ['secondary', 'primary', 'subtle', 'link'] as const satisfies readonly ButtonVariant[];
 
 const buttonSizes = ['small', 'medium', 'large'] as const satisfies readonly ButtonSize[];
 
@@ -32,7 +32,7 @@ const forwardedAria = [
 
 /**
  * A button in the theme's look (the design language's by default): its content is the element's (text, icons), its look
- * `variant` and `size`. Form-associated: `type` `submit` (the default) submits its form, `reset` resets it; a
+ * `variant`, `danger` and `size`. Form-associated: `type` `submit` (the default) submits its form, `reset` resets it; a
  * disabled fieldset disables it. A disabled button fires no `click`. A canceled click (`preventDefault()`) neither
  * submits nor resets; the form's submit or reset follows the click in a task of its own.
  *
@@ -60,6 +60,11 @@ class ButtonElement extends faceComponent({
       type: String,
       default: 'secondary' as ButtonVariant,
       check: (value) => buttonVariants.includes(value),
+      attr: { reflected: true },
+    },
+    danger: {
+      type: Boolean,
+      default: false,
       attr: { reflected: true },
     },
     size: {

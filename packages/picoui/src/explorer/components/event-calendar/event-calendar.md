@@ -339,7 +339,7 @@ slot `details` replaces them by the app's own content. An app that opens a dialo
 
 ```html example
 <ui-event-calendar>
-  <ui-button type="button" size="small" variant="danger" slot="details-actions">Delete</ui-button>
+  <ui-button type="button" size="small" danger slot="details-actions">Delete</ui-button>
 </ui-event-calendar>
 ```
 
@@ -380,7 +380,7 @@ function Example() {
       events={events}
       selected={selected}
       onToggle={setSelected}
-      detailsActions={<Button type="button" size="small" variant="danger" onClick={remove}>Delete</Button>}
+      detailsActions={<Button type="button" size="small" danger onClick={remove}>Delete</Button>}
     />
   );
 }
@@ -407,7 +407,7 @@ function remove() {
 <template>
   <EventCalendar v-model:selected="selected" :events="events">
     <template #details-actions>
-      <Button type="button" size="small" variant="danger" @click="remove">Delete</Button>
+      <Button type="button" size="small" danger @click="remove">Delete</Button>
     </template>
   </EventCalendar>
 </template>

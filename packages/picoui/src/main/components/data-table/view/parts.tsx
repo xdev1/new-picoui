@@ -135,9 +135,9 @@ function ActionList<Row>({ items, invoke, row = false, look, quiet = false }: Ac
         const shared = {
           key: item.key,
           class: 'data-table__action',
-          variant: row && item.variant === 'danger' ? 'subtle' : variant,
+          variant,
+          danger: item.danger === true,
           'data-action': item.key,
-          'data-danger': flag(item.variant === 'danger'),
           'data-icon-only': flag(iconOnly),
           'aria-label': name,
           'data-tip': tip ?? (iconOnly ? label : undefined),

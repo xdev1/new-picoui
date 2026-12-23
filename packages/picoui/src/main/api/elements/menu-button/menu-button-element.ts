@@ -44,6 +44,15 @@ declare class MenuButtonElement extends HTMLElement {
   variant: ButtonVariant;
 
   /**
+   * In the danger color, like the button's: for a menu whose entries destroy something.
+   *
+   * @default false
+   * @attr danger
+   * @reflect
+   */
+  danger: boolean;
+
+  /**
    * The size: the text size, which the padding follows.
    *
    * @default 'medium'

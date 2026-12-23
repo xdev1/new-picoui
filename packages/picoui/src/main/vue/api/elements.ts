@@ -294,10 +294,12 @@ type FileUploadProps =
   };
 
 /** The props of the button. */
-type ButtonProps = ElementProps<ButtonElement, 'type' | 'variant' | 'size' | 'disabled' | 'name' | 'value'> & {
-  /** A click; not while disabled. Canceling it keeps the form from being submitted or reset. */
-  onClick?: ((event: MouseEvent) => void) | undefined;
-};
+type ButtonProps =
+  & ElementProps<ButtonElement, 'type' | 'variant' | 'danger' | 'size' | 'disabled' | 'name' | 'value'>
+  & {
+    /** A click; not while disabled. Canceling it keeps the form from being submitted or reset. */
+    onClick?: ((event: MouseEvent) => void) | undefined;
+  };
 
 /** The props of the badge. */
 type BadgeProps = ElementProps<BadgeElement, 'tone' | 'appearance'>;
@@ -343,7 +345,7 @@ type TextProps = ElementProps<TextElement, 'size'>;
 /** The props of the menu button; its content is the button's. */
 type MenuButtonProps = ElementProps<
   MenuButtonElement,
-  'items' | 'placement' | 'variant' | 'size' | 'chevronless' | 'disabled'
+  'items' | 'placement' | 'variant' | 'danger' | 'size' | 'chevronless' | 'disabled'
 >;
 
 /** The props of the context menu; its content is the area whose context menu it is. */

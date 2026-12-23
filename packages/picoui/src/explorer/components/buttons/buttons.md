@@ -4,13 +4,12 @@ The button of forms and toolbars. A button with a menu is on the page "Menus".
 
 ## Variants
 
-`primary` is the main action of a view, at most one; `danger` takes its place where it destroys something. `subtle` is a
-quiet button, `link` one that reads like a link in a text.
+`primary` is the main action of a view, at most one. `subtle` is a quiet button, `link` one that reads like a link in a
+text.
 
 ```html example
 <ui-button type="button" variant="primary">Primary</ui-button>
 <ui-button type="button">Secondary</ui-button>
-<ui-button type="button" variant="danger">Danger</ui-button>
 <ui-button type="button" variant="subtle">Subtle</ui-button>
 <ui-button type="button" variant="link">Link</ui-button>
 ```
@@ -20,8 +19,7 @@ import { Button } from 'picoui/react';
 
 <>
   <Button type="button" variant="primary">Primary</Button> <Button type="button">Secondary</Button>{' '}
-  <Button type="button" variant="danger">Danger</Button> <Button type="button" variant="subtle">Subtle</Button>{' '}
-  <Button type="button" variant="link">Link</Button>
+  <Button type="button" variant="subtle">Subtle</Button> <Button type="button" variant="link">Link</Button>
 </>;
 ```
 
@@ -34,9 +32,46 @@ import { Button } from 'picoui/vue';
   <div class="app-buttons">
     <Button type="button" variant="primary">Primary</Button>
     <Button type="button">Secondary</Button>
-    <Button type="button" variant="danger">Danger</Button>
     <Button type="button" variant="subtle">Subtle</Button>
     <Button type="button" variant="link">Link</Button>
+  </div>
+</template>
+```
+
+## Danger
+
+`danger` is for a button that destroys something. The `variant` says how loud it is: outlined where deleting is only on
+offer, `primary` (filled) where it is the main action, as in a dialog that asks for it.
+
+```html example
+<ui-button type="button" danger>Delete</ui-button>
+<ui-button type="button" variant="primary" danger>Delete project</ui-button>
+<ui-button type="button" variant="subtle" danger>Remove</ui-button>
+<ui-button type="button" variant="link" danger>Discard</ui-button>
+```
+
+```tsx example
+import { Button } from 'picoui/react';
+
+<>
+  <Button type="button" danger>Delete</Button> <Button type="button" variant="primary" danger>Delete project</Button>
+  {' '}
+  <Button type="button" variant="subtle" danger>Remove</Button>{' '}
+  <Button type="button" variant="link" danger>Discard</Button>
+</>;
+```
+
+```vue example
+<script setup lang="ts">
+import { Button } from 'picoui/vue';
+</script>
+
+<template>
+  <div class="app-buttons">
+    <Button type="button" danger>Delete</Button>
+    <Button type="button" variant="primary" danger>Delete project</Button>
+    <Button type="button" variant="subtle" danger>Remove</Button>
+    <Button type="button" variant="link" danger>Discard</Button>
   </div>
 </template>
 ```

@@ -89,7 +89,7 @@ The `actions` are at the end of the line, e.g. the buttons that change the page'
 ```html example
 <ui-page-header heading="Supervisory Board" subheading="Acme Inc. · 9 members">
   <ui-button slot="actions" size="small">Edit</ui-button>
-  <ui-button slot="actions" size="small" variant="danger">Delete</ui-button>
+  <ui-button slot="actions" size="small" danger>Delete</ui-button>
 </ui-page-header>
 ```
 
@@ -102,7 +102,7 @@ import { Button, PageHeader } from 'picoui/react';
   actions={
     <>
       <Button size="small">Edit</Button>
-      <Button size="small" variant="danger">Delete</Button>
+      <Button size="small" danger>Delete</Button>
     </>
   }
 />;
@@ -117,7 +117,7 @@ import { Button, PageHeader } from 'picoui/vue';
   <PageHeader heading="Supervisory Board" subheading="Acme Inc. · 9 members">
     <template #actions>
       <Button size="small">Edit</Button>
-      <Button size="small" variant="danger">Delete</Button>
+      <Button size="small" danger>Delete</Button>
     </template>
   </PageHeader>
 </template>
@@ -131,7 +131,7 @@ Where the line is too narrow for both, the actions wrap below the title.
 <div style="width: 16rem">
   <ui-page-header heading="Supervisory Board" subheading="Acme Inc. · 9 members">
     <ui-button slot="actions" size="small">Edit</ui-button>
-    <ui-button slot="actions" size="small" variant="danger">Delete</ui-button>
+    <ui-button slot="actions" size="small" danger>Delete</ui-button>
   </ui-page-header>
 </div>
 ```
@@ -146,7 +146,7 @@ import { Button, PageHeader } from 'picoui/react';
     actions={
       <>
         <Button size="small">Edit</Button>
-        <Button size="small" variant="danger">Delete</Button>
+        <Button size="small" danger>Delete</Button>
       </>
     }
   />
@@ -163,7 +163,7 @@ import { Button, PageHeader } from 'picoui/vue';
     <PageHeader heading="Supervisory Board" subheading="Acme Inc. · 9 members">
       <template #actions>
         <Button size="small">Edit</Button>
-        <Button size="small" variant="danger">Delete</Button>
+        <Button size="small" danger>Delete</Button>
       </template>
     </PageHeader>
   </div>

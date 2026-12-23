@@ -56,10 +56,9 @@ type DialogType =
   | 'progress';
 
 /**
- * A footer button's look. `"primary"` is only the built-in confirm or OK button; `"danger"`
- * is the confirm button of a critical dialog, or a button of its own (e.g. "Delete").
+ * A footer button's look. `"primary"` is only the built-in confirm or OK button.
  */
-type DialogButtonVariant = 'primary' | 'secondary' | 'danger' | 'link';
+type DialogButtonVariant = 'primary' | 'secondary' | 'link';
 
 /**
  * A button of a dialog's own (see {@link DialogButtons}). Like the built-in ones it ends
@@ -69,6 +68,8 @@ interface DialogButton {
   text: string;
   /** Default `"secondary"`. `"link"`: text only, e.g. "Not now". */
   variant?: Exclude<DialogButtonVariant, 'primary'>;
+  /** Whether it destroys something ("Delete", "Discard"): in the danger color. */
+  danger?: boolean;
   /**
    * Form dialogs only. Default `true`: it submits like the confirm button (native
    * validation, {@link FormDialogConfig.validate}). `false` skips that; the result carries the
@@ -85,7 +86,7 @@ interface DialogButton {
  * buttons: {
  *   confirm: "Publish",                             // a built-in button: its text
  *   draft: "Save draft",                            // any other key: a button of its own
- *   delete: { text: "Delete", variant: "danger" },
+ *   delete: { text: "Delete", danger: true },
  * }
  * ```
  *
@@ -707,7 +708,7 @@ interface FormAttempt<A extends string = never> {
  *   buttons: {
  *     confirm: "Save",
  *     cancel: "Keep editing",
- *     discard: { text: "Discard", variant: "danger" },
+ *     discard: { text: "Discard", danger: true },
  *   },
  * });
  * if (result.canceled) return; // Keep editing, Escape, the close button

@@ -1,6 +1,6 @@
 # The menu button
 
-- `MenuButtonElement`: the button's look (`variant`, `size`, `disabled`, its content in the slot) with a chevron at
+- `MenuButtonElement`: the button's look (`variant`, `danger`, `size`, `disabled`, its content in the slot) with a chevron at
   its end (turned while open), and a menu: the popup menu (`createPopupMenu()`, in its shadow root). No form
   association and no `type`: it only opens the menu.
 - `items: readonly MenuEntry[]` (actions with their `onSelect`, icons, shortcuts, checkbox and radio

@@ -9,7 +9,7 @@ no state of open and closed in the app.
 <div class="app-buttons">
   <ui-button data-info>Info</ui-button>
   <ui-button data-confirm>Confirm</ui-button>
-  <ui-button data-delete variant="danger">Delete</ui-button>
+  <ui-button data-delete danger>Delete</ui-button>
 </div>
 ```
 

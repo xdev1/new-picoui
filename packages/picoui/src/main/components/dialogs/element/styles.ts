@@ -506,10 +506,15 @@ const dialogCss = /* css */ `
     padding: 0.5em 1.25em;
   }
 
-  /* A link button keeps the padding (the others' height and baseline, room to click), not the least width: its
-     focus ring fits its text. */
+  /* A link button keeps the padding (the others' height and baseline, room to click), not the least width. So
+     its focus ring is on its edge, like the others'. */
   .action-button[variant='link']::part(button) {
     min-width: 0;
+    margin-inline: 0;
+  }
+
+  .action-button[variant='link']::part(button):focus-visible {
+    outline-offset: var(--ui-focus-ring-offset);
   }
 
   .action-button .spinner {

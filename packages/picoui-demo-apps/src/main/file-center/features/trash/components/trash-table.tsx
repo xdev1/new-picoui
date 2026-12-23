@@ -71,9 +71,9 @@ function TrashTable() {
       rowKey="key"
       columns={columns}
       actions={[
-        generalAction('empty', emptyTrash, { label: 'Empty trash', icon: iconImages.trash, variant: 'danger' }),
+        generalAction('empty', emptyTrash, { label: 'Empty trash', icon: iconImages.trash, danger: true }),
         multiRowAction('restore', restore, { label: 'Restore', icon: iconImages.restore }),
-        multiRowAction('purge', purge, { label: 'Delete permanently', icon: iconImages.trash, variant: 'danger' }),
+        multiRowAction('purge', purge, { label: 'Delete permanently', icon: iconImages.trash, danger: true }),
       ]}
       defaultSort={{ key: 'deletedAt', direction: 'desc' }}
       empty="The trash is empty."

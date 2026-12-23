@@ -326,7 +326,7 @@ describe('elementTypes', () => {
         props: {
           variant: {
             text: 'ButtonVariant',
-            resolved: '\'danger\' | \'link\' | \'primary\' | \'secondary\' | \'subtle\'',
+            resolved: '\'link\' | \'primary\' | \'secondary\' | \'subtle\'',
           },
         },
         events: {},
@@ -353,7 +353,7 @@ describe('reactComponents', () => {
     expect(button?.propsType).toBe('ButtonProps');
     expect(button?.props.find(({ name }) => name === 'variant')).toEqual({
       name: 'variant',
-      type: { text: 'ButtonVariant', resolved: '\'danger\' | \'link\' | \'primary\' | \'secondary\' | \'subtle\'' },
+      type: { text: 'ButtonVariant', resolved: '\'link\' | \'primary\' | \'secondary\' | \'subtle\'' },
       optional: true,
       description: '',
     });
@@ -365,6 +365,7 @@ describe('reactComponents', () => {
     expect(button?.props.map(({ name }) => name)).toEqual([
       'type',
       'variant',
+      'danger',
       'size',
       'disabled',
       'name',
@@ -397,6 +398,7 @@ describe('vueComponents', () => {
     expect(propNames('Button')).toEqual([
       'type',
       'variant',
+      'danger',
       'size',
       'disabled',
       'name',
@@ -407,7 +409,7 @@ describe('vueComponents', () => {
     ]);
     expect(button?.props.find(({ name }) => name === 'variant')).toEqual({
       name: 'variant',
-      type: { text: 'ButtonVariant', resolved: '\'danger\' | \'link\' | \'primary\' | \'secondary\' | \'subtle\'' },
+      type: { text: 'ButtonVariant', resolved: '\'link\' | \'primary\' | \'secondary\' | \'subtle\'' },
       optional: true,
       description: '',
     });

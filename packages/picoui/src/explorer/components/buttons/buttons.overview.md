@@ -1,6 +1,6 @@
 # Buttons
 
-The button of forms and toolbars: a text, an icon or both, in five variants and three sizes. It submits or resets its
+The button of forms and toolbars: a text, an icon or both, in four variants and three sizes. It submits or resets its
 form like a `<button>`.
 
 ## Live demo
@@ -9,7 +9,7 @@ form like a `<button>`.
 <div class="app-buttons">
   <ui-button type="button" variant="primary">Primary</ui-button>
   <ui-button type="button">Secondary</ui-button>
-  <ui-button type="button" variant="danger">Danger</ui-button>
+  <ui-button type="button" danger>Danger</ui-button>
   <ui-button type="button" variant="subtle">Subtle</ui-button>
   <ui-button type="button" variant="link">Link</ui-button>
 </div>
@@ -28,7 +28,8 @@ When not:
 
 ## Features
 
-- **Variants**: `secondary`, `primary`, `danger`, `subtle` and `link`. See [Variants](#buttons/variants).
+- **Variants**: `secondary`, `primary`, `subtle` and `link`. See [Variants](#buttons/variants).
+- **Danger**: every variant in the danger color, for a button that destroys something. See [Danger](#buttons/danger).
 - **Sizes**: `small`, `medium` and `large`; a button is as high as a field of the same text size. See
   [Sizes](#buttons/sizes).
 - **Icon only**: named by its `aria-label`. See [Icon](#buttons/icon).

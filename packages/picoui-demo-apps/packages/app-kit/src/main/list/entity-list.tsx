@@ -125,7 +125,7 @@ function EntityList(props: EntityListProps): ReactElement {
       multiRowAction('delete', (rows: readonly Row[]) => flows.remove(entity, rows), {
         label: removeLabel ?? texts.kit('delete'),
         icon: iconImages.remove,
-        variant: 'danger',
+        danger: true,
       }),
     );
 

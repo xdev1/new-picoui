@@ -97,7 +97,7 @@ function employeesController(table: DataTableElement, choose: (text: string) => 
         variant: 'primary',
       }),
       // An action for the selected rows, and a menu of them.
-      multiRowAction('delete-selected', removeRows, { label: 'Delete selected', icon: icons.trash, variant: 'danger' }),
+      multiRowAction('delete-selected', removeRows, { label: 'Delete selected', icon: icons.trash, danger: true }),
       {
         type: 'menu',
         key: 'export',
@@ -130,7 +130,7 @@ function employeesController(table: DataTableElement, choose: (text: string) => 
       singleRowAction('delete', (row: Employee) => removeRows([row]), {
         icon: icons.trash,
         tip: 'Delete',
-        variant: 'danger',
+        danger: true,
         contextMenu: true,
       }),
       {

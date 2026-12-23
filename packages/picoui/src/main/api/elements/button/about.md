@@ -3,11 +3,19 @@
 - After the design language's `.ui-button`: a native `<button type="button">` in the shadow root (`delegatesFocus`, the
   part `button`) around the element's content (the default slot: text, icons).
 - `type`: `submit` (the default, like a `<button>`), `reset`, `button`; `variant`: `secondary` (the default),
-  `primary`, `danger`, `subtle`, `link`; `size`: `small`, `medium` (the default), `large` (only the text size, the
+  `primary`, `subtle`, `link`; `danger` (below); `size`: `small`, `medium` (the default), `large` (only the text size, the
   padding in `em` follows it). As high as a field of the same text size (32px at 14px), also with only an icon. A missing or invalid attribute is the default; an invalid property throws a
   `RangeError`. `disabled`; `form`, `labels`.
+- `danger` (a boolean attribute, reflected; the menu button's too): the button destroys something. It is the danger
+  color, the `variant` how loud: `secondary` outlined (deleting is only on offer), `primary` filled (it is the main
+  action), `subtle` and `link` only the text. The text, the border and the focus ring in the theme's `dangerColor`,
+  under the pointer a tint of it.
+  - The only color of a button: success is a result (a toast, a badge), a warning is about the situation (an alert,
+    a dialog). So no tone.
 - `link`: a text in the accent without padding, background or border, never underlined; under the pointer its
-  letters get a stroke (bolder, the same width), pressed a darker accent.
+  letters get a stroke (bolder, the same width), pressed a darker accent. Its focus ring has the other buttons' corners, `2px` out, like the
+  link element's: the theme's offset would touch the letters. Beside the text it has `0.25em` more room, a padding
+  that a negative margin takes back: the text stays in line with what is around it.
 - No adapter in its config: it has no texts; a provider gives it only the theme. Its React component registers one class (`internal-button-<n>`).
 - Form-associated: `submit` calls the form's `requestSubmit()` (so the form's fields are validated), `reset` its
   `reset()`; after the click's whole dispatch (a task), so a listener anywhere on the way (also React's on its root)

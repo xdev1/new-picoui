@@ -281,7 +281,7 @@ describe('iterated forms', () => {
         if (attempt.kind === 'submit') {
           const result = await attempt.ask({
             content: 'Unsaved changes',
-            buttons: { confirm: 'Save', cancel: 'Keep editing', discard: { text: 'Discard', variant: 'danger' } },
+            buttons: { confirm: 'Save', cancel: 'Keep editing', discard: { text: 'Discard', danger: true } },
           });
           answers.push(result.canceled ? 'canceled' : result.action);
           if (!result.canceled && result.action === 'confirm') {

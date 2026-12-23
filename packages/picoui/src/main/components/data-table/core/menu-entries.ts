@@ -19,7 +19,7 @@ function menuEntriesOf<Row>(
     } else if (item.type === 'menu') {
       sections.at(-1)?.push({ ...lookOf(item), submenu: menuEntriesOf(item.actions, invoke) });
     } else {
-      sections.at(-1)?.push({ ...lookOf(item), danger: item.variant === 'danger', onSelect: () => invoke(item) });
+      sections.at(-1)?.push({ ...lookOf(item), danger: item.danger === true, onSelect: () => invoke(item) });
     }
   }
 

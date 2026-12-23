@@ -1,4 +1,5 @@
 import type { CalendarEvent } from '../../../main/index.js';
+import { icons } from '../../icons.js';
 
 export { colors, dayFrom, teamEvents };
 
@@ -20,12 +21,6 @@ function dayFrom(days: number): string {
 /** The events of a made-up team around this week. */
 const teamEvents: readonly CalendarEvent[] = [
   {
-    id: 'standup-1',
-    title: 'Stand-up',
-    start: `${dayFrom(0)}T09:00`,
-    end: `${dayFrom(0)}T09:30`,
-  },
-  {
     id: 'planning',
     title: 'Planning',
     start: `${dayFrom(0)}T10:00`,
@@ -44,16 +39,11 @@ const teamEvents: readonly CalendarEvent[] = [
   {
     id: 'fair',
     title: 'Trade fair',
+    icon: icons.building,
     start: dayFrom(1),
     end: dayFrom(3),
     description: 'Hall 4, booth 12',
     color: colors.green,
-  },
-  {
-    id: 'standup-2',
-    title: 'Stand-up',
-    start: `${dayFrom(1)}T09:00`,
-    end: `${dayFrom(1)}T09:30`,
   },
   {
     id: 'review',
@@ -66,6 +56,7 @@ const teamEvents: readonly CalendarEvent[] = [
   {
     id: 'board',
     title: 'Board meeting',
+    icon: icons.users,
     start: `${dayFrom(2)}T14:00`,
     end: `${dayFrom(2)}T16:00`,
     description: 'Its time is fixed',
@@ -104,6 +95,7 @@ const teamEvents: readonly CalendarEvent[] = [
   {
     id: 'vacation',
     title: 'Vacation: Mia',
+    icon: icons.user,
     start: dayFrom(7),
     end: dayFrom(16),
     color: colors.orange,
@@ -118,6 +110,7 @@ const teamEvents: readonly CalendarEvent[] = [
   {
     id: 'release',
     title: 'Release',
+    icon: icons.bell,
     start: dayFrom(-4),
     color: colors.green,
   },

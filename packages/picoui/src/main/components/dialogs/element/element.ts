@@ -838,6 +838,9 @@ class Dialog extends DialogElementBase {
       if (el.variant !== button.variant) {
         el.variant = button.variant;
       }
+      if (el.danger !== button.danger) {
+        el.danger = button.danger;
+      }
       const label = el.querySelector('.button-text')!;
       if (label.textContent !== button.text) {
         label.textContent = button.text;

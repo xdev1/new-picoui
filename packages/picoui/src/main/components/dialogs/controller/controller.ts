@@ -214,6 +214,7 @@ function buttonView(button: ButtonConfig, text: string, onClick: () => void): Di
     role: button.role ?? 'action',
     action: button.action,
     variant: button.variant,
+    danger: button.danger,
     loading: false,
     disabled: false,
     invalid: false,

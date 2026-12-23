@@ -67,7 +67,7 @@ describe('row actions', () => {
         actions: [
           singleRowAction<Person>('open', () => {}, { label: 'Open' }),
           { type: 'separator' },
-          singleRowAction<Person>('delete', remove, { label: 'Delete', variant: 'danger' }),
+          singleRowAction<Person>('delete', remove, { label: 'Delete', danger: true }),
         ],
       }],
     });

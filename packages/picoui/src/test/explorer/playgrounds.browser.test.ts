@@ -2,6 +2,7 @@ import { expect, it, onTestFinished, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
 import type {
+  ButtonElement,
   CheckboxGroupElement,
   CockpitElement,
   EventCalendarElement,
@@ -161,4 +162,54 @@ it('edits an event of the event calendar\'s playground after a double click, not
 
   await userEvent.dblClick(find('.toolbar .title'));
   expect(dialogHost()).toBeNull();
+});
+
+it('uses the features an app adds in the event calendar\'s playground, each with its control', async () => {
+  const playground = await mount('event-calendar');
+  const calendar = playground.querySelector<EventCalendarElement>('ui-event-calendar')!;
+  const flags = playground.querySelector<CheckboxGroupElement>('ui-checkbox-group')!;
+  const find = (selector: string) => calendar.shadowRoot!.querySelector<HTMLElement>(selector);
+  const eventOf = (id: string) => calendar.events.find((event) => event.id === id)!;
+
+  const toggle = (name: string) => {
+    flags.values = flags.values.includes(name) ? flags.values.filter((each) => each !== name) : [...flags.values, name];
+    flags.dispatchEvent(new Event('change'));
+  };
+
+  // The server's events: the app's own details say so, and offer no change.
+  await vi.waitFor(() => expect(find('[data-id^="standup-"]')).not.toBeNull());
+  await userEvent.click(find('[data-id^="standup-"]')!);
+  expect(calendar.querySelector('[slot="details"]')!.textContent).toContain('Server');
+  expect(calendar.querySelector<ButtonElement>('[data-part="delete"]')!.disabled).toBe(true);
+  await userEvent.keyboard('{Escape}');
+
+  // The built-in details.
+  toggle('own-details');
+  expect(calendar.querySelector('[slot="details"]')).toBeNull();
+
+  // A new event by the toolbar's button.
+  calendar.querySelector<HTMLElement>('[data-part="new"]')!.click();
+  await openDialog();
+  await click('Save');
+  await closed();
+  await vi.waitFor(() => expect(eventOf('new-1').title).toBe('New event 1'));
+
+  // A move to the weekend is canceled, unless it is allowed.
+  const previous = eventOf('retro');
+  const event = { ...previous, start: previous.start.replace(/^[\d-]+/, '2026-12-26') };
+
+  const change = () =>
+    calendar.dispatchEvent(new CustomEvent('change', { detail: { event, previous }, cancelable: true }));
+
+  expect(change()).toBe(false);
+  toggle('weekend-free');
+  expect(change()).toBe(true);
+
+  // A click opens the dialog in place of the details.
+  toggle('click-edits');
+  await userEvent.click(find('[data-id="lunch"]')!);
+  await openDialog();
+  expect(calendar.selected).toBe('');
+  await click('Cancel');
+  await closed();
 });

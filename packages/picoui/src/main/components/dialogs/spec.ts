@@ -18,6 +18,8 @@ interface DialogButtonView {
   /** The key of a button of the dialog's own (`role: "action"`). */
   action?: string;
   variant: DialogButtonVariant;
+  /** In the danger color. */
+  danger: boolean;
   /** Busy: the button shows a spinner. */
   loading: boolean;
   /** See {@link DialogActionButtonRender.disabled}. */

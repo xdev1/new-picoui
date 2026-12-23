@@ -844,7 +844,7 @@ document.querySelector('ui-data-table')!.controller = createDataTableController(
         { type: 'separator' },
         singleRowAction('delete', (row: Employee) => choose(`Delete ${row.name}`), {
           label: 'Delete',
-          variant: 'danger',
+          danger: true,
         }),
       ],
     },
@@ -892,7 +892,7 @@ function Example() {
           { type: 'separator' },
           singleRowAction('delete', (row: Employee) => setChosen(`Delete ${row.name}`), {
             label: 'Delete',
-            variant: 'danger',
+            danger: true,
           }),
         ],
       },
@@ -952,7 +952,7 @@ const controller = useDataTableController({
         { type: 'separator' },
         singleRowAction('delete', (row: Employee) => choose(`Delete ${row.name}`), {
           label: 'Delete',
-          variant: 'danger',
+          danger: true,
         }),
       ],
     },
@@ -1003,7 +1003,7 @@ const controller: TableController<Employee> = createDataTableController({
         controller.update({ source: sourceOf(rows) });
         controller.reload();
       },
-      { label: 'Delete', variant: 'danger' },
+      { label: 'Delete', danger: true },
     ),
   ],
 });
@@ -1049,7 +1049,7 @@ function Example() {
           rows.current = rows.current.filter((row) => !selected.includes(row));
           controller.reload();
         },
-        { label: 'Delete', variant: 'danger' },
+        { label: 'Delete', danger: true },
       ),
     ],
   });
@@ -1092,7 +1092,7 @@ const controller: TableController<Employee> = useDataTableController<Employee>({
         rows = rows.filter((row) => !selected.includes(row));
         controller.reload();
       },
-      { label: 'Delete', variant: 'danger' },
+      { label: 'Delete', danger: true },
     ),
   ],
 });

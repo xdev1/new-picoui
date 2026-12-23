@@ -193,3 +193,48 @@ describe('the height of a button', () => {
     expect(icon!.width).toBeCloseTo(16 + 2 * 14 + 2, 1);
   });
 });
+
+describe('a danger button', () => {
+  it('is as loud as its variant: outlined, filled, or only its text', () => {
+    document.body.innerHTML = `
+      <browser-button danger>Delete</browser-button>
+      <browser-button variant="secondary" danger>Delete</browser-button>
+      <browser-button variant="primary" danger>Delete</browser-button>
+      <browser-button variant="subtle" danger>Delete</browser-button>
+      <browser-button variant="link" danger>Delete</browser-button>`;
+
+    const [plain, secondary, primary, subtle, link] = [...document.querySelectorAll('browser-button')]
+      .map((each) => getComputedStyle(each.shadowRoot!.querySelector('button')!));
+    const danger = plain!.color;
+    const none = 'rgba(0, 0, 0, 0)';
+
+    expect(plain!.borderColor).toBe(danger);
+    expect(plain!.backgroundColor).not.toBe(danger);
+    expect([secondary!.color, secondary!.borderColor]).toEqual([danger, danger]);
+    expect([primary!.backgroundColor, primary!.borderColor]).toEqual([danger, danger]);
+    expect(primary!.color).not.toBe(danger);
+    expect([subtle!.color, subtle!.borderColor, subtle!.backgroundColor]).toEqual([danger, none, none]);
+    expect([link!.color, link!.borderColor, link!.backgroundColor]).toEqual([danger, none, none]);
+  });
+});
+
+describe('the focus ring of a link button', () => {
+  it('has the other buttons\' corners, at a gap to its text', () => {
+    document.body.innerHTML = `
+      <browser-button>Save</browser-button>
+      <browser-button variant="link">Later</browser-button>`;
+
+    const [plain, link] = [...document.querySelectorAll('browser-button')]
+      .map((each) => each.shadowRoot!.querySelector('button')!);
+
+    link!.focus();
+    expect(link!.matches(':focus-visible')).toBe(true);
+    expect(getComputedStyle(link!).borderRadius).toBe(getComputedStyle(plain!).borderRadius);
+    expect(getComputedStyle(link!).outlineOffset).toBe('2px');
+
+    // More room beside the text, which the button does not take from what is around it.
+    const host = link!.getRootNode() as ShadowRoot;
+
+    expect(host.host.getBoundingClientRect().left - link!.getBoundingClientRect().left).toBeCloseTo(3.5, 1);
+  });
+});

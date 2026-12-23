@@ -16,6 +16,7 @@ const noItems = constant<readonly MenuEntry[]>([]);
 const propertyDefaults = constant(
   {
     variant: 'secondary',
+    danger: false,
     size: 'medium',
     placement: 'bottom-start',
     disabled: false,

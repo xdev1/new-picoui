@@ -128,7 +128,7 @@ describe('confirm and decide', () => {
   it('other keys of buttons add buttons that answer with their key, between Cancel and the primary one', async () => {
     const result = controller().confirm({
       content: '?',
-      buttons: { confirm: 'Publish', draft: 'Save draft', remove: { text: 'Delete', variant: 'danger' } },
+      buttons: { confirm: 'Publish', draft: 'Save draft', remove: { text: 'Delete', danger: true } },
     });
 
     await openDialog();
@@ -136,6 +136,29 @@ describe('confirm and decide', () => {
     expect(buttonLabels()).toEqual(['Publish', 'Delete', 'Save draft', 'Cancel']);
     await click('Save draft');
     expect(await result).toEqual({ canceled: false, action: 'draft', data: undefined, dontAskAgain: false });
+  });
+
+  it('a link button has the focus ring of the other buttons, on its edge', async () => {
+    const result = controller().confirm({
+      content: '?',
+      buttons: { later: { text: 'Ask later', variant: 'link' }, compare: 'Show changes' },
+    });
+
+    await openDialog();
+
+    const ringOf = (label: string) => {
+      const inner = button(label).shadowRoot!.querySelector('button')!;
+
+      inner.focus();
+
+      const { outlineWidth, outlineOffset, outlineColor, borderRadius } = getComputedStyle(inner);
+
+      return [outlineWidth, outlineOffset, outlineColor, borderRadius];
+    };
+
+    expect(ringOf('Ask later')).toEqual(ringOf('Show changes'));
+    await click('Ask later');
+    await result;
   });
 
   it('a link button stands at the start of the footer, the other buttons at its end', async () => {
@@ -432,7 +455,8 @@ describe('critical', () => {
     const result = dialogs.decide({ critical: true, content: '?' });
 
     await openDialog();
-    expect(button('Yes').variant).toBe('danger');
+    expect(button('Yes').variant).toBe('primary');
+    expect(button('Yes').danger).toBe(true);
     expect(button('No').variant).toBe('secondary');
     expect(dialogHost()!.hasAttribute('data-critical')).toBe(true);
     await click('Cancel');

@@ -16,6 +16,7 @@ interface ButtonConfig {
    */
   role: ButtonRole | null;
   variant: DialogButtonVariant;
+  danger: boolean;
   text?: string;
   defaultTextKey: DialogsTextKey;
   /** Whether pressing this button should submit + validate the (optional) form. */
@@ -32,16 +33,22 @@ const buttonRoles: readonly string[] = ['ok', 'confirm', 'decline', 'cancel'] sa
 // All built-in buttons, built by one small factory. Buttons that submit + validate the form
 // are exactly the non-secondary ones, so `validate` is derived rather than repeated.
 function btn(role: ButtonRole, variant: DialogButtonVariant, defaultTextKey: DialogsTextKey): ButtonConfig {
-  return { role, variant, defaultTextKey, validate: variant !== 'secondary' };
+  return {
+    role,
+    variant,
+    danger: false,
+    defaultTextKey,
+    validate: variant !== 'secondary',
+  };
 }
 
 const okBtn = btn('ok', 'primary', 'dialogButtonOk');
-const okBtnDanger = btn('ok', 'danger', 'dialogButtonOk');
+const okBtnDanger: ButtonConfig = { ...okBtn, danger: true };
 const confirmBtn = btn('confirm', 'primary', 'dialogButtonOk');
-const confirmBtnDanger = btn('confirm', 'danger', 'dialogButtonOk');
+const confirmBtnDanger: ButtonConfig = { ...confirmBtn, danger: true };
 const cancelBtn = btn('cancel', 'secondary', 'dialogButtonCancel');
 const yesBtn = btn('confirm', 'primary', 'dialogButtonYes');
-const yesBtnDanger = btn('confirm', 'danger', 'dialogButtonYes');
+const yesBtnDanger: ButtonConfig = { ...yesBtn, danger: true };
 const noBtn = btn('decline', 'secondary', 'dialogButtonNo');
 
 // The built-in buttons of each kind of dialog: plain, and critical (only the dialogs that
@@ -76,6 +83,7 @@ function withOwnButtons(builtIn: ButtonConfig[], buttons: ButtonTexts | undefine
       return {
         role: null,
         variant: options.variant ?? 'secondary',
+        danger: options.danger ?? false,
         text: options.text,
         defaultTextKey: 'dialogButtonOk',
         validate: options.validate ?? true,

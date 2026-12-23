@@ -18,7 +18,8 @@ export type {
 
 /**
  * How an action shows: a label, an icon (in the text color), or both. An action without a label
- * needs a `tip`: its tooltip and accessible name.
+ * needs a `tip`: its tooltip and accessible name. Its `variant` and `danger` (it destroys
+ * something) are the button's; in a menu a `danger` one is a danger item.
  */
 type ActionLook =
   | { label: TableText; icon?: IconContent; tip?: TableText }
@@ -32,6 +33,7 @@ type GeneralAction = {
   type: 'general';
   key: string;
   variant?: ButtonVariant;
+  danger?: boolean;
   contextMenu?: boolean;
   pinned?: boolean;
   onClick: () => void;
@@ -46,6 +48,7 @@ type RowAction<Row> = {
   type: 'singleRow';
   key: string;
   variant?: ButtonVariant;
+  danger?: boolean;
   contextMenu?: boolean;
   onClick: (row: Row) => void;
   show?: 'column' | 'toolbar' | 'both';
@@ -58,6 +61,7 @@ type RowsAction<Row> = {
   type: 'multiRow';
   key: string;
   variant?: ButtonVariant;
+  danger?: boolean;
   contextMenu?: boolean;
   onClick: (rows: readonly Row[]) => void;
 } & ActionLook;
@@ -67,6 +71,7 @@ type GroupAction<Row> = {
   type: 'group';
   key: string;
   variant?: ButtonVariant;
+  danger?: boolean;
   contextMenu?: boolean;
   onClick: (group: RowGroup<Row>) => void;
 } & ActionLook;
@@ -78,6 +83,7 @@ type ActionMenu<Row> = {
   type: 'menu';
   key: string;
   variant?: ButtonVariant;
+  danger?: boolean;
   chevron?: boolean;
   actions: readonly (TableAction<Row> | ActionSeparator)[];
 } & ActionLook;

@@ -13,6 +13,7 @@ const propertyDefaults = constant(
   {
     type: 'submit',
     variant: 'secondary',
+    danger: false,
     size: 'medium',
     disabled: false,
     name: '',

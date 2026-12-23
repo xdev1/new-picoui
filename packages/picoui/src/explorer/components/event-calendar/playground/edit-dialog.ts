@@ -8,6 +8,7 @@ import type {
 import { DialogsController } from '../../../../main/index.js';
 import { partOf } from '../../../playground/controls.js';
 import { colors } from '../data.js';
+import { isMoment, isWholeDays, timesOf, zoneOf } from './event-times.js';
 
 export { openEditDialog };
 
@@ -29,32 +30,18 @@ const markup = /* html */ `
   </ui-form-layout>
 `;
 
-const isMoment = (text: string) => /T.*(?:Z|[+-]\d{2}:\d{2})$/.test(text);
-
-// A time as the fields have it (`2026-12-23T14:30`): a moment in the calendar's time zone.
-const fieldTextOf = (text: string, zone: string) =>
-  isMoment(text)
-    ? Temporal.Instant.from(text).toZonedDateTimeISO(zone).toPlainDateTime().toString({ smallestUnit: 'minute' })
-    : text;
-
-// An event always with an end, as the calendar shows it: a day, or an hour.
-const endOf = ({ start, end }: CalendarEvent, zone: string) =>
-  end !== undefined
-    ? fieldTextOf(end, zone)
-    : start.includes('T')
-    ? Temporal.PlainDateTime.from(fieldTextOf(start, zone)).add({ hours: 1 }).toString({ smallestUnit: 'minute' })
-    : start;
-
 /**
  * A dialog to edit an event: gives the changed one, `null` for one to delete, `undefined` when canceled.
- * `timeZone`: the calendar's, `''` for the browser's.
+ * `timeZone`: the calendar's, `''` for the browser's; `isNew`: an event that is not in the calendar yet.
  */
 async function openEditDialog(
   host: HTMLElement,
   event: CalendarEvent,
   timeZone: string,
+  isNew = false,
 ): Promise<CalendarEvent | null | undefined> {
-  const zone = timeZone === '' ? Temporal.Now.timeZoneId() : timeZone;
+  const zone = zoneOf(timeZone);
+  const times = timesOf(event, zone);
   const content = document.createElement('div');
 
   content.innerHTML = markup;
@@ -80,8 +67,8 @@ async function openEditDialog(
   const check = () => end.setCustomValidity(end.value < start.value ? 'The end is before the start.' : '');
 
   title.value = event.title;
-  allDay.checked = !event.start.includes('T');
-  setTimes(fieldTextOf(event.start, zone), endOf(event, zone));
+  allDay.checked = isWholeDays(event);
+  setTimes(times.start, times.end);
   description.value = event.description ?? '';
 
   color.options = [
@@ -104,14 +91,22 @@ async function openEditDialog(
   start.addEventListener('change', check);
   end.addEventListener('change', check);
 
-  const answer = await new DialogsController(host).form({
-    title: 'Edit event',
-    content,
-    buttons: {
-      confirm: 'Save',
-      delete: { text: 'Delete', variant: 'danger', validate: false },
-    },
-  });
+  const dialogs = new DialogsController(host);
+
+  const answer = isNew
+    ? await dialogs.form({
+      title: 'New event',
+      content,
+      buttons: { confirm: 'Save' },
+    })
+    : await dialogs.form({
+      title: 'Edit event',
+      content,
+      buttons: {
+        confirm: 'Save',
+        delete: { text: 'Delete', danger: true, validate: false },
+      },
+    });
 
   if (answer.canceled) {
     return undefined;

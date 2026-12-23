@@ -5,26 +5,32 @@ details, moves and resizes events and chooses a free time for a new one.
 
 ## Live demo
 
-Click an event for its details, drag it to another time, pull its end, or drag over a free time for a new event.
+A made-up team's calendar. Click an event for its details, double-click it to edit it, right-click it for its menu. Drag
+it to another time, pull its end, or drag over a free time for a new event.
 
 ```html live
-<ui-event-calendar view="week" editable creatable day-start="8" day-end="18"></ui-event-calendar>
+<ui-event-calendar
+  label="Team calendar"
+  view="week"
+  day-start="8"
+  day-end="18"
+  minute-step="15"
+  editable
+  creatable
+  show-week-numbers
+></ui-event-calendar>
+<p>Last event: <output>none yet</output></p>
 ```
 
 ```ts live
 import 'picoui/event-calendar';
 
-import { teamEvents } from './data.js';
+import { setUpTeamCalendar } from './playground/team-calendar.js';
 
-const calendar = document.querySelector('ui-event-calendar')!;
+const output = document.querySelector('output')!;
 
-calendar.events = teamEvents;
-
-calendar.addEventListener('create', (event) => {
-  calendar.events = [
-    ...calendar.events,
-    { ...event.detail, id: crypto.randomUUID(), title: 'New event' },
-  ];
+setUpTeamCalendar(document.querySelector('ui-event-calendar')!, (text) => {
+  output.value = text;
 });
 ```
 
@@ -46,6 +52,7 @@ When not:
 - **Events of days and of hours**, with a color, an icon and a description. See [Events](#event-calendar/events).
 - **Moving and resizing**, by the pointer, a finger or the keyboard. See [Moving events](#event-calendar/moving-events).
 - **New events** at a time the user chooses. See [New events](#event-calendar/new-events).
+- **Buttons of the app** in the toolbar and in the details.
 - **Details** at the event, built in or the app's own. See [Details](#event-calendar/details).
 - **A menu per event**, by a right click or in its details. See [Event menu](#event-calendar/event-menu).
 - **Events of a server**, loaded for the days shown. See [Loaded events](#event-calendar/loaded-events).

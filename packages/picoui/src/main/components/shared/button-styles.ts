@@ -4,7 +4,7 @@ import { themedStyles } from './stylesheet.js';
 
 export { buttonStyles, menuButtonStyles };
 
-// The look of the design language's `.ui-button` and its variants (the host's `variant` and `size`), its values
+// The look of the design language's `.ui-button` and its variants (the host's `variant`, `danger` and `size`), its values
 // the theme's.
 const buttonStyles = css`
   :host {
@@ -74,6 +74,25 @@ const buttonStyles = css`
     font-family: var(--ui-font-family);
   }
 
+  /* One that destroys something: the text, the border and the ring in the danger color (an accent ring next to red
+     looks foreign), a tint of it under the pointer. The variants below say how loud it is. */
+  :host([danger]) .button {
+    border-color: var(--ui-danger-color);
+    color: var(--ui-danger-color);
+
+    &:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--ui-danger-color) 8%, var(--ui-field-background-color));
+    }
+
+    &:active:not(:disabled) {
+      background-color: color-mix(in srgb, var(--ui-danger-color) 16%, var(--ui-field-background-color));
+    }
+
+    &:focus-visible {
+      outline-color: var(--ui-danger-color);
+    }
+  }
+
   /* The main action: filled in the accent; hovered and pressed a step towards the background. */
   :host([variant='primary']) .button {
     border-color: var(--ui-accent-color);
@@ -94,11 +113,10 @@ const buttonStyles = css`
     }
   }
 
-  /* A destructive main action: filled in the danger color, its ring too (an accent ring next to red looks foreign). */
-  :host([variant='danger']) .button {
-    border-color: var(--ui-danger-color);
+  /* A destructive main action: filled in the danger color. */
+  :host([danger][variant='primary']) .button {
     background-color: var(--ui-danger-color);
-    color: var(--ui-accent-text-color);
+    border-color: var(--ui-danger-color);
 
     &:hover:not(:disabled) {
       background-color: color-mix(in srgb, var(--ui-danger-color) 85%, var(--ui-background-color));
@@ -106,11 +124,6 @@ const buttonStyles = css`
 
     &:active:not(:disabled) {
       background-color: color-mix(in srgb, var(--ui-danger-color) 72%, var(--ui-background-color));
-    }
-
-    &:focus-visible {
-      outline-color: var(--ui-danger-color);
-      outline-offset: 1px;
     }
   }
 
@@ -129,12 +142,25 @@ const buttonStyles = css`
     }
   }
 
-  /* Like a link: the accent, no padding, background or border; hovered, a stroke around the letters (bold without
-     widening); pressed, a darker accent (towards the text's color). Its ring further out, as it has no padding. */
+  /* A tint without a ground below it: it may be on any surface. */
+  :host([danger][variant='subtle']) .button {
+    &:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--ui-danger-color) 8%, transparent);
+    }
+
+    &:active:not(:disabled) {
+      background-color: color-mix(in srgb, var(--ui-danger-color) 16%, transparent);
+    }
+  }
+
+  /* Like a link: the accent, no background or border; hovered, a stroke around the letters (bold without
+     widening); pressed, a darker accent (towards the text's color). Its ring at a gap (the link element's), as it has
+     hardly any padding: the theme's offset would touch the letters. */
   :host([variant='link']) .button {
-    padding: 0;
+    /* Room for the ring beside the text, which stays where it is. */
+    margin-inline: -0.25em;
+    padding: 0 0.25em;
     border-color: transparent;
-    border-radius: 0;
     color: var(--ui-accent-color);
 
     &,
@@ -152,7 +178,15 @@ const buttonStyles = css`
     }
 
     &:focus-visible {
-      outline-offset: 4px;
+      outline-offset: 2px;
+    }
+  }
+
+  :host([danger][variant='link']) .button {
+    color: var(--ui-danger-color);
+
+    &:active:not(:disabled) {
+      color: color-mix(in srgb, var(--ui-danger-color) 80%, var(--ui-text-color));
     }
   }
 `;

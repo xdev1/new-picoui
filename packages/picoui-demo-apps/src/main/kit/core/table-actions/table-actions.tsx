@@ -56,7 +56,7 @@ function useTableActions() {
       multiRowAction(key, onClick, {
         label: label ?? text('tableDelete'),
         icon: iconImages.remove,
-        variant: 'danger',
+        danger: true,
         ...options,
       }),
   };

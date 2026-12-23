@@ -846,7 +846,7 @@ its children).
     program of the entry `picoui/all`, so the real class's. An event's type likewise
     (`CustomEvent<PanelToggleDetail>`): the one its typed `addEventListener` gives a listener. A tag, a prop or an
     event without a type there ends the command with an error.
-  - An alias's type has what it stands for beside its name (`type: { text: 'ButtonVariant', resolved: "'danger' |
+  - An alias's type has what it stands for beside its name (`type: { text: 'ButtonVariant', resolved: "'link' |
     …" }`), and a class `formAssociated: true` (not of the manifest's schema): the API side of the explorer shows both.
   - `react.json`: the React components of the entry `picoui/react` (`reactComponents`): its exported
     functions and constants with a capital name whose first parameter's type is named `…Props`; per component its
@@ -968,8 +968,9 @@ its children).
           the dialogs' (a dialog's type, surface, width and parts; its answer below), the file upload's (its
           attributes, limits, a failing upload, sample files to drop), the nav tree's and the cockpit's (their
           attributes and data; a navigation the playground follows, as an app's router would), the event calendar's (its
-          attributes, a made-up team's events, a double click on one
-          opens a dialog to edit it, `playground/edit-dialog.ts`; what the element told last below it).
+          attributes, a made-up team's events with every feature an app adds,
+          `playground/team-calendar.ts`, also the overview's live demo; a double click opens a dialog to edit an event,
+          `playground/edit-dialog.ts`; what the element told last below it).
         - Tests: `src/test/explorer/playgrounds.browser.test.ts` (each mounts without an error, and a
           control per playground does what it says).
         - Without that line in the text, a side of its own, "Playground", right after the overview (an item; the

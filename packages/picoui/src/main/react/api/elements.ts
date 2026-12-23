@@ -445,6 +445,7 @@ type CenterProps = ElementProps<CenterElement, {
 type ButtonProps = ElementProps<ButtonElement, {
   type?: ButtonType;
   variant?: ButtonVariant;
+  danger?: boolean;
   size?: ButtonSize;
   disabled?: boolean;
   name?: string;
@@ -822,6 +823,7 @@ type LinkProps = ElementProps<LinkElement, {
  */
 type MenuButtonProps = ElementProps<MenuButtonElement, {
   variant?: ButtonVariant;
+  danger?: boolean;
   size?: ButtonSize;
   disabled?: boolean;
   placement?: MenuPlacement;

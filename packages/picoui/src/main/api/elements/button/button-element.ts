@@ -31,6 +31,16 @@ declare class ButtonElement extends FormAssociatedElement {
   variant: ButtonVariant;
 
   /**
+   * Whether it destroys something ("Delete"): in the danger color, as loud as its `variant` says:
+   * outlined, `primary` filled (a destructive main action), `subtle` and `link` only the text.
+   *
+   * @default false
+   * @attr danger
+   * @reflect
+   */
+  danger: boolean;
+
+  /**
    * The size: the text size, which the padding follows.
    *
    * @default 'medium'
@@ -79,8 +89,8 @@ type ButtonSize = 'small' | 'medium' | 'large';
 type ButtonType = 'submit' | 'reset' | 'button';
 
 /**
- * The look of a button, the design language's: `secondary` (the default), `primary` (the main
- * action of a view, at most one), `danger` (a destructive main action, in place of the primary),
- * `subtle` (a quiet one: a background only on hover), `link` (one that reads like a link, in text).
+ * The look of a button, how loud it is: `secondary` (the default), `primary` (the main action of a
+ * view, at most one), `subtle` (a quiet one: a background only on hover), `link` (one that reads
+ * like a link, in text).
  */
-type ButtonVariant = 'secondary' | 'primary' | 'danger' | 'subtle' | 'link';
+type ButtonVariant = 'secondary' | 'primary' | 'subtle' | 'link';

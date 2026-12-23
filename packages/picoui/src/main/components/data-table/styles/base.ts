@@ -115,10 +115,6 @@ const baseCss = /* css */ `
     padding-inline: 0.5em;
   }
 
-  .data-table__action[data-danger][variant='subtle']::part(button) {
-    color: var(--ui-danger-color);
-  }
-
   [data-busy] .data-table__icon {
     animation: data-table-spin 0.9s linear infinite;
   }

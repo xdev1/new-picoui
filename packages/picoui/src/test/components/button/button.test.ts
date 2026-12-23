@@ -58,11 +58,13 @@ describe('ButtonElement', () => {
     const button = mount('<plain-button></plain-button>');
 
     button.type = 'reset';
-    button.variant = 'danger';
+    button.variant = 'subtle';
+    button.danger = true;
     button.size = 'small';
 
     expect(button.getAttribute('type')).toBe('reset');
-    expect(button.getAttribute('variant')).toBe('danger');
+    expect(button.getAttribute('variant')).toBe('subtle');
+    expect(button.hasAttribute('danger')).toBe(true);
     expect(button.getAttribute('size')).toBe('small');
     expect(() => {
       button.variant = 'loud' as 'primary';

@@ -53,11 +53,12 @@ and elements, built on the dialog element (`<ui-dialog>`, see "The dialog").
   leaves no room.
 - Its controls are this package's elements under internal tags (`internal-dialogs-button-<n>`,
   `internal-dialogs-checkbox-<n>`): the action buttons (`primary`,
-  `secondary`, `danger`; an own button also `link`, a tertiary action), the footer's checkbox ("Don't ask again", "Create another"). The dialog adds only a button's spinner (`data-loading`)
+  `secondary`; an own button also `link`, a tertiary action; `danger` for a critical dialog's and a warning's or an
+  error's primary button, and for an own one that says so: outlined beside the primary), the footer's checkbox ("Don't ask again", "Create another"). The dialog adds only a button's spinner (`data-loading`)
   and, for an invalid form's Confirm, `aria-disabled`.
 - The footer's line: the checkbox at its start, then the link buttons, the other buttons at its end (Cancel, the
   own ones, No, the primary one last). So a tertiary action never stands between the answers.
-  A link button has the other buttons' padding (their height, room to click) but not their least width.
+  A link button has the other buttons' padding (their height, room to click) and their focus ring, but not their least width.
   Between the link buttons and the others at least `2em` (the buttons' own gap is `0.4em`); a dialog with a link
   button is at most `29em` wide (else `26em`), so four buttons fit with it.
 - No replacing of its parts (no render overrides) and no wrapper around the content: an app styles through the

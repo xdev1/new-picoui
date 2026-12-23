@@ -40,10 +40,11 @@
   - Select: `<select class="ui-select">`. Where supported (`appearance: base-select`), its list is our own.
   - Text input: `<input class="ui-input" type="text">` (also `search`, `number`, `email`, …; a `textarea` too).
   - Button: `<button class="ui-button">…</button>` (secondary); the main action of a view filled in the accent:
-    `<button class="ui-button ui-button--primary">…</button>` (at most one per view); a destructive main action in the
-    danger color instead: `<button class="ui-button ui-button--danger">…</button>`; a quiet one (in toolbars, next to
+    `<button class="ui-button ui-button--primary">…</button>` (at most one per view); a quiet one (in toolbars, next to
     content), with a background only on hover: `<button class="ui-button ui-button--subtle">…</button>`; an action
     that reads like a link (in text, "Show details"): `<button class="ui-button ui-button--link">…</button>`.
+    One that destroys something in the danger color, outlined: `<button class="ui-button ui-button--danger">…</button>`;
+    with a variant as loud as that one: a destructive main action (filled) is `ui-button--primary ui-button--danger`.
     Medium by default; smaller or larger with every variant: `ui-button--small`, `ui-button--large`
   - Checkbox (drawn by us, the same in every browser):
     `<label class="ui-field"><input class="ui-checkbox" type="checkbox" name="…"> …</label>`
@@ -342,26 +343,6 @@ body {
   }
 }
 
-/* A destructive main action (in place of the primary): filled in the danger color; hovered and pressed like it. */
-.ui-button--danger {
-  border-color: var(--ui-color-danger);
-  background-color: var(--ui-color-danger);
-  color: var(--ui-color-on-accent);
-
-  &:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--ui-color-danger) 85%, var(--ui-color-background));
-  }
-
-  &:active:not(:disabled) {
-    background-color: color-mix(in srgb, var(--ui-color-danger) 72%, var(--ui-color-background));
-  }
-
-  /* Its ring in its own color: an accent ring next to the red fill looks foreign. */
-  &:focus-visible {
-    outline-color: var(--ui-color-danger);
-  }
-}
-
 /* A quiet action: no background and no border (transparent, so it is as large as the others) until hovered. */
 .ui-button--subtle {
   border-color: transparent;
@@ -371,11 +352,12 @@ body {
 /* An action that reads like a link (in text): the text's color, no padding, background or border, not even on hover.
    Hovered, its text takes the accent and looks bold: a stroke around the letters, not a heavier weight, which would
    widen it and move the text around it; pressed, a darker accent (lighter in a dark scheme: towards the text's color).
-   Its ring a bit further out, as it has no padding. */
+   Its ring at a gap, as it has hardly any padding. */
 .ui-button--link {
-  padding: 0;
+  /* Room for the ring beside the text, which stays where it is. */
+  margin-inline: -0.25em;
+  padding: 0 0.25em;
   border-color: transparent;
-  border-radius: 0;
   color: var(--ui-color-text);
 
   &,
@@ -394,7 +376,51 @@ body {
   }
 
   &:focus-visible {
-    outline-offset: 4px;
+    outline-offset: 2px;
+  }
+}
+
+/* A button that destroys something: the text, the border and the ring in the danger color (an accent ring next to red
+   looks foreign), a tint of it hovered and pressed. As loud as its variant: primary filled, subtle and link only the
+   text. */
+.ui-button--danger {
+  color: var(--ui-color-danger);
+
+  &:not(.ui-button--subtle, .ui-button--link) {
+    border-color: var(--ui-color-danger);
+  }
+
+  &:hover:not(:disabled) {
+    color: var(--ui-color-danger);
+  }
+
+  &:not(.ui-button--link):hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--ui-color-danger) 8%, transparent);
+  }
+
+  &:not(.ui-button--link):active:not(:disabled) {
+    background-color: color-mix(in srgb, var(--ui-color-danger) 16%, transparent);
+  }
+
+  &:focus-visible {
+    outline-color: var(--ui-color-danger);
+  }
+
+  &.ui-button--primary {
+    background-color: var(--ui-color-danger);
+
+    &,
+    &:hover:not(:disabled) {
+      color: var(--ui-color-on-accent);
+    }
+
+    &:hover:not(:disabled, .ui-button--link) {
+      background-color: color-mix(in srgb, var(--ui-color-danger) 85%, var(--ui-color-background));
+    }
+
+    &:active:not(:disabled, .ui-button--link) {
+      background-color: color-mix(in srgb, var(--ui-color-danger) 72%, var(--ui-color-background));
+    }
   }
 }
 

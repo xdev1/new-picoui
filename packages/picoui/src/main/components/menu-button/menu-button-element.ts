@@ -22,7 +22,7 @@ const chevronIcon =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6"/></svg>';
 
 /**
- * A menu button: the button's look (`variant`, `size`, `disabled`; its content the element's) with a chevron at its
+ * A menu button: the button's look (`variant`, `danger`, `size`, `disabled`; its content the element's) with a chevron at its
  * end; a click, Enter, Space or ↓ opens its menu (the popup menu (`../shared/menu/`)), ↑ at its last item. The menu's entries are
  * `items` (`MenuEntry`: actions with their `onSelect`, checkbox and radio items, sections, submenus), placed
  * by `placement`. Not form-associated: it submits nothing.
@@ -49,6 +49,11 @@ class MenuButtonElement extends component({
       type: String,
       default: 'secondary' as ButtonVariant,
       check: (value) => buttonVariants.includes(value),
+      attr: { reflected: true },
+    },
+    danger: {
+      type: Boolean,
+      default: false,
       attr: { reflected: true },
     },
     size: {
