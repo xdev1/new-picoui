@@ -299,6 +299,11 @@ const appFrameCss = /* css */ `
     padding-inline: 0.5em;
   }
 
+  /* nav="rail-minimal": only small texts in the line, and no head of the column beside it. */
+  .frame[data-minimal] .line {
+    height: 2.5em;
+  }
+
   /* The app's icon, in the accent. */
   .tile {
     display: grid;

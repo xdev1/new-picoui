@@ -324,7 +324,11 @@ class AppFrameElement extends component({
       : this.#breadcrumb(minimal ? this.heading : titleIsHome ? null : home, minimal);
 
     return (
-      <div class="frame" data-tree={tree ? (rail ? 'rail' : 'open') : undefined}>
+      <div
+        class="frame"
+        data-tree={tree ? (rail ? 'rail' : 'open') : undefined}
+        data-minimal={minimal ? '' : undefined}
+      >
         {tree ? this.#side(rail, active, !minimal, titleIsHome ? home : null, text) : null}
         <div class="main">
           <header class="header" data-crumbs={this.crumbs.length > 0 && !this.hideBreadcrumb ? '' : undefined}>

@@ -347,6 +347,7 @@ describe('the app frame with nav="rail", by its own width', () => {
     const size = Number.parseFloat(getComputedStyle(first!).fontSize);
 
     expect(getComputedStyle(first!).fontSize).toBe(getComputedStyle(second!).fontSize);
+    expect(frame.shadowRoot!.querySelector('.line')!.getBoundingClientRect().height).toBe(40);
     expect(box.height).toBeCloseTo(second!.getBoundingClientRect().height, 0);
     expect(icon.width).toBeCloseTo(1.15 * size, 0);
     expect(Math.abs(icon.top + icon.height / 2 - (box.top + box.height / 2))).toBeLessThanOrEqual(1);

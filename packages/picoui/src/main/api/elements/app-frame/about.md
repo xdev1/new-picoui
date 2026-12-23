@@ -49,7 +49,7 @@
     none either, `collapsed` does nothing and `toggle` never fires.
   - `rail-minimal`: `rail` with only the modules in the rail: the icon and the title are the breadcrumb's first entry,
     in place of "Home", in the look of any entry: the app's icon (else the house) before the title. It leads to
-    `homeHref`; on the app's start page (no crumbs) it is the current page. No `h1` then. With a `switcher` or
+    `homeHref`; on the app's start page (no crumbs) it is the current page. No `h1` then, and the header's line is lower (`2.5em`, else `3em`). With a `switcher` or
     `hideBreadcrumb` it is `rail`.
   - `auto`: the column only where it fits open (from `64em`; the user may still collapse it), else the tabs with
     their own narrow steps; no rail of its own. Not the default: `tabs` is.
