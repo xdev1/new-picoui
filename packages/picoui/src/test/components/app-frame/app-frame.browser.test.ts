@@ -135,8 +135,16 @@ describe('the app frame\'s column of nav="tree", by its own width', () => {
     expect(frame.shadowRoot!.querySelector<HTMLElement>('.side')!.getBoundingClientRect().width).toBeCloseTo(232, 0);
   });
 
-  it('wide: the modules hang on a guide line from the middle of the icon', async () => {
+  it('wide: modules with a folder hang on a guide line from the middle of the icon', async () => {
     const frame = await mount('1100px', true, 'tree');
+
+    frame.modules = [
+      { id: 'boards', label: 'Boards', href: '#/boards' },
+      { id: 'people', label: 'People', children: [{ id: 'members', label: 'Members', href: '#/members' }] },
+    ];
+
+    await frames();
+
     const tile = frame.shadowRoot!.querySelector('.side .tile')!.getBoundingClientRect();
     const row = frame.shadowRoot!.querySelector('.side .tree')!.shadowRoot!.querySelector('.folder-list > li')!;
     const line = row.getBoundingClientRect().left + Number.parseFloat(getComputedStyle(row, '::after').left);
@@ -145,8 +153,60 @@ describe('the app frame\'s column of nav="tree", by its own width', () => {
     expect(getComputedStyle(frame.shadowRoot!.querySelector('.side-head')!).borderBottomWidth).toBe('0px');
   });
 
-  it('wide: the icon in the text color, without a ground', async () => {
+  it('wide: modules without folders are a plain list, in line with the icon and the title', async () => {
     const frame = await mount('1100px', true, 'tree');
+
+    frame.modules = [{ id: 'boards', label: 'Boards', href: '#/boards', icon: 'url("data:image/svg+xml,<svg/>")' }];
+    await frames();
+
+    const middle = (element: Element) => {
+      const { left, width } = element.getBoundingClientRect();
+
+      return left + width / 2;
+    };
+    const textLeft = (element: Element) => {
+      const range = document.createRange();
+
+      range.selectNodeContents(element);
+
+      return range.getBoundingClientRect().left;
+    };
+    const tree = frame.shadowRoot!.querySelector('.side .tree')!.shadowRoot!;
+
+    expect(tree.querySelector('.folder-list')).toBeNull();
+    // The headline: a line below it, at the header's height and a bit wider than the rows, and the icon in the accent.
+    expect(frame.shadowRoot!.querySelector('.side-head')!.getBoundingClientRect().bottom)
+      .toBe(frame.shadowRoot!.querySelector('.line')!.getBoundingClientRect().bottom);
+    expect(Number.parseFloat(getComputedStyle(frame.shadowRoot!.querySelector('.side-head')!, '::after').width))
+      .toBeCloseTo(tree.querySelector('.item')!.getBoundingClientRect().width + 8, 0);
+    expect(getComputedStyle(frame.shadowRoot!.querySelector('.side .tile')!).color).not.toBe(
+      getComputedStyle(frame).color,
+    );
+    expect(Math.abs(middle(tree.querySelector('.icon')!) - middle(frame.querySelector('svg')!))).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs(
+        textLeft(tree.querySelector('.item-label')!) - textLeft(frame.shadowRoot!.querySelector('.side .title')!),
+      ),
+    )
+      .toBeLessThanOrEqual(1);
+  });
+
+  it('the icon: in the accent beside the tabs, without a ground, in line with the content', async () => {
+    const frame = await mount('1100px');
+    const tile = frame.shadowRoot!.querySelector('.tile')!;
+    const icon = frame.querySelector('svg')!.getBoundingClientRect();
+
+    expect(getComputedStyle(tile).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    expect(getComputedStyle(tile).color).not.toBe(getComputedStyle(frame).color);
+    expect(icon.left).toBeCloseTo(frame.shadowRoot!.querySelector('.content')!.getBoundingClientRect().left, 0);
+  });
+
+  it('wide: above modules with a folder, the icon in the text color, without a ground', async () => {
+    const frame = await mount('1100px', true, 'tree');
+
+    frame.modules = [{ id: 'people', label: 'People', children: [{ id: 'a', label: 'A', href: '#/a' }] }];
+    await frames();
+
     const tile = getComputedStyle(frame.shadowRoot!.querySelector('.side .tile')!);
 
     expect(tile.backgroundColor).toBe('rgba(0, 0, 0, 0)');
@@ -170,6 +230,8 @@ describe('the app frame\'s column of nav="tree", by its own width', () => {
 
     expect(sides(rail, '.side')[0]).toBe(0);
     expect(sides(rail, '.content')).toEqual([48 + 16, 16]);
+    // The line below the header is nearer to the edges.
+    expect(sides(rail, '.line')).toEqual([48 + 8, 8]);
   });
 
   it('wide and collapsed: the rail', async () => {

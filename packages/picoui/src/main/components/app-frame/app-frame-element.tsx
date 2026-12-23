@@ -440,7 +440,7 @@ class AppFrameElement extends component({
       <aside class="side">
         {head
           ? (
-            <div class="side-head">
+            <div class="side-head" data-plain={this.modules.some(isFolder) ? undefined : ''}>
               {this.#tile(toggles, text)}
               {home !== null && !this.#hasIcon ? this.#homeButton(home) : null}
               {rail ? null : this.#title()}
@@ -489,8 +489,9 @@ class AppFrameElement extends component({
       active,
       collapsedFolders: true,
       selectionAppearance: 'accent',
-      // Its rows on a guide line below the icon and the title, their root (the nav tree's internal attribute).
-      'data-rooted': this.heading !== '' || this.#hasIcon ? '' : undefined,
+      // With folders: its rows on a guide line below the icon and the title, their root (the nav tree's internal
+      // attribute). Links alone are a plain list.
+      'data-rooted': folders.length > 0 && (this.heading !== '' || this.#hasIcon) ? '' : undefined,
     });
   }
 

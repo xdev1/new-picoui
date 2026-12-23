@@ -57,7 +57,7 @@ adds itself.
   `Paper`, `Avatar`, `Anchor`; `app/board-manager.css`, the block `board-manager`; the kit's `kit.css`, the block
   `app-kit`). An icon is given once as its paths (`shared/shared.tsx`): as content (`appIcons`) and as a CSS image
   (`iconImages`: the app frame's modules, the tables' actions).
-- The gear at the end of the app frame's header: a menu of where the modules are (the frame's `nav`; `rail-minimal` at
+- The sliders at the end of the app frame's header: a menu of where the modules are (the frame's `nav`; `rail-minimal` at
   first), kept per browser (`shared/lib/use-frame-nav.ts`).
 - The minutes of an agenda item are a plain text (a textarea field), shown with their line breaks.
 - It has no theme of its own: the page's provider's reaches it, so it follows the explorer's settings.

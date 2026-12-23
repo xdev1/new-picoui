@@ -114,6 +114,33 @@ const appFrameCss = /* css */ `
     padding-inline: 0.75em;
   }
 
+  /* Modules without folders are a plain list, no tree with a root: the icon and the title are its headline, in the look
+     of the nav tree's own (the icon in the accent, a line below, a bit wider than the modules' rows), in line with the
+     modules' icons and texts. */
+  .frame[data-tree='open'] .side-head[data-plain] {
+    gap: 0.625em;
+    margin-bottom: 0.75em;
+    padding-inline-start: 1.125em;
+    position: relative;
+
+    &::after {
+      position: absolute;
+      inset: auto 0.5em 0;
+      height: 1px;
+      background: var(--ui-divider-color);
+      content: '';
+    }
+
+    .tile {
+      color: var(--ui-accent-color);
+    }
+
+    .tile ::slotted(*) {
+      width: 1.25em;
+      height: 1.25em;
+    }
+  }
+
   /* The rail has no root: a line below the icon, which continues the header's. */
   .frame[data-tree='rail'] .side-head {
     justify-content: center;
@@ -266,27 +293,32 @@ const appFrameCss = /* css */ `
     border-bottom: 1px solid var(--ui-divider-color);
   }
 
-  /* The app's icon, on the accent like a primary button's text. */
+  /* Beside the column: the line below it as near to the edges as the one below the column's headline. */
+  .frame[data-tree] .line {
+    margin-inline: -0.5em;
+    padding-inline: 0.5em;
+  }
+
+  /* The app's icon, in the accent. */
   .tile {
     display: grid;
     flex: none;
     place-items: center;
+    color: var(--ui-accent-color);
+  }
+
+  /* In the column of nav="tree" (also its rail): in the text color, its box as wide as a row's icon and its room. */
+  .side .tile {
     width: 1.75em;
     height: 1.75em;
     border-radius: var(--ui-button-border-radius);
-    background: var(--ui-accent-color);
-    color: var(--ui-accent-text-color);
-  }
-
-  /* In the column of nav="tree" (also its rail): only the icon, in the text color. */
-  .side .tile {
-    background: none;
     color: inherit;
   }
 
   button.tile {
     padding: 0;
     border: 0;
+    background: none;
     cursor: pointer;
   }
 
@@ -296,6 +328,11 @@ const appFrameCss = /* css */ `
 
   .tile ::slotted(*) {
     display: block;
+    width: 1.375em;
+    height: 1.375em;
+  }
+
+  .side .tile ::slotted(*) {
     width: 1.125em;
     height: 1.125em;
   }

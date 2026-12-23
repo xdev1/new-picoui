@@ -2,7 +2,7 @@
 
 - `AppFrameElement` (`<ui-app-frame>`): the frame of one app (a micro-app in a page, or in a cockpit's content): its header, and the app's
   content (the default slot) below it. Rendered with `shared/vdom/` (JSX) into its shadow root.
-- The header's line: the app's icon (the slot `icon`, on a square filled in the accent, like a primary button: the icon in `accentTextColor`, the buttons' radius), its title
+- The header's line: the app's icon (the slot `icon`, in the accent, without a ground), its title
   (`heading`, an `h1`), its modules as tabs, the slot `end`, Back and Forward. Below it the breadcrumb. A light
   surface (the theme's `backgroundColor`, a line below the line); not selectable. Sticky: in a frame as high as its
   content the header stays on top.
@@ -23,9 +23,12 @@
   - The active module in the accent, on a tint of it (the nav tree's `selection-appearance="accent"`), the rail's
     likewise.
   - The column and the rail are on the theme's `highlightBackgroundColor`, a light gray.
-  - The icon has no square there (also in the rail): only itself, in the text color.
+  - The icon is in the text color there (also in the rail).
   - The icon and the title are the tree's root: no line below them, the modules hang on a guide line from the icon, a
     folder like a subfolder of the nav tree (its internal attribute `data-rooted`). The root does not collapse.
+    - Modules without any folder are a plain list: no guide line; the icon and the title are its headline, in the look
+      of the nav tree's own (the icon in the accent, a line below, a bit wider than the modules' rows), in line with the
+      modules' icons and texts.
   - The rail has the icon on top, a line below it; the title (or the switcher) is in the header's line then, before
     the breadcrumb.
     - The title is the breadcrumb's first entry there, in place of "Home", in the headline's look with a chevron after
@@ -81,6 +84,8 @@
 - The room at the sides is the frame's: `1em` beside the header and the content, none around the column of
   `nav="tree"` or its rail, which are at the frame's start edge. So the page around it gives it no padding: with
   `nav="auto"` it could not know which one shows.
+  - Beside the column or its rail the line below the header is `0.5em` from the edges, like the one below the column's
+    headline.
 - Not in it: a link to a cockpit around it, a
   description in the switcher's entries, the names of the pages of Back and Forward as slots.
 - Texts: `appFrameModules`, `appFrameHome`, `appFrameBack`, `appFrameForward`,
