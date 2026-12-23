@@ -39,6 +39,7 @@ import { DatePicker } from './date-picker.js';
 import { DescriptionList, DescriptionListItem } from './description-list.js';
 import { Dialog } from './dialog.js';
 import { DialogForm } from './dialog-form.js';
+import { EventCalendar } from './event-calendar.js';
 import {
   AutocompleteField,
   Checkbox,
@@ -139,6 +140,16 @@ export type {
 } from '../api/elements/date-picker/date-picker-element.js';
 export type { DialogClosedBy, DialogSurface, DialogWidth } from '../api/elements/dialog/dialog-element.js';
 export type {
+  CalendarChangeDetail,
+  CalendarCreateDetail,
+  CalendarEvent,
+  CalendarEventLoader,
+  CalendarEventMenu,
+  CalendarRange,
+  CalendarSelectDetail,
+  EventCalendarView,
+} from '../api/elements/event-calendar/event-calendar-element.js';
+export type {
   FileItem,
   FileRejection,
   FileStatus,
@@ -217,6 +228,7 @@ export {
   dateColumnEditor,
   dateRangeFilter,
   EmailField,
+  EventCalendar,
   FileUpload,
   Flank,
   FormDialogData,

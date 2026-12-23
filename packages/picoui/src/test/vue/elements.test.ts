@@ -9,6 +9,7 @@ import type {
   ColumnsElement,
   DatePickerElement,
   DialogElement,
+  EventCalendarElement,
   GridElement,
   HeadingElement,
   LinkElement,
@@ -39,6 +40,7 @@ import {
   DescriptionList,
   DescriptionListItem,
   Dialog,
+  EventCalendar,
   Grid,
   Heading,
   Link,
@@ -122,6 +124,44 @@ describe('the Vue components of the elements', () => {
     selected.value = 'b';
     await nextTick();
     expect(tabs.value).toBe('b');
+  });
+
+  it('bind the event calendar\'s events, its view, its date and its selected event', async () => {
+    const lunch = { id: 'lunch', title: 'Lunch', start: '2026-12-23T12:00', end: '2026-12-23T13:00' };
+    const events = ref([lunch]);
+    const change = vi.fn();
+    const seen: unknown[] = [];
+
+    const calendar = mount<EventCalendarElement>(() =>
+      h(EventCalendar, {
+        date: '2026-12-23',
+        editable: true,
+        events: events.value,
+        'onUpdate:events': (value) => {
+          events.value = [...value] as typeof events.value;
+        },
+        'onUpdate:view': (value) => seen.push(value),
+        'onUpdate:date': (value) => seen.push(value),
+        'onUpdate:selected': (value) => seen.push(value),
+        onChange: change,
+      }, { 'details-actions': () => h(Button, null, { default: () => 'Edit' }) })
+    );
+    const find = (selector: string) => calendar.shadowRoot!.querySelector<HTMLElement>(selector)!;
+
+    expect(calendar.querySelector<HTMLElement>('[slot="details-actions"]')!.textContent).toBe('Edit');
+
+    find('[data-id="lunch"]').click();
+    find('[data-id="lunch"]').dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', altKey: true, bubbles: true }),
+    );
+    await nextTick();
+
+    expect(events.value[0]!.start).toBe('2026-12-24T12:00');
+    expect(calendar.events[0]!.start).toBe('2026-12-24T12:00');
+    expect(change).toHaveBeenCalledOnce();
+
+    find('.steps > :last-child').click();
+    expect(seen).toEqual(['lunch', 'month', '2027-01-01']);
   });
 
   it('give the heading its level and the text its size, with their content', () => {

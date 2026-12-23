@@ -120,6 +120,7 @@ const config = defineConfig({
         'page-header': 'src/main/ui/page-header.ts',
         'tabs': 'src/main/ui/tabs.ts',
         'tree-view': 'src/main/ui/tree-view.ts',
+        'event-calendar': 'src/main/ui/event-calendar.ts',
         'quick-search': 'src/main/ui/quick-search.ts',
         'app-root': 'src/main/ui/app-root.ts',
       },

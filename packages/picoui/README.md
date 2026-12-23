@@ -1,8 +1,8 @@
 # pico:ui
 
 UI elements for any stack: custom elements, with React and Vue components on top of them. Form fields, buttons, tabs,
-menus, dialogs, toasts, a data table, a tree view, a file upload and the frame of an app, all with one theme and one
-set of texts.
+menus, dialogs, toasts, a data table, a tree view, an event calendar, a file upload and the frame of an app, all with
+one theme and one set of texts.
 
 An early version: the API may still change with every release.
 

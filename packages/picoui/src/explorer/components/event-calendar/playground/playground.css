@@ -1,0 +1,8 @@
+/* The playground of the page "Event calendar": only what is its own (the controls: `playground/playground.css`). */
+
+.event-calendar-playground__last {
+  min-height: 1.5em;
+  margin-block: 0.75rem 0;
+  color: var(--ui-muted-text-color);
+  font-size: var(--ui-font-size);
+}

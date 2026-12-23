@@ -41,6 +41,7 @@ const tags = [
   'ui-nav-tree',
   'ui-top-bar',
   'ui-tree-view',
+  'ui-event-calendar',
   'ui-quick-search',
   'ui-cockpit',
   'ui-app-frame',

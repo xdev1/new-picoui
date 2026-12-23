@@ -8,6 +8,9 @@ import type {
   BreadcrumbElement,
   BreadcrumbItemElement,
   ButtonElement,
+  CalendarCreateDetail,
+  CalendarEvent,
+  CalendarSelectDetail,
   CardElement,
   CenterElement,
   CheckboxElement,
@@ -23,6 +26,8 @@ import type {
   DescriptionListItemElement,
   DialogClosedBy,
   DialogElement,
+  EventCalendarElement,
+  EventCalendarView,
   FieldOption,
   FieldOptionElement,
   FieldOptionLoader,
@@ -88,6 +93,7 @@ export type {
   DescriptionListProps,
   DialogProps,
   EmailFieldProps,
+  EventCalendarProps,
   FieldModel,
   FileUploadProps,
   FlankProps,
@@ -610,6 +616,49 @@ type AppFrameProps =
  * line.
  */
 type PageHeaderProps = ElementProps<PageHeaderElement, 'heading' | 'subheading'>;
+
+/**
+ * The props of the event calendar. Its slots: `details`, the selected event's details in place of
+ * the built-in ones; `details-actions`, buttons below them; `actions`, buttons at the toolbar's
+ * end.
+ */
+type EventCalendarProps =
+  & ElementProps<
+    EventCalendarElement,
+    | 'load'
+    | 'eventMenu'
+    | 'views'
+    | 'editable'
+    | 'creatable'
+    | 'dayStart'
+    | 'dayEnd'
+    | 'minuteStep'
+    | 'hideWeekends'
+    | 'showWeekNumbers'
+    | 'timeZone'
+    | 'label'
+  >
+  & {
+    /** The events, also those the user moves (`v-model:events`). */
+    events?: readonly CalendarEvent[] | undefined;
+    'onUpdate:events'?: ((events: CalendarEvent[]) => void) | undefined;
+    /** What is shown (`v-model:view`); left out, the element keeps the user's choice. */
+    view?: EventCalendarView | undefined;
+    'onUpdate:view'?: ((view: EventCalendarView) => void) | undefined;
+    /** A day of what is shown (`v-model:date`); left out, the element keeps where the user went. */
+    date?: string | undefined;
+    'onUpdate:date'?: ((date: string) => void) | undefined;
+    /**
+     * The id of the event whose details show (`v-model:selected`); left out, the element keeps the
+     * user's choice.
+     */
+    selected?: string | undefined;
+    'onUpdate:selected'?: ((id: string) => void) | undefined;
+    /** The user chose an event; canceled (`preventDefault()`), no details show. */
+    onSelect?: ((event: CustomEvent<CalendarSelectDetail>) => void) | undefined;
+    /** The user chose a free time for a new event (`creatable`). */
+    onCreate?: ((time: CalendarCreateDetail) => void) | undefined;
+  };
 
 /** The props of the tree view. */
 type TreeViewProps = ElementProps<TreeViewElement, 'nodes' | 'label'> & {

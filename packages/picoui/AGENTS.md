@@ -2,7 +2,7 @@
 
 `picoui`: UI elements for any stack, one provider (`<ui-app-root>`: the theme, the
 texts) for all of them: form-associated custom elements (the text, textarea, email, password and number fields, the button, the menu button, the select, combo and autocomplete fields,
-the date field, the checkbox, the switch, the checkbox and radio groups), the tabs, the context menu, the tooltip, the popover, the dialog, the link, the breadcrumb, the card, the description list, the alert, the heading and the text, the layout elements (stack, cluster, flank, grid, columns, center), the form layout, the form section, the status view, the login, the nav tree, the top bar, the cockpit, the app frame, the page header, the tree view and the quick search, in the design language's look, and their React wrappers (`/react`) and Vue wrappers (`/vue`, see "Vue");
+the date field, the checkbox, the switch, the checkbox and radio groups), the tabs, the context menu, the tooltip, the popover, the dialog, the link, the breadcrumb, the card, the description list, the alert, the heading and the text, the layout elements (stack, cluster, flank, grid, columns, center), the form layout, the form section, the status view, the login, the nav tree, the top bar, the cockpit, the app frame, the page header, the tree view, the quick search and the event calendar, in the design language's look, and their React wrappers (`/react`) and Vue wrappers (`/vue`, see "Vue");
 the data table, built from these elements (see "The data table"); the dialogs and the toasts, with these elements as their buttons
 (see "The dialogs", "The toasts");
 the file upload (see "The file upload"); and the date picker (`<ui-date-picker>`), on the date picker core, an
@@ -132,7 +132,7 @@ On top of it:
   `<ui-email-field>`, `<ui-password-field>`, `<ui-number-field>`,
   `<ui-select-field>`, `<ui-combo-field>`, `<ui-option>`, `<ui-autocomplete-field>`, `<ui-date-field>`, `<ui-date-picker>`, `<ui-checkbox>`, `<ui-switch>`,
   `<ui-checkbox-group>`, `<ui-radio-group>`, `<ui-badge>`, `<ui-heading>`, `<ui-text>`, `<ui-stack>`, `<ui-cluster>`, `<ui-flank>`, `<ui-grid>`, `<ui-columns>`, `<ui-column>`, `<ui-center>`, `<ui-button>`, `<ui-menu-button>`, `<ui-context-menu>`, `<ui-tooltip>`, `<ui-popover>`, `<ui-dialog>`, `<ui-link>`, `<ui-breadcrumb>`, `<ui-breadcrumb-item>`, `<ui-card>`, `<ui-alert>`, `<ui-description-list>`, `<ui-description-list-item>`, `<ui-form-layout>`, `<ui-form-section>`, `<ui-tabs>`, `<ui-tab>`, `<ui-tab-panel>`,
-  `<ui-data-table>`, `<ui-file-upload>`, `<ui-status-view>`, `<ui-login>`, `<ui-nav-tree>`, `<ui-top-bar>`, `<ui-cockpit>`, `<ui-app-frame>`, `<ui-page-header>`, `<ui-tree-view>`, `<ui-quick-search>`, `<ui-app-root>`.
+  `<ui-data-table>`, `<ui-file-upload>`, `<ui-status-view>`, `<ui-login>`, `<ui-nav-tree>`, `<ui-top-bar>`, `<ui-cockpit>`, `<ui-app-frame>`, `<ui-page-header>`, `<ui-tree-view>`, `<ui-quick-search>`, `<ui-event-calendar>`, `<ui-app-root>`.
 - `picoui/<element>` (`text-field`, …, `tabs` (the three tab elements), `breadcrumb` (with `<ui-breadcrumb-item>`), `description-list` (with `<ui-description-list-item>`), `columns` (with `<ui-column>`), `select-field` and `combo-field` (each with `<ui-option>`), `app-root`, `file-upload`): only that one, and the provider (it configures
   every field); each imports its element's module, not the main entry, so a page loads only what it uses.
 - Each registers a subclass (the app may still register the class itself), and skips a tag that is taken (a second
@@ -213,7 +213,7 @@ On top of it:
 - `<Field>Element` for the element's class (`TextFieldElement`, `TextareaFieldElement`, `EmailFieldElement`, `PasswordFieldElement`,
   `NumberFieldElement`, `ButtonElement`, `MenuButtonElement`,
   `SelectFieldElement`, `ComboFieldElement`, `FieldOptionElement`, `AutocompleteFieldElement`, `DateFieldElement`, `DatePickerElement`, `CheckboxElement`,
-  `SwitchElement`, `CheckboxGroupElement`, `RadioGroupElement`, `HeadingElement`, `TextElement`, `StackElement`, `ClusterElement`, `FlankElement`, `GridElement`, `ColumnsElement`, `ColumnElement`, `CenterElement`, `ContextMenuElement`, `TooltipElement`, `PopoverElement`, `DialogElement`, `LinkElement`, `BreadcrumbElement`, `BreadcrumbItemElement`, `CardElement`, `AlertElement`, `DescriptionListElement`, `DescriptionListItemElement`, `FormLayoutElement`, `FormSectionElement`, `TabsElement`, `TabElement`, `TabPanelElement`, `QuickSearchElement`): a plain class, no constructor arguments, no factory. The app registers
+  `SwitchElement`, `CheckboxGroupElement`, `RadioGroupElement`, `HeadingElement`, `TextElement`, `StackElement`, `ClusterElement`, `FlankElement`, `GridElement`, `ColumnsElement`, `ColumnElement`, `CenterElement`, `ContextMenuElement`, `TooltipElement`, `PopoverElement`, `DialogElement`, `LinkElement`, `BreadcrumbElement`, `BreadcrumbItemElement`, `CardElement`, `AlertElement`, `DescriptionListElement`, `DescriptionListItemElement`, `FormLayoutElement`, `FormSectionElement`, `TabsElement`, `TabElement`, `TabPanelElement`, `QuickSearchElement`, `EventCalendarElement`): a plain class, no constructor arguments, no factory. The app registers
   it under a tag of its choice: `customElements.define('app-text-field', TextFieldElement)`; a second tag needs a
   subclass (`class extends TextFieldElement {}`: the browser registers a class once), as the React wrappers do.
 - The i18n namespace `'ui'`; the validity's keys after the `ValidityState` flag they explain (`valueMissing`,
@@ -261,6 +261,8 @@ On top of it:
   - `tree-view/`: only the element (see "The tree view").
   - `quick-search/`: `quick-search-element.tsx`, `shortcut.ts` (a shortcut's text: `parseShortcut`,
     `matchesShortcut`, `shortcutLabelOf`; no DOM), `styles.ts` (see "The quick search").
+  - `event-calendar/`: `event-calendar-element.tsx`, its views, its dates and its layout without DOM (see "The event
+    calendar", its files there).
   - `shared/`: the code of several components, never of one, and it never imports a component's folder; public or
     internal is decided by the entries' exports (`createMenu()` of `menu/` is public), not by the folder:
     - `utils.ts` (`constant`, for fixed data that reaches the app; `react/` uses it too).
@@ -442,7 +444,7 @@ On top of it:
   elements); `dialogs/`, `toasts/` (each with its `about.md`).
 - `src/main/react/`: the React add-on, in one piece (removable as a whole): `app-root.tsx` (`AppRoot`),
   `fields.ts` (every field), `option.tsx` (`Option`), `columns.ts`, `create-field.ts` (`createField`: what they share), `button.tsx`, `menu-button.tsx`, `context-menu.tsx`, `tooltip.tsx`, `popover.tsx`, `dialog.tsx`, `link.tsx`, `breadcrumb.tsx`, `card.tsx`, `alert.tsx`, `description-list.tsx`, `form-layout.tsx`, `form-section.tsx`, `tabs.tsx`,
-  `app-frame.tsx`, `page-header.tsx`, `tree-view.tsx`, `quick-search.tsx`, `status-view.tsx`, `login.tsx`, `nav-tree.tsx`, `top-bar.tsx`,
+  `app-frame.tsx`, `page-header.tsx`, `tree-view.tsx`, `quick-search.tsx`, `event-calendar.tsx`, `status-view.tsx`, `login.tsx`, `nav-tree.tsx`, `top-bar.tsx`,
   `cockpit.tsx`,
   `data-table.tsx` (`DataTable`, `useDataTableController`), `use-form-validation.ts` (`useFormValidation`), `bind.ts` (`withBinding`: a binding's props beneath the given
   ones), `use-ui-element.ts` (`useUiElement`: what every component of an element does), `host-props.ts` (`useHostProps`: the
@@ -553,7 +555,7 @@ On top of it:
   `use-form-validation.browser.test.tsx` (the focus, a form dialog).
 
 - The components are plain exports (`TextField`, `TextareaField`, `EmailField`, `PasswordField`, `NumberField`, `SelectField`, `ComboField`, `Option`, `AutocompleteField`,
-  `DateField`, `DatePicker`, `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`, `Badge`, `Heading`, `Text`, `Stack`, `Cluster`, `Flank`, `Grid`, `Columns`, `Column`, `Center`, `Button`, `MenuButton`, `ContextMenu`, `Tooltip`, `Popover`, `Dialog`, `Link`, `Breadcrumb`, `BreadcrumbItem`, `Card`, `Alert`, `DescriptionList`, `DescriptionListItem`, `FormLayout`, `FormSection`, `Tabs`, `Tab`, `TabPanel`, `StatusView`, `Login`, `NavTree`, `TopBar`, `Cockpit`, `AppFrame`, `PageHeader`, `TreeView`, `QuickSearch`), no
+  `DateField`, `DatePicker`, `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`, `Badge`, `Heading`, `Text`, `Stack`, `Cluster`, `Flank`, `Grid`, `Columns`, `Column`, `Center`, `Button`, `MenuButton`, `ContextMenu`, `Tooltip`, `Popover`, `Dialog`, `Link`, `Breadcrumb`, `BreadcrumbItem`, `Card`, `Alert`, `DescriptionList`, `DescriptionListItem`, `FormLayout`, `FormSection`, `Tabs`, `Tab`, `TabPanel`, `StatusView`, `Login`, `NavTree`, `TopBar`, `Cockpit`, `AppFrame`, `PageHeader`, `TreeView`, `QuickSearch`, `EventCalendar`), no
   factories. `<AppRoot i18n theme>`
   renders an internal provider element (`internal-app-root-<n>`) with them as its properties (React sets them
   before the element is connected, so the fields get them at once); a change
@@ -719,7 +721,8 @@ Vue's conventions; `vue` is an optional peer.
 - `v-model` on every field: `string`, `number | null`, `boolean`, `string[]` (the checkbox group); a choice field
   `string` (`''` for none), with `multiple` `string[]` (the types know which). Left out, the field keeps the user's
   value. On `input` for text and numbers, else on `change`. `Tabs`, `DatePicker`: `v-model`; `TreeView`: `v-model:selected`,
-  `v-model:expanded`.
+  `v-model:expanded`; `EventCalendar`: `v-model:events`, `:view`, `:date`, `:selected` (one event may report several
+  models: `viewchange`).
 - `@blur` (on `focusout`): the focus left the field or the group.
 - `Option` and `BreadcrumbItem`: the option and the breadcrumb's item element as components, in the default slot of
   `SelectField`, `ComboField` and `Breadcrumb`, in place of `options` and `items` (see "The choice fields", "The
@@ -964,7 +967,9 @@ its children).
         - On a side of their own: the data table's, the toasts' (the controller's config, a button per type),
           the dialogs' (a dialog's type, surface, width and parts; its answer below), the file upload's (its
           attributes, limits, a failing upload, sample files to drop), the nav tree's and the cockpit's (their
-          attributes and data; a navigation the playground follows, as an app's router would).
+          attributes and data; a navigation the playground follows, as an app's router would), the event calendar's (its
+          attributes, a made-up team's events, a double click on one
+          opens a dialog to edit it, `playground/edit-dialog.ts`; what the element told last below it).
         - Tests: `src/test/explorer/playgrounds.browser.test.ts` (each mounts without an error, and a
           control per playground does what it says).
         - Without that line in the text, a side of its own, "Playground", right after the overview (an item; the

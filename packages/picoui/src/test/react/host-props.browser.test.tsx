@@ -43,6 +43,7 @@ const all: Readonly<Record<string, object>> = {
   DescriptionList: {},
   DescriptionListItem: {},
   EmailField: {},
+  EventCalendar: {},
   FileUpload: {},
   FormLayout: {},
   FormSection: {},

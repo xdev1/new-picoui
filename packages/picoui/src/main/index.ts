@@ -49,6 +49,7 @@ import { DialogElement } from './components/dialog/dialog-element.js';
 import { DialogsController } from './components/dialogs/controller/controller.js';
 import { FormDialogData } from './components/dialogs/form-data.js';
 import { EmailFieldElement } from './components/email-field/email-field-element.js';
+import { EventCalendarElement } from './components/event-calendar/event-calendar-element.js';
 import { FieldOptionElement } from './components/field-option/field-option-element.js';
 import { FileUploadElement } from './components/file-upload/file-upload-element.js';
 import { FlankElement } from './components/flank/flank-element.js';
@@ -114,6 +115,16 @@ export type {
   DatePickerSelectionMode,
 } from './api/elements/date-picker/date-picker-element.js';
 export type { DialogClosedBy, DialogSurface, DialogWidth } from './api/elements/dialog/dialog-element.js';
+export type {
+  CalendarChangeDetail,
+  CalendarCreateDetail,
+  CalendarEvent,
+  CalendarEventLoader,
+  CalendarEventMenu,
+  CalendarRange,
+  CalendarSelectDetail,
+  EventCalendarView,
+} from './api/elements/event-calendar/event-calendar-element.js';
 export type {
   FileItem,
   FileRejection,
@@ -185,6 +196,7 @@ export {
   dateColumnEditor,
   dateRangeFilter,
   EmailFieldElement,
+  EventCalendarElement,
   FieldOptionElement,
   FileUploadElement,
   FlankElement,

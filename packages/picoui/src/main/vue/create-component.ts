@@ -145,7 +145,12 @@ function createComponent<P, S extends string = never, E extends HTMLElement = HT
       const listeners: Record<string, (event: Event) => void> = {};
 
       for (const [key, model] of modelEntries) {
+        // One event may report several models (the calendar's view and date).
+        const others = listeners[listenerName(model.event)];
+
         listeners[listenerName(model.event)] = (event) => {
+          others?.(event);
+
           if (isOwn(event)) {
             const element = event.currentTarget as HTMLElement;
 

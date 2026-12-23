@@ -43,6 +43,7 @@ import './login.js';
 import './nav-tree.js';
 import './top-bar.js';
 import './tree-view.js';
+import './event-calendar.js';
 import './quick-search.js';
 import './cockpit.js';
 import './app-frame.js';

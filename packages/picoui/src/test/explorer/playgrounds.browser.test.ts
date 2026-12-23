@@ -1,11 +1,14 @@
 import { expect, it, onTestFinished, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 import type {
   CheckboxGroupElement,
   CockpitElement,
+  EventCalendarElement,
   FileUploadElement,
   NavTreeElement,
   SelectFieldElement,
+  TextFieldElement,
 } from '../../main/index.js';
 import '../../main/ui/index.js';
 import { click, closed, dialogHost, openDialog } from '../components/dialogs/helpers.js';
@@ -121,4 +124,41 @@ it('opens a chosen item in the cockpit of its playground as a task, and switches
   width!.value = 'narrow (drawer)';
   width!.dispatchEvent(new Event('change'));
   await vi.waitFor(() => expect(cockpit.getBoundingClientRect().width).toBeLessThan(720));
+});
+
+it('edits an event of the event calendar\'s playground after a double click, not after one beside it', async () => {
+  const playground = await mount('event-calendar');
+  const calendar = playground.querySelector<EventCalendarElement>('ui-event-calendar')!;
+  const find = (selector: string) => calendar.shadowRoot!.querySelector<HTMLElement>(selector)!;
+  const eventOf = (id: string) => calendar.events.find((event) => event.id === id);
+  const field = <E extends HTMLElement>(part: string) => dialogHost()!.querySelector<E>(`[data-part="${part}"]`)!;
+  const before = eventOf('call')!;
+
+  // Of the calendar's time zone, back as the same moment.
+  await userEvent.dblClick(find('[data-id="call"]'));
+  await openDialog();
+  expect(calendar.selected).toBe('');
+  field<TextFieldElement>('title').value = 'Another call';
+  await click('Save');
+  await closed();
+  await vi.waitFor(() => expect(eventOf('call')!.title).toBe('Another call'));
+  expect(Temporal.Instant.from(eventOf('call')!.start).equals(before.start)).toBe(true);
+
+  // Whole days, in place of the times.
+  await userEvent.dblClick(find('[data-id="lunch"]'));
+  await openDialog();
+  field('all-day').shadowRoot!.querySelector('input')!.click();
+  await click('Save');
+  await closed();
+  await vi.waitFor(() => expect(eventOf('lunch')!.start).toMatch(/^\d{4}-\d{2}-\d{2}$/));
+  expect(eventOf('lunch')!.end).toBe(eventOf('lunch')!.start);
+
+  await userEvent.dblClick(find('[data-id="planning"]'));
+  await openDialog();
+  await click('Delete');
+  await closed();
+  await vi.waitFor(() => expect(eventOf('planning')).toBeUndefined());
+
+  await userEvent.dblClick(find('.toolbar .title'));
+  expect(dialogHost()).toBeNull();
 });

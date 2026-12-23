@@ -1,5 +1,6 @@
 import type { Prop } from 'vue';
 
+import type { CalendarChangeDetail, CalendarCreateDetail } from '../index.js';
 import {
   AlertElement,
   AppFrameElement,
@@ -18,6 +19,7 @@ import {
   DescriptionListElement,
   DescriptionListItemElement,
   DialogElement,
+  EventCalendarElement,
   FieldOptionElement,
   FlankElement,
   FormLayoutElement,
@@ -61,6 +63,7 @@ import type {
   DescriptionListItemProps,
   DescriptionListProps,
   DialogProps,
+  EventCalendarProps,
   FlankProps,
   FormLayoutProps,
   FormSectionProps,
@@ -105,6 +108,7 @@ export {
   DescriptionList,
   DescriptionListItem,
   Dialog,
+  EventCalendar,
   Flank,
   FormLayout,
   FormSection,
@@ -381,6 +385,36 @@ const TreeView: UiComponent<TreeViewProps> = createComponent('tree-view', TreeVi
     },
   },
 });
+
+/**
+ * The Vue component of the event calendar (`EventCalendarElement`): a month, a week, a day or a list of events, which
+ * the user may choose, move and resize.
+ */
+const EventCalendar: UiComponent<EventCalendarProps, 'actions' | 'details' | 'details-actions'> = createComponent(
+  'event-calendar',
+  EventCalendarElement,
+  {
+    models: {
+      // The event comes before the element has the moved one.
+      events: {
+        property: 'events',
+        type: Array,
+        event: 'change',
+        read: (element, event) => {
+          const { event: changed, previous } = (event as CustomEvent<CalendarChangeDetail>).detail;
+
+          return (element as EventCalendarElement).events.map((each) => (each === previous ? changed : each));
+        },
+      },
+      view: { property: 'view', type: String, event: 'viewchange' },
+      date: { property: 'date', type: String, event: 'viewchange' },
+      selected: { property: 'selected', type: String, event: 'toggle' },
+    },
+    events: { create: { values: (_element, event) => [(event as CustomEvent<CalendarCreateDetail>).detail] } },
+    slots: ['details'],
+    rowSlots: ['actions', 'details-actions'],
+  },
+);
 
 function detailOf(event: Event, ...keys: readonly string[]): readonly unknown[] {
   const { detail } = event as CustomEvent<Readonly<Record<string, unknown>>>;

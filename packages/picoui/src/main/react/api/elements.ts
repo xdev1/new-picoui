@@ -18,6 +18,10 @@ import type {
   ButtonSize,
   ButtonType,
   ButtonVariant,
+  CalendarCreateDetail,
+  CalendarEvent,
+  CalendarEventLoader,
+  CalendarEventMenu,
   CardElement,
   CenterElement,
   CheckboxElement,
@@ -40,6 +44,8 @@ import type {
   DialogSurface,
   DialogWidth,
   EmailFieldElement,
+  EventCalendarElement,
+  EventCalendarView,
   FieldOption,
   FieldOptionElement,
   FieldOptionLoader,
@@ -138,6 +144,7 @@ export type {
   DescriptionListProps,
   DialogProps,
   EmailFieldProps,
+  EventCalendarProps,
   FieldBinding,
   FileUploadProps,
   FlankProps,
@@ -492,6 +499,48 @@ type TreeViewProps = ElementProps<TreeViewElement, {
   onSelect?: (id: string) => void;
   /** The user expanded or collapsed a node: the ids of the expanded nodes now. */
   onToggle?: (expanded: readonly string[]) => void;
+}>;
+
+/**
+ * The props of `EventCalendar`; a prop without a note of its own sets the element's property of the
+ * same name.
+ */
+type EventCalendarProps = ElementProps<EventCalendarElement, {
+  events?: readonly CalendarEvent[];
+  load?: CalendarEventLoader | null;
+  eventMenu?: CalendarEventMenu | null;
+  /** What is shown; left out, the element keeps the user's choice. */
+  view?: EventCalendarView;
+  views?: readonly EventCalendarView[];
+  /** A day of what is shown; left out, the element keeps where the user went. */
+  date?: string;
+  /** The id of the event whose details show; left out, the element keeps the user's choice. */
+  selected?: string;
+  editable?: boolean;
+  creatable?: boolean;
+  dayStart?: number;
+  dayEnd?: number;
+  minuteStep?: number;
+  hideWeekends?: boolean;
+  showWeekNumbers?: boolean;
+  timeZone?: string;
+  label?: string;
+  /** The selected event's details, in place of the built-in ones. */
+  details?: ReactNode;
+  /** Below the details: a row of buttons, e.g. "Edit". */
+  detailsActions?: ReactNode;
+  /** The toolbar's end: the app's own buttons. */
+  actions?: ReactNode;
+  /** The user chose an event; canceled (`preventDefault()`), no details show. */
+  onSelect?: (id: string, event: Event) => void;
+  /** The user opened or closed an event's details: its id, or `''`. */
+  onToggle?: (selected: string) => void;
+  /** The user chose a free time for a new event (`creatable`). */
+  onCreate?: (time: CalendarCreateDetail) => void;
+  /** The user moved or resized an event (`editable`): as it is now, and as it was. */
+  onChange?: (event: CalendarEvent, previous: CalendarEvent) => void;
+  /** The user went to another date or view. */
+  onViewChange?: (view: EventCalendarView, date: string) => void;
 }>;
 
 /**

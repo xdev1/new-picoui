@@ -151,6 +151,12 @@ const componentPages = [
     description: 'Paging, filters, actions, editing, groups',
   },
   {
+    id: 'event-calendar',
+    title: 'Event calendar',
+    folder: 'Data',
+    description: 'Events in a month, a week, a day or a list, to be moved and created',
+  },
+  {
     id: 'tree-view',
     title: 'Tree view',
     folder: 'Data',

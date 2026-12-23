@@ -42,6 +42,7 @@ import {
   DescriptionList,
   DescriptionListItem,
   Dialog,
+  EventCalendar,
   Flank,
   FormLayout,
   FormSection,
@@ -144,6 +145,16 @@ export type {
 } from '../api/elements/date-picker/date-picker-element.js';
 export type { DialogClosedBy, DialogSurface, DialogWidth } from '../api/elements/dialog/dialog-element.js';
 export type {
+  CalendarChangeDetail,
+  CalendarCreateDetail,
+  CalendarEvent,
+  CalendarEventLoader,
+  CalendarEventMenu,
+  CalendarRange,
+  CalendarSelectDetail,
+  EventCalendarView,
+} from '../api/elements/event-calendar/event-calendar-element.js';
+export type {
   FileItem,
   FileRejection,
   FileStatus,
@@ -222,6 +233,7 @@ export {
   dateColumnEditor,
   dateRangeFilter,
   EmailField,
+  EventCalendar,
   FileUpload,
   Flank,
   FormDialogData,

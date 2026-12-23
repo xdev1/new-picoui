@@ -2,7 +2,7 @@ import { badgeCss } from '../shared/badge-styles.js';
 import type { ThemedStyles } from '../shared/component.js';
 import { themedStyles } from '../shared/stylesheet.js';
 
-export { navTreeBadgeCss, navTreeStyles, svgUrl };
+export { dotsIcon, navTreeBadgeCss, navTreeStyles, svgUrl };
 
 const svgUrl = (path: string, width: string) =>
   `url("data:image/svg+xml,${

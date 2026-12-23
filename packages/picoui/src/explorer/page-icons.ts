@@ -27,6 +27,7 @@ const pageIcons = {
   ),
   'data-table': icon(`<rect x='3' y='4' width='18' height='16' rx='2'/><path d='M3 10h18M10 4v16'/>`),
   'date-picker': icon(`${calendar}<path d='M8 15h2v2H8z'/>`),
+  'event-calendar': icon(`${calendar}<path d='M7.5 14.5h5M11 17.5h5.5'/>`),
   'file-upload': icon(`<path d='M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 9l5-5l5 5M12 4v12'/>`),
   'tree-view': icon(`<path d='M9 6h11M12 12h8M15 18h5M5 6v.01M8 12v.01M11 18v.01'/>`),
   'layout': icon(
