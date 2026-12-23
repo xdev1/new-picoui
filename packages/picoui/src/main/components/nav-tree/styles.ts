@@ -571,6 +571,30 @@ ${navTreeBadgeCss}
     mask: ${dotsIcon} center / contain no-repeat;
   }
 
+  /* The active item without the accent: a gray ground, its text (also under the pointer) and its mark in the text
+     color. The grounds are tints, so they show on a gray surface too. */
+  :host([selection-appearance='neutral']) {
+    & :is(.item, .folder-toggle, .group-toggle):hover,
+    & .row:hover :is(.item, .folder-toggle) {
+      background: color-mix(in srgb, currentColor 4%, transparent);
+    }
+
+    & .item:hover,
+    & .row:hover .item {
+      color: inherit;
+    }
+
+    & .item[aria-current='page'],
+    & .row:hover .item[aria-current='page'] {
+      background: color-mix(in srgb, currentColor 6%, transparent);
+      color: inherit;
+    }
+
+    & .item[aria-current='page']::before {
+      background: currentColor;
+    }
+  }
+
   /* The density: the rows and the gaps a bit closer or a bit wider. */
   :host([density='compact']) .item {
     min-height: 2em;

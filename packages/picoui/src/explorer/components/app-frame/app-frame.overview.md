@@ -6,7 +6,7 @@ app's content below.
 ## Live demo
 
 ```html live
-<div class="app-window app-window--padded" style="height: 16rem">
+<div class="app-window" style="height: 16rem">
   <ui-app-frame heading="Board Manager" active="boards">
     <main class="app-page">/boards/supervisory/meeting</main>
   </ui-app-frame>
@@ -49,7 +49,8 @@ When not:
 
 - **Modules** as tabs, a folder of modules as a menu. See [Modules](#app-frame/modules).
 - **Navigation at the start**: the modules in a column beside the content, collapsible to a rail of icons. See
-  [Navigation at the start](#app-frame/navigation-at-the-start); by the width, the column or the tabs: see
+  [Navigation at the start](#app-frame/navigation-at-the-start); always a rail: see
+  [Navigation as a rail](#app-frame/navigation-as-a-rail); by the width, the column or the tabs: see
   [Navigation by the width](#app-frame/navigation-by-the-width).
 - **A breadcrumb** from "Home" to the current page, or none. See [Breadcrumb](#app-frame/breadcrumb) and
   [Without a breadcrumb](#app-frame/without-a-breadcrumb).
@@ -63,4 +64,5 @@ When not:
 - It never changes the URL: a click fires `navigate`, `back` or `forward`, the app's router does the rest.
 - It follows its own width, not the window's: it is narrow in a narrow panel on a wide screen.
 - It fills its container, whose height the app gives; the header stays on top.
+- It has the room at its sides itself: give the page around it no padding, so the column of modules is at the edge.
 - The modules have two levels at most.

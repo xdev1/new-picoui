@@ -40,7 +40,6 @@ body {
 /* A whole app as a page: its element as high as the cockpit's content. */
 .explorer__app {
   height: 100%;
-  padding-inline: 1rem;
 
   & > * {
     display: block;

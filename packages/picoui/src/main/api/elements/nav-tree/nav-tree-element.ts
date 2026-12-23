@@ -1,6 +1,7 @@
 import type { IconContent } from '../../common/icon.js';
 import type { MenuEntry } from '../../common/menu.js';
 import type { BadgeTone } from '../badge/badge-element.js';
+import type { SelectionAppearance } from '../data-table/settings.js';
 
 export type {
   NavTreeBadge,
@@ -113,6 +114,16 @@ declare class NavTreeElement extends HTMLElement {
    * @reflect
    */
   density: NavTreeDensity;
+
+  /**
+   * How the active item (and the text under the pointer) shows: in the accent (`accent`), or in the
+   * text color, the active item on a gray ground (`neutral`).
+   *
+   * @default 'accent'
+   * @attr selection-appearance
+   * @reflect
+   */
+  selectionAppearance: SelectionAppearance;
 }
 
 /**

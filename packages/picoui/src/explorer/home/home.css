@@ -1,6 +1,6 @@
-/* The explorer's home, an app frame: some air at its sides, like an app's page. */
+/* The explorer's home, an app frame: a bit more air at its sides than the frame's own (1rem). */
 .explorer__home-frame {
-  padding-inline: 1.5rem;
+  padding-inline: 0.5rem;
 }
 
 /* A module of the home. It scrolls itself, as the frame's content does. */

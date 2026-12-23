@@ -84,6 +84,7 @@ import type {
   RadioGroupElement,
   SelectFieldElement,
   SelectFieldVariant,
+  SelectionAppearance,
   StackElement,
   StatusViewElement,
   StatusViewKind,
@@ -1041,6 +1042,7 @@ type NavTreeProps = ElementProps<NavTreeElement, {
   collapsedFolders?: boolean;
   groupDisplay?: NavTreeGroupDisplay;
   density?: NavTreeDensity;
+  selectionAppearance?: SelectionAppearance;
   /** Fixed above the list, below the headline, e.g. a filter (in a `<span slot="top">`). */
   top?: ReactNode;
   /** Fixed below the list, e.g. links (in a `<span slot="bottom">`). */

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import type { AppFrameNav } from '../../../main/index.js';
 import { AppFrameElement } from '../../../main/index.js';
 
 customElements.define('test-browser-app-frame', class extends AppFrameElement {});
@@ -11,10 +12,11 @@ const frames = (count = 3) =>
     step(count);
   });
 
-async function mount(width: string, crumbs = true): Promise<AppFrameElement> {
+async function mount(width: string, crumbs = true, nav: AppFrameNav = 'tabs'): Promise<AppFrameElement> {
   const frame = document.createElement('test-browser-app-frame') as AppFrameElement;
 
   frame.style.width = width;
+  frame.nav = nav;
   frame.heading = 'Board Manager';
   frame.active = 'boards';
   frame.back = {};
@@ -66,7 +68,8 @@ describe('the app frame\'s header, by its own width', () => {
     expect(shown(narrow, '.modules-menu')).toHaveLength(1);
     expect(shown(narrow, '.step')).toHaveLength(2);
 
-    const narrower = await mount('620px');
+    // The header is 2em narrower than the frame.
+    const narrower = await mount('640px');
 
     expect(shown(narrower, '.step')).toHaveLength(0);
     expect(shown(narrower, '.title')).toHaveLength(1);
@@ -132,11 +135,109 @@ describe('the app frame\'s column of nav="tree", by its own width', () => {
     expect(frame.shadowRoot!.querySelector<HTMLElement>('.side')!.getBoundingClientRect().width).toBeCloseTo(232, 0);
   });
 
+  it('wide: the modules hang on a guide line from the middle of the icon', async () => {
+    const frame = await mount('1100px', true, 'tree');
+    const tile = frame.shadowRoot!.querySelector('.side .tile')!.getBoundingClientRect();
+    const row = frame.shadowRoot!.querySelector('.side .tree')!.shadowRoot!.querySelector('.folder-list > li')!;
+    const line = row.getBoundingClientRect().left + Number.parseFloat(getComputedStyle(row, '::after').left);
+
+    expect(Math.abs(line - (tile.left + tile.width / 2))).toBeLessThanOrEqual(1);
+    expect(getComputedStyle(frame.shadowRoot!.querySelector('.side-head')!).borderBottomWidth).toBe('0px');
+  });
+
+  it('wide: the icon in the text color, without a ground', async () => {
+    const frame = await mount('1100px', true, 'tree');
+    const tile = getComputedStyle(frame.shadowRoot!.querySelector('.side .tile')!);
+
+    expect(tile.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    expect(tile.color).toBe(getComputedStyle(frame).color);
+  });
+
+  it('the room at the sides is the frame\'s: beside the header and the content, not around the column', async () => {
+    const sides = (frame: AppFrameElement, selector: string) => {
+      const outer = frame.getBoundingClientRect();
+      const inner = frame.shadowRoot!.querySelector(selector)!.getBoundingClientRect();
+
+      return [inner.left - outer.left, outer.right - inner.right];
+    };
+
+    const tabs = await mount('1000px');
+
+    expect(sides(tabs, '.header')).toEqual([16, 16]);
+    expect(sides(tabs, '.content')).toEqual([16, 16]);
+
+    const rail = await mountTree('1100px', true);
+
+    expect(sides(rail, '.side')[0]).toBe(0);
+    expect(sides(rail, '.content')).toEqual([48 + 16, 16]);
+  });
+
   it('wide and collapsed: the rail', async () => {
     const frame = await mountTree('1100px', true);
 
     expect(shown(frame, '.rail-item')).toHaveLength(2);
-    expect(frame.shadowRoot!.querySelector<HTMLElement>('.side')!.getBoundingClientRect().width).toBeCloseTo(56, 0);
+    expect(frame.shadowRoot!.querySelector<HTMLElement>('.side')!.getBoundingClientRect().width).toBeCloseTo(48, 0);
+  });
+
+  it('keeps the icon on top, and the focus on the button that switches the rail', async () => {
+    const frame = await mountTree('1100px');
+    const button = () => frame.shadowRoot!.querySelector<HTMLElement>('.collapse')!;
+
+    for (const collapsed of [true, false]) {
+      button().focus();
+      button().click();
+      await frames(6);
+
+      expect(frame.collapsed).toBe(collapsed);
+      expect(frame.shadowRoot!.activeElement).toBe(button());
+      expect(shown(frame, '.side-head .tile')).toHaveLength(1);
+    }
+  });
+
+  it('slides when the column opens or closes, not when the frame\'s width changes it', async () => {
+    const frame = await mountTree('1100px');
+    const side = () => frame.shadowRoot!.querySelector<HTMLElement>('.side')!;
+
+    expect(side().getAnimations()).toHaveLength(0);
+
+    // Reading the shadow root renders the change.
+    frame.collapsed = true;
+
+    const [animation] = side().getAnimations();
+
+    expect(side().getBoundingClientRect().width).toBeGreaterThan(48);
+    await animation!.finished;
+    expect(side().getBoundingClientRect().width).toBeCloseTo(48, 0);
+
+    frame.collapsed = false;
+    await Promise.all(side().getAnimations().map((each) => each.finished));
+    expect(side().getBoundingClientRect().width).toBeCloseTo(232, 0);
+
+    frame.style.width = '900px';
+    await frames(4);
+    expect(shown(frame, '.rail-item')).toHaveLength(2);
+    expect(side().getAnimations()).toHaveLength(0);
+  });
+
+  it('the rail: a folder\'s icon in the middle of its button, like a module\'s', async () => {
+    const frame = await mountTree('1100px', true);
+
+    frame.modules = [
+      { id: 'boards', label: 'Boards', href: '#/boards' },
+      { id: 'people', label: 'People', children: [{ id: 'members', label: 'Members', href: '#/members' }] },
+    ];
+
+    await frames();
+
+    for (const button of shown(frame, '.rail-item, .rail-folder')) {
+      const outer = button.getBoundingClientRect();
+      const mark = button.querySelector('.rail-initials')!.getBoundingClientRect();
+
+      expect(mark.left + mark.width / 2).toBeCloseTo(outer.left + outer.width / 2, 0);
+      expect(mark.top + mark.height / 2).toBeCloseTo(outer.top + outer.height / 2, 0);
+    }
+
+    expect(shown(frame, '.rail-folder')).toHaveLength(1);
   });
 
   it('below 64em: always the rail, without its button', async () => {
@@ -146,10 +247,49 @@ describe('the app frame\'s column of nav="tree", by its own width', () => {
     expect(shown(frame, '.collapse')).toHaveLength(0);
   });
 
+  it('measures the header beside the rail, not beside the open column before it: the whole breadcrumb', async () => {
+    // Beside the open column the header would be a phone's (800 - 232 - 32 pixels).
+    const frame = await mount('800px', true, 'tree');
+
+    expect(shown(frame, '.rail-item')).toHaveLength(2);
+    expect(shownCrumbs(frame).map((crumb) => crumb.textContent)).toEqual([
+      'Home',
+      'Boards',
+      'Supervisory Board',
+      'Meeting',
+    ]);
+  });
+
   it('below 45em: no column, the tabs\' narrow header', async () => {
     const frame = await mountTree('600px');
 
     expect(frame.shadowRoot!.querySelector('.side')).toBeNull();
+    expect(shown(frame, '.modules-menu')).toHaveLength(1);
+  });
+});
+
+describe('the app frame with nav="rail", by its own width', () => {
+  it('the rail from 45em, else the tabs\' narrow header; nothing slides', async () => {
+    const frame = await mount('1100px', true, 'rail');
+    const side = () => frame.shadowRoot!.querySelector<HTMLElement>('.side');
+
+    expect(side()!.getBoundingClientRect().width).toBeCloseTo(48, 0);
+
+    frame.active = 'overview';
+    expect(side()!.getAnimations()).toHaveLength(0);
+
+    frame.nav = 'tree';
+    expect(side()!.getAnimations()).toHaveLength(0);
+    expect(side()!.getBoundingClientRect().width).toBeCloseTo(232, 0);
+
+    frame.nav = 'rail';
+    frame.style.width = '800px';
+    await frames();
+    expect(shown(frame, '.rail-item')).toHaveLength(2);
+
+    frame.style.width = '600px';
+    await frames();
+    expect(side()).toBeNull();
     expect(shown(frame, '.modules-menu')).toHaveLength(1);
   });
 });
@@ -177,6 +317,22 @@ describe('the app frame with nav="auto", by its own width', () => {
 
     expect(frame.shadowRoot!.querySelector('.side')).toBeNull();
     expect(shown(frame, '.tab')).toHaveLength(2);
+  });
+
+  it('keeps the app\'s icon when the column comes and goes', async () => {
+    const frame = await mountAuto('1100px');
+
+    for (const width of ['960px', '1100px', '960px']) {
+      frame.style.width = width;
+      await frames(6);
+
+      expect(shown(frame, '.tile')).toHaveLength(1);
+    }
+
+    frame.querySelector('svg')!.remove();
+    await frames();
+
+    expect(shown(frame, '.tile')).toHaveLength(0);
   });
 
   it('below 56em: the tabs\' menu', async () => {

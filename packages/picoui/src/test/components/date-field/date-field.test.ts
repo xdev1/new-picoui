@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DateFieldElement } from '../../../main/index.js';
 
@@ -24,6 +24,15 @@ const dayOf = (field: DateFieldElement, text: string) =>
     .find((each) => each.textContent === text)!;
 
 describe('DateFieldElement', () => {
+  // Another month than the values': a sheet that shows a value's month does so because of the value.
+  beforeEach(() => {
+    vi.spyOn(Temporal.Now, 'plainDateISO').mockReturnValue(Temporal.PlainDate.from('2026-03-15'));
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('shows its value in the locale, and the placeholder without one', () => {
     const field = mount('<plain-date-field label="Start" placeholder="Pick a day"></plain-date-field>');
 
@@ -86,11 +95,13 @@ describe('DateFieldElement', () => {
     expect(field.value).toBe('');
   });
 
-  it('takes a pick in the picker as the user\'s change', () => {
+  it('takes a pick in the picker as the user\'s change', async () => {
     const field = mount('<plain-date-field></plain-date-field>');
     const changes = vi.fn();
 
     field.value = '2026-12-04';
+    // The picker renders the value's month in a microtask.
+    await new Promise((resolve) => setTimeout(resolve));
     field.addEventListener('change', changes);
     dayOf(field, '20').click();
 

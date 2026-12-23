@@ -52,6 +52,7 @@ When not:
 - **A headline and fixed parts** above and below the list. See
   [Headline and fixed parts](#nav-tree/headline-and-fixed-parts).
 - **Density**: `compact`, `normal`, `comfortable`. See [Density](#nav-tree/density).
+- **The active item** in the accent or in gray. See [Selection appearance](#nav-tree/selection-appearance).
 
 ## Keyboard
 

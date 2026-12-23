@@ -9,7 +9,7 @@ The `modules` are the tabs: a link each, or a folder of links (`children`), a ta
 (React: `onNavigate`, Vue: `@navigate`); the app's router takes the `href` and sets the `active` module.
 
 ```html example
-<div class="app-window app-window--padded">
+<div class="app-window">
   <ui-app-frame heading="Board Manager" active="overview">
     <main class="app-page">/</main>
   </ui-app-frame>
@@ -44,7 +44,7 @@ function Example() {
   const [href, setHref] = useState('/');
 
   return (
-    <div className="app-window app-window--padded">
+    <div className="app-window">
       <AppFrame heading="Board Manager" modules={modules} active={moduleOf(href)} onNavigate={setHref}>
         <main className="app-page">{href}</main>
       </AppFrame>
@@ -65,7 +65,7 @@ const path = ref('/');
 </script>
 
 <template>
-  <div class="app-window app-window--padded">
+  <div class="app-window">
     <AppFrame
       heading="Board Manager"
       :modules="modules"
@@ -84,7 +84,7 @@ The `crumbs` follow "Home", which leads to `home-href`; the last one is the curr
 start page: only "Home".
 
 ```html example
-<div class="app-window app-window--padded">
+<div class="app-window">
   <ui-app-frame heading="Board Manager" active="boards">
     <main class="app-page">/boards/supervisory/meeting</main>
   </ui-app-frame>
@@ -123,7 +123,7 @@ function Example() {
   const [href, setHref] = useState('/boards/supervisory/meeting');
 
   return (
-    <div className="app-window app-window--padded">
+    <div className="app-window">
       <AppFrame
         heading="Board Manager"
         modules={modules}
@@ -150,7 +150,7 @@ const path = ref('/boards/supervisory/meeting');
 </script>
 
 <template>
-  <div class="app-window app-window--padded">
+  <div class="app-window">
     <AppFrame
       heading="Board Manager"
       :modules="modules"
@@ -169,7 +169,7 @@ const path = ref('/boards/supervisory/meeting');
 An app without pages below its modules has no use for a breadcrumb: `hide-breadcrumb` leaves it out.
 
 ```html example
-<div class="app-window app-window--padded">
+<div class="app-window">
   <ui-app-frame heading="Board Manager" active="boards" hide-breadcrumb>
     <main class="app-page">/boards</main>
   </ui-app-frame>
@@ -206,7 +206,7 @@ function Example() {
   const [href, setHref] = useState('/boards');
 
   return (
-    <div className="app-window app-window--padded">
+    <div className="app-window">
       <AppFrame heading="Board Manager" modules={modules} active={moduleOf(href)} hideBreadcrumb onNavigate={setHref}>
         <main className="app-page">{href}</main>
       </AppFrame>
@@ -227,7 +227,7 @@ const href = ref('/boards');
 </script>
 
 <template>
-  <div class="app-window app-window--padded">
+  <div class="app-window">
     <AppFrame
       heading="Board Manager"
       :modules="modules"
@@ -247,7 +247,7 @@ const href = ref('/boards');
 (React: `onBack`, `onForward`, Vue: `@back`, `@forward`) take it. With both `null`, there are no such buttons.
 
 ```html example
-<div class="app-window app-window--padded">
+<div class="app-window">
   <ui-app-frame heading="Board Manager">
     <main class="app-page"></main>
   </ui-app-frame>
@@ -315,7 +315,7 @@ function Example() {
   const forward = history[index + 1];
 
   return (
-    <div className="app-window app-window--padded">
+    <div className="app-window">
       <AppFrame
         heading="Board Manager"
         modules={modules}
@@ -363,7 +363,7 @@ function navigate(href: string) {
 </script>
 
 <template>
-  <div class="app-window app-window--padded">
+  <div class="app-window">
     <AppFrame
       heading="Board Manager"
       :modules="modules"
@@ -386,7 +386,7 @@ The slot `icon` is before the title. With a `switcher` the title is a menu of th
 end of the line, e.g. for a user menu.
 
 ```html example
-<div class="app-window app-window--padded">
+<div class="app-window">
   <ui-app-frame heading="Board Manager" active-switcher-item="board-manager">
     <svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
       <rect x="4" y="4" width="16" height="16" rx="2" />
@@ -457,7 +457,7 @@ function Example() {
   const [href, setHref] = useState('/');
 
   return (
-    <div className="app-window app-window--padded">
+    <div className="app-window">
       <AppFrame
         heading="Board Manager"
         switcher={switcher}
@@ -507,7 +507,7 @@ const switcher: AppFrameLink[] = [
 </script>
 
 <template>
-  <div class="app-window app-window--padded">
+  <div class="app-window">
     <AppFrame
       heading="Board Manager"
       :switcher="switcher"
@@ -531,11 +531,11 @@ const switcher: AppFrameLink[] = [
 
 With `nav="tree"` the icon, the title and the modules are in a column at the frame's start, a folder opens and closes,
 and the header's line starts with the breadcrumb. The button at the column's bottom makes it a rail of the modules'
-icons (`collapsed`, then `toggle`); in a frame narrower than `64em` it is always a rail, below `45em` the tabs' narrow
-header takes over.
+icons (`collapsed`, then `toggle`): then the title is before the breadcrumb. In a frame narrower than `64em` it is
+always a rail, below `45em` the tabs' narrow header takes over.
 
 ```html example
-<div class="app-window app-window--padded-end">
+<div class="app-window">
   <ui-app-frame heading="Board Manager" nav="tree" active="members">
     <main class="app-page">/members</main>
   </ui-app-frame>
@@ -575,7 +575,7 @@ function Example() {
   const [collapsed, setCollapsed] = useState(false);
 
   return (
-    <div className="app-window app-window--padded-end">
+    <div className="app-window">
       <AppFrame
         heading="Board Manager"
         nav="tree"
@@ -606,11 +606,100 @@ const collapsed = ref(false);
 </script>
 
 <template>
-  <div class="app-window app-window--padded-end">
+  <div class="app-window">
     <AppFrame
       v-model:collapsed="collapsed"
       heading="Board Manager"
       nav="tree"
+      :modules="modules"
+      :active="moduleOf(path)"
+      :crumbs="crumbsOf(path)"
+      @navigate="(href) => (path = href)"
+    >
+      <main class="app-page">{{ path }}</main>
+    </AppFrame>
+  </div>
+</template>
+```
+
+## Navigation as a rail
+
+With `nav="rail"` the modules are always a rail of their icons at the frame's start, their names as tooltips, a folder
+a menu: for a few modules with clear icons, or a frame inside another one with a sidebar. It has no button to open it.
+Below `45em` the tabs' narrow header takes over.
+
+```html example
+<div class="app-window">
+  <ui-app-frame heading="Board Manager" nav="rail" active="members">
+    <main class="app-page">/members</main>
+  </ui-app-frame>
+</div>
+```
+
+```ts example
+import 'picoui/app-frame';
+
+import { crumbsOf, modules, moduleOf } from './data.js';
+
+const frame = document.querySelector('ui-app-frame')!;
+const page = document.querySelector('main')!;
+
+frame.modules = modules;
+frame.crumbs = crumbsOf('/members');
+
+frame.addEventListener('navigate', (event) => {
+  const { href } = event.detail;
+
+  event.preventDefault();
+  frame.active = moduleOf(href);
+  frame.crumbs = crumbsOf(href);
+  page.textContent = href;
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { AppFrame } from 'picoui/react';
+
+import { crumbsOf, modules, moduleOf } from './data.js';
+
+function Example() {
+  const [href, setHref] = useState('/members');
+
+  return (
+    <div className="app-window">
+      <AppFrame
+        heading="Board Manager"
+        nav="rail"
+        modules={modules}
+        active={moduleOf(href)}
+        crumbs={crumbsOf(href)}
+        onNavigate={setHref}
+      >
+        <main className="app-page">{href}</main>
+      </AppFrame>
+    </div>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { AppFrame } from 'picoui/vue';
+
+import { crumbsOf, modules, moduleOf } from './data.js';
+
+const path = ref('/members');
+</script>
+
+<template>
+  <div class="app-window">
+    <AppFrame
+      heading="Board Manager"
+      nav="rail"
       :modules="modules"
       :active="moduleOf(path)"
       :crumbs="crumbsOf(path)"
@@ -628,7 +717,7 @@ With `nav="auto"` the frame shows the column where it fits open (from `64em` of 
 the window narrower to see it switch.
 
 ```html example
-<div class="app-window app-window--padded">
+<div class="app-window">
   <ui-app-frame heading="Board Manager" nav="auto" active="members">
     <main class="app-page">/members</main>
   </ui-app-frame>
@@ -668,7 +757,7 @@ function Example() {
   const [collapsed, setCollapsed] = useState(false);
 
   return (
-    <div className="app-window app-window--padded">
+    <div className="app-window">
       <AppFrame
         heading="Board Manager"
         nav="auto"
@@ -699,7 +788,7 @@ const collapsed = ref(false);
 </script>
 
 <template>
-  <div class="app-window app-window--padded">
+  <div class="app-window">
     <AppFrame
       v-model:collapsed="collapsed"
       heading="Board Manager"
@@ -721,7 +810,7 @@ In a narrow frame the modules are one menu. On a phone the header is one row, an
 the place of the breadcrumb.
 
 ```html example
-<div class="app-window app-window--padded" style="width: 24rem">
+<div class="app-window" style="width: 24rem">
   <ui-app-frame heading="Board Manager" active="boards">
     <main class="app-page">/boards/supervisory</main>
   </ui-app-frame>
@@ -760,7 +849,7 @@ function Example() {
   const [href, setHref] = useState('/boards/supervisory');
 
   return (
-    <div className="app-window app-window--padded" style={{ width: '24rem' }}>
+    <div className="app-window" style={{ width: '24rem' }}>
       <AppFrame
         heading="Board Manager"
         modules={modules}
@@ -787,7 +876,7 @@ const path = ref('/boards/supervisory');
 </script>
 
 <template>
-  <div class="app-window app-window--padded" style="width: 24rem">
+  <div class="app-window" style="width: 24rem">
     <AppFrame
       heading="Board Manager"
       :modules="modules"
@@ -808,7 +897,7 @@ the labels are the app's. `germanI18n` is the app's `I18nAdapter`, here with the
 
 ```html example
 <ui-app-root>
-  <div class="app-window app-window--padded">
+  <div class="app-window">
     <ui-app-frame heading="Gremienverwaltung" active="boards">
       <main class="app-page">Aufsichtsrat</main>
     </ui-app-frame>
@@ -874,7 +963,7 @@ const crumbs: AppFrameCrumb[] = [{ label: 'Gremien', href: '/boards' }, {
 function Example() {
   return (
     <AppRoot i18n={germanI18n}>
-      <div className="app-window app-window--padded">
+      <div className="app-window">
         <AppFrame
           heading="Gremienverwaltung"
           modules={modules}
@@ -919,7 +1008,7 @@ const crumbs: AppFrameCrumb[] = [{
 
 <template>
   <AppRoot :i18n="germanI18n">
-    <div class="app-window app-window--padded">
+    <div class="app-window">
       <AppFrame
         heading="Gremienverwaltung"
         :modules="modules"

@@ -13,19 +13,32 @@
   folder this package's menu button (`internal-app-frame-menu-button-<n>`) of its links as radio items, current
   while it holds the active one. The icons: see "Icons and content".
 - `nav` (`AppFrameNav`, reflected; an invalid attribute is `tabs`, an invalid property throws): `tabs` (the default),
-  `tree` or `auto` (below). `tree`: a column at the frame's start (`14.5em`, a line at its end, sticky like the header) with the icon and
-  the title (or the switcher) on top, on the line's height, the modules, and at the bottom a button that switches the
+  `tree`, `rail` or `auto` (below). `tree`: a column at the frame's start (`14.5em`, a line at its end, sticky like the header) with the icon and
+  the title (or the switcher) on top, on the line's height, the modules below them, and at the bottom a button that switches the
   rail; the header's line then has the breadcrumb first, the slot `end`, Back and Forward.
   - The modules there are this package's nav tree (`internal-app-frame-nav-tree-<n>`): a link an item, a folder's
     links the items of a folder of its label (`collapsed-folders`: open while it holds the active module, until the
     user opens or closes one). Its `navigate` is the frame's: stopped on the frame (only that of its own nav tree,
     not one in the app's content) and fired again with the frame's detail.
-  - `collapsed` (reflected): the column as a rail (`3.5em`): a module its icon (else its label's initials in a
-    frame) with its label as a tooltip, a folder a menu button of its links (`right-start`). The rail's button and the
+  - The active module in the accent, on a tint of it (the nav tree's `selection-appearance="accent"`), the rail's
+    likewise.
+  - The column and the rail are on the theme's `highlightBackgroundColor`, a light gray.
+  - The icon has no square there (also in the rail): only itself, in the text color.
+  - The icon and the title are the tree's root: no line below them, the modules hang on a guide line from the icon, a
+    folder like a subfolder of the nav tree (its internal attribute `data-rooted`). The root does not collapse.
+  - The rail has the icon on top, a line below it; the title (or the switcher) is in the header's line then, before
+    the breadcrumb, a short vertical line between them.
+    Too long, the breadcrumb is cut first (the title at half of the line).
+  - `collapsed` (reflected): the column as a rail (`3em`): a module its icon (else its label's initials in a
+    frame) with its label as a tooltip, a folder a menu button of its links (`right-start`). The column's button and the
     app's icon (a button then) switch it: the frame sets `collapsed` and fires `toggle` (a plain `Event`, not
     bubbling); the app keeps it, the frame stores nothing.
+  - Opening and closing it slides (its width, 180 ms, like the nav tree's folders), its modules and the header's title
+    and breadcrumb fade in; at once with reduced motion, and where the frame's width or `nav` changes the layout.
   - By the frame's own width (a `ResizeObserver`, in its `em`; unmeasured, as `collapsed` says): below `64em` always
     the rail (no button), below `45em` no column (the tabs' narrow header with its modules' menu).
+  - `rail`: always the rail (from `45em`; below, the tabs' narrow header), never open: no button, the app's icon is
+    none either, `collapsed` does nothing and `toggle` never fires.
   - `auto`: the column only where it fits open (from `64em`; the user may still collapse it), else the tabs with
     their own narrow steps; no rail of its own. Not the default: `tabs` is.
   - Texts: `appFrameCollapse`, `appFrameExpand`.
@@ -56,6 +69,9 @@
     reads what it did after each resize (a `ResizeObserver`), so the two never disagree.
 - The content: `1em` below the header, filling the rest of the frame (`height: 100%`: the app gives the height);
   each slotted child grows and scrolls itself.
+- The room at the sides is the frame's: `1em` beside the header and the content, none around the column of
+  `nav="tree"` or its rail, which are at the frame's start edge. So the page around it gives it no padding: with
+  `nav="auto"` it could not know which one shows.
 - Not in it: a link to a cockpit around it, a
   description in the switcher's entries, the names of the pages of Back and Forward as slots.
 - Texts: `appFrameModules`, `appFrameHome`, `appFrameBack`, `appFrameForward`,

@@ -40,7 +40,7 @@ const menuButtonTag = createRegistry('app-frame-menu-button', () => class extend
 const tooltipTag = createRegistry('app-frame-tooltip', () => class extends TooltipElement {});
 const navTreeTag = createRegistry('app-frame-nav-tree', () => class extends NavTreeElement {});
 
-const navs = ['tabs', 'tree', 'auto'] as const;
+const navs = ['tabs', 'tree', 'rail', 'auto'] as const;
 
 // The frame's own widths (in its `em`) where the column of `nav="tree"` changes: below the first a rail (`auto`: the
 // tabs), below the second none (the tabs' narrow header).
@@ -49,6 +49,9 @@ const NO_TREE_WIDTH = 45;
 
 // How the column of `nav="tree"` shows at the frame's width: as the app chose (`collapsed`), always a rail, or not.
 type TreeBand = 'free' | 'rail' | 'none';
+
+// The column opening or closing: like the nav tree's folders.
+const slide = { duration: 180, easing: 'cubic-bezier(0.2, 0, 0, 1)' } as const;
 
 const isFolder = (module: AppFrameModule): module is AppFrameFolder => 'children' in module;
 
@@ -167,17 +170,14 @@ class AppFrameElement extends component({
     | { modules: readonly AppFrameModule[]; items: readonly NavTreeItem[]; folders: readonly NavTreeFolder[] }
     | undefined;
 
-  readonly #resizes = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(() => {
-    const bar = this.shadowRoot?.querySelector('.bar');
-    const phone = bar != null && getComputedStyle(bar).display === 'flex';
-    const band = this.#measuredBand();
+  // The `nav` and the band of the last render, and the column's width before one that opens or closes it (else `null`).
+  #renderedNav: AppFrameNav = 'tabs';
 
-    if (phone !== this.#phone || band !== this.#band) {
-      this.#phone = phone;
-      this.#band = band;
-      this.#host.requestUpdate();
-    }
-  });
+  #renderedBand: TreeBand = 'free';
+
+  #widthBefore: number | null = null;
+
+  readonly #resizes = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(() => this.#measure());
 
   constructor() {
     super();
@@ -185,6 +185,14 @@ class AppFrameElement extends component({
     this.#host.addController({
       hostConnected: () => this.#resizes?.observe(this),
       hostDisconnected: () => this.#resizes?.disconnect(),
+      hostUpdate: () => {
+        this.#widthBefore = this.#togglesColumn() ? this.#sideOf().getBoundingClientRect().width : null;
+      },
+      hostUpdated: () => {
+        this.#renderedNav = this.nav;
+        this.#renderedBand = this.#band;
+        this.#slideColumn();
+      },
     });
 
     // The nav tree's `navigate` (retargeted to the frame, with the nav tree's detail) is the frame's: stopped before
@@ -210,6 +218,20 @@ class AppFrameElement extends component({
     }
   }
 
+  // After a change once more: another band is another room for the header (a rail in place of the open column).
+  #measure(): void {
+    const bar = this.shadowRoot?.querySelector('.bar');
+    const phone = bar != null && getComputedStyle(bar).display === 'flex';
+    const band = this.#measuredBand();
+
+    if (phone !== this.#phone || band !== this.#band) {
+      this.#phone = phone;
+      this.#band = band;
+      this.#host.requestUpdate();
+      void this.#host.updateComplete.then(() => this.#measure());
+    }
+  }
+
   // The band of the frame's width, in its own `em`; a frame without a width (not laid out) keeps the one before.
   #measuredBand(): TreeBand {
     const width = this.getBoundingClientRect().width;
@@ -221,6 +243,44 @@ class AppFrameElement extends component({
     const em = width / (Number.parseFloat(getComputedStyle(this).fontSize) || 16);
 
     return em < NO_TREE_WIDTH ? 'none' : em < RAIL_WIDTH ? 'rail' : 'free';
+  }
+
+  #sideOf(): HTMLElement {
+    return this.shadowRoot!.querySelector<HTMLElement>('.side')!;
+  }
+
+  // Whether the render to come opens or closes the column by `collapsed`: not one that follows `nav` or the
+  // frame's width.
+  #togglesColumn(): boolean {
+    const shown = this.shadowRoot!.querySelector<HTMLElement>('.frame')?.dataset['tree'];
+
+    return shown !== undefined
+      && this.nav !== 'rail'
+      && this.nav === this.#renderedNav
+      && (shown === 'rail') !== this.collapsed
+      && this.#band === 'free'
+      && this.#renderedBand === 'free';
+  }
+
+  // The column opens or closes: its width slides from what it was (also in the middle of a slide), its modules and
+  // what changed in the header's line fade in.
+  #slideColumn(): void {
+    const from = this.#widthBefore;
+    const side = this.shadowRoot!.querySelector<HTMLElement>('.side');
+
+    this.#widthBefore = null;
+
+    if (from === null || side === null || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    // The slide before, if it still runs: the width to go to is the stylesheet's.
+    side.getAnimations?.().forEach((animation) => animation.cancel());
+    side.animate([{ width: `${from}px` }, { width: `${side.getBoundingClientRect().width}px` }], slide);
+
+    this.shadowRoot!
+      .querySelectorAll('.side .title, .side-modules, .line > :is(.title, .divider, .crumbs)')
+      .forEach((part) => part.animate([{ opacity: 0 }, { opacity: 1 }], slide));
   }
 
   // The column's button or the app's icon: the app keeps `collapsed`, told by `toggle`.
@@ -241,8 +301,8 @@ class AppFrameElement extends component({
     const active = this.active;
     const steps = this.back !== null || this.forward !== null;
     // `auto`: the column only where it fits open, else the tabs.
-    const tree = this.nav === 'tree' ? this.#band !== 'none' : this.nav === 'auto' && this.#band === 'free';
-    const rail = tree && (this.#band === 'rail' || this.collapsed);
+    const tree = this.nav === 'auto' ? this.#band === 'free' : this.nav !== 'tabs' && this.#band !== 'none';
+    const rail = tree && (this.nav === 'rail' || this.#band === 'rail' || this.collapsed);
     const breadcrumb = this.hideBreadcrumb ? null : this.#breadcrumb(text('appFrameHome', null));
 
     return (
@@ -252,6 +312,10 @@ class AppFrameElement extends component({
           <header class="header" data-crumbs={this.crumbs.length > 0 && !this.hideBreadcrumb ? '' : undefined}>
             <div class="bar">
               <div class="line">
+                {rail ? this.#title() : null}
+                {rail && this.heading !== '' && breadcrumb !== null
+                  ? <span class="divider" aria-hidden="true" />
+                  : null}
                 {tree ? breadcrumb : (
                   <>
                     {this.#tile(false, text)}
@@ -297,7 +361,14 @@ class AppFrameElement extends component({
       <slot
         name="icon"
         onslotchange={(event: Event) => {
-          const filled = (event.target as HTMLSlotElement).assignedNodes().length > 0;
+          const slot = event.target as HTMLSlotElement;
+
+          // The slot of the layout before (the header's line or the column), which is gone: the icon is in the new one.
+          if (!slot.isConnected) {
+            return;
+          }
+
+          const filled = slot.assignedNodes().length > 0;
 
           if (filled !== this.#hasIcon) {
             this.#hasIcon = filled;
@@ -327,11 +398,11 @@ class AppFrameElement extends component({
     );
   }
 
-  // The column of `nav="tree"`: the icon and the title on top (the line's height, a line below them), the modules,
-  // and at the bottom the button that switches the rail (only where the app may).
+  // The column of `nav="tree"`: the icon and the title on top (the line's height), the root the modules hang from, and
+  // at the bottom the button that switches the rail (only where the app may). The rail has only the icon on top: the
+  // title is in the header's line.
   #side(rail: boolean, active: string, text: ReturnType<typeof createLocalizer>): VElement {
-    const toggles = this.#band === 'free';
-    const toggleLabel = text(this.collapsed ? 'appFrameExpand' : 'appFrameCollapse', null);
+    const toggles = this.nav !== 'rail' && this.#band === 'free';
 
     return (
       <aside class="side">
@@ -342,29 +413,30 @@ class AppFrameElement extends component({
         <nav class="side-modules" aria-label={text('appFrameModules', null)}>
           {rail ? this.#rail(active) : this.#navTree(active)}
         </nav>
-        {toggles
-          ? (
-            <div class="side-foot">
-              {withTooltip(
-                tooltipTag(),
-                toggleLabel,
-                h(
-                  buttonTag(),
-                  {
-                    class: 'collapse',
-                    type: 'button',
-                    variant: 'subtle',
-                    'aria-label': toggleLabel,
-                    'aria-expanded': this.collapsed ? 'false' : 'true',
-                    onclick: () => this.#toggleCollapsed(),
-                  },
-                  <span class="collapse-icon" data-collapsed={this.collapsed ? '' : undefined} aria-hidden="true" />,
-                ),
-              )}
-            </div>
-          )
-          : null}
+        {toggles ? <div class="side-foot">{this.#collapseButton(text)}</div> : null}
       </aside>
+    );
+  }
+
+  // The button that switches between the open column and the rail.
+  #collapseButton(text: ReturnType<typeof createLocalizer>): VElement {
+    const label = text(this.collapsed ? 'appFrameExpand' : 'appFrameCollapse', null);
+
+    return withTooltip(
+      tooltipTag(),
+      label,
+      h(
+        buttonTag(),
+        {
+          class: 'collapse',
+          type: 'button',
+          variant: 'subtle',
+          'aria-label': label,
+          'aria-expanded': this.collapsed ? 'false' : 'true',
+          onclick: () => this.#toggleCollapsed(),
+        },
+        <span class="collapse-icon" data-collapsed={this.collapsed ? '' : undefined} aria-hidden="true" />,
+      ),
     );
   }
 
@@ -379,6 +451,9 @@ class AppFrameElement extends component({
       folders,
       active,
       collapsedFolders: true,
+      selectionAppearance: 'accent',
+      // Its rows on a guide line below the icon and the title, their root (the nav tree's internal attribute).
+      'data-rooted': this.heading !== '' || this.#hasIcon ? '' : undefined,
     });
   }
 

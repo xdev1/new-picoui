@@ -227,6 +227,7 @@ describe('the app frame', () => {
     expect(one(frame, '.line .crumbs')).not.toBeNull();
     expect(tree.active).toBe('guests');
     expect(tree.collapsedFolders).toBe(true);
+    expect(tree.selectionAppearance).toBe('accent');
     expect(tree.items.map((item) => [item.id, item.href, item.folder])).toEqual([
       ['overview', '#/', undefined],
       ['boards', '#/boards', undefined],
@@ -271,6 +272,14 @@ describe('the app frame', () => {
     expect(toggles).toHaveBeenCalledOnce();
     expect(frame.shadowRoot!.querySelector('.tree')).toBeNull();
     expect(frame.shadowRoot!.querySelector('.side-head .title')).toBeNull();
+    // The icon stays on top, the title is in the header's line, before the breadcrumb.
+    expect([...one(frame, '.line').children].slice(0, 3).map((each) => each.classList[0])).toEqual([
+      'title',
+      'divider',
+      'crumbs',
+    ]);
+    expect(all(frame, '.title').map((title) => title.textContent)).toEqual(['Board Manager']);
+    expect(frame.shadowRoot!.querySelector('.side-head .tile')).not.toBeNull();
     expect(all(frame, '.rail-item').map((item) => item.getAttribute('aria-label'))).toEqual(['Overview', 'Boards']);
     expect(all(frame, '.rail-initials').map((mark) => mark.textContent)).toEqual(['OV', 'PE']);
 
@@ -280,6 +289,21 @@ describe('the app frame', () => {
     expect(folder.placement).toBe('right-start');
     expect((folder.items as readonly MenuItem[]).map((item) => item.label)).toEqual(['Members', 'Guests']);
     expect(one(frame, '.collapse').getAttribute('aria-label')).toBe('Expand navigation');
+  });
+
+  it('nav="rail": the rail without a button to open it, whatever `collapsed`', async () => {
+    const frame = await mount((each) => {
+      each.nav = 'rail';
+    });
+
+    for (const collapsed of [false, true]) {
+      frame.collapsed = collapsed;
+      await settle();
+
+      expect(all(frame, '.rail-item')).toHaveLength(2);
+      expect(frame.shadowRoot!.querySelector('.tree, .collapse, button.tile')).toBeNull();
+      expect(one(frame, '.line .title').textContent).toBe('Board Manager');
+    }
   });
 
   it('nav: an invalid attribute is `tabs`, an invalid property throws', async () => {

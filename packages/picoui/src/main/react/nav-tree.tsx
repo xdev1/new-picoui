@@ -30,6 +30,7 @@ const propertyDefaults = constant(
     collapsedFolders: false,
     groupDisplay: 'sections',
     density: 'normal',
+    selectionAppearance: 'accent',
   } as const satisfies Partial<Record<keyof NavTreeElement, unknown>>,
 );
 

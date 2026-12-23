@@ -1284,6 +1284,125 @@ const items: NavTreeItem[] = [
 </template>
 ```
 
+## Selection appearance
+
+How the active item shows: in the accent (`accent`, the default) or on a gray ground, in the text color (`neutral`).
+
+```html example
+<div class="app-row">
+  <nav style="width: 12rem"><ui-nav-tree active="home"></ui-nav-tree></nav>
+  <nav style="width: 12rem"><ui-nav-tree active="home" selection-appearance="neutral"></ui-nav-tree></nav>
+</div>
+```
+
+```ts example
+import 'picoui/nav-tree';
+
+for (const tree of document.querySelectorAll('ui-nav-tree')) {
+  tree.items = [
+    {
+      id: 'home',
+      label: 'Home',
+      href: '/',
+    },
+    {
+      id: 'employees',
+      label: 'Employees',
+      href: '/employees',
+    },
+    {
+      id: 'files',
+      label: 'Files',
+      href: '/files',
+    },
+  ];
+
+  tree.addEventListener('navigate', (event) => {
+    event.preventDefault();
+    tree.active = event.detail.id;
+  });
+}
+```
+
+```tsx example
+import { useState } from 'react';
+
+import type { NavTreeItem, SelectionAppearance } from 'picoui/react';
+import { NavTree } from 'picoui/react';
+
+const appearances: SelectionAppearance[] = ['accent', 'neutral'];
+
+const items: NavTreeItem[] = [
+  {
+    id: 'home',
+    label: 'Home',
+    href: '/',
+  },
+  {
+    id: 'employees',
+    label: 'Employees',
+    href: '/employees',
+  },
+  {
+    id: 'files',
+    label: 'Files',
+    href: '/files',
+  },
+];
+
+function Example() {
+  const [active, setActive] = useState('home');
+
+  return (
+    <div className="app-row">
+      {appearances.map((appearance) => (
+        <nav key={appearance} style={{ width: '12rem' }}>
+          <NavTree items={items} active={active} onNavigate={setActive} selectionAppearance={appearance} />
+        </nav>
+      ))}
+    </div>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { NavTreeItem, SelectionAppearance } from 'picoui/vue';
+import { NavTree } from 'picoui/vue';
+
+const active = ref('home');
+const appearances: SelectionAppearance[] = ['accent', 'neutral'];
+
+const items: NavTreeItem[] = [
+  {
+    id: 'home',
+    label: 'Home',
+    href: '/',
+  },
+  {
+    id: 'employees',
+    label: 'Employees',
+    href: '/employees',
+  },
+  {
+    id: 'files',
+    label: 'Files',
+    href: '/files',
+  },
+];
+</script>
+
+<template>
+  <div class="app-row">
+    <nav v-for="appearance in appearances" :key="appearance" style="width: 12rem">
+      <NavTree :items="items" :active="active" :selection-appearance="appearance" @navigate="(id) => (active = id)" />
+    </nav>
+  </div>
+</template>
+```
+
 ## In another language
 
 Its own texts, e.g. the name of the items without a group, are in the language of the app root; the labels are the

@@ -14,6 +14,29 @@ const frames = (count = 2) =>
   });
 
 describe('NavTreeElement in the browser', () => {
+  it('shows the active item in the accent, or in the text color with selection-appearance="neutral"', async () => {
+    document.body.innerHTML = '<browser-nav-tree active="home" style="color: rgb(1, 2, 3)"></browser-nav-tree>';
+
+    const tree = document.querySelector<NavTreeElement>('browser-nav-tree')!;
+
+    tree.items = [{ id: 'home', label: 'Home', href: '#' }];
+    await frames();
+
+    const item = tree.shadowRoot!.querySelector('.item')!;
+    // At once, without the transition of the colors.
+    const settle = () => item.getAnimations().forEach((animation) => animation.finish());
+
+    settle();
+    expect(getComputedStyle(item).color).not.toBe('rgb(1, 2, 3)');
+
+    tree.selectionAppearance = 'neutral';
+    await frames();
+    settle();
+    expect(getComputedStyle(item).color).toBe('rgb(1, 2, 3)');
+    expect(getComputedStyle(item, '::before').backgroundColor).toBe('rgb(1, 2, 3)');
+    expect(getComputedStyle(item).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+  });
+
   it('puts the icon and the text of an item without a folder in line with a folder\'s beside it', async () => {
     document.body.innerHTML = '<browser-nav-tree style="width: 300px"></browser-nav-tree>';
 

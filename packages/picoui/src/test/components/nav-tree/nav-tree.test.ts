@@ -485,10 +485,15 @@ describe('the nav tree', () => {
     const tree = await mount((each) => {
       each.setAttribute('density', 'tiny');
       each.setAttribute('group-display', 'tabs');
+      each.setAttribute('selection-appearance', 'loud');
     });
 
     expect(tree.density).toBe('normal');
     expect(tree.groupDisplay).toBe('sections');
+    expect(tree.selectionAppearance).toBe('accent');
+    expect(() => {
+      tree.selectionAppearance = 'loud' as 'accent';
+    }).toThrow(RangeError);
     expect(() => {
       tree.density = 'tiny' as 'compact';
     }).toThrow(RangeError);

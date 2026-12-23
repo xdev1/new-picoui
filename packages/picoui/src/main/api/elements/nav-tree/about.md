@@ -35,6 +35,8 @@
   state, `collapsed-folders` too), the keys as in a tree. One level only: a folder in a subfolder shows in the
   subfolder. The folder's count has its subfolders' items. The top bar's menus and the cockpit's start page and pinned
   groups show a subfolder's items in its folder (`outerFolderOf`).
+- `data-rooted` (internal, set by the app frame): the top rows hang on a guide line too, below a root the host shows
+  above the tree; a folder then looks like a subfolder.
 - `collapsible-groups`: the group headings are toggles with a count ("Other", `navTreeOther`, for the items without
   a group). Open by default: the active item's group, the one without a name, and all while there are at most 30
   items. Folders are always collapsible, open by default; with
@@ -71,6 +73,11 @@
   its icon) in the accent, the other icons in the text color, hover on `hoverBackgroundColor`, the rows' radius the buttons'. In a dark surface
   (`color-scheme: dark` on a parent) the theme's `light-dark()` values give its dark side. `density`: `compact`,
   `normal`, `comfortable`; a touch screen has rows of `2.75em` whatever the density.
+- `selection-appearance` (`selectionAppearance`: `SelectionAppearance`, the data table's type; reflected): `accent`
+  (the default, unlike the data table's) as above, or `neutral`: the active item on a light tint of its text color (6%), its text,
+  its icon and its mark in the text color, also a text under the pointer (on a tint of 4%: both
+  show on a gray surface too). The headline's icon and the badges keep
+  their colors.
 - React: `NavTree` (its props as properties; `top`, `bottom` in a `<span slot>` each; `onNavigate(id, href)`: the
   app's router, with it the element's `navigate` is canceled; `ref`); on the server nothing.
 - Tests: `src/test/components/nav-tree/` (`nav-tree.test.ts`; `nav-tree.browser.test.ts`: the alignment), `src/test/react/app-frame-family.test.tsx`. Explorer: the page "Nav tree"

@@ -12,6 +12,7 @@ export { NavTreePlayground as PagePlayground };
 // The element's settings with a set of values: the attribute, its values and the one the playground starts with.
 const settings: readonly PlaygroundSetting[] = [
   { name: 'density', values: ['compact', 'normal', 'comfortable'], start: 'normal' },
+  { name: 'selection-appearance', values: ['accent', 'neutral'], start: 'accent' },
   { name: 'group-display', values: ['sections', 'select'], start: 'sections' },
 ];
 

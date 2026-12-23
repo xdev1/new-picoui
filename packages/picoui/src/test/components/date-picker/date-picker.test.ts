@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AppRootElement, DatePickerElement } from '../../../main/index.js';
 
@@ -25,18 +25,29 @@ const dayOf = (element: DatePickerElement, text: string) =>
   [...pickerRootOf(element).querySelectorAll<HTMLElement>('.cell')].find((each) => each.textContent === text)!;
 
 describe('DatePickerElement', () => {
-  it('shows the picker in its shadow root, at the value\'s month', () => {
+  // Another month than the values': a sheet that shows a value's month does so because of the value.
+  beforeEach(() => {
+    vi.spyOn(Temporal.Now, 'plainDateISO').mockReturnValue(Temporal.PlainDate.from('2026-03-15'));
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('shows the picker in its shadow root, at the value\'s month', async () => {
     const element = mount('<plain-date-picker value="2026-12-04"></plain-date-picker>');
 
+    await rendered(element);
     expect(element.value).toBe('2026-12-04');
     expect(pickerRootOf(element).textContent).toContain('December 2026');
   });
 
-  it('takes a pick as the user\'s change', () => {
+  it('takes a pick as the user\'s change', async () => {
     const element = mount('<plain-date-picker value="2026-12-04"></plain-date-picker>');
     const changes = vi.fn();
 
     element.addEventListener('change', changes);
+    await rendered(element);
     dayOf(element, '20').click();
 
     expect(element.value).toBe('2026-12-20');
@@ -75,6 +86,7 @@ describe('DatePickerElement', () => {
   it('shows another calendar system, and a new picker with its value when it changes', async () => {
     const element = mount('<plain-date-picker calendar="persian" value="2026-12-04"></plain-date-picker>');
 
+    await rendered(element);
     expect(pickerRootOf(element).textContent).toContain('Azar 1405');
 
     element.calendar = 'gregory';

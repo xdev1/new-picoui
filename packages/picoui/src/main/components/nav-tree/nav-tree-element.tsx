@@ -10,6 +10,7 @@ import type {
   NavTreeGroupDisplay,
   NavTreeItem,
   NavTreeNavigateDetail,
+  SelectionAppearance,
 } from '../../index.js';
 import { ContextMenuElement } from '../context-menu/context-menu-element.js';
 import { MenuButtonElement } from '../menu-button/menu-button-element.js';
@@ -32,9 +33,13 @@ export { NavTreeElement };
 
 const groupDisplays = ['sections', 'select'] as const;
 const densities = ['compact', 'normal', 'comfortable'] as const;
+const selectionAppearances = ['neutral', 'accent'] as const;
 
 // Above this many items, collapsible groups start closed (but the active item's and the one without a name).
 const MANY = 30;
+
+// Internal (the app frame's): the rows hang on a guide line from what the host shows above the tree, its root.
+const ROOTED = 'data-rooted';
 
 // The group select's value of a group: never empty (the group without a name), which the field takes as no value.
 const GROUP_VALUE_PREFIX = 'group:';
@@ -123,8 +128,15 @@ class NavTreeElement extends component({
       check: (value) => densities.includes(value),
       attr: { reflected: true },
     },
+    selectionAppearance: {
+      type: String,
+      default: 'accent' as SelectionAppearance,
+      check: (value) => selectionAppearances.includes(value),
+      attr: { reflected: true },
+    },
   },
   styles: navTreeStyles,
+  observedAttributes: [ROOTED],
   events: {
     navigate: {
       type: CustomEvent<NavTreeNavigateDetail>,
@@ -298,7 +310,11 @@ class NavTreeElement extends component({
         <div class="tree">
           {groups.map((group) => {
             const label = group.name === '' ? (groups.length > 1 && this.collapsibleGroups ? other : '') : group.name;
-            const list = <ul class="list">{this.#groupRows(group, actionsFor)}</ul>;
+            const list = (
+              <ul class={this.hasAttribute(ROOTED) ? 'list folder-list' : 'list'}>
+                {this.#groupRows(group, actionsFor)}
+              </ul>
+            );
 
             if (!this.collapsibleGroups || label === '') {
               return (
@@ -361,10 +377,12 @@ class NavTreeElement extends component({
   // default, with `collapsedFolders` only the active item's) with its items, at its first item's place. Beside a
   // folder, an item without one has the room of the folder's chevron before it (`data-aligned`), so the icons and the
   // texts of both are in line. A folder's subfolders (`NavTreeFolder.folder`) are rows of it the same way.
+  // With a root (`data-rooted`) the rows are like a folder's: a folder looks like a subfolder.
   #groupRows(group: NavGroup<NavTreeItem>, actionsFor: (label: string) => string): VElement[] {
     const pathOf = (item: NavTreeItem) => folderPathOf(this.folders, item);
     const entries = entriesOf(group.items, (item) => pathOf(item)[0]);
-    const aligned = entries.some((entry) => 'folder' in entry) ? '' : undefined;
+    const rooted = this.hasAttribute(ROOTED);
+    const aligned = !rooted && entries.some((entry) => 'folder' in entry) ? '' : undefined;
 
     return entries.map((entry) => {
       if ('item' in entry) {
@@ -426,7 +444,11 @@ class NavTreeElement extends component({
     );
 
     return (
-      <li key={`folder:${key}`} data-items="" data-subfolder={path.length > 1 ? '' : undefined}>
+      <li
+        key={`folder:${key}`}
+        data-items=""
+        data-subfolder={path.length > 1 || this.hasAttribute(ROOTED) ? '' : undefined}
+      >
         {hasEntries(menu) ? this.#row(menu, actionsFor(folder.name), toggle) : toggle}
         {collapse(open, content)}
       </li>

@@ -530,6 +530,7 @@ type NavTreeProps =
     | 'collapsedFolders'
     | 'groupDisplay'
     | 'density'
+    | 'selectionAppearance'
   >
   & NavigateEvent;
 

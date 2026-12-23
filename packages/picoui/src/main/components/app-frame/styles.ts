@@ -68,14 +68,13 @@ const appFrameCss = /* css */ `
     flex: 1;
     flex-direction: column;
     min-width: 0;
+    /* The room at the header's and the content's sides; the column is at the frame's edge. */
+    padding-inline: 1em;
   }
 
-  .frame[data-tree] .main {
-    padding-inline-start: 1em;
-  }
-
-  /* The column of nav="tree": the head on the line's height (its line below continues the header's), the
-     modules, the button that switches the rail at the bottom; a line at its end. Sticky like the header. */
+  /* The column of nav="tree": the head on the line's height, the modules on a guide line below its icon (the nav
+     tree's), the button that switches the rail at the bottom; a line at its end. Sticky like the header. While it
+     opens or closes (its width slides, by script) its parts have their final width, and what is outside is cut off. */
   .side {
     position: sticky;
     top: 0;
@@ -83,14 +82,24 @@ const appFrameCss = /* css */ `
     flex: none;
     flex-direction: column;
     width: 14.5em;
+    overflow: clip;
     max-height: 100vh;
     border-inline-end: 1px solid var(--ui-divider-color);
+    background: var(--ui-highlight-background-color);
     -webkit-user-select: none;
     user-select: none;
   }
 
   .frame[data-tree='rail'] .side {
-    width: 3.5em;
+    width: 3em;
+  }
+
+  .side > * {
+    width: calc(14.5em - 1px);
+  }
+
+  .frame[data-tree='rail'] .side > * {
+    width: calc(3em - 1px);
   }
 
   .side-head {
@@ -100,12 +109,13 @@ const appFrameCss = /* css */ `
     gap: 0.5em;
     height: 3em;
     padding-inline: 0.75em;
-    border-bottom: 1px solid var(--ui-divider-color);
   }
 
+  /* The rail has no root: a line below the icon, which continues the header's. */
   .frame[data-tree='rail'] .side-head {
     justify-content: center;
     padding-inline: 0;
+    border-bottom: 1px solid var(--ui-divider-color);
   }
 
   .side-modules {
@@ -113,7 +123,11 @@ const appFrameCss = /* css */ `
     flex: 1;
     flex-direction: column;
     min-height: 0;
-    padding: 0.5em 0.75em;
+    padding: 0 0.75em 0.5em;
+  }
+
+  .frame[data-tree='rail'] .side-modules {
+    padding: 0.5em 0;
   }
 
   .tree {
@@ -158,7 +172,8 @@ const appFrameCss = /* css */ `
     transform: scaleX(-1);
   }
 
-  /* The rail: a module its icon, in a square button; the current one (and the folder that has it) as a tab. */
+  /* The rail: a module its icon, in a square button; the current one (and the folder that has it) in
+     the accent, like the active item of the nav tree. */
   .rail {
     display: flex;
     flex-direction: column;
@@ -177,10 +192,12 @@ const appFrameCss = /* css */ `
 
   .rail-item,
   .rail-folder::part(button) {
-    display: grid;
-    place-items: center;
-    width: 2.5em;
-    height: 2.5em;
+    /* No grid: the line of text in the package's button would be a row of it, above the icon. */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25em;
+    height: 2.25em;
     min-height: 0;
     padding: 0;
     border: 0;
@@ -193,7 +210,7 @@ const appFrameCss = /* css */ `
 
   .rail-item:hover,
   .rail-folder:hover::part(button) {
-    background: var(--ui-hover-background-color);
+    background: color-mix(in srgb, var(--ui-text-color) 4%, transparent);
     color: var(--ui-text-color);
   }
 
@@ -251,6 +268,12 @@ const appFrameCss = /* css */ `
     color: var(--ui-accent-text-color);
   }
 
+  /* In the column of nav="tree" (also its rail): only the icon, in the text color. */
+  .side .tile {
+    background: none;
+    color: inherit;
+  }
+
   button.tile {
     padding: 0;
     border: 0;
@@ -277,6 +300,20 @@ const appFrameCss = /* css */ `
     letter-spacing: -0.01em;
     white-space: nowrap;
     text-overflow: ellipsis;
+  }
+
+  /* Beside the rail: the title in the line, before the breadcrumb, which gives way first. */
+  .frame[data-tree='rail'] .line > .title {
+    flex: none;
+    max-width: 50%;
+  }
+
+  .divider {
+    flex: none;
+    width: 1px;
+    height: 1.25em;
+    margin-inline: 0.25em;
+    background: var(--ui-divider-color);
   }
 
   .switcher {
