@@ -288,6 +288,15 @@ const de: Catalog<typeof en> = {
   shell: {
     appName: 'Board Manager',
     overview: 'Übersicht',
+    settings: 'Einstellungen',
+    navigation: 'Navigation',
+    navs: {
+      tabs: 'Tabs',
+      tree: 'Seitenleiste',
+      rail: 'Symbolleiste',
+      'rail-minimal': 'Symbolleiste, minimal',
+      auto: 'Nach der Breite',
+    },
   },
   modules: {
     boards: 'Gremien',

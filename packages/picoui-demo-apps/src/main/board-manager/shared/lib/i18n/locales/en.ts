@@ -281,6 +281,15 @@ const en = {
   shell: {
     appName: 'Board Manager',
     overview: 'Overview',
+    settings: 'Settings',
+    navigation: 'Navigation',
+    navs: {
+      tabs: 'Tabs',
+      tree: 'Sidebar',
+      rail: 'Icon rail',
+      'rail-minimal': 'Icon rail, minimal',
+      auto: 'By the width',
+    },
   },
   // The names of the modules (the menu, the breadcrumb, the start page), and of one of each (a crumb before its name
   // is known).
