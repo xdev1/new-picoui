@@ -132,7 +132,7 @@ describe('the app frame\'s column of nav="tree", by its own width', () => {
     expect(shown(frame, '.side .tree')).toHaveLength(1);
     expect(shown(frame, '.collapse')).toHaveLength(1);
     expect(shown(frame, '.tab')).toHaveLength(0);
-    expect(frame.shadowRoot!.querySelector<HTMLElement>('.side')!.getBoundingClientRect().width).toBeCloseTo(232, 0);
+    expect(frame.shadowRoot!.querySelector<HTMLElement>('.side')!.getBoundingClientRect().width).toBeCloseTo(208, 0);
   });
 
   it('wide: modules with a folder hang on a guide line from the middle of the icon', async () => {
@@ -273,7 +273,7 @@ describe('the app frame\'s column of nav="tree", by its own width', () => {
 
     frame.collapsed = false;
     await Promise.all(side().getAnimations().map((each) => each.finished));
-    expect(side().getBoundingClientRect().width).toBeCloseTo(232, 0);
+    expect(side().getBoundingClientRect().width).toBeCloseTo(208, 0);
 
     frame.style.width = '900px';
     await frames(4);
@@ -310,7 +310,7 @@ describe('the app frame\'s column of nav="tree", by its own width', () => {
   });
 
   it('measures the header beside the rail, not beside the open column before it: the whole breadcrumb', async () => {
-    // Beside the open column the header would be a phone's (800 - 232 - 32 pixels).
+    // Beside the open column the header would be a phone's (800 - 208 - 32 pixels).
     const frame = await mount('800px', true, 'tree');
 
     expect(shown(frame, '.rail-item')).toHaveLength(2);
@@ -364,7 +364,7 @@ describe('the app frame with nav="rail", by its own width', () => {
 
     frame.nav = 'tree';
     expect(side()!.getAnimations()).toHaveLength(0);
-    expect(side()!.getBoundingClientRect().width).toBeCloseTo(232, 0);
+    expect(side()!.getBoundingClientRect().width).toBeCloseTo(208, 0);
 
     frame.nav = 'rail';
     frame.style.width = '800px';

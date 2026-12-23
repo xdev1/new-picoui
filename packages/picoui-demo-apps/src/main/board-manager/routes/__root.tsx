@@ -2,20 +2,19 @@ import { createRootRoute, Outlet } from '@tanstack/react-router';
 
 import { MenuButton } from 'picoui/react';
 
-import { AppFrame } from '../../kit/index.js';
+import { AppFrame, frameNavs, useFrameNav } from '../../kit/index.js';
 import { useTranslate } from '../shared/lib/i18n/index.js';
-import { frameNavs, useFrameNav } from '../shared/lib/use-frame-nav.js';
 import { appIcons, iconImages } from '../shared/shared.js';
 import { NotFound } from '../shared/ui/not-found.js';
 
 // The app: its frame (the app icon, the title, the modules, the breadcrumb) and the page of the route. The modules are
-// at first a rail of their icons (`nav="rail-minimal"`): the app may be embedded in a page with content around it, where
+// at first a rail of their icons (`nav="rail"`): the app may be embedded in a page with content around it, where
 // there is little horizontal space. The user may choose another place in the settings' menu.
 export const Route = createRootRoute({ component: Layout, notFoundComponent: () => <NotFound /> });
 
 function Layout() {
   const t = useTranslate();
-  const [nav, setNav] = useFrameNav();
+  const [nav, setNav] = useFrameNav('board-manager:navigation');
   const modules = [
     { to: '/', label: t('shell.overview'), icon: iconImages.overview, exact: true },
     { to: '/boards', label: t('modules.boards'), icon: iconImages.boards },

@@ -13,10 +13,19 @@
   }
 }
 
+/* Like an app: no text is selectable, except in the fields and the blocks of code (below). */
 body {
   margin: 0;
   background-color: var(--ui-background-color);
   color: var(--ui-text-color);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Code is there to be copied. */
+pre {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 /* The explorer fills the window: it gives the cockpit its height. */

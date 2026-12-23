@@ -139,7 +139,10 @@ describe('parsePage', () => {
   it('only shows a code block without the mark', () => {
     const [text, ...others] = parsePage(block('html', '<b>'), 'tag.md');
 
-    expect(text).toEqual({ kind: 'text', html: expect.stringMatching(/^<pre class="example-page__snippet"><code>/) });
+    expect(text).toEqual({
+      kind: 'text',
+      html: expect.stringMatching(/^<ui-code-block><pre class="example-page__snippet"><code>/),
+    });
     expect(others).toEqual([]);
   });
 

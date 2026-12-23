@@ -736,6 +736,7 @@ class Component extends ElementBase {
     super();
     hosts.set(this, new Host(this));
     takeOverProps(this);
+    putAccessorsAside(this);
   }
 
   // Reading the shadow root runs a pending render first (like reading `offsetWidth` applies a pending layout): who
@@ -747,6 +748,7 @@ class Component extends ElementBase {
   }
 
   connectedCallback(): void {
+    setAccessorsPutAside(this);
     hostOf(this).connected();
   }
 
@@ -986,6 +988,50 @@ function takeOverProps(element: Component): void {
       }
     }
   }
+}
+
+// What was set before the element was defined on accessors of its class's own (a choice field's `value` and
+// `options`), until it is connected.
+const accessorsAside = new WeakMap<Component, ReadonlyMap<string, unknown>>();
+
+// The accessors need the class's fields, which are set after the base's constructor: so there their values are only
+// taken away.
+function putAccessorsAside(element: Component): void {
+  const values = element as unknown as Record<string, unknown>;
+  const aside = new Map(
+    Object.keys(element).filter((key) => hasOwnSetter(element, key)).map((key) => [key, values[key]]),
+  );
+
+  if (aside.size > 0) {
+    aside.forEach((_value, key) => delete values[key]);
+    accessorsAside.set(element, aside);
+  }
+}
+
+// Set once the element is connected, so after its attributes: what the app set wins, as on a defined element.
+function setAccessorsPutAside(element: Component): void {
+  const values = element as unknown as Record<string, unknown>;
+  const aside = accessorsAside.get(element);
+
+  accessorsAside.delete(element);
+  aside?.forEach((value, key) => values[key] = value);
+}
+
+// Whether an element's class (or one it extends, up to the base) has a setter of that name.
+function hasOwnSetter(element: Component, key: string): boolean {
+  for (
+    let type: object = Object.getPrototypeOf(element);
+    type !== Component.prototype;
+    type = Object.getPrototypeOf(type)
+  ) {
+    const property = Object.getOwnPropertyDescriptor(type, key);
+
+    if (property !== undefined) {
+      return property.set !== undefined;
+    }
+  }
+
+  return false;
 }
 
 // --- Declarations (the props of a class, as the React and the Vue components read them) ---

@@ -103,7 +103,11 @@ describe('the cost of React content in slots', () => {
   // 3 columns take about 80 ms (texts: 55 ms), 20 columns about 490 ms (texts: 245 ms): React's own work, growing
   // with the cells. Four times that with 20 columns when the old page's content is still there while the table
   // changes its tree. A loose bound: the times vary while other tests run.
-  it.each([3, MOST_COLUMNS])('pages 500 rows of %i rendered columns in the order of rows of texts', async (count) => {
+  // Tried again when it fails: another program's load slows one try, a real slowdown every one.
+  it.each([3, MOST_COLUMNS])('pages 500 rows of %i rendered columns in the order of rows of texts', {
+    timeout: 120_000,
+    retry: 2,
+  }, async (count) => {
     const text = await pagingTime(columnsOf(count, (value) => value), false);
     const nodes = await pagingTime(columnsOf(count, (value) => <strong>{value}</strong>), true);
 
@@ -112,7 +116,7 @@ describe('the cost of React content in slots', () => {
     } ms`;
 
     expect(nodes, measured).toBeLessThan(text * 3 + 50);
-  }, 120_000);
+  });
 });
 
 describe('a filter control of React in the filters\' dialog', () => {

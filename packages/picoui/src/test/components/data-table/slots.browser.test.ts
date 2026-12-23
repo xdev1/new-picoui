@@ -88,7 +88,11 @@ describe('the cost of slots', () => {
   // A node of the app is a child of the table, assigned to a slot of its cell; a text is the cell's own. Both
   // take about the same time (3 columns: 60 ms, 20 columns: 310 ms); more when the old page's carriers are still
   // there while its slots go.
-  it.each([3, MOST_COLUMNS])('pages 500 rows of %i rendered columns about as fast as rows of texts', async (count) => {
+  // Tried again when it fails: another program's load slows one try, a real slowdown every one.
+  it.each([3, MOST_COLUMNS])('pages 500 rows of %i rendered columns about as fast as rows of texts', {
+    timeout: 120_000,
+    retry: 2,
+  }, async (count) => {
     const text = await pagingTime(columnsOf(count, (value) => value));
     const nodes = await pagingTime(columnsOf(count, nodeOf));
 
@@ -97,5 +101,5 @@ describe('the cost of slots', () => {
     } ms`;
 
     expect(nodes, measured).toBeLessThan(text * 1.5 + 10);
-  }, 120_000);
+  });
 });

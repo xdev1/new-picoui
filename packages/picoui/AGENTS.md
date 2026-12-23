@@ -324,7 +324,8 @@ On top of it:
         - The property is the store: the attribute sets it (removed, or a text that is no number: the default; an
           attribute never throws), and a reflected one is written back (`false`, `null` and a number that is not
           finite remove it). A default is not reflected. A property set before the element was defined is taken
-          over.
+          over; so is one of an accessor of the class's own (a choice field's `value`, `options`), once the element is
+          connected.
       - A form-associated element's state (its props `value`, `values`, `checked`, where it has them) behaves
         like a native control's: the attribute is the start value (so `attr: {}`, not reflected), which sets the
         property until the user or a script set it; a form's reset goes back to it (no attribute: the default) and
@@ -1085,6 +1086,12 @@ its children).
 - The font: Inter (`@fontsource-variable/inter`, a dev dependency, imported by `main.ts`: part of the build), which
   the default theme names first (`fontFamily`). The library loads no font.
 - `explorer.css`: the page (its color scheme, its font, `body`) and the explorer's frame, on the theme's values (above).
+  No text of the explorer is selectable (`user-select: none` on `body`), except in the fields and
+  the blocks of code (`pre`).
+- `code-block.ts` (`CodeBlock`, `<ui-code-block>`, registered by `main.ts`): every block of code (an example's sources,
+  each its own, the texts', a file of the "Specs") with a button that copies it, in its top end corner, in sight while
+  the code scrolls. Without access to the clipboard it selects the code. `npm run examples` writes it around the
+  Markdown's code blocks.
 - `npm run dev` inside the package, or in the repository's root.
 
 ### The statistics
@@ -1100,6 +1107,8 @@ its children).
   files).
   - It runs `npm run build` and every test itself, so it takes a few minutes; a failing build or test run writes
     nothing.
+    - The tests of a duration are tried up to three times (`retry`): one slow try on a busy computer fails nothing.
+    - A test run that breaks off without a failed test (the browser lost its connection) is made once more.
   - The coverage: what every test together (all three of Vitest's projects as one) ran of the library
     (`src/main/`), measured by V8 (`@vitest/coverage-v8`; `coverage` of `vite.config.ts`, so also `npx vitest run
     --coverage`, with a report to read in `.generated/coverage/`): its lines, branches and functions, summed by the

@@ -13,7 +13,7 @@
   folder this package's menu button (`internal-app-frame-menu-button-<n>`) of its links as radio items, current
   while it holds the active one. The icons: see "Icons and content".
 - `nav` (`AppFrameNav`, reflected; an invalid attribute is `tabs`, an invalid property throws): `tabs` (the default),
-  `tree`, `rail`, `rail-minimal` or `auto` (below). `tree`: a column at the frame's start (`14.5em`, a line at its
+  `tree`, `rail`, `rail-minimal` or `auto` (below). `tree`: a column at the frame's start (`13em`, a line at its
   end, sticky like the header) with the icon and the title (or the switcher) on top, on the line's height, the
   modules below them, and at the bottom a button that switches the rail; the header's line then has the breadcrumb first, the slot `end`, Back and Forward.
   - The modules there are this package's nav tree (`internal-app-frame-nav-tree-<n>`): a link an item, a folder's

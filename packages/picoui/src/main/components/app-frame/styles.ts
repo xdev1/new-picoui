@@ -84,7 +84,7 @@ const appFrameCss = /* css */ `
     display: flex;
     flex: none;
     flex-direction: column;
-    width: 14.5em;
+    width: 13em;
     overflow: clip;
     max-height: 100vh;
     border-inline-end: 1px solid var(--ui-divider-color);
@@ -98,7 +98,7 @@ const appFrameCss = /* css */ `
   }
 
   .side > * {
-    width: calc(14.5em - 1px);
+    width: calc(13em - 1px);
   }
 
   .frame[data-tree='rail'] .side > * {

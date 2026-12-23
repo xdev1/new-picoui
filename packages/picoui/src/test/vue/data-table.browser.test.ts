@@ -81,7 +81,11 @@ async function pagingTime(columns: TableColumns<Wide>, rendered: boolean): Promi
 describe('the cost of Vue content in slots', () => {
   // As for React (`src/test/react/data-table.browser.test.tsx`): a loose bound, since the times vary while other
   // tests run. Several times that when the old page's content is still there while the table changes its tree.
-  it.each([3, MOST_COLUMNS])('pages 500 rows of %i rendered columns in the order of rows of texts', async (count) => {
+  // Tried again when it fails: another program's load slows one try, a real slowdown every one.
+  it.each([3, MOST_COLUMNS])('pages 500 rows of %i rendered columns in the order of rows of texts', {
+    timeout: 120_000,
+    retry: 2,
+  }, async (count) => {
     const text = await pagingTime(columnsOf(count, (value) => value), false);
     const nodes = await pagingTime(columnsOf(count, (value) => h('strong', value)), true);
 
@@ -90,5 +94,5 @@ describe('the cost of Vue content in slots', () => {
     } ms`;
 
     expect(nodes, measured).toBeLessThan(text * 3 + 50);
-  }, 120_000);
+  });
 });

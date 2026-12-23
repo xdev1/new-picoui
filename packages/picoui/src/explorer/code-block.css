@@ -1,0 +1,30 @@
+/* A block of code with its copy button, both in one cell: the button over the code's top end corner. */
+.explorer-code-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  & > pre,
+  & > ui-tooltip > ui-button {
+    grid-area: 1 / 1;
+  }
+
+  /* It stays in sight while a long or a wide code scrolls. */
+  & > ui-tooltip > ui-button {
+    position: sticky;
+    inset-block-start: 0.5rem;
+    inset-inline-end: 0.5rem;
+    align-self: start;
+    justify-self: end;
+    margin: 0.5rem;
+    border-radius: var(--ui-button-border-radius);
+    background: var(--ui-highlight-background-color);
+    color: var(--ui-muted-text-color);
+  }
+}
+
+.explorer-code-block__icon {
+  width: 1.25em;
+  height: 1.25em;
+  background: currentcolor;
+  mask: center / contain no-repeat;
+}

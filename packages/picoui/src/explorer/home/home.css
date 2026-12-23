@@ -205,6 +205,11 @@
   font-size: var(--ui-font-size);
 }
 
+/* A long source's copy button stays below that header. */
+.explorer__spec-file .explorer-code-block > ui-tooltip > ui-button {
+  inset-block-start: 5.5rem;
+}
+
 /* The lines' numbers, muted, before each line (a counter: not part of a copied text, not found by the search). */
 .explorer__spec-file code {
   counter-reset: explorer-api-line;

@@ -10,12 +10,32 @@ no state of open and closed in the app.
   <ui-button data-info>Info</ui-button>
   <ui-button data-confirm>Confirm</ui-button>
   <ui-button data-delete danger>Delete</ui-button>
+  <ui-button data-decide>Yes, No, Cancel</ui-button>
+  <ui-button data-edit>Edit with Delete</ui-button>
+  <ui-button data-person>Edit person</ui-button>
 </div>
+<template>
+  <ui-form-layout>
+    <ui-text-field name="name" label="Name" required></ui-text-field>
+    <ui-email-field name="email" label="Email" required></ui-email-field>
+    <ui-select-field name="role" label="Role" required>
+      <ui-option value="viewer">Viewer</ui-option>
+      <ui-option value="editor">Editor</ui-option>
+      <ui-option value="admin">Admin</ui-option>
+    </ui-select-field>
+  </ui-form-layout>
+</template>
 ```
 
 ```ts live
 import { DialogsController } from 'picoui';
 import 'picoui/button';
+import 'picoui/email-field';
+import 'picoui/form-layout';
+import 'picoui/select-field';
+import 'picoui/text-field';
+
+import { loadPerson, updatePerson } from './server.js';
 
 const dialogs = new DialogsController();
 
@@ -36,6 +56,53 @@ onClick('[data-delete]', () =>
     critical: true,
     content: 'Delete the board for good?',
   }));
+onClick('[data-decide]', () =>
+  dialogs.decide({
+    content: 'Save the changes before you leave?',
+  }));
+onClick('[data-edit]', () => {
+  const name = document.createElement('ui-text-field');
+
+  name.label = 'Name';
+  name.name = 'name';
+  name.value = 'Supervisory Board';
+
+  return dialogs.form({
+    title: 'Edit board',
+    content: name,
+    buttons: {
+      confirm: 'Save',
+      delete: { text: 'Delete', danger: true, validate: false },
+    },
+  });
+});
+onClick('[data-person]', async () => {
+  // One surface from the click on: a spinner while the person is loaded, then the form.
+  using scope = dialogs.scope();
+
+  const person = await loadPerson();
+  const content = document.querySelector('template')!.content.cloneNode(true) as DocumentFragment;
+
+  for (const [name, value] of Object.entries(person)) {
+    content.querySelector(`[name="${name}"]`)!.setAttribute('value', value);
+  }
+
+  const form = scope.form({
+    title: 'Edit person',
+    content,
+    buttons: { confirm: 'Save' },
+  });
+
+  // Open until the person is saved, a spinner in the button meanwhile.
+  for await (const { data, accept } of form) {
+    await updatePerson({
+      name: data.string('name', ''),
+      email: data.string('email', ''),
+      role: data.string('role', ''),
+    });
+    accept();
+  }
+});
 ```
 
 ## When to use

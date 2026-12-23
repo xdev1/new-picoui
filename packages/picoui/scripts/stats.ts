@@ -430,6 +430,7 @@ function developmentDependencies(folders: readonly string[]): DevelopmentDepende
 type TestReport = {
   readonly numTotalTests: number;
   readonly numPassedTests: number;
+  readonly numFailedTests: number;
   readonly testResults: readonly unknown[];
 };
 
@@ -442,22 +443,46 @@ function run(root: string, command: string, args: readonly string[]): void {
   }
 }
 
-// Runs the tests of some of Vitest's projects and gives their numbers.
+// Runs the tests of some of Vitest's projects and gives their numbers. A run that broke off without a failed test (now
+// and then the browser loses its connection to Vitest) is made once more.
 function runTests(root: string, name: string, projects: readonly string[]): TestStatistics {
   const report = join('.generated/stats', `tests-${projects[0]}.json`);
 
-  run(root, 'npx', [
+  const args = [
     'vitest',
     'run',
     ...projects.flatMap((project) => ['--project', project]),
     '--reporter=default',
     '--reporter=json',
     `--outputFile.json=${report}`,
-  ]);
+  ];
 
-  const { numTotalTests, numPassedTests, testResults } = JSON.parse(
-    readFileSync(join(root, report), 'utf8'),
-  ) as TestReport;
+  // Its report, `undefined` without one; not the one of an earlier run.
+  const attempt = (): { ok: boolean; result: TestReport | undefined } => {
+    rmSync(join(root, report), { force: true });
+
+    const { status } = spawnSync('npx', args, { cwd: root, stdio: 'inherit' });
+
+    return {
+      ok: status === 0,
+      result: existsSync(join(root, report))
+        ? JSON.parse(readFileSync(join(root, report), 'utf8')) as TestReport
+        : undefined,
+    };
+  };
+
+  let { ok, result } = attempt();
+
+  if (!ok && (result?.numFailedTests ?? 0) === 0) {
+    console.log(`The tests (${name}) broke off without a failed one: once more.`);
+    ({ ok, result } = attempt());
+  }
+
+  if (!ok || result === undefined) {
+    throw new Error(`The tests (${name}) failed: no statistics written.`);
+  }
+
+  const { numTotalTests, numPassedTests, testResults } = result;
 
   return { name, files: testResults.length, tests: numTotalTests, passed: numPassedTests };
 }

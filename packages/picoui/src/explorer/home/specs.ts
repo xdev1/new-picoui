@@ -42,7 +42,7 @@ function htmlOf({ kind, title, name, file, lines, html }: (typeof specFiles)[num
     }${html}</div>`
     : `<div class="example-page explorer__spec-file">
         ${headerOf(name, file, lines)}
-        <pre class="example-page__snippet"><code>${html}</code></pre>
+        <ui-code-block><pre class="example-page__snippet"><code>${html}</code></pre></ui-code-block>
       </div>`;
 }
 

@@ -5,14 +5,23 @@ form like a `<button>`.
 
 ## Live demo
 
+Every variant, and below it the same in the danger color.
+
 ```html live
-<div class="app-buttons">
-  <ui-button type="button" variant="primary">Primary</ui-button>
-  <ui-button type="button">Secondary</ui-button>
-  <ui-button type="button" danger>Danger</ui-button>
-  <ui-button type="button" variant="subtle">Subtle</ui-button>
-  <ui-button type="button" variant="link">Link</ui-button>
-</div>
+<ui-stack>
+  <div class="app-buttons">
+    <ui-button type="button" variant="primary">Primary</ui-button>
+    <ui-button type="button">Secondary</ui-button>
+    <ui-button type="button" variant="subtle">Subtle</ui-button>
+    <ui-button type="button" variant="link">Link</ui-button>
+  </div>
+  <div class="app-buttons">
+    <ui-button type="button" variant="primary" danger>Primary</ui-button>
+    <ui-button type="button" danger>Secondary</ui-button>
+    <ui-button type="button" variant="subtle" danger>Subtle</ui-button>
+    <ui-button type="button" variant="link" danger>Link</ui-button>
+  </div>
+</ui-stack>
 ```
 
 ## When to use

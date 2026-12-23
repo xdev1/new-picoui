@@ -104,10 +104,14 @@ const highlighter = await createHighlighter({
   engine: createJavaScriptRegexEngine(),
 });
 
+// A code block of a text, with the explorer's copy button (`src/explorer/code-block.ts`).
+const snippetOf = (text: string, lang: string): string =>
+  `<ui-code-block><pre class="example-page__snippet"><code>${highlight(text, lang)}</code></pre></ui-code-block>\n`;
+
 const marked = new Marked({
   renderer: {
     code({ text, lang = '' }) {
-      return `<pre class="example-page__snippet"><code>${highlight(text, lang)}</code></pre>\n`;
+      return snippetOf(text, lang);
     },
     // This package's heading (the explorer registers it), its level the Markdown's.
     heading({ tokens, depth }) {
@@ -123,7 +127,7 @@ const marked = new Marked({
 const decisionsMarked = new Marked({
   renderer: {
     code({ text, lang = '' }) {
-      return `<pre class="example-page__snippet"><code>${highlight(text, lang)}</code></pre>\n`;
+      return snippetOf(text, lang);
     },
     heading({ tokens, depth }) {
       const level = Math.min(depth + 1, 6);

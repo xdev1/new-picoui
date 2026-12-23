@@ -30,7 +30,8 @@ in its `AGENTS.md`. The board manager and the file center stay on the kit below;
 What an app needs on top of picoui (`src/main/kit/`, shared by the apps), their own code and no part of picoui:
 `AppRoot` (picoui's root with the adapter of the app's i18next, the saved filters' store, the tables' defaults), `AppFrame`
 (picoui's app frame on the router: the modules' hrefs, the active module, the crumbs of the routes'
-`staticData.crumb`, Back and Forward), the routes mirrored in the hash (`mirrorInHash`), `RecordPage` (the page
+`staticData.crumb`, Back and Forward), `useFrameNav` (where the frame shows the modules, its `nav`: `rail` at first, then
+the user's choice, kept per browser and app), the routes mirrored in the hash (`mirrorInHash`), `RecordPage` (the page
 header, tabs, a record's fields with "Edit" and "Delete"), `StatusView` (the `<ui-status-view>` element in React),
 `useForm` (a form engine with Zod, whose `field` has the fields' bindings and whose `DialogForm` is picoui's),
 `useFlows` (a form dialog then a toast; a confirmation that runs a change then a toast), `DataTable` (the
@@ -57,8 +58,7 @@ adds itself.
   `Paper`, `Avatar`, `Anchor`; `app/board-manager.css`, the block `board-manager`; the kit's `kit.css`, the block
   `app-kit`). An icon is given once as its paths (`shared/shared.tsx`): as content (`appIcons`) and as a CSS image
   (`iconImages`: the app frame's modules, the tables' actions).
-- The sliders at the end of the app frame's header: a menu of where the modules are (the frame's `nav`; `rail-minimal` at
-  first), kept per browser (`shared/lib/use-frame-nav.ts`).
+- The sliders at the end of the app frame's header: a menu of where the modules are (the kit's `useFrameNav`).
 - The minutes of an agenda item are a plain text (a textarea field), shown with their line breaks.
 - It has no theme of its own: the page's provider's reaches it, so it follows the explorer's settings.
 - The route tree is generated from `routes/` into `app/route-tree.ts` (`tsr.config.json` beside the routes) by
@@ -77,6 +77,7 @@ favorites, the recent files and a trash, on a fake server in memory. Built like 
   `index.ts` is the only import path for the other features), `features/home|recent|favorites|trash/`, `shared/`
   (the icons, the formatting, the i18n), `app/` (the wiring, the routes, the app's element).
 - Its routes are made in code (`app/router.tsx`), not from files: no generated tree.
+- The sliders at the end of the app frame's header: the board manager's menu of where the modules are.
 - The module "Files": the folder tree beside the open folder's table (gone in a narrow app); the breadcrumb is the
   folder's path (the app frame's `crumbs`).
 - The folder trees (the side tree, the Move dialog's) are picoui's tree view (`TreeView`), their nodes made

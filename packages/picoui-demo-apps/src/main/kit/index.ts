@@ -7,6 +7,7 @@ export type * from './app/api/root.js';
 export { AppFrame } from './app/app-frame.js';
 export { AppRoot } from './app/app-root.js';
 export { mirrorInHash, pathFromHash } from './app/hash-history.js';
+export { frameNavs, useFrameNav } from './app/use-frame-nav.js';
 export type * from './core/micro-app/api/format.js';
 export type { MicroAppTableDefaults } from './core/micro-app/api/provider.js';
 export { i18nAdapterOf, useI18nAdapter } from './core/micro-app/i18n-adapter.js';

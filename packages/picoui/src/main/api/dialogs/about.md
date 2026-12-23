@@ -56,6 +56,8 @@ and elements, built on the dialog element (`<ui-dialog>`, see "The dialog").
   `secondary`; an own button also `link`, a tertiary action; `danger` for a critical dialog's and a warning's or an
   error's primary button, and for an own one that says so: outlined beside the primary), the footer's checkbox ("Don't ask again", "Create another"). The dialog adds only a button's spinner (`data-loading`)
   and, for an invalid form's Confirm, `aria-disabled`.
+- Cancel has the same look (`secondary`) and place in every dialog, however many buttons are beside it: one pattern the
+  user knows. In a crowded footer an app makes its own button a link (`variant: 'link'`, also with `danger`).
 - The footer's line: the checkbox at its start, then the link buttons, the other buttons at its end (Cancel, the
   own ones, No, the primary one last). So a tertiary action never stands between the answers.
   A link button has the other buttons' padding (their height, room to click) and their focus ring, but not their least width.

@@ -151,14 +151,16 @@ function exampleOf(sources: readonly string[]): { example: HTMLElement; preview:
 }
 
 function codeOf(highlighted: string): HTMLElement {
+  const block = document.createElement('ui-code-block');
   const pre = document.createElement('pre');
   const code = document.createElement('code');
 
   pre.className = 'example-page__code';
   code.innerHTML = highlighted;
   pre.append(code);
+  block.append(pre);
 
-  return pre;
+  return block;
 }
 
 // Whether an example has an `AppRoot` itself: then it gets none around it (its own must be the outermost one, for its
