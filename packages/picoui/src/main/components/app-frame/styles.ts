@@ -8,6 +8,9 @@ export { appFrameStyles };
 const arrowLeftIcon = svgUrl(`<path d='M5 12h14M5 12l6 6M5 12l6-6'/>`, '2');
 const arrowRightIcon = svgUrl(`<path d='M5 12h14M13 18l6-6M13 6l6 6'/>`, '2');
 
+// Tabler's `chevron-right` (MIT).
+const chevronRightIcon = svgUrl(`<path d='m9 6 6 6-6 6'/>`, '2');
+
 // Tabler's `layout-sidebar-left-collapse` and `layout-sidebar-left-expand` (MIT).
 const sidebarCollapseIcon = svgUrl(
   `<path d='M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM9 4v16M15 10l-2 2 2 2'/>`,
@@ -118,6 +121,11 @@ const appFrameCss = /* css */ `
     border-bottom: 1px solid var(--ui-divider-color);
   }
 
+  /* nav="rail-minimal", without a head: the icon and the title are in the breadcrumb. */
+  .side-modules:first-child {
+    padding-top: 0.5em;
+  }
+
   .side-modules {
     display: flex;
     flex: 1;
@@ -191,6 +199,7 @@ const appFrameCss = /* css */ `
   }
 
   .rail-item,
+  .rail-home,
   .rail-folder::part(button) {
     /* No grid: the line of text in the package's button would be a row of it, above the icon. */
     display: flex;
@@ -209,6 +218,7 @@ const appFrameCss = /* css */ `
   }
 
   .rail-item:hover,
+  .rail-home:hover,
   .rail-folder:hover::part(button) {
     background: color-mix(in srgb, var(--ui-text-color) 4%, transparent);
     color: var(--ui-text-color);
@@ -220,7 +230,7 @@ const appFrameCss = /* css */ `
     color: var(--ui-accent-color);
   }
 
-  .rail .icon {
+  :is(.rail, .side-head) .icon {
     width: 1.25em;
     height: 1.25em;
   }
@@ -314,6 +324,59 @@ const appFrameCss = /* css */ `
     height: 1.25em;
     margin-inline: 0.25em;
     background: var(--ui-divider-color);
+  }
+
+  /* The title as the way home, before the breadcrumb: the breadcrumb's separator after it. */
+  .separator {
+    flex: none;
+    width: 0.875em;
+    height: 0.875em;
+    margin-inline: -0.125em -0.25em;
+    background: currentColor;
+    mask: ${chevronRightIcon} center / contain no-repeat;
+    opacity: 0.6;
+  }
+
+  :dir(rtl) .separator {
+    transform: scaleX(-1);
+  }
+
+  /* As a button: its padding reaches out, so its text stays in line with the content. */
+  .title:has(> .home) {
+    margin-inline-start: -0.375em;
+  }
+
+  .home {
+    display: block;
+    max-width: 100%;
+    padding: 0.15em 0.375em;
+    border: 0;
+    border-radius: var(--ui-button-border-radius);
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+
+  .home:hover {
+    background: var(--ui-hover-background-color);
+  }
+
+  /* nav="rail-minimal": the title as the breadcrumb's first entry: the app's icon before it, as large as the breadcrumb's own icons. */
+  .icon-slot[hidden] {
+    display: none;
+  }
+
+  .home-crumb ::slotted(*) {
+    display: inline-block;
+    width: 1.15em;
+    height: 1.15em;
+    margin-inline-end: 0.35em;
+    vertical-align: -0.225em;
   }
 
   .switcher {

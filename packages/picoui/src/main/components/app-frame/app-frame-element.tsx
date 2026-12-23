@@ -40,7 +40,7 @@ const menuButtonTag = createRegistry('app-frame-menu-button', () => class extend
 const tooltipTag = createRegistry('app-frame-tooltip', () => class extends TooltipElement {});
 const navTreeTag = createRegistry('app-frame-nav-tree', () => class extends NavTreeElement {});
 
-const navs = ['tabs', 'tree', 'rail', 'auto'] as const;
+const navs = ['tabs', 'tree', 'rail', 'rail-minimal', 'auto'] as const;
 
 // The frame's own widths (in its `em`) where the column of `nav="tree"` changes: below the first a rail (`auto`: the
 // tabs), below the second none (the tabs' narrow header).
@@ -155,7 +155,13 @@ class AppFrameElement extends component({
 
   // The breadcrumb's entries, and what they were made from.
   #items:
-    | { home: string; homeHref: string; crumbs: readonly AppFrameCrumb[]; items: readonly BreadcrumbItem[] }
+    | {
+      home: string | null;
+      icon: string | undefined;
+      homeHref: string;
+      crumbs: readonly AppFrameCrumb[];
+      items: readonly BreadcrumbItem[];
+    }
     | undefined;
 
   // Whether the header is a phone's (below `37.5em`): the breadcrumb is short then. The stylesheet's container query
@@ -249,13 +255,18 @@ class AppFrameElement extends component({
     return this.shadowRoot!.querySelector<HTMLElement>('.side')!;
   }
 
+  // Whether the column is never open, at any width.
+  #isAlwaysRail(): boolean {
+    return this.nav === 'rail' || this.nav === 'rail-minimal';
+  }
+
   // Whether the render to come opens or closes the column by `collapsed`: not one that follows `nav` or the
   // frame's width.
   #togglesColumn(): boolean {
     const shown = this.shadowRoot!.querySelector<HTMLElement>('.frame')?.dataset['tree'];
 
     return shown !== undefined
-      && this.nav !== 'rail'
+      && !this.#isAlwaysRail()
       && this.nav === this.#renderedNav
       && (shown === 'rail') !== this.collapsed
       && this.#band === 'free'
@@ -279,7 +290,7 @@ class AppFrameElement extends component({
     side.animate([{ width: `${from}px` }, { width: `${side.getBoundingClientRect().width}px` }], slide);
 
     this.shadowRoot!
-      .querySelectorAll('.side .title, .side-modules, .line > :is(.title, .divider, .crumbs)')
+      .querySelectorAll('.side .title, .side-modules, .line > :is(.title, .divider, .separator, .crumbs)')
       .forEach((part) => part.animate([{ opacity: 0 }, { opacity: 1 }], slide));
   }
 
@@ -302,19 +313,26 @@ class AppFrameElement extends component({
     const steps = this.back !== null || this.forward !== null;
     // `auto`: the column only where it fits open, else the tabs.
     const tree = this.nav === 'auto' ? this.#band === 'free' : this.nav !== 'tabs' && this.#band !== 'none';
-    const rail = tree && (this.nav === 'rail' || this.#band === 'rail' || this.collapsed);
-    const breadcrumb = this.hideBreadcrumb ? null : this.#breadcrumb(text('appFrameHome', null));
+    const rail = tree && (this.#isAlwaysRail() || this.#band === 'rail' || this.collapsed);
+    const home = text('appFrameHome', null);
+    // Beside the rail the title is the way home, in place of the breadcrumb's "Home"; not one that is the switcher's
+    // button. With `rail-minimal` it is an entry of the breadcrumb itself, with the app's icon.
+    const titleIsHome = rail && this.heading !== '' && !this.hideBreadcrumb && this.switcher.length === 0;
+    const minimal = titleIsHome && this.nav === 'rail-minimal';
+    const breadcrumb = this.hideBreadcrumb || (titleIsHome && !minimal && this.crumbs.length === 0)
+      ? null
+      : this.#breadcrumb(minimal ? this.heading : titleIsHome ? null : home, minimal);
 
     return (
       <div class="frame" data-tree={tree ? (rail ? 'rail' : 'open') : undefined}>
-        {tree ? this.#side(rail, active, text) : null}
+        {tree ? this.#side(rail, active, !minimal, titleIsHome ? home : null, text) : null}
         <div class="main">
           <header class="header" data-crumbs={this.crumbs.length > 0 && !this.hideBreadcrumb ? '' : undefined}>
             <div class="bar">
               <div class="line">
-                {rail ? this.#title() : null}
-                {rail && this.heading !== '' && breadcrumb !== null
-                  ? <span class="divider" aria-hidden="true" />
+                {!rail || minimal ? null : titleIsHome ? this.#homeTitle() : this.#title()}
+                {rail && !minimal && this.heading !== '' && breadcrumb !== null
+                  ? <span class={titleIsHome ? 'separator' : 'divider'} aria-hidden="true" />
                   : null}
                 {tree ? breadcrumb : (
                   <>
@@ -354,16 +372,17 @@ class AppFrameElement extends component({
     );
   }
 
-  // The app's icon on its tile. In the column, where the app may switch the rail (not in a band that is always a
-  // rail), a button that does.
-  #tile(toggles: boolean, text: ReturnType<typeof createLocalizer>): VElement {
-    const slot = (
+  // The app's icon: at one place only (its tile, or the breadcrumb's first entry).
+  #iconSlot(): VElement {
+    return (
       <slot
         name="icon"
+        class="icon-slot"
+        hidden={!this.#hasIcon}
         onslotchange={(event: Event) => {
           const slot = event.target as HTMLSlotElement;
 
-          // The slot of the layout before (the header's line or the column), which is gone: the icon is in the new one.
+          // The slot of the layout before, which is gone: the icon is in the new one.
           if (!slot.isConnected) {
             return;
           }
@@ -377,6 +396,12 @@ class AppFrameElement extends component({
         }}
       />
     );
+  }
+
+  // The app's icon on its tile. In the column, where the app may switch the rail (not in a band that is always a
+  // rail), a button that does.
+  #tile(toggles: boolean, text: ReturnType<typeof createLocalizer>): VElement {
+    const slot = this.#iconSlot();
 
     if (!toggles) {
       return <span class="tile" hidden={!this.#hasIcon} aria-hidden="true">{slot}</span>;
@@ -400,16 +425,28 @@ class AppFrameElement extends component({
 
   // The column of `nav="tree"`: the icon and the title on top (the line's height), the root the modules hang from, and
   // at the bottom the button that switches the rail (only where the app may). The rail has only the icon on top: the
-  // title is in the header's line.
-  #side(rail: boolean, active: string, text: ReturnType<typeof createLocalizer>): VElement {
-    const toggles = this.nav !== 'rail' && this.#band === 'free';
+  // title is in the header's line; without an icon a house, where the title is the way home (`home`: its name). Without
+  // the `head` (`rail-minimal`) the icon and the title are the breadcrumb's first entry.
+  #side(
+    rail: boolean,
+    active: string,
+    head: boolean,
+    home: string | null,
+    text: ReturnType<typeof createLocalizer>,
+  ): VElement {
+    const toggles = !this.#isAlwaysRail() && this.#band === 'free';
 
     return (
       <aside class="side">
-        <div class="side-head">
-          {this.#tile(toggles, text)}
-          {rail ? null : this.#title()}
-        </div>
+        {head
+          ? (
+            <div class="side-head">
+              {this.#tile(toggles, text)}
+              {home !== null && !this.#hasIcon ? this.#homeButton(home) : null}
+              {rail ? null : this.#title()}
+            </div>
+          )
+          : null}
         <nav class="side-modules" aria-label={text('appFrameModules', null)}>
           {rail ? this.#rail(active) : this.#navTree(active)}
         </nav>
@@ -530,6 +567,27 @@ class AppFrameElement extends component({
     );
   }
 
+  // The title as the way home, before the breadcrumb: a button, on the app's start page the current page (text).
+  #homeTitle(): VElement {
+    return this.crumbs.length === 0
+      ? <h1 class="title" aria-current="page">{this.heading}</h1>
+      : (
+        <h1 class="title">
+          <button class="home" type="button" onclick={() => this.#go(this.homeHref)}>{this.heading}</button>
+        </h1>
+      );
+  }
+
+  #homeButton(home: string): VElement {
+    return withTooltip(
+      tooltipTag(),
+      home,
+      <button class="rail-home" type="button" aria-label={home} onclick={() => this.#go(this.homeHref)}>
+        {iconOf(homeIcon)}
+      </button>,
+    );
+  }
+
   // The title: text, or with a switcher a menu button of the apps, this one checked.
   #title(): VElement | null {
     const heading = this.heading;
@@ -618,28 +676,34 @@ class AppFrameElement extends component({
     );
   }
 
-  // The breadcrumb: this package's, "Home" (with a house before it) before the app's crumbs. Its `navigate` is the frame's (the same detail),
-  // and it opens a page nobody canceled itself. The app's slot `crumb-<index>` is passed on to the entry's slot, its
-  // label the fallback.
-  #breadcrumb(home: string): VElement {
-    const crumbs = this.crumbs;
-    const items = this.#breadcrumbItems(home, this.homeHref, crumbs);
+  // The breadcrumb: this package's, "Home" (with a house before it; `null`: the title is in its place, before the
+  // breadcrumb) before the app's crumbs; `titled`: `home` is the app's title, with the app's icon, if there is one. Its
+  // `navigate` is the frame's (the same detail), and it opens a page nobody canceled itself. The app's slot
+  // `crumb-<index>` is passed on to the entry's slot, its label the fallback.
+  #breadcrumb(home: string | null, titled: boolean): VElement {
+    const items = this.#breadcrumbItems(home, titled && this.#hasIcon ? undefined : homeIcon);
 
     return h(
       breadcrumbTag(),
       { class: 'crumbs', items, compact: this.#phone },
-      ...crumbs.map((crumb, index) => (
-        <slot key={`crumb-${index}`} name={`crumb-${index}`} slot={`item-${index + 1}`}>{crumb.label}</slot>
+      titled ? <span key="home" class="home-crumb" slot="item-0">{this.#iconSlot()}{home}</span> : null,
+      ...this.crumbs.map((crumb, index) => (
+        <slot key={`crumb-${index}`} name={`crumb-${index}`} slot={`item-${home === null ? index : index + 1}`}>
+          {crumb.label}
+        </slot>
       )),
     );
   }
 
   // The same array while nothing of it changed: the breadcrumb renders only for a change.
-  #breadcrumbItems(home: string, homeHref: string, crumbs: readonly AppFrameCrumb[]): readonly BreadcrumbItem[] {
+  #breadcrumbItems(home: string | null, icon: string | undefined): readonly BreadcrumbItem[] {
+    const { homeHref, crumbs } = this;
     const made = this.#items;
 
-    if (made?.home !== home || made.homeHref !== homeHref || made.crumbs !== crumbs) {
-      this.#items = { home, homeHref, crumbs, items: [{ label: home, href: homeHref, icon: homeIcon }, ...crumbs] };
+    if (made?.home !== home || made.icon !== icon || made.homeHref !== homeHref || made.crumbs !== crumbs) {
+      const first = home === null ? [] : [{ label: home, href: homeHref, ...(icon === undefined ? {} : { icon }) }];
+
+      this.#items = { home, icon, homeHref, crumbs, items: [...first, ...crumbs] };
     }
 
     return this.#items!.items;

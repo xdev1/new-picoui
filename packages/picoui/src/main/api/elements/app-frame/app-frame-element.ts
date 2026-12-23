@@ -70,8 +70,9 @@ declare class AppFrameElement extends HTMLElement {
    * Where the modules are: `tabs` in the header's line; `tree` in a column at the frame's start,
    * with the icon and the title on top (the header's line then starts with the breadcrumb). By the
    * frame's own width: below `64em` the column is a rail, below `45em` it goes (the tabs' narrow
-   * header). `rail`: always the rail, without a button to open it (from `45em`). `auto`: the column
-   * where it fits open (from `64em`), else the tabs.
+   * header). `rail`: always the rail, without a button to open it (from `45em`), the icon on top of
+   * it and the title before the breadcrumb. `rail-minimal`: likewise, the icon and the title as the
+   * breadcrumb's first entry. `auto`: the column where it fits open (from `64em`), else the tabs.
    *
    * @default 'tabs'
    * @attr nav
@@ -165,9 +166,9 @@ type AppFrameLink = {
 
 /**
  * Where the app frame's modules are: tabs in the header's line, a tree in a column at its start, a
- * rail of their icons there, or by its width (`auto`).
+ * rail of their icons there (`rail`, `rail-minimal`), or by its width (`auto`).
  */
-type AppFrameNav = 'tabs' | 'tree' | 'rail' | 'auto';
+type AppFrameNav = 'tabs' | 'tree' | 'rail' | 'rail-minimal' | 'auto';
 
 /** A module of the app: a link, or a folder of links. */
 type AppFrameModule = AppFrameLink | AppFrameFolder;

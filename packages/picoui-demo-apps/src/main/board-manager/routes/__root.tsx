@@ -6,8 +6,8 @@ import { appIcons, iconImages } from '../shared/shared.js';
 import { NotFound } from '../shared/ui/not-found.js';
 
 // The app: its frame (the app icon, the title, the modules, the breadcrumb) and the page of the route. The modules as a
-// rail of their icons (`nav="rail"`): the app may be embedded in a page with content around it, where there is little
-// horizontal space.
+// rail of their icons (`nav="rail-minimal"`): the app may be embedded in a page with content around it, where there is
+// little horizontal space.
 export const Route = createRootRoute({ component: Layout, notFoundComponent: () => <NotFound /> });
 
 function Layout() {
@@ -22,7 +22,7 @@ function Layout() {
 
   return (
     <div className="board-manager__app">
-      <AppFrame icon={appIcons.app} title={t('shell.appName')} nav="rail" modules={modules}>
+      <AppFrame icon={appIcons.app} title={t('shell.appName')} nav="rail-minimal" modules={modules}>
         <main className="board-manager__main">
           <Outlet />
         </main>

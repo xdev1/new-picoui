@@ -252,12 +252,7 @@ describe('the app frame\'s column of nav="tree", by its own width', () => {
     const frame = await mount('800px', true, 'tree');
 
     expect(shown(frame, '.rail-item')).toHaveLength(2);
-    expect(shownCrumbs(frame).map((crumb) => crumb.textContent)).toEqual([
-      'Home',
-      'Boards',
-      'Supervisory Board',
-      'Meeting',
-    ]);
+    expect(shownCrumbs(frame).map((crumb) => crumb.textContent)).toEqual(['Boards', 'Supervisory Board', 'Meeting']);
   });
 
   it('below 45em: no column, the tabs\' narrow header', async () => {
@@ -269,6 +264,32 @@ describe('the app frame\'s column of nav="tree", by its own width', () => {
 });
 
 describe('the app frame with nav="rail", by its own width', () => {
+  it('the title as the way home: whole, its text in line with the content', async () => {
+    const frame = await mount('1100px', true, 'rail');
+    const home = frame.shadowRoot!.querySelector<HTMLElement>('.home')!;
+    const text = document.createRange();
+
+    text.selectNodeContents(home);
+    expect(home.scrollWidth).toBe(home.clientWidth);
+    expect(text.getBoundingClientRect().left).toBeCloseTo(
+      frame.shadowRoot!.querySelector('.content')!.getBoundingClientRect().left,
+      0,
+    );
+  });
+
+  it('rail-minimal: the icon and the title like the other entries of the breadcrumb', async () => {
+    const frame = await mount('1100px', true, 'rail-minimal');
+    const [first, second] = shownCrumbs(frame);
+    const icon = frame.querySelector('svg')!.getBoundingClientRect();
+    const box = first!.getBoundingClientRect();
+    const size = Number.parseFloat(getComputedStyle(first!).fontSize);
+
+    expect(getComputedStyle(first!).fontSize).toBe(getComputedStyle(second!).fontSize);
+    expect(box.height).toBeCloseTo(second!.getBoundingClientRect().height, 0);
+    expect(icon.width).toBeCloseTo(1.15 * size, 0);
+    expect(Math.abs(icon.top + icon.height / 2 - (box.top + box.height / 2))).toBeLessThanOrEqual(1);
+  });
+
   it('the rail from 45em, else the tabs\' narrow header; nothing slides', async () => {
     const frame = await mount('1100px', true, 'rail');
     const side = () => frame.shadowRoot!.querySelector<HTMLElement>('.side');

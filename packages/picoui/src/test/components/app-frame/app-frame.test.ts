@@ -275,8 +275,8 @@ describe('the app frame', () => {
     // The icon stays on top, the title is in the header's line, before the breadcrumb.
     expect([...one(frame, '.line').children].slice(0, 3).map((each) => each.classList[0])).toEqual([
       'title',
-      'divider',
-      'crumbs',
+      'gap',
+      'end',
     ]);
     expect(all(frame, '.title').map((title) => title.textContent)).toEqual(['Board Manager']);
     expect(frame.shadowRoot!.querySelector('.side-head .tile')).not.toBeNull();
@@ -304,6 +304,86 @@ describe('the app frame', () => {
       expect(frame.shadowRoot!.querySelector('.tree, .collapse, button.tile')).toBeNull();
       expect(one(frame, '.line .title').textContent).toBe('Board Manager');
     }
+  });
+
+  it('the rail: the title is the way home, in place of the breadcrumb\'s "Home"', async () => {
+    const hrefs: string[] = [];
+    const frame = await mount((each) => {
+      each.nav = 'rail';
+      each.homeHref = '/start';
+      each.crumbs = [{ label: 'Boards', href: '/boards' }, { label: 'Audit' }];
+    });
+    const labels = () =>
+      [...one(frame, '.crumbs').shadowRoot!.querySelectorAll('.crumb')].map((crumb) => crumb.textContent);
+
+    frame.addEventListener('navigate', (event) => {
+      event.preventDefault();
+      hrefs.push(event.detail.href);
+    });
+
+    expect(labels()).toEqual(['Boards', 'Audit']);
+    expect(all(frame, '.crumbs > slot').map((slot) => slot.getAttribute('slot'))).toEqual(['item-0', 'item-1']);
+    expect(one(frame, '.line > .separator')).not.toBeNull();
+
+    // The title, and without an icon of the app the house on top of the rail.
+    one(frame, 'h1.title > .home').click();
+    one(frame, '.side-head .rail-home').click();
+    expect(hrefs).toEqual(['/start', '/start']);
+
+    // The app's start page: only text.
+    frame.crumbs = [];
+    await settle();
+    expect(one(frame, '.line > .title').getAttribute('aria-current')).toBe('page');
+    expect(frame.shadowRoot!.querySelector('.home, .separator, .crumbs')).toBeNull();
+
+    // A switcher's button leads nowhere itself.
+    frame.crumbs = [{ label: 'Boards' }];
+    frame.switcher = [{ id: 'hr', label: 'Human Resources', href: '/hr' }];
+    await settle();
+    expect(labels()).toEqual(['Home', 'Boards']);
+    expect(frame.shadowRoot!.querySelector('.home, .side-head .rail-home')).toBeNull();
+  });
+
+  it('nav="rail-minimal": the icon and the title are the breadcrumb\'s first entry, in place of "Home"', async () => {
+    const hrefs: string[] = [];
+    const frame = await mount((each) => {
+      each.nav = 'rail-minimal';
+      each.homeHref = '/start';
+      each.crumbs = [{ label: 'Boards', href: '/boards' }, { label: 'Audit' }];
+    });
+    const crumbs = () => [...one(frame, '.crumbs').shadowRoot!.querySelectorAll<HTMLElement>('.crumb')];
+    const labels = () => crumbs().map((crumb) => crumb.textContent);
+    const houses = () => one(frame, '.crumbs').shadowRoot!.querySelectorAll('.icon').length;
+
+    frame.addEventListener('navigate', (event) => {
+      event.preventDefault();
+      hrefs.push(event.detail.href);
+    });
+
+    expect(labels()).toEqual(['Board Manager', 'Boards', 'Audit']);
+    expect(all(frame, '.crumbs > slot').map((slot) => slot.getAttribute('slot'))).toEqual(['item-1', 'item-2']);
+    expect(frame.shadowRoot!.querySelector('.title, .divider, .side-head')).toBeNull();
+    crumbs()[0]!.click();
+    expect(hrefs).toEqual(['/start']);
+
+    // The app's icon in place of the house.
+    expect(houses()).toBe(1);
+    frame.insertAdjacentHTML('beforeend', '<svg slot="icon"></svg>');
+    await vi.waitFor(() => expect(houses()).toBe(0));
+    expect(frame.querySelector('svg')!.assignedSlot).toBe(one(frame, '.crumbs > .home-crumb > slot'));
+
+    // The app's start page: the current page.
+    frame.crumbs = [];
+    await settle();
+    expect(crumbs().map((crumb) => crumb.getAttribute('aria-current'))).toEqual(['page']);
+
+    // A switcher's button leads nowhere itself.
+    frame.crumbs = [{ label: 'Boards' }];
+    frame.switcher = [{ id: 'hr', label: 'Human Resources', href: '/hr' }];
+    await settle();
+    expect(labels()).toEqual(['Home', 'Boards']);
+    expect(one(frame, '.line > .title').textContent).toBe('Board Manager');
+    await vi.waitFor(() => expect(one(frame, '.side-head .tile').hidden).toBe(false));
   });
 
   it('nav: an invalid attribute is `tabs`, an invalid property throws', async () => {
