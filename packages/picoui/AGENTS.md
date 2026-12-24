@@ -2,7 +2,7 @@
 
 `picoui`: UI elements for any stack, one provider (`<ui-app-root>`: the theme, the
 texts) for all of them: form-associated custom elements (the text, textarea, email, password and number fields, the button, the menu button, the select, combo and autocomplete fields,
-the date field, the checkbox, the switch, the checkbox and radio groups), the tabs, the context menu, the tooltip, the popover, the dialog, the link, the breadcrumb, the card, the description list, the alert, the heading and the text, the layout elements (stack, cluster, flank, grid, columns, center), the form layout, the form section, the status view, the login, the nav tree, the top bar, the cockpit, the app frame, the page header, the tree view, the quick search and the event calendar, in the design language's look, and their React wrappers (`/react`) and Vue wrappers (`/vue`, see "Vue");
+the date field, the checkbox, the switch, the checkbox and radio groups), the tabs, the context menu, the tooltip, the popover, the dialog, the link, the breadcrumb, the card, the description list, the meter, the alert, the heading and the text, the layout elements (stack, cluster, flank, grid, columns, center), the form layout, the form section, the status view, the login, the nav tree, the top bar, the cockpit, the app frame, the page header, the tree view, the list with its detail, the quick search and the event calendar, in the design language's look, and their React wrappers (`/react`) and Vue wrappers (`/vue`, see "Vue");
 the data table, built from these elements (see "The data table"); the dialogs and the toasts, with these elements as their buttons
 (see "The dialogs", "The toasts");
 the file upload (see "The file upload"); and the date picker (`<ui-date-picker>`), on the date picker core, an
@@ -74,6 +74,19 @@ On top of it:
     condition), `types`, `default`. A test checks them.
   - `.npmrc` has `ignore-scripts`, so packing builds nothing: `npm run build` first.
 
+## The add-on entries
+
+- `picoui/add-on`, `picoui/react/add-on`, `picoui/vue/add-on`: what a package beside this one needs to build an element
+  like picoui's own (the component library, a field's parts and rules, the themed stylesheets, the texts, the registry;
+  `useUiElement` and `createField`; `createComponent` and `createField`). `pico-tiptap` and
+  `pico-upload-manager` are built on them.
+- Not for apps, and no public API: they may change with every version. So such a package needs exactly the version of
+  picoui it was released with.
+- Only exports of what is there (`src/main/add-on/index.ts`, `react/add-on.ts`, `vue/add-on.ts`): code that only an add-on
+  needs is the add-on's.
+- An add-on's texts: its own i18n namespace and English master, by `localizerOf(namespace, english, i18n)`; the adapter is
+  the provider's.
+
 ## The elements' declarations
 
 - An element's API is written before its implementation, without any: a file per element built on the component
@@ -131,8 +144,8 @@ On top of it:
 - `picoui/all`: all of them under the design language's prefix: `<ui-text-field>`, `<ui-textarea-field>`,
   `<ui-email-field>`, `<ui-password-field>`, `<ui-number-field>`,
   `<ui-select-field>`, `<ui-combo-field>`, `<ui-option>`, `<ui-autocomplete-field>`, `<ui-date-field>`, `<ui-date-picker>`, `<ui-checkbox>`, `<ui-switch>`,
-  `<ui-checkbox-group>`, `<ui-radio-group>`, `<ui-badge>`, `<ui-heading>`, `<ui-text>`, `<ui-stack>`, `<ui-cluster>`, `<ui-flank>`, `<ui-grid>`, `<ui-columns>`, `<ui-column>`, `<ui-center>`, `<ui-button>`, `<ui-menu-button>`, `<ui-context-menu>`, `<ui-tooltip>`, `<ui-popover>`, `<ui-dialog>`, `<ui-link>`, `<ui-breadcrumb>`, `<ui-breadcrumb-item>`, `<ui-card>`, `<ui-alert>`, `<ui-description-list>`, `<ui-description-list-item>`, `<ui-form-layout>`, `<ui-form-section>`, `<ui-tabs>`, `<ui-tab>`, `<ui-tab-panel>`,
-  `<ui-data-table>`, `<ui-file-upload>`, `<ui-status-view>`, `<ui-login>`, `<ui-nav-tree>`, `<ui-top-bar>`, `<ui-cockpit>`, `<ui-app-frame>`, `<ui-page-header>`, `<ui-tree-view>`, `<ui-quick-search>`, `<ui-event-calendar>`, `<ui-app-root>`.
+  `<ui-checkbox-group>`, `<ui-radio-group>`, `<ui-badge>`, `<ui-heading>`, `<ui-text>`, `<ui-stack>`, `<ui-cluster>`, `<ui-flank>`, `<ui-grid>`, `<ui-columns>`, `<ui-column>`, `<ui-center>`, `<ui-button>`, `<ui-menu-button>`, `<ui-context-menu>`, `<ui-meter>`, `<ui-tooltip>`, `<ui-popover>`, `<ui-dialog>`, `<ui-link>`, `<ui-breadcrumb>`, `<ui-breadcrumb-item>`, `<ui-card>`, `<ui-alert>`, `<ui-description-list>`, `<ui-description-list-item>`, `<ui-form-layout>`, `<ui-form-section>`, `<ui-tabs>`, `<ui-tab>`, `<ui-tab-panel>`,
+  `<ui-data-table>`, `<ui-file-upload>`, `<ui-status-view>`, `<ui-login>`, `<ui-nav-tree>`, `<ui-top-bar>`, `<ui-cockpit>`, `<ui-app-frame>`, `<ui-page-header>`, `<ui-tree-view>`, `<ui-list-detail>`, `<ui-quick-search>`, `<ui-event-calendar>`, `<ui-app-root>`.
 - `picoui/<element>` (`text-field`, …, `tabs` (the three tab elements), `breadcrumb` (with `<ui-breadcrumb-item>`), `description-list` (with `<ui-description-list-item>`), `columns` (with `<ui-column>`), `select-field` and `combo-field` (each with `<ui-option>`), `app-root`, `file-upload`): only that one, and the provider (it configures
   every field); each imports its element's module, not the main entry, so a page loads only what it uses.
 - Each registers a subclass (the app may still register the class itself), and skips a tag that is taken (a second
@@ -205,6 +218,12 @@ On top of it:
     for the tooling, decided by `themedStyleSheet` before the browser sees it (`@media all` or `@media not all`); no
     custom property, no `if()` or style query at run time.
 - The theme of a field is its provider's (see "The provider"), the default without one.
+- For what cannot read CSS (a canvas, another library), the entry `picoui/themes` has (`themes/observe-theme.ts`):
+  - `observeTheme(element, listener)`: the theme at an element with real values (`rgb(…)`, `px`), at once and after
+    each change (the provider's theme, the color scheme, an attribute of an element around it). Returns the function
+    that ends it. An element not shown yet: as soon as it is.
+  - `resolveColor(element, color)`: one CSS color as `rgb(…)`.
+  - Used by `pico-chartjs`, a package of its own.
 - A switch of the look at run time also works by CSS alone: a theme's values may follow the page (`light-dark()`, the
   page's tokens), with no new theme.
 
@@ -213,7 +232,7 @@ On top of it:
 - `<Field>Element` for the element's class (`TextFieldElement`, `TextareaFieldElement`, `EmailFieldElement`, `PasswordFieldElement`,
   `NumberFieldElement`, `ButtonElement`, `MenuButtonElement`,
   `SelectFieldElement`, `ComboFieldElement`, `FieldOptionElement`, `AutocompleteFieldElement`, `DateFieldElement`, `DatePickerElement`, `CheckboxElement`,
-  `SwitchElement`, `CheckboxGroupElement`, `RadioGroupElement`, `HeadingElement`, `TextElement`, `StackElement`, `ClusterElement`, `FlankElement`, `GridElement`, `ColumnsElement`, `ColumnElement`, `CenterElement`, `ContextMenuElement`, `TooltipElement`, `PopoverElement`, `DialogElement`, `LinkElement`, `BreadcrumbElement`, `BreadcrumbItemElement`, `CardElement`, `AlertElement`, `DescriptionListElement`, `DescriptionListItemElement`, `FormLayoutElement`, `FormSectionElement`, `TabsElement`, `TabElement`, `TabPanelElement`, `QuickSearchElement`, `EventCalendarElement`): a plain class, no constructor arguments, no factory. The app registers
+  `SwitchElement`, `CheckboxGroupElement`, `RadioGroupElement`, `HeadingElement`, `TextElement`, `StackElement`, `ClusterElement`, `FlankElement`, `GridElement`, `ColumnsElement`, `ColumnElement`, `CenterElement`, `ContextMenuElement`, `TooltipElement`, `PopoverElement`, `DialogElement`, `LinkElement`, `BreadcrumbElement`, `BreadcrumbItemElement`, `CardElement`, `MeterElement`, `AlertElement`, `DescriptionListElement`, `DescriptionListItemElement`, `FormLayoutElement`, `FormSectionElement`, `TabsElement`, `TabElement`, `TabPanelElement`, `ListDetailElement`, `QuickSearchElement`, `EventCalendarElement`): a plain class, no constructor arguments, no factory. The app registers
   it under a tag of its choice: `customElements.define('app-text-field', TextFieldElement)`; a second tag needs a
   subclass (`class extends TextFieldElement {}`: the browser registers a class once), as the React wrappers do.
 - The i18n namespace `'ui'`; the validity's keys after the `ValidityState` flag they explain (`valueMissing`,
@@ -228,7 +247,7 @@ On top of it:
   `ui-`), with the element in `<element>-element.ts`; what a family shares in its owner's folder; its tests in the same folder under `src/test/components/` (a test of several
   components in `src/test/components/` itself: `check-fields.test.ts`, `choice-fields.test.ts`, `text-kinds.browser.test.ts`).
   - `text-field/`, `textarea-field/`, `email-field/`, `password-field/`, `select-field/`, `combo-field/`,
-    `autocomplete-field/`, `checkbox/`, `switch/`, `checkbox-group/`, `radio-group/`, `badge/`, `button/`, `menu-button/`,
+    `autocomplete-field/`, `checkbox/`, `switch/`, `checkbox-group/`, `radio-group/`, `badge/`, `meter/`, `button/`, `menu-button/`,
     `context-menu/`, `tooltip/`, `popover/`, `link/`, `card/`, `alert/`, `description-list/`, `description-list-item/`, `form-layout/`, `form-section/`, `heading/`, `text/`, `stack/`, `cluster/`, `flank/`, `grid/`, `center/`, `app-root/`: only the element.
   - `columns/`: `columns-element.ts`, `column-channel.ts` (the count the columns tell their columns; see "The layout
     elements"); `column/`: only the element.
@@ -259,6 +278,7 @@ On top of it:
   - `app-frame/`: `app-frame-element.tsx`, `styles.ts` (see "The app frame").
   - `page-header/`: only the element (`page-header-element.tsx`; see "The page header").
   - `tree-view/`: only the element (see "The tree view").
+  - `list-detail/`: `list-detail-element.tsx`, `styles.ts` (see "The list with its detail").
   - `quick-search/`: `quick-search-element.tsx`, `shortcut.ts` (a shortcut's text: `parseShortcut`,
     `matchesShortcut`, `shortcutLabelOf`; no DOM), `styles.ts` (see "The quick search").
   - `event-calendar/`: `event-calendar-element.tsx`, its views, its dates and its layout without DOM (see "The event
@@ -266,11 +286,11 @@ On top of it:
   - `shared/`: the code of several components, never of one, and it never imports a component's folder; public or
     internal is decided by the entries' exports (`createMenu()` of `menu/` is public), not by the folder:
     - `utils.ts` (`constant`, for fixed data that reaches the app; `react/` uses it too).
-    - `badge-styles.ts` (`badgeCss`, internal: a badge's pill and the colors of its tones; the badge's, the nav tree's
+    - `badge-styles.ts` (`badgeCss`, internal: a badge's pill and the colors of its tones, the meter's too; the badge's, the nav tree's
       and the top bar's).
     - `registry.ts` (`createRegistry`: this package's elements under internal tags, `internal-<name>-<n>`; the React
       components' and the data table's).
-    - `app-content.ts` (`Icon`, `iconElementOf`, `contentElementOf`, `addContentRenderer`: the app's icons and content; see "Icons and content").
+    - `app-content.ts` (`Icon`, `ItemContentPlace`, `iconElementOf`, `contentElementOf`, `addContentRenderer`: the app's icons and content; see "Icons and content").
     - `vdom/`: a virtual DOM, internal (`h`, `render` with keyed children, `Fragment`, `renderToString`, `hydrate`; see "The data
       table", "Rendering"); its tests in `src/test/components/shared/vdom/`.
     - `screen-styles.ts` (`screenCss`, internal: a screen with a card, the brand, the footer and the hint; the status
@@ -428,9 +448,11 @@ On top of it:
       `popup-styles.ts`, `types.ts` (the popup menu's, internal); its tests in
       `src/test/components/shared/menu/`.
 - `src/main/ui/`: `index.ts` (the entry `picoui/all`), one file per element (`text-field.ts`, …: the entry
-  `picoui/text-field`, …), `define.ts` (`defineUiElement`).
+  `picoui/text-field`, …), `rich-text-editor.ts` (`defineUiElement`).
+- `src/main/add-on/`: `index.ts` (the entry `picoui/add-on`, see "The add-on entries").
 - `src/main/themes/`: `index.ts` (the entry `picoui/themes`), `default.ts` (`createTheme`, the internal
-  `defaultTheme`), `fluent.ts`, `mantine.ts`, `theme-with.ts` (a theme with an app's keys on top).
+  `defaultTheme`), `fluent.ts`, `mantine.ts`, `theme-with.ts` (a theme with an app's keys on top), `observe-theme.ts` (`observeTheme`,
+  `resolveColor`).
 - `src/main/texts/en.ts`: the English texts (the master); the MF2 messages in `locales/en.json` and `de.json`.
 - `src/main/api/`: `elements/` (a folder per element: its declaration, see "The elements' declarations", and its
   `about.md`; the declaration also with its element's own types: `button/button-element.ts` has `ButtonType`, `ButtonVariant`, `ButtonSize`, `nav-tree-element.ts` the
@@ -444,8 +466,8 @@ On top of it:
   date picker), `texts.ts`, `theme.ts` (`Theme`), `form-associated-element.ts` (the declared base of the form-associated
   elements); `dialogs/`, `toasts/` (each with its `about.md`).
 - `src/main/react/`: the React add-on, in one piece (removable as a whole): `app-root.tsx` (`AppRoot`),
-  `fields.ts` (every field), `option.tsx` (`Option`), `columns.ts`, `create-field.ts` (`createField`: what they share), `button.tsx`, `menu-button.tsx`, `context-menu.tsx`, `tooltip.tsx`, `popover.tsx`, `dialog.tsx`, `link.tsx`, `breadcrumb.tsx`, `card.tsx`, `alert.tsx`, `description-list.tsx`, `form-layout.tsx`, `form-section.tsx`, `tabs.tsx`,
-  `app-frame.tsx`, `page-header.tsx`, `tree-view.tsx`, `quick-search.tsx`, `event-calendar.tsx`, `status-view.tsx`, `login.tsx`, `nav-tree.tsx`, `top-bar.tsx`,
+  `fields.ts` (every field), `option.tsx` (`Option`), `columns.ts`, `create-field.ts` (`createField`: what they share), `button.tsx`, `menu-button.tsx`, `context-menu.tsx`, `tooltip.tsx`, `popover.tsx`, `dialog.tsx`, `link.tsx`, `breadcrumb.tsx`, `card.tsx`, `meter.tsx`, `alert.tsx`, `description-list.tsx`, `form-layout.tsx`, `form-section.tsx`, `tabs.tsx`,
+  `app-frame.tsx`, `page-header.tsx`, `tree-view.tsx`, `list-detail.tsx`, `quick-search.tsx`, `event-calendar.tsx`, `status-view.tsx`, `login.tsx`, `nav-tree.tsx`, `top-bar.tsx`,
   `cockpit.tsx`,
   `data-table.tsx` (`DataTable`, `useDataTableController`), `use-form-validation.ts` (`useFormValidation`), `bind.ts` (`withBinding`: a binding's props beneath the given
   ones), `use-ui-element.ts` (`useUiElement`: what every component of an element does), `host-props.ts` (`useHostProps`: the
@@ -490,13 +512,13 @@ On top of it:
 - Every `icon` of an item, an action, a provider (and the nav tree's `headlineIcon`) is an `IconContent` (`api/common/icon.ts`): the
   union of the members of the interface `IconTypes`. Its own is `image`: a CSS image (`url(…)` of an SVG), drawn as a
   mask in the color of its place.
-- A menu item's `content` is an `ItemContent` (`api/common/content.ts`), the same with the interface `ContentTypes`. Its own is
+- A menu item's `content` (and an entry's of the list with its detail) is an `ItemContent` (`api/common/content.ts`), the same with the interface `ContentTypes`. Its own is
   `node`: a function that makes a DOM node (not the node: a menu may be shown at two places, e.g. ⋯ and the right click).
 - The entries `/react` and `/vue` extend both (`declare module`, in their `place-portals.ts`): `react`, a `ReactElement`; `vue`,
   a `VNode`. Each entry's `index.ts` names that file (`export type {} from './place-portals.js'`), else the built types
   would not have it. In a project with both entries an icon may be either, everywhere.
 - The mechanism (`components/shared/app-content.ts`), for both:
-  - The place (`internal-place-<n>`): `<Icon>` in the virtual DOM, `iconElementOf()` and `contentElementOf()` where an element builds
+  - The place (`internal-place-<n>`): `<Icon>` and `<ItemContentPlace>` in the virtual DOM, `iconElementOf()` and `contentElementOf()` where an element builds
     its DOM itself (`previous`: the element of the last render again, so the content stays). The place's CSS gives an icon
     only the size and the `color`, no `mask` and no `background`. A CSS image it draws itself.
   - The container (`internal-content-<n>`): anything else is in one, a child of the element the app made, so in the app's
@@ -556,7 +578,7 @@ On top of it:
   `use-form-validation.browser.test.tsx` (the focus, a form dialog).
 
 - The components are plain exports (`TextField`, `TextareaField`, `EmailField`, `PasswordField`, `NumberField`, `SelectField`, `ComboField`, `Option`, `AutocompleteField`,
-  `DateField`, `DatePicker`, `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`, `Badge`, `Heading`, `Text`, `Stack`, `Cluster`, `Flank`, `Grid`, `Columns`, `Column`, `Center`, `Button`, `MenuButton`, `ContextMenu`, `Tooltip`, `Popover`, `Dialog`, `Link`, `Breadcrumb`, `BreadcrumbItem`, `Card`, `Alert`, `DescriptionList`, `DescriptionListItem`, `FormLayout`, `FormSection`, `Tabs`, `Tab`, `TabPanel`, `StatusView`, `Login`, `NavTree`, `TopBar`, `Cockpit`, `AppFrame`, `PageHeader`, `TreeView`, `QuickSearch`, `EventCalendar`), no
+  `DateField`, `DatePicker`, `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`, `Badge`, `Meter`, `Heading`, `Text`, `Stack`, `Cluster`, `Flank`, `Grid`, `Columns`, `Column`, `Center`, `Button`, `MenuButton`, `ContextMenu`, `Tooltip`, `Popover`, `Dialog`, `Link`, `Breadcrumb`, `BreadcrumbItem`, `Card`, `Alert`, `DescriptionList`, `DescriptionListItem`, `FormLayout`, `FormSection`, `Tabs`, `Tab`, `TabPanel`, `StatusView`, `Login`, `NavTree`, `TopBar`, `Cockpit`, `AppFrame`, `PageHeader`, `TreeView`, `ListDetail`, `QuickSearch`, `EventCalendar`), no
   factories. `<AppRoot i18n theme>`
   renders an internal provider element (`internal-app-root-<n>`) with them as its properties (React sets them
   before the element is connected, so the fields get them at once); a change
@@ -722,7 +744,7 @@ Vue's conventions; `vue` is an optional peer.
 - `v-model` on every field: `string`, `number | null`, `boolean`, `string[]` (the checkbox group); a choice field
   `string` (`''` for none), with `multiple` `string[]` (the types know which). Left out, the field keeps the user's
   value. On `input` for text and numbers, else on `change`. `Tabs`, `DatePicker`: `v-model`; `TreeView`: `v-model:selected`,
-  `v-model:expanded`; `EventCalendar`: `v-model:events`, `:view`, `:date`, `:selected` (one event may report several
+  `v-model:expanded`; `ListDetail`: `v-model:selected`; `EventCalendar`: `v-model:events`, `:view`, `:date`, `:selected` (one event may report several
   models: `viewchange`).
 - `@blur` (on `focusout`): the focus left the field or the group.
 - `Option` and `BreadcrumbItem`: the option and the breadcrumb's item element as components, in the default slot of
@@ -880,6 +902,21 @@ its children).
     - "Components": a page per component or per family of them (`componentPages`), each written in Markdown (see
       "Pages written in Markdown"), each in its folder in `src/explorer/components/`; in the menu in folders by what an app does with them, so the entry's menu has two panes:
       "Forms", "Actions", "Data", "Navigation", "Feedback", "App" and "Layout".
+      - The packages beside this one may add pages (`explorer-pages.ts`; e.g. "Charts" of `pico-chartjs`, "Rich text editor"
+        of `pico-tiptap`, "Upload manager" of `pico-upload-manager`)
+        below the heading "Add-ons" (the folders' `section`): what is not picoui itself. Without any, it is not there.
+        - Its folders are the explorer's (`add-on-categories.ts`: `visualization`, `files`, `editors`): a package
+          names its `category`, so two for the same subject share a folder. None or an unknown one: "Other", the last
+          one. Only folders with pages show.
+        - Such a package has a file `explorer-pages.ts` that exports them as `explorerPages` (the type: `ExplorerPages`
+          of `src/explorer/explorer-pages.ts`), found like the demo apps, so this package names none and depends on
+          none.
+        - Their Markdown is in that package's `src/explorer/<page>/`. `npm run examples` makes it into that package's
+          own `.generated/examples/`: the examples resolve and are type-checked with its dependencies.
+        - A page's playground: `playground` of its entry loads the element, always on a side of its own. It takes the
+          controls from this explorer's folder (`playground/controls.ts`, a relative import): neither ships.
+        - What an example needs of its own CSS is that package's too, imported by its `explorer-pages.ts`.
+        - No reference and no decisions of theirs.
     - "Demo apps": the whole apps of the packages beside this one (`demo-apps.ts`); without any, the group is not there.
       - Each such package has a file `demo-apps.ts` that exports its apps as `demoApps` (the type: `DemoApp`). Vite finds
         the files (`import.meta.glob('../../../*/demo-apps.ts')`), so this package names none and depends on none.
@@ -903,6 +940,9 @@ its children).
     like a page's overview, its title the project's name and what it is; after its lead a hero, `home/hero.ts`: a made-up page of a record of the package's own elements (a page header, tabs, a form) in a frame like a window, a date picker over its corner; a picture: `inert` and hidden from assistive tech), "Getting started" (`home/getting-started.overview.md`: installing it and a first use per stack; an overview's file of its own, no page has its id)
     "Components" (every page as a card, by its folder, with a filter;
     made by the explorer, not the cockpit's cards),
+    "Design tokens" (`home/design-tokens.ts`: every key of the theme the explorer has now, drawn, with its real value,
+    the colors in both color schemes, and the custom property it reads; the keys and their descriptions from the
+    declaration of `Theme` itself, whose keys so all have a TSDoc),
     "Testing" (the docs' page `docs/testing.mdx` itself, so one text for the documentation site and the explorer:
     `npm run examples` makes it an overview, its front matter's `title` the heading (`docsOverviews`,
     `docsMarkdown` of `scripts/examples.ts`); such a page is plain Markdown, an import or a component of the

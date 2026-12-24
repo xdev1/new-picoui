@@ -62,8 +62,10 @@ import { FormSection } from './form-section.js';
 import { Grid } from './grid.js';
 import { Heading } from './heading.js';
 import { Link } from './link.js';
+import { ListDetail } from './list-detail.js';
 import { Login } from './login.js';
 import { MenuButton } from './menu-button.js';
+import { Meter } from './meter.js';
 import { NavTree } from './nav-tree.js';
 import { Option } from './option.js';
 import { useDialogs, useToasts } from './overlays.js';
@@ -161,7 +163,9 @@ export type {
 export type { FlankSide } from '../api/elements/flank/flank-element.js';
 export type { FormLayoutLabels } from '../api/elements/form-layout/form-layout-element.js';
 export type { LinkNavigateDetail } from '../api/elements/link/link-element.js';
+export type { ListDetailItem, ListDetailSelectDetail } from '../api/elements/list-detail/list-detail-element.js';
 export type { LoginProvider } from '../api/elements/login/login-element.js';
+export type { MeterTone } from '../api/elements/meter/meter-element.js';
 export type {
   NavTreeBadge,
   NavTreeBadgeTone,
@@ -240,10 +244,12 @@ export {
   Heading,
   inDateRange,
   Link,
+  ListDetail,
   Login,
   localPage,
   localSource,
   MenuButton,
+  Meter,
   matchesText,
   multiRowAction,
   NavTree,

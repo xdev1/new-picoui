@@ -1,4 +1,0 @@
-/* A table of files whose rows scroll early. */
-.app-files::part(table) {
-  max-height: 20rem;
-}

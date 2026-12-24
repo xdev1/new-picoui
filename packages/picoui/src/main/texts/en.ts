@@ -228,6 +228,12 @@ const en = {
   appFrameForwardTo: ({ page }: { page: string }) => `Forward to ${page}`,
   appFrameCollapse: (_params: null) => 'Collapse navigation',
   appFrameExpand: (_params: null) => 'Expand navigation',
+  // The list with its detail: the button back to the list, a list without entries, a marked entry (read, not seen), an
+  // entry's menu button.
+  listDetailBack: (_params: null) => 'Back',
+  listDetailNoItems: (_params: null) => 'No entries',
+  listDetailMarked: (_params: null) => 'New',
+  listDetailActionsFor: ({ label }: { label: string }) => `Actions for ${label}`,
   topBarNavigation: (_params: null) => 'Menu',
   topBarMore: (_params: null) => 'More',
   topBarGeneral: (_params: null) => 'General',

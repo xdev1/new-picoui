@@ -6,17 +6,20 @@
   "type": "module",
   "workspaces": [
     "packages/picoui",
+    "packages/pico-chartjs",
+    "packages/pico-tiptap",
+    "packages/pico-upload-manager",
     "packages/picoui-demo-apps",
     "packages/picoui-demo-apps/packages/app-kit",
     "packages/picoui-demo-apps/packages/board-manager-next"
   ],
   "scripts": {
     "dev": "npm run dev -w picoui --",
-    "build": "npm run build -w picoui",
+    "build": "npm run build -w picoui -w pico-chartjs -w pico-tiptap -w pico-upload-manager",
     "typecheck": "npm run typecheck --workspaces",
     "routes": "npm run routes -w picoui-demo-apps",
     "test": "npm test -w picoui",
-    "test:browser": "npm run test:browser -w picoui",
+    "test:browser": "npm run test:browser -w picoui -w pico-chartjs -w pico-tiptap -w pico-upload-manager",
     "format": "biome check --write && npm run format --workspaces",
     "format:check": "biome check && npm run format:check --workspaces",
     "elements": "npm run elements -w picoui",

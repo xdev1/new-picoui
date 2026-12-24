@@ -11,11 +11,8 @@ import {
 } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
-import type { AppFrameNav } from 'picoui/react';
-import { MenuButton } from 'picoui/react';
-
 import type { CrumbItem } from '../../kit/index.js';
-import { AppFrame, frameNavs, mirrorInHash, pathFromHash, useFrameNav } from '../../kit/index.js';
+import { AppFrame, FrameNavMenu, mirrorInHash, pathFromHash, useFrameNav } from '../../kit/index.js';
 import { ancestorsOf, ROOT_ID } from '../domain/index.js';
 import { browserKeys, FolderPage, FolderTree, folderLink, useBrowserService } from '../features/browser/index.js';
 import { FavoritesPage } from '../features/favorites/index.js';
@@ -34,15 +31,6 @@ const modules = [
   { to: '/favorites', label: 'Favorites', icon: iconImages.star },
   { to: '/trash', label: 'Trash', icon: iconImages.trash },
 ] as const;
-
-// The names of the places where the frame shows them.
-const navLabels: Readonly<Record<AppFrameNav, string>> = {
-  tabs: 'Tabs',
-  tree: 'Sidebar',
-  rail: 'Icon rail',
-  'rail-minimal': 'Icon rail, minimal',
-  auto: 'By the width',
-};
 
 function useFolders() {
   const service = useBrowserService();
@@ -91,28 +79,6 @@ function Layout() {
   const crumbs = useFolderCrumbs();
   const [nav, setNav] = useFrameNav('file-center:navigation');
 
-  const settings = (
-    <MenuButton
-      variant="subtle"
-      placement="bottom-end"
-      chevronless
-      aria-label="Settings"
-      items={[
-        {
-          label: 'Navigation',
-          items: frameNavs.map((each) => ({
-            kind: 'radio',
-            label: navLabels[each],
-            checked: each === nav,
-            onSelect: () => setNav(each),
-          })),
-        },
-      ]}
-    >
-      {appIcons.settings}
-    </MenuButton>
-  );
-
   return (
     <div className="file-center__app">
       <AppFrame
@@ -120,7 +86,7 @@ function Layout() {
         title="File Center"
         nav={nav}
         modules={modules}
-        actions={settings}
+        actions={<FrameNavMenu nav={nav} onChange={setNav} icon={appIcons.settings} />}
         {...(crumbs === undefined ? {} : { crumbs })}
       >
         <Outlet />

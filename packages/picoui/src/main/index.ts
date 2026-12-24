@@ -58,8 +58,10 @@ import { FormSectionElement } from './components/form-section/form-section-eleme
 import { GridElement } from './components/grid/grid-element.js';
 import { HeadingElement } from './components/heading/heading-element.js';
 import { LinkElement } from './components/link/link-element.js';
+import { ListDetailElement } from './components/list-detail/list-detail-element.js';
 import { LoginElement } from './components/login/login-element.js';
 import { MenuButtonElement } from './components/menu-button/menu-button-element.js';
+import { MeterElement } from './components/meter/meter-element.js';
 import { NavTreeElement } from './components/nav-tree/nav-tree-element.js';
 import { NumberFieldElement } from './components/number-field/number-field-element.js';
 import { PageHeaderElement } from './components/page-header/page-header-element.js';
@@ -137,7 +139,9 @@ export type {
 export type { FlankSide } from './api/elements/flank/flank-element.js';
 export type { FormLayoutLabels } from './api/elements/form-layout/form-layout-element.js';
 export type { LinkNavigateDetail } from './api/elements/link/link-element.js';
+export type { ListDetailItem, ListDetailSelectDetail } from './api/elements/list-detail/list-detail-element.js';
 export type { LoginProvider } from './api/elements/login/login-element.js';
+export type { MeterTone } from './api/elements/meter/meter-element.js';
 export type {
   NavTreeBadge,
   NavTreeBadgeTone,
@@ -209,10 +213,12 @@ export {
   HeadingElement,
   inDateRange,
   LinkElement,
+  ListDetailElement,
   LoginElement,
   localPage,
   localSource,
   MenuButtonElement,
+  MeterElement,
   matchesText,
   multiRowAction,
   NavTreeElement,

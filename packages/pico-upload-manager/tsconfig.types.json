@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": [],
+    // picoui's built types, not its source: only this package's own files are written.
+    "customConditions": [],
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "noEmitOnError": true,
+    "rootDir": "src/main",
+    "outDir": "dist/types"
+  },
+  "include": ["src/main"]
+}

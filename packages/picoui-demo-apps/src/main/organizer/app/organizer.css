@@ -1,0 +1,426 @@
+/* The organizer's frame and layout, on the theme's values. */
+
+.organizer {
+  height: 100%;
+  color: var(--ui-text-color);
+  font-size: var(--ui-font-size);
+}
+
+/* The app fills the height of its element: the app frame stays, the body below it takes the rest. */
+.organizer__app {
+  height: 100%;
+  container: organizer-app / inline-size;
+}
+
+/* The panes side by side, each as high as the rest below the app frame and scrolling on its own. */
+.organizer__body {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: 17rem minmax(0, 1fr) 16rem;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 1rem;
+  min-height: 0;
+  /* The app frame's content has its large size. */
+  font-size: var(--ui-font-size);
+
+  &[data-panes='2'] {
+    grid-template-columns: 17rem minmax(0, 1fr);
+  }
+
+  /* A list and what is chosen in it, side by side in one element. */
+  &[data-panes='list'] {
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+}
+
+.organizer__side,
+.organizer__today {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-block-end: 1rem;
+  overflow: auto;
+  overscroll-behavior: none;
+  scrollbar-width: thin;
+  user-select: none;
+}
+
+/* A line between the panes. */
+.organizer__side {
+  padding-inline-end: 1rem;
+  border-inline-end: 1px solid var(--ui-divider-color);
+}
+
+.organizer__today {
+  padding-inline-start: 1rem;
+  border-inline-start: 1px solid var(--ui-divider-color);
+}
+
+/* What is in it is as high as it, and scrolls inside. */
+.organizer__main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding-block-end: 1rem;
+
+  & > * {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}
+
+.organizer__section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* A small heading in capitals. */
+.organizer__caption {
+  margin: 0;
+  color: var(--ui-muted-text-color);
+  font-size: var(--ui-small-font-size);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.organizer__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.organizer__calendar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.organizer__dot {
+  flex: none;
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border-radius: 50%;
+}
+
+/* The today pane's head: the day's number, large, its weekday and month beside it. */
+.organizer__day {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.organizer__day-number {
+  color: var(--ui-accent-color);
+  font-size: 2.75rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* The events scroll in the room above the tasks, which stay in sight (at most half of the pane). */
+.organizer__agenda,
+.organizer__today-tasks {
+  overflow: auto;
+  overscroll-behavior: none;
+  scrollbar-width: thin;
+}
+
+.organizer__agenda {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-height: 8rem;
+}
+
+.organizer__today-tasks {
+  flex: none;
+  max-height: 50%;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--ui-divider-color);
+}
+
+/* An event or a task of the today pane: a bar in its calendar's color before it. */
+.organizer__agenda-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding-inline-start: 0.625rem;
+  border-inline-start: 3px solid;
+}
+
+.organizer__strong {
+  font-weight: 500;
+}
+
+.organizer__muted {
+  margin: 0;
+  color: var(--ui-muted-text-color);
+  font-size: var(--ui-small-font-size);
+}
+
+/* A name with its calendar's color before it. */
+.organizer__named {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.organizer__due[data-overdue] {
+  color: var(--ui-danger-color);
+}
+
+/* An icon in the current text color: as high as its text; `fill`: as large as its place (the app frame's icon). */
+.organizer__icon {
+  flex: none;
+  inline-size: 1.25em;
+  block-size: 1.25em;
+  vertical-align: -0.25em;
+
+  &[data-size='fill'] {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+}
+
+/* The nav tree of the left side: its rows reach 0.75em out on both sides, so it scrolls in that room. */
+.organizer__tree {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.organizer__list-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.organizer__title {
+  margin: 0;
+  font-size: var(--ui-large-font-size);
+  font-weight: 600;
+}
+
+/* A field whose label only assistive tech reads. */
+.organizer__unlabeled::part(label) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.organizer__search-icon {
+  padding-inline-start: 0.5rem;
+  color: var(--ui-muted-text-color);
+}
+
+/* A text and what is at the end of its line. */
+.organizer__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+
+  & > .organizer__muted {
+    flex: none;
+  }
+}
+
+.organizer__ellipsis {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &[data-unread] {
+    font-weight: 600;
+  }
+}
+
+/* The message and the contact fill their side and scroll inside it. */
+.organizer__list-detail > .organizer__message,
+.organizer__list-detail > .organizer__scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  /* The element's content has its large size. */
+  font-size: var(--ui-font-size);
+}
+
+.organizer__scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: none;
+  scrollbar-width: thin;
+}
+
+/* A message's lines. */
+.organizer__entry {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+/* As high as the text beside them, so every entry has the same height. */
+.organizer__marks {
+  display: inline-flex;
+  flex: none;
+  align-self: center;
+  block-size: 1em;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--ui-muted-text-color);
+}
+
+.organizer__star {
+  color: light-dark(#e67700, #ffd43b);
+
+  & path {
+    fill: currentColor;
+  }
+}
+
+.organizer__message {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  min-height: 0;
+}
+
+.organizer__scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-block-end: 1rem;
+}
+
+.organizer__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  padding-block-end: 0.75rem;
+  border-block-end: 1px solid var(--ui-divider-color);
+}
+
+.organizer__toolbar-end {
+  display: flex;
+  gap: 0.25rem;
+  margin-inline-start: auto;
+}
+
+/* Who it is beside the avatar. */
+.organizer__person,
+.organizer__contact {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.organizer__contact {
+  gap: 1.25rem;
+}
+
+.organizer__person-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.organizer__avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--ui-accent-color) 14%, transparent);
+  color: var(--ui-accent-color);
+  font-weight: 600;
+
+  &[data-size='large'] {
+    inline-size: 5rem;
+    block-size: 5rem;
+    font-size: 1.75rem;
+  }
+}
+
+.organizer__text {
+  max-inline-size: 45rem;
+  line-height: 1.6;
+  white-space: pre-line;
+
+  & > p {
+    margin: 0 0 1em;
+  }
+}
+
+.organizer__address {
+  font-size: var(--ui-font-size);
+  font-style: normal;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.organizer__attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.organizer__attachment {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+  border: 1px solid var(--ui-divider-color);
+  border-radius: var(--ui-popup-border-radius);
+}
+
+/* By the app's own width: first the today pane goes, then the left side. */
+@container organizer-app (width < 72rem) {
+  .organizer__body:not([data-panes]) {
+    grid-template-columns: 17rem minmax(0, 1fr);
+  }
+
+  .organizer__today {
+    display: none;
+  }
+}
+
+@container organizer-app (width < 64rem) {
+  .organizer__body[data-panes='list'] {
+    grid-template-columns: minmax(0, 1fr);
+
+    & > .organizer__side {
+      display: none;
+    }
+  }
+}
+
+@container organizer-app (width < 48rem) {
+  .organizer__body:is(*, [data-panes]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .organizer__side {
+    display: none;
+  }
+}

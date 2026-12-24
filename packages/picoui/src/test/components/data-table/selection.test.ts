@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type { MenuEntry, TableActions } from '../../../main/index.js';
 import { generalAction, multiRowAction, singleRowAction } from '../../../main/index.js';
 import type { Person } from './fixture.js';
 import {
@@ -112,6 +113,30 @@ describe('row selection', () => {
     await click(button(table, 'New'));
 
     expect(add).toHaveBeenCalledOnce();
+  });
+
+  it('shows a menu of actions on the selection and general ones once', async () => {
+    const actions: TableActions<Person> = [{
+      type: 'menu',
+      key: 'export',
+      label: 'Export',
+      actions: [
+        multiRowAction<Person>('export-selected', () => {}, { label: 'Selected' }),
+        { type: 'separator' },
+        generalAction('export-all', () => {}, { label: 'All' }),
+      ],
+    }];
+    const { table } = await mountTable({ source: peopleSource().source, columns: columns, actions });
+
+    const menus = () =>
+      [...table.shadowRoot!.querySelectorAll<HTMLElement & { items: readonly MenuEntry[] }>('[data-action="export"]')]
+        .map(({ items }) =>
+          items.flatMap((entry) => ('items' in entry ? entry.items : [entry])).map((item) => item.label)
+        );
+
+    expect(menus()).toEqual([['All']]);
+    await clickCell(table, 'p2');
+    expect(menus()).toEqual([['Selected', 'All']]);
   });
 
   it('clears the selection by the pill, by Escape and by the controller, and reports each change', async () => {

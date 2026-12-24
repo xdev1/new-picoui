@@ -24,6 +24,24 @@ const demoApps = [
     load: () => import('./src/main/file-center/app/file-center-demo.js').then((module) => module.FileCenterDemo),
   },
   {
+    id: 'organizer',
+    title: 'Organizer',
+    description: 'A whole app: mail, an address book, calendars, tasks',
+    icon: icon(
+      `<path d='M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 12v.01M3 13a20 20 0 0 0 18 0'/>`,
+    ),
+    load: () => import('./src/main/organizer/app/organizer-demo.js').then((module) => module.OrganizerDemo),
+  },
+  {
+    id: 'time-tracker',
+    title: 'Time tracker',
+    description: 'A whole app: a timer, a timesheet, reports, projects',
+    icon: icon(
+      `<path d='M5 13a7 7 0 1 0 14 0a7 7 0 1 0-14 0M14.5 10.5L12 13M17 8l1-1M14 3h-4'/>`,
+    ),
+    load: () => import('./src/main/time-tracker/app/time-tracker-demo.js').then((module) => module.TimeTrackerDemo),
+  },
+  {
     id: 'board-manager-next',
     title: 'Board manager (app-kit)',
     description: 'The board manager again, described in app-kit\'s DSL',

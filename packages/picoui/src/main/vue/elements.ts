@@ -27,8 +27,10 @@ import {
   GridElement,
   HeadingElement,
   LinkElement,
+  ListDetailElement,
   LoginElement,
   MenuButtonElement,
+  MeterElement,
   NavTreeElement,
   PageHeaderElement,
   PopoverElement,
@@ -70,8 +72,10 @@ import type {
   GridProps,
   HeadingProps,
   LinkProps,
+  ListDetailProps,
   LoginProps,
   MenuButtonProps,
+  MeterProps,
   NavTreeProps,
   OptionProps,
   PageHeaderProps,
@@ -115,8 +119,10 @@ export {
   Grid,
   Heading,
   Link,
+  ListDetail,
   Login,
   MenuButton,
+  Meter,
   NavTree,
   Option,
   PageHeader,
@@ -209,6 +215,9 @@ const Button: UiComponent<ButtonProps, 'default'> = createComponent('button', Bu
 /** The Vue component of the menu button (`MenuButtonElement`). */
 const MenuButton: UiComponent<MenuButtonProps, 'default'> = createComponent('menu-button', MenuButtonElement);
 
+/** The Vue component of the meter (`MeterElement`): a bar that shows how much of something is used or reached. */
+const Meter: UiComponent<MeterProps> = createComponent('meter', MeterElement);
+
 /** The Vue component of the context menu (`ContextMenuElement`) of its content. */
 const ContextMenu: UiComponent<ContextMenuProps, 'default'> = createComponent('context-menu', ContextMenuElement);
 
@@ -259,6 +268,19 @@ const StatusView: UiComponent<StatusViewProps, 'icon' | 'logo' | 'footer' | 'hin
   'status-view',
   StatusViewElement,
   { slots: ['icon', 'logo', 'footer', 'hint'], events: { action: { values: () => [] } } },
+);
+
+/** The Vue component of the list with its detail (`ListDetailElement`): entries, the chosen one's content beside them. */
+const ListDetail: UiComponent<ListDetailProps, 'default' | 'empty' | 'top'> = createComponent(
+  'list-detail',
+  ListDetailElement,
+  {
+    models: {
+      // The event comes before the element has the new one.
+      selected: { property: 'selected', type: String, event: 'select', read: (_, event) => detailOf(event, 'id')[0] },
+    },
+    slots: ['top', 'empty'],
+  },
 );
 
 /** The Vue component of the login (`LoginElement`): the login screen around the app's form. */

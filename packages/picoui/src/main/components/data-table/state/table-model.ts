@@ -636,6 +636,8 @@ class TableModel<Row> {
     );
     const selectedRows = this.selection.selectedRows;
 
+    const selectionActions = selectionToolbarItems(actions, selectedRows.length, selectedRows[0]);
+
     return {
       // Not the `this` type: the declarations (`dist/types/`) cannot name it in an inferred type.
       model: this as TableModel<Row>,
@@ -730,9 +732,9 @@ class TableModel<Row> {
       // A checkbox in every group header that selects the group's rows: only with multi selection.
       selectableGroups: settings.selectableGroups && selection === 'multi',
 
-      generalActions: generalToolbarItems(actions),
+      generalActions: generalToolbarItems(actions, selectionActions),
       pinnedActions: pinnedToolbarItems(actions),
-      selectionActions: selectionToolbarItems(actions, selectedRows.length, selectedRows[0]),
+      selectionActions,
       // The actions of the action column for one row (`visible`).
       rowActionsFor: (row: Row) => columnItems(actions, row),
       groupActions,

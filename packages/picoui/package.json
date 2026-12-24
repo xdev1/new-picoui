@@ -42,6 +42,7 @@
     "./dist/center.js",
     "./dist/button.js",
     "./dist/menu-button.js",
+    "./dist/meter.js",
     "./dist/context-menu.js",
     "./dist/tooltip.js",
     "./dist/popover.js",
@@ -55,6 +56,7 @@
     "./dist/form-layout.js",
     "./dist/form-section.js",
     "./dist/status-view.js",
+    "./dist/list-detail.js",
     "./dist/login.js",
     "./dist/nav-tree.js",
     "./dist/top-bar.js",
@@ -89,6 +91,21 @@
       "source": "./src/main/themes/index.ts",
       "types": "./dist/types/themes/index.d.ts",
       "default": "./dist/themes.js"
+    },
+    "./add-on": {
+      "source": "./src/main/add-on/index.ts",
+      "types": "./dist/types/add-on/index.d.ts",
+      "default": "./dist/add-on.js"
+    },
+    "./react/add-on": {
+      "source": "./src/main/react/add-on.ts",
+      "types": "./dist/types/react/add-on.d.ts",
+      "default": "./dist/react/add-on.js"
+    },
+    "./vue/add-on": {
+      "source": "./src/main/vue/add-on.ts",
+      "types": "./dist/types/vue/add-on.d.ts",
+      "default": "./dist/vue/add-on.js"
     },
     "./testing/jsdom": {
       "source": "./src/main/testing/jsdom.ts",
@@ -225,6 +242,11 @@
       "types": "./dist/types/ui/menu-button.d.ts",
       "default": "./dist/menu-button.js"
     },
+    "./meter": {
+      "source": "./src/main/ui/meter.ts",
+      "types": "./dist/types/ui/meter.d.ts",
+      "default": "./dist/meter.js"
+    },
     "./data-table": {
       "source": "./src/main/ui/data-table.ts",
       "types": "./dist/types/ui/data-table.d.ts",
@@ -289,6 +311,11 @@
       "source": "./src/main/ui/status-view.ts",
       "types": "./dist/types/ui/status-view.d.ts",
       "default": "./dist/status-view.js"
+    },
+    "./list-detail": {
+      "source": "./src/main/ui/list-detail.ts",
+      "types": "./dist/types/ui/list-detail.d.ts",
+      "default": "./dist/list-detail.js"
     },
     "./login": {
       "source": "./src/main/ui/login.ts",

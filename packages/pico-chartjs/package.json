@@ -1,0 +1,49 @@
+{
+  "name": "pico-chartjs",
+  "version": "0.0.1-SNAPSHOT",
+  "private": true,
+  "description": "Charts of Chart.js in the theme of pico:ui.",
+  "license": "MIT",
+  "sideEffects": false,
+  "type": "module",
+  "exports": {
+    ".": {
+      "source": "./src/main/index.ts",
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.types.json",
+    "typecheck": "npm run examples --prefix ../picoui && tsc --noEmit",
+    "test:browser": "vitest run",
+    "format": "dprint fmt",
+    "format:check": "dprint check"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@vitest/browser-playwright": "^5.0.1",
+    "chart.js": "^4.6.3",
+    "dprint": "^0.57.4",
+    "picoui": "*",
+    "playwright": "1.63.0",
+    "react": "^19.3.0",
+    "react-chartjs-2": "^6.0.0",
+    "react-dom": "^19.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.0",
+    "vitest": "^5.0.1",
+    "vue": "^3.5.47",
+    "vue-chartjs": "^5.3.7"
+  },
+  "peerDependencies": {
+    "chart.js": "^4.1.1",
+    "picoui": "*"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

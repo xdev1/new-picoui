@@ -186,6 +186,15 @@ describe('scriptModule', () => {
     expect(module).toContain('export { setup };');
     expect(module).toContain('function setup(document: ExampleDocument): void {\nshow(rows);\n}');
   });
+
+  it('takes the types from the explorer\'s package, for a page of a package beside it', () => {
+    const module = scriptModule('show();', 'src/explorer/tag/tag.md', '../picoui');
+
+    expect(scriptModule('show();', 'src/explorer/tag/tag.md')).toContain(
+      'from \'../../../src/explorer/example-block.js\';',
+    );
+    expect(module).toContain('from \'../../../../picoui/src/explorer/example-block.js\';');
+  });
 });
 
 describe('vueModule', () => {

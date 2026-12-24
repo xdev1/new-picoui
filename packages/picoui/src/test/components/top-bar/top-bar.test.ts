@@ -85,6 +85,50 @@ describe('the top bar', () => {
     expect(texts(bar, '.tab')).toEqual(['Home', 'Old', 'Administration', 'Reports']);
   });
 
+  it('has the folders of a section together below its heading, after those without one', async () => {
+    const itemOf = (folder: string): NavTreeItem => ({
+      id: folder,
+      label: `In ${folder}`,
+      href: `#${folder}`,
+      group: 'Admin',
+      folder,
+    });
+
+    const bar = await mount((each) => {
+      each.items = ['Charts', 'Access', 'Partners', 'Files', 'PDF'].map(itemOf);
+      each.folders = [
+        { name: 'Charts', group: 'Admin', section: 'Add-ons' },
+        { name: 'PDF', group: 'Admin', section: 'Add-ons' },
+        { name: 'Partners', group: 'Admin', section: 'Links' },
+        // Another group's.
+        { name: 'Files', group: 'Other', section: 'Add-ons' },
+      ];
+    });
+
+    entry(bar, 'Admin').click();
+    await settle();
+
+    expect([...one(bar, '.pane-tabs').children].map((each) => each.textContent)).toEqual([
+      'Access',
+      'Files',
+      'Add-ons',
+      'Charts',
+      'PDF',
+      'Links',
+      'Partners',
+    ]);
+    // A tablist has only tabs: the heading is hidden, the tab says its section.
+    expect(all(bar, '.pane-section').map((each) => each.ariaHidden)).toEqual(['true', 'true']);
+    expect(all(bar, '.pane-tab').map((tab) => tab.getAttribute('aria-description')))
+      .toEqual([null, null, 'Add-ons', 'Add-ons', 'Links']);
+
+    // The keys pass the headings.
+    all(bar, '.pane-tab')[1]!.focus();
+    key(all(bar, '.pane-tab')[1]!, 'ArrowDown');
+    await settle();
+    expect(one(bar, '.pane-tab[aria-selected="true"]').textContent).toBe('Charts');
+  });
+
   it('a menu entry has an icon: a group\'s from groups, a folder\'s from folders', async () => {
     const bar = await mount((each) => {
       each.groups = [{ name: 'Administration', icon: 'url("g.svg")' }, { name: 'Unknown', icon: 'url("u.svg")' }];

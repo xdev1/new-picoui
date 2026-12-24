@@ -82,9 +82,18 @@ function withoutUselessSeparators<Child extends { type: string }>(children: read
 }
 
 // The general actions: always shown, in the toolbar's bar and in the selection bar (after the actions on the
-// selection). Not the pinned ones (below); in a menu, `pinned` does nothing.
-function generalToolbarItems<Row>(items: readonly ActionInput<Row>[]): readonly ActionItem<Row>[] {
-  return filterItems(items.filter((item) => !isPinned(item)), (action) => action.type === 'general');
+// selection). Not the pinned ones (below); in a menu, `pinned` does nothing. Not a menu that is among the actions on
+// the selection (`selectionItems`): it has its general actions there.
+function generalToolbarItems<Row>(
+  items: readonly ActionInput<Row>[],
+  selectionItems: readonly ActionItem<Row>[] = [],
+): readonly ActionItem<Row>[] {
+  const menus = new Set(selectionItems.filter((item) => item.type === 'menu').map((item) => item.key));
+
+  return filterItems(
+    items.filter((item) => !isPinned(item) && !(item.type === 'menu' && menus.has(item.key))),
+    (action) => action.type === 'general',
+  );
 }
 
 // The pinned general actions (`pinned: true`, e.g. "Up" to the parent folder): at the very start of the bar and
@@ -99,13 +108,14 @@ function isPinned<Row>(item: ActionInput<Row>): item is GeneralAction {
 
 // The actions on the selection: in the selection bar, which replaces the toolbar's bar while rows are selected. Row
 // actions (of the toolbar) for exactly one selected row, rows actions for at least one. Hidden, not disabled, otherwise.
+// A menu with such actions has its general ones here too: one menu, not two with the same label.
 function selectionToolbarItems<Row>(
   items: readonly ActionInput<Row>[],
   selectedCount: number,
   // The selected row, when it is exactly one (for `visible`).
   selectedRow?: Row,
 ): readonly ActionItem<Row>[] {
-  return filterItems(items, (action) => {
+  const applies = (action: TableAction<Row>): boolean => {
     switch (action.type) {
       case 'general':
       case 'group':
@@ -116,7 +126,13 @@ function selectionToolbarItems<Row>(
         return (action.show === 'toolbar' || action.show === 'both') && selectedCount === 1
           && (selectedRow === undefined || visibleFor(action, selectedRow));
     }
-  });
+  };
+
+  return items.flatMap((item) =>
+    filterItems([item], applies).length === 0
+      ? []
+      : filterItems([item], (action) => applies(action) || action.type === 'general')
+  );
 }
 
 // Actions shown in the action column of a row (without `row`: of any row, e.g. whether there is an action column).

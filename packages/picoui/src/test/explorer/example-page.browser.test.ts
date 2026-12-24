@@ -1,9 +1,9 @@
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { nextTick } from 'vue';
 
-import { examplePages } from '../../../.generated/examples/pages.js';
 import { decisionsHtml } from '../../explorer/decisions.js';
 import { createExplorerPage } from '../../explorer/explorer-page.js';
+import { examplePages } from '../../explorer/explorer-pages.js';
 import { ExamplePage, overviewHtml, runOverviewDemos } from '../../explorer/react/example-page.js';
 import { chooseStack } from '../../explorer/stack.js';
 import type {

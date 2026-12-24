@@ -55,7 +55,8 @@ When not:
 ## Features
 
 - **The navigation**: the nav tree's items. See [Navigation](#top-bar/navigation).
-- **Groups**: an entry with a menu of its folders and pages. See [Groups](#top-bar/groups).
+- **Groups**: an entry with a menu of its folders and pages. See [Groups](#top-bar/groups) and
+  [Sections of folders](#top-bar/sections-of-folders).
 - **The brand**: a logo, a headline and a subheadline, a button to the start page. See [Brand](#top-bar/brand).
 - **Actions and the user**: icon buttons, and an avatar with a menu. See
   [Actions and user](#top-bar/actions-and-user).

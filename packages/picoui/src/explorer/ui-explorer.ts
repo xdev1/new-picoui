@@ -15,17 +15,18 @@ import { createFluentTheme, createMantineTheme, createTheme } from '../main/them
 // Every element under the design language's prefix (`<ui-text-field>`, …).
 import '../main/ui/index.js';
 
+import { addOnCategories } from './add-on-categories.js';
 import { ApiReference } from './api/api-reference.js';
 import type { ExplorerStack } from './stack.js';
 import { chooseStack, currentStack, onStackChange, stackOf } from './stack.js';
 import './explorer.css';
 
-import { examplePages } from '../../.generated/examples/pages.js';
 import { decisionsHtml } from './decisions.js';
 import type { DemoApp } from './demo-apps.js';
 import { demoApps } from './demo-apps.js';
 import type { ExplorerPage } from './explorer-page.js';
 import { createExplorerPage } from './explorer-page.js';
+import { examplePages, morePages } from './explorer-pages.js';
 import { createHome, HOME_ID, homeLinks } from './home/home.js';
 import { icons } from './icons.js';
 import { folderIcons, groupIcons, pageIcons } from './page-icons.js';
@@ -163,6 +164,12 @@ const componentPages = [
     description: 'A tree of nodes of any depth, one of them selected',
   },
   {
+    id: 'list-detail',
+    title: 'List with detail',
+    folder: 'Data',
+    description: 'A list of entries, the chosen one shown beside it',
+  },
+  {
     id: 'description-list',
     title: 'Description list',
     folder: 'Data',
@@ -173,6 +180,12 @@ const componentPages = [
     title: 'Badge',
     folder: 'Data',
     description: 'A short text in a pill, e.g. a status',
+  },
+  {
+    id: 'meter',
+    title: 'Meter',
+    folder: 'Data',
+    description: 'A bar that shows how much of something is used or reached',
   },
   {
     id: 'status-view',
@@ -293,7 +306,10 @@ const playgrounds = import.meta.glob<CustomElementConstructor>('./components/*/p
   import: 'PagePlayground',
 });
 
-const playgroundOf = (page: string) => playgrounds[`./components/${page}/playground/playground.ts`];
+// A page of a package beside this one names its own (`explorer-pages.ts`).
+const playgroundOf = (page: string) =>
+  playgrounds[`./components/${page}/playground/playground.ts`]
+    ?? morePages.find(({ id }) => id === page)?.playground;
 
 // The side of a framework (`React`, `Vue`) for a component that has none there yet.
 function noComponentHtml(framework: string): string {
@@ -318,9 +334,17 @@ function examplesHtml(page: string, stack: ExplorerStack): string {
 // The group of the components' pages.
 const COMPONENTS_GROUP = 'Components';
 
+// The heading of the folders of the packages beside this one (`explorer-pages.ts`), below this package's.
+const ADD_ONS_SECTION = 'Add-ons';
+
+const markdownPages = [
+  ...componentPages.map((page) => ({ ...page, icon: pageIcons[page.id] })),
+  ...morePages,
+];
+
 // The cockpit's navigation: a page's id is the first segment of its hash (`#inputs`).
 const items: readonly NavTreeItem[] = [
-  ...componentPages.map((page) => ({ ...page, group: COMPONENTS_GROUP, icon: pageIcons[page.id] })),
+  ...markdownPages.map((page) => ({ ...page, group: COMPONENTS_GROUP })),
   ...demoApps.map((app) => ({ ...app, group: 'Demo apps', folder: undefined })),
 ].map(({ id, title, group, folder, description, icon }) => ({
   id,
@@ -448,14 +472,14 @@ function saveRecent(recent: readonly string[]): void {
 }
 
 // Its entries only for a typed text: every example of every page, by its name and its page's.
-const searchExamples: readonly QuickSearchItem[] = componentPages.flatMap((page) =>
+const searchExamples: readonly QuickSearchItem[] = markdownPages.flatMap((page) =>
   (examplePages[page.id] ?? []).flatMap((block) =>
     block.kind === 'view'
       ? [{
         id: `${page.id}/${block.id}`,
         label: block.label,
         description: page.title,
-        icon: pageIcons[page.id],
+        icon: page.icon,
         group: 'Examples',
         href: `#${page.id}/${block.id}`,
       }]
@@ -549,7 +573,10 @@ class UiExplorer extends HTMLElement {
       stackSwitch.value = currentStack();
     }));
     cockpit.groups = Object.entries(groupIcons).map(([name, icon]) => ({ name, icon }));
-    cockpit.folders = Object.entries(folderIcons).map(([name, icon]) => ({ name, group: COMPONENTS_GROUP, icon }));
+    cockpit.folders = [
+      ...Object.entries(folderIcons).map(([name, icon]) => ({ name, group: COMPONENTS_GROUP, icon })),
+      ...addOnCategories.map(({ name, icon }) => ({ name, icon, group: COMPONENTS_GROUP, section: ADD_ONS_SECTION })),
+    ];
 
     // The color scheme is the page's (`<html>`), the theme the page's provider's: so every page of
     // the explorer follows, also the dialogs and the React roots. The menu's state is the explorer's:

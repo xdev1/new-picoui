@@ -1,7 +1,8 @@
 # picoui-demo-apps
 
-Whole React apps on picoui, which picoui's explorer shows as its group "Demo apps": the board manager and the file center,
-and the board manager again on `app-kit` (`packages/board-manager-next/`, see its `AGENTS.md`).
+Whole React apps on picoui, which picoui's explorer shows as its group "Demo apps": the board manager, the file center,
+the organizer and the time tracker, and the board manager again on `app-kit` (`packages/board-manager-next/`, see its
+`AGENTS.md`).
 Optional: without this package the explorer has no such group, and everything else in it is the same.
 
 - picoui's conventions apply (`../picoui/CONVENTIONS.md`). Except: a route file exports its route on the declaration, as
@@ -10,7 +11,7 @@ Optional: without this package the explorer has no such group, and everything el
 - `demo-apps.ts`: what picoui's explorer looks for in every folder beside its own (`demoApps`, the type `DemoApp` in picoui's
   `src/explorer/demo-apps.ts`): per app its id, title, description, icon and `load()`, which imports the app when its page is
   opened.
-  - picoui's explorer names this package nowhere; this one depends on `picoui` and uses its public entries only.
+  - picoui's explorer names this package nowhere; this one depends on `picoui` (and `pico-chartjs`) and uses its public entries only.
 - The package has no explorer and no server of its own: `npm run dev` in the root shows the apps.
 - An app is a custom element around a React root, as high as its container. Its look (the provider's theme, its values as
   the page's custom properties, `--ui-text-color` and so on, the color scheme) is the page's, its language `<html lang>`, its routes are mirrored in the hash after
@@ -25,13 +26,13 @@ Optional: without this package the explorer has no such group, and everything el
 ## The kit
 
 The package `app-kit` (`packages/app-kit/`, a workspace of the root) is what the apps will be built on: its decisions are
-in its `AGENTS.md`. The board manager and the file center stay on the kit below; board-manager-next is built on it.
+in its `AGENTS.md`. The board manager, the file center, the organizer and the time tracker are on the kit below; board-manager-next is built on it.
 
 What an app needs on top of picoui (`src/main/kit/`, shared by the apps), their own code and no part of picoui:
 `AppRoot` (picoui's root with the adapter of the app's i18next, the saved filters' store, the tables' defaults), `AppFrame`
 (picoui's app frame on the router: the modules' hrefs, the active module, the crumbs of the routes'
 `staticData.crumb`, Back and Forward), `useFrameNav` (where the frame shows the modules, its `nav`: `rail` at first, then
-the user's choice, kept per browser and app), the routes mirrored in the hash (`mirrorInHash`), `RecordPage` (the page
+the user's choice, kept per browser and app) with its menu (`FrameNavMenu`), the routes mirrored in the hash (`mirrorInHash`), `RecordPage` (the page
 header, tabs, a record's fields with "Edit" and "Delete"), `StatusView` (the `<ui-status-view>` element in React),
 `useForm` (a form engine with Zod, whose `field` has the fields' bindings and whose `DialogForm` is picoui's),
 `useFlows` (a form dialog then a toast; a confirmation that runs a change then a toast), `DataTable` (the
@@ -89,3 +90,51 @@ favorites, the recent files and a trash, on a fake server in memory. Built like 
 - Its layout: plain elements with the app's CSS on the theme's values (the page's `--ui-…` properties; `app/file-center.css`, the block
   `file-center`); a share is a `<progress>`. Its icons like the board manager's (`shared/ui/icons.tsx`: `appIcons`,
   `iconImages`), with filled ones (a table's folder, a favorite's star) as content only.
+
+## The organizer
+
+A third whole React app (`src/main/organizer/`): mail, an address book, a calendar and tasks in one, like Thunderbird. So
+far its layout and its components, on made-up data: nothing is created, edited, sent or saved ("New message", "Reply",
+"New contact", "New event", a moved event, a checked task).
+
+- Its modules: "Mail" (the start page), "Address book", "Calendar" and "Tasks", in the app frame's rail, like
+  Thunderbird's spaces.
+- "Mail" (`features/mail/`): on the left "New message" and the accounts' folders (picoui's nav tree, a group per account,
+  the unread messages as badges); the messages of the chosen folder with a search and a filter; the chosen message with
+  its actions and its attachments.
+- "Address book" (`features/contacts/`): on the left "New contact" and the address books; the contacts of the chosen one
+  by the first letter of their last names, with a search; the chosen contact, its details in cards.
+- "Calendar" (`features/calendar/`): three panes. On the left "New event", the month (picoui's date picker; a day chosen
+  there is shown in the calendar, and the other way round) and the calendars, each with its color and a checkbox that shows
+  and hides its events; in the middle picoui's event calendar; on the right the today pane: the day, the events of today,
+  tomorrow and the days after, the next tasks.
+- "Tasks" (`features/tasks/`): on the left "New task" and which tasks show, beside it their table.
+- By the app's own width (container queries): narrower, first the today pane goes, then the left side; at last picoui's list
+  shows either itself or the message.
+- The messages and the contacts are picoui's list with its detail (`ListDetail`), each entry with the app's own look
+  (`message-entry.tsx`, `contact-entry.tsx`) and a menu; above the list `shared/list-head.tsx`.
+  - One is chosen at the start only where the list and the content are side by side; a narrow window starts with the list
+    (`shared/use-start-selection.ts`).
+- `domain/` (a file per topic: the types, and what of them shows), `infra/` (the made-up data, around today), `shared/`
+  (the icons, the formatting, the avatar, the i18n of the building blocks), `app/` (the routes in code, the app's element).
+- English only, its look and icons built like the file center's (`app/organizer.css`, the block `organizer`).
+
+## The time tracker
+
+A fourth whole React app (`src/main/time-tracker/`): how long someone worked on what. So far its layout and its
+components, on made-up data: the timer stands still, and nothing is created, edited, submitted or exported.
+
+- Its modules: "Tracker" (the start page), "Timesheet", "Reports" and "Projects", in the app frame's rail.
+- "Tracker" (`features/tracker/`): the running timer in one line, below it the entries of the last days, a frame per day
+  with its total; beside them today and the week against their targets, and the week's projects.
+- "Timesheet" (`features/timesheet/`): a week as a table, a field per project and day, with the totals of both. The
+  week can be changed; the totals are the entries', not the fields'.
+- "Reports" (`features/reports/`): by time and project the main numbers, the hours per day as stacked columns, and the
+  projects as a table. The chart is Chart.js' (`react-chartjs-2`) in picoui's theme (`pico-chartjs`, registered in
+  `shared/charts.ts`); a column's numbers are in its tooltip, and the days' totals in the canvas's name.
+- "Projects" (`features/projects/`): picoui's data table, with how much of a project's budget is used.
+- A project keeps its color everywhere (`infra/sample-data.ts`). The colors' order is chosen so that neighbors in a
+  chart differ also for color-blind people, in both color schemes.
+- By the app's own width (container queries): narrower, first the summary goes, then an entry's tag and its times.
+- Its folders, its look and its icons like the organizer's (`app/time-tracker.css`, the block `time-tracker`); English
+  only.

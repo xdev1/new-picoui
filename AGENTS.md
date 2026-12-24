@@ -1,7 +1,10 @@
 # picoui
 
-pico:ui (`picoui` in every technical name): UI elements for any stack, as custom elements with React and Vue wrappers. One
-package, `picoui` (`packages/picoui`), and beside it the demo apps (`packages/picoui-demo-apps`); the elements' tags have the prefix `ui-`.
+pico:ui (`picoui` in every technical name): UI elements for any stack, as custom elements with React and Vue wrappers. The
+package `picoui` (`packages/picoui`), its add-ons, `pico-chartjs` for charts (`packages/pico-chartjs`), `pico-tiptap` for
+a rich text and a block editor (`packages/pico-tiptap`) and `pico-upload-manager` for the files of one place
+(`packages/pico-upload-manager`), and beside them the demo
+apps (`packages/picoui-demo-apps`); the elements' tags have the prefix `ui-`.
 
 ## Working rules
 
@@ -35,8 +38,15 @@ applies to the whole repository:
   package, and an `about.md` for each component of picoui (in its element's folder of `src/main/api/elements/`). Claude Code reads them through two `CLAUDE.md` files,
   which only include: the root's this file and the package's `CLAUDE.md`, the package's its `AGENTS.md` and each
   component's `about.md`. The demo apps' packages have a `CLAUDE.md` beside each `AGENTS.md`.
-- The package is published to npm as `picoui`, by the user only (`npm run release`, see "Commands"), and private between releases; the root and the demo apps always are. License: MIT.
-- The root and the package have the same version.
+- `picoui`, `pico-chartjs`, `pico-tiptap` and `pico-upload-manager` are published to npm, by the user only (`npm run release`, see "Commands"), and private between releases; the root and the demo apps always are. License: MIT.
+- The root and the published packages have the same version.
+- What needs a third-party library is a package of its own, named after it (`pico-<library>`): `picoui` has no
+  dependency.
+  - So is a feature of an app that is no UI element (a domain, a fixed composition of elements), named after what it
+    does (`pico-upload-manager`).
+  - The packages' names begin with `pico-`, their elements' tags with `ui-`.
+  - One that is built on `picoui/add-on` needs exactly the version of picoui it was released with (`scripts/release.ts`,
+    `addOnPackages`).
 - The root's `package.json` has no `name`: `picoui` is the package's, and a workspace of the same name as the root would
   be ambiguous.
 - The import order: `npm run format` does it (Biome's organize imports, the root's `biome.json`), then each package's
@@ -46,14 +56,20 @@ applies to the whole repository:
 
 - `packages/picoui`: the package (`picoui`), an npm workspace: its library (`src/main`), tests (`src/test`),
   explorer (`src/explorer`) and docs pages (`docs/`). See its `AGENTS.md`.
+- `packages/pico-chartjs`: the charts of Chart.js in picoui's theme (`pico-chartjs`), an npm workspace. See its
+  `AGENTS.md`.
+- `packages/pico-tiptap`: a rich text editor and a block editor on Tiptap (`pico-tiptap`), an npm workspace. See its
+  `AGENTS.md`.
+- `packages/pico-upload-manager`: a table of files with their upload, download, renaming and deleting
+  (`pico-upload-manager`), an npm workspace. See its `AGENTS.md`.
 - `packages/picoui-demo-apps`: optional, whole React apps, which the package's explorer finds and shows; an npm workspace. See its
   `AGENTS.md`.
   - `packages/app-kit` in it: `app-kit`, what such an app needs beyond picoui (entities described in TypeScript, a data
     provider for any backend, its router); a private npm workspace. See its `AGENTS.md`.
   - `packages/board-manager-next` in it: the board manager again, on `app-kit`; a private npm workspace. See its
     `AGENTS.md`.
-- `boxroom`: code that is kept but not used: no workspace, not built, tested or shipped (`ideas-for-components/`: elements
-  that may come back; `old-date-picker/`: a date picker core with the API of the package's, its source, tests and messages;
+- `boxroom`: code that is kept but not used: no workspace, not built, tested or shipped
+  (`old-date-picker/`: a date picker core with the API of the package's, its source, tests and messages;
   `js-element/`: a small library for custom elements written as functions with hooks, rendered with JSX (a
   patched copy of Superfine, MIT), `lit-html` or `uhtml`, its own repository's files (source, demos, test,
   build setup, README) without the lock files).
@@ -67,9 +83,9 @@ All in the root; they run the package's.
 - `npm install`: one `node_modules` at the root.
 - `npm run dev`: the package's explorer (`npm run dev -- --open` opens it in the browser).
 - `npm run build`: typecheck and build the library, with its type declarations and the UMD file, into
-  `packages/picoui/dist/`.
+  `packages/picoui/dist/`; then `pico-chartjs`, `pico-tiptap` and `pico-upload-manager`, which need its types.
 - `npm run routes`: the route tree of the demo app with file-based routes, after a change of its route files.
-- `npm run typecheck` (every workspace), `npm test` (picoui's: jsdom and plain Node; app-kit's: `npm test` in its folder), `npm run test:browser` (Chromium, by Playwright).
+- `npm run typecheck` (every workspace), `npm test` (picoui's: jsdom and plain Node; app-kit's: `npm test` in its folder), `npm run test:browser` (Chromium, by Playwright; picoui's and each add-on's).
 - `npm run format`: Biome's organize imports, then dprint; `npm run format:check`: both checks.
 - `npm run elements`: the reference of the elements, from their declarations (the package's
   `src/main/api/elements/`): their Custom Elements Manifest and a Markdown page, into the package's

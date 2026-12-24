@@ -359,6 +359,17 @@ describe('a select (editable: false)', () => {
     expect(active(popup)).toBe('Apple');
   });
 
+  it('Left and Right move no caret in a select, only in an editable input', () => {
+    const isPrevented = (input: HTMLInputElement, init: KeyboardEventInit) =>
+      !input.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }));
+    const select = fruits({ editable: false }).input;
+
+    expect(isPrevented(select, { key: 'ArrowLeft' })).toBe(true);
+    expect(isPrevented(select, { key: 'ArrowRight' })).toBe(true);
+    expect(isPrevented(select, { key: 'ArrowLeft', altKey: true })).toBe(false);
+    expect(isPrevented(fruits().input, { key: 'ArrowRight' })).toBe(false);
+  });
+
   it('a click toggles the popup', () => {
     const { input } = fruits({ editable: false });
 

@@ -66,11 +66,15 @@ import type {
   LayoutGap,
   LayoutJustify,
   LinkElement,
+  ListDetailElement,
+  ListDetailItem,
   LoginElement,
   LoginProvider,
   MenuButtonElement,
   MenuEntry,
   MenuPlacement,
+  MeterElement,
+  MeterTone,
   NavTreeDensity,
   NavTreeElement,
   NavTreeFolder,
@@ -153,8 +157,10 @@ export type {
   GridProps,
   HeadingProps,
   LinkProps,
+  ListDetailProps,
   LoginProps,
   MenuButtonProps,
+  MeterProps,
   NavTreeProps,
   NumberFieldProps,
   OptionProps,
@@ -332,6 +338,19 @@ type BadgeProps = ElementProps<BadgeElement, {
 }>;
 
 /**
+ * The props of the meter; a prop without a note of its own sets the element's property of the same
+ * name.
+ */
+type MeterProps = ElementProps<MeterElement, {
+  value?: number;
+  max?: number;
+  label?: string;
+  valueText?: string;
+  tone?: MeterTone;
+  color?: string;
+}>;
+
+/**
  * The props of `Heading`; a prop without a note of its own sets the element's property of the same
  * name.
  */
@@ -500,6 +519,26 @@ type TreeViewProps = ElementProps<TreeViewElement, {
   onSelect?: (id: string) => void;
   /** The user expanded or collapsed a node: the ids of the expanded nodes now. */
   onToggle?: (expanded: readonly string[]) => void;
+}>;
+
+/**
+ * The props of `ListDetail`; a prop without a note of its own sets the element's property of the
+ * same name.
+ */
+type ListDetailProps = ElementProps<ListDetailElement, {
+  items: readonly ListDetailItem[];
+  /** The chosen entry's id; left out, the element keeps the user's choice. */
+  selected?: string;
+  label?: string;
+  listWidth?: string;
+  /** Fixed above the list, e.g. a search (in a `<span slot="top">`). */
+  top?: ReactNode;
+  /** In place of the content while no entry is chosen (in a `<span slot="empty">`). */
+  empty?: ReactNode;
+  /** The chosen entry's content. */
+  children?: ReactNode;
+  /** The user chose an entry, or went back to the list (`''`). */
+  onSelect?: (id: string) => void;
 }>;
 
 /**

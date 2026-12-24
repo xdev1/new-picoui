@@ -433,6 +433,15 @@ function createCombo<T>(config: ComboConfig<T>): Combo<T> {
 
         break;
 
+      case 'ArrowLeft':
+      case 'ArrowRight':
+        // A select has no caret to move. With Alt they are the browser's (Back, Forward).
+        if (!settings.editable && !event.altKey) {
+          handled();
+        }
+
+        break;
+
       case 'Enter':
         if (isOpen) {
           handled();

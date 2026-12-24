@@ -1,0 +1,81 @@
+{
+  "name": "pico-upload-manager",
+  "version": "0.0.1-SNAPSHOT",
+  "private": true,
+  "description": "An upload manager for pico:ui: the files of one place, e.g. the attachments of a record.",
+  "license": "MIT",
+  "sideEffects": [
+    "./src/main/upload-manager.ts",
+    "./dist/upload-manager.js"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "source": "./src/main/index.ts",
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./upload-manager": {
+      "source": "./src/main/upload-manager.ts",
+      "types": "./dist/types/upload-manager.d.ts",
+      "default": "./dist/upload-manager.js"
+    },
+    "./react": {
+      "source": "./src/main/react.ts",
+      "types": "./dist/types/react.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./vue": {
+      "source": "./src/main/vue.ts",
+      "types": "./dist/types/vue.d.ts",
+      "default": "./dist/vue.js"
+    },
+    "./locales/*.json": "./locales/*.json"
+  },
+  "files": [
+    "dist",
+    "locales",
+    "THIRD-PARTY-NOTICES.md"
+  ],
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.types.json",
+    "typecheck": "npm run examples --prefix ../picoui && tsc --noEmit",
+    "test:browser": "vitest run",
+    "format": "dprint fmt",
+    "format:check": "dprint check"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/browser-playwright": "^5.0.1",
+    "dprint": "^0.57.4",
+    "picoui": "*",
+    "playwright": "1.63.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.0",
+    "vitest": "^5.0.1",
+    "vue": "^3.5.47"
+  },
+  "peerDependencies": {
+    "picoui": "*",
+    "react": ">=19",
+    "react-dom": ">=19",
+    "vue": ">=3.5"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

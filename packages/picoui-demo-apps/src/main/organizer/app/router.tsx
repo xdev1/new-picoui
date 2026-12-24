@@ -1,0 +1,72 @@
+import { createMemoryHistory, createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/react-router';
+
+import { AppFrame, FrameNavMenu, mirrorInHash, pathFromHash, useFrameNav } from '../../kit/index.js';
+import { CalendarPage } from '../features/calendar/calendar-page.js';
+import { ContactsPage } from '../features/contacts/contacts-page.js';
+import { MailPage } from '../features/mail/mail-page.js';
+import { TasksPage } from '../features/tasks/tasks-page.js';
+import { appIcons, iconImages } from '../shared/icons.js';
+
+export { createAppRouter };
+
+// The app's modules, which its frame shows.
+const modules = [
+  { to: '/', label: 'Mail', icon: iconImages.mail, exact: true },
+  { to: '/contacts', label: 'Address book', icon: iconImages.contacts },
+  { to: '/calendar', label: 'Calendar', icon: iconImages.calendar },
+  { to: '/tasks', label: 'Tasks', icon: iconImages.tasks },
+] as const;
+
+function Layout() {
+  const [nav, setNav] = useFrameNav('organizer:navigation');
+
+  return (
+    <div className="organizer__app">
+      <AppFrame
+        icon={appIcons.app}
+        title="Organizer"
+        nav={nav}
+        modules={modules}
+        actions={<FrameNavMenu nav={nav} onChange={setNav} icon={appIcons.settings} />}
+      >
+        <Outlet />
+      </AppFrame>
+    </div>
+  );
+}
+
+const rootRoute = createRootRoute({ component: Layout, notFoundComponent: MailPage });
+const mailRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: MailPage });
+const contactsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/contacts',
+  staticData: { crumb: () => 'Address book' },
+  component: ContactsPage,
+});
+const calendarRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/calendar',
+  staticData: { crumb: () => 'Calendar' },
+  component: CalendarPage,
+});
+const tasksRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/tasks',
+  staticData: { crumb: () => 'Tasks' },
+  component: TasksPage,
+});
+
+const routeTree = rootRoute.addChildren([mailRoute, contactsRoute, calendarRoute, tasksRoute]);
+
+const createOrganizerRouter = (path: string) =>
+  createRouter({ routeTree, history: createMemoryHistory({ initialEntries: [path] }) });
+
+// The routes live in memory and are mirrored in the URL hash after a prefix (`#organizer/tasks`), so a reload opens the
+// same page; the browser's Back and Forward step through them.
+function createAppRouter(element: HTMLElement, hashPrefix: string) {
+  const prefix = `#${hashPrefix}`;
+  const router = createOrganizerRouter(pathFromHash(prefix) ?? '/');
+  const stopMirror = mirrorInHash(router, element, prefix);
+
+  return { router, dispose: stopMirror };
+}

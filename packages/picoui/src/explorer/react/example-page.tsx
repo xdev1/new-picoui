@@ -2,9 +2,9 @@ import type { ComponentType } from 'react';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { examplePages, pageOverviews } from '../../../.generated/examples/pages.js';
 import { AppRoot } from '../../main/react/index.js';
 import type { ExampleDocument } from '../example-block.js';
+import { examplePages, pageOverviews } from '../explorer-pages.js';
 import type { ExplorerStack } from '../stack.js';
 import { mountVueExample } from '../vue/mount-vue-example.js';
 import './example-page.css';

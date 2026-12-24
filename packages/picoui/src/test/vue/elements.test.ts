@@ -13,7 +13,9 @@ import type {
   GridElement,
   HeadingElement,
   LinkElement,
+  ListDetailElement,
   MenuButtonElement,
+  MeterElement,
   NavTreeElement,
   PageHeaderElement,
   PopoverElement,
@@ -44,7 +46,9 @@ import {
   Grid,
   Heading,
   Link,
+  ListDetail,
   MenuButton,
+  Meter,
   NavTree,
   PageHeader,
   Popover,
@@ -80,6 +84,36 @@ describe('the Vue components of the elements', () => {
     expect([badges!.slot, badges!.textContent, badges!.style.display]).toEqual(['badges', 'Active', 'contents']);
     expect([actions!.slot, actions!.childElementCount]).toEqual(['actions', 2]);
     expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('bind the chosen entry of a list with its detail', async () => {
+    const selected = ref('');
+
+    const list = mount<ListDetailElement>(() =>
+      h(ListDetail, {
+        items: [{ id: 'a', label: 'Anna' }],
+        selected: selected.value,
+        'onUpdate:selected': (id) => (selected.value = id),
+      }, { top: () => 'Search', default: () => 'Content' })
+    );
+
+    list.shadowRoot!.querySelector<HTMLElement>('[data-id="a"]')!.click();
+
+    expect(selected.value).toBe('a');
+    expect(list.querySelector('[slot="top"]')!.textContent).toBe('Search');
+  });
+
+  it('set the meter\'s properties', () => {
+    const meter = mount<MeterElement>(() =>
+      h(Meter, {
+        label: 'Budget',
+        value: 23,
+        max: 20,
+        valueText: '23 of 20 h',
+      })
+    );
+
+    expect([meter.label, meter.value, meter.max, meter.valueText]).toEqual(['Budget', 23, 20, '23 of 20 h']);
   });
 
   it('keep the content while a named slot comes and goes', async () => {

@@ -82,7 +82,7 @@ headless (the client renders the popup from the state). Internal: the choice fie
     500 ms one search; the same letter again goes through the options with it).
   - ↓/↑ open (the selected option highlighted, else the first or last) and move (no wrap, disabled ones skipped);
     Alt+↓ opens without a highlight, Alt+↑ closes; PageDown/PageUp by 10; Home/End: the caret (a select: the first or
-    last option).
+    last option). ←/→: the caret (a select has none, and they do nothing).
   - Enter picks; open without a highlight it closes; closed, it submits the form (a select: opens). Space: a select
     opens or picks.
   - Escape closes (closed, an editable one clears the typed text). Tab closes without picking.

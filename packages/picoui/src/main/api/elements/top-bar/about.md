@@ -20,6 +20,10 @@
   `topBarGeneral`), on the right the shown folder's items (icon, label, description of at most two lines, badge). All
   right panes lie in one grid cell (the hidden ones invisible and inert), so the menu keeps its height. A group of
   one pane: only the right side, with the folder's name as its heading (not when it is the entry's own name).
+  - Folders with a `section` (`NavTreeFolder.section`) are below a heading of it, a line above: after the folders
+    without one, a section's together, the sections by their first folder. For assistive tech the section is the
+    folder's description (`aria-description`): a tablist has only tabs. Not in "More", and only the top bar's (so the
+    cockpit's with `nav="top"`): the nav tree has its groups' headings.
   - Shown when it opens: the active item's folder, else the first. A mouse over a folder shows it after 120 ms (on
     its way to the right pane it does not switch); a click or the focus at once.
   - The disclosure pattern of site navigation (WAI), its own code (not `createMenu()`: buttons in a tablist and its

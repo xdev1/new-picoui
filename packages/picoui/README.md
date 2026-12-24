@@ -79,6 +79,32 @@ const city = ref('Berlin');
 
 An `icon` may be a CSS image or a node of Vue's: `icon: h(IconUsers)`.
 
+## Charts
+
+The package `pico-chartjs` gives the charts of [Chart.js](https://www.chartjs.org) pico:ui's theme, in any stack:
+
+```ts
+Chart.register(picouiTheme);
+```
+
+## Rich text
+
+The package `pico-tiptap` has two form fields for formatted text, built on [Tiptap](https://tiptap.dev), in any stack:
+
+```html
+<ui-rich-text-editor name="description" label="Description"></ui-rich-text-editor>
+<ui-block-editor name="page" label="Page"></ui-block-editor>
+```
+
+## Managing files
+
+The package `pico-upload-manager` has a table of files, e.g. a record's attachments, with their upload, download, renaming
+and deleting, in any stack:
+
+```html
+<ui-upload-manager heading="Attachments"></ui-upload-manager>
+```
+
 ## Without a bundler
 
 One file for a plain `<script>` (UMD): it registers every element, and the global `picoui` has everything else (the

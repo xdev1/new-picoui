@@ -94,7 +94,7 @@ const defaultToastTheme: ToastTheme = toastThemeOf({
   fieldFocusIndicator: 'ring',
   focusRingOffset: '-1px',
   accentTextColor: 'Canvas',
-  dangerColor: 'light-dark(#c50f1f, #dc626d)',
+  dangerColor: 'light-dark(#b3141f, #ff6b63)',
   errorPlacement: 'inline',
   borderRadius: '2px',
   buttonBorderRadius: '5px',

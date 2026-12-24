@@ -192,6 +192,153 @@ const active = ref('roles');
 </template>
 ```
 
+## Sections of folders
+
+A folder's `section` puts it below a heading, after the folders without one.
+
+```html example
+<ui-top-bar headline="Back Office" active="users"></ui-top-bar>
+```
+
+```ts example
+import type { NavTreeFolder, NavTreeItem } from 'picoui';
+import 'picoui/top-bar';
+
+const items: NavTreeItem[] = [
+  {
+    id: 'users',
+    label: 'Users',
+    href: '/users',
+    group: 'Administration',
+    folder: 'Access',
+  },
+  {
+    id: 'storages',
+    label: 'Storages',
+    href: '/storages',
+    group: 'Administration',
+    folder: 'Files',
+  },
+  {
+    id: 'invoices',
+    label: 'Invoices',
+    href: '/invoices',
+    group: 'Administration',
+    folder: 'Accounting',
+  },
+];
+
+const folders: NavTreeFolder[] = [
+  {
+    name: 'Accounting',
+    group: 'Administration',
+    section: 'Add-ons',
+  },
+];
+
+const bar = document.querySelector('ui-top-bar')!;
+
+bar.items = items;
+bar.folders = folders;
+
+bar.addEventListener('navigate', (event) => {
+  event.preventDefault();
+  bar.active = event.detail.id;
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import type { NavTreeFolder, NavTreeItem } from 'picoui/react';
+import { TopBar } from 'picoui/react';
+
+const items: NavTreeItem[] = [
+  {
+    id: 'users',
+    label: 'Users',
+    href: '/users',
+    group: 'Administration',
+    folder: 'Access',
+  },
+  {
+    id: 'storages',
+    label: 'Storages',
+    href: '/storages',
+    group: 'Administration',
+    folder: 'Files',
+  },
+  {
+    id: 'invoices',
+    label: 'Invoices',
+    href: '/invoices',
+    group: 'Administration',
+    folder: 'Accounting',
+  },
+];
+
+const folders: NavTreeFolder[] = [
+  {
+    name: 'Accounting',
+    group: 'Administration',
+    section: 'Add-ons',
+  },
+];
+
+function Example() {
+  const [active, setActive] = useState('users');
+
+  return <TopBar headline="Back Office" items={items} folders={folders} active={active} onNavigate={setActive} />;
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { NavTreeFolder, NavTreeItem } from 'picoui/vue';
+import { TopBar } from 'picoui/vue';
+
+const items: NavTreeItem[] = [
+  {
+    id: 'users',
+    label: 'Users',
+    href: '/users',
+    group: 'Administration',
+    folder: 'Access',
+  },
+  {
+    id: 'storages',
+    label: 'Storages',
+    href: '/storages',
+    group: 'Administration',
+    folder: 'Files',
+  },
+  {
+    id: 'invoices',
+    label: 'Invoices',
+    href: '/invoices',
+    group: 'Administration',
+    folder: 'Accounting',
+  },
+];
+
+const folders: NavTreeFolder[] = [
+  {
+    name: 'Accounting',
+    group: 'Administration',
+    section: 'Add-ons',
+  },
+];
+
+const active = ref('users');
+</script>
+
+<template>
+  <TopBar headline="Back Office" :items="items" :folders="folders" :active="active" @navigate="(id) => (active = id)" />
+</template>
+```
+
 ## Brand
 
 The app's name is the `headline`, with a muted `subheadline` beside it. The slot `logo` replaces the default logo. With a

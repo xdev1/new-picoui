@@ -130,6 +130,8 @@ manager, its tests and the explorer so far.
   the toolbar: one; else none). Another page, sort, search or filter clears the selection.
   - The general actions are always shown: while rows are selected, in the selection bar after the actions on the
     selection (near their place in the bar). `pinned` only puts one at the bar's very start.
+  - A menu with both kinds is one menu in the selection bar, among the actions on the selection, with its general
+    actions too.
 - Editing: one form at a time below its row (`editRow`), or above the rows (`addRow`); an unchanged row closes without
   `saveRow`; a failed save keeps the form with the error's message. The table is inert around it.
   - The select editor always has one of its options: no clear button (its field is `required`, the mark hidden). A

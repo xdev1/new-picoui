@@ -70,7 +70,9 @@ const css = /* css */ `
       color: var(--ui-muted-text-color);
     }
 
+    /* A select: nothing to type, so no caret. */
     &:read-only:not(:disabled) {
+      caret-color: transparent;
       cursor: pointer;
     }
   }

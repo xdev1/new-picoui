@@ -25,7 +25,7 @@ const defaultTheme: Theme = {
   fieldFocusIndicator: 'ring',
   focusRingOffset: '-1px',
   accentTextColor: ui('color-on-accent', 'light-dark(#fff, #111)'),
-  dangerColor: ui('color-danger', 'light-dark(#c50f1f, #dc626d)'),
+  dangerColor: ui('color-danger', 'light-dark(#b3141f, #ff6b63)'),
   errorPlacement: 'overlay',
   borderRadius: ui('radius-sm', '2px'),
   buttonBorderRadius: ui('radius-md', '5px'),

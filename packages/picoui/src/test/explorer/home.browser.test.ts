@@ -1,6 +1,7 @@
-import { describe, expect, it, onTestFinished } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { createHome } from '../../explorer/home/home.js';
+import { createTheme } from '../../main/themes/index.js';
 import '../../main/ui/index.js';
 
 describe('The home\'s modules', () => {
@@ -16,7 +17,7 @@ describe('The home\'s modules', () => {
     expect(hero!.querySelector('ui-date-picker')).not.toBeNull();
   });
 
-  it('shows the docs\' page "Testing" as a module of its own, after "Components"', () => {
+  it('shows the docs\' page "Testing" as a module of its own, after "Design tokens"', () => {
     const home = createHome([], () => {});
 
     document.body.replaceChildren(home.element);
@@ -24,7 +25,13 @@ describe('The home\'s modules', () => {
     const labels = home.element.modules.map((module) => module.label);
     const testing = home.element.querySelector<HTMLElement>('[data-module="testing"]')!;
 
-    expect(labels.slice(0, 4)).toEqual(['Introduction', 'Getting started', 'Components', 'Testing']);
+    expect(labels.slice(0, 5)).toEqual([
+      'Introduction',
+      'Getting started',
+      'Components',
+      'Design tokens',
+      'Testing',
+    ]);
     expect(testing.hidden).toBe(true);
 
     home.choose('testing');
@@ -42,6 +49,32 @@ describe('The home\'s modules', () => {
     const link = home.element.querySelector('[data-module="getting-started"] a[href="#home/testing"]');
 
     expect(link).not.toBeNull();
+  });
+
+  it('shows every key of the theme in "Design tokens", with its values, and follows the provider\'s theme', async () => {
+    const home = createHome([], () => {});
+    const provider = document.createElement('ui-app-root');
+
+    // Without the cockpit, whose slot it is for.
+    home.element.slot = '';
+    provider.append(home.element);
+    document.body.replaceChildren(provider);
+    home.choose('design-tokens');
+
+    const tokens = home.element.querySelector<HTMLElement>('[data-module="design-tokens"]')!;
+    const rowOf = (key: string) =>
+      [...tokens.querySelectorAll('tbody tr')].find((row) => row.querySelector('th > code')?.textContent === key)!;
+    const texts = (key: string) => [...rowOf(key).querySelectorAll('td')].map((cell) => cell.textContent.trim());
+
+    await vi.waitFor(() => expect(rowOf('textColor')).toBeDefined());
+    expect([...tokens.querySelectorAll('tbody th > code')].map((key) => key.textContent).toSorted())
+      .toEqual(Object.keys(createTheme()).toSorted());
+    expect(tokens.querySelectorAll('.explorer__token-description:empty')).toHaveLength(0);
+    expect(texts('borderColor')).toEqual(['#b2b8be', '#696a6c', '--ui-color-border']);
+    expect(texts('buttonBorderRadius').slice(1)).toEqual(['5px', '--ui-radius-md']);
+
+    provider.theme = createTheme({ borderColor: 'rebeccapurple' });
+    await vi.waitFor(() => expect(texts('borderColor')).toEqual(['#663399', '#663399', '–']));
   });
 
   it('has the frame\'s Back and Forward in "Specs" only, through the module\'s places in the history', async () => {

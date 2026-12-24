@@ -5,8 +5,10 @@
 // explorer runs (`tsc` does not read them). A page's overview (`<page>.overview.md`) is text and live demos of the custom
 // elements: its HTML and their markup in `pages.ts` too, a `.setup.ts` file per script of a demo. The Markdown is
 // rendered here (`marked`), the sources highlighted (Shiki), never in the browser.
+// The same of every package beside this one that has pages for the explorer (`explorer-pages.ts`), into the package's own
+// `.generated/examples/`: its examples resolve and are checked with its dependencies.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, posix } from 'node:path';
+import { basename, dirname, join, posix, relative } from 'node:path';
 import type { Token, Tokens } from 'marked';
 import { Marked } from 'marked';
 import { createHighlighter } from 'shiki';
@@ -26,6 +28,7 @@ export {
   docsMarkdown,
   exampleModule,
   highlight,
+  pagePackagesOf,
   pagesModule,
   parseOverview,
   parsePage,
@@ -39,6 +42,8 @@ export {
 
 const SOURCE_FOLDER = 'src/explorer';
 const OUTPUT_FOLDER = '.generated/examples';
+// What a package beside this one names its pages in (`src/explorer/explorer-pages.ts` finds it).
+const PAGES_FILE = 'explorer-pages.ts';
 // The components' decisions: an `about.md` in a component's folder, shown by the explorer on the component's page.
 // The folders that have them, the most specific first: a component's of the API (`api/elements/tabs/`, its key
 // `tabs`), the dialogs' and the toasts' (`api/dialogs/`), an internal part's (`components/shared/menu/`).
@@ -422,13 +427,19 @@ function sourceFolderOf(file: string): string {
   return posix.join(posix.relative(`${OUTPUT_FOLDER}/page`, '.'), posix.dirname(file));
 }
 
+// The module of the examples' types, from a folder of modules; `explorer`: the way from the package of the pages to the
+// explorer's.
+function typesPathOf(folder: string, explorer: string): string {
+  return posix.join(posix.relative(folder, '.'), explorer, `${SOURCE_FOLDER}/example-block.js`);
+}
+
 /** The module of the script of an example's markup, which exports it as `setup`, a function of its `document`. */
-function scriptModule(ts: string, file: string): string {
+function scriptModule(ts: string, file: string, explorer = '.'): string {
   const { imports, body } = splitImports(ts, sourceFolderOf(file));
 
   return [
     `// From ${file}, by \`npm run examples\`.`,
-    'import type { ExampleDocument } from \'../../../src/explorer/example-block.js\';',
+    `import type { ExampleDocument } from '${typesPathOf(`${OUTPUT_FOLDER}/page`, explorer)}';`,
     `${imports.trimEnd()}\n`,
     'export { setup };\n',
     `function setup(document: ExampleDocument): void {\n${body}\n}\n`,
@@ -491,6 +502,7 @@ function codeFields(code: string, language: string, files: Readonly<Record<strin
 function pagesModule(
   pages: Readonly<Record<string, readonly ParsedBlock[]>>,
   overviews: Readonly<Record<string, ParsedOverview>> = {},
+  explorer = '.',
 ): string {
   const imports: string[] = [];
   let count = 0;
@@ -557,7 +569,7 @@ function pagesModule(
 
   return [
     '// The explorer\'s pages written in Markdown, by `npm run examples`.',
-    'import type { ExamplePages, PageOverviews } from \'../../src/explorer/example-block.js\';',
+    `import type { ExamplePages, PageOverviews } from '${typesPathOf(OUTPUT_FOLDER, explorer)}';`,
     ...imports,
     '',
     'export { examplePages, pageOverviews };',
@@ -977,13 +989,26 @@ function apiPreviewsModule(previews: Readonly<Record<string, string>>): string {
 
 // --- The command ---
 
+/** The folders of the packages beside the one in `root` that have pages for the explorer. */
+function pagePackagesOf(root: string): readonly string[] {
+  const packages = join(root, '..');
+
+  return readdirSync(packages)
+    .map((name) => join(packages, name))
+    .filter((folder) => existsSync(join(folder, PAGES_FILE)))
+    .sort();
+}
+
 /**
- * Writes the modules of every page below the package's folder `root`; gives the number of pages. Only what changed is
- * written (a running explorer reloads what is), and files of examples that are gone are removed.
+ * The modules of the pages of the package in `root`, by their paths in its output folder, without `pages.ts`; `explorer`:
+ * the way from there to the explorer's package.
  */
-function writeExamples(root: string): number {
+function pageFilesOf(root: string, explorer: string): {
+  files: Map<string, string>;
+  pages: Record<string, readonly ParsedBlock[]>;
+  overviews: Record<string, ParsedOverview>;
+} {
   const sourceFolder = join(root, SOURCE_FOLDER);
-  const outputFolder = join(root, OUTPUT_FOLDER);
   const pages: Record<string, readonly ParsedBlock[]> = {};
   const overviews: Record<string, ParsedOverview> = {};
   const files = new Map<string, string>();
@@ -1004,7 +1029,7 @@ function writeExamples(root: string): number {
 
       overview.demos.forEach((demo, index) => {
         if (demo.ts !== undefined) {
-          files.set(demoFileOf(overviewPage, index), scriptModule(demo.ts, file));
+          files.set(demoFileOf(overviewPage, index), scriptModule(demo.ts, file, explorer));
         }
       });
 
@@ -1026,7 +1051,7 @@ function writeExamples(root: string): number {
         }
 
         if (block.ts !== undefined) {
-          files.set(join(page, `${block.id}.setup.ts`), scriptModule(block.ts, file));
+          files.set(join(page, `${block.id}.setup.ts`), scriptModule(block.ts, file, explorer));
         }
 
         if (block.vue !== undefined) {
@@ -1039,6 +1064,34 @@ function writeExamples(root: string): number {
       }
     }
   }
+
+  return { files, pages, overviews };
+}
+
+/**
+ * Writes the modules of every page of the package in `root` and of the packages beside it; gives the number of pages.
+ * Only what changed is written (a running explorer reloads what is), and files of examples that are gone are removed.
+ */
+function writeExamples(root: string): number {
+  const { files, pages, overviews } = pageFilesOf(root, '.');
+  const ids = new Set(Object.keys(pages));
+
+  const others = pagePackagesOf(root).map((folder) => {
+    const explorer = relative(folder, root).replaceAll('\\', '/');
+    const other = pageFilesOf(folder, explorer);
+
+    for (const id of Object.keys(other.pages)) {
+      if (ids.has(id)) {
+        throw new Error(`${basename(folder)}: there is another page "${id}".`);
+      }
+
+      ids.add(id);
+    }
+
+    other.files.set('pages.ts', pagesModule(other.pages, other.overviews, explorer));
+
+    return { folder, files: other.files };
+  });
 
   for (const [id, file] of Object.entries(docsOverviews)) {
     if (overviews[id] !== undefined) {
@@ -1092,6 +1145,15 @@ function writeExamples(root: string): number {
   files.set('api-declarations.ts', apiDeclarationsModule(links.declarations));
   files.set('api-previews.ts', apiPreviewsModule(links.previews));
 
+  [{ folder: root, files }, ...others].forEach((each) => writeFiles(each.folder, each.files));
+
+  return ids.size;
+}
+
+// Writes a package's modules, and removes those of examples that are gone.
+function writeFiles(root: string, files: ReadonlyMap<string, string>): void {
+  const outputFolder = join(root, OUTPUT_FOLDER);
+
   for (const [path, content] of files) {
     const target = join(outputFolder, path);
 
@@ -1106,8 +1168,6 @@ function writeExamples(root: string): number {
       rmSync(join(outputFolder, path));
     }
   }
-
-  return Object.keys(pages).length;
 }
 
 if (import.meta.main) {

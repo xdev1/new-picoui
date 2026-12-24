@@ -6,17 +6,30 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-type Manifest = { version: string; private?: boolean };
-type Lock = { version: string; packages: Record<string, { version?: string }> };
+type Manifest = {
+  name: string;
+  version: string;
+  private?: boolean;
+  peerDependencies?: Record<string, string>;
+};
+type Lock = {
+  version: string;
+  packages: Record<string, { version?: string; peerDependencies?: Record<string, string> }>;
+};
 
 const ROOT = join(import.meta.dirname, '..');
 const BRANCH = 'main';
 const ROOT_MANIFEST = 'package.json';
-const PACKAGE = 'packages/picoui';
-const PACKAGE_MANIFEST = `${PACKAGE}/package.json`;
+const MAIN_PACKAGE = 'picoui';
 const LOCK = 'package-lock.json';
 
-const files = [ROOT_MANIFEST, PACKAGE_MANIFEST, LOCK];
+// What a release publishes, in this order: each in its folder of `packages/`, all with one version.
+const packages = [MAIN_PACKAGE, 'pico-chartjs', 'pico-tiptap', 'pico-upload-manager'];
+// Those built on picoui's add-on entries, which may change with every version: they need exactly the one of their release.
+const addOnPackages: readonly string[] = ['pico-tiptap', 'pico-upload-manager'];
+const manifestOf = (name: string) => `packages/${name}/package.json`;
+
+const files = [ROOT_MANIFEST, ...packages.map(manifestOf), LOCK];
 const checks = ['format:check', 'build', 'typecheck', 'test', 'test:browser'];
 
 const read = (file: string) => readFileSync(join(ROOT, file), 'utf8');
@@ -30,21 +43,31 @@ function stop(message: string): never {
   process.exit(1);
 }
 
-// The version of the root and of the package, also in the lock file. Only a release is not private.
+// The version of the root and of the packages, also in the lock file. Only a release is not private, and only a released
+// package names the version of picoui it needs (between releases there is only the one beside it).
 function setVersion(version: string, isPrivate: boolean): void {
-  const root = JSON.parse(read(ROOT_MANIFEST)) as Manifest;
-  const { version: _version, private: _private, ...rest } = JSON.parse(read(PACKAGE_MANIFEST)) as Manifest & {
-    name: string;
-  };
-  const { name, ...others } = rest;
+  const root = JSON.parse(read(ROOT_MANIFEST)) as Omit<Manifest, 'name'>;
   const lock = JSON.parse(read(LOCK)) as Lock;
 
   lock.version = version;
   lock.packages['']!.version = version;
-  lock.packages[PACKAGE]!.version = version;
-
   writeJson(ROOT_MANIFEST, { ...root, version });
-  writeJson(PACKAGE_MANIFEST, { name, version, ...(isPrivate ? { private: true } : {}), ...others });
+
+  for (const each of packages) {
+    const { name, version: _version, private: _private, ...others } = JSON.parse(read(manifestOf(each))) as Manifest;
+    const entry = lock.packages[`packages/${each}`]!;
+
+    entry.version = version;
+
+    for (const { peerDependencies } of [others, entry]) {
+      if (peerDependencies?.[MAIN_PACKAGE] !== undefined) {
+        peerDependencies[MAIN_PACKAGE] = isPrivate ? '*' : addOnPackages.includes(each) ? version : `>=${version}`;
+      }
+    }
+
+    writeJson(manifestOf(each), { name, version, ...(isPrivate ? { private: true } : {}), ...others });
+  }
+
   writeJson(LOCK, lock);
 }
 
@@ -118,9 +141,11 @@ commit(`Start v${next}`);
 // A pre-release under a tag of its own: `npm install picoui` stays at the last release.
 const distTag = label[1] === undefined ? '' : ` --tag ${label[1]}`;
 
+const workspaces = packages.map((name) => ` -w ${name}`).join('');
+
 console.log(`
 Released ${tag} (a commit and its tag), then started v${next}. To publish it and to push:
 
-  git checkout ${tag} && npm run build && npm publish -w picoui${distTag}
+  git checkout ${tag} && npm run build && npm publish${workspaces}${distTag}
   git checkout ${BRANCH} && git push --follow-tags
 `);

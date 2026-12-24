@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { addTypePreviews } from '../../explorer/api/type-preview.js';
 
@@ -33,8 +33,8 @@ describe('a type\'s preview', () => {
     await wait(100);
     expect(isShown()).toBe(false);
 
-    await wait(500);
-    expect(isShown()).toBe(true);
+    // The first one loads the previews, which may take longer than the delay.
+    await vi.waitFor(() => expect(isShown()).toBe(true), { timeout: 10_000 });
     expect(card()!.querySelector('.explorer-type-preview__path')!.textContent).toBe(
       'elements/badge/badge-element › BadgeTone',
     );
@@ -61,8 +61,7 @@ describe('a type\'s preview', () => {
     const link = mount();
 
     over(link);
-    await wait(600);
-    expect(isShown()).toBe(true);
+    await vi.waitFor(() => expect(isShown()).toBe(true), { timeout: 10_000 });
 
     link.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(isShown()).toBe(false);

@@ -49,6 +49,7 @@ const all: Readonly<Record<string, object>> = {
   FormSection: {},
   Login: {},
   MenuButton: {},
+  Meter: {},
   NavTree: {},
   NumberField: {},
   PageHeader: {},
@@ -63,6 +64,7 @@ const all: Readonly<Record<string, object>> = {
   Tooltip: {},
   Popover: {},
   Link: {},
+  ListDetail: { items: [] },
   TopBar: {},
   TreeView: { nodes: [] },
 };

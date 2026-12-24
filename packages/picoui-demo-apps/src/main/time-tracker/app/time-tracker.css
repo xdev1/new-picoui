@@ -1,0 +1,486 @@
+/* The time tracker's frame and layout, on the theme's values. */
+
+.time-tracker {
+  height: 100%;
+  color: var(--ui-text-color);
+  font-size: var(--ui-font-size);
+}
+
+/* The app fills the height of its element: the app frame stays, the body below it takes the rest. */
+.time-tracker__app {
+  height: 100%;
+  container: time-tracker-app / inline-size;
+}
+
+/* The entries and the summary side by side, each scrolling on its own. */
+.time-tracker__body {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr) 18rem;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 1.5rem;
+  min-height: 0;
+  /* The app frame's content has its large size. */
+  font-size: var(--ui-font-size);
+}
+
+/* A page of one column: what is on top stays, the rest scrolls. */
+.time-tracker__page,
+.time-tracker__main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  min-height: 0;
+  font-size: var(--ui-font-size);
+}
+
+.time-tracker__scroll,
+.time-tracker__side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-height: 0;
+  padding-block-end: 1rem;
+  overflow: auto;
+  overscroll-behavior: none;
+  scrollbar-width: thin;
+
+  /* As high as their content: they scroll, they do not shrink. */
+  & > * {
+    flex: none;
+  }
+}
+
+.time-tracker__scroll {
+  flex: 1 1 0;
+}
+
+.time-tracker__side {
+  gap: 2rem;
+  padding-inline-start: 1.5rem;
+  border-inline-start: 1px solid var(--ui-divider-color);
+  user-select: none;
+}
+
+.time-tracker__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.time-tracker__toolbar-end {
+  display: flex;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+}
+
+.time-tracker__filter {
+  inline-size: 13rem;
+}
+
+/* A field whose label only assistive tech reads. */
+.time-tracker__unlabeled::part(label) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The running timer: one line in a frame. */
+.time-tracker__timer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--ui-divider-color);
+  border-radius: var(--ui-popup-border-radius);
+  background-color: var(--ui-highlight-background-color);
+}
+
+.time-tracker__timer-text {
+  flex: 1 1 16rem;
+}
+
+.time-tracker__timer-project {
+  flex: 0 1 13rem;
+}
+
+.time-tracker__toggle[aria-pressed='true']::part(button) {
+  background-color: color-mix(in srgb, var(--ui-accent-color) 14%, transparent);
+  color: var(--ui-accent-color);
+}
+
+.time-tracker__timer-time {
+  margin-inline-start: auto;
+  min-inline-size: 5.5rem;
+  font-size: 1.375rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: end;
+}
+
+/* A day's entries: its head, a frame with a row each. */
+.time-tracker__day {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.time-tracker__day-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  /* The total is above the entries' times: after it their actions. */
+  padding-inline-end: 6rem;
+}
+
+.time-tracker__title {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: var(--ui-large-font-size);
+  font-weight: 600;
+}
+
+.time-tracker__entries,
+.time-tracker__rows,
+.time-tracker__figures {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.time-tracker__entries {
+  border: 1px solid var(--ui-divider-color);
+  border-radius: var(--ui-popup-border-radius);
+}
+
+.time-tracker__entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7rem 1.25rem 11rem 3.5rem 4.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem 0.625rem 1rem;
+
+  &:not(:first-child) {
+    border-block-start: 1px solid var(--ui-divider-color);
+  }
+
+  &:hover {
+    background-color: var(--ui-hover-background-color);
+  }
+
+  &:first-child {
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+  }
+}
+
+.time-tracker__entry-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.time-tracker__entry-clock {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.time-tracker__entry-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.time-tracker__billable {
+  color: var(--ui-muted-text-color);
+}
+
+.time-tracker__project {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  max-inline-size: 100%;
+}
+
+.time-tracker__dot {
+  flex: none;
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  border-radius: 50%;
+}
+
+.time-tracker__ellipsis {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.time-tracker__strong {
+  font-weight: 500;
+}
+
+.time-tracker__muted {
+  margin: 0;
+  color: var(--ui-muted-text-color);
+  font-size: var(--ui-small-font-size);
+}
+
+/* Times below each other: every digit as wide as the others. */
+.time-tracker__number {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.time-tracker__section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* A small heading in capitals. */
+.time-tracker__caption {
+  margin: 0;
+  color: var(--ui-muted-text-color);
+  font-size: var(--ui-small-font-size);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.time-tracker__figure {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.time-tracker__figure-value {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.time-tracker__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.time-tracker__week-day {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ui-muted-text-color);
+
+  &[data-today='true'] {
+    color: var(--ui-text-color);
+    font-weight: 600;
+  }
+}
+
+.time-tracker__share {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.time-tracker__share-text {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+/* The timesheet's and the reports' tables. */
+.time-tracker__table-frame,
+.time-tracker__table-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: none;
+}
+
+.time-tracker__table-frame {
+  border: 1px solid var(--ui-divider-color);
+  border-radius: var(--ui-popup-border-radius);
+}
+
+.time-tracker__week,
+.time-tracker__report {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--ui-font-size);
+  font-variant-numeric: tabular-nums;
+
+  & th {
+    font-weight: 500;
+    text-align: start;
+  }
+
+  & :is(tbody, tfoot) tr {
+    border-block-start: 1px solid var(--ui-divider-color);
+  }
+
+  & tfoot :is(th, td) {
+    font-weight: 600;
+  }
+}
+
+.time-tracker__week {
+  min-inline-size: 56rem;
+  table-layout: fixed;
+
+  & :is(th, td) {
+    padding: 0.5rem;
+    text-align: end;
+  }
+
+  & :is(th, td):first-child {
+    inline-size: 15rem;
+    padding-inline-start: 1rem;
+    text-align: start;
+  }
+
+  & :is(th, td):last-child {
+    padding-inline-end: 1rem;
+  }
+
+  & thead .time-tracker__muted {
+    display: block;
+    font-weight: 400;
+  }
+
+  & [data-weekend] {
+    background-color: var(--ui-highlight-background-color);
+  }
+
+  & [data-today] {
+    background-color: color-mix(in srgb, var(--ui-accent-color) 8%, transparent);
+  }
+
+  & thead [data-today] {
+    color: var(--ui-accent-color);
+  }
+}
+
+.time-tracker__client {
+  display: block;
+  padding-inline-start: 1.125rem;
+  font-weight: 400;
+}
+
+.time-tracker__time-field::part(input) {
+  text-align: end;
+}
+
+.time-tracker__report {
+  & :is(th, td) {
+    padding: 0.625rem 0.5rem;
+  }
+
+  & :is(th, td):first-child {
+    padding-inline-start: 0;
+  }
+
+  & :is(th, td):last-child {
+    padding-inline-end: 0;
+  }
+
+  & thead th {
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-small-font-size);
+  }
+
+  & .time-tracker__end {
+    text-align: end;
+  }
+}
+
+.time-tracker__share-cell {
+  display: grid;
+  grid-template-columns: minmax(4rem, 1fr) 3rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.time-tracker__budget {
+  inline-size: 11rem;
+  max-inline-size: 100%;
+}
+
+/* The reports' main numbers. */
+.time-tracker__figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 1rem;
+}
+
+.time-tracker__tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+/* The chart: the legend, below it the canvas (Chart.js), as large as the plot. */
+.time-tracker__chart {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 0;
+  font-size: var(--ui-small-font-size);
+}
+
+.time-tracker__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+
+.time-tracker__plot {
+  position: relative;
+  block-size: 16rem;
+  min-inline-size: 0;
+}
+
+/* An icon in the current text color: as high as its text; `fill`: as large as its place (the app frame's icon). */
+.time-tracker__icon {
+  flex: none;
+  inline-size: 1.25em;
+  block-size: 1.25em;
+  vertical-align: -0.25em;
+
+  &[data-size='fill'] {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+}
+
+/* By the app's own width: first the summary goes, then an entry's tag and its times on the clock. */
+@container time-tracker-app (width < 68rem) {
+  .time-tracker__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .time-tracker__body > .time-tracker__side {
+    display: none;
+  }
+}
+
+@container time-tracker-app (width < 48rem) {
+  .time-tracker__entry {
+    grid-template-columns: minmax(0, 1fr) 3.5rem 4.5rem;
+  }
+
+  .time-tracker__entry-tag,
+  .time-tracker__billable,
+  .time-tracker__entry-clock {
+    display: none;
+  }
+}

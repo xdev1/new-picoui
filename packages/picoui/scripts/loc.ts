@@ -10,6 +10,8 @@ type Row = { name: string; files: number; source: number; comment: number; total
 const apps = [
   { name: 'board manager', path: '../picoui-demo-apps/src/main/board-manager/' },
   { name: 'file center', path: '../picoui-demo-apps/src/main/file-center/' },
+  { name: 'organizer', path: '../picoui-demo-apps/src/main/organizer/' },
+  { name: 'time tracker', path: '../picoui-demo-apps/src/main/time-tracker/' },
 ] as const;
 
 const APP_KIT = '../picoui-demo-apps/src/main/kit/';

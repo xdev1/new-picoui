@@ -1,0 +1,4 @@
+/* The class of the examples: a lower table, so its rows scroll. */
+.app-files::part(table) {
+  max-height: 20rem;
+}

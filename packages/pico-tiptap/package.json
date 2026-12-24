@@ -1,0 +1,96 @@
+{
+  "name": "pico-tiptap",
+  "version": "0.0.1-SNAPSHOT",
+  "private": true,
+  "description": "A rich text editor and a block editor for pico:ui, on the editor Tiptap.",
+  "license": "MIT",
+  "sideEffects": [
+    "./src/main/rich-text-editor.ts",
+    "./src/main/block-editor.ts",
+    "./dist/rich-text-editor.js",
+    "./dist/block-editor.js"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "source": "./src/main/index.ts",
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./rich-text-editor": {
+      "source": "./src/main/rich-text-editor.ts",
+      "types": "./dist/types/rich-text-editor.d.ts",
+      "default": "./dist/rich-text-editor.js"
+    },
+    "./block-editor": {
+      "source": "./src/main/block-editor.ts",
+      "types": "./dist/types/block-editor.d.ts",
+      "default": "./dist/block-editor.js"
+    },
+    "./react": {
+      "source": "./src/main/react.ts",
+      "types": "./dist/types/react.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./vue": {
+      "source": "./src/main/vue.ts",
+      "types": "./dist/types/vue.d.ts",
+      "default": "./dist/vue.js"
+    },
+    "./locales/*.json": "./locales/*.json"
+  },
+  "files": [
+    "dist",
+    "locales",
+    "THIRD-PARTY-NOTICES.md"
+  ],
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.types.json",
+    "typecheck": "npm run examples --prefix ../picoui && tsc --noEmit",
+    "test:browser": "vitest run",
+    "format": "dprint fmt",
+    "format:check": "dprint check"
+  },
+  "devDependencies": {
+    "@tiptap/core": "^3.35.0",
+    "@tiptap/extension-image": "^3.35.0",
+    "@tiptap/pm": "^3.35.0",
+    "@tiptap/starter-kit": "^3.35.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/browser-playwright": "^5.0.1",
+    "dprint": "^0.57.4",
+    "picoui": "*",
+    "playwright": "1.63.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.0",
+    "vitest": "^5.0.1",
+    "vue": "^3.5.47"
+  },
+  "peerDependencies": {
+    "@tiptap/core": "^3.35.0",
+    "@tiptap/extension-image": "^3.35.0",
+    "@tiptap/pm": "^3.35.0",
+    "@tiptap/starter-kit": "^3.35.0",
+    "picoui": "*",
+    "react": ">=19",
+    "react-dom": ">=19",
+    "vue": ">=3.5"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

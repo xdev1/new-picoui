@@ -33,6 +33,7 @@ type Theme = {
   darkBackgroundColor: string;
   /** Inputs, selects, popups and secondary buttons. */
   fieldBackgroundColor: string;
+  /** The text in them. */
   fieldTextColor: string;
   /** The frame of the controls and popups. */
   borderColor: string;
@@ -74,8 +75,11 @@ type Theme = {
   errorPlacement: ErrorPlacement;
   /** Controls: inputs, selects, checkboxes' corners aside. */
   borderRadius: string;
+  /** Buttons, and what looks like one: a row under the pointer, a segment. */
   buttonBorderRadius: string;
+  /** Popups, dialogs, cards. */
   popupBorderRadius: string;
+  /** What floats above the page: menus, lists, popovers. */
   popupBoxShadow: string;
   /**
    * The font of every element's text (a CSS `font-family`). The layout elements and the link have
@@ -88,12 +92,18 @@ type Theme = {
   smallFontSize: string;
   /** Large buttons. */
   largeFontSize: string;
-  /** The headings by their level (`<ui-heading level="1">`), from the largest to the smallest. */
+  /** A heading of the first level (`<ui-heading level="1">`), the largest. */
   heading1FontSize: string;
+  /** A heading of the second level. */
   heading2FontSize: string;
+  /** A heading of the third level. */
   heading3FontSize: string;
+  /** A heading of the fourth level. */
   heading4FontSize: string;
+  /** A heading of the fifth level. */
   heading5FontSize: string;
+  /** A heading of the sixth level. */
   heading6FontSize: string;
+  /** The headings' weight, at every level. */
   headingFontWeight: string;
 };

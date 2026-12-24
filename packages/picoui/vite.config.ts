@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import react from '@vitejs/plugin-react';
 import vue from '@vitejs/plugin-vue';
 import { playwright } from '@vitest/browser-playwright';
@@ -6,7 +7,7 @@ import { defaultClientConditions } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 import { compressCssPlugin } from './scripts/compress-css.js';
-import { writeExamples } from './scripts/examples.js';
+import { pagePackagesOf, writeExamples } from './scripts/examples.js';
 import { currentStatistics } from './scripts/stats.js';
 
 // `vite` serves the explorer (index.html), `vite build` builds the library: the main entry (src/main/index.ts), the
@@ -22,6 +23,9 @@ const apiFile = /[\\/]src[\\/]main[\\/](?:react[\\/]|vue[\\/])?api[\\/].*\.ts$/;
 const examples: Plugin = {
   name: 'examples',
   configureServer(server) {
+    // Outside this package's folder, so not watched by itself.
+    server.watcher.add(pagePackagesOf(import.meta.dirname).map((folder) => join(folder, 'src/explorer')));
+
     server.watcher.on('all', (_event, path) => {
       if (!path.endsWith('.md') && !path.endsWith('.mdx') && !apiFile.test(path)) {
         return;
@@ -71,6 +75,9 @@ const config = defineConfig({
         react: 'src/main/react/index.ts',
         vue: 'src/main/vue/index.ts',
         themes: 'src/main/themes/index.ts',
+        'add-on': 'src/main/add-on/index.ts',
+        'react/add-on': 'src/main/react/add-on.ts',
+        'vue/add-on': 'src/main/vue/add-on.ts',
         'testing/jsdom': 'src/main/testing/jsdom.ts',
         all: 'src/main/ui/index.ts',
         'text-field': 'src/main/ui/text-field.ts',
@@ -98,6 +105,7 @@ const config = defineConfig({
         'center': 'src/main/ui/center.ts',
         'button': 'src/main/ui/button.ts',
         'menu-button': 'src/main/ui/menu-button.ts',
+        'meter': 'src/main/ui/meter.ts',
         'context-menu': 'src/main/ui/context-menu.ts',
         'tooltip': 'src/main/ui/tooltip.ts',
         'popover': 'src/main/ui/popover.ts',
@@ -112,6 +120,7 @@ const config = defineConfig({
         'form-layout': 'src/main/ui/form-layout.ts',
         'form-section': 'src/main/ui/form-section.ts',
         'status-view': 'src/main/ui/status-view.ts',
+        'list-detail': 'src/main/ui/list-detail.ts',
         login: 'src/main/ui/login.ts',
         'nav-tree': 'src/main/ui/nav-tree.ts',
         'top-bar': 'src/main/ui/top-bar.ts',

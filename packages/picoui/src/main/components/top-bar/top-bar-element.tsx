@@ -30,7 +30,14 @@ import { initialsOf, userMenuOf } from './user.js';
 export { TopBarElement };
 
 // A pane of a two-pane menu: a folder (`key` its name), or a group's items without a folder (`key` '', "General").
-type Pane = { key: string; label: string | undefined; icon: IconContent | undefined; items: readonly NavTreeItem[] };
+type Pane = {
+  key: string;
+  label: string | undefined;
+  icon: IconContent | undefined;
+  /** The heading above it on the left, `''` for none. */
+  section: string;
+  items: readonly NavTreeItem[];
+};
 
 // An entry of the line: an item (a button), or a menu (a group, or a folder of the items without a group).
 type Entry =
@@ -161,18 +168,17 @@ class TopBarElement extends component({
 
   // The entries of the line: the items without a group and their folders, then the groups.
   #entries(general: string): Entry[] {
-    const iconOfFolder = (group: string, name: string) =>
-      this.folders.find((each) => each.name === name && (each.group ?? '') === group)?.icon;
+    const settingsOf = (group: string, name: string) =>
+      this.folders.find((each) => each.name === name && (each.group ?? '') === group);
 
     return groupsOf(this.items).flatMap((group): Entry[] => {
       const { loose, folders } = foldersOf(group.items, outerFolderOf(this.folders));
 
-      const folderPanes = folders.map((folder): Pane => ({
-        key: folder.name,
-        label: folder.name,
-        icon: iconOfFolder(group.name, folder.name),
-        items: folder.items,
-      }));
+      const folderPanes = folders.map((folder): Pane => {
+        const { icon, section = '' } = settingsOf(group.name, folder.name) ?? {};
+
+        return { key: folder.name, label: folder.name, icon, section, items: folder.items };
+      });
 
       if (group.name === '') {
         return [
@@ -190,9 +196,17 @@ class TopBarElement extends component({
 
       const panes = [
         ...(loose.length > 0
-          ? [{ key: '', label: folderPanes.length > 0 ? general : undefined, icon: undefined, items: loose }]
+          ? [{
+            key: '',
+            label: folderPanes.length > 0 ? general : undefined,
+            icon: undefined,
+            section: '',
+            items: loose,
+          }]
           : []),
-        ...folderPanes,
+        // The folders without a section first, then a section's together, the sections by their first folder.
+        ...folderPanes.filter((pane) => pane.section === ''),
+        ...[...Map.groupBy(folderPanes.filter((pane) => pane.section !== ''), (pane) => pane.section).values()].flat(),
       ];
 
       return [{
@@ -557,7 +571,8 @@ class TopBarElement extends component({
     );
   }
 
-  // The menu of the open entry: on the left its folders (its items without a folder first, as "General"), on the right
+  // The menu of the open entry: on the left its folders (its items without a folder first, as "General"; a section's
+  // below its heading, which is only seen: a tablist has only tabs, so each says its section itself), on the right
   // the items of the shown one, with their descriptions. A vertical tablist and its tabpanel; a menu of one pane has
   // only the right side, with the folder's name as its heading.
   #paneMenu(entry: Extract<Entry, { kind: 'menu' }>, active: string): VElement {
@@ -579,14 +594,19 @@ class TopBarElement extends component({
       >
         {single ? null : (
           <div class="pane-tabs" role="tablist" aria-orientation="vertical">
-            {panes.map((pane) => (
+            {panes.map((pane, index) => [
+              pane.section === (panes[index - 1]?.section ?? '')
+                ? null
+                : <div class="pane-section" key={`section:${pane.section}`} aria-hidden="true">{pane.section}</div>,
               <button
+                key={`tab:${pane.key}`}
                 type="button"
                 class="pane-tab"
                 role="tab"
                 id={tabId(pane)}
                 aria-selected={String(pane === shown)}
                 aria-controls="pane"
+                aria-description={pane.section === '' ? undefined : pane.section}
                 tabindex={pane === shown ? '0' : '-1'}
                 data-current={pane === activePane ? '' : undefined}
                 onclick={() => this.#showPane(pane.key)}
@@ -602,8 +622,8 @@ class TopBarElement extends component({
                 {iconOf(pane.icon)}
                 <span class="pane-tab-label">{pane.label}</span>
                 <span class="chevron" aria-hidden="true" />
-              </button>
-            ))}
+              </button>,
+            ])}
           </div>
         )}
         <div class="pane-stack">

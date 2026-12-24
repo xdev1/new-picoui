@@ -1,8 +1,6 @@
 import { createRootRoute, Outlet } from '@tanstack/react-router';
 
-import { MenuButton } from 'picoui/react';
-
-import { AppFrame, frameNavs, useFrameNav } from '../../kit/index.js';
+import { AppFrame, FrameNavMenu, useFrameNav } from '../../kit/index.js';
 import { useTranslate } from '../shared/lib/i18n/index.js';
 import { appIcons, iconImages } from '../shared/shared.js';
 import { NotFound } from '../shared/ui/not-found.js';
@@ -24,25 +22,22 @@ function Layout() {
   ];
 
   const settings = (
-    <MenuButton
-      variant="subtle"
-      placement="bottom-end"
-      chevronless
-      aria-label={t('shell.settings')}
-      items={[
-        {
-          label: t('shell.navigation'),
-          items: frameNavs.map((each) => ({
-            kind: 'radio',
-            label: t(`shell.navs.${each}`),
-            checked: each === nav,
-            onSelect: () => setNav(each),
-          })),
+    <FrameNavMenu
+      nav={nav}
+      onChange={setNav}
+      icon={appIcons.settings}
+      texts={{
+        settings: t('shell.settings'),
+        navigation: t('shell.navigation'),
+        navs: {
+          tabs: t('shell.navs.tabs'),
+          tree: t('shell.navs.tree'),
+          rail: t('shell.navs.rail'),
+          'rail-minimal': t('shell.navs.rail-minimal'),
+          auto: t('shell.navs.auto'),
         },
-      ]}
-    >
-      {appIcons.settings}
-    </MenuButton>
+      }}
+    />
   );
 
   return (

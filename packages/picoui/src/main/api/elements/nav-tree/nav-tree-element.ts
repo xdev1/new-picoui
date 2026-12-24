@@ -156,6 +156,11 @@ type NavTreeFolder = {
    * bar and the cockpit show a subfolder's items in its folder.
    */
   folder?: string;
+  /**
+   * The section of the folders it is in, in the menu of its group in the top bar: a heading above
+   * the folders of the same section, below those without one. The nav tree does not show it.
+   */
+  section?: string;
   /** Like an item's. */
   icon?: IconContent;
   /** Its menu, like an item's. */

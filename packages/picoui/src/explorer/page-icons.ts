@@ -30,6 +30,9 @@ const pageIcons = {
   'event-calendar': icon(`${calendar}<path d='M7.5 14.5h5M11 17.5h5.5'/>`),
   'file-upload': icon(`<path d='M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 9l5-5l5 5M12 4v12'/>`),
   'tree-view': icon(`<path d='M9 6h11M12 12h8M15 18h5M5 6v.01M8 12v.01M11 18v.01'/>`),
+  'list-detail': icon(
+    `<rect x='3' y='4' width='18' height='16' rx='2'/><path d='M10 4v16M6 8h1M6 12h1M6 16h1M14 9h4'/>`,
+  ),
   'layout': icon(
     `<rect x='3' y='4' width='7' height='16' rx='1.5'/><rect x='13' y='4' width='8' height='7' rx='1.5'/><rect x='13' y='13' width='8' height='7' rx='1.5'/>`,
   ),
@@ -38,6 +41,7 @@ const pageIcons = {
   'description-list': icon(`<path d='M4 7h4M4 12h4M4 17h4M12 7h8M12 12h8M12 17h5'/>`),
   'alert': icon(`<path d='M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0M12 8v4M12 16h.01'/>`),
   'badge': icon(`<rect x='3' y='8' width='18' height='8' rx='4'/><path d='M8 12h8'/>`),
+  'meter': icon(`<rect x='3' y='9' width='18' height='6' rx='3'/><path d='M7 12h6'/>`),
   'status-view': icon(`<circle cx='12' cy='12' r='9'/><path d='M12 8v4M12 16h.01'/>`),
   'login': icon(
     `<rect x='5' y='11' width='14' height='10' rx='2'/><path d='M8 11V7a4 4 0 0 1 8 0v4'/><circle cx='12' cy='16' r='1'/>`,

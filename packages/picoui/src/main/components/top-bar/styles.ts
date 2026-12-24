@@ -51,7 +51,7 @@ const topBarCss = /* css */ `
     display: flex;
     align-items: center;
     gap: 0.25em;
-    height: 3.25em;
+    height: 3em;
     padding: 0 0.625em 0 1em;
     background: var(--ui-dark-background-color);
     color: var(--ui-text-color);
@@ -352,7 +352,7 @@ ${defaultLogoCss}
     left: anchor(left);
     display: flex;
     max-width: calc(100vw - 1em);
-    max-height: calc(100dvh - 3.25em - 3em);
+    max-height: calc(100dvh - 3em - 3em);
     margin: 0;
     padding: 0;
     overflow: visible;
@@ -429,6 +429,28 @@ ${defaultLogoCss}
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+  }
+
+  /* The heading of a section of folders, a line above it (not above the first folders). */
+  .pane-section {
+    flex: none;
+    margin-top: 0.75em;
+    padding: 1.25em 0.8em 0.4em;
+    overflow: hidden;
+    border-top: 1px solid var(--ui-divider-color);
+    color: var(--ui-muted-text-color);
+    font-size: calc(var(--ui-small-font-size) * 0.85);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .pane-section:first-child {
+    margin-top: 0;
+    padding-top: 0.6em;
+    border-top: 0;
   }
 
   .pane-stack {

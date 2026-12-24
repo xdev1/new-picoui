@@ -21,8 +21,10 @@
 @src/main/api/elements/form-section/about.md
 @src/main/api/elements/heading/about.md
 @src/main/api/elements/link/about.md
+@src/main/api/elements/list-detail/about.md
 @src/main/api/elements/login/about.md
 @src/main/api/elements/menu-button/about.md
+@src/main/api/elements/meter/about.md
 @src/main/api/elements/nav-tree/about.md
 @src/main/api/elements/number-field/about.md
 @src/main/api/elements/page-header/about.md

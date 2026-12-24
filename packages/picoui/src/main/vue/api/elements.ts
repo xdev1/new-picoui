@@ -41,8 +41,10 @@ import type {
   I18nAdapter,
   IconContent,
   LinkElement,
+  ListDetailElement,
   LoginElement,
   MenuButtonElement,
+  MeterElement,
   NavTreeElement,
   NumberFieldElement,
   PageHeaderElement,
@@ -102,8 +104,10 @@ export type {
   GridProps,
   HeadingProps,
   LinkProps,
+  ListDetailProps,
   LoginProps,
   MenuButtonProps,
+  MeterProps,
   NavTreeProps,
   NumberFieldProps,
   OptionProps,
@@ -303,6 +307,9 @@ type ButtonProps =
 
 /** The props of the badge. */
 type BadgeProps = ElementProps<BadgeElement, 'tone' | 'appearance'>;
+
+/** The props of the meter. */
+type MeterProps = ElementProps<MeterElement, 'value' | 'max' | 'label' | 'valueText' | 'tone' | 'color'>;
 
 /**
  * The props of the alert; its content is the message. Its slot `actions`: at the end of the alert.
@@ -661,6 +668,13 @@ type EventCalendarProps =
     /** The user chose a free time for a new event (`creatable`). */
     onCreate?: ((time: CalendarCreateDetail) => void) | undefined;
   };
+
+/** The props of the list with its detail. */
+type ListDetailProps = ElementProps<ListDetailElement, 'items' | 'label' | 'listWidth'> & {
+  /** The chosen entry's id (`v-model:selected`); left out, the element keeps the user's choice. */
+  selected?: string | undefined;
+  'onUpdate:selected'?: ((id: string) => void) | undefined;
+};
 
 /** The props of the tree view. */
 type TreeViewProps = ElementProps<TreeViewElement, 'nodes' | 'label'> & {

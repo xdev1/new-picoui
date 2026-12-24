@@ -3,8 +3,8 @@ import { createRegistry } from './registry.js';
 import type { VElement } from './vdom/types.js';
 import { h } from './vdom/vdom.js';
 
-export type { ContentRenderer, IconProps, MountedContent };
-export { addContentRenderer, contentElementOf, Icon, iconElementOf, passContentOn };
+export type { ContentRenderer, IconProps, ItemContentProps, MountedContent };
+export { addContentRenderer, contentElementOf, Icon, ItemContentPlace, iconElementOf, passContentOn };
 
 // The app's content inside an element's shadow root: the icons and the content of items (a menu's, a nav tree's).
 //
@@ -298,6 +298,17 @@ type IconProps = {
 /** An icon in a tree of the virtual DOM; its class gives its size and its color. */
 function Icon({ icon, class: className, key }: IconProps): VElement {
   return h(placeTagOf(), { key, class: className, content: icon, 'aria-hidden': 'true' });
+}
+
+type ItemContentProps = {
+  content: ItemContent;
+  class: string;
+};
+
+/** The content of an item in a tree of the virtual DOM. */
+function ItemContentPlace({ content, class: className }: ItemContentProps): VElement {
+  // The kind first: the content is drawn by it.
+  return h(placeTagOf(), { class: className, kind: 'content', content, 'aria-hidden': 'true' });
 }
 
 type PlaceOptions = {

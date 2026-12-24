@@ -337,3 +337,84 @@
   border-radius: 0 4px 4px 0;
   background: var(--ui-accent-color);
 }
+
+/* The module "Design tokens": a table per kind of token, all with the same columns; wider than a text. */
+.explorer__tokens-page {
+  max-width: 72rem;
+}
+
+.example-page .explorer__tokens {
+  width: 100%;
+  table-layout: fixed;
+
+  & :is(th, td) {
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+  }
+
+  & thead th:first-child {
+    width: 34%;
+  }
+
+  & thead th:nth-child(4) {
+    width: 30%;
+  }
+
+  & tbody th {
+    color: var(--ui-text-color);
+    font-weight: normal;
+  }
+}
+
+.explorer__token-description {
+  display: block;
+  margin-block-start: 0.25rem;
+  color: var(--ui-muted-text-color);
+  font-size: var(--ui-small-font-size);
+}
+
+.explorer__token-value {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+/* A color on the page's ground of its scheme, so a translucent one shows as it does there. */
+.explorer__token-swatch {
+  flex: none;
+  overflow: hidden;
+  width: 2.5rem;
+  height: 1.75rem;
+  border: 1px solid var(--ui-divider-color);
+  border-radius: var(--ui-button-border-radius);
+  background: var(--ui-background-color);
+
+  &[data-token-scheme='light'] {
+    color-scheme: light;
+  }
+
+  &[data-token-scheme='dark'] {
+    color-scheme: dark;
+  }
+
+  & > span {
+    display: block;
+    height: 100%;
+  }
+}
+
+.explorer__token-text {
+  display: block;
+  overflow: hidden;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.explorer__token-shape {
+  display: block;
+  width: 4.5rem;
+  height: 2.25rem;
+  border: 1px solid var(--ui-border-color);
+  background: var(--ui-background-color);
+}
