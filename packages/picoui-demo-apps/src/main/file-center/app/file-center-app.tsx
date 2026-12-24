@@ -2,11 +2,13 @@ import './file-center.css';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
 
+import type { Theme } from 'picoui/react';
+
 import { AppRoot } from '../../kit/index.js';
 import { BrowserServiceContext, createBrowserService } from '../features/browser/index.js';
 import { createInMemoryRepositories, createInMemorySavedFilters } from '../infra/in-memory/index.js';
 import { i18n } from '../shared/lib/i18n.js';
-import type { createAppRouter } from './router.js';
+import type { createAppRouter, createHostedRouter } from './router.js';
 
 export { App as FileCenterApp };
 
@@ -25,16 +27,23 @@ const savedFilters = createInMemorySavedFilters();
 const tableDefaults = { searchable: true, reloadable: true, pageSizeOptions: [25, 50, 100] } as const;
 
 type AppProps = {
-  router: ReturnType<typeof createAppRouter>['router'];
+  router: ReturnType<typeof createAppRouter>['router'] | ReturnType<typeof createHostedRouter>;
+  /** Without one, the look of the provider around the app. */
+  theme?: Theme;
 };
 
 // The app: the kit's root (the dialogs, toasts and tables, their texts, the saved filters) with the app's i18next,
 // inside it the router.
-function App({ router }: AppProps) {
+function App({ router, theme }: AppProps) {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserServiceContext.Provider value={service}>
-        <AppRoot i18n={i18n} savedFilters={savedFilters} tableDefaults={tableDefaults}>
+        <AppRoot
+          i18n={i18n}
+          {...(theme === undefined ? {} : { theme })}
+          savedFilters={savedFilters}
+          tableDefaults={tableDefaults}
+        >
           <div className="file-center">
             <RouterProvider router={router} />
           </div>

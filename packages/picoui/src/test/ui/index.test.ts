@@ -33,6 +33,7 @@ const tags = [
   'ui-description-list-item',
   'ui-form-layout',
   'ui-form-section',
+  'ui-form-actions',
   'ui-tabs',
   'ui-tab',
   'ui-tab-panel',

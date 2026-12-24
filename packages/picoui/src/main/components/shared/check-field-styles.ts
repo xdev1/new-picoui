@@ -288,6 +288,12 @@ const css = /* css */ `
     }
   }
 
+  /* With the labels aside the host is a grid: its text on the label's baseline, still only as wide as its options. */
+  :host(:state(labels-aside)) .options[data-appearance='segmented'] {
+    align-self: baseline;
+    justify-self: start;
+  }
+
   /* The message under the switch's label: the track is wider than a box. */
   .option:has(.switch) ~ .indented {
     margin-inline-start: 3em;

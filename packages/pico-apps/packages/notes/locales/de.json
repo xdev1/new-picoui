@@ -1,0 +1,17 @@
+{
+  "notes": "Notizen",
+  "newNote": "Neue Notiz",
+  "noTitle": "Ohne Titel",
+  "title": "Titel",
+  "text": "Text",
+  "delete": "Löschen",
+  "deleteQuestion": "Die Notiz „{$title}“ löschen?",
+  "notFound": "Diese Notiz gibt es nicht",
+  "notFoundMessage": "Vielleicht wurde sie gelöscht.",
+  "choose": "Wähle eine Notiz oder schreibe eine neue.",
+  "loading": "Wird geladen …",
+  "loadFailed": "Die Notizen konnten nicht geladen werden",
+  "loadFailedMessage": "Bitte versuche es später noch einmal.",
+  "retry": "Erneut versuchen",
+  "notSaved": "Nicht gespeichert: erneut versuchen"
+}

@@ -1,0 +1,37 @@
+:root {
+  color-scheme: light dark;
+
+  &[data-scheme='light'] {
+    color-scheme: light;
+  }
+
+  &[data-scheme='dark'] {
+    color-scheme: dark;
+  }
+}
+
+body {
+  margin: 0;
+}
+
+/* The cockpit fills the window; an app is as high as the cockpit's content. */
+.shell {
+  height: 100dvh;
+}
+
+.shell__app {
+  display: block;
+  height: 100%;
+}
+
+/* The sign-in covers the window, and with it everything behind. */
+.sign-in {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overscroll-behavior: none;
+}

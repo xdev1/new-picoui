@@ -34,6 +34,7 @@ When not:
 - **Labels aside**: in their own column, aligned to its end or its start. See
   [Labels aside](#form-layout/labels-aside).
 - **Sections**: a heading, a line, and actions at its end. See [Sections](#form-layout/sections).
+- **Buttons**: the form's buttons in the fields' column. See [Buttons](#form-layout/buttons).
 - **A disabled section**: a `<fieldset disabled>` around it disables every control in it. See
   [Disabled section](#form-layout/disabled-section).
 
@@ -42,4 +43,5 @@ When not:
 - Only its direct children are laid out, and those of its sections: a field in a `<div>` keeps its label above.
 - In a narrow layout the labels go above their fields by themselves.
 - A checkbox and a switch keep their label after the box, in the fields' column.
+- Anything else, like a text, spans both columns; buttons belong in the form actions.
 - One column: there are no fields side by side and no `colspan`.

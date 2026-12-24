@@ -1,6 +1,7 @@
 import type * as api from '../../api/elements/form-section/form-section-element.js';
 import { component, createHost } from '../shared/component.js';
-import { formSection } from '../shared/form-layout-channel.js';
+import type { LabelsPlacement } from '../shared/form-layout-channel.js';
+import { formSection, labelsOfParent, noLayout, showLabels, syncLabels } from '../shared/form-layout-channel.js';
 import { themedStyles } from '../shared/stylesheet.js';
 
 export { FormSectionElement };
@@ -39,6 +40,16 @@ const formSectionCss = /* css */ `
   .actions {
     display: flex;
     gap: 0.5em;
+  }
+
+  /* In a form layout with the labels aside, the layout's own rules for its children, which do not reach the
+     section's: what is no field spans both columns, a fieldset has no box. */
+  :host(:state(labels-aside)) .fields::slotted(:not(:state(labels-aside), :state(aside-control))) {
+    grid-column: 1 / -1;
+  }
+
+  :host(:state(labels-aside)) .fields::slotted(fieldset) {
+    display: contents;
   }
 `;
 
@@ -89,13 +100,27 @@ class FormSectionElement extends component({
     actions.className = 'actions';
     actions.addEventListener('slotchange', () => this.#host.requestUpdate());
     this.#header.append(this.#heading, actions);
+
+    const fields = document.createElement('slot');
+
+    fields.className = 'fields';
     // The host made the shadow root for the stylesheet.
-    this.shadowRoot!.append(this.#header, document.createElement('slot'));
-    this.#host.addController({ hostUpdate: () => this.#render() });
+    this.shadowRoot!.append(this.#header, fields);
+
+    this.#host.addController({
+      hostConnected: () => this[syncLabels](labelsOfParent(this)),
+      hostDisconnected: () => this[syncLabels](noLayout),
+      hostUpdate: () => this.#render(),
+    });
   }
 
   /** Internal: the mark of a section, which passes the form layout on to its fields. */
   readonly [formSection] = true;
+
+  /** Internal: its form layout's placement of the labels changed. */
+  [syncLabels](placement: LabelsPlacement): void {
+    showLabels(this.#internals, placement);
+  }
 
   #render(): void {
     const heading = this.heading;

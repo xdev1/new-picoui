@@ -22,6 +22,7 @@ import {
   EventCalendarElement,
   FieldOptionElement,
   FlankElement,
+  FormActionsElement,
   FormLayoutElement,
   FormSectionElement,
   GridElement,
@@ -67,6 +68,7 @@ import type {
   DialogProps,
   EventCalendarProps,
   FlankProps,
+  FormActionsProps,
   FormLayoutProps,
   FormSectionProps,
   GridProps,
@@ -114,6 +116,7 @@ export {
   Dialog,
   EventCalendar,
   Flank,
+  FormActions,
   FormLayout,
   FormSection,
   Grid,
@@ -226,6 +229,9 @@ const ContextMenu: UiComponent<ContextMenuProps, 'default'> = createComponent('c
  * the fields' labels beside them.
  */
 const FormLayout: UiComponent<FormLayoutProps, 'default'> = createComponent('form-layout', FormLayoutElement);
+
+/** The Vue component of the form actions (`FormActionsElement`): a form's buttons side by side. */
+const FormActions: UiComponent<FormActionsProps, 'default'> = createComponent('form-actions', FormActionsElement);
 
 /** The Vue component of the form section (`FormSectionElement`): a heading with its actions, above its fields. */
 const FormSection: UiComponent<FormSectionProps, 'actions' | 'default'> = createComponent(

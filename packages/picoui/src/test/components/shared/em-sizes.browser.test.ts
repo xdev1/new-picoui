@@ -58,6 +58,7 @@ it('the app\'s content has the element\'s font size (the theme\'s `largeFontSize
       <ui-app-frame><p>Text</p></ui-app-frame>
       <ui-form-layout><p>Text</p></ui-form-layout>
       <ui-form-section heading="Address"><p>Text</p></ui-form-section>
+      <ui-form-actions><ui-button>Save</ui-button></ui-form-actions>
       <ui-login><p>Text</p></ui-login>
       <ui-status-view><p>Text</p></ui-status-view>
     </ui-app-root>

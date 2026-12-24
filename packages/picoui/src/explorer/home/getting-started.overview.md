@@ -61,6 +61,10 @@ const city = ref('Berlin');
 </template>
 ```
 
+## Lit
+
+The custom elements in Lit's templates, and `picoui/lit` for templates as content and for forms: [Lit](#home/lit).
+
 ## Testing
 
 How an app tests its pages with the elements, in jsdom and in a browser: [Testing](#home/testing).

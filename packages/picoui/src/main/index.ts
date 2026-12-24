@@ -53,6 +53,7 @@ import { EventCalendarElement } from './components/event-calendar/event-calendar
 import { FieldOptionElement } from './components/field-option/field-option-element.js';
 import { FileUploadElement } from './components/file-upload/file-upload-element.js';
 import { FlankElement } from './components/flank/flank-element.js';
+import { FormActionsElement } from './components/form-actions/form-actions-element.js';
 import { FormLayoutElement } from './components/form-layout/form-layout-element.js';
 import { FormSectionElement } from './components/form-section/form-section-element.js';
 import { GridElement } from './components/grid/grid-element.js';
@@ -204,6 +205,7 @@ export {
   FieldOptionElement,
   FileUploadElement,
   FlankElement,
+  FormActionsElement,
   FormDialogData,
   FormLayoutElement,
   FormSectionElement,

@@ -45,8 +45,9 @@ type Overlays<C> = {
 type OverlaysConfig<C> = {
   // Where its dialogs are mounted (and the toasts' stack of the outermost `AppRoot`): the `AppRoot`'s element.
   mountTarget: () => ParentNode | null;
-  // The `AppRoot`'s provider: its toasts have its theme and texts, wherever the stack is.
-  provider: ProviderHandle;
+  // The `AppRoot`'s provider: its toasts have its theme and texts, wherever the stack is; none: those of the place the
+  // stack is in.
+  provider: ProviderHandle | undefined;
   // The stack of the `AppRoot` around it; none: the outermost makes it.
   sharedToasts: SharedToasts | null;
   // The content of a form dialog with its form's box around it (a context), for the `DialogForm` inside.
@@ -105,7 +106,7 @@ function createOverlays<C>({ mountTarget, provider, sharedToasts, withForm }: Ov
 
       if (sharedToasts === null) {
         toasts.destroy();
-      } else {
+      } else if (provider !== undefined) {
         toasts.current()?.[dismissProvider](provider);
       }
 
@@ -331,7 +332,7 @@ function dialogConfigOf<T, C>(group: PortalGroup<C>, config: object, wrap?: (con
 // The toasts of one `AppRoot`, in the shared stack: each names the `AppRoot`'s provider.
 function toastMethods<C>(
   portals: ContentPortals<C>,
-  provider: ProviderHandle,
+  provider: ProviderHandle | undefined,
   toasts: SharedToasts,
 ): ToastsControllerOf<C> {
   // A text alone is the message: an object, so it can name the provider.

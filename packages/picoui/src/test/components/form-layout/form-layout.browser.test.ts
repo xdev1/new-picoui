@@ -1,10 +1,17 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { CheckboxElement, FormLayoutElement, FormSectionElement, TextFieldElement } from '../../../main/index.js';
+import {
+  CheckboxElement,
+  FormLayoutElement,
+  FormSectionElement,
+  RadioGroupElement,
+  TextFieldElement,
+} from '../../../main/index.js';
 
 customElements.define('browser-form-layout', class extends FormLayoutElement {});
 customElements.define('browser-layout-text-field', class extends TextFieldElement {});
 customElements.define('browser-layout-checkbox', class extends CheckboxElement {});
+customElements.define('browser-layout-radio-group', class extends RadioGroupElement {});
 customElements.define('browser-form-section', class extends FormSectionElement {});
 
 afterEach(() => {
@@ -98,5 +105,47 @@ describe('the form layout in the browser', () => {
     expect(left(get('account'), 'input')).toBe(left(get('city'), 'input'));
     expect(get('account').matches(':disabled')).toBe(true);
     expect(get('city').matches(':disabled')).toBe(false);
+  });
+
+  it('spans what is no field over both columns, also in a form section', async () => {
+    document.body.innerHTML = `
+      <browser-form-layout labels="aside" style="width: 600px">
+        <p id="text">Text</p>
+        <browser-form-section heading="Address">
+          <browser-layout-text-field id="city" label="A long label"></browser-layout-text-field>
+          <p id="note">Note</p>
+          <fieldset><browser-layout-text-field id="street" label="Street"></browser-layout-text-field></fieldset>
+          <browser-form-section heading="More"><p id="inner">Inner</p></browser-form-section>
+        </browser-form-section>
+      </browser-form-layout>
+    `;
+    await frame();
+
+    const get = (id: string) => document.getElementById(id)!;
+
+    for (const id of ['text', 'note', 'inner']) {
+      expect(get(id).getBoundingClientRect().width).toBe(600);
+    }
+
+    expect(left(get('street'), 'input')).toBe(left(get('city'), 'input'));
+  });
+
+  it('puts the label of a segmented radio group on its text\'s line, the frame as wide as its options', async () => {
+    document.body.innerHTML = `
+      <browser-form-layout labels="aside" style="width: 600px">
+        <browser-layout-radio-group label="Color scheme" appearance="segmented"></browser-layout-radio-group>
+      </browser-form-layout>
+    `;
+
+    const group = document.querySelector<RadioGroupElement>('browser-layout-radio-group')!;
+
+    group.options = [{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }];
+    await frame();
+
+    const boxOf = (selector: string) => group.shadowRoot!.querySelector(selector)!.getBoundingClientRect();
+    const middleOf = ({ top, height }: DOMRect) => top + height / 2;
+
+    expect(Math.abs(middleOf(boxOf('#label-text')) - middleOf(boxOf('.option-label')))).toBeLessThan(2);
+    expect(boxOf('[part="options"]').right - boxOf('.option:last-child').right).toBeCloseTo(1, 0);
   });
 });

@@ -55,6 +55,7 @@ import type {
   FileUploadElement,
   FlankElement,
   FlankSide,
+  FormActionsElement,
   FormLayoutElement,
   FormLayoutLabels,
   FormSectionElement,
@@ -152,6 +153,7 @@ export type {
   FieldBinding,
   FileUploadProps,
   FlankProps,
+  FormActionsProps,
   FormLayoutProps,
   FormSectionProps,
   GridProps,
@@ -682,6 +684,12 @@ type PageHeaderProps = ElementProps<PageHeaderElement, {
   badges?: ReactNode;
   /** At the end of the line, e.g. `Button`s (in a `<span slot="actions">`). */
   actions?: ReactNode;
+}>;
+
+/** The props of the form actions. */
+type FormActionsProps = ElementProps<FormActionsElement, {
+  /** The buttons. */
+  children?: ReactNode;
 }>;
 
 /** The props of the form section. */

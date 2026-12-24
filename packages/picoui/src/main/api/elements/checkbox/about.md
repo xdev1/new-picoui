@@ -21,7 +21,8 @@
   own widths, no grid); an invalid attribute is `vertical`, an invalid property throws. No columns.
 - `appearance` of the radio group (`RadioGroupAppearance`, the attribute reflected): `radios` (the default) or
   `segmented`: the options as the segments of one control in the controls' frame, side by side (whatever the
-  `orientation`), the chosen one in the accent, the options' descriptions not shown. The radios stay, out of sight
+  `orientation`), the chosen one in the accent, the options' descriptions not shown; only as wide as its segments,
+  also in a form layout. The radios stay, out of sight
   (the browser's group and keys; the focus ring on the segment). An invalid attribute is `radios`, an invalid
   property throws. On the part `options` as `data-appearance` (`default` in the checkbox group, which has none).
 - The radios are native inputs with one name in the group's shadow root: the browser's radio group (one tab stop, the

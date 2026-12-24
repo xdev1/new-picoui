@@ -1,0 +1,29 @@
+{
+  "name": "app-api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "What an app of pico:apps and its shell know of each other.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/main/index.ts",
+    "./server": "./src/main/server.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "format": "dprint fmt",
+    "format:check": "dprint check"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.5",
+    "dprint": "^0.57.4",
+    "picoui": "*",
+    "typescript": "^7.0.2"
+  },
+  "peerDependencies": {
+    "picoui": "*"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

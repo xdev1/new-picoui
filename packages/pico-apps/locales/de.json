@@ -1,0 +1,22 @@
+{
+  "loading": "Wird geladen …",
+  "retry": "Erneut versuchen",
+  "toStart": "Zur Startseite",
+  "loadFailed": "{$app} konnte nicht geladen werden",
+  "loadFailedMessage": "Die anderen Apps funktionieren weiter. Bitte versuche es später noch einmal.",
+  "incompatible": "{$app} passt nicht zu dieser Version",
+  "incompatibleMessage": "Die App wurde für eine andere Version von pico:apps gebaut und braucht ein Update.",
+  "appNotFound": "Diese App gibt es nicht",
+  "appNotFoundMessage": "Die Adresse ist falsch, oder die App ist nicht mehr installiert.",
+  "signIn": "Anmelden",
+  "signInAgain": "Deine Sitzung ist beendet. Melde dich an, um weiterzumachen.",
+  "signOut": "Abmelden",
+  "userName": "Benutzername",
+  "password": "Passwort",
+  "signInWrong": "Der Benutzername oder das Passwort ist falsch.",
+  "signInLocked": "Du kannst dich zurzeit nicht anmelden. Bitte frage einen Administrator.",
+  "signInTooOften": "Zu viele Versuche. Bitte versuche es in einer Viertelstunde noch einmal.",
+  "signInFailed": "Der Server antwortet nicht. Bitte versuche es noch einmal.",
+  "noServer": "Der Server antwortet nicht",
+  "noServerMessage": "Bitte versuche es später noch einmal."
+}

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import {
+  createBrowserHistory,
   createMemoryHistory,
   createRootRoute,
   createRoute,
@@ -21,7 +22,7 @@ import { RecentPage } from '../features/recent/index.js';
 import { TrashPage } from '../features/trash/index.js';
 import { appIcons, iconImages } from '../shared/ui/icons.js';
 
-export { createAppRouter };
+export { createAppRouter, createHostedRouter };
 
 // The app's modules, which its frame shows.
 const modules = [
@@ -196,4 +197,9 @@ function createAppRouter(element: HTMLElement, hashPrefix: string) {
   const stopMirror = mirrorInHash(router, element, prefix);
 
   return { router, dispose: stopMirror };
+}
+
+// The routes as the browser's URLs, below a path: `/file-center/files/logos`. Its history is to be destroyed with the app.
+function createHostedRouter(basePath: string) {
+  return createRouter({ routeTree, history: createBrowserHistory(), basepath: basePath });
 }

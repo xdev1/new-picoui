@@ -1,0 +1,17 @@
+{
+  "notes": "Notes",
+  "newNote": "New note",
+  "noTitle": "Without a title",
+  "title": "Title",
+  "text": "Text",
+  "delete": "Delete",
+  "deleteQuestion": "Delete the note “{$title}”?",
+  "notFound": "There is no such note",
+  "notFoundMessage": "It may have been deleted.",
+  "choose": "Choose a note, or write a new one.",
+  "loading": "Loading…",
+  "loadFailed": "The notes could not be loaded",
+  "loadFailedMessage": "Please try again later.",
+  "retry": "Try again",
+  "notSaved": "Not saved: try again"
+}

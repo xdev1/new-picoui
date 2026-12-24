@@ -207,7 +207,8 @@ const libraryParts = [
   { name: 'API types', folder: 'src/main/api/' },
   { name: 'React wrappers', folder: 'src/main/react/' },
   { name: 'Vue wrappers', folder: 'src/main/vue/' },
-  { name: 'React and Vue, shared', folder: 'src/main/wrappers/' },
+  { name: 'Lit entry', folder: 'src/main/lit/' },
+  { name: 'React, Vue and Lit, shared', folder: 'src/main/wrappers/' },
 ] as const;
 
 const otherLibraryPart = 'Entries, texts, themes';
@@ -320,13 +321,14 @@ const sizedEntries = [
   { name: 'picoui/data-table', file: 'data-table.js' },
   { name: 'picoui/react', file: 'react.js' },
   { name: 'picoui/vue', file: 'vue.js' },
+  { name: 'picoui/lit', file: 'lit.js' },
   { name: 'picoui/themes', file: 'themes.js' },
   { name: 'picoui.umd.js (for a script tag)', file: 'picoui.umd.js' },
 ] as const;
 
 /**
- * The sizes of the built entries in the folder `dist`, each with every file of the build it imports (not React and
- * Vue, which the app has).
+ * The sizes of the built entries in the folder `dist`, each with every file of the build it imports (not React,
+ * Vue and Lit, which the app has).
  */
 function entrySizes(dist: string): EntrySize[] {
   // The files an entry loads: itself and, in turn, what each imports from its folder.
@@ -386,6 +388,7 @@ const dependencyUses: Readonly<Record<string, string>> = {
   '@vitest/coverage-v8': 'The tests\' coverage',
   dprint: 'Formats the code',
   jsdom: 'The DOM of the tests that run in Node',
+  lit: 'The entry for Lit is built and tested against it',
   marked: 'Renders the explorer\'s Markdown pages',
   playwright: 'Drives Chromium for the browser tests',
   react: 'The React wrappers are built and tested against it',

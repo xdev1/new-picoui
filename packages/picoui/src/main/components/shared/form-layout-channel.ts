@@ -46,7 +46,8 @@ function childrenOfLayout(layout: Element): Element[] {
 /**
  * Shows the placement as the field's custom states, which its stylesheet and the layout's follow: `labels-aside` (its
  * label in the label column), `labels-start` (aligned to the start); a checkbox or switch (`ownLabel`: its label after
- * its box) only `aside-control` (in the fields' column). Without custom states (a test's DOM) nothing.
+ * its box) and the form actions only `aside-control` (in the fields' column). A form section has the states of a field,
+ * for its own rules. Without custom states (a test's DOM) nothing.
  */
 function showLabels(internals: ElementInternals, placement: LabelsPlacement, ownLabel = false): void {
   const states = (internals as Partial<Pick<ElementInternals, 'states'>>).states;

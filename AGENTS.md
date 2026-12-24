@@ -4,7 +4,7 @@ pico:ui (`picoui` in every technical name): UI elements for any stack, as custom
 package `picoui` (`packages/picoui`), its add-ons, `pico-chartjs` for charts (`packages/pico-chartjs`), `pico-tiptap` for
 a rich text and a block editor (`packages/pico-tiptap`) and `pico-upload-manager` for the files of one place
 (`packages/pico-upload-manager`), and beside them the demo
-apps (`packages/picoui-demo-apps`); the elements' tags have the prefix `ui-`.
+apps (`packages/picoui-demo-apps`) and pico:apps, a shell for independent apps (`packages/pico-apps`); the elements' tags have the prefix `ui-`.
 
 ## Working rules
 
@@ -37,8 +37,8 @@ applies to the whole repository:
 - The instruction files: `AGENTS.md` (every coding agent's), one for the repository (this file), one for each
   package, and an `about.md` for each component of picoui (in its element's folder of `src/main/api/elements/`). Claude Code reads them through two `CLAUDE.md` files,
   which only include: the root's this file and the package's `CLAUDE.md`, the package's its `AGENTS.md` and each
-  component's `about.md`. The demo apps' packages have a `CLAUDE.md` beside each `AGENTS.md`.
-- `picoui`, `pico-chartjs`, `pico-tiptap` and `pico-upload-manager` are published to npm, by the user only (`npm run release`, see "Commands"), and private between releases; the root and the demo apps always are. License: MIT.
+  component's `about.md`. The demo apps' packages and pico-apps' have a `CLAUDE.md` beside each `AGENTS.md`.
+- `picoui`, `pico-chartjs`, `pico-tiptap` and `pico-upload-manager` are published to npm, by the user only (`npm run release`, see "Commands"), and private between releases; the root, the demo apps and pico:apps always are. License: MIT.
 - The root and the published packages have the same version.
 - What needs a third-party library is a package of its own, named after it (`pico-<library>`): `picoui` has no
   dependency.
@@ -68,6 +68,10 @@ applies to the whole repository:
     provider for any backend, its router); a private npm workspace. See its `AGENTS.md`.
   - `packages/board-manager-next` in it: the board manager again, on `app-kit`; a private npm workspace. See its
     `AGENTS.md`.
+- `packages/pico-apps`: pico:apps, a shell for independent apps, built together with it or loaded by their URL; a private
+  npm workspace. See its `AGENTS.md`.
+  - `packages/app-api`, `packages/configuration`, `packages/notes`, `packages/world-clock` in it: what an app and the
+    shell know of each other, and its apps; a private npm workspace each. See their `AGENTS.md`.
 - `boxroom`: code that is kept but not used: no workspace, not built, tested or shipped
   (`old-date-picker/`: a date picker core with the API of the package's, its source, tests and messages;
   `js-element/`: a small library for custom elements written as functions with hooks, rendered with JSX (a
@@ -81,11 +85,12 @@ applies to the whole repository:
 All in the root; they run the package's.
 
 - `npm install`: one `node_modules` at the root.
-- `npm run dev`: the package's explorer (`npm run dev -- --open` opens it in the browser).
+- `npm run dev`: the package's explorer; `npm run explorer`: the same, opened in the browser.
+- `npm run apps`: pico:apps (`npm run apps -- --open` opens it in the browser).
 - `npm run build`: typecheck and build the library, with its type declarations and the UMD file, into
   `packages/picoui/dist/`; then `pico-chartjs`, `pico-tiptap` and `pico-upload-manager`, which need its types.
 - `npm run routes`: the route tree of the demo app with file-based routes, after a change of its route files.
-- `npm run typecheck` (every workspace), `npm test` (picoui's: jsdom and plain Node; app-kit's: `npm test` in its folder), `npm run test:browser` (Chromium, by Playwright; picoui's and each add-on's).
+- `npm run typecheck` (every workspace), `npm test` (picoui's: jsdom and plain Node; pico-apps': plain Node; app-kit's: `npm test` in its folder), `npm run test:browser` (Chromium, by Playwright; picoui's, each add-on's and pico-apps').
 - `npm run format`: Biome's organize imports, then dprint; `npm run format:check`: both checks.
 - `npm run elements`: the reference of the elements, from their declarations (the package's
   `src/main/api/elements/`): their Custom Elements Manifest and a Markdown page, into the package's
@@ -117,6 +122,8 @@ High priority:
 
 Important, decided:
 
+- pico:apps' Settings and Administration in German (`packages/pico-apps/packages/configuration`): both apps, also the
+  pages that are only a layout yet, with their own `locales/en.json` and `de.json` like Notes; the made-up data stays as it is.
 - The data table's class names: short ones, like every other element's (`footer-side`, not
   `data-table__footer-side`): its parts are in a shadow root, so the prefix protects nothing. In one mechanical step:
   `data-table__` removed in its views, its styles and its tests (30 files); the root `.data-table` and the names with

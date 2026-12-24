@@ -11,9 +11,9 @@ import { pagePackagesOf, writeExamples } from './scripts/examples.js';
 import { currentStatistics } from './scripts/stats.js';
 
 // `vite` serves the explorer (index.html), `vite build` builds the library: the main entry (src/main/index.ts), the
-// React and the Vue wrappers (src/main/react/index.ts, src/main/vue/index.ts: the subpaths `picoui/react` and
-// `/vue`), the themes, and the registering entries
-// (`picoui/all`, `picoui/<element>`). React and Vue stay outside the build.
+// React and the Vue wrappers and the entry for Lit (src/main/react/index.ts, src/main/vue/index.ts,
+// src/main/lit/index.ts: the subpaths `picoui/react`, `/vue` and `/lit`), the themes, and the registering entries
+// (`picoui/all`, `picoui/<element>`). React, Vue and Lit stay outside the build.
 
 // A file of the API, which the explorer's home shows as it is.
 const apiFile = /[\\/]src[\\/]main[\\/](?:react[\\/]|vue[\\/])?api[\\/].*\.ts$/;
@@ -74,6 +74,7 @@ const config = defineConfig({
         index: 'src/main/index.ts',
         react: 'src/main/react/index.ts',
         vue: 'src/main/vue/index.ts',
+        lit: 'src/main/lit/index.ts',
         themes: 'src/main/themes/index.ts',
         'add-on': 'src/main/add-on/index.ts',
         'react/add-on': 'src/main/react/add-on.ts',
@@ -117,6 +118,7 @@ const config = defineConfig({
         'description-list': 'src/main/ui/description-list.ts',
         'data-table': 'src/main/ui/data-table.ts',
         'file-upload': 'src/main/ui/file-upload.ts',
+        'form-actions': 'src/main/ui/form-actions.ts',
         'form-layout': 'src/main/ui/form-layout.ts',
         'form-section': 'src/main/ui/form-section.ts',
         'status-view': 'src/main/ui/status-view.ts',
@@ -136,7 +138,7 @@ const config = defineConfig({
       formats: ['es'],
     },
     rolldownOptions: {
-      external: [/^react($|\/)/, /^react-dom($|\/)/, /^vue($|\/)/, /^picoui($|\/)/],
+      external: [/^react($|\/)/, /^react-dom($|\/)/, /^vue($|\/)/, /^lit($|\/)/, /^picoui($|\/)/],
     },
   },
   test: {

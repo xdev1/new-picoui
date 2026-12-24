@@ -12,6 +12,8 @@ Optional: without this package the explorer has no such group, and everything el
   `src/explorer/demo-apps.ts`): per app its id, title, description, icon and `load()`, which imports the app when its page is
   opened.
   - picoui's explorer names this package nowhere; this one depends on `picoui` (and `pico-chartjs`) and uses its public entries only.
+- The file center is an app of pico:apps too (`packages/pico-apps`): the package's entries `./file-center` (the app, by
+  `app-api`) and `./file-center/manifest`. See "The file center".
 - The package has no explorer and no server of its own: `npm run dev` in the root shows the apps.
 - An app is a custom element around a React root, as high as its container. Its look (the provider's theme, its values as
   the page's custom properties, `--ui-text-color` and so on, the color scheme) is the page's, its language `<html lang>`, its routes are mirrored in the hash after
@@ -78,6 +80,9 @@ favorites, the recent files and a trash, on a fake server in memory. Built like 
   `index.ts` is the only import path for the other features), `features/home|recent|favorites|trash/`, `shared/`
   (the icons, the formatting, the i18n), `app/` (the wiring, the routes, the app's element).
 - Its routes are made in code (`app/router.tsx`), not from files: no generated tree.
+- Two elements around the same app: `app/file-center-demo.tsx` for the explorer (its routes in memory, mirrored in the
+  hash; its look the page's) and `app/file-center-element.tsx` for pico:apps (its routes the browser's URLs below
+  `/file-center`; its look `host.theme`, whose values it sets on itself as the custom properties its CSS reads).
 - The sliders at the end of the app frame's header: the board manager's menu of where the modules are.
 - The module "Files": the folder tree beside the open folder's table (gone in a narrow app); the breadcrumb is the
   folder's path (the app frame's `crumbs`).

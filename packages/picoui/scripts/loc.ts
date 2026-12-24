@@ -36,7 +36,8 @@ const parts = [
   { name: 'registered (ui-*)', matches: (path: string) => path.startsWith('src/main/ui/') },
   { name: 'react', matches: (path: string) => path.startsWith('src/main/react/') },
   { name: 'vue', matches: (path: string) => path.startsWith('src/main/vue/') },
-  { name: 'react, vue (shared)', matches: (path: string) => path.startsWith('src/main/wrappers/') },
+  { name: 'lit', matches: (path: string) => path.startsWith('src/main/lit/') },
+  { name: 'react, vue, lit (shared)', matches: (path: string) => path.startsWith('src/main/wrappers/') },
 ];
 
 const notLibrary: readonly string[] = ['tests', ...apps.map((app) => app.name), 'app kit', 'explorer', 'other'];
@@ -93,8 +94,8 @@ if (!process.argv.includes('--files')) {
   table([
     ...parts.filter((part) => !notLibrary.includes(part.name)).map((part) => partRow(part.name)),
     sum(
-      'library without react and vue',
-      library.filter((item) => !['react', 'vue', 'react, vue (shared)'].includes(partOf(item.path))),
+      'library without react, vue and lit',
+      library.filter((item) => !['react', 'vue', 'lit', 'react, vue, lit (shared)'].includes(partOf(item.path))),
     ),
     sum('library', library),
   ].filter((row) => row.files > 0));

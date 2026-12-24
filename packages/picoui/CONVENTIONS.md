@@ -6,7 +6,8 @@ for each element: `AGENTS.md`.
 ## General
 
 - English everywhere: code, comments, docs. Except translated texts (`locales/`, the explorer's German, test data).
-- For any stack: no UI library and no i18n library in `src/main`. React only in the `react/` folders, Vue only in `vue/`.
+- For any stack: no UI library and no i18n library in `src/main`. React only in the `react/` folders, Vue only in `vue/`,
+  Lit only in `lit/`.
 - `src/` has three trees:
   - `main/`: the library, what ships (the entries and what they import).
   - `test/`: the tests, in the folders of what they test (`test/ui/text-field.test.ts` tests `main/ui/text-field.ts`), with
@@ -40,7 +41,7 @@ for each element: `AGENTS.md`.
   real class implements (`FormDialogData`). An element's own types are in its declaration
   (`api/elements/button/button-element.ts`: `ButtonVariant`), also those other elements use (the menu button imports
   `ButtonVariant` from there); the types of no single element in a file per topic in `api/common/` (`theme.ts`, `menu.ts`,
-  `layout.ts`, …), and the data table's, which has no declaration, in `api/elements/data-table/`. The React and the Vue wrappers keep their own in their folders (`react/api/`, `vue/api/`), so each can be removed
+  `layout.ts`, …), and the data table's, which has no declaration, in `api/elements/data-table/`. The React and the Vue wrappers and the entry for Lit keep their own in their folders (`react/api/`, `vue/api/`, `lit/api/`), so each can be removed
   in one piece.
   - Their comments, and those of the functions the entries export, are TSDoc (`/** … */`): the editor shows them, and the
     reference is generated from them.
@@ -214,7 +215,7 @@ on one page, opened straight from the file system.
 - Function components and hooks only. A component that an entry exports has an explicit return type (`: ReactElement`),
   others none.
 - The props' type is always a named `<Component>Props`, one prop per line, right above the component, which destructures it.
-- `react`, `react-dom` and `vue` are optional peer dependencies: the app has one of each.
+- `react`, `react-dom`, `vue` and `lit` are optional peer dependencies: the app has one of each.
 
 ## Versions
 

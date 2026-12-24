@@ -71,7 +71,7 @@ Their render is JSX already; each is a step like the breadcrumb's.
 ### 2. The elements without a view of their own (a static shadow root)
 
 - [ ] The layout elements (`stack`, `cluster`, `flank`, `grid`, `center`), `heading`, `text`, `form-layout`,
-      `form-section`, `tabs` (with `tab`, `tab-panel`), `tooltip`, `popover`, `context-menu`, `status-view`, `login`,
+      `form-section`, `form-actions`, `tabs` (with `tab`, `tab-panel`), `tooltip`, `popover`, `context-menu`, `status-view`, `login`,
       `tree-view`.
 - What to do: their shadow root is built by hand (`shared/elements.ts`: `elementOf()`, `slotOf()`). Each gets a
   `view` of that small tree (mostly a `<slot>` and the styles), and its render goes through the virtual DOM.

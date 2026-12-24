@@ -34,6 +34,7 @@ import type {
   FileItem,
   FileUploadElement,
   FlankElement,
+  FormActionsElement,
   FormLayoutElement,
   FormSectionElement,
   GridElement,
@@ -99,6 +100,7 @@ export type {
   FieldModel,
   FileUploadProps,
   FlankProps,
+  FormActionsProps,
   FormLayoutProps,
   FormSectionProps,
   GridProps,
@@ -440,6 +442,9 @@ type TooltipProps = ElementProps<TooltipElement, 'text'>;
  * columns.
  */
 type FormLayoutProps = ElementProps<FormLayoutElement, 'labels'>;
+
+/** The props of the form actions; their content are the buttons. */
+type FormActionsProps = ElementProps<FormActionsElement, never>;
 
 /** The props of the form section. Its slot `actions`: at the end of its header. */
 type FormSectionProps = ElementProps<FormSectionElement, 'heading'>;

@@ -178,13 +178,19 @@ describe('exampleModule', () => {
 
 describe('scriptModule', () => {
   it('makes the script a function of its document, its relative imports those beside the page\'s file', () => {
-    const script = 'import \'picoui/button\';\n\nimport { rows } from \'./data.js\';\n\nshow(rows);';
+    const script = 'import \'picoui/button\';\n\nimport { rows } from \'./data.js\';\n\nshow(document, rows);';
     const module = scriptModule(script, 'src/explorer/tag/tag.md');
 
     expect(module).toContain('import \'picoui/button\';');
     expect(module).toContain('import { rows } from \'../../../src/explorer/tag/data.js\';');
     expect(module).toContain('export { setup };');
-    expect(module).toContain('function setup(document: ExampleDocument): void {\nshow(rows);\n}');
+    expect(module).toContain('function setup(document: ExampleDocument): void {\nshow(document, rows);\n}');
+  });
+
+  it('marks the document as unused where the script does not name it', () => {
+    expect(scriptModule('show();', 'src/explorer/tag/tag.md')).toContain(
+      'function setup(_document: ExampleDocument): void {\nshow();\n}',
+    );
   });
 
   it('takes the types from the explorer\'s package, for a page of a package beside it', () => {
@@ -318,6 +324,17 @@ describe('parseOverview', () => {
     expect(module).toContain('import { setup as setup1 } from \'./tag/overview.demo-1.setup.js\';');
     expect(module).toContain('    { html: "<ui-tag></ui-tag>", setup: setup1 },');
     expect(module).toContain('    { html: "<ui-tag label=\\"Second\\"></ui-tag>" },');
+  });
+
+  it('shows the script of a demo below it where it is marked so', () => {
+    const { html, demos } = parseOverview(
+      '```html live\n<ui-tag></ui-tag>\n```\n\n```ts live shown\nconst answer = 42;\n```',
+      'tag.overview.md',
+    );
+
+    expect(demos).toEqual([{ html: '<ui-tag></ui-tag>', ts: 'const answer = 42;' }]);
+    expect(html.indexOf('data-demo="0"')).toBeLessThan(html.indexOf('example-page__snippet'));
+    expect(html).toContain('answer');
   });
 
   it('throws for a script without its markup', () => {

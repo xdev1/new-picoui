@@ -2,7 +2,7 @@ import type { MaybeRefOrGetter, Prop, PropType, ShallowRef, Slot, VNode } from '
 import { computed, defineComponent, h, onBeforeUnmount, onScopeDispose, shallowRef, toRaw, toValue, watch } from 'vue';
 
 import type { SlotMap } from '../components/data-table/slot-channel.js';
-import { slotsOf, watchSlots } from '../components/data-table/slot-channel.js';
+import { slotsOf, slottedContent, watchSlots } from '../components/data-table/slot-channel.js';
 import { addContentRenderer } from '../components/shared/app-content.js';
 import { createRegistry } from '../components/shared/registry.js';
 import type { AnyTableController, TableControllerOptions as ElementTableControllerOptions } from '../index.js';
@@ -84,7 +84,8 @@ function useDataTableController<Row>(options: MaybeRefOrGetter<TableControllerOp
   // What a function of the app renders is called again by Vue when the reactive state it reads changes.
   const convert = createOptionsConverter<VueContent, Row>(
     applied.rowKey ?? ('id' as keyof Row & string),
-    (content, render) => ((content as unknown) instanceof SlotCell ? content : (render ?? content)),
+    (name, content, render) =>
+      slottedContent(name, (content as unknown) instanceof SlotCell ? content : (render ?? content)),
   );
 
   const controller = createDataTableController<Row>(convert(applied) as ElementTableControllerOptions<Row>);

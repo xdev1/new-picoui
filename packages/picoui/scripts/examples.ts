@@ -317,22 +317,24 @@ function parsePage(markdown: string, file: string): ParsedBlock[] {
   return blocks;
 }
 
-// The source of a code block marked `live` in an overview (```html live), of that language; `undefined` for any other.
-function liveCode(token: Token | undefined, language: string): string | undefined {
+// The source of a code block marked `live` in an overview (```html live), of that language, and whether it is shown too
+// (```ts live shown); `undefined` for any other block.
+function liveCode(token: Token | undefined, language: string): { code: string; shown: boolean } | undefined {
   if (token?.type !== 'code') {
     return undefined;
   }
 
   const { lang = '', text } = token as Tokens.Code;
-  const [blockLanguage, mark] = lang.split(/\s+/);
+  const [blockLanguage, mark, extra] = lang.split(/\s+/);
 
-  return mark === 'live' && blockLanguage === language ? text : undefined;
+  return mark === 'live' && blockLanguage === language ? { code: text, shown: extra === 'shown' } : undefined;
 }
 
 /**
  * A page's overview: its text, its headings and code blocks as a page's, and its live demos, each an "html live" block
  * with an optional "ts live" one right after it (the markup's script, as an example's), which runs in a frame at its
- * place and shows no source. An example in it, or a script without markup, throws; `file` is named in the message.
+ * place and shows no source, but a script marked "ts live shown", below its demo. An example in it, or a script without
+ * markup, throws; `file` is named in the message.
  */
 /**
  * A page of the docs as an overview's Markdown: its front matter's `title` as the heading, then its text. Only a
@@ -388,7 +390,12 @@ function parseOverview(markdown: string, file: string): ParsedOverview {
       + '</div></div>\n';
 
     text.push({ type: 'html', raw: place, text: place, block: true, pre: false });
-    demos.push({ html, ...(ts === undefined ? {} : { ts }) });
+    demos.push({ html: html.code, ...(ts === undefined ? {} : { ts: ts.code }) });
+
+    if (ts?.shown === true) {
+      text.push({ ...tokens[index + 1]!, lang: 'ts' } as Tokens.Code);
+    }
+
     index += ts === undefined ? 0 : 1;
   }
 
@@ -436,13 +443,15 @@ function typesPathOf(folder: string, explorer: string): string {
 /** The module of the script of an example's markup, which exports it as `setup`, a function of its `document`. */
 function scriptModule(ts: string, file: string, explorer = '.'): string {
   const { imports, body } = splitImports(ts, sourceFolderOf(file));
+  // A script that only defines the app's elements needs no place (`tsc` reports an unused parameter).
+  const place = /\bdocument\b/.test(body) ? 'document' : '_document';
 
   return [
     `// From ${file}, by \`npm run examples\`.`,
     `import type { ExampleDocument } from '${typesPathOf(`${OUTPUT_FOLDER}/page`, explorer)}';`,
     `${imports.trimEnd()}\n`,
     'export { setup };\n',
-    `function setup(document: ExampleDocument): void {\n${body}\n}\n`,
+    `function setup(${place}: ExampleDocument): void {\n${body}\n}\n`,
   ].join('\n');
 }
 

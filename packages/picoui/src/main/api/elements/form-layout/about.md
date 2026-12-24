@@ -8,7 +8,9 @@
 - Narrower than 17.5em (of its own, a `ResizeObserver`), the labels go above their fields.
 - Aside, a field's label is on the control's baseline (in the label column, also when empty), its description and
   message below the control; a checkbox or switch keeps its label after its box, in the fields' column; a group's
-  label goes in the label column; any other child spans both columns.
+  label goes in the label column; the form actions go in the
+  fields' column too; any other child spans both columns, also in a form section (not in a `<fieldset>`, whose children no
+  stylesheet of ours reaches: there the app's CSS places it).
 - Only direct children are laid out, and the children of its sections (a `<fieldset>`, a form section), as deep as
   they nest. A `<fieldset>` that is a direct child has no box (`display: contents`: a grid's columns do not reach through a fieldset), its legend the
   app's to place (e.g. across both columns), and a `display` of the app's on it wins (a page's styles beat

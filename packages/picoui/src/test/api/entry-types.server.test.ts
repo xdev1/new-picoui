@@ -5,8 +5,8 @@ import { expect, it } from 'vitest';
 const mainFolder = join(import.meta.dirname, '../../main');
 const elementsFolder = join(mainFolder, 'api/elements');
 
-// The entries that export the API's types: the main one, React's and Vue's.
-const entries = ['index.ts', 'react/index.ts', 'vue/index.ts'];
+// The entries that export the API's types: the main one, React's, Vue's and Lit's.
+const entries = ['index.ts', 'react/index.ts', 'vue/index.ts', 'lit/index.ts'];
 
 const namesOf = (list: string) =>
   list

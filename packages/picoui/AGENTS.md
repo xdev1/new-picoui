@@ -2,7 +2,7 @@
 
 `picoui`: UI elements for any stack, one provider (`<ui-app-root>`: the theme, the
 texts) for all of them: form-associated custom elements (the text, textarea, email, password and number fields, the button, the menu button, the select, combo and autocomplete fields,
-the date field, the checkbox, the switch, the checkbox and radio groups), the tabs, the context menu, the tooltip, the popover, the dialog, the link, the breadcrumb, the card, the description list, the meter, the alert, the heading and the text, the layout elements (stack, cluster, flank, grid, columns, center), the form layout, the form section, the status view, the login, the nav tree, the top bar, the cockpit, the app frame, the page header, the tree view, the list with its detail, the quick search and the event calendar, in the design language's look, and their React wrappers (`/react`) and Vue wrappers (`/vue`, see "Vue");
+the date field, the checkbox, the switch, the checkbox and radio groups), the tabs, the context menu, the tooltip, the popover, the dialog, the link, the breadcrumb, the card, the description list, the meter, the alert, the heading and the text, the layout elements (stack, cluster, flank, grid, columns, center), the form layout, the form section, the form actions, the status view, the login, the nav tree, the top bar, the cockpit, the app frame, the page header, the tree view, the list with its detail, the quick search and the event calendar, in the design language's look, and their React wrappers (`/react`) and Vue wrappers (`/vue`, see "Vue"), and an entry for Lit apps (`/lit`, see "Lit");
 the data table, built from these elements (see "The data table"); the dialogs and the toasts, with these elements as their buttons
 (see "The dialogs", "The toasts");
 the file upload (see "The file upload"); and the date picker (`<ui-date-picker>`), on the date picker core, an
@@ -144,7 +144,7 @@ On top of it:
 - `picoui/all`: all of them under the design language's prefix: `<ui-text-field>`, `<ui-textarea-field>`,
   `<ui-email-field>`, `<ui-password-field>`, `<ui-number-field>`,
   `<ui-select-field>`, `<ui-combo-field>`, `<ui-option>`, `<ui-autocomplete-field>`, `<ui-date-field>`, `<ui-date-picker>`, `<ui-checkbox>`, `<ui-switch>`,
-  `<ui-checkbox-group>`, `<ui-radio-group>`, `<ui-badge>`, `<ui-heading>`, `<ui-text>`, `<ui-stack>`, `<ui-cluster>`, `<ui-flank>`, `<ui-grid>`, `<ui-columns>`, `<ui-column>`, `<ui-center>`, `<ui-button>`, `<ui-menu-button>`, `<ui-context-menu>`, `<ui-meter>`, `<ui-tooltip>`, `<ui-popover>`, `<ui-dialog>`, `<ui-link>`, `<ui-breadcrumb>`, `<ui-breadcrumb-item>`, `<ui-card>`, `<ui-alert>`, `<ui-description-list>`, `<ui-description-list-item>`, `<ui-form-layout>`, `<ui-form-section>`, `<ui-tabs>`, `<ui-tab>`, `<ui-tab-panel>`,
+  `<ui-checkbox-group>`, `<ui-radio-group>`, `<ui-badge>`, `<ui-heading>`, `<ui-text>`, `<ui-stack>`, `<ui-cluster>`, `<ui-flank>`, `<ui-grid>`, `<ui-columns>`, `<ui-column>`, `<ui-center>`, `<ui-button>`, `<ui-menu-button>`, `<ui-context-menu>`, `<ui-meter>`, `<ui-tooltip>`, `<ui-popover>`, `<ui-dialog>`, `<ui-link>`, `<ui-breadcrumb>`, `<ui-breadcrumb-item>`, `<ui-card>`, `<ui-alert>`, `<ui-description-list>`, `<ui-description-list-item>`, `<ui-form-layout>`, `<ui-form-section>`, `<ui-form-actions>`, `<ui-tabs>`, `<ui-tab>`, `<ui-tab-panel>`,
   `<ui-data-table>`, `<ui-file-upload>`, `<ui-status-view>`, `<ui-login>`, `<ui-nav-tree>`, `<ui-top-bar>`, `<ui-cockpit>`, `<ui-app-frame>`, `<ui-page-header>`, `<ui-tree-view>`, `<ui-list-detail>`, `<ui-quick-search>`, `<ui-event-calendar>`, `<ui-app-root>`.
 - `picoui/<element>` (`text-field`, …, `tabs` (the three tab elements), `breadcrumb` (with `<ui-breadcrumb-item>`), `description-list` (with `<ui-description-list-item>`), `columns` (with `<ui-column>`), `select-field` and `combo-field` (each with `<ui-option>`), `app-root`, `file-upload`): only that one, and the provider (it configures
   every field); each imports its element's module, not the main entry, so a page loads only what it uses.
@@ -232,7 +232,7 @@ On top of it:
 - `<Field>Element` for the element's class (`TextFieldElement`, `TextareaFieldElement`, `EmailFieldElement`, `PasswordFieldElement`,
   `NumberFieldElement`, `ButtonElement`, `MenuButtonElement`,
   `SelectFieldElement`, `ComboFieldElement`, `FieldOptionElement`, `AutocompleteFieldElement`, `DateFieldElement`, `DatePickerElement`, `CheckboxElement`,
-  `SwitchElement`, `CheckboxGroupElement`, `RadioGroupElement`, `HeadingElement`, `TextElement`, `StackElement`, `ClusterElement`, `FlankElement`, `GridElement`, `ColumnsElement`, `ColumnElement`, `CenterElement`, `ContextMenuElement`, `TooltipElement`, `PopoverElement`, `DialogElement`, `LinkElement`, `BreadcrumbElement`, `BreadcrumbItemElement`, `CardElement`, `MeterElement`, `AlertElement`, `DescriptionListElement`, `DescriptionListItemElement`, `FormLayoutElement`, `FormSectionElement`, `TabsElement`, `TabElement`, `TabPanelElement`, `ListDetailElement`, `QuickSearchElement`, `EventCalendarElement`): a plain class, no constructor arguments, no factory. The app registers
+  `SwitchElement`, `CheckboxGroupElement`, `RadioGroupElement`, `HeadingElement`, `TextElement`, `StackElement`, `ClusterElement`, `FlankElement`, `GridElement`, `ColumnsElement`, `ColumnElement`, `CenterElement`, `ContextMenuElement`, `TooltipElement`, `PopoverElement`, `DialogElement`, `LinkElement`, `BreadcrumbElement`, `BreadcrumbItemElement`, `CardElement`, `MeterElement`, `AlertElement`, `DescriptionListElement`, `DescriptionListItemElement`, `FormLayoutElement`, `FormSectionElement`, `FormActionsElement`, `TabsElement`, `TabElement`, `TabPanelElement`, `ListDetailElement`, `QuickSearchElement`, `EventCalendarElement`): a plain class, no constructor arguments, no factory. The app registers
   it under a tag of its choice: `customElements.define('app-text-field', TextFieldElement)`; a second tag needs a
   subclass (`class extends TextFieldElement {}`: the browser registers a class once), as the React wrappers do.
 - The i18n namespace `'ui'`; the validity's keys after the `ValidityState` flag they explain (`valueMissing`,
@@ -248,7 +248,7 @@ On top of it:
   components in `src/test/components/` itself: `check-fields.test.ts`, `choice-fields.test.ts`, `text-kinds.browser.test.ts`).
   - `text-field/`, `textarea-field/`, `email-field/`, `password-field/`, `select-field/`, `combo-field/`,
     `autocomplete-field/`, `checkbox/`, `switch/`, `checkbox-group/`, `radio-group/`, `badge/`, `meter/`, `button/`, `menu-button/`,
-    `context-menu/`, `tooltip/`, `popover/`, `link/`, `card/`, `alert/`, `description-list/`, `description-list-item/`, `form-layout/`, `form-section/`, `heading/`, `text/`, `stack/`, `cluster/`, `flank/`, `grid/`, `center/`, `app-root/`: only the element.
+    `context-menu/`, `tooltip/`, `popover/`, `link/`, `card/`, `alert/`, `description-list/`, `description-list-item/`, `form-layout/`, `form-section/`, `form-actions/`, `heading/`, `text/`, `stack/`, `cluster/`, `flank/`, `grid/`, `center/`, `app-root/`: only the element.
   - `columns/`: `columns-element.ts`, `column-channel.ts` (the count the columns tell their columns; see "The layout
     elements"); `column/`: only the element.
   - `breadcrumb/`: `breadcrumb-element.tsx`, `item-channel.ts` (what the two say to each other; see "The
@@ -466,7 +466,7 @@ On top of it:
   date picker), `texts.ts`, `theme.ts` (`Theme`), `form-associated-element.ts` (the declared base of the form-associated
   elements); `dialogs/`, `toasts/` (each with its `about.md`).
 - `src/main/react/`: the React add-on, in one piece (removable as a whole): `app-root.tsx` (`AppRoot`),
-  `fields.ts` (every field), `option.tsx` (`Option`), `columns.ts`, `create-field.ts` (`createField`: what they share), `button.tsx`, `menu-button.tsx`, `context-menu.tsx`, `tooltip.tsx`, `popover.tsx`, `dialog.tsx`, `link.tsx`, `breadcrumb.tsx`, `card.tsx`, `meter.tsx`, `alert.tsx`, `description-list.tsx`, `form-layout.tsx`, `form-section.tsx`, `tabs.tsx`,
+  `fields.ts` (every field), `option.tsx` (`Option`), `columns.ts`, `create-field.ts` (`createField`: what they share), `button.tsx`, `menu-button.tsx`, `context-menu.tsx`, `tooltip.tsx`, `popover.tsx`, `dialog.tsx`, `link.tsx`, `breadcrumb.tsx`, `card.tsx`, `meter.tsx`, `alert.tsx`, `description-list.tsx`, `form-layout.tsx`, `form-section.tsx`, `form-actions.tsx`, `tabs.tsx`,
   `app-frame.tsx`, `page-header.tsx`, `tree-view.tsx`, `list-detail.tsx`, `quick-search.tsx`, `event-calendar.tsx`, `status-view.tsx`, `login.tsx`, `nav-tree.tsx`, `top-bar.tsx`,
   `cockpit.tsx`,
   `data-table.tsx` (`DataTable`, `useDataTableController`), `use-form-validation.ts` (`useFormValidation`), `bind.ts` (`withBinding`: a binding's props beneath the given
@@ -477,8 +477,11 @@ On top of it:
   `createField`), `fields.ts`, `elements.ts` (the other elements), `data-table.ts`, `overlays.ts` (`useDialogs`,
   `useToasts`, `DialogForm`), `app-root.ts`, `content.ts` (`RenderContent`: the app's content at a place of an
   element), `plain.ts` (`plain`: a prop's value without Vue's proxies), `api/`.
+- `src/main/lit/`: the entry for Lit, in one piece like the two (see "Lit"): `content-renderer.ts` (templates as icons
+  and items' content), `overlays.ts` (`DialogsController`, `ToastsController`), `data-table.ts`
+  (`createDataTableController`), `form-controller.ts` (`FormController`), `bind.ts` (`bind`), `api/`.
 - `src/main/testing/`: `jsdom.ts` (the entry `picoui/testing/jsdom`, see "Testing in an app").
-- `src/main/wrappers/`: what the React and the Vue add-on share, internal, without any framework in it; `C` is what the
+- `src/main/wrappers/`: what the React, the Vue and the Lit add-on share, internal, without any framework in it; `C` is what the
   framework renders:
   - `prop-sync.ts` (`createPropSync`: an element's properties set from a component's props, by what its class declares).
   - `overlays.ts` (`createOverlays`: the dialogs' and toasts' controllers with content `C`, and the link of a
@@ -486,7 +489,7 @@ On top of it:
   - `place-portals.ts` (`createPlacePortals`, `createPlaceRenderer`: a framework's icons and content in their places; see "Icons and content").
   - `file-upload.ts` (`resultsOf`: the results of the uploaded files, a binding's value).
   - `form-validation.ts` (`createFormStore`: a form's state on a schema, see "The form validation").
-  - `table-options.ts` (the options of `useDataTableController()` as the element's controller takes them),
+  - `table-options.ts` (a table's options with content `C` as the element's controller takes them),
     `table-sync.ts` (`syncTableProps`).
   - `api/`: the types with content `C` (`DialogsControllerOf<C>`, `TableColumnOf<C, Row>`, …); each add-on's `api/`
     names them with its own content.
@@ -516,7 +519,8 @@ On top of it:
   `node`: a function that makes a DOM node (not the node: a menu may be shown at two places, e.g. ⋯ and the right click).
 - The entries `/react` and `/vue` extend both (`declare module`, in their `place-portals.ts`): `react`, a `ReactElement`; `vue`,
   a `VNode`. Each entry's `index.ts` names that file (`export type {} from './place-portals.js'`), else the built types
-  would not have it. In a project with both entries an icon may be either, everywhere.
+  would not have it. In a project with both entries an icon may be either, everywhere. `/lit` likewise, in its
+  `content-renderer.ts`: `lit`, a `TemplateResult`, rendered by Lit's `render()` right into the container.
 - The mechanism (`components/shared/app-content.ts`), for both:
   - The place (`internal-place-<n>`): `<Icon>` and `<ItemContentPlace>` in the virtual DOM, `iconElementOf()` and `contentElementOf()` where an element builds
     its DOM itself (`previous`: the element of the last render again, so the content stays). The place's CSS gives an icon
@@ -533,7 +537,8 @@ On top of it:
   - React: the portals are always the element's last child. With a text as its only child React would replace all the
     element's children when the text changes, the containers too.
 - Added where the components are made (`use-ui-element.ts`, `create-component.ts`, the data tables), not by an import for
-  its effect only, which a bundler drops (`sideEffects`).
+  its effect only, which a bundler drops (`sideEffects`). Lit has no components: `/lit` adds it when it is loaded, and is
+  named in `sideEffects`.
 - A slot for an icon (the app frame's, the status view's) is content as always, not an `IconContent`.
 
 ## React
@@ -578,7 +583,7 @@ On top of it:
   `use-form-validation.browser.test.tsx` (the focus, a form dialog).
 
 - The components are plain exports (`TextField`, `TextareaField`, `EmailField`, `PasswordField`, `NumberField`, `SelectField`, `ComboField`, `Option`, `AutocompleteField`,
-  `DateField`, `DatePicker`, `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`, `Badge`, `Meter`, `Heading`, `Text`, `Stack`, `Cluster`, `Flank`, `Grid`, `Columns`, `Column`, `Center`, `Button`, `MenuButton`, `ContextMenu`, `Tooltip`, `Popover`, `Dialog`, `Link`, `Breadcrumb`, `BreadcrumbItem`, `Card`, `Alert`, `DescriptionList`, `DescriptionListItem`, `FormLayout`, `FormSection`, `Tabs`, `Tab`, `TabPanel`, `StatusView`, `Login`, `NavTree`, `TopBar`, `Cockpit`, `AppFrame`, `PageHeader`, `TreeView`, `ListDetail`, `QuickSearch`, `EventCalendar`), no
+  `DateField`, `DatePicker`, `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`, `Badge`, `Meter`, `Heading`, `Text`, `Stack`, `Cluster`, `Flank`, `Grid`, `Columns`, `Column`, `Center`, `Button`, `MenuButton`, `ContextMenu`, `Tooltip`, `Popover`, `Dialog`, `Link`, `Breadcrumb`, `BreadcrumbItem`, `Card`, `Alert`, `DescriptionList`, `DescriptionListItem`, `FormLayout`, `FormSection`, `FormActions`, `Tabs`, `Tab`, `TabPanel`, `StatusView`, `Login`, `NavTree`, `TopBar`, `Cockpit`, `AppFrame`, `PageHeader`, `TreeView`, `ListDetail`, `QuickSearch`, `EventCalendar`), no
   factories. `<AppRoot i18n theme>`
   renders an internal provider element (`internal-app-root-<n>`) with them as its properties (React sets them
   before the element is connected, so the fields get them at once); a change
@@ -771,6 +776,51 @@ Vue's conventions; `vue` is an optional peer.
   filters and the editors are functions only.
 - Tests: `src/test/vue/`. Explorer: every component's page with Vue as the stack (see "Pages written in Markdown").
 
+## Lit
+
+`picoui/lit`: what a Lit app needs beside the elements themselves, which work in its templates as they are; `lit` is an
+optional peer. No components, no wrappers of the elements (`picoui/all`, `picoui/<element>` register them) and no
+provider of its own (`<ui-app-root>`).
+
+- `LitContent`: a template, a text or a number, a DOM node, or nothing (`null`, `undefined`, `false`).
+- Templates as icons and items' content (`{ icon: html`…` }`; see "Icons and content"): importing the entry is enough,
+  so an app that takes nothing else of it has `import 'picoui/lit'` (`sideEffects` names it).
+- `DialogsController`, `ToastsController`: the main entry's, with the same names, arguments and methods, and
+  `LitContent` in every place. Built on `createOverlays`, as the `AppRoot`s' are. A listener in a template has the host as
+  its `this`, like in the host's own template. A place rendered again by `update()` with the same template keeps its elements.
+- `createDataTableController`: the main entry's with `LitContent` (cells, details, group headers, own filters and
+  editors, the titles). A template's content is a node of its own (`internal-lit-content-<n>`), new with each load; out of
+  the document its directives are disconnected.
+- `FormController`: the form validation (see "The form validation") for a Lit host, which renders again with each change.
+  ```ts
+  readonly #form = new FormController(this, schema, { onSubmit: (values) => save(values) });
+
+  html`
+    <form ${this.#form.props}>
+      <ui-text-field label="Name" ${this.#form.field.name}></ui-text-field>
+      <ui-button variant="primary">Save</ui-button>
+    </form>
+  `;
+  ```
+  - `props`: the directive for the `<form>` (`novalidate`, the submit). `field`: the fields, each the directive for its
+    element and its `FieldBinding` in one (`FormControllerField`: `field.name.value`). The same objects for the
+    controller's life.
+  - `submitting`, `valid`, `formError`, `reset()`, `isDirty()`, `requestSubmit()`. The options count when it is made.
+  - A submit that fails focuses the first bound field with a message, also by `requestSubmit()`: in a dialog, whose
+    loop asks the form (`nativeValidation: false`, `const { ok, error } = await form.requestSubmit()`). No `DialogForm`.
+  - The language of its own message (`valueMissing`) is that of the fields' provider.
+- `bind(binding)`: the directive for a field of another form engine, a `FieldBinding`. A `FormController`'s field is one
+  by itself, with the same rules:
+  - It sets only what the binding has; the rest is the template's (a `label`, the `options`, before or after it).
+    Another field on the same element: what the new one leaves out is again as it was before the first.
+  - A `FormController`'s field updates its element itself, so also in a dialog's content, which the host does not
+    render again.
+  - The property with the value by the element (`checked`; `values` for a list; else `value`), so also for the add-ons'
+    fields; a file upload reports the results of its files. An element defined later is bound then.
+- Lit's templates are not type-checked: `tsc` knows neither the tags nor the properties in them.
+- Tests: `src/test/lit/`. Explorer: the home's module "Lit" (`src/explorer/home/lit.overview.md`); no stack of its own, as it has no
+  components.
+
 ## Server rendering
 
 Decided and built for the card and the breadcrumb; every other element still renders nothing on a server (or only
@@ -850,12 +900,12 @@ its children).
 
 - TypeScript (strict), Vite (library mode), vanilla DOM, no runtime dependencies (Temporal for the date picker: Node 26
   or newer for its server rendering, `engines`); React an optional peer (`react` and `react-dom`: `/react`;
-  `react-dom` for the portals of the dialogs' and toasts' content), Vue one too (`vue`: `/vue`).
+  `react-dom` for the portals of the dialogs' and toasts' content), Vue and Lit too (`vue`: `/vue`; `lit`: `/lit`).
 - Tests: Vitest; jsdom (`npm test`; `setup.ts` is the entry `picoui/testing/jsdom`, see "Testing in an app": jsdom has no form association)
   and Chromium (`npm run test:browser`, `*.browser.test.ts`: the form's data, submit, reset, a disabled fieldset), and
   plain Node (`*.server.test.ts`: what needs no DOM); `npm test` runs `jsdom` and `server`.
 - `npm run loc`: the lines of code per part (`scripts/loc.ts`, with `sloc`: tests, explorer, each field's folder, the
-  provider, the registered entries, React, Vue; the library with and without those two), and a second table per component (its folder of `src/main/components/`; the
+  provider, the registered entries, React, Vue, Lit; the library with and without those three), and a second table per component (its folder of `src/main/components/`; the
   parts inside `shared/` on their own); `npm run loc:files`: per file. The
   script is checked by `tsconfig.scripts.json` (`npm run typecheck`).
 - `npm run elements` (`scripts/elements.ts`): the reference of the elements, from their declarations in
@@ -946,7 +996,8 @@ its children).
     "Testing" (the docs' page `docs/testing.mdx` itself, so one text for the documentation site and the explorer:
     `npm run examples` makes it an overview, its front matter's `title` the heading (`docsOverviews`,
     `docsMarkdown` of `scripts/examples.ts`); such a page is plain Markdown, an import or a component of the
-    documentation site ends the command with an error; again when the file changes while the explorer runs), "Specs" (`home/specs.ts`: the package's files of
+    documentation site ends the command with an error; again when the file changes while the explorer runs), "Lit" (`home/lit.overview.md`: the entry `picoui/lit`, a live demo per part with its source, the custom elements of a
+    Lit app; run when the module is shown first), "Specs" (`home/specs.ts`: the package's files of
     notes and the files that declare its API, in one list beside the chosen one, with its path, in their folders:
     "General" (the package's `AGENTS.md` and `CONVENTIONS.md`; not `CLAUDE.md`, which only includes them), then a
     folder per folder of the API as in the package (`src/main/api`, `src/main/react/api`, `src/main/vue/api`), its
@@ -1020,7 +1071,8 @@ its children).
       - A live demo: a code block ` ```html live ` in the text, with a ` ```ts live ` one right after it for an
         element that takes data or has events (the markup's script, as an example's: its `document` is the explorer's
         place, a relative import is one beside the `.md` file). It runs in an example's frame at its place
-        (`runOverviewDemos()` of `react/example-page.tsx`), without its source: that is what the examples are for.
+        (`runOverviewDemos()` of `react/example-page.tsx`), without its source: that is what the examples are for. A script marked ` ```ts live shown ` is shown below its demo, for
+        a text that has no examples (the home's "Lit").
         Written once, on the custom elements: the stack switch changes the examples and the API, not the overview.
         A script becomes a module, `.generated/examples/<page>/overview.demo-<n>.setup.ts`, which `tsc` checks.
       - The side the page opens with, and the first of its navigation: a folder "Overview" of its sections (its

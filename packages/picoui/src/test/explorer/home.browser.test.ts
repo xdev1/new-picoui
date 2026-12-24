@@ -1,6 +1,7 @@
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { createHome } from '../../explorer/home/home.js';
+import type { CheckboxElement, TextFieldElement } from '../../main/index.js';
 import { createTheme } from '../../main/themes/index.js';
 import '../../main/ui/index.js';
 
@@ -49,6 +50,48 @@ describe('The home\'s modules', () => {
     const link = home.element.querySelector('[data-module="getting-started"] a[href="#home/testing"]');
 
     expect(link).not.toBeNull();
+  });
+
+  it('shows the module "Lit", its demos running, each with its source', async () => {
+    const home = createHome([], () => {});
+    const provider = document.createElement('ui-app-root');
+
+    home.element.slot = '';
+    provider.append(home.element);
+    document.body.replaceChildren(provider);
+
+    const lit = home.element.querySelector<HTMLElement>('[data-module="lit"]')!;
+    const demos = [...lit.querySelectorAll('[data-demo]')];
+
+    expect(demos.every((demo) => demo.childElementCount === 0)).toBe(true);
+    home.choose('lit');
+    // Shown again: the demos run once.
+    home.choose('');
+    home.choose('lit');
+
+    expect(lit.hidden).toBe(false);
+    expect(demos).toHaveLength(4);
+    expect(lit.querySelector('[data-demo] :not(:defined)')).toBeNull();
+    demos.forEach((demo) => {
+      expect(demo.parentElement!.nextElementSibling!.textContent).toContain('extends LitElement');
+    });
+
+    const inDemo = <E extends HTMLElement>(tag: string, selector: string) =>
+      lit.querySelector(tag)!.shadowRoot!.querySelector<E>(selector)!;
+
+    await vi.waitFor(() =>
+      expect(
+        [...inDemo('app-people-table', 'ui-data-table').querySelectorAll('strong')].map((name) => name.textContent),
+      )
+        .toEqual(['Ada Lovelace', 'Alan Turing', 'Grace Hopper'])
+    );
+
+    inDemo('app-sign-up', 'ui-button').click();
+
+    await vi.waitFor(() => {
+      expect(inDemo<TextFieldElement>('app-sign-up', 'ui-text-field').error).toBe('Please fill in this field.');
+      expect(inDemo<CheckboxElement>('app-sign-up', 'ui-checkbox').error).toBe('Please accept the terms.');
+    });
   });
 
   it('shows every key of the theme in "Design tokens", with its values, and follows the provider\'s theme', async () => {

@@ -79,6 +79,39 @@ const city = ref('Berlin');
 
 An `icon` may be a CSS image or a node of Vue's: `icon: h(IconUsers)`.
 
+## Lit
+
+The elements work in Lit's templates as they are. The entry `picoui/lit` lets the places that take content take
+templates, and has a form on a schema (Zod, ArkType, …):
+
+```ts
+import { LitElement, html } from 'lit';
+
+import 'picoui/all';
+import { DialogsController, FormController } from 'picoui/lit';
+
+class PersonForm extends LitElement {
+  readonly #dialogs = new DialogsController(this);
+  readonly #form = new FormController(this, personSchema, { onSubmit: (person) => this.#save(person) });
+
+  override render() {
+    return html`
+      <form ${this.#form.props}>
+        <ui-text-field label="Name" ${this.#form.field.name}></ui-text-field>
+        <ui-button variant="primary">Save</ui-button>
+      </form>
+    `;
+  }
+
+  async #save(person: Person) {
+    const answer = await this.#dialogs.confirm({ content: html`Save <b>${person.name}</b>?` });
+    // …
+  }
+}
+```
+
+`ToastsController` and `createDataTableController` take templates too, and so does every `icon`.
+
 ## Charts
 
 The package `pico-chartjs` gives the charts of [Chart.js](https://www.chartjs.org) pico:ui's theme, in any stack:

@@ -5,6 +5,10 @@
   "description": "Whole React apps on picoui, shown by its explorer: a board manager, a file center, an organizer and a time tracker.",
   "license": "MIT",
   "type": "module",
+  "exports": {
+    "./file-center": "./src/main/file-center/app/index.ts",
+    "./file-center/manifest": "./src/main/file-center/app/manifest.ts"
+  },
   "scripts": {
     "routes": "cd src/main/board-manager && tsr generate",
     "typecheck": "npm run routes && tsc --noEmit && tsc --noEmit -p src/main/board-manager && tsc --noEmit -p src/main/file-center && tsc --noEmit -p src/main/organizer && tsc --noEmit -p src/main/time-tracker",
@@ -14,6 +18,7 @@
   "dependencies": {
     "@tanstack/react-query": "^5.108.6",
     "@tanstack/react-router": "^1.171.0",
+    "app-api": "*",
     "board-manager-next": "*",
     "chart.js": "^4.6.3",
     "i18next": "^26.7.2",

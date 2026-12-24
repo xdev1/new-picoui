@@ -47,6 +47,7 @@ const all: Readonly<Record<string, object>> = {
   FileUpload: {},
   FormLayout: {},
   FormSection: {},
+  FormActions: {},
   Login: {},
   MenuButton: {},
   Meter: {},

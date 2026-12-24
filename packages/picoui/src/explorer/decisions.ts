@@ -19,7 +19,7 @@ const pageFolders: Readonly<Record<string, readonly string[]>> = {
   'radio-group': ['checkbox'],
   'buttons': ['button'],
   'tabs': ['tabs'],
-  'form-layout': ['form-layout', 'form-section'],
+  'form-layout': ['form-layout', 'form-section', 'form-actions'],
   'data-table': ['data-table'],
   'file-upload': ['file-upload'],
   'tree-view': ['tree-view'],

@@ -2,18 +2,21 @@
   "name": "picoui",
   "version": "0.0.1-SNAPSHOT",
   "private": true,
-  "description": "UI elements for any stack, as custom elements with React and Vue components: form fields, buttons, menus, dialogs, a data table, an app frame.",
+  "description": "UI elements for any stack, as custom elements with React and Vue components and an entry for Lit: form fields, buttons, menus, dialogs, a data table, an app frame.",
   "keywords": [
     "custom-elements",
     "web-components",
     "ui",
     "react",
-    "vue"
+    "vue",
+    "lit"
   ],
   "license": "MIT",
   "sideEffects": [
     "./src/main/ui/*.ts",
+    "./src/main/lit/*.ts",
     "./src/main/testing/*.ts",
+    "./dist/lit.js",
     "./dist/testing/jsdom.js",
     "./dist/alert.js",
     "./dist/all.js",
@@ -53,6 +56,7 @@
     "./dist/description-list.js",
     "./dist/data-table.js",
     "./dist/file-upload.js",
+    "./dist/form-actions.js",
     "./dist/form-layout.js",
     "./dist/form-section.js",
     "./dist/status-view.js",
@@ -86,6 +90,11 @@
       "source": "./src/main/vue/index.ts",
       "types": "./dist/types/vue/index.d.ts",
       "default": "./dist/vue.js"
+    },
+    "./lit": {
+      "source": "./src/main/lit/index.ts",
+      "types": "./dist/types/lit/index.d.ts",
+      "default": "./dist/lit.js"
     },
     "./themes": {
       "source": "./src/main/themes/index.ts",
@@ -297,6 +306,11 @@
       "types": "./dist/types/ui/description-list.d.ts",
       "default": "./dist/description-list.js"
     },
+    "./form-actions": {
+      "source": "./src/main/ui/form-actions.ts",
+      "types": "./dist/types/ui/form-actions.d.ts",
+      "default": "./dist/form-actions.js"
+    },
     "./form-layout": {
       "source": "./src/main/ui/form-layout.ts",
       "types": "./dist/types/ui/form-layout.d.ts",
@@ -419,6 +433,7 @@
     "@vitest/coverage-v8": "^5.0.1",
     "dprint": "^0.57.4",
     "jsdom": "30.1.0",
+    "lit": "^3.3.3",
     "marked": "^18.4.1",
     "playwright": "1.63.0",
     "react": "^19.3.0",
@@ -433,11 +448,15 @@
     "zod": "^4.6.7"
   },
   "peerDependencies": {
+    "lit": ">=3.3",
     "react": ">=19",
     "react-dom": ">=19",
     "vue": ">=3.5"
   },
   "peerDependenciesMeta": {
+    "lit": {
+      "optional": true
+    },
     "react": {
       "optional": true
     },

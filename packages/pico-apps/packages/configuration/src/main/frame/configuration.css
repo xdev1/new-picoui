@@ -1,0 +1,71 @@
+/* The tree of the subject beside the chosen page; each scrolls on its own. */
+.configuration {
+  display: flex;
+  min-height: 0;
+  container: configuration / inline-size;
+}
+
+.configuration__tree {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 18em;
+  flex-direction: column;
+  min-height: 0;
+  padding-inline-end: 1em;
+  border-inline-end: 1px solid color-mix(in srgb, currentcolor 15%, transparent);
+
+  > * {
+    flex: 1;
+    min-height: 0;
+  }
+}
+
+/* Only for assistive tech: the placeholder says the same. */
+.configuration__search::part(label) {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.configuration__page {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: none;
+  padding-inline: 1.5em 0.25em;
+}
+
+.configuration__content {
+  max-width: 44em;
+  padding-block-end: 2em;
+}
+
+.configuration__content--wide {
+  max-width: 70em;
+}
+
+/* A select that always has a value is "required" to have no clear button: no mark for that. */
+.configuration__content ::part(required-mark) {
+  display: none;
+}
+
+/* One of the two at a time; the breadcrumb leads back to the tree. */
+@container configuration (width < 45em) {
+  .configuration[data-view='page'] > .configuration__tree,
+  .configuration[data-view='tree'] > .configuration__page {
+    display: none;
+  }
+
+  .configuration__tree {
+    flex: 1;
+    padding-inline-end: 0;
+    border: 0;
+  }
+
+  .configuration__page {
+    padding-inline: 0.25em;
+  }
+}

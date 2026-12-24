@@ -1,0 +1,26 @@
+{
+  "name": "world-clock",
+  "version": "0.0.0",
+  "private": true,
+  "description": "World clock: an app of pico:apps with a build of its own, loaded by its URL.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "format": "dprint fmt",
+    "format:check": "dprint check"
+  },
+  "dependencies": {
+    "app-api": "*",
+    "picoui": "*"
+  },
+  "devDependencies": {
+    "dprint": "^0.57.4",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.0"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

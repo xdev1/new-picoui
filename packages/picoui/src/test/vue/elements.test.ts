@@ -10,6 +10,7 @@ import type {
   DatePickerElement,
   DialogElement,
   EventCalendarElement,
+  FormActionsElement,
   GridElement,
   HeadingElement,
   LinkElement,
@@ -43,6 +44,7 @@ import {
   DescriptionListItem,
   Dialog,
   EventCalendar,
+  FormActions,
   Grid,
   Heading,
   Link,
@@ -84,6 +86,15 @@ describe('the Vue components of the elements', () => {
     expect([badges!.slot, badges!.textContent, badges!.style.display]).toEqual(['badges', 'Active', 'contents']);
     expect([actions!.slot, actions!.childElementCount]).toEqual(['actions', 2]);
     expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('hold a form\'s buttons', () => {
+    const actions = mount<FormActionsElement>(() =>
+      h(FormActions, null, { default: () => h(Button, { type: 'button' }, { default: () => 'Save' }) })
+    );
+
+    expect(actions.localName).toMatch(/^internal-form-actions-\d+$/);
+    expect(actions.textContent).toBe('Save');
   });
 
   it('bind the chosen entry of a list with its detail', async () => {

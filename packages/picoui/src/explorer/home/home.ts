@@ -13,7 +13,8 @@ export { createHome, HOME_ID, homeLinks };
 // The explorer's home, the cockpit's own start page: this package's app frame (no title: the top bar has the project's name) with a module
 // per part: "Introduction" (a text, `home.overview.md`, with the hero of `hero.ts` after its lead),
 // "Getting started" (a text, `getting-started.overview.md`), "Components" (every page as a card, by its folder,
-// with a filter), "Design tokens" (the theme's keys and values, `design-tokens.ts`; made when it is shown first), "Testing" (the docs' page `docs/testing.mdx`), "Specs" (the files of notes and the files that
+// with a filter), "Design tokens" (the theme's keys and values, `design-tokens.ts`; made when it is shown first), "Testing" (the docs' page `docs/testing.mdx`), "Lit" (a text with live demos,
+// `lit.overview.md`; they run when it is shown first), "Specs" (the files of notes and the files that
 // declare the package's API, `specs.ts`; loaded when it is shown first), "Statistics" (the project's numbers,
 // `statistics.ts`; only while they are up to date) and "MIT License" (the package's license and third-party notices,
 // `license.ts`). The hash of a module but the first is `#home/<module>`.
@@ -28,6 +29,7 @@ const moduleLabels = {
   components: 'Components',
   'design-tokens': 'Design tokens',
   testing: 'Testing',
+  lit: 'Lit',
   specs: 'Specs',
   statistics: 'Statistics',
   license: 'MIT License',
@@ -43,6 +45,9 @@ const GETTING_STARTED_ID = 'getting-started';
 
 // The overview of the module "Testing": the docs' page `docs/testing.mdx`, as it is; no page has this id.
 const TESTING_ID = 'testing';
+
+// The overview of the module "Lit" (`lit.overview.md`): no page has this id.
+const LIT_ID = 'lit';
 
 type HomeModule = keyof typeof moduleLabels;
 
@@ -92,6 +97,7 @@ function createHome(items: readonly NavTreeItem[], open: (id: string) => void): 
     </div>
     <div class="explorer__home" data-module="design-tokens" hidden></div>
     <div class="explorer__home" data-module="testing" hidden>${overviewHtml(TESTING_ID) ?? ''}</div>
+    <div class="explorer__home" data-module="lit" hidden>${overviewHtml(LIT_ID) ?? ''}</div>
     <div class="explorer__home explorer__home--files" data-module="specs" hidden></div>
     <div class="explorer__home" data-module="statistics" hidden></div>
     <div class="explorer__home" data-module="license" hidden>${licenseHtml}</div>
@@ -165,6 +171,8 @@ function createHome(items: readonly NavTreeItem[], open: (id: string) => void): 
     frame.forward = inSpecs && index >= 0 && isSpecsPlace(entries[index + 1]) ? {} : null;
   };
 
+  let litRuns = false;
+
   const choose = (segment: string, part = ''): void => {
     const module = modules.find((each) => each === segment) ?? modules[0]!;
 
@@ -188,6 +196,12 @@ function createHome(items: readonly NavTreeItem[], open: (id: string) => void): 
 
     if (module === 'design-tokens' && tokens.childElementCount === 0) {
       createDesignTokens(tokens);
+    }
+
+    // Once: the demos register their elements.
+    if (module === 'lit' && !litRuns) {
+      litRuns = true;
+      runOverviewDemos(LIT_ID, frame.querySelector('[data-module="lit"]')!);
     }
 
     frame.active = module;

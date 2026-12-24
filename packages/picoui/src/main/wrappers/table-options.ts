@@ -17,7 +17,7 @@ import type {
   TextContentOf,
 } from './api/index.js';
 
-export type { OptionsConverter, SlotValue };
+export type { OptionsConverter, PlaceContent };
 export { changedOptions, createOptionsConverter };
 
 // The options of a framework's `useDataTableController()` as the element's controller takes them: the given ones only.
@@ -25,9 +25,9 @@ type OptionsConverter<C, Row> = (
   options: Partial<TableControllerOptionsOf<C, Row>>,
 ) => ElementTableControllerUpdate<Row>;
 
-// What the framework's component gets to fill a slot with: the content, or the function that gives it, for a
-// framework that calls it again itself when its state changes.
-type SlotValue<C> = (content: C, render: (() => C) | undefined) => unknown;
+// Content that is no text as the element takes it: by default a slot named `name`, which the framework's component
+// fills. `render`: the function that gave it, for a framework that calls it again itself when its state changes.
+type PlaceContent<C> = (name: string, content: C, render: (() => C) | undefined) => ElementTableContent;
 
 // The options a controller's `update()` takes.
 const updateKeys = [
@@ -63,12 +63,12 @@ function changedOptions<C, Row>(
 // control and an editor get a new one with each call (the table calls again for a control to start anew).
 function createOptionsConverter<C, Row>(
   rowKey: keyof Row & string,
-  slotValue: SlotValue<C> = (content) => content,
+  place: PlaceContent<C> = (name, content) => slottedContent(name, content),
 ): OptionsConverter<C, Row> {
   let controls = 0;
 
   // What a function of the app gives, as the table's content: a text or a number is the table's own text; anything
-  // else a slot named `name`, which the framework's component fills. `live`: the function may be called again.
+  // else has its place, named `name`. `live`: the function may be called again.
   const contentOf = (name: string, render: () => C, live = false): ElementTableContent => {
     const content: unknown = render();
 
@@ -78,7 +78,7 @@ function createOptionsConverter<C, Row>(
 
     return content === null || content === undefined || typeof content === 'boolean'
       ? ''
-      : slottedContent(name, slotValue(content as C, live ? render : undefined));
+      : place(name, content as C, live ? render : undefined);
   };
 
   const keyOf = (row: Row) => String(row[rowKey]);

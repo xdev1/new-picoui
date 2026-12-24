@@ -115,7 +115,8 @@ describe('coverageStatistics', () => {
       ['API types', 0, 0],
       ['React wrappers', 5, 5],
       ['Vue wrappers', 0, 0],
-      ['React and Vue, shared', 0, 0],
+      ['Lit entry', 0, 0],
+      ['React, Vue and Lit, shared', 0, 0],
       ['Entries, texts, themes', 0, 0],
       ['All', 35, 45],
     ]);

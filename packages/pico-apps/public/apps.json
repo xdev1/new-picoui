@@ -1,0 +1,15 @@
+[
+  {
+    "id": "world-clock",
+    "title": {
+      "en": "World clock",
+      "de": "Weltzeituhr"
+    },
+    "description": {
+      "en": "What time it is elsewhere",
+      "de": "Wie spät es anderswo ist"
+    },
+    "icon": "/apps/world-clock/icon.svg",
+    "module": "/apps/world-clock/index.js"
+  }
+]

@@ -57,6 +57,7 @@ import {
 } from './fields.js';
 import { FileUpload } from './file-upload.js';
 import { Flank } from './flank.js';
+import { FormActions } from './form-actions.js';
 import { FormLayout } from './form-layout.js';
 import { FormSection } from './form-section.js';
 import { Grid } from './grid.js';
@@ -235,6 +236,7 @@ export {
   EventCalendar,
   FileUpload,
   Flank,
+  FormActions,
   FormDialogData,
   FormLayout,
   FormSection,

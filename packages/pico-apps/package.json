@@ -1,0 +1,40 @@
+{
+  "name": "pico-apps",
+  "version": "0.0.0",
+  "private": true,
+  "description": "pico:apps: independent apps in one shell, with one navigation, one look and one language.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build --prefix packages/world-clock && vite",
+    "build": "vite build && vite build --config vite.server.config.ts && npm run build --prefix packages/world-clock -- --outDir ../../dist/client/apps/world-clock --emptyOutDir",
+    "start": "node dist/server/main.js",
+    "save-user": "node dist/server/save-user.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --project server",
+    "test:browser": "npm run build --prefix packages/world-clock && vitest run --project browser",
+    "format": "dprint fmt",
+    "format:check": "dprint check"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "app-api": "*",
+    "configuration": "*",
+    "i18next": "^26.7.2",
+    "i18next-mf2": "^2.1.1",
+    "notes": "*",
+    "picoui": "*",
+    "picoui-demo-apps": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.5",
+    "dprint": "^0.57.4",
+    "playwright": "1.63.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.0",
+    "vitest": "^5.0.1"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

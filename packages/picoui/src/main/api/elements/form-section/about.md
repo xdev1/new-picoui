@@ -7,6 +7,9 @@
 - No box (`display: contents`): its header and fields are items of the form layout's grid, the header across both
   columns, the fields lined up with the layout's others (the layout passes through it); outside a layout, items of the
   form's flow.
+- With the labels aside it repeats the layout's rules for its own children (`::slotted` reaches only an element's own):
+  what is no field spans both columns, a `<fieldset>` has no box. It gets the placement like a field (its custom state
+  `labels-aside`).
 - A group for assistive tech (`role="group"`), named by its heading (`ariaLabel` of its internals).
 - No `disabled`: a fieldset's `disabled` reaches only controls in its own tree, not those in a slot of a fieldset in
   a shadow root, so only a native `<fieldset disabled>` around the section disables every control in it (also plain

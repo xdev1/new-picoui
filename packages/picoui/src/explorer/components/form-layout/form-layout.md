@@ -159,6 +159,52 @@ const city = ref('');
 </template>
 ```
 
+## Buttons
+
+The form actions are the form's buttons, side by side. With the labels aside they are below the fields, not below the
+labels.
+
+```html example
+<ui-form-layout labels="aside" style="max-width: 32rem">
+  <ui-password-field label="Current password"></ui-password-field>
+  <ui-password-field label="New password"></ui-password-field>
+  <ui-form-actions>
+    <ui-button type="button" variant="primary">Change password</ui-button>
+    <ui-button type="button">Cancel</ui-button>
+  </ui-form-actions>
+</ui-form-layout>
+```
+
+```tsx example
+import { Button, FormActions, FormLayout, PasswordField } from 'picoui/react';
+
+<FormLayout labels="aside" style={{ maxWidth: '32rem' }}>
+  <PasswordField label="Current password" />
+  <PasswordField label="New password" />
+  <FormActions>
+    <Button type="button" variant="primary">Change password</Button>
+    <Button type="button">Cancel</Button>
+  </FormActions>
+</FormLayout>;
+```
+
+```vue example
+<script setup lang="ts">
+import { Button, FormActions, FormLayout, PasswordField } from 'picoui/vue';
+</script>
+
+<template>
+  <FormLayout labels="aside" style="max-width: 32rem">
+    <PasswordField label="Current password" />
+    <PasswordField label="New password" />
+    <FormActions>
+      <Button type="button" variant="primary">Change password</Button>
+      <Button type="button">Cancel</Button>
+    </FormActions>
+  </FormLayout>
+</template>
+```
+
 ## Disabled section
 
 A native `<fieldset disabled>` around a section disables its fields.
