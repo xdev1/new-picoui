@@ -74,15 +74,15 @@ On top of it:
     condition), `types`, `default`. A test checks them.
   - `.npmrc` has `ignore-scripts`, so packing builds nothing: `npm run build` first.
 
-## The add-on entries
+## The internal entries
 
-- `picoui/add-on`, `picoui/react/add-on`, `picoui/vue/add-on`: what a package beside this one needs to build an element
+- `picoui/internal`, `picoui/react/internal`, `picoui/vue/internal`: what a package beside this one needs to build an element
   like picoui's own (the component library, a field's parts and rules, the themed stylesheets, the texts, the registry;
   `useUiElement` and `createField`; `createComponent` and `createField`). `pico-tiptap` and
   `pico-upload-manager` are built on them.
 - Not for apps, and no public API: they may change with every version. So such a package needs exactly the version of
   picoui it was released with.
-- Only exports of what is there (`src/main/add-on/index.ts`, `react/add-on.ts`, `vue/add-on.ts`): code that only an add-on
+- Only exports of what is there (`src/main/internal/index.ts`, `react/internal.ts`, `vue/internal.ts`): code that only an add-on
   needs is the add-on's.
 - An add-on's texts: its own i18n namespace and English master, by `localizerOf(namespace, english, i18n)`; the adapter is
   the provider's.
@@ -449,7 +449,7 @@ On top of it:
       `src/test/components/shared/menu/`.
 - `src/main/ui/`: `index.ts` (the entry `picoui/all`), one file per element (`text-field.ts`, …: the entry
   `picoui/text-field`, …), `rich-text-editor.ts` (`defineUiElement`).
-- `src/main/add-on/`: `index.ts` (the entry `picoui/add-on`, see "The add-on entries").
+- `src/main/internal/`: `index.ts` (the entry `picoui/internal`, see "The internal entries").
 - `src/main/themes/`: `index.ts` (the entry `picoui/themes`), `default.ts` (`createTheme`, the internal
   `defaultTheme`), `fluent.ts`, `mantine.ts`, `theme-with.ts` (a theme with an app's keys on top), `observe-theme.ts` (`observeTheme`,
   `resolveColor`).

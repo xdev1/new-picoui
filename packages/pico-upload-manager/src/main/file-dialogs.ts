@@ -1,6 +1,6 @@
 import type { DialogsController } from 'picoui';
 import { TextFieldElement } from 'picoui';
-import { createRegistry } from 'picoui/add-on';
+import { createRegistry } from 'picoui/internal';
 
 import { messageOf } from './downloads.js';
 import type { Localizer } from './texts/localizer.js';

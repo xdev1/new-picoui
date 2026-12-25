@@ -1,7 +1,7 @@
 import type { Extensions } from '@tiptap/core';
 
 import type { FieldModel, UiComponent } from 'picoui/vue';
-import { createField } from 'picoui/vue/add-on';
+import { createField } from 'picoui/vue/internal';
 
 import type { BlockEditorBlock, ImagePicker, ImageUploader, LinkPicker, RichTextFormat, RichTextTool } from './api.js';
 import { BlockEditorElement } from './block-editor-element.js';

@@ -1,7 +1,7 @@
 import type { Editor } from '@tiptap/core';
 
-import type { LabelsPlacement } from 'picoui/add-on';
-import { constant, faceComponent, syncLabels } from 'picoui/add-on';
+import type { LabelsPlacement } from 'picoui/internal';
+import { constant, faceComponent, syncLabels } from 'picoui/internal';
 
 import type { RichTextTool } from './api.js';
 import type { EditorSurface } from './editor-controller.js';

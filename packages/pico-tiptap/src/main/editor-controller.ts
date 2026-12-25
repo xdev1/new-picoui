@@ -13,7 +13,7 @@ import type {
   FieldValues,
   LabelsPlacement,
   PropDefinitions,
-} from 'picoui/add-on';
+} from 'picoui/internal';
 import {
   constant,
   createLocalizer as createFieldLocalizer,
@@ -28,7 +28,7 @@ import {
   showLabels,
   takeFocus,
   UserInvalid,
-} from 'picoui/add-on';
+} from 'picoui/internal';
 
 import type { ImagePicker, ImageUploader, LinkPicker, RichTextFormat, RichTextImage } from './api.js';
 import { ImageUploads, uploadExtension } from './image-uploads.js';

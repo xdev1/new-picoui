@@ -45,7 +45,7 @@ applies to the whole repository:
   - So is a feature of an app that is no UI element (a domain, a fixed composition of elements), named after what it
     does (`pico-upload-manager`).
   - The packages' names begin with `pico-`, their elements' tags with `ui-`.
-  - One that is built on `picoui/add-on` needs exactly the version of picoui it was released with (`scripts/release.ts`,
+  - One that is built on `picoui/internal` needs exactly the version of picoui it was released with (`scripts/release.ts`,
     `addOnPackages`).
 - The root's `package.json` has no `name`: `picoui` is the package's, and a workspace of the same name as the root would
   be ambiguous.
@@ -131,6 +131,10 @@ Important, decided:
   dialog, which have the table's stylesheet too, and the sentence about BEM in the table's `about.md`.
 
 Open; nothing of it is decided.
+
+- `picoui/react/internal` and `picoui/vue/internal`: whether they are needed. Only `pico-tiptap` and
+  `pico-upload-manager` use them (`createField`, `useUiElement`; `createField`, `createComponent`), to make the React and
+  Vue components of their elements; no app does.
 
 - `constant(…)` for class members: whether an object or array of fixed data in a static class field is made
   through it too, like a module's top-level one (`CONVENTIONS.md`, "TypeScript").

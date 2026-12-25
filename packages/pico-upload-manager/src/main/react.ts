@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 
-import { constant, createRegistry } from 'picoui/add-on';
-import type { ElementProps } from 'picoui/react/add-on';
-import { useUiElement } from 'picoui/react/add-on';
+import { constant, createRegistry } from 'picoui/internal';
+import type { ElementProps } from 'picoui/react/internal';
+import { useUiElement } from 'picoui/react/internal';
 
 import type { UploadMode, UploadPosition, UploadService } from './api.js';
 import { UploadManagerElement } from './upload-manager-element.js';

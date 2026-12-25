@@ -58,8 +58,8 @@ const positionTries = /* css */ `
   @position-try --menu-popup-up {
     position-area: span-block-start inline-end;
     margin: 0;
-    margin-block-end: -4px;
-    margin-inline-start: 2px;
+    margin-block-end: -6px;
+    margin-inline-start: 4px;
   }
 
   @position-try --menu-popup-below {
@@ -89,7 +89,7 @@ const css = /* css */ `
   /* The window's: beside its anchor the placement cuts a menu to its room, at a point only this does. */
   max-height: calc(100dvh - 16px);
   margin: 4px;
-  padding: 3px;
+  padding: 5px;
   overflow-y: auto;
   overscroll-behavior: none;
   border: 1px solid var(--ui-border-color);
@@ -103,7 +103,7 @@ const css = /* css */ `
   outline: none;
 
   &[data-placement^='right'] {
-    margin: -4px 2px;
+    margin: -6px 4px;
   }
 
   /* Not a sheet: this rule is more specific than the sheet's, whose place it would take. */
@@ -170,21 +170,21 @@ const css = /* css */ `
   }
 
   & .menu-popup__section-label {
-    padding: 0.5em 0.5em 0.125em;
+    padding: 0.5em 0.735em 0.125em;
     color: var(--ui-muted-text-color);
     font-size: 0.85em;
     font-weight: 600;
   }
 
   & .menu-popup__header {
-    margin: 0 -3px 3px;
-    padding: 0 3px;
+    margin: 0 -5px 5px;
+    padding: 0 5px;
     border-bottom: 1px solid var(--ui-divider-color);
   }
 
   & .menu-popup__separator {
     height: 1px;
-    margin: 3px -3px;
+    margin: 5px -5px;
     background-color: var(--ui-divider-color);
   }
 
@@ -193,7 +193,7 @@ const css = /* css */ `
     grid-template-columns: 1fr auto;
     align-items: center;
     gap: 0.5em;
-    padding: 0.25em 0.5em;
+    padding: 0.35em 0.625em;
     border-radius: var(--ui-border-radius);
     cursor: pointer;
     user-select: none;
@@ -224,7 +224,7 @@ const css = /* css */ `
 
   &[data-marks] .menu-popup__item {
     grid-template-columns: 1em 1fr auto;
-    padding-inline-start: 0.25em;
+    padding-inline-start: 0.375em;
   }
 
   &[data-marks][data-icons] .menu-popup__item {

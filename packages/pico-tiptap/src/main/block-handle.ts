@@ -5,7 +5,7 @@ import { TextSelection } from '@tiptap/pm/state';
 
 import type { MenuEntry } from 'picoui';
 import { ButtonElement, MenuButtonElement } from 'picoui';
-import { createRegistry, h, hasOpenPopup, Icon, render, withTooltip } from 'picoui/add-on';
+import { createRegistry, h, hasOpenPopup, Icon, render, withTooltip } from 'picoui/internal';
 
 import type { BlockEditorBlock } from './api.js';
 import type { Block } from './blocks.js';

@@ -1,5 +1,5 @@
-import type { ThemedStyles } from 'picoui/add-on';
-import { fieldPartsCss, focusLineCss, themedStyles } from 'picoui/add-on';
+import type { ThemedStyles } from 'picoui/internal';
+import { fieldPartsCss, focusLineCss, themedStyles } from 'picoui/internal';
 
 export { blockEditorStyles, richTextStyles };
 

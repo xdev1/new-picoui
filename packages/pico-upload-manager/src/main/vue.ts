@@ -1,5 +1,5 @@
 import type { UiComponent } from 'picoui/vue';
-import { createComponent } from 'picoui/vue/add-on';
+import { createComponent } from 'picoui/vue/internal';
 
 import type { UploadMode, UploadPosition, UploadService } from './api.js';
 import { UploadManagerElement } from './upload-manager-element.js';

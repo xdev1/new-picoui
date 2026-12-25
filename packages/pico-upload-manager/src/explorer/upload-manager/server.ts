@@ -1,6 +1,6 @@
 import type { UploadedFile, UploadService, UploadServiceParams } from 'pico-upload-manager';
 
-import { constant } from 'picoui/add-on';
+import { constant } from 'picoui/internal';
 
 export { createFileService, createStagedFileService };
 

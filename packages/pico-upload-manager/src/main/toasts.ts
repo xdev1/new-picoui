@@ -1,5 +1,5 @@
 import { ToastsController } from 'picoui';
-import { overlayTargetOf } from 'picoui/add-on';
+import { overlayTargetOf } from 'picoui/internal';
 
 export { toastsAt };
 

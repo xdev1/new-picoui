@@ -1,6 +1,6 @@
 import type { Editor } from '@tiptap/core';
 
-import { h, render } from 'picoui/add-on';
+import { h, render } from 'picoui/internal';
 
 import type { RichTextCustomTool, RichTextTool } from './api.js';
 import type { EditorController } from './editor-controller.js';

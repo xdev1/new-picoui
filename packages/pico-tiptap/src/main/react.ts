@@ -2,8 +2,8 @@ import type { Extensions } from '@tiptap/core';
 import type { ReactNode } from 'react';
 
 import type { FieldBinding } from 'picoui/react';
-import type { ElementProps } from 'picoui/react/add-on';
-import { createField } from 'picoui/react/add-on';
+import type { ElementProps } from 'picoui/react/internal';
+import { createField } from 'picoui/react/internal';
 
 import type { BlockEditorBlock, ImagePicker, ImageUploader, LinkPicker, RichTextFormat, RichTextTool } from './api.js';
 import { BlockEditorElement } from './block-editor-element.js';

@@ -25,7 +25,7 @@ const LOCK = 'package-lock.json';
 
 // What a release publishes, in this order: each in its folder of `packages/`, all with one version.
 const packages = [MAIN_PACKAGE, 'pico-chartjs', 'pico-tiptap', 'pico-upload-manager'];
-// Those built on picoui's add-on entries, which may change with every version: they need exactly the one of their release.
+// Those built on picoui's internal entries, which may change with every version: they need exactly the one of their release.
 const addOnPackages: readonly string[] = ['pico-tiptap', 'pico-upload-manager'];
 const manifestOf = (name: string) => `packages/${name}/package.json`;
 

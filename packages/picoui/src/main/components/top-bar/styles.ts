@@ -317,7 +317,7 @@ ${defaultLogoCss}
   .more::part(submenu),
   .action::part(submenu),
   .user::part(submenu) {
-    margin: -4px 2px;
+    margin: -6px 4px;
     border: 1px solid var(--ui-divider-color);
   }
 

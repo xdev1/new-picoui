@@ -1,4 +1,4 @@
-import { constant } from 'picoui/add-on';
+import { constant } from 'picoui/internal';
 
 export { formatDate, formatSize };
 

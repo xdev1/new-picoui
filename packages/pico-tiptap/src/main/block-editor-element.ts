@@ -3,8 +3,8 @@ import { Extension } from '@tiptap/core';
 import { Plugin } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 
-import type { LabelsPlacement } from 'picoui/add-on';
-import { constant, faceComponent, syncLabels } from 'picoui/add-on';
+import type { LabelsPlacement } from 'picoui/internal';
+import { constant, faceComponent, syncLabels } from 'picoui/internal';
 
 import type { BlockEditorBlock, RichTextTool } from './api.js';
 import { BlockHandle } from './block-handle.js';

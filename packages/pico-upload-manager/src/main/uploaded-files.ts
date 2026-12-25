@@ -1,6 +1,6 @@
 import type { RowPage, RowQuery } from 'picoui';
 import { inDateRange, localPage, matchesText, oneOf } from 'picoui';
-import { constant } from 'picoui/add-on';
+import { constant } from 'picoui/internal';
 
 import type { UploadedFile } from './api.js';
 

@@ -101,20 +101,20 @@
       "types": "./dist/types/themes/index.d.ts",
       "default": "./dist/themes.js"
     },
-    "./add-on": {
-      "source": "./src/main/add-on/index.ts",
-      "types": "./dist/types/add-on/index.d.ts",
-      "default": "./dist/add-on.js"
+    "./internal": {
+      "source": "./src/main/internal/index.ts",
+      "types": "./dist/types/internal/index.d.ts",
+      "default": "./dist/internal.js"
     },
-    "./react/add-on": {
-      "source": "./src/main/react/add-on.ts",
-      "types": "./dist/types/react/add-on.d.ts",
-      "default": "./dist/react/add-on.js"
+    "./react/internal": {
+      "source": "./src/main/react/internal.ts",
+      "types": "./dist/types/react/internal.d.ts",
+      "default": "./dist/react/internal.js"
     },
-    "./vue/add-on": {
-      "source": "./src/main/vue/add-on.ts",
-      "types": "./dist/types/vue/add-on.d.ts",
-      "default": "./dist/vue/add-on.js"
+    "./vue/internal": {
+      "source": "./src/main/vue/internal.ts",
+      "types": "./dist/types/vue/internal.d.ts",
+      "default": "./dist/vue/internal.js"
     },
     "./testing/jsdom": {
       "source": "./src/main/testing/jsdom.ts",

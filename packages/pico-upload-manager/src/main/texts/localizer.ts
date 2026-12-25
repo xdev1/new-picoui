@@ -1,5 +1,5 @@
 import type { I18nAdapter } from 'picoui';
-import { localizerOf } from 'picoui/add-on';
+import { localizerOf } from 'picoui/internal';
 
 import { en, NAMESPACE } from './en.js';
 

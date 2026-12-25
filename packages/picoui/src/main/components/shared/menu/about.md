@@ -133,8 +133,8 @@ itself. Or, headless, the client renders items of any type from the menu's state
       items' radius `borderRadius`, a danger item `dangerColor`, the lines `dividerColor`; the headings, the
       details, the icons, the submenu's arrow and the ⋯ `mutedTextColor`; the marks and the focus ring
       `accentColor`.
-    - Fixed: `margin: 4px` (a submenu, `right-…`: `-4px 2px`, its first item level with its parent's), `padding:
-      3px`, at least `9em` wide (a menu is as wide as its longest item, at least a short button's width), at most
+    - Fixed: `margin: 4px` (a submenu, `right-…`: `-6px 4px`, its first item level with its parent's), `padding:
+      5px`, at least `9em` wide (a menu is as wide as its longest item, at least a short button's width), at most
       the window's height, scrolling (`overscroll-behavior: none`); a disabled item's gray; a sheet's corners
       (`12px`) and what dims the page behind it.
     - The highlighted item shows a ring while the popup has the focus from the keyboard (`:focus-visible`).

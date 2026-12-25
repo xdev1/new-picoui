@@ -1,7 +1,7 @@
 import type { TableController } from 'picoui';
 import { ButtonElement, createDataTableController, DataTableElement, DialogsController } from 'picoui';
-import type { ComponentHost } from 'picoui/add-on';
-import { component, constant, createHost, createRegistry, css, localeOf } from 'picoui/add-on';
+import type { ComponentHost } from 'picoui/internal';
+import { component, constant, createHost, createRegistry, css, localeOf } from 'picoui/internal';
 
 import type { UploadMode, UploadPosition, UploadService } from './api.js';
 import type { ArchiveFormat } from './downloads.js';

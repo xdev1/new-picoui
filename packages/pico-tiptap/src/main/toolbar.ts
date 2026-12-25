@@ -2,8 +2,8 @@ import type { Editor } from '@tiptap/core';
 
 import type { MenuEntry } from 'picoui';
 import { ButtonElement, MenuButtonElement, TooltipElement } from 'picoui';
-import type { VElement } from 'picoui/add-on';
-import { createRegistry, h, Icon, withTooltip } from 'picoui/add-on';
+import type { VElement } from 'picoui/internal';
+import { createRegistry, h, Icon, withTooltip } from 'picoui/internal';
 
 import type { RichTextCustomTool, RichTextTool, RichTextToolName } from './api.js';
 import { icons } from './icons.js';

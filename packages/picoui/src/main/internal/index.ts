@@ -1,4 +1,4 @@
-// The entry `picoui/add-on`: what an element of a package beside this one is built from, so it looks and behaves like
+// The entry `picoui/internal`: what an element of a package beside this one is built from, so it looks and behaves like
 // one of this package's (`pico-tiptap`, `pico-upload-manager`). Not for apps: what is in it may change with every version, so such a package
 // needs exactly the version of picoui it was released with.
 

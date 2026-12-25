@@ -9,7 +9,7 @@ How code, styles, texts and docs are written: picoui's `CONVENTIONS.md` (`packag
 
 - A package of its own, not a part of picoui: a feature of an app (a domain, a fixed composition), not a UI element. It
   has no third-party library, only `picoui`, and for their entries React and Vue, as peer dependencies.
-- Built on picoui's add-on entries, which may change with every version: so a release needs exactly the version of picoui
+- Built on picoui's internal entries, which may change with every version: so a release needs exactly the version of picoui
   released with it (the root's `scripts/release.ts`).
 - The entries: `pico-upload-manager` (the class, `defaultFileTypes`, the types; registers nothing), `/upload-manager`
   (registers the tag), `/react`, `/vue`, `/locales/*.json`.

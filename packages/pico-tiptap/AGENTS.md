@@ -11,7 +11,7 @@ How code, styles, texts and docs are written: picoui's `CONVENTIONS.md` (`packag
 
 - A package of its own, as picoui has no dependency. Tiptap (`@tiptap/core`, `pm`, `starter-kit`, `extension-image`),
   `picoui`, and for their entries React and Vue are peer dependencies: an app's own extensions need the same Tiptap.
-- Built on picoui's add-on entries (`picoui/add-on`, `picoui/react/add-on`, `picoui/vue/add-on`), which may change with
+- Built on picoui's internal entries (`picoui/internal`, `picoui/react/internal`, `picoui/vue/internal`), which may change with
   every version: so a release needs exactly the version of picoui released with it (the root's `scripts/release.ts`).
 - The entries: `pico-tiptap` (the classes, `defaultToolbar`, `defaultBlocks`, `defaultSelectionToolbar`, the types;
   registers nothing), `/rich-text-editor` and `/block-editor` (each registers its tag), `/react`, `/vue`, `/locales/*.json`.

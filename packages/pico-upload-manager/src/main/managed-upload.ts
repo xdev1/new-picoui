@@ -1,5 +1,5 @@
 import { FileUploadElement } from 'picoui';
-import { createRegistry } from 'picoui/add-on';
+import { createRegistry } from 'picoui/internal';
 
 export { ManagedUpload, managedUploadTag };
 

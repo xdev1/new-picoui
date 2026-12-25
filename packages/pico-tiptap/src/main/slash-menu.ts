@@ -2,8 +2,8 @@ import type { Editor, Range } from '@tiptap/core';
 import type { Transaction } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 
-import type { VElement } from 'picoui/add-on';
-import { h, Icon, render, setAttribute } from 'picoui/add-on';
+import type { VElement } from 'picoui/internal';
+import { h, Icon, render, setAttribute } from 'picoui/internal';
 
 import type { BlockEditorBlock, BlockEditorBlockName } from './api.js';
 import { blockCommands } from './blocks.js';
