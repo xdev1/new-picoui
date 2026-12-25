@@ -126,6 +126,21 @@
   max-width: 24rem;
 }
 
+/* A split panel: a height of the app's and a frame around it; a pane's content with room around it. */
+.app-split-panel {
+  height: 14rem;
+  border: 1px solid var(--ui-divider-color);
+  border-radius: var(--ui-popup-border-radius);
+}
+
+.app-split-panel--narrow {
+  max-width: 22rem;
+}
+
+.app-pane {
+  padding: 1rem;
+}
+
 /* A popover's content: a width of the app's. */
 .app-popover {
   width: 18rem;

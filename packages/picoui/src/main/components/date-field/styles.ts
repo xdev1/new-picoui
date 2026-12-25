@@ -1,5 +1,5 @@
 import type { ThemedStyles } from '../shared/component.js';
-import { fieldPartsCss } from '../shared/field-parts.js';
+import { fieldPartsCss, touchFieldCss } from '../shared/field-parts.js';
 import { focusLineCss } from '../shared/focus-line-styles.js';
 import { themedStyles } from '../shared/stylesheet.js';
 
@@ -181,5 +181,6 @@ const css = /* css */ `
 
 // The date field's stylesheet: the field parts' and its own.
 const dateFieldStyles: ThemedStyles = themedStyles(
-  fieldPartsCss + css + focusLineCss({ frame: '.frame', focused: ':focus-within', invalid: '[data-invalid]' }),
+  fieldPartsCss + css + focusLineCss({ frame: '.frame', focused: ':focus-within', invalid: '[data-invalid]' })
+    + touchFieldCss,
 );

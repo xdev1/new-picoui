@@ -59,6 +59,14 @@ const tabsCss = /* css */ `
     user-select: none;
   }
 
+  /* A touch screen: a tab is as high as a finger needs (44px). */
+  @media (pointer: coarse) {
+    ::slotted([role='tab']) {
+      box-sizing: border-box;
+      min-height: calc(2.75 * var(--ui-large-font-size));
+    }
+  }
+
   :host([orientation='vertical']) ::slotted([role='tab']) {
     margin-bottom: 0;
     margin-inline-end: -1px;

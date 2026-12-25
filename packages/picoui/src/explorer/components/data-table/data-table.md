@@ -969,7 +969,7 @@ const controller = useDataTableController({
 ## Selection
 
 A table with a `multiRowAction()` has a checkbox per row. The action is for the selected ones; afterwards the app loads
-the table again. The app can show the selection itself: the controller tells each change. A separator between two
+the table again. While rows are selected the toolbar has only the actions on them, no general one. The app can show the selection itself: the controller tells each change. A separator between two
 actions is a short line between their buttons.
 
 ```html example

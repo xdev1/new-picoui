@@ -256,6 +256,26 @@ describe('the app frame\'s column of nav="tree", by its own width', () => {
     }
   });
 
+  it('fades the content in when another module is active, not at first', async () => {
+    const frame = await mount('1100px');
+    const content = () => frame.shadowRoot!.querySelector<HTMLElement>('.content')!;
+
+    expect(content().getAnimations()).toHaveLength(0);
+
+    // Reading the shadow root renders the change.
+    frame.active = 'overview';
+
+    const [animation] = content().getAnimations();
+
+    expect(Number(getComputedStyle(content()).opacity)).toBeLessThan(1);
+    animation!.finish();
+    expect(getComputedStyle(content()).opacity).toBe('1');
+
+    // Another change of the frame fades nothing.
+    frame.heading = 'Boards';
+    expect(content().getAnimations()).toHaveLength(0);
+  });
+
   it('slides when the column opens or closes, not when the frame\'s width changes it', async () => {
     const frame = await mountTree('1100px');
     const side = () => frame.shadowRoot!.querySelector<HTMLElement>('.side')!;

@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import type { DataTableElement, I18nAdapter } from '../../../main/index.js';
-import { createDataTableController, multiRowAction, selectFilter, textFilter } from '../../../main/index.js';
+import {
+  createDataTableController,
+  multiRowAction,
+  selectFilter,
+  singleRowAction,
+  textFilter,
+} from '../../../main/index.js';
 import type { Person } from './fixture.js';
 import { allPeople, button, click, find, inside, mountTable, peopleSource, rowKeys, settle, texts } from './fixture.js';
 
@@ -170,6 +176,24 @@ describe('the element', () => {
       'Berlin',
     ]);
     expect(inside(table).querySelector('[role="columnheader"]')).toBeNull();
+  });
+
+  it('a card has no line for an empty text, and a bar of its actions alone is its last line', async () => {
+    const people = [{ ...allPeople[0]!, city: '' }, allPeople[1]!];
+
+    const { table } = await mountTable<Person>({
+      source: peopleSource(people).source,
+      columns: columns,
+      actions: [singleRowAction<Person>('edit', () => {}, { label: 'Edit' })],
+    }, { layout: 'cards' });
+
+    expect(texts(table, '.data-table__card[data-row-key="p1"] .data-table__card-label')).toEqual(['Name']);
+    expect(texts(table, '.data-table__card[data-row-key="p2"] .data-table__card-label')).toEqual(['Name', 'City']);
+
+    const card = find(table, '.data-table__card[data-row-key="p2"]');
+
+    expect(card.lastElementChild?.matches('.data-table__card-bar[data-actions-only]')).toBe(true);
+    expect(card.querySelectorAll('.data-table__card-bar')).toHaveLength(1);
   });
 
   it('builds its controls from this package\'s elements under internal tags', async () => {

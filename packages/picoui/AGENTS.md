@@ -2,7 +2,7 @@
 
 `picoui`: UI elements for any stack, one provider (`<ui-app-root>`: the theme, the
 texts) for all of them: form-associated custom elements (the text, textarea, email, password and number fields, the button, the menu button, the select, combo and autocomplete fields,
-the date field, the checkbox, the switch, the checkbox and radio groups), the tabs, the context menu, the tooltip, the popover, the dialog, the link, the breadcrumb, the card, the description list, the meter, the alert, the heading and the text, the layout elements (stack, cluster, flank, grid, columns, center), the form layout, the form section, the form actions, the status view, the login, the nav tree, the top bar, the cockpit, the app frame, the page header, the tree view, the list with its detail, the quick search and the event calendar, in the design language's look, and their React wrappers (`/react`) and Vue wrappers (`/vue`, see "Vue"), and an entry for Lit apps (`/lit`, see "Lit");
+the date field, the checkbox, the switch, the checkbox and radio groups), the tabs, the context menu, the tooltip, the popover, the dialog, the link, the breadcrumb, the card, the description list, the meter, the alert, the heading and the text, the layout elements (stack, cluster, flank, grid, columns, center), the split panel, the form layout, the form section, the form actions, the status view, the login, the nav tree, the top bar, the cockpit, the app frame, the page header, the tree view, the list with its detail, the quick search and the event calendar, in the design language's look, and their React wrappers (`/react`) and Vue wrappers (`/vue`, see "Vue"), and an entry for Lit apps (`/lit`, see "Lit");
 the data table, built from these elements (see "The data table"); the dialogs and the toasts, with these elements as their buttons
 (see "The dialogs", "The toasts");
 the file upload (see "The file upload"); and the date picker (`<ui-date-picker>`), on the date picker core, an
@@ -144,7 +144,7 @@ On top of it:
 - `picoui/all`: all of them under the design language's prefix: `<ui-text-field>`, `<ui-textarea-field>`,
   `<ui-email-field>`, `<ui-password-field>`, `<ui-number-field>`,
   `<ui-select-field>`, `<ui-combo-field>`, `<ui-option>`, `<ui-autocomplete-field>`, `<ui-date-field>`, `<ui-date-picker>`, `<ui-checkbox>`, `<ui-switch>`,
-  `<ui-checkbox-group>`, `<ui-radio-group>`, `<ui-badge>`, `<ui-heading>`, `<ui-text>`, `<ui-stack>`, `<ui-cluster>`, `<ui-flank>`, `<ui-grid>`, `<ui-columns>`, `<ui-column>`, `<ui-center>`, `<ui-button>`, `<ui-menu-button>`, `<ui-context-menu>`, `<ui-meter>`, `<ui-tooltip>`, `<ui-popover>`, `<ui-dialog>`, `<ui-link>`, `<ui-breadcrumb>`, `<ui-breadcrumb-item>`, `<ui-card>`, `<ui-alert>`, `<ui-description-list>`, `<ui-description-list-item>`, `<ui-form-layout>`, `<ui-form-section>`, `<ui-form-actions>`, `<ui-tabs>`, `<ui-tab>`, `<ui-tab-panel>`,
+  `<ui-checkbox-group>`, `<ui-radio-group>`, `<ui-badge>`, `<ui-heading>`, `<ui-text>`, `<ui-stack>`, `<ui-cluster>`, `<ui-flank>`, `<ui-grid>`, `<ui-columns>`, `<ui-column>`, `<ui-center>`, `<ui-split-panel>`, `<ui-button>`, `<ui-menu-button>`, `<ui-context-menu>`, `<ui-meter>`, `<ui-tooltip>`, `<ui-popover>`, `<ui-dialog>`, `<ui-link>`, `<ui-breadcrumb>`, `<ui-breadcrumb-item>`, `<ui-card>`, `<ui-alert>`, `<ui-description-list>`, `<ui-description-list-item>`, `<ui-form-layout>`, `<ui-form-section>`, `<ui-form-actions>`, `<ui-tabs>`, `<ui-tab>`, `<ui-tab-panel>`,
   `<ui-data-table>`, `<ui-file-upload>`, `<ui-status-view>`, `<ui-login>`, `<ui-nav-tree>`, `<ui-top-bar>`, `<ui-cockpit>`, `<ui-app-frame>`, `<ui-page-header>`, `<ui-tree-view>`, `<ui-list-detail>`, `<ui-quick-search>`, `<ui-event-calendar>`, `<ui-app-root>`.
 - `picoui/<element>` (`text-field`, …, `tabs` (the three tab elements), `breadcrumb` (with `<ui-breadcrumb-item>`), `description-list` (with `<ui-description-list-item>`), `columns` (with `<ui-column>`), `select-field` and `combo-field` (each with `<ui-option>`), `app-root`, `file-upload`): only that one, and the provider (it configures
   every field); each imports its element's module, not the main entry, so a page loads only what it uses.
@@ -194,6 +194,17 @@ On top of it:
   - Not from the host: a subtle select and a link have the text size around them; the button and the badge set theirs on their only box.
   - Only the themes' font sizes are in `rem`, so the whole follows the browser's text size.
   - Tests: no `rem` in the sources (`no-rem.server.test.ts`), and the same sizes with another root (`em-sizes.browser.test.ts`).
+- A touch screen (`@media (pointer: coarse)`: the main pointer is a finger), in the elements' stylesheets, by
+  themselves: no property, no theme key, nothing for the app to do. What a finger hits is 44px
+  (`2.75 × largeFontSize`).
+  - A field with a frame is that high, and its text has `largeFontSize` (16px): a phone's browser zooms into a
+    field of smaller text. The last rules of each field's stylesheet (`touchFieldCss` of `shared/field-parts.ts`).
+    Not a subtle select; a textarea of one line is as high, by its padding.
+  - A button with a text is that high, and at least as wide. A small one, a link and one with only an icon keep
+    their look, so a row of them keeps its layout; only their area to tap grows, around their middle (see "The
+    button").
+  - A checkbox's, a switch's and a radio's row, a segment, a tab and a data table's row are that high.
+  - The nav tree's rows and the menus' sheets have their own rules of the same size.
 - The height of a field with a frame, and of a segmented radio group: 32px at a text of 14px, from a line height of `1.4`,
   `0.375em` of padding and the border, no fixed height and no `rem`: it grows with its text.
   Its text has the theme's `fontSize`, like the labels and the buttons, whatever the page's (the `font-family` is the theme's);
@@ -232,7 +243,7 @@ On top of it:
 - `<Field>Element` for the element's class (`TextFieldElement`, `TextareaFieldElement`, `EmailFieldElement`, `PasswordFieldElement`,
   `NumberFieldElement`, `ButtonElement`, `MenuButtonElement`,
   `SelectFieldElement`, `ComboFieldElement`, `FieldOptionElement`, `AutocompleteFieldElement`, `DateFieldElement`, `DatePickerElement`, `CheckboxElement`,
-  `SwitchElement`, `CheckboxGroupElement`, `RadioGroupElement`, `HeadingElement`, `TextElement`, `StackElement`, `ClusterElement`, `FlankElement`, `GridElement`, `ColumnsElement`, `ColumnElement`, `CenterElement`, `ContextMenuElement`, `TooltipElement`, `PopoverElement`, `DialogElement`, `LinkElement`, `BreadcrumbElement`, `BreadcrumbItemElement`, `CardElement`, `MeterElement`, `AlertElement`, `DescriptionListElement`, `DescriptionListItemElement`, `FormLayoutElement`, `FormSectionElement`, `FormActionsElement`, `TabsElement`, `TabElement`, `TabPanelElement`, `ListDetailElement`, `QuickSearchElement`, `EventCalendarElement`): a plain class, no constructor arguments, no factory. The app registers
+  `SwitchElement`, `CheckboxGroupElement`, `RadioGroupElement`, `HeadingElement`, `TextElement`, `StackElement`, `ClusterElement`, `FlankElement`, `GridElement`, `ColumnsElement`, `ColumnElement`, `CenterElement`, `SplitPanelElement`, `ContextMenuElement`, `TooltipElement`, `PopoverElement`, `DialogElement`, `LinkElement`, `BreadcrumbElement`, `BreadcrumbItemElement`, `CardElement`, `MeterElement`, `AlertElement`, `DescriptionListElement`, `DescriptionListItemElement`, `FormLayoutElement`, `FormSectionElement`, `FormActionsElement`, `TabsElement`, `TabElement`, `TabPanelElement`, `ListDetailElement`, `QuickSearchElement`, `EventCalendarElement`): a plain class, no constructor arguments, no factory. The app registers
   it under a tag of its choice: `customElements.define('app-text-field', TextFieldElement)`; a second tag needs a
   subclass (`class extends TextFieldElement {}`: the browser registers a class once), as the React wrappers do.
 - The i18n namespace `'ui'`; the validity's keys after the `ValidityState` flag they explain (`valueMissing`,
@@ -249,6 +260,7 @@ On top of it:
   - `text-field/`, `textarea-field/`, `email-field/`, `password-field/`, `select-field/`, `combo-field/`,
     `autocomplete-field/`, `checkbox/`, `switch/`, `checkbox-group/`, `radio-group/`, `badge/`, `meter/`, `button/`, `menu-button/`,
     `context-menu/`, `tooltip/`, `popover/`, `link/`, `card/`, `alert/`, `description-list/`, `description-list-item/`, `form-layout/`, `form-section/`, `form-actions/`, `heading/`, `text/`, `stack/`, `cluster/`, `flank/`, `grid/`, `center/`, `app-root/`: only the element.
+  - `split-panel/`: `split-panel-element.tsx`, `styles.ts` (see "The split panel").
   - `columns/`: `columns-element.ts`, `column-channel.ts` (the count the columns tell their columns; see "The layout
     elements"); `column/`: only the element.
   - `breadcrumb/`: `breadcrumb-element.tsx`, `item-channel.ts` (what the two say to each other; see "The
@@ -466,7 +478,7 @@ On top of it:
   date picker), `texts.ts`, `theme.ts` (`Theme`), `form-associated-element.ts` (the declared base of the form-associated
   elements); `dialogs/`, `toasts/` (each with its `about.md`).
 - `src/main/react/`: the React add-on, in one piece (removable as a whole): `app-root.tsx` (`AppRoot`),
-  `fields.ts` (every field), `option.tsx` (`Option`), `columns.ts`, `create-field.ts` (`createField`: what they share), `button.tsx`, `menu-button.tsx`, `context-menu.tsx`, `tooltip.tsx`, `popover.tsx`, `dialog.tsx`, `link.tsx`, `breadcrumb.tsx`, `card.tsx`, `meter.tsx`, `alert.tsx`, `description-list.tsx`, `form-layout.tsx`, `form-section.tsx`, `form-actions.tsx`, `tabs.tsx`,
+  `fields.ts` (every field), `option.tsx` (`Option`), `columns.ts`, `create-field.ts` (`createField`: what they share), `button.tsx`, `menu-button.tsx`, `context-menu.tsx`, `tooltip.tsx`, `popover.tsx`, `split-panel.tsx`, `dialog.tsx`, `link.tsx`, `breadcrumb.tsx`, `card.tsx`, `meter.tsx`, `alert.tsx`, `description-list.tsx`, `form-layout.tsx`, `form-section.tsx`, `form-actions.tsx`, `tabs.tsx`,
   `app-frame.tsx`, `page-header.tsx`, `tree-view.tsx`, `list-detail.tsx`, `quick-search.tsx`, `event-calendar.tsx`, `status-view.tsx`, `login.tsx`, `nav-tree.tsx`, `top-bar.tsx`,
   `cockpit.tsx`,
   `data-table.tsx` (`DataTable`, `useDataTableController`), `use-form-validation.ts` (`useFormValidation`), `bind.ts` (`withBinding`: a binding's props beneath the given
@@ -583,7 +595,7 @@ On top of it:
   `use-form-validation.browser.test.tsx` (the focus, a form dialog).
 
 - The components are plain exports (`TextField`, `TextareaField`, `EmailField`, `PasswordField`, `NumberField`, `SelectField`, `ComboField`, `Option`, `AutocompleteField`,
-  `DateField`, `DatePicker`, `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`, `Badge`, `Meter`, `Heading`, `Text`, `Stack`, `Cluster`, `Flank`, `Grid`, `Columns`, `Column`, `Center`, `Button`, `MenuButton`, `ContextMenu`, `Tooltip`, `Popover`, `Dialog`, `Link`, `Breadcrumb`, `BreadcrumbItem`, `Card`, `Alert`, `DescriptionList`, `DescriptionListItem`, `FormLayout`, `FormSection`, `FormActions`, `Tabs`, `Tab`, `TabPanel`, `StatusView`, `Login`, `NavTree`, `TopBar`, `Cockpit`, `AppFrame`, `PageHeader`, `TreeView`, `ListDetail`, `QuickSearch`, `EventCalendar`), no
+  `DateField`, `DatePicker`, `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`, `Badge`, `Meter`, `Heading`, `Text`, `Stack`, `Cluster`, `Flank`, `Grid`, `Columns`, `Column`, `Center`, `SplitPanel`, `Button`, `MenuButton`, `ContextMenu`, `Tooltip`, `Popover`, `Dialog`, `Link`, `Breadcrumb`, `BreadcrumbItem`, `Card`, `Alert`, `DescriptionList`, `DescriptionListItem`, `FormLayout`, `FormSection`, `FormActions`, `Tabs`, `Tab`, `TabPanel`, `StatusView`, `Login`, `NavTree`, `TopBar`, `Cockpit`, `AppFrame`, `PageHeader`, `TreeView`, `ListDetail`, `QuickSearch`, `EventCalendar`), no
   factories. `<AppRoot i18n theme>`
   renders an internal provider element (`internal-app-root-<n>`) with them as its properties (React sets them
   before the element is connected, so the fields get them at once); a change
@@ -749,7 +761,7 @@ Vue's conventions; `vue` is an optional peer.
 - `v-model` on every field: `string`, `number | null`, `boolean`, `string[]` (the checkbox group); a choice field
   `string` (`''` for none), with `multiple` `string[]` (the types know which). Left out, the field keeps the user's
   value. On `input` for text and numbers, else on `change`. `Tabs`, `DatePicker`: `v-model`; `TreeView`: `v-model:selected`,
-  `v-model:expanded`; `ListDetail`: `v-model:selected`; `EventCalendar`: `v-model:events`, `:view`, `:date`, `:selected` (one event may report several
+  `v-model:expanded`; `ListDetail`: `v-model:selected`, `v-model:list-width`; `SplitPanel`: `v-model:position`; `EventCalendar`: `v-model:events`, `:view`, `:date`, `:selected` (one event may report several
   models: `viewchange`).
 - `@blur` (on `focusout`): the focus left the field or the group.
 - `Option` and `BreadcrumbItem`: the option and the breadcrumb's item element as components, in the default slot of

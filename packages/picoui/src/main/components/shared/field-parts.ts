@@ -1,13 +1,33 @@
 import type { ErrorPlacement } from '../../index.js';
 
 export type { FieldValidity };
-export { FieldMessage, FieldParts, fieldPartsCss, setAttribute, takeFocus, UserInvalid };
+export { FieldMessage, FieldParts, fieldPartsCss, setAttribute, takeFocus, touchFieldCss, UserInvalid };
 
 /**
  * A field's first error: its flags and message; `shown` for the app's `error`, which shows at once (not after the
  * user-invalid rule).
  */
 type FieldValidity = { flags: ValidityStateFlags; message: string; shown?: true };
+
+// A field with a frame on a touch screen, the last rules of its stylesheet: as high as a finger needs (44px), and
+// its text large (16px): a phone's browser zooms into a field of smaller text. Not a subtle select (a quiet control
+// in a text); a textarea is as high as its lines, one line as high as a field.
+const touchFieldCss = /* css */ `
+  @media (pointer: coarse) {
+    :host(:not([variant='subtle'])) :is(.frame, .input) {
+      font-size: var(--ui-large-font-size);
+    }
+
+    :host(:not([variant='subtle'])) :is(.frame, .input:not(textarea, .frame .input)) {
+      min-height: calc(2.75 * var(--ui-large-font-size));
+    }
+
+    /* A textarea of one line is as high, by its padding. */
+    textarea.input {
+      padding-block: calc((2.75 * var(--ui-large-font-size) - 1lh - 2px) / 2);
+    }
+  }
+`;
 
 // What every field has around its control: the label, the description, the message. The control's id is `control`:
 // the label points to it, its `aria-describedby` to the description and the message (`describedBy()`).

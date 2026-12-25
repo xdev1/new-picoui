@@ -39,6 +39,7 @@ import './form-actions.js';
 import './form-layout.js';
 import './form-section.js';
 import './tabs.js';
+import './split-panel.js';
 import './status-view.js';
 import './link.js';
 import './list-detail.js';

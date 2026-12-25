@@ -25,6 +25,7 @@ const tags = [
   'ui-popover',
   'ui-link',
   'ui-list-detail',
+  'ui-split-panel',
   'ui-alert',
   'ui-breadcrumb',
   'ui-breadcrumb-item',

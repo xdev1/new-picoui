@@ -30,6 +30,17 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
   - A new migration is applied by `supabase migration up`; `supabase db reset` builds the local database anew from
     all of them, without its data.
 
+## Installable
+
+- A web app that the browser offers to install (a phone's home screen, a desktop's app window): the manifest
+  `public/manifest.webmanifest` (the name, `display: standalone`, the icons), linked by `index.html` with the
+  icons and the bars' color.
+- Its start and scope are `/`: the shell opens where the user's setting `start` says, as in the browser.
+- The icons (`public/icons/`): picoui's default logo, white on the top bar's dark ground; an SVG, PNGs of 192 and
+  512 pixels, one with room around the logo for a mask (`maskable`), and one for iOS's home screen.
+- No service worker: nothing works without the network (every page asks Supabase), and the browsers install
+  without one. So no offline page, no cache of the shell and no push notifications.
+
 ## The tenants
 
 - Multi-tenant: a tenant is one organization on the instance, with its own members, installed apps and data. The users
@@ -48,6 +59,7 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
     the day it was made to read.
     - Also the top bar's texts in the tenant (`tenants.headline`, `subheadline`; at most 60 characters): empty,
       the shell's own, "App Desk" and the tenant's name.
+    - And "Keep apps open" (see "The shell's bars").
   - "Apps", "Members" and "Groups" are data tables that use what the table has, not lists of their own: its
     search, its sorting, its filters (an installed app's audience; a member's role and group), the columns to
     hide.
@@ -138,14 +150,30 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
 - The bell (a cockpit's action before "Settings", only in a tenant): the latest 8 events addressed to the user
   there, each with its app and how long ago, "New" while unread; choosing one marks it as read and opens its
   app. A dot on the bell while something is unread, "Mark all as read". A new one shows at once (Realtime).
-- The taskbar (the cockpit's `open`): the apps the user went to in the current tenant, in that order, and the
-  shell's pages there, "Administration" and "Personal settings" (the cockpit's `pages`: no items of its
-  navigation). Closing the shown one shows the one opened last, else the start page. Kept only while the page
-  lives, and anew per tenant.
-  - Only a way back: the shell shows one app at a time, so an app starts anew when the user comes back to it.
+- Opened apps stay open, or one shows at a time: a setting.
+  - The tenant's, its administrators' (`tenants.keep_apps_open`, on by default; "Keep apps open" on the
+    administration's "Overview"), and a user's own (`user_settings.keep_apps_open`: `workspace`, as the tenant
+    says, `on` or `off`; "Personal settings", "Start"), which comes first.
+  - On: an app or a page of the shell's that the user opened stays in the page, hidden (`hidden`: its scroll
+    positions stay) while another one shows, and is as it was left when the user comes back; the taskbar lists
+    them. Its entry in the bar and its task lead to where the user was in it last. Closing its task removes
+    it. Another tenant drops all of them.
+  - Off: only the shown one is there, and it starts anew each time. No taskbar and no Close button (an app's
+    `host.close` is left out).
+  - A hidden app still runs: it must not act as if the user looked at it. Chat marks nothing as read then, and
+    reads what came meanwhile when it shows again; an app does not take a width of zero for a narrow place.
+  - An app's view (`<desk-app-view>`) starts anew only for another app, not when the shell loads its list of
+    apps again.
+- The change from one app or page to the next: the one before stays until the next app's element is there (its
+  view's `desk-ready`), so no empty page shows; then a short cross-fade of the content alone (the browser's view
+  transition; none with reduced motion): the bars change at once. The cockpit's current entry follows what shows.
+- The taskbar (the cockpit's `open`), where opened apps stay open: the apps the user went to in the current
+  tenant, in that order, and the shell's pages there, "Administration" and "Personal settings" (the cockpit's
+  `pages`: no items of its navigation). Closing the shown one shows the one opened last, else the start page.
+  Kept only while the page lives, and anew per tenant.
 - Close (the app frame's `closable`, the last button of its breadcrumb's line): what the task's close button
-  does, for the shown app or page of the shell. Only where there is a task to close: in a tenant, so not in the
-  personal settings outside one, and not in the catalog. An app gets it as `host.close`, left out where it
+  does, for the shown app or page of the shell. Only where there is a task to close: in a tenant where opened
+  apps stay open, so not in the personal settings outside one, and not in the catalog. An app gets it as `host.close`, left out where it
   cannot be closed, and shows the button only with it.
 - Back and Forward (the app frame's, at the end of its breadcrumb's line):
   - The administration and the personal settings: steps in the browser's history, each only while there is one.
@@ -185,7 +213,7 @@ a removed member does not. No copied names.
     the chosen entry's page: a page header with a line of explanation, then a form with the labels aside.
   - Account: Profile (the picture and the name of the profile; the account's email address, only to read),
     Password, Devices, Workspaces. Appearance: Look (the color scheme, the theme, the accent, the text size),
-    Language and region, Start.
+    Language and region, Start (where the shell opens, and whether opened apps stay open).
   - Password: the current one, checked by a sign-in with it, then the new one twice (at least 8 characters). The
     form validates itself (`novalidate`): a field's `error` would block the next native submit.
   - Devices: "Sign out everywhere else" ends the account's other sessions (Supabase's `signOut`, scope `others`);
@@ -308,6 +336,14 @@ a removed member does not. No copied names.
     category, an open note) are the app's state, like Files'.
     - "Notes": the categories as a tree, which stays beside an open note, the chosen category's notes beside
       it; the breadcrumb is the category's path. The tree's top, "All categories", has the notes without a category.
+    - The tree and what is beside it are the panes of picoui's split panel: the user drags the line between
+      them, and the tree's width is kept on the device (`localStorage`). Files' folders likewise.
+    - A view's content (its header, its table, an open note) is one element for the app's life, in the split
+      panel's second pane or, in a view without a tree, alone: Lit would make it anew with each change between
+      the two.
+    - Where the page is too narrow for the tree (a phone), the header has a button "Categories", which opens
+      the tree in a drawer; a choice there shows the category and closes it. The header's secondary buttons
+      ("Categories", "New category") are only their icons then.
     - Categories nest to any depth (`notes_categories`, `parent`); a note has one or none
       (`notes_notes.category`). New, rename, move (not into itself) and delete; a note is moved to another one.
     - A tree node's context menu (the tree view's `menu`): "New note" and "New category" in that category, which
@@ -387,7 +423,8 @@ a removed member does not. No copied names.
     frame with a rail (`nav="rail"`) of three views; its places are the app's state, like Files'.
     - "Chats": picoui's list with its detail: the user's conversations in the list, the chosen one's messages
       beside it, what is written below them (Enter sends, Shift+Enter starts a new line). The breadcrumb ends
-      with the conversation's name.
+      with the conversation's name. The user drags the line between the two (the list's `resizable`); the
+      list's width is kept on the device (`localStorage`).
     - "Channels": a data table of the channels the user may read (the public ones, and the private ones they are
       in), with "New channel" and a row's actions: open (also a click on its name and a double click), join,
       leave.
@@ -486,6 +523,13 @@ a removed member does not. No copied names.
       "Reply in thread" (among the channel's messages, for a member), "Copy text" (as it reads, the mentions
       by their names), and for its author "Edit" and "Delete". A deleted message and a web address in a
       text keep the browser's own menu.
+    - In a narrow place (the list or a conversation, one at a time): the way back is the frame's breadcrumb
+      ("Chats"), first out of an open thread, then to the list; the list's own "Back" row is not shown. On a
+      phone the headers of a conversation and a thread are one line, without their second one, and a
+      conversation's has only its actions: the frame's header names it. The app starts with the list there,
+      not with a conversation.
+    - On a touch screen (no pointer that hovers) a message's row has no buttons: a tap on it opens its menu,
+      a sheet. Not a tap on a link or on its replies' line, and not while text is selected.
     - Not in it: reactions, mentioning a channel or a group, attachments, typing indicators, a search, removing somebody else
       from a channel.
 

@@ -8,7 +8,7 @@ import type { ViewContext } from './context.js';
 import { EditForm } from './edit-form.js';
 import { ActionList, Content, flag, Icon, IconButton, isPresent, Tag } from './parts.js';
 
-export { CellContent, GroupCheckbox, GroupToggle, TableLines };
+export { CellContent, formatValue, GroupCheckbox, GroupToggle, TableLines };
 
 type Props<Row> = { context: ViewContext<Row> };
 

@@ -36,6 +36,7 @@ import {
   PageHeaderElement,
   PopoverElement,
   QuickSearchElement,
+  SplitPanelElement,
   StackElement,
   StatusViewElement,
   TabElement,
@@ -83,6 +84,7 @@ import type {
   PageHeaderProps,
   PopoverProps,
   QuickSearchProps,
+  SplitPanelProps,
   StackProps,
   StatusViewProps,
   TabPanelProps,
@@ -131,6 +133,7 @@ export {
   PageHeader,
   Popover,
   QuickSearch,
+  SplitPanel,
   Stack,
   StatusView,
   Tab,
@@ -284,10 +287,22 @@ const ListDetail: UiComponent<ListDetailProps, 'default' | 'empty' | 'top'> = cr
     models: {
       // The event comes before the element has the new one.
       selected: { property: 'selected', type: String, event: 'select', read: (_, event) => detailOf(event, 'id')[0] },
+      listWidth: { property: 'listWidth', type: String, event: 'resize' },
     },
     slots: ['top', 'empty'],
   },
 );
+
+/** The Vue component of the split panel (`SplitPanelElement`): two panes with a divider the user drags. */
+const SplitPanel: UiComponent<SplitPanelProps, 'start' | 'end'> = createComponent('split-panel', SplitPanelElement, {
+  models: { position: { property: 'position', type: String, event: 'input' } },
+  events: {
+    change: { values: (element) => [element.position] },
+    toggle: { values: (element) => [element.single] },
+  },
+  // Without a box of their own: the app's content is its pane's own child, which may fill the pane.
+  rowSlots: ['start', 'end'],
+});
 
 /** The Vue component of the login (`LoginElement`): the login screen around the app's form. */
 const Login: UiComponent<LoginProps, 'logo' | 'footer' | 'hint' | 'default'> = createComponent('login', LoginElement, {

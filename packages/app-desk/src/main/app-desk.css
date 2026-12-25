@@ -55,3 +55,25 @@ body {
 :root[data-accent='cyan'] {
   --ui-color-accent: light-dark(#15aabf, color-mix(in oklab, #15aabf 60%, white));
 }
+
+/*
+ * The change from one app or page to the next: a short cross-fade of the content (the shell's part `content`,
+ * named here). The rest of the page, its bars, changes at once.
+ */
+app-desk::part(content) {
+  view-transition-name: desk-content;
+}
+
+::view-transition-old(root) {
+  display: none;
+}
+
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(desk-content),
+::view-transition-old(desk-content),
+::view-transition-new(desk-content) {
+  animation-duration: 350ms;
+}

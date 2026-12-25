@@ -290,6 +290,12 @@ const componentPages = [
     description: 'A surface with a frame, a heading, actions and a footer',
   },
   {
+    id: 'split-panel',
+    title: 'Split panel',
+    folder: 'Layout',
+    description: 'Two panes with a divider the user drags',
+  },
+  {
     id: 'typography',
     title: 'Typography',
     folder: 'Layout',

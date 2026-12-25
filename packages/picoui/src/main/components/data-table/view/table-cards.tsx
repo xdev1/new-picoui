@@ -7,7 +7,7 @@ import type { RowGroupEntry } from '../core/grouping.js';
 import type { ViewContext } from './context.js';
 import { EditForm } from './edit-form.js';
 import { ActionList, Content, flag, IconButton, isPresent, Tag } from './parts.js';
-import { CellContent, GroupCheckbox, GroupToggle } from './table-lines.js';
+import { CellContent, formatValue, GroupCheckbox, GroupToggle } from './table-lines.js';
 
 export { TableCards };
 
@@ -38,8 +38,9 @@ function TableCards<Row>({ context }: Props<Row>) {
 type CardProps<Row> = Props<Row> & { row: Row };
 
 // A row as a card. On top a bar with the selection (its free space is a click on the checkbox, like the selection
-// cell), the details toggle and the row actions; then one line per shown column, its header as the label and its
-// content as in a cell; the row details at the end. The same row click, double click, context menu and selection as a
+// cell), the details toggle and the row actions; then one line per shown column with a value (an empty text has no
+// line), its header as the label and its content as in a cell; the row details at the end. A bar of the actions
+// alone is the card's last line: on top it would read as part of the card before. The same row click, double click, context menu and selection as a
 // grid row (the card is the row: the label, the value and the bar are its direct children, so their free space
 // selects). The edited row is its form.
 function Card<Row>({ context, row }: CardProps<Row>) {
@@ -56,6 +57,22 @@ function Card<Row>({ context, row }: CardProps<Row>) {
   const expandable = isPresent(detail);
   const expanded = expandable && view.isExpanded(key);
   const actions = view.rowActionsFor(row);
+  const withControls = grid.hasSelectionColumn || expandable;
+
+  const columns = view.layout.leaves.filter(({ column }) =>
+    (model.cellOf(row, column) ?? formatValue(row[column.key])) !== ''
+  );
+
+  const actionList = (
+    <div class="data-table__row-actions">
+      <ActionList
+        items={actions}
+        invoke={(action) => model.invokeForRow(row, action)}
+        row
+        look={view.settings.rowActionLook}
+      />
+    </div>
+  );
 
   return (
     <div
@@ -68,7 +85,7 @@ function Card<Row>({ context, row }: CardProps<Row>) {
       aria-selected={selection === 'none' ? undefined : String(selected)}
       tabindex={selection === 'single' ? 0 : undefined}
     >
-      {(grid.hasSelectionColumn || expandable || actions.length > 0) && (
+      {withControls && (
         <div class="data-table__card-bar" data-control="">
           {grid.hasSelectionColumn && (
             <span class="data-table__card-select" data-select="">
@@ -91,18 +108,10 @@ function Card<Row>({ context, row }: CardProps<Row>) {
             </span>
           )}
           <span class="data-table__spacer" />
-          <div class="data-table__row-actions">
-            <ActionList
-              items={actions}
-              invoke={(action) =>
-                model.invokeForRow(row, action)}
-              row
-              look={view.settings.rowActionLook}
-            />
-          </div>
+          {actionList}
         </div>
       )}
-      {view.layout.leaves.map(({ column }) => (
+      {columns.map(({ column }) => (
         <>
           <span key={`label:${column.key}`} class="data-table__card-label">{column.header}</span>
           <div key={`value:${column.key}`} class="data-table__card-value" data-wrap={flag(column.wrap === true)}>
@@ -110,6 +119,11 @@ function Card<Row>({ context, row }: CardProps<Row>) {
           </div>
         </>
       ))}
+      {!withControls && actions.length > 0 && (
+        <div class="data-table__card-bar" data-actions-only="" data-control="">
+          {actionList}
+        </div>
+      )}
       {expanded && (
         <div class="data-table__card-detail" data-detail="">
           <Content content={detail} place={place} />

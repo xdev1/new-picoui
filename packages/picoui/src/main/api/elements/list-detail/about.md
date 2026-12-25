@@ -21,13 +21,21 @@
 - A choice fires the cancelable `select` (`ListDetailSelectDetail`: `id`), then sets `selected`. Not bubbling: the
   app's content may have such a list, too. The content's own `select` events (a text field's, a tree view's) do bubble
   through the element: a listener that may meet them compares `event.target`. React's and Vue's do.
-- `list-width` (`listWidth`, `20em`): a CSS length (`cssLength`); set inline.
+- The two sides are the panes of this package's split panel (`internal-list-detail-split-panel-<n>`, see "The split
+  panel"), in the element's shadow root: it sizes the list, shows one side in a narrow place, and has the line between
+  them.
+- `list-width` (`listWidth`, `20em`): a CSS length (`cssLength`), the split panel's `position`.
+- `resizable` (a boolean attribute, reflected): the user drags the line between the sides, or moves it with the keys
+  (the split panel's; else it is only a line). The list is at least `10em` wide and at most 70% of the element then.
+  - When the user is done, the element sets `listWidth` (in the unit it had) and fires `resize` (a plain `Event`,
+    not bubbling; the app reads `listWidth`). The line's name is the text `listDetailResize`. A double click on the line puts it back to the width the app set.
+  - The element stores nothing: an app that remembers the width keeps it on `resize` and sets it.
 - Both sides are as high as the element and scroll on their own, once the app gives it a height; else it is as high as its
   content. A line between them, no frame around.
   - Content that scrolls inside itself (a bar of its own that stays): the app's CSS gives it `flex: 1 1 0` and
     `min-height: 0`.
-- Narrower than `45em` (its own width, a `ResizeObserver`): one side at a time, the list while nothing is chosen, else
-  the content below a Back button (the part `back`, `listDetailBack`), which is a choice of `''`: `select` too, so the app
+- Narrower than `45em` (its own width; the split panel's `singleBelow`): one side at a time, the list while nothing
+  is chosen, else the content below a Back button (the part `back`, `listDetailBack`), which is a choice of `''`: `select` too, so the app
   may cancel it.
   - The focus goes along: to the Back button on a choice, back to the entry on the way back. Not when the app sets
     `selected`.
@@ -40,11 +48,11 @@
 - `label`: the name of the list's side for assistive tech.
 - The look from the package's theme, no keys of its own: the chosen entry on a tint of the accent. Parts: `list`, `entry`,
   `detail`, `back`. Its buttons and menus: `internal-list-detail-button-<n>`, `-menu-button-`, `-context-menu-`.
-- Not in it: several chosen entries, a line between the sides to drag, entries loaded while scrolling, a search of its own
+- Not in it: several chosen entries, entries loaded while scrolling, a search of its own
   (the slot `top`), until a page needs them.
-- React: `ListDetail` (`items`, `label`, `listWidth`; `selected` controlled only when given; `top`, `empty` in a
-  `<span slot>` each; `children` the content; `onSelect(id)`, `ref`); on the server only its children. Vue: `ListDetail`,
-  `v-model:selected`, its slots `top` and `empty`.
+- React: `ListDetail` (`items`, `label`, `listWidth`, `resizable`, `onResize(listWidth)`; `selected` controlled
+  only when given; `top`, `empty` in a `<span slot>` each; `children` the content; `onSelect(id)`, `ref`); on the server only its children. Vue: `ListDetail`,
+  `v-model:selected`, `v-model:list-width`, its slots `top` and `empty`.
 - Tests: `src/test/components/list-detail/` (`list-detail.test.ts`; `list-detail.browser.test.ts`: the narrow form, the
   scrolling, the focus), `src/test/react/list-detail.test.tsx`, `src/test/vue/elements.test.ts`. Explorer: the page
   "List with detail" in "Data" (`src/explorer/components/list-detail/list-detail.md`, see "Pages written in Markdown"; its

@@ -119,8 +119,8 @@ function Bar<Row>({ context }: Props<Row>) {
   );
 }
 
-function Divider({ close = false }: { close?: boolean }) {
-  return <span class="data-table__divider" data-close={flag(close)} />;
+function Divider() {
+  return <span class="data-table__divider" />;
 }
 
 // The search box: what is typed is searched for on Enter; Escape or its clear button removes the search.
@@ -268,9 +268,9 @@ function ColumnMenu<Row>({ context }: Props<Row>) {
   );
 }
 
-// The selection bar: the pinned actions (in the same place), the number of selected rows (a pill with a ×, which
-// clears the selection), the free space, the actions on the selection, the general actions (always shown, near
-// their place in the bar), and an icon-only button that clears it too (after the actions, the pointer is at the end).
+// The selection bar: the number of selected rows (a pill with a ×, which clears the selection), the free space, the
+// actions on the selection, and an icon-only button that clears it too (after the actions, the pointer is at the
+// end). Only what acts on the selection: no general action, also no pinned one.
 function SelectionBar<Row>({ context }: Props<Row>) {
   const { view, model } = context;
   const { text } = view;
@@ -279,12 +279,6 @@ function SelectionBar<Row>({ context }: Props<Row>) {
 
   return (
     <div key="selection" class="data-table__bar" data-mode="selection">
-      {view.pinnedActions.length > 0 && (
-        <div class="data-table__bar-group" data-part="pinned" inert={view.loading}>
-          <ActionList items={view.pinnedActions} invoke={(action) => model.invokeFromToolbar(action)} quiet />
-        </div>
-      )}
-      {view.pinnedActions.length > 0 && <Divider />}
       {/* The whole pill is the button; its name is the action, the count is announced by the status inside. */}
       <button
         type="button"
@@ -301,13 +295,6 @@ function SelectionBar<Row>({ context }: Props<Row>) {
       {view.selectionActions.length > 0 && (
         <div class="data-table__bar-group" data-part="actions" inert={view.loading}>
           <ActionList items={view.selectionActions} invoke={(action) => model.invokeFromToolbar(action)} />
-        </div>
-      )}
-      {/* A closer divider: both are actions, only of another kind. */}
-      {view.selectionActions.length > 0 && view.generalActions.length > 0 && <Divider close />}
-      {view.generalActions.length > 0 && (
-        <div class="data-table__bar-group" data-part="general" inert={view.loading}>
-          <ActionList items={view.generalActions} invoke={(action) => model.invokeFromToolbar(action)} />
         </div>
       )}
       <Divider />

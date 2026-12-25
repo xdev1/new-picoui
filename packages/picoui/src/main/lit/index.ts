@@ -138,6 +138,7 @@ export type {
 } from '../api/elements/quick-search/quick-search-element.js';
 export type { RadioGroupAppearance } from '../api/elements/radio-group/radio-group-element.js';
 export type { SelectFieldVariant } from '../api/elements/select-field/select-field-element.js';
+export type { SplitPanelOrientation, SplitPanelPane } from '../api/elements/split-panel/split-panel-element.js';
 export type { StatusViewKind, StatusViewLayout } from '../api/elements/status-view/status-view-element.js';
 export type { TabsAlign, TabsOrientation } from '../api/elements/tabs/tabs-element.js';
 export type { TextSize } from '../api/elements/text/text-element.js';

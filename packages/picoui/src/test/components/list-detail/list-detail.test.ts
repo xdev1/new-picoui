@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { ListDetailItem } from '../../../main/index.js';
+import type { ListDetailItem, SplitPanelElement } from '../../../main/index.js';
 import { ListDetailElement } from '../../../main/index.js';
 
 customElements.define('plain-list-detail', class extends ListDetailElement {});
@@ -196,5 +196,38 @@ describe('groups', () => {
     expect(headings).toEqual(['Drafts', 'Today', 'Earlier']);
     expect(ids(list)).toEqual(['b', 'a', 'c', 'x']);
     expect(list.shadowRoot!.querySelector('.group-action')).toBeNull();
+  });
+
+  it('the line between the sides: this package\'s split panel, to drag only while `resizable`', () => {
+    const list = mount();
+    const panel = () => find(list, '.layout') as unknown as SplitPanelElement;
+
+    expect([panel().position, panel().disabled, panel().min, panel().max]).toEqual(['20em', true, '', '']);
+    expect(find(list, '.list')!.slot).toBe('start');
+
+    list.resizable = true;
+
+    expect(list.hasAttribute('resizable')).toBe(true);
+    expect([panel().disabled, panel().min, panel().max, panel().label]).toEqual([
+      false,
+      '10em',
+      '70%',
+      'Resize the list',
+    ]);
+
+    // The user is done moving the line: the list has that width, and the app hears of it.
+    const onResize = vi.fn();
+
+    list.addEventListener('resize', onResize);
+    panel().position = '25em';
+    panel().dispatchEvent(new Event('change'));
+
+    expect([list.listWidth, onResize.mock.calls.length]).toEqual(['25em', 1]);
+
+    // A field's `change` in the content is none of it.
+    list.querySelector('p')!.dispatchEvent(new Event('change', { bubbles: true }));
+    panel().dispatchEvent(new Event('change'));
+
+    expect(onResize).toHaveBeenCalledTimes(1);
   });
 });

@@ -124,7 +124,6 @@ describe('a separator between actions', () => {
     await clickCell(table, 'p2');
 
     expect(partOf(table, 'actions')).toEqual(['move', '|', 'delete']);
-    expect(partOf(table, 'general')).toEqual(['new', '|', 'import']);
   });
 
   it('starts a section in the context menu', async () => {

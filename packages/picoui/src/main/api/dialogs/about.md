@@ -41,7 +41,7 @@ and elements, built on the dialog element (`<ui-dialog>`, see "The dialog").
     (`createDialogsController({ mountTarget })`, no entry exports it).
   - The look from the package's theme (`Theme`), no tokens of its own: the surface `backgroundColor` with
     `popupBorderRadius` and the text color, the note and the details on the theme's colors, the progress bar and the
-    spinner in the accent. The widths are fixed (`30em`, `48em`, `56em`). A dialog with details is at least `28em` wide (else `22em`). A progress dialog is at least `26em` wide, and its
+    spinner in the accent. The widths are fixed (`30em`, `48em`, `56em`). A dialog with details is at least `28em` wide (else `22em`; a form dialog `26em`), and none wider than the window less `4em`: on a phone a dialog fits. A progress dialog is at least `26em` wide, and its
     status has its line also while empty (no growing with the first status).
   - The texts: the keys `dialog…` of the namespace `ui` (`dialogButtonOk`, `dialogTitleConfirm`,
     `dialogLabelClose`, …).

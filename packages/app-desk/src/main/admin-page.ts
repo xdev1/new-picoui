@@ -178,7 +178,7 @@ class DeskAdminPage extends LitElement {
         .crumbs=${crumbs}
         .back=${navigation.canGoBack ? {} : null}
         .forward=${navigation.canGoForward ? {} : null}
-        closable
+        ?closable=${this.host?.close !== undefined}
         @close=${() => this.dispatchEvent(new CustomEvent('desk-close'))}
         @navigate=${this.#navigate}
       >

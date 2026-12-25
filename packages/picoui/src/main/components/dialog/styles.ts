@@ -45,7 +45,8 @@ const dialogCss = /* css */ `
     background-color: var(--ui-background-color);
     border: none;
     border-radius: var(--ui-popup-border-radius);
-    min-width: 22em;
+    /* Never wider than the window: a phone is narrower than the least width. */
+    min-width: min(calc(100dvw - 4em), 22em);
     box-sizing: border-box;
     padding: 0;
     overflow: auto;

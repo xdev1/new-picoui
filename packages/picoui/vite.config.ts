@@ -121,6 +121,7 @@ const config = defineConfig({
         'form-actions': 'src/main/ui/form-actions.ts',
         'form-layout': 'src/main/ui/form-layout.ts',
         'form-section': 'src/main/ui/form-section.ts',
+        'split-panel': 'src/main/ui/split-panel.ts',
         'status-view': 'src/main/ui/status-view.ts',
         'list-detail': 'src/main/ui/list-detail.ts',
         login: 'src/main/ui/login.ts',

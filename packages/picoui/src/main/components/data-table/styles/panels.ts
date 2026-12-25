@@ -214,6 +214,16 @@ const panelsCss = /* css */ `
     gap: 0.5em;
   }
 
+  .data-table__card-bar[data-actions-only] {
+    justify-content: flex-end;
+  }
+
+  /* A card has the room below it: a text is shown whole. */
+  .data-table__card-value > .data-table__cell-text {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
   .data-table__card-select {
     display: inline-flex;
     padding: 0.25em;

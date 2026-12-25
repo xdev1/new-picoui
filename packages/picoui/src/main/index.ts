@@ -72,6 +72,7 @@ import { QuickSearchElement } from './components/quick-search/quick-search-eleme
 import { RadioGroupElement } from './components/radio-group/radio-group-element.js';
 import { SelectFieldElement } from './components/select-field/select-field-element.js';
 import { createMenu } from './components/shared/menu/create-menu.js';
+import { SplitPanelElement } from './components/split-panel/split-panel-element.js';
 import { StackElement } from './components/stack/stack-element.js';
 import { StatusViewElement } from './components/status-view/status-view-element.js';
 import { SwitchElement } from './components/switch/switch-element.js';
@@ -167,6 +168,7 @@ export type {
 } from './api/elements/quick-search/quick-search-element.js';
 export type { RadioGroupAppearance } from './api/elements/radio-group/radio-group-element.js';
 export type { SelectFieldVariant } from './api/elements/select-field/select-field-element.js';
+export type { SplitPanelOrientation, SplitPanelPane } from './api/elements/split-panel/split-panel-element.js';
 export type { StatusViewKind, StatusViewLayout } from './api/elements/status-view/status-view-element.js';
 export type { TabsAlign, TabsOrientation } from './api/elements/tabs/tabs-element.js';
 export type { TextSize } from './api/elements/text/text-element.js';
@@ -240,6 +242,7 @@ export {
   QuickSearchElement,
   RadioGroupElement,
   SelectFieldElement,
+  SplitPanelElement,
   StackElement,
   StatusViewElement,
   SwitchElement,

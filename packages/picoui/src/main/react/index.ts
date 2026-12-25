@@ -73,6 +73,7 @@ import { useDialogs, useToasts } from './overlays.js';
 import { PageHeader } from './page-header.js';
 import { Popover } from './popover.js';
 import { QuickSearch } from './quick-search.js';
+import { SplitPanel } from './split-panel.js';
 import { Stack } from './stack.js';
 import { StatusView } from './status-view.js';
 import { Tab, TabPanel, Tabs } from './tabs.js';
@@ -191,6 +192,7 @@ export type {
 } from '../api/elements/quick-search/quick-search-element.js';
 export type { RadioGroupAppearance } from '../api/elements/radio-group/radio-group-element.js';
 export type { SelectFieldVariant } from '../api/elements/select-field/select-field-element.js';
+export type { SplitPanelOrientation, SplitPanelPane } from '../api/elements/split-panel/split-panel-element.js';
 export type { StatusViewKind, StatusViewLayout } from '../api/elements/status-view/status-view-element.js';
 export type { TabsAlign, TabsOrientation } from '../api/elements/tabs/tabs-element.js';
 export type { TextSize } from '../api/elements/text/text-element.js';
@@ -272,6 +274,7 @@ export {
   QuickSearch,
   RadioGroup,
   SelectField,
+  SplitPanel,
   Stack,
   StatusView,
   Switch,

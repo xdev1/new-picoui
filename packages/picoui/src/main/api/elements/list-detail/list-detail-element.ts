@@ -18,6 +18,8 @@ export type { ListDetailAction, ListDetailElement, ListDetailGroup, ListDetailIt
  * @csspart back - The button back to the list, in a narrow place.
  * @fires {CustomEvent<ListDetailSelectDetail>} select - The user chose an entry (`detail.id`), or
  *   went back to the list (`''`); canceled, nothing changes.
+ * @fires {Event} resize - The user gave the list another width (`resizable`); the app reads
+ *   `listWidth`.
  */
 declare class ListDetailElement extends HTMLElement {
   /**
@@ -62,6 +64,15 @@ declare class ListDetailElement extends HTMLElement {
    * @reflect
    */
   listWidth: string;
+
+  /**
+   * The user may drag the line between the list and the content, which sets `listWidth`.
+   *
+   * @default false
+   * @attr resizable
+   * @reflect
+   */
+  resizable: boolean;
 }
 
 /** An entry of the list; its `id` is unique in it and not empty. */

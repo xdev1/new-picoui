@@ -298,6 +298,23 @@ const css = /* css */ `
   .option:has(.switch) ~ .indented {
     margin-inline-start: 3em;
   }
+
+  /* A touch screen: a box's row with its label is as high as a finger needs (44px); without a second line (a
+     description) the box and the text are in its middle. A segment is as high by its padding. */
+  @media (pointer: coarse) {
+    .option {
+      min-height: calc(2.75 * var(--ui-large-font-size));
+    }
+
+    .option:not(:has(.option-description:not(:empty, [hidden]))) {
+      align-items: center;
+    }
+
+    .options[data-appearance='segmented'] .option {
+      min-height: 0;
+      padding-block: calc((2.75 * var(--ui-large-font-size) - 1.4em - 2px) / 2);
+    }
+  }
 `;
 
 // One stylesheet per theme, shared by its fields.

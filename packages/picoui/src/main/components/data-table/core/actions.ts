@@ -102,26 +102,17 @@ function withoutUselessSeparators<Child extends { type: string }>(children: read
   return result;
 }
 
-// The general actions: always shown, in the toolbar's bar and in the selection bar (after the actions on the
-// selection). Not the pinned ones (below); in a menu, `pinned` does nothing. Not a menu that is among the actions on
-// the selection (`selectionItems`): it has its general actions there.
-function generalToolbarItems<Row>(
-  items: readonly ActionInput<Row>[],
-  selectionItems: readonly ToolbarItem<Row>[] = [],
-): readonly ToolbarItem<Row>[] {
-  const menus = new Set(selectionItems.filter((item) => item.type === 'menu').map((item) => item.key));
-
+// The general actions: in the toolbar's bar, so not while rows are selected (the selection bar has only what acts
+// on the selection). Not the pinned ones (below); in a menu, `pinned` does nothing.
+function generalToolbarItems<Row>(items: readonly ActionInput<Row>[]): readonly ToolbarItem<Row>[] {
   return withSeparators(
     items,
-    (item) =>
-      isPinned(item) || (item.type === 'menu' && menus.has(item.key))
-        ? []
-        : filterItems([item], (action) => action.type === 'general'),
+    (item) => isPinned(item) ? [] : filterItems([item], (action) => action.type === 'general'),
   );
 }
 
-// The pinned general actions (`pinned: true`, e.g. "Up" to the parent folder): at the very start of the bar and
-// of the selection bar, in the order of the app.
+// The pinned general actions (`pinned: true`, e.g. "Up" to the parent folder): at the very start of the bar, in the
+// order of the app.
 function pinnedToolbarItems<Row>(items: readonly ActionInput<Row>[]): readonly GeneralAction[] {
   return items.filter(isPinned);
 }
@@ -132,7 +123,7 @@ function isPinned<Row>(item: ActionInput<Row>): item is GeneralAction {
 
 // The actions on the selection: in the selection bar, which replaces the toolbar's bar while rows are selected. Row
 // actions (of the toolbar) for exactly one selected row, rows actions for at least one. Hidden, not disabled, otherwise.
-// A menu with such actions has its general ones here too: one menu, not two with the same label.
+// A menu with such actions shows only those there, not its general ones.
 function selectionToolbarItems<Row>(
   items: readonly ActionInput<Row>[],
   selectedCount: number,
@@ -152,10 +143,7 @@ function selectionToolbarItems<Row>(
     }
   };
 
-  return withSeparators(items, (item) =>
-    filterItems([item], applies).length === 0
-      ? []
-      : filterItems([item], (action) => applies(action) || action.type === 'general'));
+  return withSeparators(items, (item) => filterItems([item], applies));
 }
 
 // Actions shown in the action column of a row (without `row`: of any row, e.g. whether there is an action column).

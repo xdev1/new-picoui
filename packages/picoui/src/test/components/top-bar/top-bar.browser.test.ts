@@ -53,6 +53,28 @@ describe('the top bar in the browser', () => {
     expect(bar.shadowRoot!.querySelector('.more')).toBeNull();
   });
 
+  it('shows the entries\' icons only in a line of at most four entries without a menu', async () => {
+    const bar = await mount('120rem');
+    const withIcons = items.map((item) => ({ ...item, icon: 'url(icon.svg)' }));
+    const shown = () => all(bar, '.tab .icon').filter((icon) => icon.checkVisibility()).length;
+
+    bar.items = withIcons.slice(0, 4);
+
+    expect(shown()).toBe(4);
+
+    // A fifth entry.
+    bar.items = withIcons.slice(0, 5);
+
+    expect(all(bar, '.tab .icon')).toHaveLength(5);
+    expect(shown()).toBe(0);
+
+    // An entry with a menu: the group "Administration".
+    bar.items = [...withIcons.slice(0, 2), withIcons.at(-1)!];
+
+    expect(all(bar, '.tab .icon')).toHaveLength(2);
+    expect(shown()).toBe(0);
+  });
+
   it('a menu opens in the top layer, below its entry', async () => {
     const bar = await mount('120rem');
     const entry = all(bar, '.tab').find((tab) => tab.textContent === 'Administration')!;

@@ -128,10 +128,11 @@ manager, its tests and the explorer so far.
 - The actions by what they act on (`generalAction()`, `singleRowAction()`, `multiRowAction()`, `groupAction()`, menus
   as plain objects); the selection mode follows from them (a multi-row action: several rows; a single-row action in
   the toolbar: one; else none). Another page, sort, search or filter clears the selection.
-  - The general actions are always shown: while rows are selected, in the selection bar after the actions on the
-    selection (near their place in the bar). `pinned` only puts one at the bar's very start.
-  - A menu with both kinds is one menu in the selection bar, among the actions on the selection, with its general
-    actions too.
+  - The general actions are in the toolbar, so not while rows are selected: the selection bar, which takes its
+    place, has only what acts on the selection, so nothing there is ambiguous ("Export": these rows or all?).
+    `pinned` puts one at the toolbar's very start.
+  - A menu with both kinds shows its general actions in the toolbar, and only its actions on the selection in the
+    selection bar.
   - A separator among the actions (`{ type: 'separator' }`, a menu's too): a short line between two actions shown
     side by side in a part of the toolbar, and a line in a row's context menu between two actions of one kind. None
     at a start or an end, one for several, none among a row's own buttons.
@@ -179,6 +180,13 @@ manager, its tests and the explorer so far.
 - The columns share the table's width (a column's `width`: a number is its share, `1` by default), whatever their
   content: a text that does not fit is cut. The rows scroll sideways only where fixed widths (a resized column, a
   `width` that is a length) need more than the table has. "Optimize column widths" is the way to widths by content.
+- The rows as cards (a narrow table, `layout="cards"`): a line per shown column, its header as the label.
+  - A column whose cell is an empty text has no line in that card: no label without a value.
+  - A text is shown whole there, wrapped: a card has the room below it.
+  - A card's bar on top has the selection, the details' toggle and the row's actions at its end. A card with
+    only actions has them as its last line, at its end: on top they would read as part of the card before.
+- In a toolbar narrower than `36em` (its own width, a container query) the search has the bar's whole first
+  line; the filters and the actions follow below it.
 - The table as a CSS grid (`role="table"`): the rows are subgrids, the header and the meta columns (handle, selection,
   details) sticky, the action column sticky at the end; the widths of resized columns inline.
 - A header of one line is as high as a row, in every density: as a row of texts, or as a row with controls where the

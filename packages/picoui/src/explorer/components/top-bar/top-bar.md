@@ -8,6 +8,8 @@ the items of the nav tree.
 The items without a `group` are entries of the line. A click fires `navigate` (React: `onNavigate`, Vue: `@navigate`); the app's router
 takes it and sets the `active` item.
 
+A line of up to four entries, none of them with a menu, shows their icons; any other only the labels.
+
 ```html example
 <ui-top-bar headline="Back Office" active="home"></ui-top-bar>
 ```

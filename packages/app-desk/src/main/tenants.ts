@@ -9,12 +9,12 @@ export {
   createGroup,
   createTenant,
   deleteGroup,
+  findGroups,
+  findMembers,
   installApp,
   isOperator,
   isSelfService,
   leaveTenant,
-  findGroups,
-  findMembers,
   loadAppAccess,
   loadMyGroups,
   loadTenantApps,
@@ -28,6 +28,7 @@ export {
   setAppAccess,
   setRole,
   setTenantHeadlines,
+  setTenantKeepsApps,
   uninstallApp,
 };
 
@@ -44,6 +45,8 @@ type Tenant = {
   subheadline: string;
   /** Where its apps are in the top bar, as its administrators saved it (`placementsOf()` reads it). */
   navigation: unknown;
+  /** Whether its members' opened apps stay alive, listed in the taskbar; a member may choose otherwise. */
+  keep_apps_open: boolean;
   /** The user's role in it. */
   role: TenantRole;
 };
@@ -100,7 +103,7 @@ async function loadTenants(userId: string): Promise<Tenant[]> {
   const rows = rowsOf(
     await client()
       .from('memberships')
-      .select('role, tenants (id, slug, name, headline, subheadline, navigation)')
+      .select('role, tenants (id, slug, name, headline, subheadline, navigation, keep_apps_open)')
       .eq('user_id', userId)
       .is('removed_at', null),
   ) as unknown as readonly { role: TenantRole; tenants: Omit<Tenant, 'role'> }[];
@@ -374,6 +377,11 @@ async function setTenantHeadlines(
   texts: Partial<Pick<Tenant, 'headline' | 'subheadline'>>,
 ): Promise<void> {
   rowsOf(await client().from('tenants').update(texts).eq('id', tenantId).select('id'));
+}
+
+/** Whether a tenant's members keep the apps they opened; a member's own setting comes first. */
+async function setTenantKeepsApps(tenantId: string, keep: boolean): Promise<void> {
+  rowsOf(await client().from('tenants').update({ keep_apps_open: keep }).eq('id', tenantId).select('id'));
 }
 
 async function renameTenant(tenantId: string, name: string): Promise<void> {

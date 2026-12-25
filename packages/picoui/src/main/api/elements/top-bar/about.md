@@ -6,6 +6,10 @@
   navigation as a tree or as a bar:
   - An item without a group: an entry of the line, a button (icon, label, badge; its `description` the tooltip).
   - An entry's icon is `1em` of its label's text (14px), larger than the icons in its menus (`0.9em`).
+  - The line shows its entries' icons only while it is short and plain: at most four entries, none of them with
+    a menu (a group, a folder). Else only the labels: many icons and labels side by side, and icons beside
+    chevrons, are hard to read. The entries in "More" count too, so the look does not change with the bar's
+    width. The menus keep their icons. By the stylesheet alone (`:has()`): no property.
   - A tooltip is this package's tooltip element around its trigger (`internal-top-bar-tooltip-<n>`,
     `shared/tooltip.ts`: `withTooltip`), never a `title`: an entry's description, an action's label, the user's
     name. The cockpit's, the nav tree's and the app frame's likewise, each under its own tag. The top bar's and

@@ -12,6 +12,11 @@
   under the pointer a tint of it.
   - The only color of a button: success is a result (a toast, a badge), a warning is about the situation (an alert,
     a dialog). So no tone.
+- On a touch screen (the package's "Theme"): 44px high and at least as wide, with a text. A small one, a link and
+  one with only an icon keep their size, and their area to tap grows to 44px around their middle (a pseudo-element,
+  so nothing moves).
+  - Only an icon: its content has no text (`data-icon-only` on the inner button, read with each render, again
+    when the slot's content changes); the menu button's also has no chevron (`chevronless`).
 - `link`: a text in the accent without padding, background or border, never underlined; under the pointer its
   letters get a stroke (bolder, the same width), pressed a darker accent. Its focus ring has the other buttons' corners, `2px` out, like the
   link element's: the theme's offset would touch the letters. Beside the text it has `0.25em` more room, a padding

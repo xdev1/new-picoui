@@ -26,8 +26,8 @@ type ActionLook =
   | { label?: undefined; icon: IconContent; tip: TableText };
 
 /**
- * An action that needs no row, in the toolbar, also while rows are selected. `pinned`: at the
- * toolbar's very start.
+ * An action that needs no row, in the toolbar; not while rows are selected: the bar then has
+ * only the actions on the selection. `pinned`: at the toolbar's very start.
  */
 type GeneralAction = {
   type: 'general';

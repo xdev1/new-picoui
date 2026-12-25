@@ -36,6 +36,7 @@ const pageIcons = {
   'layout': icon(
     `<rect x='3' y='4' width='7' height='16' rx='1.5'/><rect x='13' y='4' width='8' height='7' rx='1.5'/><rect x='13' y='13' width='8' height='7' rx='1.5'/>`,
   ),
+  'split-panel': icon(`<rect x='3' y='5' width='18' height='14' rx='2'/><path d='M10 5v14M13.5 10.5L15 12l-1.5 1.5'/>`),
   'card': icon(`<rect x='3' y='5' width='18' height='14' rx='2'/><path d='M7 9h6M7 13h10'/>`),
   'typography': icon(`<path d='M4 7V4h16v3M9 20h6M12 4v16'/>`),
   'description-list': icon(`<path d='M4 7h4M4 12h4M4 17h4M12 7h8M12 12h8M12 17h5'/>`),

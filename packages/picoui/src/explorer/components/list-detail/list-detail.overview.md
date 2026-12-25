@@ -58,6 +58,7 @@ When not:
 - **An action per group**: a button at a heading, e.g. to add an entry. See
   [An action per group](#list-detail/an-action-per-group).
 - **Own look** of an entry. See [Own look](#list-detail/own-look).
+- **A width to drag**: the line between the two sides. See [A width to drag](#list-detail/a-width-to-drag).
 - **Narrow places**: one side at a time. See [In a narrow place](#list-detail/in-a-narrow-place).
 
 ## Keyboard

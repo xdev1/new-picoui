@@ -224,6 +224,13 @@ ${defaultLogoCss}
     margin: 0.125em;
   }
 
+  /* Icons only in a short and plain line: at most four entries, none of them with a menu. Else only the labels:
+     many icons and labels side by side, and icons beside chevrons, are hard to read. The entries in "More" count
+     too, so the look does not change with the bar's width. */
+  .entry-list:has(> li:nth-child(5), .tab[aria-expanded]) .tab .icon {
+    display: none;
+  }
+
   .chevron {
     flex: none;
     font-size: calc(var(--ui-font-size) * 13 / 14);

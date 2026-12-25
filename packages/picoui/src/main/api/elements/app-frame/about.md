@@ -90,6 +90,9 @@
   so a crumb's slot is used once.
   - `compact` is the only script of it: the stylesheet's query decides that the header is a phone's, and the frame
     reads what it did after each resize (a `ResizeObserver`), so the two never disagree.
+- Another active module (`active` changed, by the app): the content fades in (350 ms; at once with reduced motion),
+  so a change of the view is seen. Only a fade-in of what the app shows then, no cross-fade: the frame does not
+  have the content before. Not the first content, and not a change of the content without another `active`.
 - The content: `1em` below the header, filling the rest of the frame (`height: 100%`: the app gives the height);
   each slotted child grows and scrolls itself.
 - The room at the sides is the frame's: `1em` beside the header and the content, none around the column of

@@ -1,5 +1,5 @@
 import type { ThemedStyles } from './component.js';
-import { fieldPartsCss } from './field-parts.js';
+import { fieldPartsCss, touchFieldCss } from './field-parts.js';
 import { focusLineCss } from './focus-line-styles.js';
 import { themedStyles } from './stylesheet.js';
 
@@ -227,5 +227,6 @@ const choiceFieldStyles: ThemedStyles = themedStyles(
       frame: ':host(:not([variant=\'subtle\'])) .frame',
       focused: ':focus-within',
       invalid: '[data-invalid]',
-    }),
+    })
+    + touchFieldCss,
 );

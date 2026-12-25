@@ -145,7 +145,7 @@ far its layout and its components, on made-up data: nothing is created, edited, 
 - Its modules: "Mail" (the start page), "Address book", "Calendar" and "Tasks", in the app frame's rail, like
   Thunderbird's spaces.
 - "Mail" (`features/mail/`): on the left "New message" and the accounts' folders (picoui's nav tree, a group per account,
-  the unread messages as badges); the messages of the chosen folder with a search and a filter; the chosen message with
+  the unread messages as badges, a folder's menu by its kind: the right click and a ⋯ at its end); the messages of the chosen folder with a search and a filter; the chosen message with
   its actions and its attachments.
 - "Address book" (`features/contacts/`): on the left "New contact" and the address books; the contacts of the chosen one
   by the first letter of their last names, with a search; the chosen contact, its details in cards.

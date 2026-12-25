@@ -53,6 +53,7 @@ import type {
   QuickSearchElement,
   RadioGroupElement,
   SelectFieldElement,
+  SplitPanelElement,
   StackElement,
   StatusViewElement,
   TabElement,
@@ -119,6 +120,7 @@ export type {
   QuickSearchProps,
   RadioGroupProps,
   SelectFieldProps,
+  SplitPanelProps,
   StackProps,
   StatusViewProps,
   SwitchProps,
@@ -677,11 +679,36 @@ type EventCalendarProps =
     onCreate?: ((time: CalendarCreateDetail) => void) | undefined;
   };
 
+/** The props of the split panel; its slots `start` and `end` are the panes' content. */
+type SplitPanelProps =
+  & ElementProps<
+    SplitPanelElement,
+    'primary' | 'min' | 'max' | 'orientation' | 'disabled' | 'singleBelow' | 'shown' | 'label'
+  >
+  & {
+    /**
+     * The primary pane's size, a CSS length (`v-model:position`); left out, the element keeps where
+     * the user put the divider.
+     */
+    position?: string | undefined;
+    'onUpdate:position'?: ((position: string) => void) | undefined;
+    /** The user is done moving the divider. */
+    onChange?: ((position: string) => void) | undefined;
+    /** One pane shows from now on (`true`), or both again. */
+    onToggle?: ((single: boolean) => void) | undefined;
+  };
+
 /** The props of the list with its detail. */
-type ListDetailProps = ElementProps<ListDetailElement, 'items' | 'groups' | 'label' | 'listWidth'> & {
+type ListDetailProps = ElementProps<ListDetailElement, 'items' | 'groups' | 'label' | 'resizable'> & {
   /** The chosen entry's id (`v-model:selected`); left out, the element keeps the user's choice. */
   selected?: string | undefined;
   'onUpdate:selected'?: ((id: string) => void) | undefined;
+  /**
+   * The list's width (`v-model:list-width`), which the user changes while `resizable`; left out,
+   * `20em` and then what the user chose.
+   */
+  listWidth?: string | undefined;
+  'onUpdate:listWidth'?: ((listWidth: string) => void) | undefined;
 };
 
 /** The props of the tree view. */

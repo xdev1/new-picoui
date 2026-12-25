@@ -21,6 +21,7 @@ import type {
   PageHeaderElement,
   PopoverElement,
   QuickSearchElement,
+  SplitPanelElement,
   StatusViewElement,
   TabsElement,
   TextElement,
@@ -55,6 +56,7 @@ import {
   PageHeader,
   Popover,
   QuickSearch,
+  SplitPanel,
   StatusView,
   Tab,
   TabPanel,
@@ -113,6 +115,26 @@ describe('the Vue components of the elements', () => {
 
     expect(selected.value).toBe('a');
     expect(list.querySelector('[slot="top"]')!.textContent).toBe('Search');
+  });
+
+  it('bind the width of the list of a list with its detail', () => {
+    const width = ref('18em');
+
+    const list = mount<ListDetailElement>(() =>
+      h(ListDetail, {
+        items: [{ id: 'a', label: 'Anna' }],
+        resizable: true,
+        listWidth: width.value,
+        'onUpdate:listWidth': (value: string) => (width.value = value),
+      })
+    );
+
+    expect([list.resizable, list.listWidth]).toEqual([true, '18em']);
+
+    list.listWidth = '25em';
+    list.dispatchEvent(new Event('resize'));
+
+    expect(width.value).toBe('25em');
   });
 
   it('set the meter\'s properties', () => {
@@ -218,6 +240,44 @@ describe('the Vue components of the elements', () => {
     const text = mount<TextElement>(() => h(Text, { size: 'large' }, { default: () => 'Note' }));
 
     expect([text.size, text.textContent]).toEqual(['large', 'Note']);
+  });
+
+  it('give the split panel its panes, bind `position`, and tell its own `change` only', async () => {
+    const position = ref('15em');
+    const onChange = vi.fn();
+    const panel = mount<SplitPanelElement>(() =>
+      h(
+        SplitPanel,
+        {
+          'min': '10em',
+          'position': position.value,
+          'onUpdate:position': (value: string) => (position.value = value),
+          onChange,
+        },
+        { start: () => h('input'), end: () => h('main', 'Table') },
+      )
+    );
+
+    expect([panel.position, panel.min]).toEqual(['15em', '10em']);
+    expect([...panel.children].map((child) => child.slot)).toEqual(['start', 'end']);
+
+    panel.position = '20em';
+    panel.dispatchEvent(new Event('input'));
+    panel.dispatchEvent(new Event('change'));
+
+    expect(position.value).toBe('20em');
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith('20em');
+
+    // A field's `change` in a pane is not the panel's.
+    panel.querySelector('input')!.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+
+    position.value = '30%';
+    await nextTick();
+
+    expect(panel.position).toBe('30%');
   });
 
   it('give the popover its trigger and its content, and bind `open`', async () => {

@@ -11,6 +11,16 @@ function mount(html: string): MenuButtonElement {
 }
 
 describe('MenuButtonElement', () => {
+  it('marks a button with only an icon and no chevron, which keeps its size on a touch screen', () => {
+    const icon = mount('<plain-menu-button aria-label="More" chevronless><svg></svg></plain-menu-button>');
+
+    expect(icon.shadowRoot!.querySelector('.button')!.hasAttribute('data-icon-only')).toBe(true);
+
+    const text = mount('<plain-menu-button>Actions</plain-menu-button>');
+
+    expect(text.shadowRoot!.querySelector('.button')!.hasAttribute('data-icon-only')).toBe(false);
+  });
+
   it('names its button by `aria-label`, and hides the chevron with `chevronless`', () => {
     const field = mount('<plain-menu-button aria-label="More" chevronless></plain-menu-button>');
     const button = field.shadowRoot!.querySelector<HTMLButtonElement>('.button')!;

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { page } from 'vitest/browser';
 
 import { h } from '../../../main/components/dialogs/dom.js';
 import { DialogsController, FormDialogData } from '../../../main/index.js';
@@ -403,5 +404,19 @@ describe('disableInvalidConfirm', () => {
     expect(looksDisabled('OK')).toBe(false);
     result.abort();
     await result;
+  });
+
+  it('a phone: the dialog is never wider than the window', async () => {
+    await page.viewport(390, 800);
+
+    const result = controller().form({ content: fields('Ada') });
+    const box = (await openDialog()).getBoundingClientRect();
+
+    expect(box.left).toBeGreaterThanOrEqual(0);
+    expect(box.right).toBeLessThanOrEqual(390);
+
+    result.abort();
+    await result;
+    await page.viewport(1200, 800);
   });
 });

@@ -11,7 +11,7 @@ export { ListDetail };
 
 // The props that become properties of the element, with the value for "not set".
 const propertyDefaults = constant(
-  { items: [], groups: [], label: '', listWidth: '20em' } as const satisfies Partial<
+  { items: [], groups: [], label: '', listWidth: '20em', resizable: false } as const satisfies Partial<
     Record<keyof ListDetailElement, unknown>
   >,
 );
@@ -24,7 +24,7 @@ const tagOf = createRegistry('list-detail', () => class extends ListDetailElemen
  * own (`internal-list-detail-1`, …); on the server it renders only its children.
  */
 function ListDetail(props: ListDetailProps): ReactNode {
-  const { top, empty, children, onSelect, ...others } = props;
+  const { top, empty, children, onSelect, onResize, ...others } = props;
   const { selected } = others;
 
   const render = useUiElement<ListDetailElement>(tagOf, others, {
@@ -37,6 +37,7 @@ function ListDetail(props: ListDetailProps): ReactNode {
     },
     events: {
       select: (_, event) => onSelect?.((event as CustomEvent<ListDetailSelectDetail>).detail.id),
+      resize: (element) => onResize?.(element.listWidth),
     },
     server: children,
   });

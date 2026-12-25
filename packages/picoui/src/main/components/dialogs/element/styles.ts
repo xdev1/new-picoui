@@ -66,7 +66,7 @@ const dialogCss = /* css */ `
 
   /* Form dialogs get a bit more room, so labelled fields aren't cramped. */
   :host([data-dialog-type="form"][data-surface="dialog"][data-width="default"]:not([data-maximized])) .shell::part(dialog) {
-    min-width: 26em;
+    min-width: min(calc(100dvw - 4em), 26em);
   }
 
   /* A progress dialog: a bit wider, so its bar is no stub. */

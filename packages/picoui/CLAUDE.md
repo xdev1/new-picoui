@@ -32,6 +32,7 @@
 @src/main/api/elements/popover/about.md
 @src/main/api/elements/quick-search/about.md
 @src/main/api/elements/select-field/about.md
+@src/main/api/elements/split-panel/about.md
 @src/main/api/elements/stack/about.md
 @src/main/api/elements/status-view/about.md
 @src/main/api/elements/switch/about.md

@@ -72,7 +72,7 @@ class AppDesk extends LitElement {
       return html`<desk-sign-in></desk-sign-in>`;
     }
 
-    return html`<desk-shell .session=${this.session}></desk-shell>`;
+    return html`<desk-shell exportparts="content" .session=${this.session}></desk-shell>`;
   }
 }
 

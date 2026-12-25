@@ -106,7 +106,11 @@ class MenuButtonElement extends component({
     chevron.className = 'chevron';
     chevron.setAttribute('part', 'chevron');
     chevron.innerHTML = chevronIcon;
-    this.#button.append(document.createElement('slot'), chevron);
+    const slot = document.createElement('slot');
+
+    // Whether it has a text: read with each render.
+    slot.addEventListener('slotchange', () => this.#host.requestUpdate());
+    this.#button.append(slot, chevron);
     this.#container = document.createElement('div');
     // The host made the shadow root for the stylesheet.
     this.shadowRoot!.append(this.#button, this.#container);
@@ -149,6 +153,8 @@ class MenuButtonElement extends component({
     }
 
     this.#button.disabled = this.disabled;
+    // Only an icon, no text and no chevron: on a touch screen it keeps its size (the stylesheet's rule).
+    this.#button.toggleAttribute('data-icon-only', this.chevronless && this.textContent?.trim() === '');
 
     // The host has no role: an icon-only menu button's name goes to the inner button.
     const label = this.getAttribute('aria-label');

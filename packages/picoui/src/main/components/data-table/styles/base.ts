@@ -86,11 +86,6 @@ const baseCss = /* css */ `
     width: 1px;
     height: 1.1em;
     background-color: var(--ui-divider-color);
-
-    /* Half the bar's gap on each side. */
-    &[data-close] {
-      margin-inline: -0.25em;
-    }
   }
 
   .data-table__badge {
@@ -131,6 +126,7 @@ const baseCss = /* css */ `
   }
 
   .data-table__toolbar {
+    container: data-table-toolbar / inline-size;
     display: flex;
     flex-direction: column;
     gap: 0.5em;
@@ -189,6 +185,17 @@ const baseCss = /* css */ `
     flex: 1;
     min-width: 6em;
     max-width: 18em;
+  }
+
+  /* A narrow table (a phone): the search over the bar's whole width. */
+  @container data-table-toolbar (width < 36em) {
+    .data-table__bar-group:has(> .data-table__search) {
+      flex: 1 1 100%;
+    }
+
+    .data-table__search {
+      max-width: none;
+    }
   }
 
   .data-table__search-icon {

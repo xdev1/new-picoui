@@ -153,8 +153,16 @@ class ButtonElement extends faceComponent({
     const aria = Object.fromEntries(forwardedAria.map((name) => [name, this.getAttribute(name)]));
 
     return (
-      <button class="button" part="button" type="button" disabled={this.#isDisabled()} {...aria}>
-        <slot />
+      <button
+        class="button"
+        part="button"
+        type="button"
+        disabled={this.#isDisabled()}
+        // Only an icon, no text: on a touch screen it keeps its size (the stylesheet's rule).
+        data-icon-only={this.textContent?.trim() === '' ? '' : undefined}
+        {...aria}
+      >
+        <slot onslotchange={() => this.#host.requestUpdate()} />
       </button>
     );
   }

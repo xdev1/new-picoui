@@ -1,5 +1,5 @@
 import type { ThemedStyles } from './component.js';
-import { fieldPartsCss } from './field-parts.js';
+import { fieldPartsCss, touchFieldCss } from './field-parts.js';
 import { focusLineCss } from './focus-line-styles.js';
 import { themedStyles } from './stylesheet.js';
 
@@ -202,7 +202,7 @@ const textFieldFocusLineCss = focusLineCss({
   invalid: '[aria-invalid=\'true\']',
 }) + focusLineCss({ frame: '.frame', focused: ':focus-within', invalid: ':has(.input[aria-invalid=\'true\'])' });
 
-const textFieldCss = lookCss + textFieldFocusLineCss;
+const textFieldCss = lookCss + textFieldFocusLineCss + touchFieldCss;
 
 // The fields of text's stylesheet: the field parts' and their own.
 const textFieldStyles: ThemedStyles = themedStyles(fieldPartsCss + textFieldCss);

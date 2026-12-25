@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
 import type { ListDetailItem } from '../../../main/index.js';
@@ -46,13 +46,54 @@ describe('ListDetailElement in the browser', () => {
     const [side, detail, scroll] = [find(list, '.list'), find(list, '.detail'), find(list, '.scroll')];
 
     expect(side.getBoundingClientRect()).toMatchObject({ width: 320, height: 300 });
-    expect(detail.getBoundingClientRect()).toMatchObject({ width: 580, height: 300 });
+    // The rest, without the line between the two.
+    expect(detail.getBoundingClientRect()).toMatchObject({ width: 579, height: 300 });
     expect(scroll.scrollHeight).toBeGreaterThan(scroll.clientHeight);
     expect(detail.scrollHeight).toBeGreaterThanOrEqual(900);
 
     list.listWidth = '200px';
+    await new Promise(requestAnimationFrame);
 
     expect(find(list, '.list').getBoundingClientRect().width).toBe(200);
+  });
+
+  it('lets the user drag the line between the sides while `resizable`, within its limits', async () => {
+    const list = await mount(900, 'item-0');
+    const divider = () => find(list, '.layout').shadowRoot!.querySelector<HTMLElement>('.divider')!;
+    const widthOf = () => Math.round(find(list, '.list').getBoundingClientRect().width);
+    const onResize = vi.fn();
+
+    const drag = (to: number) => {
+      const at = divider().getBoundingClientRect().left;
+      const options = { bubbles: true, composed: true, pointerId: 1, button: 0, clientY: 100 };
+
+      divider().dispatchEvent(new PointerEvent('pointerdown', { ...options, clientX: at }));
+      divider().dispatchEvent(new PointerEvent('pointermove', { ...options, clientX: to }));
+      divider().dispatchEvent(new PointerEvent('pointerup', { ...options, clientX: to }));
+    };
+
+    list.addEventListener('resize', onResize);
+
+    // Not `resizable`: only a line.
+    drag(500);
+
+    expect([widthOf(), list.listWidth, divider().tabIndex]).toEqual([320, '20em', -1]);
+
+    list.resizable = true;
+    await resized();
+    drag(500);
+
+    expect([widthOf(), list.listWidth, list.getAttribute('list-width')]).toEqual([500, '31.25em', '31.25em']);
+    expect(onResize).toHaveBeenCalledTimes(1);
+
+    // Never narrower than 10em, never wider than 70% of the element.
+    drag(20);
+
+    expect(widthOf()).toBe(160);
+
+    drag(880);
+
+    expect(widthOf()).toBe(630);
   });
 
   it('scrolls the list, not the page, to the entry the app chooses', async () => {

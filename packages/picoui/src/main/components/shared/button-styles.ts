@@ -74,6 +74,34 @@ const buttonStyles = css`
     font-family: var(--ui-font-family);
   }
 
+  /* A touch screen: a finger needs 44px. A button with a text is that high (and at least as wide); a small one, a
+     link and one with only an icon keep their look, in a row of them as in a text, and only their area to tap
+     grows, around their middle. */
+  @media (pointer: coarse) {
+    .button {
+      position: relative;
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-start: 50%;
+        width: max(100%, calc(2.75 * var(--ui-large-font-size)));
+        height: max(100%, calc(2.75 * var(--ui-large-font-size)));
+        translate: -50% -50%;
+      }
+
+      &:dir(rtl)::after {
+        translate: 50% -50%;
+      }
+    }
+
+    :host(:not([size='small'], [variant='link'])) .button:not([data-icon-only]) {
+      min-width: calc(2.75 * var(--ui-large-font-size));
+      min-height: calc(2.75 * var(--ui-large-font-size));
+    }
+  }
+
   /* One that destroys something: the text, the border and the ring in the danger color (an accent ring next to red
      looks foreign), a tint of it under the pointer. The variants below say how loud it is. */
   :host([danger]) .button {

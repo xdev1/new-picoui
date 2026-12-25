@@ -318,6 +318,13 @@ const gridCss = /* css */ `
     padding-block: 0.8em;
   }
 
+  /* A touch screen: a row is as high as a finger needs (44px), whatever the density. */
+  @media (pointer: coarse) {
+    .data-table__cell {
+      min-height: calc(2.75 * var(--ui-large-font-size));
+    }
+  }
+
   .data-table__cell-text {
     min-width: 0;
     overflow: hidden;

@@ -585,6 +585,131 @@ const items: ListDetailItem[] = [
 </template>
 ```
 
+## A width to drag
+
+With `resizable` the user drags the line between the list and the content, or moves it with the arrow keys. The list's
+width is the element's `list-width` then, and `resize` tells when the user is done: an app keeps it for the next time.
+
+```html example
+<ui-list-detail label="Rooms" selected="library" list-width="16em" resizable style="height: 14rem">
+  <ui-text>The list is 16em wide.</ui-text>
+</ui-list-detail>
+```
+
+```ts example
+import 'picoui/list-detail';
+import 'picoui/text';
+
+const list = document.querySelector('ui-list-detail')!;
+
+list.items = [
+  {
+    id: 'atrium',
+    label: 'Atrium',
+    description: '40 seats, ground floor',
+  },
+  {
+    id: 'library',
+    label: 'Library',
+    description: '12 seats, first floor',
+  },
+  {
+    id: 'studio',
+    label: 'Studio',
+    description: '6 seats, second floor',
+  },
+];
+
+list.addEventListener('resize', () => {
+  document.querySelector('ui-text')!.textContent = `The list is ${list.listWidth} wide.`;
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import type { ListDetailItem } from 'picoui/react';
+import { ListDetail, Text } from 'picoui/react';
+
+const rooms: ListDetailItem[] = [
+  {
+    id: 'atrium',
+    label: 'Atrium',
+    description: '40 seats, ground floor',
+  },
+  {
+    id: 'library',
+    label: 'Library',
+    description: '12 seats, first floor',
+  },
+  {
+    id: 'studio',
+    label: 'Studio',
+    description: '6 seats, second floor',
+  },
+];
+
+function Example() {
+  const [width, setWidth] = useState('16em');
+
+  return (
+    <ListDetail
+      label="Rooms"
+      items={rooms}
+      selected="library"
+      listWidth={width}
+      resizable
+      onResize={setWidth}
+      style={{ height: '14rem' }}
+    >
+      <Text>The list is {width} wide.</Text>
+    </ListDetail>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { ListDetailItem } from 'picoui/vue';
+import { ListDetail, Text } from 'picoui/vue';
+
+const rooms: ListDetailItem[] = [
+  {
+    id: 'atrium',
+    label: 'Atrium',
+    description: '40 seats, ground floor',
+  },
+  {
+    id: 'library',
+    label: 'Library',
+    description: '12 seats, first floor',
+  },
+  {
+    id: 'studio',
+    label: 'Studio',
+    description: '6 seats, second floor',
+  },
+];
+
+const width = ref('16em');
+</script>
+
+<template>
+  <ListDetail
+    v-model:list-width="width"
+    label="Rooms"
+    :items="rooms"
+    selected="library"
+    resizable
+    style="height: 14rem"
+  >
+    <Text>The list is {{ width }} wide.</Text>
+  </ListDetail>
+</template>
+```
+
 ## In a narrow place
 
 Narrower than `45em` (its own width), only the list shows, then the chosen entry's content below a button back to the list.

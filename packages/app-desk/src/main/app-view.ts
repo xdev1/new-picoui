@@ -7,6 +7,8 @@ import type { AppHost, AppRecord, ShellHost } from './apps.js';
 import { loadAppModule } from './apps.js';
 import { appEventsOf } from './events.js';
 
+export type { DeskAppView };
+
 /** An installed app: its module loaded, its element (with `admin`, the one for the administration) made and shown. */
 class DeskAppView extends LitElement {
   static override properties = {
@@ -43,6 +45,11 @@ class DeskAppView extends LitElement {
   }
 
   // The app's element is in the light DOM, in the default slot: the page's styles and an app's own queries reach it.
+  /** Whether there is something to show: the app's element, or why it could not be started. */
+  get ready(): boolean {
+    return this.element !== null || this.error !== '';
+  }
+
   override render() {
     if (this.error) {
       return html`
@@ -58,7 +65,12 @@ class DeskAppView extends LitElement {
   }
 
   override willUpdate(changed: Map<string, unknown>) {
-    if (changed.has('app') || changed.has('admin')) {
+    const before = changed.get('app') as AppRecord | null | undefined;
+
+    // Not for the same app loaded again (the shell's list after a change of the administration): a kept app stays.
+    const sameApp = changed.has('app') && before?.id === this.app?.id && before?.module === this.app?.module;
+
+    if ((changed.has('app') && !sameApp) || changed.has('admin')) {
       void this.#start();
     }
   }
@@ -89,7 +101,7 @@ class DeskAppView extends LitElement {
       }
 
       // Another app was chosen while this one loaded.
-      if (this.app !== app) {
+      if (this.app?.id !== app.id) {
         return;
       }
 
@@ -105,9 +117,14 @@ class DeskAppView extends LitElement {
     } catch (error) {
       console.error(`The app "${app.id}" could not be started.`, error);
 
-      if (this.app === app) {
+      if (this.app?.id === app.id) {
         this.error = error instanceof Error ? error.message : String(error);
       }
+    }
+
+    // The shell shows the view from now on: until then the page before it stays.
+    if (this.app?.id === app.id) {
+      this.dispatchEvent(new Event('desk-ready', { bubbles: true, composed: true }));
     }
   }
 }

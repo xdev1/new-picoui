@@ -21,6 +21,7 @@ const icons = {
   recent: line('<path d="M12 8v4l2 2M3.05 11a9 9 0 1 1 .5 4M3 20v-5h5"/>'),
   favorites: line(`<path d="${starPath}"/>`),
   trash: line(`<path d="${trashPath}"/>`),
+  categories: line('<path d="M9 6h11M12 12h8M15 18h5M5 6v.01M8 12v.01M11 18v.01"/>'),
   category: line('<path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2"/>'),
   all: line('<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>'),
   add: line('<path d="M12 5v14M5 12h14"/>'),

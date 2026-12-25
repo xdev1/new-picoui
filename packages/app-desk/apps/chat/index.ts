@@ -48,6 +48,9 @@ const manifest: AppManifest = {
 /** How many messages a channel loads at a time. */
 const PAGE_SIZE = 50;
 
+// Where the width of the conversations' list is kept, on this device.
+const LIST_WIDTH_KEY = 'app-desk-chat-list-width';
+
 /** Messages of one author that follow each other within this time are one block, under one name. */
 const BLOCK_TIME = 5 * 60 * 1000;
 
@@ -297,6 +300,27 @@ class ChatApp extends LitElement {
         padding: 0;
         border: 0;
       }
+    }
+
+    /* A phone: the frame's header names the channel and leads back, so the headers here are one short line. */
+    @container chat (width < 30rem) {
+      .chat ui-page-header {
+        padding-block-end: 0.25rem;
+      }
+
+      .chat ui-page-header::part(subheading) {
+        display: none;
+      }
+
+      /* The frame's header names the channel already. */
+      .conversation ui-page-header::part(heading) {
+        display: none;
+      }
+    }
+
+    /* The way back from a conversation is the frame's breadcrumb. */
+    ui-list-detail::part(back) {
+      display: none;
     }
 
     /* The chosen channel: its header and what is written below stay, its messages scroll. */
@@ -555,9 +579,10 @@ class ChatApp extends LitElement {
       opacity: 1;
     }
 
+    /* Without a pointer that rests on a row: a tap on a message opens its menu. */
     @media (hover: none) {
       .actions {
-        opacity: 1;
+        display: none;
       }
     }
 
@@ -589,6 +614,14 @@ class ChatApp extends LitElement {
     .composer ui-textarea-field {
       flex: 1 1 0;
       min-width: 0;
+    }
+
+    /* A touch screen: the button to send is as large as the field is high. */
+    @media (pointer: coarse) {
+      .composer ui-button::part(button) {
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+      }
     }
 
     /* The field's label is only for assistive tech: the placeholder says what to write. */
@@ -770,12 +803,14 @@ class ChatApp extends LitElement {
   override connectedCallback() {
     super.connectedCallback();
     document.addEventListener('visibilitychange', this.#visibilityChanged);
+    this.#sight.observe(this);
     void this.#start();
   }
 
   override disconnectedCallback() {
     super.disconnectedCallback();
     document.removeEventListener('visibilitychange', this.#visibilityChanged);
+    this.#sight.disconnect();
 
     clearInterval(this.#beat);
     clearTimeout(this.#catchingUp);
@@ -864,10 +899,34 @@ class ChatApp extends LitElement {
     event.preventDefault();
     event.stopPropagation();
 
-    if (href.startsWith('#view:')) {
+    if (href === '#view:chats' && this.view === 'chats' && this.#narrow) {
+      this.#back();
+    } else if (href.startsWith('#view:')) {
       this.#show(views.find(({ id }) => id === href.slice('#view:'.length))?.id ?? 'chats');
     }
   };
+
+  /** Whether the list and a conversation show one at a time (the list's own rule: narrower than 45em). */
+  get #narrow() {
+    const list = this.renderRoot.querySelector('ui-list-detail');
+
+    const width = list?.getBoundingClientRect().width ?? 0;
+
+    // Not laid out (the shell shows another app, or this one is starting): not narrow.
+    return list !== null && width > 0 && width / (Number.parseFloat(getComputedStyle(list).fontSize) || 16) < 45;
+  }
+
+  /** A step back in a narrow place: out of the thread, else to the list. */
+  #back() {
+    if (this.#first !== undefined && !this.threadsShown) {
+      this.#closeThread();
+    } else {
+      this.#keepDraft();
+      this.selected = '';
+      this.messages = [];
+      this.threadsShown = false;
+    }
+  }
 
   /** Another view; what was typed in "Chats" is kept. */
   #show(view: View) {
@@ -892,7 +951,9 @@ class ChatApp extends LitElement {
     return html`
       <ui-list-detail
         label="Conversations"
-        list-width="17em"
+        list-width=${this.#listWidth}
+        resizable
+        @resize=${this.#listResized}
         .items=${found}
         .groups=${
       // A filtered list has only the sections with a match: none is named, so none shows empty.
@@ -1557,7 +1618,12 @@ class ChatApp extends LitElement {
 
     return html`
       <ui-context-menu .items=${deleted ? noEntries : this.#contextMenu(message, place)}>
-      <div class="message" ?data-first=${first} ?data-mentioned=${!deleted && this.#mentionsMe(message)}>
+      <div
+        class="message"
+        ?data-first=${first}
+        ?data-mentioned=${!deleted && this.#mentionsMe(message)}
+        @click=${deleted ? nothing : this.#tapped}
+      >
         ${first ? avatarOf(author) : html`<span class="time">${time}</span>`}
         <div>
           ${
@@ -1625,6 +1691,28 @@ class ChatApp extends LitElement {
       </ui-context-menu>
     `;
   }
+
+  /** A tap on a message, without a pointer that hovers: its menu, as the rows show no buttons then. */
+  readonly #tapped = (event: MouseEvent) => {
+    const onControl = event.composedPath().some((target) =>
+      target instanceof Element && target.matches('a, button, ui-button, ui-menu-button, .replies')
+    );
+
+    if (onControl || !matchMedia('(hover: none)').matches || getSelection()?.isCollapsed === false) {
+      return;
+    }
+
+    event.currentTarget?.dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+        button: 2,
+        clientX: event.clientX,
+        clientY: event.clientY,
+      }),
+    );
+  };
 
   /** A message's context menu: what its buttons do, and its text to copy. The same list from render to render. */
   #contextMenu(message: Message, place: 'channel' | 'read' | 'thread'): MenuEntry[] {
@@ -1938,10 +2026,23 @@ class ChatApp extends LitElement {
     const last = mine.find(({ id }) => id === localStorage.getItem(this.#lastKey));
     const first = last ?? mine.find(({ id }) => this.unread.has(id)) ?? mine[0];
 
-    if (first) {
+    // Not where the list and a conversation show one at a time (a phone): there the app starts with the list.
+    if (first && !this.#narrow) {
       await this.#open(first.id);
     }
   }
+
+  // The list's width, as the user left it on this device.
+  #listWidth = localStorage.getItem(LIST_WIDTH_KEY) ?? '17em';
+
+  readonly #listResized = (event: Event) => {
+    const list = event.currentTarget as HTMLElement;
+
+    if (event.target === list) {
+      this.#listWidth = list.getAttribute('list-width') ?? this.#listWidth;
+      localStorage.setItem(LIST_WIDTH_KEY, this.#listWidth);
+    }
+  };
 
   get #lastKey(): string {
     return `app-desk-chat:${this.host?.tenant.id}`;
@@ -2124,7 +2225,13 @@ class ChatApp extends LitElement {
 
   /** Whether the user looks at a channel now: "Chats" shows it, and the page is in sight. */
   #watches(channel: string): boolean {
-    return this.view === 'chats' && channel === this.selected && document.visibilityState === 'visible';
+    return (
+      this.view === 'chats'
+      && channel === this.selected
+      && document.visibilityState === 'visible'
+      // Not while the shell shows another app and keeps this one.
+      && this.checkVisibility()
+    );
   }
 
   /** What is typed and not sent, kept for its channel. */
@@ -2394,6 +2501,13 @@ class ChatApp extends LitElement {
       console.error('The channel could not be marked as read.', error);
     }
   }
+
+  /** The app shows again after the shell showed another one: like coming back to the page. */
+  readonly #sight = new IntersectionObserver((entries) => {
+    if (entries.some(({ isIntersecting }) => isIntersecting)) {
+      this.#visibilityChanged();
+    }
+  });
 
   readonly #visibilityChanged = () => {
     // Back at the page: what arrived meanwhile in the shown channel is read now.

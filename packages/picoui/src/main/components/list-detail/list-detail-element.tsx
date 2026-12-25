@@ -15,6 +15,7 @@ import { createLocalizer } from '../shared/texts.js';
 import { withTooltip } from '../shared/tooltip.js';
 import type { VElement } from '../shared/vdom/types.js';
 import { Fragment, h } from '../shared/vdom/vdom.js';
+import { SplitPanelElement } from '../split-panel/split-panel-element.js';
 import { TooltipElement } from '../tooltip/tooltip-element.js';
 import { listDetailStyles } from './styles.js';
 
@@ -23,9 +24,14 @@ export { ListDetailElement };
 // Narrower than this (its own width, in its `em`), the list and the content show one at a time.
 const NARROW_WIDTH = 45;
 
+// The limits of the list's width while the user may change it.
+const MIN_LIST_WIDTH = '10em';
+const MAX_LIST_WIDTH = '70%';
+
 const backTag = createRegistry('list-detail-button', () => class extends ButtonElement {});
 const menuButtonTag = createRegistry('list-detail-menu-button', () => class extends MenuButtonElement {});
 const contextMenuTag = createRegistry('list-detail-context-menu', () => class extends ContextMenuElement {});
+const splitPanelTag = createRegistry('list-detail-split-panel', () => class extends SplitPanelElement {});
 const tooltipTag = createRegistry('list-detail-tooltip', () => class extends TooltipElement {});
 
 // The entries under their groups: those without a group first, then the groups the app names, in its order and also
@@ -83,18 +89,25 @@ class ListDetailElement extends component({
       check: (value) => cssLength(value),
       attr: { reflected: true },
     },
+    resizable: {
+      type: Boolean,
+      default: false,
+      attr: { reflected: true },
+    },
   },
   styles: listDetailStyles,
   events: {
     select: {
       type: CustomEvent<ListDetailSelectDetail>,
     },
+    resize: {
+      type: Event,
+    },
   },
 }) implements api.ListDetailElement {
   readonly #host = createHost(this, () => this.#render());
 
-  readonly #resizes = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(() => this.#measure());
-
+  // One side at a time: what the split panel of the two sides says.
   #narrow = false;
 
   #hasTop = false;
@@ -115,25 +128,24 @@ class ListDetailElement extends component({
     super();
 
     this.#host.addController({
-      hostConnected: () => this.#resizes?.observe(this),
-      hostDisconnected: () => this.#resizes?.disconnect(),
       hostUpdated: () => this.#reveal(),
     });
   }
 
-  #measure(): void {
-    const width = this.getBoundingClientRect().width;
+  // The split panel shows one side from now on, or both again.
+  #onToggle(event: Event): void {
+    this.#narrow = (event.currentTarget as SplitPanelElement).single;
+    this.#host.requestUpdate();
+  }
 
-    // Not laid out (a hidden part of the page): as before.
-    if (width === 0) {
-      return;
-    }
+  // The user is done moving the line between the sides: the list has that width now.
+  #onResize(event: Event): void {
+    const panel = event.currentTarget as SplitPanelElement;
 
-    const narrow = width / (Number.parseFloat(getComputedStyle(this).fontSize) || 16) < NARROW_WIDTH;
-
-    if (narrow !== this.#narrow) {
-      this.#narrow = narrow;
-      this.#host.requestUpdate();
+    // Not a field's `change` in the app's content.
+    if (event.target === panel && panel.position !== this.listWidth) {
+      this.listWidth = panel.position;
+      this.dispatchEvent(new Event('resize'));
     }
   }
 
@@ -187,6 +199,10 @@ class ListDetailElement extends component({
 
     // One side took the other's place, with what had the focus: it goes on on the other one.
     if (this.#narrow && this.selected === id) {
+      // The split panel shows the other side with its next render: reading its shadow root runs it now, as what is
+      // not shown takes no focus.
+      void this.shadowRoot!.querySelector('.layout')?.shadowRoot;
+
       if (id === '') {
         (this.#entryOf(before) ?? this.#entries()[0])?.focus();
       } else {
@@ -239,7 +255,7 @@ class ListDetailElement extends component({
   }
 
   #render(): VElement {
-    const { items, selected, label, listWidth } = this;
+    const { items, selected, label, listWidth, resizable } = this;
     const text = createLocalizer(this.#host.i18n);
     const groups = groupsOf(items, this.groups);
     const actions = new Map(this.groups.map(({ name, action }) => [name, action]));
@@ -253,14 +269,25 @@ class ListDetailElement extends component({
       ?? groups[0]?.[1][0]?.id
       ?? '';
 
-    return (
-      <div
-        class="layout"
-        data-narrow={this.#narrow ? '' : undefined}
-        data-shown={selected === '' ? 'list' : 'detail'}
-        style={this.#narrow ? '' : `grid-template-columns: minmax(0, ${listWidth}) minmax(0, 1fr)`}
-      >
-        <section class="list" part="list" aria-label={label === '' ? undefined : label}>
+    // The two sides are the panes of this package's split panel: it sizes the list, shows one side in a narrow
+    // place, and has the line between them, which the user drags while `resizable`.
+    return h(
+      splitPanelTag(),
+      {
+        'class': 'layout',
+        'data-narrow': this.#narrow ? '' : undefined,
+        'position': listWidth,
+        'min': resizable ? MIN_LIST_WIDTH : '',
+        'max': resizable ? MAX_LIST_WIDTH : '',
+        'disabled': !resizable,
+        'singleBelow': `${NARROW_WIDTH}em`,
+        'shown': selected === '' ? 'start' : 'end',
+        'label': text('listDetailResize', null),
+        'ontoggle': (event: Event) => this.#onToggle(event),
+        'onchange': (event: Event) => this.#onResize(event),
+      },
+      <>
+        <section class="list" part="list" slot="start" aria-label={label === '' ? undefined : label}>
           <div class="top" hidden={!this.#hasTop}>
             <slot
               name="top"
@@ -291,7 +318,7 @@ class ListDetailElement extends component({
             ))}
           </div>
         </section>
-        <div class="detail" part="detail">
+        <div class="detail" part="detail" slot="end">
           {this.#narrow && h(
             backTag(),
             {
@@ -308,7 +335,7 @@ class ListDetailElement extends component({
           <slot key="detail" hidden={selected === ''} />
           <slot key="empty" name="empty" hidden={selected !== ''} />
         </div>
-      </div>
+      </>,
     );
   }
 

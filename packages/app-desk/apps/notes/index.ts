@@ -1,4 +1,4 @@
-import { css, html, LitElement, nothing } from 'lit';
+import { css, html, LitElement, nothing, render as renderInto } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
 
 import type {
@@ -25,6 +25,7 @@ import 'picoui/form-actions';
 import 'picoui/form-layout';
 import 'picoui/menu-button';
 import 'picoui/page-header';
+import 'picoui/split-panel';
 import 'picoui/status-view';
 import 'picoui/text-field';
 import 'picoui/textarea-field';
@@ -50,6 +51,9 @@ const TOP_NAME = 'All categories';
 
 /** How many notes "Recent" lists. */
 const RECENT_COUNT = 50;
+
+// Where the width of the tree is kept, on this device.
+const TREE_WIDTH_KEY = 'app-desk-notes-tree-width';
 
 type View = 'notes' | 'recent' | 'favorites' | 'trash';
 
@@ -150,10 +154,6 @@ class NotesApp extends LitElement {
       container: notes-page / inline-size;
     }
 
-    .page[data-view='notes'] {
-      grid-template-columns: 15rem minmax(0, 1fr);
-    }
-
     .tree-header {
       display: flex;
       align-items: center;
@@ -169,18 +169,18 @@ class NotesApp extends LitElement {
       opacity: 0.65;
     }
 
+    /* The split panel's first pane, which scrolls; its divider is the line beside it. */
     .tree {
-      overflow: auto;
-      overscroll-behavior: none;
       padding: 0 1rem 1rem 0;
-      border-inline-end: 1px solid color-mix(in srgb, currentcolor 15%, transparent);
     }
 
     .content {
       display: flex;
       flex-direction: column;
       gap: 0.75rem;
+      box-sizing: border-box;
       min-width: 0;
+      height: 100%;
       min-height: 0;
       padding: 0 0 1rem 1.25rem;
     }
@@ -241,15 +241,22 @@ class NotesApp extends LitElement {
       gap: 0.5rem;
     }
 
+    /* The way to the categories while their tree is not shown. */
+    .narrow-only {
+      display: none;
+    }
+
     @container notes-page (max-width: 52rem) {
-      .page[data-view='notes'] {
-        grid-template-columns: minmax(0, 1fr);
+      .narrow-only {
+        display: inline-flex;
       }
 
-      .tree {
+      /* The header's secondary buttons are their icons: its actions are one line. */
+      ui-button[variant='secondary'] .label {
         display: none;
       }
 
+      /* The split panel shows only the content there. */
       .content {
         padding-inline-start: 0;
       }
@@ -324,6 +331,22 @@ class NotesApp extends LitElement {
     }
   }
 
+  // One element for the app's life: its table and an open editor stay when the view changes.
+  readonly #content = Object.assign(document.createElement('div'), { className: 'content' });
+
+  // The tree's width, as the user left it on this device.
+  #treeWidth = localStorage.getItem(TREE_WIDTH_KEY) ?? '15em';
+
+  readonly #treeResized = (event: Event) => {
+    const panel = event.target;
+
+    // Not a field's `change` in a pane.
+    if (panel instanceof HTMLElement && panel === event.currentTarget) {
+      this.#treeWidth = panel.getAttribute('position') ?? this.#treeWidth;
+      localStorage.setItem(TREE_WIDTH_KEY, this.#treeWidth);
+    }
+  };
+
   override render() {
     if (this.error) {
       return html`<ui-status-view kind="error" message=${this.error}></ui-status-view>`;
@@ -333,6 +356,36 @@ class NotesApp extends LitElement {
     const shown = this.#shown();
     const note = shown.find(({ id }) => id === this.selected);
     const inNotes = view.id === 'notes';
+
+    // The view's content: the same element in every view, in the split panel's second pane or alone.
+    this.#content.slot = inNotes ? 'end' : '';
+
+    renderInto(
+      html`
+        ${
+        note
+          ? keyed(note.id, note.deleted_at === null ? this.#editor(note) : this.#deleted(note))
+          : html`
+            <ui-page-header
+              heading=${inNotes ? this.#nameOf(this.category) : view.label}
+              subheading=${inNotes && this.category === '' ? 'The notes without a category.' : view.lead}
+            >
+              ${this.#headerActions(view.id, shown)}
+            </ui-page-header>
+          `
+      }
+        <ui-data-table
+          ?hidden=${note !== undefined}
+          .controller=${this.#tables[view.id]}
+          searchable
+          density="compact"
+          row-action-look="icon"
+          footer="none"
+        ></ui-data-table>
+      `,
+      this.#content,
+      { host: this },
+    );
 
     return html`
       <ui-app-frame
@@ -356,7 +409,15 @@ class NotesApp extends LitElement {
           ${
       inNotes
         ? html`
-              <div class="tree">
+            <ui-split-panel
+              position=${this.#treeWidth}
+              min="10em"
+              max="60%"
+              single-below="52em"
+              label="Resize the categories"
+              @change=${this.#treeResized}
+            >
+              <div class="tree" slot="start">
                 <div class="tree-header">
                   <span class="caption">Categories</span>
                   <ui-tooltip text="New category">
@@ -380,32 +441,11 @@ class NotesApp extends LitElement {
           this.#open(event.detail.id === TOP ? '' : event.detail.id)}
                 ></ui-tree-view>
               </div>
-            `
-        : nothing
+              ${this.#content}
+            </ui-split-panel>
+          `
+        : this.#content
     }
-
-          <div class="content">
-            ${
-      note
-        ? keyed(note.id, note.deleted_at === null ? this.#editor(note) : this.#deleted(note))
-        : html`
-                <ui-page-header
-                  heading=${inNotes ? this.#nameOf(this.category) : view.label}
-                  subheading=${inNotes && this.category === '' ? 'The notes without a category.' : view.lead}
-                >
-                  ${this.#headerActions(view.id, shown)}
-                </ui-page-header>
-              `
-    }
-            <ui-data-table
-              ?hidden=${note !== undefined}
-              .controller=${this.#tables[view.id]}
-              searchable
-              density="compact"
-              row-action-look="icon"
-              footer="none"
-            ></ui-data-table>
-          </div>
         </div>
       </ui-app-frame>
     `;
@@ -426,11 +466,18 @@ class NotesApp extends LitElement {
   }
 
   #headerActions(view: View, shown: readonly Note[]) {
-    const button = (label: string, icon: string, run: () => unknown, variant = 'secondary') =>
+    const button = (label: string, icon: string, run: () => unknown, variant = 'secondary', name = '') =>
       html`
-        <ui-button slot="actions" type="button" variant=${variant} @click=${run}>
+        <ui-button
+          slot="actions"
+          class=${name}
+          type="button"
+          variant=${variant}
+          aria-label=${label}
+          @click=${run}
+        >
           <span class="icon" style=${`mask-image: ${icon}`}></span>
-          ${label}
+          <span class="label">${label}</span>
         </ui-button>
       `;
 
@@ -457,6 +504,7 @@ class NotesApp extends LitElement {
       : [];
 
     return html`
+      ${button('Categories', icons.categories, this.#showCategories, 'secondary', 'narrow-only')}
       ${
       category
         ? html`
@@ -1112,6 +1160,30 @@ class NotesApp extends LitElement {
       }
     });
   }
+
+  /** The categories in a drawer, where the page is too narrow for their tree: a choice shows the category. */
+  readonly #showCategories = () => {
+    const tree = Object.assign(document.createElement('ui-tree-view'), {
+      label: 'Categories',
+      nodes: this.#nodes(),
+      selected: this.category || TOP,
+    });
+
+    tree.expanded = [TOP, ...this.#pathOf(this.category).map(({ id }) => id)];
+
+    const drawer = this.#dialogs.info({
+      surface: 'drawer',
+      title: 'Categories',
+      icon: false,
+      content: tree,
+      buttons: { ok: 'Close' },
+    });
+
+    tree.addEventListener('select', (event) => {
+      this.#open(event.detail.id === TOP ? '' : event.detail.id);
+      drawer.abort();
+    });
+  };
 
   /** A dialog with the tree to choose a category from: its id, `''` for the top, `undefined` when canceled. */
   async #chooseCategory(title: string, current: string, without: readonly string[] = []): Promise<string | undefined> {

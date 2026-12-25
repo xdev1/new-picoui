@@ -98,6 +98,9 @@ import type {
   SelectFieldElement,
   SelectFieldVariant,
   SelectionAppearance,
+  SplitPanelElement,
+  SplitPanelOrientation,
+  SplitPanelPane,
   StackElement,
   StatusViewElement,
   StatusViewKind,
@@ -174,6 +177,7 @@ export type {
   QuickSearchProps,
   RadioGroupProps,
   SelectFieldProps,
+  SplitPanelProps,
   StackProps,
   StatusViewProps,
   SwitchProps,
@@ -536,6 +540,7 @@ type ListDetailProps = ElementProps<ListDetailElement, {
   selected?: string;
   label?: string;
   listWidth?: string;
+  resizable?: boolean;
   /** Fixed above the list, e.g. a search (in a `<span slot="top">`). */
   top?: ReactNode;
   /** In place of the content while no entry is chosen (in a `<span slot="empty">`). */
@@ -544,6 +549,8 @@ type ListDetailProps = ElementProps<ListDetailElement, {
   children?: ReactNode;
   /** The user chose an entry, or went back to the list (`''`). */
   onSelect?: (id: string) => void;
+  /** The user gave the list another width (`resizable`). */
+  onResize?: (listWidth: string) => void;
 }>;
 
 /**
@@ -782,6 +789,36 @@ type ContextMenuProps = ElementProps<ContextMenuElement, {
   disabled?: boolean;
   /** The area whose context menu it is. */
   children?: ReactNode;
+}>;
+
+/**
+ * The props of `SplitPanel`; a prop without a note of its own sets the element's property of the
+ * same name.
+ */
+type SplitPanelProps = ElementProps<SplitPanelElement, {
+  /**
+   * The primary pane's size, a CSS length; left out, the element keeps where the user put the
+   * divider.
+   */
+  position?: string;
+  primary?: SplitPanelPane;
+  min?: string;
+  max?: string;
+  orientation?: SplitPanelOrientation;
+  disabled?: boolean;
+  singleBelow?: string;
+  shown?: SplitPanelPane;
+  label?: string;
+  /** The first pane's content. */
+  start?: ReactNode;
+  /** The second pane's content. */
+  end?: ReactNode;
+  /** The user moved the divider: with each step of a drag and each key. */
+  onInput?: (position: string) => void;
+  /** The user is done moving the divider. */
+  onChange?: (position: string) => void;
+  /** One pane shows from now on (`true`), or both again. */
+  onToggle?: (single: boolean) => void;
 }>;
 
 /** The props of the popover of its children. */

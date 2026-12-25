@@ -42,6 +42,7 @@ const pageTags: Readonly<Record<string, readonly string[]>> = {
   'meter': ['ui-meter'],
   'typography': ['ui-heading', 'ui-text'],
   'card': ['ui-card'],
+  'split-panel': ['ui-split-panel'],
   'alert': ['ui-alert'],
   'description-list': ['ui-description-list', 'ui-description-list-item'],
   'layout': ['ui-stack', 'ui-cluster', 'ui-flank', 'ui-grid', 'ui-columns', 'ui-column', 'ui-center'],
@@ -98,6 +99,7 @@ const componentTags: Readonly<Record<string, Readonly<Record<string, string>>>> 
   'meter': { Meter: 'ui-meter' },
   'typography': { Heading: 'ui-heading', Text: 'ui-text' },
   'card': { Card: 'ui-card' },
+  'split-panel': { SplitPanel: 'ui-split-panel' },
   'alert': { Alert: 'ui-alert' },
   'description-list': { DescriptionList: 'ui-description-list', DescriptionListItem: 'ui-description-list-item' },
   'layout': {

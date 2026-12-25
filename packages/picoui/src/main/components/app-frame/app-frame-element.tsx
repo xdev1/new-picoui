@@ -51,6 +51,9 @@ const NO_TREE_WIDTH = 45;
 type TreeBand = 'free' | 'rail' | 'none';
 
 // The column opening or closing: like the nav tree's folders.
+// How long the content of another module fades in, in milliseconds.
+const CONTENT_FADE_TIME = 350;
+
 const slide = { duration: 180, easing: 'cubic-bezier(0.2, 0, 0, 1)' } as const;
 
 const isFolder = (module: AppFrameModule): module is AppFrameFolder => 'children' in module;
@@ -189,6 +192,9 @@ class AppFrameElement extends component({
 
   #renderedBand: TreeBand = 'free';
 
+  // The `active` of the last render (none yet: `undefined`): another one fades the content in.
+  #renderedActive: string | undefined;
+
   #widthBefore: number | null = null;
 
   // Whether the user opened the rail: over the content, until a choice, Escape or a press or the focus outside.
@@ -223,6 +229,7 @@ class AppFrameElement extends component({
         this.#renderedNav = this.nav;
         this.#renderedBand = this.#band;
         this.#slideColumn();
+        this.#fadeContent();
 
         if (this.#modulesWidthBefore !== null) {
           this.#slideModules(this.#modulesWidthBefore);
@@ -373,6 +380,23 @@ class AppFrameElement extends component({
         this.#expand(false);
       }
     }, { signal });
+  }
+
+  // Another module is the active one: the app's content, which the app changes with it, fades in. Not the first
+  // content, and at once with reduced motion.
+  #fadeContent(): void {
+    const before = this.#renderedActive;
+
+    this.#renderedActive = this.active;
+
+    if (before === undefined || before === this.active || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    const content = this.shadowRoot!.querySelector<HTMLElement>('.content');
+
+    content?.getAnimations?.().forEach((animation) => animation.cancel());
+    content?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: CONTENT_FADE_TIME, easing: 'ease-out' });
   }
 
   // The column opens or closes: its width slides from what it was (also in the middle of a slide), its modules and

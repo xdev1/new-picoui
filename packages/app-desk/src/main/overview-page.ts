@@ -5,6 +5,7 @@ import 'picoui/card';
 import 'picoui/description-list';
 import 'picoui/form-layout';
 import 'picoui/page-header';
+import 'picoui/switch';
 import 'picoui/text-field';
 
 import { APP_TITLE } from './app-title.js';
@@ -13,7 +14,7 @@ import { pageStyles } from './page-styles.js';
 import { currentLocale, currentTimeZone } from './settings.js';
 import { settingsIcons } from './settings-icons.js';
 import type { Tenant } from './tenants.js';
-import { loadTenantCounts, loadTenantFacts, renameTenant, setTenantHeadlines } from './tenants.js';
+import { loadTenantCounts, loadTenantFacts, renameTenant, setTenantHeadlines, setTenantKeepsApps } from './tenants.js';
 
 /** What the page counts, each a tile that leads to its page. */
 type Counts = { apps: number; members: number; administrators: number; groups: number };
@@ -182,6 +183,12 @@ class DeskOverviewPage extends LitElement {
             .value=${tenant?.subheadline ?? ''}
             @change=${(event: Event) => this.#headlined('subheadline', event)}
           ></ui-text-field>
+          <ui-switch
+            label="Keep apps open"
+            description="An opened app stays as it was left, and the taskbar lists the open ones. A member may choose otherwise."
+            .checked=${tenant?.keep_apps_open ?? true}
+            @change=${this.#keepChanged}
+          ></ui-switch>
         </ui-form-layout>
 
         <ui-description-list>
@@ -239,6 +246,22 @@ class DeskOverviewPage extends LitElement {
     try {
       await renameTenant(this.tenant.id, name);
       this.#toasts.success('The workspace has its new name.');
+      this.dispatchEvent(new Event('desk-change'));
+    } catch (error) {
+      this.#toasts.error(messageOf(error));
+    }
+  };
+
+  readonly #keepChanged = async (event: Event) => {
+    const keep = (event.target as HTMLElement & { checked: boolean }).checked;
+
+    if (!this.tenant || keep === this.tenant.keep_apps_open) {
+      return;
+    }
+
+    try {
+      await setTenantKeepsApps(this.tenant.id, keep);
+      this.#toasts.success(keep ? 'Opened apps stay open now.' : 'Apps open one at a time now.');
       this.dispatchEvent(new Event('desk-change'));
     } catch (error) {
       this.#toasts.error(messageOf(error));

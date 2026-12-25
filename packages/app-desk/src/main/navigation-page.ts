@@ -16,8 +16,7 @@ import type { AppPlacement } from './navigation.js';
 import { placementsOf, saveNavigation } from './navigation.js';
 import { pageStyles } from './page-styles.js';
 import { settingsIcons } from './settings-icons.js';
-import type { Tenant } from './tenants.js';
-import type { AppAccess } from './tenants.js';
+import type { AppAccess, Tenant } from './tenants.js';
 import { loadAppAccess } from './tenants.js';
 
 /** The longest name of a menu or a folder. */

@@ -59,6 +59,7 @@
     "./dist/form-actions.js",
     "./dist/form-layout.js",
     "./dist/form-section.js",
+    "./dist/split-panel.js",
     "./dist/status-view.js",
     "./dist/list-detail.js",
     "./dist/login.js",
@@ -325,6 +326,11 @@
       "source": "./src/main/ui/status-view.ts",
       "types": "./dist/types/ui/status-view.d.ts",
       "default": "./dist/status-view.js"
+    },
+    "./split-panel": {
+      "source": "./src/main/ui/split-panel.ts",
+      "types": "./dist/types/ui/split-panel.d.ts",
+      "default": "./dist/split-panel.js"
     },
     "./list-detail": {
       "source": "./src/main/ui/list-detail.ts",

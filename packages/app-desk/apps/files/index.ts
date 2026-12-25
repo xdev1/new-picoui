@@ -1,4 +1,4 @@
-import { css, html, LitElement, nothing } from 'lit';
+import { css, html, LitElement, render as renderInto } from 'lit';
 
 import type {
   AppFrameNavigateDetail,
@@ -25,6 +25,7 @@ import 'picoui/data-table';
 import 'picoui/description-list';
 import 'picoui/file-upload';
 import 'picoui/page-header';
+import 'picoui/split-panel';
 import 'picoui/status-view';
 import 'picoui/tooltip';
 import 'picoui/tree-view';
@@ -53,6 +54,9 @@ const TOP = 'top';
 const ROOT = 'storages';
 /** How many files "Recent" lists. */
 const RECENT_COUNT = 50;
+
+// Where the width of the tree is kept, on this device.
+const TREE_WIDTH_KEY = 'app-desk-files-tree-width';
 
 const STORAGES_LEAD = 'The storages where the folders and files are kept. A double click opens one.';
 
@@ -172,10 +176,6 @@ class FilesApp extends LitElement {
       container: files-page / inline-size;
     }
 
-    .page[data-view='files'] {
-      grid-template-columns: 15rem minmax(0, 1fr);
-    }
-
     .tree-header {
       display: flex;
       align-items: center;
@@ -191,18 +191,18 @@ class FilesApp extends LitElement {
       opacity: 0.65;
     }
 
+    /* The split panel's first pane, which scrolls; its divider is the line beside it. */
     .tree {
-      overflow: auto;
-      overscroll-behavior: none;
       padding: 0 1rem 1rem 0;
-      border-inline-end: 1px solid color-mix(in srgb, currentcolor 15%, transparent);
     }
 
     .content {
       display: flex;
       flex-direction: column;
       gap: 0.75rem;
+      box-sizing: border-box;
       min-width: 0;
+      height: 100%;
       min-height: 0;
       padding: 0 0 1rem 1.25rem;
     }
@@ -217,14 +217,7 @@ class FilesApp extends LitElement {
     }
 
     @container files-page (max-width: 44rem) {
-      .page[data-view='files'] {
-        grid-template-columns: minmax(0, 1fr);
-      }
-
-      .tree {
-        display: none;
-      }
-
+      /* The split panel shows only the content there. */
       .content {
         padding-inline-start: 0;
       }
@@ -301,12 +294,51 @@ class FilesApp extends LitElement {
     }
   }
 
+  // One element for the app's life: its table and an open editor stay when the view changes.
+  readonly #content = Object.assign(document.createElement('div'), { className: 'content' });
+
+  // The tree's width, as the user left it on this device.
+  #treeWidth = localStorage.getItem(TREE_WIDTH_KEY) ?? '15em';
+
+  readonly #treeResized = (event: Event) => {
+    const panel = event.target;
+
+    // Not a field's `change` in a pane.
+    if (panel instanceof HTMLElement && panel === event.currentTarget) {
+      this.#treeWidth = panel.getAttribute('position') ?? this.#treeWidth;
+      localStorage.setItem(TREE_WIDTH_KEY, this.#treeWidth);
+    }
+  };
+
   override render() {
     if (this.error) {
       return html`<ui-status-view kind="error" message=${this.error}></ui-status-view>`;
     }
 
     const view = views.find(({ id }) => id === this.view) ?? views[0];
+
+    // The view's content: the same element in every view, in the split panel's second pane or alone.
+    this.#content.slot = view.id === 'files' ? 'end' : '';
+
+    renderInto(
+      html`
+        <ui-page-header
+          heading=${view.id === 'files' ? this.#nameOf(this.folder) : view.label}
+          subheading=${view.id !== 'files' ? view.lead : this.folder === ROOT ? STORAGES_LEAD : FOLDER_LEAD}
+        ></ui-page-header>
+
+        <ui-data-table
+          .controller=${this.#tables[view.id]}
+          searchable
+          reloadable
+          density="compact"
+          row-action-look="icon"
+          footer="none"
+        ></ui-data-table>
+      `,
+      this.#content,
+      { host: this },
+    );
 
     return html`
       <ui-app-frame
@@ -330,7 +362,15 @@ class FilesApp extends LitElement {
           ${
       view.id === 'files'
         ? html`
-              <div class="tree">
+            <ui-split-panel
+              position=${this.#treeWidth}
+              min="10em"
+              max="60%"
+              single-below="44em"
+              label="Resize the folders"
+              @change=${this.#treeResized}
+            >
+              <div class="tree" slot="start">
                 <div class="tree-header">
                   <span class="caption">Folders</span>
                   <ui-tooltip text="Collapse all">
@@ -353,25 +393,11 @@ class FilesApp extends LitElement {
           this.#open(event.detail.id === TOP ? '' : event.detail.id)}
                 ></ui-tree-view>
               </div>
-            `
-        : nothing
+              ${this.#content}
+            </ui-split-panel>
+          `
+        : this.#content
     }
-
-          <div class="content">
-            <ui-page-header
-              heading=${view.id === 'files' ? this.#nameOf(this.folder) : view.label}
-              subheading=${view.id !== 'files' ? view.lead : this.folder === ROOT ? STORAGES_LEAD : FOLDER_LEAD}
-            ></ui-page-header>
-
-            <ui-data-table
-              .controller=${this.#tables[view.id]}
-              searchable
-              reloadable
-              density="compact"
-              row-action-look="icon"
-              footer="none"
-            ></ui-data-table>
-          </div>
         </div>
       </ui-app-frame>
     `;
@@ -549,7 +575,6 @@ class FilesApp extends LitElement {
       icon: icons.download,
       tip: 'Download',
       chevron: false,
-      variant: 'link',
       actions: [
         multiRowAction<Entry>('download-files', (entries) => this.#download(entries), {
           label: 'Files as they are',
@@ -576,7 +601,6 @@ class FilesApp extends LitElement {
     const deleteAll = multiRowAction<Entry>('delete-chosen', (entries) => this.#delete(entries), {
       label: 'Delete',
       icon: icons.delete,
-      variant: 'link',
       danger: true,
     });
 
@@ -630,7 +654,6 @@ class FilesApp extends LitElement {
         multiRowAction<Entry>('move-chosen', (entries) => this.#move(entries), {
           label: 'Move',
           icon: icons.move,
-          variant: 'link',
         }),
         { type: 'separator' },
         deleteAll,

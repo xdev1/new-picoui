@@ -1,6 +1,6 @@
 import type { Session } from '@supabase/supabase-js';
 import { css, html, LitElement } from 'lit';
-import { keyed } from 'lit/directives/keyed.js';
+import { repeat } from 'lit/directives/repeat.js';
 
 import type {
   CockpitCloseDetail,
@@ -20,6 +20,7 @@ import 'picoui/quick-search';
 import 'picoui/status-view';
 
 import './admin-page.js';
+import type { DeskAppView } from './app-view.js';
 import './app-view.js';
 
 import { APP_SUBTITLE, APP_TITLE } from './app-title.js';
@@ -52,6 +53,9 @@ const ADMIN_PAGE = 'desk/admin';
 /** Where the cockpit is in its narrow layout (it is as wide as the window): the search is an icon there. */
 const NARROW = '(width < 720px)';
 
+/** No moving and fading for a user who asked for less of it. */
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+
 /** How many notifications the bell lists. */
 const NOTIFICATION_COUNT = 8;
 
@@ -71,6 +75,7 @@ class DeskShell extends LitElement {
     profile: { state: true },
     path: { state: true },
     open: { state: true },
+    shown: { state: true },
     notifications: { state: true },
     narrow: { state: true },
     error: { state: true },
@@ -81,6 +86,19 @@ class DeskShell extends LitElement {
     ui-cockpit {
       display: block;
       height: 100%;
+    }
+
+    /*
+     * What the user opened in the tenant, each in a box as high as the content; one shows. The shown one (and
+     * the start page while it shows) is the part \`content\`, which the page's stylesheet names for the view
+     * transition: a name given in a shadow tree does not count there.
+     */
+    .task {
+      height: 100%;
+    }
+
+    .task[hidden] {
+      display: none;
     }
 
     /* The search in the top bar: a button that looks like a field. */
@@ -126,6 +144,11 @@ class DeskShell extends LitElement {
   declare path: string;
   /** What the user opened in the current tenant, as the taskbar shows it: the ids of apps and of the shell's pages. */
   declare open: readonly string[];
+  /**
+   * What shows in the current tenant: an app's id, a page of the shell's, `''` for the start page. It follows the
+   * URL, but an app that is not started yet takes its place only once it is.
+   */
+  declare shown: string;
   /** Whether the window is narrow: the search is an icon of the bar then, not a box. */
   declare narrow: boolean;
   declare error: string;
@@ -138,6 +161,22 @@ class DeskShell extends LitElement {
 
   /** The tenant `apps` was loaded for. */
   #appsTenant = '';
+
+  /** Where the user was last in each opened task, with the URL's hash: where its entry and its task lead back to. */
+  readonly #taskPaths = new Map<string, string>();
+
+  /** The task a transition is on its way to. */
+  #showing: string | undefined;
+
+  /**
+   * Whether the apps and pages the user opened stay alive beside the shown one, listed in the taskbar: the user's
+   * own choice, else the tenant's.
+   */
+  get #keepsOpen(): boolean {
+    const own = currentSettings().keep_apps_open;
+
+    return own === 'workspace' ? (this.#place.tenant?.keep_apps_open ?? true) : own === 'on';
+  }
 
   readonly #followUrl = () => {
     this.path = location.pathname.replace(/^\/+|\/+$/g, '');
@@ -156,6 +195,7 @@ class DeskShell extends LitElement {
     this.profile = { name: '', picture: '' };
     this.path = '';
     this.open = [];
+    this.shown = '';
     this.notifications = [];
     this.narrow = this.#narrow.matches;
     this.error = '';
@@ -218,6 +258,8 @@ class DeskShell extends LitElement {
       this.groups = [];
       this.pinned = [];
       this.open = [];
+      this.shown = '';
+      this.#taskPaths.clear();
       this.notifications = [];
       void this.#loadApps();
       this.#followNotifications(tenant);
@@ -226,8 +268,53 @@ class DeskShell extends LitElement {
     // What the user goes to is open from then on: an app, or a page of the shell's.
     const task = this.#active;
 
-    if (tenant !== '' && task !== '' && !this.open.includes(task)) {
-      this.open = [...this.open, task];
+    if (tenant !== '' && task !== '') {
+      if (!this.open.includes(task)) {
+        this.open = [...this.open, task];
+      }
+
+      this.#taskPaths.set(task, `${this.path}${location.hash}`);
+    }
+
+    const next = tenant === '' ? '' : task;
+
+    if (next !== this.shown) {
+      this.#show(next);
+    }
+  }
+
+  /**
+   * Shows what the URL names. An app that is not started yet is rendered beside the shown page, hidden, and takes
+   * its place when its view says so (`desk-ready`): the user never looks at an empty page.
+   */
+  #show(task: string) {
+    const isApp = this.apps.some(({ id }) => id === task);
+    const view = [...(this.renderRoot?.querySelectorAll<HTMLElement>('.task') ?? [])]
+      .find((box) => box.dataset['task'] === task)
+      ?.querySelector<DeskAppView>('desk-app-view');
+
+    if (isApp && view?.ready !== true) {
+      return;
+    }
+
+    if (this.#showing === task) {
+      return;
+    }
+
+    this.#showing = task;
+
+    const swap = async () => {
+      this.#showing = undefined;
+      this.shown = task;
+      await this.updateComplete;
+    };
+
+    // A short cross-fade of the page before and the new one, by the browser's view transition.
+    if (this.hasUpdated && 'startViewTransition' in document && !matchMedia(REDUCED_MOTION).matches) {
+      document.startViewTransition(swap);
+    } else {
+      this.shown = task;
+      this.#showing = undefined;
     }
   }
 
@@ -250,6 +337,9 @@ class DeskShell extends LitElement {
       : [];
 
     const active = this.#active;
+    const keeps = this.#keepsOpen;
+    // What the cockpit and the start page take as shown: the page before, while an app is starting.
+    const shown = tenant ? this.shown : '';
 
     const host: ShellHost | undefined = tenant && {
       supabase,
@@ -258,7 +348,8 @@ class DeskShell extends LitElement {
       groups: this.groups,
       locale: currentLocale(),
       timeZone: currentTimeZone(),
-      close: this.#closeShown,
+      // A task to close only where the taskbar has them.
+      ...(keeps ? { close: this.#closeShown } : {}),
     };
 
     return html`
@@ -267,13 +358,13 @@ class DeskShell extends LitElement {
         subheadline=${tenant ? tenant.subheadline || tenant.name : APP_SUBTITLE}
         ?start-page=${tenant !== undefined}
         start-href=${`/${tenant?.slug ?? ''}`}
-        active=${tenant ? active : ''}
+        active=${shown}
         .items=${items}
         .user=${{ name, detail: name === email ? undefined : email }}
         .userMenu=${this.#userMenu(tenant)}
         .actions=${this.#actions(tenant)}
         .pages=${this.#pages(tenant)}
-        .open=${this.open}
+        .open=${keeps ? this.open : noTasks}
         @navigate=${this.#navigate}
         @close=${this.#close}
       >
@@ -287,7 +378,8 @@ class DeskShell extends LitElement {
                 .tenant=${tenant}
                 .apps=${this.apps}
                 .host=${host}
-                .shown=${active === ''}
+                .shown=${shown === ''}
+                part=${shown === '' ? 'content' : ''}
                 @desk-open=${(event: CustomEvent<string>) => this.#open(event.detail)}
               ></desk-home-page>
             `
@@ -295,7 +387,7 @@ class DeskShell extends LitElement {
     }
         ${
       tenant
-        ? this.#tenantContent(tenant, active, host!)
+        ? this.#tenantContent(tenant, active, host!, keeps)
         : this.#content()
     }
       </ui-cockpit>
@@ -399,14 +491,53 @@ class DeskShell extends LitElement {
     `;
   }
 
-  #tenantContent(tenant: Tenant, active: string, host: ShellHost) {
+  /**
+   * What the user opened in the tenant, a box each, of which the shown one shows: all of them where they stay
+   * alive, else the shown one and, while it starts, the one the URL names.
+   */
+  #tenantContent(tenant: Tenant, active: string, host: ShellHost, keeps: boolean) {
     if (this.error) {
       return html`
         <ui-status-view kind="error" heading="The apps could not be loaded" message=${this.error}></ui-status-view>
       `;
     }
 
-    if (active === ADMIN_PAGE && tenant.role === 'admin') {
+    const tasks = [...new Set(keeps ? [...this.open, this.shown, active] : [this.shown, active])].filter(
+      (task) => task !== '',
+    );
+
+    return repeat(
+      tasks,
+      // A box per tenant and task: another tenant's app of the same id starts anew.
+      (task) => `${tenant.id}/${task}`,
+      (task) =>
+        html`
+          <div
+            class="task"
+            data-task=${task}
+            part=${task === this.shown ? 'content' : ''}
+            ?hidden=${task !== this.shown}
+            @desk-ready=${this.#taskReady}
+          >
+            ${this.#task(tenant, task, host)}
+          </div>
+        `,
+    );
+  }
+
+  /** An app's view has its element: it may take the shown page's place. */
+  readonly #taskReady = () => {
+    if (this.#active !== this.shown) {
+      this.requestUpdate();
+    }
+  };
+
+  /** A task's content: a page of the shell's, or an app. */
+  #task(tenant: Tenant, task: string, host: ShellHost) {
+    // Where the user was in it last: a task that is not shown keeps its own path, not the shown one's.
+    const path = (this.#taskPaths.get(task) ?? `${tenant.slug}/${task}`).split('#')[0] ?? '';
+
+    if (task === ADMIN_PAGE && tenant.role === 'admin') {
       const base = `${tenant.slug}/${ADMIN_PAGE}`;
 
       return html`
@@ -415,7 +546,7 @@ class DeskShell extends LitElement {
           .apps=${this.apps}
           .operator=${this.operator}
           .basePath=${base}
-          .path=${this.path.slice(base.length + 1)}
+          .path=${path.slice(base.length + 1)}
           @desk-change=${this.#adminChanged}
           @desk-close=${this.#closeShown}
           @desk-open=${(event: CustomEvent<string>) => this.#open(event.detail)}
@@ -423,24 +554,21 @@ class DeskShell extends LitElement {
       `;
     }
 
-    if (active === SETTINGS_PAGE) {
-      return this.#settingsPage(true);
+    if (task === SETTINGS_PAGE) {
+      return this.#settingsPage(path, host.close !== undefined);
     }
 
-    const app = this.apps.find(({ id }) => id === active);
+    const app = this.apps.find(({ id }) => id === task);
 
-    if (app) {
-      // A view per tenant and app: another tenant's app of the same id starts anew.
-      return keyed(`${tenant.id}/${app.id}`, html`<desk-app-view .host=${host} .app=${app}></desk-app-view>`);
-    }
-
-    return active === '' ? html`` : html`<ui-status-view kind="not-found"></ui-status-view>`;
+    return app
+      ? html`<desk-app-view .host=${host} .app=${app}></desk-app-view>`
+      : html`<ui-status-view kind="not-found"></ui-status-view>`;
   }
 
   /** A change there shows in the shell: the user's name, and the locale of an app's host. */
-  #settingsPage(closable = false) {
+  #settingsPage(path = this.path, closable = false) {
     // The settings' own path, with the tenant before it or without one, and what follows it.
-    const at = this.path.indexOf(SETTINGS_PAGE) + SETTINGS_PAGE.length;
+    const at = path.indexOf(SETTINGS_PAGE) + SETTINGS_PAGE.length;
 
     return html`
       <desk-settings-page
@@ -448,8 +576,8 @@ class DeskShell extends LitElement {
         .profile=${this.profile}
         .tenants=${this.tenants ?? []}
         .email=${this.session?.user.email ?? ''}
-        .basePath=${this.path.slice(0, at)}
-        .path=${this.path.slice(at + 1)}
+        .basePath=${path.slice(0, at)}
+        .path=${path.slice(at + 1)}
         .closable=${closable}
         @desk-change=${() => this.#refresh()}
         @desk-close=${this.#closeShown}
@@ -723,7 +851,11 @@ class DeskShell extends LitElement {
     // Only the cockpit's own: an app inside may fire `navigate` too.
     if (tenant && event.target instanceof HTMLElement && event.target.localName === 'ui-cockpit') {
       event.preventDefault();
-      this.#open(event.detail.id === '' ? tenant.slug : `${tenant.slug}/${appIdOf(event.detail.id)}`);
+
+      const task = appIdOf(event.detail.id);
+
+      // An opened one where the user left it.
+      this.#open(task === '' ? tenant.slug : (this.#taskPaths.get(task) ?? `${tenant.slug}/${task}`));
     }
   }
 
@@ -742,9 +874,10 @@ class DeskShell extends LitElement {
     if (tenant && this.#active === id) {
       const next = open.at(-1);
 
-      this.#open(next === undefined ? tenant.slug : `${tenant.slug}/${next}`);
+      this.#open(next === undefined ? tenant.slug : (this.#taskPaths.get(next) ?? `${tenant.slug}/${next}`));
     }
 
+    this.#taskPaths.delete(id);
     this.open = open;
   }
 
@@ -753,6 +886,9 @@ class DeskShell extends LitElement {
     this.#followUrl();
   }
 }
+
+/** No tasks for the taskbar: the same list while there are none. */
+const noTasks: readonly string[] = [];
 
 /** Whether a path is a page or a page below it. */
 function isIn(path: string, page: string): boolean {

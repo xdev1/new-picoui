@@ -35,6 +35,8 @@ type UserSettings = {
   time_zone: string;
   /** The id of the tenant that `start` = `default` opens; `''`: none. */
   default_tenant: string;
+  /** Whether the opened apps stay alive, listed in the taskbar: `workspace` (as the tenant says), `on`, `off`. */
+  keep_apps_open: string;
 };
 
 /** The settings with a set of values. The other ones are free: a time zone, a tenant. */
@@ -92,6 +94,19 @@ const settingChoices = {
     { value: 'workspaces', label: 'Your workspaces', description: 'With only one, straight into it' },
     { value: 'default', label: 'Your default workspace', description: 'Chosen under Personal, Workspaces' },
     { value: 'last', label: 'Where you were last' },
+  ],
+  keep_apps_open: [
+    { value: 'workspace', label: 'As the workspace says' },
+    {
+      value: 'on',
+      label: 'Keep them open',
+      description: 'An app stays as you left it, and the taskbar lists the open ones',
+    },
+    {
+      value: 'off',
+      label: 'One at a time',
+      description: 'No taskbar; an app starts anew when you come back to it',
+    },
   ],
 } as const satisfies Record<ChoiceKey, readonly SettingChoice[]>;
 

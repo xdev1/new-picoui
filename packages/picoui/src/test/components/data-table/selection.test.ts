@@ -95,27 +95,24 @@ describe('row selection', () => {
     expect(remove.mock.calls[0]?.[0].map((person: Person) => person.id)).toEqual(['p2', 'p3']);
   });
 
-  it('keeps the general actions in the selection bar, after the actions on the selection', async () => {
-    const add = vi.fn();
+  it('has only the actions on the selection in the selection bar, no general ones', async () => {
     const actions = [
-      generalAction('new', add, { label: 'New' }),
+      generalAction('new', () => {}, { label: 'New' }),
+      generalAction('up', () => {}, { label: 'Up', pinned: true }),
       multiRowAction<Person>('delete', () => {}, { label: 'Delete' }),
     ];
     const { table } = await mountTable({ source: peopleSource().source, columns: columns, actions });
+    const shown = () =>
+      [...table.shadowRoot!.querySelectorAll('[data-action]')].map((each) => each.textContent?.trim());
+
+    expect(shown()).toEqual(['Up', 'New']);
 
     await clickCell(table, 'p2');
 
-    const bar = find(table, '.data-table__bar[data-mode="selection"]');
-    const labels = [...bar.querySelectorAll('[data-part] *')].map((element) => element.textContent?.trim());
-
-    expect(labels.indexOf('Delete')).toBeLessThan(labels.indexOf('New'));
-
-    await click(button(table, 'New'));
-
-    expect(add).toHaveBeenCalledOnce();
+    expect(shown()).toEqual(['Delete']);
   });
 
-  it('shows a menu of actions on the selection and general ones once', async () => {
+  it('shows a menu\'s general actions in the toolbar, its actions on the selection in the selection bar', async () => {
     const actions: TableActions<Person> = [{
       type: 'menu',
       key: 'export',
@@ -136,7 +133,7 @@ describe('row selection', () => {
 
     expect(menus()).toEqual([['All']]);
     await clickCell(table, 'p2');
-    expect(menus()).toEqual([['Selected', 'All']]);
+    expect(menus()).toEqual([['Selected']]);
   });
 
   it('clears the selection by the pill, by Escape and by the controller, and reports each change', async () => {

@@ -732,7 +732,7 @@ class TableModel<Row> {
       // A checkbox in every group header that selects the group's rows: only with multi selection.
       selectableGroups: settings.selectableGroups && selection === 'multi',
 
-      generalActions: generalToolbarItems(actions, selectionActions),
+      generalActions: generalToolbarItems(actions),
       pinnedActions: pinnedToolbarItems(actions),
       selectionActions,
       // The actions of the action column for one row (`visible`).

@@ -87,7 +87,12 @@ const subjects: readonly Subject[] = [
         icon: settingsIcons.language,
         explanation: 'Of the controls\' own texts, the dates, the numbers and the times, in every app',
       },
-      { id: 'start', label: 'Start', icon: settingsIcons.start, explanation: 'What you see after the sign-in' },
+      {
+        id: 'start',
+        label: 'Start',
+        icon: settingsIcons.start,
+        explanation: 'What you see after the sign-in, and what becomes of the apps you opened',
+      },
     ],
   },
 ];
@@ -525,6 +530,12 @@ class DeskSettingsPage extends LitElement {
           .options=${settingChoices.start}
           .value=${this.settings.start}
           @change=${this.#changed('start')}
+        ></ui-radio-group>
+        <ui-radio-group
+          label="Opened apps"
+          .options=${settingChoices.keep_apps_open}
+          .value=${this.settings.keep_apps_open}
+          @change=${this.#changed('keep_apps_open')}
         ></ui-radio-group>
       </ui-form-layout>
     `;

@@ -21,6 +21,16 @@ describe('ButtonElement', () => {
     expect(button.textContent).toBe('Save');
   });
 
+  it('marks a button with only an icon, which keeps its size on a touch screen', () => {
+    const icon = mount('<plain-button aria-label="Close"><svg></svg></plain-button>');
+
+    expect(inner(icon).hasAttribute('data-icon-only')).toBe(true);
+
+    const text = mount('<plain-button><svg></svg> Save</plain-button>');
+
+    expect(inner(text).hasAttribute('data-icon-only')).toBe(false);
+  });
+
   it('forwards its ARIA attributes to the native button, and takes them back', () => {
     const button = mount('<plain-button aria-label="Close" aria-pressed="true"></plain-button>');
 

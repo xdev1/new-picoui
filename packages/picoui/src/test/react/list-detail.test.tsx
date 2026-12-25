@@ -47,6 +47,24 @@ describe('ListDetail', () => {
     expect(onSelect.mock.calls).toEqual([['b']]);
   });
 
+  it('tells the width the user gave the list', async () => {
+    const onResize = vi.fn();
+    const { container } = render(<ListDetail items={items} resizable onResize={onResize} />);
+
+    await act(settle);
+
+    const list = container.firstElementChild as ListDetailElement;
+
+    expect(list.resizable).toBe(true);
+
+    act(() => {
+      list.listWidth = '25em';
+      list.dispatchEvent(new Event('resize'));
+    });
+
+    expect(onResize).toHaveBeenCalledWith('25em');
+  });
+
   it('keeps the user\'s choice without `selected`; a `select` of its content is not its own', async () => {
     const onSelect = vi.fn();
     const { container } = render(

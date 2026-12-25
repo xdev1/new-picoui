@@ -66,6 +66,7 @@ const all: Readonly<Record<string, object>> = {
   Popover: {},
   Link: {},
   ListDetail: { items: [] },
+  SplitPanel: {},
   TopBar: {},
   TreeView: { nodes: [] },
 };

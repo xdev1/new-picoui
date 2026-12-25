@@ -30,6 +30,7 @@ const pageFolders: Readonly<Record<string, readonly string[]>> = {
   'typography': ['heading'],
   'layout': ['stack'],
   'card': ['card'],
+  'split-panel': ['split-panel'],
   'alert': ['alert'],
   'description-list': ['description-list'],
   'status-view': ['status-view'],

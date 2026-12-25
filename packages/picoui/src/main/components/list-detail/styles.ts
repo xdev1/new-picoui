@@ -29,12 +29,9 @@ const listDetailCss = /* css */ `
     box-sizing: border-box;
   }
 
-  /* The two sides, each as high as the element and scrolling on its own; the columns are set inline (the list's
-     width). */
+  /* The split panel of the two sides, each as high as the element and scrolling on its own. */
   .layout {
-    display: grid;
     flex: 1 1 auto;
-    grid-template-rows: minmax(0, 1fr);
     min-height: 0;
   }
 
@@ -42,9 +39,9 @@ const listDetailCss = /* css */ `
     display: flex;
     flex-direction: column;
     min-width: 0;
+    height: 100%;
     min-height: 0;
     padding-inline-end: 1em;
-    border-inline-end: 1px solid var(--ui-divider-color);
     -webkit-user-select: none;
     user-select: none;
   }
@@ -53,6 +50,7 @@ const listDetailCss = /* css */ `
     display: flex;
     flex-direction: column;
     min-width: 0;
+    height: 100%;
     min-height: 0;
     padding-inline-start: 1em;
     overflow: auto;
