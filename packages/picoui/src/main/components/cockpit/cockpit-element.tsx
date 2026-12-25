@@ -4,6 +4,7 @@
 import type * as api from '../../api/elements/cockpit/cockpit-element.js';
 import type {
   CockpitCloseDetail,
+  CockpitPage,
   CockpitNav,
   IconContent,
   MenuEntry,
@@ -140,6 +141,10 @@ class CockpitElement extends component({
       type: Array,
       default: [] as readonly string[],
     },
+    pages: {
+      type: Array,
+      default: [] as readonly CockpitPage[],
+    },
   },
   styles: cockpitStyles,
   events: {
@@ -156,7 +161,7 @@ class CockpitElement extends component({
   readonly #resizes: ResizeObserver | undefined;
 
   // The tasks of the last render, and the active item it showed.
-  #tasks: readonly NavTreeItem[] = [];
+  #tasks: readonly CockpitPage[] = [];
 
   #shownActive = '';
 
@@ -345,7 +350,9 @@ class CockpitElement extends component({
     // The open items of the taskbar; none in the narrow layout.
     const tasks = layout === 'narrow'
       ? []
-      : this.open.flatMap((id) => this.items.find((item) => item.id === id) ?? []);
+      : this.open.flatMap((id): CockpitPage | [] =>
+        this.items.find((item) => item.id === id) ?? this.pages.find((page) => page.id === id) ?? []
+      );
 
     const content = (
       <div class="main" key="main">
@@ -389,7 +396,7 @@ class CockpitElement extends component({
   // The taskbar: a task per open item (its icon, else its initials; its label; a close button), in this package's
   // context menu (the right click, the ContextMenu key and Shift+F10 on a task: `taskMenuOf`). A toolbar with one tab
   // stop: the active task's, else the first's.
-  #taskbar(tasks: readonly NavTreeItem[], text: Localizer): VElement {
+  #taskbar(tasks: readonly CockpitPage[], text: Localizer): VElement {
     const stop = tasks.some((task) => task.id === this.active) ? this.active : tasks[0]!.id;
 
     return (

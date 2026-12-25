@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type {
   CockpitCloseDetail,
@@ -431,6 +431,24 @@ describe('the cockpit\'s taskbar', () => {
     cockpit.open = ['home'];
     await settle();
     expect(labels()).toEqual([['Close']]);
+  });
+
+  it('a page that is no item: a task while open, the current one while it is active', async () => {
+    const cockpit = await mount((each) => {
+      each.pages = [{ id: 'settings', label: 'Settings', href: '/settings' }];
+      each.open = ['users', 'settings'];
+      each.active = 'settings';
+    });
+    const closed = vi.fn();
+
+    cockpit.addEventListener('close', (event) => closed(event.detail.id));
+
+    expect(texts(cockpit, '.task-label')).toEqual(['Users', 'Settings']);
+    expect(one(cockpit, '.task-button[data-id="settings"]').getAttribute('aria-current')).toBe('page');
+
+    one<HTMLElement>(cockpit, '.task:has([data-id="settings"]) .task-close').click();
+
+    expect(closed).toHaveBeenCalledWith('settings');
   });
 
   it('nav="side": the open items are marked in the nav tree', async () => {

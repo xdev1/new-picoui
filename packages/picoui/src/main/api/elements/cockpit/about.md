@@ -54,6 +54,9 @@
 - The taskbar: with open items (`open`: their ids, in the taskbar's order; a property, `[]` by default; an id of no
   item is not shown), a bar below the content (`2.75em`, on `hoverBackgroundColor`, a line on top), in both `nav`s,
   not in the narrow layout.
+  - `pages` (`CockpitPage`: `id`, `label`, `href`, `icon?`; a property, `[]` by default): the pages that are no items
+    (the app's settings), so not in the navigation and not on the start page; `open` may have their ids too, and one
+    is the current task while `active` is its id.
   - The open items are the app's, like `active`: it adds an item it opened and removes one on `close`
     (`CockpitCloseDetail`: `id`; bubbling, composed, not cancelable). The cockpit opens and closes nothing itself.
   - A task: a button (the item's icon in the accent, else its label's initials in a frame; the label, cut with an

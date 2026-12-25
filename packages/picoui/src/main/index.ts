@@ -111,7 +111,7 @@ export type { BadgeAppearance, BadgeTone } from './api/elements/badge/badge-elem
 export type { BreadcrumbItem, BreadcrumbNavigateDetail } from './api/elements/breadcrumb/breadcrumb-element.js';
 export type { ButtonSize, ButtonType, ButtonVariant } from './api/elements/button/button-element.js';
 export type { LayoutJustify } from './api/elements/cluster/cluster-element.js';
-export type { CockpitCloseDetail, CockpitNav } from './api/elements/cockpit/cockpit-element.js';
+export type { CockpitCloseDetail, CockpitNav, CockpitPage } from './api/elements/cockpit/cockpit-element.js';
 export type * from './api/elements/data-table/data-table.js';
 export type {
   DatePickerCalendarSize,

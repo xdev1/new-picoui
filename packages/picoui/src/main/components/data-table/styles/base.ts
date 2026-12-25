@@ -115,6 +115,13 @@ const baseCss = /* css */ `
     padding-inline: 0.5em;
   }
 
+  /* A link action in the toolbar keeps the link button's look, with more room beside it: its focus ring lies
+     outside its box (the button's padding that a negative margin takes back, and the ring's gap), so with the
+     bar's gap alone the rings of two of them would overlap. */
+  .data-table__toolbar .data-table__action[variant='link'] {
+    margin-inline: 0.375em;
+  }
+
   [data-busy] .data-table__icon {
     animation: data-table-spin 0.9s linear infinite;
   }

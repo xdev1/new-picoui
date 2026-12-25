@@ -217,6 +217,13 @@ ${defaultLogoCss}
     color: var(--ui-accent-color);
   }
 
+  /* An entry's icon: a bit larger than a menu's, in the same box. */
+  .tab .icon {
+    width: 1em;
+    height: 1em;
+    margin: 0.125em;
+  }
+
   .chevron {
     flex: none;
     font-size: calc(var(--ui-font-size) * 13 / 14);

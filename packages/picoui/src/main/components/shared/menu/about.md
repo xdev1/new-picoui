@@ -133,6 +133,7 @@ itself. Or, headless, the client renders items of any type from the menu's state
       items' radius `borderRadius`, a danger item `dangerColor`, the lines `dividerColor`; the headings, the
       details, the icons, the submenu's arrow and the ⋯ `mutedTextColor`; the marks and the focus ring
       `accentColor`.
+    - A danger item's icon and a disabled item's have their item's color, not the muted one.
     - Fixed: `margin: 4px` (a submenu, `right-…`: `-6px 4px`, its first item level with its parent's), `padding:
       5px`, at least `9em` wide (a menu is as wide as its longest item, at least a short button's width), at most
       the window's height, scrolling (`overscroll-behavior: none`); a disabled item's gray; a sheet's corners

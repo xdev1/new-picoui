@@ -132,6 +132,12 @@ manager, its tests and the explorer so far.
     selection (near their place in the bar). `pinned` only puts one at the bar's very start.
   - A menu with both kinds is one menu in the selection bar, among the actions on the selection, with its general
     actions too.
+  - A separator among the actions (`{ type: 'separator' }`, a menu's too): a short line between two actions shown
+    side by side in a part of the toolbar, and a line in a row's context menu between two actions of one kind. None
+    at a start or an end, one for several, none among a row's own buttons.
+  - A link action (`variant: 'link'`) in the toolbar is the link button as it is, with `0.375em` more room on
+    both sides: its focus ring lies outside its box, and with the bar's gap alone the rings of two link actions
+    side by side would overlap.
 - A double click runs the default action of the row that got its first click, also when the rows moved in between (the
   selection's bar may wrap onto a second line): the second click then does nothing where it lands.
 - Editing: one form at a time below its row (`editRow`), or above the rows (`addRow`); an unchanged row closes without

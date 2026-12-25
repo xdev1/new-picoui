@@ -969,7 +969,8 @@ const controller = useDataTableController({
 ## Selection
 
 A table with a `multiRowAction()` has a checkbox per row. The action is for the selected ones; afterwards the app loads
-the table again. The app can show the selection itself: the controller tells each change.
+the table again. The app can show the selection itself: the controller tells each change. A separator between two
+actions is a short line between their buttons.
 
 ```html example
 <ui-data-table page-size="5"></ui-data-table>
@@ -996,6 +997,10 @@ const controller: TableController<Employee> = createDataTableController({
   source: sourceOf(rows),
   columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
   actions: [
+    multiRowAction('deselect', () => controller.clearRowSelection(), {
+      label: 'Deselect',
+    }),
+    { type: 'separator' },
     multiRowAction(
       'delete',
       (selected: readonly Employee[]) => {
@@ -1043,6 +1048,10 @@ function Example() {
       }),
     columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
     actions: [
+      multiRowAction('deselect', () => controller.clearRowSelection(), {
+        label: 'Deselect',
+      }),
+      { type: 'separator' },
       multiRowAction(
         'delete',
         (selected: readonly Employee[]) => {
@@ -1086,6 +1095,10 @@ const controller: TableController<Employee> = useDataTableController<Employee>({
   source: async (query: RowQuery) => localPage(rows, query, { search: [] }),
   columns: [{ key: 'name' }, { key: 'department' }, { key: 'city' }],
   actions: [
+    multiRowAction('deselect', () => controller.clearRowSelection(), {
+      label: 'Deselect',
+    }),
+    { type: 'separator' },
     multiRowAction(
       'delete',
       (selected: readonly Employee[]) => {

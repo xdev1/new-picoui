@@ -6,7 +6,7 @@ import { Icon as AppIcon } from '../../shared/app-content.js';
 import type { VChildren, VProps } from '../../shared/vdom/types.js';
 import { Fragment, h } from '../../shared/vdom/vdom.js';
 import { controlTags } from '../controls.js';
-import type { ActionItem } from '../core/actions.js';
+import type { ToolbarItem } from '../core/actions.js';
 import { variantOf } from '../core/actions.js';
 import { textOf } from '../core/headers.js';
 import { menuEntriesOf } from '../core/menu-entries.js';
@@ -109,7 +109,7 @@ function IconButton(props: IconButtonProps) {
 }
 
 type ActionListProps<Row> = {
-  items: readonly ActionItem<Row>[];
+  items: readonly ToolbarItem<Row>[];
   invoke: (action: TableAction<Row>) => void;
   // In a row (the action column, a group header): quiet buttons, shown by `look`.
   row?: boolean;
@@ -118,11 +118,15 @@ type ActionListProps<Row> = {
   quiet?: boolean;
 };
 
-// Actions as buttons, action menus as menu buttons, in their order.
+// Actions as buttons, action menus as menu buttons, a separator as a short line, in their order.
 function ActionList<Row>({ items, invoke, row = false, look, quiet = false }: ActionListProps<Row>) {
   return (
     <>
       {items.map((item) => {
+        if (item.type === 'separator') {
+          return <span key={item.key} class="data-table__divider" />;
+        }
+
         const label = item.label === undefined ? undefined : textOf(item.label);
         const tip = item.tip === undefined ? undefined : textOf(item.tip as TableText);
         // In a row, `look` decides between the icon and the label where an action has both.

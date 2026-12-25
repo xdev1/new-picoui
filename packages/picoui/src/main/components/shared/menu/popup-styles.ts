@@ -257,6 +257,11 @@ const css = /* css */ `
     color: var(--ui-muted-text-color);
   }
 
+  /* A danger item's icon and a disabled one's have their item's color. */
+  & .menu-popup__item:is([data-danger], [aria-disabled='true']) .menu-popup__icon {
+    color: inherit;
+  }
+
   & .menu-popup__label {
     overflow: hidden;
     text-overflow: ellipsis;

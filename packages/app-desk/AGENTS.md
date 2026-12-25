@@ -1,0 +1,302 @@
+# App Desk
+
+App Desk (`app-desk`): a shell for business apps that are installed and uninstalled at run time, the next form of
+pico:apps (`../pico-apps`, which stays as it is until App Desk has caught up).
+
+- Private workspace of the root, never published.
+- Commands: `npm run desk` in the root (the shell, port 5180); here `npm run build`, `npm run typecheck`.
+
+## Phase 1
+
+A prototype, to find out what App Desk should be. It is as fast to write as possible, and may be thrown away.
+
+- No architecture yet: no ports, no adapters, the code uses the Supabase client directly. Hexagonal and a replaceable
+  backend (the adapters in `infra/`) come in phase 2.
+- The exception to `CONVENTIONS.md`: no test and no explorer example per change of an API. A test only where
+  something would break unnoticed.
+- The texts are English, in the code: no `locales/` yet.
+- picoui's other conventions apply (`../picoui/CONVENTIONS.md`).
+
+## The stack
+
+- Lit, without decorators: the reactive properties in `static properties`, each declared as a field (`declare`) and
+  given its start value in the constructor. A class field with a value would hide Lit's accessor.
+- picoui's elements for everything shown; the page's `<ui-app-root>` is in `index.html`, around `<app-desk>`.
+- Supabase (`@supabase/supabase-js`): the sign-in (Supabase Auth, an email address and a password).
+  - The instance: `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` in `.env.local` (not tracked; `.env.example`). Without
+    them the page says so.
+  - `supabase/`: the Supabase CLI's project (its id still `pico-apps`: the local instance's containers and data
+    are named by it), with the migrations. The CLI's commands run in this package's folder.
+  - A new migration is applied by `supabase migration up`; `supabase db reset` builds the local database anew from
+    all of them, without its data.
+
+## The tenants
+
+- Multi-tenant: a tenant is one organization on the instance, with its own members, installed apps and data. The users
+  read "workspace"; the code and the tables say `tenant`.
+- Shared tables: every table with a tenant's data has `tenant_id`, and row-level rules that ask for the user's
+  membership (`private.is_member()`, `private.is_admin()`, `private.is_operator()`). The rules protect, not the pages.
+- The URL's first segment is the tenant (its `slug`), the second the app: `/acme/notes/42`, `/acme` the tenant's start
+  page (the cockpit's cards), `/` the user's tenants (with only one: straight into it). The shell's own pages have
+  `desk` there: `/desk/catalog`, `/acme/desk/admin/…` (the tenant's administration).
+- The administration ("Administration" of the top bar's "Settings", `admin-page.ts`): a frame of subjects like the
+  personal settings'. "Workspace" has the shell's own pages (`/acme/desk/admin/workspace/overview`, `…/apps`,
+  `…/members`, `…/groups`); "App settings" has an entry per installed app with an administration of its own
+  (`/acme/desk/admin/app-settings/<app id>`, see "The apps"): one subject for all apps, none per app, and none
+  without such an app. Only for the tenant's administrators.
+  - "Overview": the tenant's numbers as tiles, each leading to its page, and its name to change; its address and
+    the day it was made to read.
+    - Also the top bar's texts in the tenant (`tenants.headline`, `subheadline`; at most 60 characters): empty,
+      the shell's own, "App Desk" and the tenant's name.
+  - "Apps", "Members" and "Groups" are data tables that use what the table has, not lists of their own: its
+    search, its sorting, its filters (an installed app's audience; a member's role and group), the columns to
+    hide. All rows are loaded and the table's `localPage()` does the rest: a tenant has few of them.
+    - "Apps": two tabs over one table, "Installed" and "Available", each with its count; a tab has its own
+      columns, filters and actions (the controller's `update()`). A row's details have what the columns do not
+      (its id, its module, what needs it). A row's actions are icons; the toolbar has them with their labels for
+      the chosen rows: several apps are installed or uninstalled at once, an app that another chosen one needs
+      after it. An operator also has "Open catalog" there, where a missing app is registered. The
+      table is compact.
+    - "Members": a picture or initials before the name, the role and the groups as badges.
+- Three roles:
+  - An operator (the table `operators`) runs the instance: registers the apps of the catalog, and may always create
+    tenants. The first one is made by SQL:
+    `insert into operators select id from auth.users where email = '…'`.
+  - A tenant's `admin` installs and uninstalls its apps, and adds members (by the email address of an account), sets
+    their roles and removes them; not their own membership, so a tenant keeps an administrator.
+    - A member leaves a tenant themselves ("Personal settings", "Workspaces"; `leave_tenant()`), and is a former one
+      then. Its only administrator cannot: somebody else is made one first.
+    - A removed member is a former one: the row of `memberships` stays, with `removed_at`. For the rules such a
+      member is none (`is_member()`, `is_admin()`), so they reach nothing of the tenant; what they wrote keeps its
+      author. The page lists them after the members, to add again, which makes the same row a member's.
+  - A tenant's `member` uses its apps.
+- Groups: a tenant's administrators make groups of its members (the page "Groups": `groups`, `group_members`), to
+  say who an installed app is for.
+  - An installed app is for every member, or restricted (`tenant_apps.restricted`) to chosen groups
+    (`tenant_app_groups`; the page "Apps", "Access"; written only by `set_app_access()`). The administrators
+    always may use it, so nobody locks a tenant out of an app.
+  - A flag, not "no groups means everyone": an app whose last group is deleted stays closed ("Administrators
+    only").
+  - `private.may_use_app(tenant, app)` is the one rule: a member sees only the installed apps they may use (so
+    the shell offers no other), and the apps' tables and file contents ask it.
+  - A former member is in no group; added again, they start without any.
+  - Access is per app: an app that needs another one reads nothing of it for a user the other app is closed to.
+  - No groups in groups, and no rights inside an app by the shell: an app reads the groups for its own.
+- Who creates a tenant: an operator, and with the instance's setting `self_service` (on by default) every signed-in
+  user. Who creates it is its first administrator (`create_tenant()`).
+
+## The shell's bars
+
+- "Settings" (a gear in the top bar, the cockpit's action with a menu): everything there is to set, by what the
+  user may: "Personal settings", for a tenant's administrator its "Administration" (under the tenant's name), for
+  an operator the "Catalog" (under "Instance"). The user's menu has "Profile" (the personal settings' first
+  page), "Workspaces" and "Sign out".
+- The taskbar (the cockpit's `open`): the apps the user went to in the current tenant, in that order, and the
+  shell's pages there, "Administration" and "Personal settings" (the cockpit's `pages`: no items of its
+  navigation). Closing the shown one shows the one opened last, else the start page. Kept only while the page
+  lives, and anew per tenant.
+  - Only a way back: the shell shows one app at a time, so an app starts anew when the user comes back to it.
+- Back and Forward (the app frame's, at the end of its breadcrumb's line):
+  - The administration and the personal settings: steps in the browser's history, each only while there is one.
+  - Files: steps through its own places (a view, a folder), kept by the app: they are no URLs.
+
+## The users
+
+"User" is three things, each with its place:
+
+- The account to sign in with: `auth.users`, Supabase Auth's, which the API does not show. The shell has no user
+  table of its own.
+- What the shell and the apps show of an account: its profile, the shell's table `profiles` (`name`, `picture`), a
+  row per account, made with it by a trigger. Read by the account itself and by the members of its tenants (also
+  of a tenant it is a former member of), written only by itself ("Personal settings": "Profile").
+  - The picture: a file of the public bucket `avatars` of Supabase Storage, named `<user id>/<random id>` (an
+    image of at most 2 MB), its URL in `picture`. Only the account writes and deletes in its folder; who has the
+    URL sees the picture. A new picture removes the one before.
+  - Shown where people are listed (the members, the profile's page; in apps, an author or an assignee). Not in
+    the top bar and its menu, which have the name's initials: the user knows who they are, and the bar's look
+    does not depend on what was uploaded.
+- A person of the business (an employee, a contact, a customer): a table of the app that owns that domain, with an
+  optional `user_id`: such a person exists with or without an account, and outlives it. Other apps that need it
+  depend on that app.
+
+An app's table says who did or owns something (an author, an assignee) by a reference to the membership (`tenant_id`,
+the user's id), so nobody outside the tenant, and a second one to `profiles`, by which the API gives the name
+(`author:profiles (name)`). Both `on delete set null`: only a deleted account leaves such a row without its user,
+a removed member does not. No copied names.
+
+## The user's settings
+
+- A user's own, the same in every tenant and on every device: the table `user_settings` (a row per user, which only
+  that user reads and writes; none: the defaults). A change applies at once and is saved, no Save button.
+- "Personal settings" of the top bar's "Settings": a frame of its own (picoui's app frame, `nav="rail"`), like
+  pico:apps' Settings.
+  - A rail of subjects, each a module of the frame; beside it the chosen subject's entries (picoui's nav tree) and
+    the chosen entry's page: a page header with a line of explanation, then a form with the labels aside.
+  - Account: Profile (the picture and the name of the profile; the account's email address, only to read),
+    Password, Devices, Workspaces. Appearance: Look (the color scheme, the theme, the accent, the text size),
+    Language and region, Start.
+  - Password: the current one, checked by a sign-in with it, then the new one twice (at least 8 characters). The
+    form validates itself (`novalidate`): a field's `error` would block the next native submit.
+  - Devices: "Sign out everywhere else" ends the account's other sessions (Supabase's `signOut`, scope `others`);
+    another device notices when its token is next refreshed. No list of the sessions.
+  - Workspaces: the user's tenants with their role; one may be the default (`default_tenant`), and each is left
+    there (see "The tenants").
+  - Its URLs: `/desk/settings/<subject>/<entry>`, in a tenant after it (`/acme/desk/settings/…`, which keeps the
+    tenant's navigation); `/desk/settings` is the first subject, a subject alone its first entry.
+  - Narrower than `45em` the tree or the page, one at a time: a subject alone is its tree, and the breadcrumb leads
+    back to it.
+  - No search, and no subject of the apps' own settings yet.
+- `language` (`en`, `de`: the two picoui has): picoui's own texts, by an adapter on the page's `<ui-app-root>`, so
+  in every app. The shell's and the apps' own texts stay English.
+- `region` (`language`: the language's own, or `en-US`, `en-GB`, `de-DE`, `de-AT`, `de-CH`): the locale of the
+  formats (dates, numbers), the adapter's. `time_zone` (an IANA name; `''`: the browser's).
+- `text_size` (`small`, `normal`, `large`): every font size of the theme times `0.9`, `1` or `1.15` (a `calc()`
+  around the theme's value), so every element scales.
+- `start` (where the shell opens at `/`): `workspaces` (the list; with only one tenant, that one), `default` (the
+  default tenant), `last` (the place the user was last in a tenant, `last_path`, saved with each navigation there;
+  not the settings).
+- `color_scheme` (`system`, `light`, `dark`): `data-scheme` on `<html>`. `theme` (`default`, `fluent`, `mantine`):
+  picoui's ready themes, on the app root.
+- `accent` (`default`: the theme's own, or one of ten colors): `data-accent` on `<html>`, for which `app-desk.css`
+  sets the design language's `--ui-color-accent`; with one, the theme gets the default theme's accent keys, which
+  read that token.
+- A copy in `localStorage` (`app-desk-settings`) is applied before the first render, so the sign-in has them and
+  nothing flashes; the database's row replaces it after the sign-in.
+- An app gets them as `host.locale` (the formats' locale, `de-CH`) and `host.timeZone`, for its own formats.
+
+## The apps
+
+- An app is a module at a URL that exports `manifest` (`AppManifest`: `id`, `name`, `description?`, `icon?`,
+  `dependencies?`) and
+  `element`, a custom element class, not registered. Any framework or none; no build of the shell.
+- An app's own administration: the module's export `admin`, a second custom element class, with the same `host`.
+  Shown to the tenant's administrators as the app's entry of the administration's subject "App settings", as its
+  page; what it
+  configures and where it keeps it is the app's (a table of its own). Whether a module has one is kept with the
+  app's row (`apps.admin`, read when it is registered), so the shell loads no module to know.
+- Two levels:
+  - Registered in the instance, by an operator (the page "Catalog"): the shell loads the module from its URL and keeps
+    its manifest and the URL as a row of the table `apps`. An app's own tables come by a migration, applied by who
+    runs the instance, not at run time.
+  - Installed for a tenant, by its administrators (the page "Apps"): a row of `tenant_apps`.
+- Dependencies: an app names the apps it needs (`dependencies`, their ids; no versions), kept in `app_dependencies`.
+  - Registered only after what it needs, so no app needs itself by a detour; a needed app is not removed from the
+    catalog.
+  - Installing an app installs what it needs too, also what those need (the page asks first, naming them).
+  - Uninstalling an app that an installed one needs is refused, naming those: only the app the administrator named
+    loses its data. An app that came along stays when the one that needed it goes.
+  - The database does it: `register_app()`, `install_app()` and `uninstall_app()` are the only ways to write `apps`
+    and `tenant_apps`.
+  - An app reads the tables of an app it needs directly; the row-level rules apply.
+- An app's tables are in the schema `public`, their names with the app's id as the prefix (`notes_notes`): one request
+  of Supabase's client reaches one schema, so a table there is joined with the shell's by its foreign keys alone. A
+  schema per app is a matter of phase 2, when the apps no longer use the client directly.
+- An app's table has `tenant_id` and `app_id` (fixed to the app's id), and its row-level rules ask
+  `private.may_use_app(tenant_id, app_id)`, not the membership alone: a tenant may restrict the app to groups.
+- An app's table has `tenant_id` and refers to its row of `tenant_apps` (`tenant_id`, `app_id`) with `on delete
+  cascade`: uninstalling deletes the tenant's data of the app, and a tenant without the app has none. The shell knows
+  no app's tables.
+- The shell registers an app's element as `desk-app-<id>`, sets its `host` (`AppHost`: `supabase`, the page's client,
+  `user` (`id`, `name`, `email`, `picture`), `tenant`, `groups` (the user's in the tenant), `locale`, `timeZone`
+  and `files`) and connects it, one app at a time.
+- An app's element is sized by the shell (a block as high as the content): an app lays out a box inside its host, as
+  the shell's rule for the element comes before the app's own for `:host`.
+- File contents are the shell's, for every app (`host.files`: `upload(key, content)`, `download(key)`,
+  `remove(keys)`), so an app has no bucket, no access rules and no code for its uninstalling.
+  - One private bucket of Supabase Storage, `apps`; an object's name is `<tenant id>/<app id>/<key>`. The shell
+    makes the name, the app only names the key (letters, digits, `.`, `-`, `_`; no folders), e.g. the id of its row
+    that describes the file.
+  - The rules, once (`private.may_use_app_file()`): who may use the app in the tenant.
+  - Uninstalling: after `uninstall_app()` the shell removes the app's objects (`emptyAppFiles`), as the user who
+    uninstalled; the rules let a tenant's administrator read and delete what an uninstalled app left. Not the
+    database: Supabase refuses to delete objects by SQL.
+  - An app removed from the catalog leaves its tenants' file contents in the bucket: the operator is no member of
+    those tenants.
+- To register:
+  - `/sample-apps/notes-statistics.js` (`public/sample-apps/`): a sample in plain JavaScript, which needs Notes
+    and reads its table.
+  - `/apps/notes/index.ts` (`apps/notes/`): Notes, in Lit on picoui's elements: a tenant's notes, shared by its
+    members, in the table `notes_notes`. The development server serves its source; it has no build of its own yet.
+  - `/apps/files/index.ts` (`apps/files/`): Files, in Lit: picoui's app frame with the modules "Files", "Recent",
+    "Favorites" and "Trash", each a data table (search, sorting, a filter by kind, a file's details, the row's
+    actions as icons, several rows at once). Its places are the app's state, not URLs: the shell gives an app no
+    route yet.
+    - "Files": a tenant's folders as a tree, the open folder's folders and files in the table, with upload,
+      download, rename, move and delete; the frame's breadcrumb is the folder's path.
+    - "Upload" (the toolbar's, not above the storages): picoui's file upload in a drawer of the dialogs. A
+      file is stored as soon as it is added; "Apply" keeps the stored files, "Cancel" takes them away again,
+      also one the user removed from the list. So until then a stored file is in its folder already, for
+      whoever lists it meanwhile. The same in a mount.
+    - "Download": one menu for every way, a row's (its icon) and the toolbar's for the chosen rows: the file as
+      it is (also a file's double click), or the entries as one archive (`.zip`, `.tar`, `.tar.gz`), a folder
+      or a whole storage with all that is in it, an empty folder too; one file also compressed alone (`.gz`).
+      In every storage, not in the trash.
+      - Built in the browser's memory (`apps/files/archive.ts`: the formats written by hand, compressed by the
+        browser's `CompressionStream`; no dependency). A zip holds at most 4 GB and 65535 entries (no Zip64).
+      - Named after the one entry, else after the open folder.
+    - Its tables: `files_folders` (`parent`) and `files_files` (`folder`); a file's content has the key of its
+      row's id, so renaming and moving change only the row.
+    - The trash: deleting sets `deleted_at`, at once, with "Undo" in a toast. A folder in the trash takes along
+      what is in it. Restoring puts an entry back; one whose folder is gone or in the trash goes to the top.
+      "Delete for good" removes the contents of the files first, then the rows.
+    - The favorites are each user's own (`files_favorites`, a file or a folder), which nobody else reads.
+    - "Recent": the 50 files added last. Recent, the favorites and the trash are of the workspace's own storage
+      only: a mount point's files have no rows.
+    - Its storages: "Workspace" (the storage above, always there), then the tenant's mount points: storages
+      outside it, set by the administrators in the app's administration (`apps/files/admin.ts`, its export
+      `admin`). They are the tree's top nodes, with a storage's icon (the folders have an outline folder), and
+      the rows of the list above them ("Storages", where the breadcrumb's "Home" leads; a double click opens
+      one). The app opens with that list, and the module "Files" leads back to it.
+    - A mount point (`files_mounts`: `name`, `kind`, `url`, `username`) is listed as its storage has it, with each
+      opening of a folder: no rows of its files, so what another program put there shows. The tree has those of
+      its folders that were opened.
+    - The gateway (`supabase/functions/files-gateway/`, an Edge Function): the browser never speaks to a
+      storage outside the instance. One request per operation (`list`, `download`, `upload`, `mkdir`, `move`,
+      `delete`; `apps/files/mounts.ts`: `askGateway`). It asks the database with the user's token whether the user
+      sees the mount (the row-level rule: who may use Files in the tenant), then reads the mount's password with
+      the service's key.
+    - The password is in `files_mount_secrets`, which no user reads, also no administrator; written only by
+      `files_save_mount()`, where none given keeps the one there is. Plain text in the table.
+    - Kinds (`askMount` of `apps/files/mounts.ts` chooses the way):
+      - `webdav`: through the gateway, as above.
+      - `supabase`: a folder of the instance's Supabase Storage, which the browser asks itself, without the
+        gateway. One private bucket, `files-mounts`; an object's name is `<tenant id>/<folder>/<path>`, the
+        mount's `url` the folder's name. Its rules: who may use Files in the tenant. No address, user or
+        password. Two mount points of one folder show the same files.
+        - Storage has no folders, only names with `/`: an empty folder is kept by an object
+          `.emptyFolderPlaceholder` in it (Supabase's own convention), which the list leaves out; renaming or
+          deleting a folder moves or removes every object below it.
+        - Storage takes only ASCII letters, digits and a few signs in a name: any other character of a
+          file's or folder's name is written as its UTF-8 bytes, each `$` and two hex digits (`ä`: `$C3$A4`).
+        - Uninstalling Files leaves these objects in the bucket, like taking a mount point away.
+      - A folder of the server's disk is none: an Edge Function reads no disk; it needs a gateway of another
+        kind.
+    - In a mount: open, download, upload (not over a file of the same name), new folder, rename, delete (for
+      good, after a question: no trash there). No move to another folder, and none between the storages.
+    - The gateway fetches the address an administrator gave: whoever runs the instance trusts its tenants'
+      administrators with the server's network.
+
+## The files
+
+- `src/main/main.ts`: the entry. `supabase.ts`: the page's one client.
+- `app-desk.ts` (`<app-desk>`): the page's root, the sign-in or the shell by Supabase's session.
+- `sign-in.ts` (`<desk-sign-in>`): picoui's login with the form; it also makes a new account.
+- `shell.ts` (`<desk-shell>`): picoui's cockpit, the router, the user's tenants and the current one's apps.
+- `apps.ts`: the catalog (`loadCatalog`, `registerApp`, `removeApp`), an app's module (`loadAppModule`), the types.
+- `tenants.ts`: the tenants, their members, their groups and their installed apps, with who each is for.
+- `app-view.ts` (`<desk-app-view>`): an app loaded and shown (with `admin`: its administration), or why it could
+  not be.
+- `admin-page.ts` (`<desk-admin-page>`): a tenant's administration, its frame. `overview-page.ts`
+  (`<desk-overview-page>`): its first page.
+- `app-files.ts`: an app's file contents for a tenant (`appFilesOf`, `emptyAppFiles`).
+- `profiles.ts`: a user's profile (`loadProfile`, `saveProfileName`, `savePicture`).
+- `settings.ts`: the user's settings (their choices, `applySettings`, `loadSettings`, `saveSettings`), and the adapter
+  for picoui's texts. `settings-page.ts` (`<desk-settings-page>`): their frame, its subjects and pages;
+  `settings-icons.ts`: its icons.
+- The shell's pages, each a table with its actions: `workspaces-page.ts` (the user's tenants, "Create workspace"),
+  `catalog-page.ts`, and the administration's `tenant-apps-page.ts`, `members-page.ts`, `groups-page.ts`;
+  `page-styles.ts`: what they share.
+- `apps/`: the apps that are developed with the shell, a folder each; they import only the shell's types.
+- `supabase/migrations/`: the tables, the shell's and each app's.
+- `supabase/functions/`: the Edge Functions (Deno; no part of the type check here), a folder each. The local
+  stack serves them once it was started with the folder there (`supabase stop`, `supabase start`).

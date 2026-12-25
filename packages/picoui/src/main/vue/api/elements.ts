@@ -576,7 +576,7 @@ type TopBarProps = ElementProps<TopBarElement, BarProp> & NavigateEvent;
  * The props of the cockpit; its content is the app's. Its slots: `logo`, `end`,
  * `user-menu-header` (on top of the user's menu), `start-page` (the app's own start page).
  */
-type CockpitProps = ElementProps<CockpitElement, BarProp | 'nav' | 'startPage' | 'open'> & NavigateEvent & {
+type CockpitProps = ElementProps<CockpitElement, BarProp | 'nav' | 'startPage' | 'open' | 'pages'> & NavigateEvent & {
   /** The user closed a task: the app removes its id from `open`. */
   onClose?: ((id: string) => void) | undefined;
 };

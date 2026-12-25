@@ -37,7 +37,7 @@ applies to the whole repository:
 - The instruction files: `AGENTS.md` (every coding agent's), one for the repository (this file), one for each
   package, and an `about.md` for each component of picoui (in its element's folder of `src/main/api/elements/`). Claude Code reads them through two `CLAUDE.md` files,
   which only include: the root's this file and the package's `CLAUDE.md`, the package's its `AGENTS.md` and each
-  component's `about.md`. The demo apps' packages and pico-apps' have a `CLAUDE.md` beside each `AGENTS.md`.
+  component's `about.md`. The demo apps' packages, pico-apps' and App Desk's have a `CLAUDE.md` beside each `AGENTS.md`.
 - `picoui`, `pico-chartjs`, `pico-tiptap` and `pico-upload-manager` are published to npm, by the user only (`npm run release`, see "Commands"), and private between releases; the root, the demo apps and pico:apps always are. License: MIT.
 - The root and the published packages have the same version.
 - What needs a third-party library is a package of its own, named after it (`pico-<library>`): `picoui` has no
@@ -72,6 +72,8 @@ applies to the whole repository:
   npm workspace. See its `AGENTS.md`.
   - `packages/app-api`, `packages/configuration`, `packages/notes`, `packages/world-clock` in it: what an app and the
     shell know of each other, and its apps; a private npm workspace each. See their `AGENTS.md`.
+- `packages/app-desk`: App Desk, the next form of pico:apps: a shell for apps installed at run time, on Lit and Supabase;
+  a private npm workspace, a prototype (its phase 1). See its `AGENTS.md`.
 - `boxroom`: code that is kept but not used: no workspace, not built, tested or shipped
   (`old-date-picker/`: a date picker core with the API of the package's, its source, tests and messages;
   `js-element/`: a small library for custom elements written as functions with hooks, rendered with JSX (a
@@ -87,6 +89,7 @@ All in the root; they run the package's.
 - `npm install`: one `node_modules` at the root.
 - `npm run dev`: the package's explorer; `npm run explorer`: the same, opened in the browser.
 - `npm run apps`: pico:apps (`npm run apps -- --open` opens it in the browser).
+- `npm run desk`: App Desk (port 5180; it needs a running Supabase instance, see its `AGENTS.md`).
 - `npm run build`: typecheck and build the library, with its type declarations and the UMD file, into
   `packages/picoui/dist/`; then `pico-chartjs`, `pico-tiptap` and `pico-upload-manager`, which need its types.
 - `npm run routes`: the route tree of the demo app with file-based routes, after a change of its route files.

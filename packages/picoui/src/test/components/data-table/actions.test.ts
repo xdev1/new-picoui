@@ -91,6 +91,56 @@ describe('row actions', () => {
   });
 });
 
+describe('a separator between actions', () => {
+  const actions = [
+    { type: 'separator' as const },
+    generalAction('new', () => {}, { label: 'New' }),
+    { type: 'separator' as const },
+    { type: 'separator' as const },
+    generalAction('import', () => {}, { label: 'Import' }),
+    { type: 'separator' as const },
+    singleRowAction<Person>('open', () => {}, { label: 'Open' }),
+    multiRowAction<Person>('move', () => {}, { label: 'Move' }),
+    { type: 'separator' as const },
+    multiRowAction<Person>('delete', () => {}, { label: 'Delete' }),
+  ];
+
+  // The actions of a part of the toolbar, a separator as a line.
+  const partOf = (table: Element, part: string) =>
+    [...find(table, `.data-table__bar-group[data-part="${part}"]`).children].map((child) =>
+      child.classList.contains('data-table__divider') ? '|' : child.getAttribute('data-action')
+    );
+
+  it('is a line between two actions of the toolbar, none at a start or an end', async () => {
+    const { table } = await mountTable({ source: peopleSource().source, columns: columns, actions });
+
+    expect(partOf(table, 'actions')).toEqual(['new', '|', 'import']);
+    expect(find(table, '[role="row"][data-row-key="p1"]').querySelector('.data-table__divider')).toBeNull();
+  });
+
+  it('is a line between two actions on the selection', async () => {
+    const { table } = await mountTable({ source: peopleSource().source, columns: columns, actions });
+
+    await clickCell(table, 'p2');
+
+    expect(partOf(table, 'actions')).toEqual(['move', '|', 'delete']);
+    expect(partOf(table, 'general')).toEqual(['new', '|', 'import']);
+  });
+
+  it('starts a section in the context menu', async () => {
+    const { table } = await mountTable({ source: peopleSource().source, columns: columns, actions });
+    const entries = await contextMenuOf(table, 'p2');
+
+    expect(entries.map((entry) => ('items' in entry ? labelsOf(entry.items) : []))).toEqual([
+      ['Open'],
+      ['Move'],
+      ['Delete'],
+      ['New'],
+      ['Import'],
+    ]);
+  });
+});
+
 describe('the context menu', () => {
   it('has the row actions for the row under the pointer, which it selects', async () => {
     const open = vi.fn();

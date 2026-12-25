@@ -29,6 +29,12 @@ describe('the popup menu\'s stylesheet', () => {
     expect(text).not.toMatch(/var\(--ui-[a-z0-9-]+\)/);
   });
 
+  it('gives a danger item\'s icon and a disabled one\'s their item\'s color', () => {
+    expect(css()).toContain(
+      `& .menu-popup__item:is([data-danger], [aria-disabled='true']) .menu-popup__icon { color: inherit; }`,
+    );
+  });
+
   it('draws the marks of checked items only, in the accent', () => {
     const checked = (role: string) => `[role='${role}'][aria-checked='true'] > .menu-popup__mark::after { content: '';`;
     const text = css({ accentColor: 'teal' });

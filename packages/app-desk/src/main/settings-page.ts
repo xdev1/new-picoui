@@ -1,0 +1,693 @@
+import { css, html, LitElement, nothing } from 'lit';
+
+import type { AppFrameNavigateDetail, NavTreeItem, TableController } from 'picoui';
+import { createDataTableController, DialogsController, singleRowAction, ToastsController } from 'picoui';
+import 'picoui/app-frame';
+import 'picoui/button';
+import 'picoui/combo-field';
+import 'picoui/data-table';
+import 'picoui/email-field';
+import 'picoui/form-actions';
+import 'picoui/form-layout';
+import 'picoui/nav-tree';
+import 'picoui/page-header';
+import 'picoui/password-field';
+import 'picoui/radio-group';
+import 'picoui/select-field';
+import 'picoui/status-view';
+import 'picoui/text-field';
+import 'picoui/text';
+
+import { messageOf } from './apps.js';
+import type { Profile } from './profiles.js';
+import { savePicture, saveProfileName } from './profiles.js';
+import type { UserSettings } from './settings.js';
+import {
+  currentLocale,
+  currentSettings,
+  currentTimeZone,
+  saveSettings,
+  settingChoices,
+  timeZones,
+} from './settings.js';
+import { settingsIcons } from './settings-icons.js';
+import { supabase } from './supabase.js';
+import type { Tenant } from './tenants.js';
+import { leaveTenant } from './tenants.js';
+
+/** The time zone field's value for "this device's": the setting is `''` then. */
+const BROWSER_ZONE = 'browser';
+
+/** The least length of a password: Supabase Auth's own default. */
+const MIN_PASSWORD_LENGTH = 6;
+
+/** The most bytes of a picture; the bucket has the same limit. */
+const MAX_PICTURE_SIZE = 2 * 1024 * 1024;
+
+/** A subject of the settings, a module of the frame, with its entries: the tree beside the chosen entry's page. */
+type Subject = {
+  id: string;
+  label: string;
+  icon: string;
+  entries: readonly {
+    id: string;
+    label: string;
+    icon: string;
+    /** The line below the page's heading. */
+    explanation: string;
+  }[];
+};
+
+const subjects: readonly Subject[] = [
+  {
+    id: 'account',
+    label: 'Account',
+    icon: settingsIcons.personal,
+    entries: [
+      { id: 'profile', label: 'Profile', icon: settingsIcons.personal, explanation: 'Who you are' },
+      { id: 'password', label: 'Password', icon: settingsIcons.password, explanation: 'What you sign in with' },
+      { id: 'devices', label: 'Devices', icon: settingsIcons.devices, explanation: 'Where you are signed in' },
+      {
+        id: 'workspaces',
+        label: 'Workspaces',
+        icon: settingsIcons.workspaces,
+        explanation: 'The ones you are a member of',
+      },
+    ],
+  },
+  {
+    id: 'appearance',
+    label: 'Appearance',
+    icon: settingsIcons.appearance,
+    entries: [
+      { id: 'look', label: 'Look', icon: settingsIcons.look, explanation: 'The colors and shapes, in every app' },
+      {
+        id: 'language',
+        label: 'Language and region',
+        icon: settingsIcons.language,
+        explanation: 'Of the controls\' own texts, the dates, the numbers and the times, in every app',
+      },
+      { id: 'start', label: 'Start', icon: settingsIcons.start, explanation: 'What you see after the sign-in' },
+    ],
+  },
+];
+
+/**
+ * The user's own settings, with the name of their profile: a frame of subjects, beside its rail the chosen subject's
+ * entries and the page of one. Each change applies at once and is saved. Fires `desk-change` after one, and
+ * `desk-open` (its detail the path) for a page of its own.
+ */
+class DeskSettingsPage extends LitElement {
+  static override properties = {
+    userId: { attribute: false },
+    profile: { attribute: false },
+    email: { attribute: false },
+    tenants: { attribute: false },
+    basePath: { attribute: false },
+    path: { attribute: false },
+    settings: { state: true },
+  };
+
+  static override styles = css`
+    :host,
+    ui-app-frame {
+      display: block;
+      height: 100%;
+    }
+
+    /* The frame's icon; its size is the frame's for a slotted icon, which the rule here would hide. */
+    .icon {
+      display: block;
+      width: 1.25em;
+      height: 1.25em;
+      background: currentcolor;
+      mask: center / contain no-repeat;
+    }
+
+    /* The tree of the subject beside the chosen page; each scrolls on its own. */
+    .subject {
+      display: flex;
+      min-height: 0;
+      container: subject / inline-size;
+    }
+
+    .tree {
+      box-sizing: border-box;
+      flex: 0 0 18em;
+      min-height: 0;
+      padding-inline-end: 1em;
+      border-inline-end: 1px solid color-mix(in srgb, currentcolor 15%, transparent);
+    }
+
+    .page {
+      box-sizing: border-box;
+      flex: 1;
+      min-width: 0;
+      overflow: auto;
+      overscroll-behavior: none;
+      padding-inline: 1.5em 0.25em;
+    }
+
+    .content {
+      max-width: 44em;
+      padding-block-end: 2em;
+    }
+
+    .picture {
+      display: flex;
+      align-items: center;
+      gap: 1em;
+      margin-block-end: 1.5em;
+
+      & img,
+      & .initials {
+        box-sizing: border-box;
+        width: 4.5em;
+        height: 4.5em;
+        border-radius: 50%;
+        object-fit: cover;
+      }
+
+      & .initials {
+        display: grid;
+        place-items: center;
+        border: 1px solid color-mix(in srgb, currentcolor 25%, transparent);
+        font-weight: 600;
+      }
+
+      & input {
+        display: none;
+      }
+    }
+
+    .example {
+      margin-block-start: 1.5em;
+      opacity: 0.75;
+    }
+
+    ui-page-header {
+      margin-block-end: 1em;
+    }
+
+    /* A select that always has a value is "required" to have no clear button: no mark for that. */
+    ui-select-field::part(required-mark),
+    ui-combo-field::part(required-mark) {
+      display: none;
+    }
+
+    /* One of the two at a time; the breadcrumb leads back to the tree. */
+    @container subject (width < 45em) {
+      .subject[data-view='page'] > .tree,
+      .subject[data-view='tree'] > .page {
+        display: none;
+      }
+
+      .tree {
+        flex: 1;
+        padding-inline-end: 0;
+        border: 0;
+      }
+
+      .page {
+        padding-inline: 0.25em;
+      }
+    }
+  `;
+
+  declare userId: string;
+  /** The user's profile, as the shell loaded it. */
+  declare profile: Profile;
+  declare email: string;
+  /** The tenants the user is a member of. */
+  declare tenants: readonly Tenant[];
+  /** The path of the settings, without the slashes at its ends: `desk/settings`, or that after a tenant. */
+  declare basePath: string;
+  /** The path after it: `<subject>/<entry>`, `<subject>` (its first entry; in a narrow window its tree), or `''`. */
+  declare path: string;
+  declare settings: UserSettings;
+
+  readonly #dialogs = new DialogsController(this);
+  readonly #toasts = new ToastsController(this);
+
+  readonly #workspaces: TableController<Tenant> = createDataTableController<Tenant>({
+    source: async () => ({ rows: [...this.tenants], total: this.tenants.length }),
+    rowKey: 'id',
+    columns: [
+      { key: 'name' },
+      { key: 'role', width: '9em', render: (tenant) => (tenant.role === 'admin' ? 'Administrator' : 'Member') },
+      {
+        key: 'id',
+        header: 'Default',
+        width: '6em',
+        render: (tenant) => (tenant.id === this.settings.default_tenant ? 'Default' : ''),
+      },
+    ],
+    actions: [
+      singleRowAction<Tenant>('default', (tenant) => this.#set('default_tenant', tenant.id), {
+        label: 'Make default',
+        visible: (tenant) => tenant.id !== this.settings.default_tenant,
+      }),
+      singleRowAction<Tenant>('no-default', () => this.#set('default_tenant', ''), {
+        label: 'No longer default',
+        visible: (tenant) => tenant.id === this.settings.default_tenant,
+      }),
+      singleRowAction<Tenant>('leave', (tenant) => this.#leave(tenant), { label: 'Leave', danger: true }),
+    ],
+    empty: 'You are a member of no workspace.',
+  });
+
+  constructor() {
+    super();
+
+    this.userId = '';
+    this.profile = { name: '', picture: '' };
+    this.email = '';
+    this.tenants = [];
+    this.basePath = '';
+    this.path = '';
+    this.settings = currentSettings();
+  }
+
+  override render() {
+    const base = `/${this.basePath}`;
+    const [subjectId = '', entryId = ''] = this.path.split('/');
+    const subject = subjects.find(({ id }) => id === (subjectId || subjects[0]?.id));
+    const entry = entryId === '' ? subject?.entries[0] : subject?.entries.find(({ id }) => id === entryId);
+
+    const items: NavTreeItem[] = (subject?.entries ?? []).map(({ id, label, icon }) => ({
+      id,
+      label,
+      icon,
+      href: `${base}/${subject?.id}/${id}`,
+    }));
+
+    const crumbs = subject === undefined ? [] : [
+      { label: subject.label, href: `${base}/${subject.id}` },
+      ...(entryId !== '' && entry !== undefined ? [{ label: entry.label }] : []),
+    ];
+
+    return html`
+      <ui-app-frame
+        nav="rail"
+        heading="Personal settings"
+        home-href=${base}
+        active=${subject?.id ?? ''}
+        .modules=${subjects.map(({ id, label, icon }) => ({ id, label, icon, href: `${base}/${id}` }))}
+        .crumbs=${crumbs}
+        .back=${navigation.canGoBack ? {} : null}
+        .forward=${navigation.canGoForward ? {} : null}
+        @navigate=${this.#navigate}
+      >
+        <span slot="icon" class="icon" style=${`mask-image: ${settingsIcons.settings}`}></span>
+        ${
+      subject === undefined
+        ? html`<ui-status-view kind="not-found"></ui-status-view>`
+        : html`
+            <div class="subject" data-view=${entryId === '' ? 'tree' : 'page'}>
+              <nav class="tree" aria-label=${subject.label}>
+                <ui-nav-tree .items=${items} active=${entry?.id ?? ''}></ui-nav-tree>
+              </nav>
+              <div class="page">
+                ${
+          entry === undefined
+            ? html`<ui-status-view kind="not-found"></ui-status-view>`
+            : html`
+                    <div class="content">
+                      <ui-page-header heading=${entry.label} subheading=${entry.explanation}></ui-page-header>
+                      ${this.#form(entry.id)}
+                    </div>
+                  `
+        }
+              </div>
+            </div>
+          `
+    }
+      </ui-app-frame>
+    `;
+  }
+
+  override updated(changed: Map<string, unknown>) {
+    if (changed.has('tenants') && changed.get('tenants') !== undefined) {
+      void this.#workspaces.reload();
+    }
+  }
+
+  #form(entry: string) {
+    const forms: Readonly<Record<string, () => unknown>> = {
+      profile: () => this.#profileForm(),
+      password: () => this.#passwordForm(),
+      devices: () => this.#devicesForm(),
+      workspaces: () => html`<ui-data-table .controller=${this.#workspaces} footer="none"></ui-data-table>`,
+      look: () => this.#lookForm(),
+      language: () => this.#languageForm(),
+      start: () => this.#startForm(),
+    };
+
+    return forms[entry]?.();
+  }
+
+  #profileForm() {
+    const { name, picture } = this.profile;
+
+    const shown = picture
+      ? html`<img src=${picture} alt="Your picture" />`
+      : html`<span class="initials" aria-hidden="true">${(name || this.email).slice(0, 2).toUpperCase()}</span>`;
+
+    const remove = picture
+      ? html`<ui-button type="button" variant="subtle" @click=${() => this.#setPicture(null)}>Remove</ui-button>`
+      : nothing;
+
+    return html`
+      <div class="picture">
+        ${shown}
+        <input type="file" accept="image/png, image/jpeg, image/webp, image/gif" @change=${this.#pictureChosen} />
+        <ui-button type="button" @click=${() => this.renderRoot.querySelector('input')?.click()}>
+          ${picture ? 'Replace picture' : 'Upload picture'}
+        </ui-button>
+        ${remove}
+      </div>
+
+      <ui-form-layout labels="aside">
+        <ui-text-field
+          label="Name"
+          description="What the other members of your workspaces see of you"
+          required
+          maxlength="80"
+          .value=${name}
+          @change=${this.#renamed}
+        ></ui-text-field>
+        <ui-email-field
+          label="Email"
+          description="Of your account, to sign in with"
+          readonly
+          .value=${this.email}
+        ></ui-email-field>
+      </ui-form-layout>
+    `;
+  }
+
+  #passwordForm() {
+    return html`
+      <form novalidate @submit=${this.#changePassword}>
+        <ui-form-layout labels="aside">
+          <ui-password-field
+            name="current"
+            label="Current password"
+            autocomplete="current-password"
+            required
+          ></ui-password-field>
+          <ui-password-field
+            name="password"
+            label="New password"
+            description="At least 6 characters"
+            autocomplete="new-password"
+            required
+          ></ui-password-field>
+          <ui-password-field
+            name="repeated"
+            label="New password again"
+            autocomplete="new-password"
+            required
+          ></ui-password-field>
+          <ui-form-actions>
+            <ui-button variant="primary">Change password</ui-button>
+          </ui-form-actions>
+        </ui-form-layout>
+      </form>
+    `;
+  }
+
+  #devicesForm() {
+    return html`
+      <ui-text>
+        You stay signed in on a device until you sign out there. If you lost one, or used somebody else's, sign out
+        everywhere but here.
+      </ui-text>
+      <ui-form-actions class="example">
+        <ui-button type="button" @click=${this.#signOutOthers}>Sign out everywhere else</ui-button>
+      </ui-form-actions>
+    `;
+  }
+
+  #lookForm() {
+    const { color_scheme, theme, accent, text_size } = this.settings;
+    const [normal, small, large] = settingChoices.text_size;
+
+    return html`
+      <ui-form-layout labels="aside">
+        <ui-radio-group
+          label="Color scheme"
+          appearance="segmented"
+          .options=${settingChoices.color_scheme}
+          .value=${color_scheme}
+          @change=${this.#changed('color_scheme')}
+        ></ui-radio-group>
+        <ui-select-field
+          label="Theme"
+          required
+          .options=${settingChoices.theme}
+          .value=${theme}
+          @change=${this.#changed('theme')}
+        ></ui-select-field>
+        <ui-select-field
+          label="Accent color"
+          required
+          .options=${settingChoices.accent}
+          .value=${accent}
+          @change=${this.#changed('accent')}
+        ></ui-select-field>
+        <ui-radio-group
+          label="Text size"
+          appearance="segmented"
+          .options=${[small, normal, large]}
+          .value=${text_size}
+          @change=${this.#changed('text_size')}
+        ></ui-radio-group>
+      </ui-form-layout>
+    `;
+  }
+
+  #languageForm() {
+    const { language, region, time_zone } = this.settings;
+    const locale = currentLocale();
+
+    const zones = [
+      { value: BROWSER_ZONE, label: `This device's (${Intl.DateTimeFormat().resolvedOptions().timeZone})` },
+      ...timeZones.map((zone) => ({ value: zone, label: zone.replaceAll('_', ' ') })),
+    ];
+
+    const date = new Date().toLocaleString(locale, {
+      dateStyle: 'full',
+      timeStyle: 'short',
+      timeZone: currentTimeZone(),
+    });
+
+    return html`
+      <ui-form-layout labels="aside">
+        <ui-select-field
+          label="Language"
+          required
+          .options=${settingChoices.language}
+          .value=${language}
+          @change=${this.#changed('language')}
+        ></ui-select-field>
+        <ui-select-field
+          label="Formats"
+          description="Of dates and numbers"
+          required
+          .options=${settingChoices.region}
+          .value=${region}
+          @change=${this.#changed('region')}
+        ></ui-select-field>
+        <ui-combo-field
+          label="Time zone"
+          required
+          .options=${zones}
+          .value=${time_zone || BROWSER_ZONE}
+          @change=${this.#zoneChanged}
+        ></ui-combo-field>
+      </ui-form-layout>
+      <ui-text class="example">Example: ${date} · ${(1234567.89).toLocaleString(locale)}</ui-text>
+    `;
+  }
+
+  #startForm() {
+    return html`
+      <ui-form-layout labels="aside">
+        <ui-radio-group
+          label="Open with"
+          .options=${settingChoices.start}
+          .value=${this.settings.start}
+          @change=${this.#changed('start')}
+        ></ui-radio-group>
+      </ui-form-layout>
+    `;
+  }
+
+  /** The frame's own navigation, and its tree's inside: another page of the settings, by the shell's router. */
+  #navigate(event: CustomEvent<AppFrameNavigateDetail>) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.dispatchEvent(new CustomEvent('desk-open', { detail: event.detail.href.replace(/^\/+/, '') }));
+  }
+
+  readonly #renamed = async (event: Event) => {
+    const name = (event.target as HTMLElement & { value: string }).value.trim();
+
+    if (name && name !== this.profile.name) {
+      await this.#run(() => saveProfileName(this.userId, name));
+    }
+  };
+
+  readonly #pictureChosen = (event: Event) => {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+
+    // The same file can be chosen again.
+    input.value = '';
+
+    if (file) {
+      void this.#setPicture(file);
+    }
+  };
+
+  readonly #zoneChanged = (event: Event) => {
+    const { value } = event.target as HTMLElement & { value: string };
+
+    if (value) {
+      void this.#set('time_zone', value === BROWSER_ZONE ? '' : value);
+    }
+  };
+
+  async #setPicture(file: File | null) {
+    if (file && file.size > MAX_PICTURE_SIZE) {
+      void this.#dialogs.error({ content: 'A picture can have at most 2 MB.' });
+
+      return;
+    }
+
+    await this.#run(() => savePicture(this.userId, file));
+  }
+
+  /** Checks the current password by a sign-in with it, then sets the new one. */
+  async #changePassword(event: SubmitEvent) {
+    event.preventDefault();
+
+    // The form validates itself (`novalidate`): a field's message of a refused attempt would else block the next one.
+    const form = event.target as HTMLFormElement;
+    const data = new FormData(form);
+    const current = String(data.get('current'));
+    const password = String(data.get('password'));
+    const fieldOf = (name: string) => form.querySelector<HTMLElement & { error: string }>(`[name="${name}"]`);
+    const fields = { current: fieldOf('current'), password: fieldOf('password'), repeated: fieldOf('repeated') };
+
+    if (!supabase || !fields.current || !fields.password || !fields.repeated) {
+      return;
+    }
+
+    fields.current.error = current ? '' : 'Please enter your current password.';
+    fields.password.error = password.length >= MIN_PASSWORD_LENGTH ? '' : 'Please enter at least 6 characters.';
+    fields.repeated.error = password === String(data.get('repeated')) ? '' : 'The two are not the same.';
+
+    const invalid = [fields.current, fields.password, fields.repeated].find((field) => field.error);
+
+    if (invalid) {
+      invalid.focus();
+
+      return;
+    }
+
+    const signIn = await supabase.auth.signInWithPassword({ email: this.email, password: current });
+
+    if (signIn.error) {
+      fields.current.error = 'This is not your password.';
+      fields.current.focus();
+
+      return;
+    }
+
+    const { error } = await supabase.auth.updateUser({ password });
+
+    if (error) {
+      void this.#dialogs.error({ content: error.message });
+
+      return;
+    }
+
+    form.reset();
+    this.#toasts.success('Your password is changed.');
+  }
+
+  async #signOutOthers() {
+    const { error } = (await supabase?.auth.signOut({ scope: 'others' })) ?? { error: null };
+
+    if (error) {
+      void this.#dialogs.error({ content: error.message });
+    } else {
+      this.#toasts.success('You are signed out everywhere else.');
+    }
+  }
+
+  async #leave(tenant: Tenant) {
+    const answer = await this.#dialogs.confirm({
+      critical: true,
+      content: `Leave "${tenant.name}"? You reach nothing of it then, until an administrator adds you again.`,
+      buttons: { confirm: 'Leave' },
+    });
+
+    if (answer.canceled) {
+      return;
+    }
+
+    let left = true;
+
+    try {
+      await leaveTenant(tenant.id);
+    } catch (error) {
+      left = false;
+      void this.#dialogs.error({ content: messageOf(error) });
+    }
+
+    // Out of the tenant that is left: its paths lead nowhere now.
+    if (left && this.basePath.startsWith(`${tenant.slug}/`)) {
+      this.dispatchEvent(new CustomEvent('desk-open', { detail: 'desk/settings/account/workspaces' }));
+    }
+
+    this.dispatchEvent(new Event('desk-change'));
+  }
+
+  #changed(key: keyof UserSettings) {
+    return (event: Event) => {
+      const { value } = event.target as HTMLElement & { value: string };
+
+      if (value) {
+        void this.#set(key, value);
+      }
+    };
+  }
+
+  /** One setting changed: applied, saved, and told. */
+  async #set(key: keyof UserSettings, value: string) {
+    if (value === this.settings[key]) {
+      return;
+    }
+
+    this.settings = { ...this.settings, [key]: value };
+
+    await this.#run(() => saveSettings(this.settings, this.userId));
+    await this.#workspaces.reload();
+  }
+
+  /** A change on the server: a failure is a dialog; then the shell loads what it shows of it. */
+  async #run(change: () => Promise<void>) {
+    try {
+      await change();
+    } catch (error) {
+      void this.#dialogs.error({ content: messageOf(error) });
+    }
+
+    this.dispatchEvent(new Event('desk-change'));
+  }
+}
+
+customElements.define('desk-settings-page', DeskSettingsPage);

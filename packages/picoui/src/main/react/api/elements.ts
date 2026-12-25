@@ -112,6 +112,7 @@ import type {
   TextSize,
   Theme,
   TooltipElement,
+  CockpitPage,
   TopBarAction,
   TopBarElement,
   TopBarUser,
@@ -1205,6 +1206,7 @@ type CockpitProps = ElementProps<CockpitElement, {
   user?: TopBarUser | null;
   userMenu?: readonly MenuEntry[];
   open?: readonly string[];
+  pages?: readonly CockpitPage[];
   /** In place of the default logo, before the headline (in a `<span slot="logo">`). */
   logo?: ReactNode;
   /** The app's own in the navigation (in a `<span slot="end">`). */

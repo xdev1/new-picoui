@@ -16,12 +16,14 @@
     "packages/pico-apps/packages/app-api",
     "packages/pico-apps/packages/configuration",
     "packages/pico-apps/packages/notes",
-    "packages/pico-apps/packages/world-clock"
+    "packages/pico-apps/packages/world-clock",
+    "packages/app-desk"
   ],
   "scripts": {
     "dev": "npm run dev -w picoui --",
     "explorer": "npm run dev -- --open",
     "apps": "npm run dev -w pico-apps --",
+    "desk": "npm run dev -w app-desk --",
     "build": "npm run build -w picoui -w pico-chartjs -w pico-tiptap -w pico-upload-manager",
     "typecheck": "npm run typecheck --workspaces",
     "routes": "npm run routes -w picoui-demo-apps",

@@ -5,6 +5,7 @@ import { createRegistry } from '../components/shared/registry.js';
 import { constant } from '../components/shared/utils.js';
 import type {
   CockpitCloseDetail,
+  CockpitPage,
   MenuEntry,
   NavTreeFolder,
   NavTreeGroup,
@@ -32,6 +33,8 @@ const noEntries = constant<readonly MenuEntry[]>([]);
 
 const noIds = constant<readonly string[]>([]);
 
+const noPages = constant<readonly CockpitPage[]>([]);
+
 // The props that become properties of the element, with the value for "not set".
 const propertyDefaults = constant(
   {
@@ -48,6 +51,7 @@ const propertyDefaults = constant(
     user: null,
     userMenu: noEntries,
     open: noIds,
+    pages: noPages,
   } as const satisfies Partial<Record<keyof CockpitElement, unknown>>,
 );
 

@@ -802,6 +802,84 @@ function close(id: string) {
 </template>
 ```
 
+## Pages outside the navigation
+
+A page that is no item of the navigation (the app's settings) has its task too: it is one of `pages`, and `open` has
+its id. It is the current one while `active` is its id.
+
+```html example
+<div class="app-window">
+  <ui-cockpit headline="Back Office" active="settings">
+    <main class="app-page">Settings</main>
+  </ui-cockpit>
+</div>
+```
+
+```ts example
+import 'picoui/cockpit';
+
+import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
+
+const cockpit = document.querySelector('ui-cockpit')!;
+
+cockpit.items = navItems;
+cockpit.folders = navFolders;
+cockpit.groups = navGroups;
+
+cockpit.pages = [{ id: 'settings', label: 'Settings', href: '/settings' }];
+cockpit.open = ['home', 'settings'];
+
+cockpit.addEventListener('navigate', (event) => event.preventDefault());
+```
+
+```tsx example
+import { Cockpit } from 'picoui/react';
+
+import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
+
+<div className="app-window">
+  <Cockpit
+    headline="Back Office"
+    items={navItems}
+    folders={navFolders}
+    groups={navGroups}
+    active="settings"
+    pages={[{ id: 'settings', label: 'Settings', href: '/settings' }]}
+    open={['home', 'settings']}
+    onNavigate={() => {}}
+  >
+    <main className="app-page">Settings</main>
+  </Cockpit>
+</div>;
+```
+
+```vue example
+<script setup lang="ts">
+import { Cockpit } from 'picoui/vue';
+
+import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
+
+const pages = [{ id: 'settings', label: 'Settings', href: '/settings' }];
+</script>
+
+<template>
+  <div class="app-window">
+    <Cockpit
+      headline="Back Office"
+      :items="navItems"
+      :folders="navFolders"
+      :groups="navGroups"
+      active="settings"
+      :pages="pages"
+      :open="['home', 'settings']"
+      @navigate="() => {}"
+    >
+      <main class="app-page">Settings</main>
+    </Cockpit>
+  </div>
+</template>
+```
+
 ## In another language
 
 Its own texts, e.g. the menu of a task (a right click on it) and the names of its buttons, are in the language of the

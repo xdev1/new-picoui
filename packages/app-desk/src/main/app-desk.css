@@ -1,0 +1,57 @@
+:root {
+  color-scheme: light dark;
+}
+
+/* The user's settings (`settings.ts`): the color scheme, and the accent as the design language's token, which the
+   default theme reads; lighter on a dark ground. */
+:root[data-scheme='light'] {
+  color-scheme: light;
+}
+
+:root[data-scheme='dark'] {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+}
+
+:root[data-accent='blue'] {
+  --ui-color-accent: light-dark(#228be6, color-mix(in oklab, #228be6 60%, white));
+}
+
+:root[data-accent='indigo'] {
+  --ui-color-accent: light-dark(#4c6ef5, color-mix(in oklab, #4c6ef5 60%, white));
+}
+
+:root[data-accent='violet'] {
+  --ui-color-accent: light-dark(#7950f2, color-mix(in oklab, #7950f2 60%, white));
+}
+
+:root[data-accent='grape'] {
+  --ui-color-accent: light-dark(#be4bdb, color-mix(in oklab, #be4bdb 60%, white));
+}
+
+:root[data-accent='pink'] {
+  --ui-color-accent: light-dark(#e64980, color-mix(in oklab, #e64980 60%, white));
+}
+
+:root[data-accent='red'] {
+  --ui-color-accent: light-dark(#fa5252, color-mix(in oklab, #fa5252 60%, white));
+}
+
+:root[data-accent='orange'] {
+  --ui-color-accent: light-dark(#fd7e14, color-mix(in oklab, #fd7e14 60%, white));
+}
+
+:root[data-accent='teal'] {
+  --ui-color-accent: light-dark(#12b886, color-mix(in oklab, #12b886 60%, white));
+}
+
+:root[data-accent='green'] {
+  --ui-color-accent: light-dark(#40c057, color-mix(in oklab, #40c057 60%, white));
+}
+
+:root[data-accent='cyan'] {
+  --ui-color-accent: light-dark(#15aabf, color-mix(in oklab, #15aabf 60%, white));
+}

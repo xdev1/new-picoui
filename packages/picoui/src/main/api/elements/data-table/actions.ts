@@ -88,8 +88,12 @@ type ActionMenu<Row> = {
   actions: readonly (TableAction<Row> | ActionSeparator)[];
 } & ActionLook;
 
-/** The actions of a table, with their menus. */
-type TableActions<Row> = readonly (TableAction<Row> | ActionMenu<Row>)[];
+/**
+ * The actions of a table, with their menus. A separator is a line between two actions that are
+ * shown side by side in the toolbar, and in a row's context menu; it shows nowhere else, and not
+ * at a start or an end.
+ */
+type TableActions<Row> = readonly (TableAction<Row> | ActionMenu<Row> | ActionSeparator)[];
 
 /** An action without what its builder fills in (`generalAction(key, onClick, fields)`). */
 type ActionFields<A> = A extends unknown ? Omit<A, 'type' | 'key' | 'onClick'> : never;

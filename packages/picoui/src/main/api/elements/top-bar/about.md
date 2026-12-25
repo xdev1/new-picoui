@@ -5,6 +5,7 @@
 - The navigation is the nav tree's data (`items`, `folders`, `active`; `NavTreeItem`), so an app shows the same
   navigation as a tree or as a bar:
   - An item without a group: an entry of the line, a button (icon, label, badge; its `description` the tooltip).
+  - An entry's icon is `1em` of its label's text (14px), larger than the icons in its menus (`0.9em`).
   - A tooltip is this package's tooltip element around its trigger (`internal-top-bar-tooltip-<n>`,
     `shared/tooltip.ts`: `withTooltip`), never a `title`: an entry's description, an action's label, the user's
     name. The cockpit's, the nav tree's and the app frame's likewise, each under its own tag. The top bar's and

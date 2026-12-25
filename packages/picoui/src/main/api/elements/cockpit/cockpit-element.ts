@@ -1,8 +1,9 @@
+import type { IconContent } from '../../common/icon.js';
 import type { MenuEntry } from '../../common/menu.js';
 import type { NavTreeFolder, NavTreeGroup, NavTreeItem } from '../nav-tree/nav-tree-element.js';
 import type { TopBarAction, TopBarUser } from '../top-bar/top-bar-element.js';
 
-export type { CockpitCloseDetail, CockpitElement, CockpitNav };
+export type { CockpitCloseDetail, CockpitElement, CockpitNav, CockpitPage };
 
 /**
  * The frame of an app: its navigation (a top bar, or a sidebar with a nav tree; narrow, a drawer),
@@ -124,13 +125,30 @@ declare class CockpitElement extends HTMLElement {
   userMenu: readonly MenuEntry[];
 
   /**
-   * The ids of the open items, in the taskbar's order; `[]`: no taskbar. The app's: it adds an item
-   * it opened, and removes one on `close`.
+   * The ids of the open items and pages, in the taskbar's order; `[]`: no taskbar. The app's: it
+   * adds what it opened, and removes one on `close`.
    *
    * @default []
    */
   open: readonly string[];
+
+  /**
+   * The pages that are no items of the navigation (the app's settings): not in the navigation and
+   * not on the start page, but tasks of the taskbar while `open` has their ids.
+   *
+   * @default []
+   */
+  pages: readonly CockpitPage[];
 }
+
+/** A page that is no item of the navigation, for its task of the taskbar. */
+type CockpitPage = {
+  id: string;
+  label: string;
+  href: string;
+  /** In the accent; without one, the label's initials. */
+  icon?: IconContent;
+};
 
 /** The detail of the cockpit's `close`: the open item whose task is to be closed. */
 type CockpitCloseDetail = {
