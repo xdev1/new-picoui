@@ -25,6 +25,48 @@ function listenToRows<Row>(root: ShadowRoot, model: () => TableModel<Row> | unde
   const rowOf = (key: string, current: TableModel<Row>) =>
     current.view().rows.find((row) => current.keyOf(row) === key);
 
+  // The row of the last single click (a double click's first): the selection's bar may have moved the rows below the
+  // resting pointer since, so the second click may hit another row, or the header.
+  let clickedKey: string | undefined;
+
+  // A click anywhere on the page ends it (before the table sees the click itself).
+  const forgetRow = (event: MouseEvent) => {
+    if (event.detail < 2) {
+      clickedKey = undefined;
+    }
+  };
+
+  const hasMovedAway = (event: MouseEvent) => clickedKey !== undefined && rowHitOf(event)?.key !== clickedKey;
+
+  // Before anything in the table gets the click: a second one that hits something else is not meant for it.
+  const captureClick = (event: MouseEvent) => {
+    if (event.detail < 2) {
+      const hit = rowHitOf(event);
+
+      clickedKey = hit !== undefined && isRowTarget(event, hit.element) ? hit.key : undefined;
+    } else if (hasMovedAway(event)) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  };
+
+  const captureDoubleClick = (event: MouseEvent) => {
+    const current = model();
+
+    if (current === undefined || clickedKey === undefined || !hasMovedAway(event)) {
+      return;
+    }
+
+    const row = rowOf(clickedKey, current);
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (row !== undefined) {
+      current.runDefaultAction(row);
+    }
+  };
+
   const click = (event: MouseEvent) => {
     const current = model();
     const hit = rowHitOf(event);
@@ -121,6 +163,9 @@ function listenToRows<Row>(root: ShadowRoot, model: () => TableModel<Row> | unde
   };
 
   const removals = [
+    listen(root.ownerDocument, 'click', forgetRow, { capture: true }),
+    listen(root, 'click', captureClick, { capture: true }),
+    listen(root, 'dblclick', captureDoubleClick, { capture: true }),
     listen(root, 'click', click),
     listen(root, 'dblclick', doubleClick),
     listen(root, 'mousedown', mouseDown),

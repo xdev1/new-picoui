@@ -15,12 +15,18 @@ const broken: AppServer = {
   },
 };
 
+// Says whether the user may publish in it.
+const board: AppServer = {
+  setUp: () => {},
+  fetch: (_request, { user }) => Response.json(user.may('publish')),
+};
+
 let dataFolder: string;
 let api: ApiServer;
 
 beforeEach(async () => {
   dataFolder = mkdtempSync(join(tmpdir(), 'pico-apps-'));
-  api = new ApiServer({ dataFolder, apps: { ...appServers, broken }, isSecure: true });
+  api = new ApiServer({ dataFolder, apps: { ...appServers, broken, board }, isSecure: true });
   await api.accounts.saveUser('ada', 'Ada Lovelace', 'engine');
 });
 
@@ -49,6 +55,18 @@ const send = (path: string, { method = 'GET', cookie, body, headers = {} }: Opti
 
 const signIn = (login: string, password: string, headers?: Record<string, string>) =>
   send('session', { method: 'POST', body: { login, password }, ...(headers === undefined ? {} : { headers }) });
+
+// Gives users the permission to write notes, by a group; its id.
+function allowNotes(...logins: readonly string[]): string {
+  const { directory } = api.accounts;
+
+  // The directory changes nothing without an administrator.
+  api.accounts.makeAdministrator('ada');
+
+  const members = directory.listUsers().filter(({ login }) => logins.includes(login)).map(({ id }) => id);
+
+  return directory.createGroup({ name: 'Writers', members, permissions: ['notes/create'] });
+}
 
 const cookieOf = (response: Response) => response.headers.get('Set-Cookie')!.split(';')[0]!;
 
@@ -267,6 +285,31 @@ describe('The administration', () => {
     expect((await change(ada, 'other', 'GET')).status).toBe(404);
   });
 
+  it('keeps the email address of a user, which no app gets', async () => {
+    const emailOf = async (cookie: string) =>
+      (await (await send('session', { cookie })).json() as { email: string }).email;
+
+    await change(ada, 'users', 'POST', { ...grace, email: ' grace@example.com ' });
+
+    const id = await idOf(ada, 'grace');
+    const response = await signIn('grace', 'compiler');
+    const cookie = cookieOf(response);
+
+    expect(await response.json()).toMatchObject({ user: { id, name: 'Grace Hopper' }, email: 'grace@example.com' });
+    expect((await list(ada, 'users')).find((user) => user.id === id)).toMatchObject({ email: 'grace@example.com' });
+    expect(await emailOf(ada)).toBe('');
+
+    for (const wrong of ['grace', 'a b@example.com', `${'a'.repeat(250)}@example.com`]) {
+      expect(await failureOf(await change(ada, `users/${id}`, 'PATCH', { email: wrong }))).toEqual([400, 'invalid']);
+    }
+
+    // Another change leaves it.
+    await change(ada, `users/${id}`, 'PATCH', { name: 'Grace' });
+    expect(await emailOf(cookie)).toBe('grace@example.com');
+    await change(ada, `users/${id}`, 'PATCH', { email: '' });
+    expect(await emailOf(cookie)).toBe('');
+  });
+
   it('signs a user out who is locked or gets a new password', async () => {
     await change(ada, 'users', 'POST', grace);
 
@@ -309,11 +352,15 @@ describe('The administration', () => {
     const id = await idOf(ada, 'grace');
     const cookie = cookieOf(await signIn('grace', 'compiler'));
 
-    await send('notes/n1', {
+    allowNotes('grace');
+
+    const saved = await send('notes/n1', {
       method: 'PUT',
       cookie,
       body: { title: 'A', text: '', createdAt: '2026-12-24T10:00:00.000Z' },
     });
+
+    expect(saved.status).toBe(204);
     expect((await change(ada, `users/${id}`, 'DELETE')).status).toBe(204);
     expect((await signIn('grace', 'compiler')).status).toBe(401);
 
@@ -353,6 +400,51 @@ describe('The administration', () => {
     expect(await (await send('administration/apps', { cookie: ada })).json()).toEqual({});
   });
 
+  it('gives groups the permissions of the apps', async () => {
+    await change(ada, 'users', 'POST', grace);
+
+    const id = await idOf(ada, 'grace');
+    const cookie = cookieOf(await signIn('grace', 'compiler'));
+    const mayPublish = async (who: string) => await (await send('board', { cookie: who })).json();
+
+    const permissionsOf = async (who: string) =>
+      (await (await send('session', { cookie: who })).json() as { permissions: string[] }).permissions;
+
+    const { id: office } = await (await change(ada, 'groups', 'POST', {
+      name: 'Office',
+      members: [id],
+      permissions: ['board/publish', 'other/print'],
+    })).json() as Listed;
+
+    // Read anew with each request; nobody else has them, also no administrator.
+    expect(await mayPublish(cookie)).toBe(true);
+    expect(await permissionsOf(cookie)).toEqual(['board/publish', 'other/print']);
+    expect(await mayPublish(ada)).toBe(false);
+    expect(await permissionsOf(ada)).toEqual([]);
+
+    // Left out, they stay; the same one of another app is not enough.
+    await change(ada, `groups/${office}`, 'PATCH', { description: 'Berlin' });
+    expect(await mayPublish(cookie)).toBe(true);
+    await change(ada, `groups/${office}`, 'PATCH', { permissions: ['other/publish'] });
+    expect(await mayPublish(cookie)).toBe(false);
+
+    // By one of several groups; also by the administrators', if it is given to them.
+    await change(ada, 'groups/administrators', 'PATCH', { permissions: ['board/publish'] });
+    expect(await mayPublish(ada)).toBe(true);
+    await change(ada, `users/${id}`, 'PATCH', { groups: [office, 'administrators'] });
+    expect(await mayPublish(cookie)).toBe(true);
+    await change(ada, `users/${id}`, 'PATCH', { groups: [office] });
+    expect(await mayPublish(cookie)).toBe(false);
+
+    for (const wrong of ['publish', 'board/', 'board/a/b', 'Board/publish', 1]) {
+      expect(await failureOf(await change(ada, `groups/${office}`, 'PATCH', { permissions: [wrong] })))
+        .toEqual([400, 'invalid']);
+    }
+
+    await change(ada, `groups/${office}`, 'DELETE');
+    expect(await permissionsOf(cookie)).toEqual([]);
+  });
+
   it('never opens a limited app to everybody by the way', async () => {
     const { id: office } = await (await change(ada, 'groups', 'POST', { name: 'Office' })).json() as Listed;
 
@@ -381,11 +473,13 @@ describe('The administration', () => {
     const database = new DatabaseSync(file);
 
     database.exec(`
+      DROP TABLE group_permission;
       DROP TABLE app_group;
       DROP TABLE group_member;
       DROP TABLE user_group;
       ALTER TABLE user DROP COLUMN is_locked;
       ALTER TABLE user DROP COLUMN last_sign_in_at;
+      ALTER TABLE user DROP COLUMN email;
       PRAGMA user_version = 0;
     `);
     database.close();
@@ -402,6 +496,7 @@ describe('An app\'s part', () => {
 
   it('has the notes of each user apart', async () => {
     await api.accounts.saveUser('bob', 'Bob', 'builder');
+    allowNotes('ada', 'bob');
 
     const ada = cookieOf(await signIn('ada', 'engine'));
     const bob = cookieOf(await signIn('bob', 'builder'));
@@ -419,7 +514,20 @@ describe('An app\'s part', () => {
     expect(await (await send('notes', { cookie: ada })).json()).toEqual([]);
   });
 
+  it('lets only those write notes who may', async () => {
+    const cookie = cookieOf(await signIn('ada', 'engine'));
+    const writers = allowNotes('ada');
+
+    expect((await send('notes/n1', { method: 'PUT', cookie, body: note })).status).toBe(204);
+    api.accounts.directory.updateGroup(writers, { permissions: [] });
+    expect((await send('notes/n1', { method: 'PUT', cookie, body: note })).status).toBe(403);
+    expect((await send('notes/n1', { method: 'DELETE', cookie })).status).toBe(403);
+    expect(await (await send('notes', { cookie })).json()).toEqual([{ id: 'n1', ...note }]);
+  });
+
   it('takes only a note', async () => {
+    allowNotes('ada');
+
     const cookie = cookieOf(await signIn('ada', 'engine'));
 
     expect((await send('notes/n1', { method: 'PUT', cookie, body: { title: 1 } })).status).toBe(400);

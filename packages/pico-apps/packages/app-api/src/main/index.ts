@@ -1,6 +1,18 @@
 import type { Theme } from 'picoui';
 
-export type { App, AppElement, AppHost, AppManifest, AppSettings, AppText, AppUser };
+export type {
+  App,
+  AppAdministrationElement,
+  AppAdministrationHost,
+  AppElement,
+  AppGroup,
+  AppHost,
+  AppManifest,
+  AppPermission,
+  AppSettings,
+  AppText,
+  AppUser,
+};
 export { API_VERSION, defineApp };
 
 /**
@@ -15,6 +27,17 @@ type AppText = {
   readonly [language: string]: string;
 };
 
+/**
+ * Something in an app that only some users may do. The administrators give it to groups; a user has
+ * it as soon as one of their groups has it, an administrator likewise.
+ */
+type AppPermission = {
+  /** What the app asks for (`host.may('publish')`): small letters, digits and hyphens, a letter first. */
+  readonly id: string;
+  /** What it allows, e.g. "Publish notes". */
+  readonly label: AppText;
+};
+
 /** What the shell shows of an app before it is loaded. */
 type AppManifest = {
   /**
@@ -27,6 +50,8 @@ type AppManifest = {
   readonly description: AppText;
   /** The URL of an SVG, drawn in the color of its place. */
   readonly icon: string;
+  /** What the administrators can allow groups in the app. Left out: nothing. */
+  readonly permissions?: readonly AppPermission[];
 };
 
 /** The signed-in user. */
@@ -60,6 +85,11 @@ type AppHost = {
    */
   readonly basePath: string;
   readonly user: AppUser;
+  /**
+   * Whether the user has one of the app's permissions (`permissions` of its manifest), as of the
+   * page's start. Only for what the app shows: its part of the server has to check it again.
+   */
+  may: (permission: string) => boolean;
   /** The user's language, e.g. `'de-DE'`. */
   readonly locale: string;
   /**
@@ -83,6 +113,13 @@ type AppHost = {
   fetch: (path: string, init?: RequestInit) => Promise<Response>;
   /** Leads to any URL of the shell, e.g. another app's (`/notes/new`). */
   open: (href: string) => void;
+  /**
+   * Keeps the user from losing what they typed: `hasChanges` is asked when they are about to leave
+   * the app (another app, Back, signing out, closing the tab), and while one of the app's guards says
+   * `true`, the user is asked first whether to discard it. Not on a way within the app: that is its
+   * router's. Returns the function that ends the guard; it also ends with the app's element.
+   */
+  guardLeave: (hasChanges: () => boolean) => () => void;
 };
 
 /**
@@ -92,6 +129,26 @@ type AppHost = {
 interface AppElement extends HTMLElement {
   /** Set by the shell before the element is connected. */
   host: AppHost;
+}
+
+/** A group of users, as the administrators set it up. */
+type AppGroup = {
+  readonly id: string;
+  readonly name: string;
+};
+
+/**
+ * What the shell gives an app's `administration` element. Its `fetch` leads to the administrators'
+ * part of the app's server (`administer`), which answers nobody else.
+ */
+type AppAdministrationHost = AppHost & {
+  /** All groups, by their names. Rejects when the server does not answer. */
+  loadGroups: () => Promise<readonly AppGroup[]>;
+};
+
+interface AppAdministrationElement extends HTMLElement {
+  /** Set by the shell before the element is connected. */
+  host: AppAdministrationHost;
 }
 
 /** An app as its module exports it, under the name `app`. */
@@ -104,6 +161,11 @@ type App = {
    * as its content, without a title or padding of its own; its host is the app's. Left out: none.
    */
   readonly settings?: new() => AppElement;
+  /**
+   * What the administrators set up for all users of the app, an element like `settings`, which the
+   * app "Administration" shows on the app's page. Left out: nothing.
+   */
+  readonly administration?: new() => AppAdministrationElement;
 };
 
 /** An app, with the version of the interface it was built on. */

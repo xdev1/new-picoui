@@ -1,20 +1,25 @@
+import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
 import { StatusView } from 'picoui/react';
 
-export { AppSettings };
+export { AppPart };
 
-type AppSettingsProps = {
+type AppPartProps = {
   appId: string;
-  title: string;
-  createSettings: (appId: string) => Promise<HTMLElement | undefined>;
+  /** Makes the element, not connected yet; `undefined`: the app has none. */
+  create: (appId: string) => Promise<HTMLElement | undefined>;
+  /** Shown when it has none. */
+  fallback?: ReactNode;
+  /** The heading when it could not be loaded. */
+  failedHeading: string;
 };
 
 // A load that is faster shows no note, which would only flash.
 const LOADING_DELAY = 300;
 
-/** The place of an app's own settings: the element it brings, of any framework. */
-function AppSettings({ appId, title, createSettings }: AppSettingsProps) {
+/** The place of an element that an app brings for its page here, of any framework. */
+function AppPart({ appId, create, fallback, failedHeading }: AppPartProps) {
   const container = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<'waiting' | 'loading' | 'shown' | 'none' | 'failed'>('waiting');
 
@@ -25,14 +30,14 @@ function AppSettings({ appId, title, createSettings }: AppSettingsProps) {
 
     const show = async () => {
       try {
-        const element = await createSettings(appId);
+        const element = await create(appId);
 
         if (isCurrent) {
           place.replaceChildren(...(element === undefined ? [] : [element]));
           setStatus(element === undefined ? 'none' : 'shown');
         }
       } catch (error) {
-        console.error(`The settings of the app "${appId}" could not be shown.`, error);
+        console.error(`The part of the app "${appId}" could not be shown.`, error);
 
         if (isCurrent) {
           setStatus('failed');
@@ -49,16 +54,16 @@ function AppSettings({ appId, title, createSettings }: AppSettingsProps) {
       clearTimeout(timer);
       place.replaceChildren();
     };
-  }, [appId, createSettings]);
+  }, [appId, create]);
 
   return (
     <>
       {status === 'loading' && <StatusView heading="Loading…" />}
-      {status === 'none' && <StatusView heading="No settings" message={`${title} has nothing to configure.`} />}
+      {status === 'none' && fallback}
       {status === 'failed' && (
         <StatusView
           kind="error"
-          heading="The settings could not be loaded"
+          heading={failedHeading}
           message="Please try again later."
           actionLabel="Try again"
           // A browser keeps a module's failed load as long as the page lives.

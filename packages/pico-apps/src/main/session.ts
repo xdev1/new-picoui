@@ -34,10 +34,14 @@ const accentColors = {
 /** What the server knows of the signed-in user; the settings are not checked yet. */
 type Account = {
   readonly user: AppUser;
+  /** `''`: none. Only the shell's: no app gets it. */
+  readonly email: string;
   readonly settings: unknown;
   readonly isAdministrator: boolean;
   /** The ids of the apps that are only for groups they are not in. */
   readonly closedApps: readonly string[];
+  /** What they may do in the apps, each as `<app>/<permission>`. */
+  readonly permissions: readonly string[];
 };
 
 const themeNames = Object.keys(themeMakers) as readonly ThemeName[];
@@ -59,8 +63,10 @@ const defaultSettings: Appearance = {
 class Session {
   readonly #listeners = new Set<() => void>();
   #user: AppUser | undefined;
+  #email = '';
   #isAdministrator = false;
   #closedApps: readonly string[] = [];
+  #permissions: readonly string[] = [];
   #settings: Appearance = settingsOf(readStorage(), defaultSettings);
   #theme = themeOf(this.#settings);
 
@@ -77,9 +83,19 @@ class Session {
     return this.#user;
   }
 
+  /** The user's, `''`: none. */
+  get email(): string {
+    return this.#email;
+  }
+
   /** Whether the user may open an app; the server checks it again. */
   mayOpen(appId: string): boolean {
     return appId === administration.id ? this.#isAdministrator : !this.#closedApps.includes(appId);
+  }
+
+  /** Whether the user has a permission of an app; the app's part of the server checks it again. */
+  may(appId: string, permission: string): boolean {
+    return this.#permissions.includes(`${appId}/${permission}`);
   }
 
   get theme(): Theme {
@@ -95,10 +111,12 @@ class Session {
   }
 
   /** Somebody signed in; what they have not set yet stays as the browser has it. */
-  start({ user, settings, isAdministrator, closedApps }: Account): void {
+  start({ user, email, settings, isAdministrator, closedApps, permissions }: Account): void {
     this.#user = user;
+    this.#email = email;
     this.#isAdministrator = isAdministrator;
     this.#closedApps = closedApps;
+    this.#permissions = permissions;
     this.update(settingsOf(settings, this.#settings));
   }
 

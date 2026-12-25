@@ -59,6 +59,16 @@ const migrations: readonly string[] = [
       PRIMARY KEY (app_id, group_id)
     ) STRICT;
   `,
+  `
+    CREATE TABLE group_permission (
+      group_id TEXT NOT NULL REFERENCES user_group (id) ON DELETE CASCADE,
+      permission TEXT NOT NULL,
+      PRIMARY KEY (group_id, permission)
+    ) STRICT;
+  `,
+  `
+    ALTER TABLE user ADD COLUMN email TEXT NOT NULL DEFAULT '';
+  `,
 ];
 
 /** The shell's own database, brought up to date. */

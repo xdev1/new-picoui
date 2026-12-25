@@ -291,7 +291,7 @@ describe('the app frame', () => {
     expect(one(frame, '.collapse').getAttribute('aria-label')).toBe('Expand navigation');
   });
 
-  it('nav="rail": the rail without a button to open it, whatever `collapsed`', async () => {
+  it('nav="rail": always the rail, whatever `collapsed`', async () => {
     const frame = await mount((each) => {
       each.nav = 'rail';
     });
@@ -325,10 +325,8 @@ describe('the app frame', () => {
     expect(all(frame, '.crumbs > slot').map((slot) => slot.getAttribute('slot'))).toEqual(['item-0', 'item-1']);
     expect(one(frame, '.line > .separator')).not.toBeNull();
 
-    // The title, and without an icon of the app the house on top of the rail.
     one(frame, 'h1.title > .home').click();
-    one(frame, '.side-head .rail-home').click();
-    expect(hrefs).toEqual(['/start', '/start']);
+    expect(hrefs).toEqual(['/start']);
 
     // The app's start page: only text.
     frame.crumbs = [];
@@ -342,6 +340,68 @@ describe('the app frame', () => {
     await settle();
     expect(labels()).toEqual(['Home', 'Boards']);
     expect(frame.shadowRoot!.querySelector('.home, .side-head .rail-home')).toBeNull();
+  });
+
+  it('nav="rail": the button on top opens it over the content, with the labels, until a choice', async () => {
+    const hrefs: string[] = [];
+    const toggled = vi.fn();
+    const frame = await mount((each) => {
+      each.nav = 'rail';
+    });
+    const button = () => one(frame, '.rail-toggle');
+    const isOpen = () => frame.shadowRoot!.querySelector('.tree') !== null;
+
+    frame.addEventListener('toggle', toggled);
+    frame.addEventListener('navigate', (event) => {
+      event.preventDefault();
+      hrefs.push(event.detail.href);
+    });
+
+    expect([button().getAttribute('aria-label'), button().getAttribute('aria-expanded')]).toEqual([
+      'Expand navigation',
+      'false',
+    ]);
+
+    button().click();
+    expect(isOpen()).toBe(true);
+    expect([button().getAttribute('aria-label'), button().getAttribute('aria-expanded')]).toEqual([
+      'Collapse navigation',
+      'true',
+    ]);
+
+    button().click();
+    expect(isOpen()).toBe(false);
+
+    // Escape, and the focus back on the button.
+    button().click();
+    one(frame, '.tree').focus();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    expect(isOpen()).toBe(false);
+
+    // A press outside, not one inside.
+    button().click();
+    one(frame, '.side').dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }));
+    expect(isOpen()).toBe(true);
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(isOpen()).toBe(false);
+
+    // A choice.
+    button().click();
+    one(frame, '.tree').shadowRoot!.querySelector<HTMLElement>('.item')!.click();
+    expect(hrefs).toHaveLength(1);
+    expect(isOpen()).toBe(false);
+
+    // Nothing of it is the app's.
+    expect(frame.collapsed).toBe(false);
+    expect(toggled).not.toHaveBeenCalled();
+
+    // Another `nav` closes it for good.
+    button().click();
+    frame.nav = 'tabs';
+    await settle();
+    frame.nav = 'rail';
+    await settle();
+    expect(isOpen()).toBe(false);
   });
 
   it('nav="rail-minimal": the icon and the title are the breadcrumb\'s first entry, in place of "Home"', async () => {
@@ -383,7 +443,7 @@ describe('the app frame', () => {
     await settle();
     expect(labels()).toEqual(['Home', 'Boards']);
     expect(one(frame, '.line > .title').textContent).toBe('Board Manager');
-    await vi.waitFor(() => expect(one(frame, '.side-head .tile').hidden).toBe(false));
+    await vi.waitFor(() => expect(frame.querySelector('svg')!.assignedSlot).toBe(one(frame, '.rail-toggle > slot')));
   });
 
   it('nav: an invalid attribute is `tabs`, an invalid property throws', async () => {

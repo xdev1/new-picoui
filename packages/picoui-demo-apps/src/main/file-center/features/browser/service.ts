@@ -138,16 +138,12 @@ function createBrowserService(repositories: { folders: FolderRepository; files: 
       },
       signal,
     );
-    // The number of entries of each shown folder (its subfolders and files).
-    const sizes = await Promise.all(
-      shown.map(async (folder) =>
-        childrenOf(all, folder.id).length
-        + (await files.find({ folderId: folder.id }, undefined, { offset: 0, limit: 0 }, signal)).total
-      ),
-    );
+    // The number of entries of each shown folder: its subfolders and files.
+    const counts = shown.length === 0 ? {} : await files.counts(signal);
+    const sizeOf = ({ id }: Folder) => childrenOf(all, id).length + (counts[id] ?? 0);
 
     return {
-      items: [...shown.map((folder, index) => folderRow(folder, sizes[index] ?? 0)), ...page.items.map(fileRow)],
+      items: [...shown.map((folder) => folderRow(folder, sizeOf(folder))), ...page.items.map(fileRow)],
       total: subfolders.length + page.total,
     };
   };
@@ -159,6 +155,7 @@ function createBrowserService(repositories: { folders: FolderRepository; files: 
     renameFolder: folders.rename,
     owners: files.owners,
     details: files.details,
+    content: files.content,
     upload: files.upload,
     commit: files.commit,
     discard: files.discard,

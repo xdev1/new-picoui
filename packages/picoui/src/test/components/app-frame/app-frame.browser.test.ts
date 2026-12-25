@@ -353,6 +353,46 @@ describe('the app frame with nav="rail", by its own width', () => {
     expect(Math.abs(icon.top + icon.height / 2 - (box.top + box.height / 2))).toBeLessThanOrEqual(1);
   });
 
+  it.each(['rail', 'tree'] as const)('nav="%s", narrow: opened, it lies over the content, which stays', async (nav) => {
+    const frame = await mount('800px', true, nav);
+    const button = () => frame.shadowRoot!.querySelector<HTMLElement>('.rail-toggle')!;
+    const boxOf = (element: Element) => element.getBoundingClientRect();
+    const main = frame.shadowRoot!.querySelector('.main')!;
+    const side = frame.shadowRoot!.querySelector<HTMLElement>('.side-modules')!;
+    const [before, icon] = [boxOf(main), boxOf(frame.querySelector('svg')!)];
+    const slid = () => Promise.all(side.getAnimations().map((animation) => animation.finished));
+
+    button().focus();
+    button().click();
+    // While it slides, too.
+    expect(boxOf(button()).left).toBeGreaterThanOrEqual(0);
+    expect(boxOf(main)).toEqual(before);
+    await slid();
+    expect(boxOf(side).width).toBeCloseTo(208, 0);
+    expect(boxOf(main)).toEqual(before);
+    expect(boxOf(frame.querySelector('svg')!).left).toBeCloseTo(icon.left, 0);
+
+    // Below the header's line, and on top of what the app's content raises.
+    expect(boxOf(side).top).toBeCloseTo(boxOf(frame.shadowRoot!.querySelector('.line')!).bottom, 0);
+    const raised = frame.querySelector<HTMLElement>('main')!;
+
+    raised.style.cssText = 'position: relative; z-index: 9;';
+    expect(frame.shadowRoot!.elementFromPoint(boxOf(side).left + 180, boxOf(side).top + 40)!.closest('.side-modules'))
+      .toBe(side);
+
+    expect(frame.shadowRoot!.activeElement).toBe(button());
+
+    // The focus leaves it: closed.
+    const outside = frame.shadowRoot!.querySelector<HTMLElement>('.step')!;
+
+    outside.focus({ preventScroll: true });
+    await frames();
+    await slid();
+    expect(button().getAttribute('aria-expanded')).toBe('false');
+    expect(boxOf(side).width).toBeCloseTo(47, 0);
+    expect(boxOf(main)).toEqual(before);
+  });
+
   it('the rail from 45em, else the tabs\' narrow header; nothing slides', async () => {
     const frame = await mount('1100px', true, 'rail');
     const side = () => frame.shadowRoot!.querySelector<HTMLElement>('.side');

@@ -14,5 +14,6 @@ type SavedFilterStore = {
   list: (table: string, signal?: AbortSignal) => Promise<readonly StoredFilter[]>;
   save: (table: string, name: string, filters: Readonly<Record<string, unknown>>, shared: boolean) => Promise<void>;
   remove: (table: string, id: string) => Promise<void>;
-  setShared: (table: string, id: string, shared: boolean) => Promise<void>;
+  /** Left out: the filters are only the user's own, nothing is shared. */
+  setShared?: (table: string, id: string, shared: boolean) => Promise<void>;
 };

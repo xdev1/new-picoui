@@ -1,13 +1,16 @@
 import type { ReactNode } from 'react';
+import { useState } from 'react';
+
+import { Button } from 'picoui/react';
 
 import { useFormat } from '../../../../kit/index.js';
-import type { FileDetails as Details, Folder, MediaFile } from '../../../domain/index.js';
+import type { FileDetails, Folder, MediaFile } from '../../../domain/index.js';
 import { ancestorsOf } from '../../../domain/index.js';
 import { formatSize } from '../../../shared/lib/format.js';
-import { kindIcon } from '../../../shared/ui/icons.js';
+import { appIcons, kindIcon } from '../../../shared/ui/icons.js';
 import { DetailsList } from './details-list.js';
 
-export { FileDetails };
+export { DownloadButton, FileDetailsView };
 
 // The hue of a file's preview, from its id: the same file, the same colors.
 function hueOf(id: string): number {
@@ -20,50 +23,79 @@ function hueOf(id: string): number {
   return hash % 360;
 }
 
-type FileDetailsProps = {
+type FileDetailsViewProps = {
   file: MediaFile;
-  details: Details;
+  /** `null`: no more is known of it. */
+  details: FileDetails | null;
   folders: readonly Folder[];
-  favorite?: ReactNode;
+  /** Its buttons. */
+  actions: ReactNode;
 };
 
-// The content of a file's drawer: a preview (made up: there is no real content behind the files; an image gets a
-// colored picture, every other kind its icon), the favorite's button (`favorite`), then its properties and its tags.
-function FileDetails({ file, details, folders, favorite }: FileDetailsProps) {
+// The content of a file's drawer: a preview (its kind's icon; a made-up image gets a colored picture), its buttons,
+// then its properties and its tags.
+function FileDetailsView({ file, details, folders, actions }: FileDetailsViewProps) {
   const format = useFormat();
   const hue = hueOf(file.id);
+  const hasPicture = file.kind === 'image' && details !== null;
 
   return (
     <div className="file-center__column">
       <div
         className="file-center__preview"
-        data-kind={file.kind}
+        data-kind={hasPicture ? 'image' : undefined}
         // The picture's colors are the file's own: only known here.
-        style={file.kind === 'image'
+        style={hasPicture
           ? { background: `linear-gradient(135deg, hsl(${hue} 70% 62%), hsl(${(hue + 60) % 360} 75% 45%))` }
           : undefined}
       >
         {kindIcon(file.kind, true)}
       </div>
-      {favorite !== undefined && <div>{favorite}</div>}
-      <p className="file-center__text">{details.description}</p>
+      <div className="file-center__row">{actions}</div>
+      {details !== null && <p className="file-center__text">{details.description}</p>}
       <DetailsList
         rows={[
           ['Type', `${file.type} (${file.kind})`],
           ['Size', formatSize(format, file.size)],
-          ['Dimensions', details.dimensions],
-          ['Duration', details.duration],
+          ['Dimensions', details?.dimensions],
+          ['Duration', details?.duration],
           ['Folder', ancestorsOf(folders, file.folderId).map((folder) => folder.name).join(' › ')],
           ['Owner', file.owner],
           ['Modified', format.dateTime(file.modified)],
-          ['Versions', String(details.versions)],
-          ['Downloads', String(details.downloads)],
-          ['Checksum', details.checksum],
+          ['Versions', details?.versions.toString()],
+          ['Downloads', details?.downloads.toString()],
+          ['Checksum', details?.checksum],
         ]}
       />
-      <div className="file-center__tags">
-        {details.tags.map((tag) => <span key={tag} className="file-center__tag">{tag}</span>)}
-      </div>
+      {details !== null && (
+        <div className="file-center__tags">
+          {details.tags.map((tag) => <span key={tag} className="file-center__tag">{tag}</span>)}
+        </div>
+      )}
     </div>
+  );
+}
+
+type DownloadButtonProps = {
+  onClick: () => Promise<void>;
+};
+
+function DownloadButton({ onClick }: DownloadButtonProps) {
+  const [isLoading, setIsLoading] = useState(false);
+
+  return (
+    <Button
+      type="button"
+      size="small"
+      disabled={isLoading}
+      onClick={async () => {
+        setIsLoading(true);
+        await onClick();
+        setIsLoading(false);
+      }}
+    >
+      {appIcons.download}
+      Download
+    </Button>
   );
 }

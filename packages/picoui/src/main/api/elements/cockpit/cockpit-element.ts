@@ -13,6 +13,8 @@ export type { CockpitCloseDetail, CockpitElement, CockpitNav };
  * @slot logo - Before the headline, in place of the default logo.
  * @slot end - The app's own in the navigation: in the top bar before the actions, in the sidebar
  *   above its foot.
+ * @slot user-menu-header - On top of the user's menu, in place of the avatar, the name and the
+ *   detail: only to look at (no buttons, no links).
  * @slot start-page - The app's own start page, in place of the cards; it shows like them, with
  *   `startPage` while no item is active.
  * @fires {CustomEvent<NavTreeNavigateDetail>} navigate - The user chose an item, a card, a task or

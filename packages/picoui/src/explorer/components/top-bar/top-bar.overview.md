@@ -59,7 +59,7 @@ When not:
   [Sections of folders](#top-bar/sections-of-folders).
 - **The brand**: a logo, a headline and a subheadline, a button to the start page. See [Brand](#top-bar/brand).
 - **Actions and the user**: icon buttons, and an avatar with a menu. See
-  [Actions and user](#top-bar/actions-and-user).
+  [Actions and user](#top-bar/actions-and-user) and [User menu](#top-bar/user-menu).
 - **Narrow**: the entries that do not fit go into "More". See [Narrow](#top-bar/narrow).
 
 ## Keyboard

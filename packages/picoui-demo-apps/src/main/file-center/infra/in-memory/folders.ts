@@ -1,16 +1,7 @@
 import type { Folder, FolderRepository } from '../../domain/index.js';
-import { isInside, ROOT_ID } from '../../domain/index.js';
+import { isInside, liveFolderIds, ROOT_ID } from '../../domain/index.js';
 import type { Store } from './store.js';
-import {
-  CURRENT_USER,
-  LOADING_TIME,
-  liveFolderIds,
-  localDateTime,
-  SAVE_TIME,
-  wait,
-  withFavorite,
-  withoutDeletedAt,
-} from './store.js';
+import { CURRENT_USER, LOADING_TIME, localDateTime, SAVE_TIME, wait, withFavorite, withoutDeletedAt } from './store.js';
 
 export { createFolderRepository };
 
@@ -19,7 +10,7 @@ function createFolderRepository(store: Store): FolderRepository {
   // the case).
   const checkedName = (parentId: string | null, name: string, id?: string) => {
     const trimmed = name.trim();
-    const live = liveFolderIds(store);
+    const live = liveFolderIds(store.folders);
 
     if (trimmed === '') {
       throw new Error('The name must not be empty.');
@@ -52,7 +43,7 @@ function createFolderRepository(store: Store): FolderRepository {
     async all(signal) {
       await wait(LOADING_TIME, signal);
 
-      const live = liveFolderIds(store);
+      const live = liveFolderIds(store.folders);
 
       return store.folders.filter((folder) => live.has(folder.id));
     },
@@ -133,7 +124,7 @@ function createFolderRepository(store: Store): FolderRepository {
     async trash(signal) {
       await wait(LOADING_TIME, signal);
 
-      const live = liveFolderIds(store);
+      const live = liveFolderIds(store.folders);
 
       return store.folders.filter((folder) => !live.has(folder.id));
     },
@@ -141,7 +132,7 @@ function createFolderRepository(store: Store): FolderRepository {
     async restore(ids) {
       await wait(SAVE_TIME);
 
-      const live = liveFolderIds(store);
+      const live = liveFolderIds(store.folders);
 
       for (const id of ids) {
         const folder = store.folders.find((candidate) => candidate.id === id);

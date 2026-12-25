@@ -4,7 +4,8 @@
   frame of an app: its navigation, the app's content (the default slot) and a start page. Rendered with
   `shared/vdom/` (JSX) into its shadow root.
 - One set of data for all its parts: `items`, `folders`, `active` (the nav tree's), `groups`, `headline`,
-  `subheadline`, `actions`, `user`, `userMenu` (the top bar's); the slots `logo`, `end` and `start-page`.
+  `subheadline`, `actions`, `user`, `userMenu` (the top bar's); the slots `logo`, `end`, `user-menu-header`
+  (on top of the user's menu wherever it is: the bar, the sidebar's foot, the head line) and `start-page`.
 - `nav` (`CockpitNav`; an invalid attribute is `top`, an invalid property throws):
   - `top` (the default): this package's top bar (`internal-cockpit-top-bar-<n>`) over the content, the app's slots
     passed on to it (a `<slot>` in each of its slots).

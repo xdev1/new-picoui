@@ -1,17 +1,7 @@
 import type { Folder, MediaFile } from '../../domain/index.js';
 
 export type { Store };
-export {
-  CURRENT_USER,
-  createStore,
-  LOADING_TIME,
-  liveFolderIds,
-  localDateTime,
-  SAVE_TIME,
-  wait,
-  withFavorite,
-  withoutDeletedAt,
-};
+export { CURRENT_USER, createStore, LOADING_TIME, localDateTime, SAVE_TIME, wait, withFavorite, withoutDeletedAt };
 
 // The fake server's data: every folder and file, in memory for as long as the page is open. Both repositories share
 // one store (deleting a folder deletes its files).
@@ -65,26 +55,6 @@ function withoutDeletedAt<T extends { deletedAt?: string }>(item: T): T {
   const { deletedAt: _old, ...rest } = item;
 
   return rest as T;
-}
-
-// The folders outside the trash (2026-10-08): neither in it themselves nor inside one that is.
-function liveFolderIds(store: Store): ReadonlySet<string> {
-  const byId = new Map(store.folders.map((folder) => [folder.id, folder]));
-  const live = new Set<string>();
-
-  for (const folder of store.folders) {
-    let current: Folder | undefined = folder;
-
-    while (current !== undefined && current.deletedAt === undefined) {
-      current = current.parentId === null ? undefined : byId.get(current.parentId);
-
-      if (current === undefined) {
-        live.add(folder.id);
-      }
-    }
-  }
-
-  return live;
 }
 
 const pad = (value: number) => String(value).padStart(2, '0');

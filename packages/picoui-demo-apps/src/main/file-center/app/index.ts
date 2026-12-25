@@ -2,7 +2,8 @@
 import { defineApp } from 'app-api';
 
 import { FileCenterElement } from './file-center-element.js';
+import { StoragesElement } from './storages-element.js';
 
 export { app };
 
-const app = defineApp({ element: FileCenterElement });
+const app = defineApp({ element: FileCenterElement, administration: StoragesElement });

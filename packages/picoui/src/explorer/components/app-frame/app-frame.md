@@ -625,7 +625,8 @@ const collapsed = ref(false);
 ## Navigation as a rail
 
 With `nav="rail"` the modules are always a rail of their icons at the frame's start, their names as tooltips, a folder
-a menu: for a few modules with clear icons, or a frame inside another one with a sidebar. It has no button to open it.
+a menu: for a few modules with clear icons, or a frame inside another one with a sidebar. The icon on top opens it
+over the content, with the names, until a module is chosen.
 The title is the breadcrumb's first entry, in place of "Home".
 Below `45em` the tabs' narrow header takes over.
 

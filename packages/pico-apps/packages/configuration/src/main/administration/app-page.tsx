@@ -1,5 +1,6 @@
 import { Badge, DescriptionList, DescriptionListItem } from 'picoui/react';
 
+import { AppPart } from '../frame/app-part.js';
 import { Page } from '../frame/page.js';
 import { textIn } from '../frame/text-in.js';
 import type { AdministrationHost, ShellApp } from '../host.js';
@@ -29,6 +30,11 @@ function AppPage({ app, host }: AppPageProps) {
       </DescriptionList>
 
       <AppAccessForm key={id} appId={id} host={host} />
+      <AppPart
+        appId={id}
+        create={host.createAdministration}
+        failedHeading="What this app has to administer could not be loaded"
+      />
     </Page>
   );
 }

@@ -36,7 +36,7 @@ type DirectoryClient = {
 };
 
 const failureTexts: Readonly<Record<AdministrationFailure, string>> = {
-  'invalid': 'Something is missing or too long. A user name has no spaces.',
+  'invalid': 'Something is missing, too long or not an email address. A user name has no spaces.',
   'short-password': `The password needs at least ${MIN_PASSWORD_LENGTH} characters.`,
   'login-taken': 'Another user has this user name.',
   'name-taken': 'Another group has this name.',

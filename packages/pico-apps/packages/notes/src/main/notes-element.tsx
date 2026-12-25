@@ -32,7 +32,9 @@ class NotesElement extends HTMLElement implements AppElement {
     // neither a reload nor the way back makes another.
     const followUrl = () => {
       // Once the notes are there.
-      if (router.getPath() === NEW_PATH && notes.getState().status === 'ready') {
+      if (router.getPath() === NEW_PATH && !host.may('create')) {
+        router.replace('');
+      } else if (router.getPath() === NEW_PATH && notes.getState().status === 'ready') {
         const title = new URLSearchParams(location.search).get('title') ?? '';
 
         router.replace(notes.create(title.slice(0, MAX_TITLE_LENGTH)).id);

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { Button, ComboField, FormActions, FormLayout, FormSection, StatusView, useToasts } from 'picoui/react';
 
+import { useUnsavedChanges } from '../frame/unsaved-changes.js';
 import type { AdministrationHost } from '../host.js';
 import type { Access } from './directory-client.js';
 import { createDirectoryClient, messageOf } from './directory-client.js';
@@ -18,13 +19,21 @@ function AppAccessForm({ appId, host }: AppAccessFormProps) {
   const client = useMemo(() => createDirectoryClient(host), [host]);
   const toasts = useToasts();
   const [access, setAccess] = useState<Access | 'failed'>();
+  const [savedGroupIds, setSavedGroupIds] = useState<readonly string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
 
+  const hasChanges = typeof access === 'object'
+    && access.groupIds.toSorted().join() !== savedGroupIds.toSorted().join();
+
   const load = useCallback(async () => {
-    setAccess(await client.loadAccess(appId).catch(() => 'failed' as const));
+    const loaded = await client.loadAccess(appId).catch(() => 'failed' as const);
+
+    setAccess(loaded);
+    setSavedGroupIds(loaded === 'failed' ? [] : loaded.groupIds);
   }, [client, appId]);
 
   useEffect(() => void load(), [load]);
+  useUnsavedChanges(hasChanges);
 
   if (access === undefined) {
     return null;
@@ -39,6 +48,7 @@ function AppAccessForm({ appId, host }: AppAccessFormProps) {
 
     try {
       await client.saveAccess(appId, access.groupIds);
+      setSavedGroupIds(access.groupIds);
       toasts.success('Saved');
     } catch (error) {
       toasts.error(messageOf(error));

@@ -13,6 +13,8 @@ export { createFrameElement };
 /** An app's element: the frame with its subjects, a React root while it is connected. */
 function createFrameElement<Host extends AppHost>(
   heading: string,
+  /** The URL of its icon, an SVG. */
+  icon: string,
   subjectsOf: (host: Host) => readonly Subject[],
 ): new() => AppElement {
   return class extends HTMLElement implements AppElement {
@@ -24,7 +26,7 @@ function createFrameElement<Host extends AppHost>(
       this.#root = createRoot(this);
       this.#root.render(
         <StrictMode>
-          <SubjectFrame host={this.host} heading={heading} subjectsOf={() => subjectsOf(this.host)} />
+          <SubjectFrame host={this.host} heading={heading} icon={icon} subjectsOf={() => subjectsOf(this.host)} />
         </StrictMode>,
       );
     }

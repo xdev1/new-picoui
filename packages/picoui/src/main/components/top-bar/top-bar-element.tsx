@@ -25,7 +25,7 @@ import type { VElement } from '../shared/vdom/types.js';
 import { h } from '../shared/vdom/vdom.js';
 import { TooltipElement } from '../tooltip/tooltip-element.js';
 import { topBarStyles } from './styles.js';
-import { initialsOf, userMenuOf } from './user.js';
+import { avatarOf, userHeaderOf, userMenuOf } from './user.js';
 
 export { TopBarElement };
 
@@ -539,11 +539,9 @@ class TopBarElement extends component({
     );
   }
 
-  // The avatar (the picture, else the initials); with a menu a button that opens it, the name on top of it.
+  // The avatar (the picture, else the initials); with a menu a button that opens it, with the user on top.
   #avatar(user: TopBarUser, label: string): VElement {
-    const avatar = user.avatar === undefined
-      ? <span class="avatar" aria-hidden="true">{initialsOf(user.name)}</span>
-      : <img class="avatar" src={user.avatar} alt="" />;
+    const avatar = avatarOf(user);
 
     if (this.userMenu.length === 0) {
       return withTooltip(
@@ -567,6 +565,7 @@ class TopBarElement extends component({
           items: userMenuOf(user, this.userMenu),
         },
         avatar,
+        userHeaderOf(user),
       ),
     );
   }

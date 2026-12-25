@@ -45,8 +45,10 @@
   click fires `navigate` with the id `''`; one that nobody canceled is opened by script.
 - The end of the line: the slot `end` (the app's own), then `actions` (`TopBarAction`: an icon button of this
   package with a tooltip; with `menu` a menu button, else `onSelect`), then `user` (`TopBarUser`: the picture, else
-  the name's initials; `null`: none) with `userMenu` (a menu button; the name and the `detail` are the heading of its
-  first section; without a menu the avatar is no button).
+  the name's initials; `null`: none) with `userMenu` (a menu button; without a menu the avatar is no button).
+- The user's menu has a header on top, a line below it: the avatar, the name and below it the `detail` (`user.tsx`,
+  shared with the cockpit). The slot `user-menu-header` replaces it, only to look at: a menu has no controls but its
+  items.
 - Its buttons and menus are this package's elements (`internal-top-bar-button-<n>`,
   `internal-top-bar-menu-button-<n>`). Their popups ("More", the actions, the user; `::part(menu)`) have the look of
   the two-pane menus: the bar's ground, a line on top, square corners, the shadow downwards, touching the line; a

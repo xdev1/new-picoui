@@ -33,7 +33,7 @@
     the breadcrumb.
     - The title is the breadcrumb's first entry there, in place of "Home", in the headline's look with a chevron after
       it: a button that leads to `homeHref`; on the app's start page (no crumbs) it is text. An app without an icon has a
-      house on top of the rail, which leads there too.
+      house on top of a rail made by `collapsed`, which leads there too.
     - With a `switcher` the title is that menu's button, so "Home" stays in the breadcrumb, a short vertical line
       between them. With `hideBreadcrumb` the title is only text.
       Too long, the breadcrumb is cut first (the title at half of the line).
@@ -44,9 +44,16 @@
   - Opening and closing it slides (its width, 180 ms, like the nav tree's folders), its modules and the header's title
     and breadcrumb fade in; at once with reduced motion, and where the frame's width or `nav` changes the layout.
   - By the frame's own width (a `ResizeObserver`, in its `em`; unmeasured, as `collapsed` says): below `64em` always
-    the rail (no button), below `45em` no column (the tabs' narrow header with its modules' menu).
-  - `rail`: always the rail (from `45em`; below, the tabs' narrow header), never open: no button, the app's icon is
-    none either, `collapsed` does nothing and `toggle` never fires.
+    the rail (no button at its bottom), below `45em` no column (the tabs' narrow header with its modules' menu).
+  - `rail`: always the rail (from `45em`; below, the tabs' narrow header): no button at its bottom, `collapsed` does
+    nothing and `toggle` never fires.
+  - A rail that always is one (`rail`, and `tree` below `64em`) opens over the content, which stays in its place: the
+    app's icon on top of it, else three lines, is the button (`appFrameExpand`); the title beside it leads home.
+    - Open, only the modules slide out, as the nav tree (`13em`), below the header's line: the icon, the title and the
+      breadcrumb stay, uncovered.
+    - Closed by a choice, the button, Escape, a press or the focus outside; the focus in it goes back to the button.
+      The user's for the moment: no property, no event, nothing for the app to keep.
+    - Not `rail-minimal`: it has no head.
   - `rail-minimal`: `rail` with only the modules in the rail: the icon and the title are the breadcrumb's first entry,
     in place of "Home", in the look of any entry: the app's icon (else the house) before the title. It leads to
     `homeHref`; on the app's start page (no crumbs) it is the current page. No `h1` then, and the header's line is lower (`2.5em`, else `3em`). With a `switcher` or

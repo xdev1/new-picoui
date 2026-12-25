@@ -14,14 +14,15 @@ import {
   useTableActions,
 } from '../../../../kit/table/index.js';
 import type { Folder } from '../../../domain/index.js';
-import { fileSortKeys, ROOT_ID } from '../../../domain/index.js';
+import { fileSortKeys, isEditable, ROOT_ID } from '../../../domain/index.js';
 import { formatSize } from '../../../shared/lib/format.js';
 import { iconImages } from '../../../shared/ui/icons.js';
 import { folderLink, useBrowserService } from '../context.js';
 import { useSetFavoriteFlow, useShowDetailsFlow } from '../entry-flows.js';
 import { fileKindFilter, ownerFilter } from '../folder-filters.js';
 import {
-  useDownloadFlow,
+  useDownloadEntriesFlow,
+  useDownloadNoteFlow,
   useMarkFavoritesFlow,
   useMoveEntriesFlow,
   useNewFolderFlow,
@@ -117,7 +118,9 @@ function FolderTable({ folder, folders, owners }: FolderTableProps) {
   const moveEntries = useMoveEntriesFlow(folder, folders);
   const trashEntries = useTrashEntriesFlow();
   const uploadFiles = useUploadFilesFlow(folder);
-  const download = useDownloadFlow();
+  const download = useDownloadEntriesFlow();
+  const noteDownload = useDownloadNoteFlow();
+  const mayEdit = isEditable(folders, folder.id);
   const parent = folders.find((candidate) => candidate.id === folder.parentId);
 
   const list: TableActions<EntryRow> = [
@@ -155,26 +158,30 @@ function FolderTable({ folder, folders, owners }: FolderTableProps) {
         multiRowAction('favorite-remove', (rows) => markFavorites(rows, false), { label: 'Remove from favorites' }),
       ],
     },
-    {
-      type: 'menu',
-      key: 'download',
-      tip: 'Download',
-      variant: 'subtle',
-      icon: iconImages.download,
-      actions: [
-        multiRowAction('download-zip', download, { label: 'Selected items as zip' }),
-        multiRowAction('download-tgz', download, { label: 'Selected items as tar.gz' }),
-      ],
-    },
+    download === undefined
+      ? {
+        type: 'menu',
+        key: 'download',
+        tip: 'Download',
+        variant: 'subtle',
+        icon: iconImages.download,
+        actions: [
+          multiRowAction('download-zip', noteDownload, { label: 'Selected items as zip' }),
+          multiRowAction('download-tgz', noteDownload, { label: 'Selected items as tar.gz' }),
+        ],
+      }
+      : multiRowAction('download', download, {
+        tip: 'Download',
+        variant: 'subtle',
+        icon: iconImages.download,
+      }),
   ];
   const savedFilters = useSavedTableFilters('files');
 
   return (
     <DataTable
       title={folder.name}
-      subtitle={folder.id === ROOT_ID
-        ? 'The storages where the folders and files are kept. A double click opens one.'
-        : 'Folders first, then files. A double click opens a folder or shows a file\'s details.'}
+      subtitle={subtitleOf(folder, mayEdit)}
       source={source}
       rowKey="key"
       columns={columns}
@@ -183,12 +190,30 @@ function FolderTable({ folder, folders, owners }: FolderTableProps) {
         modified: dateRangeFilter(),
         owners: { label: 'Owner', filter: ownerFilter(owners) },
       }}
-      actions={folder.id === ROOT_ID
-        ? list.filter((action) => !['new-folder', 'upload', 'rename', 'move', 'delete'].includes(action.key))
-        : list}
+      actions={mayEdit
+        ? list
+        : list.filter((action) => !['new-folder', 'upload', 'rename', 'move', 'delete'].includes(action.key))}
       savedFilters={savedFilters}
       defaultSort={{ key: 'name', direction: 'asc' }}
-      empty="This folder is empty. Create a folder or upload files."
+      empty={emptyTextOf(folder, mayEdit)}
     />
   );
+}
+
+function subtitleOf({ id }: Folder, mayEdit: boolean): string {
+  if (id === ROOT_ID) {
+    return 'The storages where the folders and files are kept. A double click opens one.';
+  }
+
+  return mayEdit
+    ? 'Folders first, then files. A double click opens a folder or shows a file\'s details.'
+    : 'You may view and download what is in this storage, but not change it.';
+}
+
+function emptyTextOf({ id }: Folder, mayEdit: boolean): string {
+  if (id === ROOT_ID) {
+    return 'There is no storage for you yet. An administrator sets them up.';
+  }
+
+  return mayEdit ? 'This folder is empty. Create a folder or upload files.' : 'This folder is empty.';
 }

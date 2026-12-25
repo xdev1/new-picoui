@@ -4,12 +4,13 @@ import { createRoot } from 'react-dom/client';
 
 import type { Theme } from 'picoui/react';
 
-import { FileCenterApp } from './file-center-app.js';
+import { createHttpRepositories, createSettingsSavedFilters } from '../infra/http/index.js';
+import { createFileCenterData, FileCenterApp } from './file-center-app.js';
 import { createHostedRouter } from './router.js';
 
 export { FileCenterElement };
 
-// The File Center in pico:apps: its routes are the browser's URLs below the shell's path for it, its look is the
+// The File Center in pico:apps: its data is the server's, its routes are the browser's URLs below the shell's path for it, its look is the
 // shell's theme. English only, so the shell's language changes nothing.
 class FileCenterElement extends HTMLElement implements AppElement {
   host!: AppHost;
@@ -18,6 +19,7 @@ class FileCenterElement extends HTMLElement implements AppElement {
 
   connectedCallback(): void {
     const { host } = this;
+    const data = createFileCenterData(createHttpRepositories(host.fetch), createSettingsSavedFilters(host.settings));
     const router = createHostedRouter(host.basePath);
     const root = createRoot(this);
 
@@ -25,7 +27,7 @@ class FileCenterElement extends HTMLElement implements AppElement {
       applyTheme(this, host.theme);
       root.render(
         <StrictMode>
-          <FileCenterApp router={router} theme={host.theme} />
+          <FileCenterApp data={data} router={router} theme={host.theme} />
         </StrictMode>,
       );
     };

@@ -33,10 +33,18 @@ describe('installedAppsOf()', () => {
     ['an id of the shell\'s own paths', { ...entry, id: 'apps' }],
     ['a title without English', { ...entry, title: { de: 'Gremien' } }],
     ['no module', { ...entry, module: undefined }],
+    ['permissions that are no list', { ...entry, permissions: 'publish' }],
+    ['a permission without a label', { ...entry, permissions: [{ id: 'publish' }] }],
     ['no object', 'boards'],
   ])('leaves out an entry with %s, with an error', (_what, wrong) => {
     expect(idsOf([wrong, { ...entry, id: 'files' }])).toEqual(['files']);
     expect(console.error).toHaveBeenCalledOnce();
+  });
+
+  it('takes the permissions of an app', () => {
+    const permissions = [{ id: 'publish', label: { en: 'Publish boards' } }];
+
+    expect(installedAppsOf([{ ...entry, permissions }], [])).toMatchObject([{ id: 'boards', permissions }]);
   });
 
   it('leaves out an id that is taken', () => {

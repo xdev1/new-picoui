@@ -35,7 +35,7 @@ import { h } from '../shared/vdom/vdom.js';
 import { TextFieldElement } from '../text-field/text-field-element.js';
 import { TooltipElement } from '../tooltip/tooltip-element.js';
 import { TopBarElement } from '../top-bar/top-bar-element.js';
-import { initialsOf, userMenuOf } from '../top-bar/user.js';
+import { avatarOf, initialsOf, userHeaderOf, userHeaderSlotOf, userMenuOf } from '../top-bar/user.js';
 import { cockpitStyles } from './styles.js';
 import { taskMenuOf } from './task-menu.js';
 
@@ -470,6 +470,7 @@ class CockpitElement extends component({
         <span class="default-logo" />
       </slot>,
       <slot name="end" slot="end" />,
+      this.user === null ? null : userHeaderSlotOf(this.user, 'user-menu-header'),
     );
   }
 
@@ -550,9 +551,7 @@ class CockpitElement extends component({
 
   // The pinned user in the head line: only the avatar; with a menu a button that opens it.
   #pinnedUser(user: TopBarUser, text: Localizer): VElement {
-    const avatar = user.avatar === undefined
-      ? <span class="avatar" aria-hidden="true">{initialsOf(user.name)}</span>
-      : <img class="avatar" src={user.avatar} alt="" />;
+    const avatar = avatarOf(user);
 
     const trigger = this.userMenu.length === 0
       ? <span key="user" class="pinned-user" role="img" aria-label={user.name}>{avatar}</span>
@@ -568,6 +567,7 @@ class CockpitElement extends component({
           items: userMenuOf(user, this.userMenu),
         },
         avatar,
+        userHeaderOf(user),
       );
 
     return withTooltip(tooltipTag(), user.name, trigger);
@@ -644,9 +644,7 @@ class CockpitElement extends component({
   // The user's row: the avatar, the name and the second line; with a menu a button that opens it above.
   #userRow(user: TopBarUser, text: Localizer): VElement {
     const content = [
-      user.avatar === undefined
-        ? <span class="avatar" aria-hidden="true">{initialsOf(user.name)}</span>
-        : <img class="avatar" src={user.avatar} alt="" />,
+      avatarOf(user),
       <span class="user-text">
         <span class="user-name">{user.name}</span>
         {user.detail === undefined ? null : <span class="user-detail">{user.detail}</span>}
@@ -664,6 +662,7 @@ class CockpitElement extends component({
         items: userMenuOf(user, this.userMenu),
       },
       ...content,
+      userHeaderOf(user),
     );
   }
 

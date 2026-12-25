@@ -33,14 +33,18 @@ const server = defineAppServer({
       return new Response(null, { status: 404 });
     }
 
+    if (request.method !== 'PUT' && request.method !== 'DELETE') {
+      return notAllowed('PUT, DELETE');
+    }
+
+    if (!user.may('create')) {
+      return new Response(null, { status: 403 });
+    }
+
     if (request.method === 'DELETE') {
       database.prepare('DELETE FROM note WHERE user_id = ? AND id = ?').run(user.id, id);
 
       return new Response(null, { status: 204 });
-    }
-
-    if (request.method !== 'PUT') {
-      return notAllowed('PUT, DELETE');
     }
 
     const note = noteOf(await request.json().catch(() => null));

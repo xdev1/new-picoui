@@ -1172,6 +1172,11 @@ type TopBarProps = ElementProps<TopBarElement, {
   /** After the navigation, before the actions and the user (in a `<span slot="end">`). */
   end?: ReactNode;
   /**
+   * On top of the user's menu, in place of the avatar, the name and the detail; only to look at (in
+   * a `<span slot="user-menu-header">`, without a box of its own).
+   */
+  userMenuHeader?: ReactNode;
+  /**
    * The app's router: the user chose an item, or the brand (the id `''`). With it, the element's
    * `navigate` is canceled (no page load).
    */
@@ -1204,6 +1209,11 @@ type CockpitProps = ElementProps<CockpitElement, {
   logo?: ReactNode;
   /** The app's own in the navigation (in a `<span slot="end">`). */
   end?: ReactNode;
+  /**
+   * On top of the user's menu, in place of the avatar, the name and the detail; only to look at (in
+   * a `<span slot="user-menu-header">`, without a box of its own).
+   */
+  userMenuHeader?: ReactNode;
   /** The app's content. */
   children?: ReactNode;
   /**

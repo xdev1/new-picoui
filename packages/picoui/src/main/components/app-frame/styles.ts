@@ -8,6 +8,9 @@ export { appFrameStyles };
 const arrowLeftIcon = svgUrl(`<path d='M5 12h14M5 12l6 6M5 12l6-6'/>`, '2');
 const arrowRightIcon = svgUrl(`<path d='M5 12h14M13 18l6-6M13 6l6 6'/>`, '2');
 
+// Tabler's `menu-2` (MIT).
+const menuIcon = svgUrl(`<path d='M4 6h16M4 12h16M4 18h16'/>`, '2');
+
 // Tabler's `chevron-right` (MIT).
 const chevronRightIcon = svgUrl(`<path d='m9 6 6 6-6 6'/>`, '2');
 
@@ -93,7 +96,7 @@ const appFrameCss = /* css */ `
     user-select: none;
   }
 
-  .frame[data-tree='rail'] .side {
+  .side[data-rail] {
     width: 3em;
   }
 
@@ -101,8 +104,13 @@ const appFrameCss = /* css */ `
     width: calc(13em - 1px);
   }
 
-  .frame[data-tree='rail'] .side > * {
+  .side[data-rail] > * {
     width: calc(3em - 1px);
+  }
+
+  /* Whatever lies above others in the app's content is below the opened rail. */
+  .frame[data-expanded] .main {
+    isolation: isolate;
   }
 
   .side-head {
@@ -117,7 +125,7 @@ const appFrameCss = /* css */ `
   /* Modules without folders are a plain list, no tree with a root: the icon and the title are its headline, in the look
      of the nav tree's own (the icon in the accent, a line below, a bit wider than the modules' rows), in line with the
      modules' icons and texts. */
-  .frame[data-tree='open'] .side-head[data-plain] {
+  .side:not([data-rail]) .side-head[data-plain] {
     gap: 0.625em;
     margin-bottom: 0.75em;
     padding-inline-start: 1.125em;
@@ -142,7 +150,7 @@ const appFrameCss = /* css */ `
   }
 
   /* The rail has no root: a line below the icon, which continues the header's. */
-  .frame[data-tree='rail'] .side-head {
+  .side[data-rail] .side-head {
     justify-content: center;
     padding-inline: 0;
     border-bottom: 1px solid var(--ui-divider-color);
@@ -161,8 +169,32 @@ const appFrameCss = /* css */ `
     padding: 0 0.75em 0.5em;
   }
 
-  .frame[data-tree='rail'] .side-modules {
+  .side[data-rail] .side-modules {
     padding: 0.5em 0;
+  }
+
+  /* The rail opened by its icon: only the modules, over the content; the head and the header's line stay. The part
+     slides (its width, by script), what is in it has its final width. */
+  .side[data-expanded] {
+    z-index: 2;
+    overflow: visible;
+  }
+
+  .side[data-expanded] .side-modules {
+    width: 13em;
+    padding-inline: 0.75em;
+    overflow: clip;
+    border-inline-end: 1px solid var(--ui-divider-color);
+    background: var(--ui-highlight-background-color);
+    box-shadow: var(--ui-popup-box-shadow);
+  }
+
+  .side[data-expanded] .tree {
+    width: calc(11.5em - 1px);
+  }
+
+  .side[data-rail] .rail {
+    width: calc(3em - 1px);
   }
 
   .tree {
@@ -177,7 +209,7 @@ const appFrameCss = /* css */ `
     border-top: 1px solid var(--ui-divider-color);
   }
 
-  .frame[data-tree='rail'] .side-foot {
+  .side[data-rail] .side-foot {
     justify-content: center;
     padding-inline: 0;
   }
@@ -227,6 +259,7 @@ const appFrameCss = /* css */ `
 
   .rail-item,
   .rail-home,
+  .rail-toggle,
   .rail-folder::part(button) {
     /* No grid: the line of text in the package's button would be a row of it, above the icon. */
     display: flex;
@@ -246,6 +279,7 @@ const appFrameCss = /* css */ `
 
   .rail-item:hover,
   .rail-home:hover,
+  .rail-toggle:hover,
   .rail-folder:hover::part(button) {
     background: color-mix(in srgb, var(--ui-text-color) 4%, transparent);
     color: var(--ui-text-color);
@@ -260,6 +294,26 @@ const appFrameCss = /* css */ `
   :is(.rail, .side-head) .icon {
     width: 1.25em;
     height: 1.25em;
+  }
+
+  /* The app's icon (else three lines) on top of the rail, which opens it. */
+  .side-head .rail-toggle {
+    flex: none;
+    color: inherit;
+  }
+
+  .rail-toggle ::slotted(*) {
+    display: block;
+    flex: none;
+    width: 1.25em;
+    height: 1.25em;
+  }
+
+  .menu-icon {
+    width: 1.25em;
+    height: 1.25em;
+    background: currentColor;
+    mask: ${menuIcon} center / contain no-repeat;
   }
 
   .rail-initials {

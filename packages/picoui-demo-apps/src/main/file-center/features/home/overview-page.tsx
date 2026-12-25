@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 
 import { PageHeader } from 'picoui/react';
 
-import { AnchorLink, useFormat } from '../../../kit/index.js';
+import { AnchorLink, StatusView, useFormat } from '../../../kit/index.js';
 import type { Folder } from '../../domain/index.js';
 import { formatSize } from '../../shared/lib/format.js';
 import { appIcons, kindIcon } from '../../shared/ui/icons.js';
@@ -19,7 +19,7 @@ export { OverviewPage };
 function OverviewPage() {
   const service = useBrowserService();
 
-  const { data: overview } = useQuery({
+  const { data: overview, isLoadingError, error, refetch } = useQuery({
     queryKey: browserKeys.overview(),
     queryFn: ({ signal }) => service.overview(signal),
   });
@@ -29,8 +29,22 @@ function OverviewPage() {
     queryFn: ({ signal }) => service.folders(signal),
   });
 
+  if (isLoadingError) {
+    return <StatusView kind="error" message={error.message} actionLabel="Try again" onAction={() => void refetch()} />;
+  }
+
   if (overview === undefined) {
     return <p className="file-center__muted">Loading …</p>;
+  }
+
+  if (overview.storages === 0) {
+    return (
+      <StatusView
+        kind="empty"
+        heading="No storages yet"
+        message="An administrator sets them up, and says who may view or edit what is in them."
+      />
+    );
   }
 
   return (

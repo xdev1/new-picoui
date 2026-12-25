@@ -8,6 +8,7 @@ import 'picoui/status-view';
 import { builtInApps, loadInstalledApps } from './app-list.js';
 import { Connection } from './connection.js';
 import { i18nAdapterOf, translateIn } from './i18n.js';
+import { LeaveGuards } from './leave-guards.js';
 import { Session } from './session.js';
 import { startShell } from './shell.js';
 import { createSignIn } from './sign-in.js';
@@ -15,7 +16,12 @@ import { createSignIn } from './sign-in.js';
 const session = new Session();
 const container = document.createElement('ui-app-root');
 const signIn = createSignIn(session);
-const connection = new Connection(session, signIn.ask);
+const guards = new LeaveGuards();
+
+const connection = new Connection(session, signIn.ask, () => {
+  guards.clear();
+  location.reload();
+});
 
 const applyTheme = () => {
   container.theme = session.theme;
@@ -38,6 +44,7 @@ try {
     container,
     session,
     connection,
+    guards,
     allApps: [...builtInApps, ...installedApps],
   });
 } catch (error) {

@@ -1,17 +1,18 @@
 import { useQueryClient } from '@tanstack/react-query';
 import type { ReactElement } from 'react';
 
-import { useDialogs } from '../../../kit/dialogs/index.js';
-import type { Folder, MediaFile } from '../../domain/index.js';
+import { useDialogs, useToasts } from '../../../kit/dialogs/index.js';
+import type { FileDetails, Folder, MediaFile } from '../../domain/index.js';
 import { ROOT_ID } from '../../domain/index.js';
 import { FavoriteButton } from './components/favorite.js';
-import { FileDetails } from './components/file-details.js';
+import { DownloadButton, FileDetailsView } from './components/file-details.js';
 import { FolderDetails } from './components/folder-details.js';
+import { errorText } from './confirm-and-run.js';
 import { useBrowserService } from './context.js';
 import { browserKeys } from './keys.js';
 import type { EntryRow } from './service.js';
 
-export { useSetFavoriteFlow, useShowDetailsFlow, useShowFileDetailsFlow };
+export { useDownloadFlow, useSetFavoriteFlow, useShowDetailsFlow, useShowFileDetailsFlow };
 
 // The flows that the tables of folders and files share (Files, Recent, Favorites), one hook per use case: marking
 // favorites, and the drawer of a folder's or a file's details (with the favorite's button). Every change refreshes all
@@ -26,6 +27,32 @@ function useSetFavoriteFlow(): (rows: readonly Pick<EntryRow, 'entry' | 'id'>[],
     await service.setFavorite(rows, favorite);
     await queryClient.invalidateQueries({ queryKey: browserKeys.all });
   };
+}
+
+// Downloads files, one after the other; `undefined` where there is nothing behind the files (the made-up ones).
+function useDownloadFlow(): ((files: readonly Pick<MediaFile, 'id' | 'name'>[]) => Promise<void>) | undefined {
+  const { content } = useBrowserService();
+  const toasts = useToasts();
+
+  return content === undefined ? undefined : async (files) => {
+    try {
+      for (const { id, name } of files) {
+        saveAs(await content(id), name);
+      }
+    } catch (error) {
+      toasts.error(errorText(error));
+    }
+  };
+}
+
+function saveAs(content: Blob, name: string): void {
+  const link = document.createElement('a');
+
+  link.href = URL.createObjectURL(content);
+  link.download = name;
+  link.click();
+  // The browser reads it only after the click.
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
 }
 
 // The favorite's button of a details drawer.
@@ -45,25 +72,40 @@ function useShowFileDetailsFlow(folders: readonly Folder[]): (file: MediaFile) =
   const service = useBrowserService();
   const queryClient = useQueryClient();
   const dialogs = useDialogs();
+  const toasts = useToasts();
   const favoriteButton = useFavoriteButton();
+  const download = useDownloadFlow();
 
   return async (file) => {
     using scope = dialogs.scope();
-    const details = await queryClient.fetchQuery({
-      queryKey: browserKeys.details(file.id),
-      queryFn: ({ signal }) => service.details(file.id, signal),
-    });
+    let details: FileDetails | null;
+
+    try {
+      details = await queryClient.fetchQuery({
+        queryKey: browserKeys.details(file.id),
+        // A query's result is never `undefined`.
+        queryFn: async ({ signal }) => await service.details(file.id, signal) ?? null,
+      });
+    } catch (error) {
+      toasts.error(errorText(error));
+      return;
+    }
 
     await scope.info({
       surface: 'drawer',
       icon: false,
       title: file.name,
       content: (
-        <FileDetails
+        <FileDetailsView
           file={file}
           details={details}
           folders={folders}
-          favorite={favoriteButton('file', file.id, file.favorite)}
+          actions={
+            <>
+              {download !== undefined && <DownloadButton onClick={() => download([file])} />}
+              {favoriteButton('file', file.id, file.favorite)}
+            </>
+          }
         />
       ),
     });

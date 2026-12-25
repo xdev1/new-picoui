@@ -135,21 +135,23 @@ async function answerApps(
 
 type Body = Partial<Record<string, unknown>>;
 
-function userChangesOf({ login, name, password, groups, isLocked }: Body): UserChanges {
+function userChangesOf({ login, name, email, password, groups, isLocked }: Body): UserChanges {
   return {
     ...(login === undefined ? {} : { login: textOf(login).trim() }),
     ...(name === undefined ? {} : { name: textOf(name) }),
+    ...(email === undefined ? {} : { email: textOf(email) }),
     ...(password === undefined ? {} : { password: textOf(password) }),
     ...(groups === undefined ? {} : { groups: idsOf(groups) }),
     ...(isLocked === undefined ? {} : { isLocked: isLocked === true }),
   };
 }
 
-function groupChangesOf({ name, description, members }: Body): GroupChanges {
+function groupChangesOf({ name, description, members, permissions }: Body): GroupChanges {
   return {
     ...(name === undefined ? {} : { name: textOf(name) }),
     ...(description === undefined ? {} : { description: textOf(description) }),
     ...(members === undefined ? {} : { members: idsOf(members) }),
+    ...(permissions === undefined ? {} : { permissions: idsOf(permissions) }),
   };
 }
 

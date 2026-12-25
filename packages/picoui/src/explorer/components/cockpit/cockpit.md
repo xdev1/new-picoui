@@ -496,7 +496,8 @@ const active = ref('');
 
 ## Actions and user
 
-The `actions`, the `user` with the `userMenu` and the slot `end` are those of the top bar; a sidebar has them too.
+The `actions`, the `user` with the `userMenu`, the slots `end` and `user-menu-header` (on top of the user's
+menu) are those of the top bar; a sidebar has them too.
 
 ```html example
 <div class="app-window">

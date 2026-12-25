@@ -597,6 +597,69 @@ const userMenu: MenuEntry[] = [
 </template>
 ```
 
+## User menu
+
+On top of the `userMenu` are the avatar, the name and the `detail`. The slot `user-menu-header` replaces them by content
+of the app's, only to look at.
+
+```html example
+<ui-top-bar headline="Back Office">
+  <ui-stack slot="user-menu-header" gap="small" style="width: 14rem">
+    <ui-text>Anna Schmidt</ui-text>
+    <ui-meter label="Storage" value="64" value-text="6.4 of 10 GB"></ui-meter>
+  </ui-stack>
+</ui-top-bar>
+```
+
+```ts example
+import 'picoui/meter';
+import 'picoui/stack';
+import 'picoui/text';
+import 'picoui/top-bar';
+
+const bar = document.querySelector('ui-top-bar')!;
+
+bar.user = { name: 'Anna Schmidt' };
+bar.userMenu = [{ label: 'Profile' }, { label: 'Sign out' }];
+```
+
+```tsx example
+import { Meter, Stack, Text, TopBar } from 'picoui/react';
+
+<TopBar
+  headline="Back Office"
+  user={{ name: 'Anna Schmidt' }}
+  userMenu={[{ label: 'Profile' }, { label: 'Sign out' }]}
+  userMenuHeader={
+    <Stack gap="small" style={{ width: '14rem' }}>
+      <Text>Anna Schmidt</Text>
+      <Meter label="Storage" value={64} valueText="6.4 of 10 GB" />
+    </Stack>
+  }
+/>;
+```
+
+```vue example
+<script setup lang="ts">
+import { Meter, Stack, Text, TopBar } from 'picoui/vue';
+</script>
+
+<template>
+  <TopBar
+    headline="Back Office"
+    :user="{ name: 'Anna Schmidt' }"
+    :user-menu="[{ label: 'Profile' }, { label: 'Sign out' }]"
+  >
+    <template #user-menu-header>
+      <Stack gap="small" style="width: 14rem">
+        <Text>Anna Schmidt</Text>
+        <Meter label="Storage" :value="64" value-text="6.4 of 10 GB" />
+      </Stack>
+    </template>
+  </TopBar>
+</template>
+```
+
 ## Narrow
 
 The entries that do not fit go into the menu "More".

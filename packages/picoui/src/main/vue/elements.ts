@@ -303,25 +303,30 @@ const NavTree: UiComponent<NavTreeProps, 'top' | 'bottom'> = createComponent('na
 });
 
 /** The Vue component of the top bar (`TopBarElement`): the brand, the navigation, the actions and the user. */
-const TopBar: UiComponent<TopBarProps, 'logo' | 'end'> = createComponent('top-bar', TopBarElement, {
-  slots: ['logo'],
-  rowSlots: ['end'],
-  events: { navigate: navigateEvent },
-});
+const TopBar: UiComponent<TopBarProps, 'logo' | 'end' | 'user-menu-header'> = createComponent(
+  'top-bar',
+  TopBarElement,
+  {
+    slots: ['logo'],
+    rowSlots: ['end', 'user-menu-header'],
+    events: { navigate: navigateEvent },
+  },
+);
 
 /**
  * The Vue component of the cockpit (`CockpitElement`): the frame of an app, its navigation, a start page and a
  * taskbar around its content.
  */
-const Cockpit: UiComponent<CockpitProps, 'logo' | 'end' | 'start-page' | 'default'> = createComponent(
-  'cockpit',
-  CockpitElement,
-  {
-    slots: ['logo'],
-    rowSlots: ['end', 'start-page'],
-    events: { navigate: navigateEvent, close: { values: (_element, event) => detailOf(event, 'id') } },
-  },
-);
+const Cockpit: UiComponent<CockpitProps, 'logo' | 'end' | 'user-menu-header' | 'start-page' | 'default'> =
+  createComponent(
+    'cockpit',
+    CockpitElement,
+    {
+      slots: ['logo'],
+      rowSlots: ['end', 'user-menu-header', 'start-page'],
+      events: { navigate: navigateEvent, close: { values: (_element, event) => detailOf(event, 'id') } },
+    },
+  );
 
 /** The Vue component of the app frame (`AppFrameElement`): the app's header and its content. */
 const AppFrame: UiComponent<AppFrameProps, 'icon' | 'end' | 'default'> = createComponent(

@@ -11,6 +11,8 @@ export type { TopBarAction, TopBarElement, TopBarUser };
  * @tagname ui-top-bar
  * @slot logo - Before the headline (only with `headline`), in place of the default logo.
  * @slot end - After the navigation, before the actions and the user.
+ * @slot user-menu-header - On top of the user's menu, in place of the avatar, the name and the
+ *   detail: only to look at (no buttons, no links).
  * @fires {CustomEvent<NavTreeNavigateDetail>} navigate - The user chose an item or the brand
  *   (`detail.id`, `detail.href`); not canceled, it is opened by script.
  */
@@ -118,7 +120,7 @@ type TopBarAction = {
  */
 type TopBarUser = {
   name: string;
-  /** A second line (e.g. a role, an email address), on top of the user's menu. */
+  /** A second line below the name (e.g. a role, an email address), on top of the user's menu. */
   detail?: string;
   /** The URL of a picture. */
   avatar?: string;

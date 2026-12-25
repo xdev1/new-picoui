@@ -2,6 +2,7 @@ import { svgUrl } from '../nav-tree/styles.js';
 import type { ThemedStyles } from '../shared/component.js';
 import { defaultLogoCss } from '../shared/logo.js';
 import { themedStyles } from '../shared/stylesheet.js';
+import { userHeaderCss } from '../top-bar/user.js';
 
 export { cockpitStyles };
 
@@ -244,7 +245,7 @@ const cockpitCss = /* css */ `
     width: 1.5em;
     height: 1.5em;
   }
-${defaultLogoCss}
+${defaultLogoCss}${userHeaderCss}
   .brand-text {
     display: flex;
     flex-direction: column;

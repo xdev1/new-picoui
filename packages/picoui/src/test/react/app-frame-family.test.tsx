@@ -109,6 +109,23 @@ describe('TopBar', () => {
   });
 });
 
+describe('userMenuHeader', () => {
+  it('is in the slot of the top bar and of the cockpit', async () => {
+    const { container } = render(
+      <>
+        <TopBar userMenuHeader={<b>Anna</b>} />
+        <Cockpit userMenuHeader={<b>Anna</b>} />
+      </>,
+    );
+
+    await act(settle);
+
+    for (const element of container.children) {
+      expect(element.querySelector('[slot="user-menu-header"]')!.textContent).toBe('Anna');
+    }
+  });
+});
+
 describe('Cockpit', () => {
   it('sets the element\'s properties, renders the content; onNavigate and onClose are the app\'s', async () => {
     const onNavigate = vi.fn();

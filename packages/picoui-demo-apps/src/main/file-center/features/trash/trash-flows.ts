@@ -3,14 +3,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useDialogs, useToasts } from '../../../kit/dialogs/index.js';
 import { countText } from '../../shared/lib/format.js';
 import type { TrashRow } from '../browser/index.js';
-import { browserKeys, confirmAndRun, useBrowserService } from '../browser/index.js';
+import { browserKeys, confirmAndRun, errorText, useBrowserService } from '../browser/index.js';
 
 export { useEmptyTrashFlow, usePurgeFlow, useRestoreFlow };
 
 // The flows of the trash, one hook per use case: each gives the function a button or an action calls. A flow
 // changes the data and says so; the tables follow the data themselves (the queries).
-
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 // "Restore" of items of the trash, where they were; then a toast (or the error).
 function useRestoreFlow() {
@@ -44,6 +42,7 @@ function usePurgeFlow() {
     const [first] = rows;
     const done = await confirmAndRun(
       dialogs,
+      toasts,
       {
         title: 'Delete permanently',
         content: `${
@@ -78,6 +77,7 @@ function useEmptyTrashFlow() {
   return async () => {
     const done = await confirmAndRun(
       dialogs,
+      toasts,
       {
         title: 'Empty trash',
         content: 'Delete everything in the trash permanently?\nThis cannot be undone.',

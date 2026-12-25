@@ -4,6 +4,7 @@ import { textIn } from '../frame/text-in.js';
 import type { AdministrationHost } from '../host.js';
 import { AppPage } from './app-page.js';
 import { GroupsPage } from './groups-page.js';
+import { sections } from './manifest.js';
 import { SignInPage } from './sign-in-page.js';
 import { ServerPage, StoragePage } from './system-pages.js';
 import { UsersPage } from './users-page.js';
@@ -13,21 +14,21 @@ export { subjectsOf };
 const subjectsOf = (host: AdministrationHost): readonly Subject[] => [
   {
     id: 'users',
-    label: 'Users',
-    icon: icons.users,
+    label: sections.users.title.en,
+    icon: sections.users.icon,
     entries: [
       {
         id: 'all',
         label: 'All users',
         icon: icons.users,
-        keywords: 'new administrator locked',
+        keywords: 'new administrator locked email',
         page: <UsersPage host={host} />,
       },
       {
         id: 'groups',
         label: 'Groups',
         icon: icons.groups,
-        keywords: 'new members administrators',
+        keywords: 'new members administrators permissions rights',
         page: <GroupsPage host={host} />,
       },
       {
@@ -41,8 +42,8 @@ const subjectsOf = (host: AdministrationHost): readonly Subject[] => [
   },
   {
     id: 'apps',
-    label: 'Apps',
-    icon: icons.apps,
+    label: sections.apps.title.en,
+    icon: sections.apps.icon,
     entries: host.apps.map((app) => ({
       id: app.id,
       label: textIn(host.locale, app.title),
@@ -54,8 +55,8 @@ const subjectsOf = (host: AdministrationHost): readonly Subject[] => [
   },
   {
     id: 'system',
-    label: 'System',
-    icon: icons.system,
+    label: sections.system.title.en,
+    icon: sections.system.icon,
     entries: [
       {
         id: 'server',

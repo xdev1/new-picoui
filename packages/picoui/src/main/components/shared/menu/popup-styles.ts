@@ -176,6 +176,12 @@ const css = /* css */ `
     font-weight: 600;
   }
 
+  & .menu-popup__header {
+    margin: 0 -3px 3px;
+    padding: 0 3px;
+    border-bottom: 1px solid var(--ui-divider-color);
+  }
+
   & .menu-popup__separator {
     height: 1px;
     margin: 3px -3px;

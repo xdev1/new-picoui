@@ -2,6 +2,7 @@ import { navTreeBadgeCss, svgUrl } from '../nav-tree/styles.js';
 import type { ThemedStyles } from '../shared/component.js';
 import { defaultLogoCss } from '../shared/logo.js';
 import { themedStyles } from '../shared/stylesheet.js';
+import { userHeaderCss } from './user.js';
 
 export { topBarStyles };
 
@@ -306,10 +307,11 @@ ${defaultLogoCss}
     box-shadow: 0 12px 32px rgb(0 0 0 / 24%);
   }
 
-  /* Both buttons are 2em high (the user's: the avatar and the button's border). */
+  /* Both buttons are 2em of the bar's high (the user's: the avatar and the button's border) in its 3em; the menu has a
+     text size of its own. */
   .action::part(menu),
   .user::part(menu) {
-    margin-block-start: 0.7em;
+    margin-block-start: calc(var(--ui-large-font-size) * 0.5);
   }
 
   .more::part(submenu),
@@ -329,9 +331,10 @@ ${defaultLogoCss}
 
   .avatar {
     display: grid;
+    flex: none;
     place-items: center;
-    width: 2.72em;
-    height: 2.72em;
+    width: calc(var(--ui-large-font-size) * 2 - 2px);
+    height: calc(var(--ui-large-font-size) * 2 - 2px);
     border-radius: 50%;
     object-fit: cover;
     background: color-mix(in srgb, var(--ui-accent-color) 35%, var(--ui-dark-background-color));
@@ -551,7 +554,7 @@ ${defaultLogoCss}
     -webkit-line-clamp: 2;
   }
 
-${navTreeBadgeCss}
+${navTreeBadgeCss}${userHeaderCss}
   .tab > .badge {
     margin-inline-start: 0.2em;
   }

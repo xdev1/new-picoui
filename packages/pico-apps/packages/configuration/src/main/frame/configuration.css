@@ -1,3 +1,12 @@
+/* The app's icon in its frame, which gives it its size and its color. */
+.configuration-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: currentcolor;
+  mask: center / contain no-repeat;
+}
+
 /* The tree of the subject beside the chosen page; each scrolls on its own. */
 .configuration {
   display: flex;

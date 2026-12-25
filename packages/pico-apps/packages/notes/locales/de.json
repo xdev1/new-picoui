@@ -9,6 +9,7 @@
   "notFound": "Diese Notiz gibt es nicht",
   "notFoundMessage": "Vielleicht wurde sie gelöscht.",
   "choose": "Wähle eine Notiz oder schreibe eine neue.",
+  "chooseReadOnly": "Wähle eine Notiz, um sie zu lesen.",
   "loading": "Wird geladen …",
   "loadFailed": "Die Notizen konnten nicht geladen werden",
   "loadFailedMessage": "Bitte versuche es später noch einmal.",

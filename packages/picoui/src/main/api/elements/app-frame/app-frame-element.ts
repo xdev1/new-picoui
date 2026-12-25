@@ -70,9 +70,11 @@ declare class AppFrameElement extends HTMLElement {
    * Where the modules are: `tabs` in the header's line; `tree` in a column at the frame's start,
    * with the icon and the title on top (the header's line then starts with the breadcrumb). By the
    * frame's own width: below `64em` the column is a rail, below `45em` it goes (the tabs' narrow
-   * header). `rail`: always the rail, without a button to open it (from `45em`), the icon on top of
-   * it and the title before the breadcrumb. `rail-minimal`: likewise, the icon and the title as the
-   * breadcrumb's first entry. `auto`: the column where it fits open (from `64em`), else the tabs.
+   * header). `rail`: always the rail (from `45em`), the icon on top of it and the title before the
+   * breadcrumb. A press on the icon opens a rail that always is one over the content, with the
+   * modules' names, until a choice, Escape or a press outside. `rail-minimal`: always the rail, the
+   * icon and the title as the breadcrumb's first entry. `auto`: the column where it fits open (from
+   * `64em`), else the tabs.
    *
    * @default 'tabs'
    * @attr nav

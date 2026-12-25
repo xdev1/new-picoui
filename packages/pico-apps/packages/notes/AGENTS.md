@@ -8,6 +8,8 @@ its shell; in React.
   note's own.
 - The notes are on the server (`src/server/`, exported as `notes/server`), per user: GET the list, PUT and DELETE a note
   by its id, which the app makes. The last write wins.
+- The permission `create` ("Create notes"): without it a user only reads the notes they have: no new one, no change, no
+  deleting; the server refuses these with a 403. `/new` then leads to the list.
 - A change shows at once and is saved 400 ms after the last one (`note-store.ts`), one request after the other; also when
   another app is shown and when the page is closed.
   - What could not be saved stays, with a button in the header to try again; the next change tries it too. The browser

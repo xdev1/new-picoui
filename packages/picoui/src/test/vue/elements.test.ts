@@ -61,6 +61,7 @@ import {
   Tabs,
   Text,
   Tooltip,
+  TopBar,
   TreeView,
 } from '../../main/vue/index.js';
 import { mount } from './helpers.js';
@@ -524,6 +525,14 @@ describe('the Vue components of the elements', () => {
     link.dispatchEvent(event);
     expect(onNavigate).toHaveBeenCalledWith('/boards');
     expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('have the header of the user\'s menu in the slot of the top bar and of the cockpit', () => {
+    for (const component of [TopBar, Cockpit]) {
+      const element = mount<HTMLElement>(() => h(component, {}, { 'user-menu-header': () => h('b', 'Anna') }));
+
+      expect(element.querySelector('[slot="user-menu-header"]')!.textContent).toBe('Anna');
+    }
   });
 
   it('tell the cockpit\'s own events from those of its content', () => {

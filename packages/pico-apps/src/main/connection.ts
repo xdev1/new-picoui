@@ -14,15 +14,18 @@ const SIGN_OUT_TIMEOUT = 5000;
 class Connection {
   readonly #session: Session;
   readonly #askToSignIn: (isAgain: boolean) => Promise<Account>;
+  readonly #loadAnew: () => void;
   readonly #running = new Set<Promise<Response>>();
   #signIn: Promise<void> | undefined;
   // The last request about each app's settings, and the shell's own (`''`).
   readonly #queues = new Map<string, Promise<unknown>>();
   #isEnding = false;
 
-  constructor(session: Session, askToSignIn: (isAgain: boolean) => Promise<Account>) {
+  /** `loadAnew`: the page, whatever is not saved on it. */
+  constructor(session: Session, askToSignIn: (isAgain: boolean) => Promise<Account>, loadAnew: () => void) {
     this.#session = session;
     this.#askToSignIn = askToSignIn;
+    this.#loadAnew = loadAnew;
   }
 
   /** Starts the session: the one the browser still has, else after the sign-in. Rejects without a server. */
@@ -132,7 +135,7 @@ class Connection {
 
     if (user.id !== this.#session.user.id) {
       // Everything shown is the other user's.
-      location.reload();
+      this.#loadAnew();
       await new Promise(() => {});
     }
   }

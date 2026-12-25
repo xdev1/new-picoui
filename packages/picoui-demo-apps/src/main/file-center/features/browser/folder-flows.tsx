@@ -7,14 +7,15 @@ import type { Folder, MediaFile } from '../../domain/index.js';
 import { countText } from '../../shared/lib/format.js';
 import { MoveForm } from './components/move-form.js';
 import { NameForm } from './components/name-form.js';
-import { confirmAndRun } from './confirm-and-run.js';
+import { confirmAndRun, errorText } from './confirm-and-run.js';
 import { useBrowserService } from './context.js';
-import { useSetFavoriteFlow } from './entry-flows.js';
+import { useDownloadFlow, useSetFavoriteFlow } from './entry-flows.js';
 import { browserKeys } from './keys.js';
 import type { EntryRow } from './service.js';
 
 export {
-  useDownloadFlow,
+  useDownloadEntriesFlow,
+  useDownloadNoteFlow,
   useMarkFavoritesFlow,
   useMoveEntriesFlow,
   useNewFolderFlow,
@@ -32,7 +33,13 @@ function useMarkFavoritesFlow() {
   const setFavorite = useSetFavoriteFlow();
 
   return async (rows: readonly EntryRow[], favorite: boolean) => {
-    await setFavorite(rows, favorite);
+    try {
+      await setFavorite(rows, favorite);
+    } catch (error) {
+      toasts.error(errorText(error));
+      return;
+    }
+
     toasts.success(
       `${countText(rows.map((row) => row.name), 'items')} ${favorite ? 'added to' : 'removed from'} favorites`,
     );
@@ -157,6 +164,7 @@ function useTrashEntriesFlow() {
     const withFolders = rows.some((row) => row.entry === 'folder');
     const done = await confirmAndRun(
       dialogs,
+      toasts,
       {
         title: 'Move to trash',
         content: `${
@@ -184,7 +192,7 @@ function useTrashEntriesFlow() {
             await service.restore(rows);
             await changed();
           } catch (error) {
-            toasts.error(error instanceof Error ? error.message : String(error));
+            toasts.error(errorText(error));
           }
         },
       }],
@@ -224,8 +232,12 @@ function useUploadFilesFlow(folder: Folder) {
     });
 
     for await (const attempt of drawer) {
-      committed = await service.commit(attempt.data.strings('files'));
-      attempt.accept();
+      try {
+        committed = await service.commit(attempt.data.strings('files'));
+        attempt.accept();
+      } catch (error) {
+        attempt.reject(errorText(error));
+      }
     }
 
     if ((await drawer).canceled) {
@@ -238,8 +250,24 @@ function useUploadFilesFlow(folder: Folder) {
   };
 }
 
-// "Download": not in the demo, a note says so.
-function useDownloadFlow() {
+// "Download" of the selected files; `undefined` where there is nothing behind them.
+function useDownloadEntriesFlow() {
+  const download = useDownloadFlow();
+  const toasts = useToasts();
+
+  return download === undefined ? undefined : async (rows: readonly EntryRow[]) => {
+    const files = rows.filter((row) => row.entry === 'file');
+
+    if (files.length < rows.length) {
+      toasts.info('Folders are left out: only files can be downloaded.');
+    }
+
+    await download(files);
+  };
+}
+
+// "Download" as an archive: not in the demo, a note says so.
+function useDownloadNoteFlow() {
   const dialogs = useDialogs();
 
   return () => {

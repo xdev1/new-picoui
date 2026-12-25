@@ -13,7 +13,7 @@ import {
 import type { ReactNode } from 'react';
 
 import type { CrumbItem } from '../../kit/index.js';
-import { AppFrame, FrameNavMenu, mirrorInHash, pathFromHash, useFrameNav } from '../../kit/index.js';
+import { AppFrame, FrameNavMenu, mirrorInHash, pathFromHash, StatusView, useFrameNav } from '../../kit/index.js';
 import { ancestorsOf, ROOT_ID } from '../domain/index.js';
 import { browserKeys, FolderPage, FolderTree, folderLink, useBrowserService } from '../features/browser/index.js';
 import { FavoritesPage } from '../features/favorites/index.js';
@@ -33,15 +33,16 @@ const modules = [
   { to: '/trash', label: 'Trash', icon: iconImages.trash },
 ] as const;
 
-function useFolders() {
+function useFoldersQuery() {
   const service = useBrowserService();
-  const { data: folders = [] } = useQuery({
+
+  return useQuery({
     queryKey: browserKeys.folders(),
     queryFn: ({ signal }) => service.folders(signal),
   });
-
-  return folders;
 }
+
+const useFolders = () => useFoldersQuery().data ?? [];
 
 function useCurrentFolder(): string {
   return useParams({ strict: false }).folderId ?? ROOT_ID;
@@ -79,6 +80,7 @@ function useFolderCrumbs(): readonly CrumbItem[] | undefined {
 function Layout() {
   const crumbs = useFolderCrumbs();
   const [nav, setNav] = useFrameNav('file-center:navigation');
+  const { isLoadingError, error, refetch } = useFoldersQuery();
 
   return (
     <div className="file-center__app">
@@ -90,7 +92,9 @@ function Layout() {
         actions={<FrameNavMenu nav={nav} onChange={setNav} icon={appIcons.settings} />}
         {...(crumbs === undefined ? {} : { crumbs })}
       >
-        <Outlet />
+        {isLoadingError
+          ? <StatusView kind="error" message={error.message} actionLabel="Try again" onAction={() => void refetch()} />
+          : <Outlet />}
       </AppFrame>
     </div>
   );

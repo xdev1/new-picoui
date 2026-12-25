@@ -24,6 +24,34 @@ body {
   height: 100%;
 }
 
+/* The search in the top bar: a button that looks like a field. */
+.shell__search-box {
+  margin-inline-end: 0.5rem;
+
+  &::part(button) {
+    font-weight: normal;
+  }
+}
+
+.shell__search-icon {
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  mask: center / contain no-repeat;
+}
+
+.shell__search-keys {
+  margin-inline-start: 0.5rem;
+  font: inherit;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+/* Below the sign-in its key opens nothing: it does nothing while it is not shown. */
+.sign-in[open] ~ .shell__search {
+  display: none;
+}
+
 /* The sign-in covers the window, and with it everything behind. */
 .sign-in {
   width: 100%;

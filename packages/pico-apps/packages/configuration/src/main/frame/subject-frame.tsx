@@ -5,6 +5,7 @@ import { AppFrame, AppRoot, StatusView } from 'picoui/react';
 
 import { SubjectTree } from './subject-tree.js';
 import type { Subject } from './subjects.js';
+import { PageChangesContext, usePathname } from './unsaved-changes.js';
 
 export { SubjectFrame };
 
@@ -12,15 +13,29 @@ type SubjectFrameProps = {
   host: AppHost;
   /** The app's title. */
   heading: string;
+  /** The URL of its icon, an SVG. */
+  icon: string;
   /** Asked at each render: its texts follow the host's language. */
   subjectsOf: () => readonly Subject[];
 };
 
 /** An app of subjects: a rail of them, beside it the chosen one's tree and the page of an entry. */
-function SubjectFrame({ host, heading, subjectsOf }: SubjectFrameProps) {
-  const { basePath } = host;
+function SubjectFrame(props: SubjectFrameProps) {
+  const { host } = props;
   const theme = useSyncExternalStore(host.onChange, () => host.theme);
-  const pathname = useSyncExternalStore(subscribeToUrl, () => location.pathname);
+
+  return (
+    <AppRoot theme={theme}>
+      <Subjects {...props} />
+    </AppRoot>
+  );
+}
+
+// Inside the `AppRoot`, whose dialogs it uses.
+function Subjects({ host, heading, icon, subjectsOf }: SubjectFrameProps) {
+  const { basePath } = host;
+  const [changes] = useState(() => ({ host, forms: new Set<object>() }));
+  const pathname = usePathname(changes.forms);
   const [search, setSearch] = useState('');
 
   // The host's texts follow the language: a change of it renders anew.
@@ -39,10 +54,11 @@ function SubjectFrame({ host, heading, subjectsOf }: SubjectFrameProps) {
   };
 
   return (
-    <AppRoot theme={theme}>
+    <PageChangesContext value={changes}>
       <AppFrame
         nav="rail"
         heading={heading}
+        icon={<span className="configuration-icon" style={{ maskImage: `url(${JSON.stringify(icon)})` }} />}
         modules={subjects.map(({ id, label, icon }) => ({
           id,
           label,
@@ -76,12 +92,6 @@ function SubjectFrame({ host, heading, subjectsOf }: SubjectFrameProps) {
             </div>
           )}
       </AppFrame>
-    </AppRoot>
+    </PageChangesContext>
   );
-}
-
-function subscribeToUrl(listener: () => void): () => void {
-  window.addEventListener('popstate', listener);
-
-  return () => window.removeEventListener('popstate', listener);
 }

@@ -42,6 +42,38 @@ describe('the cockpit in the browser', () => {
     expect(getComputedStyle(one(cockpit, '.sidebar')).colorScheme).toBe('dark');
   });
 
+  it.each(
+    [
+      ['the bar', '60rem', 'top'],
+      ['the sidebar', '60rem', 'side'],
+      ['the head line', '24rem', 'top'],
+    ] as const,
+  )('the user\'s menu in %s has the user on top, or the app\'s own content', async (_place, width, nav) => {
+    const cockpit = await mount(width, (each) => {
+      each.nav = nav;
+      each.user = { name: 'Anna Schmidt', detail: 'Administrator', pinned: true };
+      each.userMenu = [{ label: 'Sign out' }];
+    });
+    const place = cockpit.shadowRoot!.querySelector('.bar')?.shadowRoot ?? cockpit.shadowRoot!;
+
+    place.querySelector('.user, .pinned-user')!.shadowRoot!.querySelector('button')!.click();
+    await wait();
+
+    // In the bar the cockpit's own: passed on into the bar's slot.
+    const name = one(cockpit, '.user-header-name');
+
+    expect(name.getBoundingClientRect().width).toBeGreaterThan(0);
+
+    const own = document.createElement('b');
+
+    own.slot = 'user-menu-header';
+    own.textContent = 'Anna';
+    cockpit.append(own);
+    await wait();
+    expect(own.getBoundingClientRect().width).toBeGreaterThan(0);
+    expect(name.getBoundingClientRect().width).toBe(0);
+  });
+
   it('narrow: what is pinned is in the head line, and not in the drawer', async () => {
     const chosen: string[] = [];
 

@@ -1,9 +1,9 @@
-import { Button } from 'picoui/react';
+import { Button, StatusView } from 'picoui/react';
 
+import { AppPart } from '../frame/app-part.js';
 import { Page } from '../frame/page.js';
 import { textIn } from '../frame/text-in.js';
 import type { SettingsHost, ShellApp } from '../host.js';
-import { AppSettings } from './app-settings.js';
 
 export { AppPage };
 
@@ -22,7 +22,12 @@ function AppPage({ app, host }: AppPageProps) {
       subheading={textIn(host.locale, app.description)}
       actions={<Button size="small" onClick={() => host.open(`/${id}`)}>Open app</Button>}
     >
-      <AppSettings appId={id} title={title} createSettings={host.createSettings} />
+      <AppPart
+        appId={id}
+        create={host.createSettings}
+        fallback={<StatusView heading="No settings" message={`${title} has nothing to configure.`} />}
+        failedHeading="The settings could not be loaded"
+      />
     </Page>
   );
 }

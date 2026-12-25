@@ -6,6 +6,7 @@ import {
   Button,
   ComboField,
   DataTable,
+  EmailField,
   FormLayout,
   localPage,
   PasswordField,
@@ -44,11 +45,12 @@ function UsersPage({ host }: UsersPageProps) {
         groupNames: groups.filter(({ id }) => user.groups.includes(id)).map(({ name }) => name).join(', '),
       }));
 
-      return localPage(rows, query, { search: ['name', 'login', 'groupNames'] });
+      return localPage(rows, query, { search: ['name', 'login', 'email', 'groupNames'] });
     },
     columns: [
       { key: 'name', width: 1.8, sortable: true },
       { key: 'login', header: 'User name', width: 1.5, sortable: true },
+      { key: 'email', width: 2, sortable: true },
       { key: 'groupNames', header: 'Groups', width: 1.8 },
       {
         key: 'lastSignIn',
@@ -96,7 +98,7 @@ function UsersPage({ host }: UsersPageProps) {
     ],
   });
 
-  const { run, edit: editIn, remove } = useChanges(() => controller.reload());
+  const { run, edit: editIn, remove } = useChanges(host, () => controller.reload());
 
   const edit = (user?: AdministeredUser) =>
     editIn({
@@ -137,6 +139,7 @@ function UserFields({ user, groups }: UserFieldsProps) {
     <FormLayout>
       <TextField name="name" label="Name" defaultValue={user?.name ?? ''} maxLength={200} required />
       <TextField name="login" label="User name" defaultValue={user?.login ?? ''} maxLength={100} required />
+      <EmailField name="email" label="Email" defaultValue={user?.email ?? ''} maxLength={254} />
       <PasswordField
         name="password"
         label={user === undefined ? 'Password' : 'New password'}
@@ -163,6 +166,7 @@ function changesOf(data: FormDialogData): UserChanges {
   return {
     name: data.string('name', ''),
     login: data.string('login', ''),
+    email: data.string('email', ''),
     groups: data.strings('groups'),
     ...(password === '' ? {} : { password }),
   };

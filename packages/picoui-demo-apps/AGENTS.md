@@ -23,7 +23,7 @@ Optional: without this package the explorer has no such group, and everything el
   router (a step each of `npm run typecheck`). So two apps with routers live in one package.
 - `tsconfig.json` has the condition `source`, like picoui's: picoui is read from its source, not from `dist/`.
 - `typescript` is the stable one, not picoui's pinned release candidate: `react-i18next` accepts no pre-release.
-- No tests.
+- No tests, but for the file center in pico:apps (see "The file center's server").
 
 ## The kit
 
@@ -73,17 +73,26 @@ adds itself.
 ## The file center
 
 A second whole React app (`src/main/file-center/`): storages, folders and files like a file manager, with
-favorites, the recent files and a trash, on a fake server in memory. Built like the board manager, on the same kit.
+favorites, the recent files and a trash. In the explorer on a fake server in memory, in pico:apps on a real one (see "The
+file center's server"). Built like the board manager, on the same kit.
 
 - Its architecture: `domain/` (folders, files, queries, the repository interfaces), `infra/in-memory/` (the fake
-  server, seeded), `features/browser/` (the folders and files: the service, the flows, the tables' parts; its
-  `index.ts` is the only import path for the other features), `features/home|recent|favorites|trash/`, `shared/`
+  server, seeded) and `infra/http/` (the real one, by a `fetch`), `features/browser/` (the folders and files: the service, the flows, the tables' parts; its
+  `index.ts` is the only import path for the other features), `features/home|recent|favorites|trash/`,
+  `features/storages/` (for the administrators, see below), `shared/`
   (the icons, the formatting, the i18n), `app/` (the wiring, the routes, the app's element).
 - Its routes are made in code (`app/router.tsx`), not from files: no generated tree.
 - Two elements around the same app: `app/file-center-demo.tsx` for the explorer (its routes in memory, mirrored in the
   hash; its look the page's) and `app/file-center-element.tsx` for pico:apps (its routes the browser's URLs below
   `/file-center`; its look `host.theme`, whose values it sets on itself as the custom properties its CSS reads).
 - The sliders at the end of the app frame's header: the board manager's menu of where the modules are.
+- Each of the two elements gives the app its data (`createFileCenterData()`): the repositories, and where the saved filters
+  are kept. The features know only the domain's interfaces, not which server answers.
+  - What a server cannot do is left out of the interface's object, and the app does not offer it: `content` (without it no
+    download), `setShared` (without it a saved filter is only the user's).
+- In a folder the user may only view (`isEditable()`), New folder, Upload, Rename, Move and Delete are not shown; the
+  folder's subtitle says why. In the Move dialog such folders cannot be chosen.
+- What the server refuses is said in the open dialog, which stays, or in a toast.
 - The module "Files": the folder tree beside the open folder's table (gone in a narrow app); the breadcrumb is the
   folder's path (the app frame's `crumbs`).
 - The folder trees (the side tree, the Move dialog's) are picoui's tree view (`TreeView`), their nodes made
@@ -95,6 +104,37 @@ favorites, the recent files and a trash, on a fake server in memory. Built like 
 - Its layout: plain elements with the app's CSS on the theme's values (the page's `--ui-…` properties; `app/file-center.css`, the block
   `file-center`); a share is a `<progress>`. Its icons like the board manager's (`shared/ui/icons.tsx`: `appIcons`,
   `iconImages`), with filled ones (a table's folder, a favorite's star) as content only.
+
+### The file center's server
+
+Its part of the server of pico:apps (`src/server/file-center/`, the entry `./file-center/server`, by `app-api/server`):
+the storages, their folders and files, and who may see and change them. Checked by `src/server/tsconfig.json`.
+
+- The access is a storage's, not a folder's: a level per group (`StorageLevel`), or for `everybody`.
+  - `view`: see and download. `edit`: also upload, create, rename, move, delete, restore. The highest level of a user's
+    groups counts; there is no "deny".
+  - No level: the storage and all in it are not there for the user. An id of it is answered like one that does not exist
+    (404), while a change with only `view` is 403.
+  - A new storage has no level, so nobody sees it. An administrator sets up the storages, but sees what is in one only
+    with a level of their own, like anybody.
+  - The storages are set up in the Administration of pico:apps, on the file center's page: the app's element
+    `administration` (`app/storages-element.tsx`, `features/storages/`), answered by the server's `administer`
+    (`/storages`). A storage is made, renamed and given its levels there; it cannot be deleted.
+  - A move into another storage needs `edit` in both; what is moved has the access of its new storage.
+  - The trash is only for who may edit: a deleted file is no longer there for the others.
+  - Read anew with each request, so a change counts at once.
+- A change of several folders or files is made for all of them or for none.
+- The rules it shares with the made-up data are the domain's (`matchesFile`, `sortFiles`, `liveFolderIds`).
+- `src/main/file-center/infra/http/api.ts`: what the app and the server know of each other (the levels, the refusals).
+- The contents are files, each named by its id, in the app's folder; the rest is in its database.
+- An upload comes in pieces of at most 1 MiB (`/uploads`), and is in its folder only once it is committed. One that is
+  given up without a word goes after a day, with the next upload.
+- A file's content is always a download, never shown by the browser itself: a page somebody uploaded would run as the user
+  who opens it. The app loads it by `host.fetch` as a whole before the browser saves it. Files only, no folders.
+- The saved filters of the tables are the user's settings of the app (`host.settings`).
+- The favorites are each user's own. The files outlive their owner: they belong to the storage; the owner is a name.
+- Its times are UTC.
+- Tests: `src/test/file-center.server.test.ts` and `file-center.browser.test.ts` of `pico-apps`, which has the server.
 
 ## The organizer
 

@@ -37,6 +37,8 @@ function useSavedFilters(store: SavedFilterStore, table: string): SavedFilters {
     setChanges((count) => count + 1);
   };
 
+  const { setShared } = store;
+
   return {
     items: items.map((filter) => ({
       id: filter.id,
@@ -46,9 +48,11 @@ function useSavedFilters(store: SavedFilterStore, table: string): SavedFilters {
       owner: filter.owner,
       removable: filter.owner === undefined,
     })),
-    sharing: true,
     save: (name, filters, { shared }) => then(store.save(table, name, filters, shared)),
     remove: (id) => then(store.remove(table, id)),
-    setShared: (id, shared) => then(store.setShared(table, id, shared)),
+    ...(setShared === undefined ? {} : {
+      sharing: true,
+      setShared: (id: string, shared: boolean) => then(setShared(table, id, shared)),
+    }),
   };
 }

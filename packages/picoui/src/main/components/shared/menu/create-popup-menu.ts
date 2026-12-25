@@ -11,6 +11,8 @@ import { defaultTheme } from '../../../themes/default.js';
 import { contentElementOf, iconElementOf } from '../app-content.js';
 import { createLocalizer } from '../texts.js';
 import { createMenu } from './create-menu.js';
+import type { MenuHeader } from './menu-header.js';
+import { headerOf, menuHeaderSlot } from './menu-header.js';
 import { adoptSheet } from './placement.js';
 import { getPopupTheme } from './popup-styles.js';
 import type { PopupMenu, PopupMenuConfig, PopupMenuSettings } from './types.js';
@@ -27,6 +29,8 @@ type Row = {
   readonly section: number;
   readonly sectionLabel: string | undefined;
   readonly back?: string;
+  /** Of the first row: the menu's header, above it. */
+  readonly header?: MenuHeader;
 };
 
 // What every menu of the popup menu renders with: sheets or not, and the library's texts.
@@ -266,7 +270,9 @@ function rowsOf(entries: readonly MenuEntry[]): readonly Row[] {
     rows.push({ item: entry, section, sectionLabel: undefined });
   }
 
-  return rows;
+  const header = headerOf(entries);
+
+  return header === undefined ? rows : rows.map((row, index) => (index === 0 ? { ...row, header } : row));
 }
 
 // A row's text: an item's label, or the entry back to the parent ("Back to …").
@@ -297,6 +303,20 @@ function renderPopup(popup: HTMLElement, state: MenuState<Row>, menu: Menu<Row>,
   popup.setAttribute('part', context.sheet() ? 'sheet' : popup.hasAttribute('data-child') ? 'menu submenu' : 'menu');
   // A sheet under its open child: hidden meanwhile.
   popup.toggleAttribute('data-covered', context.sheet() && state.submenuIndex >= 0);
+
+  const header = rows[0]?.header;
+
+  if (header === undefined) {
+    popup.removeAttribute('aria-label');
+  } else {
+    const headerElement = element('div', 'menu-popup__header', {});
+    const slot = document.createElement('slot');
+
+    slot.name = menuHeaderSlot;
+    headerElement.append(slot);
+    children.push(headerElement);
+    popup.setAttribute('aria-label', header.label);
+  }
 
   rows.forEach((row, index) => {
     if (index === 0 || row.section !== rows[index - 1]!.section) {

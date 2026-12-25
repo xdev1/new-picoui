@@ -54,7 +54,7 @@ const tagOf = createRegistry('top-bar', () => class extends TopBarElement {});
  * server it renders nothing.
  */
 function TopBar(props: TopBarProps): ReactNode {
-  const { logo, end, onNavigate, ...others } = props;
+  const { logo, end, userMenuHeader, onNavigate, ...others } = props;
 
   const render = useUiElement<TopBarElement>(tagOf, others, {
     properties: propertyDefaults,
@@ -73,5 +73,6 @@ function TopBar(props: TopBarProps): ReactNode {
   return render(
     logo === undefined ? null : createElement('span', { slot: 'logo', key: 'logo' }, logo),
     rowSlot('end', end),
+    rowSlot('user-menu-header', userMenuHeader),
   );
 }

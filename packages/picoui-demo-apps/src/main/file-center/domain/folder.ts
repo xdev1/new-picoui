@@ -1,5 +1,5 @@
 export type { Folder, FolderRepository };
-export { ancestorsOf, childrenOf, isInside, ROOT_ID };
+export { ancestorsOf, childrenOf, isEditable, isInside, liveFolderIds, ROOT_ID };
 
 // A folder of the media library. The root is a folder too (`ROOT_ID`, without a parent): "Files" (2026-10-08, the
 // module's name; "Media" before, "All files" before 2026-10-07).
@@ -15,6 +15,8 @@ type Folder = {
   // like a mount point. The root holds only storages, and a storage is always directly in the root. Storages are set
   // up elsewhere: one cannot be created, renamed, moved or deleted here.
   storage?: true;
+  // On a storage: the user may only look at what is in it.
+  readOnly?: true;
   // Marked as a favorite (2026-10-08): the module Favorites lists it. Not the root.
   favorite?: true;
   // In the trash since then (2026-10-08; a local date and time), with everything in it; its `parentId` is where it
@@ -66,4 +68,32 @@ function childrenOf(folders: readonly Folder[], id: string): Folder[] {
 // Whether the folder `id` is the folder `ancestorId` or somewhere inside it.
 function isInside(folders: readonly Folder[], id: string, ancestorId: string): boolean {
   return ancestorsOf(folders, id).some((folder) => folder.id === ancestorId);
+}
+
+// Whether the user may change what is in the folder: not in the root, which holds only the storages, nor in a storage
+// they may only look at.
+function isEditable(folders: readonly Folder[], id: string): boolean {
+  const path = ancestorsOf(folders, id);
+
+  return path.length > 1 && path.every((folder) => folder.readOnly !== true);
+}
+
+// The folders outside the trash: neither in it themselves nor inside one that is.
+function liveFolderIds(folders: readonly Folder[]): ReadonlySet<string> {
+  const byId = new Map(folders.map((folder) => [folder.id, folder]));
+  const live = new Set<string>();
+
+  for (const folder of folders) {
+    let current: Folder | undefined = folder;
+
+    while (current !== undefined && current.deletedAt === undefined) {
+      current = current.parentId === null ? undefined : byId.get(current.parentId);
+
+      if (current === undefined) {
+        live.add(folder.id);
+      }
+    }
+  }
+
+  return live;
 }

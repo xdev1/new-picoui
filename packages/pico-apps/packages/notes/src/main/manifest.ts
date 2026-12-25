@@ -8,4 +8,5 @@ const manifest = {
   title: { en: 'Notes', de: 'Notizen' },
   description: { en: 'Short texts, saved as you type', de: 'Kurze Texte, beim Tippen gespeichert' },
   icon: new URL('./icon.svg', import.meta.url).href,
+  permissions: [{ id: 'create', label: { en: 'Create notes', de: 'Notizen anlegen' } }],
 } as const satisfies AppManifest;

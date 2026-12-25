@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import type { NavTreeItem } from '../../../main/index.js';
-import { TopBarElement } from '../../../main/index.js';
+import { AppRootElement, TopBarElement } from '../../../main/index.js';
+import { createFluentTheme, createMantineTheme, createTheme } from '../../../main/themes/index.js';
 
+customElements.define('test-browser-top-bar-root', class extends AppRootElement {});
 customElements.define('test-browser-top-bar', class extends TopBarElement {});
 
 const items: readonly NavTreeItem[] = [
@@ -69,5 +71,76 @@ describe('the top bar in the browser', () => {
       .toBe(true);
     expect(Math.round(menu.getBoundingClientRect().top)).toBe(Math.round(entry.getBoundingClientRect().bottom));
     expect(getComputedStyle(menu).colorScheme).toBe('dark');
+  });
+
+  it.each([
+    ['the default theme', createTheme()],
+    ['Fluent UI\'s', createFluentTheme()],
+    ['Mantine\'s', createMantineTheme()],
+    ['larger texts', createTheme({ fontSize: '19px', smallFontSize: '15px', largeFontSize: '21px' })],
+  ])('the menus of the actions and the user touch the bar, in %s', async (_name, theme) => {
+    const bar = await mount('60rem');
+    const root = document.createElement('test-browser-top-bar-root') as AppRootElement;
+
+    root.theme = theme;
+    root.append(bar);
+    document.body.replaceChildren(root);
+    bar.actions = [{ id: 'more', label: 'Settings', icon: 'none', menu: [{ label: 'Look' }] }];
+    bar.user = { name: 'Ada Lovelace' };
+    bar.userMenu = [{ label: 'Sign out' }];
+    await frames();
+
+    const line = bar.shadowRoot!.querySelector('.line')!.getBoundingClientRect();
+
+    for (const selector of ['.action', '.user']) {
+      const button = bar.shadowRoot!.querySelector<HTMLElement>(selector)!;
+
+      button.shadowRoot!.querySelector('button')!.click();
+      await frames();
+
+      const menu = button.shadowRoot!.querySelector('[data-menu-popup]:popover-open')!;
+
+      expect(Math.abs(menu.getBoundingClientRect().top - line.bottom), selector).toBeLessThan(0.1);
+      button.shadowRoot!.querySelector('button')!.click();
+      await frames();
+    }
+  });
+
+  it('the user\'s menu has the user on top: the avatar, the name, the detail below it; or the app\'s own', async () => {
+    const bar = await mount('60rem');
+
+    bar.user = { name: 'Ada Lovelace', detail: 'ada@example.com' };
+    bar.userMenu = [{ label: 'Sign out' }];
+    await frames();
+
+    const button = bar.shadowRoot!.querySelector<HTMLElement>('.user')!;
+
+    button.shadowRoot!.querySelector('button')!.click();
+    await frames();
+
+    const boxOf = (element: Element) => element.getBoundingClientRect();
+    const item = boxOf(button.shadowRoot!.querySelector(':popover-open [role="menuitem"]')!);
+    const [avatar] = all(bar, '.user-header .avatar').map(boxOf);
+    const [name] = all(bar, '.user-header-name').map(boxOf);
+    const [detail] = all(bar, '.user-header-detail').map(boxOf);
+
+    expect(avatar!.width).toBeGreaterThan(0);
+    expect(name!.left).toBeGreaterThan(avatar!.right);
+    expect(detail!.top).toBeGreaterThanOrEqual(name!.bottom);
+    expect(item.top).toBeGreaterThan(detail!.bottom);
+
+    // A click on it chooses nothing and closes nothing.
+    all(bar, '.user-header')[0]!.click();
+    await frames();
+    expect(button.shadowRoot!.querySelector(':popover-open')).not.toBeNull();
+
+    const own = document.createElement('b');
+
+    own.slot = 'user-menu-header';
+    own.textContent = 'Ada';
+    bar.append(own);
+    await frames();
+    expect(boxOf(own).width).toBeGreaterThan(0);
+    expect(boxOf(all(bar, '.user-header-name')[0]!).width).toBe(0);
   });
 });

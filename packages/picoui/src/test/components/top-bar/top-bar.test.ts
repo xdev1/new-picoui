@@ -290,7 +290,7 @@ describe('the top bar', () => {
     expect(settings.items).toEqual(menu);
   });
 
-  it('the user: the initials or the picture; with a menu a button, the name as its heading', async () => {
+  it('the user: the initials or the picture; with a menu a button, the user on top of its menu', async () => {
     const bar = await mount((each) => {
       each.user = { name: 'Anna Schmidt', detail: 'Administrator' };
     });
@@ -309,7 +309,14 @@ describe('the top bar', () => {
 
     expect(one(bar, 'img.avatar').getAttribute('src')).toBe('anna.png');
     expect(button.getAttribute('aria-label')).toBe('Account: Anna Schmidt');
-    expect(button.items).toEqual([{ label: 'Anna Schmidt', items: [{ label: 'Profile' }] }, { items: [signOut] }]);
+    expect(button.items).toEqual([{ label: 'Profile' }, { items: [signOut] }]);
+    expect(button.shadowRoot!.querySelector('[data-menu-popup]')!.getAttribute('aria-label')).toBe('Anna Schmidt');
+    expect(one(bar, '.user-header-name').textContent).toBe('Anna Schmidt');
+    expect(bar.shadowRoot!.querySelector('.user-header-detail')).toBeNull();
+
+    bar.user = { name: 'Anna Schmidt', detail: 'Administrator' };
+    await settle();
+    expect(one(bar, '.user-header-detail').textContent).toBe('Administrator');
   });
 
   it('its texts in the provider\'s language', async () => {

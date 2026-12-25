@@ -2,6 +2,7 @@ import 'picoui/login';
 import 'picoui/password-field';
 import 'picoui/text-field';
 
+import { APP_TITLE } from './app-title.js';
 import { translateIn } from './i18n.js';
 import type { Account, Session } from './session.js';
 
@@ -63,7 +64,7 @@ function createSignIn(session: Session): SignIn {
   dialog.className = 'sign-in';
   dialog.setAttribute('closedby', 'none');
 
-  login.headline = 'pico:apps';
+  login.headline = APP_TITLE;
 
   name.name = 'login';
   name.autocomplete = 'username';
@@ -99,6 +100,7 @@ function createSignIn(session: Session): SignIn {
     ask: (isAgain) => {
       const t = translateIn(session.locale);
 
+      login.subheadline = t('subheadline');
       login.heading = t(isAgain ? 'signInAgain' : 'signIn');
       login.submitLabel = t('signIn');
       name.label = t('userName');

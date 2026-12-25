@@ -79,10 +79,11 @@ describe('the cockpit', () => {
     expect(bar.groups).toEqual(groups);
     expect(bar.user).toBe(user);
     // The app's slots are passed on to the bar.
-    expect([...bar.children].map((child) => [child.localName, child.slot])).toEqual([['slot', 'logo'], [
-      'slot',
-      'end',
-    ]]);
+    expect([...bar.children].map((child) => [child.localName, child.slot])).toEqual([
+      ['slot', 'logo'],
+      ['slot', 'end'],
+      ['slot', 'user-menu-header'],
+    ]);
     // The passed-on slot has the default logo: the bar's own fallback does not show behind an assigned slot.
     expect(bar.querySelector('slot[slot="logo"] > .default-logo')).not.toBeNull();
     expect(one<HTMLSlotElement>(cockpit, '.content > slot:not([name])').hidden).toBe(false);
@@ -110,9 +111,8 @@ describe('the cockpit', () => {
 
     cockpit.userMenu = [{ label: 'Sign out' }];
     await settle();
-    expect(one<HTMLElement & { items: unknown }>(cockpit, '.user').items).toEqual([
-      { label: 'Anna Schmidt · Administrator', items: [{ label: 'Sign out' }] },
-    ]);
+    expect(one<HTMLElement & { items: unknown }>(cockpit, '.user').items).toEqual([{ label: 'Sign out' }]);
+    expect(texts(cockpit, '.user-header-name, .user-header-detail')).toEqual(['Anna Schmidt', 'Administrator']);
   });
 
   it('nav: an invalid attribute is "top", an invalid property throws', async () => {

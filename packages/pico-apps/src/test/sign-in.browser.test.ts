@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import {
   accounts,
+  allowNotes,
   baseURL,
   browser,
+  chooseApp,
   chooseSetting,
   errors,
   login,
@@ -14,6 +16,8 @@ import {
   signInButton,
   titlesOf,
 } from './browser-fixture.js';
+
+beforeEach(() => allowNotes());
 
 describe('The notes', { timeout: 30_000 }, () => {
   it('has a URL per note, which a reload opens again', async () => {
@@ -29,7 +33,7 @@ describe('The notes', { timeout: 30_000 }, () => {
     expect(await page.getByLabel('Text').inputValue()).toBe('Milk');
 
     // The shell's own entry leads to the app's start.
-    await page.getByRole('button', { name: 'Notes', exact: true }).click();
+    await chooseApp('Notes');
     await page.getByText('Choose a note').waitFor();
     expect(pathOf()).toBe('/notes');
   });
@@ -60,8 +64,8 @@ describe('The notes', { timeout: 30_000 }, () => {
   it('keeps what is typed right before another app, and shows it on the way back', async () => {
     await page.goto('/notes/new');
     await page.getByLabel('Title').fill('Quick');
-    await page.getByRole('button', { name: 'World clock' }).click();
-    await page.getByRole('button', { name: 'Notes', exact: true }).click();
+    await chooseApp('World clock');
+    await chooseApp('Notes');
     await page.getByRole('button', { name: /^Quick/ }).waitFor();
     await expect.poll(titlesOf).toEqual(['Quick']);
   });
@@ -135,6 +139,10 @@ describe('The sign-in', { timeout: 30_000 }, () => {
     await page.context().clearCookies();
     await page.getByLabel('Title').fill('Long day');
     await page.getByText('Your session has ended.').waitFor();
+
+    // No search over it.
+    await page.keyboard.press('Control+k');
+    expect(await page.locator('ui-quick-search[open]').count()).toBe(0);
     await signIn(login);
     await signInButton().waitFor({ state: 'hidden' });
     expect(await page.getByLabel('Title').inputValue()).toBe('Long day');
@@ -170,7 +178,7 @@ describe('The sign-in', { timeout: 30_000 }, () => {
     await other.getByLabel('User name').fill(login);
     await other.locator('ui-password-field input').fill(login);
     await other.getByRole('button', { name: 'Sign in' }).click();
-    await other.getByRole('button', { name: 'Einstellungen', exact: true }).waitFor();
+    await other.getByRole('button', { name: /^Weltzeituhr/ }).waitFor();
     await context.close();
   });
 
@@ -180,6 +188,6 @@ describe('The sign-in', { timeout: 30_000 }, () => {
     await page.getByText('The server does not answer').waitFor();
     await page.unroute('**/api/session');
     await page.getByRole('button', { name: 'Try again' }).click();
-    await page.getByRole('button', { name: 'Settings', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Apps', exact: true }).waitFor();
   });
 });

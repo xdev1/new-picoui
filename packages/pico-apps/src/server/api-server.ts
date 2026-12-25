@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
+import type { AppUser } from 'app-api';
 import type { AppServer } from 'app-api/server';
 
 import { AccountStore, SESSION_SECONDS } from './account-store.js';
@@ -101,16 +102,10 @@ class ApiServer {
     }
 
     if (name === 'administration') {
-      return account.isAdministrator
-        ? answerAdministration(request, {
-          path,
-          directory: this.accounts.directory,
-          removeAppData: (userId) => this.#removeAppData(userId),
-        })
-        : statusOf(403);
+      return account.isAdministrator ? this.#answerAdministration(request, path, account.user) : statusOf(403);
     }
 
-    const app = Object.hasOwn(this.#config.apps, name) ? this.#config.apps[name] : undefined;
+    const app = this.#appOf(name);
 
     if (app === undefined) {
       return statusOf(404);
@@ -118,7 +113,42 @@ class ApiServer {
 
     return account.closedApps.includes(name)
       ? statusOf(403)
-      : app.fetch(request, { path, user: account.user, database: this.#databaseOf(name, app) });
+      : app.fetch(request, {
+        path,
+        user: {
+          ...account.user,
+          may: (permission) => account.permissions.includes(`${name}/${permission}`),
+        },
+        groupIds: this.accounts.listGroupIds(account.user.id),
+        database: this.#databaseOf(name, app),
+        folder: this.#folderOf(name),
+      });
+  }
+
+  // `/apps/<id>/…` is the app's own part, everything else the shell's.
+  async #answerAdministration(request: Request, path: string, user: AppUser): Promise<Response> {
+    const [, appId, appPath] = /^\/apps\/([^/]+)(\/.*)$/.exec(path) ?? [];
+
+    if (appId === undefined || appPath === undefined) {
+      return answerAdministration(request, {
+        path,
+        directory: this.accounts.directory,
+        removeAppData: (userId) => this.#removeAppData(userId),
+      });
+    }
+
+    const app = this.#appOf(appId);
+
+    return app?.administer === undefined ? statusOf(404) : app.administer(request, {
+      path: appPath,
+      user,
+      database: this.#databaseOf(appId, app),
+      folder: this.#folderOf(appId),
+    });
+  }
+
+  #appOf(id: string): AppServer | undefined {
+    return Object.hasOwn(this.#config.apps, id) ? this.#config.apps[id] : undefined;
   }
 
   async #signIn(request: Request): Promise<Response> {
@@ -216,11 +246,15 @@ class ApiServer {
 
     if (database === undefined) {
       database = openDatabase(join(this.#config.dataFolder, 'apps', `${id}.db`));
-      app.setUp(database);
+      app.setUp(database, this.#folderOf(id));
       this.#databases.set(id, database);
     }
 
     return database;
+  }
+
+  #folderOf(appId: string): string {
+    return join(this.#config.dataFolder, 'apps', appId);
   }
 
   #cookieOf(token: string, seconds: number): string {

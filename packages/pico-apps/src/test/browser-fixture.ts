@@ -13,9 +13,13 @@ import { AccountStore } from '../server/account-store.js';
 // test a page (`page`) of a new user who is signed in (`login`).
 export {
   accounts,
+  allowNotes,
   baseURL,
   browser,
+  chooseApp,
+  chooseInUserMenu,
   chooseSetting,
+  createStorage,
   errors,
   heading,
   login,
@@ -63,7 +67,7 @@ beforeAll(async () => {
 
   await warmUp.request.post('/api/session', { data: { login: 'ada', password: 'ada' } });
   await warmUp.goto('/notes');
-  await warmUp.getByRole('button', { name: 'New note' }).waitFor();
+  await warmUp.getByRole('heading', { name: 'Notes' }).first().waitFor();
   await warmUp.close();
 }, 60_000);
 
@@ -100,13 +104,44 @@ async function signIn(name: string, password = name): Promise<void> {
   await signInButton().click();
 }
 
+// A storage of the file center with levels by the groups' ids, made by the administrator Ada; its id.
+async function createStorage(name: string, access: Readonly<Record<string, 'view' | 'edit'>>): Promise<string> {
+  await using context = await browser.newContext({ baseURL });
+
+  await context.request.post('/api/session', { data: { login: 'ada', password: 'ada' } });
+
+  const response = await context.request.post('/api/administration/apps/file-center/storages', {
+    data: { name, access },
+  });
+
+  return (await response.json() as { id: string }).id;
+}
+
+// Gives the test's user the permission to write notes, by a group of their own.
+function allowNotes(): void {
+  const { id } = accounts.directory.listUsers().find((user) => user.login === login)!;
+
+  accounts.directory.createGroup({ name: `Writers ${login}`, members: [id], permissions: ['notes/create'] });
+}
+
 const savedNotes = async () => await (await page.request.get('/api/notes')).json() as readonly { title: string }[];
 const titlesOf = async () => (await savedNotes()).map(({ title }) => title);
 
-// Opens a page of the settings' "Appearance" by the gear.
+// Opens an app by the top bar's menu, or an entry of another of its menus.
+async function chooseApp(name: string, menu = 'Apps'): Promise<void> {
+  await page.getByRole('button', { name: menu, exact: true }).first().click();
+  await page.locator('[popover]:popover-open').getByRole('button', { name: new RegExp(`^${name}`) }).click();
+}
+
+// Chooses in the menu of the user, whose name is the same in every language.
+async function chooseInUserMenu(name: string | RegExp): Promise<void> {
+  await page.getByRole('button', { name: /Ada Lovelace/ }).click();
+  await page.getByRole('menuitem', { name }).click();
+}
+
+// Opens a page of the settings' "Appearance" by the user's menu.
 async function openSettings(entry: 'Look' | 'Language'): Promise<void> {
-  // The first: in the settings their title is such a button too.
-  await page.getByRole('button', { name: /^(Settings|Einstellungen)$/ }).first().click();
+  await chooseInUserMenu(/^(Settings|Einstellungen)$/);
   await page.locator('.configuration__tree').getByRole('button', { name: entry, exact: true }).click();
   await heading(entry).waitFor();
 }

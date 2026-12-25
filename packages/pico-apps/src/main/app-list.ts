@@ -70,11 +70,20 @@ function isInstalledApp(entry: unknown): entry is AppManifest & { readonly modul
     return false;
   }
 
-  const { id, title, description, icon, module } = entry as Partial<Record<string, unknown>>;
+  const { id, title, description, icon, module, permissions = [] } = entry as Partial<Record<string, unknown>>;
 
-  return typeof id === 'string' && /^[a-z][a-z0-9-]*$/.test(id)
+  return isId(id)
     && isAppText(title) && isAppText(description)
-    && typeof icon === 'string' && typeof module === 'string';
+    && typeof icon === 'string' && typeof module === 'string'
+    && Array.isArray(permissions) && permissions.every(isPermission);
+}
+
+const isId = (id: unknown): id is string => typeof id === 'string' && /^[a-z][a-z0-9-]*$/.test(id);
+
+function isPermission(permission: unknown): boolean {
+  const { id, label } = (permission ?? {}) as Partial<Record<string, unknown>>;
+
+  return isId(id) && isAppText(label);
 }
 
 function isAppText(text: unknown): boolean {

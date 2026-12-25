@@ -9,6 +9,7 @@
   "notFound": "There is no such note",
   "notFoundMessage": "It may have been deleted.",
   "choose": "Choose a note, or write a new one.",
+  "chooseReadOnly": "Choose a note to read it.",
   "loading": "Loading…",
   "loadFailed": "The notes could not be loaded",
   "loadFailedMessage": "Please try again later.",

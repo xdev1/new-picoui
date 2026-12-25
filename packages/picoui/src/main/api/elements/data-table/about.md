@@ -132,6 +132,8 @@ manager, its tests and the explorer so far.
     selection (near their place in the bar). `pinned` only puts one at the bar's very start.
   - A menu with both kinds is one menu in the selection bar, among the actions on the selection, with its general
     actions too.
+- A double click runs the default action of the row that got its first click, also when the rows moved in between (the
+  selection's bar may wrap onto a second line): the second click then does nothing where it lands.
 - Editing: one form at a time below its row (`editRow`), or above the rows (`addRow`); an unchanged row closes without
   `saveRow`; a failed save keeps the form with the error's message. The table is inert around it.
   - The select editor always has one of its options: no clear button (its field is `required`, the mark hidden). A

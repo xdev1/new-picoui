@@ -1,9 +1,12 @@
+import type { AppHost } from 'app-api';
 import type { ReactElement } from 'react';
+import { createElement } from 'react';
 
 import type { FormDialogData } from 'picoui/react';
 import { useDialogs, useToasts } from 'picoui/react';
 
 import { messageOf } from './directory-client.js';
+import { WatchedForm } from './watched-form.js';
 
 export { useChanges };
 
@@ -23,7 +26,7 @@ type Removal = {
 };
 
 /** How the pages change something; `onChanged` is called after each change that was made. */
-function useChanges(onChanged: () => void) {
+function useChanges(host: AppHost, onChanged: () => void) {
   const dialogs = useDialogs();
   const toasts = useToasts();
 
@@ -41,7 +44,7 @@ function useChanges(onChanged: () => void) {
     /** At once. */
     run,
 
-    /** By a form, which stays open with a message when it was not saved. */
+    /** By a form, which stays open with a message when it was not saved; what is typed is given up only after a question. */
     edit: async ({ title, loadFields, confirm, save }: Edit): Promise<void> => {
       let fields: ReactElement;
 
@@ -52,14 +55,38 @@ function useChanges(onChanged: () => void) {
         return;
       }
 
+      // Once the form is there.
+      let hasChanges = () => false;
+
       const dialog = dialogs.form({
         surface: 'drawer',
         title,
-        content: fields,
+        content: createElement(
+          WatchedForm,
+          {
+            onReady: (isChanged) => {
+              hasChanges = isChanged;
+            },
+          },
+          fields,
+        ),
         buttons: { confirm },
+        guardClose: true,
       });
 
+      const endGuard = host.guardLeave(() => hasChanges());
+
       for await (const attempt of dialog) {
+        if (attempt.kind === 'close') {
+          if (!hasChanges() || await attempt.askDiscard()) {
+            attempt.accept();
+          } else {
+            attempt.reject();
+          }
+
+          continue;
+        }
+
         try {
           await save(attempt.data);
           attempt.accept();
@@ -67,6 +94,8 @@ function useChanges(onChanged: () => void) {
           attempt.reject(messageOf(error));
         }
       }
+
+      endGuard();
 
       if (!(await dialog).canceled) {
         onChanged();

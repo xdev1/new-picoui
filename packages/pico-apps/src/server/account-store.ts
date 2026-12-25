@@ -13,31 +13,42 @@ export { AccountStore, SESSION_SECONDS };
 /** A user, with the settings of the shell as it saved them (`null`: none yet). */
 type Account = {
   readonly user: AppUser;
+  /** `''`: none. Only the shell's: no app gets it. */
+  readonly email: string;
   readonly settings: unknown;
   readonly isAdministrator: boolean;
   /** The ids of the apps that are only for groups they are not in. */
   readonly closedApps: readonly string[];
+  /** What their groups allow them in the apps, each as `<app>/<permission>`. */
+  readonly permissions: readonly string[];
 };
 
 type AccountRow = {
   readonly id: string;
   readonly name: string;
+  readonly email: string;
   readonly settings: string | null;
   readonly isAdministrator: number;
   /** As JSON. */
   readonly closedApps: string;
+  /** As JSON. */
+  readonly permissions: string;
 };
 
 const SESSION_SECONDS = 30 * 24 * 60 * 60;
 
 const accountColumns = `
-  user.id, user.name, user.settings,
+  user.id, user.name, user.email, user.settings,
   EXISTS (SELECT 1 FROM group_member WHERE group_id = '${ADMINISTRATORS}' AND user_id = user.id) AS isAdministrator,
   (
     SELECT json_group_array(DISTINCT app_id) FROM app_group WHERE app_id NOT IN (
       SELECT app_id FROM app_group JOIN group_member USING (group_id) WHERE user_id = user.id
     )
-  ) AS closedApps
+  ) AS closedApps,
+  (
+    SELECT json_group_array(DISTINCT permission) FROM group_permission JOIN group_member USING (group_id)
+    WHERE user_id = user.id
+  ) AS permissions
 `;
 
 /** The users and their sessions, in the shell's own database. */
@@ -111,6 +122,13 @@ class AccountStore {
     return row === undefined ? undefined : accountOf(row);
   }
 
+  listGroupIds(userId: string): readonly string[] {
+    const rows = this.#database.prepare('SELECT group_id AS id FROM group_member WHERE user_id = ?')
+      .all(userId) as unknown as readonly { readonly id: string }[];
+
+    return rows.map(({ id }) => id);
+  }
+
   endSession(token: string): void {
     this.#database.prepare('DELETE FROM session WHERE token_hash = ?').run(hashOf(token));
   }
@@ -141,9 +159,11 @@ class AccountStore {
 
 const hashOf = (token: string) => createHash('sha256').update(token).digest('base64url');
 
-const accountOf = ({ id, name, settings, isAdministrator, closedApps }: AccountRow): Account => ({
+const accountOf = ({ id, name, email, settings, isAdministrator, closedApps, permissions }: AccountRow): Account => ({
   user: { id, name },
+  email,
   settings: settings === null ? null : JSON.parse(settings),
   isAdministrator: isAdministrator === 1,
   closedApps: JSON.parse(closedApps) as readonly string[],
+  permissions: JSON.parse(permissions) as readonly string[],
 });

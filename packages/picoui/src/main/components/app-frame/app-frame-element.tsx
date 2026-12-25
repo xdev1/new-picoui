@@ -183,6 +183,17 @@ class AppFrameElement extends component({
 
   #widthBefore: number | null = null;
 
+  // Whether the user opened the rail: over the content, until a choice, Escape or a press or the focus outside.
+  #expanded = false;
+
+  #renderedExpanded = false;
+
+  // The modules' width before a render that opens or closes the rail (else `null`).
+  #modulesWidthBefore: number | null = null;
+
+  // Ends the listeners of the opened rail.
+  #expansion: AbortController | undefined;
+
   readonly #resizes = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(() => this.#measure());
 
   constructor() {
@@ -190,14 +201,31 @@ class AppFrameElement extends component({
 
     this.#host.addController({
       hostConnected: () => this.#resizes?.observe(this),
-      hostDisconnected: () => this.#resizes?.disconnect(),
+      hostDisconnected: () => {
+        this.#resizes?.disconnect();
+        this.#expand(false);
+      },
       hostUpdate: () => {
+        this.#modulesWidthBefore = this.#togglesExpansion()
+          ? this.shadowRoot!.querySelector('.side-modules')!.getBoundingClientRect().width
+          : null;
         this.#widthBefore = this.#togglesColumn() ? this.#sideOf().getBoundingClientRect().width : null;
       },
       hostUpdated: () => {
         this.#renderedNav = this.nav;
         this.#renderedBand = this.#band;
         this.#slideColumn();
+
+        if (this.#modulesWidthBefore !== null) {
+          this.#slideModules(this.#modulesWidthBefore);
+        }
+
+        this.#renderedExpanded = this.#expanded;
+
+        // Another `nav`, or a wider or narrower frame: no rail to open.
+        if (this.#expanded && !this.#layout().expandable) {
+          this.#expand(false);
+        }
       },
     });
 
@@ -218,6 +246,8 @@ class AppFrameElement extends component({
   // is opened by script.
   #go(href: string): void {
     const detail: AppFrameNavigateDetail = { href };
+
+    this.#expand(false);
 
     if (this.dispatchEvent(new CustomEvent('navigate', { detail, bubbles: true, composed: true, cancelable: true }))) {
       window.location.assign(href);
@@ -273,6 +303,70 @@ class AppFrameElement extends component({
       && this.#renderedBand === 'free';
   }
 
+  // Whether the render to come opens the rail over the content, or closes it.
+  #togglesExpansion(): boolean {
+    return this.#expanded !== this.#renderedExpanded
+      && this.#layout().expandable
+      && this.shadowRoot!.querySelector('.side-modules') !== null;
+  }
+
+  // What shows where, by `nav` and the frame's width.
+  #layout(): { tree: boolean; rail: boolean; titleIsHome: boolean; minimal: boolean; expandable: boolean } {
+    // `auto`: the column only where it fits open, else the tabs.
+    const tree = this.nav === 'auto' ? this.#band === 'free' : this.nav !== 'tabs' && this.#band !== 'none';
+    const alwaysRail = this.#isAlwaysRail() || this.#band === 'rail';
+    const rail = tree && (alwaysRail || this.collapsed);
+    // Beside the rail the title is the way home, in place of the breadcrumb's "Home"; not one that is the switcher's
+    // button. With `rail-minimal` it is an entry of the breadcrumb itself, with the app's icon.
+    const titleIsHome = rail && this.heading !== '' && !this.hideBreadcrumb && this.switcher.length === 0;
+    const minimal = titleIsHome && this.nav === 'rail-minimal';
+
+    // A rail the app cannot open by `collapsed`: its icon opens it over the content.
+    return { tree, rail, titleIsHome, minimal, expandable: tree && alwaysRail && !minimal && this.modules.length > 0 };
+  }
+
+  // Opens the rail over the content, or closes it; the focus in it goes back to its button.
+  #expand(expanded: boolean): void {
+    if (expanded === this.#expanded) {
+      return;
+    }
+
+    this.#expanded = expanded;
+    this.#expansion?.abort();
+    this.#host.requestUpdate();
+
+    if (!expanded) {
+      if (this.shadowRoot!.activeElement?.closest('.side') != null) {
+        this.shadowRoot!.querySelector<HTMLElement>('.rail-toggle')?.focus();
+      }
+
+      return;
+    }
+
+    this.#expansion = new AbortController();
+
+    const { signal } = this.#expansion;
+
+    // A press or the focus outside of it; not the window losing the focus.
+    const leave = (event: Event) => {
+      if (!event.composedPath().includes(this.#sideOf())) {
+        this.#expand(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', leave, { capture: true, signal });
+    document.addEventListener('focusin', leave, { capture: true, signal });
+    // A move of the focus inside the frame's own shadow root does not leave it.
+    this.shadowRoot!.addEventListener('focusin', leave, { signal });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !event.defaultPrevented) {
+        event.preventDefault();
+        this.#expand(false);
+      }
+    }, { signal });
+  }
+
   // The column opens or closes: its width slides from what it was (also in the middle of a slide), its modules and
   // what changed in the header's line fade in.
   #slideColumn(): void {
@@ -287,11 +381,32 @@ class AppFrameElement extends component({
 
     // The slide before, if it still runs: the width to go to is the stylesheet's.
     side.getAnimations?.().forEach((animation) => animation.cancel());
+
     side.animate([{ width: `${from}px` }, { width: `${side.getBoundingClientRect().width}px` }], slide);
 
     this.shadowRoot!
       .querySelectorAll('.side .title, .side-modules, .line > :is(.title, .divider, .separator, .crumbs)')
       .forEach((part) => part.animate([{ opacity: 0 }, { opacity: 1 }], slide));
+  }
+
+  // The modules of the rail open over the content, or go back: their width slides, over what is beside them.
+  #slideModules(from: number): void {
+    const side = this.shadowRoot!.querySelector('.side');
+    const modules = side?.querySelector('.side-modules');
+
+    if (side == null || modules == null || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    [side, modules].forEach((part) => part.getAnimations?.().forEach((animation) => animation.cancel()));
+
+    const { backgroundColor } = getComputedStyle(side);
+    const frameOf = (width: number) => ({ width: `${width}px`, overflow: 'clip', backgroundColor });
+    const above = { zIndex: 2, overflow: 'visible' };
+
+    side.animate([above, above], slide);
+    modules.animate([frameOf(from), frameOf(modules.getBoundingClientRect().width)], slide);
+    modules.firstElementChild?.animate([{ opacity: 0 }, { opacity: 1 }], slide);
   }
 
   // The column's button or the app's icon: the app keeps `collapsed`, told by `toggle`.
@@ -311,14 +426,9 @@ class AppFrameElement extends component({
     const text = createLocalizer(this.#host.i18n);
     const active = this.active;
     const steps = this.back !== null || this.forward !== null;
-    // `auto`: the column only where it fits open, else the tabs.
-    const tree = this.nav === 'auto' ? this.#band === 'free' : this.nav !== 'tabs' && this.#band !== 'none';
-    const rail = tree && (this.#isAlwaysRail() || this.#band === 'rail' || this.collapsed);
+    const { tree, rail, titleIsHome, minimal, expandable } = this.#layout();
+    const expanded = expandable && this.#expanded;
     const home = text('appFrameHome', null);
-    // Beside the rail the title is the way home, in place of the breadcrumb's "Home"; not one that is the switcher's
-    // button. With `rail-minimal` it is an entry of the breadcrumb itself, with the app's icon.
-    const titleIsHome = rail && this.heading !== '' && !this.hideBreadcrumb && this.switcher.length === 0;
-    const minimal = titleIsHome && this.nav === 'rail-minimal';
     const breadcrumb = this.hideBreadcrumb || (titleIsHome && !minimal && this.crumbs.length === 0)
       ? null
       : this.#breadcrumb(minimal ? this.heading : titleIsHome ? null : home, minimal);
@@ -328,8 +438,9 @@ class AppFrameElement extends component({
         class="frame"
         data-tree={tree ? (rail ? 'rail' : 'open') : undefined}
         data-minimal={minimal ? '' : undefined}
+        data-expanded={expanded ? '' : undefined}
       >
-        {tree ? this.#side(rail, active, !minimal, titleIsHome ? home : null, text) : null}
+        {tree ? this.#side({ rail, expandable, expanded }, active, !minimal, titleIsHome ? home : null, text) : null}
         <div class="main">
           <header class="header" data-crumbs={this.crumbs.length > 0 && !this.hideBreadcrumb ? '' : undefined}>
             <div class="bar">
@@ -430,9 +541,10 @@ class AppFrameElement extends component({
   // The column of `nav="tree"`: the icon and the title on top (the line's height), the root the modules hang from, and
   // at the bottom the button that switches the rail (only where the app may). The rail has only the icon on top: the
   // title is in the header's line; without an icon a house, where the title is the way home (`home`: its name). Without
-  // the `head` (`rail-minimal`) the icon and the title are the breadcrumb's first entry.
+  // the `head` (`rail-minimal`) the icon and the title are the breadcrumb's first entry. A rail that is `expandable`
+  // has a button in the icon's place, which opens it: `expanded`, the modules are a nav tree over the content.
   #side(
-    rail: boolean,
+    { rail, expandable, expanded }: { rail: boolean; expandable: boolean; expanded: boolean },
     active: string,
     head: boolean,
     home: string | null,
@@ -441,21 +553,42 @@ class AppFrameElement extends component({
     const toggles = !this.#isAlwaysRail() && this.#band === 'free';
 
     return (
-      <aside class="side">
+      <aside class="side" data-rail={rail ? '' : undefined} data-expanded={expanded ? '' : undefined}>
         {head
           ? (
             <div class="side-head" data-plain={this.modules.some(isFolder) ? undefined : ''}>
-              {this.#tile(toggles, text)}
-              {home !== null && !this.#hasIcon ? this.#homeButton(home) : null}
+              {expandable ? this.#railToggle(expanded, text) : this.#tile(toggles, text)}
+              {home !== null && !this.#hasIcon && !expandable ? this.#homeButton(home) : null}
               {rail ? null : this.#title()}
             </div>
           )
           : null}
         <nav class="side-modules" aria-label={text('appFrameModules', null)}>
-          {rail ? this.#rail(active) : this.#navTree(active)}
+          {rail && !expanded ? this.#rail(active) : this.#navTree(active, !rail)}
         </nav>
         {toggles ? <div class="side-foot">{this.#collapseButton(text)}</div> : null}
       </aside>
+    );
+  }
+
+  // The app's icon on top of the rail, else three lines: the button that opens and closes it.
+  #railToggle(expanded: boolean, text: ReturnType<typeof createLocalizer>): VElement {
+    const label = text(expanded ? 'appFrameCollapse' : 'appFrameExpand', null);
+
+    // The same elements in both states, so the button keeps the focus; open, a text would cover the first module.
+    return h(
+      tooltipTag(),
+      { class: 'tooltip', text: expanded ? '' : label },
+      <button
+        class="rail-toggle"
+        type="button"
+        aria-label={label}
+        aria-expanded={expanded ? 'true' : 'false'}
+        onclick={() => this.#expand(!this.#expanded)}
+      >
+        {this.#iconSlot()}
+        {this.#hasIcon ? null : <span class="menu-icon" aria-hidden="true" />}
+      </button>,
     );
   }
 
@@ -483,7 +616,7 @@ class AppFrameElement extends component({
 
   // The modules as this package's nav tree: a folder a folder of it, which shows open while it has the active module
   // (`collapsed-folders`). Its `navigate` is the frame's (see the constructor).
-  #navTree(active: string): VElement {
+  #navTree(active: string, rooted: boolean): VElement {
     const { items, folders } = this.#treeData(this.modules);
 
     return h(navTreeTag(), {
@@ -494,8 +627,8 @@ class AppFrameElement extends component({
       collapsedFolders: true,
       selectionAppearance: 'accent',
       // With folders: its rows on a guide line below the icon and the title, their root (the nav tree's internal
-      // attribute). Links alone are a plain list.
-      'data-rooted': folders.length > 0 && (this.heading !== '' || this.#hasIcon) ? '' : undefined,
+      // attribute; not in the opened rail, which has none). Links alone are a plain list.
+      'data-rooted': rooted && folders.length > 0 && (this.heading !== '' || this.#hasIcon) ? '' : undefined,
     });
   }
 

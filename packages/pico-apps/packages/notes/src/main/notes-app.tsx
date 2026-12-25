@@ -38,6 +38,7 @@ function NotesApp({ host, i18n, store, router, load }: NotesAppProps) {
   const { status, notes, isUnsaved } = useSyncExternalStore(store.subscribe, store.getState);
   const path = useSyncExternalStore(router.subscribe, router.getPath);
 
+  const mayWrite = host.may('create');
   const t = translateIn(locale);
   const date = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
   const note = notes.find(({ id }) => id === path);
@@ -59,14 +60,16 @@ function NotesApp({ host, i18n, store, router, load }: NotesAppProps) {
             {isUnsaved && (
               <Button size="small" variant="link" danger onClick={() => store.save()}>{t('notSaved')}</Button>
             )}
-            <Button
-              size="small"
-              variant="primary"
-              disabled={status !== 'ready'}
-              onClick={() => router.go(store.create('').id)}
-            >
-              {t('newNote')}
-            </Button>
+            {mayWrite && (
+              <Button
+                size="small"
+                variant="primary"
+                disabled={status !== 'ready'}
+                onClick={() => router.go(store.create('').id)}
+              >
+                {t('newNote')}
+              </Button>
+            )}
           </>
         }
       >
@@ -86,11 +89,11 @@ function NotesApp({ host, i18n, store, router, load }: NotesAppProps) {
             label={t('notes')}
             selected={path}
             onSelect={(id) => router.go(id)}
-            empty={<StatusView kind="empty" heading={t('notes')} message={t('choose')} />}
+            empty={<StatusView kind="empty" heading={t('notes')} message={t(mayWrite ? 'choose' : 'chooseReadOnly')} />}
           >
             {note === undefined
               ? <StatusView kind="not-found" heading={t('notFound')} message={t('notFoundMessage')} />
-              : <NoteForm key={note.id} note={note} store={store} router={router} t={t} />}
+              : <NoteForm key={note.id} note={note} readOnly={!mayWrite} store={store} router={router} t={t} />}
           </ListDetail>
         )}
       </AppFrame>
@@ -100,12 +103,13 @@ function NotesApp({ host, i18n, store, router, load }: NotesAppProps) {
 
 type NoteFormProps = {
   note: Note;
+  readOnly: boolean;
   store: NoteStore;
   router: NotesRouter;
   t: Translate;
 };
 
-function NoteForm({ note, store, router, t }: NoteFormProps) {
+function NoteForm({ note, readOnly, store, router, t }: NoteFormProps) {
   const dialogs = useDialogs();
 
   const deleteNote = async () => {
@@ -126,6 +130,7 @@ function NoteForm({ note, store, router, t }: NoteFormProps) {
       <TextField
         label={t('title')}
         maxLength={MAX_TITLE_LENGTH}
+        readOnly={readOnly}
         value={note.title}
         onChange={(title) => store.update(note.id, { title })}
       />
@@ -134,13 +139,16 @@ function NoteForm({ note, store, router, t }: NoteFormProps) {
         label={t('text')}
         rows={8}
         maxLength={MAX_TEXT_LENGTH}
+        readOnly={readOnly}
         value={note.text}
         onChange={(text) => store.update(note.id, { text })}
       />
 
-      <Cluster>
-        <Button danger onClick={() => void deleteNote()}>{t('delete')}</Button>
-      </Cluster>
+      {!readOnly && (
+        <Cluster>
+          <Button danger onClick={() => void deleteNote()}>{t('delete')}</Button>
+        </Cluster>
+      )}
     </Stack>
   );
 }

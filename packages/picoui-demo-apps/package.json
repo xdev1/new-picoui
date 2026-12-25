@@ -7,11 +7,12 @@
   "type": "module",
   "exports": {
     "./file-center": "./src/main/file-center/app/index.ts",
-    "./file-center/manifest": "./src/main/file-center/app/manifest.ts"
+    "./file-center/manifest": "./src/main/file-center/app/manifest.ts",
+    "./file-center/server": "./src/server/file-center/index.ts"
   },
   "scripts": {
     "routes": "cd src/main/board-manager && tsr generate",
-    "typecheck": "npm run routes && tsc --noEmit && tsc --noEmit -p src/main/board-manager && tsc --noEmit -p src/main/file-center && tsc --noEmit -p src/main/organizer && tsc --noEmit -p src/main/time-tracker",
+    "typecheck": "npm run routes && tsc --noEmit && tsc --noEmit -p src/main/board-manager && tsc --noEmit -p src/main/file-center && tsc --noEmit -p src/main/organizer && tsc --noEmit -p src/main/time-tracker && tsc --noEmit -p src/server",
     "format": "dprint fmt",
     "format:check": "dprint check"
   },
@@ -34,6 +35,7 @@
   },
   "devDependencies": {
     "@tanstack/router-cli": "^1.167.40",
+    "@types/node": "^24.13.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "dprint": "^0.57.4",

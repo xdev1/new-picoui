@@ -1,17 +1,8 @@
 import type { FileDetails, FileRepository, MediaFile } from '../../domain/index.js';
-import { kindOf, ROOT_ID, typeOf } from '../../domain/index.js';
+import { kindOf, liveFolderIds, matchesFile, ROOT_ID, sortFiles, typeOf } from '../../domain/index.js';
 import { owners } from './seed.js';
 import type { Store } from './store.js';
-import {
-  CURRENT_USER,
-  LOADING_TIME,
-  liveFolderIds,
-  localDateTime,
-  SAVE_TIME,
-  wait,
-  withFavorite,
-  withoutDeletedAt,
-} from './store.js';
+import { CURRENT_USER, LOADING_TIME, localDateTime, SAVE_TIME, wait, withFavorite, withoutDeletedAt } from './store.js';
 
 export { createFileRepository };
 
@@ -43,33 +34,28 @@ function createFileRepository(store: Store): FileRepository {
     async find(criteria, sort, paging, signal) {
       await wait(LOADING_TIME, signal);
 
-      const text = criteria.text?.trim().toLowerCase() ?? '';
-      const { from, to } = criteria.modified ?? {};
-      const live = liveFolderIds(store);
-      const matching = store.files.filter((file) =>
-        file.deletedAt === undefined && live.has(file.folderId)
-        && (criteria.folderId === undefined || file.folderId === criteria.folderId)
-        && (text === '' || file.name.toLowerCase().includes(text))
-        && (criteria.kinds === undefined || criteria.kinds.length === 0 || criteria.kinds.includes(file.kind))
-        && (criteria.owners === undefined || criteria.owners.length === 0 || criteria.owners.includes(file.owner))
-        && (from === undefined || file.modified.slice(0, 10) >= from)
-        && (to === undefined || file.modified.slice(0, 10) <= to)
-        && (criteria.favorite === undefined || file.favorite === true)
+      const live = liveFolderIds(store.folders);
+      const found = store.files.filter((file) =>
+        file.deletedAt === undefined && live.has(file.folderId) && matchesFile(file, criteria)
       );
 
-      if (sort !== undefined) {
-        const factor = sort.direction === 'asc' ? 1 : -1;
-
-        matching.sort((a, b) => {
-          const [left, right] = [a[sort.key], b[sort.key]];
-
-          return factor * (typeof left === 'number' && typeof right === 'number'
-            ? left - right
-            : String(left).localeCompare(String(right), 'en', { numeric: true }));
-        });
-      }
+      const matching = sort === undefined ? found : sortFiles(found, sort);
 
       return { items: matching.slice(paging.offset, paging.offset + paging.limit), total: matching.length };
+    },
+
+    async counts(signal) {
+      await wait(LOADING_TIME, signal);
+
+      const counts: Record<string, number> = {};
+
+      for (const { folderId, deletedAt } of store.files) {
+        if (deletedAt === undefined) {
+          counts[folderId] = (counts[folderId] ?? 0) + 1;
+        }
+      }
+
+      return counts;
     },
 
     async owners(signal) {
@@ -207,7 +193,7 @@ function createFileRepository(store: Store): FileRepository {
     async trash(signal) {
       await wait(LOADING_TIME, signal);
 
-      const live = liveFolderIds(store);
+      const live = liveFolderIds(store.folders);
 
       return store.files.filter((file) => file.deletedAt !== undefined || !live.has(file.folderId));
     },
@@ -215,7 +201,7 @@ function createFileRepository(store: Store): FileRepository {
     async restore(ids) {
       await wait(SAVE_TIME);
 
-      const live = liveFolderIds(store);
+      const live = liveFolderIds(store.folders);
 
       for (const id of ids) {
         const file = find(id);

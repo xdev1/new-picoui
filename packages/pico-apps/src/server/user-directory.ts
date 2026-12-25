@@ -18,13 +18,16 @@ export { DirectoryError, UserDirectory };
 const fixedApps: readonly string[] = ['administration', 'settings'];
 
 const MAX_NAME_LENGTH = 200;
+const MAX_EMAIL_LENGTH = 254;
 const MAX_DESCRIPTION_LENGTH = 500;
 const MAX_PASSWORD_LENGTH = 1000;
+const MAX_PERMISSION_LENGTH = 200;
 
 type UserRow = {
   readonly id: string;
   readonly login: string;
   readonly name: string;
+  readonly email: string;
   readonly isLocked: number;
   readonly lastSignInAt: number | null;
 };
@@ -52,16 +55,17 @@ class UserDirectory {
 
   listUsers(): readonly AdministeredUser[] {
     const rows = this.#database.prepare(`
-      SELECT id, login, name, is_locked AS isLocked, last_sign_in_at AS lastSignInAt FROM user
+      SELECT id, login, name, email, is_locked AS isLocked, last_sign_in_at AS lastSignInAt FROM user
       ORDER BY name COLLATE NOCASE, login
     `).all() as unknown as readonly UserRow[];
 
     const members = this.#listMembers();
 
-    return rows.map(({ id, login, name, isLocked, lastSignInAt }) => ({
+    return rows.map(({ id, login, name, email, isLocked, lastSignInAt }) => ({
       id,
       login,
       name,
+      email,
       groups: members.filter(({ userId }) => userId === id).map(({ groupId }) => groupId),
       lastSignIn: lastSignInAt === null ? null : new Date(lastSignInAt).toISOString(),
       isLocked: isLocked === 1,
@@ -75,12 +79,17 @@ class UserDirectory {
 
     const members = this.#listMembers();
 
+    const permissions = this.#database.prepare(`
+      SELECT group_id AS groupId, permission FROM group_permission ORDER BY permission
+    `).all() as unknown as readonly { readonly groupId: string; readonly permission: string }[];
+
     return rows.map(({ id, name, description }) => ({
       id,
       name,
       description,
       isBuiltIn: id === ADMINISTRATORS,
       members: members.filter(({ groupId }) => groupId === id).map(({ userId }) => userId),
+      permissions: permissions.filter(({ groupId }) => groupId === id).map(({ permission }) => permission),
     }));
   }
 
@@ -93,7 +102,7 @@ class UserDirectory {
   }
 
   /** The id of the new user. */
-  async createUser({ login, name, password, groups = [] }: UserChanges): Promise<string> {
+  async createUser({ login, name, email = '', password, groups = [] }: UserChanges): Promise<string> {
     if (login === undefined || name === undefined || password === undefined) {
       throw new DirectoryError('invalid');
     }
@@ -103,8 +112,8 @@ class UserDirectory {
 
     this.#change(() => {
       this.#checkLogin(login, id);
-      this.#database.prepare('INSERT INTO user (id, login, name, password) VALUES (?, ?, ?, ?)')
-        .run(id, login, nameOf(name), hash);
+      this.#database.prepare('INSERT INTO user (id, login, name, email, password) VALUES (?, ?, ?, ?, ?)')
+        .run(id, login, nameOf(name), emailOf(email), hash);
       this.#setGroups(id, groups);
     });
 
@@ -112,7 +121,7 @@ class UserDirectory {
   }
 
   /** Only the given keys change. With a new password, or locked, the user is signed out everywhere. */
-  async updateUser(id: string, { login, name, password, groups, isLocked }: UserChanges): Promise<void> {
+  async updateUser(id: string, { login, name, email, password, groups, isLocked }: UserChanges): Promise<void> {
     const hash = password === undefined ? undefined : await hashOf(password);
 
     this.#change(() => {
@@ -123,6 +132,10 @@ class UserDirectory {
 
       if (name !== undefined) {
         this.#database.prepare('UPDATE user SET name = ? WHERE id = ?').run(nameOf(name), id);
+      }
+
+      if (email !== undefined) {
+        this.#database.prepare('UPDATE user SET email = ? WHERE id = ?').run(emailOf(email), id);
       }
 
       if (hash !== undefined) {
@@ -153,7 +166,7 @@ class UserDirectory {
   }
 
   /** The id of the new group. */
-  createGroup({ name, description = '', members = [] }: GroupChanges): string {
+  createGroup({ name, description = '', members = [], permissions = [] }: GroupChanges): string {
     if (name === undefined) {
       throw new DirectoryError('invalid');
     }
@@ -165,13 +178,14 @@ class UserDirectory {
       this.#database.prepare('INSERT INTO user_group (id, name, description) VALUES (?, ?, ?)')
         .run(id, nameOf(name), descriptionOf(description));
       this.#setMembers(id, members);
+      this.#setPermissions(id, permissions);
     });
 
     return id;
   }
 
-  /** Only the given keys change; of a built-in group only the members can. */
-  updateGroup(id: string, { name, description, members }: GroupChanges): void {
+  /** Only the given keys change; of a built-in group only the members and the permissions can. */
+  updateGroup(id: string, { name, description, members, permissions }: GroupChanges): void {
     if (id === ADMINISTRATORS && (name !== undefined || description !== undefined)) {
       throw new DirectoryError('built-in');
     }
@@ -189,6 +203,10 @@ class UserDirectory {
 
       if (members !== undefined) {
         this.#setMembers(id, members);
+      }
+
+      if (permissions !== undefined) {
+        this.#setPermissions(id, permissions);
       }
     });
   }
@@ -303,11 +321,26 @@ class UserDirectory {
     members.forEach((userId) => add.run(groupId, userId));
   }
 
+  // Only their form is checked: which ones an app has, its manifest says, which the server does not know.
+  #setPermissions(groupId: string, permissions: readonly string[]): void {
+    if (!permissions.every(isPermission)) {
+      throw new DirectoryError('invalid');
+    }
+
+    const add = this.#database.prepare('INSERT OR IGNORE INTO group_permission (group_id, permission) VALUES (?, ?)');
+
+    this.#database.prepare('DELETE FROM group_permission WHERE group_id = ?').run(groupId);
+    permissions.forEach((permission) => add.run(groupId, permission));
+  }
+
   #listMembers(): readonly { readonly groupId: string; readonly userId: string }[] {
     return this.#database.prepare('SELECT group_id AS groupId, user_id AS userId FROM group_member')
       .all() as unknown as readonly { readonly groupId: string; readonly userId: string }[];
   }
 }
+
+const isPermission = (text: string) =>
+  text.length <= MAX_PERMISSION_LENGTH && /^[a-z][a-z0-9-]*\/[a-z][a-z0-9-]*$/.test(text);
 
 function nameOf(text: string): string {
   const name = text.trim();
@@ -317,6 +350,17 @@ function nameOf(text: string): string {
   }
 
   return name;
+}
+
+// Only its form: whether it is the user's, nobody knows. `''`: none.
+function emailOf(text: string): string {
+  const email = text.trim();
+
+  if (email !== '' && (email.length > MAX_EMAIL_LENGTH || !/^[^\s@]+@[^\s@]+$/.test(email))) {
+    throw new DirectoryError('invalid');
+  }
+
+  return email;
 }
 
 function descriptionOf(text: string): string {

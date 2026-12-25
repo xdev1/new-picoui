@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { DialogForm, TreeView } from 'picoui/react';
 
 import type { Folder } from '../../../domain/index.js';
-import { ancestorsOf, isInside, ROOT_ID } from '../../../domain/index.js';
+import { ancestorsOf, isEditable, isInside, ROOT_ID } from '../../../domain/index.js';
 import { toTreeNodes } from './folder-tree.js';
 
 export { MoveForm };
@@ -17,8 +17,8 @@ type MoveFormProps = {
 };
 
 // The target of a move, as the content of a form dialog: the folder tree, opened at the current folder. The folders
-// being moved (and everything inside them) cannot be chosen, nor the current folder (nothing would move); the root
-// ("Files", which holds only the storages) is not in it. "Move" moves (`save`); a refusal shows below the tree.
+// being moved (and everything inside them) cannot be chosen, nor the current folder (nothing would move), nor what the
+// user may only look at; the root ("Files", which holds only the storages) is not in it. "Move" moves (`save`); a refusal shows below the tree.
 function MoveForm({ folders, current, moving, save }: MoveFormProps) {
   const [target, setTarget] = useState<string>();
   const [error, setError] = useState<string>();
@@ -29,7 +29,8 @@ function MoveForm({ folders, current, moving, save }: MoveFormProps) {
       toTreeNodes(
         folders,
         ROOT_ID,
-        (id) => id === current || moving.some((folderId) => isInside(folders, id, folderId)),
+        (id) =>
+          id === current || !isEditable(folders, id) || moving.some((folderId) => isInside(folders, id, folderId)),
       ),
     [folders, current, moving],
   );

@@ -120,6 +120,9 @@ itself. Or, headless, the client renders items of any type from the menu's state
     not choose the item), shown on hover, on the highlighted item, while its menu is open (`data-item-menu-open`, the
     item highlighted meanwhile) and always without hover; drawn as a mask. A pointer over an item highlights it, leaving the popup
     clears it, a click chooses it.
+  - A header on top of the items (`menu-header.ts`, internal: the user's menu of the top bar and the cockpit): the slot
+    `menu-header` of the element with the container, a line below it. It belongs to the list of the entries (`withMenuHeader()`), so the
+    menu button knows nothing of it. No item: no key reaches it, and its `label` names the popup for assistive tech.
   - The look: `theme`, the package's theme (`Theme`; default: the default theme), of the menu and its submenus;
     no theme of the menu's own. A stylesheet per look (its `var(--ui-…)` replaced by the theme's values, no custom
     properties; themes with the same values for the menu share one), adopted into the popups' document or shadow

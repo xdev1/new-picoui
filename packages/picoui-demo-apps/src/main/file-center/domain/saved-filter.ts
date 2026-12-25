@@ -16,5 +16,6 @@ interface SavedFilterRepository {
   list(table: string, signal?: AbortSignal): Promise<readonly SavedTableFilter[]>;
   save(table: string, name: string, filters: Readonly<Record<string, unknown>>, shared: boolean): Promise<void>;
   remove(table: string, id: string): Promise<void>;
-  setShared(table: string, id: string, shared: boolean): Promise<void>;
+  // Left out: every filter is only the user's own.
+  setShared?(table: string, id: string, shared: boolean): Promise<void>;
 }

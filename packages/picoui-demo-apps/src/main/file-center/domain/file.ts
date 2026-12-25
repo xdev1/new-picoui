@@ -1,7 +1,7 @@
 import type { Page, Paging, Range, Sort } from './query.js';
 
 export type { FileCriteria, FileDetails, FileKind, FileRepository, FileSortKey, MediaFile };
-export { fileKinds, fileSortKeys, kindOf, typeOf };
+export { fileKinds, fileSortKeys, kindOf, matchesFile, sortFiles, typeOf };
 
 // What a file is, by its extension.
 const fileKinds = ['image', 'video', 'audio', 'document', 'spreadsheet', 'presentation', 'archive', 'other'] as const;
@@ -66,9 +66,14 @@ interface FileRepository {
     paging: Paging,
     signal?: AbortSignal,
   ): Promise<Page<MediaFile>>;
+  // How many files are in each folder, by its id; none: no entry.
+  counts(signal?: AbortSignal): Promise<Readonly<Partial<Record<string, number>>>>;
   // Everyone who owns a file.
   owners(signal?: AbortSignal): Promise<readonly string[]>;
-  details(id: string, signal?: AbortSignal): Promise<FileDetails>;
+  // `undefined`: no more is known of it.
+  details(id: string, signal?: AbortSignal): Promise<FileDetails | undefined>;
+  // What is in the file, to download it. Left out: there is nothing behind the files.
+  content?(id: string): Promise<Blob>;
   // An upload into a folder: reports its progress (0 to 1), and ends with the id of the staged file (not in the
   // folder yet): `commit` adds staged files, `discard` drops them. Not into the root (it holds only storages).
   upload(folderId: string, file: File, onProgress: (fraction: number) => void, signal: AbortSignal): Promise<string>;
@@ -112,4 +117,28 @@ function kindOf(name: string): FileKind {
 
   return (Object.entries(extensions) as [FileKind, readonly string[]][]).find(([, types]) => types.includes(type))?.[0]
     ?? 'other';
+}
+
+// Whether a file (outside the trash) is one the criteria ask for.
+function matchesFile(
+  file: MediaFile,
+  { folderId, text = '', kinds, owners, modified, favorite }: FileCriteria,
+): boolean {
+  const { from, to } = modified ?? {};
+  const day = file.modified.slice(0, 10);
+
+  return (folderId === undefined || file.folderId === folderId)
+    && file.name.toLowerCase().includes(text.trim().toLowerCase())
+    && (kinds === undefined || kinds.length === 0 || kinds.includes(file.kind))
+    && (owners === undefined || owners.length === 0 || owners.includes(file.owner))
+    && (from === undefined || day >= from)
+    && (to === undefined || day <= to)
+    && (favorite === undefined || file.favorite === true);
+}
+
+function sortFiles(files: readonly MediaFile[], { key, direction }: Sort<FileSortKey>): readonly MediaFile[] {
+  const factor = direction === 'asc' ? 1 : -1;
+  const { compare } = new Intl.Collator('en', { numeric: true });
+
+  return files.toSorted((a, b) => factor * (key === 'size' ? a.size - b.size : compare(a[key], b[key])));
 }
