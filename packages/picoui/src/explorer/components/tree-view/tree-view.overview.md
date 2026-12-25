@@ -32,6 +32,7 @@ When not:
 - **Nodes as data**: `nodes`, each with an id, a label and its children. See [Nodes](#tree-view/nodes).
 - **Icons**: per node, also a framework's. See [Icons](#tree-view/icons).
 - **Disabled nodes**: not to select, still to expand. See [Disabled nodes](#tree-view/disabled-nodes).
+- **Node menus**: a context menu per node. See [Node menus](#tree-view/node-menus).
 - **Selection**: `selected`, and a `select` event the app may cancel. See [Selection](#tree-view/selection).
 - **Expanded nodes**: read and set by the app. See [Expanded nodes](#tree-view/expanded-nodes).
 

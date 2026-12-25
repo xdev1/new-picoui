@@ -7,6 +7,7 @@ export { appFrameStyles };
 // Tabler's `arrow-left`, `arrow-right` and `layout-grid` (MIT).
 const arrowLeftIcon = svgUrl(`<path d='M5 12h14M5 12l6 6M5 12l6-6'/>`, '2');
 const arrowRightIcon = svgUrl(`<path d='M5 12h14M13 18l6-6M13 6l6 6'/>`, '2');
+const closeIcon = svgUrl(`<path d='M18 6l-12 12M6 6l12 12'/>`, '2');
 
 // Tabler's `menu-2` (MIT).
 const menuIcon = svgUrl(`<path d='M4 6h16M4 12h16M4 18h16'/>`, '2');
@@ -623,8 +624,17 @@ const appFrameCss = /* css */ `
     mask-image: ${arrowRightIcon};
   }
 
+  .step-icon[data-direction='close'] {
+    mask-image: ${closeIcon};
+  }
+
   :dir(rtl) .step-icon {
     transform: scaleX(-1);
+  }
+
+  /* The close button, the line's last. */
+  .close {
+    flex: none;
   }
 
   /* The breadcrumb, below the line; with nav="tree" in it, first. */
@@ -668,7 +678,8 @@ const appFrameCss = /* css */ `
   }
 
   @container app-frame-header (width < 40em) {
-    .steps {
+    .steps,
+    .close-divider {
       display: none;
     }
   }

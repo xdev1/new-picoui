@@ -1,4 +1,5 @@
 import type { IconContent } from '../../common/icon.js';
+import type { MenuEntry } from '../../common/menu.js';
 
 export type { TreeViewElement, TreeViewNode, TreeViewSelectDetail };
 
@@ -13,8 +14,8 @@ export type { TreeViewElement, TreeViewNode, TreeViewSelectDetail };
  */
 declare class TreeViewElement extends HTMLElement {
   /**
-   * The tree's nodes (`children` of any depth, `icon` a CSS image, `disabled`); `[]`: an empty
-   * tree.
+   * The tree's nodes (`children` of any depth, `icon` a CSS image, `disabled`, `menu` its
+   * context menu); `[]`: an empty tree.
    *
    * @default []
    */
@@ -54,6 +55,11 @@ type TreeViewNode = {
   icon?: IconContent;
   /** Not to be selected (it still expands and collapses). */
   disabled?: boolean;
+  /**
+   * Its context menu (the right click, the ContextMenu key, Shift+F10), the menu button's
+   * entries; without one (or an empty list), the browser's own menu.
+   */
+  menu?: readonly MenuEntry[];
   /** The nodes below it; none (or an empty list): a leaf. */
   children?: readonly TreeViewNode[];
 };

@@ -198,6 +198,7 @@
   "appFrameForward": "Vorwärts",
   "appFrameBackTo": "Zurück zu {$page}",
   "appFrameForwardTo": "Vorwärts zu {$page}",
+  "appFrameClose": "Schließen",
   "appFrameCollapse": "Navigation einklappen",
   "appFrameExpand": "Navigation ausklappen",
   "listDetailBack": "Zurück",

@@ -3,7 +3,19 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from './supabase.js';
 import type { Tenant } from './tenants.js';
 
-export type { AppFiles, AppHost, AppManifest, AppRecord, CatalogApp, ShellHost };
+export type {
+  AppEvent,
+  AppEvents,
+  AppFiles,
+  AppHost,
+  AppManifest,
+  AppModule,
+  AppRecord,
+  CatalogApp,
+  DashboardCard,
+  DashboardContent,
+  ShellHost,
+};
 export { client, loadAppModule, loadCatalog, messageOf, registerApp, removeApp, rowsOf };
 
 /** What an app's module says of itself (its export `manifest`). */
@@ -55,10 +67,55 @@ type AppHost = {
   timeZone: string;
   /** The app's file contents for the tenant, kept by the shell and removed when the app is uninstalled. */
   files: AppFiles;
+  /** The tenant's events: what the app tells of, and what it hears of other apps. */
+  events: AppEvents;
+  /**
+   * Closes the app, as the close button of its task in the taskbar does; left out where the app is no task to
+   * close. An app shows a close button only with it (the app frame's `closable`).
+   */
+  close?: () => void;
 };
 
 /** What of an app's host is the same for every app of a tenant. */
-type ShellHost = Omit<AppHost, 'files'>;
+type ShellHost = Omit<AppHost, 'files' | 'events'>;
+
+/** Something that happened in a tenant, published by an app. */
+type AppEvent = {
+  id: string;
+  /** The id of the app that published it. */
+  app: string;
+  /** The app's name for what happened: `note-changed`. */
+  type: string;
+  /** What happened, as a sentence without its subject: `changed the note "Launch plan"`. */
+  text: string;
+  /** What the app gave along. */
+  data: Readonly<Record<string, unknown>>;
+  /** Who did it; `null`: the account is gone. */
+  actor: { id: string; name: string } | null;
+  /** When, as an ISO 8601 text. */
+  time: string;
+};
+
+/**
+ * A tenant's events for an app. They are kept: the dashboard's activity lists them, and the bell of the users an
+ * event is addressed to. Read by who may use the publishing app.
+ */
+type AppEvents = {
+  /**
+   * Tells what happened. `type`: the app's name for it, lower case letters, digits and hyphens. `text`: a sentence
+   * without its subject, which is the user. `to`: the ids of the users it is addressed to (their bell shows it);
+   * the user themselves is left out.
+   */
+  publish(
+    type: string,
+    event: { text: string; data?: Readonly<Record<string, unknown>>; to?: readonly string[] },
+  ): Promise<void>;
+  /**
+   * Listens to the events of a name while the app is shown, also other users': `notes.note-changed`, an app's
+   * (`notes.*`) or all (`*`). Returns the function that ends it.
+   */
+  subscribe(pattern: string, listener: (event: AppEvent) => void): () => void;
+};
 
 /**
  * An app's file contents for a tenant, each under a key of the app's choice (letters, digits, `.`, `-`, `_`): e.g. the
@@ -71,11 +128,46 @@ type AppFiles = {
   remove(keys: readonly string[]): Promise<void>;
 };
 
+/** A card of an app on a tenant's start page (the module's export `cards`): the shell frames, places and orders it. */
+type DashboardCard = {
+  /** Unique among the app's cards. */
+  id: string;
+  title: string;
+  /** How much room it takes: `wide` is two cards' width where there is room. `small` by default. */
+  size?: 'small' | 'wide';
+  /** Its place among all apps' cards: the higher, the earlier. `0` by default. */
+  priority?: number;
+  /** Its content, asked whenever the start page is shown. An error it throws shows in the card. */
+  load(host: AppHost): DashboardContent | Promise<DashboardContent>;
+};
+
+/** A card's content: data of a kind the shell renders in its own look, or an element of the app's. */
+type DashboardContent =
+  /** Bars, each a value of a most (`text`: the value as the user reads it). */
+  | {
+    kind: 'meters';
+    items: readonly {
+      label: string;
+      value: number;
+      max: number;
+      text?: string;
+      tone?: 'info' | 'success' | 'warning' | 'danger';
+    }[];
+  }
+  /** Lines of a label, a muted detail below it and a time at the end; `empty`: the text without any. */
+  | { kind: 'list'; items: readonly { label: string; detail?: string; time?: string }[]; empty?: string }
+  /** Large numbers side by side, each with what it counts. */
+  | { kind: 'numbers'; items: readonly { value: string; label: string }[] }
+  /** The app's own content, for what no kind covers. It is in the shell's shadow tree: it brings its styles. */
+  | { kind: 'element'; element: HTMLElement };
+
 type AppModule = {
   manifest: AppManifest;
   element: CustomElementConstructor;
   /** Its element for a tenant's administration, with the same `host`; shown to the tenant's administrators. */
   admin?: CustomElementConstructor;
+  /** Its cards on a tenant's start page. */
+  cards?: readonly DashboardCard[];
 };
 
 /** The first segments of a tenant's own paths that are the shell's, so no app's id. */
@@ -121,7 +213,7 @@ async function loadAppModule(url: string): Promise<AppModule> {
   // As a whole URL: the browser loads the file as it is. Vite's development server would take a path for a module of
   // the shell's source, and refuse a file of `public/`.
   const module: Partial<AppModule> = await import(/* @vite-ignore */ new URL(url, location.href).href);
-  const { manifest, element, admin } = module;
+  const { manifest, element, admin, cards } = module;
 
   if (typeof manifest?.id !== 'string' || typeof manifest.name !== 'string') {
     throw new Error('The module exports no `manifest` with an `id` and a `name`.');
@@ -135,7 +227,14 @@ async function loadAppModule(url: string): Promise<AppModule> {
     throw new Error('The module\'s `admin` is no custom element class.');
   }
 
-  return { manifest, element, ...(admin ? { admin } : {}) };
+  const isCard = (card: Partial<DashboardCard> | null) =>
+    typeof card?.id === 'string' && typeof card.title === 'string' && typeof card.load === 'function';
+
+  if (cards !== undefined && !(Array.isArray(cards) && cards.every(isCard))) {
+    throw new Error('The module\'s `cards` is no list of cards, each with an `id`, a `title` and `load`.');
+  }
+
+  return { manifest, element, ...(admin ? { admin } : {}), ...(cards ? { cards } : {}) };
 }
 
 /** Registers the app of a module in the catalog: the module's manifest becomes a row of the table. */

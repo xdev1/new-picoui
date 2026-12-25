@@ -36,6 +36,17 @@ const item = (tree: TreeViewElement, id: string) => items(tree).find((element) =
 const shown = (tree: TreeViewElement) => items(tree).map((element) => element.dataset['id']);
 const row = (tree: TreeViewElement, id: string) => item(tree, id).querySelector<HTMLElement>('.row')!;
 
+const menuOf = (tree: TreeViewElement) =>
+  tree.shadowRoot!.firstElementChild as HTMLElement & { items: readonly unknown[] };
+
+const rightClick = (tree: TreeViewElement, id: string) => {
+  const event = new MouseEvent('contextmenu', { button: 2, bubbles: true, cancelable: true, composed: true });
+
+  row(tree, id).dispatchEvent(event);
+
+  return event;
+};
+
 const press = (tree: TreeViewElement, id: string, key: string) =>
   item(tree, id).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
 
@@ -218,5 +229,28 @@ describe('TreeViewElement', () => {
     customElements.define('late-tree-view', class extends TreeViewElement {});
 
     expect(shown(tree)).toEqual(['share', 'archive']);
+  });
+});
+
+describe('a node\'s menu', () => {
+  const menu = [{ label: 'Rename', onSelect: () => {} }];
+
+  it('is the context menu of its node', () => {
+    const tree = mount();
+
+    tree.nodes = [{ id: 'share', label: 'Company share', menu }, { id: 'archive', label: 'Archive' }];
+
+    expect(rightClick(tree, 'share').defaultPrevented).toBe(true);
+    expect(menuOf(tree).items).toBe(menu);
+  });
+
+  it('leaves a node without one to the browser', () => {
+    const tree = mount();
+
+    tree.nodes = [{ id: 'share', label: 'Company share', menu }, { id: 'archive', label: 'Archive' }];
+    rightClick(tree, 'share');
+
+    expect(rightClick(tree, 'archive').defaultPrevented).toBe(false);
+    expect(menuOf(tree).items).toEqual([]);
   });
 });

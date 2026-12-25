@@ -135,6 +135,12 @@ Important, decided:
 
 Open; nothing of it is decided.
 
+- App Desk's dashboard (`packages/app-desk/src/main/home-page.ts`): left as a draft.
+  - Whether its layout stays: the rail with a view per app, the overview with each app's first card.
+  - What is still made up: "Continue where you left off" and the workspace's numbers. Proposed for the first: a
+    list that every app feeds through its host (`host.visited(…)`).
+  - The user's own choice of the cards: hiding and reordering them, kept in the personal settings.
+
 - `picoui/react/internal` and `picoui/vue/internal`: whether they are needed. Only `pico-tiptap` and
   `pico-upload-manager` use them (`createField`, `useUiElement`; `createField`, `createComponent`), to make the React and
   Vue components of their elements; no app does.

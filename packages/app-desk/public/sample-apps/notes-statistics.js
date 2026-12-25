@@ -26,7 +26,17 @@ class element extends HTMLElement {
   /** Set by the shell before the element is connected. */
   host = null;
 
-  async connectedCallback() {
+  connectedCallback() {
+    // The numbers follow Notes: an event of it, by any user, counts again.
+    this.endEvents = this.host.events.subscribe('notes.*', () => void this.count());
+    void this.count();
+  }
+
+  disconnectedCallback() {
+    this.endEvents?.();
+  }
+
+  async count() {
     const heading = document.createElement('h2');
     const list = document.createElement('ul');
 

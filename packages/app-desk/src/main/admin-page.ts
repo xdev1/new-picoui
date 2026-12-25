@@ -176,6 +176,8 @@ class DeskAdminPage extends LitElement {
         .crumbs=${crumbs}
         .back=${navigation.canGoBack ? {} : null}
         .forward=${navigation.canGoForward ? {} : null}
+        closable
+        @close=${() => this.dispatchEvent(new CustomEvent('desk-close'))}
         @navigate=${this.#navigate}
       >
         <span slot="icon" class="icon" style=${`mask-image: ${settingsIcons.admin}`}></span>

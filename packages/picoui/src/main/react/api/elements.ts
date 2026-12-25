@@ -663,6 +663,7 @@ type AppFrameProps = ElementProps<AppFrameElement, {
   activeSwitcherItem?: string;
   back?: AppFrameStep | null;
   forward?: AppFrameStep | null;
+  closable?: boolean;
   /** At the end of the header's line, e.g. a user menu (in a `<span slot="end">`). */
   end?: ReactNode;
   /** The app's router navigates to `href`; without it the browser opens the page. */
@@ -673,6 +674,8 @@ type AppFrameProps = ElementProps<AppFrameElement, {
   onForward?: () => void;
   /** The user collapsed or expanded the column of `nav="tree"`. */
   onToggle?: (collapsed: boolean) => void;
+  /** The user clicked the close button of `closable`. */
+  onClose?: () => void;
   /** The app's content, below the header. */
   children?: ReactNode;
 }>;

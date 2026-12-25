@@ -75,6 +75,17 @@ describe('AppFrame', () => {
     expect(canceled).toEqual([true, true]);
   });
 
+  it('closable: `onClose` on the close button', async () => {
+    const onClose = vi.fn();
+    const { container } = render(<AppFrame closable onClose={onClose} />);
+
+    await act(settle);
+
+    (container.firstElementChild as AppFrameElement).shadowRoot!.querySelector<HTMLElement>('.close')!.click();
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('nav="tree": `collapsed` is controlled when given, `onToggle` gets the user\'s choice', async () => {
     const onToggle = vi.fn();
     const { container, rerender } = render(<AppFrame nav="tree" modules={modules} collapsed onToggle={onToggle} />);

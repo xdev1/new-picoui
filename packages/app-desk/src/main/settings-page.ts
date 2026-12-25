@@ -105,6 +105,7 @@ class DeskSettingsPage extends LitElement {
     tenants: { attribute: false },
     basePath: { attribute: false },
     path: { attribute: false },
+    closable: { attribute: false },
     settings: { state: true },
   };
 
@@ -224,6 +225,8 @@ class DeskSettingsPage extends LitElement {
   declare basePath: string;
   /** The path after it: `<subject>/<entry>`, `<subject>` (its first entry; in a narrow window its tree), or `''`. */
   declare path: string;
+  /** Whether it is a task of the taskbar, which its close button closes (`desk-close`). */
+  declare closable: boolean;
   declare settings: UserSettings;
 
   readonly #dialogs = new DialogsController(this);
@@ -265,6 +268,7 @@ class DeskSettingsPage extends LitElement {
     this.tenants = [];
     this.basePath = '';
     this.path = '';
+    this.closable = false;
     this.settings = currentSettings();
   }
 
@@ -296,6 +300,8 @@ class DeskSettingsPage extends LitElement {
         .crumbs=${crumbs}
         .back=${navigation.canGoBack ? {} : null}
         .forward=${navigation.canGoForward ? {} : null}
+        ?closable=${this.closable}
+        @close=${() => this.dispatchEvent(new CustomEvent('desk-close'))}
         @navigate=${this.#navigate}
       >
         <span slot="icon" class="icon" style=${`mask-image: ${settingsIcons.settings}`}></span>

@@ -73,6 +73,10 @@
 - Back and Forward (`back`, `forward`: `AppFrameStep | null`, `{ page? }`; `null`: not possible, the button
   disabled; both `null`, the default: no buttons): this package's button (`internal-app-frame-button-<n>`), named
   "Back" or "Back to {page}" (also its tooltip: this package's, `internal-app-frame-tooltip-<n>`, see "The top bar").
+- `closable` (reflected): a close button (×, the part `close`, "Close": `appFrameClose`) at the very end of the
+  header's line, after Back and Forward, a short line between them; in every width. For an app that can be closed where
+  it is shown (a task of a cockpit): the app sets it only then. A click fires `close` (a plain `Event`, not
+  bubbling: the cockpit around it has a `close` of its own); the frame does nothing itself.
 - It never changes the URL itself. A click on a module, a crumb, "Home" or an entry of the switcher fires the
   cancelable `navigate` (`AppFrameNavigateDetail`: `href`; bubbling, composed): a router cancels it and navigates
   itself, else the page is opened by script (`location.assign()`). Back and Forward fire the cancelable `back` and
@@ -95,14 +99,14 @@
     headline.
 - Not in it: a link to a cockpit around it, a
   description in the switcher's entries, the names of the pages of Back and Forward as slots.
-- Texts: `appFrameModules`, `appFrameHome`, `appFrameBack`, `appFrameForward`,
+- Texts: `appFrameClose`, `appFrameModules`, `appFrameHome`, `appFrameBack`, `appFrameForward`,
   `appFrameBackTo` (`{ page }`), `appFrameForwardTo` (`{ page }`).
 - React: `AppFrame` (`heading`, `nav`, `collapsed` (controlled only when given), `onToggle(collapsed)`, `modules`,
   `active`, `homeHref`, `switcher`, `activeSwitcherItem`, `back`,
   `forward`, `children`, `ref`; `icon` and `end`: a `ReactNode` in a `<span slot>`; `crumbs`: the React entry's
   `AppFrameCrumb`, its `label` a `ReactNode`: a text is the element's, anything else in the crumb's slot).
-  `onNavigate(href)`, `onBack()`, `onForward()`: the app's router; with one, the element's event is canceled. On
-  the server only its children.
+  `closable` with `onClose()`. `onNavigate(href)`, `onBack()`, `onForward()`: the app's router; with one, the
+  element's event is canceled. On the server only its children.
 - Tests: `src/test/components/app-frame/` (`app-frame.test.ts`; `app-frame.browser.test.ts`: the header by its
   width), `src/test/react/app-frame.test.tsx`. Explorer: the page "App frame" (`src/explorer/components/app-frame/app-frame.md`,
   see "Pages written in Markdown"; its `data.ts`).

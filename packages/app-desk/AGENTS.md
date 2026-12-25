@@ -91,11 +91,34 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
   user may: "Personal settings", for a tenant's administrator its "Administration" (under the tenant's name), for
   an operator the "Catalog" (under "Instance"). The user's menu has "Profile" (the personal settings' first
   page), "Workspaces" and "Sign out".
+- The search: a box in the top bar (in a narrow window an icon), or Ctrl+K (⌘K), opens picoui's quick search. It
+  finds the tenant's apps, the shell's pages the user may open (the profile, the personal settings, the
+  administration, the catalog) and the user's other tenants; not what the apps have in them.
+- A tenant's start page, the "Dashboard" (`home-page.ts`, in the cockpit's slot `start-page`, in place of its
+  own cards; the cockpit's "Home" reads "Dashboard": its text `cockpitStart`, by the adapter): an app frame with
+  a rail of its views, no breadcrumb.
+  - "Overview": a greeting, where the user was last, and of each app its first card, so it stays short.
+  - A view per app with cards, between the shell's own, in the navigation's order: all of the app's cards, below
+    its name and the way to it.
+  - "Activity": the tenant's latest 50 events (see "The events"), the newest first. "Workspace" (two tabs: what
+    it uses, as meters, and an administrator's numbers).
+  - While it is shown, an event of any app brings the activity and the cards up to date.
+  - The cards share a row's width: a few of them leave no empty columns. No cards of the apps themselves: the
+    top bar has them.
+  - A draft of its looks: the apps' cards, the activity and the way to the administration are real; "Continue
+    where you left off" and the workspace's numbers are made-up data.
+- The bell (a cockpit's action before "Settings", only in a tenant): the latest 8 events addressed to the user
+  there, each with its app and how long ago, "New" while unread; choosing one marks it as read and opens its
+  app. A dot on the bell while something is unread, "Mark all as read". A new one shows at once (Realtime).
 - The taskbar (the cockpit's `open`): the apps the user went to in the current tenant, in that order, and the
   shell's pages there, "Administration" and "Personal settings" (the cockpit's `pages`: no items of its
   navigation). Closing the shown one shows the one opened last, else the start page. Kept only while the page
   lives, and anew per tenant.
   - Only a way back: the shell shows one app at a time, so an app starts anew when the user comes back to it.
+- Close (the app frame's `closable`, the last button of its breadcrumb's line): what the task's close button
+  does, for the shown app or page of the shell. Only where there is a task to close: in a tenant, so not in the
+  personal settings outside one, and not in the catalog. An app gets it as `host.close`, left out where it
+  cannot be closed, and shows the button only with it.
 - Back and Forward (the app frame's, at the end of its breadcrumb's line):
   - The administration and the personal settings: steps in the browser's history, each only while there is one.
   - Files: steps through its own places (a view, a folder), kept by the app: they are no URLs.
@@ -174,6 +197,21 @@ a removed member does not. No copied names.
   page; what it
   configures and where it keeps it is the app's (a table of its own). Whether a module has one is kept with the
   app's row (`apps.admin`, read when it is registered), so the shell loads no module to know.
+- An app's cards on a tenant's start page: the module's export `cards` (`DashboardCard`: `id`, `title`, `size?`,
+  `priority?`, `load(host)`). In the module, so an uninstalled app's cards are gone with it.
+  - The shell owns the frame (the app's icon, the title, the way to the app, "Loading…", an error's message), the
+    grid and the order: the highest `priority` first, among equals by the app's name; an app's first card is
+    the one on the overview. `size`: `small`, or `wide`
+    (two cards' width where there is room).
+  - `load(host)` gives the content (`DashboardContent`), asked whenever the start page is shown; the content of
+    the time before stays until then. Its host is the app's, without `close`.
+  - Data of a kind, which the shell renders, so the cards of all apps look alike: `meters` (picoui's meter),
+    `list` (a label, a detail, a time; `empty`: its text without entries), `numbers`.
+  - `element`: an element of the app's, for what no kind covers; it is in the shell's shadow tree, so it brings
+    its styles.
+  - The shell loads the module of every app the user may use to know its cards: the start page loads them all.
+  - Notes: "Recent notes", its numbers. Files: "Recent files", "Storage" (the sizes by kind of file, of the
+    workspace's own storage). The organizer: "Today", an element on made-up data.
 - Two levels:
   - Registered in the instance, by an operator (the page "Catalog"): the shell loads the module from its URL and keeps
     its manifest and the URL as a row of the table `apps`. An app's own tables come by a migration, applied by who
@@ -197,8 +235,8 @@ a removed member does not. No copied names.
   cascade`: uninstalling deletes the tenant's data of the app, and a tenant without the app has none. The shell knows
   no app's tables.
 - The shell registers an app's element as `desk-app-<id>`, sets its `host` (`AppHost`: `supabase`, the page's client,
-  `user` (`id`, `name`, `email`, `picture`), `tenant`, `groups` (the user's in the tenant), `locale`, `timeZone`
-  and `files`) and connects it, one app at a time.
+  `user` (`id`, `name`, `email`, `picture`), `tenant`, `groups` (the user's in the tenant), `locale`, `timeZone`,
+  `files`, `events` and `close`) and connects it, one app at a time.
 - An app's element is sized by the shell (a block as high as the content): an app lays out a box inside its host, as
   the shell's rule for the element comes before the app's own for `:host`.
 - File contents are the shell's, for every app (`host.files`: `upload(key, content)`, `download(key)`,
@@ -212,11 +250,53 @@ a removed member does not. No copied names.
     database: Supabase refuses to delete objects by SQL.
   - An app removed from the catalog leaves its tenants' file contents in the bucket: the operator is no member of
     those tenants.
+- The events (`host.events`, `events.ts`): how apps tell each other, the dashboard and the users what happened.
+  One log in the database, the table `events`, is the bus: nothing only in the page, so another user, another
+  tab and an app opened later have it too.
+  - `publish(type, { text, data?, to? })`: a row with the tenant, the app, the app's name for what happened
+    (`note-changed`), a sentence without its subject (`changed the note "Launch plan"`; the actor is the
+    user), the app's own `data`, and who it is addressed to (`event_recipients`: their bell; never the user
+    themselves, and only members of the tenant).
+  - `subscribe(pattern, listener)`: the events of a name while the app is shown, also other users':
+    `notes.note-changed`, `notes.*` or `*`. Live by Supabase Realtime (the database pushes new rows to the
+    browser); the publisher's own tab has its event at once, without it.
+  - Read by who may use the publishing app (`private.may_use_app`), so an event tells nobody of an app that is
+    closed to them. Never changed; gone with the app when it is uninstalled.
+  - An app that publishes does not wait for it and does not fail with it: a failed event is logged.
+  - Notes: `note-created`, `note-changed` and `note-deleted`, the last two addressed to the notes' authors.
+    Files: `file-uploaded` (the workspace's own storage). The sample "Notes statistics" counts again on
+    `notes.*`.
+  - No path into the app with an event: the shell gives an app no route yet, so the bell opens the app.
 - To register:
   - `/sample-apps/notes-statistics.js` (`public/sample-apps/`): a sample in plain JavaScript, which needs Notes
     and reads its table.
   - `/apps/notes/index.ts` (`apps/notes/`): Notes, in Lit on picoui's elements: a tenant's notes, shared by its
-    members, in the table `notes_notes`. The development server serves its source; it has no build of its own yet.
+    members. The development server serves its source; it has no build of its own yet. Picoui's app frame with
+    the views "Notes", "Recent", "Favorites" and "Trash", each its notes as a data table (the title, the first line, the
+    author or the category, the date; search, sorting, a row's actions as icons, several rows at once). A click
+    on a title or a double click on a row opens the note in the table's place, over the whole width: the
+    breadcrumb ends with its title, and Back leads to the table again; so does the editor's "Cancel", which drops
+    what was not saved. Its places (a view, a
+    category, an open note) are the app's state, like Files'.
+    - "Notes": the categories as a tree, which stays beside an open note, the chosen category's notes beside
+      it; the breadcrumb is the category's path. The tree's top, "All categories", has the notes without a category.
+    - Categories nest to any depth (`notes_categories`, `parent`); a note has one or none
+      (`notes_notes.category`). New, rename, move (not into itself) and delete; a note is moved to another one.
+    - A tree node's context menu (the tree view's `menu`): "New note" and "New category" in that category, which
+      is shown then; for a category also "Rename", "Move" and "Delete".
+    - Deleting a category moves its notes (also those in the trash) and its categories up to its parent, then
+      removes it: the app does it, the database only lets go of what refers to it (`on delete set null`).
+    - The trash: deleting sets `deleted_at`, at once, with "Undo" in a toast; "Restore", "Delete for good" and
+      "Empty trash" there.
+    - The favorites are each user's own (`notes_favorites`). "Recent": the 50 notes changed last.
+    - All of a tenant's notes are loaded at once and the views choose from them: a tenant has few.
+  - `/apps/organizer/index.ts` (`apps/organizer/`): the organizer of picoui's demo apps
+    (`../picoui-demo-apps/src/main/organizer/`, a React app) as it is there, for inspiration: mail, an address book,
+    calendars and tasks as a layout on made-up data. No tables, nothing of its host.
+    - Only a wrapper: its element extends the demo's. It needs that package beside this one.
+    - The demo styles itself through the page, and here it is in the shell's shadow tree: the wrapper adopts its
+      stylesheets there, and gives it the theme's values it reads as custom properties (`observeTheme`).
+    - Its routes are in the URL's hash (`/acme/organizer#organizer/calendar`), the demo's own way.
   - `/apps/files/index.ts` (`apps/files/`): Files, in Lit: picoui's app frame with the modules "Files", "Recent",
     "Favorites" and "Trash", each a data table (search, sorting, a filter by kind, a file's details, the row's
     actions as icons, several rows at once). Its places are the app's state, not URLs: the shell gives an app no
@@ -286,9 +366,12 @@ a removed member does not. No copied names.
 - `tenants.ts`: the tenants, their members, their groups and their installed apps, with who each is for.
 - `app-view.ts` (`<desk-app-view>`): an app loaded and shown (with `admin`: its administration), or why it could
   not be.
+- `home-page.ts` (`<desk-home-page>`): a tenant's start page, the dashboard.
 - `admin-page.ts` (`<desk-admin-page>`): a tenant's administration, its frame. `overview-page.ts`
   (`<desk-overview-page>`): its first page.
 - `app-files.ts`: an app's file contents for a tenant (`appFilesOf`, `emptyAppFiles`).
+- `events.ts`: the apps' events: an app's side (`appEventsOf`), the live ones of the tenant shown (`onEvent`,
+  `onNotification`), the activity and the bell (`loadEvents`, `loadNotifications`, `markRead`).
 - `profiles.ts`: a user's profile (`loadProfile`, `saveProfileName`, `savePicture`).
 - `settings.ts`: the user's settings (their choices, `applySettings`, `loadSettings`, `saveSettings`), and the adapter
   for picoui's texts. `settings-page.ts` (`<desk-settings-page>`): their frame, its subjects and pages;

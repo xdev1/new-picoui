@@ -307,6 +307,148 @@ const nodes: TreeViewNode[] = [
 </template>
 ```
 
+## Node menus
+
+A node's `menu` is its context menu: a right click on the node, or the ContextMenu key or Shift+F10 while it has the
+focus. Its entries are a menu button's. A node without one keeps the browser's menu.
+
+```html example
+<ui-tree-view label="Folders" selected="brand" style="width: 18rem"></ui-tree-view>
+<ui-text size="small"></ui-text>
+```
+
+```ts example
+import type { MenuEntry } from 'picoui';
+import 'picoui/text';
+import 'picoui/tree-view';
+
+const tree = document.querySelector('ui-tree-view')!;
+const chosen = document.querySelector('ui-text')!;
+
+const say = (text: string) => {
+  chosen.textContent = text;
+};
+
+const menuOf = (label: string): MenuEntry[] => [
+  { label: 'Rename', onSelect: () => say(`Rename ${label}`) },
+  {
+    label: 'Delete',
+    danger: true,
+    onSelect: () => say(`Delete ${label}`),
+  },
+];
+
+tree.nodes = [
+  {
+    id: 'marketing',
+    label: 'Marketing',
+    menu: menuOf('Marketing'),
+    children: [
+      {
+        id: 'brand',
+        label: 'Brand assets',
+        menu: menuOf('Brand assets'),
+      },
+    ],
+  },
+  { id: 'projects', label: 'Projects' },
+];
+```
+
+```tsx example
+import { useState } from 'react';
+
+import type { MenuEntry, TreeViewNode } from 'picoui/react';
+import { Text, TreeView } from 'picoui/react';
+
+function Example() {
+  const [chosen, setChosen] = useState('');
+
+  const menuOf = (label: string): MenuEntry[] => [
+    { label: 'Rename', onSelect: () => setChosen(`Rename ${label}`) },
+    {
+      label: 'Delete',
+      danger: true,
+      onSelect: () => setChosen(`Delete ${label}`),
+    },
+  ];
+
+  const nodes: TreeViewNode[] = [
+    {
+      id: 'marketing',
+      label: 'Marketing',
+      menu: menuOf('Marketing'),
+      children: [
+        {
+          id: 'brand',
+          label: 'Brand assets',
+          menu: menuOf('Brand assets'),
+        },
+      ],
+    },
+    { id: 'projects', label: 'Projects' },
+  ];
+
+  return (
+    <>
+      <TreeView
+        label="Folders"
+        nodes={nodes}
+        selected="brand"
+        style={{ width: '18rem' }}
+      />
+      <Text size="small">{chosen}</Text>
+    </>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { MenuEntry, TreeViewNode } from 'picoui/vue';
+import { Text, TreeView } from 'picoui/vue';
+
+const selected = ref('brand');
+const chosen = ref('');
+
+const say = (text: string) => {
+  chosen.value = text;
+};
+
+const menuOf = (label: string): MenuEntry[] => [
+  { label: 'Rename', onSelect: () => say(`Rename ${label}`) },
+  {
+    label: 'Delete',
+    danger: true,
+    onSelect: () => say(`Delete ${label}`),
+  },
+];
+
+const nodes: TreeViewNode[] = [
+  {
+    id: 'marketing',
+    label: 'Marketing',
+    menu: menuOf('Marketing'),
+    children: [
+      {
+        id: 'brand',
+        label: 'Brand assets',
+        menu: menuOf('Brand assets'),
+      },
+    ],
+  },
+  { id: 'projects', label: 'Projects' },
+];
+</script>
+
+<template>
+  <TreeView v-model:selected="selected" label="Folders" :nodes="nodes" style="width: 18rem" />
+  <Text size="small">{{ chosen }}</Text>
+</template>
+```
+
 ## Selection
 
 A click on a node selects it and reports its id. The tree keeps the selection itself; the app only needs to listen.

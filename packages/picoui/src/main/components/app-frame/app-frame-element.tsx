@@ -59,7 +59,7 @@ const isFolder = (module: AppFrameModule): module is AppFrameFolder => 'children
  * The frame of an app: its header, and the app's content (the default slot) below it. The header: one line with the
  * app's icon (the slot `icon`), its title (`heading`; a switcher with `switcher`), its modules as tabs (`modules`,
  * `active`; a menu in a narrow frame), the app's own content (the slot `end`) and Back and Forward (`back`,
- * `forward`); below it the breadcrumb ("Home", then `crumbs`). With `nav="tree"` the icon, the title and the modules
+ * `forward`) and, with `closable`, a close button, which fires `close`; below it the breadcrumb ("Home", then `crumbs`). With `nav="tree"` the icon, the title and the modules
  * are in a column at its start (this package's nav tree; a rail of icons while `collapsed`), and the header's line
  * starts with the breadcrumb.
  *
@@ -131,6 +131,11 @@ class AppFrameElement extends component({
       type: Object,
       default: null as AppFrameStep | null,
     },
+    closable: {
+      type: Boolean,
+      default: false,
+      attr: { reflected: true },
+    },
   },
   styles: appFrameStyles,
   events: {
@@ -144,6 +149,9 @@ class AppFrameElement extends component({
       type: Event,
     },
     toggle: {
+      type: Event,
+    },
+    close: {
       type: Event,
     },
   },
@@ -475,6 +483,8 @@ class AppFrameElement extends component({
                     </div>
                   )
                   : null}
+                {this.closable && steps ? <span class="divider close-divider" aria-hidden="true" /> : null}
+                {this.closable ? this.#closeButton(text) : null}
               </div>
               {tree ? null : breadcrumb}
             </div>
@@ -845,6 +855,28 @@ class AppFrameElement extends component({
     }
 
     return this.#items!.items;
+  }
+
+  // The app's close button: the frame only tells, the app (or what shows it) closes.
+  #closeButton(text: ReturnType<typeof createLocalizer>): VElement {
+    const label = text('appFrameClose', null);
+
+    return withTooltip(
+      tooltipTag(),
+      label,
+      h(
+        buttonTag(),
+        {
+          class: 'step close',
+          part: 'close',
+          type: 'button',
+          variant: 'subtle',
+          'aria-label': label,
+          onclick: () => this.dispatchEvent(new Event('close')),
+        },
+        <span class="step-icon" data-direction="close" aria-hidden="true" />,
+      ),
+    );
   }
 
   #stepButton(

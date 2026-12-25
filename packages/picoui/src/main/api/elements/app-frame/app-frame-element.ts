@@ -20,12 +20,15 @@ export type {
  * @slot - The app's content, below the header; it fills the rest and scrolls itself.
  * @slot icon - The app's icon, before the title: on the accent, in the column in the text color.
  * @slot end - At the end of the header's line, before Back and Forward (a user menu).
+ * @csspart close - The close button of `closable`.
  * @slot crumb-<index> - In place of the label of the crumb at that index (a name that is loaded).
  * @fires {CustomEvent<AppFrameNavigateDetail>} navigate - The user chose a module, a crumb, "Home"
  *   or an entry of the switcher (`detail.href`); not canceled, it is opened by script.
  * @fires {Event} back - The user clicked Back; not canceled, a step back in the browser's history.
  * @fires {Event} forward - The user clicked Forward; not canceled, a step forward in the browser's
  *   history.
+ * @fires {Event} close - The user clicked the close button of `closable`; the frame does nothing
+ *   itself. Not bubbling.
  * @fires {Event} toggle - The user collapsed or expanded the column of `nav="tree"` (`collapsed`
  *   is set already).
  */
@@ -137,6 +140,16 @@ declare class AppFrameElement extends HTMLElement {
    * @default null
    */
   forward: AppFrameStep | null;
+
+  /**
+   * A close button at the very end of the header's line, for an app that can be closed where it
+   * is shown (a task of a cockpit). A click only fires `close`.
+   *
+   * @default false
+   * @attr closable
+   * @reflect
+   */
+  closable: boolean;
 }
 
 /** A crumb after "Home"; the last one is the current page (its `href` is not used). */

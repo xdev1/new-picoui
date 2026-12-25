@@ -6,11 +6,17 @@ import type {
   CockpitCloseDetail,
   CockpitPage,
   MenuEntry,
+  MenuItem,
   NavTreeItem,
   NavTreeNavigateDetail,
+  QuickSearchElement,
+  QuickSearchItem,
+  QuickSearchSelectDetail,
   TopBarAction,
 } from 'picoui';
+import 'picoui/button';
 import 'picoui/cockpit';
+import 'picoui/quick-search';
 import 'picoui/status-view';
 
 import './admin-page.js';
@@ -20,6 +26,9 @@ import { APP_SUBTITLE, APP_TITLE } from './app-title.js';
 import type { AppRecord, ShellHost } from './apps.js';
 import { messageOf } from './apps.js';
 import './catalog-page.js';
+import type { EventNotification } from './events.js';
+import { agoText, closeEventHub, loadNotifications, markRead, onNotification } from './events.js';
+import './home-page.js';
 import type { Profile } from './profiles.js';
 import { loadProfile } from './profiles.js';
 import './settings-page.js';
@@ -39,6 +48,12 @@ const SETTINGS_PAGE = 'desk/settings';
 /** A tenant's own pages of the shell: their paths after the tenant, and their ids as the cockpit's active item. */
 const ADMIN_PAGE = 'desk/admin';
 
+/** Where the cockpit is in its narrow layout (it is as wide as the window): the search is an icon there. */
+const NARROW = '(width < 720px)';
+
+/** How many notifications the bell lists. */
+const NOTIFICATION_COUNT = 8;
+
 /**
  * The shell of the signed-in user: the cockpit, and in it the user's tenants, or one tenant's start page, apps and
  * pages. The URL's path says which: its first segment is the tenant, the second the app.
@@ -54,6 +69,8 @@ class DeskShell extends LitElement {
     profile: { state: true },
     path: { state: true },
     open: { state: true },
+    notifications: { state: true },
+    narrow: { state: true },
     error: { state: true },
   };
 
@@ -62,6 +79,29 @@ class DeskShell extends LitElement {
     ui-cockpit {
       display: block;
       height: 100%;
+    }
+
+    /* The search in the top bar: a button that looks like a field. */
+    .search-box {
+      margin-inline-end: 0.5rem;
+    }
+
+    .search-box::part(button) {
+      font-weight: normal;
+    }
+
+    .search-icon {
+      width: 1rem;
+      height: 1rem;
+      background: currentColor;
+      mask: center / contain no-repeat;
+    }
+
+    .search-keys {
+      margin-inline-start: 0.5rem;
+      font: inherit;
+      font-size: 0.75rem;
+      opacity: 0.7;
     }
   `;
 
@@ -72,6 +112,8 @@ class DeskShell extends LitElement {
   declare apps: readonly AppRecord[];
   /** The user's groups in the current tenant. */
   declare groups: ShellHost['groups'];
+  /** What was addressed to the user in the current tenant, the newest first: the bell's. */
+  declare notifications: readonly EventNotification[];
   declare operator: boolean;
   declare selfService: boolean;
   /** The user's profile; empty until it is loaded. */
@@ -80,7 +122,15 @@ class DeskShell extends LitElement {
   declare path: string;
   /** What the user opened in the current tenant, as the taskbar shows it: the ids of apps and of the shell's pages. */
   declare open: readonly string[];
+  /** Whether the window is narrow: the search is an icon of the bar then, not a box. */
+  declare narrow: boolean;
   declare error: string;
+
+  readonly #narrow = matchMedia(NARROW);
+
+  readonly #followWidth = () => {
+    this.narrow = this.#narrow.matches;
+  };
 
   /** The tenant `apps` was loaded for. */
   #appsTenant = '';
@@ -101,6 +151,8 @@ class DeskShell extends LitElement {
     this.profile = { name: '', picture: '' };
     this.path = '';
     this.open = [];
+    this.notifications = [];
+    this.narrow = this.#narrow.matches;
     this.error = '';
     this.#followUrl();
   }
@@ -108,12 +160,17 @@ class DeskShell extends LitElement {
   override connectedCallback() {
     super.connectedCallback();
     addEventListener('popstate', this.#followUrl);
+    this.#narrow.addEventListener('change', this.#followWidth);
     void this.#start();
   }
 
   override disconnectedCallback() {
     super.disconnectedCallback();
     removeEventListener('popstate', this.#followUrl);
+    this.#narrow.removeEventListener('change', this.#followWidth);
+    this.#endNotifications?.();
+    this.#endNotifications = undefined;
+    closeEventHub();
   }
 
   /** The tenant of the URL, and the path after it. */
@@ -140,6 +197,11 @@ class DeskShell extends LitElement {
     if ((changed.has('path') || changed.has('tenants')) && tenant && !isIn(rest, SETTINGS_PAGE)) {
       void saveLastPath(this.session?.user.id ?? '', this.path);
     }
+
+    if (!this.#keysShown && this.#search) {
+      this.#keysShown = true;
+      this.requestUpdate();
+    }
   }
 
   override willUpdate() {
@@ -150,7 +212,9 @@ class DeskShell extends LitElement {
       this.apps = [];
       this.groups = [];
       this.open = [];
+      this.notifications = [];
       void this.#loadApps();
+      this.#followNotifications(tenant);
     }
 
     // What the user goes to is open from then on: an app, or a page of the shell's.
@@ -187,6 +251,16 @@ class DeskShell extends LitElement {
 
     const active = this.#active;
 
+    const host: ShellHost | undefined = tenant && {
+      supabase,
+      user: { id: user.id, name, email, picture },
+      tenant,
+      groups: this.groups,
+      locale: currentLocale(),
+      timeZone: currentTimeZone(),
+      close: this.#closeShown,
+    };
+
     return html`
       <ui-cockpit
         headline=${tenant?.headline || APP_TITLE}
@@ -203,21 +277,93 @@ class DeskShell extends LitElement {
         @navigate=${this.#navigate}
         @close=${this.#close}
       >
+        ${this.narrow ? '' : this.#searchBox()}
         ${
       tenant
-        ? this.#tenantContent(tenant, active, {
-          supabase,
-          user: { id: user.id, name, email, picture },
-          tenant,
-          groups: this.groups,
-          locale: currentLocale(),
-          timeZone: currentTimeZone(),
-        })
+        ? html`
+              <desk-home-page
+                slot="start-page"
+                .name=${this.profile.name}
+                .tenant=${tenant}
+                .apps=${this.apps}
+                .host=${host}
+                .shown=${active === ''}
+                @desk-open=${(event: CustomEvent<string>) => this.#open(event.detail)}
+              ></desk-home-page>
+            `
+        : ''
+    }
+        ${
+      tenant
+        ? this.#tenantContent(tenant, active, host!)
         : this.#content()
     }
       </ui-cockpit>
+      <ui-quick-search .items=${this.#searchItems(tenant, items)} @select=${this.#found}></ui-quick-search>
     `;
   }
+
+  get #search(): QuickSearchElement | null {
+    return this.renderRoot.querySelector('ui-quick-search');
+  }
+
+  readonly #showSearch = () => {
+    const search = this.#search;
+
+    if (search) {
+      search.open = true;
+    }
+  };
+
+  /** The search's box in the top bar: a button that looks like a field, with the key that opens it too. */
+  #searchBox() {
+    return html`
+      <ui-button slot="end" class="search-box" type="button" aria-label="Search" @click=${this.#showSearch}>
+        <span class="search-icon" style="mask-image: ${settingsIcons.search}"></span>
+        <span>Search</span>
+        <kbd class="search-keys">${this.#search?.shortcutLabel ?? ''}</kbd>
+      </ui-button>
+    `;
+  }
+
+  /** What the search finds: the tenant's apps, the shell's pages the user may open, the user's other tenants. */
+  #searchItems(tenant: Tenant | undefined, apps: readonly NavTreeItem[]): QuickSearchItem[] {
+    const base = tenant ? `/${tenant.slug}` : '';
+    const settings = `${base}/${SETTINGS_PAGE}`;
+    const group = 'Settings';
+
+    return [
+      ...apps.map((app) => ({ ...app, group: 'Apps' })),
+      { id: 'profile', label: 'Profile', icon: settingsIcons.personal, href: `${settings}/account/profile`, group },
+      { id: SETTINGS_PAGE, label: 'Personal settings', icon: settingsIcons.personal, href: settings, group },
+      ...(tenant?.role === 'admin'
+        ? [{ id: ADMIN_PAGE, label: 'Administration', icon: settingsIcons.admin, href: `${base}/${ADMIN_PAGE}`, group }]
+        : []),
+      ...(this.operator
+        ? [{ id: CATALOG_PAGE, label: 'Catalog', icon: settingsIcons.catalog, href: `/${CATALOG_PAGE}`, group }]
+        : []),
+      ...(this.tenants ?? [])
+        .filter((other) => other !== tenant)
+        .map((other) => ({
+          id: `workspace:${other.id}`,
+          label: other.name,
+          icon: settingsIcons.workspaces,
+          href: `/${other.slug}`,
+          group: 'Workspaces',
+        })),
+    ];
+  }
+
+  #found(event: CustomEvent<QuickSearchSelectDetail>) {
+    event.preventDefault();
+
+    if (event.detail.href !== undefined) {
+      this.#open(event.detail.href.replace(/^\/+/, ''));
+    }
+  }
+
+  /** Whether the box was rendered with the search there: it shows the search's key, which only the search knows. */
+  #keysShown = false;
 
   /** What shows outside a tenant. */
   #content() {
@@ -268,13 +414,14 @@ class DeskShell extends LitElement {
           .basePath=${base}
           .path=${this.path.slice(base.length + 1)}
           @desk-change=${this.#adminChanged}
+          @desk-close=${this.#closeShown}
           @desk-open=${(event: CustomEvent<string>) => this.#open(event.detail)}
         ></desk-admin-page>
       `;
     }
 
     if (active === SETTINGS_PAGE) {
-      return this.#settingsPage();
+      return this.#settingsPage(true);
     }
 
     const app = this.apps.find(({ id }) => id === active);
@@ -288,7 +435,7 @@ class DeskShell extends LitElement {
   }
 
   /** A change there shows in the shell: the user's name, and the locale of an app's host. */
-  #settingsPage() {
+  #settingsPage(closable = false) {
     // The settings' own path, with the tenant before it or without one, and what follows it.
     const at = this.path.indexOf(SETTINGS_PAGE) + SETTINGS_PAGE.length;
 
@@ -300,7 +447,9 @@ class DeskShell extends LitElement {
         .email=${this.session?.user.email ?? ''}
         .basePath=${this.path.slice(0, at)}
         .path=${this.path.slice(at + 1)}
+        .closable=${closable}
         @desk-change=${() => this.#refresh()}
+        @desk-close=${this.#closeShown}
         @desk-open=${(event: CustomEvent<string>) => this.#open(event.detail)}
       ></desk-settings-page>
     `;
@@ -332,6 +481,10 @@ class DeskShell extends LitElement {
 
   /** The top bar's actions: "Settings", a menu of everything there is to set, by what the user may. */
   #actions(tenant: Tenant | undefined): TopBarAction[] {
+    const search: TopBarAction[] = this.narrow
+      ? [{ id: 'search', label: 'Search', icon: settingsIcons.search, onSelect: this.#showSearch, pinned: true }]
+      : [];
+
     const menu: MenuEntry[] = [
       {
         label: 'Personal settings',
@@ -360,7 +513,11 @@ class DeskShell extends LitElement {
       });
     }
 
-    return [{ id: 'settings', label: 'Settings', icon: settingsIcons.settings, menu, pinned: true }];
+    return [
+      ...search,
+      ...(tenant ? [this.#bell(tenant)] : []),
+      { id: 'settings', label: 'Settings', icon: settingsIcons.settings, menu, pinned: true },
+    ];
   }
 
   async #start() {
@@ -421,6 +578,93 @@ class DeskShell extends LitElement {
     this.requestUpdate();
   }
 
+  /** The function that ends listening for what is addressed to the user. */
+  #endNotifications: (() => void) | undefined;
+
+  /** The bell follows the tenant: its notifications now, and each new one as it comes. */
+  #followNotifications(tenant: string) {
+    const userId = this.session?.user.id ?? '';
+
+    this.#endNotifications?.();
+    this.#endNotifications = undefined;
+
+    if (tenant === '' || userId === '') {
+      closeEventHub();
+
+      return;
+    }
+
+    const load = () => {
+      void loadNotifications(tenant, userId, NOTIFICATION_COUNT).then(
+        (notifications) => {
+          if (tenant === this.#appsTenant) {
+            this.notifications = notifications;
+          }
+        },
+        (error: unknown) => console.error('The notifications could not be loaded.', error),
+      );
+    };
+
+    this.#endNotifications = onNotification(tenant, userId, load);
+    load();
+  }
+
+  /** Marks notifications as read, in the bell at once. */
+  #read(ids: readonly string[]) {
+    this.notifications = this.notifications.map((notification) =>
+      ids.includes(notification.event.id) ? { ...notification, read: true } : notification
+    );
+
+    void markRead(this.session?.user.id ?? '', ids).catch((error: unknown) =>
+      console.error('The notifications could not be marked as read.', error)
+    );
+  }
+
+  /** The bell: what was addressed to the user, each leading to its app; with a dot while something is unread. */
+  #bell(tenant: Tenant): TopBarAction {
+    const unread = this.notifications.filter(({ read }) => !read);
+
+    const items: MenuItem[] = this.notifications.map(({ event, read }) => {
+      const app = this.apps.find(({ id }) => id === event.app);
+
+      return {
+        label: `${event.actor?.name || 'Somebody'} ${event.text}`,
+        description: `${app?.name ?? event.app} · ${agoText(event.time, currentLocale())}`,
+        icon: app?.icon || settingsIcons.apps,
+        ...(read ? {} : { detail: 'New' }),
+        onSelect: () => {
+          this.#read([event.id]);
+
+          if (app) {
+            this.#open(`${tenant.slug}/${app.id}`);
+          }
+        },
+      };
+    });
+
+    return {
+      id: 'notifications',
+      label: unread.length > 0 ? `Notifications (${unread.length} new)` : 'Notifications',
+      icon: unread.length > 0 ? settingsIcons.bellUnread : settingsIcons.bell,
+      pinned: true,
+      menu: [
+        {
+          label: 'Notifications',
+          items: items.length > 0 ? items : [{ label: 'Nothing for you yet', disabled: true }],
+        },
+        {
+          items: [
+            {
+              label: 'Mark all as read',
+              disabled: unread.length === 0,
+              onSelect: () => this.#read(unread.map(({ event }) => event.id)),
+            },
+          ],
+        },
+      ],
+    };
+  }
+
   async #loadTenants() {
     this.tenants = await loadTenants(this.session?.user.id ?? '');
   }
@@ -463,8 +707,14 @@ class DeskShell extends LitElement {
 
   /** A task of the taskbar was closed; the shown one gives way to the one opened last, else to the start page. */
   #close(event: CustomEvent<CockpitCloseDetail>) {
+    this.#closeTask(event.detail.id);
+  }
+
+  /** The close button of what is shown in the tenant (an app's frame, a page of the shell's): its task's. */
+  readonly #closeShown = () => this.#closeTask(this.#active);
+
+  #closeTask(id: string) {
     const { tenant } = this.#place;
-    const { id } = event.detail;
     const open = this.open.filter((task) => task !== id);
 
     if (tenant && this.#active === id) {

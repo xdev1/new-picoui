@@ -198,6 +198,7 @@
   "appFrameForward": "Forward",
   "appFrameBackTo": "Back to {$page}",
   "appFrameForwardTo": "Forward to {$page}",
+  "appFrameClose": "Close",
   "appFrameCollapse": "Collapse navigation",
   "appFrameExpand": "Expand navigation",
   "listDetailBack": "Back",

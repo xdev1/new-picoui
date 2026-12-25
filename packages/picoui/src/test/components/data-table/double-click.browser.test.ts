@@ -76,3 +76,20 @@ describe('A double click while the rows move', () => {
     expect(open.mock.calls.map(([row]) => row.id)).toEqual(['p2']);
   });
 });
+
+describe('The pointer over a row', () => {
+  const cursorOf = (element: Element) => getComputedStyle(element).cursor;
+
+  it('is a hand where a click selects the row, and only in a table with a selection', async () => {
+    const { table } = await mountMoving(0);
+    const row = find(table, '[role="row"][data-row-key="p1"]');
+
+    expect(cursorOf(cellOf(table, 'p1'))).toBe('pointer');
+    expect(cursorOf(find(row, '[data-select]'))).toBe('pointer');
+
+    const { source } = peopleSource();
+    const plain = await mountTable<Person>({ source, columns: [{ key: 'name' }] }, { layout: 'table' });
+
+    expect(cursorOf(cellOf(plain.table, 'p1'))).not.toBe('pointer');
+  });
+});

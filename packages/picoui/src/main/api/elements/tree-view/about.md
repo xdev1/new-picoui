@@ -3,11 +3,14 @@
 - `TreeViewElement` (`<ui-tree-view>`): a tree of nodes of any depth, one of them selected: folders, categories, an
   outline. Not the nav tree, which is a navigation of links in groups and folders.
 - `nodes` (a property: `TreeViewNode` with `id`, `label`, `icon` (see "Icons and content"), `disabled`,
-  `children`), `selected` (an attribute, reflected; `''`: none), `expanded` (a property: the ids of the expanded
-  nodes; set: exactly these), `label` (the tree's name for assistive tech).
+  `menu`, `children`), `selected` (an attribute, reflected; `''`: none), `expanded` (a property: the ids of the
+  expanded nodes; set: exactly these), `label` (the tree's name for assistive tech).
 - The user: a click on a node (Enter, Space) fires `select` (`detail.id`, cancelable) and selects it; a click on the
   selected node expands or collapses it, like its chevron, and fires `toggle` (the app reads `expanded`). A disabled
   node is not selected, and still expands.
+- A node's `menu` (`MenuEntry`s, the menu button's): its context menu, this package's context menu element
+  around the tree (`internal-tree-view-context-menu-<n>`): the right click, the ContextMenu key and Shift+F10 on the
+  node, which takes the focus. A node without one: the browser's own menu. No ⋯ button in the row.
 - The element keeps which nodes are expanded, and expands the path to the selected node whenever that one or the
   nodes change (so it shows); the user may collapse it again.
 - ARIA's tree: `role="tree"`, a node an `<li role="treeitem">` (`aria-level`, `aria-selected`, `aria-expanded` only

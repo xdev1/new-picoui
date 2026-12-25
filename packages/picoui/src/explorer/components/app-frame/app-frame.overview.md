@@ -56,6 +56,7 @@ When not:
 - **A breadcrumb** from "Home" to the current page, or none. See [Breadcrumb](#app-frame/breadcrumb) and
   [Without a breadcrumb](#app-frame/without-a-breadcrumb).
 - **Back and Forward** buttons, named by their pages. See [Back and Forward](#app-frame/back-and-forward).
+- **A close button**, for an app that can be closed where it is shown. See [Closable](#app-frame/closable).
 - **An icon, a switcher and an end**: the app's icon, a menu of the other apps on its title, the app's own content at
   the end of the line. See [Icon, switcher and end](#app-frame/icon-switcher-and-end).
 - **Narrow**: the tabs become one menu, on a phone the header is one row. See [Narrow](#app-frame/narrow).

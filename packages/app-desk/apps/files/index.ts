@@ -33,11 +33,12 @@ import type { AppHost, AppManifest } from '../../src/main/apps.js';
 import { FilesAdmin } from './admin.js';
 import type { ArchiveFormat, ArchiveItem } from './archive.js';
 import { archiveFormats, archiveOf } from './archive.js';
+import { cards } from './cards.js';
 import { icons } from './icons.js';
 import type { Mount, MountEntry } from './mounts.js';
 import { askMount, loadMounts, locationOf, mountPlaceOf } from './mounts.js';
 
-export { FilesAdmin as admin, FilesApp as element, manifest };
+export { cards, FilesAdmin as admin, FilesApp as element, manifest };
 
 const manifest: AppManifest = {
   id: 'files',
@@ -320,6 +321,8 @@ class FilesApp extends LitElement {
         @navigate=${this.#navigate}
         @back=${(event: Event) => this.#step(event, -1)}
         @forward=${(event: Event) => this.#step(event, 1)}
+        ?closable=${this.host?.close !== undefined}
+        @close=${() => this.host?.close?.()}
       >
         <span slot="icon" class="icon" style=${`mask-image: ${icons.app}`}></span>
 
@@ -1173,6 +1176,10 @@ class FilesApp extends LitElement {
 
       throw error;
     }
+
+    void host.events
+      .publish('file-uploaded', { text: `uploaded "${file.name}"`, data: { file: row.id } })
+      .catch((error: unknown) => console.error('The event could not be published.', error));
 
     return row.id;
   }

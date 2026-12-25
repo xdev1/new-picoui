@@ -1,11 +1,15 @@
 import type * as api from '../../api/elements/tree-view/tree-view-element.js';
 import type { TreeViewNode, TreeViewSelectDetail } from '../../api/elements/tree-view/tree-view-element.js';
 import { iconElementOf } from '../shared/app-content.js';
+import { ContextMenuElement } from '../context-menu/context-menu-element.js';
 import { component, createHost } from '../shared/component.js';
 import { elementOf } from '../shared/elements.js';
+import { createRegistry } from '../shared/registry.js';
 import { themedStyles } from '../shared/stylesheet.js';
 
 export { TreeViewElement };
+
+const contextMenuTag = createRegistry('tree-view-context-menu', () => class extends ContextMenuElement {});
 
 // A node is a row (its chevron, its icon, its label), with the list of its children below it, indented. The chevron
 // is Tabler's `chevron-right` (MIT), turned while the node is expanded.
@@ -122,7 +126,8 @@ const treeViewStyles = themedStyles(treeViewCss);
  * A tree of nodes of any depth (`nodes`), one of them selected (`selected`): folders, categories, an outline. A click
  * on a node (or Enter or Space) selects it and fires `select` (canceled: not selected); a click on the selected node
  * expands or collapses it, like its chevron. The element keeps which nodes are expanded (`expanded`), and expands the
- * path to the selected node whenever that one or the nodes change; a change by the user fires `toggle`.
+ * path to the selected node whenever that one or the nodes change; a change by the user fires `toggle`. A node
+ * with a `menu` has it as its context menu.
  *
  * The keyboard is a tree's (one tab stop): the arrows up and down move through the visible nodes, right expands a
  * node or moves to its first child, left collapses it or moves to its parent, Home and End to the first and the last.
@@ -172,6 +177,9 @@ class TreeViewElement extends component({
 
   readonly #tree: HTMLUListElement;
 
+  // The context menu around the tree: its items are those of the node it is asked for.
+  readonly #menu: ContextMenuElement;
+
   // The selected node and the nodes the path to it was expanded for.
   #revealed: readonly unknown[] = [];
 
@@ -190,7 +198,19 @@ class TreeViewElement extends component({
     this.#tree.addEventListener('click', (event) => this.#onClick(event));
     this.#tree.addEventListener('keydown', (event) => this.#onKeyDown(event));
     this.#tree.addEventListener('focusin', (event) => this.#onFocusIn(event));
-    root.append(this.#tree);
+
+    // Before the context menu's own listeners (it is around the tree): the menu of the node that is meant.
+    this.#tree.addEventListener('contextmenu', (event) => this.#prepareMenu(event));
+
+    this.#tree.addEventListener('keydown', (event) => {
+      if (event.key === 'F10' && event.shiftKey) {
+        this.#prepareMenu(event);
+      }
+    });
+
+    this.#menu = document.createElement(contextMenuTag()) as ContextMenuElement;
+    this.#menu.append(this.#tree);
+    root.append(this.#menu);
     this.#host.addController({ hostUpdate: () => this.#render() });
   }
 
@@ -360,6 +380,17 @@ class TreeViewElement extends component({
     const id = target instanceof Element ? target.closest<HTMLElement>('[role="treeitem"]')?.dataset['id'] : undefined;
 
     return id === undefined ? undefined : this.#find(id);
+  }
+
+  // A node's menu as the context menu's items; a node without one (or no node): none, so the browser's own menu.
+  #prepareMenu(event: Event): void {
+    const node = this.#nodeOf(event.target);
+
+    this.#menu.items = node?.menu ?? [];
+
+    if (node !== undefined && this.#menu.items.length > 0) {
+      this.#item(node.id)?.focus();
+    }
   }
 
   #onClick(event: MouseEvent): void {

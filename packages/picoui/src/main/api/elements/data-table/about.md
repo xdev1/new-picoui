@@ -190,6 +190,8 @@ manager, its tests and the explorer so far.
   below the empty state and below cards.
 - A line before the action column, in the data rows and through a row's details (an empty cell below the row's
   actions); not in the header or a group's header.
+- The pointer is a hand (`cursor: pointer`) where a click selects the row: over its data cells and its selection
+  cell, also a card's; not over a control cell, a row's details, or a table without a selection.
 - The rows' grounds, from the theme: a stripe `highlightBackgroundColor` (the lightest gray), the row under the
   pointer and a selected row `activeBackgroundColor` (a shade darker, so the pointer shows on a stripe too). With
   `selection-appearance="accent"`: a selected row a tint of the accent (12%), under the pointer a stronger one (20%).

@@ -380,6 +380,71 @@ function navigate(href: string) {
 </template>
 ```
 
+## Closable
+
+With `closable` the header's line ends with a close button, for an app that can be closed where it is shown, like a
+task of a cockpit. The frame closes nothing itself: a click fires `close` (React: `onClose`, Vue: `@close`).
+
+```html example
+<div class="app-window">
+  <ui-app-frame heading="Board Manager" closable>
+    <ui-text></ui-text>
+  </ui-app-frame>
+</div>
+```
+
+```ts example
+import 'picoui/app-frame';
+import 'picoui/text';
+
+const frame = document.querySelector('ui-app-frame')!;
+const note = document.querySelector('ui-text')!;
+
+frame.addEventListener('close', () => {
+  note.textContent = 'The app would close now.';
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { AppFrame, Text } from 'picoui/react';
+
+function Example() {
+  const [note, setNote] = useState('');
+
+  return (
+    <div className="app-window">
+      <AppFrame
+        heading="Board Manager"
+        closable
+        onClose={() => setNote('The app would close now.')}
+      >
+        <Text>{note}</Text>
+      </AppFrame>
+    </div>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { AppFrame, Text } from 'picoui/vue';
+
+const note = ref('');
+</script>
+
+<template>
+  <div class="app-window">
+    <AppFrame heading="Board Manager" closable @close="note = 'The app would close now.'">
+      <Text>{{ note }}</Text>
+    </AppFrame>
+  </div>
+</template>
+```
+
 ## Icon, switcher and end
 
 The slot `icon` is before the title. With a `switcher` the title is a menu of the other apps. The slot `end` is at the

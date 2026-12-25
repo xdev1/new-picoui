@@ -226,6 +226,7 @@ const en = {
   appFrameForward: (_params: null) => 'Forward',
   appFrameBackTo: ({ page }: { page: string }) => `Back to ${page}`,
   appFrameForwardTo: ({ page }: { page: string }) => `Forward to ${page}`,
+  appFrameClose: (_params: null) => 'Close',
   appFrameCollapse: (_params: null) => 'Collapse navigation',
   appFrameExpand: (_params: null) => 'Expand navigation',
   // The list with its detail: the button back to the list, a list without entries, a marked entry (read, not seen), an

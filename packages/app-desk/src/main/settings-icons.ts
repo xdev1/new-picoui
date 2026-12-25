@@ -12,6 +12,16 @@ const icon = (path: string) =>
 
 /** The icons of the settings: the frame's, its subjects' and their entries'. */
 const settingsIcons = {
+  forward: icon('<path d="M9 6l6 6-6 6"/>'),
+  activity: icon('<path d="M3 12h4l3 8l4-16l3 8h4" />'),
+  bell: icon(
+    '<path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6M9 17v1a3 3 0 0 0 6 0v-1"/>',
+  ),
+  bellUnread: icon(
+    '<path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6M9 17v1a3 3 0 0 0 6 0v-1"/>'
+      + '<circle cx="18" cy="5" r="3.5" fill="black" stroke="none"/>',
+  ),
+  search: icon('<circle cx="10" cy="10" r="7"/><path d="m21 21-6-6"/>'),
   install: icon('<path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 11l5 5 5-5M12 4v12"/>'),
   access: icon('<circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4M18 5l2 2M15 8l2 2"/>'),
   uninstall: icon(

@@ -34,6 +34,7 @@ const propertyDefaults = constant(
     activeSwitcherItem: '',
     back: null,
     forward: null,
+    closable: false,
   } as const satisfies Partial<Record<keyof AppFrameElement, unknown>>,
 );
 
@@ -50,7 +51,8 @@ const sameCrumbs = (a: readonly ElementAppFrameCrumb[], b: readonly ElementAppFr
  * children.
  */
 function AppFrame(props: AppFrameProps): ReactNode {
-  const { icon, end, crumbs = [], collapsed, children, onNavigate, onBack, onForward, onToggle, ...others } = props;
+  const { icon, end, crumbs = [], collapsed, children, onNavigate, onBack, onForward, onToggle, onClose, ...others } =
+    props;
 
   const render = useUiElement<AppFrameElement>(tagOf, others, {
     properties: propertyDefaults,
@@ -90,6 +92,7 @@ function AppFrame(props: AppFrameProps): ReactNode {
         }
       },
       toggle: (element) => onToggle?.(element.collapsed),
+      close: () => onClose?.(),
     },
     // The server has no custom elements: the app's content without its frame.
     server: children,

@@ -278,6 +278,14 @@ const gridCss = /* css */ `
     cursor: default;
   }
 
+  /* Where a click selects the row: its data cells and its selection cell, also a card's. Not a
+     control cell, and not the details, whose text is to be read and selected. */
+  &:not([data-selection='none']) .data-table__row > :not([data-control]),
+  &:not([data-selection='none']) .data-table__card > :not([data-control]),
+  &:not([data-selection='none']) .data-table__card-select {
+    cursor: pointer;
+  }
+
   .data-table__row:focus-visible {
     outline: 2px solid var(--ui-accent-color);
     outline-offset: -2px;

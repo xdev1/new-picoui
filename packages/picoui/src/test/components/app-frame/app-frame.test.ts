@@ -179,6 +179,26 @@ describe('the app frame', () => {
     expect(stepped).toHaveBeenCalledTimes(1);
   });
 
+  it('closable: a close button at the end of the line, whose click only fires `close`', async () => {
+    const frame = await mount();
+
+    expect(one(frame, '.close')).toBeNull();
+
+    frame.closable = true;
+    await settle();
+
+    const close = one(frame, '.close') as HTMLButtonElement;
+    const closed = vi.fn();
+
+    expect(close.getAttribute('aria-label')).toBe('Close');
+    expect(one(frame, '.line').lastElementChild!.contains(close)).toBe(true);
+
+    frame.addEventListener('close', closed);
+    close.click();
+    expect(closed).toHaveBeenCalledTimes(1);
+    expect(frame.closable).toBe(true);
+  });
+
   it('the title is a switcher with apps: a menu button, this app checked', async () => {
     const frame = await mount((each) => {
       each.switcher = [

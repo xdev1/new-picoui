@@ -607,6 +607,7 @@ type AppFrameProps =
     | 'activeSwitcherItem'
     | 'back'
     | 'forward'
+    | 'closable'
   >
   & {
     /** The breadcrumb after "Home"; the last one is the current page. */
@@ -617,6 +618,8 @@ type AppFrameProps =
     onBack?: (() => void) | undefined;
     /** The app's router goes forward; without it the browser's history does. */
     onForward?: (() => void) | undefined;
+    /** The user clicked the close button of `closable`. */
+    onClose?: (() => void) | undefined;
     /**
      * The column of `nav="tree"` as a rail (`v-model:collapsed`); left out, the user's choice
      * stays.

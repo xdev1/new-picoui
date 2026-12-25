@@ -232,6 +232,11 @@ function adapterOf(language: string, locale: string): I18nAdapter {
   return {
     currentLocale: () => locale,
     translate: (namespace, key, params) => {
+      // The cockpit's "Home" is the shell's dashboard, in every language.
+      if (namespace === 'ui' && key === 'cockpitStart') {
+        return 'Dashboard';
+      }
+
       const message = language === 'de' ? messages[namespace ?? '']?.[key] : undefined;
 
       return message === undefined ? null : render(message, params ?? {}, locale);

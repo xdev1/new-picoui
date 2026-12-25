@@ -5,6 +5,7 @@ import 'picoui/status-view';
 import { appFilesOf } from './app-files.js';
 import type { AppHost, AppRecord, ShellHost } from './apps.js';
 import { loadAppModule } from './apps.js';
+import { appEventsOf } from './events.js';
 
 /** An installed app: its module loaded, its element (with `admin`, the one for the administration) made and shown. */
 class DeskAppView extends LitElement {
@@ -92,7 +93,11 @@ class DeskAppView extends LitElement {
         return;
       }
 
-      const appHost: AppHost = { ...host, files: appFilesOf(host.tenant.id, app.id) };
+      const appHost: AppHost = {
+        ...host,
+        files: appFilesOf(host.tenant.id, app.id),
+        events: appEventsOf(host.tenant.id, host.user.id, app.id),
+      };
       const element = Object.assign(document.createElement(tag), { host: appHost });
 
       this.append(element);

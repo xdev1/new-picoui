@@ -1293,7 +1293,7 @@ of the three stacks beside each other.
 - The tree view, what it does not have yet:
   - Type-ahead (a typed letter moves to the next node that starts with it), `*` (expands the siblings).
   - The children of a node loaded when it is expanded first (a large tree), with its loading and error state.
-  - A node's menu (a ⋯ button, the right click), like the nav tree's items.
+  - A ⋯ button of a node's menu, like the nav tree's items.
   - A badge or a count at the end of a node's row.
   - Several selected nodes (with checkboxes); moving nodes by drag and drop.
   - Right to left: the arrows left and right swapped.

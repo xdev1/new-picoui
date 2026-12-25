@@ -340,6 +340,7 @@ const AppFrame: UiComponent<AppFrameProps, 'icon' | 'end' | 'default'> = createC
       navigate: { values: (_element, event) => detailOf(event, 'href'), cancel: true },
       back: { values: () => [], cancel: true },
       forward: { values: () => [], cancel: true },
+      close: { values: () => [] },
     },
     // A crumb's text is the element's own; anything else is in the crumb's slot.
     toElement: {
