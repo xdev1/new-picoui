@@ -17,6 +17,8 @@
   - The active item's entry (`aria-current="page"`) and the entry of the group that has it (`aria-current="true"`):
     bright, bold, underlined in the accent.
   - An item's `menu` and a folder's `menu` are the nav tree's only.
+  - An item's `action` (see "The nav tree") shows at the item in a menu's pane, at its end, a tab stop after the
+    item; a click keeps the menu open. Not at an entry of the line, and not in "More".
 - A two-pane menu: on the left the group's folders (icon, name; its items without a folder first, as "General",
   `topBarGeneral`), on the right the shown folder's items (icon, label, description of at most two lines, badge). All
   right panes lie in one grid cell (the hidden ones invisible and inert), so the menu keeps its height. A group of

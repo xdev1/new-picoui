@@ -156,6 +156,9 @@ for each element: `AGENTS.md`.
   - A part that is only a line, a ring, a bar or a mark ends in `Color` (`dividerColor`, `focusRingColor`).
   - A choice between layouts is an enum named after what it chooses (`selectionMarkPosition: 'start' | 'end' | 'none'`).
   - An icon whose color the theme sets is a CSS image (`url(…)` of an SVG), drawn as a `mask` filled with its color.
+- The icon of a menu of more actions, three dots in a row (⋯, "meatballs") or in a column (⋮, "kebab"): always the
+  one with the large dots, each a small circle (radius 1 of 24, with the icon's stroke around it: Tabler's `dots` and
+  `dots-vertical`), never three points of the line (`M5 12h.01`). In the library, the explorer and every app alike.
 - The explorer's CSS, and any other without shadow DOM: BEM, the block as the prefix of everything (`explorer__page`), also of
   keyframes and container names.
 - A stylesheet's text in the code is marked as CSS: `/* css */` before the template, or the tag `css`. Editors color it, and

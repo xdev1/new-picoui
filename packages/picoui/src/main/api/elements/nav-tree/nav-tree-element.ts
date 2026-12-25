@@ -4,6 +4,7 @@ import type { BadgeTone } from '../badge/badge-element.js';
 import type { SelectionAppearance } from '../data-table/settings.js';
 
 export type {
+  NavTreeAction,
   NavTreeBadge,
   NavTreeBadgeTone,
   NavTreeDensity,
@@ -213,6 +214,26 @@ type NavTreeItem = {
   menu?: readonly MenuEntry[];
   /** A badge at the end of its row. */
   badge?: NavTreeBadge;
+  /**
+   * Its action: an icon button at the end of its row, beside the item and not part of it (dimmed
+   * until the pointer or the focus is in the row, or it is pressed). In the top bar: at the item
+   * in a menu, not at an entry of the line.
+   */
+  action?: NavTreeAction;
+};
+
+/**
+ * An item's own action, an icon button: something to do with the item that does not lead to it (to
+ * pin it, to mark it as a favorite).
+ */
+type NavTreeAction = {
+  icon: IconContent;
+  /** Its accessible name and tooltip. */
+  label: string;
+  /** For a toggle: whether it is on (`aria-pressed`; on, it is in the accent). */
+  pressed?: boolean;
+  /** Called on a click; the app gives new items for what changed. */
+  onSelect: () => void;
 };
 
 /** The detail of `navigate`: the item, and its `href`. */

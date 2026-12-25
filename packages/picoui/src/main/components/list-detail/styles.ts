@@ -126,7 +126,13 @@ const listDetailCss = /* css */ `
   }
 
   .group-label {
-    padding: 0.75em 0.625em 0.25em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5em;
+    /* As high with an action as without one. */
+    min-height: 1.5em;
+    padding: 0.5em 0.625em 0;
     color: var(--ui-muted-text-color);
     font-weight: 600;
     line-height: 1.2;
@@ -139,6 +145,31 @@ const listDetailCss = /* css */ `
 
   .group:first-child > .group-label {
     padding-block-start: 0;
+  }
+
+  /* A group without entries: its heading alone. */
+  .group ul:empty {
+    display: none;
+  }
+
+  .group-action {
+    flex: none;
+    margin-inline-end: -0.375em;
+  }
+
+  .group-action::part(button) {
+    width: 1.5em;
+    height: 1.5em;
+    min-height: 0;
+    padding: 0;
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-large-font-size);
+  }
+
+  .group-action-icon {
+    display: block;
+    width: 1em;
+    height: 1em;
   }
 
   .no-items {

@@ -153,12 +153,14 @@ function appEventsOf(tenantId: string, userId: string, appId: string): AppEvents
       const recipients = [...new Set(to)].filter((id) => id !== userId);
 
       if (recipients.length > 0) {
-        rowsOf(
-          await client()
-            .from('event_recipients')
-            .insert(recipients.map((user_id) => ({ event_id: row.id, user_id })))
-            .select('event_id'),
-        );
+        // Without the rows back: only who an event is addressed to reads its recipients.
+        const { error } = await client()
+          .from('event_recipients')
+          .insert(recipients.map((user_id) => ({ event_id: row.id, user_id })));
+
+        if (error) {
+          throw new Error(error.message);
+        }
       }
 
       // At once in this tab, also where Realtime is slow or not there.

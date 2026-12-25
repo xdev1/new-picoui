@@ -11,7 +11,9 @@ export { ListDetail };
 
 // The props that become properties of the element, with the value for "not set".
 const propertyDefaults = constant(
-  { items: [], label: '', listWidth: '20em' } as const satisfies Partial<Record<keyof ListDetailElement, unknown>>,
+  { items: [], groups: [], label: '', listWidth: '20em' } as const satisfies Partial<
+    Record<keyof ListDetailElement, unknown>
+  >,
 );
 
 const tagOf = createRegistry('list-detail', () => class extends ListDetailElement {});

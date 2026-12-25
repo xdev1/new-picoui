@@ -678,7 +678,7 @@ type EventCalendarProps =
   };
 
 /** The props of the list with its detail. */
-type ListDetailProps = ElementProps<ListDetailElement, 'items' | 'label' | 'listWidth'> & {
+type ListDetailProps = ElementProps<ListDetailElement, 'items' | 'groups' | 'label' | 'listWidth'> & {
   /** The chosen entry's id (`v-model:selected`); left out, the element keeps the user's choice. */
   selected?: string | undefined;
   'onUpdate:selected'?: ((id: string) => void) | undefined;

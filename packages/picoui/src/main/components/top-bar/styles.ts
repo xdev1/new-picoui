@@ -525,6 +525,54 @@ ${defaultLogoCss}
     transition: background-color 120ms;
   }
 
+  /* An item's action: an icon button at the item's end, in the room kept for it; always there, dimmed until the
+     pointer or the focus is in the row, or it is pressed. */
+  .pane-list > li {
+    position: relative;
+  }
+
+  [data-action] > .pane-item {
+    padding-inline-end: 2.5em;
+  }
+
+  .item-action {
+    position: absolute;
+    top: 0.4em;
+    inset-inline-end: 0.4em;
+    opacity: 0.55;
+    transition: opacity 120ms;
+  }
+
+  li:hover > .item-action,
+  li:focus-within > .item-action,
+  .item-action[aria-pressed='true'] {
+    opacity: 1;
+  }
+
+  .item-action::part(button) {
+    width: 1.75em;
+    height: 1.75em;
+    min-height: 0;
+    padding: 0;
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-large-font-size);
+  }
+
+  .item-action:hover::part(button) {
+    color: var(--ui-text-color);
+  }
+
+  .item-action[aria-pressed='true']::part(button) {
+    background-color: color-mix(in srgb, var(--ui-accent-color) 18%, transparent);
+    color: var(--ui-accent-color);
+  }
+
+  .item-action-icon {
+    display: block;
+    width: 1em;
+    height: 1em;
+  }
+
   .pane-item:hover {
     background: color-mix(in srgb, var(--ui-text-color) 9%, transparent);
   }
@@ -571,7 +619,8 @@ ${navTreeBadgeCss}${userHeaderCss}
     .chevron,
     .pane-menu,
     .pane-tab,
-    .pane-item {
+    .pane-item,
+    .item-action {
       transition: none;
     }
   }

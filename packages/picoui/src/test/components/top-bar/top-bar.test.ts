@@ -212,6 +212,40 @@ describe('the top bar', () => {
     expect(all(bar, '.pane-heading')).toHaveLength(0);
   });
 
+  it('an item\'s action: a button beside the item in a menu, which keeps the menu open; none in the line', async () => {
+    const onSelect = vi.fn();
+    const navigate = vi.fn((event: Event) => event.preventDefault());
+    const action = { icon: 'url("p.svg")', label: 'Pin', pressed: false, onSelect };
+
+    const bar = await mount((each) => {
+      each.items = [
+        { id: 'home', label: 'Home', href: '#home', action },
+        { id: 'reports', label: 'Reports', href: '#reports', group: 'Reports', action },
+        { id: 'sales', label: 'Sales', href: '#sales', group: 'Reports' },
+      ];
+    });
+
+    bar.addEventListener('navigate', navigate);
+    expect(all(bar, '.item-action')).toHaveLength(0);
+
+    all(bar, '.tab')[1]!.click();
+    await settle();
+
+    const buttons = all(bar, '.item-action');
+
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0]!.getAttribute('aria-label')).toBe('Pin');
+    expect(buttons[0]!.getAttribute('aria-pressed')).toBe('false');
+    expect(buttons[0]!.closest('.pane-item')).toBeNull();
+    expect(buttons[0]!.closest('li')!.querySelector('.pane-item-label')!.textContent).toBe('Reports');
+
+    buttons[0]!.click();
+    await settle();
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(navigate).not.toHaveBeenCalled();
+    expect(all(bar, '.pane-item')).toHaveLength(2);
+  });
+
   it('a click on an item fires navigate and closes the menu; one that nobody canceled is opened by script', async () => {
     const bar = await mount();
     const details: NavTreeNavigateDetail[] = [];

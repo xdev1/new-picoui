@@ -41,7 +41,7 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
   `desk` there: `/desk/catalog`, `/acme/desk/admin/…` (the tenant's administration).
 - The administration ("Administration" of the top bar's "Settings", `admin-page.ts`): a frame of subjects like the
   personal settings'. "Workspace" has the shell's own pages (`/acme/desk/admin/workspace/overview`, `…/apps`,
-  `…/members`, `…/groups`); "App settings" has an entry per installed app with an administration of its own
+  `…/navigation`, `…/members`, `…/groups`); "App settings" has an entry per installed app with an administration of its own
   (`/acme/desk/admin/app-settings/<app id>`, see "The apps"): one subject for all apps, none per app, and none
   without such an app. Only for the tenant's administrators.
   - "Overview": the tenant's numbers as tiles, each leading to its page, and its name to change; its address and
@@ -50,7 +50,13 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
       the shell's own, "App Desk" and the tenant's name.
   - "Apps", "Members" and "Groups" are data tables that use what the table has, not lists of their own: its
     search, its sorting, its filters (an installed app's audience; a member's role and group), the columns to
-    hide. All rows are loaded and the table's `localPage()` does the rest: a tenant has few of them.
+    hide.
+    - A tenant may have thousands of members and many groups: "Members" and "Groups" are paged, searched,
+      filtered and sorted by the database (`find_members()`, `find_groups()`), and nothing loads all of them.
+      Where one is chosen, an autocomplete field asks the database for the typed text: a member for a group,
+      the groups an app is for, the group of the members' filter. The overview's numbers are counted by the
+      database (`tenant_counts()`); the shell reads only the user's own groups.
+    - "Apps" loads all its rows, and the table's `localPage()` does the rest: a catalog has few apps.
     - "Apps": two tabs over one table, "Installed" and "Available", each with its count; a tab has its own
       columns, filters and actions (the controller's `update()`). A row's details have what the columns do not
       (its id, its module, what needs it). A row's actions are icons; the toolbar has them with their labels for
@@ -58,6 +64,14 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
       after it. An operator also has "Open catalog" there, where a missing app is registered. The
       table is compact.
     - "Members": a picture or initials before the name, the role and the groups as badges.
+    - "Groups": a group's size and its first five members' names. Its members' dialog lists them a page at a
+      time, to find by a text, each to take out at once; others are put in by "Add".
+  - "Navigation": where the installed apps are in the top bar (see "The shell's bars"): a table with a group
+    per menu, the apps directly in the bar first. An app is moved by its row's handle, also into another menu,
+    or placed by the names of its menu and folder (a new name makes the menu); a menu is renamed and moved
+    earlier or later by its group's actions, and made by "New menu" with the apps chosen for it. A menu is there
+    while it has an app. A row also says who the app's entry is shown to (its access). Every change is saved at
+    once.
 - Three roles:
   - An operator (the table `operators`) runs the instance: registers the apps of the catalog, and may always create
     tenants. The first one is made by SQL:
@@ -91,6 +105,20 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
   user may: "Personal settings", for a tenant's administrator its "Administration" (under the tenant's name), for
   an operator the "Catalog" (under "Instance"). The user's menu has "Profile" (the personal settings' first
   page), "Workspaces" and "Sign out".
+- The apps in the top bar, in two layers:
+  - The tenant's structure, its administrators' (`tenants.navigation`, the page "Navigation"): per app the
+    bar's menu it is in (the cockpit's group; none: directly in the bar) and its folder there, in the bar's
+    order. The same for every member; an app a member may not use is not in theirs.
+    - Read leniently (`placementsOf()`): an app that was not placed (a newly installed one) comes last,
+      directly in the bar; an entry of an app that is not installed counts for nothing.
+  - A user's pins, per tenant (`navigation_pins`): a pin button at each app's item in the bar's menus and in
+    the navigation of a narrow window (the item's `action`). Entries of their own at the bar's start, in the
+    order they were pinned. A pinned app stays in its menu too (a second item, its id with `menu:` before it),
+    so the menus are the same for everybody.
+    - Only an app in a menu is pinned: one directly in the bar is there already, has no pin button, and a pin
+      it had in a menu counts for nothing.
+    - No list of the pins elsewhere: a tenant may have many apps.
+  - No structure of a user's own, and no hiding of apps.
 - The search: a box in the top bar (in a narrow window an icon), or Ctrl+K (⌘K), opens picoui's quick search. It
   finds the tenant's apps, the shell's pages the user may open (the profile, the personal settings, the
   administration, the catalog) and the user's other tenants; not what the apps have in them.
@@ -355,6 +383,111 @@ a removed member does not. No copied names.
       good, after a question: no trash there). No move to another folder, and none between the storages.
     - The gateway fetches the address an administrator gave: whoever runs the instance trusts its tenants'
       administrators with the server's network.
+  - `/apps/chat/index.ts` (`apps/chat/`): Chat, in Lit: text messages between a tenant's members. Picoui's app
+    frame with a rail (`nav="rail"`) of three views; its places are the app's state, like Files'.
+    - "Chats": picoui's list with its detail: the user's conversations in the list, the chosen one's messages
+      beside it, what is written below them (Enter sends, Shift+Enter starts a new line). The breadcrumb ends
+      with the conversation's name.
+    - "Channels": a data table of the channels the user may read (the public ones, and the private ones they are
+      in), with "New channel" and a row's actions: open (also a click on its name and a double click), join,
+      leave.
+    - "People": a data table of the tenant's members, with who has Chat open now; a click on a name, a double
+      click or the row's action opens the direct channel with that member.
+    - For a tenant of thousands of members: nothing is loaded as a whole but the user's own channels.
+      - Both tables are paged, searched and sorted by the database (`chat_find_channels()`,
+        `chat_find_members()`), not by the table's `localPage()`.
+      - People are a cache, filled by what is shown (`chat_people()`: the authors of the loaded messages, the
+        mentioned ones, the direct channels' partners). A member is chosen in an autocomplete field that asks
+        the database for the typed text (a new direct message, a channel's members, an `@`).
+      - The user's channels come with their number of members and their direct partner (`chat_my_channels()`),
+        not with their members; a channel's members are listed a page at a time.
+    - While something is unread, the rail's "Chats" has an icon with a dot and names the number: the frame's
+      modules have no badge.
+    - A view keeps its elements while another one shows (Lit's `cache`): a data table's controller serves one
+      table element.
+    - Three kinds of channels (`chat_channels.kind`): `public` (everybody who may use the app reads it and may
+      join; only its members write), `private` (only its members know of it; a member adds others), `direct` (two
+      members' own, one per pair, found by `direct_key`; nobody leaves or deletes it).
+    - The list of "Chats": "Channels" and "Direct messages" (the user's own). Each heading has a "+" (the
+      list's `groups`): "New channel", and "New direct message", which asks for a member (an autocomplete field of the
+      tenant's others) and opens the direct channel with them, also one the user has not written yet. An
+      unread one is marked, with the number of its unread messages. A public channel opened without being
+      in it is there too while it is shown ("Not joined"): read, with "Join channel" in place of the field
+      to write.
+    - Favorites: a conversation of any kind that the user marked (`chat_members.favorite`, the user's own;
+      `chat_set_favorite()`), by the star in its header or its menu. The list's first section, "Favorites", only
+      while there is one; a favorite is there and not in its own section too.
+    - A filter on top of the list (a text field in the list's slot `top`): the user's conversations whose name
+      has every typed word, the sections without a match gone. Enter opens the first one found, Escape empties
+      it. Only what the list has: no request, no people or channels the user is not in, no messages' texts.
+    - An entry of the list has its conversation's menu (the list's `menu`: the right click, a ⋯ at its end):
+      the favorite, and for a channel "Members", "Rename", "Leave" and "Delete", as its header's ⋯.
+    - The user's own space: the direct channel with themselves, its one member, for notes and drafts that
+      nobody else reads. Always the first of "Direct messages", named by the user with "(you)", and the user's
+      row of "People"; its channel is made when it is opened first. Never unread, and no bell.
+    - Made only by the database (`chat_create_channel()`, `chat_open_direct()`): a channel comes with its first
+      members. Renamed by its members; deleted by who made it and the tenant's administrators. A private channel
+      that its last member left is deleted.
+    - Its tables: `chat_channels`, `chat_members` (`last_read_at`: what is after it is unread, counted by
+      `chat_unread()`, set by `chat_mark_read()`) and `chat_messages`. The rules ask `private.chat_may_read()`
+      (a public channel, or one the user is in) on top of `private.may_use_app()`.
+    - A message is edited and deleted by its author only. Deleting keeps the row, without its text
+      (`deleted_at`): Realtime tells a change of a row to who may read it, a deleted row to nobody.
+    - Live, by broadcasts the database sends itself (triggers, `realtime.send()`), on private topics of
+      Supabase Realtime, which a rule on `realtime.messages` lets only their readers join: no message is checked
+      against every listener's rules, and the browsers send nothing.
+      - A topic per channel (`chat:<channel id>`, for who may read it): a new and a changed message, a changed
+        channel. The app listens to the user's channels, the shown one first, at most 90 of them (a browser
+        may join about 100 topics): a channel beyond them shows its unread messages with the next load.
+      - A topic per user (`chat-user:<user id>`): the user was put into a channel or is out of one; the
+        channels are loaded again.
+      - A topic joined later, or again after a lost connection, loads what it missed.
+    - Who has Chat open: the app tells the database every minute (`chat_presence`, `chat_beat()`), and who was
+      seen within two minutes counts; read with the people. So only a tenant's members learn it, and nobody
+      holds a list of everybody. A dot before a direct channel, a column of "People"; up to a minute late.
+    - The messages: the latest 50, earlier ones on request; a line before each day and before the first unread
+      one; one author's messages within five minutes under one name; web addresses are links.
+    - The channel shown is read while the page is in sight. The app opens with the channel shown last
+      (`localStorage`, per tenant), else an unread one. What was typed and not sent is kept per channel while
+      the app is shown.
+    - Its events: `channel-created` (a public channel), and `direct-message`, addressed to the other one: their
+      bell, once until they read it, and not while they have Chat open. Its text names nobody: the activity lists
+      it for everybody. A channel's messages publish no events.
+    - Its card: "Unread messages", the user's channels with unread messages.
+    - Threads: a reply belongs to a message of the channel, its thread's first (`chat_messages.parent`), and
+      is not among the channel's messages. One level: a reply to a reply belongs to the same first message
+      (the database places it).
+      - The first message says how many replies it has and when the last one was written
+        (`chat_thread_summaries()`), "New" while one is unread; that line, or the message's "Reply in thread",
+        opens the thread beside the channel (in a narrow window in its place): the first message, the
+        replies, a field of its own. One thread at a time.
+      - In every kind of channel; only a channel's members reply.
+      - A reply is unread for its channel like any message: no reading state per thread, no following or
+        muting.
+      - "Threads", the list's first entry, before every section: the threads the user takes part in (they wrote
+        the first message or a reply; `chat_my_threads()`), the one answered last first, 30 at a time. A row has
+        the channel, the first message's start, the number of replies and the last one's time, "New" while the
+        channel has unread messages and the last reply is after what the user read. Choosing one opens its
+        channel with the thread beside it, also a thread whose first message is not among the channel's loaded
+        ones.
+      - A deleted first message stays, without its text, while it has replies.
+    - Mentions: a message's text names a member as `<@` their id `>`, shown as their name of now; nothing
+      else is stored of it.
+      - An `@` typed in a field (the channel's, the thread's) offers who reads the channel, without the
+        user, found by the typed text: in a public one the tenant's members (the channel's first), in a private
+        one its members, in a direct one nobody.
+        The arrows, Enter and Tab choose; the field has the name, sent as the mention.
+      - The user's own mention stands out, and so does its message. A channel with an unread one has an
+        `@` before its number in the list (`chat_unread_mentions()`).
+      - Its event: `mention`, addressed to the mentioned ones: their bell, for each message. Its text names
+        neither them nor a private channel: the activity lists it for everybody.
+      - Editing a message keeps its mentions; a new one is made only when writing a message.
+    - A message's context menu (picoui's context menu around it; the right click, the ContextMenu key):
+      "Reply in thread" (among the channel's messages, for a member), "Copy text" (as it reads, the mentions
+      by their names), and for its author "Edit" and "Delete". A deleted message and a web address in a
+      text keep the browser's own menu.
+    - Not in it: reactions, mentioning a channel or a group, attachments, typing indicators, a search, removing somebody else
+      from a channel.
 
 ## The files
 
@@ -363,9 +496,12 @@ a removed member does not. No copied names.
 - `sign-in.ts` (`<desk-sign-in>`): picoui's login with the form; it also makes a new account.
 - `shell.ts` (`<desk-shell>`): picoui's cockpit, the router, the user's tenants and the current one's apps.
 - `apps.ts`: the catalog (`loadCatalog`, `registerApp`, `removeApp`), an app's module (`loadAppModule`), the types.
-- `tenants.ts`: the tenants, their members, their groups and their installed apps, with who each is for.
+- `tenants.ts`: the tenants, their members and their groups (a page at a time), and their installed apps, with
+  who each is for.
 - `app-view.ts` (`<desk-app-view>`): an app loaded and shown (with `admin`: its administration), or why it could
   not be.
+- `navigation.ts`: the apps' places in the top bar: the tenant's structure and the user's pins
+  (`placementsOf`, `navigationItems`, `saveNavigation`, `loadPins`, `savePins`).
 - `home-page.ts` (`<desk-home-page>`): a tenant's start page, the dashboard.
 - `admin-page.ts` (`<desk-admin-page>`): a tenant's administration, its frame. `overview-page.ts`
   (`<desk-overview-page>`): its first page.
@@ -377,7 +513,7 @@ a removed member does not. No copied names.
   for picoui's texts. `settings-page.ts` (`<desk-settings-page>`): their frame, its subjects and pages;
   `settings-icons.ts`: its icons.
 - The shell's pages, each a table with its actions: `workspaces-page.ts` (the user's tenants, "Create workspace"),
-  `catalog-page.ts`, and the administration's `tenant-apps-page.ts`, `members-page.ts`, `groups-page.ts`;
+  `catalog-page.ts`, and the administration's `tenant-apps-page.ts`, `navigation-page.ts`, `members-page.ts`, `groups-page.ts`;
   `page-styles.ts`: what they share.
 - `apps/`: the apps that are developed with the shell, a folder each; they import only the shell's types.
 - `supabase/migrations/`: the tables, the shell's and each app's.

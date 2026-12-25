@@ -13,7 +13,7 @@ import { pageStyles } from './page-styles.js';
 import { currentLocale, currentTimeZone } from './settings.js';
 import { settingsIcons } from './settings-icons.js';
 import type { Tenant } from './tenants.js';
-import { loadGroups, loadMembers, loadTenantFacts, renameTenant, setTenantHeadlines } from './tenants.js';
+import { loadTenantCounts, loadTenantFacts, renameTenant, setTenantHeadlines } from './tenants.js';
 
 /** What the page counts, each a tile that leads to its page. */
 type Counts = { apps: number; members: number; administrators: number; groups: number };
@@ -216,22 +216,10 @@ class DeskOverviewPage extends LitElement {
     }
 
     try {
-      const [members, groups, facts] = await Promise.all([
-        loadMembers(tenant.id),
-        loadGroups(tenant.id),
-        loadTenantFacts(tenant.id),
-      ]);
-
-      const active = members.filter(({ removed }) => !removed);
+      const [counts, facts] = await Promise.all([loadTenantCounts(tenant.id), loadTenantFacts(tenant.id)]);
 
       this.created = facts.created_at;
-
-      this.counts = {
-        apps: this.installed,
-        members: active.length,
-        administrators: active.filter(({ role }) => role === 'admin').length,
-        groups: groups.length,
-      };
+      this.counts = { apps: this.installed, ...counts };
     } catch (error) {
       this.#toasts.error(messageOf(error));
     }

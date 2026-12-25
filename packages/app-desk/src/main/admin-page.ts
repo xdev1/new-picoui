@@ -10,6 +10,7 @@ import './app-view.js';
 import type { AppRecord, ShellHost } from './apps.js';
 import './groups-page.js';
 import './members-page.js';
+import './navigation-page.js';
 import './overview-page.js';
 import { settingsIcons } from './settings-icons.js';
 import './tenant-apps-page.js';
@@ -23,13 +24,14 @@ const APP_SETTINGS = 'app-settings';
 const workspaceEntries = [
   { id: 'overview', label: 'Overview', icon: settingsIcons.workspaces },
   { id: 'apps', label: 'Apps', icon: settingsIcons.apps },
+  { id: 'navigation', label: 'Navigation', icon: settingsIcons.navigation },
   { id: 'members', label: 'Members', icon: settingsIcons.members },
   { id: 'groups', label: 'Groups', icon: settingsIcons.groups },
 ] as const;
 
 /**
  * A tenant's administration, for its administrators: a frame of subjects like the personal settings'. "Workspace"
- * has the shell's own pages (the apps, the members, the groups); "App settings" an entry per installed app whose
+ * has the shell's own pages (the apps, the navigation, the members, the groups); "App settings" an entry per installed app whose
  * module exports `admin`, its page that element (no subject without such an app). Fires `desk-change` after a
  * change of the shell's pages, and `desk-open` (its detail the path) for a page of its own.
  */
@@ -224,6 +226,8 @@ class DeskAdminPage extends LitElement {
         `,
       apps: () =>
         html`<desk-tenant-apps-page .tenant=${tenant} .operator=${this.operator} @desk-change=${this.#changed}></desk-tenant-apps-page>`,
+      navigation: () =>
+        html`<desk-navigation-page .tenant=${tenant} .apps=${this.apps} @desk-change=${this.#changed}></desk-navigation-page>`,
       members: () =>
         html`<desk-members-page .tenant=${tenant} .userId=${this.host?.user.id ?? ''}></desk-members-page>`,
       groups: () => html`<desk-groups-page .tenant=${tenant} @desk-change=${this.#changed}></desk-groups-page>`,

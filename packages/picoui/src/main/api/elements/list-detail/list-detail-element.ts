@@ -2,7 +2,7 @@ import type { ItemContent } from '../../common/content.js';
 import type { IconContent } from '../../common/icon.js';
 import type { MenuEntry } from '../../common/menu.js';
 
-export type { ListDetailElement, ListDetailItem, ListDetailSelectDetail };
+export type { ListDetailAction, ListDetailElement, ListDetailGroup, ListDetailItem, ListDetailSelectDetail };
 
 /**
  * A list of entries and, beside it, what the app shows of the chosen one: messages, contacts,
@@ -26,6 +26,14 @@ declare class ListDetailElement extends HTMLElement {
    * @default []
    */
   items: readonly ListDetailItem[];
+
+  /**
+   * What the app says of the entries' groups, each found by its name: its action. Such a group
+   * shows also without entries, and these groups come in the given order, before the others.
+   *
+   * @default []
+   */
+  groups: readonly ListDetailGroup[];
 
   /**
    * The chosen entry's id; `''`: none. Also one that is not among the entries (a search hides it):
@@ -78,6 +86,20 @@ type ListDetailItem = {
   content?: ItemContent;
   /** What can be done with it: a ⋯ at its end, and the right click. */
   menu?: readonly MenuEntry[];
+};
+
+/** A group of the list, found by its `name`: the `group` of its entries. */
+type ListDetailGroup = {
+  name: string;
+  /** Something to do for the group, e.g. to add an entry: a button at the end of its heading. */
+  action?: ListDetailAction;
+};
+
+/** A group's action: a button with only the icon, named by its `label`, also its tooltip. */
+type ListDetailAction = {
+  icon: IconContent;
+  label: string;
+  onSelect: () => void;
 };
 
 /** The detail of `select`: the entry the user chose, `''` for the way back to the list. */

@@ -432,6 +432,44 @@ describe('the nav tree', () => {
     expect((rows[0]!.parentElement as HTMLElement & { items: unknown }).items).toEqual(menu);
   });
 
+  it('an item\'s action: a button at its row\'s end, beside the item, before its menu', async () => {
+    const onSelect = vi.fn();
+    const navigate = vi.fn((event: Event) => event.preventDefault());
+
+    const tree = await mount((each) => {
+      each.items = [
+        { id: 'a', label: 'Alpha', href: '#a', action: { icon: 'url("p.svg")', label: 'Pin Alpha', onSelect } },
+        {
+          id: 'b',
+          label: 'Beta',
+          href: '#b',
+          menu: [{ label: 'Rename' }],
+          action: { icon: 'url("p.svg")', label: 'Unpin Beta', pressed: true, onSelect },
+        },
+        { id: 'c', label: 'Gamma', href: '#c' },
+      ];
+      each.folders = [];
+    });
+    const rows = all(tree, '.row');
+    const actions = all(tree, '.item-action');
+
+    tree.addEventListener('navigate', navigate);
+
+    expect(rows).toHaveLength(2);
+    expect(actions.map((action) => action.getAttribute('aria-label'))).toEqual(['Pin Alpha', 'Unpin Beta']);
+    expect(actions.map((action) => action.getAttribute('aria-pressed'))).toEqual([null, 'true']);
+    expect((actions[0]!.parentElement as TooltipElement).text).toBe('Pin Alpha');
+    // Not in the item's button, and before the row's menu button.
+    expect(actions[0]!.closest('.item')).toBeNull();
+    expect(rows[1]!.querySelector('.row-menu')!.compareDocumentPosition(actions[1]!)).toBe(
+      Node.DOCUMENT_POSITION_PRECEDING,
+    );
+
+    actions[0]!.click();
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
   it('a folder\'s icon and menu from folders, by its name and group', async () => {
     const tree = await mount((each) => {
       each.folders = [

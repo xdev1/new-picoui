@@ -15,7 +15,7 @@ import type {
 import { ButtonElement } from '../button/button-element.js';
 import { MenuButtonElement } from '../menu-button/menu-button-element.js';
 import { foldersOf, groupsOf, outerFolderOf } from '../nav-tree/groups.js';
-import { badgeOf, iconOf } from '../nav-tree/parts.js';
+import { actionOf, badgeOf, iconOf } from '../nav-tree/parts.js';
 import { Icon } from '../shared/app-content.js';
 import { component, createHost } from '../shared/component.js';
 import { createRegistry } from '../shared/registry.js';
@@ -646,7 +646,7 @@ class TopBarElement extends component({
                 : null}
               <ul class="pane-list">
                 {pane.items.map((item) => (
-                  <li key={item.id}>
+                  <li key={item.id} data-action={item.action === undefined ? undefined : ''}>
                     <button
                       class="pane-item"
                       type="button"
@@ -662,6 +662,7 @@ class TopBarElement extends component({
                       </span>
                       {badgeOf(item.badge)}
                     </button>
+                    {item.action === undefined ? null : actionOf(item.action, buttonTag(), tooltipTag())}
                   </li>
                 ))}
               </ul>

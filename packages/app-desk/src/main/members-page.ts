@@ -1,7 +1,13 @@
 import { html, LitElement } from 'lit';
 
 import type { TableController } from 'picoui';
-import { createDataTableController, DialogsController, localPage, selectFilter, singleRowAction } from 'picoui';
+import {
+  autocompleteFilter,
+  createDataTableController,
+  DialogsController,
+  selectFilter,
+  singleRowAction,
+} from 'picoui';
 import 'picoui/badge';
 import 'picoui/button';
 import 'picoui/data-table';
@@ -9,10 +15,12 @@ import 'picoui/page-header';
 
 import { messageOf } from './apps.js';
 import { pageStyles } from './page-styles.js';
-import type { Group, Member, Tenant } from './tenants.js';
-import { addMember, loadGroups, loadMembers, removeMember, setRole } from './tenants.js';
+import type { Member, MemberStatus, Tenant } from './tenants.js';
+import { addMember, findGroups, findMembers, removeMember, setRole } from './tenants.js';
 
 const roleNames = { admin: 'Administrator', member: 'Member' } as const;
+
+const statuses = ['admin', 'member', 'former'] as const satisfies readonly MemberStatus[];
 
 /**
  * A tenant's members, for its administrators: to add one by their email address, to change a role, to remove one.
@@ -32,31 +40,23 @@ class DeskMembersPage extends LitElement {
 
   readonly #dialogs = new DialogsController(this);
 
-  /** The tenant's groups of the last load. */
-  #groups: readonly Group[] = [];
-
+  // Paged, searched, filtered and sorted by the database: a workspace may have many members.
   readonly #table: TableController<Member> = createDataTableController<Member>({
-    source: async (query) => {
-      const [rows, groups] = this.tenant
-        ? await Promise.all([loadMembers(this.tenant.id), loadGroups(this.tenant.id)])
-        : [[], []];
+    source: async ({ search, sort, page, pageSize, filters }) => {
+      if (!this.tenant) {
+        return { rows: [], total: 0 };
+      }
 
-      this.#groups = groups;
+      const { role, group } = filters;
 
-      // The groups of the tenant are the options of their filter.
-      this.#table.update({ filters: this.#filters() });
-
-      return localPage(rows, query, {
-        search: ['name', 'email'],
-        filters: {
-          role: (member, value) => !value || statusOf(member) === value,
-          group: (member, value) =>
-            !value || groups.some(({ id, members }) => id === value && members.includes(member.user_id)),
-        },
-        sortValue: {
-          name: (member) => (member.name || member.email).toLowerCase(),
-          role: (member) => ['admin', 'member', 'former'].indexOf(statusOf(member)),
-        },
+      return findMembers(this.tenant.id, {
+        query: search,
+        status: statuses.find((status) => status === role) ?? '',
+        ...(typeof group === 'string' && group !== '' ? { inGroup: group } : {}),
+        sort: sort?.key === 'email' || sort?.key === 'role' ? sort.key : 'name',
+        descending: sort?.direction === 'desc',
+        skip: (page - 1) * pageSize,
+        take: pageSize,
       });
     },
     rowKey: 'user_id',
@@ -64,14 +64,7 @@ class DeskMembersPage extends LitElement {
       { key: 'name', width: 2, sortable: true, render: (member) => personOf(member) },
       { key: 'email', width: 3, sortable: true },
       { key: 'role', width: '10em', sortable: true, render: (member) => roleOf(member) },
-      {
-        key: 'user_id',
-        header: 'Groups',
-        width: 2,
-        hideable: true,
-        render: (member) =>
-          badgesOf(this.#groups.filter(({ members }) => members.includes(member.user_id)).map(({ name }) => name)),
-      },
+      { key: 'groups', width: 2, hideable: true, render: (member) => badgesOf(member.groups) },
     ],
     filters: this.#filters(),
     defaultSort: { key: 'name', direction: 'asc' },
@@ -135,9 +128,17 @@ class DeskMembersPage extends LitElement {
           ],
         }),
       },
+      // Found by typing: a workspace may have many groups.
       group: {
         label: 'Group',
-        filter: selectFilter({ options: this.#groups.map(({ id, name }) => ({ value: id, label: name })) }),
+        filter: autocompleteFilter({
+          minQueryLength: 0,
+          load: async (query) =>
+            (await findGroups(this.tenant?.id ?? '', { query, take: 20 })).rows.map(({ id, name }) => ({
+              value: id,
+              label: name,
+            })),
+        }),
       },
     };
   }
@@ -179,11 +180,6 @@ class DeskMembersPage extends LitElement {
       void this.#dialogs.error({ content: messageOf(error) });
     }
   }
-}
-
-/** What a member is in the tenant. */
-function statusOf(member: Member): 'admin' | 'member' | 'former' {
-  return member.removed ? 'former' : member.role;
 }
 
 /** A member's picture, else the initials of their name, before the name. */

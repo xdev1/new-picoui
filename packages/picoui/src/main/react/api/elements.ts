@@ -29,6 +29,7 @@ import type {
   ClusterElement,
   CockpitElement,
   CockpitNav,
+  CockpitPage,
   ColumnElement,
   ColumnsElement,
   ComboFieldElement,
@@ -68,6 +69,7 @@ import type {
   LayoutJustify,
   LinkElement,
   ListDetailElement,
+  ListDetailGroup,
   ListDetailItem,
   LoginElement,
   LoginProvider,
@@ -112,7 +114,6 @@ import type {
   TextSize,
   Theme,
   TooltipElement,
-  CockpitPage,
   TopBarAction,
   TopBarElement,
   TopBarUser,
@@ -530,6 +531,7 @@ type TreeViewProps = ElementProps<TreeViewElement, {
  */
 type ListDetailProps = ElementProps<ListDetailElement, {
   items: readonly ListDetailItem[];
+  groups?: readonly ListDetailGroup[];
   /** The chosen entry's id; left out, the element keeps the user's choice. */
   selected?: string;
   label?: string;

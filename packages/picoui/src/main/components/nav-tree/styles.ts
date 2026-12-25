@@ -513,9 +513,10 @@ const navTreeCss = /* css */ `
   }
 
 ${navTreeBadgeCss}
-  /* A row with a menu (an item's, a folder's): its menu button (this package's, a ⋯) at its end, over the row's room
-     kept for it; shown on hover, with the focus in the row (also while its menu is open), always without hover (a
-     touch screen). */
+  /* A row with a menu (an item's, a folder's) or an item's action: its menu button (this package's, a ⋯) and the
+     action's button at its end, over the row's room kept for them; the menu button shown on hover, with the focus in the row
+     (also while its menu is open), always without hover (a touch screen); the action always there, dimmed until
+     then or until it is pressed. */
   .row {
     position: relative;
   }
@@ -523,6 +524,10 @@ ${navTreeBadgeCss}
   .row .item,
   .row > .folder-toggle {
     padding-inline-end: 2em;
+  }
+
+  .row[data-menu][data-action] .item {
+    padding-inline-end: 3.75em;
   }
 
   /* Its button lies over it: the row keeps its hover. */
@@ -534,7 +539,8 @@ ${navTreeBadgeCss}
     color: var(--ui-accent-color);
   }
 
-  .row-menu {
+  .row-menu,
+  .item-action {
     position: absolute;
     top: 50%;
     inset-inline-end: 0.25em;
@@ -543,18 +549,40 @@ ${navTreeBadgeCss}
     transition: opacity 120ms;
   }
 
-  .row:hover > .row-menu,
-  .row:focus-within > .row-menu {
+  .item-action {
+    opacity: 0.55;
+  }
+
+  .row[data-menu] .item-action {
+    inset-inline-end: 2em;
+  }
+
+  .row:hover :is(.row-menu, .item-action),
+  .row:focus-within :is(.row-menu, .item-action),
+  .item-action[aria-pressed='true'] {
     opacity: 1;
   }
 
   @media (hover: none) {
-    .row-menu {
+    .row-menu,
+    .item-action {
       opacity: 1;
     }
   }
 
-  .row-menu::part(button) {
+  .item-action[aria-pressed='true']::part(button) {
+    background-color: color-mix(in srgb, var(--ui-accent-color) 18%, transparent);
+    color: var(--ui-accent-color);
+  }
+
+  .item-action-icon {
+    display: block;
+    width: 1em;
+    height: 1em;
+  }
+
+  .row-menu::part(button),
+  .item-action::part(button) {
     width: 1.5em;
     height: 1.5em;
     min-height: 0;
@@ -666,7 +694,8 @@ ${navTreeBadgeCss}
       }
     }
 
-    .row-menu::part(button) {
+    .row-menu::part(button),
+    .item-action::part(button) {
       width: 2.25em;
       height: 2.25em;
     }
@@ -674,10 +703,19 @@ ${navTreeBadgeCss}
     .row :is(.item, .folder-toggle) {
       padding-inline-end: 2.75em;
     }
+
+    .row[data-menu] .item-action {
+      inset-inline-end: 2.75em;
+    }
+
+    .row[data-menu][data-action] .item {
+      padding-inline-end: 5.25em;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .row-menu,
+    .item-action,
     .item,
     .chevron,
     .collapse {

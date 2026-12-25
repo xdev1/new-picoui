@@ -1,7 +1,7 @@
 import type * as api from '../../api/elements/tree-view/tree-view-element.js';
 import type { TreeViewNode, TreeViewSelectDetail } from '../../api/elements/tree-view/tree-view-element.js';
-import { iconElementOf } from '../shared/app-content.js';
 import { ContextMenuElement } from '../context-menu/context-menu-element.js';
+import { iconElementOf } from '../shared/app-content.js';
 import { component, createHost } from '../shared/component.js';
 import { elementOf } from '../shared/elements.js';
 import { createRegistry } from '../shared/registry.js';

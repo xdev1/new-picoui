@@ -53,7 +53,14 @@
   row's end (`internal-nav-tree-menu-button-<n>`: a ⋯, subtle, named "Actions for {label}", `navTreeActionsFor`; no
   tab stop: one per row would be too many), shown on hover and with the focus in the row, always on a touch screen;
   and this package's context menu around the row (`internal-nav-tree-context-menu-<n>`: the right click, the
-  ContextMenu key, Shift+F10). No menus of its own, and no inline actions.
+  ContextMenu key, Shift+F10). No menus of its own.
+- An item's action (`action`: `NavTreeAction`, `icon`, `label`, `pressed?`, `onSelect`): something to do with the
+  item that does not lead to it (to pin it, a favorite). This package's subtle button with only the icon
+  (`internal-nav-tree-button-<n>`) at the row's end, before the ⋯ of a menu; a sibling of the item's button, never in
+  it. Named by its `label`, also its tooltip; with `pressed` a toggle (`aria-pressed`). Always there, so it is found: dimmed
+  until the pointer or the focus is in the row, and in the accent on a tint of it while pressed. A tab stop of its own:
+  no key of the tree leads to it. Its state is the app's: new items for a change. One per item; a folder has none.
+  The button is `actionOf()` of `parts.tsx`, the top bar's too.
 - A badge (`NavTreeBadge`: `text`, `tone`, `label`) at the end of a row: `neutral` muted text, the other tones a
   pill (`info` the accent, `danger` the danger color; `warning` and `success` fixed, the design language's status
   colors; the same pill as the badge element's, `shared/badge-styles.ts`), without text a dot; a `label` is read in place of the visible badge.

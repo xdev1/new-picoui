@@ -59,5 +59,8 @@ const icons = {
   show: line('<path d="M17 7L7 17M8 7h9v9"/>'),
   restore: line('<path d="M9 14l-4-4 4-4M5 10h11a4 4 0 0 1 0 8h-1"/>'),
   delete: line(`<path d="${trashPath}"/>`),
-  more: line('<path d="M5 12h.01M12 12h.01M19 12h.01"/>'),
+  // The large dots: a small circle each, not a point of the line.
+  more: line(
+    '<path d="M4 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M18 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"/>',
+  ),
 } as const;

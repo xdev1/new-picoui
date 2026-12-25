@@ -29,6 +29,7 @@ import './catalog-page.js';
 import type { EventNotification } from './events.js';
 import { agoText, closeEventHub, loadNotifications, markRead, onNotification } from './events.js';
 import './home-page.js';
+import { appIdOf, loadPins, navigationItems, savePins } from './navigation.js';
 import type { Profile } from './profiles.js';
 import { loadProfile } from './profiles.js';
 import './settings-page.js';
@@ -36,7 +37,7 @@ import { currentLocale, currentSettings, currentTimeZone, lastPath, loadSettings
 import { settingsIcons } from './settings-icons.js';
 import { supabase } from './supabase.js';
 import type { Tenant } from './tenants.js';
-import { isOperator, isSelfService, loadGroups, loadTenantApps, loadTenants } from './tenants.js';
+import { isOperator, isSelfService, loadMyGroups, loadTenantApps, loadTenants } from './tenants.js';
 import './workspaces-page.js';
 
 /** The instance's own page, outside any tenant. */
@@ -64,6 +65,7 @@ class DeskShell extends LitElement {
     tenants: { state: true },
     apps: { state: true },
     groups: { state: true },
+    pinned: { state: true },
     operator: { state: true },
     selfService: { state: true },
     profile: { state: true },
@@ -112,6 +114,8 @@ class DeskShell extends LitElement {
   declare apps: readonly AppRecord[];
   /** The user's groups in the current tenant. */
   declare groups: ShellHost['groups'];
+  /** The apps the user pinned in the current tenant: the first entries of their bar. */
+  declare pinned: readonly string[];
   /** What was addressed to the user in the current tenant, the newest first: the bell's. */
   declare notifications: readonly EventNotification[];
   declare operator: boolean;
@@ -146,6 +150,7 @@ class DeskShell extends LitElement {
     this.tenants = null;
     this.apps = [];
     this.groups = [];
+    this.pinned = [];
     this.operator = false;
     this.selfService = false;
     this.profile = { name: '', picture: '' };
@@ -211,6 +216,7 @@ class DeskShell extends LitElement {
       this.#appsTenant = tenant;
       this.apps = [];
       this.groups = [];
+      this.pinned = [];
       this.open = [];
       this.notifications = [];
       void this.#loadApps();
@@ -240,13 +246,7 @@ class DeskShell extends LitElement {
     const { tenant } = this.#place;
 
     const items: NavTreeItem[] = tenant
-      ? this.apps.map((app) => ({
-        id: app.id,
-        label: app.name,
-        description: app.description,
-        href: `/${tenant.slug}/${app.id}`,
-        ...(app.icon ? { icon: app.icon } : {}),
-      }))
+      ? navigationItems(tenant.slug, this.apps, tenant.navigation, this.pinned, this.#togglePin)
       : [];
 
     const active = this.#active;
@@ -333,7 +333,10 @@ class DeskShell extends LitElement {
     const group = 'Settings';
 
     return [
-      ...apps.map((app) => ({ ...app, group: 'Apps' })),
+      // Each app once, without its place in the bar.
+      ...apps
+        .filter(({ id }) => id === appIdOf(id))
+        .map(({ folder: _, action: __, ...app }) => ({ ...app, group: 'Apps' })),
       { id: 'profile', label: 'Profile', icon: settingsIcons.personal, href: `${settings}/account/profile`, group },
       { id: SETTINGS_PAGE, label: 'Personal settings', icon: settingsIcons.personal, href: settings, group },
       ...(tenant?.role === 'admin'
@@ -677,17 +680,36 @@ class DeskShell extends LitElement {
     });
   };
 
+  /** Pins an app in the user's bar, or takes it out of the pinned ones; the last pinned is the last of them. */
+  readonly #togglePin = async (appId: string) => {
+    const tenantId = this.#appsTenant;
+    const before = this.pinned;
+
+    this.pinned = before.includes(appId) ? before.filter((id) => id !== appId) : [...before, appId];
+
+    try {
+      await savePins(tenantId, this.session?.user.id ?? '', this.pinned);
+    } catch (error) {
+      this.pinned = before;
+      console.error(error);
+    }
+  };
+
   async #loadApps() {
     const tenant = this.#appsTenant;
 
     try {
-      const [apps, groups] = tenant ? await Promise.all([loadTenantApps(tenant), loadGroups(tenant)]) : [[], []];
       const userId = this.session?.user.id ?? '';
+
+      const [apps, groups, pinned] = tenant
+        ? await Promise.all([loadTenantApps(tenant), loadMyGroups(tenant, userId), loadPins(tenant, userId)])
+        : [[], [], []];
 
       // Another tenant was opened meanwhile.
       if (tenant === this.#appsTenant) {
         this.apps = apps;
-        this.groups = groups.filter(({ members }) => members.includes(userId)).map(({ id, name }) => ({ id, name }));
+        this.pinned = pinned;
+        this.groups = groups;
         this.error = '';
       }
     } catch (error) {
@@ -701,7 +723,7 @@ class DeskShell extends LitElement {
     // Only the cockpit's own: an app inside may fire `navigate` too.
     if (tenant && event.target instanceof HTMLElement && event.target.localName === 'ui-cockpit') {
       event.preventDefault();
-      this.#open(event.detail.id === '' ? tenant.slug : `${tenant.slug}/${event.detail.id}`);
+      this.#open(event.detail.id === '' ? tenant.slug : `${tenant.slug}/${appIdOf(event.detail.id)}`);
     }
   }
 

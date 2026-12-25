@@ -166,3 +166,35 @@ describe('ListDetailElement', () => {
     expect(() => (list.listWidth = '1em; color: red')).toThrow(RangeError);
   });
 });
+
+describe('groups', () => {
+  it('an action: a button at the end of its group\'s heading, named by its label', () => {
+    const list = mount();
+    const onSelect = vi.fn();
+
+    list.groups = [{ name: 'Today', action: { icon: 'url(plus.svg)', label: 'New message', onSelect } }];
+
+    const action = find(list, '.group-label .group-action')!;
+
+    expect(action.getAttribute('aria-label')).toBe('New message');
+    expect(action.closest('.group-label')!.textContent).toBe('Today');
+
+    action.click();
+
+    expect(onSelect).toHaveBeenCalledOnce();
+    expect(list.selected).toBe('');
+  });
+
+  it('a named group shows without entries, and the named ones come before the others', () => {
+    const list = mount();
+
+    list.groups = [{ name: 'Drafts' }, { name: 'Today' }];
+    list.items = [{ id: 'x', label: 'Xaver', group: 'Earlier' }, ...items];
+
+    const headings = [...list.shadowRoot!.querySelectorAll('.group-label > span')].map((each) => each.textContent);
+
+    expect(headings).toEqual(['Drafts', 'Today', 'Earlier']);
+    expect(ids(list)).toEqual(['b', 'a', 'c', 'x']);
+    expect(list.shadowRoot!.querySelector('.group-action')).toBeNull();
+  });
+});

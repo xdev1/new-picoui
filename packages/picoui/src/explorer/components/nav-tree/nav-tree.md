@@ -1078,6 +1078,151 @@ const items: NavTreeItem[] = [
 </template>
 ```
 
+## Item actions
+
+An item can have an `action`: an icon button at the end of its row, beside the item, for something to do with it that
+does not lead to it. With `pressed` it is a toggle, which stays in sight while it is on. The top bar shows it at the
+items in its menus.
+
+```html example
+<nav style="width: 16rem">
+  <ui-nav-tree active="home"></ui-nav-tree>
+</nav>
+<p>Favorites: <output>none</output></p>
+```
+
+```ts example
+import 'picoui/nav-tree';
+
+import { icons } from '../../icons.js';
+
+const tree = document.querySelector('ui-nav-tree')!;
+const output = document.querySelector('output')!;
+const favorites = new Set<string>();
+
+const pages = [
+  { id: 'home', label: 'Home', href: '/' },
+  { id: 'files', label: 'Files', href: '/files' },
+  { id: 'people', label: 'People', href: '/people' },
+];
+
+function show() {
+  tree.items = pages.map((page) => ({
+    ...page,
+    action: {
+      icon: icons.star,
+      label: favorites.has(page.id) ? 'Remove from the favorites' : 'Add to the favorites',
+      pressed: favorites.has(page.id),
+      onSelect: () => {
+        if (!favorites.delete(page.id)) {
+          favorites.add(page.id);
+        }
+
+        show();
+      },
+    },
+  }));
+
+  output.value = [...favorites].join(', ') || 'none';
+}
+
+show();
+
+tree.addEventListener('navigate', (event) => {
+  event.preventDefault();
+  tree.active = event.detail.id;
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import type { NavTreeItem } from 'picoui/react';
+import { NavTree } from 'picoui/react';
+
+import { icons } from '../../icons.js';
+
+const pages = [
+  { id: 'home', label: 'Home', href: '/' },
+  { id: 'files', label: 'Files', href: '/files' },
+  { id: 'people', label: 'People', href: '/people' },
+];
+
+function Example() {
+  const [active, setActive] = useState('home');
+  const [favorites, setFavorites] = useState<readonly string[]>([]);
+
+  const toggle = (id: string) =>
+    setFavorites((before) => (before.includes(id) ? before.filter((each) => each !== id) : [...before, id]));
+
+  const items: NavTreeItem[] = pages.map((page) => ({
+    ...page,
+    action: {
+      icon: icons.star,
+      label: favorites.includes(page.id) ? 'Remove from the favorites' : 'Add to the favorites',
+      pressed: favorites.includes(page.id),
+      onSelect: () => toggle(page.id),
+    },
+  }));
+
+  return (
+    <>
+      <nav style={{ width: '16rem' }}>
+        <NavTree items={items} active={active} onNavigate={setActive} />
+      </nav>
+      <p>
+        Favorites: <output>{favorites.join(', ') || 'none'}</output>
+      </p>
+    </>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+
+import type { NavTreeItem } from 'picoui/vue';
+import { NavTree } from 'picoui/vue';
+
+import { icons } from '../../icons.js';
+
+const pages = [
+  { id: 'home', label: 'Home', href: '/' },
+  { id: 'files', label: 'Files', href: '/files' },
+  { id: 'people', label: 'People', href: '/people' },
+];
+
+const active = ref('home');
+const favorites = ref<string[]>([]);
+
+function toggle(id: string) {
+  favorites.value = favorites.value.includes(id)
+    ? favorites.value.filter((each) => each !== id)
+    : [...favorites.value, id];
+}
+
+const items = computed<NavTreeItem[]>(() =>
+  pages.map((page) => ({
+    ...page,
+    action: {
+      icon: icons.star,
+      label: favorites.value.includes(page.id) ? 'Remove from the favorites' : 'Add to the favorites',
+      pressed: favorites.value.includes(page.id),
+      onSelect: () => toggle(page.id),
+    },
+  }))
+);
+</script>
+
+<template>
+  <nav style="width: 16rem">
+    <NavTree :items="items" :active="active" @navigate="(id) => (active = id)" />
+  </nav>
+  <p>Favorites: <output>{{ favorites.join(', ') || 'none' }}</output></p>
+</template>
+```
+
 ## Headline and fixed parts
 
 The `headline` with its icon is above the list. The content of `top` and `bottom` stays in its place while the list

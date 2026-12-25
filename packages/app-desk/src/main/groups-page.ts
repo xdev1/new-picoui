@@ -1,16 +1,29 @@
 import { html, LitElement } from 'lit';
 
 import type { TableController } from 'picoui';
-import { createDataTableController, DialogsController, localPage, singleRowAction } from 'picoui';
+import { createDataTableController, DialogsController, singleRowAction } from 'picoui';
+import 'picoui/autocomplete-field';
 import 'picoui/button';
-import 'picoui/checkbox-group';
 import 'picoui/data-table';
 import 'picoui/page-header';
+import 'picoui/text-field';
 
 import { messageOf } from './apps.js';
 import { pageStyles } from './page-styles.js';
-import type { Group, Member, Tenant } from './tenants.js';
-import { createGroup, deleteGroup, loadGroups, loadMembers, renameGroup, setGroupMembers } from './tenants.js';
+import { settingsIcons } from './settings-icons.js';
+import type { Group, Tenant } from './tenants.js';
+import {
+  addGroupMembers,
+  createGroup,
+  deleteGroup,
+  findGroups,
+  findMembers,
+  removeGroupMember,
+  renameGroup,
+} from './tenants.js';
+
+/** How many of a group's members its dialog lists at a time. */
+const MEMBERS_PAGE = 25;
 
 /**
  * A tenant's groups, for its administrators: to make one, to rename it, to say who is in it, to delete it. Fires
@@ -27,24 +40,21 @@ class DeskGroupsPage extends LitElement {
 
   readonly #dialogs = new DialogsController(this);
 
-  /** The tenant's members of the last load, without the former ones. */
-  #members: readonly Member[] = [];
-
+  // Paged, searched and sorted by the database: a workspace may have many groups.
   readonly #table: TableController<Group> = createDataTableController<Group>({
-    source: async (query) => {
+    source: async ({ search, sort, page, pageSize }) => {
       const { tenant } = this;
 
       if (!tenant) {
         return { rows: [], total: 0 };
       }
 
-      const [rows, members] = await Promise.all([loadGroups(tenant.id), loadMembers(tenant.id)]);
-
-      this.#members = members.filter(({ removed }) => !removed);
-
-      return localPage(rows, query, {
-        search: ['name'],
-        sortValue: { name: (group) => group.name.toLowerCase(), id: (group) => group.members.length },
+      return findGroups(tenant.id, {
+        query: search,
+        sort: sort?.key === 'size' ? 'size' : 'name',
+        descending: sort?.direction === 'desc',
+        skip: (page - 1) * pageSize,
+        take: pageSize,
       });
     },
     rowKey: 'id',
@@ -52,13 +62,19 @@ class DeskGroupsPage extends LitElement {
     columns: [
       { key: 'name', sortable: true },
       {
-        key: 'id',
-        header: 'Size',
+        key: 'size',
         width: '8em',
         sortable: true,
-        render: (group) => (group.members.length === 1 ? '1 member' : `${group.members.length} members`),
+        render: (group) => (group.size === 1 ? '1 member' : `${group.size.toLocaleString()} members`),
       },
-      { key: 'members', width: 3, render: (group) => this.#namesOf(group).join(', ') },
+      {
+        key: 'firstMembers',
+        header: 'Members',
+        width: 3,
+        render: ({ firstMembers, size }) =>
+          firstMembers.join(', ')
+          + (size > firstMembers.length ? ` and ${(size - firstMembers.length).toLocaleString()} more` : ''),
+      },
     ],
     actions: [
       singleRowAction<Group>('members', (group) => this.#setMembers(group), { label: 'Members', default: true }),
@@ -93,12 +109,6 @@ class DeskGroupsPage extends LitElement {
     }
   }
 
-  #namesOf(group: Group): string[] {
-    return this.#members.filter(({ user_id }) => group.members.includes(user_id)).map(({ name, email }) =>
-      name || email
-    );
-  }
-
   async #create() {
     const answer = await this.#dialogs.prompt({
       title: 'New group',
@@ -126,27 +136,135 @@ class DeskGroupsPage extends LitElement {
     }
   }
 
+  /**
+   * A group's members: listed a page at a time, found by a text, each to take out at once; others are found by
+   * typing and put in with "Add".
+   */
   async #setMembers(group: Group) {
-    const members = document.createElement('ui-checkbox-group');
+    const tenant = this.tenant?.id ?? '';
+    const added = document.createElement('ui-autocomplete-field');
+    const filter = document.createElement('ui-text-field');
+    const list = document.createElement('div');
+    const more = Object.assign(document.createElement('ui-button'), { type: 'button', variant: 'link' });
+    const content = document.createElement('div');
+    let shown = 0;
+    let changed = false;
+    let asked = 0;
 
-    Object.assign(members, {
-      label: 'Members',
-      options: this.#members.map(({ user_id, name, email }) => ({
-        value: user_id,
-        label: name || email,
-        description: email,
-      })),
-      values: group.members,
+    Object.assign(added, {
+      label: 'Add members',
+      description: 'Type a name or an email address.',
+      multiple: true,
+      load: async (query: string) =>
+        (await findMembers(tenant, { query, outsideGroup: group.id, take: 20 })).rows.map((
+          { user_id, name, email },
+        ) => ({
+          value: user_id,
+          label: name || email,
+          description: email,
+        })),
     });
+
+    Object.assign(filter, { label: 'In the group', placeholder: 'Find a member', clearable: true });
+    content.style.cssText = 'display: grid; gap: 1em';
+    list.style.cssText = 'display: grid; gap: 0.25em';
+    more.style.justifySelf = 'start';
+
+    const show = async (further: boolean) => {
+      const request = ++asked;
+
+      try {
+        const { rows, total } = await findMembers(tenant, {
+          query: filter.value,
+          inGroup: group.id,
+          skip: further ? shown : 0,
+          take: MEMBERS_PAGE,
+        });
+
+        // A newer text was typed meanwhile.
+        if (request !== asked) {
+          return;
+        }
+
+        if (!further) {
+          list.replaceChildren();
+          shown = 0;
+        }
+
+        more.remove();
+        shown += rows.length;
+
+        for (const member of rows) {
+          const row = document.createElement('div');
+          const name = document.createElement('span');
+
+          const remove = Object.assign(document.createElement('ui-button'), {
+            type: 'button',
+            variant: 'subtle',
+            size: 'small',
+            ariaLabel: `Remove ${member.name || member.email} from the group`,
+          });
+
+          const icon = document.createElement('span');
+
+          icon.style.cssText = `display: block; width: 1.1em; height: 1.1em; background: currentcolor;`
+            + ` mask: ${settingsIcons.uninstall} center / contain no-repeat`;
+
+          remove.append(icon);
+          row.style.cssText = 'display: flex; align-items: center; gap: 0.625em';
+          name.style.cssText =
+            'flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap';
+          name.textContent = member.name ? `${member.name} · ${member.email}` : member.email;
+
+          remove.addEventListener('click', async () => {
+            try {
+              await removeGroupMember(group.id, member.user_id);
+              changed = true;
+              shown -= 1;
+              row.remove();
+            } catch (error) {
+              void this.#dialogs.error({ content: messageOf(error) });
+            }
+          });
+
+          row.append(name, remove);
+          list.append(row);
+        }
+
+        if (shown === 0) {
+          list.textContent = filter.value.trim() === '' ? 'Nobody is in this group yet.' : 'Nobody found.';
+        } else if (shown < total && rows.length > 0) {
+          more.textContent = `Show more (${(total - shown).toLocaleString()})`;
+          list.append(more);
+        }
+      } catch (error) {
+        void this.#dialogs.error({ content: messageOf(error) });
+      }
+    };
+
+    let waiting: ReturnType<typeof setTimeout> | undefined;
+
+    filter.addEventListener('input', () => {
+      clearTimeout(waiting);
+      waiting = setTimeout(() => void show(false), 250);
+    });
+
+    more.addEventListener('click', () => void show(true));
+    content.append(added, filter, list);
+    await show(false);
 
     const answer = await this.#dialogs.form({
       title: `Members of "${group.name}"`,
-      content: members,
-      buttons: { confirm: 'Save' },
+      content,
+      buttons: { confirm: 'Add', cancel: 'Close' },
     });
 
-    if (!answer.canceled) {
-      await this.#run(() => setGroupMembers(this.tenant?.id ?? '', group, members.values));
+    clearTimeout(waiting);
+
+    if (!answer.canceled && added.values.length > 0) {
+      await this.#run(() => addGroupMembers(tenant, group.id, added.values));
+    } else if (changed) {
+      await this.#run(async () => {});
     }
   }
 

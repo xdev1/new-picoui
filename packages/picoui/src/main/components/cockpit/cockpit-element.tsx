@@ -4,8 +4,8 @@
 import type * as api from '../../api/elements/cockpit/cockpit-element.js';
 import type {
   CockpitCloseDetail,
-  CockpitPage,
   CockpitNav,
+  CockpitPage,
   IconContent,
   MenuEntry,
   MenuItem,

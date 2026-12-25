@@ -8,6 +8,13 @@
   as `listDetailMarked`), `content?` (the app's own look in place of all of these, see "Icons and content"; assistive tech
   still reads them), `menu?`.
   - Without any: "No entries" (`listDetailNoItems`).
+- `groups` (`ListDetailGroup`: `name`, `action?`): what the app says of a group, found by its name.
+  - Its `action` (`ListDetailAction`: `icon`, `label`, `onSelect`): this package's subtle button with only the icon at
+    the end of the group's heading (`internal-list-detail-button-<n>`), named by its `label`, also its tooltip
+    (`internal-list-detail-tooltip-<n>`); e.g. to add an entry. A tab stop of its own: no key of the list leads to it.
+  - A group named there shows also without entries, its heading alone: so its action is always there.
+  - The order: the entries without a group, the groups of `groups` in the given order, then the others by their first
+    entry.
 - `selected` (reflected; `''`: none): the default slot (the app's content of the entry) shows while it is not `''`, else the
   slot `empty`. An id of no entry counts as chosen: a search that hides the entry does not close what the user reads.
   - Set by the app, the list scrolls to the entry (only the list, not the page).

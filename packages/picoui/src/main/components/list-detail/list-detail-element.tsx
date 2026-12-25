@@ -2,7 +2,7 @@
 /** @jsx h */
 /** @jsxFrag Fragment */
 import type * as api from '../../api/elements/list-detail/list-detail-element.js';
-import type { ListDetailItem, ListDetailSelectDetail } from '../../index.js';
+import type { ListDetailAction, ListDetailGroup, ListDetailItem, ListDetailSelectDetail } from '../../index.js';
 import { ButtonElement } from '../button/button-element.js';
 import { ContextMenuElement } from '../context-menu/context-menu-element.js';
 import { MenuButtonElement } from '../menu-button/menu-button-element.js';
@@ -12,8 +12,10 @@ import { isFilled } from '../shared/elements.js';
 import { cssLength } from '../shared/layout.js';
 import { createRegistry } from '../shared/registry.js';
 import { createLocalizer } from '../shared/texts.js';
+import { withTooltip } from '../shared/tooltip.js';
 import type { VElement } from '../shared/vdom/types.js';
 import { Fragment, h } from '../shared/vdom/vdom.js';
+import { TooltipElement } from '../tooltip/tooltip-element.js';
 import { listDetailStyles } from './styles.js';
 
 export { ListDetailElement };
@@ -24,12 +26,21 @@ const NARROW_WIDTH = 45;
 const backTag = createRegistry('list-detail-button', () => class extends ButtonElement {});
 const menuButtonTag = createRegistry('list-detail-menu-button', () => class extends MenuButtonElement {});
 const contextMenuTag = createRegistry('list-detail-context-menu', () => class extends ContextMenuElement {});
+const tooltipTag = createRegistry('list-detail-tooltip', () => class extends TooltipElement {});
 
-// The entries under their groups, in the order of the groups' first entries; those without a group first.
-function groupsOf(items: readonly ListDetailItem[]): readonly (readonly [string, readonly ListDetailItem[]])[] {
-  return [...Map.groupBy(items, (item) => item.group ?? '')].toSorted(([one], [other]) =>
-    Number(one !== '') - Number(other !== '')
-  );
+// The entries under their groups: those without a group first, then the groups the app names, in its order and also
+// without entries, then the others in the order of their first entries.
+function groupsOf(
+  items: readonly ListDetailItem[],
+  named: readonly ListDetailGroup[],
+): readonly (readonly [string, readonly ListDetailItem[]])[] {
+  const groups = new Map<string, readonly ListDetailItem[]>([
+    ['', []],
+    ...named.map(({ name }) => [name, []] as const),
+    ...Map.groupBy(items, (item) => item.group ?? ''),
+  ]);
+
+  return [...groups].filter(([group, entries]) => group !== '' || entries.length > 0);
 }
 
 /**
@@ -51,6 +62,10 @@ class ListDetailElement extends component({
     items: {
       type: Array,
       default: [] as readonly ListDetailItem[],
+    },
+    groups: {
+      type: Array,
+      default: [] as readonly ListDetailGroup[],
     },
     selected: {
       type: String,
@@ -226,7 +241,8 @@ class ListDetailElement extends component({
   #render(): VElement {
     const { items, selected, label, listWidth } = this;
     const text = createLocalizer(this.#host.i18n);
-    const groups = groupsOf(items);
+    const groups = groupsOf(items, this.groups);
+    const actions = new Map(this.groups.map(({ name, action }) => [name, action]));
 
     if (selected !== this.#rendered) {
       this.#rendered = selected;
@@ -265,6 +281,7 @@ class ListDetailElement extends component({
                 {group !== '' && (
                   <div class="group-label">
                     <span id={`group-${index}`}>{group}</span>
+                    {this.#action(actions.get(group))}
                   </div>
                 )}
                 <ul aria-labelledby={group === '' ? undefined : `group-${index}`}>
@@ -292,6 +309,29 @@ class ListDetailElement extends component({
           <slot key="empty" name="empty" hidden={selected !== ''} />
         </div>
       </div>
+    );
+  }
+
+  // A group's action: this package's subtle button with only its icon, named by its label (also its tooltip).
+  #action(action: ListDetailAction | undefined): VElement | null {
+    if (action === undefined) {
+      return null;
+    }
+
+    return withTooltip(
+      tooltipTag(),
+      action.label,
+      h(
+        backTag(),
+        {
+          class: 'group-action',
+          type: 'button',
+          variant: 'subtle',
+          'aria-label': action.label,
+          onclick: () => action.onSelect(),
+        },
+        <Icon class="group-action-icon" icon={action.icon} />,
+      ),
     );
   }
 

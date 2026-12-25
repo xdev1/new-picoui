@@ -389,6 +389,118 @@ const items = messages.map((message): ListDetailItem => ({
 </template>
 ```
 
+## An action per group
+
+A group of `groups` may have an `action`: a button at the end of its heading, e.g. to add an entry. Such a group
+shows also while it has no entries, and before the groups that only the entries name.
+
+```html example
+<ui-list-detail label="Messages" selected="agenda" style="height: 20rem"></ui-list-detail>
+```
+
+```ts example
+import type { ListDetailItem } from 'picoui';
+import 'picoui/list-detail';
+
+import { icons } from '../../icons.js';
+import { itemOf, messages } from './data.js';
+
+const list = document.querySelector('ui-list-detail')!;
+const drafts: ListDetailItem[] = [];
+
+const show = () => {
+  list.items = [...drafts, ...messages.map(itemOf)];
+};
+
+list.groups = [
+  {
+    name: 'Drafts',
+    action: {
+      icon: icons.plus,
+      label: 'New draft',
+      onSelect: () => {
+        drafts.push({ id: `draft-${drafts.length + 1}`, label: `Draft ${drafts.length + 1}`, group: 'Drafts' });
+        show();
+      },
+    },
+  },
+];
+
+show();
+```
+
+```tsx example
+import { useState } from 'react';
+
+import type { ListDetailGroup, ListDetailItem } from 'picoui/react';
+import { ListDetail } from 'picoui/react';
+
+import { icons } from '../../icons.js';
+import { itemOf, messages } from './data.js';
+
+function Example() {
+  const [drafts, setDrafts] = useState<readonly ListDetailItem[]>([]);
+
+  const groups: ListDetailGroup[] = [
+    {
+      name: 'Drafts',
+      action: {
+        icon: icons.plus,
+        label: 'New draft',
+        onSelect: () =>
+          setDrafts([
+            ...drafts,
+            { id: `draft-${drafts.length + 1}`, label: `Draft ${drafts.length + 1}`, group: 'Drafts' },
+          ]),
+      },
+    },
+  ];
+
+  return (
+    <ListDetail
+      label="Messages"
+      items={[...drafts, ...messages.map(itemOf)]}
+      groups={groups}
+      style={{ height: '20rem' }}
+    />
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+
+import type { ListDetailGroup, ListDetailItem } from 'picoui/vue';
+import { ListDetail } from 'picoui/vue';
+
+import { icons } from '../../icons.js';
+import { itemOf, messages } from './data.js';
+
+const drafts = ref<ListDetailItem[]>([]);
+const items = computed(() => [...drafts.value, ...messages.map(itemOf)]);
+
+const groups: ListDetailGroup[] = [
+  {
+    name: 'Drafts',
+    action: {
+      icon: icons.plus,
+      label: 'New draft',
+      onSelect: () => {
+        const number = drafts.value.length + 1;
+
+        drafts.value.push({ id: `draft-${number}`, label: `Draft ${number}`, group: 'Drafts' });
+      },
+    },
+  },
+];
+</script>
+
+<template>
+  <ListDetail label="Messages" :items="items" :groups="groups" style="height: 20rem" />
+</template>
+```
+
 ## Own look
 
 An entry's `content` is the app's own, in place of its texts, only to be seen: no buttons or links in it. The `label` stays

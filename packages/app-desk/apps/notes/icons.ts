@@ -33,5 +33,8 @@ const icons = {
   unfavorite: line(
     '<path d="M3 3l18 18M10.1 6.1 12 3l2.9 5.9 6.1.9-4.4 4.3M17.9 17.9l.3 3.1-6.2-3.3L5.8 21 7 14.2 2.5 9.8l5-.7"/>',
   ),
-  more: line('<path d="M5 12h.01M12 12h.01M19 12h.01"/>'),
+  // The large dots: a small circle each, not a point of the line.
+  more: line(
+    '<path d="M4 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M18 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"/>',
+  ),
 };

@@ -12,6 +12,7 @@ import type {
   NavTreeNavigateDetail,
   SelectionAppearance,
 } from '../../index.js';
+import { ButtonElement } from '../button/button-element.js';
 import { ContextMenuElement } from '../context-menu/context-menu-element.js';
 import { MenuButtonElement } from '../menu-button/menu-button-element.js';
 import { SelectFieldElement } from '../select-field/select-field-element.js';
@@ -26,7 +27,7 @@ import { h } from '../shared/vdom/vdom.js';
 import { TooltipElement } from '../tooltip/tooltip-element.js';
 import type { NavGroup } from './groups.js';
 import { entriesOf, folderPathOf, groupsOf } from './groups.js';
-import { badgeOf, iconOf } from './parts.js';
+import { actionOf, badgeOf, iconOf } from './parts.js';
 import { navTreeStyles } from './styles.js';
 
 export { NavTreeElement };
@@ -44,6 +45,7 @@ const ROOTED = 'data-rooted';
 // The group select's value of a group: never empty (the group without a name), which the field takes as no value.
 const GROUP_VALUE_PREFIX = 'group:';
 
+const buttonTag = createRegistry('nav-tree-button', () => class extends ButtonElement {});
 const menuButtonTag = createRegistry('nav-tree-menu-button', () => class extends MenuButtonElement {});
 const contextMenuTag = createRegistry('nav-tree-context-menu', () => class extends ContextMenuElement {});
 const selectFieldTag = createRegistry('nav-tree-select-field', () => class extends SelectFieldElement {});
@@ -472,32 +474,46 @@ class NavTreeElement extends component({
       </button>,
     );
 
-    return hasEntries(item.menu) ? this.#row(item.menu, actionsFor(item.label), button) : button;
+    return hasEntries(item.menu) || item.action !== undefined
+      ? this.#row(item.menu, actionsFor(item.label), button, item.action)
+      : button;
   }
 
-  // A row with a menu: the item's button or the folder's toggle, and this package's menu button (a ⋯, no tab stop: one per row
-  // would be too many) at its end, inside this package's context menu (the right click, the ContextMenu key and
-  // Shift+F10 on the row).
-  #row(menu: readonly MenuEntry[], label: string, content: VElement): VElement {
-    return h(
-      contextMenuTag(),
-      { items: menu },
-      <div class="row">
+  // A row with more than its button: the item's button or the folder's toggle, then at its end an item's action (an
+  // icon button) and, with a menu, this package's menu button (a ⋯, no tab stop: one per row would be too many), the
+  // row inside this package's context menu then (the right click, the ContextMenu key and Shift+F10 on the row).
+  #row(
+    menu: readonly MenuEntry[] | undefined,
+    label: string,
+    content: VElement,
+    action?: NavTreeItem['action'],
+  ): VElement {
+    const row = (
+      <div
+        class="row"
+        data-menu={hasEntries(menu) ? '' : undefined}
+        data-action={action === undefined ? undefined : ''}
+      >
         {content}
-        {h(
-          menuButtonTag(),
-          {
-            class: 'row-menu',
-            variant: 'subtle',
-            placement: 'bottom-end',
-            chevronless: true,
-            tabindex: '-1',
-            'aria-label': label,
-            items: menu,
-          },
-          <span class="dots" aria-hidden="true" />,
-        )}
-      </div>,
+        {action === undefined ? null : actionOf(action, buttonTag(), tooltipTag())}
+        {hasEntries(menu)
+          ? h(
+            menuButtonTag(),
+            {
+              class: 'row-menu',
+              variant: 'subtle',
+              placement: 'bottom-end',
+              chevronless: true,
+              tabindex: '-1',
+              'aria-label': label,
+              items: menu,
+            },
+            <span class="dots" aria-hidden="true" />,
+          )
+          : null}
+      </div>
     );
+
+    return hasEntries(menu) ? h(contextMenuTag(), { items: menu }, row) : row;
   }
 }

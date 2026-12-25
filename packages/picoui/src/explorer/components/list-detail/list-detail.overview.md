@@ -55,6 +55,8 @@ When not:
 - **A search above the list**, and a content for "nothing chosen". See
   [Above the list, nothing chosen](#list-detail/above-the-list-nothing-chosen).
 - **Menus**: by the right click and a ⋯. See [A menu per entry](#list-detail/a-menu-per-entry).
+- **An action per group**: a button at a heading, e.g. to add an entry. See
+  [An action per group](#list-detail/an-action-per-group).
 - **Own look** of an entry. See [Own look](#list-detail/own-look).
 - **Narrow places**: one side at a time. See [In a narrow place](#list-detail/in-a-narrow-place).
 

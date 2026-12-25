@@ -2,8 +2,9 @@ import { emptyAppFiles } from './app-files.js';
 import type { AppRecord } from './apps.js';
 import { client, rowsOf } from './apps.js';
 
-export type { AppAccess, Group, Member, Tenant, TenantRole };
+export type { AppAccess, Group, GroupName, Member, MemberStatus, Page, Tenant, TenantRole };
 export {
+  addGroupMembers,
   addMember,
   createGroup,
   createTenant,
@@ -12,17 +13,19 @@ export {
   isOperator,
   isSelfService,
   leaveTenant,
+  findGroups,
+  findMembers,
   loadAppAccess,
-  loadGroups,
-  loadMembers,
+  loadMyGroups,
   loadTenantApps,
+  loadTenantCounts,
   loadTenantFacts,
   loadTenants,
+  removeGroupMember,
   removeMember,
   renameGroup,
   renameTenant,
   setAppAccess,
-  setGroupMembers,
   setRole,
   setTenantHeadlines,
   uninstallApp,
@@ -39,6 +42,8 @@ type Tenant = {
   /** Its own texts of the top bar; `''`: the shell's (its title, the tenant's name). */
   headline: string;
   subheadline: string;
+  /** Where its apps are in the top bar, as its administrators saved it (`placementsOf()` reads it). */
+  navigation: unknown;
   /** The user's role in it. */
   role: TenantRole;
 };
@@ -52,21 +57,42 @@ type Member = {
   email: string;
   role: TenantRole;
   removed: boolean;
+  /** The names of the groups they are in. */
+  groups: readonly string[];
 };
+
+/** What a member is in a tenant. */
+type MemberStatus = TenantRole | 'former';
 
 /** A tenant's group of members, which an installed app may be only for. */
 type Group = {
   id: string;
   name: string;
-  /** The ids of the users in it. */
-  members: readonly string[];
+  /** How many members it has. */
+  size: number;
+  /** The names of its first five members. */
+  firstMembers: readonly string[];
 };
+
+/** A group as others name it. */
+type GroupName = { id: string; name: string };
 
 /** Who an installed app is for: every member, or (`restricted`) only the administrators and the groups. */
 type AppAccess = {
   restricted: boolean;
-  /** The ids of the groups. */
-  groups: readonly string[];
+  groups: readonly GroupName[];
+};
+
+/** A page of a list that the database searches and sorts, and how many entries the whole list has. */
+type Page<Row> = { rows: Row[]; total: number };
+
+/** Which page of a list: what it is searched for, its order, and its place. */
+type PageQuery<Sort extends string> = {
+  query?: string;
+  sort?: Sort;
+  descending?: boolean;
+  skip?: number;
+  take?: number;
 };
 
 /** The tenants the signed-in user is a member of. */
@@ -74,7 +100,7 @@ async function loadTenants(userId: string): Promise<Tenant[]> {
   const rows = rowsOf(
     await client()
       .from('memberships')
-      .select('role, tenants (id, slug, name, headline, subheadline)')
+      .select('role, tenants (id, slug, name, headline, subheadline, navigation)')
       .eq('user_id', userId)
       .is('removed_at', null),
   ) as unknown as readonly { role: TenantRole; tenants: Omit<Tenant, 'role'> }[];
@@ -152,8 +178,31 @@ async function leaveTenant(tenantId: string): Promise<void> {
   }
 }
 
-async function loadMembers(tenantId: string): Promise<Member[]> {
-  return rowsOf(await client().rpc('tenant_members', { tenant: tenantId })) as Member[];
+/**
+ * A page of a tenant's members and former ones whose name or email address has a text. `status`: only those;
+ * `inGroup`: only a group's members; `outsideGroup`: only the members who are not in it.
+ */
+async function findMembers(
+  tenantId: string,
+  asked: PageQuery<'name' | 'email' | 'role'> & {
+    status?: MemberStatus | '';
+    inGroup?: string;
+    outsideGroup?: string;
+  } = {},
+): Promise<Page<Member>> {
+  const { status = '', inGroup, outsideGroup, ...page } = asked;
+
+  const rows = rowsOf(
+    await client().rpc('find_members', {
+      tenant: tenantId,
+      status,
+      ...(inGroup ? { in_group: inGroup } : {}),
+      ...(outsideGroup ? { outside_group: outsideGroup } : {}),
+      ...page,
+    }),
+  ) as readonly (Member & { total: number })[];
+
+  return { rows: rows.map(({ total: _, ...member }) => member), total: Number(rows[0]?.total ?? 0) };
 }
 
 async function addMember(tenantId: string, email: string): Promise<void> {
@@ -182,13 +231,34 @@ async function removeMember(tenantId: string, userId: string): Promise<void> {
   );
 }
 
-/** A tenant's groups, by their names. */
-async function loadGroups(tenantId: string): Promise<Group[]> {
-  const rows = rowsOf(
-    await client().from('groups').select('id, name, group_members (user_id)').eq('tenant_id', tenantId).order('name'),
-  ) as unknown as readonly { id: string; name: string; group_members: readonly { user_id: string }[] }[];
+/** A page of a tenant's groups whose name has a text. */
+async function findGroups(tenantId: string, asked: PageQuery<'name' | 'size'> = {}): Promise<Page<Group>> {
+  const rows = rowsOf(await client().rpc('find_groups', { tenant: tenantId, ...asked })) as readonly {
+    id: string;
+    name: string;
+    size: number;
+    first_members: readonly string[];
+    total: number;
+  }[];
 
-  return rows.map(({ id, name, group_members }) => ({ id, name, members: group_members.map((row) => row.user_id) }));
+  return {
+    rows: rows.map(({ id, name, size, first_members }) => ({
+      id,
+      name,
+      size: Number(size),
+      firstMembers: first_members,
+    })),
+    total: Number(rows[0]?.total ?? 0),
+  };
+}
+
+/** The groups a user is in, in a tenant. */
+async function loadMyGroups(tenantId: string, userId: string): Promise<GroupName[]> {
+  const rows = rowsOf(
+    await client().from('group_members').select('groups (id, name)').eq('tenant_id', tenantId).eq('user_id', userId),
+  ) as unknown as readonly { groups: GroupName }[];
+
+  return rows.map(({ groups }) => groups).sort((first, second) => first.name.localeCompare(second.name));
 }
 
 async function createGroup(tenantId: string, name: string): Promise<void> {
@@ -212,23 +282,21 @@ async function deleteGroup(groupId: string): Promise<void> {
   rowsOf(await client().from('groups').delete().eq('id', groupId).select('id'));
 }
 
-/** Makes exactly these users the group's members. */
-async function setGroupMembers(tenantId: string, group: Group, userIds: readonly string[]): Promise<void> {
-  const gone = group.members.filter((id) => !userIds.includes(id));
-  const added = userIds.filter((id) => !group.members.includes(id));
-
-  if (gone.length > 0) {
-    rowsOf(await client().from('group_members').delete().eq('group_id', group.id).in('user_id', gone).select());
-  }
-
-  if (added.length > 0) {
+/** Puts members of the tenant into a group. */
+async function addGroupMembers(tenantId: string, groupId: string, userIds: readonly string[]): Promise<void> {
+  if (userIds.length > 0) {
     rowsOf(
       await client()
         .from('group_members')
-        .insert(added.map((user_id) => ({ tenant_id: tenantId, group_id: group.id, user_id })))
+        .insert(userIds.map((user_id) => ({ tenant_id: tenantId, group_id: groupId, user_id })))
         .select(),
     );
   }
+}
+
+/** Takes a member out of a group. */
+async function removeGroupMember(groupId: string, userId: string): Promise<void> {
+  rowsOf(await client().from('group_members').delete().eq('group_id', groupId).eq('user_id', userId).select());
 }
 
 /** Who each installed app of a tenant is for, by the app's id. */
@@ -236,33 +304,56 @@ async function loadAppAccess(tenantId: string): Promise<Map<string, AppAccess>> 
   const rows = rowsOf(
     await client()
       .from('tenant_apps')
-      .select('app_id, restricted, tenant_app_groups (group_id)')
+      .select('app_id, restricted, tenant_app_groups (groups (id, name))')
       .eq('tenant_id', tenantId),
   ) as unknown as readonly {
     app_id: string;
     restricted: boolean;
-    tenant_app_groups: readonly { group_id: string }[];
+    tenant_app_groups: readonly { groups: GroupName }[];
   }[];
 
   return new Map(
     rows.map((row) => [
       row.app_id,
-      { restricted: row.restricted, groups: row.tenant_app_groups.map(({ group_id }) => group_id) },
+      { restricted: row.restricted, groups: row.tenant_app_groups.map(({ groups }) => groups) },
     ]),
   );
 }
 
-async function setAppAccess(tenantId: string, appId: string, access: AppAccess): Promise<void> {
+/** Says who an installed app is for: every member, or only the groups of these ids (and the administrators). */
+async function setAppAccess(
+  tenantId: string,
+  appId: string,
+  restricted: boolean,
+  groupIds: readonly string[],
+): Promise<void> {
   const { error } = await client().rpc('set_app_access', {
     tenant: tenantId,
     app: appId,
-    restricted: access.restricted,
-    groups: access.groups,
+    restricted,
+    groups: restricted ? groupIds : [],
   });
 
   if (error) {
     throw new Error(error.message);
   }
+}
+
+/** A tenant's numbers: its members, its administrators and its groups. */
+async function loadTenantCounts(
+  tenantId: string,
+): Promise<{ members: number; administrators: number; groups: number }> {
+  const [counts] = rowsOf(await client().rpc('tenant_counts', { tenant: tenantId })) as readonly {
+    members: number;
+    administrators: number;
+    groups: number;
+  }[];
+
+  return {
+    members: Number(counts?.members ?? 0),
+    administrators: Number(counts?.administrators ?? 0),
+    groups: Number(counts?.groups ?? 0),
+  };
 }
 
 /** What a tenant's overview shows beyond what the shell has of it. */

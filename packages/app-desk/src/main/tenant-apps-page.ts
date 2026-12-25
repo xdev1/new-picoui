@@ -11,8 +11,8 @@ import {
   singleRowAction,
 } from 'picoui';
 
+import 'picoui/autocomplete-field';
 import 'picoui/badge';
-import 'picoui/checkbox-group';
 import 'picoui/data-table';
 import 'picoui/description-list';
 import 'picoui/page-header';
@@ -23,8 +23,8 @@ import type { CatalogApp } from './apps.js';
 import { loadCatalog, messageOf } from './apps.js';
 import { pageStyles } from './page-styles.js';
 import { settingsIcons } from './settings-icons.js';
-import type { AppAccess, Group, Tenant } from './tenants.js';
-import { installApp, loadAppAccess, loadGroups, loadTenantApps, setAppAccess, uninstallApp } from './tenants.js';
+import type { AppAccess, Tenant } from './tenants.js';
+import { findGroups, installApp, loadAppAccess, loadTenantApps, setAppAccess, uninstallApp } from './tenants.js';
 
 const INSTALLED = 'Installed';
 const AVAILABLE = 'Available';
@@ -71,7 +71,6 @@ class DeskTenantAppsPage extends LitElement {
 
   readonly #dialogs = new DialogsController(this);
 
-  #groups: readonly Group[] = [];
   /** The rows of the last load. */
   #rows: readonly Row[] = [];
 
@@ -239,14 +238,11 @@ class DeskTenantAppsPage extends LitElement {
       return [];
     }
 
-    const [catalog, installed, access, groups] = await Promise.all([
+    const [catalog, installed, access] = await Promise.all([
       loadCatalog(),
       loadTenantApps(tenant.id),
       loadAppAccess(tenant.id),
-      loadGroups(tenant.id),
     ]);
-
-    this.#groups = groups;
 
     return catalog.map((app) => {
       const appAccess = access.get(app.id);
@@ -255,21 +251,10 @@ class DeskTenantAppsPage extends LitElement {
         ...app,
         status: installed.some(({ id }) => id === app.id) ? INSTALLED : AVAILABLE,
         needs: app.dependencies.map((id) => catalog.find((other) => other.id === id)?.name ?? id).join(', '),
-        audience: appAccess ? this.#audienceOf(appAccess) : '',
+        audience: appAccess ? audienceTextOf(appAccess) : '',
         ...(appAccess ? { access: appAccess } : {}),
       };
     });
-  }
-
-  /** Who an installed app is for, in words. */
-  #audienceOf(access: AppAccess): string {
-    if (!access.restricted) {
-      return 'Everyone';
-    }
-
-    const names = this.#groups.filter(({ id }) => access.groups.includes(id)).map(({ name }) => name);
-
-    return names.length > 0 ? names.join(', ') : 'Administrators only';
   }
 
   /** The audience filter's value an app has; `''`: not installed. */
@@ -359,8 +344,9 @@ class DeskTenantAppsPage extends LitElement {
 
   async #setAccess(app: Row) {
     const everyone = document.createElement('ui-radio-group');
-    const groups = document.createElement('ui-checkbox-group');
+    const groups = document.createElement('ui-autocomplete-field');
     const content = document.createElement('div');
+    const tenant = this.tenant?.id ?? '';
 
     Object.assign(everyone, {
       label: 'Who may use it',
@@ -371,11 +357,19 @@ class DeskTenantAppsPage extends LitElement {
       value: app.access?.restricted ? 'groups' : 'everyone',
     });
 
+    // Found by typing: a workspace may have many groups.
     Object.assign(groups, {
       label: 'Groups',
-      description: this.#groups.length > 0 ? '' : 'This workspace has no groups yet.',
-      options: this.#groups.map(({ id, name }) => ({ value: id, label: name })),
-      values: app.access?.groups ?? [],
+      description: 'Type to find a group.',
+      multiple: true,
+      minQueryLength: 0,
+      load: async (query: string) =>
+        (await findGroups(tenant, { query, take: 20 })).rows.map(({ id, name, size }) => ({
+          value: id,
+          label: name,
+          description: size === 1 ? '1 member' : `${size} members`,
+        })),
+      selectedOptions: (app.access?.groups ?? []).map(({ id, name }) => ({ value: id, label: name })),
       hidden: !app.access?.restricted,
     });
 
@@ -395,9 +389,7 @@ class DeskTenantAppsPage extends LitElement {
     if (!answer.canceled) {
       const restricted = everyone.value === 'groups';
 
-      await this.#run(() =>
-        setAppAccess(this.tenant?.id ?? '', app.id, { restricted, groups: restricted ? groups.values : [] })
-      );
+      await this.#run(() => setAppAccess(tenant, app.id, restricted, groups.values));
     }
   }
 
@@ -484,6 +476,17 @@ function audienceOf(app: Row): Node | string {
     tone: app.access.restricted ? 'warning' : 'neutral',
     appearance: app.access.restricted ? 'tinted' : 'outlined',
   });
+}
+
+/** Who an installed app is for, in words. */
+function audienceTextOf(access: AppAccess): string {
+  if (!access.restricted) {
+    return 'Everyone';
+  }
+
+  const names = access.groups.map(({ name }) => name).sort((one, other) => one.localeCompare(other));
+
+  return names.length > 0 ? names.join(', ') : 'Administrators only';
 }
 
 customElements.define('desk-tenant-apps-page', DeskTenantAppsPage);
