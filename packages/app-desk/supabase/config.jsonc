@@ -449,6 +449,14 @@
     }
   },
 
+  // The app "Office"'s gateway is also asked by a tenant's document server, which has no token of Supabase's:
+  // the function checks its callers itself.
+  "functions": {
+    "office-gateway": {
+      "verify_jwt": false
+    }
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

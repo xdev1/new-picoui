@@ -23,7 +23,7 @@ import type { DeskAppView } from './app-view.js';
 import './app-view.js';
 
 import { APP_SUBTITLE, APP_TITLE } from './app-title.js';
-import type { AppRecord, ShellHost } from './apps.js';
+import type { AppRecord, FileOpener, ShellHost } from './apps.js';
 import { messageOf } from './apps.js';
 import { backend } from './backend.js';
 import { pathOf, urlOf } from './base.js';
@@ -38,6 +38,7 @@ import type { Profile } from './profiles.js';
 import './settings-page.js';
 import {
   applyWorkspace,
+  currentLanguage,
   currentLocale,
   currentSettings,
   currentTimeZone,
@@ -225,6 +226,21 @@ class DeskShell extends LitElement {
   }
 
   #endPaths: (() => void) | undefined;
+
+  /** The shown tenant's apps that open files (an app's `host.fileHandlers`): of those the user may use. */
+  readonly #fileHandlers = (): FileOpener[] => {
+    const slug = this.#place.tenant?.slug ?? '';
+
+    return this.apps.flatMap(({ id, icon, fileHandlers }) =>
+      fileHandlers.map(({ extensions, label }) => ({
+        app: id,
+        label,
+        icon,
+        opens: (name: string) => extensions.includes(name.slice(name.lastIndexOf('.') + 1).toLowerCase()),
+        open: (fileId: string) => openPath(`${slug}/${id}/file/${encodeURIComponent(fileId)}`),
+      }))
+    );
+  };
 
   readonly #followUrl = () => {
     this.path = pathOf();
@@ -429,8 +445,10 @@ class DeskShell extends LitElement {
       user: { id: user.id, name, email, picture },
       tenant,
       groups: this.groups,
+      language: currentLanguage(),
       locale: currentLocale(),
       timeZone: currentTimeZone(),
+      fileHandlers: this.#fileHandlers,
       // A task to close only where the taskbar has them.
       ...(keeps ? { close: this.#closeShown } : {}),
     };

@@ -107,6 +107,40 @@ describe('The shell', { timeout: 30_000 }, () => {
     expect(errors).toEqual([]);
   });
 
+  it('lets an app open the files of another one: registered, installed, then offered by Files', async () => {
+    await open('/acme/files/workspace', 'Workspace');
+    await page.getByRole('treeitem', { name: 'Contracts' }).click();
+
+    const file = page.getByRole('row', { name: /Supplier agreement\.txt/ });
+
+    await file.waitFor();
+    expect(await file.getByRole('button', { name: 'Open in Viewer' }).count()).toBe(0);
+
+    // The made-up app of the tests, by its module's URL.
+    await chooseInMenu('Settings', 'Catalog');
+    await button('Register app').click();
+    await page.getByRole('textbox', { name: 'Module URL' }).fill('/src/test/viewer-app.ts');
+    await button('Register').click();
+    await page.getByRole('row', { name: /^Viewer/ }).waitFor();
+
+    await chooseInMenu(/^Account/, 'Workspaces');
+    await button(/^Acme/).click();
+    await chooseInMenu('Settings', 'Administration');
+    await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: 'Apps' }).click();
+    await page.getByRole('tab', { name: 'Available (1)' }).click();
+    await page.getByRole('row', { name: /Viewer/ }).getByRole('button', { name: 'Install' }).click();
+    await page.getByRole('tab', { name: 'Installed (6)' }).waitFor();
+
+    // Files offers it for the kinds of files it opens, and the shell leads to it with the file.
+    await menu().getByRole('button', { name: 'Files' }).click();
+    await page.getByRole('treeitem', { name: 'Marketing' }).click();
+    await page.getByRole('treeitem', { name: 'Contracts' }).click();
+    await file.getByRole('button', { name: 'Open in Viewer' }).click();
+    await page.getByText(/^Viewer at file\/[\w-]+$/).waitFor();
+    expect(pathOf()).toMatch(/^\/acme\/viewer\/file\/[\w-]+$/);
+    expect(errors).toEqual([]);
+  });
+
   it('shows the catalog to an operator', async () => {
     await open('/acme', 'Dashboard');
     await chooseInMenu('Settings', 'Catalog');

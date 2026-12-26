@@ -9,6 +9,7 @@ export {
   applySettings,
   applyWorkspace,
   BROWSER_ZONE,
+  currentLanguage,
   currentLocale,
   currentSettings,
   currentTimeZone,

@@ -10,7 +10,9 @@ function catalogOf(client: SupabaseClient): CatalogPort {
   return {
     async list() {
       const [apps, dependencies] = await Promise.all([
-        client.from('apps').select('id, name, description, icon, module, admin').order('name'),
+        client.from('apps').select('id, name, description, icon, module, admin, fileHandlers:file_handlers').order(
+          'name',
+        ),
         client.from('app_dependencies').select('app_id, depends_on'),
       ]);
 
@@ -24,7 +26,9 @@ function catalogOf(client: SupabaseClient): CatalogPort {
 
     async register(app) {
       // 23505: Postgres' unique violation.
-      voidOf(await client.rpc('register_app', { ...app }), {
+      const { fileHandlers, ...row } = app;
+
+      voidOf(await client.rpc('register_app', { ...row, file_handlers: fileHandlers }), {
         '23505': `An app "${app.id}" is registered already.`,
       });
     },

@@ -566,6 +566,15 @@ class FilesApp extends LitElement {
       visible: (entry) => entry.kind !== 'file',
     });
 
+    // What other installed apps do with a file (an editor): the shell knows them, this app does not.
+    const openers = (this.host?.fileHandlers() ?? []).map((opener, index) =>
+      singleRowAction<Entry>(`open-with-${opener.app}-${index}`, (entry) => opener.open(entry.id), {
+        label: opener.label,
+        icon: opener.icon || icons.open,
+        visible: (entry) => entry.kind === 'file' && own(entry) && opener.opens(entry.name),
+      })
+    );
+
     const favorite = singleRowAction<Entry>('favorite', (entry) => this.#setFavorite([entry], true), {
       label: 'Add to favorites',
       icon: icons.favorite,
@@ -686,6 +695,7 @@ class FilesApp extends LitElement {
             }),
           ]),
         open,
+        ...openers,
         download,
         favorite,
         unfavorite,
@@ -712,6 +722,7 @@ class FilesApp extends LitElement {
         deleteAll,
       ],
       recent: [
+        ...openers,
         download,
         favorite,
         unfavorite,
@@ -722,6 +733,7 @@ class FilesApp extends LitElement {
       ],
       favorites: [
         open,
+        ...openers,
         download,
         unfavorite,
         showInFolder,

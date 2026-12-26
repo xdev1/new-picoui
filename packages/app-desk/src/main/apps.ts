@@ -16,6 +16,8 @@ export type {
   CatalogApp,
   DashboardCard,
   DashboardContent,
+  FileHandler,
+  FileOpener,
   ShellHost,
 };
 export { appRecordOf, loadAppModule, messageOf };
@@ -30,6 +32,32 @@ type AppManifest = {
   icon?: string;
   /** The ids of the apps it needs: installed with it, and not uninstalled while it is. */
   dependencies?: readonly string[];
+  /** The kinds of files it opens, for the apps that have files (see `AppHost.fileHandlers`). */
+  fileHandlers?: readonly FileHandler[];
+};
+
+/**
+ * A kind of files an app opens. The shell leads to the app's route `file/<the file's id>` then: the id is the
+ * one of the app that has the file, which this app reads through it (its `dependencies`).
+ */
+type FileHandler = {
+  /** The ends of the files' names, in lower case, without the dot: `docx`. */
+  extensions: readonly string[];
+  /** What opening is called there: `Edit in Office`. */
+  label: string;
+};
+
+/** An installed app that opens a kind of files, as an app with files offers it. */
+type FileOpener = {
+  /** The id of the app that opens. */
+  app: string;
+  label: string;
+  /** The app's icon, a CSS image; `''`: none. */
+  icon: string;
+  /** Whether it opens a file of that name. */
+  opens(name: string): boolean;
+  /** Shows the file in that app. */
+  open(fileId: string): void;
 };
 
 /** A row of the table `apps`: what the shell shows of an app, and the URL of its module. */
@@ -41,6 +69,8 @@ type AppRecord = {
   module: string;
   /** Whether its module exports `admin`, its element for a tenant's administration. */
   admin: boolean;
+  /** The kinds of files it opens. */
+  fileHandlers: readonly FileHandler[];
 };
 
 /** An app of the catalog, as the operators registered it. */
@@ -64,6 +94,8 @@ type AppHost = {
   tenant: Tenant;
   /** The user's groups in the tenant; the tenant's others are in the table `groups`. */
   groups: readonly { id: string; name: string }[];
+  /** The language of the user's texts (`en`, `de`), for what an app shows that has its own languages. */
+  language: string;
   /** The locale of the user's formats (`de-CH`), for the app's dates and numbers. */
   locale: string;
   /** The time zone the user reads times in (`Europe/Berlin`). */
@@ -72,6 +104,11 @@ type AppHost = {
   files: AppFiles;
   /** The tenant's events: what the app tells of, and what it hears of other apps. */
   events: AppEvents;
+  /**
+   * The other installed apps that open files, each with the kinds it opens (their manifests' `fileHandlers`), of
+   * those the user may use. For an app that has files: it offers them for a file, and knows none of these apps.
+   */
+  fileHandlers(): readonly FileOpener[];
   /** Where the user is in the app, as a part of the page's URL: a link, a reload and Back lead there again. */
   route: AppRoute;
   /**
@@ -252,5 +289,9 @@ async function appRecordOf(url: string): Promise<NewAppRecord> {
     module,
     dependencies: manifest.dependencies ?? [],
     admin: admin !== undefined,
+    fileHandlers: (manifest.fileHandlers ?? []).map(({ extensions, label }) => ({
+      extensions: extensions.map((extension) => extension.toLowerCase().replace(/^\./, '')),
+      label,
+    })),
   };
 }

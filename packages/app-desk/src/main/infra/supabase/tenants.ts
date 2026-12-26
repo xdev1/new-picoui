@@ -93,7 +93,9 @@ function tenantsOf(client: SupabaseClient): TenantsPort {
     async apps(tenantId) {
       // The row-level rule gives only the apps the user may use.
       const rows = rowsOf(
-        await client.from('tenant_apps').select('apps (id, name, description, icon, module, admin)').eq(
+        await client.from('tenant_apps').select(
+          'apps (id, name, description, icon, module, admin, fileHandlers:file_handlers)',
+        ).eq(
           'tenant_id',
           tenantId,
         ),

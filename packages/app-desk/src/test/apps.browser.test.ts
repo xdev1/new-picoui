@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { button, errors, heading, open, page, pathOf } from './browser-fixture.js';
+import { button, chooseInMenu, errors, heading, open, page, pathOf } from './browser-fixture.js';
 
 // Each app on its adapter for the page's memory: it shows its made-up data, and one change of the user arrives.
 describe('The apps', { timeout: 30_000 }, () => {
@@ -156,6 +156,37 @@ describe('The apps', { timeout: 30_000 }, () => {
       await modules.getByRole('button', { name: module }).and(page.locator('[aria-current]')).waitFor();
     }
 
+    expect(errors).toEqual([]);
+  });
+
+  it('Office: registered and installed, it opens a document from Files, and says what it lacks here', async () => {
+    await open('/acme/files/workspace', 'Workspace');
+
+    // Not one of the demo's apps (it needs a document server): registered by its module's URL.
+    await chooseInMenu('Settings', 'Catalog');
+    await button('Register app').click();
+    await page.getByRole('textbox', { name: 'Module URL' }).fill('/apps/office/index.ts');
+    await button('Register').click();
+    await page.getByRole('row', { name: /^Office/ }).waitFor();
+
+    await chooseInMenu(/^Account/, 'Workspaces');
+    await button(/^Acme/).click();
+    await chooseInMenu('Settings', 'Administration');
+    await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: 'Apps' }).click();
+    await page.getByRole('tab', { name: 'Available (1)' }).click();
+    await page.getByRole('row', { name: /Office/ }).getByRole('button', { name: 'Install' }).click();
+    await page.getByRole('tab', { name: 'Installed (6)' }).waitFor();
+
+    const menu = page.getByRole('navigation', { name: 'Menu' });
+
+    await menu.getByRole('button', { name: 'Office' }).click();
+    await page.getByText('No document open').waitFor();
+
+    await menu.getByRole('button', { name: 'Files' }).click();
+    await page.getByRole('treeitem', { name: 'Reports' }).click();
+    await page.getByRole('row', { name: /Sales 2026\.csv/ }).getByRole('button', { name: 'Edit in Office' }).click();
+    await page.getByText('Office needs a document server, which this demo does not have.').waitFor();
+    expect(pathOf()).toMatch(/^\/acme\/office\/file\/[\w-]+$/);
     expect(errors).toEqual([]);
   });
 

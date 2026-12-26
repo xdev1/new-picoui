@@ -70,7 +70,8 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
 - What they check, by role and name, as a user does:
   - `shell.browser.test.ts`: the workspaces, the navigation and the tasks, unknown paths, a member without the
     administration, signing out and in, uninstalling an app, the catalog; an app left at a place is found there
-    again.
+    again; an app registered by its URL (`viewer-app.ts`, made up for it), installed, and offered by Files for
+    the files it opens.
   - `apps.browser.test.ts`: each app shows its data and takes one change of the user; its URL follows its places
     and leads there again, an unknown one says so; the dashboard's cards.
 - No page may report an error (`errors` of the fixture).
@@ -350,12 +351,13 @@ a removed member does not. No copied names.
   read that token.
 - A copy in `localStorage` (`app-desk-settings`) is applied before the first render, so the sign-in has them and
   nothing flashes; the database's row replaces it after the sign-in.
-- An app gets them as `host.locale` (the formats' locale, `de-CH`) and `host.timeZone`, for its own formats.
+- An app gets them as `host.language` (the texts', `de`), `host.locale` (the formats' locale, `de-CH`) and
+  `host.timeZone`, for its own texts and formats.
 
 ## The apps
 
 - An app is a module at a URL that exports `manifest` (`AppManifest`: `id`, `name`, `description?`, `icon?`,
-  `dependencies?`) and
+  `dependencies?`, `fileHandlers?`) and
   `element`, a custom element class, not registered. Any framework or none; no build of the shell.
 - An app's own administration: the module's export `admin`, a second custom element class, with the same `host`.
   Shown to the tenant's administrators as the app's entry of the administration's subject "App settings", as its
@@ -392,6 +394,18 @@ a removed member does not. No copied names.
   - The database does it: `register_app()`, `install_app()` and `uninstall_app()` are the only ways to write `apps`
     and `tenant_apps`.
   - An app reads the tables of an app it needs directly; the row-level rules apply.
+- File handlers: how an app opens the files of another one (an editor for the documents of Files), without
+  either knowing the other.
+  - An app names the kinds of files it opens (`fileHandlers` of its manifest: `{ extensions, label }`, the ends
+    of the names without the dot, and what opening is called: "Edit in Office"). Kept with the app's row
+    (`apps.file_handlers`, read when it is registered), so the shell loads no module to know.
+  - An app with files asks `host.fileHandlers()`: the tenant's installed apps the user may use that open files
+    (`FileOpener`: `app`, `label`, `icon`, `opens(name)`, `open(fileId)`), and offers each for the files it opens.
+  - `open(fileId)` shows the other app at its route `file/<the file's id>` (`/acme/office/file/<id>`): the
+    one place a handler has to know. The id is the one of the app that has the file; the handler reads the file
+    through that app, which it names among its `dependencies`.
+  - Files: a row's action per handler, after "Open", for a file of the workspace's own storage (a mount's
+    files have no ids). Read when a folder is opened: a handler installed meanwhile shows with the next one.
 - An app's tables are in the schema `public`, their names with the app's id as the prefix (`notes_notes`): one request
   of Supabase's client reaches one schema, so a table there is joined with the shell's by its foreign keys alone. A
   schema per app is a matter of phase 2, when the apps no longer use the client directly.
@@ -402,7 +416,7 @@ a removed member does not. No copied names.
   no app's tables.
 - The shell registers an app's element as `desk-app-<id>`, sets its `host` (`AppHost`: `backend`, what the app runs
   on (see "The backend"), `user` (`id`, `name`, `email`, `picture`), `tenant`, `groups` (the user's in the tenant),
-  `locale`, `timeZone`, `files`, `events`, `route` and `close`) and connects it, one app at a time.
+  `language`, `locale`, `timeZone`, `files`, `events`, `route`, `fileHandlers` and `close`) and connects it, one app at a time.
 - The route (`host.route`, `AppRoute`; the shell's `routes.ts`): where the user is in an app is a part of the
   page's URL, after the tenant's and the app's (`/acme/notes/category/4f2a`), so a link, a reload and the
   browser's Back lead there again.
@@ -766,6 +780,55 @@ a removed member does not. No copied names.
     - The times follow the clock: a new minute renders.
     - No settings (how the time is written is the user's locale), no administration, no events.
     - Its port: `CitiesPort` (`ports.ts`: `list`, `add`, `remove`); in memory a user starts with three cities.
+  - `/apps/office/index.ts` (`apps/office/`): Office, in Lit: a document of Files in the editor of the tenant's
+    Euro-Office document server (a fork of ONLYOFFICE Docs, with its API). It needs Files and has no documents of
+    its own: it is a file handler (see "The apps") for text documents, spreadsheets and presentations ("Edit in
+    Office"), so its one place is its route `file/<the file's id>`; at its start it says where documents are
+    opened.
+    - No app frame: the editor has the app's whole area (the document server's page has its own title and
+      bars), so no Close button of the app's; its task closes it.
+    - The editor (`editor.ts`, `<desk-office-editor>`: `server`, `config`): it loads the document server's script
+      (`/web-apps/apps/api/documents/api.js`, once per server) and lets it put its `<iframe>` in the element's
+      place; removed, it ends the editor. Another document is another element.
+      - The script looks its placeholder up in the document, which does not reach into a shadow tree: the
+        element answers that lookup itself while the editor is made.
+      - The colored line on top of the document server's page (6px) is cut off: the frame is moved up by it,
+        as no style reaches into another origin's page.
+      - Why it could not start (the server is not reached) is its event `office-error`, which the app shows.
+    - The document server is the tenant's, set by its administrators (the app's `admin`: its address as the
+      browsers reach it, and its JWT secret): `office_settings`, which the app's users read. Also there: whether
+      the editor has its own chat between a document's editors (`chat`, off by default: App Desk has Chat). The secret is in
+      `office_secrets`, which no user reads; written only by `office_save_settings()`, where none given keeps the
+      one there is. Plain text in the table.
+    - Its port: `OfficePort` (`ports.ts`: `settings`, `saveSettings`, `open(fileId, look)`, which gives the server,
+      the file's name and the editor's signed configuration). On Supabase `open` asks the gateway. In memory
+      everything but reading the settings is refused with the reason: a demo has no document server, so Office
+      is not among its apps.
+    - The gateway (`supabase/functions/office-gateway/`, an Edge Function, without a dependency): between Files'
+      storage and the document server, which never gets a key of the instance.
+      - `open` (the browser, with the user's token): the row-level rules say whether the user has the file and
+        may use Office; then the editor's configuration, signed with the tenant's secret (a JSON Web Token), and
+        in it a token of the gateway's own (the tenant, the file, a day long; signed with the service's key).
+      - `file` and `callback` (the document server, with that token): the file's content, and the document's
+        state. An edited document (all editors left, or a forced save) is fetched from the tenant's document
+        server only, whatever host the callback names, and put in the file's place; the file's row gets its size.
+      - A document's key is the file's id with the time its content was stored: who opens the same content edits
+        together, a saved one starts anew.
+      - Served without the check of Supabase's token (`verify_jwt` in `config.jsonc`): the document server has
+        none. `open` is checked by the database's rules, the other two by the gateway's token.
+      - Its environment, where the addresses inside the server's network differ from the browsers':
+        `OFFICE_GATEWAY_URL` (the function as the document servers reach it; else the instance's own address)
+        and `OFFICE_INTERNAL_SERVERS` (a JSON object: a document server's address as set, with the one the
+        gateway reaches it at).
+      - The gateway fetches from the address an administrator gave: whoever runs the instance trusts its
+        tenants' administrators with the server's network.
+    - The editor follows the user's settings, as far as it has something for them: its language is
+      `host.language`, its formats are `host.locale`'s, its theme a light or a dark one by the color scheme the
+      app is shown in. The app says them when it opens a document (`OfficeLook`), and the gateway signs them in: a
+      setting changed meanwhile counts with the next opening. Not the accent color, the theme and the text size:
+      the editor's themes are fixed.
+    - Known limits: only files of the workspace's own storage (a mount's have no ids); everybody who has the file
+      edits it (no read-only view); Files shows a saved document's new size when its folder is next loaded.
 
 ## The files
 
@@ -810,6 +873,13 @@ a removed member does not. No copied names.
   - An account's servers in the organizer: `organizer-mail`, IMAP on 3143, SMTP on 3025, no security, the
     user name without the domain.
   - It fails to delete a folder (an error of its own), and has no STARTTLS.
+- `supabase/office-test/`: a document server to try Office with (Euro-Office's in Docker, on the local stack's
+  network; its image has 4 GB). `start.sh` starts it anew, on `http://localhost:8080`, with the JWT secret the
+  script names.
+  - In Office's settings: the address `http://localhost:8080` and that secret.
+  - `supabase/functions/.env` (not tracked) needs the line
+    `OFFICE_INTERNAL_SERVERS={"http://localhost:8080":"http://office-docs"}`: the gateway reaches the server by
+    its name in the stack's network.
 - `supabase/organizer-demo/`: demo content for the organizer of an account in a workspace of the local instance:
   `./seed.sh <email> <workspace's slug>` (`seed.sql`): address books with contacts, calendars with events around
   today, tasks. It only adds, and does nothing for an account that has contacts, events or tasks there.
