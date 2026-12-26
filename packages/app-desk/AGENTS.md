@@ -11,7 +11,7 @@ pico:apps (`../pico-apps`, which stays as it is until App Desk has caught up).
     - A migration and a function belong to the app whose id their name starts with (`…_organizer_mail.sql`,
       `files-gateway`), else to the shell.
     - An app's infra: what is behind its client: its Edge Functions, its migrations and, for the organizer, its
-      made-up data (`infra/`).
+      made-up data and sources (`infra/`).
     - The organizer's rows have the app itself too, which its folder here only wraps: its folder of
       `picoui-demo-apps` (the script's `wrapped`).
 
@@ -309,7 +309,7 @@ a removed member does not. No copied names.
     its styles.
   - The shell loads the module of every app the user may use to know its cards: the start page loads them all.
   - Notes: "Recent notes", its numbers. Files: "Recent files", "Storage" (the sizes by kind of file, of the
-    workspace's own storage). The organizer: "Today", an element on made-up data. The world clock: "World clock",
+    workspace's own storage). The organizer: "Today", the user's events of the day. The world clock: "World clock",
     the user's cities with their times.
 - Two levels:
   - Registered in the instance, by an operator (the page "Catalog"): the shell loads the module from its URL and keeps
@@ -419,11 +419,22 @@ a removed member does not. No copied names.
     - All of a tenant's notes are loaded at once and the views choose from them: a tenant has few.
   - `/apps/organizer/index.ts` (`apps/organizer/`): the organizer of picoui's demo apps
     (`../picoui-demo-apps/src/main/organizer/`, a React app): mail, an address book, calendars and tasks. Its mail
-    is real (IMAP and SMTP); the rest is a layout on made-up data. Its routes are in the URL's hash
-    (`/acme/organizer#organizer/calendar`), the demo's own way.
-    - Only a wrapper: its element extends the demo's, and gives it the sources of its mail and its accounts
-      (`apps/organizer/mail-source.ts`: `mailSourceOf(host)`, `accountSourceOf(host)`) and `host.close`. It needs
-      that package beside this one.
+    is real (IMAP and SMTP), its address books, calendars and tasks are kept in the database. Its routes are in
+    the URL's hash (`/acme/organizer#organizer/calendar`), the demo's own way.
+    - Only a wrapper: its element extends the demo's, and gives it its sources (`apps/organizer/mail-source.ts`:
+      `mailSourceOf(host)`, `accountSourceOf(host)`; `contact-source.ts`: `contactSourceOf(host)`;
+      `calendar-source.ts`: `calendarSourceOf(host)`) and `host.close`. It needs that package beside this one.
+    - The address books with their contacts and the calendars with their events and tasks are each user's own,
+      per tenant (`organizer_address_books`, `organizer_contacts`, `organizer_calendars`, `organizer_events`,
+      `organizer_tasks`), which nobody else reads: no sharing, no CalDAV or CardDAV, no link to the mail accounts.
+      - A contact is gone with its book, an event and a task with their calendar (`on delete cascade`), and each
+        is put only into a book or a calendar of the user's own (the row-level rule).
+      - A user's books, and calendars, differ by their names (`unique`). The first one of each, "Personal", is
+        made when the user has none; asked twice at once, still once.
+      - A contact's addresses and numbers are JSON lists of a label and a value. An event's start and end are the
+        texts the app's calendar reads (a day, or a time on the clock without a zone), not moments.
+      - A task has a priority, a day it is due or none, and how much of it is done in percent (100: done).
+      - All of a user's contacts, events and tasks are loaded at once.
     - The demo styles itself through the page, and here it is in the shell's shadow tree: the wrapper adopts its
       stylesheets there, and gives it the theme's values it reads as custom properties (`observeTheme`).
     - The accounts are each user's own, per tenant (`organizer_accounts`: the name, the sender, the signature, the
@@ -685,3 +696,6 @@ a removed member does not. No copied names.
   - An account's servers in the organizer: `organizer-mail`, IMAP on 3143, SMTP on 3025, no security, the
     user name without the domain.
   - It fails to delete a folder (an error of its own), and has no STARTTLS.
+- `supabase/organizer-demo/`: demo content for the organizer of an account in a workspace of the local instance:
+  `./seed.sh <email> <workspace's slug>` (`seed.sql`): address books with contacts, calendars with events around
+  today, tasks. It only adds, and does nothing for an account that has contacts, events or tasks there.

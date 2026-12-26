@@ -1,8 +1,9 @@
 import type { AppEvent, Calendar, Task } from '../domain/calendar.js';
+import { calendarColors } from '../domain/calendar.js';
 
 export { calendars, events, tasks };
 
-// The app's made-up data, around today. In place of a server until the app edits and saves.
+// The app's made-up data, around today: what the made-up source of the calendars starts with.
 
 const today = Temporal.Now.plainDateISO();
 
@@ -13,14 +14,12 @@ const day = (days: number) => today.add({ days }).toString();
 const weekday = (days: number) => day(1 - today.dayOfWeek + days);
 
 const calendars: readonly Calendar[] = [
-  { id: 'work', name: 'Work', color: 'light-dark(#1c6fc4, #74c0fc)' },
-  { id: 'personal', name: 'Personal', color: 'light-dark(#2b8a3e, #69db7c)' },
-  { id: 'family', name: 'Family', color: 'light-dark(#d9480f, #ffa94d)' },
-  { id: 'birthdays', name: 'Birthdays', color: 'light-dark(#a61e8c, #f29fdc)' },
-  { id: 'holidays', name: 'Holidays', color: 'light-dark(#c92a2a, #ff8787)' },
+  { id: 'work', name: 'Work', color: calendarColors.Blue },
+  { id: 'personal', name: 'Personal', color: calendarColors.Green },
+  { id: 'family', name: 'Family', color: calendarColors.Orange },
+  { id: 'birthdays', name: 'Birthdays', color: calendarColors.Pink },
+  { id: 'holidays', name: 'Holidays', color: calendarColors.Red },
 ];
-
-const colorOf = (id: string) => calendars.find((calendar) => calendar.id === id)!.color;
 
 let count = 0;
 
@@ -38,7 +37,6 @@ function event(
     id: `event-${++count}`,
     calendar,
     title,
-    color: colorOf(calendar),
     start: from === undefined ? on : `${on}T${from}`,
     ...(to === undefined ? {} : { end: `${on}T${to}` }),
     ...more,

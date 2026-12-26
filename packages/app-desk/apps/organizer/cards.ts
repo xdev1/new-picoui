@@ -1,38 +1,39 @@
+import { agendaOf, coloredEvents } from '../../../picoui-demo-apps/src/main/organizer/domain/calendar.js';
 import type { DashboardCard } from '../../src/main/apps.js';
+import { calendarSourceOf } from './calendar-source.js';
 
 export { cards };
 
-/** Made-up appointments, like all of the organizer's data. */
-const agenda = [
-  { time: '09:30', title: 'Stand-up', place: 'Room 2' },
-  { time: '11:00', title: 'Offer review', place: 'Online' },
-  { time: '14:30', title: 'Customer call', place: 'Phone' },
-] as const;
+/** When an event is on its day: "9:30 AM", or nothing for whole days. */
+const timeOf = (start: string, locale: string) =>
+  start.includes('T')
+    ? new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(
+      new Date(`${start.slice(0, 16)}Z`),
+    )
+    : '';
 
-/** The organizer's card on a workspace's start page: content of its own, an element. */
+/** The organizer's card on a workspace's start page: the user's events of today, of all their calendars. */
 const cards: readonly DashboardCard[] = [
   {
     id: 'today',
     title: 'Today',
     priority: 70,
 
-    load() {
-      const list = document.createElement('div');
+    async load(host) {
+      const source = calendarSourceOf(host);
+      const [calendars, events] = await Promise.all([source.calendars(), source.events()]);
+      const today = Temporal.Now.plainDateISO(host.timeZone).toString();
+      const [{ events: todays = [] } = {}] = agendaOf(coloredEvents(events, calendars), today);
 
-      list.style.cssText =
-        'display: grid; grid-template-columns: auto 1fr auto; gap: 0.5rem 1rem; align-items: baseline;';
-
-      for (const { time, title, place } of agenda) {
-        const cells = [time, title, place].map((text) =>
-          Object.assign(document.createElement('span'), { textContent: text })
-        );
-
-        cells[0]!.style.cssText = 'font-variant-numeric: tabular-nums; font-weight: 600;';
-        cells[2]!.style.cssText = 'font-size: 0.8125rem; opacity: 0.65;';
-        list.append(...cells);
-      }
-
-      return { kind: 'element', element: list };
+      return {
+        kind: 'list',
+        empty: 'No events today',
+        items: todays.map(({ title, start, description }) => ({
+          label: title,
+          ...(description === undefined ? {} : { detail: description }),
+          ...(timeOf(start, host.locale) === '' ? {} : { time: timeOf(start, host.locale) }),
+        })),
+      };
     },
   },
 ];

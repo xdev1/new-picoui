@@ -15,6 +15,7 @@ import type {
   MessageSummary,
 } from '../../../picoui-demo-apps/src/main/organizer/domain/mail.js';
 import type { AppHost } from '../../src/main/apps.js';
+import { rowsOf } from './rows.js';
 
 export { accountSourceOf, mailSourceOf };
 
@@ -75,15 +76,6 @@ async function askGateway<Answer>(host: AppHost, body: Record<string, unknown>):
   }
 
   return data as Answer;
-}
-
-/** Rows of the accounts' table, or the error as the sources throw it. */
-function rowsOf<Row>({ data, error }: { data: unknown; error: { message: string } | null }): Row[] {
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  return (data ?? []) as Row[];
 }
 
 const loadRows = async (host: AppHost) =>

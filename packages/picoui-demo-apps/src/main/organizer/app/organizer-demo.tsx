@@ -3,8 +3,12 @@ import type { Root } from 'react-dom/client';
 import { createRoot } from 'react-dom/client';
 
 import type { AccountSource } from '../domain/accounts.js';
+import type { CalendarSource } from '../domain/calendar.js';
+import type { ContactSource } from '../domain/contacts.js';
 import type { MailSource } from '../domain/mail.js';
 import { createSampleAccountSource } from '../infra/sample-account-source.js';
+import { createSampleCalendarSource } from '../infra/sample-calendar-source.js';
+import { createSampleContactSource } from '../infra/sample-contact-source.js';
 import { createSampleMailSource } from '../infra/sample-mail-source.js';
 import { OrganizerApp } from './organizer-app.js';
 import { createAppRouter } from './router.js';
@@ -16,8 +20,9 @@ const HASH_PREFIX = 'organizer';
 
 // The whole organizer as a light DOM custom element, as high as its container: a React root with the app while
 // the element is connected, its routes mirrored in the hash. Not registered: the page registers it under a tag of its
-// choice. The look and the color scheme are the page's (its provider's theme); the app is English only. Its mail and
-// its accounts are its host's (`mail`, `accounts`), else made-up ones.
+// choice. The look and the color scheme are the page's (its provider's theme); the app is English only. Its mail, its
+// accounts, its address books and its calendars are its host's (`mail`, `accounts`, `contacts`, `calendar`), else
+// made-up ones.
 class OrganizerDemo extends HTMLElement {
   #root: Root | undefined;
   #disposeRouter: (() => void) | undefined;
@@ -31,12 +36,20 @@ class OrganizerDemo extends HTMLElement {
   /** Where the accounts are kept, set before it is connected; `null`: made-up accounts, kept in the page's memory. */
   accounts: AccountSource | null = null;
 
+  /** Where the address books are kept, set before it is connected; `null`: made-up ones, in the page's memory. */
+  contacts: ContactSource | null = null;
+
+  /** Where the calendars are kept, set before it is connected; `null`: made-up ones, in the page's memory. */
+  calendar: CalendarSource | null = null;
+
   connectedCallback(): void {
     const { router, dispose } = createAppRouter(this, HASH_PREFIX);
 
     const sources = {
       mail: this.mail ?? createSampleMailSource(),
       accounts: this.accounts ?? createSampleAccountSource(),
+      contacts: this.contacts ?? createSampleContactSource(),
+      calendar: this.calendar ?? createSampleCalendarSource(),
     };
 
     this.#disposeRouter = dispose;

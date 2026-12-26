@@ -11,11 +11,14 @@ type TodayPaneProps = {
   today: string;
   events: readonly AppEvent[];
   tasks: readonly Task[];
+  /** The calendars, whose colors the tasks have. */
   calendars: readonly Calendar[];
+  /** The user checked a task, or took its check away. */
+  onTaskDone: (task: Task, done: boolean) => void;
 };
 
 // The today pane: the day, the events of today and the days after it, the tasks of the next seven days.
-function TodayPane({ today, events, tasks, calendars }: TodayPaneProps) {
+function TodayPane({ today, events, tasks, calendars, onTaskDone }: TodayPaneProps) {
   const { number, weekday, month, week } = todayParts(today);
   const colorOf = (id: string) => calendars.find((calendar) => calendar.id === id)?.color;
 
@@ -52,6 +55,9 @@ function TodayPane({ today, events, tasks, calendars }: TodayPaneProps) {
             <li key={task.id} className="organizer__agenda-item" style={{ borderColor: colorOf(task.calendar) }}>
               <Checkbox
                 label={task.title}
+                checked={false}
+                onChange={(done) =>
+                  onTaskDone(task, done)}
                 description={task.due === undefined
                   ? ''
                   : `${task.due < today ? 'Overdue' : 'Due'}: ${dayText(task.due)}`}

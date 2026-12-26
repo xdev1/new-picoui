@@ -106,6 +106,15 @@
   gap: 0.5rem;
 }
 
+/* The calendars' heading with the button for a new one, and a calendar's color with its menu. */
+.organizer__caption-row,
+.organizer__calendar-end {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+
 .organizer__dot {
   flex: none;
   inline-size: 0.75rem;
@@ -433,6 +442,14 @@
 .organizer__dialog-form {
   inline-size: 26rem;
   max-inline-size: 100%;
+}
+
+/* A contact's addresses or numbers in its dialog: what it is for, the value, the button that removes it. */
+.organizer__value-row {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.5rem;
 }
 
 /* A message's markup in a frame of its own, as high as its content: the message scrolls as a whole. */

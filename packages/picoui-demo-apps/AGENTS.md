@@ -139,18 +139,19 @@ the storages, their folders and files, and who may see and change them. Checked 
 ## The organizer
 
 A third whole React app (`src/main/organizer/`): mail, an address book, a calendar and tasks in one, like Thunderbird.
-Mail and the accounts work, through sources its host gives it; the address book, the calendar and the tasks are a
-layout on made-up data, where nothing is created, edited or saved ("New contact", "New event", a moved event, a
-checked task).
+Everything works, through sources its host gives it: mail, the accounts, the address book, the calendar and the
+tasks.
 
-- The sources (`domain/mail.ts`: `MailSource`; `domain/accounts.ts`: `AccountSource`): what mail and the accounts ask
-  and change, as promises. The app's element has them as properties (`mail`, `accounts`), the features read them
-  from a context (`app/sources.ts`), through TanStack Query (`features/mail/use-mail.ts`,
-  `features/accounts/use-accounts.ts`).
-  - Without one (the explorer): made-up sources in the page's memory (`infra/sample-mail-source.ts`,
-    `sample-account-source.ts`): a sent, moved or deleted message and a changed account stay until the page is
-    loaded again.
-  - App Desk gives its own, on real servers (its `AGENTS.md`).
+- The sources (`domain/mail.ts`: `MailSource`; `domain/accounts.ts`: `AccountSource`; `domain/contacts.ts`:
+  `ContactSource`; `domain/calendar.ts`: `CalendarSource`): what the features ask and change, as promises. The app's
+  element has them as properties (`mail`, `accounts`, `contacts`, `calendar`), the features read them from a context
+  (`app/sources.ts`), through TanStack Query (a `use-….ts` in each feature's folder).
+  - Without one (the explorer): made-up sources in the page's memory (`infra/sample-….ts`): what was sent, moved,
+    created, changed or deleted stays until the page is loaded again.
+  - App Desk gives its own: the mail on real servers, the rest in its database (its `AGENTS.md`).
+  - A source of contacts or calendars gives all of them at once (the contacts, the events, the tasks), and the
+    pages choose and search among them: one user has few. It never gives no book and no calendar: a user starts with one of each.
+  - A change runs through `shared/use-change.ts` (`useChange`): what is cached is asked again, a failure is a toast.
 
 - Its modules: "Mail" (the start page), "Address book", "Calendar" and "Tasks", in the app frame's rail, like
   Thunderbird's spaces. Always the rail: no menu to choose another place for them (the kit's `FrameNavMenu`), unlike
@@ -170,11 +171,36 @@ checked task).
     messages are asked again every minute: a source has no push.
 - "Address book" (`features/contacts/`): on the left "New contact" and the address books; the contacts of the chosen one
   by the first letter of their last names, with a search; the chosen contact, its details in cards.
+  - A contact is created and edited in a dialog (`contact-dialog.tsx`): its names, company and role, its book, its
+    addresses and numbers (a row each, with what it is for: `labeled-values.tsx`), its address, birthday and note.
+    It needs a name or a company. Deleted after a question.
+  - "Write" opens the mail's dialog with the contact's first address, from the first mail account (none: disabled);
+    "New event" the calendar's dialog, "Meeting with …", in the first calendar.
+  - An address book's menu (the right click, a ⋯): a new one, renamed, deleted with its contacts.
 - "Calendar" (`features/calendar/`): three panes. On the left "New event", the month (picoui's date picker; a day chosen
   there is shown in the calendar, and the other way round) and the calendars, each with its color and a checkbox that shows
   and hides its events; in the middle picoui's event calendar; on the right the today pane: the day, the events of today,
   tomorrow and the days after, the next tasks.
+  - An event is created by "New event" (on the shown day, from nine to ten) or by a press or a stretch in the
+    calendar, and edited in the same dialog (`event-dialog.tsx`: its title, calendar, whole days or times, start,
+    end, description), opened from its details, its menu or by a double click on it (so a click's details wait
+    250 ms for a second click, and do not show then; Enter shows them at once); deleted there too, after a question.
+  - A moved or resized event is saved at once, and shown where it was dropped meanwhile (`useShownEvent`).
+  - An event keeps no color: it has its calendar's (`coloredEvents`). Its times are texts without a zone, a day or
+    a time on the clock; no moments, no recurring events, no invitations, no reminders.
+  - A calendar (`calendar-dialog.tsx`: its name, one of eight colors) is created by the + beside "Calendars",
+    edited and deleted, with its events, by its ⋯. Which calendars show is not kept.
+  - The today pane's tasks are those due within seven days, of the calendars that show; checking one marks it as
+    done, so it leaves the pane.
 - "Tasks" (`features/tasks/`): on the left "New task" and which tasks show, beside it their table.
+  - A task belongs to a calendar, whose color it has, so the calendars' source keeps it (`CalendarSource`: `tasks`,
+    `saveTask`, `removeTask`), and it is gone with its calendar. No source and no lists of the tasks' own.
+  - Created and edited in a dialog (`task-dialog.tsx`: what is to do, its calendar, its priority, the day it is due
+    or none, how much is done in percent); a row's actions are "Edit" (also a double click) and "Delete", after a
+    question.
+  - A row's checkbox marks the task as done (100 percent) or open again (0), shown at once and then saved
+    (`useTaskDone`); a task that its filter no longer shows leaves the table.
+  - The table keeps its search and its sort while the tasks change: it gets another source and loads again.
 - "Accounts" (`features/accounts/`): no module, the settings of all of them, opened by the icon at the end of the app
   frame's header (a person in a circle). An account is an identity at a provider with up to three services, each to
   switch on and off: mail (IMAP and SMTP), calendars (CalDAV) and contacts (CardDAV).
@@ -186,14 +212,14 @@ checked task).
   - "Add account": a dialog in two steps, the name, the address and the password, then what the source found for
     the address's domain (`discover`); it saves the account with that password for both servers and tests it.
     "Manual setup" skips the lookup and opens the new account's "Mail".
-  - The address book and the calendar keep their own made-up accounts, calendars and address books.
+  - The address books and the calendars are no account's: the source's own, whatever accounts there are.
 - By the app's own width (container queries): narrower, first the today pane goes, then the left side; at last picoui's list
   shows either itself or the message.
 - The messages and the contacts are picoui's list with its detail (`ListDetail`), each entry with the app's own look
   (`message-entry.tsx`, `contact-entry.tsx`) and a menu; above the list `shared/list-head.tsx`.
   - One is chosen at the start only where the list and the content are side by side; a narrow window starts with the list
     (`shared/use-start-selection.ts`).
-- `domain/` (a file per topic: the types, and what of them shows), `infra/` (the made-up data, around today), `shared/`
+- `domain/` (a file per topic: the types, and what of them shows), `infra/` (the made-up data, around today, and the made-up sources on it), `shared/`
   (the icons, the formatting, the avatar, the i18n of the building blocks), `app/` (the routes in code, the app's element).
 - English only, its look and icons built like the file center's (`app/organizer.css`, the block `organizer`).
 - A view's toolbar (above a message, a contact): the main action outlined, the others subtle; subtle buttons side by

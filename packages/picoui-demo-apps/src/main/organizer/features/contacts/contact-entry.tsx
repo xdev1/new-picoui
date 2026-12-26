@@ -1,20 +1,33 @@
 import type { ListDetailItem } from 'picoui/react';
 
 import type { Contact } from '../../domain/contacts.js';
+import { nameOf } from '../../domain/contacts.js';
 import { Avatar } from '../../shared/avatar.js';
 
+export type { ContactActions };
 export { contactItem };
 
+/** What is done with a contact; one that is not possible is left out. */
+type ContactActions = {
+  /** A message to its first address. */
+  write?: (contact: Contact) => void;
+  /** An event with it. */
+  meet?: (contact: Contact) => void;
+  edit: (contact: Contact) => void;
+  remove: (contact: Contact) => void;
+};
+
 /** A contact as an entry of the list, below the first letter of the last name. */
-const contactItem = ({ id, firstName, lastName, emails }: Contact): ListDetailItem => {
-  const name = `${firstName} ${lastName}`;
-  const email = emails[0]?.value ?? '';
+const contactItem = (contact: Contact, actions: ContactActions): ListDetailItem => {
+  const name = nameOf(contact);
+  const email = contact.emails[0]?.value ?? '';
+  const { write } = actions;
 
   return {
-    id,
+    id: contact.id,
     label: name,
     description: email,
-    group: lastName.charAt(0).toUpperCase(),
+    group: (contact.lastName || name).charAt(0).toUpperCase(),
     content: (
       <span className="organizer__person">
         <Avatar name={name} />
@@ -24,6 +37,10 @@ const contactItem = ({ id, firstName, lastName, emails }: Contact): ListDetailIt
         </span>
       </span>
     ),
-    menu: [{ label: 'Write' }, { label: 'Edit' }, { label: 'Delete', danger: true }],
+    menu: [
+      { label: 'Write', disabled: write === undefined || email === '', onSelect: () => write?.(contact) },
+      { label: 'Edit', onSelect: () => actions.edit(contact) },
+      { label: 'Delete', danger: true, onSelect: () => actions.remove(contact) },
+    ],
   };
 };

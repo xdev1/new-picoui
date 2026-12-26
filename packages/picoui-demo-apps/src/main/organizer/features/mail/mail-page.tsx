@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { Alert, Button, ListDetail, RadioGroup, StatusView, useDialogs } from 'picoui/react';
 
 import { useMailSource } from '../../app/sources.js';
-import type { MailAccount, MailDraft, MailFolder, Message, MessageFilter, MessageSummary } from '../../domain/mail.js';
-import { folderOfKind, forwardOf, replyTo } from '../../domain/mail.js';
+import type { MailDraft, MailFolder, Message, MessageFilter, MessageSummary } from '../../domain/mail.js';
+import { emptyDraft, folderOfKind, forwardOf, replyTo } from '../../domain/mail.js';
 import { dateTimeText } from '../../shared/format.js';
 import { appIcons } from '../../shared/icons.js';
 import { ListHead } from '../../shared/list-head.js';
@@ -28,17 +28,6 @@ const filters: readonly { value: MessageFilter; label: string }[] = [
   { value: 'unread', label: 'Unread' },
   { value: 'starred', label: 'Starred' },
 ];
-
-/** A message that is not written yet. */
-const emptyDraft = ({ id, signature }: MailAccount): MailDraft => ({
-  account: id,
-  to: [],
-  cc: [],
-  bcc: [],
-  subject: '',
-  text: signature === '' ? '' : `\n\n${signature}`,
-  attachments: [],
-});
 
 /** How many messages a list has: "7 messages", or "50 of 1,234" while not all of them show. */
 function countText(shown: number, total: number): string {

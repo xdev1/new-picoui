@@ -4,7 +4,9 @@ import kitCss from '../../../picoui-demo-apps/src/main/kit/kit.css?inline';
 import organizerCss from '../../../picoui-demo-apps/src/main/organizer/app/organizer.css?inline';
 import { OrganizerDemo } from '../../../picoui-demo-apps/src/main/organizer/app/organizer-demo.js';
 import type { AppHost, AppManifest } from '../../src/main/apps.js';
+import { calendarSourceOf } from './calendar-source.js';
 import { cards } from './cards.js';
+import { contactSourceOf } from './contact-source.js';
 import { accountSourceOf, mailSourceOf } from './mail-source.js';
 
 export { cards, manifest, OrganizerApp as element };
@@ -12,7 +14,7 @@ export { cards, manifest, OrganizerApp as element };
 const manifest: AppManifest = {
   id: 'organizer',
   name: 'Organizer',
-  description: 'Mail of your own accounts; an address book, calendars and tasks as a layout on made-up data.',
+  description: 'Mail of your own accounts, address books, calendars and tasks.',
   icon: `url("data:image/svg+xml,${
     encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.75" `
@@ -43,8 +45,9 @@ let styles: CSSStyleSheet | undefined;
 
 /**
  * The organizer of picoui's demo apps (`packages/picoui-demo-apps`, a React app). Its mail is real: the user's
- * accounts in the tenant, their servers asked through the gateway (`mail-source.ts`). The rest is as it is there,
- * a layout on made-up data. Its routes are in the URL's hash.
+ * accounts in the tenant, their servers asked through the gateway (`mail-source.ts`). Its address books and its
+ * calendars, with their events and tasks, are the user's own rows in the tenant (`contact-source.ts`,
+ * `calendar-source.ts`). Its routes are in the URL's hash.
  */
 class OrganizerApp extends OrganizerDemo {
   /** Set by the shell. */
@@ -75,6 +78,8 @@ class OrganizerApp extends OrganizerDemo {
     if (this.host !== null) {
       this.mail = mailSourceOf(this.host);
       this.accounts = accountSourceOf(this.host);
+      this.contacts = contactSourceOf(this.host);
+      this.calendar = calendarSourceOf(this.host);
     }
 
     super.connectedCallback();

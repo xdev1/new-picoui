@@ -13,7 +13,7 @@ export type {
   MessageQuery,
   MessageSummary,
 };
-export { folderOfKind, forwardOf, peopleOf, peopleText, replyTo };
+export { emptyDraft, folderOfKind, forwardOf, peopleOf, peopleText, replyTo };
 
 /** An account that mail is read and written with. */
 type MailAccount = {
@@ -168,6 +168,17 @@ const prefixed = (prefix: string, subject: string) =>
 const signed = (text: string, { signature }: MailAccount) => (signature === '' ? text : `\n\n${signature}${text}`);
 
 /** The answer to a message, to its sender or (`all`) also to everybody else it went to; `when`: its date as text. */
+/** A message that is not written yet, to the given people. */
+const emptyDraft = ({ id, signature }: MailAccount, to: readonly MailPerson[] = []): MailDraft => ({
+  account: id,
+  to,
+  cc: [],
+  bcc: [],
+  subject: '',
+  text: signature === '' ? '' : `\n\n${signature}`,
+  attachments: [],
+});
+
 function replyTo(message: Message, account: MailAccount, all: boolean, when: string): MailDraft {
   const others = [...message.to, ...message.cc].filter(({ email }) =>
     email.toLowerCase() !== account.email.toLowerCase() && email.toLowerCase() !== message.from.email.toLowerCase()

@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import type { ListDetailElement } from 'picoui';
 
@@ -9,13 +9,16 @@ export { useStartSelection };
 const TWO_SIDES_EM = 45;
 
 /**
- * The chosen entry of a list with its detail: at the start the given one where both sides show,
- * else none, so a narrow window starts with the list. The ref is the `ListDetail`'s.
+ * The chosen entry of a list with its detail: at the start the given one (`undefined`: not known yet, its list is
+ * still loaded) where both sides show, else none, so a narrow window starts with the list. The ref is the
+ * `ListDetail`'s.
  */
 function useStartSelection(
-  id: string,
+  id: string | undefined,
 ): [string, (id: string) => void, RefObject<ListDetailElement | null>] {
   const [selected, setSelected] = useState('');
+  const [twoSides, setTwoSides] = useState(false);
+  const started = useRef(false);
   const ref = useRef<ListDetailElement>(null);
 
   useLayoutEffect(() => {
@@ -30,16 +33,20 @@ function useStartSelection(
       const em = Number.parseFloat(getComputedStyle(element).fontSize);
 
       resizes.disconnect();
-
-      if (element.clientWidth >= TWO_SIDES_EM * em) {
-        setSelected(id);
-      }
+      setTwoSides(element.clientWidth >= TWO_SIDES_EM * em);
     });
 
     resizes.observe(element);
 
     return () => resizes.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (twoSides && id !== undefined && !started.current) {
+      started.current = true;
+      setSelected(id);
+    }
+  }, [twoSides, id]);
 
   return [selected, setSelected, ref];
 }
