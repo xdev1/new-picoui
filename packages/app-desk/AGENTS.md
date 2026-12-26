@@ -409,13 +409,44 @@ a removed member does not. No copied names.
     - The favorites are each user's own (`notes_favorites`). "Recent": the 50 notes changed last.
     - All of a tenant's notes are loaded at once and the views choose from them: a tenant has few.
   - `/apps/organizer/index.ts` (`apps/organizer/`): the organizer of picoui's demo apps
-    (`../picoui-demo-apps/src/main/organizer/`, a React app) as it is there, for inspiration: mail, an address book,
-    calendars and tasks as a layout on made-up data. No tables; of its host only `close`, which it gives the demo
-    (its `close`), so its frame has the Close button.
-    - Only a wrapper: its element extends the demo's. It needs that package beside this one.
+    (`../picoui-demo-apps/src/main/organizer/`, a React app): mail, an address book, calendars and tasks. Its mail
+    is real (IMAP and SMTP); the rest is a layout on made-up data. Its routes are in the URL's hash
+    (`/acme/organizer#organizer/calendar`), the demo's own way.
+    - Only a wrapper: its element extends the demo's, and gives it the sources of its mail and its accounts
+      (`apps/organizer/mail-source.ts`: `mailSourceOf(host)`, `accountSourceOf(host)`) and `host.close`. It needs
+      that package beside this one.
     - The demo styles itself through the page, and here it is in the shell's shadow tree: the wrapper adopts its
       stylesheets there, and gives it the theme's values it reads as custom properties (`observeTheme`).
-    - Its routes are in the URL's hash (`/acme/organizer#organizer/calendar`), the demo's own way.
+    - The accounts are each user's own, per tenant (`organizer_accounts`: the name, the sender, the signature, the
+      IMAP and the SMTP server), which nobody else reads; one is the default.
+    - The passwords are in `organizer_account_secrets`, which no user reads; written only by
+      `organizer_set_account_passwords()`, where none given keeps the one there is. Plain text in the table.
+    - The gateway (`supabase/functions/organizer-mail/`, an Edge Function, on `imapflow`, `nodemailer` and
+      `postal-mime`, its `npm:` imports): the browser never speaks to a mail server. One request per operation
+      (`folders`, `messages`, `message`, `attachment`, `flags`, `move`, `delete`, `createFolder`, `renameFolder`,
+      `deleteFolder`, `send`, `test`, `discover`). It asks the database with the user's token for the account
+      (the row-level rule), and only then reads its passwords with the service's key.
+      - A connection per request: nothing is kept open, so no push. The app asks the folders and the messages
+        again every minute.
+      - `send` builds the message once, sends it and puts the same bytes into the account's "Sent" folder (made
+        when there is none); an answered message is marked so.
+      - A folder's kind (inbox, sent, trash, …) is the server's (SPECIAL-USE), else guessed by its name.
+      - `test` is also of an account that is not saved yet, with the passwords it carries.
+      - `discover`: the servers of an address's provider, from Thunderbird's list
+        (`autoconfig.thunderbird.net`); only the address's domain is sent there.
+      - `ORGANIZER_MAIL_CA` (the function's environment): a further certificate authority (PEM), for a server
+        with a private certificate.
+    - Nothing of the mail is stored in the database: a folder, a message and a flag are the server's. A message's
+      id is its UID with its folder, a folder's its path with its account.
+    - Known limits:
+      - A password only, no OAuth: Microsoft 365 does not work; Gmail and iCloud with a password made for apps.
+      - The hosted Supabase platform lets no function connect to the ports 25 and 587: there only SMTP on 465
+        works, so not a provider that has 587 alone (Microsoft, iCloud). A self-hosted instance has no such limit.
+      - STARTTLS is written, not tested.
+      - The gateway connects to the hosts a user enters: whoever runs the instance trusts its users with the
+        server's network.
+      - Plain text only when writing, no drafts, no remote pictures in a message, no rules, no search across
+        folders.
   - `/apps/files/index.ts` (`apps/files/`): Files, in Lit: picoui's app frame with the modules "Files", "Recent",
     "Favorites" and "Trash", each a data table (search, sorting, a filter by kind, a file's details, the row's
     actions as icons, several rows at once). Its places are the app's state, not URLs: the shell gives an app no
@@ -638,3 +669,10 @@ a removed member does not. No copied names.
 - `supabase/migrations/`: the tables, the shell's and each app's.
 - `supabase/functions/`: the Edge Functions (Deno; no part of the type check here), a folder each. The local
   stack serves them once it was started with the folder there (`supabase stop`, `supabase start`).
+- `supabase/mail-test/`: a mail server to try the organizer's mail with (GreenMail in Docker: IMAP and SMTP in
+  one, on the local stack's network, its mail in memory). `start.sh` starts it anew, empty; `python3 seed.py`
+  fills it with a few days of mail between its four accounts (`alex`, `anna`, `ben`, `carla`, each
+  `<name>@example.test`, the password `secret`).
+  - An account's servers in the organizer: `organizer-mail`, IMAP on 3143, SMTP on 3025, no security, the
+    user name without the domain.
+  - It fails to delete a folder (an error of its own), and has no STARTTLS.

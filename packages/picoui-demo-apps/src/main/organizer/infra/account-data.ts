@@ -1,6 +1,6 @@
 import type { Account, MailServer, SyncedCollection } from '../domain/accounts.js';
 
-export { accounts, discoveredAccount, manualAccount };
+export { accounts, discoveredAccount };
 
 // The made-up accounts, and what a provider would answer for a new one.
 
@@ -21,6 +21,7 @@ const accounts: readonly Account[] = [
     person: 'Alex Morgan',
     email: 'alex.morgan@example.com',
     signature: 'Alex Morgan\nProduct manager',
+    isDefault: true,
     mail: {
       enabled: true,
       incoming: server('imap.example.com', 993, 'alex.morgan'),
@@ -50,6 +51,7 @@ const accounts: readonly Account[] = [
     person: 'Alex Morgan',
     email: 'alex@example.net',
     signature: 'Alex',
+    isDefault: false,
     mail: {
       enabled: true,
       incoming: server('imap.example.net', 993, 'alex@example.net'),
@@ -79,6 +81,7 @@ function discoveredAccount(person: string, email: string): Account {
     person,
     email,
     signature: person,
+    isDefault: false,
     mail: {
       enabled: true,
       incoming: server(`imap.${domain}`, 993, email),
@@ -99,22 +102,5 @@ function discoveredAccount(person: string, email: string): Account {
       user: email,
       collections: [collection('Contacts')],
     },
-  };
-}
-
-/** A new account with nothing known of its servers: the user enters them. */
-function manualAccount(person: string, email: string): Account {
-  const noServer: MailServer = { host: '', port: null, security: 'tls', user: email };
-  const noSync = { enabled: false, url: '', user: email, collections: [] };
-
-  return {
-    id: crypto.randomUUID(),
-    name: email.split('@')[1] ?? 'New account',
-    person,
-    email,
-    signature: person,
-    mail: { enabled: true, incoming: noServer, outgoing: noServer },
-    calendars: noSync,
-    contacts: noSync,
   };
 }

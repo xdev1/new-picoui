@@ -1,7 +1,7 @@
 import { Badge, Button, Heading, Tab, TabPanel, Tabs } from 'picoui/react';
 
-import type { Account, AccountService } from '../../domain/accounts.js';
-import { countText, servicesOf, withService } from '../../domain/accounts.js';
+import type { Account, AccountPasswords, AccountService } from '../../domain/accounts.js';
+import { countText, servicesOf } from '../../domain/accounts.js';
 import { Avatar } from '../../shared/avatar.js';
 import { appIcons } from '../../shared/icons.js';
 import { GeneralSettings } from './general-settings.js';
@@ -32,21 +32,24 @@ const contactTexts: SyncTexts = {
 
 type AccountViewProps = {
   account: Account;
-  /** Whether new messages are written with it. */
-  isDefault: boolean;
+  /** What an account can be used for here: a tab each. */
+  services: readonly AccountService[];
   tab: AccountTab;
   onTabChange: (tab: AccountTab) => void;
-  /** The user switched a service or one of its calendars or address books. */
-  onChange: (account: Account) => void;
+  /** The user saves the account as it is given, with the passwords that were entered. */
+  onSave: (account: Account, passwords?: AccountPasswords) => void;
+  /** Signs in to the mail servers of the account as it is given. */
+  onTest: (account: Account, passwords: AccountPasswords) => void;
   onRemove: () => void;
-  /** Something a server would do: its result as a text. */
+  /** Something a server of calendars or contacts would do: its result as a text. */
   onDone: (message: string) => void;
 };
 
 // An account: who it is, what it is used for, and its settings, a tab per service.
-function AccountView({ account, isDefault, tab, onTabChange, onChange, onRemove, onDone }: AccountViewProps) {
+function AccountView({ account, services, tab, onTabChange, onSave, onTest, onRemove, onDone }: AccountViewProps) {
   const { name, email, mail, calendars, contacts } = account;
-  const save = () => onDone('Settings saved');
+  const used = servicesOf(account).filter((service) => services.includes(service));
+  const shown = tab === 'general' || services.includes(tab) ? tab : 'general';
 
   return (
     <article className="organizer__scroll">
@@ -56,49 +59,52 @@ function AccountView({ account, isDefault, tab, onTabChange, onChange, onRemove,
           <Heading level={2}>{name}</Heading>
           <span className="organizer__muted">{email}</span>
           <span className="organizer__badges">
-            {servicesOf(account).map((service) => (
-              <Badge key={service} appearance="tinted" tone="info">{serviceLabels[service]}</Badge>
-            ))}
+            {account.isDefault && <Badge appearance="tinted">Default</Badge>}
+            {used.map((service) => <Badge key={service} appearance="tinted" tone="info">{serviceLabels[service]}
+            </Badge>)}
           </span>
         </span>
         <Button type="button" danger onClick={onRemove}>{appIcons.trash} Remove</Button>
       </header>
-      <Tabs label="Account settings" value={tab} onChange={(value) => onTabChange(value as AccountTab)}>
+      <Tabs label="Account settings" value={shown} onChange={(value) => onTabChange(value as AccountTab)}>
         <Tab value="general">General</Tab>
-        <Tab value="mail">{serviceLabels.mail}</Tab>
-        <Tab value="calendars">{serviceLabels.calendars}</Tab>
-        <Tab value="contacts">{serviceLabels.contacts}</Tab>
+        {services.map((service) => <Tab key={service} value={service}>{serviceLabels[service]}</Tab>)}
         <TabPanel value="general">
-          <GeneralSettings account={account} isDefault={isDefault} onSave={save} />
+          <GeneralSettings account={account} onSave={onSave} />
         </TabPanel>
-        <TabPanel value="mail">
-          <MailSettings
-            mail={mail}
-            onToggle={(enabled) => onChange(withService(account, 'mail', enabled))}
-            onTest={() => onDone(`Connected to ${mail.incoming.host} and ${mail.outgoing.host}`)}
-            onSave={save}
-          />
-        </TabPanel>
-        <TabPanel value="calendars">
-          <SyncSettings
-            service={calendars}
-            texts={calendarTexts}
-            onChange={(service) => onChange({ ...account, calendars: service })}
-            onSearch={() => onDone(`${countText(calendars, 'calendar', 'calendars')} found`)}
-            onTest={() => onDone('Connected to the calendar server')}
-            onSave={save}
-          />
-        </TabPanel>
-        <TabPanel value="contacts">
-          <SyncSettings
-            service={contacts}
-            texts={contactTexts}
-            onChange={(service) => onChange({ ...account, contacts: service })}
-            onSearch={() => onDone(`${countText(contacts, 'address book', 'address books')} found`)}
-            onTest={() => onDone('Connected to the contacts server')}
-            onSave={save}
-          />
-        </TabPanel>
+        {services.includes('mail') && (
+          <TabPanel value="mail">
+            <MailSettings
+              mail={mail}
+              onTest={(tested, passwords) => onTest({ ...account, mail: tested }, passwords)}
+              onSave={(saved, passwords) => onSave({ ...account, mail: saved }, passwords)}
+            />
+          </TabPanel>
+        )}
+        {services.includes('calendars') && (
+          <TabPanel value="calendars">
+            <SyncSettings
+              service={calendars}
+              texts={calendarTexts}
+              onChange={(service) => onSave({ ...account, calendars: service })}
+              onSearch={() => onDone(`${countText(calendars, 'calendar', 'calendars')} found`)}
+              onTest={() => onDone('Connected to the calendar server')}
+              onSave={() => onDone('Settings saved')}
+            />
+          </TabPanel>
+        )}
+        {services.includes('contacts') && (
+          <TabPanel value="contacts">
+            <SyncSettings
+              service={contacts}
+              texts={contactTexts}
+              onChange={(service) => onSave({ ...account, contacts: service })}
+              onSearch={() => onDone(`${countText(contacts, 'address book', 'address books')} found`)}
+              onTest={() => onDone('Connected to the contacts server')}
+              onSave={() => onDone('Settings saved')}
+            />
+          </TabPanel>
+        )}
       </Tabs>
     </article>
   );

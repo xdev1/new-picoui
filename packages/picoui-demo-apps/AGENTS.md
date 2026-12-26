@@ -138,9 +138,19 @@ the storages, their folders and files, and who may see and change them. Checked 
 
 ## The organizer
 
-A third whole React app (`src/main/organizer/`): mail, an address book, a calendar and tasks in one, like Thunderbird. So
-far its layout and its components, on made-up data: nothing is created, edited, sent or saved ("New message", "Reply",
-"New contact", "New event", a moved event, a checked task).
+A third whole React app (`src/main/organizer/`): mail, an address book, a calendar and tasks in one, like Thunderbird.
+Mail and the accounts work, through sources its host gives it; the address book, the calendar and the tasks are a
+layout on made-up data, where nothing is created, edited or saved ("New contact", "New event", a moved event, a
+checked task).
+
+- The sources (`domain/mail.ts`: `MailSource`; `domain/accounts.ts`: `AccountSource`): what mail and the accounts ask
+  and change, as promises. The app's element has them as properties (`mail`, `accounts`), the features read them
+  from a context (`app/sources.ts`), through TanStack Query (`features/mail/use-mail.ts`,
+  `features/accounts/use-accounts.ts`).
+  - Without one (the explorer): made-up sources in the page's memory (`infra/sample-mail-source.ts`,
+    `sample-account-source.ts`): a sent, moved or deleted message and a changed account stay until the page is
+    loaded again.
+  - App Desk gives its own, on real servers (its `AGENTS.md`).
 
 - Its modules: "Mail" (the start page), "Address book", "Calendar" and "Tasks", in the app frame's rail, like
   Thunderbird's spaces. Always the rail: no menu to choose another place for them (the kit's `FrameNavMenu`), unlike
@@ -148,6 +158,16 @@ far its layout and its components, on made-up data: nothing is created, edited, 
 - "Mail" (`features/mail/`): on the left "New message" and the accounts' folders (picoui's nav tree, a group per account, which opens and closes,
   the unread messages as badges, a folder's menu by its kind: the right click and a ⋯ at its end); the messages of the chosen folder with a search and a filter; the chosen message with
   its actions and its attachments.
+  - Writing (`compose-dialog.tsx`): "New message", "Reply", "Reply all" and "Forward" open a dialog with the sender's
+    account, To, Cc, Bcc, the subject, a plain text and files to attach; an answer quotes the message. No drafts.
+  - A message: read, unread, starred, archived, to the junk or another folder, deleted (to the trash; there, and
+    without a trash, for good, after a question). A folder: all read, emptied (the trash, the junk), new, renamed,
+    deleted.
+  - A message's markup shows in a frame of its own that runs no script and loads nothing from the network
+    (`message-body.tsx`: `sandbox`, a content security policy): no remote pictures. An attachment is saved by a
+    download.
+  - The search and the filter are the source's; the list has 50 messages, more by "Show more". The folders and the
+    messages are asked again every minute: a source has no push.
 - "Address book" (`features/contacts/`): on the left "New contact" and the address books; the contacts of the chosen one
   by the first letter of their last names, with a search; the chosen contact, its details in cards.
 - "Calendar" (`features/calendar/`): three panes. On the left "New event", the month (picoui's date picker; a day chosen
@@ -161,9 +181,12 @@ far its layout and its components, on made-up data: nothing is created, edited, 
   - picoui's list with its detail: the accounts with "Add account" above them; the chosen account with its services as
     badges, "Remove", and a tab per topic: "General" (its name, the sender, the signature), "Mail" (a section per
     server), "Calendars" and "Contacts" (the server, then what it has, each calendar or address book to switch).
-  - "Add account": a dialog in two steps, the address, then what the provider offers (a made-up lookup by the
-    address's domain); "Manual setup" skips the lookup and opens the new account's "Mail".
-  - The accounts are the page's state: the other modules keep their own made-up accounts, calendars and address books.
+  - Only the tabs of the services the source has (`services`; App Desk: mail). A password is never read back: an
+    empty field keeps the saved one. "Test connection" asks both servers with what the form has.
+  - "Add account": a dialog in two steps, the name, the address and the password, then what the source found for
+    the address's domain (`discover`); it saves the account with that password for both servers and tests it.
+    "Manual setup" skips the lookup and opens the new account's "Mail".
+  - The address book and the calendar keep their own made-up accounts, calendars and address books.
 - By the app's own width (container queries): narrower, first the today pane goes, then the left side; at last picoui's list
   shows either itself or the message.
 - The messages and the contacts are picoui's list with its detail (`ListDetail`), each entry with the app's own look

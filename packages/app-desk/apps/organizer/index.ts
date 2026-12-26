@@ -5,13 +5,14 @@ import organizerCss from '../../../picoui-demo-apps/src/main/organizer/app/organ
 import { OrganizerDemo } from '../../../picoui-demo-apps/src/main/organizer/app/organizer-demo.js';
 import type { AppHost, AppManifest } from '../../src/main/apps.js';
 import { cards } from './cards.js';
+import { accountSourceOf, mailSourceOf } from './mail-source.js';
 
 export { cards, manifest, OrganizerApp as element };
 
 const manifest: AppManifest = {
   id: 'organizer',
   name: 'Organizer',
-  description: 'Mail, an address book, calendars and tasks. A layout on made-up data, nothing is saved.',
+  description: 'Mail of your own accounts; an address book, calendars and tasks as a layout on made-up data.',
   icon: `url("data:image/svg+xml,${
     encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.75" `
@@ -41,11 +42,12 @@ const themeProperties = {
 let styles: CSSStyleSheet | undefined;
 
 /**
- * The organizer of picoui's demo apps (`packages/picoui-demo-apps`, a React app) as it is there: its layout and its
- * components on made-up data, for inspiration. Of its host it uses only `close`; its routes are in the URL's hash.
+ * The organizer of picoui's demo apps (`packages/picoui-demo-apps`, a React app). Its mail is real: the user's
+ * accounts in the tenant, their servers asked through the gateway (`mail-source.ts`). The rest is as it is there,
+ * a layout on made-up data. Its routes are in the URL's hash.
  */
 class OrganizerApp extends OrganizerDemo {
-  /** Set by the shell; only its `close` is used. */
+  /** Set by the shell. */
   host: AppHost | null = null;
 
   #endTheme: (() => void) | undefined;
@@ -69,6 +71,12 @@ class OrganizerApp extends OrganizerDemo {
     }
 
     this.close = this.host?.close ?? null;
+
+    if (this.host !== null) {
+      this.mail = mailSourceOf(this.host);
+      this.accounts = accountSourceOf(this.host);
+    }
+
     super.connectedCallback();
   }
 

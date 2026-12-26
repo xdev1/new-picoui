@@ -1,6 +1,25 @@
-import type { MailAccount, MailFolder, MailFolderKind, MailPerson, Message } from '../domain/mail.js';
+import type { MailAccount, MailFolder, MailFolderKind, MailPerson } from '../domain/mail.js';
 
+export type { SampleFolder, SampleMessage };
 export { accounts, folders, messages };
+
+/** A made-up folder; how many of its messages are unread is counted. */
+type SampleFolder = Omit<MailFolder, 'unread'>;
+
+/** A made-up message, its text a paragraph each. */
+type SampleMessage = {
+  id: string;
+  folder: string;
+  subject: string;
+  from: MailPerson;
+  to: readonly MailPerson[];
+  /** The time on the clock (`2026-12-23T14:30`). */
+  date: string;
+  body: readonly string[];
+  attachments?: readonly { name: string; size: number }[];
+  unread?: boolean;
+  starred?: boolean;
+};
 
 // The made-up mail accounts, their folders and messages, the newest from today.
 
@@ -10,8 +29,20 @@ const today = Temporal.Now.plainDateISO();
 const ago = (days: number, time: string) => `${today.subtract({ days })}T${time}`;
 
 const accounts: readonly MailAccount[] = [
-  { id: 'work', name: 'Work' },
-  { id: 'private', name: 'Private' },
+  {
+    id: 'work',
+    name: 'Work',
+    person: 'Alex Morgan',
+    email: 'alex.morgan@example.com',
+    signature: 'Alex Morgan\nProduct manager',
+  },
+  {
+    id: 'private',
+    name: 'Private',
+    person: 'Alex Morgan',
+    email: 'alex@example.net',
+    signature: 'Alex',
+  },
 ];
 
 const standardFolders: readonly { kind: MailFolderKind; name: string }[] = [
@@ -23,9 +54,9 @@ const standardFolders: readonly { kind: MailFolderKind; name: string }[] = [
   { kind: 'trash', name: 'Trash' },
 ];
 
-const foldersOf = (account: string, own: readonly string[]): readonly MailFolder[] => [
+const foldersOf = (account: string, own: readonly string[]): readonly SampleFolder[] => [
   ...standardFolders.map(({ kind, name }) => ({ id: `${account}-${kind}`, account, name, kind })),
-  ...own.map((name): MailFolder => ({
+  ...own.map((name): SampleFolder => ({
     id: `${account}-${name.toLowerCase().replace(' ', '-')}`,
     account,
     name,
@@ -33,7 +64,7 @@ const foldersOf = (account: string, own: readonly string[]): readonly MailFolder
   })),
 ];
 
-const folders: readonly MailFolder[] = [
+const folders: readonly SampleFolder[] = [
   ...foldersOf('work', ['Trade fair', 'Invoices']),
   ...foldersOf('private', ['Travel']),
 ];
@@ -49,7 +80,7 @@ const peter: MailPerson = { name: 'Peter Schmidt', email: 'peter.schmidt@example
 const clara: MailPerson = { name: 'Clara Hoffmann', email: 'clara@example.net' };
 const tom: MailPerson = { name: 'Tom Hansen', email: 'tom@example.net' };
 
-const messages: readonly Message[] = [
+const messages: readonly SampleMessage[] = [
   {
     id: 'planning',
     folder: 'work-inbox',

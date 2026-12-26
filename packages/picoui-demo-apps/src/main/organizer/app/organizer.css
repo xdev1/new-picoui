@@ -435,6 +435,20 @@
   max-inline-size: 100%;
 }
 
+/* A message's markup in a frame of its own, as high as its content: the message scrolls as a whole. */
+.organizer__html {
+  flex: none;
+  inline-size: 100%;
+  border: 1px solid var(--ui-divider-color);
+  border-radius: var(--ui-popup-border-radius);
+}
+
+/* A message that is written: as wide as its dialog. */
+.organizer__compose {
+  inline-size: 44rem;
+  max-inline-size: 100%;
+}
+
 /* By the app's own width: first the today pane goes, then the left side. */
 @container organizer-app (width < 72rem) {
   .organizer__body:not([data-panes]) {

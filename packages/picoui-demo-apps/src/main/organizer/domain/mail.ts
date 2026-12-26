@@ -1,9 +1,28 @@
-export type { Attachment, MailAccount, MailFolder, MailFolderKind, MailPerson, Message, MessageFilter };
-export { messagesOf, unreadCountOf };
+export type {
+  Attachment,
+  MailAccount,
+  MailDraft,
+  MailFolder,
+  MailFolderKind,
+  MailPerson,
+  MailSource,
+  Message,
+  MessageChange,
+  MessageFilter,
+  MessagePage,
+  MessageQuery,
+  MessageSummary,
+};
+export { folderOfKind, forwardOf, peopleOf, peopleText, replyTo };
 
+/** An account that mail is read and written with. */
 type MailAccount = {
   id: string;
   name: string;
+  /** The user's name as the recipients see it. */
+  person: string;
+  email: string;
+  signature: string;
 };
 
 type MailFolderKind = 'inbox' | 'drafts' | 'sent' | 'archive' | 'junk' | 'trash' | 'folder';
@@ -14,6 +33,8 @@ type MailFolder = {
   account: string;
   name: string;
   kind: MailFolderKind;
+  /** How many of its messages are unread. */
+  unread: number;
 };
 
 type MailPerson = {
@@ -22,44 +43,167 @@ type MailPerson = {
 };
 
 type Attachment = {
+  id: string;
   name: string;
   /** In bytes. */
   size: number;
 };
 
-type Message = {
+/** A message as a list shows it. */
+type MessageSummary = {
   id: string;
   folder: string;
   subject: string;
   from: MailPerson;
   to: readonly MailPerson[];
-  /** The time on the clock (`2026-12-23T14:30`). */
+  /** The time on the user's clock (`2026-12-23T14:30`). */
   date: string;
-  /** The text, a paragraph each. */
-  body: readonly string[];
-  attachments?: readonly Attachment[];
-  unread?: boolean;
-  starred?: boolean;
+  /** The start of its text; `''`: not known without reading it. */
+  preview: string;
+  unread: boolean;
+  starred: boolean;
+  hasAttachments: boolean;
+};
+
+/** A whole message. */
+type Message = MessageSummary & {
+  cc: readonly MailPerson[];
+  /** Its text, lines and all. */
+  text: string;
+  /** Its markup, as its sender wrote it: never put into the page as it is. `''`: only text. */
+  html: string;
+  attachments: readonly Attachment[];
 };
 
 /** Which messages of a folder show. */
 type MessageFilter = 'all' | 'unread' | 'starred';
 
-/** The messages of a folder that fit the filter and have the text in them, the newest first. */
-function messagesOf(
-  messages: readonly Message[],
-  folder: string,
-  filter: MessageFilter,
-  text: string,
-): readonly Message[] {
-  const searched = text.trim().toLowerCase();
+/** The messages of a folder to show: those that fit the filter and have the text, at most `limit` of them. */
+type MessageQuery = {
+  filter: MessageFilter;
+  text: string;
+  limit: number;
+};
 
-  return messages
-    .filter((message) => message.folder === folder)
-    .filter((message) => filter === 'all' || message[filter] === true)
-    .filter(({ subject, from, body }) => [subject, from.name, ...body].join('\n').toLowerCase().includes(searched))
-    .toSorted((one, other) => other.date.localeCompare(one.date));
+/** The newest of the messages that were asked for, the newest first, and how many there are in all. */
+type MessagePage = {
+  messages: readonly MessageSummary[];
+  total: number;
+};
+
+/** What changes of messages; a key left out stays. */
+type MessageChange = {
+  unread?: boolean;
+  starred?: boolean;
+};
+
+/** A message to send. */
+type MailDraft = {
+  /** The id of the account that sends it. */
+  account: string;
+  to: readonly MailPerson[];
+  cc: readonly MailPerson[];
+  bcc: readonly MailPerson[];
+  subject: string;
+  text: string;
+  attachments: readonly File[];
+  /** The message it answers. */
+  replyTo?: MessageSummary;
+  /** The message it passes on, whose attachments are sent along. */
+  forwardOf?: MessageSummary;
+};
+
+/**
+ * Where the mail is: the accounts' folders and their messages, and what is done with them. The app's host gives
+ * it; a function that fails rejects with an `Error` whose message is for the user.
+ */
+type MailSource = {
+  accounts(): Promise<readonly MailAccount[]>;
+  folders(account: MailAccount): Promise<readonly MailFolder[]>;
+  messages(folder: MailFolder, query: MessageQuery): Promise<MessagePage>;
+  /** The whole message; reading it marks it as read. */
+  message(summary: MessageSummary): Promise<Message>;
+  attachment(message: Message, attachment: Attachment): Promise<Blob>;
+  /** Messages of one folder. */
+  mark(messages: readonly MessageSummary[], change: MessageChange): Promise<void>;
+  markAllRead(folder: MailFolder): Promise<void>;
+  /** Messages of one folder, into another one of their account. */
+  move(messages: readonly MessageSummary[], to: MailFolder): Promise<void>;
+  /** For good. */
+  remove(messages: readonly MessageSummary[]): Promise<void>;
+  /** Removes every message of the folder, for good. */
+  empty(folder: MailFolder): Promise<void>;
+  send(draft: MailDraft): Promise<void>;
+  createFolder(account: MailAccount, name: string): Promise<void>;
+  renameFolder(folder: MailFolder, name: string): Promise<void>;
+  removeFolder(folder: MailFolder): Promise<void>;
+};
+
+/** An account's folder of a kind, e.g. its trash. */
+const folderOfKind = (folders: readonly MailFolder[], account: string, kind: MailFolderKind) =>
+  folders.find((folder) => folder.account === account && folder.kind === kind);
+
+/** People as a field shows them: `Anna Berger <anna@example.com>, david@example.com`. */
+const peopleText = (people: readonly MailPerson[]) =>
+  people.map(({ name, email }) => (name === '' || name === email ? email : `${name} <${email}>`)).join(', ');
+
+/** The people of such a text, separated by commas or semicolons; `null`: one of them is no address. */
+function peopleOf(text: string): readonly MailPerson[] | null {
+  const people = text
+    .split(/[,;]/)
+    .map((part) => part.trim())
+    .filter((part) => part !== '')
+    .map((part): MailPerson => {
+      const [, name = '', email = part] = /^(.*)<([^<>]+)>$/.exec(part) ?? [];
+
+      return { name: name.trim().replace(/^"(.*)"$/, '$1'), email: email.trim() };
+    });
+
+  return people.every(({ email }) => /^[^\s@<>]+@[^\s@<>]+$/.test(email)) ? people : null;
 }
 
-const unreadCountOf = (messages: readonly Message[], folder: string) =>
-  messages.filter((message) => message.folder === folder && message.unread === true).length;
+const prefixed = (prefix: string, subject: string) =>
+  subject.toLowerCase().startsWith(`${prefix.toLowerCase()}:`) ? subject : `${prefix}: ${subject}`;
+
+const signed = (text: string, { signature }: MailAccount) => (signature === '' ? text : `\n\n${signature}${text}`);
+
+/** The answer to a message, to its sender or (`all`) also to everybody else it went to; `when`: its date as text. */
+function replyTo(message: Message, account: MailAccount, all: boolean, when: string): MailDraft {
+  const others = [...message.to, ...message.cc].filter(({ email }) =>
+    email.toLowerCase() !== account.email.toLowerCase() && email.toLowerCase() !== message.from.email.toLowerCase()
+  );
+  const quoted = message.text.trimEnd().split('\n').map((line) => `> ${line}`).join('\n');
+
+  return {
+    account: account.id,
+    to: [message.from],
+    cc: all ? others : [],
+    bcc: [],
+    subject: prefixed('Re', message.subject),
+    text: signed(`\n\nOn ${when}, ${message.from.name} wrote:\n${quoted}\n`, account),
+    attachments: [],
+    replyTo: message,
+  };
+}
+
+/** A message passed on to somebody else, with its attachments; `when`: its date as text. */
+function forwardOf(message: Message, account: MailAccount, when: string): MailDraft {
+  const head = [
+    '-------- Forwarded message --------',
+    `From: ${peopleText([message.from])}`,
+    `Date: ${when}`,
+    `Subject: ${message.subject}`,
+    `To: ${peopleText(message.to)}`,
+  ].join('\n');
+
+  return {
+    account: account.id,
+    to: [],
+    cc: [],
+    bcc: [],
+    subject: prefixed('Fwd', message.subject),
+    text: signed(`\n\n${head}\n\n${message.text.trimEnd()}\n`, account),
+    attachments: [],
+    forwardOf: message,
+  };
+}
