@@ -1,11 +1,11 @@
-import type { Session } from '@supabase/supabase-js';
 import { css, html, LitElement, nothing } from 'lit';
 
 import 'picoui/status-view';
 
+import { backend, hasBackend } from './backend.js';
+import type { Session } from './ports.js';
 import './shell.js';
 import './sign-in.js';
-import { supabase } from './supabase.js';
 
 /** The page's root: the sign-in, then the shell of the signed-in user. */
 class AppDesk extends LitElement {
@@ -21,9 +21,9 @@ class AppDesk extends LitElement {
     }
   `;
 
-  /** The signed-in user's session of Supabase Auth. */
+  /** Who is signed in. */
   declare session: Session | null;
-  /** Whether Supabase has said who is signed in. */
+  /** Whether the backend has said who is signed in. */
   declare ready: boolean;
 
   #endAuthListener = () => {};
@@ -38,13 +38,13 @@ class AppDesk extends LitElement {
   override connectedCallback() {
     super.connectedCallback();
 
-    // Called at once with the session the browser kept, then with each sign-in and sign-out.
-    const listener = supabase?.auth.onAuthStateChange((_event, session) => {
-      this.session = session;
-      this.ready = true;
-    });
-
-    this.#endAuthListener = () => listener?.data.subscription.unsubscribe();
+    if (hasBackend()) {
+      // Called at once with the session the browser kept, then with each sign-in and sign-out.
+      this.#endAuthListener = backend().auth.onSession((session) => {
+        this.session = session;
+        this.ready = true;
+      });
+    }
   }
 
   override disconnectedCallback() {
@@ -53,7 +53,7 @@ class AppDesk extends LitElement {
   }
 
   override render() {
-    if (!supabase) {
+    if (!hasBackend()) {
       return html`
         <ui-status-view
           layout="screen"

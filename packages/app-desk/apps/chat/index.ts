@@ -1,4 +1,3 @@
-import type { RealtimeChannel } from '@supabase/supabase-js';
 import { css, html, LitElement, nothing } from 'lit';
 import { cache } from 'lit/directives/cache.js';
 import { repeat } from 'lit/directives/repeat.js';
@@ -6,6 +5,7 @@ import { repeat } from 'lit/directives/repeat.js';
 import type {
   AppFrameCrumb,
   AppFrameNavigateDetail,
+  AvatarSize,
   ListDetailGroup,
   ListDetailItem,
   ListDetailSelectDetail,
@@ -18,6 +18,7 @@ import type {
 import { createDataTableController, DialogsController, singleRowAction, ToastsController } from 'picoui';
 import 'picoui/app-frame';
 import 'picoui/autocomplete-field';
+import 'picoui/avatar';
 import 'picoui/button';
 import 'picoui/context-menu';
 import 'picoui/data-table';
@@ -35,6 +36,8 @@ import 'picoui/tooltip';
 import type { AppHost, AppManifest } from '../../src/main/apps.js';
 import { cards } from './cards.js';
 import { icons } from './icons.js';
+import type { ChannelKind, ChannelQuery, ChannelRecord, ChatPort, Message, PersonRecord } from './ports.js';
+import { chatOf } from './ports.js';
 
 export { ChatApp as element, cards, manifest };
 
@@ -81,8 +84,6 @@ const THREADS = 'threads';
 /** How many of the user's threads are loaded at a time. */
 const THREADS_PAGE = 30;
 
-const MESSAGE_COLUMNS = 'id, channel, parent, author, body, created_at, edited_at, deleted_at';
-
 type View = 'chats' | 'channels' | 'people';
 
 const views: readonly { id: View; label: string; icon: string; lead: string }[] = [
@@ -115,27 +116,8 @@ type Person = {
   picture: string;
 };
 
-/** A person as the database's functions give them (`chat_people`, `chat_find_members`). */
-type PersonRecord = { user_id: string; name: string; picture: string; email: string; active: boolean; total?: number };
-
-/** A channel as the database's functions give it (`chat_my_channels`, `chat_find_channels`). */
-type ChannelRecord = {
-  id: string;
-  kind: ChannelKind;
-  name: string;
-  topic: string;
-  created_by: string | null;
-  members: number;
-  read_until: string | null;
-  other?: string | null;
-  favorite?: boolean;
-  total?: number;
-};
-
 /** A person in the table of "People", with whether they have Chat open. */
 type PersonRow = Person & { online: boolean };
-
-type ChannelKind = 'public' | 'private' | 'direct';
 
 /** A channel the user reads, with what the app shows of its members. */
 type Channel = {
@@ -153,20 +135,6 @@ type Channel = {
   readUntil: string | null;
   /** Whether it is one of the user's favorites, the list's first section. */
   favorite: boolean;
-};
-
-/** A row of the table `chat_messages`. */
-type Message = {
-  id: string;
-  channel: string;
-  /** The first message of the thread it is a reply in; `null`: a message of the channel itself. */
-  parent: string | null;
-  /** Its author's id; `null`: the account is gone. */
-  author: string | null;
-  body: string;
-  created_at: string;
-  edited_at: string | null;
-  deleted_at: string | null;
 };
 
 /** Where a message is written: below the channel's messages, or in the open thread. */
@@ -209,12 +177,18 @@ class ChatApp extends LitElement {
     myThreads: { state: true },
     moreThreads: { state: true },
     threadFirst: { state: true },
+    unknown: { state: true },
   };
 
   static override styles = css`
     :host {
       display: block;
       height: 100%;
+    }
+
+    /* A path that names nothing: the view stays, not shown, so its elements are kept. */
+    ui-app-frame[data-unknown] > :not(ui-status-view, [slot]) {
+      display: none;
     }
 
     /* Not the host: the shell's rule for an app's element comes before the app's own for its host. */
@@ -317,7 +291,7 @@ class ChatApp extends LitElement {
         display: none;
       }
 
-      .conversation-head > .avatar {
+      .conversation-head > ui-avatar {
         display: none;
       }
     }
@@ -353,12 +327,6 @@ class ChatApp extends LitElement {
         flex: 1 1 0;
         min-width: 0;
         border: 0;
-      }
-
-      /* In the accent on a tint of it: it names the conversation, unlike a message's. */
-      & > .avatar {
-        background: color-mix(in srgb, var(--ui-color-accent, currentcolor) 14%, transparent);
-        color: var(--ui-color-accent, inherit);
       }
     }
 
@@ -431,26 +399,6 @@ class ChatApp extends LitElement {
     .message:hover,
     .message:focus-within {
       background: color-mix(in srgb, currentcolor 5%, transparent);
-    }
-
-    .avatar {
-      display: inline-grid;
-      flex: none;
-      place-items: center;
-      width: 2.25rem;
-      height: 2.25rem;
-      border-radius: 50%;
-      background: color-mix(in srgb, currentcolor 12%, transparent);
-      object-fit: cover;
-      font-size: 0.8125rem;
-      font-weight: 600;
-      user-select: none;
-    }
-
-    .avatar[data-small] {
-      width: 1.75rem;
-      height: 1.75rem;
-      font-size: 0.6875rem;
     }
 
     .by {
@@ -693,12 +641,6 @@ class ChatApp extends LitElement {
       background: color-mix(in srgb, currentcolor 9%, transparent);
     }
 
-    .mentions .avatar {
-      width: 1.5rem;
-      height: 1.5rem;
-      font-size: 0.625rem;
-    }
-
     .join {
       display: flex;
       flex-wrap: wrap;
@@ -751,6 +693,8 @@ class ChatApp extends LitElement {
   declare moreThreads: boolean;
   /** The open thread's first message where it is not among the channel's loaded ones. */
   declare threadFirst: Message | null;
+  /** The route's path names nothing the user may read. */
+  declare unknown: boolean;
 
   readonly #dialogs = new DialogsController(this);
   readonly #toasts = new ToastsController(this);
@@ -760,9 +704,9 @@ class ChatApp extends LitElement {
   readonly #peopleTable = this.#tableOfPeople();
 
   /** The topics of Supabase Realtime the app listens to, by the channels' ids: a channel's messages and changes. */
-  readonly #topics = new Map<string, RealtimeChannel>();
+  readonly #topics = new Map<string, () => void>();
   /** The user's own topic: a channel they were put into or are no longer in. */
-  #ownTopic: RealtimeChannel | undefined;
+  #ownTopic: (() => void) | undefined;
   /** The timer that waits for the topics of a moment before what they missed is asked for. */
   #catchingUp: ReturnType<typeof setTimeout> | undefined;
   /** Whether the first topics listen: from then on a topic that starts to listen has something to catch up. */
@@ -822,10 +766,12 @@ class ChatApp extends LitElement {
     this.myThreads = [];
     this.moreThreads = false;
     this.threadFirst = null;
+    this.unknown = false;
   }
 
   override connectedCallback() {
     super.connectedCallback();
+    this.#endRoute = this.host?.route.onChange(() => void this.#followRoute());
     document.addEventListener('visibilitychange', this.#visibilityChanged);
     this.#sight.observe(this);
     void this.#start();
@@ -835,31 +781,45 @@ class ChatApp extends LitElement {
     super.disconnectedCallback();
     document.removeEventListener('visibilitychange', this.#visibilityChanged);
     this.#sight.disconnect();
+    this.#endRoute?.();
+    this.#endRoute = undefined;
+    this.#routed = false;
+    this.#ready = false;
 
     clearInterval(this.#beat);
     clearTimeout(this.#catchingUp);
     this.#started = false;
 
-    for (const topic of [...this.#topics.values(), ...(this.#ownTopic ? [this.#ownTopic] : [])]) {
-      void this.host?.supabase.removeChannel(topic);
+    for (const stop of [...this.#topics.values(), ...(this.#ownTopic ? [this.#ownTopic] : [])]) {
+      stop();
     }
 
     this.#topics.clear();
     this.#ownTopic = undefined;
 
     // No longer there for the others, at once.
-    if (this.host) {
-      void this.host.supabase.rpc('chat_beat', { tenant: this.host.tenant.id, here: false }).then(() => undefined);
-    }
+    void this.#chat?.then((chat) => chat.beat(false)).catch(() => undefined);
+    this.#chat = undefined;
   }
 
-  /** The page's client, the tenant every row belongs to, and the user. */
+  /** The user. */
   get #place() {
     if (!this.host) {
       throw new Error('The app has no host.');
     }
 
-    return { db: this.host.supabase, tenant: this.host.tenant.id, me: this.host.user.id, user: this.host.user };
+    return { me: this.host.user.id, user: this.host.user };
+  }
+
+  /** The tenant's chat on the backend the app runs on, the same while the app is connected: it holds what listens. */
+  #chat: Promise<ChatPort> | undefined;
+
+  #port(): Promise<ChatPort> {
+    if (!this.host) {
+      throw new Error('The app has no host.');
+    }
+
+    return (this.#chat ??= chatOf(this.host));
   }
 
   get #channel(): Channel | undefined {
@@ -894,11 +854,13 @@ class ChatApp extends LitElement {
         ?closable=${this.host?.close !== undefined}
         @close=${() => this.host?.close?.()}
         @navigate=${this.#navigate}
+        ?data-unknown=${this.unknown}
       >
         <span slot="icon" class="icon" style=${`mask-image: ${icons.app}`}></span>
 
         <!-- Each view's elements are kept while another shows: a table's controller serves one table. -->
         ${cache(view.id === 'chats' ? this.#chats() : this.#page(view))}
+        ${this.unknown ? html`<ui-status-view kind="not-found"></ui-status-view>` : nothing}
       </ui-app-frame>
     `;
   }
@@ -916,7 +878,128 @@ class ChatApp extends LitElement {
       : [{ label: view.label }];
   }
 
-  /** The frame's modules, its crumbs and "Home": the app's own places, no URLs. */
+  // The route
+
+  #endRoute: (() => void) | undefined;
+  /** Whether the app took the place of the path it was opened with: before that, the route is not written. */
+  #routed = false;
+  /** Whether the user's channels are there: before that, no path is followed. */
+  #ready = false;
+  /** How many paths are being followed: what changes meanwhile is on the way there, no place to write. */
+  #following = 0;
+
+  // The place (the view, the conversation, its thread) is the app's state, and the route follows it: whatever
+  // changes the place needs to know nothing of paths.
+  override willUpdate(changed: Map<string, unknown>) {
+    const moved = ['view', 'selected', 'thread', 'threadsShown'].some((key) => changed.has(key));
+
+    // A path that led nowhere says so until the user goes elsewhere.
+    if (this.unknown && !changed.has('unknown') && moved && this.#following === 0) {
+      this.unknown = false;
+    }
+
+    this.#writeRoute();
+  }
+
+  /**
+   * The place as the app's part of the URL: `channels`, `people`, `threads` (the user's threads),
+   * `channel/<id>` and `channel/<id>/thread/<its first message's id>`; `''`: the list of the conversations where
+   * it shows alone, else the conversation the app chooses.
+   */
+  #routePath(): string {
+    if (this.view !== 'chats') {
+      return this.view;
+    }
+
+    if (this.threadsShown) {
+      return 'threads';
+    }
+
+    return this.selected === ''
+      ? ''
+      : `channel/${this.selected}${this.thread === '' ? '' : `/thread/${this.thread}`}`;
+  }
+
+  #writeRoute(replace = false) {
+    const route = this.host?.route;
+
+    if (route && this.#routed && this.#following === 0 && !this.unknown) {
+      // The conversation the app chose for its start is no step of the user's: Back does not lead to it again.
+      route.navigate(this.#routePath(), { replace: replace || (route.path === '' && !this.#narrow) });
+    }
+  }
+
+  /** Takes the place of the route's path; one that names nothing the user may read is unknown. */
+  async #followRoute() {
+    if (!this.#ready) {
+      return;
+    }
+
+    const path = this.host?.route.path ?? '';
+    const [first = '', id = '', part = '', thread = '', ...more] = path.split('/');
+
+    this.#following++;
+
+    try {
+      const view = id === '' ? views.find((candidate) => candidate.id === first && first !== 'chats')?.id : undefined;
+      let known = true;
+
+      if (view !== undefined) {
+        this.#show(view);
+      } else if (path === '') {
+        this.#show('chats');
+
+        // The list alone, where a conversation would take its place.
+        if (this.#narrow && (this.selected !== '' || this.threadsShown)) {
+          this.#toList();
+        }
+      } else if (path === 'threads') {
+        this.#show('chats');
+
+        if (!this.threadsShown) {
+          await this.#showThreads();
+        }
+      } else if (
+        first === 'channel' && id !== '' && more.length === 0 && (part === '' || (part === 'thread' && thread !== ''))
+      ) {
+        this.#show('chats');
+
+        if (this.selected !== id || this.threadsShown) {
+          await this.#open(id);
+        }
+
+        // The user went on meanwhile.
+        if (this.host?.route.path !== path) {
+          return;
+        }
+
+        known = this.#channel !== undefined;
+
+        if (!known) {
+          this.selected = '';
+        } else if (thread !== this.thread) {
+          // Only a thread whose first message is among the loaded ones.
+          if (thread !== '' && this.messages.some((message) => message.id === thread)) {
+            await this.#openThread(thread);
+          } else if (this.thread !== '') {
+            this.#closeThread();
+          }
+        }
+      } else {
+        known = false;
+      }
+
+      this.unknown = !known;
+    } finally {
+      this.#following--;
+    }
+
+    // What the path led to, where it was not all it named (a thread that is not there).
+    this.#routed = true;
+    this.#writeRoute(true);
+  }
+
+  /** The frame's modules, its crumbs and "Home": the app's own places. */
   readonly #navigate = (event: CustomEvent<AppFrameNavigateDetail>) => {
     const { href } = event.detail;
 
@@ -945,11 +1028,16 @@ class ChatApp extends LitElement {
     if (this.#first !== undefined && !this.threadsShown) {
       this.#closeThread();
     } else {
-      this.#keepDraft();
-      this.selected = '';
-      this.messages = [];
-      this.threadsShown = false;
+      this.#toList();
     }
+  }
+
+  /** The list alone, in a narrow place. */
+  #toList() {
+    this.#keepDraft();
+    this.selected = '';
+    this.messages = [];
+    this.threadsShown = false;
   }
 
   /** Another view; what was typed in "Chats" is kept. */
@@ -1061,19 +1149,14 @@ class ChatApp extends LitElement {
 
     return createDataTableController<Channel>({
       source: async (query) => {
-        const { db, tenant } = this.#place;
+        const { rows, total } = await (await this.#port()).findChannels({
+          search: query.search,
+          sort: channelSorts[query.sort?.key ?? ''] ?? 'name',
+          descending: query.sort?.direction === 'desc',
+          ...pagingOf(query),
+        });
 
-        const rows = rowsOf(
-          await db.rpc('chat_find_channels', {
-            tenant,
-            query: query.search,
-            sort: channelSorts[query.sort?.key ?? ''] ?? 'name',
-            descending: query.sort?.direction === 'desc',
-            ...pagingOf(query),
-          }),
-        ) as readonly ChannelRecord[];
-
-        return { rows: rows.map(channelOf), total: Number(rows[0]?.total ?? 0) };
+        return { rows: rows.map(channelOf), total };
       },
       rowKey: 'id',
       columns: [
@@ -1146,20 +1229,15 @@ class ChatApp extends LitElement {
   #tableOfPeople(): TableController<PersonRow> {
     return createDataTableController<PersonRow>({
       source: async (query) => {
-        const { db, tenant } = this.#place;
+        const { rows, total } = await (await this.#port()).findMembers({
+          search: query.search,
+          withMe: true,
+          sort: query.sort?.key === 'online' ? 'active' : query.sort?.key === 'email' ? 'email' : 'name',
+          descending: query.sort?.direction === 'desc',
+          ...pagingOf(query),
+        });
 
-        const rows = rowsOf(
-          await db.rpc('chat_find_members', {
-            tenant,
-            query: query.search,
-            with_me: true,
-            sort: query.sort?.key === 'online' ? 'active' : (query.sort?.key ?? 'name'),
-            descending: query.sort?.direction === 'desc',
-            ...pagingOf(query),
-          }),
-        ) as readonly PersonRecord[];
-
-        return { rows: this.#known(rows), total: Number(rows[0]?.total ?? 0) };
+        return { rows: this.#known(rows), total };
       },
       rowKey: 'id',
       columns: [
@@ -1524,19 +1602,14 @@ class ChatApp extends LitElement {
   /** Loads the user's threads: the first page, or the next one after those there are. */
   async #loadMyThreads(further = false) {
     await this.#attempt(async () => {
-      const { db, tenant } = this.#place;
       const skip = further ? this.myThreads.length : 0;
-
-      const rows = rowsOf(await db.rpc('chat_my_threads', { tenant, skip, take: THREADS_PAGE + 1 })) as readonly (
-        & Message
-        & { channel_kind: ChannelKind; channel_name: string; replies: number; last_at: string }
-      )[];
+      const rows = await (await this.#port()).myThreads({ skip, take: THREADS_PAGE + 1 });
 
       const page = rows.slice(0, THREADS_PAGE).map(({ channel_kind, channel_name, replies, last_at, ...first }) => ({
         ...first,
         channelKind: channel_kind,
         channelName: channel_name,
-        replies: Number(replies),
+        replies,
         last: last_at,
       }));
 
@@ -1811,7 +1884,7 @@ class ChatApp extends LitElement {
             @pointermove=${() => this.mention = { ...mention, index }}
             @click=${() => this.#mention(person)}
           >
-            ${avatarOf(person)} ${person.name}
+            ${avatarOf(person, 'small')} ${person.name}
           </li>
         `
       )
@@ -1835,11 +1908,11 @@ class ChatApp extends LitElement {
 
     set(favorite);
 
-    const { error } = await this.#place.db.rpc('chat_set_favorite', { channel: channel.id, favorite });
-
-    if (error) {
+    try {
+      await (await this.#port()).setFavorite(channel.id, favorite);
+    } catch (error) {
       set(!favorite);
-      this.#toasts.error(error.message);
+      this.#toasts.error(messageOf(error));
     }
   }
 
@@ -1894,9 +1967,9 @@ class ChatApp extends LitElement {
   #avatarOf(channel: Channel) {
     if (channel.kind !== 'direct') {
       return html`
-        <span class="avatar" aria-hidden="true">
+        <ui-avatar aria-hidden="true">
           <span class="icon" style=${`mask-image: ${icons[channel.kind]}`}></span>
-        </span>
+        </ui-avatar>
       `;
     }
 
@@ -2064,6 +2137,17 @@ class ChatApp extends LitElement {
     void this.#here();
     this.#beat = setInterval(() => void this.#here(), BEAT_TIME);
 
+    this.#ready = true;
+
+    // The place the app was opened at.
+    if ((this.host?.route.path ?? '') !== '') {
+      await this.#followRoute();
+
+      return;
+    }
+
+    this.#routed = true;
+
     // Where the user was last, else what is unread, else their first channel.
     const mine = this.#mine;
     const last = mine.find(({ id }) => id === localStorage.getItem(this.#lastKey));
@@ -2140,9 +2224,7 @@ class ChatApp extends LitElement {
     }
 
     try {
-      const { db, tenant } = this.#place;
-
-      this.#known(rowsOf(await db.rpc('chat_people', { tenant, ids: missing })) as readonly PersonRecord[]);
+      this.#known(await (await this.#port()).people(missing));
     } catch (error) {
       console.error('The people could not be loaded.', error);
 
@@ -2172,21 +2254,16 @@ class ChatApp extends LitElement {
       sort?: 'match' | 'name';
     } = {},
   ): Promise<{ people: PersonRow[]; total: number }> {
-    const { db, tenant } = this.#place;
+    const { rows, total } = await (await this.#port()).findMembers({
+      search: query,
+      ...(channel === undefined ? {} : { channel }),
+      ...(inChannel === undefined ? {} : { inChannel }),
+      sort,
+      skip,
+      take,
+    });
 
-    const rows = rowsOf(
-      await db.rpc('chat_find_members', {
-        tenant,
-        query,
-        channel: channel ?? null,
-        in_channel: inChannel ?? null,
-        sort,
-        skip,
-        take,
-      }),
-    ) as readonly PersonRecord[];
-
-    return { people: this.#known(rows), total: Number(rows[0]?.total ?? 0) };
+    return { people: this.#known(rows), total };
   }
 
   /** A field to choose members by typing: its options come from the database, a few at a time. */
@@ -2211,13 +2288,13 @@ class ChatApp extends LitElement {
   /** Says that the user has Chat open, and asks who of the people of their direct messages has. */
   async #here() {
     try {
-      const { db, tenant } = this.#place;
+      const chat = await this.#port();
       const others = this.channels.flatMap(({ other }) => other ?? []);
 
-      await db.rpc('chat_beat', { tenant });
+      await chat.beat(true);
 
       if (others.length > 0) {
-        this.#known(rowsOf(await db.rpc('chat_people', { tenant, ids: others })) as readonly PersonRecord[]);
+        this.#known(await chat.people(others));
       }
     } catch (error) {
       console.error('The heartbeat failed.', error);
@@ -2226,26 +2303,24 @@ class ChatApp extends LitElement {
 
   /** The user's channels (and the one shown without being in it), and what is unread in them. */
   async #loadChannels() {
-    const { db, tenant } = this.#place;
+    const chat = await this.#port();
 
     const [channels, unread, mentions] = await Promise.all([
-      db.rpc('chat_my_channels', { tenant, also: this.selected === '' ? null : this.selected }).then(rowsOf),
-      db.rpc('chat_unread', { tenant }).then(rowsOf),
-      db.rpc('chat_unread_mentions', { tenant }).then(rowsOf),
+      chat.myChannels(this.selected === '' ? null : this.selected),
+      chat.unread(),
+      chat.unreadMentions(),
     ]);
 
-    this.channels = (channels as readonly ChannelRecord[]).map(channelOf);
+    this.channels = channels.map(channelOf);
 
     this.unread = new Map(
-      (unread as readonly { channel: string; unread: number }[])
+      unread
         // The shown channel is read while the user looks at it.
         .filter(({ channel }) => !this.#watches(channel))
-        .map(({ channel, unread: count }) => [channel, Number(count)]),
+        .map(({ channel, unread: count }) => [channel, count]),
     );
 
-    this.mentioned = new Set(
-      (mentions as readonly { channel: string }[]).map(({ channel }) => channel).filter((id) => this.unread.has(id)),
-    );
+    this.mentioned = new Set(mentions.filter((id) => this.unread.has(id)));
 
     // The shown channel is gone: deleted, or a private one the user left.
     if (this.selected !== '' && !this.#channel) {
@@ -2256,7 +2331,7 @@ class ChatApp extends LitElement {
       this.replies = [];
     }
 
-    this.#listenToChannels();
+    void this.#listenToChannels();
 
     if (this.view === 'channels') {
       this.#channelsTable.reload();
@@ -2296,19 +2371,11 @@ class ChatApp extends LitElement {
     channel: string,
     before?: string,
   ): Promise<{ messages: Message[]; threads: Map<string, ThreadSummary>; more: boolean }> {
-    let query = this.#place.db
-      .from('chat_messages')
-      .select(MESSAGE_COLUMNS)
-      .eq('channel', channel)
-      .is('parent', null)
-      .order('created_at', { ascending: false })
-      .limit(PAGE_SIZE + 1);
+    const rows = await (await this.#port()).messages(channel, {
+      ...(before === undefined ? {} : { before }),
+      take: PAGE_SIZE + 1,
+    });
 
-    if (before !== undefined) {
-      query = query.lt('created_at', before);
-    }
-
-    const rows = rowsOf(await query) as Message[];
     const messages = rows.slice(0, PAGE_SIZE).reverse();
 
     await this.#needPeopleOf(messages);
@@ -2318,13 +2385,9 @@ class ChatApp extends LitElement {
 
   /** Of the given messages those with replies, each with their number and the last one's time. */
   async #threadsOf(parents: readonly string[]): Promise<Map<string, ThreadSummary>> {
-    const rows = rowsOf(await this.#place.db.rpc('chat_thread_summaries', { parents })) as readonly {
-      parent: string;
-      replies: number;
-      last_at: string;
-    }[];
+    const rows = await (await this.#port()).threadSummaries(parents);
 
-    return new Map(rows.map(({ parent, replies, last_at }) => [parent, { replies: Number(replies), last: last_at }]));
+    return new Map(rows.map(({ parent, replies, last_at }) => [parent, { replies, last: last_at }]));
   }
 
   /** The replies to a message changed: their number again. */
@@ -2448,15 +2511,7 @@ class ChatApp extends LitElement {
     this.#replyField?.focus();
 
     await this.#attempt(async () => {
-      const rows = rowsOf(
-        await this.#place.db
-          .from('chat_messages')
-          .select(MESSAGE_COLUMNS)
-          .eq('parent', id)
-          .is('deleted_at', null)
-          .order('created_at')
-          .limit(1000),
-      ) as Message[];
+      const rows = await (await this.#port()).replies(id);
 
       await this.#needPeopleOf(rows);
 
@@ -2495,15 +2550,7 @@ class ChatApp extends LitElement {
     field.focus();
 
     try {
-      const { db, tenant } = this.#place;
-
-      const sent = rowsOf(
-        await db
-          .from('chat_messages')
-          .insert({ tenant_id: tenant, channel: channel.id, parent, body })
-          .select(MESSAGE_COLUMNS)
-          .single(),
-      ) as Message;
+      const sent = await (await this.#port()).send(channel.id, body, parent);
 
       this.#add(sent);
       void this.#notify(channel, sent);
@@ -2538,9 +2585,9 @@ class ChatApp extends LitElement {
       candidate.id === id ? { ...candidate, readUntil: new Date().toISOString() } : candidate
     );
 
-    const { error } = await this.#place.db.rpc('chat_mark_read', { channel: id });
-
-    if (error) {
+    try {
+      await (await this.#port()).markRead(id);
+    } catch (error) {
       console.error('The channel could not be marked as read.', error);
     }
   }
@@ -2598,33 +2645,29 @@ class ChatApp extends LitElement {
 
   /** The user's own topic: put into a channel (somebody's first direct message) or out of one, also a deleted one. */
   #listenToMe() {
-    const { db, tenant, me } = this.#place;
-
-    this.#ownTopic = db
-      .channel(`chat-user:${me}`, { config: { private: true } })
-      .on('broadcast', { event: 'membership' }, ({ payload }) => {
-        if ((payload as { tenant?: string }).tenant === tenant) {
-          void this.#refresh();
-        }
-      })
-      .subscribe();
+    void this.#port().then((chat) => {
+      // Not when the app went meanwhile, or listens already.
+      if (this.isConnected && !this.#ownTopic) {
+        this.#ownTopic = chat.watchMemberships(() => void this.#refresh());
+      }
+    });
   }
 
   /**
    * A topic per channel the app has, the shown one first: its new and changed messages, and its new name. The
    * database sends them, to who reads the channel.
    */
-  #listenToChannels() {
-    const { db } = this.#place;
+  async #listenToChannels() {
+    const chat = await this.#port();
     const shown = this.#channel;
 
     const wanted = new Set(
       [...(shown ? [shown] : []), ...this.channels].slice(0, MAX_TOPICS).map(({ id }) => id),
     );
 
-    for (const [id, topic] of this.#topics) {
+    for (const [id, stop] of this.#topics) {
       if (!wanted.has(id)) {
-        void db.removeChannel(topic);
+        stop();
         this.#topics.delete(id);
       }
     }
@@ -2633,16 +2676,12 @@ class ChatApp extends LitElement {
       if (!this.#topics.has(id)) {
         this.#topics.set(
           id,
-          db
-            .channel(`chat:${id}`, { config: { private: true } })
-            .on('broadcast', { event: 'message-new' }, ({ payload }) => this.#arrived(payload as Message))
-            .on('broadcast', { event: 'message-changed' }, ({ payload }) => this.#changed(payload as Message))
-            .on('broadcast', { event: 'channel-changed' }, () => void this.#refresh())
-            .subscribe((status) => {
-              if (status === 'SUBSCRIBED') {
-                this.#catchUp();
-              }
-            }),
+          chat.watchChannel(id, {
+            onMessage: (message) => this.#arrived(message),
+            onMessageChanged: (message) => this.#changed(message),
+            onChannelChanged: () => void this.#refresh(),
+            onListening: () => this.#catchUp(),
+          }),
         );
       }
     }
@@ -2905,15 +2944,7 @@ class ChatApp extends LitElement {
     field.focus();
 
     try {
-      const { db, tenant } = this.#place;
-
-      const sent = rowsOf(
-        await db
-          .from('chat_messages')
-          .insert({ tenant_id: tenant, channel: channel.id, body })
-          .select(MESSAGE_COLUMNS)
-          .single(),
-      ) as Message;
+      const sent = await (await this.#port()).send(channel.id, body);
 
       // The user's own message is at the end, in sight, and nothing before it is new any more.
       this.#follow = true;
@@ -2943,18 +2974,12 @@ class ChatApp extends LitElement {
     }
 
     try {
-      const { db, me } = this.#place;
+      const { me } = this.#place;
       const before = this.messages.findLast(({ id, author }) => id !== sent.id && author === me);
-
-      const { data } = await db
-        .from('chat_members')
-        .select('last_read_at')
-        .eq('channel', channel.id)
-        .eq('user_id', other.id)
-        .maybeSingle();
+      const readUntil = await (await this.#port()).readUntilOf(channel.id, other.id);
 
       // An earlier message of the user is still unread: its bell rang already.
-      if (before && data && Date.parse(data.last_read_at as string) < Date.parse(before.created_at)) {
+      if (before && readUntil !== null && Date.parse(readUntil) < Date.parse(before.created_at)) {
         return;
       }
 
@@ -2993,14 +3018,7 @@ class ChatApp extends LitElement {
     }
 
     await this.#attempt(async () => {
-      const row = await this.#place.db
-        .from('chat_messages')
-        .update({ body })
-        .eq('id', id)
-        .select(MESSAGE_COLUMNS)
-        .single();
-
-      this.#add(rowsOf(row) as Message);
+      this.#add(await (await this.#port()).editMessage(id, body));
     });
   }
 
@@ -3018,14 +3036,7 @@ class ChatApp extends LitElement {
     }
 
     await this.#attempt(async () => {
-      const row = await this.#place.db
-        .from('chat_messages')
-        .update({ deleted_at: new Date().toISOString() })
-        .eq('id', id)
-        .select(MESSAGE_COLUMNS)
-        .single();
-
-      this.#add(rowsOf(row) as Message);
+      this.#add(await (await this.#port()).deleteMessage(id));
     });
   }
 
@@ -3101,17 +3112,12 @@ class ChatApp extends LitElement {
     }
 
     await this.#attempt(async () => {
-      const { db, tenant } = this.#place;
-
-      const id = rowsOf(
-        await db.rpc('chat_create_channel', {
-          tenant,
-          name: name.value,
-          topic: topic.value,
-          private: secret.checked,
-          members: members.values,
-        }),
-      ) as string;
+      const id = await (await this.#port()).createChannel({
+        name: name.value,
+        topic: topic.value,
+        private: secret.checked,
+        members: members.values,
+      });
 
       await this.#loadChannels();
       this.#show('chats');
@@ -3152,8 +3158,7 @@ class ChatApp extends LitElement {
   /** The direct channel with somebody, made when there is none, ready to write. */
   async #write(person: string) {
     await this.#attempt(async () => {
-      const { db, tenant } = this.#place;
-      const id = rowsOf(await db.rpc('chat_open_direct', { tenant, other: person })) as string;
+      const id = await (await this.#port()).openDirect(person);
 
       if (!this.channels.some((channel) => channel.id === id)) {
         await this.#loadChannels();
@@ -3229,15 +3234,7 @@ class ChatApp extends LitElement {
     }
 
     await this.#attempt(async () => {
-      const { db, tenant } = this.#place;
-
-      const { error } = await db
-        .from('chat_members')
-        .insert(added.values.map((user_id) => ({ channel: channel.id, tenant_id: tenant, user_id })));
-
-      if (error) {
-        throw new Error(error.message);
-      }
+      await (await this.#port()).addMembers(channel.id, added.values);
 
       await this.#loadChannels();
     });
@@ -3272,15 +3269,7 @@ class ChatApp extends LitElement {
     }
 
     await this.#attempt(async () => {
-      const { error } = await this.#place.db
-        .from('chat_channels')
-        .update({ name: name.value.trim(), topic: topic.value.trim() })
-        .eq('id', channel.id);
-
-      if (error) {
-        // 23505: Postgres' unique violation.
-        throw new Error(error.code === '23505' ? 'A channel of this name exists already.' : error.message);
-      }
+      await (await this.#port()).renameChannel(channel.id, { name: name.value.trim(), topic: topic.value.trim() });
 
       await this.#loadChannels();
     });
@@ -3289,9 +3278,7 @@ class ChatApp extends LitElement {
   /** The user joins a public channel; whether it worked. */
   async #join(channel: Channel): Promise<boolean> {
     return this.#attempt(async () => {
-      const { db, tenant } = this.#place;
-
-      rowsOf(await db.from('chat_members').insert({ channel: channel.id, tenant_id: tenant }).select('channel'));
+      await (await this.#port()).join(channel.id);
 
       await this.#loadChannels();
     });
@@ -3323,9 +3310,7 @@ class ChatApp extends LitElement {
     }
 
     await this.#attempt(async () => {
-      const { db, me } = this.#place;
-
-      rowsOf(await db.from('chat_members').delete().eq('channel', channel.id).eq('user_id', me).select('channel'));
+      await (await this.#port()).leave(channel.id);
 
       await this.#loadChannels();
     });
@@ -3343,7 +3328,7 @@ class ChatApp extends LitElement {
     }
 
     await this.#attempt(async () => {
-      rowsOf(await this.#place.db.from('chat_channels').delete().eq('id', channel.id).select('id'));
+      await (await this.#port()).deleteChannel(channel.id);
 
       await this.#loadChannels();
     });
@@ -3364,7 +3349,7 @@ class ChatApp extends LitElement {
 }
 
 /** The database's names for the sorts of the table of channels, by its columns' keys. */
-const channelSorts: Readonly<Record<string, string>> = {
+const channelSorts: Readonly<Record<string, ChannelQuery['sort']>> = {
   name: 'name',
   kind: 'kind',
   memberCount: 'members',
@@ -3373,9 +3358,9 @@ const channelSorts: Readonly<Record<string, string>> = {
 
 /** A channel as the app has it, from the database's. */
 function channelOf(
-  { members, read_until, other = null, favorite = false, total: _, ...channel }: ChannelRecord,
+  { members, read_until, other = null, favorite = false, ...channel }: ChannelRecord,
 ): Channel {
-  return { ...channel, memberCount: Number(members), other, readUntil: read_until, favorite };
+  return { ...channel, memberCount: members, other, readUntil: read_until, favorite };
 }
 
 /** What a table's query asks of a page, for the database's functions. */
@@ -3421,30 +3406,24 @@ function linkOf(text: string, run: () => void): HTMLElement {
   return link;
 }
 
-/** A person's picture, else the initials of their name. */
-function avatarOf(person: Person | undefined) {
-  return person?.picture
-    ? html`<img class="avatar" src=${person.picture} alt="" />`
-    : html`<span class="avatar" aria-hidden="true">${initialsOf(person?.name ?? '')}</span>`;
+/** A person's avatar, beside their name: so not read by assistive tech. */
+function avatarOf(person: Person | undefined, size: AvatarSize = 'medium') {
+  return html`
+    <ui-avatar name=${person?.name ?? ''} src=${person?.picture ?? ''} size=${size} aria-hidden="true"></ui-avatar>
+  `;
 }
 
-/** The same as a node, for a dialog's content, which the app's stylesheet does not reach. */
+/** The same as a node, for a table's cell and a dialog's content. */
 function avatarNodeOf(person: Person): HTMLElement {
-  const avatar = person.picture
-    ? Object.assign(document.createElement('img'), { src: person.picture, alt: '' })
-    : Object.assign(document.createElement('span'), { textContent: initialsOf(person.name) });
+  const avatar = Object.assign(document.createElement('ui-avatar'), {
+    name: person.name,
+    src: person.picture ?? '',
+    size: 'small',
+  });
 
-  avatar.style.cssText = 'display: inline-grid; flex: none; place-items: center; width: 1.75em; height: 1.75em;'
-    + ' border-radius: 50%; object-fit: cover; font-size: 0.8em; font-weight: 600;'
-    + ' background: color-mix(in srgb, currentcolor 12%, transparent)';
+  avatar.ariaHidden = 'true';
 
   return avatar;
-}
-
-function initialsOf(name: string): string {
-  const words = name.split(/[\s.@_-]+/).filter(Boolean);
-
-  return ((words[0]?.[0] ?? '') + (words.length > 1 ? (words.at(-1)?.[0] ?? '') : '')).toUpperCase() || '?';
 }
 
 function messageOf(error: unknown): string {
@@ -3458,15 +3437,6 @@ function matches(name: string, typed: string): boolean {
   const lower = name.toLowerCase();
 
   return typed.toLowerCase().split(/\s+/).every((word) => lower.includes(word));
-}
-
-/** The rows of an answer of the database; a failed one throws. */
-function rowsOf<Row>(answer: { data: Row | null; error: { message: string } | null }): Row {
-  if (answer.error || answer.data === null) {
-    throw new Error(answer.error?.message ?? 'No answer.');
-  }
-
-  return answer.data;
 }
 
 /** The user's name where it stands for their own space. */

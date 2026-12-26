@@ -4,6 +4,7 @@ import type { CalendarChangeDetail, CalendarCreateDetail } from '../index.js';
 import {
   AlertElement,
   AppFrameElement,
+  AvatarElement,
   BadgeElement,
   BreadcrumbElement,
   BreadcrumbItemElement,
@@ -43,6 +44,7 @@ import {
   TabPanelElement,
   TabsElement,
   TextElement,
+  TileElement,
   TooltipElement,
   TopBarElement,
   TreeViewElement,
@@ -51,6 +53,7 @@ import type {
   AlertProps,
   AppFrameCrumb,
   AppFrameProps,
+  AvatarProps,
   BadgeProps,
   BreadcrumbItem,
   BreadcrumbItemProps,
@@ -91,6 +94,7 @@ import type {
   TabProps,
   TabsProps,
   TextProps,
+  TileProps,
   TooltipProps,
   TopBarProps,
   TreeViewProps,
@@ -101,6 +105,7 @@ import { createComponent } from './create-component.js';
 export {
   Alert,
   AppFrame,
+  Avatar,
   Badge,
   Breadcrumb,
   BreadcrumbItem,
@@ -140,6 +145,7 @@ export {
   TabPanel,
   Tabs,
   Text,
+  Tile,
   Tooltip,
   TopBar,
   TreeView,
@@ -153,6 +159,12 @@ const Alert: UiComponent<AlertProps, 'actions' | 'default'> = createComponent('a
   rowSlots: ['actions'],
   events: { close: { values: () => [] } },
 });
+
+/**
+ * The Vue component of the avatar (`AvatarElement`): who or what something is about, as a small picture: a photo,
+ * else an icon (its default slot), else the name's initials.
+ */
+const Avatar: UiComponent<AvatarProps, 'default'> = createComponent('avatar', AvatarElement);
 
 /** The Vue component of the badge (`BadgeElement`): a short text in a pill, e.g. a status. */
 const Badge: UiComponent<BadgeProps, 'default'> = createComponent('badge', BadgeElement);
@@ -417,6 +429,13 @@ const Dialog: UiComponent<DialogProps, 'icon' | 'actions' | 'footer' | 'default'
 const QuickSearch: UiComponent<QuickSearchProps, never> = createComponent('quick-search', QuickSearchElement, {
   models: { open: { property: 'open', type: Boolean, event: 'toggle' } },
   events: { select: { values: (_element, event) => detailOf(event, 'id', 'href'), cancel: true } },
+});
+
+/** The Vue component of the tile (`TileElement`): a card that is one button, with an icon, a title and a description. */
+const Tile: UiComponent<TileProps, 'icon' | 'end'> = createComponent('tile', TileElement, {
+  events: { navigate: { values: (_element, event) => detailOf(event, 'href'), cancel: true } },
+  slots: ['icon'],
+  rowSlots: ['end'],
 });
 
 /** The Vue component of the tooltip (`TooltipElement`) of its content, the trigger. */

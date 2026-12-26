@@ -74,6 +74,30 @@ describe('the cockpit in the browser', () => {
     expect(name.getBoundingClientRect().width).toBe(0);
   });
 
+  it('the start page: its cards are tiles of one height; Down in the filter goes to the first one', async () => {
+    const cockpit = await mount('60rem', (each) => {
+      each.startPage = true;
+      each.items = [
+        { id: 'home', label: 'Home', href: '#home', description: 'What happens today, and what is next for you.' },
+        { id: 'users', label: 'Users', href: '#users' },
+      ];
+    });
+    const cards = [...cockpit.shadowRoot!.querySelectorAll<HTMLElement>('.card')];
+    const [first, second] = cards.map((card) => card.shadowRoot!.querySelector('button')!.getBoundingClientRect());
+
+    expect(cards).toHaveLength(2);
+    expect(first!.height).toBeGreaterThan(40);
+    expect(second!.height).toBe(first!.height);
+
+    const filter = one(cockpit, '.start-filter');
+
+    filter.focus();
+    filter.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+
+    expect(cockpit.shadowRoot!.activeElement).toBe(cards[0]);
+    expect(cards[0]!.shadowRoot!.activeElement?.localName).toBe('button');
+  });
+
   it('narrow: what is pinned is in the head line, and not in the drawer', async () => {
     const chosen: string[] = [];
 

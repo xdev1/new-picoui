@@ -20,11 +20,11 @@ import 'picoui/radio-group';
 import 'picoui/tabs';
 
 import type { CatalogApp } from './apps.js';
-import { loadCatalog, messageOf } from './apps.js';
+import { messageOf } from './apps.js';
+import { backend } from './backend.js';
 import { pageStyles } from './page-styles.js';
 import { settingsIcons } from './settings-icons.js';
 import type { AppAccess, Tenant } from './tenants.js';
-import { findGroups, installApp, loadAppAccess, loadTenantApps, setAppAccess, uninstallApp } from './tenants.js';
 
 const INSTALLED = 'Installed';
 const AVAILABLE = 'Available';
@@ -239,9 +239,9 @@ class DeskTenantAppsPage extends LitElement {
     }
 
     const [catalog, installed, access] = await Promise.all([
-      loadCatalog(),
-      loadTenantApps(tenant.id),
-      loadAppAccess(tenant.id),
+      backend().catalog.list(),
+      backend().tenants.apps(tenant.id),
+      backend().tenants.appAccess(tenant.id),
     ]);
 
     return catalog.map((app) => {
@@ -337,7 +337,7 @@ class DeskTenantAppsPage extends LitElement {
 
     await this.#run(async () => {
       for (const app of apps) {
-        await installApp(this.tenant?.id ?? '', app.id);
+        await backend().tenants.install(this.tenant?.id ?? '', app.id);
       }
     });
   }
@@ -364,7 +364,7 @@ class DeskTenantAppsPage extends LitElement {
       multiple: true,
       minQueryLength: 0,
       load: async (query: string) =>
-        (await findGroups(tenant, { query, take: 20 })).rows.map(({ id, name, size }) => ({
+        (await backend().groups.find(tenant, { query, take: 20 })).rows.map(({ id, name, size }) => ({
           value: id,
           label: name,
           description: size === 1 ? '1 member' : `${size} members`,
@@ -389,7 +389,7 @@ class DeskTenantAppsPage extends LitElement {
     if (!answer.canceled) {
       const restricted = everyone.value === 'groups';
 
-      await this.#run(() => setAppAccess(tenant, app.id, restricted, groups.values));
+      await this.#run(() => backend().tenants.setAppAccess(tenant, app.id, restricted, groups.values));
     }
   }
 
@@ -418,7 +418,7 @@ class DeskTenantAppsPage extends LitElement {
 
     await this.#run(async () => {
       for (const app of order) {
-        await uninstallApp(this.tenant?.id ?? '', app.id);
+        await backend().tenants.uninstall(this.tenant?.id ?? '', app.id);
       }
     });
   }

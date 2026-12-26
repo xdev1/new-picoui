@@ -12,7 +12,9 @@ import 'picoui/text';
 import { appFilesOf } from './app-files.js';
 import type { AppEvent, AppRecord, DashboardCard, DashboardContent, ShellHost } from './apps.js';
 import { loadAppModule, messageOf } from './apps.js';
-import { agoText, appEventsOf, loadEvents, onEvent } from './events.js';
+import { backend } from './backend.js';
+import { agoText, appEventsOf, onEvent } from './events.js';
+import { linkRouteOf } from './routes.js';
 import { currentLocale } from './settings.js';
 import { settingsIcons } from './settings-icons.js';
 import type { Tenant } from './tenants.js';
@@ -481,7 +483,7 @@ class DeskHomePage extends LitElement {
     }
 
     try {
-      const events = await loadEvents(tenant, ACTIVITY_COUNT);
+      const events = await backend().events.latest(tenant, ACTIVITY_COUNT);
 
       if (tenant === this.host?.tenant.id) {
         this.events = events;
@@ -537,6 +539,7 @@ class DeskHomePage extends LitElement {
 
       const appHost = {
         ...rest,
+        route: linkRouteOf(`${host.tenant.slug}/${app.id}`),
         files: appFilesOf(host.tenant.id, app.id),
         events: appEventsOf(host.tenant.id, host.user.id, app.id),
       };

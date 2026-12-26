@@ -4,6 +4,7 @@ import type {
   AlertElement,
   AppFrameElement,
   AutocompleteFieldElement,
+  AvatarElement,
   BadgeElement,
   BreadcrumbElement,
   BreadcrumbItemElement,
@@ -63,6 +64,7 @@ import type {
   TextElement,
   TextFieldElement,
   Theme,
+  TileElement,
   TooltipElement,
   TopBarElement,
   TreeViewElement,
@@ -75,6 +77,7 @@ export type {
   AppFrameProps,
   AppRootProps,
   AutocompleteFieldProps,
+  AvatarProps,
   BadgeProps,
   BreadcrumbItem,
   BreadcrumbItemProps,
@@ -130,6 +133,7 @@ export type {
   TextareaFieldProps,
   TextFieldProps,
   TextProps,
+  TileProps,
   TooltipProps,
   TopBarProps,
   TreeViewProps,
@@ -309,6 +313,9 @@ type ButtonProps =
     onClick?: ((event: MouseEvent) => void) | undefined;
   };
 
+/** The props of the avatar. */
+type AvatarProps = ElementProps<AvatarElement, 'name' | 'src' | 'size' | 'shape'>;
+
 /** The props of the badge. */
 type BadgeProps = ElementProps<BadgeElement, 'tone' | 'appearance'>;
 
@@ -435,6 +442,15 @@ type QuickSearchProps =
      */
     onSelect?: ((id: string, href: string | undefined) => void) | undefined;
   };
+
+/**
+ * The props of the tile. Its slots: `icon` before the texts, `end` at the end of the heading's
+ * line.
+ */
+type TileProps = ElementProps<TileElement, 'heading' | 'description' | 'href' | 'disabled'> & {
+  /** The app's router navigates to `href`; without a listener the page is opened by script. */
+  onNavigate?: ((href: string) => void) | undefined;
+};
 
 /** The props of the tooltip; its content is the trigger: one element, e.g. a `Button`. */
 type TooltipProps = ElementProps<TooltipElement, 'text'>;

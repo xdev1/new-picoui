@@ -1,4 +1,5 @@
 import type { DashboardCard } from '../../src/main/apps.js';
+import { filesOf } from './ports.js';
 
 export { cards };
 
@@ -16,18 +17,9 @@ const cards: readonly DashboardCard[] = [
     title: 'Recent files',
     priority: 50,
 
-    async load({ supabase, tenant, locale, timeZone }) {
-      const { data, error } = await supabase
-        .from('files_files')
-        .select('name, uploaded_by, uploaded_at')
-        .eq('tenant_id', tenant.id)
-        .is('deleted_at', null)
-        .order('uploaded_at', { ascending: false })
-        .limit(5);
-
-      if (error) {
-        throw new Error(error.message);
-      }
+    async load(host) {
+      const { locale, timeZone } = host;
+      const files = await (await filesOf(host)).recentFiles(5);
 
       const format = new Intl.DateTimeFormat(locale, {
         dateStyle: 'medium',
@@ -37,10 +29,10 @@ const cards: readonly DashboardCard[] = [
       return {
         kind: 'list',
         empty: 'No files yet.',
-        items: data.map((file) => ({
-          label: file.name as string,
-          detail: file.uploaded_by as string,
-          time: format.format(new Date(file.uploaded_at as string)),
+        items: files.map((file) => ({
+          label: file.name,
+          detail: file.uploader?.name ?? '',
+          time: format.format(new Date(file.uploaded_at)),
         })),
       };
     },
@@ -50,23 +42,16 @@ const cards: readonly DashboardCard[] = [
     title: 'Storage',
     priority: 30,
 
-    async load({ supabase, tenant, locale }) {
-      const { data, error } = await supabase
-        .from('files_files')
-        .select('size, type')
-        .eq('tenant_id', tenant.id)
-        .is('deleted_at', null);
-
-      if (error) {
-        throw new Error(error.message);
-      }
+    async load(host) {
+      const { locale } = host;
+      const files = await (await filesOf(host)).sizes();
 
       const sizes = [...kinds.map(() => 0), 0];
 
-      for (const file of data) {
-        const kind = kinds.findIndex(({ types }) => types.some((type) => (file.type as string).startsWith(type)));
+      for (const file of files) {
+        const kind = kinds.findIndex(({ types }) => types.some((type) => file.type.startsWith(type)));
 
-        sizes[kind === -1 ? kinds.length : kind]! += file.size as number;
+        sizes[kind === -1 ? kinds.length : kind]! += file.size;
       }
 
       const total = sizes.reduce((sum, size) => sum + size, 0);

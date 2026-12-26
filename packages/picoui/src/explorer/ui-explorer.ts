@@ -23,7 +23,7 @@ import './explorer.css';
 
 import { decisionsHtml } from './decisions.js';
 import type { DemoApp } from './demo-apps.js';
-import { demoApps } from './demo-apps.js';
+import { demoApps, demoLinks } from './demo-apps.js';
 import type { ExplorerPage } from './explorer-page.js';
 import { createExplorerPage } from './explorer-page.js';
 import { examplePages, morePages } from './explorer-pages.js';
@@ -182,6 +182,12 @@ const componentPages = [
     description: 'A short text in a pill, e.g. a status',
   },
   {
+    id: 'avatar',
+    title: 'Avatar',
+    folder: 'Data',
+    description: 'A person or a thing as a small picture: a photo, an icon or initials',
+  },
+  {
     id: 'meter',
     title: 'Meter',
     folder: 'Data',
@@ -228,6 +234,12 @@ const componentPages = [
     title: 'Link',
     folder: 'Navigation',
     description: 'A link in a text, to a page of the app or another site',
+  },
+  {
+    id: 'tile',
+    title: 'Tile',
+    folder: 'Navigation',
+    description: 'A card that is one button: an icon, a title and a description',
   },
   {
     id: 'quick-search',
@@ -352,10 +364,13 @@ const markdownPages = [
 const items: readonly NavTreeItem[] = [
   ...markdownPages.map((page) => ({ ...page, group: COMPONENTS_GROUP })),
   ...demoApps.map((app) => ({ ...app, group: 'Demo apps', folder: undefined })),
-].map(({ id, title, group, folder, description, icon }) => ({
+  // Last among the demo apps: these leave the explorer.
+  ...demoLinks.map((link) => ({ ...link, group: 'Demo apps', folder: undefined })),
+].map(({ id, title, group, folder, description, icon, ...more }) => ({
   id,
   label: title,
-  href: `#${id}`,
+  // A page's id is the first segment of its hash; a site beside the explorer's has its own address.
+  href: 'href' in more ? more.href : `#${id}`,
   icon,
   group,
   ...(folder === undefined ? {} : { folder }),
@@ -635,7 +650,8 @@ class UiExplorer extends HTMLElement {
     // page keeps its choice.
     const route = (fromHash: boolean): void => {
       const [id = '', ...segments] = location.hash.slice(1).split('/');
-      const item = items.find((each) => each.id === id);
+      // A site beside the explorer's is no page of it.
+      const item = demoLinks.some((link) => link.id === id) ? undefined : items.find((each) => each.id === id);
 
       // Another page, or the start page: the one shown goes.
       if (this.#shown !== undefined && this.#shown.id !== item?.id) {
@@ -671,6 +687,15 @@ class UiExplorer extends HTMLElement {
 
     // The page of an item, shown by the cockpit's own choice (a new entry of the history); `''`: the start page.
     const show = (id: string): void => {
+      const link = demoLinks.find((each) => each.id === id);
+
+      // A site of its own: the explorer is left for it.
+      if (link !== undefined) {
+        location.assign(link.href);
+
+        return;
+      }
+
       history.pushState(null, '', id === '' ? `${location.pathname}${location.search}` : `#${id}`);
       route(false);
     };

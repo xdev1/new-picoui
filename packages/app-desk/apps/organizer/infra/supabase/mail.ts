@@ -4,8 +4,8 @@ import type {
   AccountSource,
   MailServer,
   SyncService,
-} from '../../../picoui-demo-apps/src/main/organizer/domain/accounts.js';
-import { newAccount } from '../../../picoui-demo-apps/src/main/organizer/domain/accounts.js';
+} from '../../../../../picoui-demo-apps/src/main/organizer/domain/accounts.js';
+import { newAccount } from '../../../../../picoui-demo-apps/src/main/organizer/domain/accounts.js';
 import type {
   MailAccount,
   MailFolder,
@@ -13,8 +13,8 @@ import type {
   MailPerson,
   MailSource,
   MessageSummary,
-} from '../../../picoui-demo-apps/src/main/organizer/domain/mail.js';
-import type { AppHost } from '../../src/main/apps.js';
+} from '../../../../../picoui-demo-apps/src/main/organizer/domain/mail.js';
+import type { Place } from './place.js';
 import { rowsOf } from './rows.js';
 
 export { accountSourceOf, mailSourceOf };
@@ -65,8 +65,8 @@ const ACCOUNT_COLUMNS = 'id, name, person, email, signature, is_default, mail_en
   + 'imap_security, imap_user, smtp_host, smtp_port, smtp_security, smtp_user';
 
 /** Asks the gateway (`supabase/functions/organizer-mail/`), which speaks to the mail servers. */
-async function askGateway<Answer>(host: AppHost, body: Record<string, unknown>): Promise<Answer> {
-  const { data, error } = await host.supabase.functions.invoke('organizer-mail', { body });
+async function askGateway<Answer>(place: Place, body: Record<string, unknown>): Promise<Answer> {
+  const { data, error } = await place.client.functions.invoke('organizer-mail', { body });
 
   if (error) {
     // The gateway's own message, where it answered with one.
@@ -78,12 +78,12 @@ async function askGateway<Answer>(host: AppHost, body: Record<string, unknown>):
   return data as Answer;
 }
 
-const loadRows = async (host: AppHost) =>
+const loadRows = async (place: Place) =>
   rowsOf<AccountRow>(
-    await host.supabase
+    await place.client
       .from('organizer_accounts')
       .select(ACCOUNT_COLUMNS)
-      .eq('tenant_id', host.tenant.id)
+      .eq('tenant_id', place.tenantId)
       .order('is_default', { ascending: false })
       .order('created_at'),
   );
@@ -130,10 +130,10 @@ async function base64Of(file: File): Promise<string> {
 }
 
 /** The mail of the user's accounts in the tenant, through the gateway. */
-function mailSourceOf(host: AppHost): MailSource {
+function mailSourceOf(place: Place): MailSource {
   /** A moment as the time on the user's clock (`2026-12-23T14:30`). */
   const clockOf = (moment: string) =>
-    Temporal.Instant.from(moment).toZonedDateTimeISO(host.timeZone).toPlainDateTime().toString({
+    Temporal.Instant.from(moment).toZonedDateTimeISO(place.timeZone).toPlainDateTime().toString({
       smallestUnit: 'minute',
     });
 
@@ -155,7 +155,7 @@ function mailSourceOf(host: AppHost): MailSource {
 
   return {
     async accounts() {
-      const rows = await loadRows(host);
+      const rows = await loadRows(place);
 
       return rows
         .filter((row) => row.mail_enabled && row.imap_host !== '')
@@ -163,7 +163,7 @@ function mailSourceOf(host: AppHost): MailSource {
     },
 
     async folders(account) {
-      const folders = await askGateway<GatewayFolder[]>(host, { op: 'folders', account: account.id });
+      const folders = await askGateway<GatewayFolder[]>(place, { op: 'folders', account: account.id });
 
       return folders.map(({ path, name, kind, unread }): MailFolder => ({
         id: folderIdOf(account.id, path),
@@ -175,7 +175,7 @@ function mailSourceOf(host: AppHost): MailSource {
     },
 
     async messages(folder, query) {
-      const { messages, total } = await askGateway<{ messages: GatewayMessage[]; total: number }>(host, {
+      const { messages, total } = await askGateway<{ messages: GatewayMessage[]; total: number }>(place, {
         op: 'messages',
         ...folderPlaceOf(folder.id),
         ...query,
@@ -191,7 +191,7 @@ function mailSourceOf(host: AppHost): MailSource {
     },
 
     async message(summary) {
-      const message = await askGateway<GatewayFullMessage>(host, { op: 'message', ...messagePlaceOf(summary.id) });
+      const message = await askGateway<GatewayFullMessage>(place, { op: 'message', ...messagePlaceOf(summary.id) });
 
       return {
         ...summaryOf(summary.folder, message),
@@ -204,10 +204,10 @@ function mailSourceOf(host: AppHost): MailSource {
     },
 
     attachment: (message, attachment) =>
-      askGateway<Blob>(host, { op: 'attachment', ...messagePlaceOf(message.id), index: Number(attachment.id) }),
+      askGateway<Blob>(place, { op: 'attachment', ...messagePlaceOf(message.id), index: Number(attachment.id) }),
 
     async mark(messages, { unread, starred }) {
-      await askGateway(host, {
+      await askGateway(place, {
         op: 'flags',
         ...placeOf(messages),
         ...(unread === undefined ? {} : { seen: !unread }),
@@ -216,19 +216,19 @@ function mailSourceOf(host: AppHost): MailSource {
     },
 
     async markAllRead(folder) {
-      await askGateway(host, { op: 'flags', ...folderPlaceOf(folder.id), all: true, seen: true });
+      await askGateway(place, { op: 'flags', ...folderPlaceOf(folder.id), all: true, seen: true });
     },
 
     async move(messages, to) {
-      await askGateway(host, { op: 'move', ...placeOf(messages), to: folderPlaceOf(to.id).folder });
+      await askGateway(place, { op: 'move', ...placeOf(messages), to: folderPlaceOf(to.id).folder });
     },
 
     async remove(messages) {
-      await askGateway(host, { op: 'delete', ...placeOf(messages) });
+      await askGateway(place, { op: 'delete', ...placeOf(messages) });
     },
 
     async empty(folder) {
-      await askGateway(host, { op: 'delete', ...folderPlaceOf(folder.id), all: true });
+      await askGateway(place, { op: 'delete', ...folderPlaceOf(folder.id), all: true });
     },
 
     async send({ account, to, cc, bcc, subject, text, attachments, replyTo, forwardOf }) {
@@ -242,7 +242,7 @@ function mailSourceOf(host: AppHost): MailSource {
         return { folder, uid };
       };
 
-      await askGateway(host, {
+      await askGateway(place, {
         op: 'send',
         account,
         to,
@@ -259,21 +259,21 @@ function mailSourceOf(host: AppHost): MailSource {
     },
 
     async createFolder(account, name) {
-      await askGateway(host, { op: 'createFolder', account: account.id, path: name });
+      await askGateway(place, { op: 'createFolder', account: account.id, path: name });
     },
 
     async renameFolder(folder, name) {
-      await askGateway(host, { op: 'renameFolder', ...folderPlaceOf(folder.id), to: name });
+      await askGateway(place, { op: 'renameFolder', ...folderPlaceOf(folder.id), to: name });
     },
 
     async removeFolder(folder) {
-      await askGateway(host, { op: 'deleteFolder', ...folderPlaceOf(folder.id) });
+      await askGateway(place, { op: 'deleteFolder', ...folderPlaceOf(folder.id) });
     },
   };
 }
 
 /** The user's accounts in the tenant: rows of `organizer_accounts`, their passwords only ever written. */
-function accountSourceOf(host: AppHost): AccountSource {
+function accountSourceOf(place: Place): AccountSource {
   // Calendars and contacts are not kept yet: an account has only its mail.
   const noSync = (user: string): SyncService => ({ enabled: false, url: '', user, collections: [] });
 
@@ -296,11 +296,11 @@ function accountSourceOf(host: AppHost): AccountSource {
   return {
     services: ['mail'],
 
-    accounts: async () => (await loadRows(host)).map(accountOf),
+    accounts: async () => (await loadRows(place)).map(accountOf),
 
     async discover(person, email) {
       const { servers } = await askGateway<{ servers: { incoming: MailServer; outgoing: MailServer } | null }>(
-        host,
+        place,
         { op: 'discover', email },
       );
       const account = newAccount(person, email);
@@ -314,9 +314,9 @@ function accountSourceOf(host: AppHost): AccountSource {
       const { id, name, person, email, signature, isDefault, mail: { enabled, incoming, outgoing } } = account;
 
       rowsOf(
-        await host.supabase.from('organizer_accounts').upsert({
+        await place.client.from('organizer_accounts').upsert({
           id,
-          tenant_id: host.tenant.id,
+          tenant_id: place.tenantId,
           name,
           person,
           email,
@@ -336,7 +336,7 @@ function accountSourceOf(host: AppHost): AccountSource {
 
       if (passwords.incoming !== undefined || passwords.outgoing !== undefined) {
         rowsOf(
-          await host.supabase.rpc('organizer_set_account_passwords', {
+          await place.client.rpc('organizer_set_account_passwords', {
             account: id,
             imap_password: passwords.incoming ?? null,
             smtp_password: passwords.outgoing ?? null,
@@ -346,11 +346,11 @@ function accountSourceOf(host: AppHost): AccountSource {
     },
 
     async remove(account) {
-      rowsOf(await host.supabase.from('organizer_accounts').delete().eq('id', account.id));
+      rowsOf(await place.client.from('organizer_accounts').delete().eq('id', account.id));
     },
 
     async test({ id, mail: { incoming, outgoing } }, passwords: AccountPasswords) {
-      await askGateway(host, { op: 'test', account: id, incoming, outgoing, passwords });
+      await askGateway(place, { op: 'test', account: id, incoming, outgoing, passwords });
     },
   };
 }

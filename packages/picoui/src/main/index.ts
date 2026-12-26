@@ -2,6 +2,7 @@ import { AlertElement } from './components/alert/alert-element.js';
 import { AppFrameElement } from './components/app-frame/app-frame-element.js';
 import { AppRootElement } from './components/app-root/app-root-element.js';
 import { AutocompleteFieldElement } from './components/autocomplete-field/autocomplete-field-element.js';
+import { AvatarElement } from './components/avatar/avatar-element.js';
 import { BadgeElement } from './components/badge/badge-element.js';
 import { BreadcrumbElement } from './components/breadcrumb/breadcrumb-element.js';
 import { BreadcrumbItemElement } from './components/breadcrumb-item/breadcrumb-item-element.js';
@@ -82,6 +83,7 @@ import { TabsElement } from './components/tabs/tabs-element.js';
 import { TextElement } from './components/text/text-element.js';
 import { TextFieldElement } from './components/text-field/text-field-element.js';
 import { TextareaFieldElement } from './components/textarea-field/textarea-field-element.js';
+import { TileElement } from './components/tile/tile-element.js';
 import { ToastsController } from './components/toasts/controller.js';
 import { TooltipElement } from './components/tooltip/tooltip-element.js';
 import { TopBarElement } from './components/top-bar/top-bar-element.js';
@@ -108,6 +110,7 @@ export type {
   AppFrameNavigateDetail,
   AppFrameStep,
 } from './api/elements/app-frame/app-frame-element.js';
+export type { AvatarShape, AvatarSize } from './api/elements/avatar/avatar-element.js';
 export type { BadgeAppearance, BadgeTone } from './api/elements/badge/badge-element.js';
 export type { BreadcrumbItem, BreadcrumbNavigateDetail } from './api/elements/breadcrumb/breadcrumb-element.js';
 export type { ButtonSize, ButtonType, ButtonVariant } from './api/elements/button/button-element.js';
@@ -172,6 +175,7 @@ export type { SplitPanelOrientation, SplitPanelPane } from './api/elements/split
 export type { StatusViewKind, StatusViewLayout } from './api/elements/status-view/status-view-element.js';
 export type { TabsAlign, TabsOrientation } from './api/elements/tabs/tabs-element.js';
 export type { TextSize } from './api/elements/text/text-element.js';
+export type { TileNavigateDetail } from './api/elements/tile/tile-element.js';
 export type { TopBarAction, TopBarUser } from './api/elements/top-bar/top-bar-element.js';
 export type { TreeViewNode, TreeViewSelectDetail } from './api/elements/tree-view/tree-view-element.js';
 export type * from './api/toasts/toast.js';
@@ -180,6 +184,7 @@ export {
   AppFrameElement,
   AppRootElement,
   AutocompleteFieldElement,
+  AvatarElement,
   autocompleteFilter,
   BadgeElement,
   BreadcrumbElement,
@@ -256,6 +261,7 @@ export {
   TextareaFieldElement,
   TextElement,
   TextFieldElement,
+  TileElement,
   ToastsController,
   TooltipElement,
   TopBarElement,

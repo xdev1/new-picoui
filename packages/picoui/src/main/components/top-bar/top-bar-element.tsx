@@ -12,6 +12,7 @@ import type {
   TopBarAction,
   TopBarUser,
 } from '../../index.js';
+import { AvatarElement } from '../avatar/avatar-element.js';
 import { ButtonElement } from '../button/button-element.js';
 import { MenuButtonElement } from '../menu-button/menu-button-element.js';
 import { foldersOf, groupsOf, outerFolderOf } from '../nav-tree/groups.js';
@@ -57,6 +58,7 @@ const PANE_HOVER_DELAY = 120;
 const buttonTag = createRegistry('top-bar-button', () => class extends ButtonElement {});
 const menuButtonTag = createRegistry('top-bar-menu-button', () => class extends MenuButtonElement {});
 const tooltipTag = createRegistry('top-bar-tooltip', () => class extends TooltipElement {});
+const avatarTag = createRegistry('top-bar-avatar', () => class extends AvatarElement {});
 
 const idPart = (text: string) => text.replace(/[^a-z0-9]+/gi, '-');
 
@@ -541,7 +543,7 @@ class TopBarElement extends component({
 
   // The avatar (the picture, else the initials); with a menu a button that opens it, with the user on top.
   #avatar(user: TopBarUser, label: string): VElement {
-    const avatar = avatarOf(user);
+    const avatar = avatarOf(user, avatarTag());
 
     if (this.userMenu.length === 0) {
       return withTooltip(
@@ -565,7 +567,7 @@ class TopBarElement extends component({
           items: userMenuOf(user, this.userMenu),
         },
         avatar,
-        userHeaderOf(user),
+        userHeaderOf(user, avatarTag()),
       ),
     );
   }

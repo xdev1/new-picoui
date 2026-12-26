@@ -38,10 +38,17 @@ const pageIcons = {
   ),
   'split-panel': icon(`<rect x='3' y='5' width='18' height='14' rx='2'/><path d='M10 5v14M13.5 10.5L15 12l-1.5 1.5'/>`),
   'card': icon(`<rect x='3' y='5' width='18' height='14' rx='2'/><path d='M7 9h6M7 13h10'/>`),
+  'tile': icon(
+    `<rect x='3' y='6' width='18' height='12' rx='2'/><rect x='6' y='9' width='4' height='4' rx='1'/><path d='M13 10h5M13 14h3'/>`,
+  ),
   'typography': icon(`<path d='M4 7V4h16v3M9 20h6M12 4v16'/>`),
   'description-list': icon(`<path d='M4 7h4M4 12h4M4 17h4M12 7h8M12 12h8M12 17h5'/>`),
   'alert': icon(`<path d='M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0M12 8v4M12 16h.01'/>`),
   'badge': icon(`<rect x='3' y='8' width='18' height='8' rx='4'/><path d='M8 12h8'/>`),
+  // Tabler's `user-circle` (MIT).
+  'avatar': icon(
+    `<circle cx='12' cy='12' r='9'/><circle cx='12' cy='10' r='3'/><path d='M6.2 18.8a4 4 0 0 1 3.8-2.8h4a4 4 0 0 1 3.8 2.8'/>`,
+  ),
   'meter': icon(`<rect x='3' y='9' width='18' height='6' rx='3'/><path d='M7 12h6'/>`),
   'status-view': icon(`<circle cx='12' cy='12' r='9'/><path d='M12 8v4M12 16h.01'/>`),
   'login': icon(

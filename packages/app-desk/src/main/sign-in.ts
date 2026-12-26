@@ -7,9 +7,10 @@ import 'picoui/login';
 import 'picoui/password-field';
 
 import { APP_SUBTITLE, APP_TITLE } from './app-title.js';
-import { supabase } from './supabase.js';
+import { messageOf } from './apps.js';
+import { backend } from './backend.js';
 
-/** The sign-in, and the way to a new account: an email address and a password of Supabase Auth. */
+/** The sign-in, and the way to a new account: an email address and a password. */
 class DeskSignIn extends LitElement {
   static override properties = {
     creating: { state: true },
@@ -68,27 +69,26 @@ class DeskSignIn extends LitElement {
   async #submit(event: SubmitEvent) {
     event.preventDefault();
 
-    if (this.submitting || !supabase) {
+    if (this.submitting) {
       return;
     }
 
     const data = new FormData(event.target as HTMLFormElement);
 
-    const credentials = {
-      email: String(data.get('email')),
-      password: String(data.get('password')),
-    };
+    const email = String(data.get('email'));
+    const password = String(data.get('password'));
 
     this.error = '';
     this.submitting = true;
 
     // Signed in, the page's root shows the shell in this element's place.
-    const { error } = this.creating
-      ? await supabase.auth.signUp(credentials)
-      : await supabase.auth.signInWithPassword(credentials);
+    try {
+      await (this.creating ? backend().auth.signUp(email, password) : backend().auth.signIn(email, password));
+    } catch (error) {
+      this.error = messageOf(error);
+    }
 
     this.submitting = false;
-    this.error = error?.message ?? '';
   }
 }
 

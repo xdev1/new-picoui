@@ -122,6 +122,9 @@ describe('The file center', { timeout: 40_000 }, () => {
     await page.keyboard.press('Escape');
     await openDialog().waitFor({ state: 'detached' });
 
+    // The double click selected the row: the toolbar has "New folder" again without a selection.
+    await button('Clear selection').first().click();
+
     // What the server refuses is said in the dialog, which stays.
     await button('New folder').click();
     await openDialog().getByLabel('Name').fill('fair');

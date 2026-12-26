@@ -2,7 +2,7 @@ import type { I18nAdapter } from 'picoui';
 import german from 'picoui/locales/de.json' with { type: 'json' };
 import { createFluentTheme, createMantineTheme, createTheme } from 'picoui/themes';
 
-import { client } from './apps.js';
+import { backend } from './backend.js';
 
 export type { SettingChoice, UserSettings, WorkspaceLocale };
 export {
@@ -264,11 +264,7 @@ function applySettings(settings: UserSettings = current): void {
 
 /** The signed-in user's settings from the database, applied. */
 async function loadSettings(): Promise<void> {
-  const { data, error } = await client().from('user_settings').select('*').maybeSingle();
-
-  if (error) {
-    throw new Error(error.message);
-  }
+  const data = await backend().settings.load();
 
   if (data) {
     last = typeof data.last_path === 'string' ? data.last_path : '';
@@ -280,7 +276,7 @@ async function loadSettings(): Promise<void> {
 async function saveLastPath(userId: string, path: string): Promise<void> {
   if (path !== last) {
     last = path;
-    await client().from('user_settings').upsert({ user_id: userId, last_path: path });
+    await backend().settings.saveLastPath(userId, path);
   }
 }
 
@@ -288,13 +284,7 @@ async function saveLastPath(userId: string, path: string): Promise<void> {
 async function saveSettings(settings: UserSettings, userId: string): Promise<void> {
   applySettings(settings);
 
-  const { error } = await client()
-    .from('user_settings')
-    .upsert({ user_id: userId, ...current, default_tenant: current.default_tenant || null });
-
-  if (error) {
-    throw new Error(error.message);
-  }
+  await backend().settings.save(userId, current);
 }
 
 /** picoui's adapter: the locale of the formats, and picoui's own texts in the language (English: picoui's own). */

@@ -192,7 +192,10 @@ function FolderTable({ folder, folders, owners }: FolderTableProps) {
       }}
       actions={mayEdit
         ? list
-        : list.filter((action) => !['new-folder', 'upload', 'rename', 'move', 'delete'].includes(action.key))}
+        // A separator has no key and stays: the table shows none at a start or an end.
+        : list.filter(
+          (action) => !('key' in action) || !['new-folder', 'upload', 'rename', 'move', 'delete'].includes(action.key),
+        )}
       savedFilters={savedFilters}
       defaultSort={{ key: 'name', direction: 'asc' }}
       empty={emptyTextOf(folder, mayEdit)}

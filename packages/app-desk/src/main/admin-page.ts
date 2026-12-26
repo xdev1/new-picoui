@@ -196,7 +196,17 @@ class DeskAdminPage extends LitElement {
           entry === undefined
             ? html`<ui-status-view kind="not-found"></ui-status-view>`
             : app
-            ? keyed(app.id, html`<desk-app-view admin .host=${this.host} .app=${app}></desk-app-view>`)
+            ? keyed(
+              app.id,
+              html`
+                  <desk-app-view
+                    admin
+                    .host=${this.host}
+                    .app=${app}
+                    .base=${`${this.basePath}/${APP_SETTINGS}/${app.id}`}
+                  ></desk-app-view>
+                `,
+            )
             : this.#page(entry.id)
         }
               </div>

@@ -35,6 +35,8 @@ import 'pico-tiptap/rich-text-editor';
 import type { AppHost, AppManifest } from '../../src/main/apps.js';
 import { cards } from './cards.js';
 import { icons } from './icons.js';
+import type { Category, NoteRecord } from './ports.js';
+import { notesOf } from './ports.js';
 
 export { cards, manifest, NotesApp as element };
 
@@ -88,27 +90,10 @@ const views: readonly { id: View; label: string; icon: string; lead: string; emp
   },
 ];
 
-/** A row of the table `notes_categories`. */
-type Category = {
-  id: string;
-  parent: string | null;
-  name: string;
-};
-
-/** A row of the table `notes_notes`. */
-type Note = {
-  id: string;
-  category: string | null;
-  /** Its author's profile; none: the account is gone. */
-  author: { user_id: string; name: string } | null;
-  title: string;
-  /** Formatted: the rich text editor's HTML. */
-  text: string;
-  /** Not of the table: `text` without its markup, a line per paragraph; what the table shows and searches. */
+/** A note as the app shows it. */
+type Note = NoteRecord & {
+  /** `text` without its markup, a line per paragraph; what the table shows and searches. */
   plain: string;
-  updated_at: string;
-  /** In the trash since then; `null`: not deleted. */
-  deleted_at: string | null;
 };
 
 /** A note's text without its markup: the text of each block (a paragraph, a heading, a list's item), a line each. */
@@ -132,6 +117,7 @@ class NotesApp extends LitElement {
     favorites: { state: true },
     category: { state: true },
     selected: { state: true },
+    unknown: { state: true },
     error: { state: true },
   };
 
@@ -157,6 +143,10 @@ class NotesApp extends LitElement {
     ui-button .icon {
       width: 1.1em;
       height: 1.1em;
+    }
+
+    .page[hidden] {
+      display: none;
     }
 
     .page {
@@ -293,6 +283,8 @@ class NotesApp extends LitElement {
   declare category: string;
   /** The id of the note shown; `''`: none. */
   declare selected: string;
+  /** The route's path names nothing the app has. */
+  declare unknown: boolean;
   declare error: string;
 
   readonly #dialogs = new DialogsController(this);
@@ -306,9 +298,9 @@ class NotesApp extends LitElement {
     trash: this.#tableOf('trash'),
   };
 
-  /** The places the user was at, to step back and forward through, and where in them the app is. */
-  #trail: readonly { view: View; category: string; selected: string }[] = [];
-  #at = -1;
+  /** Whether the notes were loaded once: only then a path is known to lead nowhere. */
+  #loaded = false;
+  #endRoute: (() => void) | undefined;
 
   constructor() {
     super();
@@ -320,34 +312,85 @@ class NotesApp extends LitElement {
     this.favorites = new Set();
     this.category = '';
     this.selected = '';
+    this.unknown = false;
     this.error = '';
   }
 
   override connectedCallback() {
     super.connectedCallback();
+    this.#endRoute = this.host?.route.onChange(this.#followRoute);
+    this.#followRoute();
     void this.#change(async () => {});
   }
 
-  /** The page's client, and the tenant every row belongs to. */
-  get #place() {
+  override disconnectedCallback() {
+    super.disconnectedCallback();
+    this.#endRoute?.();
+    this.#endRoute = undefined;
+  }
+
+  /** The tenant's notes, on the backend the app runs on. */
+  #notes() {
     if (!this.host) {
       throw new Error('The app has no host.');
     }
 
-    return { db: this.host.supabase, tenant: this.host.tenant.id, user: this.host.user.id };
+    return notesOf(this.host);
   }
 
-  override willUpdate() {
-    const now = this.#trail[this.#at];
+  // The place (the view, the category, the open note) is the app's state, and the route follows it: whatever
+  // changes the place needs to know nothing of paths.
+  override willUpdate(changed: Map<string, unknown>) {
+    const route = this.host?.route;
+    const moved = changed.has('view') || changed.has('category') || changed.has('selected');
 
-    // A new place, not a step back or forward: what was ahead is gone.
-    if (now?.view !== this.view || now.category !== this.category || now.selected !== this.selected) {
-      const place = { view: this.view, category: this.category, selected: this.selected };
+    // A path that led nowhere says so until the user goes elsewhere.
+    if (this.unknown && !changed.has('unknown') && moved) {
+      this.unknown = false;
+    }
 
-      this.#trail = [...this.#trail.slice(0, this.#at + 1), place];
-      this.#at = this.#trail.length - 1;
+    if (route && !this.unknown) {
+      route.navigate(this.#routePath());
     }
   }
+
+  /**
+   * The place as the app's part of the URL: `''` (the notes without a category), `category/<id>`, `note/<id>`
+   * (an open note, in its category), and a view (`recent`, `favorites`, `trash`), with an open note's id after it.
+   */
+  #routePath(): string {
+    if (this.view !== 'notes') {
+      return this.selected === '' ? this.view : `${this.view}/${this.selected}`;
+    }
+
+    return this.selected !== '' ? `note/${this.selected}` : this.category === '' ? '' : `category/${this.category}`;
+  }
+
+  /** The route's path as the place; one that names nothing the app has is unknown, once the notes are there. */
+  readonly #followRoute = () => {
+    const [first = '', id = '', ...more] = (this.host?.route.path ?? '').split('/');
+    const view = views.find((candidate) => candidate.id === first && candidate.id !== 'notes')?.id;
+    const note = this.notes.find((candidate) => candidate.id === id);
+
+    const place = view !== undefined
+      ? { view, category: this.category, selected: id }
+      : first === 'note'
+      ? { view: 'notes' as const, category: note?.category ?? '', selected: id }
+      : { view: 'notes' as const, category: first === 'category' ? id : '', selected: '' };
+
+    const known = more.length === 0
+      && (view !== undefined || ['', 'category', 'note'].includes(first))
+      && (first === '' ? id === '' : first === 'category' || first === 'note' ? id !== '' : true)
+      && (!this.#loaded || (
+        (place.selected === '' || (note !== undefined && (note.deleted_at !== null) === (view === 'trash')))
+        && (first !== 'category' || this.categories.some((category) => category.id === id))
+      ));
+
+    this.view = known ? place.view : 'notes';
+    this.category = known ? place.category : '';
+    this.selected = known ? place.selected : '';
+    this.unknown = !known;
+  };
 
   // One element for the app's life: its table and an open editor stay when the view changes.
   readonly #content = Object.assign(document.createElement('div'), { className: 'content' });
@@ -413,17 +456,16 @@ class NotesApp extends LitElement {
         active=${view.id}
         .modules=${views.map(({ id, label, icon }) => ({ id, label, icon, href: `#view:${id}` }))}
         .crumbs=${this.#crumbs(note)}
-        .back=${this.#at > 0 ? {} : null}
-        .forward=${this.#at < this.#trail.length - 1 ? {} : null}
+        .back=${navigation.canGoBack ? {} : null}
+        .forward=${navigation.canGoForward ? {} : null}
         @navigate=${this.#navigate}
-        @back=${(event: Event) => this.#step(event, -1)}
-        @forward=${(event: Event) => this.#step(event, 1)}
         ?closable=${this.host?.close !== undefined}
         @close=${() => this.host?.close?.()}
       >
         <span slot="icon" class="icon" style=${`mask-image: ${icons.app}`}></span>
 
-        <div class="page" data-view=${view.id}>
+        ${this.unknown ? html`<ui-status-view kind="not-found"></ui-status-view>` : nothing}
+        <div class="page" data-view=${view.id} ?hidden=${this.unknown}>
           ${
       inNotes
         ? html`
@@ -867,7 +909,7 @@ Delete</ui-button>
 
   // Moving around
 
-  /** The frame's modules, its crumbs and "Home": the app's own places, no URLs. */
+  /** The frame's modules, its crumbs and "Home": the app's own places. */
   #navigate(event: CustomEvent<AppFrameNavigateDetail>) {
     const { href } = event.detail;
 
@@ -881,21 +923,6 @@ Delete</ui-button>
     } else if (href.startsWith('#view:')) {
       this.view = views.find(({ id }) => id === href.slice('#view:'.length))?.id ?? 'notes';
       this.selected = '';
-    }
-  }
-
-  /** Back or forward in the app's own places; the browser's history knows none of them. */
-  #step(event: Event, by: number) {
-    const place = this.#trail[this.#at + by];
-
-    event.preventDefault();
-
-    if (place) {
-      this.#at += by;
-      this.view = place.view;
-      this.category = place.category;
-      this.selected = place.selected;
-      this.requestUpdate();
     }
   }
 
@@ -928,25 +955,17 @@ Delete</ui-button>
   // Loading and changing
 
   async #load() {
-    const { db, tenant } = this.#place;
+    const { categories, notes, favorites } = await (await this.#notes()).load();
 
-    const [categories, notes, favorites] = await Promise.all([
-      db.from('notes_categories').select('id, parent, name').eq('tenant_id', tenant).order('name').then(rowsOf),
-      db
-        .from('notes_notes')
-        .select('id, category, title, text, updated_at, deleted_at, author:profiles (user_id, name)')
-        .eq('tenant_id', tenant)
-        .order('updated_at', { ascending: false })
-        .then(rowsOf),
-      db.from('notes_favorites').select('note').eq('tenant_id', tenant).then(rowsOf),
-    ]);
+    this.categories = categories;
+    this.notes = notes.map((note) => ({ ...note, plain: plainOf(note.text) }));
+    this.favorites = new Set(favorites);
 
-    this.categories = categories as readonly Category[];
-    this.notes = (notes as unknown as readonly Omit<Note, 'plain'>[]).map((note) => ({
-      ...note,
-      plain: plainOf(note.text),
-    }));
-    this.favorites = new Set((favorites as readonly { note: string }[]).map(({ note }) => note));
+    // The path the app was opened with, now that it is known what there is.
+    if (!this.#loaded) {
+      this.#loaded = true;
+      this.#followRoute();
+    }
 
     // The shown category was deleted, by somebody else too.
     if (this.category !== '' && !this.categories.some(({ id }) => id === this.category)) {
@@ -981,17 +1000,7 @@ Delete</ui-button>
     let id = '';
 
     await this.#change(async () => {
-      const { db, tenant } = this.#place;
-
-      const row = rowsOf(
-        await db
-          .from('notes_notes')
-          .insert({ tenant_id: tenant, title: 'New note', category: this.category || null })
-          .select('id')
-          .single(),
-      ) as { id: string };
-
-      id = row.id;
+      id = await (await this.#notes()).addNote(this.category || null);
     });
 
     this.selected = id || this.selected;
@@ -1016,17 +1025,10 @@ Delete</ui-button>
     const data = new FormData(event.target as HTMLFormElement);
 
     const done = await this.#change(async () => {
-      rowsOf(
-        await this.#place.db
-          .from('notes_notes')
-          .update({
-            title: String(data.get('title')),
-            text: String(data.get('text')),
-            updated_at: new Date().toISOString(),
-          })
-          .eq('id', note.id)
-          .select('id'),
-      );
+      await (await this.#notes()).saveNote(note.id, {
+        title: String(data.get('title')),
+        text: String(data.get('text')),
+      });
     });
 
     if (done) {
@@ -1038,14 +1040,7 @@ Delete</ui-button>
 
   async #setFavorite(note: Note, favorite: boolean) {
     await this.#change(async () => {
-      const { db, tenant, user } = this.#place;
-      const table = db.from('notes_favorites');
-
-      rowsOf(
-        favorite
-          ? await table.insert({ tenant_id: tenant, note: note.id }).select('id')
-          : await table.delete().eq('note', note.id).eq('user_id', user).select('id'),
-      );
+      await (await this.#notes()).setFavorite(note.id, favorite);
     });
   }
 
@@ -1057,9 +1052,7 @@ Delete</ui-button>
     }
 
     await this.#change(async () => {
-      const ids = notes.map(({ id }) => id);
-
-      rowsOf(await this.#place.db.from('notes_notes').update({ category: target || null }).in('id', ids).select('id'));
+      await (await this.#notes()).moveNotes(notes.map(({ id }) => id), target || null);
     });
   }
 
@@ -1070,7 +1063,7 @@ Delete</ui-button>
 
   /** Into the trash, at once, with a way back. */
   async #delete(notes: readonly Note[]) {
-    const done = await this.#change(() => this.#setDeleted(notes, new Date().toISOString()));
+    const done = await this.#change(() => this.#setDeleted(notes, true));
 
     if (done) {
       this.#toasts.info({
@@ -1082,13 +1075,11 @@ Delete</ui-button>
   }
 
   async #restore(notes: readonly Note[]) {
-    await this.#change(() => this.#setDeleted(notes, null));
+    await this.#change(() => this.#setDeleted(notes, false));
   }
 
-  async #setDeleted(notes: readonly Note[], time: string | null) {
-    const ids = notes.map(({ id }) => id);
-
-    rowsOf(await this.#place.db.from('notes_notes').update({ deleted_at: time }).in('id', ids).select('id'));
+  async #setDeleted(notes: readonly Note[], deleted: boolean) {
+    await (await this.#notes()).setDeleted(notes.map(({ id }) => id), deleted);
   }
 
   async #deleteForGood(notes: readonly Note[]) {
@@ -1103,9 +1094,7 @@ Delete</ui-button>
     }
 
     await this.#change(async () => {
-      rowsOf(
-        await this.#place.db.from('notes_notes').delete().in('id', notes.map(({ id }) => id)).select('id'),
-      );
+      await (await this.#notes()).removeNotes(notes.map(({ id }) => id));
     });
   }
 
@@ -1124,14 +1113,7 @@ Delete</ui-button>
     }
 
     const done = await this.#change(async () => {
-      const { db, tenant } = this.#place;
-
-      rowsOf(
-        await db
-          .from('notes_categories')
-          .insert({ tenant_id: tenant, parent: this.category || null, name: answer.value.trim() })
-          .select('id'),
-      );
+      await (await this.#notes()).addCategory(this.category || null, answer.value.trim());
     });
 
     if (done) {
@@ -1153,13 +1135,7 @@ Delete</ui-button>
     }
 
     await this.#change(async () => {
-      rowsOf(
-        await this.#place.db
-          .from('notes_categories')
-          .update({ name: answer.value.trim() })
-          .eq('id', category.id)
-          .select('id'),
-      );
+      await (await this.#notes()).renameCategory(category.id, answer.value.trim());
     });
   }
 
@@ -1171,13 +1147,7 @@ Delete</ui-button>
     }
 
     const done = await this.#change(async () => {
-      rowsOf(
-        await this.#place.db
-          .from('notes_categories')
-          .update({ parent: target || null })
-          .eq('id', category.id)
-          .select('id'),
-      );
+      await (await this.#notes()).moveCategory(category.id, target || null);
     });
 
     if (done) {
@@ -1198,14 +1168,7 @@ Delete</ui-button>
     }
 
     await this.#change(async () => {
-      const { db } = this.#place;
-      const up = { parent: category.parent };
-
-      rowsOf(await db.from('notes_categories').update(up).eq('parent', category.id).select('id'));
-      rowsOf(
-        await db.from('notes_notes').update({ category: category.parent }).eq('category', category.id).select('id'),
-      );
-      rowsOf(await db.from('notes_categories').delete().eq('id', category.id).select('id'));
+      await (await this.#notes()).removeCategory(category);
 
       // Where its notes are now.
       if (this.category === category.id) {
@@ -1275,13 +1238,4 @@ Delete</ui-button>
 
     return answer.canceled ? undefined : tree.selected === TOP ? '' : tree.selected;
   }
-}
-
-/** The rows of an answer of the database; a failed one throws. */
-function rowsOf<Row>(answer: { data: Row | null; error: { message: string } | null }): Row {
-  if (answer.error || answer.data === null) {
-    throw new Error(answer.error?.message ?? 'No answer.');
-  }
-
-  return answer.data;
 }

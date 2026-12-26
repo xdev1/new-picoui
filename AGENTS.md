@@ -92,8 +92,15 @@ All in the root; they run the package's.
 - `npm run desk`: App Desk (port 5180; it needs a running Supabase instance, see its `AGENTS.md`).
 - `npm run build`: typecheck and build the library, with its type declarations and the UMD file, into
   `packages/picoui/dist/`; then `pico-chartjs`, `pico-tiptap` and `pico-upload-manager`, which need its types.
+- `npm run build:pages` (`scripts/pages.ts`): the site for GitHub Pages, into `dist/pages/`: the explorer at its
+  root (the package's `npm run build:explorer`), App Desk's demo in `app-desk/` (on its backend in the page's
+  memory), and a `404.html` for App Desk's paths (see its `AGENTS.md`).
+  - `-- --base /name/`: the folder the site is served in, a repository's name; `/new-picoui/` by default.
+  - `npm run preview:pages`: what was built, served as GitHub Pages does (port 5190), with the same `--base`.
+  - Published by the workflow `.github/workflows/pages.yml`, started by hand only ("Run workflow"), never by a
+    push; the repository's Pages source is "GitHub Actions".
 - `npm run routes`: the route tree of the demo app with file-based routes, after a change of its route files.
-- `npm run typecheck` (every workspace), `npm test` (picoui's: jsdom and plain Node; pico-apps': plain Node; app-kit's: `npm test` in its folder), `npm run test:browser` (Chromium, by Playwright; picoui's, each add-on's and pico-apps').
+- `npm run typecheck` (every workspace), `npm test` (picoui's: jsdom and plain Node; pico-apps': plain Node; app-kit's: `npm test` in its folder), `npm run test:browser` (Chromium, by Playwright; picoui's, each add-on's, pico-apps' and App Desk's, on its backend in the page's memory).
 - `npm run format`: Biome's organize imports, then dprint; `npm run format:check`: both checks.
 - `npm run elements`: the reference of the elements, from their declarations (the package's
   `src/main/api/elements/`): their Custom Elements Manifest and a Markdown page, into the package's

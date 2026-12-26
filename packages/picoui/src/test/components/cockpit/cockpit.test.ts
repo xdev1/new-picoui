@@ -8,6 +8,7 @@ import type {
   NavTreeGroup,
   NavTreeItem,
   NavTreeNavigateDetail,
+  TileElement,
 } from '../../../main/index.js';
 import { CockpitElement, TopBarElement } from '../../../main/index.js';
 
@@ -47,6 +48,8 @@ const one = <T extends HTMLElement = HTMLElement>(cockpit: CockpitElement, selec
   cockpit.shadowRoot!.querySelector<T>(selector)!;
 
 const texts = (cockpit: CockpitElement, selector: string) => all(cockpit, selector).map((each) => each.textContent);
+const tiles = (cockpit: CockpitElement) => all(cockpit, '.card') as TileElement[];
+const headings = (cockpit: CockpitElement) => tiles(cockpit).map((tile) => tile.heading);
 const click = () => new MouseEvent('click', { bubbles: true, cancelable: true, composed: true });
 
 function navigations(cockpit: CockpitElement): NavTreeNavigateDetail[] {
@@ -105,7 +108,7 @@ describe('the cockpit', () => {
     expect(one(cockpit, '.nav').getAttribute('aria-label')).toBe('Menu');
     expect(tree.items).toEqual(navItems);
     expect(tree.active).toBe('users');
-    expect(one(cockpit, '.avatar').textContent).toBe('AS');
+    expect(one(cockpit, '.avatar').shadowRoot?.textContent).toBe('AS');
     expect(texts(cockpit, '.user-name, .user-detail')).toEqual(['Anna Schmidt', 'Administrator']);
     expect(one(cockpit, '.action').getAttribute('aria-label')).toBe('Notifications');
 
@@ -137,12 +140,19 @@ describe('the cockpit', () => {
     expect(one(cockpit, '.start-subtitle').textContent).toBe('Acme');
     expect(texts(cockpit, '.start-heading')).toEqual(['Administration', 'Access']);
     expect(all(cockpit, '.start-heading .icon')).toHaveLength(1);
-    expect(texts(cockpit, '.card-label')).toEqual(['Home', 'File Center', 'Users', 'Roles']);
-    // Buttons, not links: no URL in the browser's status line.
-    expect([one(cockpit, '.card').localName, one(cockpit, '.card').hasAttribute('href')]).toEqual(['button', false]);
+    expect(headings(cockpit)).toEqual(['Home', 'File Center', 'Users', 'Roles']);
+    // This package's tiles, without an `href`: buttons, not links (no URL in the browser's status line), and the
+    // cockpit's own `navigate`.
+    expect(one(cockpit, '.card').shadowRoot!.querySelector('button')).not.toBeNull();
+    expect(tiles(cockpit).map((tile) => tile.href)).toEqual(['', '', '', '']);
     expect(one(cockpit, '.card .icon').style.maskImage).toContain('h.svg');
-    expect(all(cockpit, '.card-icon').map((icon) => icon.textContent)).toEqual(['', 'FC', 'US', 'RO']);
-    expect(texts(cockpit, '.card-description')).toEqual(['Storages and files']);
+    expect(tiles(cockpit).map((tile) => tile.querySelector('[slot="icon"]') !== null)).toEqual([
+      true,
+      false,
+      false,
+      false,
+    ]);
+    expect(tiles(cockpit).map((tile) => tile.description)).toEqual(['', 'Storages and files', '', '']);
     expect(one<TopBarElement>(cockpit, '.bar').items[0]).toMatchObject({ id: '', href: '#' });
 
     cockpit.active = 'users';
@@ -188,11 +198,11 @@ describe('the cockpit', () => {
     };
 
     type('access ro');
-    expect(texts(cockpit, '.card-label')).toEqual(['Roles']);
+    expect(headings(cockpit)).toEqual(['Roles']);
     expect(texts(cockpit, '.start-heading')).toEqual(['Access']);
 
     type('storages');
-    expect(texts(cockpit, '.card-label')).toEqual(['File Center']);
+    expect(headings(cockpit)).toEqual(['File Center']);
 
     type('nothing');
     expect(all(cockpit, '.card')).toHaveLength(0);

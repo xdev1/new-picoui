@@ -33,8 +33,8 @@ How code, styles, texts and docs are written: picoui's `CONVENTIONS.md` (`packag
   type (the extension in capitals), size, date, author; sorted by name.
 - The part `table`: its height limit is `40em`, then its rows scroll; a page sets another `max-height` on the part.
 - The actions: per row download, rename (only where the service can) and delete; "Delete" for the selected rows; one menu
-  "Download": all files as ZIP or TAR.GZ, with a selection also the selected file as it is or gzipped, or the selected
-  ones as ZIP or TAR.GZ.
+  "Download": all files as ZIP or TAR.GZ; with a selection, in the selection bar, the selected file as it is or
+  gzipped, or the selected ones as ZIP or TAR.GZ (the table shows there only what acts on the selection).
 - The context menu has each of them once: "Rename", "Delete" and the menu "Download", not the row's own "Download" and
   "Delete file".
 - An archive is made in the browser (`archive/`, no dependency), each file fetched from its `url` when it is packed; a

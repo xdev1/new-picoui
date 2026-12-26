@@ -3,8 +3,8 @@ import type {
   Contact,
   ContactSource,
   LabeledValue,
-} from '../../../picoui-demo-apps/src/main/organizer/domain/contacts.js';
-import type { AppHost } from '../../src/main/apps.js';
+} from '../../../../../picoui-demo-apps/src/main/organizer/domain/contacts.js';
+import type { Place } from './place.js';
 import { rowsOf } from './rows.js';
 
 export { contactSourceOf };
@@ -44,12 +44,12 @@ const contactOf = (row: ContactRow): Contact => ({
 });
 
 /** The user's address books and contacts in the tenant: rows of `organizer_address_books` and `organizer_contacts`. */
-function contactSourceOf(host: AppHost): ContactSource {
-  const { supabase, tenant } = host;
+function contactSourceOf(place: Place): ContactSource {
+  const { client, tenantId } = place;
 
   const loadBooks = async () =>
     rowsOf<AddressBook>(
-      await supabase.from('organizer_address_books').select('id, name').eq('tenant_id', tenant.id).order('created_at'),
+      await client.from('organizer_address_books').select('id, name').eq('tenant_id', tenantId).order('created_at'),
     );
 
   return {
@@ -63,9 +63,9 @@ function contactSourceOf(host: AppHost): ContactSource {
 
       // Asked twice at once (the app and a card of the start page), it is still made once.
       rowsOf(
-        await supabase
+        await client
           .from('organizer_address_books')
-          .upsert({ tenant_id: tenant.id, name: FIRST_BOOK }, {
+          .upsert({ tenant_id: tenantId, name: FIRST_BOOK }, {
             onConflict: 'tenant_id,user_id,name',
             ignoreDuplicates: true,
           }),
@@ -76,22 +76,22 @@ function contactSourceOf(host: AppHost): ContactSource {
 
     contacts: async () =>
       rowsOf<ContactRow>(
-        await supabase.from('organizer_contacts').select(CONTACT_COLUMNS).eq('tenant_id', tenant.id),
+        await client.from('organizer_contacts').select(CONTACT_COLUMNS).eq('tenant_id', tenantId),
       ).map(contactOf),
 
     async saveBook({ id, name }) {
-      rowsOf(await supabase.from('organizer_address_books').upsert({ id, tenant_id: tenant.id, name }));
+      rowsOf(await client.from('organizer_address_books').upsert({ id, tenant_id: tenantId, name }));
     },
 
     async removeBook({ id }) {
-      rowsOf(await supabase.from('organizer_address_books').delete().eq('id', id));
+      rowsOf(await client.from('organizer_address_books').delete().eq('id', id));
     },
 
     async save(contact) {
       rowsOf(
-        await supabase.from('organizer_contacts').upsert({
+        await client.from('organizer_contacts').upsert({
           id: contact.id,
-          tenant_id: tenant.id,
+          tenant_id: tenantId,
           book_id: contact.book,
           first_name: contact.firstName,
           last_name: contact.lastName,
@@ -107,7 +107,7 @@ function contactSourceOf(host: AppHost): ContactSource {
     },
 
     async remove({ id }) {
-      rowsOf(await supabase.from('organizer_contacts').delete().eq('id', id));
+      rowsOf(await client.from('organizer_contacts').delete().eq('id', id));
     },
   };
 }

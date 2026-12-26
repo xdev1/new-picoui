@@ -255,3 +255,9 @@
 .app-fieldset {
   display: contents;
 }
+
+/* An icon of a framework in a tile: in its wrapper, so it brings its size. */
+.app-tile-icon {
+  width: 1.25em;
+  height: 1.25em;
+}

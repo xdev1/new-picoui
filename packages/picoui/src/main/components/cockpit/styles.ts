@@ -327,21 +327,6 @@ ${defaultLogoCss}${userHeaderCss}
     text-align: start;
   }
 
-  .avatar {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 2.72em;
-    height: 2.72em;
-    border-radius: 50%;
-    object-fit: cover;
-    background: color-mix(in srgb, var(--ui-accent-color) 35%, var(--ui-dark-background-color));
-    color: #fff;
-    font-size: calc(var(--ui-small-font-size) * 0.92);
-    font-weight: 650;
-    letter-spacing: 0.02em;
-  }
-
   .user-text {
     display: flex;
     flex-direction: column;
@@ -603,73 +588,19 @@ ${defaultLogoCss}${userHeaderCss}
     list-style: none;
   }
 
+  /* A card: this package's tile, as high as its list item, so the cards of a row are equally high. Its icon is in
+     a wrapper in the tile's slot, so it has its size from here. */
   .card {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75em;
-    width: 100%;
     height: 100%;
-    padding: 0.875em;
-    border: 1px solid var(--ui-divider-color);
-    border-radius: var(--ui-popup-border-radius);
-    background: var(--ui-field-background-color);
-    color: inherit;
-    text-align: start;
-    cursor: pointer;
-    transition: border-color 120ms, box-shadow 120ms;
   }
 
-  .card:hover {
-    border-color: var(--ui-accent-color);
-    box-shadow: 0 1px 4px rgb(0 0 0 / 8%);
-  }
-
-  /* The icon on a light ground of the accent; without one, the label's initials in a frame. */
   .card-icon {
     display: grid;
-    flex: none;
-    place-items: center;
-    width: 3em;
-    height: 3em;
-    border-radius: var(--ui-button-border-radius);
-    background: color-mix(in srgb, var(--ui-accent-color) 11%, transparent);
-    color: var(--ui-accent-color);
-    font-size: var(--ui-small-font-size);
-    font-weight: 650;
-  }
-
-  .card-icon:not([data-icon]) {
-    border: 1px solid var(--ui-divider-color);
-    background: none;
-    color: var(--ui-muted-text-color);
   }
 
   .card-icon > .icon {
-    font-size: var(--ui-large-font-size);
     width: 1.25em;
     height: 1.25em;
-  }
-
-  .card-text {
-    display: flex;
-    flex-direction: column;
-    gap: 0.125em;
-    min-width: 0;
-  }
-
-  .card-label {
-    font-size: var(--ui-font-size);
-    font-weight: 600;
-  }
-
-  .card-description {
-    display: -webkit-box;
-    overflow: hidden;
-    color: var(--ui-muted-text-color);
-    font-size: var(--ui-small-font-size);
-    line-height: 1.35;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
   }
 
   .start-empty {
@@ -680,8 +611,7 @@ ${defaultLogoCss}${userHeaderCss}
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .drawer,
-    .card {
+    .drawer {
       transition: none;
     }
   }

@@ -1,4 +1,3 @@
-import type { Session } from '@supabase/supabase-js';
 import { css, html, LitElement } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 
@@ -26,13 +25,16 @@ import './app-view.js';
 import { APP_SUBTITLE, APP_TITLE } from './app-title.js';
 import type { AppRecord, ShellHost } from './apps.js';
 import { messageOf } from './apps.js';
+import { backend } from './backend.js';
+import { pathOf, urlOf } from './base.js';
+import { onPathChange, openPath } from './routes.js';
 import './catalog-page.js';
 import type { EventNotification } from './events.js';
-import { agoText, closeEventHub, loadNotifications, markRead, onNotification } from './events.js';
+import { agoText, closeEventHub, onNotification } from './events.js';
 import './home-page.js';
-import { appIdOf, loadPins, navigationItems, savePins } from './navigation.js';
+import { appIdOf, navigationItems } from './navigation.js';
+import type { Session } from './ports.js';
 import type { Profile } from './profiles.js';
-import { loadProfile } from './profiles.js';
 import './settings-page.js';
 import {
   applyWorkspace,
@@ -44,9 +46,7 @@ import {
   saveLastPath,
 } from './settings.js';
 import { settingsIcons } from './settings-icons.js';
-import { supabase } from './supabase.js';
 import type { Tenant } from './tenants.js';
-import { isOperator, isSelfService, loadMyGroups, loadTenantApps, loadTenants } from './tenants.js';
 import './workspaces-page.js';
 
 /** The instance's own page, outside any tenant. */
@@ -224,8 +224,10 @@ class DeskShell extends LitElement {
     return own === 'workspace' ? (this.#place.tenant?.keep_apps_open ?? true) : own === 'on';
   }
 
+  #endPaths: (() => void) | undefined;
+
   readonly #followUrl = () => {
-    this.path = location.pathname.replace(/^\/+|\/+$/g, '');
+    this.path = pathOf();
   };
 
   constructor() {
@@ -250,14 +252,15 @@ class DeskShell extends LitElement {
 
   override connectedCallback() {
     super.connectedCallback();
-    addEventListener('popstate', this.#followUrl);
+    this.#endPaths = onPathChange(this.#followUrl);
     this.#narrow.addEventListener('change', this.#followWidth);
     void this.#start();
   }
 
   override disconnectedCallback() {
     super.disconnectedCallback();
-    removeEventListener('popstate', this.#followUrl);
+    this.#endPaths?.();
+    this.#endPaths = undefined;
     this.#narrow.removeEventListener('change', this.#followWidth);
     this.#endNotifications?.();
     this.#endNotifications = undefined;
@@ -398,13 +401,13 @@ class DeskShell extends LitElement {
   override render() {
     const user = this.session?.user;
 
-    if (!user || !supabase || !this.tenants) {
+    if (!user || !this.tenants) {
       return this.error
         ? html`<ui-status-view layout="screen" kind="error" message=${this.error}></ui-status-view>`
         : html``;
     }
 
-    const email = user.email ?? '';
+    const { email } = user;
     const name = this.profile.name || email;
     const { picture } = this.profile;
     const { tenant } = this.#place;
@@ -418,8 +421,11 @@ class DeskShell extends LitElement {
     // What the cockpit and the start page take as shown: the page before, while an app is starting.
     const shown = tenant ? this.shown : '';
 
+    const { apps } = backend();
+
     const host: ShellHost | undefined = tenant && {
-      supabase,
+      backend: apps,
+      // For the apps without ports of their own, which run only on Supabase.
       user: { id: user.id, name, email, picture },
       tenant,
       groups: this.groups,
@@ -641,7 +647,7 @@ class DeskShell extends LitElement {
     const app = this.apps.find(({ id }) => id === task);
 
     return app
-      ? html`<desk-app-view .host=${host} .app=${app}></desk-app-view>`
+      ? html`<desk-app-view .host=${host} .app=${app} .base=${`${tenant.slug}/${app.id}`}></desk-app-view>`
       : html`<ui-status-view kind="not-found"></ui-status-view>`;
   }
 
@@ -676,7 +682,7 @@ class DeskShell extends LitElement {
         ],
       },
       { items: [{ label: 'Workspaces', icon: settingsIcons.workspaces, onSelect: () => this.#open('') }] },
-      { items: [{ label: 'Sign out', icon: settingsIcons.signOut, onSelect: () => void supabase?.auth.signOut() }] },
+      { items: [{ label: 'Sign out', icon: settingsIcons.signOut, onSelect: () => void backend().auth.signOut() }] },
     ];
   }
 
@@ -734,8 +740,8 @@ class DeskShell extends LitElement {
   async #start() {
     try {
       [this.operator, this.selfService] = await Promise.all([
-        isOperator(),
-        isSelfService(),
+        backend().tenants.isOperator(),
+        backend().tenants.isSelfService(),
         loadSettings(),
         this.#loadProfile(),
       ]);
@@ -744,7 +750,7 @@ class DeskShell extends LitElement {
       const start = this.path === '' ? this.#startPath() : '';
 
       if (start) {
-        history.replaceState(null, '', `/${start}`);
+        history.replaceState(null, '', urlOf(start));
         this.#followUrl();
       }
     } catch (error) {
@@ -775,7 +781,7 @@ class DeskShell extends LitElement {
   }
 
   async #loadProfile() {
-    this.profile = await loadProfile(this.session?.user.id ?? '');
+    this.profile = await backend().profiles.load(this.session?.user.id ?? '');
   }
 
   /** After a change of the settings: what the shell shows of them, and an app's host. */
@@ -806,7 +812,7 @@ class DeskShell extends LitElement {
     }
 
     const load = () => {
-      void loadNotifications(tenant, userId, NOTIFICATION_COUNT).then(
+      void backend().events.notifications(tenant, userId, NOTIFICATION_COUNT).then(
         (notifications) => {
           if (tenant === this.#appsTenant) {
             this.notifications = notifications;
@@ -826,7 +832,7 @@ class DeskShell extends LitElement {
       ids.includes(notification.event.id) ? { ...notification, read: true } : notification
     );
 
-    void markRead(this.session?.user.id ?? '', ids).catch((error: unknown) =>
+    void backend().events.markRead(this.session?.user.id ?? '', ids).catch((error: unknown) =>
       console.error('The notifications could not be marked as read.', error)
     );
   }
@@ -877,7 +883,7 @@ class DeskShell extends LitElement {
   }
 
   async #loadTenants() {
-    this.tenants = await loadTenants(this.session?.user.id ?? '');
+    this.tenants = await backend().tenants.list(this.session?.user.id ?? '');
   }
 
   /** After a change in the administration: the tenant's name, its apps, the user's groups. */
@@ -896,7 +902,7 @@ class DeskShell extends LitElement {
     this.pinned = before.includes(appId) ? before.filter((id) => id !== appId) : [...before, appId];
 
     try {
-      await savePins(tenantId, this.session?.user.id ?? '', this.pinned);
+      await backend().navigation.savePins(tenantId, this.session?.user.id ?? '', this.pinned);
     } catch (error) {
       this.pinned = before;
       console.error(error);
@@ -910,7 +916,11 @@ class DeskShell extends LitElement {
       const userId = this.session?.user.id ?? '';
 
       const [apps, groups, pinned] = tenant
-        ? await Promise.all([loadTenantApps(tenant), loadMyGroups(tenant, userId), loadPins(tenant, userId)])
+        ? await Promise.all([
+          backend().tenants.apps(tenant),
+          backend().groups.ofUser(tenant, userId),
+          backend().navigation.pins(tenant, userId),
+        ])
         : [[], [], []];
 
       // Another tenant was opened meanwhile.
@@ -969,8 +979,7 @@ class DeskShell extends LitElement {
   }
 
   #open(path: string) {
-    history.pushState(null, '', `/${path}`);
-    this.#followUrl();
+    openPath(path);
   }
 }
 

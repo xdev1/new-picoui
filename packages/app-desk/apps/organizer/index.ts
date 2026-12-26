@@ -4,10 +4,8 @@ import kitCss from '../../../picoui-demo-apps/src/main/kit/kit.css?inline';
 import organizerCss from '../../../picoui-demo-apps/src/main/organizer/app/organizer.css?inline';
 import { OrganizerDemo } from '../../../picoui-demo-apps/src/main/organizer/app/organizer-demo.js';
 import type { AppHost, AppManifest } from '../../src/main/apps.js';
-import { calendarSourceOf } from './calendar-source.js';
 import { cards } from './cards.js';
-import { contactSourceOf } from './contact-source.js';
-import { accountSourceOf, mailSourceOf } from './mail-source.js';
+import { sourcesOf } from './ports.js';
 
 export { cards, manifest, OrganizerApp as element };
 
@@ -44,16 +42,17 @@ const themeProperties = {
 let styles: CSSStyleSheet | undefined;
 
 /**
- * The organizer of picoui's demo apps (`packages/picoui-demo-apps`, a React app). Its mail is real: the user's
- * accounts in the tenant, their servers asked through the gateway (`mail-source.ts`). Its address books and its
- * calendars, with their events and tasks, are the user's own rows in the tenant (`contact-source.ts`,
- * `calendar-source.ts`). Its routes are in the URL's hash.
+ * The organizer of picoui's demo apps (`packages/picoui-demo-apps`, a React app), with its sources of the backend
+ * the app runs on (`ports.ts`). Its routes are in the URL's hash.
  */
 class OrganizerApp extends OrganizerDemo {
   /** Set by the shell. */
   host: AppHost | null = null;
 
   #endTheme: (() => void) | undefined;
+
+  /** Counts the times the element was connected: sources that arrive for an earlier time are left alone. */
+  #connections = 0;
 
   override connectedCallback() {
     this.#endTheme = observeTheme(this, (theme) => {
@@ -75,17 +74,27 @@ class OrganizerApp extends OrganizerDemo {
 
     this.close = this.host?.close ?? null;
 
+    void this.#start(++this.#connections);
+  }
+
+  /** The app starts once its sources are there: their adapter is loaded first. */
+  async #start(connection: number) {
     if (this.host !== null) {
-      this.mail = mailSourceOf(this.host);
-      this.accounts = accountSourceOf(this.host);
-      this.contacts = contactSourceOf(this.host);
-      this.calendar = calendarSourceOf(this.host);
+      const sources = await sourcesOf(this.host);
+
+      // Disconnected, or connected again, meanwhile.
+      if (connection !== this.#connections) {
+        return;
+      }
+
+      Object.assign(this, sources);
     }
 
     super.connectedCallback();
   }
 
   override disconnectedCallback() {
+    this.#connections += 1;
     this.#endTheme?.();
     super.disconnectedCallback();
   }

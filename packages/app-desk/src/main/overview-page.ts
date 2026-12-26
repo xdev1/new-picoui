@@ -10,21 +10,16 @@ import 'picoui/select-field';
 import 'picoui/switch';
 import 'picoui/text';
 import 'picoui/text-field';
+import 'picoui/tile';
 
 import { APP_TITLE } from './app-title.js';
 import { messageOf } from './apps.js';
+import { backend } from './backend.js';
+import { urlOf } from './base.js';
 import { pageStyles } from './page-styles.js';
 import { currentLocale, currentTimeZone, timeZones, workspaceChoices } from './settings.js';
 import { settingsIcons } from './settings-icons.js';
 import type { Tenant } from './tenants.js';
-import {
-  loadTenantCounts,
-  loadTenantFacts,
-  renameTenant,
-  setTenantHeadlines,
-  setTenantKeepsApps,
-  setTenantLocale,
-} from './tenants.js';
 
 /** The time zone field's value for none of the tenant's: each member's device's. */
 const DEVICE_ZONE = 'device';
@@ -60,40 +55,10 @@ class DeskOverviewPage extends LitElement {
         margin-block-end: 1.5rem;
       }
 
-      .tile {
-        display: grid;
-        grid-template-columns: auto 1fr;
-        gap: 0.125rem 0.875rem;
-        align-items: center;
-        padding: 1rem;
-        border: 1px solid color-mix(in srgb, currentcolor 15%, transparent);
-        border-radius: 0.5rem;
-        background: none;
-        color: inherit;
-        font: inherit;
-        text-align: start;
-        cursor: pointer;
-
-        &:hover {
-          border-color: color-mix(in srgb, var(--ui-color-accent, currentcolor) 60%, transparent);
-          background: color-mix(in srgb, var(--ui-color-accent, currentcolor) 5%, transparent);
-        }
-
-        &:focus-visible {
-          outline: 2px solid var(--ui-color-accent, currentcolor);
-          outline-offset: 2px;
-        }
-      }
-
-      .mark {
-        display: grid;
-        grid-row: span 2;
-        place-items: center;
-        width: 2.5rem;
-        height: 2.5rem;
-        border-radius: 0.5rem;
-        background: color-mix(in srgb, var(--ui-color-accent, currentcolor) 12%, transparent);
-        color: var(--ui-color-accent, currentcolor);
+      /* A tile's number: its heading, large. */
+      ui-tile::part(heading) {
+        font-size: 1.5rem;
+        line-height: 1.1;
       }
 
       .icon {
@@ -101,17 +66,6 @@ class DeskOverviewPage extends LitElement {
         height: 1.25rem;
         background: currentcolor;
         mask: center / contain no-repeat;
-      }
-
-      .number {
-        font-size: 1.5rem;
-        font-weight: 600;
-        line-height: 1.1;
-      }
-
-      .label {
-        font-size: 0.875rem;
-        opacity: 0.75;
       }
 
       ui-card {
@@ -173,11 +127,9 @@ class DeskOverviewPage extends LitElement {
         ${
       tiles.map(({ entry, icon, value, label }) =>
         html`
-          <button class="tile" type="button" @click=${() => this.#openEntry(entry)}>
-            <span class="mark"><span class="icon" style=${`mask-image: ${icon}`}></span></span>
-            <span class="number">${number(value)}</span>
-            <span class="label">${label}</span>
-          </button>
+          <ui-tile heading=${number(value)} description=${label} @click=${() => this.#openEntry(entry)}>
+            <span slot="icon" class="icon" style=${`mask-image: ${icon}`}></span>
+          </ui-tile>
         `
       )
     }
@@ -219,7 +171,9 @@ class DeskOverviewPage extends LitElement {
         </ui-form-layout>
 
         <ui-description-list>
-          <ui-description-list-item label="Address">${location.origin}/${tenant?.slug}</ui-description-list-item>
+          <ui-description-list-item label="Address">${location.origin}${
+      urlOf(tenant?.slug ?? '')
+    }</ui-description-list-item>
           <ui-description-list-item label="Created">
             ${
       this.created
@@ -278,7 +232,10 @@ class DeskOverviewPage extends LitElement {
     }
 
     try {
-      const [counts, facts] = await Promise.all([loadTenantCounts(tenant.id), loadTenantFacts(tenant.id)]);
+      const [counts, facts] = await Promise.all([
+        backend().tenants.counts(tenant.id),
+        backend().tenants.facts(tenant.id),
+      ]);
 
       this.created = facts.created_at;
       this.counts = { apps: this.installed, ...counts };
@@ -299,7 +256,7 @@ class DeskOverviewPage extends LitElement {
     }
 
     try {
-      await renameTenant(this.tenant.id, name);
+      await backend().tenants.update(this.tenant.id, { name });
       this.#toasts.success('The workspace has its new name.');
       this.dispatchEvent(new Event('desk-change'));
     } catch (error) {
@@ -315,7 +272,7 @@ class DeskOverviewPage extends LitElement {
     }
 
     try {
-      await setTenantKeepsApps(this.tenant.id, keep);
+      await backend().tenants.update(this.tenant.id, { keep_apps_open: keep });
       this.#toasts.success(keep ? 'Opened apps stay open now.' : 'Apps open one at a time now.');
       this.dispatchEvent(new Event('desk-change'));
     } catch (error) {
@@ -332,7 +289,7 @@ class DeskOverviewPage extends LitElement {
     }
 
     try {
-      await setTenantLocale(this.tenant.id, { [key]: value });
+      await backend().tenants.update(this.tenant.id, { [key]: value });
       this.#toasts.success('Members without a choice of their own have it now.');
       this.dispatchEvent(new Event('desk-change'));
     } catch (error) {
@@ -348,7 +305,7 @@ class DeskOverviewPage extends LitElement {
     }
 
     try {
-      await setTenantHeadlines(this.tenant.id, { [key]: text });
+      await backend().tenants.update(this.tenant.id, { [key]: text });
       this.#toasts.success('The top bar has its new text.');
       this.dispatchEvent(new Event('desk-change'));
     } catch (error) {

@@ -33,50 +33,12 @@
   font-weight: 600;
 }
 
-/* A page's card: its icon on a light ground of the accent, its label and its description beside it. */
-.explorer__card {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.15rem 0.75rem;
-  align-content: start;
-  align-items: start;
-  padding: 0.875rem 1rem;
-  border: 1px solid var(--ui-divider-color);
-  border-radius: var(--ui-popup-border-radius);
-  background: var(--ui-background-color);
-  color: var(--ui-text-color);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-
-  &:hover {
-    border-color: var(--ui-border-color);
-    background: var(--ui-hover-background-color);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--ui-accent-color);
-    outline-offset: 2px;
-  }
-}
-
+/* The icon of a page's card (a tile): a CSS image, drawn as a mask in the tile's icon color. */
 .explorer__card-icon {
-  grid-row: 1 / span 2;
-  width: 1.5rem;
-  height: 1.5rem;
-  margin-top: 0.15rem;
-  background: var(--ui-accent-color);
+  width: 1.25rem;
+  height: 1.25rem;
+  background: currentcolor;
   mask: center / contain no-repeat;
-}
-
-.explorer__card-label {
-  font-weight: 600;
-}
-
-.explorer__card-description {
-  color: var(--ui-muted-text-color);
-  font-size: var(--ui-font-size);
-  line-height: 1.4;
 }
 
 /* The introduction's hero (`hero.ts`): a page of the package's own elements in a frame like a window, a date picker

@@ -22,7 +22,7 @@ const WORLD_CLOCK = '**/apps/world-clock/index.js*';
 describe('The shell', { timeout: 30_000 }, () => {
   it('opens both kinds of apps from its start page, and goes back', async () => {
     await page.goto('/');
-    await page.getByRole('button', { name: /^Notes Short texts/ }).click();
+    await page.getByRole('button', { name: 'Notes', exact: true }).filter({ hasText: 'Short texts' }).click();
     await heading('Notes').waitFor();
     expect(pathOf()).toBe('/notes');
     expect(await page.title()).toBe('Notes – App Desk');
@@ -159,7 +159,7 @@ describe('The shell', { timeout: 30_000 }, () => {
     const close = (name: string) => bar.getByRole('button', { name: `Close ${name}` });
 
     await page.goto('/');
-    await page.getByRole('button', { name: /^Notes Short texts/ }).waitFor();
+    await page.getByRole('button', { name: 'Notes', exact: true }).filter({ hasText: 'Short texts' }).waitFor();
     expect(await bar.count()).toBe(0);
 
     await chooseApp('Notes');
@@ -179,7 +179,7 @@ describe('The shell', { timeout: 30_000 }, () => {
     expect(await task('Notes').count()).toBe(0);
 
     await close('World clock').click();
-    await page.getByRole('button', { name: /^Notes Short texts/ }).waitFor();
+    await page.getByRole('button', { name: 'Notes', exact: true }).filter({ hasText: 'Short texts' }).waitFor();
     expect(pathOf()).toBe('/');
     expect(await bar.count()).toBe(0);
     expect(errors).toEqual([]);
@@ -200,7 +200,7 @@ describe('The shell', { timeout: 30_000 }, () => {
     await page.goto('/boards/b1');
     await page.getByText('There is no such app').waitFor();
     await page.getByRole('button', { name: 'To the start page' }).click();
-    await page.getByRole('button', { name: /^Notes Short texts/ }).waitFor();
+    await page.getByRole('button', { name: 'Notes', exact: true }).filter({ hasText: 'Short texts' }).waitFor();
     expect(pathOf()).toBe('/');
   });
 
@@ -253,7 +253,7 @@ describe('The shell', { timeout: 30_000 }, () => {
   it('shows the built-in apps without the list of the others', async () => {
     await page.route('**/apps.json', (route) => route.fulfill({ status: 500 }));
     await page.goto('/');
-    await page.getByRole('button', { name: /^Notes Short texts/ }).waitFor();
+    await page.getByRole('button', { name: 'Notes', exact: true }).filter({ hasText: 'Short texts' }).waitFor();
     expect(await page.getByRole('button', { name: /^World clock/ }).count()).toBe(0);
   });
 });

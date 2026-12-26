@@ -1,12 +1,11 @@
 import { useState } from 'react';
 
 import type { ListDetailItem } from 'picoui/react';
-import { Button, ListDetail, StatusView, useDialogs, useToasts } from 'picoui/react';
+import { Avatar, Button, ListDetail, StatusView, useDialogs, useToasts } from 'picoui/react';
 
 import { useAccountSource } from '../../app/sources.js';
 import type { Account, AccountPasswords, AccountService } from '../../domain/accounts.js';
 import { servicesOf } from '../../domain/accounts.js';
-import { Avatar } from '../../shared/avatar.js';
 import { appIcons } from '../../shared/icons.js';
 import type { AccountTab } from './account-view.js';
 import { AccountView } from './account-view.js';
@@ -29,7 +28,7 @@ const accountItem = (account: Account, services: readonly AccountService[]): Lis
     description: `${account.email}, ${used}`,
     content: (
       <span className="organizer__person">
-        <Avatar name={account.name} />
+        <Avatar name={account.name} aria-hidden />
         <span className="organizer__person-text">
           <span className="organizer__ellipsis organizer__strong">{account.name}</span>
           <span className="organizer__ellipsis organizer__muted">{account.email}</span>

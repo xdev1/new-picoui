@@ -252,27 +252,23 @@ function createHome(items: readonly NavTreeItem[], open: (id: string) => void): 
   return { element: frame, choose };
 }
 
-// A page's card: a button with its icon, its label and its description.
+// A page's card: a tile with its icon, its label and its description.
 function cardOf(item: NavTreeItem, open: (id: string) => void): HTMLElement {
-  const card = document.createElement('button');
-  const icon = document.createElement('span');
-  const label = document.createElement('span');
-  const description = document.createElement('span');
+  const card = document.createElement('ui-tile');
 
-  card.type = 'button';
-  card.className = 'explorer__card';
-  icon.className = 'explorer__card-icon';
-  label.className = 'explorer__card-label';
-  description.className = 'explorer__card-description';
+  card.heading = item.label;
+  card.description = item.description ?? '';
 
-  // The pages' icons are CSS images, drawn as a mask in the accent.
+  // The pages' icons are CSS images, drawn as a mask in the color of the tile's icon.
   if (typeof item.icon === 'string') {
+    const icon = document.createElement('span');
+
+    icon.slot = 'icon';
+    icon.className = 'explorer__card-icon';
     icon.style.maskImage = item.icon;
+    card.append(icon);
   }
 
-  label.textContent = item.label;
-  description.textContent = item.description ?? '';
-  card.append(icon, label, description);
   card.addEventListener('click', () => open(item.id));
 
   return card;

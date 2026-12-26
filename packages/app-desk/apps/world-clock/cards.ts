@@ -1,5 +1,6 @@
 import type { DashboardCard } from '../../src/main/apps.js';
-import { cityOf, loadZones } from './zones.js';
+import { citiesOf } from './ports.js';
+import { cityOf } from './zones.js';
 
 export { cards };
 
@@ -11,7 +12,7 @@ const cards: readonly DashboardCard[] = [
     priority: 20,
 
     async load(host) {
-      const zones = await loadZones(host);
+      const zones = await (await citiesOf(host)).list();
       const now = new Date();
 
       return {

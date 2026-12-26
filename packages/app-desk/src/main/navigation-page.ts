@@ -12,12 +12,12 @@ import 'picoui/text-field';
 
 import type { AppRecord } from './apps.js';
 import { messageOf } from './apps.js';
+import { backend } from './backend.js';
 import type { AppPlacement } from './navigation.js';
-import { placementsOf, saveNavigation } from './navigation.js';
+import { placementsOf } from './navigation.js';
 import { pageStyles } from './page-styles.js';
 import { settingsIcons } from './settings-icons.js';
 import type { AppAccess, Tenant } from './tenants.js';
-import { loadAppAccess } from './tenants.js';
 
 /** The longest name of a menu or a folder. */
 const NAME_LENGTH = 40;
@@ -227,7 +227,7 @@ class DeskNavigationPage extends LitElement {
 
   /** The apps at their places, each with who it is for. */
   async #rows(): Promise<PlacedApp[]> {
-    const access = this.#tenantId ? await loadAppAccess(this.#tenantId) : new Map<string, AppAccess>();
+    const access = this.#tenantId ? await backend().tenants.appAccess(this.#tenantId) : new Map<string, AppAccess>();
 
     return this.#placements.flatMap((placement) => {
       const app = this.apps.find(({ id }) => id === placement.app);
@@ -411,7 +411,7 @@ class DeskNavigationPage extends LitElement {
     const ordered = groups.flatMap((name) => placements.filter(({ group }) => group === name));
 
     try {
-      await saveNavigation(this.#tenantId, ordered);
+      await backend().navigation.save(this.#tenantId, ordered);
       this.#saved = ordered;
       this.#placements = ordered;
       this.dispatchEvent(new Event('desk-change'));

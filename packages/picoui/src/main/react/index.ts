@@ -25,6 +25,7 @@ import { FormDialogData } from '../components/dialogs/form-data.js';
 import { Alert } from './alert.js';
 import { AppFrame } from './app-frame.js';
 import { AppRoot } from './app-root.js';
+import { Avatar } from './avatar.js';
 import { Badge } from './badge.js';
 import { Breadcrumb, BreadcrumbItem } from './breadcrumb.js';
 import { Button } from './button.js';
@@ -78,6 +79,7 @@ import { Stack } from './stack.js';
 import { StatusView } from './status-view.js';
 import { Tab, TabPanel, Tabs } from './tabs.js';
 import { Text } from './text.js';
+import { Tile } from './tile.js';
 import { Tooltip } from './tooltip.js';
 import { TopBar } from './top-bar.js';
 import { TreeView } from './tree-view.js';
@@ -123,6 +125,7 @@ export type {
   AppFrameNavigateDetail,
   AppFrameStep,
 } from '../api/elements/app-frame/app-frame-element.js';
+export type { AvatarShape, AvatarSize } from '../api/elements/avatar/avatar-element.js';
 export type { BadgeAppearance, BadgeTone } from '../api/elements/badge/badge-element.js';
 export type { BreadcrumbNavigateDetail } from '../api/elements/breadcrumb/breadcrumb-element.js';
 export type { ButtonSize, ButtonType, ButtonVariant } from '../api/elements/button/button-element.js';
@@ -196,6 +199,7 @@ export type { SplitPanelOrientation, SplitPanelPane } from '../api/elements/spli
 export type { StatusViewKind, StatusViewLayout } from '../api/elements/status-view/status-view-element.js';
 export type { TabsAlign, TabsOrientation } from '../api/elements/tabs/tabs-element.js';
 export type { TextSize } from '../api/elements/text/text-element.js';
+export type { TileNavigateDetail } from '../api/elements/tile/tile-element.js';
 export type { TopBarAction, TopBarUser } from '../api/elements/top-bar/top-bar-element.js';
 export type { TreeViewNode, TreeViewSelectDetail } from '../api/elements/tree-view/tree-view-element.js';
 export type {
@@ -214,6 +218,7 @@ export {
   AppFrame,
   AppRoot,
   AutocompleteField,
+  Avatar,
   autocompleteFilter,
   Badge,
   Breadcrumb,
@@ -288,6 +293,7 @@ export {
   Text,
   TextareaField,
   TextField,
+  Tile,
   Tooltip,
   TopBar,
   TreeView,

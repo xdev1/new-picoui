@@ -329,7 +329,7 @@ describe('the top bar', () => {
       each.user = { name: 'Anna Schmidt', detail: 'Administrator' };
     });
 
-    expect(one(bar, '.avatar').textContent).toBe('AS');
+    expect(one(bar, '.avatar').shadowRoot?.textContent).toBe('AS');
     expect(one(bar, '.user').getAttribute('role')).toBe('img');
     expect(one(bar, '.user').getAttribute('aria-label')).toBe('Anna Schmidt');
 
@@ -341,7 +341,7 @@ describe('the top bar', () => {
 
     const button = one(bar, '.user') as HTMLElement & { items: unknown };
 
-    expect(one(bar, 'img.avatar').getAttribute('src')).toBe('anna.png');
+    expect(one(bar, '.avatar').getAttribute('src')).toBe('anna.png');
     expect(button.getAttribute('aria-label')).toBe('Account: Anna Schmidt');
     expect(button.items).toEqual([{ label: 'Profile' }, { items: [signOut] }]);
     expect(button.shadowRoot!.querySelector('[data-menu-popup]')!.getAttribute('aria-label')).toBe('Anna Schmidt');

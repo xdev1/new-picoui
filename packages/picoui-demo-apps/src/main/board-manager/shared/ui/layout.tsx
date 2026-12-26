@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { Avatar as UiAvatar } from 'picoui/react';
+
 export { Anchor, Avatar, Badge, Grid, Group, Paper, Stack, Text, Title, VisuallyHidden };
 
 // The app's layout and text parts: plain elements with the app's CSS (`app/board-manager.css`), their variants as
@@ -142,12 +144,9 @@ type AvatarProps = {
   name: string;
 };
 
-// A person's initials in a circle.
+// A person's initials in a circle, beside the name: picoui's avatar, hidden from assistive tech.
 function Avatar({ name }: AvatarProps) {
-  const words = name.trim().split(/\s+/);
-  const initials = `${words[0]?.[0] ?? ''}${words.length > 1 ? words.at(-1)?.[0] ?? '' : ''}`.toUpperCase();
-
-  return <span className="board-manager__avatar" aria-hidden>{initials}</span>;
+  return <UiAvatar name={name} size="small" aria-hidden />;
 }
 
 type AnchorProps = {

@@ -1,6 +1,6 @@
 import { agendaOf, coloredEvents } from '../../../picoui-demo-apps/src/main/organizer/domain/calendar.js';
 import type { DashboardCard } from '../../src/main/apps.js';
-import { calendarSourceOf } from './calendar-source.js';
+import { sourcesOf } from './ports.js';
 
 export { cards };
 
@@ -20,7 +20,7 @@ const cards: readonly DashboardCard[] = [
     priority: 70,
 
     async load(host) {
-      const source = calendarSourceOf(host);
+      const { calendar: source } = await sourcesOf(host);
       const [calendars, events] = await Promise.all([source.calendars(), source.events()]);
       const today = Temporal.Now.plainDateISO(host.timeZone).toString();
       const [{ events: todays = [] } = {}] = agendaOf(coloredEvents(events, calendars), today);

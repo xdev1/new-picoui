@@ -3,6 +3,7 @@
 @src/main/api/elements/alert/about.md
 @src/main/api/elements/app-frame/about.md
 @src/main/api/elements/app-root/about.md
+@src/main/api/elements/avatar/about.md
 @src/main/api/elements/badge/about.md
 @src/main/api/elements/breadcrumb/about.md
 @src/main/api/elements/button/about.md
@@ -39,6 +40,7 @@
 @src/main/api/elements/tabs/about.md
 @src/main/api/elements/text-field/about.md
 @src/main/api/elements/textarea-field/about.md
+@src/main/api/elements/tile/about.md
 @src/main/api/elements/tooltip/about.md
 @src/main/api/elements/top-bar/about.md
 @src/main/api/elements/tree-view/about.md

@@ -1,9 +1,8 @@
 import type { DashboardCard } from '../../src/main/apps.js';
+import type { ChannelRecord } from './ports.js';
+import { chatOf } from './ports.js';
 
 export { cards };
-
-/** A channel of the user's, as `chat_my_channels()` gives it. */
-type Row = { id: string; kind: string; name: string; other: string | null };
 
 /** The cards of Chat on a workspace's start page. */
 const cards: readonly DashboardCard[] = [
@@ -12,14 +11,9 @@ const cards: readonly DashboardCard[] = [
     title: 'Unread messages',
     priority: 70,
 
-    async load({ supabase, tenant }) {
-      const answer = await supabase.rpc('chat_unread', { tenant: tenant.id });
-
-      if (answer.error) {
-        throw new Error(answer.error.message);
-      }
-
-      const unread = answer.data as readonly { channel: string; unread: number }[];
+    async load(host) {
+      const chat = await chatOf(host);
+      const unread = await chat.unread();
       const ids = unread.map(({ channel }) => channel);
 
       if (ids.length === 0) {
@@ -27,28 +21,12 @@ const cards: readonly DashboardCard[] = [
       }
 
       // The user's channels; a direct one is named by the other one in it.
-      const channels = await supabase.rpc('chat_my_channels', { tenant: tenant.id });
-
-      if (channels.error) {
-        throw new Error(channels.error.message);
-      }
-
-      const rows = (channels.data as readonly Row[]).filter(({ id }) => ids.includes(id));
+      const rows = (await chat.myChannels(null)).filter(({ id }) => ids.includes(id));
       const others = rows.flatMap(({ other }) => other ?? []);
+      const people = others.length > 0 ? await chat.people(others) : [];
+      const names = new Map(people.map((person) => [person.user_id, person.name]));
 
-      const people = others.length > 0
-        ? await supabase.rpc('chat_people', { tenant: tenant.id, ids: others })
-        : { data: [], error: null };
-
-      if (people.error) {
-        throw new Error(people.error.message);
-      }
-
-      const names = new Map(
-        (people.data as readonly { user_id: string; name: string }[]).map((p) => [p.user_id, p.name]),
-      );
-
-      const nameOf = (channel: Row) =>
+      const nameOf = (channel: ChannelRecord) =>
         channel.kind === 'direct' ? (names.get(channel.other ?? '') ?? 'Somebody') : `# ${channel.name}`;
 
       return {
@@ -56,7 +34,7 @@ const cards: readonly DashboardCard[] = [
         items: rows
           .map((channel) => ({
             label: nameOf(channel),
-            count: Number(unread.find((row) => row.channel === channel.id)?.unread ?? 0),
+            count: unread.find((row) => row.channel === channel.id)?.unread ?? 0,
           }))
           .sort((one, other) => other.count - one.count)
           .map(({ label, count }) => ({

@@ -16,7 +16,9 @@ import 'picoui/tooltip';
 import type { AppHost, AppManifest } from '../../src/main/apps.js';
 import { cards } from './cards.js';
 import { icons } from './icons.js';
-import { cityOf, differenceOf, loadZones } from './zones.js';
+import type { CitiesPort } from './ports.js';
+import { citiesOf } from './ports.js';
+import { cityOf, differenceOf } from './zones.js';
 
 export { cards, manifest, WorldClockApp as element };
 
@@ -192,10 +194,12 @@ class WorldClockApp extends LitElement {
   }
 
   /** A change, then the cities loaded again. A failed one says so: in a toast, or in place of a page not shown yet. */
-  async #change(work: () => Promise<void>): Promise<void> {
+  async #change(work: (cities: CitiesPort) => Promise<void>): Promise<void> {
     try {
-      await work();
-      this.zones = await loadZones(this.host!);
+      const cities = await citiesOf(this.host!);
+
+      await work(cities);
+      this.zones = await cities.list();
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
 
@@ -209,7 +213,7 @@ class WorldClockApp extends LitElement {
 
   /** Asks for a city, of all the time zones the browser knows but those shown, and adds it. */
   async #add(): Promise<void> {
-    const { supabase, tenant, timeZone: own } = this.host!;
+    const { timeZone: own } = this.host!;
     const shown = new Set([own, ...(this.zones ?? [])]);
 
     const options: FieldOption[] = Intl.supportedValuesOf('timeZone')
@@ -230,28 +234,10 @@ class WorldClockApp extends LitElement {
       return;
     }
 
-    await this.#change(async () => {
-      const { error } = await supabase.from('world_clock_cities').insert({ tenant_id: tenant.id, time_zone: timeZone });
-
-      if (error) {
-        throw new Error(error.message);
-      }
-    });
+    await this.#change((cities) => cities.add(timeZone));
   }
 
   async #remove(timeZone: string): Promise<void> {
-    const { supabase, tenant } = this.host!;
-
-    await this.#change(async () => {
-      const { error } = await supabase
-        .from('world_clock_cities')
-        .delete()
-        .eq('tenant_id', tenant.id)
-        .eq('time_zone', timeZone);
-
-      if (error) {
-        throw new Error(error.message);
-      }
-    });
+    await this.#change((cities) => cities.remove(timeZone));
   }
 }

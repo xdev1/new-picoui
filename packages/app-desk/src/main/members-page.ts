@@ -12,6 +12,7 @@ import {
   textFilter,
 } from 'picoui';
 import 'picoui/autocomplete-field';
+import 'picoui/avatar';
 import 'picoui/badge';
 import 'picoui/data-table';
 import 'picoui/description-list';
@@ -22,24 +23,11 @@ import 'picoui/text';
 
 import type { AppRecord } from './apps.js';
 import { messageOf } from './apps.js';
+import { backend } from './backend.js';
 import { pageStyles } from './page-styles.js';
 import { currentLocale } from './settings.js';
 import { settingsIcons } from './settings-icons.js';
 import type { AppAccess, Member, Tenant, TenantRole } from './tenants.js';
-import {
-  addGroupMembers,
-  addMember,
-  findGroups,
-  findMembers,
-  loadAppAccess,
-  loadMyGroups,
-  loadTenantApps,
-  loadTenantCounts,
-  removeGroupMembers,
-  removeMembers,
-  saveMember,
-  setRoles,
-} from './tenants.js';
 
 const roleNames = { admin: 'Administrator', member: 'Member' } as const;
 
@@ -105,7 +93,7 @@ class DeskMembersPage extends LitElement {
       this.#apps = undefined;
       void this.#count(tenant.id);
 
-      return findMembers(tenant.id, {
+      return backend().members.find(tenant.id, {
         query: search,
         name: textOf(name),
         status: former ? FORMER : role === 'admin' || role === 'member' ? role : CURRENT,
@@ -181,7 +169,7 @@ class DeskMembersPage extends LitElement {
 
   async #count(tenant: string) {
     try {
-      const { members, former } = await loadTenantCounts(tenant);
+      const { members, former } = await backend().tenants.counts(tenant);
 
       if (members !== this.counts?.[CURRENT] || former !== this.counts?.[FORMER]) {
         this.counts = { [CURRENT]: members, [FORMER]: former };
@@ -321,7 +309,7 @@ class DeskMembersPage extends LitElement {
         filter: autocompleteFilter({
           minQueryLength: 0,
           load: async (query) =>
-            (await findGroups(this.tenant?.id ?? '', { query, take: 20 })).rows.map(({ id, name }) => ({
+            (await backend().groups.find(this.tenant?.id ?? '', { query, take: 20 })).rows.map(({ id, name }) => ({
               value: id,
               label: name,
             })),
@@ -371,7 +359,9 @@ class DeskMembersPage extends LitElement {
   async #appsOf(member: Member): Promise<string> {
     const tenant = this.tenant?.id ?? '';
 
-    this.#apps ??= Promise.all([loadTenantApps(tenant), loadAppAccess(tenant)]).then(([apps, access]) => ({
+    this.#apps ??= Promise.all([backend().tenants.apps(tenant), backend().tenants.appAccess(tenant)]).then((
+      [apps, access],
+    ) => ({
       apps,
       access,
     }));
@@ -403,21 +393,21 @@ class DeskMembersPage extends LitElement {
     });
 
     if (!answer.canceled) {
-      await this.#run(() => addMember(this.tenant?.id ?? '', answer.value));
+      await this.#run(() => backend().members.add(this.tenant?.id ?? '', answer.value));
     }
   }
 
   async #addAgain(members: readonly Member[]) {
     await this.#run(async () => {
       for (const member of members) {
-        await addMember(this.tenant?.id ?? '', member.email);
+        await backend().members.add(this.tenant?.id ?? '', member.email);
       }
     });
   }
 
   async #setRoles(members: readonly Member[], role: TenantRole) {
     if (members.length > 0) {
-      await this.#run(() => setRoles(this.tenant?.id ?? '', idsOf(members), role));
+      await this.#run(() => backend().members.setRoles(this.tenant?.id ?? '', idsOf(members), role));
     }
   }
 
@@ -434,7 +424,7 @@ class DeskMembersPage extends LitElement {
       required: true,
       minQueryLength: 0,
       load: async (query: string) =>
-        (await findGroups(tenant, { query, take: 20 })).rows.map(({ id, name, size }) => ({
+        (await backend().groups.find(tenant, { query, take: 20 })).rows.map(({ id, name, size }) => ({
           value: id,
           label: name,
           description: size === 1 ? '1 member' : `${size} members`,
@@ -449,7 +439,9 @@ class DeskMembersPage extends LitElement {
 
     if (!answer.canceled && group.value !== '') {
       await this.#run(() =>
-        add ? addGroupMembers(tenant, group.value, idsOf(members)) : removeGroupMembers(group.value, idsOf(members))
+        add
+          ? backend().groups.addMembers(tenant, group.value, idsOf(members))
+          : backend().groups.removeMembers(group.value, idsOf(members))
       );
     }
   }
@@ -464,7 +456,7 @@ class DeskMembersPage extends LitElement {
     let memberGroups;
 
     try {
-      memberGroups = await loadMyGroups(tenant, member.user_id);
+      memberGroups = await backend().groups.ofUser(tenant, member.user_id);
     } catch (error) {
       void this.#dialogs.error({ content: messageOf(error) });
 
@@ -490,7 +482,7 @@ class DeskMembersPage extends LitElement {
       multiple: true,
       minQueryLength: 0,
       load: async (query: string) =>
-        (await findGroups(tenant, { query, take: 20 })).rows.map(({ id, name, size }) => ({
+        (await backend().groups.find(tenant, { query, take: 20 })).rows.map(({ id, name, size }) => ({
           value: id,
           label: name,
           description: size === 1 ? '1 member' : `${size} members`,
@@ -509,7 +501,7 @@ class DeskMembersPage extends LitElement {
 
     if (!answer.canceled) {
       await this.#run(() =>
-        saveMember(tenant, member.user_id, role.value === 'admin' ? 'admin' : 'member', groups.values)
+        backend().members.save(tenant, member.user_id, role.value === 'admin' ? 'admin' : 'member', groups.values)
       );
     }
   }
@@ -528,7 +520,7 @@ class DeskMembersPage extends LitElement {
     });
 
     if (!answer.canceled) {
-      await this.#run(() => removeMembers(this.tenant?.id ?? '', idsOf(members)));
+      await this.#run(() => backend().members.remove(this.tenant?.id ?? '', idsOf(members)));
     }
   }
 
@@ -563,13 +555,14 @@ function timeOf(time: string | null, missing = 'Unknown'): string {
 
 /** A member's picture, else the initials of their name. */
 function pictureOf(member: Member): HTMLElement {
-  const picture = member.picture
-    ? Object.assign(document.createElement('img'), { src: member.picture, alt: '' })
-    : Object.assign(document.createElement('span'), { textContent: initialsOf(member.name || member.email) });
+  const picture = Object.assign(document.createElement('ui-avatar'), {
+    name: member.name || member.email,
+    src: member.picture ?? '',
+    size: 'small',
+  });
 
-  picture.style.cssText = 'display: inline-grid; flex: none; place-items: center; width: 1.75em; height: 1.75em;'
-    + ' border-radius: 50%; object-fit: cover; font-size: 0.8em; font-weight: 600;'
-    + ' background: color-mix(in srgb, currentcolor 12%, transparent)';
+  // The name is beside it.
+  picture.ariaHidden = 'true';
 
   return picture;
 }
@@ -614,12 +607,6 @@ function personOf(member: Member, edit: () => void): Node {
   person.append(picture, label);
 
   return person;
-}
-
-function initialsOf(name: string): string {
-  const words = name.split(/[\s.@_-]+/).filter(Boolean);
-
-  return ((words[0]?.[0] ?? '') + (words.length > 1 ? (words.at(-1)?.[0] ?? '') : '')).toUpperCase();
 }
 
 /** A member's role as a badge: an administrator's stands out, a former member's is only a frame. */

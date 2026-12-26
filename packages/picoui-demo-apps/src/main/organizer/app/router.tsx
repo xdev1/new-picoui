@@ -1,14 +1,5 @@
-import {
-  createMemoryHistory,
-  createRootRoute,
-  createRoute,
-  createRouter,
-  Outlet,
-  useNavigate,
-} from '@tanstack/react-router';
+import { createMemoryHistory, createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/react-router';
 import { use } from 'react';
-
-import { Button, Tooltip } from 'picoui/react';
 
 import { AppFrame, mirrorInHash, pathFromHash } from '../../kit/index.js';
 import { AccountsPage } from '../features/accounts/accounts-page.js';
@@ -27,13 +18,13 @@ const modules = [
   { to: '/contacts', label: 'Address book', icon: iconImages.contacts },
   { to: '/calendar', label: 'Calendar', icon: iconImages.calendar },
   { to: '/tasks', label: 'Tasks', icon: iconImages.tasks },
+  { to: '/accounts', label: 'Accounts', icon: iconImages.accounts },
 ] as const;
 
-// The modules are always a rail of their icons: the organizer has no menu to choose another place for them. The icon
-// at the header's end leads to the accounts, which are no module: they are the settings of all of them.
+// The modules are always a rail of their icons: the organizer has no menu to choose another place for them. The
+// last one, the accounts, is the settings of the others.
 function Layout() {
   const close = use(CloseContext);
-  const navigate = useNavigate();
 
   return (
     <div className="organizer__app">
@@ -42,13 +33,6 @@ function Layout() {
         title="Organizer"
         nav="rail"
         modules={modules}
-        actions={
-          <Tooltip text="Accounts">
-            <Button type="button" variant="subtle" onClick={() => void navigate({ to: '/accounts' })}>
-              {appIcons.accounts}
-            </Button>
-          </Tooltip>
-        }
         onClose={close}
       >
         <Outlet />

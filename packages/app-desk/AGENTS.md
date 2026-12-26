@@ -19,19 +19,84 @@ pico:apps (`../pico-apps`, which stays as it is until App Desk has caught up).
 
 A prototype, to find out what App Desk should be. It is as fast to write as possible, and may be thrown away.
 
-- No architecture yet: no ports, no adapters, the code uses the Supabase client directly. Hexagonal and a replaceable
-  backend (the adapters in `infra/`) come in phase 2.
+- The shell is behind ports (see "The backend"), and so are its apps.
 - The exception to `CONVENTIONS.md`: no test and no explorer example per change of an API. A test only where
-  something would break unnoticed.
+  something would break unnoticed (see "The tests").
 - The texts are English, in the code: no `locales/` yet.
 - picoui's other conventions apply (`../picoui/CONVENTIONS.md`).
+
+## The backend
+
+- Hexagonal: the shell asks its backend only through ports (`src/main/ports.ts`, `Backend`), a port per subject
+  (`auth`, `tenants`, `members`, `groups`, `catalog`, `profiles`, `settings`, `navigation`, `events`, `files`), each
+  a set of use cases (`members.find(tenantId, query)`, `tenants.install(tenantId, appId)`), not tables or queries.
+  - A port's method rejects with an `Error` whose message the page shows; it gives no backend's own types.
+  - The shell's modules have the types and the rules that need no backend (`tenants.ts`: `slugOf`; `navigation.ts`:
+    `placementsOf`; `events.ts`: who listens to what), the pages call the ports (`backend().members.find(…)`).
+- An adapter implements all ports for one backend, in `src/main/infra/<name>/` (`createBackend()` of its
+  `index.ts`), a file per subject. Nothing outside `infra/` imports from it, but `backend.ts`.
+  - `infra/supabase/`: the Supabase instance (its client, Auth, Storage, Realtime, the database's functions). The
+    only code of the shell that knows Supabase.
+  - `infra/in-memory/`: everything in the page's memory (`store.ts`), gone with the page: for a demo without a
+    server. A made-up instance (`createStore()`): an operator who is signed in from the start
+    (`alex.morgan@example.test`; every made-up account's password is `demo`), two workspaces, members and groups.
+    It keeps the rules the database has (who may what, what is refused), and answers a moment later, so the pages
+    load as they would.
+    - Its catalog starts with the apps that have an adapter for the page's memory (`demoApps` of its `index.ts`),
+      registered from their modules and installed in the first workspace. Any other app is registered too, and
+      says when it is opened that it cannot run there.
+- `backend.ts` is the one place that names an adapter: `VITE_BACKEND=in-memory` chooses that one when the shell is
+  built or served, else Supabase's. The build has only the chosen adapter (so no Supabase client in a demo).
+  `backend()` gives the ports; `hasBackend()` is `false` while Supabase's adapter lacks its configuration.
+- An app has ports of its own, and an adapter of them for each kind of backend: the shell knows no app's data.
+  - `host.backend` (`AppBackend`, the adapter's `apps`) says what the app runs on: `{ kind: 'supabase', client }`
+    or `{ kind: 'in-memory' }`.
+  - In the app's folder: `ports.ts` (the ports, and the function that gives them for a host, which loads only the
+    adapter of the host's backend), `infra/supabase.ts`, `infra/in-memory.ts`. The app's elements and cards ask
+    only its ports.
+  - In memory an app keeps its data itself, in its adapter's module, with what a new user starts with; gone with
+    the page, and not with the app when it is uninstalled.
+- `backend.ts` waits for its adapter while it is loaded (a top-level `await`), so nothing an adapter imports may
+  import `backend.ts`: `apps.ts` does not.
+
+## The tests
+
+- `npm run test:browser` (the root's runs it too): the whole shell in Chromium, driven by Playwright, on the
+  backend in the page's memory: no server and no database. The ports make that possible; what the Supabase
+  adapters and the database's rules do is not tested by it.
+- `src/test/browser-fixture.ts`: the development server on a port of its own with `VITE_BACKEND=in-memory`, and a
+  page per test. A page is a made-up instance of its own, so no test sees another's changes; loading a page anew
+  puts it back to its start, so a test that changed something goes on by clicks only.
+- What they check, by role and name, as a user does:
+  - `shell.browser.test.ts`: the workspaces, the navigation and the tasks, unknown paths, a member without the
+    administration, signing out and in, uninstalling an app, the catalog; an app left at a place is found there
+    again.
+  - `apps.browser.test.ts`: each app shows its data and takes one change of the user; its URL follows its places
+    and leads there again, an unknown one says so; the dashboard's cards.
+- No page may report an error (`errors` of the fixture).
+- A new app gets a test there, with its adapter for the page's memory.
+
+## The build
+
+- `npm run build` (Vite): the shell, and each app of `apps/` as a module of its own with a fixed name
+  (`apps/notes.js`), which the shell loads by its URL like any app: registered as `/apps/notes.js` where the
+  development server has `/apps/notes/index.ts`. The shell and the apps share their chunks, so Lit and picoui are
+  in the page once.
+- The shell works in any folder (Vite's `--base`): `base.ts` (`pathOf()`, `urlOf()`) is the one place that knows
+  it; every path elsewhere is the shell's own (`acme/notes`). The manifest's addresses are relative.
+- The demo: a build with `VITE_BACKEND=in-memory`, part of the repository's site for GitHub Pages (the root's
+  `npm run build:pages`), in its folder `app-desk/`.
+  - Its catalog's apps are the built modules (`moduleOf()` of `infra/in-memory/index.ts`).
+  - Such a server has only files, and the shell's paths are none: the site's `404.html` is the shell's page (a
+    copy of its `index.html`), which reads the path. So a deep link and a reload work, with the status 404.
 
 ## The stack
 
 - Lit, without decorators: the reactive properties in `static properties`, each declared as a field (`declare`) and
   given its start value in the constructor. A class field with a value would hide Lit's accessor.
 - picoui's elements for everything shown; the page's `<ui-app-root>` is in `index.html`, around `<app-desk>`.
-- Supabase (`@supabase/supabase-js`): the sign-in (Supabase Auth, an email address and a password).
+- Supabase (`@supabase/supabase-js`), behind the ports: the sign-in (Supabase Auth, an email address and a
+  password).
   - The instance: `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` in `.env.local` (not tracked; `.env.example`). Without
     them the page says so.
   - `supabase/`: the Supabase CLI's project (its id still `pico-apps`: the local instance's containers and data
@@ -64,7 +129,8 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
   `…/navigation`, `…/members`, `…/groups`); "App settings" has an entry per installed app with an administration of its own
   (`/acme/desk/admin/app-settings/<app id>`, see "The apps"): one subject for all apps, none per app, and none
   without such an app. Only for the tenant's administrators.
-  - "Overview": the tenant's numbers as tiles, each leading to its page, and its name to change; its address and
+  - "Overview": the tenant's numbers as tiles (picoui's tile, the number its heading, enlarged through its
+    part), each leading to its page, and its name to change; its address and
     the day it was made to read.
     - Also the top bar's texts in the tenant (`tenants.headline`, `subheadline`; at most 60 characters): empty,
       the shell's own, "App Desk" and the tenant's name.
@@ -213,7 +279,7 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
   cannot be closed, and shows the button only with it.
 - Back and Forward (the app frame's, at the end of its breadcrumb's line):
   - The administration and the personal settings: steps in the browser's history, each only while there is one.
-  - Files: steps through its own places (a view, a folder), kept by the app: they are no URLs.
+  - Notes and Files: steps in the browser's history too, as their places are URLs (see "The apps", the route).
 
 ## The users
 
@@ -227,7 +293,8 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
   - The picture: a file of the public bucket `avatars` of Supabase Storage, named `<user id>/<random id>` (an
     image of at most 2 MB), its URL in `picture`. Only the account writes and deletes in its folder; who has the
     URL sees the picture. A new picture removes the one before.
-  - Shown where people are listed (the members, the profile's page; in apps, an author or an assignee). Not in
+  - Shown where people are listed (the members, the profile's page; in apps, an author or an assignee), by
+    picoui's avatar (`<ui-avatar>`), like every picture or initials of a person or a workspace here. Not in
     the top bar and its menu, which have the name's initials: the user knows who they are, and the bar's look
     does not depend on what was uploaded.
 - A person of the business (an employee, a contact, a customer): a table of the app that owns that domain, with an
@@ -333,9 +400,31 @@ a removed member does not. No copied names.
 - An app's table has `tenant_id` and refers to its row of `tenant_apps` (`tenant_id`, `app_id`) with `on delete
   cascade`: uninstalling deletes the tenant's data of the app, and a tenant without the app has none. The shell knows
   no app's tables.
-- The shell registers an app's element as `desk-app-<id>`, sets its `host` (`AppHost`: `supabase`, the page's client,
-  `user` (`id`, `name`, `email`, `picture`), `tenant`, `groups` (the user's in the tenant), `locale`, `timeZone`,
-  `files`, `events` and `close`) and connects it, one app at a time.
+- The shell registers an app's element as `desk-app-<id>`, sets its `host` (`AppHost`: `backend`, what the app runs
+  on (see "The backend"), `user` (`id`, `name`, `email`, `picture`), `tenant`, `groups` (the user's in the tenant),
+  `locale`, `timeZone`, `files`, `events`, `route` and `close`) and connects it, one app at a time.
+- The route (`host.route`, `AppRoute`; the shell's `routes.ts`): where the user is in an app is a part of the
+  page's URL, after the tenant's and the app's (`/acme/notes/category/4f2a`), so a link, a reload and the
+  browser's Back lead there again.
+  - `path` (the app's part, `''` at its start; as the URL has it, so an app encodes what is no plain id),
+    `navigate(path, { replace? })` (a new entry of the history, or in the current one's place), `onChange(listener)`
+    (after each change, also the app's own).
+  - The shell reads none of it: what a path means is the app's, and so is its "Not found" for one that names
+    nothing (a status view in the app's frame, until the user goes elsewhere).
+  - How an app uses it: its place is its state, as before. `willUpdate` writes the state's path to the route, and
+    a change of the route sets the state: nothing that changes the place knows of paths. A path is checked once
+    the app's data is there.
+  - An app that stays open beside the shown one keeps its path, and its entry and its task lead back to it. What
+    it does meanwhile does not change the page's URL: the route remembers it, and the URL follows when the app
+    shows again.
+  - A place the app chooses itself (Chat's conversation at its start) replaces the entry: Back does not lead into
+    it again.
+  - An app's administration has a route below its page; a card's `navigate()` opens its app at that place.
+  - Notes: `category/<id>`, `note/<id>`, `recent`, `favorites`, `trash`, the last three with an open note's id
+    after them. Files: `workspace`, `folder/<id>`, `mount/<mount's id>/<path>`, `recent`, `favorites`, `trash`.
+    Chat: `channel/<id>`, `channel/<id>/thread/<message's id>` (only a thread whose first message is among the
+    loaded ones), `threads`, `channels`, `people`. The world clock has no places. The organizer keeps its own
+    in the URL's hash.
 - An app's element is sized by the shell (a block as high as the content): an app lays out a box inside its host, as
   the shell's rule for the element comes before the app's own for `:host`.
 - File contents are the shell's, for every app (`host.files`: `upload(key, content)`, `download(key)`,
@@ -344,9 +433,9 @@ a removed member does not. No copied names.
     makes the name, the app only names the key (letters, digits, `.`, `-`, `_`; no folders), e.g. the id of its row
     that describes the file.
   - The rules, once (`private.may_use_app_file()`): who may use the app in the tenant.
-  - Uninstalling: after `uninstall_app()` the shell removes the app's objects (`emptyAppFiles`), as the user who
-    uninstalled; the rules let a tenant's administrator read and delete what an uninstalled app left. Not the
-    database: Supabase refuses to delete objects by SQL.
+  - Uninstalling: after `uninstall_app()` the shell removes the app's objects (the Supabase adapter's
+    `emptyAppFiles`), as the user who uninstalled; the rules let a tenant's administrator read and delete what an
+    uninstalled app left. Not the database: Supabase refuses to delete objects by SQL.
   - An app removed from the catalog leaves its tenants' file contents in the bucket: the operator is no member of
     those tenants.
 - The events (`host.events`, `events.ts`): how apps tell each other, the dashboard and the users what happened.
@@ -363,12 +452,9 @@ a removed member does not. No copied names.
     closed to them. Never changed; gone with the app when it is uninstalled.
   - An app that publishes does not wait for it and does not fail with it: a failed event is logged.
   - Notes: `note-created`, `note-changed` and `note-deleted`, the last two addressed to the notes' authors.
-    Files: `file-uploaded` (the workspace's own storage). The sample "Notes statistics" counts again on
-    `notes.*`.
-  - No path into the app with an event: the shell gives an app no route yet, so the bell opens the app.
+    Files: `file-uploaded` (the workspace's own storage).
+  - No path into the app with an event: the bell opens the app.
 - To register:
-  - `/sample-apps/notes-statistics.js` (`public/sample-apps/`): a sample in plain JavaScript, which needs Notes
-    and reads its table.
   - `/apps/notes/index.ts` (`apps/notes/`): Notes, in Lit on picoui's elements: a tenant's notes, shared by its
     members. The development server serves its source; it has no build of its own yet. Picoui's app frame with
     the views "Notes", "Recent", "Favorites" and "Trash", each its notes as a data table (the title, the first line, the
@@ -376,7 +462,7 @@ a removed member does not. No copied names.
     on a title or a double click on a row opens the note in the table's place, over the whole width: the
     breadcrumb ends with its title, and Back leads to the table again; so does the editor's "Cancel", which drops
     what was not saved. Its places (a view, a
-    category, an open note) are the app's state, like Files'.
+    category, an open note) are in its route.
     - "Notes": the categories as a tree, which stays beside an open note, the chosen category's notes beside
       it; the breadcrumb is the category's path. The tree's top, "All categories", has the notes without a category.
     - A node of that tree shows the number of its own notes (not its subcategories', not the trash's), none without
@@ -412,18 +498,27 @@ a removed member does not. No copied names.
     - A tree node's context menu (the tree view's `menu`): "New note" and "New category" in that category, which
       is shown then; for a category also "Rename", "Move" and "Delete".
     - Deleting a category moves its notes (also those in the trash) and its categories up to its parent, then
-      removes it: the app does it, the database only lets go of what refers to it (`on delete set null`).
+      removes it: the app's adapter does it, the database only lets go of what refers to it (`on delete set null`).
     - The trash: deleting sets `deleted_at`, at once, with "Undo" in a toast; "Restore", "Delete for good" and
       "Empty trash" there.
     - The favorites are each user's own (`notes_favorites`). "Recent": the 50 notes changed last.
     - All of a tenant's notes are loaded at once and the views choose from them: a tenant has few.
+    - Its port: `NotesPort` (`ports.ts`: everything of the tenant at once, a method per change, and what its cards
+      show); deleting a category with what moves up is one use case. In memory a tenant starts with a few
+      categories and notes, shared by whoever is signed in.
   - `/apps/organizer/index.ts` (`apps/organizer/`): the organizer of picoui's demo apps
     (`../picoui-demo-apps/src/main/organizer/`, a React app): mail, an address book, calendars and tasks. Its mail
     is real (IMAP and SMTP), its address books, calendars and tasks are kept in the database. Its routes are in
     the URL's hash (`/acme/organizer#organizer/calendar`), the demo's own way.
-    - Only a wrapper: its element extends the demo's, and gives it its sources (`apps/organizer/mail-source.ts`:
-      `mailSourceOf(host)`, `accountSourceOf(host)`; `contact-source.ts`: `contactSourceOf(host)`;
-      `calendar-source.ts`: `calendarSourceOf(host)`) and `host.close`. It needs that package beside this one.
+    - Only a wrapper: its element extends the demo's, and gives it its sources and `host.close`. It needs that
+      package beside this one.
+    - Its ports are the demo's own (`MailSource`, `AccountSource`, `ContactSource`, `CalendarSource`, together
+      `OrganizerSources`); `ports.ts` gives them for a host (`sourcesOf(host)`), and the element starts the demo
+      once they are there.
+      - `infra/supabase/`: a file per subject (`mail.ts`, `contacts.ts`, `calendar.ts`; `rows.ts`: what the
+        last two share), which get the client, the tenant and the time zone (`place.ts`), not the host.
+      - `infra/in-memory.ts`: the demo's sample sources (made-up mail, accounts, contacts, events and tasks), a
+        set per tenant and user, the same for the app and its card. What follows here is of Supabase's.
     - The address books with their contacts and the calendars with their events and tasks are each user's own,
       per tenant (`organizer_address_books`, `organizer_contacts`, `organizer_calendars`, `organizer_events`,
       `organizer_tasks`), which nobody else reads: no sharing, no CalDAV or CardDAV, no link to the mail accounts.
@@ -469,8 +564,7 @@ a removed member does not. No copied names.
         folders.
   - `/apps/files/index.ts` (`apps/files/`): Files, in Lit: picoui's app frame with the modules "Files", "Recent",
     "Favorites" and "Trash", each a data table (search, sorting, a filter by kind, a file's details, the row's
-    actions as icons, several rows at once). Its places are the app's state, not URLs: the shell gives an app no
-    route yet.
+    actions as icons, several rows at once). Its places (a module, a folder) are in its route.
     - "Files": a tenant's folders as a tree, the open folder's folders and files in the table, with upload,
       download, rename, move and delete; the frame's breadcrumb is the folder's path.
     - "Upload" (the toolbar's, not above the storages): picoui's file upload in a drawer of the dialogs. A
@@ -505,12 +599,12 @@ a removed member does not. No copied names.
       its folders that were opened.
     - The gateway (`supabase/functions/files-gateway/`, an Edge Function): the browser never speaks to a
       storage outside the instance. One request per operation (`list`, `download`, `upload`, `mkdir`, `move`,
-      `delete`; `apps/files/mounts.ts`: `askGateway`). It asks the database with the user's token whether the user
+      `delete`; the Supabase adapter's `askGateway`). It asks the database with the user's token whether the user
       sees the mount (the row-level rule: who may use Files in the tenant), then reads the mount's password with
       the service's key.
     - The password is in `files_mount_secrets`, which no user reads, also no administrator; written only by
       `files_save_mount()`, where none given keeps the one there is. Plain text in the table.
-    - Kinds (`askMount` of `apps/files/mounts.ts` chooses the way):
+    - Kinds (the mounts port's `ask` chooses the way):
       - `webdav`: through the gateway, as above.
       - `supabase`: a folder of the instance's Supabase Storage, which the browser asks itself, without the
         gateway. One private bucket, `files-mounts`; an object's name is `<tenant id>/<folder>/<path>`, the
@@ -528,8 +622,15 @@ a removed member does not. No copied names.
       good, after a question: no trash there). No move to another folder, and none between the storages.
     - The gateway fetches the address an administrator gave: whoever runs the instance trusts its tenants'
       administrators with the server's network.
+    - Its ports (`ports.ts`): `FilesPort`, the workspace's own storage (its folders, files and favorites; a
+      file's content through the shell's `host.files`, in both adapters), and `MountsPort`, the mount points
+      (`list`, `save`, `remove`, and `ask`, a storage's operations). `mounts.ts` has only their types and the
+      places' texts; the gateway's and Supabase Storage's code is the Supabase adapter's.
+      - In memory a tenant starts with a few folders and small files, shared by whoever is signed in. No mount
+        points there: the list is empty, and the administration's "New mount point" is refused with the reason.
   - `/apps/chat/index.ts` (`apps/chat/`): Chat, in Lit: text messages between a tenant's members. Picoui's app
-    frame with a rail (`nav="rail"`) of three views; its places are the app's state, like Files'.
+    frame with a rail (`nav="rail"`) of three views; its places (a view, a conversation, its thread) are in its
+    route.
     - "Chats": picoui's list with its detail: the user's conversations in the list, the chosen one's messages
       beside it, what is written below them (Enter sends, Shift+Enter starts a new line). The breadcrumb ends
       with the conversation's name. The user drags the line between the two (the list's `resizable`); the
@@ -569,8 +670,8 @@ a removed member does not. No copied names.
     - An entry of the list has its conversation's menu (the list's `menu`: the right click, a ⋯ at its end):
       the favorite, and for a channel "Members", "Rename", "Leave" and "Delete", as its header's ⋯.
     - A conversation's header has an avatar before its name and its lead: a direct one's other member (their
-      picture, else their initials; the user in their own space), a channel's a circle with the icon of its
-      kind; in the accent on a light tint of it. Not on a phone, where the header has only its actions.
+      picture, else their initials; the user in their own space), a channel's the icon of its kind. Not on a
+      phone, where the header has only its actions.
     - The user's own space: the direct channel with themselves, its one member, for notes and drafts that
       nobody else reads. Always the first of "Direct messages", named by the user with "(you)", and the user's
       row of "People"; its channel is made when it is opened first. Never unread, and no bell.
@@ -644,6 +745,16 @@ a removed member does not. No copied names.
       a sheet. Not a tap on a link or on its replies' line, and not while text is selected.
     - Not in it: reactions, mentioning a channel or a group, attachments, typing indicators, a search, removing somebody else
       from a channel.
+    - Its port: `ChatPort` (`ports.ts`): the channels, the people, the messages and threads as use cases, and
+      what is live as two methods that listen until the function they give is called (`watchChannel`,
+      `watchMemberships`). The element keeps one port while it is connected; no topic of Supabase Realtime is
+      known outside the Supabase adapter.
+      - In memory a tenant starts with five made-up colleagues (the demo's shell tells an app nothing of its
+        members, so they are not those of the administration), three channels with messages, a thread, a
+        mention and a direct message, some of it unread. The adapter keeps the database's rules (who writes,
+        edits, deletes and leaves what) and tells its listeners a moment later, as a server would.
+      - Nobody else is signed in there: a made-up colleague answers a direct message after a moment, so
+        something arrives live.
   - `/apps/world-clock/index.ts` (`apps/world-clock/`): the world clock, in Lit: what time it is elsewhere. Picoui's
     app frame without modules and without a breadcrumb; a grid of cards, one per city: its time and its day as the
     user's locale writes them (`host.locale`), and how far it is ahead of the user's own time ("+8 h").
@@ -654,34 +765,37 @@ a removed member does not. No copied names.
       (`Intl.supportedValuesOf('timeZone')`) but those shown; a card's button removes its city, at once.
     - The times follow the clock: a new minute renders.
     - No settings (how the time is written is the user's locale), no administration, no events.
+    - Its port: `CitiesPort` (`ports.ts`: `list`, `add`, `remove`); in memory a user starts with three cities.
 
 ## The files
 
-- `src/main/main.ts`: the entry. `supabase.ts`: the page's one client.
-- `app-desk.ts` (`<app-desk>`): the page's root, the sign-in or the shell by Supabase's session.
+- `src/main/main.ts`: the entry. `ports.ts`, `backend.ts`, `infra/`: see "The backend". `base.ts`: see "The
+  build".
+- `app-desk.ts` (`<app-desk>`): the page's root, the sign-in or the shell by who is signed in.
 - `sign-in.ts` (`<desk-sign-in>`): picoui's login with the form; it also makes a new account.
 - `shell.ts` (`<desk-shell>`): picoui's cockpit, the router, the user's tenants and the current one's apps.
-- `apps.ts`: the catalog (`loadCatalog`, `registerApp`, `removeApp`), an app's module (`loadAppModule`), the types.
-- `tenants.ts`: the tenants, their members and their groups (a page at a time), and their installed apps, with
-  who each is for.
+- `apps.ts`: an app's module (`loadAppModule`), what the catalog keeps of it (`appRecordOf`), the types of the
+  apps' API.
+- `tenants.ts`: the types of the tenants, their members and their groups, and a slug's rule.
+- `routes.ts`: the page's path (`openPath`, `onPathChange`) and an app's route below its own (`appRouteOf`).
 - `app-view.ts` (`<desk-app-view>`): an app loaded and shown (with `admin`: its administration), or why it could
   not be.
 - `navigation.ts`: the apps' places in the top bar: the tenant's structure and the user's pins
-  (`placementsOf`, `navigationItems`, `saveNavigation`, `loadPins`, `savePins`).
+  (`placementsOf`, `navigationItems`).
 - `home-page.ts` (`<desk-home-page>`): a tenant's start page, the dashboard.
 - `admin-page.ts` (`<desk-admin-page>`): a tenant's administration, its frame. `overview-page.ts`
   (`<desk-overview-page>`): its first page.
-- `app-files.ts`: an app's file contents for a tenant (`appFilesOf`, `emptyAppFiles`).
+- `app-files.ts`: an app's file contents for a tenant (`appFilesOf`).
 - `events.ts`: the apps' events: an app's side (`appEventsOf`), the live ones of the tenant shown (`onEvent`,
-  `onNotification`), the activity and the bell (`loadEvents`, `loadNotifications`, `markRead`).
-- `profiles.ts`: a user's profile (`loadProfile`, `saveProfileName`, `savePicture`).
+  `onNotification`).
+- `profiles.ts`: the type of a user's profile.
 - `settings.ts`: the user's settings (their choices, `applySettings`, `loadSettings`, `saveSettings`), and the adapter
   for picoui's texts. `settings-page.ts` (`<desk-settings-page>`): their frame, its subjects and pages;
   `settings-icons.ts`: its icons.
 - `workspaces-page.ts` (`<desk-workspaces-page>`): the user's tenants as a picker, in an app frame of only its title
   ("Workspaces") with Back and Forward (steps in the browser's history) and, for a user who came from a tenant
   since the page was loaded, Close, which leads back to where they were there; a narrow centered column: a row
-  per tenant, the whole row the button that opens it (its name's initials in a tile, its name and address, the
+  per tenant, the whole row the button that opens it (a square avatar of its name, its name and address, the
   user's role as a badge), and a last, dashed row "Create workspace".
 - The shell's pages, each a table with its actions: `catalog-page.ts`, and the administration's
   `tenant-apps-page.ts`, `navigation-page.ts`, `members-page.ts`, `groups-page.ts`; `page-styles.ts`: what they share.

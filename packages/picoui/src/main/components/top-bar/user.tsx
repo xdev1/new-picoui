@@ -6,22 +6,14 @@ import { menuHeaderSlot, withMenuHeader } from '../shared/menu/menu-header.js';
 import type { VElement } from '../shared/vdom/types.js';
 import { h } from '../shared/vdom/vdom.js';
 
-export { avatarOf, initialsOf, userHeaderCss, userHeaderOf, userHeaderSlotOf, userMenuOf };
+export { avatarOf, userHeaderCss, userHeaderOf, userHeaderSlotOf, userMenuOf };
 
 // What the top bar and the cockpit share for the signed-in user.
 
-// The first letters of the first two words (one word: its first two letters).
-function initialsOf(name: string): string {
-  const [first = '', second] = name.split(/[\s\-_/+&]+/).filter((word) => /\p{L}|\p{N}/u.test(word));
-
-  return (second === undefined ? first.slice(0, 2) : `${first.charAt(0)}${second.charAt(0)}`).toUpperCase();
-}
-
-// The user's picture, else the initials.
-const avatarOf = (user: TopBarUser): VElement =>
-  user.avatar === undefined
-    ? <span class="avatar" aria-hidden="true">{initialsOf(user.name)}</span>
-    : <img class="avatar" src={user.avatar} alt="" />;
+// The user's picture, else the initials: the avatar element, under the tag of the element that shows it. Only
+// decoration: what it is in names the user.
+const avatarOf = (user: TopBarUser, tag: string): VElement =>
+  h(tag, { class: 'avatar', name: user.name, src: user.avatar ?? '', 'aria-hidden': 'true' });
 
 // The user's menu, with a header on top of it.
 const userMenuOf = (user: TopBarUser, menu: readonly MenuEntry[]): readonly MenuEntry[] =>
@@ -29,9 +21,9 @@ const userMenuOf = (user: TopBarUser, menu: readonly MenuEntry[]): readonly Menu
 
 // The slot of the header, for the app's own content in place of the avatar, the name and the detail. `slot`: passed on
 // into the slot of an element inside, whose own fallback an assigned slot hides.
-const userHeaderSlotOf = (user: TopBarUser, slot?: string): VElement => (
+const userHeaderSlotOf = (user: TopBarUser, avatarTag: string, slot?: string): VElement => (
   <slot name="user-menu-header" slot={slot}>
-    {avatarOf(user)}
+    {avatarOf(user, avatarTag)}
     <span class="user-header-text">
       <span class="user-header-name">{user.name}</span>
       {user.detail === undefined ? null : <span class="user-header-detail">{user.detail}</span>}
@@ -40,11 +32,20 @@ const userHeaderSlotOf = (user: TopBarUser, slot?: string): VElement => (
 );
 
 // The header: in the content of the menu button.
-const userHeaderOf = (user: TopBarUser): VElement => (
-  <div class="user-header" slot={menuHeaderSlot}>{userHeaderSlotOf(user)}</div>
+const userHeaderOf = (user: TopBarUser, avatarTag: string): VElement => (
+  <div class="user-header" slot={menuHeaderSlot}>{userHeaderSlotOf(user, avatarTag)}</div>
 );
 
 const userHeaderCss = /* css */ `
+  /* The user's avatar: 2em with the border of the button it is in. On the dark ground a stronger tint than the
+     avatar's own, which is made for a page and would not show here. */
+  .avatar::part(avatar) {
+    width: calc(2em - 2px);
+    height: calc(2em - 2px);
+    background: color-mix(in srgb, var(--ui-accent-color) 35%, var(--ui-dark-background-color));
+    color: var(--ui-text-color);
+  }
+
   .user-header {
     display: flex;
     align-items: center;

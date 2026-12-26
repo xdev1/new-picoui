@@ -1,8 +1,7 @@
-import { Badge, Button, Heading, Tab, TabPanel, Tabs } from 'picoui/react';
+import { Avatar, Badge, Button, Heading, Tab, TabPanel, Tabs } from 'picoui/react';
 
 import type { Account, AccountPasswords, AccountService } from '../../domain/accounts.js';
 import { countText, servicesOf } from '../../domain/accounts.js';
-import { Avatar } from '../../shared/avatar.js';
 import { appIcons } from '../../shared/icons.js';
 import { GeneralSettings } from './general-settings.js';
 import { MailSettings } from './mail-settings.js';
@@ -54,7 +53,7 @@ function AccountView({ account, services, tab, onTabChange, onSave, onTest, onRe
   return (
     <article className="organizer__scroll">
       <header className="organizer__contact">
-        <Avatar name={name} size="large" />
+        <Avatar name={name} size="extra-large" aria-hidden />
         <span className="organizer__person-text">
           <Heading level={2}>{name}</Heading>
           <span className="organizer__muted">{email}</span>

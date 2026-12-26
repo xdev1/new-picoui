@@ -1,9 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import { supabase } from './supabase.js';
+import type { NewAppRecord } from './ports.js';
 import type { Tenant } from './tenants.js';
 
 export type {
+  AppBackend,
   AppEvent,
   AppEvents,
   AppFiles,
@@ -11,12 +12,13 @@ export type {
   AppManifest,
   AppModule,
   AppRecord,
+  AppRoute,
   CatalogApp,
   DashboardCard,
   DashboardContent,
   ShellHost,
 };
-export { client, loadAppModule, loadCatalog, messageOf, registerApp, removeApp, rowsOf };
+export { appRecordOf, loadAppModule, messageOf };
 
 /** What an app's module says of itself (its export `manifest`). */
 type AppManifest = {
@@ -49,7 +51,8 @@ type CatalogApp = AppRecord & {
 
 /** What the shell gives an app's element, as its property `host`, before it is connected. */
 type AppHost = {
-  supabase: SupabaseClient;
+  /** What the app keeps its data on: the app has an adapter of its own ports for each kind. */
+  backend: AppBackend;
   user: {
     id: string;
     name: string;
@@ -69,6 +72,8 @@ type AppHost = {
   files: AppFiles;
   /** The tenant's events: what the app tells of, and what it hears of other apps. */
   events: AppEvents;
+  /** Where the user is in the app, as a part of the page's URL: a link, a reload and Back lead there again. */
+  route: AppRoute;
   /**
    * Closes the app, as the close button of its task in the taskbar does; left out where the app is no task to
    * close. An app shows a close button only with it (the app frame's `closable`).
@@ -76,8 +81,29 @@ type AppHost = {
   close?: () => void;
 };
 
+/**
+ * The backend an app runs on, by its kind: a Supabase instance with the page's client, or the page's memory, where
+ * the app keeps its data itself and it is gone with the page.
+ */
+type AppBackend = { kind: 'supabase'; client: SupabaseClient } | { kind: 'in-memory' };
+
+/**
+ * An app's own part of the page's path, after the tenant's and the app's (`notes/4f2a` of `/acme/notes/notes/4f2a`;
+ * `''`: the app's start). The shell passes it on unread: what a path means is the app's, also that it means nothing.
+ */
+type AppRoute = {
+  readonly path: string;
+  /** Shows another place of the app, as a new entry of the browser's history, or (`replace`) in the current one's. */
+  navigate(path: string, options?: { replace?: boolean }): void;
+  /**
+   * Calls the listener after each change of `path`: the app's own `navigate()`, Back and Forward, a link.
+   * Returns the function that ends it.
+   */
+  onChange(listener: () => void): () => void;
+};
+
 /** What of an app's host is the same for every app of a tenant. */
-type ShellHost = Omit<AppHost, 'files' | 'events'>;
+type ShellHost = Omit<AppHost, 'files' | 'events' | 'route'>;
 
 /** Something that happened in a tenant, published by an app. */
 type AppEvent = {
@@ -173,39 +199,8 @@ type AppModule = {
 /** The first segments of a tenant's own paths that are the shell's, so no app's id. */
 const reservedIds: readonly string[] = ['desk'];
 
-function client(): SupabaseClient {
-  if (!supabase) {
-    throw new Error('No Supabase instance.');
-  }
-
-  return supabase;
-}
-
-/** The rows of a query's answer; its error thrown. */
-function rowsOf<Row>(answer: { data: Row | null; error: { message: string } | null }): Row {
-  if (answer.error || answer.data === null) {
-    throw new Error(answer.error?.message ?? 'No answer.');
-  }
-
-  return answer.data;
-}
-
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
-}
-
-async function loadCatalog(): Promise<CatalogApp[]> {
-  const [apps, dependencies] = await Promise.all([
-    client().from('apps').select('id, name, description, icon, module, admin').order('name'),
-    client().from('app_dependencies').select('app_id, depends_on'),
-  ]);
-
-  const needed = Map.groupBy(rowsOf(dependencies), (row) => row.app_id as string);
-
-  return rowsOf(apps).map((app) => ({
-    ...app,
-    dependencies: (needed.get(app.id) ?? []).map((row) => row.depends_on as string),
-  }));
 }
 
 /** An app's module by its URL: what it exports, checked. */
@@ -237,8 +232,8 @@ async function loadAppModule(url: string): Promise<AppModule> {
   return { manifest, element, ...(admin ? { admin } : {}), ...(cards ? { cards } : {}) };
 }
 
-/** Registers the app of a module in the catalog: the module's manifest becomes a row of the table. */
-async function registerApp(url: string): Promise<void> {
+/** What the catalog keeps of the app of a module: the module's manifest, read and checked. */
+async function appRecordOf(url: string): Promise<NewAppRecord> {
   const resolved = new URL(url, location.href);
 
   // A module of the shell's own origin is kept without it: the same row works wherever the shell is served.
@@ -249,7 +244,7 @@ async function registerApp(url: string): Promise<void> {
     throw new Error(`"${manifest.id}" cannot be an app's id.`);
   }
 
-  const { error } = await client().rpc('register_app', {
+  return {
     id: manifest.id,
     name: manifest.name,
     description: manifest.description ?? '',
@@ -257,20 +252,5 @@ async function registerApp(url: string): Promise<void> {
     module,
     dependencies: manifest.dependencies ?? [],
     admin: admin !== undefined,
-  });
-
-  if (error) {
-    // 23505: Postgres' unique violation.
-    throw new Error(error.code === '23505' ? `An app "${manifest.id}" is registered already.` : error.message);
-  }
-}
-
-/** Takes an app out of the catalog, and so out of every tenant, with their data of it. */
-async function removeApp(id: string): Promise<void> {
-  const { error } = await client().from('apps').delete().eq('id', id);
-
-  if (error) {
-    // 23503: Postgres' foreign key violation, here of an app that needs this one.
-    throw new Error(error.code === '23503' ? 'Another app of the catalog needs it.' : error.message);
-  }
+  };
 }

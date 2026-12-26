@@ -6,6 +6,7 @@ import { appFilesOf } from './app-files.js';
 import type { AppHost, AppRecord, ShellHost } from './apps.js';
 import { loadAppModule } from './apps.js';
 import { appEventsOf } from './events.js';
+import { appRouteOf } from './routes.js';
 
 export type { DeskAppView };
 
@@ -14,6 +15,7 @@ class DeskAppView extends LitElement {
   static override properties = {
     app: { attribute: false },
     host: { attribute: false },
+    base: { attribute: false },
     admin: { type: Boolean },
     element: { state: true },
     error: { state: true },
@@ -29,6 +31,8 @@ class DeskAppView extends LitElement {
 
   declare app: AppRecord | null;
   declare host: ShellHost | null;
+  /** The path the app is shown at (`acme/notes`): what follows it in the page's URL is the app's route. */
+  declare base: string;
   declare admin: boolean;
   /** The app's element, once its module is loaded. */
   declare element: HTMLElement | null;
@@ -39,9 +43,19 @@ class DeskAppView extends LitElement {
 
     this.app = null;
     this.host = null;
+    this.base = '';
     this.admin = false;
     this.element = null;
     this.error = '';
+  }
+
+  /** Ends the route of the app's element. */
+  #endRoute: (() => void) | undefined;
+
+  override disconnectedCallback() {
+    super.disconnectedCallback();
+    this.#endRoute?.();
+    this.#endRoute = undefined;
   }
 
   // The app's element is in the light DOM, in the default slot: the page's styles and an app's own queries reach it.
@@ -80,6 +94,8 @@ class DeskAppView extends LitElement {
 
     this.element?.remove();
     this.element = null;
+    this.#endRoute?.();
+    this.#endRoute = undefined;
     this.error = '';
 
     if (!app || !host) {
@@ -105,8 +121,13 @@ class DeskAppView extends LitElement {
         return;
       }
 
+      const { route, end } = appRouteOf(this.base);
+
+      this.#endRoute = end;
+
       const appHost: AppHost = {
         ...host,
+        route,
         files: appFilesOf(host.tenant.id, app.id),
         events: appEventsOf(host.tenant.id, host.user.id, app.id),
       };

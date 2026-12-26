@@ -7,7 +7,8 @@ import 'picoui/data-table';
 import 'picoui/page-header';
 
 import type { CatalogApp } from './apps.js';
-import { loadCatalog, messageOf, registerApp, removeApp } from './apps.js';
+import { appRecordOf, messageOf } from './apps.js';
+import { backend } from './backend.js';
 import { pageStyles } from './page-styles.js';
 
 /** The catalog, for the operators: the registered apps, to register one and to remove one. Fires `desk-change`. */
@@ -18,7 +19,7 @@ class DeskCatalogPage extends LitElement {
 
   readonly #table: TableController<CatalogApp> = createDataTableController<CatalogApp>({
     source: async () => {
-      const rows = await loadCatalog();
+      const rows = await backend().catalog.list();
 
       return { rows, total: rows.length };
     },
@@ -49,13 +50,13 @@ class DeskCatalogPage extends LitElement {
     const answer = await this.#dialogs.prompt({
       title: 'Register app',
       label: 'Module URL',
-      placeholder: '/sample-apps/notes-statistics.js',
+      placeholder: '/apps/notes/index.ts',
       required: true,
       buttons: { confirm: 'Register' },
     });
 
     if (!answer.canceled) {
-      await this.#run(() => registerApp(answer.value));
+      await this.#run(async () => backend().catalog.register(await appRecordOf(answer.value)));
     }
   }
 
@@ -67,7 +68,7 @@ class DeskCatalogPage extends LitElement {
     });
 
     if (!answer.canceled) {
-      await this.#run(() => removeApp(app.id));
+      await this.#run(() => backend().catalog.remove(app.id));
     }
   }
 

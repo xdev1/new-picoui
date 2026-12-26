@@ -9,18 +9,10 @@ import 'picoui/page-header';
 import 'picoui/text-field';
 
 import { messageOf } from './apps.js';
+import { backend } from './backend.js';
 import { pageStyles } from './page-styles.js';
 import { settingsIcons } from './settings-icons.js';
 import type { Group, Tenant } from './tenants.js';
-import {
-  addGroupMembers,
-  createGroup,
-  deleteGroup,
-  findGroups,
-  findMembers,
-  removeGroupMember,
-  renameGroup,
-} from './tenants.js';
 
 /** How many of a group's members its dialog lists at a time. */
 const MEMBERS_PAGE = 25;
@@ -49,7 +41,7 @@ class DeskGroupsPage extends LitElement {
         return { rows: [], total: 0 };
       }
 
-      return findGroups(tenant.id, {
+      return backend().groups.find(tenant.id, {
         query: search,
         sort: sort?.key === 'size' ? 'size' : 'name',
         descending: sort?.direction === 'desc',
@@ -118,7 +110,7 @@ class DeskGroupsPage extends LitElement {
     });
 
     if (!answer.canceled) {
-      await this.#run(() => createGroup(this.tenant?.id ?? '', answer.value));
+      await this.#run(() => backend().groups.create(this.tenant?.id ?? '', answer.value));
     }
   }
 
@@ -132,7 +124,7 @@ class DeskGroupsPage extends LitElement {
     });
 
     if (!answer.canceled) {
-      await this.#run(() => renameGroup(group.id, answer.value));
+      await this.#run(() => backend().groups.rename(group.id, answer.value));
     }
   }
 
@@ -156,7 +148,7 @@ class DeskGroupsPage extends LitElement {
       description: 'Type a name or an email address.',
       multiple: true,
       load: async (query: string) =>
-        (await findMembers(tenant, { query, outsideGroup: group.id, take: 20 })).rows.map((
+        (await backend().members.find(tenant, { query, outsideGroup: group.id, take: 20 })).rows.map((
           { user_id, name, email },
         ) => ({
           value: user_id,
@@ -174,7 +166,7 @@ class DeskGroupsPage extends LitElement {
       const request = ++asked;
 
       try {
-        const { rows, total } = await findMembers(tenant, {
+        const { rows, total } = await backend().members.find(tenant, {
           query: filter.value,
           inGroup: group.id,
           skip: further ? shown : 0,
@@ -218,7 +210,7 @@ class DeskGroupsPage extends LitElement {
 
           remove.addEventListener('click', async () => {
             try {
-              await removeGroupMember(group.id, member.user_id);
+              await backend().groups.removeMembers(group.id, [member.user_id]);
               changed = true;
               shown -= 1;
               row.remove();
@@ -262,7 +254,7 @@ class DeskGroupsPage extends LitElement {
     clearTimeout(waiting);
 
     if (!answer.canceled && added.values.length > 0) {
-      await this.#run(() => addGroupMembers(tenant, group.id, added.values));
+      await this.#run(() => backend().groups.addMembers(tenant, group.id, added.values));
     } else if (changed) {
       await this.#run(async () => {});
     }
@@ -276,7 +268,7 @@ class DeskGroupsPage extends LitElement {
     });
 
     if (!answer.canceled) {
-      await this.#run(() => deleteGroup(group.id));
+      await this.#run(() => backend().groups.delete(group.id));
     }
   }
 

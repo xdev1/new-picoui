@@ -3,6 +3,7 @@ import { css, html, LitElement } from 'lit';
 import type { ComboFieldElement, SelectFieldElement, TextFieldElement } from 'picoui';
 import { DialogsController } from 'picoui';
 import 'picoui/app-frame';
+import 'picoui/avatar';
 import 'picoui/badge';
 import 'picoui/combo-field';
 import 'picoui/form-layout';
@@ -15,25 +16,16 @@ import 'picoui/text';
 import 'picoui/text-field';
 
 import { messageOf } from './apps.js';
+import { backend } from './backend.js';
 import { timeZones, workspaceChoices } from './settings.js';
 import type { NewTenant, Tenant } from './tenants.js';
-import { createTenant, slugErrorOf, slugOf } from './tenants.js';
+import { slugErrorOf, slugOf } from './tenants.js';
 
 const chevron = html`
   <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
     <path d="M9 6l6 6l-6 6" stroke-linecap="round" stroke-linejoin="round" />
   </svg>
 `;
-
-/** A name's initials, of its first two words: "Chat test" is "CT". */
-function initialsOf(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter((word) => word !== '')
-    .slice(0, 2)
-    .map((word) => word[0]?.toUpperCase() ?? '')
-    .join('');
-}
 
 /**
  * The user's tenants in a frame of their own, to open one, and the way to a new one. Fires `desk-open` (its detail: the path to show); a new
@@ -116,23 +108,17 @@ class DeskWorkspacesPage extends LitElement {
         border-style: dashed;
       }
 
-      .tile {
-        display: grid;
-        place-items: center;
-        width: 2.5rem;
-        height: 2.5rem;
-        border-radius: 0.625rem;
-        background: color-mix(in srgb, var(--accent) 12%, transparent);
-        color: var(--accent);
-        font-size: 0.875rem;
-        font-weight: 600;
-      }
-
+      /* In the place of a workspace's avatar, and as large. */
       .workspace--new .tile {
-        background: none;
+        display: grid;
+        box-sizing: border-box;
+        place-items: center;
+        width: 3rem;
+        height: 3rem;
         border: 1px dashed var(--line);
+        border-radius: 0.375rem;
+        color: var(--accent);
         font-size: 1.25rem;
-        font-weight: 400;
       }
 
       .texts {
@@ -253,7 +239,7 @@ class DeskWorkspacesPage extends LitElement {
 
     return html`
       <button class="workspace" type="button" @click=${() => this.#open(tenant.slug)}>
-        <span class="tile" aria-hidden="true">${initialsOf(tenant.name)}</span>
+        <ui-avatar name=${tenant.name} shape="square" size="large" aria-hidden="true"></ui-avatar>
         <span class="texts">
           <span class="name">${tenant.name}</span>
           <span class="slug">/${tenant.slug}</span>
@@ -296,7 +282,7 @@ class DeskWorkspacesPage extends LitElement {
       const tenant = fields.read();
 
       try {
-        await createTenant(tenant);
+        await backend().tenants.create(tenant);
 
         attempt.accept();
         this.dispatchEvent(new Event('desk-change'));

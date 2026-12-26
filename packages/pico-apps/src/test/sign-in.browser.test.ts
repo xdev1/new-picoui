@@ -127,7 +127,7 @@ describe('The sign-in', { timeout: 30_000 }, () => {
     expect((await page.request.get('/api/notes')).status()).toBe(401);
 
     await signIn(login);
-    await page.getByRole('button', { name: /^Notes Short texts/ }).waitFor();
+    await page.getByRole('button', { name: 'Notes', exact: true }).filter({ hasText: 'Short texts' }).waitFor();
     expect(await titlesOf()).toEqual(['Last words']);
   });
 

@@ -1,4 +1,4 @@
-import { css, html, LitElement, render as renderInto } from 'lit';
+import { css, html, LitElement, nothing, render as renderInto } from 'lit';
 
 import type {
   AppFrameNavigateDetail,
@@ -36,8 +36,10 @@ import type { ArchiveFormat, ArchiveItem } from './archive.js';
 import { archiveFormats, archiveOf } from './archive.js';
 import { cards } from './cards.js';
 import { icons } from './icons.js';
-import type { Mount, MountEntry } from './mounts.js';
-import { askMount, loadMounts, locationOf, mountPlaceOf } from './mounts.js';
+import type { Mount, MountEntry, MountOp, MountOptions } from './mounts.js';
+import { locationOf, mountPlaceOf } from './mounts.js';
+import type { FileRecord, Folder } from './ports.js';
+import { filesOf, mountsOf } from './ports.js';
 
 export { cards, FilesAdmin as admin, FilesApp as element, manifest };
 
@@ -61,8 +63,6 @@ const TREE_WIDTH_KEY = 'app-desk-files-tree-width';
 const STORAGES_LEAD = 'The storages where the folders and files are kept. A double click opens one.';
 
 const FOLDER_LEAD = 'What is in this folder. A double click opens a folder and downloads a file.';
-
-const FILE_COLUMNS = 'id, folder, name, size, type, uploaded_at, deleted_at, uploader:profiles (name)';
 
 /** The app's modules. */
 const views = [
@@ -90,30 +90,9 @@ type Category = keyof typeof categories;
 /** A menu of the table's actions. */
 type ActionMenuOf = Extract<TableActions<Entry>[number], { type: 'menu' }>;
 
-/** A row of the table `files_folders`. */
-type Folder = {
-  id: string;
-  parent: string | null;
-  name: string;
-  /** In the trash since then; `null`: not deleted. */
-  deleted_at: string | null;
-};
-
-/** A row of the table `files_files`, with its uploader's profile; none: the account is gone. */
-type FileRow = {
-  id: string;
-  folder: string | null;
-  name: string;
-  size: number;
-  type: string;
-  uploaded_at: string;
-  deleted_at: string | null;
-  uploader: { name: string } | null;
-};
-
 /**
- * A row of a table: a folder or a file. In the workspace's own storage its id is its row's (`files_folders`,
- * `files_files`), in a mount its place there (`locationOf`).
+ * A row of a table: a folder or a file. In the workspace's own storage its id is its folder's or file's,
+ * in a mount its place there (`locationOf`).
  */
 type Entry = {
   id: string;
@@ -148,6 +127,7 @@ class FilesApp extends LitElement {
     listings: { state: true },
     favorites: { state: true },
     folder: { state: true },
+    unknown: { state: true },
     error: { state: true },
   };
 
@@ -168,6 +148,10 @@ class FilesApp extends LitElement {
       height: 1.25em;
       background: currentcolor;
       mask: center / contain no-repeat;
+    }
+
+    .page[hidden] {
+      display: none;
     }
 
     .page {
@@ -237,15 +221,17 @@ class FilesApp extends LitElement {
   declare favorites: ReadonlySet<string>;
   /** The open folder: its id, `''` for what is in no folder, or a place in a mount (`locationOf`). */
   declare folder: string;
+  /** The route's path names nothing the app has. */
+  declare unknown: boolean;
   declare error: string;
 
   readonly #dialogs = new DialogsController(this);
   readonly #toasts = new ToastsController(this);
 
   /** A table per module: each has its columns, its actions and its sort. */
-  /** The places the user was at, to step back and forward through, and where in them the app is. */
-  #trail: readonly { view: View; folder: string }[] = [];
-  #at = -1;
+  /** Whether the folders were loaded once: only then a path is known to lead nowhere. */
+  #loaded = false;
+  #endRoute: (() => void) | undefined;
 
   readonly #tables: Readonly<Record<View, TableController<Entry>>> = {
     files: this.#tableOf('files'),
@@ -264,6 +250,7 @@ class FilesApp extends LitElement {
     this.listings = new Map();
     this.favorites = new Set();
     this.folder = ROOT;
+    this.unknown = false;
     this.error = '';
 
     // The tables were made before the open folder was known.
@@ -272,27 +259,94 @@ class FilesApp extends LitElement {
 
   override connectedCallback() {
     super.connectedCallback();
+    this.#endRoute = this.host?.route.onChange(this.#followRoute);
+    this.#followRoute();
     void this.#run(() => this.#loadFolders());
   }
 
-  /** The host, and the tenant every row of the app's tables belongs to. */
+  override disconnectedCallback() {
+    super.disconnectedCallback();
+    this.#endRoute?.();
+    this.#endRoute = undefined;
+  }
+
   get #place() {
     if (!this.host) {
       throw new Error('The app has no host.');
     }
 
-    return { host: this.host, db: this.host.supabase, tenant: this.host.tenant.id };
+    return this.host;
   }
 
-  override willUpdate() {
-    const now = this.#trail[this.#at];
+  /** The workspace's own storage, on the backend the app runs on. */
+  #files() {
+    return filesOf(this.#place);
+  }
 
-    // A new place, not a step back or forward: what was ahead is gone.
-    if (now?.view !== this.view || now.folder !== this.folder) {
-      this.#trail = [...this.#trail.slice(0, this.#at + 1), { view: this.view, folder: this.folder }];
-      this.#at = this.#trail.length - 1;
+  /** The tenant's mount points, on the backend the app runs on. */
+  #mounts() {
+    return mountsOf(this.#place);
+  }
+
+  // The place (the module, the open folder) is the app's state, and the route follows it: whatever changes the
+  // place needs to know nothing of paths.
+  override willUpdate(changed: Map<string, unknown>) {
+    const route = this.host?.route;
+
+    // A path that led nowhere says so until the user goes elsewhere.
+    if (this.unknown && !changed.has('unknown') && (changed.has('view') || changed.has('folder'))) {
+      this.unknown = false;
+    }
+
+    if (route && !this.unknown) {
+      route.navigate(this.#routePath());
     }
   }
+
+  /**
+   * The place as the app's part of the URL: `''` (the storages), `workspace` (the top of the workspace's own),
+   * `folder/<id>`, `mount/<mount's id>/<the folder's path there>`, and a module (`recent`, `favorites`, `trash`).
+   */
+  #routePath(): string {
+    if (this.view !== 'files') {
+      return this.view;
+    }
+
+    const mount = mountPlaceOf(this.folder);
+
+    if (mount) {
+      return ['mount', mount.mountId, ...mount.path.split('/').filter(Boolean)].map(encodeURIComponent).join('/');
+    }
+
+    return this.folder === ROOT ? '' : this.folder === '' ? 'workspace' : `folder/${this.folder}`;
+  }
+
+  /** The route's path as the place; one that names nothing the app has is unknown, once the folders are there. */
+  readonly #followRoute = () => {
+    const [first = '', ...rest] = (this.host?.route.path ?? '').split('/').map(decodeURIComponent);
+    const [id = ''] = rest;
+    const view = rest.length === 0
+      ? views.find((candidate) => candidate.id === first && first !== 'files')?.id
+      : undefined;
+
+    const folder = first === '' || view !== undefined
+      ? ROOT
+      : first === 'workspace' && rest.length === 0
+      ? ''
+      : first === 'folder' && rest.length === 1 && (!this.#loaded || this.#live().has(id))
+      ? id
+      : first === 'mount' && id !== '' && (!this.#loaded || this.mounts.some((mount) => mount.id === id))
+      ? locationOf(id, `/${rest.slice(1).join('/')}`)
+      : undefined;
+
+    if (view !== undefined) {
+      this.view = view;
+    } else {
+      this.#show(folder ?? ROOT);
+    }
+
+    this.unknown = folder === undefined;
+  };
 
   // One element for the app's life: its table and an open editor stay when the view changes.
   readonly #content = Object.assign(document.createElement('div'), { className: 'content' });
@@ -348,17 +402,16 @@ class FilesApp extends LitElement {
         active=${view.id}
         .modules=${views.map(({ id, label, icon }) => ({ id, label, icon, href: `#view:${id}` }))}
         .crumbs=${this.#crumbs()}
-        .back=${this.#at > 0 ? {} : null}
-        .forward=${this.#at < this.#trail.length - 1 ? {} : null}
+        .back=${navigation.canGoBack ? {} : null}
+        .forward=${navigation.canGoForward ? {} : null}
         @navigate=${this.#navigate}
-        @back=${(event: Event) => this.#step(event, -1)}
-        @forward=${(event: Event) => this.#step(event, 1)}
         ?closable=${this.host?.close !== undefined}
         @close=${() => this.host?.close?.()}
       >
         <span slot="icon" class="icon" style=${`mask-image: ${icons.app}`}></span>
 
-        <div class="page" data-view=${view.id}>
+        ${this.unknown ? html`<ui-status-view kind="not-found"></ui-status-view>` : nothing}
+        <div class="page" data-view=${view.id} ?hidden=${this.unknown}>
           ${
       view.id === 'files'
         ? html`
@@ -880,7 +933,7 @@ class FilesApp extends LitElement {
     );
   }
 
-  /** The frame's modules, its crumbs and "Home": the app's own places, no URLs. */
+  /** The frame's modules, its crumbs and "Home": the app's own places. */
   #navigate(event: CustomEvent<AppFrameNavigateDetail>) {
     const { href } = event.detail;
 
@@ -898,20 +951,6 @@ class FilesApp extends LitElement {
       } else {
         this.view = view;
       }
-    }
-  }
-
-  /** Back or forward in the app's own places; the browser's history knows none of them. */
-  #step(event: Event, by: number) {
-    const place = this.#trail[this.#at + by];
-
-    event.preventDefault();
-
-    if (place) {
-      this.#at += by;
-      this.view = place.view;
-      this.#open(place.folder);
-      this.requestUpdate();
     }
   }
 
@@ -935,19 +974,18 @@ class FilesApp extends LitElement {
   // Loading
 
   async #loadFolders() {
-    const { host, db, tenant } = this.#place;
-
-    const [folders, favorites, mounts] = await Promise.all([
-      db.from('files_folders').select('id, parent, name, deleted_at').eq('tenant_id', tenant).order('name').then(
-        rowsOf,
-      ),
-      db.from('files_favorites').select('file, folder').eq('tenant_id', tenant).then(rowsOf),
-      loadMounts(host),
-    ]);
+    const [files, mountPoints] = await Promise.all([this.#files(), this.#mounts()]);
+    const [folders, favorites, mounts] = await Promise.all([files.folders(), files.favorites(), mountPoints.list()]);
 
     this.folders = folders;
     this.mounts = mounts;
-    this.favorites = new Set(favorites.map(({ file, folder }) => (file ?? folder) as string));
+    this.favorites = new Set(favorites);
+
+    // The path the app was opened with, now that it is known what there is.
+    if (!this.#loaded) {
+      this.#loaded = true;
+      this.#followRoute();
+    }
 
     const mount = mountPlaceOf(this.folder);
 
@@ -969,10 +1007,8 @@ class FilesApp extends LitElement {
       return await this.#loadMountEntries(mount.mountId, mount.path);
     }
 
-    const { db, tenant } = this.#place;
     const live = this.#live();
-    const query = db.from('files_files').select(FILE_COLUMNS).eq('tenant_id', tenant).is('deleted_at', null);
-    const rows = filesOf(await (folder ? query.eq('folder', folder) : query.is('folder', null)));
+    const rows = await (await this.#files()).filesIn(folder || null);
 
     return [
       ...this.folders.filter(({ id, parent }) => (parent ?? '') === folder && live.has(id)).map((row) =>
@@ -998,21 +1034,18 @@ class FilesApp extends LitElement {
       return await this.#entriesIn(this.folder);
     }
 
-    const { db, tenant } = this.#place;
+    const files = await this.#files();
     const live = this.#live();
-    const files = () => db.from('files_files').select(FILE_COLUMNS).eq('tenant_id', tenant);
-    const isLive = (file: FileRow) => file.folder === null || live.has(file.folder);
+    const isLive = (file: FileRecord) => file.folder === null || live.has(file.folder);
 
     if (view === 'recent') {
-      const rows = filesOf(
-        await files().is('deleted_at', null).order('uploaded_at', { ascending: false }).limit(RECENT_COUNT),
-      );
+      const rows = await files.recentFiles(RECENT_COUNT);
 
       return rows.filter(isLive).map((file) => this.#fileEntry(file));
     }
 
     if (view === 'favorites') {
-      const rows = filesOf(await files().is('deleted_at', null).in('id', [...this.favorites]));
+      const rows = await files.filesOf([...this.favorites]);
 
       return [
         ...this.folders.filter(({ id }) => this.favorites.has(id) && live.has(id)).map((folder) =>
@@ -1022,7 +1055,7 @@ class FilesApp extends LitElement {
       ];
     }
 
-    const rows = filesOf(await files().not('deleted_at', 'is', null));
+    const rows = await files.deletedFiles();
 
     return [
       ...this.folders.filter(({ deleted_at }) => deleted_at !== null).map((folder) => this.#folderEntry(folder)),
@@ -1060,7 +1093,7 @@ class FilesApp extends LitElement {
     };
   }
 
-  #fileEntry({ uploader, folder, deleted_at, ...file }: FileRow): Entry {
+  #fileEntry({ uploader, folder, deleted_at, ...file }: FileRecord): Entry {
     return {
       ...file,
       kind: 'file',
@@ -1071,18 +1104,15 @@ class FilesApp extends LitElement {
     };
   }
 
-  /** Asks a mount's storage (`askMount`). */
-  #ask(
-    mountId: string,
-    ...question: Parameters<typeof askMount> extends [unknown, unknown, ...infer Rest] ? Rest : never
-  ) {
+  /** Asks a mount's storage (the mounts port's `ask`). */
+  async #ask(mountId: string, op: MountOp, path: string, options?: MountOptions) {
     const mount = this.mounts.find(({ id }) => id === mountId);
 
     if (!mount) {
       throw new Error('The mount point is gone.');
     }
 
-    return askMount(this.#place.host, mount, ...question);
+    return await (await this.#mounts()).ask(mount, op, path, options);
   }
 
   /** A mount's folder as its storage lists it; its folders show in the tree from then on. */
@@ -1165,11 +1195,11 @@ class FilesApp extends LitElement {
   }
 
   /**
-   * Stores a file in a folder and gives its place. The workspace's own storage: the file's row first, its content
-   * under the row's id, which is the place. A mount: the file by its name, the place where it is there.
+   * Stores a file in a folder and gives its place. The workspace's own storage: the file's id. A mount: the file
+   * by its name, the place where it is there.
    */
   async #store(folder: string, file: File): Promise<string> {
-    const { host, db, tenant } = this.#place;
+    const host = this.#place;
     const mount = mountPlaceOf(folder);
 
     if (mount) {
@@ -1180,36 +1210,17 @@ class FilesApp extends LitElement {
       return locationOf(mount.mountId, path);
     }
 
-    const [row] = rowsOf(
-      await db
-        .from('files_files')
-        .insert({ tenant_id: tenant, folder: folder || null, name: file.name, size: file.size, type: file.type })
-        .select('id'),
-    );
-
-    if (!row) {
-      throw new Error('The file could not be added.');
-    }
-
-    try {
-      await host.files.upload(row.id, file);
-    } catch (error) {
-      // No row without its content.
-      await db.from('files_files').delete().eq('id', row.id);
-
-      throw error;
-    }
+    const id = await (await this.#files()).addFile(folder || null, file);
 
     void host.events
-      .publish('file-uploaded', { text: `uploaded "${file.name}"`, data: { file: row.id } })
+      .publish('file-uploaded', { text: `uploaded "${file.name}"`, data: { file: id } })
       .catch((error: unknown) => console.error('The event could not be published.', error));
 
-    return row.id;
+    return id;
   }
 
   /** Takes stored files away again, for good: what an upload that was not applied left. */
   async #discard(places: readonly string[]) {
-    const { host, db } = this.#place;
     const own = places.filter((place) => mountPlaceOf(place) === null);
 
     for (const place of places) {
@@ -1221,8 +1232,7 @@ class FilesApp extends LitElement {
     }
 
     if (own.length > 0) {
-      await host.files.remove(own);
-      rowsOf(await db.from('files_files').delete().in('id', own).select('id'));
+      await (await this.#files()).removeFiles(own);
     }
   }
 
@@ -1251,7 +1261,7 @@ class FilesApp extends LitElement {
 
     return mount
       ? ((await this.#ask(mount.mountId, 'download', mount.path)) as Blob)
-      : await this.#place.host.files.download(entry.id);
+      : await (await this.#files()).contentOf(entry.id);
   }
 
   /**
@@ -1306,15 +1316,11 @@ class FilesApp extends LitElement {
 
   async #setFavorite(entries: readonly Entry[], favorite: boolean) {
     await this.#change(async () => {
-      const { db, tenant } = this.#place;
+      const files = await this.#files();
 
       for (const entry of entries) {
-        const column = entry.kind === 'folder' ? 'folder' : 'file';
-
-        if (favorite) {
-          rowsOf(await db.from('files_favorites').insert({ tenant_id: tenant, [column]: entry.id }).select('id'));
-        } else {
-          rowsOf(await db.from('files_favorites').delete().eq(column, entry.id).select('id'));
+        if (entry.kind !== 'storage') {
+          await files.setFavorite(entry.kind, entry.id, favorite);
         }
       }
     });
@@ -1333,7 +1339,6 @@ class FilesApp extends LitElement {
     }
 
     await this.#change(async () => {
-      const { db, tenant } = this.#place;
       const mount = mountPlaceOf(this.folder);
 
       if (mount) {
@@ -1342,12 +1347,7 @@ class FilesApp extends LitElement {
         return;
       }
 
-      rowsOf(
-        await db
-          .from('files_folders')
-          .insert({ tenant_id: tenant, parent: this.folder || null, name: answer.value.trim() })
-          .select('id'),
-      );
+      await (await this.#files()).addFolder(this.folder || null, answer.value.trim());
     });
   }
 
@@ -1374,7 +1374,9 @@ class FilesApp extends LitElement {
           return;
         }
 
-        rowsOf(await this.#rowsOf(entry).update({ name: answer.value.trim() }).eq('id', entry.id).select('id'));
+        if (entry.kind !== 'storage') {
+          await (await this.#files()).rename(entry.kind, entry.id, answer.value.trim());
+        }
       });
     }
   }
@@ -1408,10 +1410,12 @@ class FilesApp extends LitElement {
     const target = tree.selected === TOP ? null : tree.selected;
 
     await this.#change(async () => {
-      for (const entry of entries) {
-        const change = entry.kind === 'folder' ? { parent: target } : { folder: target };
+      const files = await this.#files();
 
-        rowsOf(await this.#rowsOf(entry).update(change).eq('id', entry.id).select('id'));
+      for (const entry of entries) {
+        if (entry.kind !== 'storage') {
+          await files.move(entry.kind, entry.id, target);
+        }
       }
     });
   }
@@ -1451,7 +1455,7 @@ class FilesApp extends LitElement {
         }
       }
 
-      await this.#setDeleted(own, new Date().toISOString());
+      await this.#setDeleted(own, true);
     });
 
     if (done && own.length > 0) {
@@ -1462,12 +1466,14 @@ class FilesApp extends LitElement {
     }
   }
 
-  /** Puts entries into the trash (`time`) or takes them out (`null`); those of `toTop` also out of their folder. */
-  async #setDeleted(entries: readonly Entry[], time: string | null, toTop: readonly Entry[] = []) {
-    for (const entry of entries) {
-      const lost = toTop.includes(entry) ? (entry.kind === 'folder' ? { parent: null } : { folder: null }) : {};
+  /** Puts entries into the trash or takes them out; those of `toTop` also out of their folder. */
+  async #setDeleted(entries: readonly Entry[], deleted: boolean, toTop: readonly Entry[] = []) {
+    const files = await this.#files();
 
-      rowsOf(await this.#rowsOf(entry).update({ deleted_at: time, ...lost }).eq('id', entry.id).select('id'));
+    for (const entry of entries) {
+      if (entry.kind !== 'storage') {
+        await files.setDeleted(entry.kind, entry.id, deleted, toTop.includes(entry));
+      }
     }
   }
 
@@ -1476,7 +1482,7 @@ class FilesApp extends LitElement {
     const live = this.#live();
     const lost = entries.filter(({ folder }) => folder !== '' && !live.has(folder));
 
-    const done = await this.#change(() => this.#setDeleted(entries, null, lost));
+    const done = await this.#change(() => this.#setDeleted(entries, false, lost));
 
     if (done && !quiet) {
       this.#toasts.success(
@@ -1499,7 +1505,7 @@ class FilesApp extends LitElement {
     await this.#purge(entries);
   }
 
-  /** Deletes for good: the contents first, then the rows. */
+  /** Deletes for good, folders with everything in them. */
   async #purge(entries: readonly Entry[]) {
     const answer = await this.#dialogs.confirm({
       critical: true,
@@ -1512,26 +1518,17 @@ class FilesApp extends LitElement {
     }
 
     await this.#change(async () => {
-      const { host, db } = this.#place;
+      const files = await this.#files();
 
       for (const entry of entries) {
-        // The rows say which contents there are, and a folder's rows go with it.
+        // A folder that went with one before it is gone already.
         if (entry.kind === 'folder') {
-          const files = rowsOf(await db.from('files_files').select('id').in('folder', this.#subtreeOf(entry.id)));
-
-          await host.files.remove(files.map(({ id }) => id));
+          await files.removeFolder(entry.id, this.#subtreeOf(entry.id));
         } else {
-          await host.files.remove([entry.id]);
+          await files.removeFiles([entry.id]);
         }
-
-        // A folder that went with one before it has no row any more.
-        await this.#rowsOf(entry).delete().eq('id', entry.id);
       }
     });
-  }
-
-  #rowsOf(entry: Entry) {
-    return this.#place.db.from(entry.kind === 'folder' ? 'files_folders' : 'files_files');
   }
 
   /**
@@ -1582,20 +1579,6 @@ function countOf(entries: readonly Entry[]): string {
 /** The path of an entry in a mount's folder. */
 function joined(folder: string, name: string): string {
   return folder === '/' ? `/${name}` : `${folder}/${name}`;
-}
-
-/** The rows of a query's answer; its error thrown. */
-function rowsOf<Row>(answer: { data: Row | null; error: { message: string } | null }): Row {
-  if (answer.error || answer.data === null) {
-    throw new Error(answer.error?.message ?? 'No answer.');
-  }
-
-  return answer.data;
-}
-
-/** The rows of a query of files. */
-function filesOf(answer: { data: unknown; error: { message: string } | null }): readonly FileRow[] {
-  return rowsOf(answer) as readonly FileRow[];
 }
 
 const extensions: Readonly<Record<Exclude<Category, 'storage' | 'folder' | 'other'>, readonly string[]>> = {

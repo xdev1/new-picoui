@@ -1,9 +1,8 @@
 import type { MenuEntry } from 'picoui/react';
-import { Button, Heading, MenuButton, StatusView, Tooltip, useToasts } from 'picoui/react';
+import { Avatar, Button, Heading, MenuButton, StatusView, Tooltip, useToasts } from 'picoui/react';
 
 import { useMailSource } from '../../app/sources.js';
 import type { Attachment, MailFolder, MailPerson, Message, MessageSummary } from '../../domain/mail.js';
-import { Avatar } from '../../shared/avatar.js';
 import { dateTimeText, sizeText } from '../../shared/format.js';
 import { appIcons } from '../../shared/icons.js';
 import { MessageBody } from './message-body.js';
@@ -106,7 +105,7 @@ function MessageView({ summary, folders, actions, onMove, onCompose }: MessageVi
       <div className="organizer__scroll">
         <Heading level={3}>{subject === '' ? '(No subject)' : subject}</Heading>
         <header className="organizer__person">
-          <Avatar name={from.name} />
+          <Avatar name={from.name} aria-hidden />
           <span className="organizer__person-text">
             <span>
               <span className="organizer__strong">{from.name}</span>{' '}

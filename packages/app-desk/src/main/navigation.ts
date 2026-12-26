@@ -1,11 +1,10 @@
 import type { NavTreeItem } from 'picoui';
 
 import type { AppRecord } from './apps.js';
-import { client, rowsOf } from './apps.js';
 import { settingsIcons } from './settings-icons.js';
 
 export type { AppPlacement };
-export { appIdOf, loadPins, navigationItems, placementsOf, saveNavigation, savePins };
+export { appIdOf, navigationItems, placementsOf };
 
 /** Where an app is in a tenant's top bar. */
 type AppPlacement = {
@@ -103,23 +102,4 @@ function navigationItems(
 /** The app of an item of `navigationItems()`, by the item's id. */
 function appIdOf(itemId: string): string {
   return itemId.startsWith(MENU_COPY) ? itemId.slice(MENU_COPY.length) : itemId;
-}
-
-async function saveNavigation(tenantId: string, placements: readonly AppPlacement[]): Promise<void> {
-  rowsOf(await client().from('tenants').update({ navigation: placements }).eq('id', tenantId).select('id'));
-}
-
-/** The apps a user pinned in a tenant. */
-async function loadPins(tenantId: string, userId: string): Promise<string[]> {
-  const rows = rowsOf(
-    await client().from('navigation_pins').select('apps').eq('tenant_id', tenantId).eq('user_id', userId),
-  ) as readonly { apps: string[] }[];
-
-  return rows[0]?.apps ?? [];
-}
-
-async function savePins(tenantId: string, userId: string, apps: readonly string[]): Promise<void> {
-  rowsOf(
-    await client().from('navigation_pins').upsert({ tenant_id: tenantId, user_id: userId, apps }).select('user_id'),
-  );
 }

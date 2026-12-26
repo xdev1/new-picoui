@@ -3,6 +3,7 @@ import { h, nextTick, ref } from 'vue';
 
 import type {
   AppFrameElement,
+  AvatarElement,
   BreadcrumbElement,
   CockpitElement,
   ColumnElement,
@@ -25,12 +26,14 @@ import type {
   StatusViewElement,
   TabsElement,
   TextElement,
+  TileElement,
   TooltipElement,
   TreeViewElement,
 } from '../../main/index.js';
 import {
   Alert,
   AppFrame,
+  Avatar,
   Badge,
   Breadcrumb,
   BreadcrumbItem,
@@ -62,6 +65,7 @@ import {
   TabPanel,
   Tabs,
   Text,
+  Tile,
   Tooltip,
   TopBar,
   TreeView,
@@ -135,6 +139,20 @@ describe('the Vue components of the elements', () => {
     list.dispatchEvent(new Event('resize'));
 
     expect(width.value).toBe('25em');
+  });
+
+  it('set the avatar\'s properties, with its content in its default slot', () => {
+    const avatar = mount<AvatarElement>(() =>
+      h(Avatar, { name: 'Priya Nair', src: '/priya.jpg', size: 'large', shape: 'square' }, { default: () => '#' })
+    );
+
+    expect([avatar.name, avatar.src, avatar.size, avatar.shape]).toEqual([
+      'Priya Nair',
+      '/priya.jpg',
+      'large',
+      'square',
+    ]);
+    expect(avatar.textContent).toBe('#');
   });
 
   it('set the meter\'s properties', () => {
@@ -584,6 +602,30 @@ describe('the Vue components of the elements', () => {
 
     link.dispatchEvent(event);
     expect(onNavigate).toHaveBeenCalledWith('/boards');
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('set a tile\'s properties and slots, and let the app\'s router navigate', () => {
+    const onNavigate = vi.fn();
+    const tile = mount<TileElement>(() =>
+      h(Tile, { heading: 'Members', description: 'Add people.', href: '/members', onNavigate }, {
+        icon: () => h('i', '*'),
+        end: () => h('b', '2'),
+      })
+    );
+    const event = navigate({ href: '/members' });
+
+    expect([tile.heading, tile.description, tile.href, tile.disabled]).toEqual([
+      'Members',
+      'Add people.',
+      '/members',
+      false,
+    ]);
+    expect(tile.querySelector('[slot="icon"] i')?.textContent).toBe('*');
+    expect(tile.querySelector('[slot="end"] b')?.textContent).toBe('2');
+
+    tile.dispatchEvent(event);
+    expect(onNavigate).toHaveBeenCalledWith('/members');
     expect(event.defaultPrevented).toBe(true);
   });
 

@@ -9,6 +9,9 @@ import type {
   AppFrameNav,
   AppFrameStep,
   AutocompleteFieldElement,
+  AvatarElement,
+  AvatarShape,
+  AvatarSize,
   BadgeAppearance,
   BadgeElement,
   BadgeTone,
@@ -116,6 +119,7 @@ import type {
   TextFieldElement,
   TextSize,
   Theme,
+  TileElement,
   TooltipElement,
   TopBarAction,
   TopBarElement,
@@ -132,6 +136,7 @@ export type {
   AppFrameProps,
   AppRootProps,
   AutocompleteFieldProps,
+  AvatarProps,
   BadgeProps,
   BreadcrumbItem,
   BreadcrumbItemProps,
@@ -187,6 +192,7 @@ export type {
   TextareaFieldProps,
   TextFieldProps,
   TextProps,
+  TileProps,
   TooltipProps,
   TopBarProps,
   TreeViewProps,
@@ -332,6 +338,19 @@ type AlertProps = ElementProps<AlertElement, {
   children?: ReactNode;
   /** The user clicked its close button; the alert hides itself. */
   onClose?: () => void;
+}>;
+
+/**
+ * The props of the avatar; a prop without a note of its own sets the element's property of the same
+ * name.
+ */
+type AvatarProps = ElementProps<AvatarElement, {
+  name?: string;
+  src?: string;
+  size?: AvatarSize;
+  shape?: AvatarShape;
+  /** In place of the initials, e.g. an icon. */
+  children?: ReactNode;
 }>;
 
 /**
@@ -856,6 +875,23 @@ type QuickSearchProps = ElementProps<QuickSearchElement, {
   onSelect?: (id: string, href: string | undefined) => void;
   /** It opened or closed, by the user or the app. */
   onToggle?: (open: boolean) => void;
+}>;
+
+/**
+ * The props of the tile; a prop without a note of its own sets the element's property of the same
+ * name.
+ */
+type TileProps = ElementProps<TileElement, {
+  heading?: string;
+  description?: string;
+  href?: string;
+  disabled?: boolean;
+  /** The icon before the texts; without one, the heading's initials. */
+  icon?: ReactNode;
+  /** At the end of the heading's line, e.g. a badge with a count. */
+  end?: ReactNode;
+  /** The app's router navigates to `href`; without it the page is opened by script. */
+  onNavigate?: (href: string) => void;
 }>;
 
 /** The props of the tooltip of its children. */

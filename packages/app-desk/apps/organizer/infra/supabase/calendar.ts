@@ -3,9 +3,9 @@ import type {
   Calendar,
   CalendarSource,
   Task,
-} from '../../../picoui-demo-apps/src/main/organizer/domain/calendar.js';
-import { calendarColors } from '../../../picoui-demo-apps/src/main/organizer/domain/calendar.js';
-import type { AppHost } from '../../src/main/apps.js';
+} from '../../../../../picoui-demo-apps/src/main/organizer/domain/calendar.js';
+import { calendarColors } from '../../../../../picoui-demo-apps/src/main/organizer/domain/calendar.js';
+import type { Place } from './place.js';
 import { rowsOf } from './rows.js';
 
 export { calendarSourceOf };
@@ -55,12 +55,12 @@ const taskOf = (row: TaskRow): Task => ({
  * The user's calendars with their events and tasks in the tenant: rows of `organizer_calendars`,
  * `organizer_events` and `organizer_tasks`.
  */
-function calendarSourceOf(host: AppHost): CalendarSource {
-  const { supabase, tenant } = host;
+function calendarSourceOf(place: Place): CalendarSource {
+  const { client, tenantId } = place;
 
   const loadCalendars = async () =>
     rowsOf<Calendar>(
-      await supabase.from('organizer_calendars').select('id, name, color').eq('tenant_id', tenant.id).order(
+      await client.from('organizer_calendars').select('id, name, color').eq('tenant_id', tenantId).order(
         'created_at',
       ),
     );
@@ -76,9 +76,9 @@ function calendarSourceOf(host: AppHost): CalendarSource {
 
       // Asked twice at once (the app and a card of the start page), it is still made once.
       rowsOf(
-        await supabase
+        await client
           .from('organizer_calendars')
-          .upsert({ tenant_id: tenant.id, name: FIRST_CALENDAR, color: calendarColors.Blue }, {
+          .upsert({ tenant_id: tenantId, name: FIRST_CALENDAR, color: calendarColors.Blue }, {
             onConflict: 'tenant_id,user_id,name',
             ignoreDuplicates: true,
           }),
@@ -89,25 +89,25 @@ function calendarSourceOf(host: AppHost): CalendarSource {
 
     events: async () =>
       rowsOf<EventRow>(
-        await supabase
+        await client
           .from('organizer_events')
           .select('id, calendar_id, title, starts, ends, description')
-          .eq('tenant_id', tenant.id),
+          .eq('tenant_id', tenantId),
       ).map(eventOf),
 
     async saveCalendar({ id, name, color }) {
-      rowsOf(await supabase.from('organizer_calendars').upsert({ id, tenant_id: tenant.id, name, color }));
+      rowsOf(await client.from('organizer_calendars').upsert({ id, tenant_id: tenantId, name, color }));
     },
 
     async removeCalendar({ id }) {
-      rowsOf(await supabase.from('organizer_calendars').delete().eq('id', id));
+      rowsOf(await client.from('organizer_calendars').delete().eq('id', id));
     },
 
     async saveEvent({ id, calendar, title, start, end, description }) {
       rowsOf(
-        await supabase.from('organizer_events').upsert({
+        await client.from('organizer_events').upsert({
           id,
-          tenant_id: tenant.id,
+          tenant_id: tenantId,
           calendar_id: calendar,
           title,
           starts: start,
@@ -118,22 +118,22 @@ function calendarSourceOf(host: AppHost): CalendarSource {
     },
 
     async removeEvent({ id }) {
-      rowsOf(await supabase.from('organizer_events').delete().eq('id', id));
+      rowsOf(await client.from('organizer_events').delete().eq('id', id));
     },
 
     tasks: async () =>
       rowsOf<TaskRow>(
-        await supabase
+        await client
           .from('organizer_tasks')
           .select('id, calendar_id, title, priority, due, progress')
-          .eq('tenant_id', tenant.id),
+          .eq('tenant_id', tenantId),
       ).map(taskOf),
 
     async saveTask({ id, calendar, title, priority, due, progress }) {
       rowsOf(
-        await supabase.from('organizer_tasks').upsert({
+        await client.from('organizer_tasks').upsert({
           id,
-          tenant_id: tenant.id,
+          tenant_id: tenantId,
           calendar_id: calendar,
           title,
           priority,
@@ -144,7 +144,7 @@ function calendarSourceOf(host: AppHost): CalendarSource {
     },
 
     async removeTask({ id }) {
-      rowsOf(await supabase.from('organizer_tasks').delete().eq('id', id));
+      rowsOf(await client.from('organizer_tasks').delete().eq('id', id));
     },
   };
 }

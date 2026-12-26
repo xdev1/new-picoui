@@ -1,6 +1,4 @@
-import type { AppHost } from '../../src/main/apps.js';
-
-export { cityOf, differenceOf, loadZones };
+export { cityOf, differenceOf };
 
 /** The city a time zone is named after: `America/New_York` is "New York". */
 function cityOf(timeZone: string): string {
@@ -31,20 +29,4 @@ function differenceOf(timeZone: string, from: string, moment: Date): string {
   return `${minutes < 0 ? '−' : '+'}${Math.floor(Math.abs(minutes) / 60)}${
     rest === 0 ? '' : `:${String(rest).padStart(2, '0')}`
   } h`;
-}
-
-/** The time zones of the user's cities in the tenant, in the order they were added. */
-async function loadZones({ supabase, tenant }: Pick<AppHost, 'supabase' | 'tenant'>): Promise<string[]> {
-  const { data, error } = await supabase
-    .from('world_clock_cities')
-    .select('time_zone')
-    .eq('tenant_id', tenant.id)
-    .order('created_at')
-    .overrideTypes<{ time_zone: string }[]>();
-
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  return data.map((row) => row.time_zone);
 }

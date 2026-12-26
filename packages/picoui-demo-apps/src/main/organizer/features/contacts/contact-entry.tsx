@@ -1,8 +1,8 @@
 import type { ListDetailItem } from 'picoui/react';
+import { Avatar } from 'picoui/react';
 
 import type { Contact } from '../../domain/contacts.js';
 import { nameOf } from '../../domain/contacts.js';
-import { Avatar } from '../../shared/avatar.js';
 
 export type { ContactActions };
 export { contactItem };
@@ -30,7 +30,7 @@ const contactItem = (contact: Contact, actions: ContactActions): ListDetailItem 
     group: (contact.lastName || name).charAt(0).toUpperCase(),
     content: (
       <span className="organizer__person">
-        <Avatar name={name} />
+        <Avatar name={name} aria-hidden />
         <span className="organizer__person-text">
           <span className="organizer__ellipsis organizer__strong">{name}</span>
           <span className="organizer__ellipsis organizer__muted">{email}</span>

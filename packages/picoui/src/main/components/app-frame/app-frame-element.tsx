@@ -23,13 +23,13 @@ import { NavTreeElement } from '../nav-tree/nav-tree-element.js';
 import { iconOf } from '../nav-tree/parts.js';
 import { component, createHost } from '../shared/component.js';
 import { homeIcon } from '../shared/home-icon.js';
+import { initialsOf } from '../shared/initials.js';
 import { createRegistry } from '../shared/registry.js';
 import { createLocalizer } from '../shared/texts.js';
 import { withTooltip } from '../shared/tooltip.js';
 import type { VElement } from '../shared/vdom/types.js';
 import { Fragment, h } from '../shared/vdom/vdom.js';
 import { TooltipElement } from '../tooltip/tooltip-element.js';
-import { initialsOf } from '../top-bar/user.js';
 import { appFrameStyles } from './styles.js';
 
 export { AppFrameElement };

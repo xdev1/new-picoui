@@ -1,8 +1,7 @@
-import { Badge, Button, Card, DescriptionList, DescriptionListItem, Grid, Heading, Link } from 'picoui/react';
+import { Avatar, Badge, Button, Card, DescriptionList, DescriptionListItem, Grid, Heading, Link } from 'picoui/react';
 
 import type { Contact } from '../../domain/contacts.js';
 import { nameOf } from '../../domain/contacts.js';
-import { Avatar } from '../../shared/avatar.js';
 import { longDayText } from '../../shared/format.js';
 import { appIcons } from '../../shared/icons.js';
 import type { ContactActions } from './contact-entry.js';
@@ -25,7 +24,7 @@ function ContactView({ contact, book, actions }: ContactViewProps) {
   return (
     <article className="organizer__scroll">
       <header className="organizer__contact">
-        <Avatar name={name} size="large" />
+        <Avatar name={name} size="extra-large" aria-hidden />
         <span className="organizer__person-text">
           <Heading level={2}>{name}</Heading>
           <span className="organizer__muted">{[role, company].filter((text) => text !== undefined).join(' · ')}</span>

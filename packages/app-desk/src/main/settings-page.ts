@@ -3,6 +3,7 @@ import { css, html, LitElement, nothing } from 'lit';
 import type { AppFrameNavigateDetail, NavTreeItem, TableController } from 'picoui';
 import { createDataTableController, DialogsController, singleRowAction, ToastsController } from 'picoui';
 import 'picoui/app-frame';
+import 'picoui/avatar';
 import 'picoui/button';
 import 'picoui/combo-field';
 import 'picoui/data-table';
@@ -19,8 +20,8 @@ import 'picoui/text-field';
 import 'picoui/text';
 
 import { messageOf } from './apps.js';
+import { backend } from './backend.js';
 import type { Profile } from './profiles.js';
-import { savePicture, saveProfileName } from './profiles.js';
 import type { UserSettings } from './settings.js';
 import {
   BROWSER_ZONE,
@@ -32,9 +33,7 @@ import {
   timeZones,
 } from './settings.js';
 import { settingsIcons } from './settings-icons.js';
-import { supabase } from './supabase.js';
 import type { Tenant } from './tenants.js';
-import { leaveTenant } from './tenants.js';
 
 /** The time zone field's value for none of the user's own: the tenant's. */
 const WORKSPACE_ZONE = 'workspace';
@@ -165,22 +164,6 @@ class DeskSettingsPage extends LitElement {
       align-items: center;
       gap: 1em;
       margin-block-end: 1.5em;
-
-      & img,
-      & .initials {
-        box-sizing: border-box;
-        width: 4.5em;
-        height: 4.5em;
-        border-radius: 50%;
-        object-fit: cover;
-      }
-
-      & .initials {
-        display: grid;
-        place-items: center;
-        border: 1px solid color-mix(in srgb, currentcolor 25%, transparent);
-        font-weight: 600;
-      }
 
       & input {
         display: none;
@@ -361,9 +344,9 @@ class DeskSettingsPage extends LitElement {
   #profileForm() {
     const { name, picture } = this.profile;
 
-    const shown = picture
-      ? html`<img src=${picture} alt="Your picture" />`
-      : html`<span class="initials" aria-hidden="true">${(name || this.email).slice(0, 2).toUpperCase()}</span>`;
+    const shown = html`
+      <ui-avatar name=${name || this.email} src=${picture ?? ''} size="extra-large" aria-hidden="true"></ui-avatar>
+    `;
 
     const remove = picture
       ? html`<ui-button type="button" variant="subtle" @click=${() => this.#setPicture(null)}>Remove</ui-button>`
@@ -554,7 +537,7 @@ class DeskSettingsPage extends LitElement {
     const name = (event.target as HTMLElement & { value: string }).value.trim();
 
     if (name && name !== this.profile.name) {
-      await this.#run(() => saveProfileName(this.userId, name));
+      await this.#run(() => backend().profiles.saveName(this.userId, name));
     }
   };
 
@@ -585,7 +568,7 @@ class DeskSettingsPage extends LitElement {
       return;
     }
 
-    await this.#run(() => savePicture(this.userId, file));
+    await this.#run(() => backend().profiles.savePicture(this.userId, file));
   }
 
   /** Checks the current password by a sign-in with it, then sets the new one. */
@@ -600,7 +583,7 @@ class DeskSettingsPage extends LitElement {
     const fieldOf = (name: string) => form.querySelector<HTMLElement & { error: string }>(`[name="${name}"]`);
     const fields = { current: fieldOf('current'), password: fieldOf('password'), repeated: fieldOf('repeated') };
 
-    if (!supabase || !fields.current || !fields.password || !fields.repeated) {
+    if (!fields.current || !fields.password || !fields.repeated) {
       return;
     }
 
@@ -616,19 +599,17 @@ class DeskSettingsPage extends LitElement {
       return;
     }
 
-    const signIn = await supabase.auth.signInWithPassword({ email: this.email, password: current });
-
-    if (signIn.error) {
+    if (!(await backend().auth.checkPassword(this.email, current))) {
       fields.current.error = 'This is not your password.';
       fields.current.focus();
 
       return;
     }
 
-    const { error } = await supabase.auth.updateUser({ password });
-
-    if (error) {
-      void this.#dialogs.error({ content: error.message });
+    try {
+      await backend().auth.changePassword(password);
+    } catch (error) {
+      void this.#dialogs.error({ content: messageOf(error) });
 
       return;
     }
@@ -638,12 +619,11 @@ class DeskSettingsPage extends LitElement {
   }
 
   async #signOutOthers() {
-    const { error } = (await supabase?.auth.signOut({ scope: 'others' })) ?? { error: null };
-
-    if (error) {
-      void this.#dialogs.error({ content: error.message });
-    } else {
+    try {
+      await backend().auth.signOutElsewhere();
       this.#toasts.success('You are signed out everywhere else.');
+    } catch (error) {
+      void this.#dialogs.error({ content: messageOf(error) });
     }
   }
 
@@ -661,7 +641,7 @@ class DeskSettingsPage extends LitElement {
     let left = true;
 
     try {
-      await leaveTenant(tenant.id);
+      await backend().tenants.leave(tenant.id);
     } catch (error) {
       left = false;
       void this.#dialogs.error({ content: messageOf(error) });

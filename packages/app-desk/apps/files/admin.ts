@@ -17,7 +17,7 @@ import 'picoui/text-field';
 
 import type { AppHost } from '../../src/main/apps.js';
 import type { Mount, MountKind } from './mounts.js';
-import { askMount, deleteMount, loadMounts, saveMount } from './mounts.js';
+import { mountsOf } from './ports.js';
 
 export { FilesAdmin };
 
@@ -59,7 +59,7 @@ class FilesAdmin extends LitElement {
 
   readonly #table: TableController<Mount> = createDataTableController<Mount>({
     source: async () => {
-      const rows = this.host ? await loadMounts(this.host) : [];
+      const rows = this.host ? await (await mountsOf(this.host)).list() : [];
 
       return { rows, total: rows.length };
     },
@@ -168,8 +168,8 @@ class FilesAdmin extends LitElement {
 
     const storage = kind.value === 'supabase';
 
-    await this.#run(() =>
-      saveMount(host, mount?.id ?? null, {
+    await this.#run(async () =>
+      (await mountsOf(host)).save(mount?.id ?? null, {
         name: name.value.trim(),
         kind: storage ? 'supabase' : 'webdav',
         url: url.value.trim(),
@@ -186,7 +186,7 @@ class FilesAdmin extends LitElement {
     }
 
     try {
-      const entries = (await askMount(this.host, mount, 'list', '/')) as readonly unknown[];
+      const entries = (await (await mountsOf(this.host)).ask(mount, 'list', '/')) as readonly unknown[];
 
       this.#toasts.success(`"${mount.name}" answers: ${entries.length} entries at its top.`);
     } catch (error) {
@@ -207,7 +207,7 @@ class FilesAdmin extends LitElement {
     if (host && !answer.canceled) {
       await this.#run(async () => {
         for (const mount of mounts) {
-          await deleteMount(host, mount.id);
+          await (await mountsOf(host)).remove(mount.id);
         }
       });
     }

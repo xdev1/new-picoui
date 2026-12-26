@@ -153,8 +153,8 @@ tasks.
     pages choose and search among them: one user has few. It never gives no book and no calendar: a user starts with one of each.
   - A change runs through `shared/use-change.ts` (`useChange`): what is cached is asked again, a failure is a toast.
 
-- Its modules: "Mail" (the start page), "Address book", "Calendar" and "Tasks", in the app frame's rail, like
-  Thunderbird's spaces. Always the rail: no menu to choose another place for them (the kit's `FrameNavMenu`), unlike
+- Its modules: "Mail" (the start page), "Address book", "Calendar", "Tasks" and "Accounts", in the app frame's
+  rail, like Thunderbird's spaces. Always the rail: no menu to choose another place for them (the kit's `FrameNavMenu`), unlike
   the other apps.
 - "Mail" (`features/mail/`): on the left "New message" and the accounts' folders (picoui's nav tree, a group per account, which opens and closes,
   the unread messages as badges, a folder's menu by its kind: the right click and a ⋯ at its end); the messages of the chosen folder with a search and a filter; the chosen message with
@@ -201,9 +201,9 @@ tasks.
   - A row's checkbox marks the task as done (100 percent) or open again (0), shown at once and then saved
     (`useTaskDone`); a task that its filter no longer shows leaves the table.
   - The table keeps its search and its sort while the tasks change: it gets another source and loads again.
-- "Accounts" (`features/accounts/`): no module, the settings of all of them, opened by the icon at the end of the app
-  frame's header (a person in a circle). An account is an identity at a provider with up to three services, each to
-  switch on and off: mail (IMAP and SMTP), calendars (CalDAV) and contacts (CardDAV).
+- "Accounts" (`features/accounts/`): the last module (a person in a circle), the settings of the others: a place
+  like them, so the frame's Close is the app's there too. An account is an identity at a provider with up to
+  three services, each to switch on and off: mail (IMAP and SMTP), calendars (CalDAV) and contacts (CardDAV).
   - picoui's list with its detail: the accounts with "Add account" above them; the chosen account with its services as
     badges, "Remove", and a tab per topic: "General" (its name, the sender, the signature), "Mail" (a section per
     server), "Calendars" and "Contacts" (the server, then what it has, each calendar or address book to switch).
@@ -220,7 +220,7 @@ tasks.
   - One is chosen at the start only where the list and the content are side by side; a narrow window starts with the list
     (`shared/use-start-selection.ts`).
 - `domain/` (a file per topic: the types, and what of them shows), `infra/` (the made-up data, around today, and the made-up sources on it), `shared/`
-  (the icons, the formatting, the avatar, the i18n of the building blocks), `app/` (the routes in code, the app's element).
+  (the icons, the formatting, the i18n of the building blocks), `app/` (the routes in code, the app's element).
 - English only, its look and icons built like the file center's (`app/organizer.css`, the block `organizer`).
 - A view's toolbar (above a message, a contact): the main action outlined, the others subtle; subtle buttons side by
   side have `1px` between them, so they read as one group (the toolbar's CSS, no element for it). Those with only an

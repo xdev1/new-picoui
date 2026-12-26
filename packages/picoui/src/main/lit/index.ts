@@ -69,6 +69,7 @@ export type {
   AppFrameNavigateDetail,
   AppFrameStep,
 } from '../api/elements/app-frame/app-frame-element.js';
+export type { AvatarShape, AvatarSize } from '../api/elements/avatar/avatar-element.js';
 export type { BadgeAppearance, BadgeTone } from '../api/elements/badge/badge-element.js';
 export type { BreadcrumbItem, BreadcrumbNavigateDetail } from '../api/elements/breadcrumb/breadcrumb-element.js';
 export type { ButtonSize, ButtonType, ButtonVariant } from '../api/elements/button/button-element.js';
@@ -142,6 +143,7 @@ export type { SplitPanelOrientation, SplitPanelPane } from '../api/elements/spli
 export type { StatusViewKind, StatusViewLayout } from '../api/elements/status-view/status-view-element.js';
 export type { TabsAlign, TabsOrientation } from '../api/elements/tabs/tabs-element.js';
 export type { TextSize } from '../api/elements/text/text-element.js';
+export type { TileNavigateDetail } from '../api/elements/tile/tile-element.js';
 export type { TopBarAction, TopBarUser } from '../api/elements/top-bar/top-bar-element.js';
 export type { TreeViewNode, TreeViewSelectDetail } from '../api/elements/tree-view/tree-view-element.js';
 export type {

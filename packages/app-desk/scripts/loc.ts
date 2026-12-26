@@ -25,7 +25,7 @@ const files = ['src', 'apps', 'supabase', 'public', 'scripts', ...Object.values(
 
 const stats = files.map((path) => ({ path, ...sloc(readFileSync(path, 'utf8'), extname(path).slice(1)) }));
 
-// The apps: the folders of `apps/`, the longest id first, so `notes-statistics` would win over `notes`.
+// The apps: the folders of `apps/`, the longest id first, so an id that starts with another app's wins over it.
 const apps = readdirSync(APPS, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name)

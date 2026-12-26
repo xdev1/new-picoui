@@ -343,21 +343,6 @@ ${defaultLogoCss}
     color: var(--ui-text-color);
   }
 
-  .avatar {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: calc(var(--ui-large-font-size) * 2 - 2px);
-    height: calc(var(--ui-large-font-size) * 2 - 2px);
-    border-radius: 50%;
-    object-fit: cover;
-    background: color-mix(in srgb, var(--ui-accent-color) 35%, var(--ui-dark-background-color));
-    color: #fff;
-    font-size: calc(var(--ui-small-font-size) * 0.92);
-    font-weight: 650;
-    letter-spacing: 0.02em;
-  }
-
   /* A two-pane menu, below its entry (a popover in the top layer, placed by anchor positioning: the entry's start
      edge, the bar's bottom): the bar's ground, a line on top, square corners, the shadow downwards. The folders on
      the left, the items of the shown one on the right; all right panes in one grid cell, so the menu keeps the height

@@ -56,6 +56,10 @@
 - The user's menu has a header on top, a line below it: the avatar, the name and below it the `detail` (`user.tsx`,
   shared with the cockpit). The slot `user-menu-header` replaces it, only to look at: a menu has no controls but its
   items.
+- The user's picture or initials: this package's avatar (`internal-top-bar-avatar-<n>`, the cockpit's
+  `internal-cockpit-avatar-<n>`), `2em` with its button's border, on a stronger tint of the accent than the
+  avatar's own (35% on the bar's ground, the initials in the text color): a page's tint would not show on the
+  dark ground. Decoration for assistive tech: what it is in names the user.
 - Its buttons and menus are this package's elements (`internal-top-bar-button-<n>`,
   `internal-top-bar-menu-button-<n>`). Their popups ("More", the actions, the user; `::part(menu)`) have the look of
   the two-pane menus: the bar's ground, a line on top, square corners, the shadow downwards, touching the line; a

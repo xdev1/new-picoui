@@ -230,20 +230,6 @@ h4.board-manager__title {
   }
 }
 
-.board-manager__avatar {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  inline-size: 1.75rem;
-  block-size: 1.75rem;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--ui-accent-color) 12%, transparent);
-  color: var(--ui-accent-color);
-  font-size: var(--ui-small-font-size);
-  font-weight: 600;
-}
-
 .board-manager__visually-hidden {
   position: absolute;
   inline-size: 1px;

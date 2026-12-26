@@ -18,6 +18,7 @@ import type {
   TopBarAction,
   TopBarUser,
 } from '../../index.js';
+import { AvatarElement } from '../avatar/avatar-element.js';
 import { ButtonElement } from '../button/button-element.js';
 import { ContextMenuElement } from '../context-menu/context-menu-element.js';
 import { MenuButtonElement } from '../menu-button/menu-button-element.js';
@@ -27,6 +28,7 @@ import { Icon } from '../shared/app-content.js';
 import { component, createHost } from '../shared/component.js';
 import { isFilled } from '../shared/elements.js';
 import { homeIcon } from '../shared/home-icon.js';
+import { initialsOf } from '../shared/initials.js';
 import { createRegistry } from '../shared/registry.js';
 import { matchesWords, searchWords } from '../shared/search.js';
 import { createLocalizer } from '../shared/texts.js';
@@ -34,9 +36,10 @@ import { withTooltip } from '../shared/tooltip.js';
 import type { VElement } from '../shared/vdom/types.js';
 import { h } from '../shared/vdom/vdom.js';
 import { TextFieldElement } from '../text-field/text-field-element.js';
+import { TileElement } from '../tile/tile-element.js';
 import { TooltipElement } from '../tooltip/tooltip-element.js';
 import { TopBarElement } from '../top-bar/top-bar-element.js';
-import { avatarOf, initialsOf, userHeaderOf, userHeaderSlotOf, userMenuOf } from '../top-bar/user.js';
+import { avatarOf, userHeaderOf, userHeaderSlotOf, userMenuOf } from '../top-bar/user.js';
 import { cockpitStyles } from './styles.js';
 import { taskMenuOf } from './task-menu.js';
 
@@ -54,6 +57,8 @@ const menuButtonTag = createRegistry('cockpit-menu-button', () => class extends 
 const contextMenuTag = createRegistry('cockpit-context-menu', () => class extends ContextMenuElement {});
 const textFieldTag = createRegistry('cockpit-text-field', () => class extends TextFieldElement {});
 const tooltipTag = createRegistry('cockpit-tooltip', () => class extends TooltipElement {});
+const avatarTag = createRegistry('cockpit-avatar', () => class extends AvatarElement {});
+const tileTag = createRegistry('cockpit-tile', () => class extends TileElement {});
 
 // A section of the start page: the items without a group (no heading), a group's items without a folder (the group's
 // name), a folder (its name and icon).
@@ -491,7 +496,7 @@ class CockpitElement extends component({
         <span class="default-logo" />
       </slot>,
       <slot name="end" slot="end" />,
-      this.user === null ? null : userHeaderSlotOf(this.user, 'user-menu-header'),
+      this.user === null ? null : userHeaderSlotOf(this.user, avatarTag(), 'user-menu-header'),
     );
   }
 
@@ -572,7 +577,7 @@ class CockpitElement extends component({
 
   // The pinned user in the head line: only the avatar; with a menu a button that opens it.
   #pinnedUser(user: TopBarUser, text: Localizer): VElement {
-    const avatar = avatarOf(user);
+    const avatar = avatarOf(user, avatarTag());
 
     const trigger = this.userMenu.length === 0
       ? <span key="user" class="pinned-user" role="img" aria-label={user.name}>{avatar}</span>
@@ -588,7 +593,7 @@ class CockpitElement extends component({
           items: userMenuOf(user, this.userMenu),
         },
         avatar,
-        userHeaderOf(user),
+        userHeaderOf(user, avatarTag()),
       );
 
     return withTooltip(tooltipTag(), user.name, trigger);
@@ -665,7 +670,7 @@ class CockpitElement extends component({
   // The user's row: the avatar, the name and the second line; with a menu a button that opens it above.
   #userRow(user: TopBarUser, text: Localizer): VElement {
     const content = [
-      avatarOf(user),
+      avatarOf(user, avatarTag()),
       <span class="user-text">
         <span class="user-name">{user.name}</span>
         {user.detail === undefined ? null : <span class="user-detail">{user.detail}</span>}
@@ -683,7 +688,7 @@ class CockpitElement extends component({
         items: userMenuOf(user, this.userMenu),
       },
       ...content,
-      userHeaderOf(user),
+      userHeaderOf(user, avatarTag()),
     );
   }
 
@@ -782,19 +787,22 @@ class CockpitElement extends component({
             <ul class="cards">
               {section.items.map((item) => (
                 <li key={item.id}>
-                  <button class="card" type="button" onclick={() => this.#go(item.id, item.href)}>
-                    <span class="card-icon" data-icon={item.icon === undefined ? undefined : ''} aria-hidden="true">
-                      {item.icon === undefined
-                        ? initialsOf(item.label)
-                        : <Icon class="icon" icon={item.icon} />}
-                    </span>
-                    <span class="card-text">
-                      <span class="card-label">{item.label}</span>
-                      {item.description === undefined
-                        ? null
-                        : <span class="card-description">{item.description}</span>}
-                    </span>
-                  </button>
+                  {h(
+                    tileTag(),
+                    {
+                      class: 'card',
+                      heading: item.label,
+                      description: item.description ?? '',
+                      onclick: () => this.#go(item.id, item.href),
+                    },
+                    item.icon === undefined
+                      ? null
+                      : (
+                        <span slot="icon" class="card-icon">
+                          <Icon class="icon" icon={item.icon} />
+                        </span>
+                      ),
+                  )}
                 </li>
               ))}
             </ul>

@@ -10,6 +10,11 @@ export { loadStatistics, statisticsHtml };
 
 /** The statistics while they are up to date, else `null` (also where no server gives them). */
 async function loadStatistics(): Promise<Statistics | null> {
+  // Only the development server gives them: the explorer built as a site asks nobody.
+  if (!import.meta.env.DEV) {
+    return null;
+  }
+
   try {
     const response = await fetch('/__stats', { cache: 'no-store' });
 

@@ -253,11 +253,11 @@ describe('the downloads', () => {
     restore();
   });
 
-  it('one selected file as it is, gzipped, or in an archive; all files from both bars', async () => {
+  it('one selected file as it is, gzipped, or in an archive; all files without a selection', async () => {
     const { saved, restore } = stubDownloads();
     const manager = await mount(service(['a.pdf', 'b.pdf']));
 
-    // One menu, whether or not a row is selected.
+    // One menu: of all files in the bar, of the selected ones in the selection bar.
     expect(downloadEntries(manager).map((entry) => entry.label)).toEqual(['All files as ZIP', 'All files as TAR.GZ']);
 
     selectRow(manager, 'a.pdf');
@@ -267,8 +267,6 @@ describe('the downloads', () => {
         'Selected file as GZ',
         'Selected file as ZIP',
         'Selected file as TAR.GZ',
-        'All files as ZIP',
-        'All files as TAR.GZ',
       ])
     );
 
@@ -276,6 +274,8 @@ describe('the downloads', () => {
     expect(saved).toEqual(['a.pdf']);
     await chooseDownload(manager, 'Selected file as GZ');
     await vi.waitFor(() => expect(saved).toEqual(['a.pdf', 'a.pdf.gz']));
+
+    selectRow(manager, 'a.pdf');
     await chooseDownload(manager, 'All files as ZIP');
     await vi.waitFor(() => expect(saved).toEqual(['a.pdf', 'a.pdf.gz', 'download.zip']));
     restore();
