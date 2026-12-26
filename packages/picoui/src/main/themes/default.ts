@@ -19,7 +19,7 @@ const defaultTheme: Theme = {
   fieldBorderBottomColor: ui('color-border', 'light-dark(#b2b8be, #696a6c)'),
   dividerColor: ui('color-divider', 'light-dark(#dee2e6, #424242)'),
   hoverBackgroundColor: ui('color-hover', 'light-dark(#f5f5f5, #1d1d1d)'),
-  activeBackgroundColor: ui('color-active', 'light-dark(#e9ecef, #262626)'),
+  activeBackgroundColor: ui('color-active', 'light-dark(#ebebeb, #262626)'),
   highlightBackgroundColor: ui('color-subtle', 'light-dark(#f7f7f7, #1a1a1a)'),
   accentColor: ui('color-accent', 'light-dark(#1a1a1a, #f0f0f0)'),
   fieldFocusIndicator: 'ring',

@@ -73,11 +73,21 @@ const fieldCss = /* css */ `
     background-color: var(--ui-divider-color);
   }
 
+  /* The text fills its frame: a frame the app gives a height (\`::part(frame)\`, a flex item of the host) has a text
+     as high, which scrolls. */
   .text {
     position: relative;
     isolation: isolate;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
     font-size: var(--ui-font-size);
     line-height: 1.5;
+  }
+
+  .text > .ProseMirror {
+    flex: 1 1 auto;
   }
 `;
 

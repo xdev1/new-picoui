@@ -211,3 +211,80 @@ import { Tab, TabPanel, Tabs } from 'picoui/vue';
   </Tabs>
 </template>
 ```
+
+## In a form
+
+A form may spread its fields over tabs. A submit that fails shows the tab of the first invalid field, which takes the
+focus: "Save" here leads to the required city of the second tab.
+
+```html example
+<form>
+  <ui-stack>
+    <ui-tabs label="Person">
+      <ui-tab value="name">Name</ui-tab>
+      <ui-tab value="address">Address</ui-tab>
+      <ui-tab-panel value="name">
+        <ui-text-field name="name" label="Name" required value="Ada Lovelace"></ui-text-field>
+      </ui-tab-panel>
+      <ui-tab-panel value="address">
+        <ui-text-field name="city" label="City" required></ui-text-field>
+      </ui-tab-panel>
+    </ui-tabs>
+    <ui-form-actions>
+      <ui-button variant="primary">Save</ui-button>
+    </ui-form-actions>
+  </ui-stack>
+</form>
+```
+
+```ts example
+document.querySelector('form')!.addEventListener('submit', (event) => event.preventDefault());
+```
+
+```tsx example
+import { Button, FormActions, Stack, Tab, TabPanel, Tabs, TextField } from 'picoui/react';
+
+<form onSubmit={(event) => event.preventDefault()}>
+  <Stack>
+    <Tabs label="Person">
+      <Tab value="name">Name</Tab>
+      <Tab value="address">Address</Tab>
+      <TabPanel value="name">
+        <TextField name="name" label="Name" required defaultValue="Ada Lovelace" />
+      </TabPanel>
+      <TabPanel value="address">
+        <TextField name="city" label="City" required />
+      </TabPanel>
+    </Tabs>
+    <FormActions>
+      <Button variant="primary">Save</Button>
+    </FormActions>
+  </Stack>
+</form>;
+```
+
+```vue example
+<script setup lang="ts">
+import { Button, FormActions, Stack, Tab, TabPanel, Tabs, TextField } from 'picoui/vue';
+</script>
+
+<template>
+  <form @submit.prevent>
+    <Stack>
+      <Tabs label="Person">
+        <Tab value="name">Name</Tab>
+        <Tab value="address">Address</Tab>
+        <TabPanel value="name">
+          <TextField name="name" label="Name" required model-value="Ada Lovelace" />
+        </TabPanel>
+        <TabPanel value="address">
+          <TextField name="city" label="City" required />
+        </TabPanel>
+      </Tabs>
+      <FormActions>
+        <Button variant="primary">Save</Button>
+      </FormActions>
+    </Stack>
+  </form>
+</template>
+```

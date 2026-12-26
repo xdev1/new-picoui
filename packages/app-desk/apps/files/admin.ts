@@ -1,8 +1,14 @@
 import { css, html, LitElement } from 'lit';
 
 import type { TableController } from 'picoui';
-import { createDataTableController, DialogsController, singleRowAction, ToastsController } from 'picoui';
-import 'picoui/button';
+import {
+  createDataTableController,
+  DialogsController,
+  generalAction,
+  multiRowAction,
+  singleRowAction,
+  ToastsController,
+} from 'picoui';
 import 'picoui/data-table';
 import 'picoui/page-header';
 import 'picoui/password-field';
@@ -14,6 +20,20 @@ import type { Mount, MountKind } from './mounts.js';
 import { askMount, deleteMount, loadMounts, saveMount } from './mounts.js';
 
 export { FilesAdmin };
+
+// A line icon as a CSS image, from the content of its SVG (24 by 24).
+const icon = (path: string) =>
+  `url("data:image/svg+xml,${
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.75" '
+        + `stroke-linecap="round" stroke-linejoin="round">${path}</svg>`,
+    )
+  }")`;
+
+const addIcon = icon('<path d="M12 5v14M5 12h14"/>');
+const checkIcon = icon('<path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0M9 12l2 2 4-4"/>');
+const editIcon = icon('<path d="M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16v4M13.5 6.5l4 4"/>');
+const trashIcon = icon('<path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>');
 
 /** The app's administration: a workspace's mount points, to add, to check, to change and to take away. */
 class FilesAdmin extends LitElement {
@@ -50,9 +70,24 @@ class FilesAdmin extends LitElement {
       { key: 'url', header: 'Address or folder', width: 3 },
     ],
     actions: [
-      singleRowAction<Mount>('check', (mount) => this.#check(mount), { label: 'Check' }),
-      singleRowAction<Mount>('edit', (mount) => this.#edit(mount), { label: 'Edit', default: true }),
-      singleRowAction<Mount>('delete', (mount) => this.#delete(mount), { label: 'Delete', danger: true }),
+      generalAction('new', () => void this.#edit(null), {
+        label: 'New mount point',
+        icon: addIcon,
+        variant: 'primary',
+      }),
+      singleRowAction<Mount>('check', (mount) => this.#check(mount), { label: 'Check', icon: checkIcon }),
+      singleRowAction<Mount>('edit', (mount) => this.#edit(mount), { label: 'Edit', icon: editIcon, default: true }),
+      singleRowAction<Mount>('delete', (mount) => this.#delete([mount]), {
+        label: 'Delete',
+        icon: trashIcon,
+        danger: true,
+        contextMenu: false,
+      }),
+      multiRowAction<Mount>('delete-chosen', (mounts) => this.#delete(mounts), {
+        label: 'Delete',
+        icon: trashIcon,
+        danger: true,
+      }),
     ],
     empty: 'No mount points yet. The workspace\'s own files are always there.',
   });
@@ -68,13 +103,9 @@ class FilesAdmin extends LitElement {
       <ui-page-header
         heading="Mount points"
         subheading="Storages outside the workspace's own, each a top folder of Files."
-      >
-        <ui-button slot="actions" type="button" variant="primary" @click=${() => this.#edit(null)}>
-          New mount point
-        </ui-button>
-      </ui-page-header>
+      ></ui-page-header>
 
-      <ui-data-table .controller=${this.#table} footer="none"></ui-data-table>
+      <ui-data-table .controller=${this.#table} footer="none" row-action-look="icon"></ui-data-table>
     `;
   }
 
@@ -117,7 +148,7 @@ class FilesAdmin extends LitElement {
     };
 
     name.value = mount?.name ?? '';
-    kind.value = mount?.kind ?? 'webdav';
+    kind.value = mount?.kind ?? 'supabase';
     kind.addEventListener('change', showKind);
     showKind();
     url.value = mount?.url ?? '';
@@ -163,23 +194,29 @@ class FilesAdmin extends LitElement {
     }
   }
 
-  async #delete(mount: Mount) {
+  async #delete(mounts: readonly Mount[]) {
     const { host } = this;
+    const what = mounts.length === 1 ? `the mount point "${mounts[0]?.name}"` : `${mounts.length} mount points`;
 
     const answer = await this.#dialogs.confirm({
       critical: true,
-      content: `Take the mount point "${mount.name}" away? Its files stay where they are stored.`,
+      content: `Take ${what} away? ${mounts.length === 1 ? 'Its' : 'Their'} files stay where they are stored.`,
       buttons: { confirm: 'Take away' },
     });
 
     if (host && !answer.canceled) {
-      await this.#run(() => deleteMount(host, mount.id));
+      await this.#run(async () => {
+        for (const mount of mounts) {
+          await deleteMount(host, mount.id);
+        }
+      });
     }
   }
 
   async #run(change: () => Promise<void>) {
     try {
       await change();
+      this.#table.clearRowSelection();
       await this.#table.reload();
     } catch (error) {
       void this.#dialogs.error({ content: messageOf(error) });
@@ -187,7 +224,7 @@ class FilesAdmin extends LitElement {
   }
 }
 
-const kindLabels = { webdav: 'WebDAV', supabase: 'Storage folder' } as const satisfies Record<MountKind, string>;
+const kindLabels = { supabase: 'Storage folder', webdav: 'WebDAV' } as const satisfies Record<MountKind, string>;
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

@@ -211,6 +211,139 @@ const nodes: TreeViewNode[] = [
 </template>
 ```
 
+## Badges
+
+A node's `badge` is at the end of its row, e.g. a count: muted text, or a pill in a tone. Its `label` is what a screen
+reader hears in place of the visible text.
+
+```html example
+<ui-tree-view label="Categories" selected="work" style="width: 18rem"></ui-tree-view>
+```
+
+```ts example
+import 'picoui/tree-view';
+
+const tree = document.querySelector('ui-tree-view')!;
+
+tree.nodes = [
+  {
+    id: 'notes',
+    label: 'Notes',
+    badge: { text: '4', label: '4 notes' },
+    children: [
+      {
+        id: 'work',
+        label: 'Work',
+        badge: { text: '12', label: '12 notes' },
+      },
+      {
+        id: 'ideas',
+        label: 'Ideas',
+        badge: { text: 'New', tone: 'info' },
+      },
+      {
+        id: 'travel',
+        label: 'Travel',
+      },
+    ],
+  },
+  {
+    id: 'archive',
+    label: 'Archive',
+    badge: { text: '128', label: '128 notes' },
+  },
+];
+```
+
+```tsx example
+import type { TreeViewNode } from 'picoui/react';
+import { TreeView } from 'picoui/react';
+
+const nodes: TreeViewNode[] = [
+  {
+    id: 'notes',
+    label: 'Notes',
+    badge: { text: '4', label: '4 notes' },
+    children: [
+      {
+        id: 'work',
+        label: 'Work',
+        badge: { text: '12', label: '12 notes' },
+      },
+      {
+        id: 'ideas',
+        label: 'Ideas',
+        badge: { text: 'New', tone: 'info' },
+      },
+      {
+        id: 'travel',
+        label: 'Travel',
+      },
+    ],
+  },
+  {
+    id: 'archive',
+    label: 'Archive',
+    badge: { text: '128', label: '128 notes' },
+  },
+];
+
+function Example() {
+  return (
+    <TreeView
+      label="Categories"
+      nodes={nodes}
+      selected="work"
+      style={{ width: '18rem' }}
+    />
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import type { TreeViewNode } from 'picoui/vue';
+import { TreeView } from 'picoui/vue';
+
+const selected = ref('work');
+
+const nodes: TreeViewNode[] = [
+  {
+    id: 'notes',
+    label: 'Notes',
+    badge: { text: '4', label: '4 notes' },
+    children: [
+      {
+        id: 'work',
+        label: 'Work',
+        badge: { text: '12', label: '12 notes' },
+      },
+      {
+        id: 'ideas',
+        label: 'Ideas',
+        badge: { text: 'New', tone: 'info' },
+      },
+      {
+        id: 'travel',
+        label: 'Travel',
+      },
+    ],
+  },
+  {
+    id: 'archive',
+    label: 'Archive',
+    badge: { text: '128', label: '128 notes' },
+  },
+];
+</script>
+
+<template>
+  <TreeView v-model:selected="selected" label="Categories" :nodes="nodes" style="width: 18rem" />
+</template>
+```
+
 ## Disabled nodes
 
 A `disabled` node cannot be selected. It still expands and collapses, so the nodes below it stay within reach.

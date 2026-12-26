@@ -1,5 +1,6 @@
 import type { IconContent } from '../../common/icon.js';
 import type { MenuEntry } from '../../common/menu.js';
+import type { NavTreeBadge } from '../nav-tree/nav-tree-element.js';
 
 export type { TreeViewElement, TreeViewNode, TreeViewSelectDetail };
 
@@ -14,8 +15,8 @@ export type { TreeViewElement, TreeViewNode, TreeViewSelectDetail };
  */
 declare class TreeViewElement extends HTMLElement {
   /**
-   * The tree's nodes (`children` of any depth, `icon` a CSS image, `disabled`, `menu` its
-   * context menu); `[]`: an empty tree.
+   * The tree's nodes (`children` of any depth, `icon` a CSS image, `badge` at its row's end,
+   * `disabled`, `menu` its context menu); `[]`: an empty tree.
    *
    * @default []
    */
@@ -53,6 +54,8 @@ type TreeViewNode = {
   label: string;
   /** In the row's text color; without one, no icon. */
   icon?: IconContent;
+  /** A badge at the end of its row, the nav tree's: e.g. a count (`neutral`: muted text). */
+  badge?: NavTreeBadge;
   /** Not to be selected (it still expands and collapses). */
   disabled?: boolean;
   /**

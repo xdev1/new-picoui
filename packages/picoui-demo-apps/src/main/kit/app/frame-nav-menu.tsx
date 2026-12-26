@@ -30,7 +30,6 @@ const englishTexts: FrameNavTexts = {
     tabs: 'Tabs',
     tree: 'Sidebar',
     rail: 'Icon rail',
-    'rail-minimal': 'Icon rail, minimal',
     auto: 'By the width',
   },
 };

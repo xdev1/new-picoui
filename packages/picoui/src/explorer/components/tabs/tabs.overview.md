@@ -35,6 +35,7 @@ When not:
 - **The selected tab**: `value`, and `change` for the user's choice. See [Selected tab](#tabs/selected-tab).
 - **At the end**: the row of tabs at the end of its line. See [At the end](#tabs/at-the-end).
 - **Vertical**: a column of tabs beside the panel. See [Vertical](#tabs/vertical).
+- **In a form**: a submit that fails shows the tab of the first invalid field. See [In a form](#tabs/in-a-form).
 
 ## Keyboard
 

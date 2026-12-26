@@ -45,6 +45,9 @@
     is `''`. For the navigation an item without a group whose id is `''` (its click fires `navigate` with that id),
     put before the app's `items`, which stay as they are (the cards, the tasks); the same array while nothing of it
     changed. Always with a start page: no switch.
+    - `startLabel` (`start-label`) and `startIcon` (`start-icon`, an `IconContent`; a framework's only as the
+      property): the entry's name and icon of the app's own, e.g. "Dashboard"; `''` (the default): "Home" and the
+      house. The label is the app's text, in its language: picoui does not translate it.
   - The brand (the top bar's, the sidebar's, the head line's title) is no button: "Home" is the one way there. The
     cockpit gives its top bar no `startHref`; the top bar on its own keeps its brand button.
   - Built in, not an element of its own: the app writes nothing for it and gives its data once.

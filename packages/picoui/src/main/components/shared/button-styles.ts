@@ -181,7 +181,7 @@ const buttonStyles = css`
     }
   }
 
-  /* Like a link: the accent, no background or border; hovered, a stroke around the letters (bold without
+  /* Like a link: the accent, no background or border; hovered, a fine stroke around the letters (a bit bolder without
      widening); pressed, a darker accent (towards the text's color). Its ring at a gap (the link element's), as it has
      hardly any padding: the theme's offset would touch the letters. */
   :host([variant='link']) .button {
@@ -198,7 +198,7 @@ const buttonStyles = css`
     }
 
     &:hover:not(:disabled) {
-      -webkit-text-stroke: 0.04em currentColor;
+      -webkit-text-stroke: 0.02em currentColor;
     }
 
     &:active:not(:disabled) {

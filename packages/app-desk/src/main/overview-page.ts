@@ -2,19 +2,37 @@ import { css, html, LitElement } from 'lit';
 
 import { ToastsController } from 'picoui';
 import 'picoui/card';
+import 'picoui/combo-field';
 import 'picoui/description-list';
 import 'picoui/form-layout';
 import 'picoui/page-header';
+import 'picoui/select-field';
 import 'picoui/switch';
+import 'picoui/text';
 import 'picoui/text-field';
 
 import { APP_TITLE } from './app-title.js';
 import { messageOf } from './apps.js';
 import { pageStyles } from './page-styles.js';
-import { currentLocale, currentTimeZone } from './settings.js';
+import { currentLocale, currentTimeZone, timeZones, workspaceChoices } from './settings.js';
 import { settingsIcons } from './settings-icons.js';
 import type { Tenant } from './tenants.js';
-import { loadTenantCounts, loadTenantFacts, renameTenant, setTenantHeadlines, setTenantKeepsApps } from './tenants.js';
+import {
+  loadTenantCounts,
+  loadTenantFacts,
+  renameTenant,
+  setTenantHeadlines,
+  setTenantKeepsApps,
+  setTenantLocale,
+} from './tenants.js';
+
+/** The time zone field's value for none of the tenant's: each member's device's. */
+const DEVICE_ZONE = 'device';
+
+const zoneOptions = [
+  { value: DEVICE_ZONE, label: 'Each member\'s device\'s' },
+  ...timeZones.map((zone) => ({ value: zone, label: zone.replaceAll('_', ' ') })),
+];
 
 /** What the page counts, each a tile that leads to its page. */
 type Counts = { apps: number; members: number; administrators: number; groups: number };
@@ -98,6 +116,15 @@ class DeskOverviewPage extends LitElement {
 
       ui-card {
         max-width: 44rem;
+      }
+
+      ui-card + ui-card {
+        margin-block-start: 1rem;
+      }
+
+      .lead {
+        margin-block-end: 1rem;
+        opacity: 0.75;
       }
 
       ui-description-list {
@@ -205,6 +232,34 @@ class DeskOverviewPage extends LitElement {
           </ui-description-list-item>
         </ui-description-list>
       </ui-card>
+
+      <ui-card heading="Language and region">
+        <ui-text class="lead" size="small">For the members who chose none of their own in their personal settings.</ui-text>
+        <ui-form-layout labels="aside">
+          <ui-select-field
+            label="Language"
+            required
+            .options=${workspaceChoices.language}
+            .value=${tenant?.language ?? 'en'}
+            @change=${(event: Event) => this.#localeChanged('language', event)}
+          ></ui-select-field>
+          <ui-select-field
+            label="Formats"
+            description="Of dates and numbers"
+            required
+            .options=${workspaceChoices.region}
+            .value=${tenant?.region ?? 'language'}
+            @change=${(event: Event) => this.#localeChanged('region', event)}
+          ></ui-select-field>
+          <ui-combo-field
+            label="Time zone"
+            required
+            .options=${zoneOptions}
+            .value=${tenant?.time_zone || DEVICE_ZONE}
+            @change=${(event: Event) => this.#localeChanged('time_zone', event)}
+          ></ui-combo-field>
+        </ui-form-layout>
+      </ui-card>
     `;
   }
 
@@ -267,6 +322,23 @@ class DeskOverviewPage extends LitElement {
       this.#toasts.error(messageOf(error));
     }
   };
+
+  async #localeChanged(key: 'language' | 'region' | 'time_zone', event: Event) {
+    const chosen = (event.target as HTMLElement & { value: string }).value;
+    const value = chosen === DEVICE_ZONE ? '' : chosen;
+
+    if (!this.tenant || chosen === '' || value === this.tenant[key]) {
+      return;
+    }
+
+    try {
+      await setTenantLocale(this.tenant.id, { [key]: value });
+      this.#toasts.success('Members without a choice of their own have it now.');
+      this.dispatchEvent(new Event('desk-change'));
+    } catch (error) {
+      this.#toasts.error(messageOf(error));
+    }
+  }
 
   async #headlined(key: 'headline' | 'subheadline', event: Event) {
     const text = (event.target as HTMLElement & { value: string }).value.trim();

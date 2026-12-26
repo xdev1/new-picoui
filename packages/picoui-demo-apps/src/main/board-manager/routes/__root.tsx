@@ -33,7 +33,6 @@ function Layout() {
           tabs: t('shell.navs.tabs'),
           tree: t('shell.navs.tree'),
           rail: t('shell.navs.rail'),
-          'rail-minimal': t('shell.navs.rail-minimal'),
           auto: t('shell.navs.auto'),
         },
       }}

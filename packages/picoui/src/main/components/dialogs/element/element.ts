@@ -16,6 +16,7 @@ import { CheckboxElement } from '../../checkbox/checkbox-element.js';
 import { dialogEnter, dialogOwner, dialogParts } from '../../dialog/dialog-channel.js';
 import { DialogElement } from '../../dialog/dialog-element.js';
 import { createRegistry } from '../../shared/registry.js';
+import { focusRevealed } from '../../shared/reveal.js';
 import { UiConfigLink } from '../../shared/ui-config.js';
 import { deepActiveElement, h, parseSvg } from '../dom.js';
 import type { DialogProps } from '../spec.js';
@@ -1195,7 +1196,9 @@ class Dialog extends DialogElementBase {
       }
       const target = form.querySelector<HTMLElement>('[aria-invalid="true"]')
         ?? form.querySelector<HTMLElement>('[autofocus]');
-      target?.focus();
+      if (target) {
+        focusRevealed(target);
+      }
     };
     requestAnimationFrame(look);
   }

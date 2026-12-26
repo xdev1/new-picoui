@@ -35,6 +35,8 @@ How code, styles, texts and docs are written: picoui's `CONVENTIONS.md` (`packag
   - It is said once, at the start. Changed later, the field reads its value in the new format: nothing is converted, the
     app changes the value with it.
 - `rows` (4) and `maxRows`: like the textarea's; it grows with its text, then the text scrolls.
+  - The text fills its frame: an app that gives the frame a height (`::part(frame)`, e.g. `flex: 1 1 0` in a host of
+    a given height) gets a text as high, which scrolls; `rows` is still its least height.
 - `input` on each change by the user, `change` when they left the field after one. The focus is not gone while a dialog
   of a tool is open.
 - `readOnly`: only the text, without a toolbar or a handle.

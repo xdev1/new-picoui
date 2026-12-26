@@ -1849,6 +1849,127 @@ const controller = useDataTableController({
 </template>
 ```
 
+## Cards as a list
+
+A column that names its place in a card (`card`) makes the cards the entries of a list, as on a phone: a title, a text
+of at most two lines and one line of details, without the columns' labels. The row's actions are behind one menu.
+
+```html example
+<ui-data-table layout="cards" page-size="3"></ui-data-table>
+```
+
+```ts example
+import { createDataTableController, localSource, singleRowAction } from 'picoui';
+import 'picoui/data-table';
+
+import type { Employee } from './data.js';
+import { employees } from './data.js';
+
+document.querySelector('ui-data-table')!.controller = createDataTableController({
+  source: localSource(employees, { search: [] }),
+  columns: [
+    {
+      key: 'name',
+      card: 'title',
+    },
+    {
+      key: 'notes',
+      card: 'text',
+    },
+    {
+      key: 'department',
+      card: 'detail',
+    },
+    {
+      key: 'city',
+      card: 'detail',
+    },
+  ],
+  actions: [
+    singleRowAction<Employee>('edit', () => {}, { label: 'Edit' }),
+    singleRowAction<Employee>('remove', () => {}, { label: 'Remove', danger: true }),
+  ],
+});
+```
+
+```tsx example
+import { DataTable, localSource, singleRowAction, useDataTableController } from 'picoui/react';
+
+import type { Employee } from './data.js';
+import { employees } from './data.js';
+
+const source = localSource(employees, { search: [] });
+
+function Example() {
+  const controller = useDataTableController({
+    source,
+    columns: [
+      {
+        key: 'name',
+        card: 'title',
+      },
+      {
+        key: 'notes',
+        card: 'text',
+      },
+      {
+        key: 'department',
+        card: 'detail',
+      },
+      {
+        key: 'city',
+        card: 'detail',
+      },
+    ],
+    actions: [
+      singleRowAction<Employee>('edit', () => {}, { label: 'Edit' }),
+      singleRowAction<Employee>('remove', () => {}, { label: 'Remove', danger: true }),
+    ],
+  });
+
+  return <DataTable controller={controller} layout="cards" pageSize={3} />;
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { DataTable, localSource, singleRowAction, useDataTableController } from 'picoui/vue';
+
+import type { Employee } from './data.js';
+import { employees } from './data.js';
+
+const controller = useDataTableController({
+  source: localSource(employees, { search: [] }),
+  columns: [
+    {
+      key: 'name',
+      card: 'title',
+    },
+    {
+      key: 'notes',
+      card: 'text',
+    },
+    {
+      key: 'department',
+      card: 'detail',
+    },
+    {
+      key: 'city',
+      card: 'detail',
+    },
+  ],
+  actions: [
+    singleRowAction<Employee>('edit', () => {}, { label: 'Edit' }),
+    singleRowAction<Employee>('remove', () => {}, { label: 'Remove', danger: true }),
+  ],
+});
+</script>
+
+<template>
+  <DataTable :controller="controller" layout="cards" :page-size="3" />
+</template>
+```
+
 ## In another language
 
 The texts of the toolbar, the pager and the filters, the numbers and the dates to choose are in the language of the app

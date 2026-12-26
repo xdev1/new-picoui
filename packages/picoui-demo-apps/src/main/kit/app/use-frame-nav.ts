@@ -7,7 +7,7 @@ export { frameNavs, useFrameNav };
 const DEFAULT_NAV = 'rail';
 
 // Every way the app frame shows the modules, in the settings' order.
-const frameNavs = ['tabs', 'tree', 'rail', 'rail-minimal', 'auto'] as const satisfies readonly AppFrameNav[];
+const frameNavs = ['tabs', 'tree', 'rail', 'auto'] as const satisfies readonly AppFrameNav[];
 
 /**
  * Where the app frame shows the modules: a rail of their icons at first, then the user's choice, kept per browser

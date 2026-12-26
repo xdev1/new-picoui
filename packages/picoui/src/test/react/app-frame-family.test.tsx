@@ -131,7 +131,16 @@ describe('Cockpit', () => {
     const onNavigate = vi.fn();
     const onClose = vi.fn();
     const { container } = render(
-      <Cockpit headline="Back Office" items={items} open={['home']} startPage onNavigate={onNavigate} onClose={onClose}>
+      <Cockpit
+        headline="Back Office"
+        items={items}
+        open={['home']}
+        startPage
+        startLabel="Dashboard"
+        startIcon={<i className="dashboard" />}
+        onNavigate={onNavigate}
+        onClose={onClose}
+      >
         <main>Content</main>
       </Cockpit>,
     );
@@ -142,6 +151,9 @@ describe('Cockpit', () => {
 
     expect(cockpit.headline).toBe('Back Office');
     expect(cockpit.startPage).toBe(true);
+    expect(cockpit.startLabel).toBe('Dashboard');
+    // A React element as the start entry's icon: in the app's DOM, a child of the cockpit.
+    expect(cockpit.querySelector('i.dashboard')).not.toBeNull();
     expect(cockpit.querySelector('main')!.textContent).toBe('Content');
 
     clickOn(cockpit, '.card', 'Employees');

@@ -1244,6 +1244,8 @@ type CockpitProps = ElementProps<CockpitElement, {
    */
   startPage?: boolean | ReactElement;
   startHref?: string;
+  startLabel?: string;
+  startIcon?: IconContent;
   actions?: readonly TopBarAction[];
   user?: TopBarUser | null;
   userMenu?: readonly MenuEntry[];

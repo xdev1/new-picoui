@@ -1,11 +1,13 @@
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/react-router';
+import { use } from 'react';
 
-import { AppFrame, FrameNavMenu, mirrorInHash, pathFromHash, useFrameNav } from '../../kit/index.js';
+import { AppFrame, mirrorInHash, pathFromHash } from '../../kit/index.js';
 import { CalendarPage } from '../features/calendar/calendar-page.js';
 import { ContactsPage } from '../features/contacts/contacts-page.js';
 import { MailPage } from '../features/mail/mail-page.js';
 import { TasksPage } from '../features/tasks/tasks-page.js';
 import { appIcons, iconImages } from '../shared/icons.js';
+import { CloseContext } from './close-context.js';
 
 export { createAppRouter };
 
@@ -17,17 +19,18 @@ const modules = [
   { to: '/tasks', label: 'Tasks', icon: iconImages.tasks },
 ] as const;
 
+// The modules are always a rail of their icons: the organizer has no menu to choose another place for them.
 function Layout() {
-  const [nav, setNav] = useFrameNav('organizer:navigation');
+  const close = use(CloseContext);
 
   return (
     <div className="organizer__app">
       <AppFrame
         icon={appIcons.app}
         title="Organizer"
-        nav={nav}
+        nav="rail"
         modules={modules}
-        actions={<FrameNavMenu nav={nav} onChange={setNav} icon={appIcons.settings} />}
+        onClose={close}
       >
         <Outlet />
       </AppFrame>

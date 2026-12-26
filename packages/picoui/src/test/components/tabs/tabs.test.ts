@@ -213,3 +213,59 @@ describe('TabsElement', () => {
     expect(tabOf(tabs, 'profile').getAttribute('aria-controls')).toBeNull();
   });
 });
+
+describe('tabs: content that asks to be shown', () => {
+  const ask = (element: Element) =>
+    element.dispatchEvent(new Event('ui-reveal-request', { bubbles: true, composed: true }));
+
+  it('selects the tab of a panel whose content asks, and fires change', () => {
+    const tabs = mount();
+    const change = vi.fn();
+    const inner = document.createElement('span');
+
+    panelOf(tabs, 'security').append(inner);
+    tabs.addEventListener('change', change);
+    ask(inner);
+
+    expect(tabs.value).toBe('security');
+    expect(panelOf(tabs, 'security').hidden).toBe(false);
+    expect(panelOf(tabs, 'account').hidden).toBe(true);
+    expect(change).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays where it is for content of the shown panel, and for a disabled tab', () => {
+    const tabs = mount();
+    const change = vi.fn();
+    const shown = document.createElement('span');
+    const closed = document.createElement('span');
+
+    panelOf(tabs, 'account').append(shown);
+    panelOf(tabs, 'billing').append(closed);
+    tabs.addEventListener('change', change);
+    ask(shown);
+    ask(closed);
+
+    expect(tabs.value).toBe('account');
+    expect(change).not.toHaveBeenCalled();
+  });
+
+  it('nested tabs each show their own panel', () => {
+    const outer = mount();
+    const inner = document.createElement('plain-tabs') as TabsElement;
+    const content = document.createElement('span');
+
+    inner.innerHTML = `
+      <plain-tab value="one">One</plain-tab>
+      <plain-tab value="two">Two</plain-tab>
+      <plain-tab-panel value="one">1</plain-tab-panel>
+      <plain-tab-panel value="two">2</plain-tab-panel>
+    `;
+    panelOf(outer, 'team').append(inner);
+    settle(inner);
+    panelOf(inner, 'two').append(content);
+    ask(content);
+
+    expect(inner.value).toBe('two');
+    expect(outer.value).toBe('team');
+  });
+});

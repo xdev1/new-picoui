@@ -13,7 +13,7 @@
   folder this package's menu button (`internal-app-frame-menu-button-<n>`) of its links as radio items, current
   while it holds the active one. The icons: see "Icons and content".
 - `nav` (`AppFrameNav`, reflected; an invalid attribute is `tabs`, an invalid property throws): `tabs` (the default),
-  `tree`, `rail`, `rail-minimal` or `auto` (below). `tree`: a column at the frame's start (`13em`, a line at its
+  `tree`, `rail` or `auto` (below). `tree`: a column at the frame's start (`13em`, a line at its
   end, sticky like the header) with the icon and the title (or the switcher) on top, on the line's height, the
   modules below them, and at the bottom a button that switches the rail; the header's line then has the breadcrumb first, the slot `end`, Back and Forward.
   - The modules there are this package's nav tree (`internal-app-frame-nav-tree-<n>`): a link an item, a folder's
@@ -22,15 +22,16 @@
     not one in the app's content) and fired again with the frame's detail.
   - The active module in the accent, on a tint of it (the nav tree's `selection-appearance="accent"`), the rail's
     likewise.
-  - The column and the rail are on the theme's `highlightBackgroundColor`, a light gray.
+  - The column and the rail are on the theme's `highlightBackgroundColor`, a light gray. The part `side`: a host
+    names it for a view transition of its own, so the rail changes at once while the content beside it fades.
   - The icon is in the text color there (also in the rail).
   - The icon and the title are the tree's root: no line below them, the modules hang on a guide line from the icon, a
     folder like a subfolder of the nav tree (its internal attribute `data-rooted`). The root does not collapse.
     - Modules without any folder are a plain list: no guide line; the icon and the title are its headline, in the look
       of the nav tree's own (the icon in the accent, a line below, a bit wider than the modules' rows), in line with the
       modules' icons and texts.
-  - The rail has the icon on top, a line below it; the title (or the switcher) is in the header's line then, before
-    the breadcrumb.
+  - The rail has the icon on top (one that opens over the content: three lines, see below), a line below it; the
+    title (or the switcher) is in the header's line then, before the breadcrumb.
     - The title is the breadcrumb's first entry there, in place of "Home", in the headline's look with a chevron after
       it: a button that leads to `homeHref`; on the app's start page (no crumbs) it is text. An app without an icon has a
       house on top of a rail made by `collapsed`, which leads there too.
@@ -48,16 +49,14 @@
   - `rail`: always the rail (from `45em`; below, the tabs' narrow header): no button at its bottom, `collapsed` does
     nothing and `toggle` never fires.
   - A rail that always is one (`rail`, and `tree` below `64em`) opens over the content, which stays in its place: the
-    app's icon on top of it, else three lines, is the button (`appFrameExpand`); the title beside it leads home.
+    three lines on top of it are the button (`appFrameExpand`), the sign users know for a navigation that opens; the
+    title beside it leads home. Such a rail does not show the app's icon: between the three lines and the title it
+    would be neither a brand nor a control.
+    - The three lines turn into an × while it is open (180 ms, at once with reduced motion).
     - Open, only the modules slide out, as the nav tree (`13em`), below the header's line: the icon, the title and the
       breadcrumb stay, uncovered.
     - Closed by a choice, the button, Escape, a press or the focus outside; the focus in it goes back to the button.
       The user's for the moment: no property, no event, nothing for the app to keep.
-    - Not `rail-minimal`: it has no head.
-  - `rail-minimal`: `rail` with only the modules in the rail: the icon and the title are the breadcrumb's first entry,
-    in place of "Home", in the look of any entry: the app's icon (else the house) before the title. It leads to
-    `homeHref`; on the app's start page (no crumbs) it is the current page. No `h1` then, and the header's line is lower (`2.5em`, else `3em`). With a `switcher` or
-    `hideBreadcrumb` it is `rail`.
   - `auto`: the column only where it fits open (from `64em`; the user may still collapse it), else the tabs with
     their own narrow steps; no rail of its own. Not the default: `tabs` is.
   - Texts: `appFrameCollapse`, `appFrameExpand`.

@@ -258,6 +258,23 @@ describe('the cockpit', () => {
 
     expect(one<NavTreeElement>(cockpit, '.tree').items[0]).toMatchObject(start);
 
+    // The app's own name and icon of the entry, in place of "Home" and the house.
+    const house = one<NavTreeElement>(cockpit, '.tree').items[0]!.icon;
+
+    cockpit.setAttribute('start-label', 'Dashboard');
+    cockpit.startIcon = 'url("d.svg")';
+    await settle();
+    expect(one<NavTreeElement>(cockpit, '.tree').items[0]).toEqual({
+      ...start,
+      label: 'Dashboard',
+      icon: 'url("d.svg")',
+    });
+
+    cockpit.startLabel = '';
+    cockpit.removeAttribute('start-icon');
+    await settle();
+    expect(one<NavTreeElement>(cockpit, '.tree').items[0]).toEqual({ ...start, icon: house });
+
     cockpit.startPage = false;
     await settle();
 

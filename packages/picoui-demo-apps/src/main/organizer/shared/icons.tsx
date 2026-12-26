@@ -103,17 +103,6 @@ const iconPaths = {
     'M11 18l9 0',
   ],
   plus: ['M12 5l0 14', 'M5 12l14 0'],
-  settings: [
-    'M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0',
-    'M4 6l8 0',
-    'M16 6l4 0',
-    'M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0',
-    'M4 12l2 0',
-    'M10 12l10 0',
-    'M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0',
-    'M4 18l11 0',
-    'M19 18l1 0',
-  ],
 } as const satisfies Record<string, readonly string[]>;
 
 type IconName = keyof typeof iconPaths;

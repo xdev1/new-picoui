@@ -428,14 +428,15 @@ describe('ExamplePage', () => {
     const labelsOf = (tree: Element) =>
       [...tree.shadowRoot!.querySelectorAll('[role="treeitem"]')].map((item) => item.textContent);
 
-    expect(previews).toHaveLength(5);
+    expect(previews).toHaveLength(7);
     expect(trees.every((tree) => labelsOf(tree).length > 0)).toBe(true);
     expect(trees[0]!.nodes.map((node) => node.label)).toEqual(['Documents', 'Projects']);
-    expect(trees[2]!.nodes.map((node) => node.label)).toEqual(['Marketing', 'Projects']);
+    expect(trees[2]!.nodes.map((node) => node.badge?.text)).toEqual(['4', '128']);
+    expect(trees[3]!.nodes.map((node) => node.label)).toEqual(['Marketing', 'Projects']);
 
-    previews[4]!.querySelector<HTMLElement>('[data-expand]')!.click();
-    expect(previews[4]!.querySelector('output')!.value).toBe('5');
-    expect(trees[3]!.expanded).not.toEqual(trees[4]!.expanded);
+    previews[6]!.querySelector<HTMLElement>('[data-expand]')!.click();
+    expect(previews[6]!.querySelector('output')!.value).toBe('5');
+    expect(trees[5]!.expanded).not.toEqual(trees[6]!.expanded);
   });
 
   it('leaves out a view whose example is of other stacks only', () => {

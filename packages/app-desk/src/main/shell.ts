@@ -34,7 +34,15 @@ import { appIdOf, loadPins, navigationItems, savePins } from './navigation.js';
 import type { Profile } from './profiles.js';
 import { loadProfile } from './profiles.js';
 import './settings-page.js';
-import { currentLocale, currentSettings, currentTimeZone, lastPath, loadSettings, saveLastPath } from './settings.js';
+import {
+  applyWorkspace,
+  currentLocale,
+  currentSettings,
+  currentTimeZone,
+  lastPath,
+  loadSettings,
+  saveLastPath,
+} from './settings.js';
 import { settingsIcons } from './settings-icons.js';
 import { supabase } from './supabase.js';
 import type { Tenant } from './tenants.js';
@@ -55,6 +63,41 @@ const NARROW = '(width < 720px)';
 
 /** No moving and fading for a user who asked for less of it. */
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+
+/** The page's part that is an app frame's rail, see `app-desk.css`. */
+const RAIL_PART = 'desk-rail';
+
+/** The element whose shadow root an element is in; `null`: it is in none. */
+function hostOf(element: Element | null): Element | null {
+  const root = element?.getRootNode();
+
+  return root instanceof ShadowRoot ? root.host : null;
+}
+
+/** The first element with a part of that name in an element, its content and the shadow roots in them. */
+function partIn(element: Element, part: string): HTMLElement | null {
+  const roots: ParentNode[] = [element];
+
+  for (const root of roots) {
+    const found = root.querySelector<HTMLElement>(`[part~="${part}"]`);
+
+    if (found) {
+      return found;
+    }
+
+    if (root instanceof Element && root.shadowRoot) {
+      roots.push(root.shadowRoot);
+    }
+
+    for (const each of root.querySelectorAll('*')) {
+      if (each.shadowRoot) {
+        roots.push(each.shadowRoot);
+      }
+    }
+  }
+
+  return null;
+}
 
 /** How many notifications the bell lists. */
 const NOTIFICATION_COUNT = 8;
@@ -162,6 +205,9 @@ class DeskShell extends LitElement {
   /** The tenant `apps` was loaded for. */
   #appsTenant = '';
 
+  /** Where the user was last in a tenant since the page was loaded: where closing the list of the tenants leads. */
+  #leftPath = '';
+
   /** Where the user was last in each opened task, with the URL's hash: where its entry and its task lead back to. */
   readonly #taskPaths = new Map<string, string>();
 
@@ -252,6 +298,13 @@ class DeskShell extends LitElement {
   override willUpdate() {
     const tenant = this.#place.tenant?.id ?? '';
 
+    if (this.#place.tenant) {
+      this.#leftPath = this.path;
+    }
+
+    // The shown tenant's language, formats and time zone, for a user who chose none of their own.
+    applyWorkspace(this.#place.tenant ?? null);
+
     if (tenant !== this.#appsTenant) {
       this.#appsTenant = tenant;
       this.apps = [];
@@ -284,6 +337,27 @@ class DeskShell extends LitElement {
   }
 
   /**
+   * Makes the column or rail of the app frame in the content shown (picoui's part `side`) a part of the page,
+   * `desk-rail`, which `app-desk.css` names for the view transition: a name counts only from the page's own
+   * styles, not from inside a shadow root. So every host between the frame and the page passes the part on.
+   */
+  #exportRail() {
+    const content = this.renderRoot?.querySelector('[part~="content"]');
+    const rail = content ? partIn(content, 'side') : null;
+    let exported = `side:${RAIL_PART}`;
+
+    for (let host = hostOf(rail); host && hostOf(host); host = hostOf(host)) {
+      const entries = (host.getAttribute('exportparts') ?? '').split(',').map((entry) => entry.trim());
+
+      if (!entries.includes(exported)) {
+        host.setAttribute('exportparts', [...entries.filter((entry) => entry !== ''), exported].join(', '));
+      }
+
+      exported = RAIL_PART;
+    }
+  }
+
+  /**
    * Shows what the URL names. An app that is not started yet is rendered beside the shown page, hidden, and takes
    * its place when its view says so (`desk-ready`): the user never looks at an empty page.
    */
@@ -307,10 +381,13 @@ class DeskShell extends LitElement {
       this.#showing = undefined;
       this.shown = task;
       await this.updateComplete;
+      this.#exportRail();
     };
 
-    // A short cross-fade of the page before and the new one, by the browser's view transition.
+    // A short cross-fade of the page before and the new one, by the browser's view transition. The rail of the
+    // frame shown, and then of the next one, are a part of it of their own, which does not fade.
     if (this.hasUpdated && 'startViewTransition' in document && !matchMedia(REDUCED_MOTION).matches) {
+      this.#exportRail();
       document.startViewTransition(swap);
     } else {
       this.shown = task;
@@ -358,6 +435,8 @@ class DeskShell extends LitElement {
         subheadline=${tenant ? tenant.subheadline || tenant.name : APP_SUBTITLE}
         ?start-page=${tenant !== undefined}
         start-href=${`/${tenant?.slug ?? ''}`}
+        start-label="Dashboard"
+        start-icon=${settingsIcons.dashboard}
         active=${shown}
         .items=${items}
         .user=${{ name, detail: name === email ? undefined : email }}
@@ -467,6 +546,7 @@ class DeskShell extends LitElement {
         <desk-workspaces-page
           .tenants=${this.tenants ?? []}
           .creatable=${this.operator || this.selfService}
+          .returnPath=${this.#returnPath}
           @desk-change=${this.#loadTenants}
           @desk-open=${(event: CustomEvent<string>) => this.#open(event.detail)}
         ></desk-workspaces-page>
@@ -879,6 +959,13 @@ class DeskShell extends LitElement {
 
     this.#taskPaths.delete(id);
     this.open = open;
+  }
+
+  /** The place the user left for the list of the tenants, while its tenant is still theirs; else `''`. */
+  get #returnPath(): string {
+    const [slug] = this.#leftPath.split('/');
+
+    return this.tenants?.some((tenant) => tenant.slug === slug) ? this.#leftPath : '';
   }
 
   #open(path: string) {

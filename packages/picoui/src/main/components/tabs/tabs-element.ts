@@ -1,6 +1,7 @@
 import type * as api from '../../api/elements/tabs/tabs-element.js';
 import type { TabsAlign, TabsOrientation } from '../../index.js';
 import { component, createHost } from '../shared/component.js';
+import { REVEAL_REQUEST } from '../shared/reveal.js';
 import { TabElement } from '../tab/tab-element.js';
 import { TabPanelElement } from '../tab-panel/tab-panel-element.js';
 import { tabsStyles } from './styles.js';
@@ -95,6 +96,7 @@ class TabsElement extends component({
     });
 
     this.addEventListener('keydown', (event) => this.#onKeyDown(event));
+    this.addEventListener(REVEAL_REQUEST, (event) => this.#reveal(event));
     this.#host.addController({ hostUpdate: () => this.#sync() });
   }
 
@@ -183,6 +185,17 @@ class TabsElement extends component({
 
     for (const panel of panels) {
       panel.hidden = selected === undefined || panel.value !== selected.value;
+    }
+  }
+
+  // Something in a panel asks to be shown (a form's first invalid field, before it takes the focus): its tab is
+  // selected, like a choice of the user's, whose submit it follows. Tabs nested in a panel each show their own.
+  #reveal(event: Event): void {
+    const panel = this.#panels().find((candidate) => event.composedPath().includes(candidate));
+    const tab = panel === undefined ? undefined : this.#tabs().find((candidate) => candidate.value === panel.value);
+
+    if (tab !== undefined) {
+      this.#pick(tab);
     }
   }
 

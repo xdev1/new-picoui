@@ -125,6 +125,17 @@ class CockpitElement extends component({
       default: '#',
       attr: { reflected: true },
     },
+    startLabel: {
+      type: String,
+      default: '',
+      attr: { reflected: true },
+    },
+    startIcon: {
+      type: String,
+      orObject: true,
+      default: '' as IconContent,
+      attr: { reflected: true },
+    },
     actions: {
       type: Array,
       default: [] as readonly TopBarAction[],
@@ -166,7 +177,9 @@ class CockpitElement extends component({
   #shownActive = '';
 
   // The navigation's items with the start page's entry, and what they were made from.
-  #startNav: { items: readonly NavTreeItem[]; label: string; href: string; all: readonly NavTreeItem[] } | undefined;
+  #startNav:
+    | { items: readonly NavTreeItem[]; label: string; href: string; icon: IconContent; all: readonly NavTreeItem[] }
+    | undefined;
 
   // The taskbar's state: the focus is to go to the task with the tab stop after the next render, and the tasks and
   // the active one of the last render.
@@ -213,7 +226,7 @@ class CockpitElement extends component({
     });
   }
 
-  // The navigation's items: with a start page, an entry "Home" first, an item without a group whose id is `''`, the
+  // The navigation's items: with a start page, an entry "Home" (or the app's `startLabel` and `startIcon`) first, an item without a group whose id is `''`, the
   // start page's: it is the current one while no item is active, and its click fires `navigate` with that id. The
   // same array while nothing of it changed, so the navigation's elements see no new items.
   #navItems(text: Localizer): readonly NavTreeItem[] {
@@ -221,16 +234,17 @@ class CockpitElement extends component({
       return this.items;
     }
 
-    const label = text('cockpitStart', null);
+    const label = this.startLabel === '' ? text('cockpitStart', null) : this.startLabel;
+    const icon = this.startIcon === '' ? homeIcon : this.startIcon;
     const made = this.#startNav;
 
-    if (made?.items === this.items && made.label === label && made.href === this.startHref) {
+    if (made?.items === this.items && made.label === label && made.href === this.startHref && made.icon === icon) {
       return made.all;
     }
 
-    const all = [{ id: '', label, href: this.startHref, icon: homeIcon }, ...this.items];
+    const all = [{ id: '', label, href: this.startHref, icon }, ...this.items];
 
-    this.#startNav = { items: this.items, label, href: this.startHref, all };
+    this.#startNav = { items: this.items, label, href: this.startHref, icon, all };
 
     return all;
   }

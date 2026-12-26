@@ -38,6 +38,7 @@
   "tableLoading": "Loading…",
   "tableSelectAll": "Select all rows",
   "tableDeselectAll": "Deselect all rows",
+  "tableRowActions": "Actions",
   "tableSelectRow": "Select row",
   "tableDeselectRow": "Deselect row",
   "tableExpandAllDetails": "Show all details",

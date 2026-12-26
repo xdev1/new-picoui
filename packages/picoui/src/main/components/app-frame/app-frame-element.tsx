@@ -40,7 +40,7 @@ const menuButtonTag = createRegistry('app-frame-menu-button', () => class extend
 const tooltipTag = createRegistry('app-frame-tooltip', () => class extends TooltipElement {});
 const navTreeTag = createRegistry('app-frame-nav-tree', () => class extends NavTreeElement {});
 
-const navs = ['tabs', 'tree', 'rail', 'rail-minimal', 'auto'] as const;
+const navs = ['tabs', 'tree', 'rail', 'auto'] as const;
 
 // The frame's own widths (in its `em`) where the column of `nav="tree"` changes: below the first a rail (`auto`: the
 // tabs), below the second none (the tabs' narrow header).
@@ -168,7 +168,6 @@ class AppFrameElement extends component({
   #items:
     | {
       home: string | null;
-      icon: string | undefined;
       homeHref: string;
       crumbs: readonly AppFrameCrumb[];
       items: readonly BreadcrumbItem[];
@@ -302,7 +301,7 @@ class AppFrameElement extends component({
 
   // Whether the column is never open, at any width.
   #isAlwaysRail(): boolean {
-    return this.nav === 'rail' || this.nav === 'rail-minimal';
+    return this.nav === 'rail';
   }
 
   // Whether the render to come opens or closes the column by `collapsed`: not one that follows `nav` or the
@@ -326,18 +325,17 @@ class AppFrameElement extends component({
   }
 
   // What shows where, by `nav` and the frame's width.
-  #layout(): { tree: boolean; rail: boolean; titleIsHome: boolean; minimal: boolean; expandable: boolean } {
+  #layout(): { tree: boolean; rail: boolean; titleIsHome: boolean; expandable: boolean } {
     // `auto`: the column only where it fits open, else the tabs.
     const tree = this.nav === 'auto' ? this.#band === 'free' : this.nav !== 'tabs' && this.#band !== 'none';
     const alwaysRail = this.#isAlwaysRail() || this.#band === 'rail';
     const rail = tree && (alwaysRail || this.collapsed);
     // Beside the rail the title is the way home, in place of the breadcrumb's "Home"; not one that is the switcher's
-    // button. With `rail-minimal` it is an entry of the breadcrumb itself, with the app's icon.
+    // button.
     const titleIsHome = rail && this.heading !== '' && !this.hideBreadcrumb && this.switcher.length === 0;
-    const minimal = titleIsHome && this.nav === 'rail-minimal';
 
-    // A rail the app cannot open by `collapsed`: its icon opens it over the content.
-    return { tree, rail, titleIsHome, minimal, expandable: tree && alwaysRail && !minimal && this.modules.length > 0 };
+    // A rail the app cannot open by `collapsed`: three lines on top open it over the content.
+    return { tree, rail, titleIsHome, expandable: tree && alwaysRail && this.modules.length > 0 };
   }
 
   // Opens the rail over the content, or closes it; the focus in it goes back to its button.
@@ -458,27 +456,26 @@ class AppFrameElement extends component({
     const text = createLocalizer(this.#host.i18n);
     const active = this.active;
     const steps = this.back !== null || this.forward !== null;
-    const { tree, rail, titleIsHome, minimal, expandable } = this.#layout();
+    const { tree, rail, titleIsHome, expandable } = this.#layout();
     const expanded = expandable && this.#expanded;
     const home = text('appFrameHome', null);
-    const breadcrumb = this.hideBreadcrumb || (titleIsHome && !minimal && this.crumbs.length === 0)
+    const breadcrumb = this.hideBreadcrumb || (titleIsHome && this.crumbs.length === 0)
       ? null
-      : this.#breadcrumb(minimal ? this.heading : titleIsHome ? null : home, minimal);
+      : this.#breadcrumb(titleIsHome ? null : home);
 
     return (
       <div
         class="frame"
         data-tree={tree ? (rail ? 'rail' : 'open') : undefined}
-        data-minimal={minimal ? '' : undefined}
         data-expanded={expanded ? '' : undefined}
       >
-        {tree ? this.#side({ rail, expandable, expanded }, active, !minimal, titleIsHome ? home : null, text) : null}
+        {tree ? this.#side({ rail, expandable, expanded }, active, titleIsHome ? home : null, text) : null}
         <div class="main">
           <header class="header" data-crumbs={this.crumbs.length > 0 && !this.hideBreadcrumb ? '' : undefined}>
             <div class="bar">
               <div class="line">
-                {!rail || minimal ? null : titleIsHome ? this.#homeTitle() : this.#title()}
-                {rail && !minimal && this.heading !== '' && breadcrumb !== null
+                {!rail ? null : titleIsHome ? this.#homeTitle() : this.#title()}
+                {rail && this.heading !== '' && breadcrumb !== null
                   ? <span class={titleIsHome ? 'separator' : 'divider'} aria-hidden="true" />
                   : null}
                 {tree ? breadcrumb : (
@@ -521,7 +518,7 @@ class AppFrameElement extends component({
     );
   }
 
-  // The app's icon: at one place only (its tile, or the breadcrumb's first entry).
+  // The app's icon: at one place only (its tile; hidden in a rail that opens over the content, which shows none).
   #iconSlot(): VElement {
     return (
       <slot
@@ -574,29 +571,26 @@ class AppFrameElement extends component({
 
   // The column of `nav="tree"`: the icon and the title on top (the line's height), the root the modules hang from, and
   // at the bottom the button that switches the rail (only where the app may). The rail has only the icon on top: the
-  // title is in the header's line; without an icon a house, where the title is the way home (`home`: its name). Without
-  // the `head` (`rail-minimal`) the icon and the title are the breadcrumb's first entry. A rail that is `expandable`
-  // has a button in the icon's place, which opens it: `expanded`, the modules are a nav tree over the content.
+  // title is in the header's line; without an icon a house, where the title is the way home (`home`: its name). A rail
+  // that is `expandable` has three lines in the icon's place, the button that opens it, and shows no icon of the app:
+  // `expanded`, the modules are a nav tree over the content.
   #side(
     { rail, expandable, expanded }: { rail: boolean; expandable: boolean; expanded: boolean },
     active: string,
-    head: boolean,
     home: string | null,
     text: ReturnType<typeof createLocalizer>,
   ): VElement {
     const toggles = !this.#isAlwaysRail() && this.#band === 'free';
 
     return (
-      <aside class="side" data-rail={rail ? '' : undefined} data-expanded={expanded ? '' : undefined}>
-        {head
-          ? (
-            <div class="side-head" data-plain={this.modules.some(isFolder) ? undefined : ''}>
-              {expandable ? this.#railToggle(expanded, text) : this.#tile(toggles, text)}
-              {home !== null && !this.#hasIcon && !expandable ? this.#homeButton(home) : null}
-              {rail ? null : this.#title()}
-            </div>
-          )
-          : null}
+      <aside class="side" part="side" data-rail={rail ? '' : undefined} data-expanded={expanded ? '' : undefined}>
+        <div class="side-head" data-plain={this.modules.some(isFolder) ? undefined : ''}>
+          {expandable ? this.#railToggle(expanded, text) : this.#tile(toggles, text)}
+          {/* Not shown, but kept, so the frame still knows whether the app has an icon. */}
+          {expandable ? <span hidden>{this.#iconSlot()}</span> : null}
+          {home !== null && !this.#hasIcon && !expandable ? this.#homeButton(home) : null}
+          {rail ? null : this.#title()}
+        </div>
         <nav class="side-modules" aria-label={text('appFrameModules', null)}>
           {rail && !expanded ? this.#rail(active) : this.#navTree(active, !rail)}
         </nav>
@@ -605,7 +599,7 @@ class AppFrameElement extends component({
     );
   }
 
-  // The app's icon on top of the rail, else three lines: the button that opens and closes it.
+  // Three lines on top of the rail (an × while it is open): the button that opens and closes it.
   #railToggle(expanded: boolean, text: ReturnType<typeof createLocalizer>): VElement {
     const label = text(expanded ? 'appFrameCollapse' : 'appFrameExpand', null);
 
@@ -620,8 +614,9 @@ class AppFrameElement extends component({
         aria-expanded={expanded ? 'true' : 'false'}
         onclick={() => this.#expand(!this.#expanded)}
       >
-        {this.#iconSlot()}
-        {this.#hasIcon ? null : <span class="menu-icon" aria-hidden="true" />}
+        <span class="menu-icon" aria-hidden="true">
+          <span class="menu-icon-lines" />
+        </span>
       </button>,
     );
   }
@@ -849,16 +844,14 @@ class AppFrameElement extends component({
   }
 
   // The breadcrumb: this package's, "Home" (with a house before it; `null`: the title is in its place, before the
-  // breadcrumb) before the app's crumbs; `titled`: `home` is the app's title, with the app's icon, if there is one. Its
-  // `navigate` is the frame's (the same detail), and it opens a page nobody canceled itself. The app's slot
+  // breadcrumb) before the app's crumbs. Its `navigate` is the frame's (the same detail), and it opens a page nobody canceled itself. The app's slot
   // `crumb-<index>` is passed on to the entry's slot, its label the fallback.
-  #breadcrumb(home: string | null, titled: boolean): VElement {
-    const items = this.#breadcrumbItems(home, titled && this.#hasIcon ? undefined : homeIcon);
+  #breadcrumb(home: string | null): VElement {
+    const items = this.#breadcrumbItems(home);
 
     return h(
       breadcrumbTag(),
       { class: 'crumbs', items, compact: this.#phone },
-      titled ? <span key="home" class="home-crumb" slot="item-0">{this.#iconSlot()}{home}</span> : null,
       ...this.crumbs.map((crumb, index) => (
         <slot key={`crumb-${index}`} name={`crumb-${index}`} slot={`item-${home === null ? index : index + 1}`}>
           {crumb.label}
@@ -868,14 +861,14 @@ class AppFrameElement extends component({
   }
 
   // The same array while nothing of it changed: the breadcrumb renders only for a change.
-  #breadcrumbItems(home: string | null, icon: string | undefined): readonly BreadcrumbItem[] {
+  #breadcrumbItems(home: string | null): readonly BreadcrumbItem[] {
     const { homeHref, crumbs } = this;
     const made = this.#items;
 
-    if (made?.home !== home || made.icon !== icon || made.homeHref !== homeHref || made.crumbs !== crumbs) {
-      const first = home === null ? [] : [{ label: home, href: homeHref, ...(icon === undefined ? {} : { icon }) }];
+    if (made?.home !== home || made.homeHref !== homeHref || made.crumbs !== crumbs) {
+      const first = home === null ? [] : [{ label: home, href: homeHref, icon: homeIcon }];
 
-      this.#items = { home, icon, homeHref, crumbs, items: [...first, ...crumbs] };
+      this.#items = { home, homeHref, crumbs, items: [...first, ...crumbs] };
     }
 
     return this.#items!.items;

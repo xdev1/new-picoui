@@ -9,9 +9,6 @@ const arrowLeftIcon = svgUrl(`<path d='M5 12h14M5 12l6 6M5 12l6-6'/>`, '2');
 const arrowRightIcon = svgUrl(`<path d='M5 12h14M13 18l6-6M13 6l6 6'/>`, '2');
 const closeIcon = svgUrl(`<path d='M18 6l-12 12M6 6l12 12'/>`, '2');
 
-// Tabler's `menu-2` (MIT).
-const menuIcon = svgUrl(`<path d='M4 6h16M4 12h16M4 18h16'/>`, '2');
-
 // Tabler's `chevron-right` (MIT).
 const chevronRightIcon = svgUrl(`<path d='m9 6 6 6-6 6'/>`, '2');
 
@@ -157,11 +154,6 @@ const appFrameCss = /* css */ `
     border-bottom: 1px solid var(--ui-divider-color);
   }
 
-  /* nav="rail-minimal", without a head: the icon and the title are in the breadcrumb. */
-  .side-modules:first-child {
-    padding-top: 0.5em;
-  }
-
   .side-modules {
     display: flex;
     flex: 1;
@@ -297,24 +289,68 @@ const appFrameCss = /* css */ `
     height: 1.25em;
   }
 
-  /* The app's icon (else three lines) on top of the rail, which opens it. */
+  /* Three lines on top of the rail, which opens it. */
   .side-head .rail-toggle {
     flex: none;
     color: inherit;
   }
 
-  .rail-toggle ::slotted(*) {
-    display: block;
-    flex: none;
+  /* Three lines (the sizes of Tabler's menu-2), drawn as elements: opened, the outer two turn into an ×. */
+  .menu-icon {
+    display: grid;
+    place-items: center;
     width: 1.25em;
     height: 1.25em;
   }
 
-  .menu-icon {
-    width: 1.25em;
-    height: 1.25em;
+  .menu-icon-lines,
+  .menu-icon-lines::before,
+  .menu-icon-lines::after {
+    width: 0.85em;
+    height: 0.1em;
+    border-radius: 0.05em;
     background: currentColor;
-    mask: ${menuIcon} center / contain no-repeat;
+    transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), background-color 180ms;
+  }
+
+  .menu-icon-lines {
+    position: relative;
+  }
+
+  .menu-icon-lines::before,
+  .menu-icon-lines::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  .menu-icon-lines::before {
+    transform: translateY(-0.3125em);
+  }
+
+  .menu-icon-lines::after {
+    transform: translateY(0.3125em);
+  }
+
+  .rail-toggle[aria-expanded='true'] .menu-icon-lines {
+    background: transparent;
+  }
+
+  .rail-toggle[aria-expanded='true'] .menu-icon-lines::before {
+    transform: rotate(45deg);
+  }
+
+  .rail-toggle[aria-expanded='true'] .menu-icon-lines::after {
+    transform: rotate(-45deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu-icon-lines,
+    .menu-icon-lines::before,
+    .menu-icon-lines::after {
+      transition: none;
+    }
   }
 
   .rail-initials {
@@ -352,11 +388,6 @@ const appFrameCss = /* css */ `
   .frame[data-tree] .line {
     margin-inline: -0.5em;
     padding-inline: 0.5em;
-  }
-
-  /* nav="rail-minimal": only small texts in the line, and no head of the column beside it. */
-  .frame[data-minimal] .line {
-    height: 2.5em;
   }
 
   /* The app's icon, in the accent. */
@@ -463,17 +494,8 @@ const appFrameCss = /* css */ `
     background: var(--ui-hover-background-color);
   }
 
-  /* nav="rail-minimal": the title as the breadcrumb's first entry: the app's icon before it, as large as the breadcrumb's own icons. */
   .icon-slot[hidden] {
     display: none;
-  }
-
-  .home-crumb ::slotted(*) {
-    display: inline-block;
-    width: 1.15em;
-    height: 1.15em;
-    margin-inline-end: 0.35em;
-    vertical-align: -0.225em;
   }
 
   .switcher {

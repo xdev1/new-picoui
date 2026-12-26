@@ -131,11 +131,16 @@ manager, its tests and the explorer so far.
   - The general actions are in the toolbar, so not while rows are selected: the selection bar, which takes its
     place, has only what acts on the selection, so nothing there is ambiguous ("Export": these rows or all?).
     `pinned` puts one at the toolbar's very start.
+  - The selection bar's pill ("3 selected", a click clears the selection) is gray, not a tint of the accent
+    (`activeBackgroundColor`, under the pointer a shade darker): the selected rows show the selection, the pill
+    only counts them.
   - A menu with both kinds shows its general actions in the toolbar, and only its actions on the selection in the
     selection bar.
   - A separator among the actions (`{ type: 'separator' }`, a menu's too): a short line between two actions shown
     side by side in a part of the toolbar, and a line in a row's context menu between two actions of one kind. None
     at a start or an end, one for several, none among a row's own buttons.
+  - Subtle buttons side by side in the toolbar (the table's own, the app's subtle actions) are one group: `1px`
+    between them, in place of the bar's gap.
   - A link action (`variant: 'link'`) in the toolbar is the link button as it is, with `0.375em` more room on
     both sides: its focus ring lies outside its box, and with the bar's gap alone the rings of two link actions
     side by side would overlap.
@@ -185,6 +190,13 @@ manager, its tests and the explorer so far.
   - A text is shown whole there, wrapped: a card has the room below it.
   - A card's bar on top has the selection, the details' toggle and the row's actions at its end. A card with
     only actions has them as its last line, at its end: on top they would read as part of the card before.
+  - A column may name its place in a card (`card`, `TableCardPlace`): with one, every card is an entry of a list,
+    as a phone's lists are: `title` (bold), `text` (muted, at most two lines), `detail` (one small muted line of
+    all of them, a dot between two), without the columns' labels; a column without a place keeps its labeled
+    line, below them. The selection and the details' toggle are at the entry's start, the row's actions at its
+    end: several behind one ⋯ (a menu button of them, named by the text `tableRowActions`), one as its own button.
+    The table's layout is untouched: `card` says only what a card looks like.
+    The checkbox of the selection shows in every entry all the time, as in a row: no mode that a long press starts.
 - In a toolbar narrower than `36em` (its own width, a container query) the search has the bar's whole first
   line; the filters and the actions follow below it.
 - The table as a CSS grid (`role="table"`): the rows are subgrids, the header and the meta columns (handle, selection,

@@ -25,6 +25,15 @@ const settingsIcons = {
   down: icon('<path d="M12 5v14M6 13l6 6 6-6"/>'),
   rename: icon('<path d="M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16v4M13.5 6.5l4 4"/>'),
   add: icon('<path d="M12 5v14M5 12h14"/>'),
+  addMember: icon(
+    '<path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4c.35 0 .69.05 1 .13M16 19h6M19 16v6"/>',
+  ),
+  leaveGroup: icon(
+    '<path d="M5 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M3 21v-2a4 4 0 0 1 4-4h4c.95 0 1.82.33 2.5.88M16 3.13a4 4 0 0 1 0 7.75M16 19h6"/>',
+  ),
+  removeMember: icon(
+    '<path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4c.35 0 .69.05 1 .13M16 19h6"/>',
+  ),
   bar: icon('<rect x="3" y="5" width="18" height="6" rx="1.5"/><path d="M7 8h.01M11 8h.01M15 8h.01"/>'),
   menu: icon('<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M6 13h12v7H6zM9 16.500h6"/>'),
   folder: icon('<path d="M4 7a2 2 0 0 1 2-2h3l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>'),
@@ -64,6 +73,10 @@ const settingsIcons = {
     '<path d="M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2M9 12h12M18 9l3 3-3 3"/>',
   ),
   workspaces: icon('<path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/>'),
+  dashboard: icon(
+    '<rect x="4" y="4" width="6" height="8" rx="1"/><rect x="4" y="16" width="6" height="4" rx="1"/>'
+      + '<rect x="14" y="12" width="6" height="8" rx="1"/><rect x="14" y="4" width="6" height="4" rx="1"/>',
+  ),
   start: icon(
     '<path d="M5 12H3l9-9l9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6"/>',
   ),

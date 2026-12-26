@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import type { DataTableElement, I18nAdapter } from '../../../main/index.js';
+import type { DataTableElement, I18nAdapter, MenuItem, MenuSection } from '../../../main/index.js';
 import {
   createDataTableController,
   multiRowAction,
@@ -194,6 +194,54 @@ describe('the element', () => {
 
     expect(card.lastElementChild?.matches('.data-table__card-bar[data-actions-only]')).toBe(true);
     expect(card.querySelectorAll('.data-table__card-bar')).toHaveLength(1);
+  });
+
+  it('a card is an entry of a list once a column names its place in it: no labels, the actions behind one menu', async () => {
+    const people = [{ ...allPeople[0]!, city: '' }, allPeople[1]!];
+    const edited: string[] = [];
+
+    const { table } = await mountTable<Person>({
+      source: peopleSource(people).source,
+      columns: [{ key: 'name', card: 'title' }, { key: 'city', card: 'detail' }, { key: 'id' }],
+      actions: [
+        singleRowAction<Person>('edit', (person) => edited.push(person.id), { label: 'Edit' }),
+        singleRowAction<Person>('remove', () => {}, { label: 'Remove', danger: true }),
+      ],
+    }, { layout: 'cards' });
+
+    const card = find(table, '.data-table__card[data-row-key="p2"]');
+
+    expect(card.matches('[data-list]')).toBe(true);
+    expect(texts(table, '.data-table__card[data-row-key="p2"] .data-table__card-title')).toEqual(['Person 02']);
+    expect(texts(table, '.data-table__card[data-row-key="p2"] .data-table__card-detail-item')).toEqual([
+      people[1]!.city,
+    ]);
+
+    // A column without a place keeps its label; an empty value has no line.
+    expect(texts(table, '.data-table__card[data-row-key="p2"] .data-table__card-label')).toEqual(['Id']);
+    expect(inside(table).querySelector('.data-table__card[data-row-key="p1"] .data-table__card-details')).toBeNull();
+
+    const menu = card.querySelector<HTMLElement & { items: readonly MenuSection[] }>('.data-table__card-menu')!;
+
+    expect(menu.getAttribute('aria-label')).toBe('Actions');
+    expect(card.querySelectorAll('.data-table__action')).toHaveLength(0);
+    expect(menu.items[0]!.items.map((item) => item.label)).toEqual(['Edit', 'Remove']);
+
+    (menu.items[0]!.items[0] as MenuItem).onSelect!();
+    expect(edited).toEqual(['p2']);
+  });
+
+  it('a card of a list with one action shows that action itself', async () => {
+    const { table } = await mountTable<Person>({
+      source: peopleSource().source,
+      columns: [{ key: 'name', card: 'title' }],
+      actions: [singleRowAction<Person>('edit', () => {}, { label: 'Edit' })],
+    }, { layout: 'cards' });
+
+    const card = find(table, '.data-table__card[data-row-key="p1"]');
+
+    expect(card.querySelector('.data-table__card-menu')).toBeNull();
+    expect(card.querySelectorAll('.data-table__card-end .data-table__action')).toHaveLength(1);
   });
 
   it('builds its controls from this package\'s elements under internal tags', async () => {

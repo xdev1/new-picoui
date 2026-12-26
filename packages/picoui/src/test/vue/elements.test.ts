@@ -595,6 +595,14 @@ describe('the Vue components of the elements', () => {
     }
   });
 
+  it('give the cockpit its start entry\'s label and icon', () => {
+    const cockpit = mount<CockpitElement>(() =>
+      h(Cockpit, { startPage: true, startLabel: 'Dashboard', startIcon: 'url("d.svg")' })
+    );
+
+    expect([cockpit.startPage, cockpit.startLabel, cockpit.startIcon]).toEqual([true, 'Dashboard', 'url("d.svg")']);
+  });
+
   it('tell the cockpit\'s own events from those of its content', () => {
     const onNavigate = vi.fn();
     const onClose = vi.fn();

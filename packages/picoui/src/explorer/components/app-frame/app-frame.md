@@ -690,8 +690,8 @@ const collapsed = ref(false);
 ## Navigation as a rail
 
 With `nav="rail"` the modules are always a rail of their icons at the frame's start, their names as tooltips, a folder
-a menu: for a few modules with clear icons, or a frame inside another one with a sidebar. The icon on top opens it
-over the content, with the names, until a module is chosen.
+a menu: for a few modules with clear icons, or a frame inside another one with a sidebar. The three lines on top open it
+over the content, with the names, until a module is chosen; such a rail does not show the app's icon.
 The title is the breadcrumb's first entry, in place of "Home".
 Below `45em` the tabs' narrow header takes over.
 
@@ -767,94 +767,6 @@ const path = ref('/members');
     <AppFrame
       heading="Board Manager"
       nav="rail"
-      :modules="modules"
-      :active="moduleOf(path)"
-      :crumbs="crumbsOf(path)"
-      @navigate="(href) => (path = href)"
-    >
-      <main class="app-page">{{ path }}</main>
-    </AppFrame>
-  </div>
-</template>
-```
-
-## Navigation as a minimal rail
-
-With `nav="rail-minimal"` the rail has only the modules: the app's icon and title are an entry of the breadcrumb like
-any other, the first one.
-
-```html example
-<div class="app-window">
-  <ui-app-frame heading="Board Manager" nav="rail-minimal" active="members">
-    <main class="app-page">/members</main>
-  </ui-app-frame>
-</div>
-```
-
-```ts example
-import 'picoui/app-frame';
-
-import { crumbsOf, modules, moduleOf } from './data.js';
-
-const frame = document.querySelector('ui-app-frame')!;
-const page = document.querySelector('main')!;
-
-frame.modules = modules;
-frame.crumbs = crumbsOf('/members');
-
-frame.addEventListener('navigate', (event) => {
-  const { href } = event.detail;
-
-  event.preventDefault();
-  frame.active = moduleOf(href);
-  frame.crumbs = crumbsOf(href);
-  page.textContent = href;
-});
-```
-
-```tsx example
-import { useState } from 'react';
-
-import { AppFrame } from 'picoui/react';
-
-import { crumbsOf, modules, moduleOf } from './data.js';
-
-function Example() {
-  const [href, setHref] = useState('/members');
-
-  return (
-    <div className="app-window">
-      <AppFrame
-        heading="Board Manager"
-        nav="rail-minimal"
-        modules={modules}
-        active={moduleOf(href)}
-        crumbs={crumbsOf(href)}
-        onNavigate={setHref}
-      >
-        <main className="app-page">{href}</main>
-      </AppFrame>
-    </div>
-  );
-}
-```
-
-```vue example
-<script setup lang="ts">
-import { ref } from 'vue';
-
-import { AppFrame } from 'picoui/vue';
-
-import { crumbsOf, modules, moduleOf } from './data.js';
-
-const path = ref('/members');
-</script>
-
-<template>
-  <div class="app-window">
-    <AppFrame
-      heading="Board Manager"
-      nav="rail-minimal"
       :modules="modules"
       :active="moduleOf(path)"
       :crumbs="crumbsOf(path)"

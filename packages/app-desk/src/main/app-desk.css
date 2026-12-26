@@ -75,5 +75,22 @@ app-desk::part(content) {
 ::view-transition-group(desk-content),
 ::view-transition-old(desk-content),
 ::view-transition-new(desk-content) {
-  animation-duration: 350ms;
+  animation-duration: 300ms;
+}
+
+/*
+ * The rail of an app's frame (the shell makes it the page's part `desk-rail`, see `shell.ts`) does not fade: the
+ * next one's is there at once, like the bars.
+ */
+app-desk::part(desk-rail) {
+  view-transition-name: desk-rail;
+}
+
+::view-transition-group(desk-rail),
+::view-transition-new(desk-rail) {
+  animation: none;
+}
+
+::view-transition-old(desk-rail) {
+  display: none;
 }

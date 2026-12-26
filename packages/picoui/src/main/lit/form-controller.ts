@@ -1,6 +1,7 @@
 import type { ReactiveControllerHost } from 'lit';
 import type { DirectiveResult } from 'lit/directive.js';
 
+import { focusRevealed } from '../components/shared/reveal.js';
 import { createLocalizer } from '../components/shared/texts.js';
 import { UiConfigLink } from '../components/shared/ui-config.js';
 import type { DialogFormResult, FormValidationSchema, FormValidationSchemaInput } from '../wrappers/api/index.js';
@@ -103,7 +104,7 @@ class FormController<S extends FormValidationSchema> {
       .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
 
     if (first instanceof HTMLElement) {
-      first.focus();
+      focusRevealed(first);
     }
   }
 

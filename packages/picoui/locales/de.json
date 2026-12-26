@@ -38,6 +38,7 @@
   "tableLoading": "Lädt…",
   "tableSelectAll": "Alle Zeilen auswählen",
   "tableDeselectAll": "Auswahl aller Zeilen aufheben",
+  "tableRowActions": "Aktionen",
   "tableSelectRow": "Zeile auswählen",
   "tableDeselectRow": "Zeilenauswahl aufheben",
   "tableExpandAllDetails": "Alle Details anzeigen",

@@ -13,6 +13,7 @@ import type {
 import {
   createDataTableController,
   DialogsController,
+  generalAction,
   localPage,
   multiRowAction,
   singleRowAction,
@@ -28,9 +29,8 @@ import 'picoui/page-header';
 import 'picoui/split-panel';
 import 'picoui/status-view';
 import 'picoui/text-field';
-import 'picoui/textarea-field';
-import 'picoui/tooltip';
 import 'picoui/tree-view';
+import 'pico-tiptap/rich-text-editor';
 
 import type { AppHost, AppManifest } from '../../src/main/apps.js';
 import { cards } from './cards.js';
@@ -102,11 +102,22 @@ type Note = {
   /** Its author's profile; none: the account is gone. */
   author: { user_id: string; name: string } | null;
   title: string;
+  /** Formatted: the rich text editor's HTML. */
   text: string;
+  /** Not of the table: `text` without its markup, a line per paragraph; what the table shows and searches. */
+  plain: string;
   updated_at: string;
   /** In the trash since then; `null`: not deleted. */
   deleted_at: string | null;
 };
+
+/** A note's text without its markup: the text of each block (a paragraph, a heading, a list's item), a line each. */
+function plainOf(html: string): string {
+  const body = new DOMParser().parseFromString(html, 'text/html').body;
+  const blocks = [...body.querySelectorAll('p, h1, h2, h3, h4, h5, h6, pre')];
+
+  return blocks.length === 0 ? body.textContent : blocks.map((block) => block.textContent).join('\n');
+}
 
 /**
  * Notes: a workspace's notes. Its views: "Notes" (the categories as a tree, the chosen category's notes in a list
@@ -215,8 +226,16 @@ class NotesApp extends LitElement {
       grid-template-rows: auto minmax(0, 1fr) auto;
     }
 
-    .editor ui-textarea-field::part(input) {
+    .editor ui-rich-text-editor::part(frame) {
       flex: 1 1 0;
+      min-height: 0;
+    }
+
+    /* What is done with the open note, beside the form's own buttons: subtle buttons close together, one group. */
+    .note-actions {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 1px;
     }
 
     .facts {
@@ -230,9 +249,8 @@ class NotesApp extends LitElement {
       font-size: 1.125rem;
     }
 
-    .deleted p {
-      margin: 0 0 1rem;
-      white-space: pre-wrap;
+    .deleted ui-rich-text-editor {
+      margin-block-end: 1rem;
     }
 
     .buttons {
@@ -420,21 +438,14 @@ class NotesApp extends LitElement {
               <div class="tree" slot="start">
                 <div class="tree-header">
                   <span class="caption">Categories</span>
-                  <ui-tooltip text="New category">
-                    <ui-button
-                      type="button"
-                      variant="subtle"
-                      size="small"
-                      aria-label="New category"
-                      @click=${this.#addCategory}
-                    >
-                      <span class="icon" style=${`mask-image: ${icons.add}`}></span>
-                    </ui-button>
-                  </ui-tooltip>
+                  <ui-button type="button" variant="subtle" size="small" @click=${this.#addCategory}>
+<span class="icon" style=${`mask-image: ${icons.add}`}></span>
+New category
+</ui-button>
                 </div>
                 <ui-tree-view
                   label="Categories"
-                  .nodes=${this.#nodes([], true)}
+                  .nodes=${this.#nodes([], true, true)}
                   selected=${this.category || TOP}
                   @click=${this.#treeClicked}
                   @select=${(event: CustomEvent<{ id: string }>) =>
@@ -521,8 +532,6 @@ class NotesApp extends LitElement {
           `
         : nothing
     }
-      ${button('New category', icons.category, this.#addCategory)}
-      ${button('New note', icons.add, this.#addNote, 'primary')}
     `;
   }
 
@@ -537,7 +546,7 @@ class NotesApp extends LitElement {
         </div>
         <ui-form-layout>
           <ui-text-field name="title" label="Title" .value=${note.title}></ui-text-field>
-          <ui-textarea-field name="text" label="Text" rows="4" .value=${note.text}></ui-textarea-field>
+          <ui-rich-text-editor name="text" label="Text" rows="4" .value=${note.text}></ui-rich-text-editor>
           <ui-form-actions>
             <ui-button variant="primary">Save</ui-button>
             <ui-button
@@ -548,11 +557,18 @@ class NotesApp extends LitElement {
             >
               Cancel
             </ui-button>
-            <ui-button type="button" @click=${() => this.#setFavorite(note, !favorite)}>
-              ${favorite ? 'Remove favorite' : 'Favorite'}
+            <span class="note-actions">
+            <ui-button type="button" variant="subtle" @click=${() => this.#setFavorite(note, !favorite)}>
+              <span class="icon" style=${`mask-image: ${favorite ? icons.unfavorite : icons.favorites}`}></span>
+${favorite ? 'Remove favorite' : 'Favorite'}
             </ui-button>
-            <ui-button type="button" @click=${() => this.#moveNotes([note])}>Move</ui-button>
-            <ui-button type="button" danger @click=${() => this.#delete([note])}>Delete</ui-button>
+            <ui-button type="button" variant="subtle" @click=${() => this.#moveNotes([note])}>
+<span class="icon" style=${`mask-image: ${icons.move}`}></span>
+Move</ui-button>
+            <ui-button type="button" variant="subtle" danger @click=${() => this.#delete([note])}>
+<span class="icon" style=${`mask-image: ${icons.trash}`}></span>
+Delete</ui-button>
+            </span>
           </ui-form-actions>
         </ui-form-layout>
       </form>
@@ -567,7 +583,7 @@ class NotesApp extends LitElement {
           Written by ${note.author?.name || 'somebody'}, deleted ${this.#dateOf(note.deleted_at ?? '')}
         </div>
         <h3>${note.title || 'Untitled'}</h3>
-        <p>${note.text}</p>
+        <ui-rich-text-editor label="Text" readonly .value=${note.text}></ui-rich-text-editor>
         <div class="buttons">
           <ui-button type="button" variant="primary" @click=${() => this.#restore([note])}>Restore</ui-button>
           <ui-button type="button" danger @click=${() => this.#deleteForGood([note])}>Delete for good</ui-button>
@@ -582,6 +598,7 @@ class NotesApp extends LitElement {
 
     const title: TableColumn<Note> = {
       key: 'title',
+      card: 'title',
       header: 'Title',
       width: 3,
       sortable: true,
@@ -604,7 +621,8 @@ class NotesApp extends LitElement {
       header: 'Text',
       width: 5,
       hideable: true,
-      render: (note) => note.text.split('\n').find((line) => line.trim() !== '') ?? '',
+      card: 'text',
+      render: (note) => note.plain.split('\n').find((line) => line.trim() !== '') ?? '',
     };
 
     const author: TableColumn<Note> = {
@@ -613,6 +631,7 @@ class NotesApp extends LitElement {
       width: 2,
       sortable: true,
       hideable: true,
+      card: 'detail',
       render: (note) => note.author?.name ?? '',
     };
 
@@ -621,6 +640,7 @@ class NotesApp extends LitElement {
       header: inTrash ? 'Was in' : 'In',
       width: 2,
       sortable: true,
+      card: 'detail',
       render: (note) => this.#nameOf(note.category ?? ''),
     };
 
@@ -629,6 +649,7 @@ class NotesApp extends LitElement {
       header: inTrash ? 'Deleted' : 'Changed',
       width: '13em',
       sortable: true,
+      card: 'detail',
       render: (note) => this.#dateOf((inTrash ? note.deleted_at : note.updated_at) ?? ''),
     };
 
@@ -636,7 +657,7 @@ class NotesApp extends LitElement {
       source: (query) =>
         Promise.resolve(
           localPage(this.#shown(view), query, {
-            search: ['title', 'text'],
+            search: ['title', 'plain'],
             sortValue: {
               title: (note) => note.title.toLowerCase(),
               author: (note) => (note.author?.name ?? '').toLowerCase(),
@@ -652,6 +673,8 @@ class NotesApp extends LitElement {
     });
   }
 
+  // A row's action that the chosen notes have too (move, delete, restore) is not in the context menu: that menu has
+  // the one of the chosen notes, which is the clicked note alone or all of them.
   #actionsOf(view: View): TableActions<Note> {
     const open = singleRowAction<Note>('open', (note) => this.#show(note), {
       label: 'Open',
@@ -662,27 +685,38 @@ class NotesApp extends LitElement {
     if (view === 'trash') {
       return [
         open,
-        singleRowAction<Note>('restore', (note) => this.#restore([note]), { label: 'Restore', icon: icons.restore }),
+        singleRowAction<Note>('restore', (note) => this.#restore([note]), {
+          label: 'Restore',
+          icon: icons.restore,
+          contextMenu: false,
+        }),
         singleRowAction<Note>('purge', (note) => this.#deleteForGood([note]), {
           label: 'Delete for good',
           icon: icons.trash,
           danger: true,
+          contextMenu: false,
         }),
         multiRowAction<Note>('restore-chosen', (notes) => this.#restore(notes), {
           label: 'Restore',
           icon: icons.restore,
-          variant: 'subtle',
         }),
         multiRowAction<Note>('purge-chosen', (notes) => this.#deleteForGood(notes), {
           label: 'Delete for good',
           icon: icons.trash,
-          variant: 'subtle',
           danger: true,
         }),
       ];
     }
 
+    // A new note is one of the chosen category: only where the table shows a category's notes.
+    const add = generalAction('new-note', () => void this.#addNote(), {
+      label: 'New note',
+      icon: icons.add,
+      variant: 'primary',
+    });
+
     return [
+      ...(view === 'notes' ? [add] : []),
       open,
       singleRowAction<Note>('favorite', (note) => this.#setFavorite(note, true), {
         label: 'Favorite',
@@ -694,22 +728,24 @@ class NotesApp extends LitElement {
         icon: icons.unfavorite,
         visible: (note) => this.favorites.has(note.id),
       }),
-      singleRowAction<Note>('move', (note) => this.#moveNotes([note]), { label: 'Move', icon: icons.move }),
+      singleRowAction<Note>('move', (note) => this.#moveNotes([note]), {
+        label: 'Move',
+        icon: icons.move,
+        contextMenu: false,
+      }),
       singleRowAction<Note>('delete', (note) => this.#delete([note]), {
         label: 'Delete',
         icon: icons.trash,
         danger: true,
+        contextMenu: false,
       }),
       multiRowAction<Note>('move-chosen', (notes) => this.#moveNotes(notes), {
         label: 'Move',
         icon: icons.move,
-        variant: 'subtle',
       }),
-      { type: 'separator' },
       multiRowAction<Note>('delete-chosen', (notes) => this.#delete(notes), {
         label: 'Delete',
         icon: icons.trash,
-        variant: 'subtle',
         danger: true,
       }),
     ];
@@ -739,10 +775,23 @@ class NotesApp extends LitElement {
 
   /**
    * The tree: the top, and the categories below it; without `without` and what is in them (a move's targets).
-   * With `menus` each node has its context menu.
+   * With `menus` each node has its context menu; with `counts` the number of its own notes, where it has any.
    */
-  #nodes(without: readonly string[] = [], menus = false): TreeViewNode[] {
+  #nodes(without: readonly string[] = [], menus = false, counts = false): TreeViewNode[] {
     const menuOf = (category: Category | undefined) => (menus ? { menu: this.#treeMenu(category) } : {});
+    const numbers = new Map<string, number>();
+
+    for (const note of counts ? this.notes : []) {
+      if (note.deleted_at === null) {
+        numbers.set(note.category ?? '', (numbers.get(note.category ?? '') ?? 0) + 1);
+      }
+    }
+
+    const badgeOf = (place: string) => {
+      const count = numbers.get(place) ?? 0;
+
+      return count === 0 ? {} : { badge: { text: String(count), label: count === 1 ? '1 note' : `${count} notes` } };
+    };
 
     const below = (parent: string | null): TreeViewNode[] =>
       this.categories
@@ -752,10 +801,11 @@ class NotesApp extends LitElement {
           label: category.name,
           icon: icons.category,
           children: below(category.id),
+          ...badgeOf(category.id),
           ...menuOf(category),
         }));
 
-    return [{ id: TOP, label: TOP_NAME, icon: icons.all, children: below(null), ...menuOf(undefined) }];
+    return [{ id: TOP, label: TOP_NAME, icon: icons.all, children: below(null), ...badgeOf(''), ...menuOf(undefined) }];
   }
 
   /** A tree node's context menu; `undefined`: the top's. What is new is made in that category, which is shown. */
@@ -892,7 +942,10 @@ class NotesApp extends LitElement {
     ]);
 
     this.categories = categories as readonly Category[];
-    this.notes = notes as unknown as readonly Note[];
+    this.notes = (notes as unknown as readonly Omit<Note, 'plain'>[]).map((note) => ({
+      ...note,
+      plain: plainOf(note.text),
+    }));
     this.favorites = new Set((favorites as readonly { note: string }[]).map(({ note }) => note));
 
     // The shown category was deleted, by somebody else too.
@@ -1171,10 +1224,33 @@ class NotesApp extends LitElement {
 
     tree.expanded = [TOP, ...this.#pathOf(this.category).map(({ id }) => id)];
 
+    // As in the tree's own header: a new category, in the one shown. The dialog is outside this element's shadow
+    // root, so the icon's look is inline.
+    const actions = document.createElement('span');
+
+    renderInto(
+      html`
+        <ui-button
+          type="button"
+          variant="subtle"
+          size="small"
+          @click=${() => {
+        drawer.abort();
+        void this.#addCategory();
+      }}
+        >
+          <span style=${`display: block; width: 1.1em; height: 1.1em; background: currentcolor; mask: ${icons.add} center / contain no-repeat`}></span>
+          New category
+        </ui-button>
+      `,
+      actions,
+    );
+
     const drawer = this.#dialogs.info({
       surface: 'drawer',
       title: 'Categories',
       icon: false,
+      headerActions: actions,
       content: tree,
       buttons: { ok: 'Close' },
     });

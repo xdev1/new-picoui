@@ -424,46 +424,36 @@ describe('the app frame', () => {
     expect(isOpen()).toBe(false);
   });
 
-  it('nav="rail-minimal": the icon and the title are the breadcrumb\'s first entry, in place of "Home"', async () => {
-    const hrefs: string[] = [];
+  it('nav="rail": three lines on top, and no icon of the app', async () => {
     const frame = await mount((each) => {
-      each.nav = 'rail-minimal';
-      each.homeHref = '/start';
+      each.nav = 'rail';
       each.crumbs = [{ label: 'Boards', href: '/boards' }, { label: 'Audit' }];
     });
-    const crumbs = () => [...one(frame, '.crumbs').shadowRoot!.querySelectorAll<HTMLElement>('.crumb')];
-    const labels = () => crumbs().map((crumb) => crumb.textContent);
-    const houses = () => one(frame, '.crumbs').shadowRoot!.querySelectorAll('.icon').length;
 
-    frame.addEventListener('navigate', (event) => {
-      event.preventDefault();
-      hrefs.push(event.detail.href);
-    });
-
-    expect(labels()).toEqual(['Board Manager', 'Boards', 'Audit']);
-    expect(all(frame, '.crumbs > slot').map((slot) => slot.getAttribute('slot'))).toEqual(['item-1', 'item-2']);
-    expect(frame.shadowRoot!.querySelector('.title, .divider, .side-head')).toBeNull();
-    crumbs()[0]!.click();
-    expect(hrefs).toEqual(['/start']);
-
-    // The app's icon in place of the house.
-    expect(houses()).toBe(1);
     frame.insertAdjacentHTML('beforeend', '<svg slot="icon"></svg>');
-    await vi.waitFor(() => expect(houses()).toBe(0));
-    expect(frame.querySelector('svg')!.assignedSlot).toBe(one(frame, '.crumbs > .home-crumb > slot'));
-
-    // The app's start page: the current page.
-    frame.crumbs = [];
+    await vi.waitFor(() => expect(frame.querySelector('svg')!.assignedSlot).not.toBeNull());
     await settle();
-    expect(crumbs().map((crumb) => crumb.getAttribute('aria-current'))).toEqual(['page']);
 
-    // A switcher's button leads nowhere itself.
-    frame.crumbs = [{ label: 'Boards' }];
-    frame.switcher = [{ id: 'hr', label: 'Human Resources', href: '/hr' }];
+    // Kept in a hidden place: the frame still knows of the icon.
+    expect(frame.querySelector('svg')!.assignedSlot!.closest('[hidden]')).not.toBeNull();
+    expect(all(frame, '.rail-toggle > .menu-icon')).toHaveLength(1);
+    expect(all(frame, '.rail-toggle slot, .line slot[name="icon"], .tile')).toHaveLength(0);
+    expect(one(frame, '.line').firstElementChild).toBe(one(frame, '.line > .title'));
+
+    // The column shows it again.
+    frame.nav = 'tree';
     await settle();
-    expect(labels()).toEqual(['Home', 'Boards']);
-    expect(one(frame, '.line > .title').textContent).toBe('Board Manager');
-    await vi.waitFor(() => expect(frame.querySelector('svg')!.assignedSlot).toBe(one(frame, '.rail-toggle > slot')));
+    await vi.waitFor(() =>
+      expect(frame.querySelector('svg')!.assignedSlot).toBe(one(frame, '.side-head > .tile > slot'))
+    );
+    expect(one(frame, '.side-head > .tile').hidden).toBe(false);
+  });
+
+  it('nav="rail-minimal" is no value: the attribute is `tabs`', async () => {
+    const frame = await mount();
+
+    frame.setAttribute('nav', 'rail-minimal');
+    expect(frame.nav).toBe('tabs');
   });
 
   it('nav: an invalid attribute is `tabs`, an invalid property throws', async () => {

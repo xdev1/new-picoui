@@ -53,6 +53,32 @@ const press = (tree: TreeViewElement, id: string, key: string) =>
 const focusedId = (tree: TreeViewElement) => (tree.shadowRoot!.activeElement as HTMLElement | null)?.dataset['id'];
 
 describe('TreeViewElement', () => {
+  it('shows a node\'s badge at the end of its row, its label read in place of the visible text', () => {
+    const tree = mount();
+
+    tree.nodes = [
+      { id: 'inbox', label: 'Inbox', badge: { text: '3', label: '3 notes' } },
+      { id: 'drafts', label: 'Drafts', badge: { text: '2' } },
+      { id: 'errors', label: 'Errors', badge: { tone: 'danger' } },
+      { id: 'empty', label: 'Empty', badge: {} },
+      { id: 'plain', label: 'Plain' },
+    ];
+
+    const badge = (id: string) => row(tree, id).querySelector<HTMLElement>('.badge');
+
+    expect(badge('inbox')!.textContent).toBe('3');
+    expect(badge('inbox')!.dataset['tone']).toBe('neutral');
+    expect(badge('inbox')!.getAttribute('aria-hidden')).toBe('true');
+    expect(row(tree, 'inbox').querySelector('.badge-label')!.textContent).toBe('3 notes');
+    expect(row(tree, 'inbox').lastElementChild!.previousElementSibling).toBe(badge('inbox'));
+
+    expect(badge('drafts')!.hasAttribute('aria-hidden')).toBe(false);
+    expect(badge('errors')!.dataset['dot']).toBe('');
+    expect(badge('errors')!.dataset['tone']).toBe('danger');
+    expect(badge('empty')).toBeNull();
+    expect(badge('plain')).toBeNull();
+  });
+
   it('shows its top nodes as a tree with a name, the nodes below a node only while that is expanded', () => {
     const tree = mount();
     const list = tree.shadowRoot!.querySelector('[role="tree"]')!;

@@ -18,7 +18,7 @@
   - Only an icon: its content has no text (`data-icon-only` on the inner button, read with each render, again
     when the slot's content changes); the menu button's also has no chevron (`chevronless`).
 - `link`: a text in the accent without padding, background or border, never underlined; under the pointer its
-  letters get a stroke (bolder, the same width), pressed a darker accent. Its focus ring has the other buttons' corners, `2px` out, like the
+  letters get a fine stroke (`0.02em`: a bit bolder, the same width), pressed a darker accent. Its focus ring has the other buttons' corners, `2px` out, like the
   link element's: the theme's offset would touch the letters. Beside the text it has `0.25em` more room, a padding
   that a negative margin takes back: the text stays in line with what is around it.
 - No adapter in its config: it has no texts; a provider gives it only the theme. Its React component registers one class (`internal-button-<n>`).

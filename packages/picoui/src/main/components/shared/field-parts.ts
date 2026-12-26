@@ -1,4 +1,5 @@
 import type { ErrorPlacement } from '../../index.js';
+import { focusRevealed } from './reveal.js';
 
 export type { FieldValidity };
 export { FieldMessage, FieldParts, fieldPartsCss, setAttribute, takeFocus, touchFieldCss, UserInvalid };
@@ -344,7 +345,10 @@ class UserInvalid {
 // order), the others leave it. Reset after the task's synchronous part, so the next submit starts anew.
 let focusTaken = false;
 
-/** Focuses the control of the first invalid field of a submit; the later ones leave the focus. */
+/**
+ * Focuses the control of the first invalid field of a submit, shown first where it is not (a tab that is not
+ * selected); the later ones leave the focus.
+ */
 function takeFocus(control: HTMLElement): void {
   if (focusTaken) {
     return;
@@ -354,7 +358,7 @@ function takeFocus(control: HTMLElement): void {
   queueMicrotask(() => {
     focusTaken = false;
   });
-  control.focus();
+  focusRevealed(control);
 }
 
 // Sets an attribute, or removes it for `null`; only when it changes.

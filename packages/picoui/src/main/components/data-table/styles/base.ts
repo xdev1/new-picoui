@@ -117,6 +117,11 @@ const baseCss = /* css */ `
     margin-inline: 0.375em;
   }
 
+  /* Subtle buttons side by side in the toolbar are one group: only 1px between them, in place of the bar's gap. */
+  .data-table__bar [variant='subtle'] + [variant='subtle'] {
+    margin-inline-start: calc(1px - 0.5em);
+  }
+
   [data-busy] .data-table__icon {
     animation: data-table-spin 0.9s linear infinite;
   }
@@ -220,7 +225,8 @@ const baseCss = /* css */ `
     padding: 0.25em 0.75em;
     border: 0;
     border-radius: 1em;
-    background-color: color-mix(in srgb, var(--ui-accent-color) 12%, var(--ui-background-color));
+    /* Gray, whatever the accent: a shade darker than a filter's pill, under the pointer darker again. */
+    background-color: var(--ui-active-background-color);
     color: inherit;
     font: inherit;
     font-size: var(--ui-font-size);
@@ -228,7 +234,7 @@ const baseCss = /* css */ `
     cursor: pointer;
 
     &:hover {
-      background-color: color-mix(in srgb, var(--ui-accent-color) 20%, var(--ui-background-color));
+      background-color: color-mix(in srgb, var(--ui-text-color) 8%, var(--ui-active-background-color));
     }
 
     &:focus-visible {

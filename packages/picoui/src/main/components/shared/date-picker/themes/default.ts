@@ -26,7 +26,7 @@ const defaultTheme: DatePickerTheme = {
   headerHoverTextColor: 'CanvasText',
   headerHoverBackgroundColor: hoverBackgroundColor,
   headerActiveTextColor: 'CanvasText',
-  headerActiveBackgroundColor: 'light-dark(#e9ecef, #262626)',
+  headerActiveBackgroundColor: 'light-dark(#ebebeb, #262626)',
 
   headerAccentuatedTextColor: onAccentColor,
   headerAccentuatedBackgroundColor: accentColor,

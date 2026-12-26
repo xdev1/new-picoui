@@ -311,6 +311,9 @@ On top of it:
       text, no DOM; the quick search's and the cockpit's start page's).
     - `tooltip.ts` (`withTooltip`, internal: an element of a render with a component's tooltip element around it;
       the top bar's, the cockpit's, the nav tree's and the app frame's).
+    - `reveal.ts` (`focusRevealed`, `REVEAL_REQUEST`, internal: the focus on an element that may be in a part
+      not shown, which the containers around it show first; the fields', the form validation's and the dialogs'
+      for a form's first invalid field, answered by the tabs).
     - `home-icon.ts` (`homeIcon`, internal: Tabler's `home` as a CSS image; the cockpit's "Home" and the app
       frame's first crumb).
     - `logo.ts` (`defaultLogoCss`, internal: the default logo, four squares, two of them lighter, as a mask in
@@ -1306,7 +1309,6 @@ of the three stacks beside each other.
   - Type-ahead (a typed letter moves to the next node that starts with it), `*` (expands the siblings).
   - The children of a node loaded when it is expanded first (a large tree), with its loading and error state.
   - A ⋯ button of a node's menu, like the nav tree's items.
-  - A badge or a count at the end of a node's row.
   - Several selected nodes (with checkboxes); moving nodes by drag and drop.
   - Right to left: the arrows left and right swapped.
   - A render that keeps the nodes' elements (now the list is built anew: fine for some hundred nodes).

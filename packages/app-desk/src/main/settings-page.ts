@@ -23,6 +23,7 @@ import type { Profile } from './profiles.js';
 import { savePicture, saveProfileName } from './profiles.js';
 import type { UserSettings } from './settings.js';
 import {
+  BROWSER_ZONE,
   currentLocale,
   currentSettings,
   currentTimeZone,
@@ -35,8 +36,8 @@ import { supabase } from './supabase.js';
 import type { Tenant } from './tenants.js';
 import { leaveTenant } from './tenants.js';
 
-/** The time zone field's value for "this device's": the setting is `''` then. */
-const BROWSER_ZONE = 'browser';
+/** The time zone field's value for none of the user's own: the tenant's. */
+const WORKSPACE_ZONE = 'workspace';
 
 /** The least length of a password: Supabase Auth's own default. */
 const MIN_PASSWORD_LENGTH = 6;
@@ -483,6 +484,7 @@ class DeskSettingsPage extends LitElement {
     const locale = currentLocale();
 
     const zones = [
+      { value: WORKSPACE_ZONE, label: 'As the workspace says' },
       { value: BROWSER_ZONE, label: `This device's (${Intl.DateTimeFormat().resolvedOptions().timeZone})` },
       ...timeZones.map((zone) => ({ value: zone, label: zone.replaceAll('_', ' ') })),
     ];
@@ -514,7 +516,7 @@ class DeskSettingsPage extends LitElement {
           label="Time zone"
           required
           .options=${zones}
-          .value=${time_zone || BROWSER_ZONE}
+          .value=${time_zone || WORKSPACE_ZONE}
           @change=${this.#zoneChanged}
         ></ui-combo-field>
       </ui-form-layout>
@@ -572,7 +574,7 @@ class DeskSettingsPage extends LitElement {
     const { value } = event.target as HTMLElement & { value: string };
 
     if (value) {
-      void this.#set('time_zone', value === BROWSER_ZONE ? '' : value);
+      void this.#set('time_zone', value === WORKSPACE_ZONE ? '' : value);
     }
   };
 

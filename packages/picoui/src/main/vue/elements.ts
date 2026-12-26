@@ -337,6 +337,8 @@ const Cockpit: UiComponent<CockpitProps, 'logo' | 'end' | 'user-menu-header' | '
     'cockpit',
     CockpitElement,
     {
+      // Any type: a text, or a node of Vue's.
+      more: { startIcon: null as unknown as Prop<unknown> },
       slots: ['logo'],
       rowSlots: ['end', 'user-menu-header', 'start-page'],
       events: { navigate: navigateEvent, close: { values: (_element, event) => detailOf(event, 'id') } },

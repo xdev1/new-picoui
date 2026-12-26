@@ -1,6 +1,8 @@
+import type { NavTreeBadge } from '../../api/elements/nav-tree/nav-tree-element.js';
 import type * as api from '../../api/elements/tree-view/tree-view-element.js';
 import type { TreeViewNode, TreeViewSelectDetail } from '../../api/elements/tree-view/tree-view-element.js';
 import { ContextMenuElement } from '../context-menu/context-menu-element.js';
+import { navTreeBadgeCss } from '../nav-tree/styles.js';
 import { iconElementOf } from '../shared/app-content.js';
 import { component, createHost } from '../shared/component.js';
 import { elementOf } from '../shared/elements.js';
@@ -43,6 +45,7 @@ const treeViewCss = /* css */ `
   }
 
   .row {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 0.25em;
@@ -118,7 +121,44 @@ const treeViewCss = /* css */ `
     white-space: nowrap;
     text-overflow: ellipsis;
   }
+
+  /* A node's badge, the nav tree's: at the end of its row. */
+  ${navTreeBadgeCss}
 `;
+
+// A node's badge as the nav tree shows one: `neutral` without a text shows nothing; with a `label`, that is read in
+// place of the visible badge.
+function badgeElementsOf(badge: NavTreeBadge): HTMLElement[] {
+  const tone = badge.tone ?? 'neutral';
+  const text = badge.text ?? '';
+  const elements: HTMLElement[] = [];
+
+  if (text !== '' || tone !== 'neutral') {
+    const pill = elementOf('span', 'badge');
+
+    pill.dataset['tone'] = tone;
+    pill.textContent = text;
+
+    if (text === '') {
+      pill.dataset['dot'] = '';
+    }
+
+    if (badge.label !== undefined || text === '') {
+      pill.setAttribute('aria-hidden', 'true');
+    }
+
+    elements.push(pill);
+  }
+
+  if (badge.label !== undefined) {
+    const label = elementOf('span', 'badge-label');
+
+    label.textContent = badge.label;
+    elements.push(label);
+  }
+
+  return elements;
+}
 
 const treeViewStyles = themedStyles(treeViewCss);
 
@@ -319,7 +359,7 @@ class TreeViewElement extends component({
         );
       }
 
-      row.append(label);
+      row.append(label, ...(node.badge === undefined ? [] : badgeElementsOf(node.badge)));
       item.append(row);
       item.setAttribute('role', 'treeitem');
       item.setAttribute('aria-level', String(level));

@@ -5,6 +5,9 @@
 - `nodes` (a property: `TreeViewNode` with `id`, `label`, `icon` (see "Icons and content"), `disabled`,
   `menu`, `children`), `selected` (an attribute, reflected; `''`: none), `expanded` (a property: the ids of the
   expanded nodes; set: exactly these), `label` (the tree's name for assistive tech).
+- A node's `badge` (`NavTreeBadge`, the nav tree's type, look and stylesheet, `navTreeBadgeCss`): at the end of its
+  row, e.g. a count; `neutral` muted text without a pill, its `label` read in place of the visible badge. Only a
+  display; the count is the app's (the tree does not count a node's children).
 - The user: a click on a node (Enter, Space) fires `select` (`detail.id`, cancelable) and selects it; a click on the
   selected node expands or collapses it, like its chevron, and fires `toggle` (the app reads `expanded`). A disabled
   node is not selected, and still expands.

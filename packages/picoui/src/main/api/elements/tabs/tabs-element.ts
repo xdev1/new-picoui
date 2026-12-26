@@ -9,7 +9,8 @@ export type { TabsAlign, TabsElement, TabsOrientation };
  * @slot panel - The panels (`TabPanelElement`): each sets its slot itself.
  * @csspart tablist - The tablist: the row or column of tabs.
  * @csspart panels - The box of the panels.
- * @fires {Event} change - The user chose another tab.
+ * @fires {Event} change - The user chose another tab, or a submit that failed showed the tab of its
+ * first invalid field.
  */
 declare class TabsElement extends HTMLElement {
   /**

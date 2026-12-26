@@ -346,31 +346,52 @@ describe('the app frame\'s column of nav="tree", by its own width', () => {
 });
 
 describe('the app frame with nav="rail", by its own width', () => {
-  it('the title as the way home: whole, its text in line with the content', async () => {
+  it('the title as the way home: whole, its text in line with the content, with an icon of the app or not', async () => {
     const frame = await mount('1100px', true, 'rail');
     const home = frame.shadowRoot!.querySelector<HTMLElement>('.home')!;
     const text = document.createRange();
+    const content = frame.shadowRoot!.querySelector('.content')!.getBoundingClientRect().left;
 
     text.selectNodeContents(home);
     expect(home.scrollWidth).toBe(home.clientWidth);
-    expect(text.getBoundingClientRect().left).toBeCloseTo(
-      frame.shadowRoot!.querySelector('.content')!.getBoundingClientRect().left,
-      0,
-    );
+    expect(text.getBoundingClientRect().left).toBeCloseTo(content, 0);
+    // A rail that opens shows no icon of the app.
+    expect(frame.querySelector('svg')!.checkVisibility()).toBe(false);
+
+    frame.querySelector('svg')!.remove();
+    await frames();
+    expect(text.getBoundingClientRect().left).toBeCloseTo(content, 0);
   });
 
-  it('rail-minimal: the icon and the title like the other entries of the breadcrumb', async () => {
-    const frame = await mount('1100px', true, 'rail-minimal');
-    const [first, second] = shownCrumbs(frame);
-    const icon = frame.querySelector('svg')!.getBoundingClientRect();
-    const box = first!.getBoundingClientRect();
-    const size = Number.parseFloat(getComputedStyle(first!).fontSize);
+  it('nav="rail": the three lines turn into an × while the rail is open', async () => {
+    const frame = await mount('800px', true, 'rail');
 
-    expect(getComputedStyle(first!).fontSize).toBe(getComputedStyle(second!).fontSize);
-    expect(frame.shadowRoot!.querySelector('.line')!.getBoundingClientRect().height).toBe(40);
-    expect(box.height).toBeCloseTo(second!.getBoundingClientRect().height, 0);
-    expect(icon.width).toBeCloseTo(1.15 * size, 0);
-    expect(Math.abs(icon.top + icon.height / 2 - (box.top + box.height / 2))).toBeLessThanOrEqual(1);
+    const button = frame.shadowRoot!.querySelector<HTMLElement>('.rail-toggle')!;
+    const lines = button.querySelector<HTMLElement>('.menu-icon-lines')!;
+    const turned = () => Promise.all(lines.getAnimations({ subtree: true }).map((animation) => animation.finished));
+    const [upper, lower] = ['::before', '::after'].map((part) => () =>
+      new DOMMatrix(getComputedStyle(lines, part).transform)
+    );
+
+    expect(upper!().b).toBe(0);
+    expect(upper!().f).toBeCloseTo(-5, 0);
+    expect(lower!().f).toBeCloseTo(5, 0);
+
+    button.click();
+    await frames();
+    await turned();
+
+    // Both on the middle line, crossed.
+    expect(frame.shadowRoot!.querySelector('.menu-icon-lines')).toBe(lines);
+    expect([upper!().f, lower!().f]).toEqual([0, 0]);
+    expect(upper!().b).toBeCloseTo(Math.SQRT1_2, 3);
+    expect(lower!().b).toBeCloseTo(-Math.SQRT1_2, 3);
+    expect(getComputedStyle(lines).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+
+    button.click();
+    await frames();
+    await turned();
+    expect(upper!().b).toBe(0);
   });
 
   it.each(['rail', 'tree'] as const)('nav="%s", narrow: opened, it lies over the content, which stays', async (nav) => {

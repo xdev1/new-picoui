@@ -17,6 +17,9 @@ class OrganizerDemo extends HTMLElement {
   #root: Root | undefined;
   #disposeRouter: (() => void) | undefined;
 
+  /** Closes the app where it is shown (a shell's task), set before it is connected; `null`: no close button. */
+  close: (() => void) | null = null;
+
   connectedCallback(): void {
     const { router, dispose } = createAppRouter(this, HASH_PREFIX);
 
@@ -24,7 +27,7 @@ class OrganizerDemo extends HTMLElement {
     this.#root = createRoot(this);
     this.#root.render(
       <StrictMode>
-        <OrganizerApp router={router} />
+        <OrganizerApp router={router} close={this.close ?? undefined} />
       </StrictMode>,
     );
   }

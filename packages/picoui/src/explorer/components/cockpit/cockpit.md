@@ -494,6 +494,106 @@ const active = ref('');
 </template>
 ```
 
+## Start entry
+
+The navigation's first entry leads to the start page. Its name and its icon may be the app's own: here "Dashboard",
+with the sidebar, where every entry shows its icon.
+
+```html example
+<div class="app-window">
+  <ui-cockpit headline="Back Office" subheadline="Acme Corporate" nav="side" start-page start-label="Dashboard">
+    <main class="app-page"></main>
+  </ui-cockpit>
+</div>
+```
+
+```ts example
+import 'picoui/cockpit';
+
+import { icons } from '../../icons.js';
+import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
+
+const cockpit = document.querySelector('ui-cockpit')!;
+const page = document.querySelector('main')!;
+
+cockpit.startIcon = icons.board;
+cockpit.items = navItems;
+cockpit.folders = navFolders;
+cockpit.groups = navGroups;
+
+cockpit.addEventListener('navigate', (event) => {
+  event.preventDefault();
+  cockpit.active = event.detail.id;
+  page.textContent = navItems.find((item) => item.id === event.detail.id)?.label ?? '';
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { Cockpit } from 'picoui/react';
+
+import { icons } from '../../icons.js';
+import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
+
+function Example() {
+  const [active, setActive] = useState('');
+
+  return (
+    <div className="app-window">
+      <Cockpit
+        headline="Back Office"
+        subheadline="Acme Corporate"
+        nav="side"
+        startPage
+        startLabel="Dashboard"
+        startIcon={icons.board}
+        items={navItems}
+        folders={navFolders}
+        groups={navGroups}
+        active={active}
+        onNavigate={setActive}
+      >
+        <main className="app-page">{navItems.find((item) => item.id === active)?.label}</main>
+      </Cockpit>
+    </div>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Cockpit } from 'picoui/vue';
+
+import { icons } from '../../icons.js';
+import { navFolders, navGroups, navItems } from '../nav-tree/data.js';
+
+const active = ref('');
+</script>
+
+<template>
+  <div class="app-window">
+    <Cockpit
+      headline="Back Office"
+      subheadline="Acme Corporate"
+      nav="side"
+      start-page
+      start-label="Dashboard"
+      :start-icon="icons.board"
+      :items="navItems"
+      :folders="navFolders"
+      :groups="navGroups"
+      :active="active"
+      @navigate="(id) => (active = id)"
+    >
+      <main class="app-page">{{ navItems.find((item) => item.id === active)?.label }}</main>
+    </Cockpit>
+  </div>
+</template>
+```
+
 ## Actions and user
 
 The `actions`, the `user` with the `userMenu`, the slots `end` and `user-menu-header` (on top of the user's

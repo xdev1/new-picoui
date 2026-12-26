@@ -1,6 +1,7 @@
 import type { FormEvent } from 'react';
 import { useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 
+import { focusRevealed } from '../components/shared/reveal.js';
 import { createLocalizer } from '../components/shared/texts.js';
 import { UiConfigLink } from '../components/shared/ui-config.js';
 import { assignProvider } from '../components/shared/ui-context.js';
@@ -151,7 +152,7 @@ function focusFirstInvalid(form: HTMLFormElement): void {
       element instanceof HTMLElement && 'validity' in element && 'willValidate' in element && element.willValidate
       && !(element.validity as ValidityState).valid
     ) {
-      element.focus();
+      focusRevealed(element);
 
       return;
     }

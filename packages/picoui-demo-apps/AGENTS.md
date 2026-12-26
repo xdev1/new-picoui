@@ -143,7 +143,8 @@ far its layout and its components, on made-up data: nothing is created, edited, 
 "New contact", "New event", a moved event, a checked task).
 
 - Its modules: "Mail" (the start page), "Address book", "Calendar" and "Tasks", in the app frame's rail, like
-  Thunderbird's spaces.
+  Thunderbird's spaces. Always the rail: no menu to choose another place for them (the kit's `FrameNavMenu`), unlike
+  the other apps.
 - "Mail" (`features/mail/`): on the left "New message" and the accounts' folders (picoui's nav tree, a group per account,
   the unread messages as badges, a folder's menu by its kind: the right click and a ⋯ at its end); the messages of the chosen folder with a search and a filter; the chosen message with
   its actions and its attachments.
@@ -163,6 +164,12 @@ far its layout and its components, on made-up data: nothing is created, edited, 
 - `domain/` (a file per topic: the types, and what of them shows), `infra/` (the made-up data, around today), `shared/`
   (the icons, the formatting, the avatar, the i18n of the building blocks), `app/` (the routes in code, the app's element).
 - English only, its look and icons built like the file center's (`app/organizer.css`, the block `organizer`).
+- A view's toolbar (above a message, a contact): the main action outlined, the others subtle; subtle buttons side by
+  side have `1px` between them, so they read as one group (the toolbar's CSS, no element for it). Those with only an
+  icon, at its end, are as wide as high there, so the icons are close together too.
+- Its element's `close` (a function, `null` by default; set before it is connected): what closes the app where it
+  is shown, a shell's task. With one its frame has the close button (the kit's `AppFrame`: `onClose`); the explorer
+  gives none.
 
 ## The time tracker
 

@@ -2,7 +2,7 @@ import { emptyAppFiles } from './app-files.js';
 import type { AppRecord } from './apps.js';
 import { client, rowsOf } from './apps.js';
 
-export type { AppAccess, Group, GroupName, Member, MemberStatus, Page, Tenant, TenantRole };
+export type { AppAccess, Group, GroupName, Member, MemberStatus, NewTenant, Page, Tenant, TenantRole };
 export {
   addGroupMembers,
   addMember,
@@ -22,15 +22,23 @@ export {
   loadTenantFacts,
   loadTenants,
   removeGroupMember,
-  removeMember,
+  removeGroupMembers,
+  removeMembers,
   renameGroup,
   renameTenant,
+  saveMember,
   setAppAccess,
-  setRole,
+  setRoles,
   setTenantHeadlines,
   setTenantKeepsApps,
+  setTenantLocale,
+  slugErrorOf,
+  slugOf,
   uninstallApp,
 };
+
+/** The first segments of the shell's own URLs, which no tenant has. */
+const reservedSlugs: readonly string[] = ['desk', 'apps', 'assets', 'sample-apps', 'src', 'node_modules'];
 
 type TenantRole = 'admin' | 'member';
 
@@ -47,6 +55,13 @@ type Tenant = {
   navigation: unknown;
   /** Whether its members' opened apps stay alive, listed in the taskbar; a member may choose otherwise. */
   keep_apps_open: boolean;
+  /**
+   * For its members who chose none of their own: the language, the formats (`language`: the language's) and the time
+   * zone (`''`: each member's device's).
+   */
+  language: string;
+  region: string;
+  time_zone: string;
   /** The user's role in it. */
   role: TenantRole;
 };
@@ -62,10 +77,14 @@ type Member = {
   removed: boolean;
   /** The names of the groups they are in. */
   groups: readonly string[];
+  /** When they were added (an ISO time), who added them (a name) and their last sign-in: only for administrators. */
+  added_at: string | null;
+  added_by: string | null;
+  last_seen: string | null;
 };
 
-/** What a member is in a tenant. */
-type MemberStatus = TenantRole | 'former';
+/** What a member is in a tenant; `current`: a member of any role. */
+type MemberStatus = TenantRole | 'former' | 'current';
 
 /** A tenant's group of members, which an installed app may be only for. */
 type Group = {
@@ -103,7 +122,9 @@ async function loadTenants(userId: string): Promise<Tenant[]> {
   const rows = rowsOf(
     await client()
       .from('memberships')
-      .select('role, tenants (id, slug, name, headline, subheadline, navigation, keep_apps_open)')
+      .select(
+        'role, tenants (id, slug, name, headline, subheadline, navigation, keep_apps_open, language, region, time_zone)',
+      )
       .eq('user_id', userId)
       .is('removed_at', null),
   ) as unknown as readonly { role: TenantRole; tenants: Omit<Tenant, 'role'> }[];
@@ -124,21 +145,42 @@ async function isSelfService(): Promise<boolean> {
   return rows.some((row) => row.self_service === true);
 }
 
-/** A new tenant with the user as its first administrator; its slug is made of its name. Returns the slug. */
-async function createTenant(name: string): Promise<string> {
-  const slug = name.trim().toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+/** What a new tenant is made with. */
+type NewTenant = Pick<
+  Tenant,
+  'slug' | 'name' | 'headline' | 'subheadline' | 'keep_apps_open' | 'language' | 'region' | 'time_zone'
+>;
 
-  if (!/^[a-z]/.test(slug)) {
-    throw new Error('The name must start with a letter.');
+/** The slug made of a tenant's name: "Chat test" is `chat-test`; `''` where the name has nothing for one. */
+function slugOf(name: string): string {
+  return name.trim().toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^[-0-9]+|-+$/g, '');
+}
+
+/** Why a text is no slug, or `''`: the database's rule, to say it before the request. */
+function slugErrorOf(slug: string): string {
+  if (!/^[a-z][a-z0-9-]*$/.test(slug)) {
+    return 'Lowercase letters, digits and hyphens, a letter first.';
   }
 
-  const { error } = await client().rpc('create_tenant', { slug, name: name.trim() });
+  return reservedSlugs.includes(slug) ? `"${slug}" is reserved.` : '';
+}
+
+/** A new tenant with the user as its first administrator. */
+async function createTenant(tenant: NewTenant): Promise<void> {
+  const { error } = await client().rpc('create_tenant', {
+    slug: tenant.slug,
+    name: tenant.name,
+    headline: tenant.headline,
+    subheadline: tenant.subheadline,
+    keep_apps_open: tenant.keep_apps_open,
+    language: tenant.language,
+    region: tenant.region,
+    time_zone: tenant.time_zone,
+  });
 
   if (error) {
-    throw new Error(error.code === '23505' ? `A workspace "${slug}" exists already.` : error.message);
+    throw new Error(error.code === '23505' ? `A workspace "${tenant.slug}" exists already.` : error.message);
   }
-
-  return slug;
 }
 
 /** The apps a tenant has installed. */
@@ -187,18 +229,21 @@ async function leaveTenant(tenantId: string): Promise<void> {
  */
 async function findMembers(
   tenantId: string,
-  asked: PageQuery<'name' | 'email' | 'role'> & {
+  asked: PageQuery<'name' | 'email' | 'role' | 'added' | 'seen'> & {
     status?: MemberStatus | '';
+    /** Only those whose name has this text. */
+    name?: string;
     inGroup?: string;
     outsideGroup?: string;
   } = {},
 ): Promise<Page<Member>> {
-  const { status = '', inGroup, outsideGroup, ...page } = asked;
+  const { status = '', name = '', inGroup, outsideGroup, ...page } = asked;
 
   const rows = rowsOf(
     await client().rpc('find_members', {
       tenant: tenantId,
       status,
+      named: name,
       ...(inGroup ? { in_group: inGroup } : {}),
       ...(outsideGroup ? { outside_group: outsideGroup } : {}),
       ...page,
@@ -216,20 +261,41 @@ async function addMember(tenantId: string, email: string): Promise<void> {
   }
 }
 
-async function setRole(tenantId: string, userId: string, role: TenantRole): Promise<void> {
-  rowsOf(
-    await client().from('memberships').update({ role }).eq('tenant_id', tenantId).eq('user_id', userId).select('role'),
-  );
+/** Saves a member's role and the groups they are in (their ids), together. */
+async function saveMember(
+  tenantId: string,
+  userId: string,
+  role: TenantRole,
+  groupIds: readonly string[],
+): Promise<void> {
+  const { error } = await client().rpc('save_member', { tenant: tenantId, member: userId, role, groups: groupIds });
+
+  if (error) {
+    throw new Error(error.message);
+  }
 }
 
-/** Makes a member a former one, who reaches nothing of the tenant; adding them again undoes it. */
-async function removeMember(tenantId: string, userId: string): Promise<void> {
+/** Makes members former ones, who reach nothing of the tenant; adding them again undoes it. */
+async function removeMembers(tenantId: string, userIds: readonly string[]): Promise<void> {
   rowsOf(
     await client()
       .from('memberships')
       .update({ removed_at: new Date().toISOString(), role: 'member' })
       .eq('tenant_id', tenantId)
-      .eq('user_id', userId)
+      .in('user_id', userIds)
+      .select('role'),
+  );
+}
+
+/** Gives members a role. */
+async function setRoles(tenantId: string, userIds: readonly string[], role: TenantRole): Promise<void> {
+  rowsOf(
+    await client()
+      .from('memberships')
+      .update({ role })
+      .eq('tenant_id', tenantId)
+      .in('user_id', userIds)
+      .is('removed_at', null)
       .select('role'),
   );
 }
@@ -285,16 +351,23 @@ async function deleteGroup(groupId: string): Promise<void> {
   rowsOf(await client().from('groups').delete().eq('id', groupId).select('id'));
 }
 
-/** Puts members of the tenant into a group. */
+/** Puts members of the tenant into a group; one who is in it stays. */
 async function addGroupMembers(tenantId: string, groupId: string, userIds: readonly string[]): Promise<void> {
   if (userIds.length > 0) {
     rowsOf(
       await client()
         .from('group_members')
-        .insert(userIds.map((user_id) => ({ tenant_id: tenantId, group_id: groupId, user_id })))
+        .upsert(userIds.map((user_id) => ({ tenant_id: tenantId, group_id: groupId, user_id })), {
+          ignoreDuplicates: true,
+        })
         .select(),
     );
   }
+}
+
+/** Takes members out of a group. */
+async function removeGroupMembers(groupId: string, userIds: readonly string[]): Promise<void> {
+  rowsOf(await client().from('group_members').delete().eq('group_id', groupId).in('user_id', userIds).select());
 }
 
 /** Takes a member out of a group. */
@@ -342,19 +415,21 @@ async function setAppAccess(
   }
 }
 
-/** A tenant's numbers: its members, its administrators and its groups. */
+/** A tenant's numbers: its members, its administrators, its former members and its groups. */
 async function loadTenantCounts(
   tenantId: string,
-): Promise<{ members: number; administrators: number; groups: number }> {
+): Promise<{ members: number; administrators: number; former: number; groups: number }> {
   const [counts] = rowsOf(await client().rpc('tenant_counts', { tenant: tenantId })) as readonly {
     members: number;
     administrators: number;
+    former: number;
     groups: number;
   }[];
 
   return {
     members: Number(counts?.members ?? 0),
     administrators: Number(counts?.administrators ?? 0),
+    former: Number(counts?.former ?? 0),
     groups: Number(counts?.groups ?? 0),
   };
 }
@@ -382,6 +457,14 @@ async function setTenantHeadlines(
 /** Whether a tenant's members keep the apps they opened; a member's own setting comes first. */
 async function setTenantKeepsApps(tenantId: string, keep: boolean): Promise<void> {
   rowsOf(await client().from('tenants').update({ keep_apps_open: keep }).eq('id', tenantId).select('id'));
+}
+
+/** The language, the formats and the time zone of a tenant's members who chose none of their own. */
+async function setTenantLocale(
+  tenantId: string,
+  locale: Partial<Pick<Tenant, 'language' | 'region' | 'time_zone'>>,
+): Promise<void> {
+  rowsOf(await client().from('tenants').update(locale).eq('id', tenantId).select('id'));
 }
 
 async function renameTenant(tenantId: string, name: string): Promise<void> {

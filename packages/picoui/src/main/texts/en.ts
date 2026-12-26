@@ -55,6 +55,7 @@ const en = {
   tableLoading: (_params: null) => 'Loading…',
   tableSelectAll: (_params: null) => 'Select all rows',
   tableDeselectAll: (_params: null) => 'Deselect all rows',
+  tableRowActions: (_params: null) => 'Actions',
   tableSelectRow: (_params: null) => 'Select row',
   tableDeselectRow: (_params: null) => 'Deselect row',
   tableExpandAllDetails: (_params: null) => 'Show all details',

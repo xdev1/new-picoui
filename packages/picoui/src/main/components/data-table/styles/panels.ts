@@ -245,6 +245,83 @@ const panelsCss = /* css */ `
     font-size: var(--ui-font-size);
   }
 
+  /* A card as an entry of a list (a column names its place in it): the selection and the details' toggle, the texts,
+     the actions; the row's details below all three. */
+  .data-table__card[data-list] {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: 0.5em;
+  }
+
+  .data-table__card-lead {
+    display: flex;
+    grid-column: 1;
+    align-items: center;
+    gap: 0.25em;
+  }
+
+  .data-table__card-main {
+    display: flex;
+    grid-column: 2;
+    flex-direction: column;
+    gap: 0.15em;
+    min-width: 0;
+    /* In line with the checkbox and the ⋯ beside it. */
+    padding-block: 0.2em;
+  }
+
+  .data-table__card-end {
+    grid-column: 3;
+  }
+
+  .data-table__card-title {
+    font-size: var(--ui-font-size);
+    font-weight: 600;
+  }
+
+  .data-table__card-text {
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-font-size);
+  }
+
+  .data-table__card-title > .data-table__cell-text,
+  .data-table__card-text > .data-table__cell-text {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .data-table__card-text > .data-table__cell-text {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .data-table__card-details {
+    display: flex;
+    flex-wrap: wrap;
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-small-font-size);
+  }
+
+  .data-table__card-detail-item {
+    display: inline-flex;
+    min-width: 0;
+
+    & + &::before {
+      margin-inline: 0.4em;
+      content: '·';
+    }
+  }
+
+  .data-table__card-fields {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.25em 0.75em;
+    margin-block-start: 0.25em;
+  }
+
   .data-table__card-group {
     padding: 0.35em 0.75em;
     border-block-end: 1px solid var(--ui-divider-color);

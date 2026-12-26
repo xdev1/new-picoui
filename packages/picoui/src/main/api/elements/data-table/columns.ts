@@ -10,6 +10,7 @@ export type {
   ColumnGroup,
   EditField,
   LabeledFilter,
+  TableCardPlace,
   TableColumn,
   TableColumns,
   TableFilter,
@@ -80,7 +81,19 @@ type TableColumn<Row> = {
   hideable?: boolean;
   /** Hidden at the start; only on a `hideable` column. */
   hidden?: boolean;
+  /**
+   * Its place in a card (the rows as cards): with one, the card is an entry of a list, without the
+   * columns' labels. Without one: a line of the card, its header as the label.
+   */
+  card?: TableCardPlace;
 };
+
+/**
+ * A column's place in a card that is an entry of a list: `title` (the entry's first line, bold),
+ * `text` (below it, muted, at most two lines), `detail` (one small muted line of all of them,
+ * a dot between two).
+ */
+type TableCardPlace = 'title' | 'text' | 'detail';
 
 /** A header over several columns. */
 type ColumnGroup<Row> = {

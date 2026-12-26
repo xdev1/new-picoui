@@ -47,6 +47,8 @@ const propertyDefaults = constant(
     nav: 'top',
     startPage: false,
     startHref: '#',
+    startLabel: '',
+    startIcon: '',
     actions: noActions,
     user: null,
     userMenu: noEntries,

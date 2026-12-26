@@ -60,6 +60,8 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
     - Also the top bar's texts in the tenant (`tenants.headline`, `subheadline`; at most 60 characters): empty,
       the shell's own, "App Desk" and the tenant's name.
     - And "Keep apps open" (see "The shell's bars").
+    - "Language and region": the language, the formats and the time zone of the tenant's members who chose none
+      of their own (`tenants.language`, `region`, `time_zone`; see "The user's settings").
   - "Apps", "Members" and "Groups" are data tables that use what the table has, not lists of their own: its
     search, its sorting, its filters (an installed app's audience; a member's role and group), the columns to
     hide.
@@ -75,7 +77,22 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
       the chosen rows: several apps are installed or uninstalled at once, an app that another chosen one needs
       after it. An operator also has "Open catalog" there, where a missing app is registered. The
       table is compact.
-    - "Members": a picture or initials before the name, the role and the groups as badges.
+    - "Members": two tabs over one table, "Members" and "Former members", each with its count, like "Apps". A
+      picture or initials before the name, the role and the groups as badges; "Member since" and "Last sign-in"
+      (the account's, Supabase Auth's), "Added by" hidden at first. A row's details have what the columns do
+      not, and the installed apps the member may use. The table is compact and striped, a row's actions icons.
+      - When a member was added and by whom is kept with the membership (`added_at`, `added_by`; unknown for
+        older ones); these and the last sign-in are given only to the tenant's administrators.
+      - The filters: the name (a text the name has; the search also reads the email address), and for the members
+        their role and a group.
+      - "Add member" is the table's general action, its primary button.
+      - Several members at once (the toolbar, for the chosen rows): "Add to group", "Remove from group" (each
+        asks for the group) as subtle buttons, "Role" (a menu) outlined, "Remove" outlined in the danger color. The
+        user's own row is left out of what would take their administration away. The former ones: "Add again".
+      - A member's edit form (the row's "Edit", a click on the name, a double click): a form dialog with
+        who it is to read (the picture, the name and the email address are the account's own), the role and the
+        groups the member is in. Both are saved together (`save_member()`). The user's own role is not to change;
+        a former member has no form.
     - "Groups": a group's size and its first five members' names. Its members' dialog lists them a page at a
       time, to find by a text, each to take out at once; others are put in by "Add".
   - "Navigation": where the installed apps are in the top bar (see "The shell's bars"): a table with a group
@@ -110,6 +127,11 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
   - No groups in groups, and no rights inside an app by the shell: an app reads the groups for its own.
 - Who creates a tenant: an operator, and with the instance's setting `self_service` (on by default) every signed-in
   user. Who creates it is its first administrator (`create_tenant()`).
+  - "Create workspace" (the list of the workspaces) is a form dialog of what a tenant has, on two tabs ("General",
+    "Language and region"; a missing value shows its tab): its name, its address
+    (the slug: made of the name until the user writes their own, and never changed later), the top bar's texts,
+    "Keep apps open", and its members' language, formats and time zone. `create_tenant()` takes all of them, so a
+    tenant is made in one step; a refused one (a taken address) keeps the dialog, with the reason.
 
 ## The shell's bars
 
@@ -135,8 +157,8 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
   finds the tenant's apps, the shell's pages the user may open (the profile, the personal settings, the
   administration, the catalog) and the user's other tenants; not what the apps have in them.
 - A tenant's start page, the "Dashboard" (`home-page.ts`, in the cockpit's slot `start-page`, in place of its
-  own cards; the cockpit's "Home" reads "Dashboard": its text `cockpitStart`, by the adapter): an app frame with
-  a rail of its views, no breadcrumb.
+  own cards; the cockpit's "Home" reads "Dashboard", with an icon of four tiles: its `start-label` and
+  `start-icon`): an app frame with a rail of its views, no breadcrumb.
   - "Overview": a greeting, where the user was last, and of each app its first card, so it stays short.
   - A view per app with cards, between the shell's own, in the navigation's order: all of the app's cards, below
     its name and the way to it.
@@ -167,13 +189,18 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
 - The change from one app or page to the next: the one before stays until the next app's element is there (its
   view's `desk-ready`), so no empty page shows; then a short cross-fade of the content alone (the browser's view
   transition; none with reduced motion): the bars change at once. The cockpit's current entry follows what shows.
+  - The rail (or column) of an app's frame does not fade either: the next one's is there at once. The shell passes
+    the frame's part `side` up to the page as `desk-rail` (`exportparts` on every host between them, set when
+    the content is shown), and `app-desk.css` names it for the transition: a name counts only from the page's own
+    styles. No app does anything for it.
 - The taskbar (the cockpit's `open`), where opened apps stay open: the apps the user went to in the current
   tenant, in that order, and the shell's pages there, "Administration" and "Personal settings" (the cockpit's
   `pages`: no items of its navigation). Closing the shown one shows the one opened last, else the start page.
   Kept only while the page lives, and anew per tenant.
 - Close (the app frame's `closable`, the last button of its breadcrumb's line): what the task's close button
   does, for the shown app or page of the shell. Only where there is a task to close: in a tenant where opened
-  apps stay open, so not in the personal settings outside one, and not in the catalog. An app gets it as `host.close`, left out where it
+  apps stay open, so not in the personal settings outside one, and not in the catalog. The list of the workspaces has a Close of
+  its own: back into the tenant the user came from. An app gets it as `host.close`, left out where it
   cannot be closed, and shows the button only with it.
 - Back and Forward (the app frame's, at the end of its breadcrumb's line):
   - The administration and the personal settings: steps in the browser's history, each only while there is one.
@@ -225,10 +252,16 @@ a removed member does not. No copied names.
   - Narrower than `45em` the tree or the page, one at a time: a subject alone is its tree, and the breadcrumb leads
     back to it.
   - No search, and no subject of the apps' own settings yet.
-- `language` (`en`, `de`: the two picoui has): picoui's own texts, by an adapter on the page's `<ui-app-root>`, so
-  in every app. The shell's and the apps' own texts stay English.
-- `region` (`language`: the language's own, or `en-US`, `en-GB`, `de-DE`, `de-AT`, `de-CH`): the locale of the
-  formats (dates, numbers), the adapter's. `time_zone` (an IANA name; `''`: the browser's).
+- `language` (`workspace`, or `en`, `de`: the two picoui has): picoui's own texts, by an adapter on the page's
+  `<ui-app-root>`, so in every app. The shell's and the apps' own texts stay English.
+- `region` (`workspace`, `language`: the language's own, or `en-US`, `en-GB`, `de-DE`, `de-AT`, `de-CH`): the
+  locale of the formats (dates, numbers), the adapter's. `time_zone` (an IANA name; `''`: as the workspace says;
+  `browser`: the device's).
+- The three follow the shown tenant where the user chose none of their own (`workspace`, the default; "As the
+  workspace says"): the tenant's `language` (`en`, `de`), `region` (`language`, or a locale) and `time_zone` (`''`:
+  each member's device's), its administrators' (see "The tenants"). The user's own choice comes first. Outside a
+  tenant (the list of the workspaces): English, its formats, the device's time zone. The shell tells the settings
+  the shown tenant (`applyWorkspace()`), so they change with it.
 - `text_size` (`small`, `normal`, `large`): every font size of the theme times `0.9`, `1` or `1.15` (a `calc()`
   around the theme's value), so every element scales.
 - `start` (where the shell opens at `/`): `workspaces` (the list; with only one tenant, that one), `default` (the
@@ -267,7 +300,8 @@ a removed member does not. No copied names.
     its styles.
   - The shell loads the module of every app the user may use to know its cards: the start page loads them all.
   - Notes: "Recent notes", its numbers. Files: "Recent files", "Storage" (the sizes by kind of file, of the
-    workspace's own storage). The organizer: "Today", an element on made-up data.
+    workspace's own storage). The organizer: "Today", an element on made-up data. The world clock: "World clock",
+    the user's cities with their times.
 - Two levels:
   - Registered in the instance, by an operator (the page "Catalog"): the shell loads the module from its URL and keeps
     its manifest and the URL as a row of the table `apps`. An app's own tables come by a migration, applied by who
@@ -336,14 +370,34 @@ a removed member does not. No copied names.
     category, an open note) are the app's state, like Files'.
     - "Notes": the categories as a tree, which stays beside an open note, the chosen category's notes beside
       it; the breadcrumb is the category's path. The tree's top, "All categories", has the notes without a category.
+    - A node of that tree shows the number of its own notes (not its subcategories', not the trash's), none without
+      any; not in the trees of the dialogs.
     - The tree and what is beside it are the panes of picoui's split panel: the user drags the line between
       them, and the tree's width is kept on the device (`localStorage`). Files' folders likewise.
     - A view's content (its header, its table, an open note) is one element for the app's life, in the split
       panel's second pane or, in a view without a tree, alone: Lit would make it anew with each change between
       the two.
     - Where the page is too narrow for the tree (a phone), the header has a button "Categories", which opens
-      the tree in a drawer; a choice there shows the category and closes it. The header's secondary buttons
-      ("Categories", "New category") are only their icons then.
+      the tree in a drawer; a choice there shows the category and closes it. The button is only its icon then.
+    - On a phone (the table's cards) a note is an entry of a list: the columns name their places in a card (`card`:
+      the title, the first line as the text, the author or the category and the date as the details), the row's
+      actions are behind one ⋯.
+    - A note's text is formatted: `pico-tiptap`'s rich text editor (`<ui-rich-text-editor>`), its value HTML in
+      `notes_notes.text`. The editor fills the note's height; a note in the trash is the same editor, read only,
+      so no HTML of a note is put into the page as it is.
+      - Where a text is listed or searched, it is the text without its markup (`plainOf()`: a line per paragraph,
+        made when the notes are loaded): the table's first line and its search.
+      - App Desk depends on `pico-tiptap` and Tiptap's packages for it.
+    - An open note's buttons: "Save" primary, "Cancel" outlined, then what is done with the note ("Favorite",
+      "Move", "Delete") as subtle buttons, each with its icon, close together (`1px` between them): one group.
+    - A note's context menu has "Move" and "Delete" (the trash's "Restore" and "Delete for good") once: the action
+      on the chosen notes, which is the clicked note alone or all of them; the row's own of the same name is not
+      in that menu (`contextMenu: false`).
+    - "New note" is a general action of the table of "Notes", its primary button: it adds a row there. The
+      toolbar's other actions (those on the chosen notes) are outlined, the secondary button, with no separator
+      between them.
+      "New category" adds a node, so it is the tree's: a small subtle button in the tree's header, and in the
+      header of the drawer of the narrow page; the page header has neither.
     - Categories nest to any depth (`notes_categories`, `parent`); a note has one or none
       (`notes_notes.category`). New, rename, move (not into itself) and delete; a note is moved to another one.
     - A tree node's context menu (the tree view's `menu`): "New note" and "New category" in that category, which
@@ -356,7 +410,8 @@ a removed member does not. No copied names.
     - All of a tenant's notes are loaded at once and the views choose from them: a tenant has few.
   - `/apps/organizer/index.ts` (`apps/organizer/`): the organizer of picoui's demo apps
     (`../picoui-demo-apps/src/main/organizer/`, a React app) as it is there, for inspiration: mail, an address book,
-    calendars and tasks as a layout on made-up data. No tables, nothing of its host.
+    calendars and tasks as a layout on made-up data. No tables; of its host only `close`, which it gives the demo
+    (its `close`), so its frame has the Close button.
     - Only a wrapper: its element extends the demo's. It needs that package beside this one.
     - The demo styles itself through the page, and here it is in the shell's shadow tree: the wrapper adopts its
       stylesheets there, and gives it the theme's values it reads as custom properties (`observeTheme`).
@@ -391,6 +446,9 @@ a removed member does not. No copied names.
       `admin`). They are the tree's top nodes, with a storage's icon (the folders have an outline folder), and
       the rows of the list above them ("Storages", where the breadcrumb's "Home" leads; a double click opens
       one). The app opens with that list, and the module "Files" leads back to it.
+    - The administration's page is a table of the mount points; "New mount point" is its general action, the
+      toolbar's primary button with a plus. Several are chosen and taken away at once: "Delete" for the chosen
+      rows, outlined in the danger color. A row's actions are icons.
     - A mount point (`files_mounts`: `name`, `kind`, `url`, `username`) is listed as its storage has it, with each
       opening of a folder: no rows of its files, so what another program put there shows. The tree has those of
       its folders that were opened.
@@ -532,6 +590,16 @@ a removed member does not. No copied names.
       a sheet. Not a tap on a link or on its replies' line, and not while text is selected.
     - Not in it: reactions, mentioning a channel or a group, attachments, typing indicators, a search, removing somebody else
       from a channel.
+  - `/apps/world-clock/index.ts` (`apps/world-clock/`): the world clock, in Lit: what time it is elsewhere. Picoui's
+    app frame without modules and without a breadcrumb; a grid of cards, one per city: its time and its day as the
+    user's locale writes them (`host.locale`), and how far it is ahead of the user's own time ("+8 h").
+    - The user's own time zone (`host.timeZone`) is the first card, "Your time": not stored, not to remove.
+    - The cities are each user's own, per tenant (`world_clock_cities`: a time zone each, which nobody else reads),
+      in the order they were added. A city is its time zone's last part (`Asia/Tokyo`: "Tokyo"; `zones.ts`).
+    - "Add city" (the frame's `end`): a form dialog with a combo field of the time zones the browser knows
+      (`Intl.supportedValuesOf('timeZone')`) but those shown; a card's button removes its city, at once.
+    - The times follow the clock: a new minute renders.
+    - No settings (how the time is written is the user's locale), no administration, no events.
 
 ## The files
 
@@ -556,9 +624,13 @@ a removed member does not. No copied names.
 - `settings.ts`: the user's settings (their choices, `applySettings`, `loadSettings`, `saveSettings`), and the adapter
   for picoui's texts. `settings-page.ts` (`<desk-settings-page>`): their frame, its subjects and pages;
   `settings-icons.ts`: its icons.
-- The shell's pages, each a table with its actions: `workspaces-page.ts` (the user's tenants, "Create workspace"),
-  `catalog-page.ts`, and the administration's `tenant-apps-page.ts`, `navigation-page.ts`, `members-page.ts`, `groups-page.ts`;
-  `page-styles.ts`: what they share.
+- `workspaces-page.ts` (`<desk-workspaces-page>`): the user's tenants as a picker, in an app frame of only its title
+  ("Workspaces") with Back and Forward (steps in the browser's history) and, for a user who came from a tenant
+  since the page was loaded, Close, which leads back to where they were there; a narrow centered column: a row
+  per tenant, the whole row the button that opens it (its name's initials in a tile, its name and address, the
+  user's role as a badge), and a last, dashed row "Create workspace".
+- The shell's pages, each a table with its actions: `catalog-page.ts`, and the administration's
+  `tenant-apps-page.ts`, `navigation-page.ts`, `members-page.ts`, `groups-page.ts`; `page-styles.ts`: what they share.
 - `apps/`: the apps that are developed with the shell, a folder each; they import only the shell's types.
 - `supabase/migrations/`: the tables, the shell's and each app's.
 - `supabase/functions/`: the Edge Functions (Deno; no part of the type check here), a folder each. The local

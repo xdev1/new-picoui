@@ -4,9 +4,11 @@ import { createFluentTheme, createMantineTheme, createTheme } from 'picoui/theme
 
 import { client } from './apps.js';
 
-export type { SettingChoice, UserSettings };
+export type { SettingChoice, UserSettings, WorkspaceLocale };
 export {
   applySettings,
+  applyWorkspace,
+  BROWSER_ZONE,
   currentLocale,
   currentSettings,
   currentTimeZone,
@@ -16,22 +18,26 @@ export {
   saveSettings,
   settingChoices,
   timeZones,
+  workspaceChoices,
 };
 
 /** A user's settings of the shell: a row of the table `user_settings`. */
 type UserSettings = {
-  /** The language of the formats and of picoui's own texts. The shell's and the apps' texts are English. */
+  /**
+   * The language of the formats and of picoui's own texts: `workspace` (as the tenant says), or one. The shell's
+   * and the apps' texts are English.
+   */
   language: string;
   color_scheme: string;
   theme: string;
   /** `default`: the theme's own accent. */
   accent: string;
   text_size: string;
-  /** The formats of dates and numbers: `language` (the language's), or a locale. */
+  /** The formats of dates and numbers: `workspace` (as the tenant says), `language` (the language's), or a locale. */
   region: string;
   /** What the path `/` opens after the sign-in: the user's tenants, the default one, or where the user was last. */
   start: string;
-  /** An IANA time zone; `''`: the browser's. */
+  /** An IANA time zone; `''`: as the tenant says; `browser`: the device's. */
   time_zone: string;
   /** The id of the tenant that `start` = `default` opens; `''`: none. */
   default_tenant: string;
@@ -42,18 +48,45 @@ type UserSettings = {
 /** The settings with a set of values. The other ones are free: a time zone, a tenant. */
 type ChoiceKey = Exclude<keyof UserSettings, 'time_zone' | 'default_tenant'>;
 
+/** What a tenant says of its members' language, formats and time zone: for a member who chose none of their own. */
+type WorkspaceLocale = {
+  language: string;
+  /** `language` (the language's), or a locale. */
+  region: string;
+  /** An IANA time zone; `''`: each member's device's. */
+  time_zone: string;
+};
+
 type SettingChoice = {
   value: string;
   label: string;
   description?: string;
 };
 
-/** What each setting may be; the first one is its default. The accents' colors: `app-desk.css`, by `data-accent`. */
-const settingChoices = {
+/** A user's time zone that is the device's, whatever the tenant says. */
+const BROWSER_ZONE = 'browser';
+
+const asWorkspace = { value: 'workspace', label: 'As the workspace says' } as const;
+
+/** What a tenant may say of its members' language and formats; the first one is its default. */
+const workspaceChoices = {
   language: [
     { value: 'en', label: 'English' },
     { value: 'de', label: 'Deutsch' },
   ],
+  region: [
+    { value: 'language', label: 'As the language' },
+    { value: 'en-US', label: 'English (United States)' },
+    { value: 'en-GB', label: 'English (United Kingdom)' },
+    { value: 'de-DE', label: 'Deutsch (Deutschland)' },
+    { value: 'de-AT', label: 'Deutsch (Österreich)' },
+    { value: 'de-CH', label: 'Deutsch (Schweiz)' },
+  ],
+} as const satisfies Record<string, readonly SettingChoice[]>;
+
+/** What each setting may be; the first one is its default. The accents' colors: `app-desk.css`, by `data-accent`. */
+const settingChoices = {
+  language: [asWorkspace, ...workspaceChoices.language],
   color_scheme: [
     { value: 'system', label: 'System' },
     { value: 'light', label: 'Light' },
@@ -82,21 +115,14 @@ const settingChoices = {
     { value: 'small', label: 'Small' },
     { value: 'large', label: 'Large' },
   ],
-  region: [
-    { value: 'language', label: 'As the language' },
-    { value: 'en-US', label: 'English (United States)' },
-    { value: 'en-GB', label: 'English (United Kingdom)' },
-    { value: 'de-DE', label: 'Deutsch (Deutschland)' },
-    { value: 'de-AT', label: 'Deutsch (Österreich)' },
-    { value: 'de-CH', label: 'Deutsch (Schweiz)' },
-  ],
+  region: [asWorkspace, ...workspaceChoices.region],
   start: [
     { value: 'workspaces', label: 'Your workspaces', description: 'With only one, straight into it' },
     { value: 'default', label: 'Your default workspace', description: 'Chosen under Personal, Workspaces' },
     { value: 'last', label: 'Where you were last' },
   ],
   keep_apps_open: [
-    { value: 'workspace', label: 'As the workspace says' },
+    asWorkspace,
     {
       value: 'on',
       label: 'Keep them open',
@@ -127,6 +153,9 @@ const messages: Readonly<Record<string, Readonly<Record<string, string>>>> = { u
 
 let current = settingsOf(storedSettings());
 
+/** What the shown tenant says, for the settings that are `workspace`. */
+let workspace: WorkspaceLocale | null = null;
+
 /** Where the user was last in a tenant, as the database has it. */
 let last = '';
 
@@ -135,14 +164,37 @@ function currentSettings(): UserSettings {
   return current;
 }
 
-/** The locale of the formats: the region's, else the language's (`de`: `de-DE`). */
-function currentLocale(): string {
-  return current.region === 'language' ? (locales[current.language] ?? 'en-US') : current.region;
+/** The language of picoui's texts: the user's, else the shown tenant's, else English. */
+function currentLanguage(): string {
+  return current.language === 'workspace' ? (workspace?.language ?? 'en') : current.language;
 }
 
-/** The time zone to show times in: the user's, else the browser's. */
+/** The locale of the formats: the user's region, else the shown tenant's, else the language's (`de`: `de-DE`). */
+function currentLocale(): string {
+  const region = current.region === 'workspace' ? (workspace?.region ?? 'language') : current.region;
+
+  return region === 'language' ? (locales[currentLanguage()] ?? 'en-US') : region;
+}
+
+/** The time zone to show times in: the user's, else the shown tenant's, else the browser's. */
 function currentTimeZone(): string {
-  return current.time_zone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const own = current.time_zone === BROWSER_ZONE ? '' : current.time_zone || workspace?.time_zone;
+
+  return own || Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
+/** The shown tenant's language, formats and time zone (`null`: no tenant is shown); applied where they differ. */
+function applyWorkspace(locale: WorkspaceLocale | null): void {
+  const { language, region, time_zone } = locale ?? {};
+  const same = workspace?.language === language && workspace?.region === region && workspace?.time_zone === time_zone;
+
+  workspace = locale === null
+    ? null
+    : { language: language ?? 'en', region: region ?? 'language', time_zone: time_zone ?? '' };
+
+  if (!same) {
+    applySettings();
+  }
 }
 
 function lastPath(): string {
@@ -163,7 +215,9 @@ function settingsOf(values: Readonly<Record<string, unknown>>): UserSettings {
 
   return {
     ...chosen,
-    time_zone: typeof time_zone === 'string' && timeZones.includes(time_zone) ? time_zone : '',
+    time_zone: typeof time_zone === 'string' && (time_zone === BROWSER_ZONE || timeZones.includes(time_zone))
+      ? time_zone
+      : '',
     default_tenant: typeof default_tenant === 'string' ? default_tenant : '',
   };
 }
@@ -180,7 +234,8 @@ function storedSettings(): Record<string, unknown> {
 function applySettings(settings: UserSettings = current): void {
   current = settingsOf(settings);
 
-  const { language, color_scheme, theme, accent, text_size } = current;
+  const { color_scheme, theme, accent, text_size } = current;
+  const language = currentLanguage();
   const page = document.documentElement;
   const root = document.querySelector('ui-app-root');
 
@@ -247,11 +302,6 @@ function adapterOf(language: string, locale: string): I18nAdapter {
   return {
     currentLocale: () => locale,
     translate: (namespace, key, params) => {
-      // The cockpit's "Home" is the shell's dashboard, in every language.
-      if (namespace === 'ui' && key === 'cockpitStart') {
-        return 'Dashboard';
-      }
-
       const message = language === 'de' ? messages[namespace ?? '']?.[key] : undefined;
 
       return message === undefined ? null : render(message, params ?? {}, locale);

@@ -294,7 +294,6 @@ const de: Catalog<typeof en> = {
       tabs: 'Tabs',
       tree: 'Seitenleiste',
       rail: 'Symbolleiste',
-      'rail-minimal': 'Symbolleiste, minimal',
       auto: 'Nach der Breite',
     },
   },

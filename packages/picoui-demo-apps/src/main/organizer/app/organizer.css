@@ -314,10 +314,21 @@
   border-block-end: 1px solid var(--ui-divider-color);
 }
 
+/* Subtle buttons side by side are one group: only 1px between them. */
+.organizer__toolbar > [variant='subtle'] + [variant='subtle'] {
+  margin-inline-start: calc(1px - 0.25rem);
+}
+
+/* The group at the toolbar's end: subtle buttons only. */
 .organizer__toolbar-end {
   display: flex;
-  gap: 0.25rem;
+  gap: 1px;
   margin-inline-start: auto;
+}
+
+/* Its buttons have only an icon: as wide as high, so the icons are close together too. */
+.organizer__toolbar-end ::part(button) {
+  padding-inline: 0.5em;
 }
 
 /* Who it is beside the avatar. */

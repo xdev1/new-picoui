@@ -104,6 +104,25 @@ declare class CockpitElement extends HTMLElement {
   startHref: string;
 
   /**
+   * The name of the navigation's entry that leads to the start page, in the app's language; `''`:
+   * "Home", in the provider's language.
+   *
+   * @default ''
+   * @attr start-label
+   * @reflect
+   */
+  startLabel: string;
+
+  /**
+   * The icon of the navigation's entry that leads to the start page; `''`: a house.
+   *
+   * @default ''
+   * @attr start-icon
+   * @reflect
+   */
+  startIcon: IconContent;
+
+  /**
    * The icon buttons of the navigation (the top bar's); `pinned`: at the narrow head line's end.
    *
    * @default []

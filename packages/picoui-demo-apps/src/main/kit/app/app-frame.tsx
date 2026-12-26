@@ -23,7 +23,7 @@ const textOf = (node: ReactNode) => (typeof node === 'string' ? node : undefined
  * `onForward`).
  */
 function AppFrame(
-  { children, icon, title, nav = 'tabs', modules, actions, crumbs, switcher = [], activeSwitcherItem = '' }:
+  { children, icon, title, nav = 'tabs', modules, actions, crumbs, switcher = [], activeSwitcherItem = '', onClose }:
     AppFrameProps,
 ): ReactElement {
   const router = useRouter();
@@ -85,6 +85,8 @@ function AppFrame(
       onNavigate={onNavigate}
       onBack={() => router.history.back()}
       onForward={() => router.history.forward()}
+      closable={onClose !== undefined}
+      onClose={onClose}
     >
       {children}
     </UiFrame>

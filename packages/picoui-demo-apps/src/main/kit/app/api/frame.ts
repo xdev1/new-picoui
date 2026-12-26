@@ -35,6 +35,8 @@ type AppFrameProps = {
   switcher?: readonly AppFrameLink[];
   /** The switcher's entry of this app. */
   activeSwitcherItem?: string;
+  /** Closes the app where it is shown (a task of a cockpit): with it the header has a close button. */
+  onClose?: () => void;
 };
 
 /** A crumb of the breadcrumb: where it leads, and its label. */

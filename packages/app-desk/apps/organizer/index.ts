@@ -42,10 +42,10 @@ let styles: CSSStyleSheet | undefined;
 
 /**
  * The organizer of picoui's demo apps (`packages/picoui-demo-apps`, a React app) as it is there: its layout and its
- * components on made-up data, for inspiration. It uses nothing of its host; its routes are in the URL's hash.
+ * components on made-up data, for inspiration. Of its host it uses only `close`; its routes are in the URL's hash.
  */
 class OrganizerApp extends OrganizerDemo {
-  /** Set by the shell; not used. */
+  /** Set by the shell; only its `close` is used. */
   host: AppHost | null = null;
 
   #endTheme: (() => void) | undefined;
@@ -68,6 +68,7 @@ class OrganizerApp extends OrganizerDemo {
       }
     }
 
+    this.close = this.host?.close ?? null;
     super.connectedCallback();
   }
 
