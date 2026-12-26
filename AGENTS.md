@@ -104,6 +104,7 @@ All in the root; they run the package's.
   sizes of what ships), into the package's `.generated/stats/`; it builds the library and runs every test.
 - `npm run loc`: the lines of code, a table each for the library, its components, each of the explorer's apps and the whole
   project; `npm run loc:files`: one row per file.
+- `npm run loc:desk`: App Desk's lines of code: its shell, each of its apps and the whole (see its `AGENTS.md`).
 - `npm run release -- 1.2.3` (`scripts/release.ts`), run by the user only: a release by the steps of `CONVENTIONS.md`,
   "Versions": the versions, every check, the commit and the tag, then the next `-SNAPSHOT`. Only on `main` without
   uncommitted changes; a failed check puts the files back. It prints the commands to publish and to push, and does neither.

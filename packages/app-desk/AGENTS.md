@@ -5,6 +5,15 @@ pico:apps (`../pico-apps`, which stays as it is until App Desk has caught up).
 
 - Private workspace of the root, never published.
 - Commands: `npm run desk` in the root (the shell, port 5180); here `npm run build`, `npm run typecheck`.
+  - `npm run loc` (in the root: `npm run loc:desk`; `scripts/loc.ts`, with `sloc`): the lines of code, a table of
+    the shell (a row per file, then its migrations), one of the apps (each without its infra and with it) and one of the
+    whole package; `npm run loc:files`: one row per file.
+    - A migration and a function belong to the app whose id their name starts with (`…_organizer_mail.sql`,
+      `files-gateway`), else to the shell.
+    - An app's infra: what is behind its client: its Edge Functions, its migrations and, for the organizer, its
+      made-up data (`infra/`).
+    - The organizer's rows have the app itself too, which its folder here only wraps: its folder of
+      `picoui-demo-apps` (the script's `wrapped`).
 
 ## Phase 1
 

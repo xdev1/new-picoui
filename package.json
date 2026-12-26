@@ -36,7 +36,8 @@
     "release": "node scripts/release.ts",
     "stats": "npm run stats -w picoui",
     "loc": "npm run loc -w picoui",
-    "loc:files": "npm run loc:files -w picoui"
+    "loc:files": "npm run loc:files -w picoui",
+    "loc:desk": "npm run loc -w app-desk"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.15"
