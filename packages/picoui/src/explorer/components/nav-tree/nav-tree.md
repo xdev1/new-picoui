@@ -481,13 +481,13 @@ function open(id: string) {
 
 ## Many groups
 
-Two ways for a long navigation: the headings as toggles (`collapsible-groups`), or one group at a time, chosen in a
-select (`group-display="select"`).
+Two ways for a long navigation: the headings as toggles (`group-display="collapsible"`), or one group at a
+time, chosen in a select (`group-display="select"`).
 
 ```html example
 <div class="app-row">
   <nav style="width: 16rem">
-    <ui-nav-tree active="employees" collapsible-groups></ui-nav-tree>
+    <ui-nav-tree active="employees" group-display="collapsible"></ui-nav-tree>
   </nav>
   <nav style="width: 16rem">
     <ui-nav-tree active="employees" group-display="select"></ui-nav-tree>
@@ -523,7 +523,7 @@ function Example() {
   return (
     <div className="app-row">
       <nav style={{ width: '16rem' }}>
-        <NavTree items={navItems} active={active} onNavigate={setActive} collapsibleGroups />
+        <NavTree items={navItems} active={active} onNavigate={setActive} groupDisplay="collapsible" />
       </nav>
       <nav style={{ width: '16rem' }}>
         <NavTree items={navItems} active={active} onNavigate={setActive} groupDisplay="select" />
@@ -547,7 +547,7 @@ const active = ref('employees');
 <template>
   <div class="app-row">
     <nav style="width: 16rem">
-      <NavTree :items="navItems" :active="active" collapsible-groups @navigate="(id) => (active = id)" />
+      <NavTree :items="navItems" :active="active" group-display="collapsible" @navigate="(id) => (active = id)" />
     </nav>
     <nav style="width: 16rem">
       <NavTree :items="navItems" :active="active" group-display="select" @navigate="(id) => (active = id)" />

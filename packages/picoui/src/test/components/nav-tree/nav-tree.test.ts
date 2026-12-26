@@ -310,7 +310,7 @@ describe('the nav tree', () => {
 
   it('collapsible groups: toggles with a count, "Other" for the items without a group', async () => {
     const tree = await mount((each) => {
-      each.collapsibleGroups = true;
+      each.groupDisplay = 'collapsible';
     });
 
     expect(texts(tree, '.group-name')).toEqual(['Other', 'People', 'Finance']);
@@ -339,7 +339,7 @@ describe('the nav tree', () => {
 
     const tree = await mount((each) => {
       each.items = many;
-      each.collapsibleGroups = true;
+      each.groupDisplay = 'collapsible';
       each.active = 'i4';
     });
 
@@ -551,7 +551,7 @@ describe('the nav tree', () => {
     const tree = document.createElement('test-nav-tree') as NavTreeElement;
 
     tree.items = items;
-    tree.collapsibleGroups = true;
+    tree.groupDisplay = 'collapsible';
     provider.append(tree);
     document.body.append(provider);
     await settle();

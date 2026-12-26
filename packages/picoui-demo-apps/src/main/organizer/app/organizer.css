@@ -27,6 +27,11 @@
     grid-template-columns: 17rem minmax(0, 1fr);
   }
 
+  /* One pane: a list with what is chosen in it, and nothing beside them. */
+  &[data-panes='1'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   /* A list and what is chosen in it, side by side in one element. */
   &[data-panes='list'] {
     grid-template-columns: 15rem minmax(0, 1fr);
@@ -403,6 +408,31 @@
   padding: 0.5rem 0.5rem 0.5rem 0.75rem;
   border: 1px solid var(--ui-divider-color);
   border-radius: var(--ui-popup-border-radius);
+}
+
+/* What an account is used for, a badge each. */
+.organizer__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding-block-start: 0.25rem;
+}
+
+/* An account's settings: not wider than a form reads well. */
+.organizer__form {
+  max-inline-size: 40rem;
+  padding-block-start: 1.25rem;
+}
+
+/* A select that always has a value: required, so it cannot be emptied, but not marked. */
+.organizer__choice::part(required-mark) {
+  display: none;
+}
+
+/* A dialog's content: wide enough for its fields. */
+.organizer__dialog-form {
+  inline-size: 26rem;
+  max-inline-size: 100%;
 }
 
 /* By the app's own width: first the today pane goes, then the left side. */

@@ -9,7 +9,7 @@
   `internal-nav-tree-tooltip-<n>`, see "The top bar"; for assistive tech the item's description), `group?`, `folder?`, `menu?`,
   `badge?`), `folders` (`NavTreeFolder`: a folder's `icon` and `menu`, found by its `name` and `group`; its `section` is only the top bar's), `active`
   (the attribute; `aria-current="page"`, a mark at the start edge), `marked` (ids: a dot after the label),
-  `collapsible-groups`, `collapsed-folders`, `group-display`, `density`. Invalid attributes are the default, invalid properties throw.
+  `collapsed-folders`, `group-display`, `density`. Invalid attributes are the default, invalid properties throw.
 - The order: the groups by their first item, the items without a group first (a line in place of their heading); in
   a group its items in the given order, an item without a folder at its place, a folder at its first item's
   (`groups.ts`: `entriesOf`). The top bar and the cockpit put a group's items without a folder first (`foldersOf`):
@@ -37,7 +37,9 @@
   groups show a subfolder's items in its folder (`outerFolderOf`).
 - `data-rooted` (internal, set by the app frame): the top rows hang on a guide line too, below a root the host shows
   above the tree; a folder then looks like a subfolder.
-- `collapsible-groups`: the group headings are toggles with a count ("Other", `navTreeOther`, for the items without
+- `group-display` (`groupDisplay`: `NavTreeGroupDisplay`; `sections` by default: every group under its heading):
+  one property for how the groups show, so no setting does nothing (toggles of headings a select hides).
+- `group-display="collapsible"`: the group headings are toggles with a count ("Other", `navTreeOther`, for the items without
   a group). Open by default: the active item's group, the one without a name, and all while there are at most 30
   items. Folders are always collapsible, open by default; with
   `collapsed-folders` (`collapsedFolders`, for a long navigation) only the active item's folder, which follows

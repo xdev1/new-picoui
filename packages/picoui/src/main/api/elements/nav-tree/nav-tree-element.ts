@@ -78,16 +78,6 @@ declare class NavTreeElement extends HTMLElement {
   marked: readonly string[];
 
   /**
-   * The group headings are toggles with a count. Open by default: the active item's group, the
-   * items without a group, and every group while there are at most 30 items.
-   *
-   * @default false
-   * @attr collapsible-groups
-   * @reflect
-   */
-  collapsibleGroups: boolean;
-
-  /**
    * The folders start closed, but the active item's: for a long navigation. Without it, every
    * folder starts open.
    *
@@ -98,8 +88,8 @@ declare class NavTreeElement extends HTMLElement {
   collapsedFolders: boolean;
 
   /**
-   * `sections`: every group under its heading; `select`: one group at a time, chosen in a select on
-   * top, following the active item.
+   * `sections`: every group under its heading; `collapsible`: the headings are toggles with a
+   * count; `select`: one group at a time, chosen in a select on top, following the active item.
    *
    * @default 'sections'
    * @attr group-display
@@ -184,11 +174,12 @@ type NavTreeGroup = {
 };
 
 /**
- * How the groups are shown: `sections` (each a heading, or a toggle with `collapsible-groups`), or
- * `select` (one group at a time, chosen in a select field on top; with one group only, as
- * sections).
+ * How the groups are shown: `sections` (each under its heading), `collapsible` (each heading a
+ * toggle with a count; open at first: the active item's group, the items without a group, and
+ * every group while there are at most 30 items), or `select` (one group at a time, chosen in a
+ * select field on top; with one group only, as sections).
  */
-type NavTreeGroupDisplay = 'sections' | 'select';
+type NavTreeGroupDisplay = 'sections' | 'collapsible' | 'select';
 
 /** An entry of the nav tree: an item that leads to `href`. */
 type NavTreeItem = {

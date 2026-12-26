@@ -1,7 +1,17 @@
-import { createMemoryHistory, createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/react-router';
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  Outlet,
+  useNavigate,
+} from '@tanstack/react-router';
 import { use } from 'react';
 
+import { Button, Tooltip } from 'picoui/react';
+
 import { AppFrame, mirrorInHash, pathFromHash } from '../../kit/index.js';
+import { AccountsPage } from '../features/accounts/accounts-page.js';
 import { CalendarPage } from '../features/calendar/calendar-page.js';
 import { ContactsPage } from '../features/contacts/contacts-page.js';
 import { MailPage } from '../features/mail/mail-page.js';
@@ -19,9 +29,11 @@ const modules = [
   { to: '/tasks', label: 'Tasks', icon: iconImages.tasks },
 ] as const;
 
-// The modules are always a rail of their icons: the organizer has no menu to choose another place for them.
+// The modules are always a rail of their icons: the organizer has no menu to choose another place for them. The icon
+// at the header's end leads to the accounts, which are no module: they are the settings of all of them.
 function Layout() {
   const close = use(CloseContext);
+  const navigate = useNavigate();
 
   return (
     <div className="organizer__app">
@@ -30,6 +42,13 @@ function Layout() {
         title="Organizer"
         nav="rail"
         modules={modules}
+        actions={
+          <Tooltip text="Accounts">
+            <Button type="button" variant="subtle" onClick={() => void navigate({ to: '/accounts' })}>
+              {appIcons.accounts}
+            </Button>
+          </Tooltip>
+        }
         onClose={close}
       >
         <Outlet />
@@ -58,8 +77,14 @@ const tasksRoute = createRoute({
   staticData: { crumb: () => 'Tasks' },
   component: TasksPage,
 });
+const accountsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/accounts',
+  staticData: { crumb: () => 'Accounts' },
+  component: AccountsPage,
+});
 
-const routeTree = rootRoute.addChildren([mailRoute, contactsRoute, calendarRoute, tasksRoute]);
+const routeTree = rootRoute.addChildren([mailRoute, contactsRoute, calendarRoute, tasksRoute, accountsRoute]);
 
 const createOrganizerRouter = (path: string) =>
   createRouter({ routeTree, history: createMemoryHistory({ initialEntries: [path] }) });

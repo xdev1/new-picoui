@@ -1179,7 +1179,6 @@ type NavTreeProps = ElementProps<NavTreeElement, {
   headlineIcon?: IconContent;
   active?: string;
   marked?: readonly string[];
-  collapsibleGroups?: boolean;
   collapsedFolders?: boolean;
   groupDisplay?: NavTreeGroupDisplay;
   density?: NavTreeDensity;

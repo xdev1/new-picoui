@@ -26,7 +26,6 @@ const propertyDefaults = constant(
     headlineIcon: '',
     active: '',
     marked: noIds,
-    collapsibleGroups: false,
     collapsedFolders: false,
     groupDisplay: 'sections',
     density: 'normal',

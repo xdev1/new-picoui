@@ -517,6 +517,9 @@ a removed member does not. No copied names.
       it. Only what the list has: no request, no people or channels the user is not in, no messages' texts.
     - An entry of the list has its conversation's menu (the list's `menu`: the right click, a ⋯ at its end):
       the favorite, and for a channel "Members", "Rename", "Leave" and "Delete", as its header's ⋯.
+    - A conversation's header has an avatar before its name and its lead: a direct one's other member (their
+      picture, else their initials; the user in their own space), a channel's a circle with the icon of its
+      kind; in the accent on a light tint of it. Not on a phone, where the header has only its actions.
     - The user's own space: the direct channel with themselves, its one member, for notes and drafts that
       nobody else reads. Always the first of "Direct messages", named by the user with "(you)", and the user's
       row of "People"; its channel is made when it is opened first. Never unread, and no bell.

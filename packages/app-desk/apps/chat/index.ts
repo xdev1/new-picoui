@@ -316,6 +316,10 @@ class ChatApp extends LitElement {
       .conversation ui-page-header::part(heading) {
         display: none;
       }
+
+      .conversation-head > .avatar {
+        display: none;
+      }
     }
 
     /* The way back from a conversation is the frame's breadcrumb. */
@@ -336,6 +340,26 @@ class ChatApp extends LitElement {
     ui-page-header {
       padding-block-end: 0.75rem;
       border-block-end: 1px solid color-mix(in srgb, currentcolor 15%, transparent);
+    }
+
+    /* A channel's header: its avatar before its name and its lead, on the header's line. */
+    .conversation-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      border-block-end: 1px solid color-mix(in srgb, currentcolor 15%, transparent);
+
+      & > ui-page-header {
+        flex: 1 1 0;
+        min-width: 0;
+        border: 0;
+      }
+
+      /* In the accent on a tint of it: it names the conversation, unlike a message's. */
+      & > .avatar {
+        background: color-mix(in srgb, var(--ui-color-accent, currentcolor) 14%, transparent);
+        color: var(--ui-color-accent, inherit);
+      }
     }
 
     .messages {
@@ -1245,6 +1269,8 @@ class ChatApp extends LitElement {
 
     return html`
       <div class="conversation">
+        <div class="conversation-head">
+        ${this.#avatarOf(channel)}
         <ui-page-header heading=${name} subheading=${this.#leadOf(channel)}>
           ${
       direct ? nothing : html`
@@ -1297,6 +1323,7 @@ class ChatApp extends LitElement {
         : nothing
     }
         </ui-page-header>
+        </div>
 
         <div class="messages" @scroll=${this.#scrolled}>
           ${
@@ -1858,6 +1885,22 @@ class ChatApp extends LitElement {
   /** The other one of a direct channel. */
   #otherOf(channel: Channel): Person | undefined {
     return channel.other === null ? undefined : this.people.get(channel.other);
+  }
+
+  /**
+   * Who or what a channel is, before its name: a direct one's other member (the user in their own space), else a
+   * circle with the icon of its kind.
+   */
+  #avatarOf(channel: Channel) {
+    if (channel.kind !== 'direct') {
+      return html`
+        <span class="avatar" aria-hidden="true">
+          <span class="icon" style=${`mask-image: ${icons[channel.kind]}`}></span>
+        </span>
+      `;
+    }
+
+    return avatarOf(this.#isOwn(channel) ? this.people.get(this.host?.user.id ?? '') : this.#otherOf(channel));
   }
 
   #iconOf(channel: Channel): string {

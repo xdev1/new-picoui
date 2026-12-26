@@ -145,7 +145,7 @@ far its layout and its components, on made-up data: nothing is created, edited, 
 - Its modules: "Mail" (the start page), "Address book", "Calendar" and "Tasks", in the app frame's rail, like
   Thunderbird's spaces. Always the rail: no menu to choose another place for them (the kit's `FrameNavMenu`), unlike
   the other apps.
-- "Mail" (`features/mail/`): on the left "New message" and the accounts' folders (picoui's nav tree, a group per account,
+- "Mail" (`features/mail/`): on the left "New message" and the accounts' folders (picoui's nav tree, a group per account, which opens and closes,
   the unread messages as badges, a folder's menu by its kind: the right click and a ⋯ at its end); the messages of the chosen folder with a search and a filter; the chosen message with
   its actions and its attachments.
 - "Address book" (`features/contacts/`): on the left "New contact" and the address books; the contacts of the chosen one
@@ -155,6 +155,15 @@ far its layout and its components, on made-up data: nothing is created, edited, 
   and hides its events; in the middle picoui's event calendar; on the right the today pane: the day, the events of today,
   tomorrow and the days after, the next tasks.
 - "Tasks" (`features/tasks/`): on the left "New task" and which tasks show, beside it their table.
+- "Accounts" (`features/accounts/`): no module, the settings of all of them, opened by the icon at the end of the app
+  frame's header (a person in a circle). An account is an identity at a provider with up to three services, each to
+  switch on and off: mail (IMAP and SMTP), calendars (CalDAV) and contacts (CardDAV).
+  - picoui's list with its detail: the accounts with "Add account" above them; the chosen account with its services as
+    badges, "Remove", and a tab per topic: "General" (its name, the sender, the signature), "Mail" (a section per
+    server), "Calendars" and "Contacts" (the server, then what it has, each calendar or address book to switch).
+  - "Add account": a dialog in two steps, the address, then what the provider offers (a made-up lookup by the
+    address's domain); "Manual setup" skips the lookup and opens the new account's "Mail".
+  - The accounts are the page's state: the other modules keep their own made-up accounts, calendars and address books.
 - By the app's own width (container queries): narrower, first the today pane goes, then the left side; at last picoui's list
   shows either itself or the message.
 - The messages and the contacts are picoui's list with its detail (`ListDetail`), each entry with the app's own look

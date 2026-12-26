@@ -13,12 +13,11 @@ export { NavTreePlayground as PagePlayground };
 const settings: readonly PlaygroundSetting[] = [
   { name: 'density', values: ['compact', 'normal', 'comfortable'], start: 'normal' },
   { name: 'selection-appearance', values: ['accent', 'neutral'], start: 'accent' },
-  { name: 'group-display', values: ['sections', 'select'], start: 'sections' },
+  { name: 'group-display', values: ['sections', 'collapsible', 'select'], start: 'sections' },
 ];
 
 // Its boolean attributes, what its items have, and the sidebar around it.
 const flags: readonly PlaygroundFlag[] = [
-  { name: 'collapsible-groups' },
   { name: 'collapsed-folders' },
   { name: 'headline', label: 'Headline', on: true },
   { name: 'badges', label: 'Badges', on: true },
@@ -74,7 +73,6 @@ function apply(sidebar: HTMLElement, tree: NavTreeElement, state: PlaygroundStat
     tree.setAttribute(setting.name, state.setting(setting.name));
   }
 
-  tree.collapsibleGroups = state.flag('collapsible-groups');
   tree.collapsedFolders = state.flag('collapsed-folders');
   tree.headline = state.flag('headline') ? 'Back Office' : '';
   tree.headlineIcon = state.flag('headline') ? icons.home : '';

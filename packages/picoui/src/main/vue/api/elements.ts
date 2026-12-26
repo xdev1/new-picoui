@@ -548,7 +548,6 @@ type NavTreeProps =
     | 'headlineIcon'
     | 'active'
     | 'marked'
-    | 'collapsibleGroups'
     | 'collapsedFolders'
     | 'groupDisplay'
     | 'density'

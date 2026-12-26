@@ -42,7 +42,7 @@ function folderMenu(kind: MailFolderKind): NonNullable<NavTreeItem['menu']> {
   ];
 }
 
-// The folders under their accounts, each with the number of its unread messages.
+// The folders under their accounts, each with the number of its unread messages; an account opens and closes.
 function FolderTree({ accounts, folders, messages, active, onSelect }: FolderTreeProps) {
   const items = accounts.flatMap((account) =>
     folders
@@ -70,7 +70,13 @@ function FolderTree({ accounts, folders, messages, active, onSelect }: FolderTre
 
   return (
     <nav className="organizer__tree" aria-label="Folders">
-      <NavTree items={items} active={active} density="compact" onNavigate={onSelect} />
+      <NavTree
+        items={items}
+        active={active}
+        groupDisplay="collapsible"
+        density="compact"
+        onNavigate={onSelect}
+      />
     </nav>
   );
 }

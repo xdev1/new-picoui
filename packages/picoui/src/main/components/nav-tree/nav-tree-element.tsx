@@ -32,7 +32,7 @@ import { navTreeStyles } from './styles.js';
 
 export { NavTreeElement };
 
-const groupDisplays = ['sections', 'select'] as const;
+const groupDisplays = ['sections', 'collapsible', 'select'] as const;
 const densities = ['compact', 'normal', 'comfortable'] as const;
 const selectionAppearances = ['neutral', 'accent'] as const;
 
@@ -107,11 +107,6 @@ class NavTreeElement extends component({
     marked: {
       type: Array,
       default: [] as readonly string[],
-    },
-    collapsibleGroups: {
-      type: Boolean,
-      default: false,
-      attr: { reflected: true },
     },
     collapsedFolders: {
       type: Boolean,
@@ -278,6 +273,7 @@ class NavTreeElement extends component({
     const groups = groupsOf(this.items);
     const activeGroup = this.items.find((item) => item.id === this.active)?.group ?? '';
     const actionsFor = (label: string) => text('navTreeActionsFor', { label });
+    const collapsible = this.groupDisplay === 'collapsible';
     let select: VElement | null = null;
     let tree: VElement;
 
@@ -311,14 +307,14 @@ class NavTreeElement extends component({
       tree = (
         <div class="tree">
           {groups.map((group) => {
-            const label = group.name === '' ? (groups.length > 1 && this.collapsibleGroups ? other : '') : group.name;
+            const label = group.name === '' ? (groups.length > 1 && collapsible ? other : '') : group.name;
             const list = (
               <ul class={this.hasAttribute(ROOTED) ? 'list folder-list' : 'list'}>
                 {this.#groupRows(group, actionsFor)}
               </ul>
             );
 
-            if (!this.collapsibleGroups || label === '') {
+            if (!collapsible || label === '') {
               return (
                 <section class="section" key={`section:${group.name}`}>
                   {label === '' ? <hr class="section-rule" /> : <h2 class="section-label">{label}</h2>}
