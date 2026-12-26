@@ -122,6 +122,12 @@ const componentPages = [
     description: 'A dropzone with the list of its files',
   },
   {
+    id: 'file-picker',
+    title: 'File picker',
+    folder: 'Forms',
+    description: 'A dialog like a desktop\'s file picker, for the files an app has stored',
+  },
+  {
     id: 'form-layout',
     title: 'Form layout',
     folder: 'Forms',

@@ -295,6 +295,10 @@ const dialogCss = /* css */ `
     flex-direction: column;
     gap: 0.5em;
     padding: 0 1.5em 1.1em 1.5em;
+    /* Room for a focus ring at the top: a scroll area cuts what lies outside it, and a ring is outside its control's
+       border. Taken back by the margin, so the content stays in its place. */
+    padding-block-start: 0.3em;
+    margin-block-start: -0.3em;
     min-height: 1.75em;
     line-height: 1.25em;
     user-select: text;

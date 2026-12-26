@@ -5,7 +5,7 @@ texts) for all of them: form-associated custom elements (the text, textarea, ema
 the date field, the checkbox, the switch, the checkbox and radio groups), the tabs, the context menu, the tooltip, the popover, the dialog, the link, the breadcrumb, the card, the tile, the description list, the meter, the avatar, the alert, the heading and the text, the layout elements (stack, cluster, flank, grid, columns, center), the split panel, the form layout, the form section, the form actions, the status view, the login, the nav tree, the top bar, the cockpit, the app frame, the page header, the tree view, the list with its detail, the quick search and the event calendar, in the design language's look, and their React wrappers (`/react`) and Vue wrappers (`/vue`, see "Vue"), and an entry for Lit apps (`/lit`, see "Lit");
 the data table, built from these elements (see "The data table"); the dialogs and the toasts, with these elements as their buttons
 (see "The dialogs", "The toasts");
-the file upload (see "The file upload"); and the date picker (`<ui-date-picker>`), on the date picker core, an
+the file upload (see "The file upload"); the file picker (see "The file picker"); and the date picker (`<ui-date-picker>`), on the date picker core, an
 internal folder of its own (see "The date picker").
 
 ## Conventions
@@ -145,7 +145,7 @@ On top of it:
   `<ui-email-field>`, `<ui-password-field>`, `<ui-number-field>`,
   `<ui-select-field>`, `<ui-combo-field>`, `<ui-option>`, `<ui-autocomplete-field>`, `<ui-date-field>`, `<ui-date-picker>`, `<ui-checkbox>`, `<ui-switch>`,
   `<ui-checkbox-group>`, `<ui-radio-group>`, `<ui-badge>`, `<ui-avatar>`, `<ui-tile>`, `<ui-heading>`, `<ui-text>`, `<ui-stack>`, `<ui-cluster>`, `<ui-flank>`, `<ui-grid>`, `<ui-columns>`, `<ui-column>`, `<ui-center>`, `<ui-split-panel>`, `<ui-button>`, `<ui-menu-button>`, `<ui-context-menu>`, `<ui-meter>`, `<ui-tooltip>`, `<ui-popover>`, `<ui-dialog>`, `<ui-link>`, `<ui-breadcrumb>`, `<ui-breadcrumb-item>`, `<ui-card>`, `<ui-alert>`, `<ui-description-list>`, `<ui-description-list-item>`, `<ui-form-layout>`, `<ui-form-section>`, `<ui-form-actions>`, `<ui-tabs>`, `<ui-tab>`, `<ui-tab-panel>`,
-  `<ui-data-table>`, `<ui-file-upload>`, `<ui-status-view>`, `<ui-login>`, `<ui-nav-tree>`, `<ui-top-bar>`, `<ui-cockpit>`, `<ui-app-frame>`, `<ui-page-header>`, `<ui-tree-view>`, `<ui-list-detail>`, `<ui-quick-search>`, `<ui-event-calendar>`, `<ui-app-root>`.
+  `<ui-data-table>`, `<ui-file-upload>`, `<ui-file-picker>`, `<ui-status-view>`, `<ui-login>`, `<ui-nav-tree>`, `<ui-top-bar>`, `<ui-cockpit>`, `<ui-app-frame>`, `<ui-page-header>`, `<ui-tree-view>`, `<ui-list-detail>`, `<ui-quick-search>`, `<ui-event-calendar>`, `<ui-app-root>`.
 - `picoui/<element>` (`text-field`, …, `tabs` (the three tab elements), `breadcrumb` (with `<ui-breadcrumb-item>`), `description-list` (with `<ui-description-list-item>`), `columns` (with `<ui-column>`), `select-field` and `combo-field` (each with `<ui-option>`), `app-root`, `file-upload`): only that one, and the provider (it configures
   every field); each imports its element's module, not the main entry, so a page loads only what it uses.
 - Each registers a subclass (the app may still register the class itself), and skips a tag that is taken (a second
@@ -243,7 +243,7 @@ On top of it:
 - `<Field>Element` for the element's class (`TextFieldElement`, `TextareaFieldElement`, `EmailFieldElement`, `PasswordFieldElement`,
   `NumberFieldElement`, `ButtonElement`, `MenuButtonElement`,
   `SelectFieldElement`, `ComboFieldElement`, `FieldOptionElement`, `AutocompleteFieldElement`, `DateFieldElement`, `DatePickerElement`, `CheckboxElement`,
-  `SwitchElement`, `CheckboxGroupElement`, `RadioGroupElement`, `AvatarElement`, `TileElement`, `HeadingElement`, `TextElement`, `StackElement`, `ClusterElement`, `FlankElement`, `GridElement`, `ColumnsElement`, `ColumnElement`, `CenterElement`, `SplitPanelElement`, `ContextMenuElement`, `TooltipElement`, `PopoverElement`, `DialogElement`, `LinkElement`, `BreadcrumbElement`, `BreadcrumbItemElement`, `CardElement`, `MeterElement`, `AlertElement`, `DescriptionListElement`, `DescriptionListItemElement`, `FormLayoutElement`, `FormSectionElement`, `FormActionsElement`, `TabsElement`, `TabElement`, `TabPanelElement`, `ListDetailElement`, `QuickSearchElement`, `EventCalendarElement`): a plain class, no constructor arguments, no factory. The app registers
+  `SwitchElement`, `CheckboxGroupElement`, `RadioGroupElement`, `AvatarElement`, `TileElement`, `HeadingElement`, `TextElement`, `StackElement`, `ClusterElement`, `FlankElement`, `GridElement`, `ColumnsElement`, `ColumnElement`, `CenterElement`, `SplitPanelElement`, `ContextMenuElement`, `TooltipElement`, `PopoverElement`, `DialogElement`, `LinkElement`, `BreadcrumbElement`, `BreadcrumbItemElement`, `CardElement`, `MeterElement`, `AlertElement`, `DescriptionListElement`, `DescriptionListItemElement`, `FormLayoutElement`, `FormSectionElement`, `FormActionsElement`, `TabsElement`, `TabElement`, `TabPanelElement`, `ListDetailElement`, `QuickSearchElement`, `EventCalendarElement`, `FilePickerElement`): a plain class, no constructor arguments, no factory. The app registers
   it under a tag of its choice: `customElements.define('app-text-field', TextFieldElement)`; a second tag needs a
   subclass (`class extends TextFieldElement {}`: the browser registers a class once), as the React wrappers do.
 - The i18n namespace `'ui'`; the validity's keys after the `ValidityState` flag they explain (`valueMissing`,
@@ -274,6 +274,8 @@ On top of it:
     change), `styles.ts` (the tablist, and the tabs and panels through `::slotted`); `tab/`, `tab-panel/`: only the
     element.
   - `file-upload/`: the file upload (see "The file upload").
+  - `file-picker/`: `file-picker-element.tsx`, `entries.ts` (the columns, the order, the type filter; no DOM),
+    `styles.ts`, `icons.ts` (see "The file picker").
   - `data-table/`: the data table (see "The data table", its folders there).
   - `dialog/`: `dialog-element.ts`, `dialog-channel.ts` (what the controller's element and its shell say to each
     other, internal symbols), `styles.ts`, `icons.ts` (the header's buttons), `scroll-lock.ts` (see "The dialog").
@@ -486,13 +488,13 @@ On top of it:
   `fields.ts` (every field), `option.tsx` (`Option`), `columns.ts`, `create-field.ts` (`createField`: what they share), `button.tsx`, `menu-button.tsx`, `context-menu.tsx`, `tooltip.tsx`, `popover.tsx`, `split-panel.tsx`, `dialog.tsx`, `link.tsx`, `tile.tsx`, `breadcrumb.tsx`, `card.tsx`, `meter.tsx`, `alert.tsx`, `description-list.tsx`, `form-layout.tsx`, `form-section.tsx`, `form-actions.tsx`, `tabs.tsx`,
   `app-frame.tsx`, `page-header.tsx`, `tree-view.tsx`, `list-detail.tsx`, `quick-search.tsx`, `event-calendar.tsx`, `status-view.tsx`, `login.tsx`, `nav-tree.tsx`, `top-bar.tsx`,
   `cockpit.tsx`,
-  `data-table.tsx` (`DataTable`, `useDataTableController`), `use-form-validation.ts` (`useFormValidation`), `bind.ts` (`withBinding`: a binding's props beneath the given
+  `data-table.tsx` (`DataTable`, `useDataTableController`), `use-form-validation.ts` (`useFormValidation`), `use-file-picker.ts` (`useFilePicker`), `bind.ts` (`withBinding`: a binding's props beneath the given
   ones), `use-ui-element.ts` (`useUiElement`: what every component of an element does), `host-props.ts` (`useHostProps`: the
   props of every HTML element), `assign-ref.ts`, `overlays.ts`
   (`useDialogs`, `useToasts`), `api/` (its API types, a file per topic: `elements.ts`, `data-table.ts`, …).
 - `src/main/vue/`: the Vue add-on, in one piece like React's (see "Vue"): `create-component.ts` (`createComponent`,
   `createField`), `fields.ts`, `elements.ts` (the other elements), `data-table.ts`, `overlays.ts` (`useDialogs`,
-  `useToasts`, `DialogForm`), `app-root.ts`, `content.ts` (`RenderContent`: the app's content at a place of an
+  `useToasts`, `DialogForm`), `file-picker.ts` (`useFilePicker`), `app-root.ts`, `content.ts` (`RenderContent`: the app's content at a place of an
   element), `plain.ts` (`plain`: a prop's value without Vue's proxies), `api/`.
 - `src/main/lit/`: the entry for Lit, in one piece like the two (see "Lit"): `content-renderer.ts` (templates as icons
   and items' content), `overlays.ts` (`DialogsController`, `ToastsController`), `data-table.ts`
@@ -505,6 +507,7 @@ On top of it:
     `DialogForm`), `content-portals.ts` (the content of their places, which the framework renders).
   - `place-portals.ts` (`createPlacePortals`, `createPlaceRenderer`: a framework's icons and content in their places; see "Icons and content").
   - `file-upload.ts` (`resultsOf`: the results of the uploaded files, a binding's value).
+  - `file-picker.ts` (`createFilePickerHost`: the file picker of `useFilePicker()`, see "The file picker").
   - `form-validation.ts` (`createFormStore`: a form's state on a schema, see "The form validation").
   - `table-options.ts` (a table's options with content `C` as the element's controller takes them),
     `table-sync.ts` (`syncTableProps`).

@@ -22,6 +22,7 @@ const pageFolders: Readonly<Record<string, readonly string[]>> = {
   'form-layout': ['form-layout', 'form-section', 'form-actions'],
   'data-table': ['data-table'],
   'file-upload': ['file-upload'],
+  'file-picker': ['file-picker'],
   'tree-view': ['tree-view'],
   'list-detail': ['list-detail'],
   'event-calendar': ['event-calendar'],

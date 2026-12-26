@@ -17,6 +17,7 @@
 @src/main/api/elements/description-list/about.md
 @src/main/api/elements/dialog/about.md
 @src/main/api/elements/event-calendar/about.md
+@src/main/api/elements/file-picker/about.md
 @src/main/api/elements/file-upload/about.md
 @src/main/api/elements/form-actions/about.md
 @src/main/api/elements/form-layout/about.md

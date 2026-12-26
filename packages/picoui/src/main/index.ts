@@ -52,6 +52,7 @@ import { FormDialogData } from './components/dialogs/form-data.js';
 import { EmailFieldElement } from './components/email-field/email-field-element.js';
 import { EventCalendarElement } from './components/event-calendar/event-calendar-element.js';
 import { FieldOptionElement } from './components/field-option/field-option-element.js';
+import { FilePickerElement } from './components/file-picker/file-picker-element.js';
 import { FileUploadElement } from './components/file-upload/file-upload-element.js';
 import { FlankElement } from './components/flank/flank-element.js';
 import { FormActionsElement } from './components/form-actions/form-actions-element.js';
@@ -132,6 +133,24 @@ export type {
   CalendarSelectDetail,
   EventCalendarView,
 } from './api/elements/event-calendar/event-calendar-element.js';
+export type {
+  FilePickerColumn,
+  FilePickerColumnId,
+  FilePickerEntry,
+  FilePickerEntryKind,
+  FilePickerFilter,
+  FilePickerFolder,
+  FilePickerFolderRequest,
+  FilePickerListRequest,
+  FilePickerLocation,
+  FilePickerMode,
+  FilePickerPlace,
+  FilePickerSearchRequest,
+  FilePickerSelectDetail,
+  FilePickerService,
+  FilePickerUploadRequest,
+  FilePickerView,
+} from './api/elements/file-picker/file-picker-element.js';
 export type {
   FileItem,
   FileRejection,
@@ -216,6 +235,7 @@ export {
   EmailFieldElement,
   EventCalendarElement,
   FieldOptionElement,
+  FilePickerElement,
   FileUploadElement,
   FlankElement,
   FormActionsElement,

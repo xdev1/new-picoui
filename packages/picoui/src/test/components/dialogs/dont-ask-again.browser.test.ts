@@ -23,7 +23,10 @@ describe('Don\'t ask again', () => {
       buttons: { later: { text: 'Ask later', variant: 'link' } },
     });
 
-    await openDialog();
+    // The places are measured: not while the dialog still grows.
+    const opened = await openDialog();
+    await Promise.all(opened.getAnimations().map((animation) => animation.finished));
+
     const link = dialogHost()!.shadowRoot.querySelector<HTMLElement>('.action-button[variant="link"]')!
       .getBoundingClientRect();
     const others = [...dialogHost()!.shadowRoot.querySelectorAll<HTMLElement>('.action-button:not([variant="link"])')];

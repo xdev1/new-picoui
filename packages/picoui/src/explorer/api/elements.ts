@@ -34,6 +34,7 @@ const pageTags: Readonly<Record<string, readonly string[]>> = {
   'form-layout': ['ui-form-layout', 'ui-form-section', 'ui-form-actions'],
   'data-table': ['ui-data-table'],
   'file-upload': ['ui-file-upload'],
+  'file-picker': ['ui-file-picker'],
   'tree-view': ['ui-tree-view'],
   'list-detail': ['ui-list-detail'],
   'event-calendar': ['ui-event-calendar'],

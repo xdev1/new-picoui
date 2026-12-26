@@ -138,6 +138,22 @@ and deleting, in any stack:
 <ui-upload-manager heading="Attachments"></ui-upload-manager>
 ```
 
+## Choosing files
+
+`<ui-file-picker>` is a dialog like a desktop's file picker, for the files your app has stored: places, folders,
+views, type filters and an upload. Your app gives the `service` that lists them:
+
+```html
+<ui-file-picker multiple></ui-file-picker>
+```
+
+In React and Vue, `useFilePicker()` opens it from code:
+
+```ts
+const picker = useFilePicker({ service, places });
+const answer = await picker.pick();
+```
+
 ## Without a bundler
 
 One file for a plain `<script>` (UMD): it registers every element, and the global `picoui` has everything else (the

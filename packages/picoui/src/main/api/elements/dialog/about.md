@@ -20,6 +20,9 @@
   (`DialogWidth`), `maximizable`, and `maximized` (reflected; the Maximize button toggles it, the app may set it).
   All reflected; an invalid attribute is the default, an invalid property throws a `RangeError`. A change while open
   takes effect at once. The types are in the element's declaration.
+- The body has room on top for a focus ring (`0.3em` of padding, taken back by a negative margin, so the content
+  stays in its place): it is the scroll area, which cuts what lies outside it, and a ring is outside its control's
+  border.
 - The focus: an element with `autofocus` in the content, else the body's first control, else the surface; the
   header's buttons and actions never take the first focus. Closed, the focus goes back to where it was. The page is
   inert behind it (the top layer), and its scroll locked while open.

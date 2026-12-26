@@ -42,6 +42,7 @@ const tags = [
   'ui-tab-panel',
   'ui-data-table',
   'ui-file-upload',
+  'ui-file-picker',
   'ui-status-view',
   'ui-login',
   'ui-nav-tree',

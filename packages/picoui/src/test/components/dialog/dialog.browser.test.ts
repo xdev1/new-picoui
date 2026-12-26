@@ -48,6 +48,24 @@ describe('DialogElement in the browser', () => {
     await vi.waitFor(() => expect(states).toEqual([true, false]));
   });
 
+  it.each(['dialog', 'drawer'])('leaves room for a focus ring above the content of a %s', async (surface) => {
+    const { dialog, part } = mount(
+      `<browser-dialog heading="Settings" surface="${surface}" open><p style="margin: 0">Text</p></browser-dialog>`,
+    );
+
+    await toggled(dialog, true);
+    await Promise.all(
+      dialog.shadowRoot!.querySelector('dialog')!.getAnimations().map((animation) => animation.finished),
+    );
+
+    const content = dialog.querySelector('p')!.getBoundingClientRect();
+
+    // The body is the scroll area: what lies above its edge is cut.
+    expect(content.top - part('body').getBoundingClientRect().top).toBeGreaterThanOrEqual(4);
+    // The room is taken back: the content starts where the header ends.
+    expect(content.top).toBeCloseTo(part('header').getBoundingClientRect().bottom, 0);
+  });
+
   it('is labelled by its heading, and shows the parts only with content', async () => {
     const { dialog, surface, part } = mount(
       '<browser-dialog heading="Settings" open><p>Text</p></browser-dialog>',

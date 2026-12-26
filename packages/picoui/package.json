@@ -57,6 +57,7 @@
     "./dist/card.js",
     "./dist/description-list.js",
     "./dist/data-table.js",
+    "./dist/file-picker.js",
     "./dist/file-upload.js",
     "./dist/form-actions.js",
     "./dist/form-layout.js",
@@ -403,6 +404,11 @@
       "source": "./src/main/ui/app-root.ts",
       "types": "./dist/types/ui/app-root.d.ts",
       "default": "./dist/app-root.js"
+    },
+    "./file-picker": {
+      "source": "./src/main/ui/file-picker.ts",
+      "types": "./dist/types/ui/file-picker.d.ts",
+      "default": "./dist/file-picker.js"
     },
     "./file-upload": {
       "source": "./src/main/ui/file-upload.ts",

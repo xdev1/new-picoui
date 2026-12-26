@@ -119,6 +119,7 @@ const config = defineConfig({
         'card': 'src/main/ui/card.ts',
         'description-list': 'src/main/ui/description-list.ts',
         'data-table': 'src/main/ui/data-table.ts',
+        'file-picker': 'src/main/ui/file-picker.ts',
         'file-upload': 'src/main/ui/file-upload.ts',
         'form-actions': 'src/main/ui/form-actions.ts',
         'form-layout': 'src/main/ui/form-layout.ts',

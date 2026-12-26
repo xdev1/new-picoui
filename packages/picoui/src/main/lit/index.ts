@@ -101,6 +101,24 @@ export type {
   EventCalendarView,
 } from '../api/elements/event-calendar/event-calendar-element.js';
 export type {
+  FilePickerColumn,
+  FilePickerColumnId,
+  FilePickerEntry,
+  FilePickerEntryKind,
+  FilePickerFilter,
+  FilePickerFolder,
+  FilePickerFolderRequest,
+  FilePickerListRequest,
+  FilePickerLocation,
+  FilePickerMode,
+  FilePickerPlace,
+  FilePickerSearchRequest,
+  FilePickerSelectDetail,
+  FilePickerService,
+  FilePickerUploadRequest,
+  FilePickerView,
+} from '../api/elements/file-picker/file-picker-element.js';
+export type {
   FileItem,
   FileRejection,
   FileStatus,

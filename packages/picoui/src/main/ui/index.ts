@@ -36,6 +36,7 @@ import './tooltip.js';
 import './popover.js';
 import './dialog.js';
 import './data-table.js';
+import './file-picker.js';
 import './file-upload.js';
 import './form-actions.js';
 import './form-layout.js';

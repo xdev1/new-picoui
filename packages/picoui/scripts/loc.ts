@@ -27,6 +27,7 @@ const parts = [
   { name: 'menu', matches: (path: string) => path.startsWith('src/main/components/shared/menu/') },
   { name: 'shared (components)', matches: (path: string) => path.startsWith('src/main/components/shared/') },
   { name: 'date picker', matches: (path: string) => path.startsWith('src/main/components/shared/date-picker/') },
+  { name: 'file picker', matches: (path: string) => path.startsWith('src/main/components/file-picker/') },
   { name: 'file upload', matches: (path: string) => path.startsWith('src/main/components/file-upload/') },
   { name: 'other components', matches: (path: string) => path.startsWith('src/main/components/') },
   {
