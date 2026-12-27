@@ -32,7 +32,7 @@ const cards: readonly DashboardCard[] = [
   },
   {
     id: 'numbers',
-    title: 'Notes',
+    title: 'All notes',
     priority: 20,
 
     async load(host) {

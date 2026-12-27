@@ -122,6 +122,28 @@ function eventsOf(client: SupabaseClient): EventsPort {
       return rows.map(({ read_at, event }) => ({ event: eventOf(event), read: read_at !== null }));
     },
 
+    // Counted by the database, no rows back.
+    async numbers(tenantId, userId, since) {
+      const [unread, recent] = await Promise.all([
+        client
+          .from('event_recipients')
+          .select('event:events!inner (tenant_id)', { count: 'exact', head: true })
+          .eq('user_id', userId)
+          .is('read_at', null)
+          .eq('event.tenant_id', tenantId),
+        client
+          .from('events')
+          .select('id', { count: 'exact', head: true })
+          .eq('tenant_id', tenantId)
+          .gte('created_at', since),
+      ]);
+
+      voidOf(unread);
+      voidOf(recent);
+
+      return { unread: unread.count ?? 0, recent: recent.count ?? 0 };
+    },
+
     async markRead(userId, eventIds) {
       if (eventIds.length > 0) {
         rowsOf(

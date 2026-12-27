@@ -78,6 +78,38 @@ describe('the header', () => {
 });
 
 describe('the toolbar', () => {
+  it('has no bar for the column menu alone: the menu is at the header row\'s end', async () => {
+    const { table } = await mountTable({ source: peopleSource().source, columns: [{ key: 'name' }, { key: 'city' }] });
+
+    expect(inside(table).querySelector('.data-table__bar')).toBeNull();
+    expect(find(table, '[data-column-key="city"] .data-table__column-menu').getAttribute('aria-label')).toBe('Columns');
+    expect(inside(table).querySelector('[data-column-key="name"] .data-table__column-menu')).toBeNull();
+  });
+
+  it('has the column menu in the action column\'s header where the rows have actions', async () => {
+    const { table } = await mountTable({
+      source: peopleSource().source,
+      columns: [{ key: 'name' }],
+      actions: [singleRowAction<Person>('edit', () => {}, { label: 'Edit' })],
+    });
+
+    expect(inside(table).querySelector('.data-table__bar')).toBeNull();
+    expect(find(table, '[role="columnheader"][data-actions] .data-table__column-menu')).not.toBeNull();
+  });
+
+  it('keeps the column menu in the bar beside anything else, and in a table of cards', async () => {
+    const searchable = await mountTable({ source: peopleSource().source, columns: [{ key: 'name' }] }, {
+      searchable: '',
+    });
+
+    expect(find(searchable.table, '.data-table__bar .data-table__column-menu')).not.toBeNull();
+    expect(inside(searchable.table).querySelector('.data-table__header-menu')).toBeNull();
+
+    const cards = await mountTable({ source: peopleSource().source, columns: [{ key: 'name' }] }, { layout: 'cards' });
+
+    expect(inside(cards.table).querySelector('.data-table__header-menu')).toBeNull();
+  });
+
   it('shows the title, the subtitle and the total', async () => {
     const { table } = await mountTable(
       { source: peopleSource().source, columns: [{ key: 'name' }], title: 'People', subtitle: 'Everyone' },
@@ -182,7 +214,11 @@ describe('the footer', () => {
       { 'pager-position': 'toolbar', 'page-size': '10' },
     );
 
-    expect(inside(table).querySelector('.data-table__toolbar-pager')).not.toBeNull();
+    const pager = find(table, '.data-table__bar .data-table__pagination');
+
+    expect(pager.getAttribute('appearance')).toBe('minimal');
+    expect(pager.shadowRoot?.querySelector('.numbers')).toBeNull();
+    expect(inside(table).querySelector('.data-table__footer')).toBeNull();
   });
 });
 

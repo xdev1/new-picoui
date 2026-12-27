@@ -10,7 +10,7 @@ import 'picoui/select-field';
 import 'picoui/switch';
 import 'picoui/text';
 import 'picoui/text-field';
-import 'picoui/tile';
+import 'picoui/card-button';
 
 import { APP_TITLE } from './app-title.js';
 import { messageOf } from './apps.js';
@@ -19,7 +19,7 @@ import { urlOf } from './base.js';
 import { pageStyles } from './page-styles.js';
 import { currentLocale, currentTimeZone, timeZones, workspaceChoices } from './settings.js';
 import { settingsIcons } from './settings-icons.js';
-import type { Tenant } from './tenants.js';
+import type { InstanceSettings, Tenant } from './tenants.js';
 
 /** The time zone field's value for none of the tenant's: each member's device's. */
 const DEVICE_ZONE = 'device';
@@ -29,11 +29,11 @@ const zoneOptions = [
   ...timeZones.map((zone) => ({ value: zone, label: zone.replaceAll('_', ' ') })),
 ];
 
-/** What the page counts, each a tile that leads to its page. */
+/** What the page counts, each a card button that leads to its page. */
 type Counts = { apps: number; members: number; administrators: number; groups: number };
 
 /**
- * A tenant at a glance, for its administrators: how many apps, members and groups it has (each tile leads to its
+ * A tenant at a glance, for its administrators: how many apps, members and groups it has (each card button leads to its
  * page), and what it is: its name, to change, its address and its age. Fires `desk-change` after a change, and
  * `desk-entry` (its detail the entry's id) for a page of the administration.
  */
@@ -41,6 +41,7 @@ class DeskOverviewPage extends LitElement {
   static override properties = {
     tenant: { attribute: false },
     installed: { attribute: false },
+    instance: { attribute: false },
     counts: { state: true },
     created: { state: true },
   };
@@ -55,8 +56,8 @@ class DeskOverviewPage extends LitElement {
         margin-block-end: 1.5rem;
       }
 
-      /* A tile's number: its heading, large. */
-      ui-tile::part(heading) {
+      /* A card button's number: its heading, large. */
+      ui-card-button::part(heading) {
         font-size: 1.5rem;
         line-height: 1.1;
       }
@@ -90,6 +91,8 @@ class DeskOverviewPage extends LitElement {
   declare tenant: Tenant | null;
   /** How many apps the tenant has installed. */
   declare installed: number;
+  /** How the instance is run; `null`: not known yet. */
+  declare instance: InstanceSettings | null;
   declare counts: Counts | null;
   /** When the tenant was made, an ISO text; `''`: not loaded yet. */
   declare created: string;
@@ -101,6 +104,7 @@ class DeskOverviewPage extends LitElement {
 
     this.tenant = null;
     this.installed = 0;
+    this.instance = null;
     this.counts = null;
     this.created = '';
   }
@@ -110,7 +114,12 @@ class DeskOverviewPage extends LitElement {
     const number = (value: number | undefined) => (value === undefined ? '–' : value.toLocaleString(currentLocale()));
 
     const tiles = [
-      { entry: 'apps', icon: settingsIcons.apps, value: this.installed, label: 'Apps installed' },
+      {
+        entry: 'apps',
+        icon: settingsIcons.apps,
+        value: this.installed,
+        label: this.instance?.apps === 'bundle' ? 'Apps' : 'Apps installed',
+      },
       {
         entry: 'members',
         icon: settingsIcons.members,
@@ -127,9 +136,9 @@ class DeskOverviewPage extends LitElement {
         ${
       tiles.map(({ entry, icon, value, label }) =>
         html`
-          <ui-tile heading=${number(value)} description=${label} @click=${() => this.#openEntry(entry)}>
+          <ui-card-button heading=${number(value)} description=${label} @click=${() => this.#openEntry(entry)}>
             <span slot="icon" class="icon" style=${`mask-image: ${icon}`}></span>
-          </ui-tile>
+          </ui-card-button>
         `
       )
     }
@@ -139,7 +148,11 @@ class DeskOverviewPage extends LitElement {
         <ui-form-layout labels="aside">
           <ui-text-field
             label="Name"
-            description="What its members read in their list of workspaces"
+            description=${
+      this.instance?.workspaces === 'one'
+        ? 'What its members read as its name'
+        : 'What its members read in their list of workspaces'
+    }
             required
             .value=${tenant?.name ?? ''}
             @change=${this.#renamed}

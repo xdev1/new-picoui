@@ -51,6 +51,17 @@ class OrganizerApp extends OrganizerDemo {
 
   #endTheme: (() => void) | undefined;
 
+  /**
+   * Names the organizer's sidebars (its `organizer__side`) as the shell's part `desk-sidebar`, for the look the
+   * shell gives every sidebar. Here, not in the organizer: it knows nothing of App Desk. React renders them, and
+   * leaves an attribute alone that it did not set.
+   */
+  readonly #sidebars = new MutationObserver(() => {
+    for (const side of this.querySelectorAll('.organizer__side:not([part])')) {
+      side.setAttribute('part', 'desk-sidebar');
+    }
+  });
+
   /** Counts the times the element was connected: sources that arrive for an earlier time are left alone. */
   #connections = 0;
 
@@ -73,6 +84,7 @@ class OrganizerApp extends OrganizerDemo {
     }
 
     this.close = this.host?.close ?? null;
+    this.#sidebars.observe(this, { childList: true, subtree: true });
 
     void this.#start(++this.#connections);
   }
@@ -96,6 +108,7 @@ class OrganizerApp extends OrganizerDemo {
   override disconnectedCallback() {
     this.#connections += 1;
     this.#endTheme?.();
+    this.#sidebars.disconnect();
     super.disconnectedCallback();
   }
 }

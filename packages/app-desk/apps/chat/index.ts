@@ -1062,6 +1062,7 @@ class ChatApp extends LitElement {
 
     return html`
       <ui-list-detail
+        exportparts="list: desk-sidebar"
         label="Conversations"
         list-width=${this.#listWidth}
         resizable

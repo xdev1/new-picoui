@@ -5,6 +5,7 @@ import type {
   AppFrameElement,
   AvatarElement,
   BreadcrumbElement,
+  CardButtonElement,
   CockpitElement,
   ColumnElement,
   ColumnsElement,
@@ -20,13 +21,16 @@ import type {
   MeterElement,
   NavTreeElement,
   PageHeaderElement,
+  PaginationElement,
   PopoverElement,
   QuickSearchElement,
+  SparklineElement,
   SplitPanelElement,
   StatusViewElement,
   TabsElement,
   TextElement,
-  TileElement,
+  TimelineElement,
+  TimelineItemElement,
   TooltipElement,
   TreeViewElement,
 } from '../../main/index.js';
@@ -39,6 +43,7 @@ import {
   BreadcrumbItem,
   Button,
   Card,
+  CardButton,
   Checkbox,
   Cockpit,
   Column,
@@ -57,15 +62,18 @@ import {
   Meter,
   NavTree,
   PageHeader,
+  Pagination,
   Popover,
   QuickSearch,
+  Sparkline,
   SplitPanel,
   StatusView,
   Tab,
   TabPanel,
   Tabs,
   Text,
-  Tile,
+  Timeline,
+  TimelineItem,
   Tooltip,
   TopBar,
   TreeView,
@@ -166,6 +174,77 @@ describe('the Vue components of the elements', () => {
     );
 
     expect([meter.label, meter.value, meter.max, meter.valueText]).toEqual(['Budget', 23, 20, '23 of 20 h']);
+  });
+
+  it('render a timeline of items, an item\'s icon in its slot', () => {
+    const timeline = mount<TimelineElement>(() =>
+      h(Timeline, { label: 'History' }, {
+        default: () =>
+          h(TimelineItem, { heading: 'Paid', time: 'Today', tone: 'success' }, {
+            icon: () => h('i', '✓'),
+            default: () => 'By card.',
+          }),
+      })
+    );
+    const item = timeline.firstElementChild as TimelineItemElement;
+
+    expect(timeline.label).toBe('History');
+    expect([item.heading, item.time, item.tone]).toEqual(['Paid', 'Today', 'success']);
+    expect(item.querySelector(':scope > [slot="icon"]')!.textContent).toBe('✓');
+  });
+
+  it('bind the pagination\'s page and page size', async () => {
+    const page = ref(1);
+    const pageSize = ref(10);
+
+    const pagination = mount<PaginationElement>(() =>
+      h(Pagination, {
+        'page': page.value,
+        'onUpdate:page': (value: number) => (page.value = value),
+        'pageSize': pageSize.value,
+        'onUpdate:pageSize': (value: number) => (pageSize.value = value),
+        'total': 45,
+        'showRange': true,
+      })
+    );
+
+    expect([pagination.page, pagination.pageSize, pagination.total, pagination.showRange]).toEqual([1, 10, 45, true]);
+
+    [...pagination.shadowRoot!.querySelectorAll<HTMLElement>('.page')][2]!.click();
+    await nextTick();
+
+    expect([page.value, pageSize.value, pagination.page]).toEqual([3, 10, 3]);
+  });
+
+  it('keep a given page of the pagination until the app changes it', async () => {
+    const chosen: number[] = [];
+
+    const pagination = mount<PaginationElement>(() =>
+      h(Pagination, { 'page': 1, 'onUpdate:page': (value: number) => chosen.push(value), 'pageSize': 10, 'total': 45 })
+    );
+
+    [...pagination.shadowRoot!.querySelectorAll<HTMLElement>('.page')][2]!.click();
+    await nextTick();
+
+    expect([chosen, pagination.page]).toEqual([[3], 1]);
+  });
+
+  it('set the sparkline\'s properties', () => {
+    const sparkline = mount<SparklineElement>(() =>
+      h(Sparkline, {
+        values: [3, 5, 4],
+        appearance: 'filled',
+        curve: 'step',
+        tone: 'danger',
+      })
+    );
+
+    expect([sparkline.values, sparkline.appearance, sparkline.curve, sparkline.tone]).toEqual([
+      [3, 5, 4],
+      'filled',
+      'step',
+      'danger',
+    ]);
   });
 
   it('keep the content while a named slot comes and goes', async () => {
@@ -605,26 +684,26 @@ describe('the Vue components of the elements', () => {
     expect(event.defaultPrevented).toBe(true);
   });
 
-  it('set a tile\'s properties and slots, and let the app\'s router navigate', () => {
+  it('set a card button\'s properties and slots, and let the app\'s router navigate', () => {
     const onNavigate = vi.fn();
-    const tile = mount<TileElement>(() =>
-      h(Tile, { heading: 'Members', description: 'Add people.', href: '/members', onNavigate }, {
+    const cardButton = mount<CardButtonElement>(() =>
+      h(CardButton, { heading: 'Members', description: 'Add people.', href: '/members', onNavigate }, {
         icon: () => h('i', '*'),
         end: () => h('b', '2'),
       })
     );
     const event = navigate({ href: '/members' });
 
-    expect([tile.heading, tile.description, tile.href, tile.disabled]).toEqual([
+    expect([cardButton.heading, cardButton.description, cardButton.href, cardButton.disabled]).toEqual([
       'Members',
       'Add people.',
       '/members',
       false,
     ]);
-    expect(tile.querySelector('[slot="icon"] i')?.textContent).toBe('*');
-    expect(tile.querySelector('[slot="end"] b')?.textContent).toBe('2');
+    expect(cardButton.querySelector('[slot="icon"] i')?.textContent).toBe('*');
+    expect(cardButton.querySelector('[slot="end"] b')?.textContent).toBe('2');
 
-    tile.dispatchEvent(event);
+    cardButton.dispatchEvent(event);
     expect(onNavigate).toHaveBeenCalledWith('/members');
     expect(event.defaultPrevented).toBe(true);
   });

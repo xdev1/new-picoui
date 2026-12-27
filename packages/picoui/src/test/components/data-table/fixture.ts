@@ -11,6 +11,7 @@ export {
   find,
   inside,
   mountTable,
+  pagination,
   peopleSource,
   placed,
   rowKeys,
@@ -95,6 +96,11 @@ function inside(scope: ParentNode): ParentNode {
   return scope instanceof Element && scope.shadowRoot !== null ? scope.shadowRoot : scope;
 }
 
+// Where the table's pagination renders (its own shadow root); `undefined`: the table shows none.
+function pagination(table: ParentNode): ShadowRoot | undefined {
+  return inside(table).querySelector('.data-table__pagination')?.shadowRoot ?? undefined;
+}
+
 function rowKeys(table: Element): string[] {
   return [...inside(table).querySelectorAll<HTMLElement>('[role="row"][data-row-key]')].map((row) =>
     row.dataset['rowKey'] ?? ''
@@ -136,8 +142,14 @@ function placed<E extends HTMLElement = HTMLElement>(table: Element, area: strin
 }
 
 // One of the table's buttons by its accessible name (its `aria-label`) or its text: the host of the inner button.
+// Also one of its pagination's.
 function button(scope: ParentNode, name: string): HTMLElement {
-  const found = [...inside(scope).querySelectorAll<HTMLElement>('[class*="data-table__"], button')].find((element) =>
+  const candidates = [
+    ...inside(scope).querySelectorAll<HTMLElement>('[class*="data-table__"], button'),
+    ...(pagination(scope)?.querySelectorAll<HTMLElement>('[class], button') ?? []),
+  ];
+
+  const found = candidates.find((element) =>
     (element.localName === 'button' || element.localName.includes('-button-'))
     && (element.getAttribute('aria-label') === name || element.textContent?.trim() === name)
   );
@@ -157,9 +169,9 @@ async function click(element: Element, init: MouseEventInit = {}): Promise<void>
   await settle();
 }
 
-// An element of the table that must be there.
+// An element of the table, or of its pagination, that must be there.
 function find<E extends HTMLElement = HTMLElement>(scope: ParentNode, selector: string): E {
-  const found = inside(scope).querySelector<E>(selector);
+  const found = inside(scope).querySelector<E>(selector) ?? pagination(scope)?.querySelector<E>(selector) ?? null;
 
   if (found === null) {
     throw new Error(`Nothing matches ${selector}`);

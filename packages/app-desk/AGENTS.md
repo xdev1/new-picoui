@@ -4,7 +4,7 @@ App Desk (`app-desk`): a shell for business apps that are installed and uninstal
 pico:apps (`../pico-apps`, which stays as it is until App Desk has caught up).
 
 - Private workspace of the root, never published.
-- Commands: `npm run desk` in the root (the shell, port 5180); here `npm run build`, `npm run typecheck`.
+- Commands: `npm run desk` in the root (the shell, port 5180), `npm run desk:memory` (the same in the page's memory); here `npm run build`, `npm run typecheck`.
   - `npm run loc` (in the root: `npm run loc:desk`; `scripts/loc.ts`, with `sloc`): the lines of code, a table of
     the shell (a row per file, then its migrations), one of the apps (each without its infra and with it) and one of the
     whole package; `npm run loc:files`: one row per file.
@@ -40,6 +40,8 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
   - `infra/in-memory/`: everything in the page's memory (`store.ts`), gone with the page: for a demo without a
     server. A made-up instance (`createStore()`): an operator who is signed in from the start
     (`alex.morgan@example.test`; every made-up account's password is `demo`), two workspaces, members and groups.
+    The first workspace also starts with events of the last days, some of them addressed to the operator and
+    part of those unread: its activity and its notifications.
     It keeps the rules the database has (who may what, what is refused), and answers a moment later, so the pages
     load as they would.
     - Its catalog starts with the apps that have an adapter for the page's memory (`demoApps` of its `index.ts`),
@@ -69,11 +71,13 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
   puts it back to its start, so a test that changed something goes on by clicks only.
 - What they check, by role and name, as a user does:
   - `shell.browser.test.ts`: the workspaces, the navigation and the tasks, unknown paths, a member without the
-    administration, signing out and in, uninstalling an app, the catalog; an app left at a place is found there
+    administration, signing out and in, uninstalling an app, an operator's "Register app"; an app left at a place is found there
     again; an app registered by its URL (`viewer-app.ts`, made up for it), installed, and offered by Files for
     the files it opens.
   - `apps.browser.test.ts`: each app shows its data and takes one change of the user; its URL follows its places
-    and leads there again, an unknown one says so; the dashboard's cards.
+    and leads there again, an unknown one says so; the dashboard's cards, numbers and actions.
+  - `modes.browser.test.ts`: how an instance is run: one workspace (its start, no list of workspaces), fixed apps
+    (every app in every workspace, nothing to install or uninstall, no catalog).
 - No page may report an error (`errors` of the fixture).
 - A new app gets a test there, with its adapter for the page's memory.
 
@@ -124,13 +128,13 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
   membership (`private.is_member()`, `private.is_admin()`, `private.is_operator()`). The rules protect, not the pages.
 - The URL's first segment is the tenant (its `slug`), the second the app: `/acme/notes/42`, `/acme` the tenant's start
   page (the cockpit's cards), `/` the user's tenants (with only one: straight into it). The shell's own pages have
-  `desk` there: `/desk/catalog`, `/acme/desk/admin/…` (the tenant's administration).
+  `desk` there: `/desk/settings`, `/acme/desk/admin/…` (the tenant's administration).
 - The administration ("Administration" of the top bar's "Settings", `admin-page.ts`): a frame of subjects like the
   personal settings'. "Workspace" has the shell's own pages (`/acme/desk/admin/workspace/overview`, `…/apps`,
   `…/navigation`, `…/members`, `…/groups`); "App settings" has an entry per installed app with an administration of its own
   (`/acme/desk/admin/app-settings/<app id>`, see "The apps"): one subject for all apps, none per app, and none
   without such an app. Only for the tenant's administrators.
-  - "Overview": the tenant's numbers as tiles (picoui's tile, the number its heading, enlarged through its
+  - "Overview": the tenant's numbers as card buttons (picoui's, the number its heading, enlarged through its
     part), each leading to its page, and its name to change; its address and
     the day it was made to read.
     - Also the top bar's texts in the tenant (`tenants.headline`, `subheadline`; at most 60 characters): empty,
@@ -151,7 +155,7 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
       columns, filters and actions (the controller's `update()`). A row's details have what the columns do not
       (its id, its module, what needs it). A row's actions are icons; the toolbar has them with their labels for
       the chosen rows: several apps are installed or uninstalled at once, an app that another chosen one needs
-      after it. An operator also has "Open catalog" there, where a missing app is registered. The
+      after it. The
       table is compact.
     - "Members": two tabs over one table, "Members" and "Former members", each with its count, like "Apps". A
       picture or initials before the name, the role and the groups as badges; "Member since" and "Last sign-in"
@@ -181,6 +185,10 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
   - An operator (the table `operators`) runs the instance: registers the apps of the catalog, and may always create
     tenants. The first one is made by SQL:
     `insert into operators select id from auth.users where email = '…'`.
+    - No page of the catalog: an operator registers an app on the "Apps" of a workspace's administration
+      ("Register app", a module's URL), and removes one that is not installed there ("Remove", on "Available").
+      Both are the instance's, for every workspace; with several the dialogs say so (`single` of
+      `tenant-apps-page.ts`). So an operator does it as an administrator of a workspace.
   - A tenant's `admin` installs and uninstalls its apps, and adds members (by the email address of an account), sets
     their roles and removes them; not their own membership, so a tenant keeps an administrator.
     - A member leaves a tenant themselves ("Personal settings", "Workspaces"; `leave_tenant()`), and is a former one
@@ -201,8 +209,27 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
   - A former member is in no group; added again, they start without any.
   - Access is per app: an app that needs another one reads nothing of it for a user the other app is closed to.
   - No groups in groups, and no rights inside an app by the shell: an app reads the groups for its own.
-- Who creates a tenant: an operator, and with the instance's setting `self_service` (on by default) every signed-in
-  user. Who creates it is its first administrator (`create_tenant()`).
+- How an instance is run (`InstanceSettings` of `tenants.ts`; the one row of the table `instance_settings`, written
+  by an operator in SQL; `tenants.instance()`): two settings, independent of each other.
+  - `workspaces`: `many` (the default), or `one`: the instance is one organization.
+    - It has a single tenant: `create_tenant()` refuses a second one, and only an operator creates the first. An
+      instance with several tenants cannot be set to `one`.
+    - `/` is the tenant. Not there: the list of the workspaces (it shows only to a user without the tenant: an
+      operator creates it there, anybody else reads whom to ask), "Workspaces" in the user's menu and in the
+      personal settings (so nobody leaves the tenant by themselves; an administrator removes a member), the default
+      workspace of "Start".
+    - The URL keeps the tenant's segment (`/acme/notes`): one routing for both.
+  - `apps`: `catalog` (the default), or `bundle`: a product's fixed apps.
+    - Every registered app is installed in every tenant: the database installs them after a new app, a new tenant
+      and when the setting becomes `bundle` (`private.install_fixed_apps()`). The installations stay rows
+      (`tenant_apps`), so who an app is for and every rule of an app's table work as with a catalog.
+    - `install_app()` and `uninstall_app()` refuse. Not on the administration's "Apps": an operator's "Register
+      app" and "Remove" (the deployment registers the apps, by `register_app()`), the tabs, "Install" and
+      "Uninstall": it lists the apps with who each is for.
+  - In memory: the page's address says it (`?workspaces=one`, `?apps=bundle`), and the tab keeps it
+    (`sessionStorage`), so a reload stays in it. With `one` the made-up instance has only `acme`.
+- Who creates a tenant: an operator, and with `many` and the instance's setting `self_service` (on by default) every
+  signed-in user. Who creates it is its first administrator (`create_tenant()`).
   - "Create workspace" (the list of the workspaces) is a form dialog of what a tenant has, on two tabs ("General",
     "Language and region"; a missing value shows its tab): its name, its address
     (the slug: made of the name until the user writes their own, and never changed later), the top bar's texts,
@@ -212,8 +239,8 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
 ## The shell's bars
 
 - "Settings" (a gear in the top bar, the cockpit's action with a menu): everything there is to set, by what the
-  user may: "Personal settings", for a tenant's administrator its "Administration" (under the tenant's name), for
-  an operator the "Catalog" (under "Instance"). The user's menu has "Profile" (the personal settings' first
+  user may: "Personal settings", for a tenant's administrator its "Administration" (under the tenant's name).
+  The user's menu has "Profile" (the personal settings' first
   page), "Workspaces" and "Sign out".
 - The apps in the top bar, in two layers:
   - The tenant's structure, its administrators' (`tenants.navigation`, the page "Navigation"): per app the
@@ -231,20 +258,31 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
   - No structure of a user's own, and no hiding of apps.
 - The search: a box in the top bar (in a narrow window an icon), or Ctrl+K (⌘K), opens picoui's quick search. It
   finds the tenant's apps, the shell's pages the user may open (the profile, the personal settings, the
-  administration, the catalog) and the user's other tenants; not what the apps have in them.
+  administration) and the user's other tenants; not what the apps have in them.
 - A tenant's start page, the "Dashboard" (`home-page.ts`, in the cockpit's slot `start-page`, in place of its
   own cards; the cockpit's "Home" reads "Dashboard", with an icon of four tiles: its `start-label` and
-  `start-icon`): an app frame with a rail of its views, no breadcrumb.
-  - "Overview": a greeting, where the user was last, and of each app its first card, so it stays short.
-  - A view per app with cards, between the shell's own, in the navigation's order: all of the app's cards, below
-    its name and the way to it.
-  - "Activity": the tenant's latest 50 events (see "The events"), the newest first. "Workspace" (two tabs: what
-    it uses, as meters, and an administrator's numbers).
+  `start-icon`): one page, without views of its own.
+  - Its head: the tenant's name and the day (in a tenant without apps a greeting, with the day and the name), and
+    what the apps offer to start (see "An app's actions"): the first three as buttons, the rest in a menu "More".
+  - A row of four numbers, the shell's own, the same in every tenant whatever its apps; not in a tenant without
+    apps.
+    - "Notifications": what was addressed to the user there and is not read; it opens the latest ones in a drawer,
+      each leading to its app and read then. "Activity": the tenant's events of the last 24 hours; it opens the
+      activity's drawer. Both counted by the backend (`events.numbers()`).
+    - "Apps": the apps the user has there. "Members": the tenant's members, with its administrators. For an
+      administrator each leads to its page of the administration; for a member they are only to read.
+    - A tile has a soft tint of the accent and its icon again, large and faint, in its corner.
+  - The apps' cards in two columns, and beside them the activity: the tenant's latest events (see "The
+    events"), the newest first, six of them; "Show all activity" opens the latest 50 in a drawer.
+  - It looks right with nothing set up: the order is the navigation's (an app's cards by their `priority`); a
+    card whose list is empty is left out; a wide card is on top, the small ones fill three rows, the rest is
+    behind "Show N more cards"; a last small card alone in its row is as wide as the row.
+  - A tenant without apps: a status view in the cards' place, for an administrator with a catalog the way to
+    the administration's apps ("Add apps").
   - While it is shown, an event of any app brings the activity and the cards up to date.
-  - The cards share a row's width: a few of them leave no empty columns. No cards of the apps themselves: the
-    top bar has them.
-  - A draft of its looks: the apps' cards, the activity and the way to the administration are real; "Continue
-    where you left off" and the workspace's numbers are made-up data.
+  - Narrow (its own width, container queries): the activity below the cards, then one column.
+  - Its ground is gray (the theme's background, darkened), the cards on it have the theme's background and no
+    frame.
 - The bell (a cockpit's action before "Settings", only in a tenant): the latest 8 events addressed to the user
   there, each with its app and how long ago, "New" while unread; choosing one marks it as read and opens its
   app. A dot on the bell while something is unread, "Mark all as read". A new one shows at once (Realtime).
@@ -273,9 +311,17 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
   tenant, in that order, and the shell's pages there, "Administration" and "Personal settings" (the cockpit's
   `pages`: no items of its navigation). Closing the shown one shows the one opened last, else the start page.
   Kept only while the page lives, and anew per tenant.
+- A sidebar (the tree or the list beside an app's or a page's content: Notes' categories, Files' folders, Chat's
+  list, the entries of the personal settings and the administration) has a soft tint of the accent towards its
+  bottom end corner, like the dashboard's tiles: one rule of `app-desk.css`, for the page's part `desk-sidebar`.
+  - An app or a page names its sidebar by that part (an element of picoui's by `exportparts`: Chat's
+    `list: desk-sidebar`), and makes it as high as its place. The hosts between it and the page pass the part on:
+    the shell sets `exportparts` on an app's element and on its own pages.
+  - The organizer's sidebars are named by its wrapper (an observer of its content): the demo knows nothing of
+    App Desk.
 - Close (the app frame's `closable`, the last button of its breadcrumb's line): what the task's close button
   does, for the shown app or page of the shell. Only where there is a task to close: in a tenant where opened
-  apps stay open, so not in the personal settings outside one, and not in the catalog. The list of the workspaces has a Close of
+  apps stay open, so not in the personal settings outside one. The list of the workspaces has a Close of
   its own: back into the tenant the user came from. An app gets it as `host.close`, left out where it
   cannot be closed, and shows the button only with it.
 - Back and Forward (the app frame's, at the end of its breadcrumb's line):
@@ -367,9 +413,7 @@ a removed member does not. No copied names.
 - An app's cards on a tenant's start page: the module's export `cards` (`DashboardCard`: `id`, `title`, `size?`,
   `priority?`, `load(host)`). In the module, so an uninstalled app's cards are gone with it.
   - The shell owns the frame (the app's icon, the title, the way to the app, "Loading…", an error's message), the
-    grid and the order: the highest `priority` first, among equals by the app's name; an app's first card is
-    the one on the overview. `size`: `small`, or `wide`
-    (two cards' width where there is room).
+    grid and the order (see the start page). `size`: `small`, or `wide` (two cards' width where there is room).
   - `load(host)` gives the content (`DashboardContent`), asked whenever the start page is shown; the content of
     the time before stays until then. Its host is the app's, without `close`.
   - Data of a kind, which the shell renders, so the cards of all apps look alike: `meters` (picoui's meter),
@@ -377,11 +421,16 @@ a removed member does not. No copied names.
   - `element`: an element of the app's, for what no kind covers; it is in the shell's shadow tree, so it brings
     its styles.
   - The shell loads the module of every app the user may use to know its cards: the start page loads them all.
-  - Notes: "Recent notes", its numbers. Files: "Recent files", "Storage" (the sizes by kind of file, of the
-    workspace's own storage). The organizer: "Today", the user's events of the day. The world clock: "World clock",
-    the user's cities with their times.
+- An app's actions: the module's export `actions` (`AppAction`: `id`, `label`, `icon?`, `path`, `priority?`): what
+  a user starts in the app from outside it, each a path of the app, which the app follows like any other ("New
+  note": `new`; "Upload files": `upload`). On the start page's head, and in the quick search under "Actions".
+  - The shell loads them with the apps' modules, only where they show: on the start page and when the search opens.
+  - Notes: "Recent notes", "All notes" (its numbers); the action "New note". Files: "Recent files", "Storage" (the
+    sizes by kind of file, of the workspace's own storage); the action "Upload files". Chat: "Unread messages", the
+    user's channels with unread messages. The organizer: "Today" (wide), the user's events of the day. The world
+    clock: "World clock", the user's cities with their times.
 - Two levels:
-  - Registered in the instance, by an operator (the page "Catalog"): the shell loads the module from its URL and keeps
+  - Registered in the instance, by an operator (on a workspace's "Apps", see below): the shell loads the module from its URL and keeps
     its manifest and the URL as a row of the table `apps`. An app's own tables come by a migration, applied by who
     runs the instance, not at run time.
   - Installed for a tenant, by its administrators (the page "Apps"): a row of `tenant_apps`.
@@ -770,16 +819,28 @@ a removed member does not. No copied names.
       - Nobody else is signed in there: a made-up colleague answers a direct message after a moment, so
         something arrives live.
   - `/apps/world-clock/index.ts` (`apps/world-clock/`): the world clock, in Lit: what time it is elsewhere. Picoui's
-    app frame without modules and without a breadcrumb; a grid of cards, one per city: its time and its day as the
+    app frame without modules and without a breadcrumb; a grid of tiles, one per city: its time and its day as the
     user's locale writes them (`host.locale`), and how far it is ahead of the user's own time ("+8 h").
-    - The user's own time zone (`host.timeZone`) is the first card, "Your time": not stored, not to remove.
+    - A tile has the look of the dashboard's numbers: a soft tint of the accent towards its corner, and there, large
+      and faint, a sun by day or a moon by night (`zones.ts`, `isNight`: before 6 and from 18 o'clock there). Every tile has
+      the same shade: the icon alone says day or night.
+    - The user's own time zone (`host.timeZone`) is the first tile, "Your time": not stored, not to remove.
     - The cities are each user's own, per tenant (`world_clock_cities`: a time zone each, which nobody else reads),
-      in the order they were added. A city is its time zone's last part (`Asia/Tokyo`: "Tokyo"; `zones.ts`).
+      in the user's order (`position`; a new city is the last). A city is its time zone's last part (`Asia/Tokyo`:
+      "Tokyo"; `zones.ts`).
+    - The order is changed by dragging a tile onto another place, or with Alt and an arrow key on the focused tile
+      (announced: "Tokyo, place 2 of 3"); shown at once, then kept (`reorder`; the function `world_clock_reorder`
+      sets all positions in one statement), put back when that fails. The dashboard's card has the same order.
+      - `tile-drag.ts` (`TileDrag`): the tiles stay where they are in the DOM while one is dragged, each moved by a
+        transform to the place it would have (they are of one size), so nothing renders meanwhile. A mouse drags
+        after a few pixels, a finger after a rest of 350 ms (before that it scrolls); Escape gives a drag up. Not a
+        press on a tile's button.
+    - Nothing in its view is selectable.
     - "Add city" (the frame's `end`): a form dialog with a combo field of the time zones the browser knows
-      (`Intl.supportedValuesOf('timeZone')`) but those shown; a card's button removes its city, at once.
+      (`Intl.supportedValuesOf('timeZone')`) but those shown; a tile's button removes its city, at once.
     - The times follow the clock: a new minute renders.
     - No settings (how the time is written is the user's locale), no administration, no events.
-    - Its port: `CitiesPort` (`ports.ts`: `list`, `add`, `remove`); in memory a user starts with three cities.
+    - Its port: `CitiesPort` (`ports.ts`: `list`, `add`, `remove`, `reorder`); in memory a user starts with three cities.
   - `/apps/office/index.ts` (`apps/office/`): Office, in Lit: a document of Files in the editor of the tenant's
     Euro-Office document server (a fork of ONLYOFFICE Docs, with its API). It needs Files and has no documents of
     its own: it is a file handler (see "The apps") for text documents, spreadsheets and presentations ("Edit in
@@ -860,7 +921,7 @@ a removed member does not. No copied names.
   since the page was loaded, Close, which leads back to where they were there; a narrow centered column: a row
   per tenant, the whole row the button that opens it (a square avatar of its name, its name and address, the
   user's role as a badge), and a last, dashed row "Create workspace".
-- The shell's pages, each a table with its actions: `catalog-page.ts`, and the administration's
+- The shell's pages, each a table with its actions: the administration's
   `tenant-apps-page.ts`, `navigation-page.ts`, `members-page.ts`, `groups-page.ts`; `page-styles.ts`: what they share.
 - `apps/`: the apps that are developed with the shell, a folder each; they import only the shell's types.
 - `supabase/migrations/`: the tables, the shell's and each app's.

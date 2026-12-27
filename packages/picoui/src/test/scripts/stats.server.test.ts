@@ -12,6 +12,8 @@ import {
   entryHooks,
   entrySizes,
   lineStatistics,
+  quickStatistics,
+  shownStatistics,
   sourceFingerprint,
 } from '../../../scripts/stats.js';
 
@@ -73,6 +75,50 @@ describe('currentStatistics', () => {
     write('src/main/react/button.tsx', 'const button = 2;\n');
 
     expect(currentStatistics(root)).toBeUndefined();
+  });
+});
+
+describe('quickStatistics', () => {
+  const writeReference = (): void => {
+    write('.generated/elements/custom-elements.json', JSON.stringify({ modules: [] }));
+    write('.generated/elements/react.json', JSON.stringify({ components: [] }));
+    write('.generated/elements/vue.json', JSON.stringify({ components: [] }));
+    write('locales/en.json', JSON.stringify({ loading: 'Loading…', retry: 'Retry' }));
+    write('package.json', JSON.stringify({ version: '1.2.3' }));
+  };
+
+  it('counts what needs no build and no test run', () => {
+    writeReference();
+
+    const quick = quickStatistics(root)!;
+
+    expect(quick.fingerprint).toBe(sourceFingerprint(root));
+    expect(quick.version).toBe('1.2.3');
+    expect(quick.library.at(-1)).toMatchObject({ name: 'All', files: 3 });
+    expect(quick.texts).toEqual({ keys: 2, languages: 1 });
+    expect(quick).not.toHaveProperty('tests');
+    expect(quick).not.toHaveProperty('coverage');
+    expect(quick).not.toHaveProperty('sizes');
+  });
+
+  it('gives nothing without the reference of the elements', () => {
+    expect(quickStatistics(root)).toBeUndefined();
+    expect(shownStatistics(root)).toBeUndefined();
+  });
+
+  it('is what the explorer shows while the command\'s file is out of date, counted anew with each change', () => {
+    writeReference();
+
+    expect(JSON.parse(shownStatistics(root)!)).toEqual(quickStatistics(root));
+    expect(JSON.parse(shownStatistics(root)!).library.at(-1).source).toBe(4);
+
+    write('src/main/react/link.tsx', 'const link = 1;\n');
+
+    expect(JSON.parse(shownStatistics(root)!).library.at(-1).source).toBe(5);
+
+    write('.generated/stats/stats.json', JSON.stringify({ fingerprint: sourceFingerprint(root), tests: [] }));
+
+    expect(JSON.parse(shownStatistics(root)!)).toEqual({ fingerprint: sourceFingerprint(root), tests: [] });
   });
 });
 

@@ -588,8 +588,8 @@ ${defaultLogoCss}${userHeaderCss}
     list-style: none;
   }
 
-  /* A card: this package's tile, as high as its list item, so the cards of a row are equally high. Its icon is in
-     a wrapper in the tile's slot, so it has its size from here. */
+  /* A card: this package's card button, as high as its list item, so the cards of a row are equally high. Its icon is in
+     a wrapper in the card button's slot, so it has its size from here. */
   .card {
     height: 100%;
   }

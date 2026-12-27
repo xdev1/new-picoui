@@ -6,6 +6,7 @@ import { elementOf, isFilled, slotOf } from '../shared/elements.js';
 import { isSubmitButton } from '../shared/implicit-submit.js';
 import { createRegistry } from '../shared/registry.js';
 import { createLocalizer } from '../shared/texts.js';
+import { TooltipElement } from '../tooltip/tooltip-element.js';
 import {
   type DialogEntrance,
   type DialogOwner,
@@ -21,6 +22,7 @@ import { CLOSE_ANIMATION_FALLBACK_MS, DIALOG_GROW_ANIM_MS, dialogStyles } from '
 export { DialogElement };
 
 const buttonTag = createRegistry('dialog-button', () => class extends ButtonElement {});
+const tooltipTag = createRegistry('dialog-tooltip', () => class extends TooltipElement {});
 
 const dialogSurfaces = ['dialog', 'drawer'] as const satisfies readonly DialogSurface[];
 
@@ -172,7 +174,7 @@ class DialogElement extends component({
       this.#icon,
       elementOf('div', 'titles', this.#heading, this.#subheading),
       this.#actions,
-      elementOf('div', 'header-buttons', this.#maximize, this.#close),
+      elementOf('div', 'header-buttons', tooltipAround(this.#maximize), tooltipAround(this.#close)),
     );
     this.#header.setAttribute('part', 'header');
 
@@ -474,11 +476,20 @@ class DialogElement extends component({
   }
 }
 
-// A header button is an icon only: its name for assistive tech, and its tooltip.
+// A header button in this package's tooltip, which has no box: the button stays the item of its row.
+function tooltipAround(button: HTMLElement): TooltipElement {
+  const tooltip = document.createElement(tooltipTag()) as TooltipElement;
+
+  tooltip.append(button);
+
+  return tooltip;
+}
+
+// A header button is an icon only: its name for assistive tech, and the text of the tooltip around it.
 function labelIconButton(button: HTMLElement, label: string): void {
   if (button.getAttribute('aria-label') !== label) {
     button.setAttribute('aria-label', label);
-    button.setAttribute('title', label);
+    (button.parentElement as TooltipElement).text = label;
   }
 }
 

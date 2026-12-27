@@ -251,7 +251,8 @@ describe('the element', () => {
       actions: [multiRowAction<Person>('delete', () => {}, { label: 'Delete' })],
     }, { searchable: '' });
 
-    expect(button(table, 'Next page').localName).toMatch(/^internal-data-table-button-\d+$/);
+    expect(find(table, '.data-table__pagination').localName).toMatch(/^internal-data-table-pagination-\d+$/);
+    expect(button(table, 'Next page').localName).toMatch(/^internal-pagination-button-\d+$/);
     expect(find(table, '.data-table__search').localName).toMatch(/^internal-data-table-text-field-\d+$/);
     expect(find(table, '.data-table__check').localName).toMatch(/^internal-data-table-checkbox-\d+$/);
   });

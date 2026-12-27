@@ -5,11 +5,13 @@ export { citiesOf };
 
 /** The cities whose time the user looks at in the tenant, each a time zone: the user's own. */
 type CitiesPort = {
-  /** The time zones of the user's cities, in the order they were added. */
+  /** The time zones of the user's cities, in the user's order: a new city is the last. */
   list(): Promise<string[]>;
-  /** A new city; one that is there already is refused. */
+  /** A new city, after the others; one that is there already is refused. */
   add(timeZone: string): Promise<void>;
   remove(timeZone: string): Promise<void>;
+  /** The cities in a new order: all of their time zones. */
+  reorder(timeZones: readonly string[]): Promise<void>;
 };
 
 /** The user's cities on the backend the app runs on: only its adapter is loaded. */

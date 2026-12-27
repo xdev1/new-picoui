@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
-import { ButtonElement, DialogElement } from '../../../main/index.js';
+import { ButtonElement, DialogElement, type TooltipElement } from '../../../main/index.js';
 
 customElements.define('browser-dialog', class extends DialogElement {});
 customElements.define('browser-dialog-button', class extends ButtonElement {});
@@ -183,6 +184,25 @@ describe('DialogElement in the browser', () => {
     await vi.waitFor(() =>
       expect(part('dialog').getBoundingClientRect().width).toBeGreaterThan(window.innerWidth - 100)
     );
+  });
+
+  it('shows the names of the header\'s buttons as this package\'s tooltips', async () => {
+    const { dialog, part } = mount('<browser-dialog heading="Log" maximizable open><p>Text</p></browser-dialog>');
+    const tooltipOf = (name: string) => part(name).parentElement as TooltipElement;
+    const popupOf = (name: string) => tooltipOf(name).shadowRoot!.querySelector<HTMLElement>('[popover]')!;
+
+    await toggled(dialog, true);
+
+    expect([part('close').title, part('maximize').title]).toEqual(['', '']);
+    expect([tooltipOf('close').text, tooltipOf('maximize').text]).toEqual(['Close', 'Maximize']);
+    expect(part('close').getAttribute('aria-label')).toBe('Close');
+    expect(part('close').hasAttribute('aria-description')).toBe(false);
+
+    await userEvent.hover(part('close'));
+    await vi.waitFor(() => expect(popupOf('close').matches(':popover-open')).toBe(true));
+
+    part('maximize').click();
+    await vi.waitFor(() => expect(tooltipOf('maximize').text).toBe('Restore'));
   });
 
   it('a drawer reaches from the top of the window to its bottom', async () => {

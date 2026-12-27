@@ -94,3 +94,15 @@ app-desk::part(desk-rail) {
 ::view-transition-old(desk-rail) {
   display: none;
 }
+
+/*
+ * A sidebar of an app or of a page of the shell's (their part `desk-sidebar`, passed up to the page): a soft tint
+ * of the accent towards its bottom end corner, like the dashboard's tiles.
+ */
+app-desk::part(desk-sidebar) {
+  background: linear-gradient(
+    135deg,
+    var(--ui-color-background, Canvas) 55%,
+    color-mix(in srgb, var(--ui-color-accent, currentcolor) 6%, var(--ui-color-background, Canvas))
+  );
+}

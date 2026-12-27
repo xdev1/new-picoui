@@ -30,6 +30,7 @@ import { Badge } from './badge.js';
 import { Breadcrumb, BreadcrumbItem } from './breadcrumb.js';
 import { Button } from './button.js';
 import { Card } from './card.js';
+import { CardButton } from './card-button.js';
 import { Center } from './center.js';
 import { Cluster } from './cluster.js';
 import { Cockpit } from './cockpit.js';
@@ -72,14 +73,16 @@ import { NavTree } from './nav-tree.js';
 import { Option } from './option.js';
 import { useDialogs, useToasts } from './overlays.js';
 import { PageHeader } from './page-header.js';
+import { Pagination } from './pagination.js';
 import { Popover } from './popover.js';
 import { QuickSearch } from './quick-search.js';
+import { Sparkline } from './sparkline.js';
 import { SplitPanel } from './split-panel.js';
 import { Stack } from './stack.js';
 import { StatusView } from './status-view.js';
 import { Tab, TabPanel, Tabs } from './tabs.js';
 import { Text } from './text.js';
-import { Tile } from './tile.js';
+import { Timeline, TimelineItem } from './timeline.js';
 import { Tooltip } from './tooltip.js';
 import { TopBar } from './top-bar.js';
 import { TreeView } from './tree-view.js';
@@ -130,6 +133,7 @@ export type { AvatarShape, AvatarSize } from '../api/elements/avatar/avatar-elem
 export type { BadgeAppearance, BadgeTone } from '../api/elements/badge/badge-element.js';
 export type { BreadcrumbNavigateDetail } from '../api/elements/breadcrumb/breadcrumb-element.js';
 export type { ButtonSize, ButtonType, ButtonVariant } from '../api/elements/button/button-element.js';
+export type { CardButtonNavigateDetail } from '../api/elements/card-button/card-button-element.js';
 export type { LayoutJustify } from '../api/elements/cluster/cluster-element.js';
 export type { CockpitCloseDetail, CockpitNav, CockpitPage } from '../api/elements/cockpit/cockpit-element.js';
 export type * from '../api/elements/data-table/actions.js';
@@ -206,6 +210,7 @@ export type {
   NavTreeItem,
   NavTreeNavigateDetail,
 } from '../api/elements/nav-tree/nav-tree-element.js';
+export type { PaginationAppearance, PaginationChangeDetail } from '../api/elements/pagination/pagination-element.js';
 export type {
   QuickSearchAppearance,
   QuickSearchItem,
@@ -214,11 +219,16 @@ export type {
 } from '../api/elements/quick-search/quick-search-element.js';
 export type { RadioGroupAppearance } from '../api/elements/radio-group/radio-group-element.js';
 export type { SelectFieldVariant } from '../api/elements/select-field/select-field-element.js';
+export type {
+  SparklineAppearance,
+  SparklineCurve,
+  SparklineTone,
+} from '../api/elements/sparkline/sparkline-element.js';
 export type { SplitPanelOrientation, SplitPanelPane } from '../api/elements/split-panel/split-panel-element.js';
 export type { StatusViewKind, StatusViewLayout } from '../api/elements/status-view/status-view-element.js';
 export type { TabsAlign, TabsOrientation } from '../api/elements/tabs/tabs-element.js';
 export type { TextSize } from '../api/elements/text/text-element.js';
-export type { TileNavigateDetail } from '../api/elements/tile/tile-element.js';
+export type { TimelineTone } from '../api/elements/timeline-item/timeline-item-element.js';
 export type { TopBarAction, TopBarUser } from '../api/elements/top-bar/top-bar-element.js';
 export type { TreeViewNode, TreeViewSelectDetail } from '../api/elements/tree-view/tree-view-element.js';
 export type {
@@ -245,6 +255,7 @@ export {
   Button,
   booleanFilter,
   Card,
+  CardButton,
   Center,
   Checkbox,
   CheckboxGroup,
@@ -292,12 +303,14 @@ export {
   Option,
   oneOf,
   PageHeader,
+  Pagination,
   PasswordField,
   Popover,
   pagingOf,
   QuickSearch,
   RadioGroup,
   SelectField,
+  Sparkline,
   SplitPanel,
   Stack,
   StatusView,
@@ -312,7 +325,8 @@ export {
   Text,
   TextareaField,
   TextField,
-  Tile,
+  Timeline,
+  TimelineItem,
   Tooltip,
   TopBar,
   TreeView,

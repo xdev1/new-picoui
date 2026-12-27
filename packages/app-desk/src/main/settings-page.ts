@@ -58,6 +58,12 @@ type Subject = {
   }[];
 };
 
+/** What `/` may open in an instance with one tenant: its start page, whatever the setting says of several. */
+const singleStartChoices = [
+  { value: 'workspaces', label: 'The dashboard' },
+  { value: 'last', label: 'Where you were last' },
+] as const;
+
 const subjects: readonly Subject[] = [
   {
     id: 'account',
@@ -108,6 +114,7 @@ class DeskSettingsPage extends LitElement {
     profile: { attribute: false },
     email: { attribute: false },
     tenants: { attribute: false },
+    single: { attribute: false },
     basePath: { attribute: false },
     path: { attribute: false },
     closable: { attribute: false },
@@ -210,6 +217,8 @@ class DeskSettingsPage extends LitElement {
   declare email: string;
   /** The tenants the user is a member of. */
   declare tenants: readonly Tenant[];
+  /** The instance has one tenant: nothing about several of them. */
+  declare single: boolean;
   /** The path of the settings, without the slashes at its ends: `desk/settings`, or that after a tenant. */
   declare basePath: string;
   /** The path after it: `<subject>/<entry>`, `<subject>` (its first entry; in a narrow window its tree), or `''`. */
@@ -255,6 +264,7 @@ class DeskSettingsPage extends LitElement {
     this.profile = { name: '', picture: '' };
     this.email = '';
     this.tenants = [];
+    this.single = false;
     this.basePath = '';
     this.path = '';
     this.closable = false;
@@ -265,9 +275,11 @@ class DeskSettingsPage extends LitElement {
     const base = `/${this.basePath}`;
     const [subjectId = '', entryId = ''] = this.path.split('/');
     const subject = subjects.find(({ id }) => id === (subjectId || subjects[0]?.id));
-    const entry = entryId === '' ? subject?.entries[0] : subject?.entries.find(({ id }) => id === entryId);
+    // With one tenant there is no list of them.
+    const entries = (subject?.entries ?? []).filter(({ id }) => !(this.single && id === 'workspaces'));
+    const entry = entryId === '' ? entries[0] : entries.find(({ id }) => id === entryId);
 
-    const items: NavTreeItem[] = (subject?.entries ?? []).map(({ id, label, icon }) => ({
+    const items: NavTreeItem[] = entries.map(({ id, label, icon }) => ({
       id,
       label,
       icon,
@@ -299,7 +311,7 @@ class DeskSettingsPage extends LitElement {
         ? html`<ui-status-view kind="not-found"></ui-status-view>`
         : html`
             <div class="subject" data-view=${entryId === '' ? 'tree' : 'page'}>
-              <nav class="tree" aria-label=${subject.label}>
+              <nav class="tree" part="desk-sidebar" aria-label=${subject.label}>
                 <ui-nav-tree .items=${items} active=${entry?.id ?? ''}></ui-nav-tree>
               </nav>
               <div class="page">
@@ -365,7 +377,9 @@ class DeskSettingsPage extends LitElement {
       <ui-form-layout labels="aside">
         <ui-text-field
           label="Name"
-          description="What the other members of your workspaces see of you"
+          description=${
+      this.single ? 'What the other members see of you' : 'What the other members of your workspaces see of you'
+    }
           required
           maxlength="80"
           .value=${name}
@@ -512,8 +526,8 @@ class DeskSettingsPage extends LitElement {
       <ui-form-layout labels="aside">
         <ui-radio-group
           label="Open with"
-          .options=${settingChoices.start}
-          .value=${this.settings.start}
+          .options=${this.single ? singleStartChoices : settingChoices.start}
+          .value=${this.single && this.settings.start !== 'last' ? 'workspaces' : this.settings.start}
           @change=${this.#changed('start')}
         ></ui-radio-group>
         <ui-radio-group

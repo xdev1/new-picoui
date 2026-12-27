@@ -13,7 +13,12 @@ it('shows the element with the settings of its controls; its sample files are up
   const playground = document.body.appendChild(document.createElement('test-upload-manager-playground'));
   const manager = playground.querySelector<UploadManagerElement>('ui-upload-manager')!;
   const [position, mode] = playground.querySelectorAll<SelectFieldElement>('ui-select-field');
-  const text = () => manager.shadowRoot!.querySelector('[part="table"]')!.shadowRoot!.textContent;
+  // The range of the items is in the table's pagination.
+  const text = () => {
+    const table = manager.shadowRoot!.querySelector('[part="table"]')!.shadowRoot!;
+
+    return table.querySelector('.data-table__pagination')?.shadowRoot?.textContent ?? '';
+  };
 
   const choose = (field: SelectFieldElement, value: string) => {
     field.value = value;

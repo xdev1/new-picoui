@@ -1,15 +1,16 @@
-import type { Coverage, CoverageCount, LineCount, Statistics } from '../../../scripts/stats.js';
+import type { Coverage, CoverageCount, LineCount, QuickStatistics, Statistics } from '../../../scripts/stats.js';
 import { contentIcons } from '../explorer-page.js';
 import { icon } from '../icons.js';
 
 export { loadStatistics, statisticsHtml };
 
 // The home's module "Statistics": the project's numbers as `npm run stats` measured them (its lines of code, its
-// API, its tests and their coverage, the sizes of what ships). The explorer's server gives them only while they are up to date (no
-// source file changed since), so the module is shown only then.
+// API, its tests and their coverage, the sizes of what ships). The explorer's server gives all of them only while
+// they are up to date (no source file changed since); else those it counts at once from the sources as they
+// are, so the module then has no tests, no coverage and no sizes.
 
-/** The statistics while they are up to date, else `null` (also where no server gives them). */
-async function loadStatistics(): Promise<Statistics | null> {
+/** The statistics, all or the quick ones; `null` where no server gives them. */
+async function loadStatistics(): Promise<Statistics | QuickStatistics | null> {
   // Only the development server gives them: the explorer built as a site asks nobody.
   if (!import.meta.env.DEV) {
     return null;
@@ -18,7 +19,7 @@ async function loadStatistics(): Promise<Statistics | null> {
   try {
     const response = await fetch('/__stats', { cache: 'no-store' });
 
-    return response.ok ? ((await response.json()) as Statistics | null) : null;
+    return response.ok ? ((await response.json()) as Statistics | QuickStatistics | null) : null;
   } catch {
     return null;
   }
@@ -112,87 +113,12 @@ function linesTable(
   );
 }
 
-/** The module's content. */
-function statisticsHtml(statistics: Statistics): string {
-  const { api, hooks, tests, coverage, explorer, texts } = statistics;
-  const covered = coverage.library.at(-1);
-  const coverageNote = `of the library's lines; ${percent(covered?.branches)} of its branches`;
-  const peers = statistics.optionalPeerDependencies;
-  const peersNote = peers.length === 0 ? '' : `optional peers: ${escaped(peers.join(', '))}`;
-  // React's word is "hook", Vue's "composable".
-  const countNote = (count: number, one: string) => `${number(count)} ${one}${count === 1 ? '' : 's'}`;
-  const library = statistics.library.at(-1);
-  // The tests' lines: the project's part of that name.
-  const testLines = statistics.project.find((row) => row.name === 'Tests')?.source ?? 0;
-  const allTests = tests.reduce((total, run) => total + run.tests, 0);
-  const failed = allTests - tests.reduce((total, run) => total + run.passed, 0);
-  const testsNote = `${failed === 0 ? 'all passed' : `${number(failed)} failed`}, ${number(testLines)} lines of code`;
-  const components = statistics.components.toSorted((one, other) => other.source - one.source);
+// The parts that only the command measures: the tests, their coverage and the sizes of what ships.
+function measuredHtml(measured: Statistics): string {
+  const { tests } = measured;
+  const covered = measured.coverage.library.at(-1);
 
   return `
-    <div class="example-page explorer__statistics">
-      <ui-heading level="1" class="example-page__title">Statistics</ui-heading>
-      <p>
-        pico:ui ${escaped(statistics.version)} in numbers, measured on
-        ${dateFormat.format(new Date(statistics.date))} by <code>npm run stats</code>. Shown only while no source
-        file changed since.
-      </p>
-      <div class="explorer__stats">
-        ${
-    tile(tileIcons.elements, number(api.elements), 'Custom elements', `${number(api.formAssociated)} form-associated`)
-  }
-        ${tile(tileIcons.react, number(api.reactComponents), 'React components', countNote(hooks.react, 'hook'))}
-        ${tile(tileIcons.vue, number(api.vueComponents), 'Vue components', countNote(hooks.vue, 'composable'))}
-        ${
-    tile(
-      tileIcons.code,
-      number(library?.source ?? 0),
-      'Lines of library code',
-      `in ${number(library?.files ?? 0)} files`,
-    )
-  }
-        ${tile(tileIcons.tests, number(allTests), 'Tests', testsNote)}
-        ${tile(tileIcons.coverage, percent(covered?.lines), 'Test coverage', coverageNote)}
-        ${tile(tileIcons.dependencies, number(statistics.runtimeDependencies), 'Runtime dependencies', peersNote)}
-        ${
-    tile(
-      tileIcons.examples,
-      number(explorer.examples),
-      'Examples',
-      `on ${number(explorer.pages)} pages, in three stacks`,
-    )
-  }
-        ${tile(tileIcons.texts, number(texts.keys), 'Texts', `in ${number(texts.languages)} languages`)}
-      </div>
-
-      <ui-heading level="2" class="example-page__heading">Code</ui-heading>
-      <p>
-        Lines of code and of comments, without the empty ones. The coverage: how many of the lines that run (not
-        types, not declarations) every test together ran.
-      </p>
-      ${linesTable('Part', statistics.project, true)}
-      <ui-heading level="3" class="example-page__heading">The library</ui-heading>
-      ${linesTable('Part', statistics.library, true, coverage.library)}
-      <ui-heading level="3" class="example-page__heading">The components</ui-heading>
-      <p>A row per folder of <code>src/main/components/</code>, the largest first.</p>
-      ${linesTable('Component', components, false, coverage.components)}
-
-      <ui-heading level="2" class="example-page__heading">API</ui-heading>
-      ${
-    table(['', 'Count'], [
-      ['Custom elements', number(api.elements)],
-      ['Their properties', number(api.properties)],
-      ['Their events', number(api.events)],
-      ['Their slots', number(api.slots)],
-      ['Their parts', number(api.parts)],
-      ['React components', number(api.reactComponents)],
-      ['React hooks', number(hooks.react)],
-      ['Vue components', number(api.vueComponents)],
-      ['Vue composables', number(hooks.vue)],
-      ['Files of notes for coding agents', number(explorer.agentNotes)],
-    ])
-  }
-
       <ui-heading level="2" class="example-page__heading">Tests</ui-heading>
       ${
     table(
@@ -224,9 +150,111 @@ function statisticsHtml(statistics: Statistics): string {
       ${
     table(
       ['Entry', 'Size', 'gzip'],
-      statistics.sizes.map((entry) => [escaped(entry.name), kilobytes(entry.bytes), kilobytes(entry.gzip)]),
+      measured.sizes.map((entry) => [escaped(entry.name), kilobytes(entry.bytes), kilobytes(entry.gzip)]),
     )
   }
+  `;
+}
+
+/** The module's content; of quick statistics without the tests, the coverage and the sizes. */
+function statisticsHtml(statistics: Statistics | QuickStatistics): string {
+  const { api, explorer, texts } = statistics;
+  // All of them: as the command measured them.
+  const measured = 'tests' in statistics ? statistics : undefined;
+  const coverage = measured?.coverage;
+  const covered = coverage?.library.at(-1);
+  const coverageNote = `of the library's lines; ${percent(covered?.branches)} of its branches`;
+  const peers = statistics.optionalPeerDependencies;
+  const peersNote = peers.length === 0 ? '' : `optional peers: ${escaped(peers.join(', '))}`;
+  // React's word is "hook", Vue's "composable".
+  const countNote = (count: number | undefined, one: string) =>
+    count === undefined ? '' : `${number(count)} ${one}${count === 1 ? '' : 's'}`;
+  const library = statistics.library.at(-1);
+  // The tests' lines: the project's part of that name.
+  const testLines = statistics.project.find((row) => row.name === 'Tests')?.source ?? 0;
+  const tests = measured?.tests ?? [];
+  const allTests = tests.reduce((total, run) => total + run.tests, 0);
+  const failed = allTests - tests.reduce((total, run) => total + run.passed, 0);
+  const testsNote = `${failed === 0 ? 'all passed' : `${number(failed)} failed`}, ${number(testLines)} lines of code`;
+  const components = statistics.components.toSorted((one, other) => other.source - one.source);
+
+  const intro = measured === undefined
+    ? `pico:ui ${escaped(statistics.version)} in numbers, counted from the sources as they are now. Run
+        <code>npm run stats</code> for tests, coverage and sizes.`
+    : `pico:ui ${escaped(statistics.version)} in numbers, measured on
+        ${dateFormat.format(new Date(measured.date))} by <code>npm run stats</code>.`;
+
+  return `
+    <div class="example-page explorer__statistics">
+      <ui-heading level="1" class="example-page__title">Statistics</ui-heading>
+      <p>${intro}</p>
+      <div class="explorer__stats">
+        ${
+    tile(tileIcons.elements, number(api.elements), 'Custom elements', `${number(api.formAssociated)} form-associated`)
+  }
+        ${
+    tile(tileIcons.react, number(api.reactComponents), 'React components', countNote(measured?.hooks.react, 'hook'))
+  }
+        ${
+    tile(tileIcons.vue, number(api.vueComponents), 'Vue components', countNote(measured?.hooks.vue, 'composable'))
+  }
+        ${
+    tile(
+      tileIcons.code,
+      number(library?.source ?? 0),
+      'Lines of library code',
+      `in ${number(library?.files ?? 0)} files`,
+    )
+  }
+        ${measured === undefined ? '' : tile(tileIcons.tests, number(allTests), 'Tests', testsNote)}
+        ${
+    measured === undefined ? '' : tile(tileIcons.coverage, percent(covered?.lines), 'Test coverage', coverageNote)
+  }
+        ${tile(tileIcons.dependencies, number(statistics.runtimeDependencies), 'Runtime dependencies', peersNote)}
+        ${
+    tile(
+      tileIcons.examples,
+      number(explorer.examples),
+      'Examples',
+      `on ${number(explorer.pages)} pages, in three stacks`,
+    )
+  }
+        ${tile(tileIcons.texts, number(texts.keys), 'Texts', `in ${number(texts.languages)} languages`)}
+      </div>
+
+      <ui-heading level="2" class="example-page__heading">Code</ui-heading>
+      <p>
+        Lines of code and of comments, without the empty ones.
+        ${
+    measured === undefined
+      ? ''
+      : 'The coverage: how many of the lines that run (not types, not declarations) every test together ran.'
+  }
+      </p>
+      ${linesTable('Part', statistics.project, true)}
+      <ui-heading level="3" class="example-page__heading">The library</ui-heading>
+      ${linesTable('Part', statistics.library, true, coverage?.library)}
+      <ui-heading level="3" class="example-page__heading">The components</ui-heading>
+      <p>A row per folder of <code>src/main/components/</code>, the largest first.</p>
+      ${linesTable('Component', components, false, coverage?.components)}
+
+      <ui-heading level="2" class="example-page__heading">API</ui-heading>
+      ${
+    table(['', 'Count'], [
+      ['Custom elements', number(api.elements)],
+      ['Their properties', number(api.properties)],
+      ['Their events', number(api.events)],
+      ['Their slots', number(api.slots)],
+      ['Their parts', number(api.parts)],
+      ['React components', number(api.reactComponents)],
+      ...(measured === undefined ? [] : [['React hooks', number(measured.hooks.react)]]),
+      ['Vue components', number(api.vueComponents)],
+      ...(measured === undefined ? [] : [['Vue composables', number(measured.hooks.vue)]]),
+      ['Files of notes for coding agents', number(explorer.agentNotes)],
+    ])
+  }
+
+      ${measured === undefined ? '' : measuredHtml(measured)}
 
       <ui-heading level="2" class="example-page__heading">Development dependencies</ui-heading>
       <p>

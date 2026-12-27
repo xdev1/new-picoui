@@ -160,13 +160,14 @@ const buttonStyles = css`
     border-color: transparent;
     background-color: transparent;
 
-    /* Again: the rule above is as specific as the base's hover, and comes later. */
+    /* Again: the rule above is as specific as the base's hover, and comes later. Tints of the text color, not the
+       theme's opaque grays: a subtle button lies on any ground (a tinted card, a gray page, a dark bar). */
     &:hover:not(:disabled) {
-      background-color: var(--ui-hover-background-color);
+      background-color: color-mix(in srgb, var(--ui-text-color) 6%, transparent);
     }
 
     &:active:not(:disabled) {
-      background-color: var(--ui-active-background-color);
+      background-color: color-mix(in srgb, var(--ui-text-color) 12%, transparent);
     }
   }
 

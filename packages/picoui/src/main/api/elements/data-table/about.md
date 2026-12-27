@@ -54,7 +54,7 @@ manager, its tests and the explorer so far.
   package's (`Theme`): the table has no tokens of its own. Its texts: the keys `table…` of the namespace
   `ui`.
 - Its controls are this package's elements, registered under internal tags (`internal-data-table-button-<n>`, …;
-  `controls.ts`): buttons, menu buttons (the actions' menus, the columns, the page size, the saved filters), the
+  `controls.ts`): buttons, menu buttons (the actions' menus, the columns, the saved filters), the pagination, the
   context menu element around the rows, checkboxes (the selection), the fields (the search, the filters, the
   editors), the radio group (a boolean filter). No control of its own where one exists here. An icon-only button is
   named by `aria-label`; a field without a visible label has its `label`, hidden (`::part(label)`).
@@ -116,15 +116,13 @@ manager, its tests and the explorer so far.
     - It goes with its table. The table's own keys and "press outside" are not used there.
     - Tested in the browser (`filter-drawer.browser.test.ts`, React's control in `react/data-table.browser.test.tsx`);
       the jsdom tests name `table` (jsdom has no modal dialogs). The explorer's "Filters" has all three.
-- The pager: one row of circles, small and close together: previous, the page numbers (seven slots, with gaps),
-  next; the current page filled in the accent. Every slot is as wide as the largest page number needs (set inline),
-  so the pager keeps its width while paging. In a footer narrower than 28em "18 of 27" in place of the numbers.
-  - It shows the rows shown, and marks what loads: a thin ring turns around the clicked page (with the loading bar,
-    after its delay), and in the chevron's place of the page size (at once). The rings stand still with reduced motion.
-  - The page size: a subtle menu button with a menu of the sizes under the heading "Page size" (plain numbers, the
-    current one checked; choosing another closes it and loads). In the footer its label is the size ("25 per page")
-    and the menu opens above it; in the toolbar's pager (`pager-position="toolbar"`) its label is the item range. The menu
-    is at least `7em` wide (less than a menu's least width: it has only numbers).
+- The pager is this package's pagination (`internal-data-table-pagination-<n>`, see "The pagination"), with the
+  item range and the page sizes: in the footer with the page numbers, in the toolbar (`pager-position="toolbar"`)
+  its `minimal` form, the range as the page sizes' button.
+  - The table loads a page before it shows it: it cancels the pagination's `change`, loads, and gives it the page
+    shown (the last finished load). What loads is marked by the pagination's `loading`: the clicked page with the
+    loading bar, after its delay; a new page size at once.
+  - A new page size starts at page 1.
 - The actions by what they act on (`generalAction()`, `singleRowAction()`, `multiRowAction()`, `groupAction()`, menus
   as plain objects); the selection mode follows from them (a multi-row action: several rows; a single-row action in
   the toolbar: one; else none). Another page, sort, search or filter clears the selection.
@@ -197,6 +195,12 @@ manager, its tests and the explorer so far.
     end: several behind one ⋯ (a menu button of them, named by the text `tableRowActions`), one as its own button.
     The table's layout is untouched: `card` says only what a card looks like.
     The checkbox of the selection shows in every entry all the time, as in a row: no mode that a long press starts.
+- The column menu (the layout, the column widths, the hideable columns) is at the end of the toolbar's bar. Where
+  it would be the bar's only content (no search, no reload, no filters, no general or pinned actions, no pager in
+  the toolbar), there is no bar: the menu is at the end of the header row, in the action column's header, else in
+  the last column's (`view/column-menu.tsx`, `isColumnMenuInHeader`). A smaller button there, which takes no height.
+  - Not for cards (no header row), and not in a table with a selection: the selection bar takes the bar's place,
+    so the bar keeps that room.
 - In a toolbar narrower than `36em` (its own width, a container query) the search has the bar's whole first
   line; the filters and the actions follow below it.
 - The table as a CSS grid (`role="table"`): the rows are subgrids, the header and the meta columns (handle, selection,

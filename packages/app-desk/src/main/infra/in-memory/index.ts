@@ -1,12 +1,13 @@
 import { appRecordOf } from '../../apps.js';
 import type { Backend } from '../../ports.js';
+import type { InstanceSettings } from '../../tenants.js';
 import { navigationOf, profilesOf, settingsOf } from './account.js';
 import { authOf } from './auth.js';
 import { catalogOf } from './catalog.js';
 import { eventsOf } from './events.js';
 import { filesOf } from './files.js';
 import type { Store } from './store.js';
-import { createStore } from './store.js';
+import { createStore, installFixedApps } from './store.js';
 import { groupsOf, membersOf, tenantsOf } from './tenants.js';
 
 export { createBackend };
@@ -20,8 +21,8 @@ function moduleOf(app: string): string {
 }
 
 /**
- * Registers the demo's apps, as an operator would, and installs them in the first workspace. A module that does
- * not load is left out.
+ * Registers the demo's apps, as an operator would, and installs them in the first workspace (with fixed apps: in
+ * every one). A module that does not load is left out.
  */
 async function registerDemoApps(store: Store): Promise<void> {
   const [tenant] = store.tenants;
@@ -39,6 +40,34 @@ async function registerDemoApps(store: Store): Promise<void> {
       console.warn(`The app of ${module} is not in the demo.`, error);
     }
   }
+
+  installFixedApps(store);
+}
+
+/** Where a tab keeps how its made-up instance is run. */
+const INSTANCE_KEY = 'app-desk-demo-instance';
+
+/**
+ * How the made-up instance is run: as the page's address says (`?workspaces=one`, `?apps=bundle`), which the tab
+ * keeps, so a reload stays in it; else many workspaces with a catalog.
+ */
+function instanceOf(): InstanceSettings {
+  const asked = new URLSearchParams(location.search);
+  const kept = new URLSearchParams(sessionStorage.getItem(INSTANCE_KEY) ?? '');
+  const valueOf = (name: string) => asked.get(name) ?? kept.get(name);
+
+  const instance: InstanceSettings = {
+    workspaces: valueOf('workspaces') === 'one' ? 'one' : 'many',
+    apps: valueOf('apps') === 'bundle' ? 'bundle' : 'catalog',
+    selfService: true,
+  };
+
+  sessionStorage.setItem(
+    INSTANCE_KEY,
+    new URLSearchParams({ workspaces: instance.workspaces, apps: instance.apps }).toString(),
+  );
+
+  return instance;
 }
 
 /**
@@ -46,7 +75,7 @@ async function registerDemoApps(store: Store): Promise<void> {
  * with the page. It keeps the rules the database has (who may what, what is refused).
  */
 async function createBackend(): Promise<Backend> {
-  const store = createStore();
+  const store = createStore(instanceOf());
 
   await registerDemoApps(store);
 

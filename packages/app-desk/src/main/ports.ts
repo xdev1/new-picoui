@@ -7,6 +7,7 @@ import type {
   AppAccess,
   Group,
   GroupName,
+  InstanceSettings,
   Member,
   MemberStatus,
   NewTenant,
@@ -97,9 +98,12 @@ type TenantsPort = {
   list(userId: string): Promise<Tenant[]>;
   /** Whether the signed-in user runs the instance. */
   isOperator(): Promise<boolean>;
-  /** Whether every signed-in user may create a tenant. */
-  isSelfService(): Promise<boolean>;
-  /** A new tenant with the signed-in user as its first administrator; a taken slug is refused. */
+  /** How the instance is run. */
+  instance(): Promise<InstanceSettings>;
+  /**
+   * A new tenant with the signed-in user as its first administrator; a taken slug is refused, and a second tenant
+   * of an instance with one.
+   */
   create(tenant: NewTenant): Promise<void>;
   /** The signed-in user leaves a tenant, a former member then; refused to its only administrator. */
   leave(tenantId: string): Promise<void>;
@@ -115,9 +119,12 @@ type TenantsPort = {
   ): Promise<void>;
   /** The apps a tenant has installed that the signed-in user may use, by their names. */
   apps(tenantId: string): Promise<AppRecord[]>;
-  /** Installs an app with the apps it needs. Returns the ids of what was installed. */
+  /** Installs an app with the apps it needs. Returns the ids of what was installed. Refused with fixed apps. */
   install(tenantId: string, appId: string): Promise<string[]>;
-  /** Uninstalls an app, with the tenant's data and file contents of it; refused while an installed app needs it. */
+  /**
+   * Uninstalls an app, with the tenant's data and file contents of it; refused while an installed app needs it, and
+   * with fixed apps.
+   */
   uninstall(tenantId: string, appId: string): Promise<void>;
   /** Who each installed app is for, by the app's id. */
   appAccess(tenantId: string): Promise<Map<string, AppAccess>>;
@@ -237,6 +244,11 @@ type EventsPort = {
   /** What was addressed to a user in a tenant, the newest first. */
   notifications(tenantId: string, userId: string, limit: number): Promise<EventNotification[]>;
   markRead(userId: string, eventIds: readonly string[]): Promise<void>;
+  /**
+   * A tenant's numbers for a user: `unread`, what was addressed to them there and is not read yet; `recent`, the
+   * tenant's events since a time, of the apps the user may use.
+   */
+  numbers(tenantId: string, userId: string, since: string): Promise<{ unread: number; recent: number }>;
 };
 
 /** The apps' file contents, each under a tenant, an app and the app's key. */

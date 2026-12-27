@@ -1,7 +1,7 @@
 import type { GroupsPort, MembersPort, TenantsPort } from '../../ports.js';
 import type { Member } from '../../tenants.js';
 import type { Store } from './store.js';
-import { adminOf, isAdmin, isMember, later, mayUseApp, nameOf, newId, signedIn } from './store.js';
+import { adminOf, installFixedApps, isAdmin, isMember, later, mayUseApp, nameOf, newId, signedIn } from './store.js';
 
 export { groupsOf, membersOf, tenantsOf };
 
@@ -71,6 +71,12 @@ function tenantsOf(store: Store): TenantsPort {
     return found;
   };
 
+  const refuseFixed = () => {
+    if (store.instance.apps === 'bundle') {
+      throw new Error('The apps of this instance are fixed.');
+    }
+  };
+
   return {
     list: (userId) =>
       later(() =>
@@ -86,13 +92,19 @@ function tenantsOf(store: Store): TenantsPort {
 
     isOperator: () => later(() => store.operators.has(signedIn(store))),
 
-    isSelfService: () => later(() => store.selfService),
+    instance: () => later(() => ({ ...store.instance })),
 
     create: (tenant) =>
       later(() => {
         const userId = signedIn(store);
 
-        if (!(store.operators.has(userId) || store.selfService)) {
+        const { workspaces, selfService } = store.instance;
+
+        if (workspaces === 'one' && store.tenants.length > 0) {
+          throw new Error('This instance has one workspace.');
+        }
+
+        if (!(store.operators.has(userId) || (workspaces === 'many' && selfService))) {
           throw new Error('Only operators create workspaces here.');
         }
 
@@ -113,6 +125,7 @@ function tenantsOf(store: Store): TenantsPort {
           added_at: now,
           added_by: null,
         });
+        installFixedApps(store);
       }),
 
     leave: (tenantId) =>
@@ -177,6 +190,7 @@ function tenantsOf(store: Store): TenantsPort {
     install: (tenantId, appId) =>
       later(() => {
         adminOf(store, tenantId, 'Only administrators install apps.');
+        refuseFixed();
 
         const installed = [...withNeeded(appId)].filter(
           (id) => !store.tenantApps.some((app) => app.tenant_id === tenantId && app.app_id === id),
@@ -192,6 +206,7 @@ function tenantsOf(store: Store): TenantsPort {
     uninstall: (tenantId, appId) =>
       later(() => {
         adminOf(store, tenantId, 'Only administrators uninstall apps.');
+        refuseFixed();
 
         const dependents = store.tenantApps
           .filter(({ tenant_id }) => tenant_id === tenantId)

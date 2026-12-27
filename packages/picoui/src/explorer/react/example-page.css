@@ -256,8 +256,19 @@
   display: contents;
 }
 
-/* An icon of a framework in a tile: in its wrapper, so it brings its size. */
-.app-tile-icon {
+/* An icon of a framework in a card button: in its wrapper, so it brings its size. */
+.app-card-button-icon {
   width: 1.25em;
   height: 1.25em;
+}
+
+.app-sparkline-large {
+  width: 12rem;
+  height: 3rem;
+}
+
+.app-icon {
+  display: block;
+  width: 1rem;
+  height: 1rem;
 }

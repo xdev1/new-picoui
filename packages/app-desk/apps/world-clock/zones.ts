@@ -1,4 +1,4 @@
-export { cityOf, differenceOf };
+export { cityOf, differenceOf, isNight };
 
 /** The city a time zone is named after: `America/New_York` is "New York". */
 function cityOf(timeZone: string): string {
@@ -29,4 +29,11 @@ function differenceOf(timeZone: string, from: string, moment: Date): string {
   return `${minutes < 0 ? '−' : '+'}${Math.floor(Math.abs(minutes) / 60)}${
     rest === 0 ? '' : `:${String(rest).padStart(2, '0')}`
   } h`;
+}
+
+/** Whether it is night in a time zone at a moment: before 6 in the morning, or from 6 in the evening on. */
+function isNight(timeZone: string, moment: Date): boolean {
+  const hour = Number(new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', hourCycle: 'h23' }).format(moment));
+
+  return hour < 6 || hour >= 18;
 }

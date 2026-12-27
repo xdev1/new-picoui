@@ -14,6 +14,7 @@ import './navigation-page.js';
 import './overview-page.js';
 import { settingsIcons } from './settings-icons.js';
 import './tenant-apps-page.js';
+import type { InstanceSettings } from './tenants.js';
 
 /** The subject of the shell's own pages. */
 const WORKSPACE = 'workspace';
@@ -40,6 +41,7 @@ class DeskAdminPage extends LitElement {
     host: { attribute: false },
     apps: { attribute: false },
     operator: { attribute: false },
+    instance: { attribute: false },
     basePath: { attribute: false },
     path: { attribute: false },
   };
@@ -115,6 +117,8 @@ class DeskAdminPage extends LitElement {
   declare apps: readonly AppRecord[];
   /** The user is an operator of the instance, who has the catalog. */
   declare operator: boolean;
+  /** How the instance is run; `null`: not known yet. */
+  declare instance: InstanceSettings | null;
   /** The path of the administration, without the slashes at its ends: `acme/desk/admin`. */
   declare basePath: string;
   /**
@@ -129,6 +133,7 @@ class DeskAdminPage extends LitElement {
     this.host = null;
     this.apps = [];
     this.operator = false;
+    this.instance = null;
     this.basePath = '';
     this.path = '';
   }
@@ -188,7 +193,7 @@ class DeskAdminPage extends LitElement {
         ? html`<ui-status-view kind="not-found"></ui-status-view>`
         : html`
             <div class="subject" data-view=${entryId === '' ? 'tree' : 'page'}>
-              <nav class="tree" aria-label=${subject.label}>
+              <nav class="tree" part="desk-sidebar" aria-label=${subject.label}>
                 <ui-nav-tree .items=${items} active=${entry?.id ?? ''}></ui-nav-tree>
               </nav>
               <div class="page">
@@ -227,6 +232,7 @@ class DeskAdminPage extends LitElement {
           <desk-overview-page
             .tenant=${tenant}
             .installed=${this.apps.length}
+            .instance=${this.instance}
             @desk-change=${this.#changed}
             @desk-entry=${(event: CustomEvent<string>) =>
           this.dispatchEvent(
@@ -235,7 +241,9 @@ class DeskAdminPage extends LitElement {
           ></desk-overview-page>
         `,
       apps: () =>
-        html`<desk-tenant-apps-page .tenant=${tenant} .operator=${this.operator} @desk-change=${this.#changed}></desk-tenant-apps-page>`,
+        html`<desk-tenant-apps-page .tenant=${tenant} .operator=${this.operator} .single=${
+          this.instance?.workspaces === 'one'
+        } .fixed=${this.instance?.apps === 'bundle'} @desk-change=${this.#changed}></desk-tenant-apps-page>`,
       navigation: () =>
         html`<desk-navigation-page .tenant=${tenant} .apps=${this.apps} @desk-change=${this.#changed}></desk-navigation-page>`,
       members: () =>

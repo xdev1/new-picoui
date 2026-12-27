@@ -12,6 +12,9 @@
   under the pointer a tint of it.
   - The only color of a button: success is a result (a toast, a badge), a warning is about the situation (an alert,
     a dialog). So no tone.
+- `subtle`: no fill at rest (a resting fill is the `secondary` one's); under the pointer a translucent tint of the
+  text color (6%, pressed 12%), not the theme's opaque grays, so it shows on any ground: a tinted card, a gray
+  page, a dark bar. The menu button's too.
 - On a touch screen (the package's "Theme"): 44px high and at least as wide, with a text. A small one, a link and
   one with only an icon keep their size, and their area to tap grows to 44px around their middle (a pseudo-element,
   so nothing moves).

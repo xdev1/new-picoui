@@ -182,6 +182,12 @@ const componentPages = [
     description: 'Labels with their values, e.g. a record\'s fields',
   },
   {
+    id: 'timeline',
+    title: 'Timeline',
+    folder: 'Data',
+    description: 'What happened, entry by entry, each a marker on one line',
+  },
+  {
     id: 'badge',
     title: 'Badge',
     folder: 'Data',
@@ -198,6 +204,18 @@ const componentPages = [
     title: 'Meter',
     folder: 'Data',
     description: 'A bar that shows how much of something is used or reached',
+  },
+  {
+    id: 'pagination',
+    title: 'Pagination',
+    folder: 'Navigation',
+    description: 'The pages of a list: previous, the page numbers, next',
+  },
+  {
+    id: 'sparkline',
+    title: 'Sparkline',
+    folder: 'Data',
+    description: 'A small line chart without axes: how a number went',
   },
   {
     id: 'status-view',
@@ -242,8 +260,8 @@ const componentPages = [
     description: 'A link in a text, to a page of the app or another site',
   },
   {
-    id: 'tile',
-    title: 'Tile',
+    id: 'card-button',
+    title: 'Card button',
     folder: 'Navigation',
     description: 'A card that is one button: an icon, a title and a description',
   },

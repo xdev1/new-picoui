@@ -396,6 +396,27 @@ const gridCss = /* css */ `
     }
   }
 
+  /* The column menu in the header row (a table whose toolbar would have nothing else): at the row's end, a smaller
+     button that takes no height of its own, like the toggle of all details. */
+  .data-table__header-menu {
+    flex: none;
+    margin-block: -1em;
+    margin-inline: 0.25em -0.5em;
+
+    & .data-table__icon-button::part(button) {
+      padding-block: 0.125em;
+      padding-inline: 0.25em;
+    }
+  }
+
+  .data-table__header-cell:not([data-align='end']) > .data-table__header-menu {
+    margin-inline-start: auto;
+  }
+
+  [data-actions] > .data-table__header-menu {
+    margin-inline: 0;
+  }
+
   .data-table__drag-handle {
     display: inline-flex;
     padding: 0.2em;

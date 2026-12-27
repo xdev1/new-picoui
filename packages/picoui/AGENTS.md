@@ -2,7 +2,7 @@
 
 `picoui`: UI elements for any stack, one provider (`<ui-app-root>`: the theme, the
 texts) for all of them: form-associated custom elements (the text, textarea, email, password and number fields, the button, the menu button, the select, combo and autocomplete fields,
-the date field, the checkbox, the switch, the checkbox and radio groups), the tabs, the context menu, the tooltip, the popover, the dialog, the link, the breadcrumb, the card, the tile, the description list, the meter, the avatar, the alert, the heading and the text, the layout elements (stack, cluster, flank, grid, columns, center), the split panel, the form layout, the form section, the form actions, the status view, the login, the nav tree, the top bar, the cockpit, the app frame, the page header, the tree view, the list with its detail, the quick search and the event calendar, in the design language's look, and their React wrappers (`/react`) and Vue wrappers (`/vue`, see "Vue"), and an entry for Lit apps (`/lit`, see "Lit");
+the date field, the checkbox, the switch, the checkbox and radio groups), the tabs, the context menu, the tooltip, the popover, the dialog, the link, the breadcrumb, the card, the card button, the description list, the meter, the sparkline, the timeline, the pagination, the avatar, the alert, the heading and the text, the layout elements (stack, cluster, flank, grid, columns, center), the split panel, the form layout, the form section, the form actions, the status view, the login, the nav tree, the top bar, the cockpit, the app frame, the page header, the tree view, the list with its detail, the quick search and the event calendar, in the design language's look, and their React wrappers (`/react`) and Vue wrappers (`/vue`, see "Vue"), and an entry for Lit apps (`/lit`, see "Lit");
 the data table, built from these elements (see "The data table"); the dialogs and the toasts, with these elements as their buttons
 (see "The dialogs", "The toasts");
 the file upload (see "The file upload"); the file picker (see "The file picker"); and the date picker (`<ui-date-picker>`), on the date picker core, an
@@ -144,9 +144,9 @@ On top of it:
 - `picoui/all`: all of them under the design language's prefix: `<ui-text-field>`, `<ui-textarea-field>`,
   `<ui-email-field>`, `<ui-password-field>`, `<ui-number-field>`,
   `<ui-select-field>`, `<ui-combo-field>`, `<ui-option>`, `<ui-autocomplete-field>`, `<ui-date-field>`, `<ui-date-picker>`, `<ui-checkbox>`, `<ui-switch>`,
-  `<ui-checkbox-group>`, `<ui-radio-group>`, `<ui-badge>`, `<ui-avatar>`, `<ui-tile>`, `<ui-heading>`, `<ui-text>`, `<ui-stack>`, `<ui-cluster>`, `<ui-flank>`, `<ui-grid>`, `<ui-columns>`, `<ui-column>`, `<ui-center>`, `<ui-split-panel>`, `<ui-button>`, `<ui-menu-button>`, `<ui-context-menu>`, `<ui-meter>`, `<ui-tooltip>`, `<ui-popover>`, `<ui-dialog>`, `<ui-link>`, `<ui-breadcrumb>`, `<ui-breadcrumb-item>`, `<ui-card>`, `<ui-alert>`, `<ui-description-list>`, `<ui-description-list-item>`, `<ui-form-layout>`, `<ui-form-section>`, `<ui-form-actions>`, `<ui-tabs>`, `<ui-tab>`, `<ui-tab-panel>`,
+  `<ui-checkbox-group>`, `<ui-radio-group>`, `<ui-badge>`, `<ui-avatar>`, `<ui-card-button>`, `<ui-heading>`, `<ui-text>`, `<ui-stack>`, `<ui-cluster>`, `<ui-flank>`, `<ui-grid>`, `<ui-columns>`, `<ui-column>`, `<ui-center>`, `<ui-split-panel>`, `<ui-button>`, `<ui-menu-button>`, `<ui-context-menu>`, `<ui-meter>`, `<ui-sparkline>`, `<ui-timeline>`, `<ui-timeline-item>`, `<ui-pagination>`, `<ui-tooltip>`, `<ui-popover>`, `<ui-dialog>`, `<ui-link>`, `<ui-breadcrumb>`, `<ui-breadcrumb-item>`, `<ui-card>`, `<ui-alert>`, `<ui-description-list>`, `<ui-description-list-item>`, `<ui-form-layout>`, `<ui-form-section>`, `<ui-form-actions>`, `<ui-tabs>`, `<ui-tab>`, `<ui-tab-panel>`,
   `<ui-data-table>`, `<ui-file-upload>`, `<ui-file-picker>`, `<ui-status-view>`, `<ui-login>`, `<ui-nav-tree>`, `<ui-top-bar>`, `<ui-cockpit>`, `<ui-app-frame>`, `<ui-page-header>`, `<ui-tree-view>`, `<ui-list-detail>`, `<ui-quick-search>`, `<ui-event-calendar>`, `<ui-app-root>`.
-- `picoui/<element>` (`text-field`, …, `tabs` (the three tab elements), `breadcrumb` (with `<ui-breadcrumb-item>`), `description-list` (with `<ui-description-list-item>`), `columns` (with `<ui-column>`), `select-field` and `combo-field` (each with `<ui-option>`), `app-root`, `file-upload`): only that one, and the provider (it configures
+- `picoui/<element>` (`text-field`, …, `tabs` (the three tab elements), `breadcrumb` (with `<ui-breadcrumb-item>`), `description-list` (with `<ui-description-list-item>`), `timeline` (with `<ui-timeline-item>`), `columns` (with `<ui-column>`), `select-field` and `combo-field` (each with `<ui-option>`), `app-root`, `file-upload`): only that one, and the provider (it configures
   every field); each imports its element's module, not the main entry, so a page loads only what it uses.
 - Each registers a subclass (the app may still register the class itself), and skips a tag that is taken (a second
   import, a second bundle, the app's own). `HTMLElementTagNameMap` has each tag's type.
@@ -243,7 +243,7 @@ On top of it:
 - `<Field>Element` for the element's class (`TextFieldElement`, `TextareaFieldElement`, `EmailFieldElement`, `PasswordFieldElement`,
   `NumberFieldElement`, `ButtonElement`, `MenuButtonElement`,
   `SelectFieldElement`, `ComboFieldElement`, `FieldOptionElement`, `AutocompleteFieldElement`, `DateFieldElement`, `DatePickerElement`, `CheckboxElement`,
-  `SwitchElement`, `CheckboxGroupElement`, `RadioGroupElement`, `AvatarElement`, `TileElement`, `HeadingElement`, `TextElement`, `StackElement`, `ClusterElement`, `FlankElement`, `GridElement`, `ColumnsElement`, `ColumnElement`, `CenterElement`, `SplitPanelElement`, `ContextMenuElement`, `TooltipElement`, `PopoverElement`, `DialogElement`, `LinkElement`, `BreadcrumbElement`, `BreadcrumbItemElement`, `CardElement`, `MeterElement`, `AlertElement`, `DescriptionListElement`, `DescriptionListItemElement`, `FormLayoutElement`, `FormSectionElement`, `FormActionsElement`, `TabsElement`, `TabElement`, `TabPanelElement`, `ListDetailElement`, `QuickSearchElement`, `EventCalendarElement`, `FilePickerElement`): a plain class, no constructor arguments, no factory. The app registers
+  `SwitchElement`, `CheckboxGroupElement`, `RadioGroupElement`, `AvatarElement`, `CardButtonElement`, `HeadingElement`, `TextElement`, `StackElement`, `ClusterElement`, `FlankElement`, `GridElement`, `ColumnsElement`, `ColumnElement`, `CenterElement`, `SplitPanelElement`, `ContextMenuElement`, `TooltipElement`, `PopoverElement`, `DialogElement`, `LinkElement`, `BreadcrumbElement`, `BreadcrumbItemElement`, `CardElement`, `MeterElement`, `SparklineElement`, `TimelineElement`, `TimelineItemElement`, `PaginationElement`, `AlertElement`, `DescriptionListElement`, `DescriptionListItemElement`, `FormLayoutElement`, `FormSectionElement`, `FormActionsElement`, `TabsElement`, `TabElement`, `TabPanelElement`, `ListDetailElement`, `QuickSearchElement`, `EventCalendarElement`, `FilePickerElement`): a plain class, no constructor arguments, no factory. The app registers
   it under a tag of its choice: `customElements.define('app-text-field', TextFieldElement)`; a second tag needs a
   subclass (`class extends TextFieldElement {}`: the browser registers a class once), as the React wrappers do.
 - The i18n namespace `'ui'`; the validity's keys after the `ValidityState` flag they explain (`valueMissing`,
@@ -258,9 +258,15 @@ On top of it:
   `ui-`), with the element in `<element>-element.ts`; what a family shares in its owner's folder; its tests in the same folder under `src/test/components/` (a test of several
   components in `src/test/components/` itself: `check-fields.test.ts`, `choice-fields.test.ts`, `text-kinds.browser.test.ts`).
   - `text-field/`, `textarea-field/`, `email-field/`, `password-field/`, `select-field/`, `combo-field/`,
-    `autocomplete-field/`, `checkbox/`, `switch/`, `checkbox-group/`, `radio-group/`, `badge/`, `avatar/`, `tile/`, `meter/`, `button/`, `menu-button/`,
+    `autocomplete-field/`, `checkbox/`, `switch/`, `checkbox-group/`, `radio-group/`, `badge/`, `avatar/`, `card-button/`, `meter/`, `button/`, `menu-button/`,
     `context-menu/`, `tooltip/`, `popover/`, `link/`, `card/`, `alert/`, `description-list/`, `description-list-item/`, `form-layout/`, `form-section/`, `form-actions/`, `heading/`, `text/`, `stack/`, `cluster/`, `flank/`, `grid/`, `center/`, `app-root/`: only the element.
   - `split-panel/`: `split-panel-element.tsx`, `styles.ts` (see "The split panel").
+  - `sparkline/`: `sparkline-element.tsx`, `path.ts` (`linePathOf`, `numbersOf`: the line's path, no DOM; see "The
+    sparkline").
+  - `pagination/`: `pagination-element.tsx`, `slots.ts` (`pagerSlots`: the page numbers and their gaps, no DOM),
+    `styles.ts` (see "The pagination").
+  - `timeline/`: `timeline-element.tsx`, `item-channel.ts` (what the two say to each other; see "The timeline");
+    `timeline-item/`: only the element.
   - `columns/`: `columns-element.ts`, `column-channel.ts` (the count the columns tell their columns; see "The layout
     elements"); `column/`: only the element.
   - `breadcrumb/`: `breadcrumb-element.tsx`, `item-channel.ts` (what the two say to each other; see "The
@@ -485,7 +491,7 @@ On top of it:
   date picker), `texts.ts`, `theme.ts` (`Theme`), `form-associated-element.ts` (the declared base of the form-associated
   elements); `dialogs/`, `toasts/` (each with its `about.md`).
 - `src/main/react/`: the React add-on, in one piece (removable as a whole): `app-root.tsx` (`AppRoot`),
-  `fields.ts` (every field), `option.tsx` (`Option`), `columns.ts`, `create-field.ts` (`createField`: what they share), `button.tsx`, `menu-button.tsx`, `context-menu.tsx`, `tooltip.tsx`, `popover.tsx`, `split-panel.tsx`, `dialog.tsx`, `link.tsx`, `tile.tsx`, `breadcrumb.tsx`, `card.tsx`, `meter.tsx`, `alert.tsx`, `description-list.tsx`, `form-layout.tsx`, `form-section.tsx`, `form-actions.tsx`, `tabs.tsx`,
+  `fields.ts` (every field), `option.tsx` (`Option`), `columns.ts`, `create-field.ts` (`createField`: what they share), `button.tsx`, `menu-button.tsx`, `context-menu.tsx`, `tooltip.tsx`, `popover.tsx`, `split-panel.tsx`, `dialog.tsx`, `link.tsx`, `card-button.tsx`, `breadcrumb.tsx`, `card.tsx`, `meter.tsx`, `sparkline.tsx`, `timeline.tsx`, `pagination.tsx`, `alert.tsx`, `description-list.tsx`, `form-layout.tsx`, `form-section.tsx`, `form-actions.tsx`, `tabs.tsx`,
   `app-frame.tsx`, `page-header.tsx`, `tree-view.tsx`, `list-detail.tsx`, `quick-search.tsx`, `event-calendar.tsx`, `status-view.tsx`, `login.tsx`, `nav-tree.tsx`, `top-bar.tsx`,
   `cockpit.tsx`,
   `data-table.tsx` (`DataTable`, `useDataTableController`), `use-form-validation.ts` (`useFormValidation`), `use-file-picker.ts` (`useFilePicker`), `bind.ts` (`withBinding`: a binding's props beneath the given
@@ -603,7 +609,7 @@ On top of it:
   `use-form-validation.browser.test.tsx` (the focus, a form dialog).
 
 - The components are plain exports (`TextField`, `TextareaField`, `EmailField`, `PasswordField`, `NumberField`, `SelectField`, `ComboField`, `Option`, `AutocompleteField`,
-  `DateField`, `DatePicker`, `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`, `Badge`, `Avatar`, `Tile`, `Meter`, `Heading`, `Text`, `Stack`, `Cluster`, `Flank`, `Grid`, `Columns`, `Column`, `Center`, `SplitPanel`, `Button`, `MenuButton`, `ContextMenu`, `Tooltip`, `Popover`, `Dialog`, `Link`, `Breadcrumb`, `BreadcrumbItem`, `Card`, `Alert`, `DescriptionList`, `DescriptionListItem`, `FormLayout`, `FormSection`, `FormActions`, `Tabs`, `Tab`, `TabPanel`, `StatusView`, `Login`, `NavTree`, `TopBar`, `Cockpit`, `AppFrame`, `PageHeader`, `TreeView`, `ListDetail`, `QuickSearch`, `EventCalendar`), no
+  `DateField`, `DatePicker`, `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`, `Badge`, `Avatar`, `CardButton`, `Meter`, `Sparkline`, `Timeline`, `TimelineItem`, `Pagination`, `Heading`, `Text`, `Stack`, `Cluster`, `Flank`, `Grid`, `Columns`, `Column`, `Center`, `SplitPanel`, `Button`, `MenuButton`, `ContextMenu`, `Tooltip`, `Popover`, `Dialog`, `Link`, `Breadcrumb`, `BreadcrumbItem`, `Card`, `Alert`, `DescriptionList`, `DescriptionListItem`, `FormLayout`, `FormSection`, `FormActions`, `Tabs`, `Tab`, `TabPanel`, `StatusView`, `Login`, `NavTree`, `TopBar`, `Cockpit`, `AppFrame`, `PageHeader`, `TreeView`, `ListDetail`, `QuickSearch`, `EventCalendar`), no
   factories. `<AppRoot i18n theme>`
   renders an internal provider element (`internal-app-root-<n>`) with them as its properties (React sets them
   before the element is connected, so the fields get them at once); a change
@@ -1011,7 +1017,7 @@ its children).
   - The start page: the explorer's home (`src/explorer/home/home.ts`, `createHome()`), in the cockpit's slot `start-page`:
     this package's app frame (no icon, no title, no breadcrumb: the top bar has the project's name and "Home") with a module per part: "Introduction" (`home/home.overview.md`: a text
     like a page's overview, its title the project's name and what it is; after its lead a hero, `home/hero.ts`: a made-up page of a record of the package's own elements (a page header, tabs, a form) in a frame like a window, a date picker over its corner; a picture: `inert` and hidden from assistive tech), "Getting started" (`home/getting-started.overview.md`: installing it and a first use per stack; an overview's file of its own, no page has its id)
-    "Components" (every page as a card, this package's tile, by its folder, with a filter;
+    "Components" (every page as a card, this package's card button, by its folder, with a filter;
     made by the explorer, not the cockpit's cards),
     "Design tokens" (`home/design-tokens.ts`: every key of the theme the explorer has now, drawn, with its real value,
     the colors in both color schemes, and the custom property it reads; the keys and their descriptions from the
@@ -1234,15 +1240,20 @@ its children).
     library's parts and by component (`coverageStatistics`), the rows of the lines' tables.
     - Measured in a third run, not in the runs that count the tests: measuring slows the code down, so a test of
       a duration (the data table's cost of slots) fails there. That run's failures fail nothing; no report does.
-- The home's module "Statistics" is shown only while they are up to date, by content, not by time:
+- The home's module "Statistics" shows all of them only while they are up to date, by content, not by time:
   - The file has the fingerprint of the sources it was measured from (`sourceFingerprint`: a hash of the paths and
     contents of `src/`, `locales/`, `scripts/`, `package.json`, the Vite configs, the demo apps' package and the root's `package.json` and lock file; not
     `node_modules`, `.generated`, `dist`).
   - The explorer's server (a plugin of `vite.config.ts`, `/__stats`) gives the file only while that
-    fingerprint is the sources' as they are now, else `null`. So any change of a source file takes the module away
-    until the command ran again; a source changed while it ran: nothing written.
-  - The home asks at its start and whenever the window gets the focus; the module's tab comes and goes in place. Its
-    hash: `#home/statistics` (without statistics: the first module).
+    fingerprint is the sources' as they are now (`shownStatistics`); a source changed while the command ran:
+    nothing written.
+  - Else it gives the quick ones (`quickStatistics`, a `QuickStatistics`): what needs no build and no test run
+    (the lines, the API's numbers from the files of `npm run elements`, the explorer, the texts, the
+    dependencies), counted from the sources as they are, once per change of them. The module then has no tests,
+    no coverage, no sizes and no hooks, and says so in one line ("Run `npm run stats` for tests, coverage and
+    sizes."). Nothing shown is of older sources.
+  - The home asks at its start and whenever the window gets the focus; the module changes in place. Its
+    hash: `#home/statistics` (without a server that gives statistics, the built explorer: the first module).
 - The view (`statisticsHtml`): tiles of the main numbers (each with a line icon in the accent on a light ground of
   it, like the cards of the home's "Components"), then tables; a column of lines has a bar per row (one
   color, the accent; the number is beside it). No chart library.

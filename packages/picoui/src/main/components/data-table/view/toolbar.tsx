@@ -1,11 +1,10 @@
 /** @jsxRuntime classic */
 /** @jsx h */
 /** @jsxFrag Fragment */
-import type { MenuEntry } from '../../../index.js';
 import { Fragment, h } from '../../shared/vdom/vdom.js';
 import { textOf } from '../core/headers.js';
 import { summaryOf } from '../filters.js';
-import { iconImage } from '../icons.js';
+import { ColumnMenu, hasColumnMenu, isColumnMenuInHeader } from './column-menu.js';
 import type { ViewContext } from './context.js';
 import { ToolbarPager } from './footer.js';
 import { ActionList, Content, flag, Icon, IconButton, isPresent, Tag } from './parts.js';
@@ -65,8 +64,11 @@ function Bar<Row>({ context }: Props<Row>) {
   const hasFilters = view.filterEntries.length > 0;
   const hasPager = settings.pagerPosition === 'toolbar' && view.footerShown;
   const hasStart = view.pinnedActions.length > 0 || settings.reloadable || settings.searchable;
+  const hasGeneralActions = view.generalActions.length > 0;
+  const hasMenu = hasColumnMenu(context);
 
-  if (!hasStart && !hasFilters && view.generalActions.length === 0 && !hasPager && !hasColumnMenu(context)) {
+  // Nothing for a bar, or only the column menu, which then is in the header row: no bar.
+  if (isColumnMenuInHeader(context) || !(hasStart || hasFilters || hasGeneralActions || hasPager || hasMenu)) {
     return null;
   }
 
@@ -103,8 +105,8 @@ function Bar<Row>({ context }: Props<Row>) {
           />
         </div>
       )}
-      {hasColumnMenu(context) && (hasFilters || view.generalActions.length > 0) && <Divider />}
-      {hasColumnMenu(context) && (
+      {hasMenu && (hasFilters || hasGeneralActions) && <Divider />}
+      {hasMenu && (
         <span inert={drawerOpen}>
           <ColumnMenu context={context} />
         </span>
@@ -191,80 +193,6 @@ function FilterButton<Row>({ context }: Props<Row>) {
         />
       )}
     </span>
-  );
-}
-
-// The column menu is there when it has something to offer: a hideable column, or the layout choice.
-function hasColumnMenu<Row>({ view }: ViewContext<Row>): boolean {
-  return view.columnToggles.length > 0 || view.layoutChoice !== undefined;
-}
-
-// The column menu: the layout choice (unless the app fixes the layout), the column widths, then a checkbox item per
-// hideable column.
-function ColumnMenu<Row>({ context }: Props<Row>) {
-  const { view, model } = context;
-  const { text } = view;
-
-  const layouts = [
-    { value: 'auto', label: text('tableLayoutAuto', null) },
-    { value: 'table', label: text('tableLayoutTable', null) },
-    { value: 'cards', label: text('tableLayoutCards', null) },
-  ] as const;
-
-  const items: MenuEntry[] = [
-    ...(view.layoutChoice === undefined ? [] : [{
-      label: text('tableLayout', null),
-      items: layouts.map(({ value, label }) => ({
-        label,
-        kind: 'radio' as const,
-        checked: view.layoutChoice === value,
-        onSelect: () => model.chooseLayout(value),
-      })),
-    }]),
-    {
-      // The column widths are the table's: disabled while the rows are cards.
-      items: [{
-        label: text('tableOptimizeColumnWidths', null),
-        icon: iconImage('fitWidth'),
-        disabled: view.cards,
-        onSelect: () =>
-          model.columns.optimize(
-            view.layout.leaves.map(({ column }) => column),
-            view.grid.tracks,
-            view.grid.leafTrackStart,
-          ),
-      }, {
-        label: text('tableResetColumnWidths', null),
-        icon: iconImage('arrowBackUp'),
-        disabled: view.cards || !model.columns.hasResized,
-        onSelect: () => model.columns.reset(),
-      }],
-    },
-    ...(view.columnToggles.length === 0 ? [] : [{
-      label: text('tableColumns', null),
-      items: view.columnToggles.map(({ key, label, checked, disabled }) => ({
-        label,
-        kind: 'checkbox' as const,
-        checked,
-        disabled,
-        onSelect: () => model.columns.toggle(key, !checked),
-      })),
-    }]),
-  ];
-
-  return (
-    <Tag
-      of="menuButton"
-      class="data-table__icon-button data-table__column-menu"
-      variant="subtle"
-      placement="bottom-end"
-      chevronless
-      aria-label={text('tableColumns', null)}
-      data-tip={text('tableColumns', null)}
-      items={items}
-    >
-      <Icon name="columns" />
-    </Tag>
   );
 }
 

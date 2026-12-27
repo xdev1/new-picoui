@@ -1,6 +1,6 @@
 import type { CatalogPort } from '../../ports.js';
 import type { Store } from './store.js';
-import { later, signedIn } from './store.js';
+import { installFixedApps, later, signedIn } from './store.js';
 
 export { catalogOf };
 
@@ -31,6 +31,7 @@ function catalogOf(store: Store): CatalogPort {
         }
 
         store.apps.push({ ...app });
+        installFixedApps(store);
       }),
 
     remove: (appId) =>

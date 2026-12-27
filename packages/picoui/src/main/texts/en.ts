@@ -32,19 +32,21 @@ const en = {
   comboLoading: (_params: null) => 'Loading…',
   comboNoMatches: (_params: null) => 'No matches',
   comboLoadError: (_params: null) => 'The options could not be loaded.',
+  // The pagination (`pagination…`).
+  paginationItemRange: ({ from, to, total }: { from: number; to: number; total: number }, locale: string) =>
+    `${number(from, locale)}-${number(to, locale)} of ${number(total, locale)}`,
+  paginationItem: ({ item, total }: { item: number; total: number }, locale: string) =>
+    `${number(item, locale)} of ${number(total, locale)}`,
+  paginationPageSize: (_params: null) => 'Page Size',
+  paginationPerPage: ({ count }: { count: number }, locale: string) => `${number(count, locale)} per page`,
+  paginationPageOf: ({ page, pages }: { page: number; pages: number }, locale: string) =>
+    `${number(page, locale)} of ${number(pages, locale)}`,
+  paginationGoToPage: ({ page }: { page: number }, locale: string) => `Page ${number(page, locale)}`,
+  paginationLabel: (_params: null) => 'Pagination',
+  paginationPrevious: (_params: null) => 'Previous page',
+  paginationNext: (_params: null) => 'Next page',
   // The data table (`table…`).
   tableSelectedCount: ({ count }: { count: number }, locale: string) => `${number(count, locale)} selected`,
-  tableItemRange: ({ from, to, total }: { from: number; to: number; total: number }, locale: string) =>
-    `${number(from, locale)}-${number(to, locale)} of ${number(total, locale)}`,
-  tableItemSingle: ({ item, total }: { item: number; total: number }, locale: string) =>
-    `${number(item, locale)} of ${number(total, locale)}`,
-  tablePageSize: (_params: null) => 'Page Size',
-  tablePerPage: ({ count }: { count: number }, locale: string) => `${number(count, locale)} per page`,
-  tablePageOf: ({ page, pages }: { page: number; pages: number }, locale: string) =>
-    `${number(page, locale)} of ${number(pages, locale)}`,
-  tableGoToPage: ({ page }: { page: number }, locale: string) => `Page ${number(page, locale)}`,
-  tablePreviousPage: (_params: null) => 'Previous page',
-  tableNextPage: (_params: null) => 'Next page',
   tableEmpty: (_params: null) => 'No entries',
   tableEmptySearch: (_params: null) => 'No results found',
   tableSearchPlaceholder: (_params: null) => 'Search',

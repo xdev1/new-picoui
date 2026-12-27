@@ -31,9 +31,11 @@
 @src/main/api/elements/nav-tree/about.md
 @src/main/api/elements/number-field/about.md
 @src/main/api/elements/page-header/about.md
+@src/main/api/elements/pagination/about.md
 @src/main/api/elements/popover/about.md
 @src/main/api/elements/quick-search/about.md
 @src/main/api/elements/select-field/about.md
+@src/main/api/elements/sparkline/about.md
 @src/main/api/elements/split-panel/about.md
 @src/main/api/elements/stack/about.md
 @src/main/api/elements/status-view/about.md
@@ -41,7 +43,8 @@
 @src/main/api/elements/tabs/about.md
 @src/main/api/elements/text-field/about.md
 @src/main/api/elements/textarea-field/about.md
-@src/main/api/elements/tile/about.md
+@src/main/api/elements/card-button/about.md
+@src/main/api/elements/timeline/about.md
 @src/main/api/elements/tooltip/about.md
 @src/main/api/elements/top-bar/about.md
 @src/main/api/elements/tree-view/about.md

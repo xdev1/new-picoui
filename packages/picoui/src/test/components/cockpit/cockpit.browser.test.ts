@@ -74,7 +74,7 @@ describe('the cockpit in the browser', () => {
     expect(name.getBoundingClientRect().width).toBe(0);
   });
 
-  it('the start page: its cards are tiles of one height; Down in the filter goes to the first one', async () => {
+  it('the start page: its cards are card buttons of one height; Down in the filter goes to the first one', async () => {
     const cockpit = await mount('60rem', (each) => {
       each.startPage = true;
       each.items = [

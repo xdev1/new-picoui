@@ -24,13 +24,13 @@ import './app-view.js';
 
 import { APP_SUBTITLE, APP_TITLE } from './app-title.js';
 import type { AppRecord, FileOpener, ShellHost } from './apps.js';
-import { messageOf } from './apps.js';
+import { loadAppModule, messageOf } from './apps.js';
 import { backend } from './backend.js';
 import { pathOf, urlOf } from './base.js';
-import { onPathChange, openPath } from './routes.js';
-import './catalog-page.js';
 import type { EventNotification } from './events.js';
 import { agoText, closeEventHub, onNotification } from './events.js';
+import type { ShellAction } from './home-page.js';
+import { onPathChange, openPath } from './routes.js';
 import './home-page.js';
 import { appIdOf, navigationItems } from './navigation.js';
 import type { Session } from './ports.js';
@@ -47,11 +47,10 @@ import {
   saveLastPath,
 } from './settings.js';
 import { settingsIcons } from './settings-icons.js';
-import type { Tenant } from './tenants.js';
+import type { InstanceSettings, Tenant } from './tenants.js';
 import './workspaces-page.js';
 
 /** The instance's own page, outside any tenant. */
-const CATALOG_PAGE = 'desk/catalog';
 
 /** The user's settings: outside any tenant, and with the same path after a tenant, which keeps its navigation. */
 const SETTINGS_PAGE = 'desk/settings';
@@ -115,7 +114,8 @@ class DeskShell extends LitElement {
     groups: { state: true },
     pinned: { state: true },
     operator: { state: true },
-    selfService: { state: true },
+    instance: { state: true },
+    actions: { state: true },
     profile: { state: true },
     path: { state: true },
     open: { state: true },
@@ -181,7 +181,10 @@ class DeskShell extends LitElement {
   /** What was addressed to the user in the current tenant, the newest first: the bell's. */
   declare notifications: readonly EventNotification[];
   declare operator: boolean;
-  declare selfService: boolean;
+  /** How the instance is run. */
+  declare instance: InstanceSettings;
+  /** What the user may start in the tenant's apps: on the start page and in the search. */
+  declare actions: readonly ShellAction[];
   /** The user's profile; empty until it is loaded. */
   declare profile: Profile;
   /** The URL's path without the slashes at its ends. */
@@ -243,8 +246,29 @@ class DeskShell extends LitElement {
   };
 
   readonly #followUrl = () => {
-    this.path = pathOf();
+    const path = pathOf();
+    const [only] = this.tenants ?? [];
+
+    // An instance with one tenant has no list of them: `/` is the tenant.
+    if (path === '' && this.#single && only) {
+      history.replaceState(null, '', urlOf(only.slug));
+      this.path = only.slug;
+    } else {
+      this.path = path;
+    }
   };
+
+  /** The instance is one organization: nothing in the shell is about several tenants. */
+  get #single(): boolean {
+    return this.instance.workspaces === 'one';
+  }
+
+  /** Whether the user may create a tenant: the first one only, where the instance has one. */
+  get #mayCreate(): boolean {
+    return this.#single
+      ? this.operator && this.tenants?.length === 0
+      : this.operator || this.instance.selfService;
+  }
 
   constructor() {
     super();
@@ -255,7 +279,8 @@ class DeskShell extends LitElement {
     this.groups = [];
     this.pinned = [];
     this.operator = false;
-    this.selfService = false;
+    this.instance = { workspaces: 'many', apps: 'catalog', selfService: false };
+    this.actions = [];
     this.profile = { name: '', picture: '' };
     this.path = '';
     this.open = [];
@@ -312,6 +337,11 @@ class DeskShell extends LitElement {
       this.#keysShown = true;
       this.requestUpdate();
     }
+
+    // The start page shows what the apps offer to start.
+    if (tenant && this.shown === '') {
+      this.#needActions();
+    }
   }
 
   override willUpdate() {
@@ -327,6 +357,7 @@ class DeskShell extends LitElement {
     if (tenant !== this.#appsTenant) {
       this.#appsTenant = tenant;
       this.apps = [];
+      this.actions = [];
       this.groups = [];
       this.pinned = [];
       this.open = [];
@@ -480,10 +511,15 @@ class DeskShell extends LitElement {
                 .name=${this.profile.name}
                 .tenant=${tenant}
                 .apps=${this.apps}
+                .order=${[...new Set(items.map(({ id }) => appIdOf(id)))]}
+                .actions=${this.actions}
+                .fixedApps=${this.instance.apps === 'bundle'}
+                .notifications=${this.notifications}
                 .host=${host}
                 .shown=${shown === ''}
                 part=${shown === '' ? 'content' : ''}
                 @desk-open=${(event: CustomEvent<string>) => this.#open(event.detail)}
+                @desk-read=${(event: CustomEvent<readonly string[]>) => this.#read(event.detail)}
               ></desk-home-page>
             `
         : ''
@@ -494,7 +530,11 @@ class DeskShell extends LitElement {
         : this.#content()
     }
       </ui-cockpit>
-      <ui-quick-search .items=${this.#searchItems(tenant, items)} @select=${this.#found}></ui-quick-search>
+      <ui-quick-search
+        .items=${this.#searchItems(tenant, items)}
+        @toggle=${() => this.#needActions()}
+        @select=${this.#found}
+      ></ui-quick-search>
     `;
   }
 
@@ -521,7 +561,10 @@ class DeskShell extends LitElement {
     `;
   }
 
-  /** What the search finds: the tenant's apps, the shell's pages the user may open, the user's other tenants. */
+  /**
+   * What the search finds: the tenant's apps, what the user may start in them, the shell's pages the user may open,
+   * the user's other tenants.
+   */
   #searchItems(tenant: Tenant | undefined, apps: readonly NavTreeItem[]): QuickSearchItem[] {
     const base = tenant ? `/${tenant.slug}` : '';
     const settings = `${base}/${SETTINGS_PAGE}`;
@@ -532,13 +575,18 @@ class DeskShell extends LitElement {
       ...apps
         .filter(({ id }) => id === appIdOf(id))
         .map(({ folder: _, action: __, ...app }) => ({ ...app, group: 'Apps' })),
+      ...this.actions.map(({ app, action }) => ({
+        id: `action:${app.id}/${action.id}`,
+        label: action.label,
+        description: app.name,
+        icon: action.icon || app.icon || settingsIcons.apps,
+        href: `${base}/${app.id}/${action.path}`,
+        group: 'Actions',
+      })),
       { id: 'profile', label: 'Profile', icon: settingsIcons.personal, href: `${settings}/account/profile`, group },
       { id: SETTINGS_PAGE, label: 'Personal settings', icon: settingsIcons.personal, href: settings, group },
       ...(tenant?.role === 'admin'
         ? [{ id: ADMIN_PAGE, label: 'Administration', icon: settingsIcons.admin, href: `${base}/${ADMIN_PAGE}`, group }]
-        : []),
-      ...(this.operator
-        ? [{ id: CATALOG_PAGE, label: 'Catalog', icon: settingsIcons.catalog, href: `/${CATALOG_PAGE}`, group }]
         : []),
       ...(this.tenants ?? [])
         .filter((other) => other !== tenant)
@@ -569,7 +617,8 @@ class DeskShell extends LitElement {
       return html`
         <desk-workspaces-page
           .tenants=${this.tenants ?? []}
-          .creatable=${this.operator || this.selfService}
+          .creatable=${this.#mayCreate}
+          .single=${this.#single}
           .returnPath=${this.#returnPath}
           @desk-change=${this.#loadTenants}
           @desk-open=${(event: CustomEvent<string>) => this.#open(event.detail)}
@@ -581,15 +630,11 @@ class DeskShell extends LitElement {
       return this.#settingsPage();
     }
 
-    if (this.path === CATALOG_PAGE && this.operator) {
-      return html`<desk-catalog-page></desk-catalog-page>`;
-    }
-
     return html`
       <ui-status-view
         kind="not-found"
-        message="There is no such workspace, or you are no member of it."
-        action-label="Your workspaces"
+        message=${this.#single ? 'There is no such page.' : 'There is no such workspace, or you are no member of it.'}
+        action-label=${this.#single ? 'To the start' : 'Your workspaces'}
         @action=${() => this.#open('')}
       ></ui-status-view>
     `;
@@ -646,9 +691,11 @@ class DeskShell extends LitElement {
 
       return html`
         <desk-admin-page
+          exportparts="desk-sidebar"
           .host=${host}
           .apps=${this.apps}
           .operator=${this.operator}
+          .instance=${this.instance}
           .basePath=${base}
           .path=${path.slice(base.length + 1)}
           @desk-change=${this.#adminChanged}
@@ -676,9 +723,11 @@ class DeskShell extends LitElement {
 
     return html`
       <desk-settings-page
+        exportparts="desk-sidebar"
         .userId=${this.session?.user.id ?? ''}
         .profile=${this.profile}
         .tenants=${this.tenants ?? []}
+        .single=${this.#single}
         .email=${this.session?.user.email ?? ''}
         .basePath=${path.slice(0, at)}
         .path=${path.slice(at + 1)}
@@ -699,7 +748,9 @@ class DeskShell extends LitElement {
           { label: 'Profile', icon: settingsIcons.personal, onSelect: () => this.#open(`${settings}/account/profile`) },
         ],
       },
-      { items: [{ label: 'Workspaces', icon: settingsIcons.workspaces, onSelect: () => this.#open('') }] },
+      ...(this.#single
+        ? []
+        : [{ items: [{ label: 'Workspaces', icon: settingsIcons.workspaces, onSelect: () => this.#open('') }] }]),
       { items: [{ label: 'Sign out', icon: settingsIcons.signOut, onSelect: () => void backend().auth.signOut() }] },
     ];
   }
@@ -741,13 +792,6 @@ class DeskShell extends LitElement {
       });
     }
 
-    if (this.operator) {
-      menu.push({
-        label: 'Instance',
-        items: [{ label: 'Catalog', icon: settingsIcons.catalog, onSelect: () => this.#open(CATALOG_PAGE) }],
-      });
-    }
-
     return [
       ...search,
       ...(tenant ? [this.#bell(tenant)] : []),
@@ -757,9 +801,9 @@ class DeskShell extends LitElement {
 
   async #start() {
     try {
-      [this.operator, this.selfService] = await Promise.all([
+      [this.operator, this.instance] = await Promise.all([
         backend().tenants.isOperator(),
-        backend().tenants.isSelfService(),
+        backend().tenants.instance(),
         loadSettings(),
         this.#loadProfile(),
       ]);
@@ -786,7 +830,7 @@ class DeskShell extends LitElement {
       return lastPath();
     }
 
-    if (start === 'default') {
+    if (start === 'default' && !this.#single) {
       const tenant = tenants.find(({ id }) => id === default_tenant);
 
       if (tenant) {
@@ -950,6 +994,35 @@ class DeskShell extends LitElement {
       }
     } catch (error) {
       this.error = messageOf(error);
+    }
+  }
+
+  /** The apps whose actions were asked for. */
+  #actionsOf: readonly AppRecord[] | undefined;
+
+  /**
+   * Loads what the apps offer to start, once for the apps as they are: where it shows (the start page, the search),
+   * not with every page, as it loads every app's module.
+   */
+  #needActions() {
+    if (this.#actionsOf !== this.apps) {
+      this.#actionsOf = this.apps;
+      void this.#loadActions(this.#appsTenant, this.apps);
+    }
+  }
+
+  /** What the apps offer to start, from their modules; an app whose module does not load offers nothing. */
+  async #loadActions(tenant: string, apps: readonly AppRecord[]) {
+    const found = await Promise.all(apps.map(async (app) => {
+      try {
+        return ((await loadAppModule(app.module)).actions ?? []).map((action) => ({ app, action }));
+      } catch {
+        return [];
+      }
+    }));
+
+    if (tenant === this.#appsTenant && apps === this.apps) {
+      this.actions = found.flat();
     }
   }
 

@@ -35,6 +35,7 @@ class DeskWorkspacesPage extends LitElement {
   static override properties = {
     tenants: { attribute: false },
     creatable: { attribute: false },
+    single: { attribute: false },
     returnPath: { attribute: false },
   };
 
@@ -167,6 +168,8 @@ class DeskWorkspacesPage extends LitElement {
   declare tenants: readonly Tenant[];
   /** Whether the user may create a tenant. */
   declare creatable: boolean;
+  /** The instance has one tenant: the page shows only while the user has none, to make it or to wait for it. */
+  declare single: boolean;
   /** Where the user came from in a tenant, which the frame's Close button leads back to; `''`: no such button. */
   declare returnPath: string;
 
@@ -177,6 +180,7 @@ class DeskWorkspacesPage extends LitElement {
 
     this.tenants = [];
     this.creatable = false;
+    this.single = false;
     this.returnPath = '';
   }
 
@@ -198,7 +202,7 @@ class DeskWorkspacesPage extends LitElement {
   override render() {
     return html`
       <ui-app-frame
-        heading="Workspaces"
+        heading=${this.single ? 'Workspace' : 'Workspaces'}
         hide-breadcrumb
         .back=${navigation.canGoBack ? {} : null}
         .forward=${navigation.canGoForward ? {} : null}
@@ -212,10 +216,14 @@ class DeskWorkspacesPage extends LitElement {
 
   #picker() {
     return html`
-      <div class="head">
-        <ui-heading level="2">Choose a workspace</ui-heading>
-        <ui-text class="lead">Each has its own members, apps and data.</ui-text>
-      </div>
+      ${
+      this.single ? '' : html`
+        <div class="head">
+          <ui-heading level="2">Choose a workspace</ui-heading>
+          <ui-text class="lead">Each has its own members, apps and data.</ui-text>
+        </div>
+      `
+    }
 
       ${this.tenants.length === 0 ? this.#empty() : ''}
 
@@ -227,7 +235,9 @@ class DeskWorkspacesPage extends LitElement {
   }
 
   #empty() {
-    const message = this.creatable
+    const message = this.single
+      ? (this.creatable ? 'Create the workspace of this instance.' : 'Ask an administrator to add you.')
+      : this.creatable
       ? 'Create one, or ask an administrator to add you to theirs.'
       : 'Ask an administrator to add you to theirs.';
 

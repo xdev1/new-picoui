@@ -2,6 +2,7 @@
 /** @jsx h */
 /** @jsxFrag Fragment */
 import { h } from '../../shared/vdom/vdom.js';
+import { ColumnMenu, isColumnMenuInHeader } from './column-menu.js';
 import { startColumnResize } from './column-resize.js';
 import type { ViewContext } from './context.js';
 import { flag, Icon, IconButton, Tag } from './parts.js';
@@ -12,13 +13,22 @@ type Props<Row> = { context: ViewContext<Row> };
 
 // The header row of the grid: the meta columns (the handle's empty cell, the select-all checkbox, the toggle of all
 // details), the column groups over their columns (a second header line), the columns, and the action column's empty
-// cell. A sortable column's header is a button; a resizable one has a handle at its end edge.
+// cell. A sortable column's header is a button; a resizable one has a handle at its end edge. The column menu is at
+// the row's end where the toolbar would have nothing else (`isColumnMenuInHeader`): in the action column's cell,
+// else in the last column's.
 function TableHeader<Row>({ context }: Props<Row>) {
   const { view, model } = context;
   const { text, grid, layout, rows } = view;
   const twoLines = grid.headerRows === 2;
   const tall = twoLines ? 'grid-row: 1 / span 2;' : '';
   const selected = model.selection.stateOf(rows);
+  const menu = isColumnMenuInHeader(context)
+    ? (
+      <span class="data-table__header-menu">
+        <ColumnMenu context={context} />
+      </span>
+    )
+    : undefined;
 
   return (
     <div
@@ -122,10 +132,15 @@ function TableHeader<Row>({ context }: Props<Row>) {
               )
               : <span class="data-table__header-text">{column.header}</span>}
             {column.resizable !== false && <ColumnResizer context={context} columnKey={column.key} />}
+            {!view.hasActionColumn && index === layout.leaves.length - 1 && menu}
           </div>
         );
       })}
-      {view.hasActionColumn && <div role="columnheader" class="data-table__header-cell" data-actions="" style={tall} />}
+      {view.hasActionColumn && (
+        <div role="columnheader" class="data-table__header-cell" data-actions="" style={tall}>
+          {menu}
+        </div>
+      )}
     </div>
   );
 }

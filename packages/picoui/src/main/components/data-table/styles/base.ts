@@ -41,9 +41,6 @@ const baseCss = /* css */ `
   /* The texts, and the app's content. What is around them (cells, rows, bars) has its sizes in the table's em. */
   & slot,
   .data-table__cell-text,
-  .data-table__item-range,
-  .data-table__pager-compact,
-  .data-table__pager-gap,
   .data-table__edit-label,
   .data-table__empty-text,
   .data-table__load-error {

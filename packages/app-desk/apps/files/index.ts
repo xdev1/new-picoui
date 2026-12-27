@@ -30,7 +30,7 @@ import 'picoui/status-view';
 import 'picoui/tooltip';
 import 'picoui/tree-view';
 
-import type { AppHost, AppManifest } from '../../src/main/apps.js';
+import type { AppAction, AppHost, AppManifest } from '../../src/main/apps.js';
 import { FilesAdmin } from './admin.js';
 import type { ArchiveFormat, ArchiveItem } from './archive.js';
 import { archiveFormats, archiveOf } from './archive.js';
@@ -41,7 +41,13 @@ import { locationOf, mountPlaceOf } from './mounts.js';
 import type { FileRecord, Folder } from './ports.js';
 import { filesOf, mountsOf } from './ports.js';
 
-export { cards, FilesAdmin as admin, FilesApp as element, manifest };
+export { actions, cards, FilesAdmin as admin, FilesApp as element, manifest };
+
+/** The path that starts an upload. */
+const UPLOAD_PATH = 'upload';
+
+/** What a user may start in Files from the workspace's start page and the search. */
+const actions: readonly AppAction[] = [{ id: 'upload', label: 'Upload files', icon: icons.upload, path: UPLOAD_PATH }];
 
 const manifest: AppManifest = {
   id: 'files',
@@ -177,6 +183,8 @@ class FilesApp extends LitElement {
 
     /* The split panel's first pane, which scrolls; its divider is the line beside it. */
     .tree {
+      box-sizing: border-box;
+      min-height: 100%;
       padding: 0 1rem 1rem 0;
     }
 
@@ -231,6 +239,8 @@ class FilesApp extends LitElement {
   /** A table per module: each has its columns, its actions and its sort. */
   /** Whether the folders were loaded once: only then a path is known to lead nowhere. */
   #loaded = false;
+  /** An upload was asked for by the path, and starts once the folders are there. */
+  #uploading = false;
   #endRoute: (() => void) | undefined;
 
   readonly #tables: Readonly<Record<View, TableController<Entry>>> = {
@@ -323,7 +333,14 @@ class FilesApp extends LitElement {
 
   /** The route's path as the place; one that names nothing the app has is unknown, once the folders are there. */
   readonly #followRoute = () => {
-    const [first = '', ...rest] = (this.host?.route.path ?? '').split('/').map(decodeURIComponent);
+    const path = this.host?.route.path ?? '';
+
+    // The path of the action "Upload files": the workspace's own files, and an upload into them.
+    if (path === UPLOAD_PATH) {
+      this.#uploading = true;
+    }
+
+    const [first = '', ...rest] = (path === UPLOAD_PATH ? 'workspace' : path).split('/').map(decodeURIComponent);
     const [id = ''] = rest;
     const view = rest.length === 0
       ? views.find((candidate) => candidate.id === first && first !== 'files')?.id
@@ -346,6 +363,11 @@ class FilesApp extends LitElement {
     }
 
     this.unknown = folder === undefined;
+
+    if (this.#uploading && this.#loaded) {
+      this.#uploading = false;
+      void this.#uploadFiles();
+    }
   };
 
   // One element for the app's life: its table and an open editor stay when the view changes.
@@ -423,7 +445,7 @@ class FilesApp extends LitElement {
               label="Resize the folders"
               @change=${this.#treeResized}
             >
-              <div class="tree" slot="start">
+              <div class="tree" part="desk-sidebar" slot="start">
                 <div class="tree-header">
                   <span class="caption">Folders</span>
                   <ui-tooltip text="Collapse all">

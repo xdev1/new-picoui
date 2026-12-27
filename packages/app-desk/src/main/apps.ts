@@ -4,6 +4,7 @@ import type { NewAppRecord } from './ports.js';
 import type { Tenant } from './tenants.js';
 
 export type {
+  AppAction,
   AppBackend,
   AppEvent,
   AppEvents,
@@ -198,7 +199,7 @@ type DashboardCard = {
   title: string;
   /** How much room it takes: `wide` is two cards' width where there is room. `small` by default. */
   size?: 'small' | 'wide';
-  /** Its place among all apps' cards: the higher, the earlier. `0` by default. */
+  /** Its place among its app's cards: the higher, the earlier. `0` by default. */
   priority?: number;
   /** Its content, asked whenever the start page is shown. An error it throws shows in the card. */
   load(host: AppHost): DashboardContent | Promise<DashboardContent>;
@@ -224,6 +225,22 @@ type DashboardContent =
   /** The app's own content, for what no kind covers. It is in the shell's shadow tree: it brings its styles. */
   | { kind: 'element'; element: HTMLElement };
 
+/**
+ * Something to start in an app from outside it (the module's export `actions`): on a tenant's start page and in the
+ * search. Choosing it opens the app at `path`, where the app does it.
+ */
+type AppAction = {
+  /** Unique among the app's actions. */
+  id: string;
+  label: string;
+  /** A CSS image; none: the app's icon. */
+  icon?: string;
+  /** The app's own part of the URL that starts it: `new`. */
+  path: string;
+  /** Its place among its app's actions: the higher, the earlier. `0` by default. */
+  priority?: number;
+};
+
 type AppModule = {
   manifest: AppManifest;
   element: CustomElementConstructor;
@@ -231,6 +248,8 @@ type AppModule = {
   admin?: CustomElementConstructor;
   /** Its cards on a tenant's start page. */
   cards?: readonly DashboardCard[];
+  /** What a user may start in it from the start page and the search. */
+  actions?: readonly AppAction[];
 };
 
 /** The first segments of a tenant's own paths that are the shell's, so no app's id. */
@@ -245,7 +264,7 @@ async function loadAppModule(url: string): Promise<AppModule> {
   // As a whole URL: the browser loads the file as it is. Vite's development server would take a path for a module of
   // the shell's source, and refuse a file of `public/`.
   const module: Partial<AppModule> = await import(/* @vite-ignore */ new URL(url, location.href).href);
-  const { manifest, element, admin, cards } = module;
+  const { manifest, element, admin, cards, actions } = module;
 
   if (typeof manifest?.id !== 'string' || typeof manifest.name !== 'string') {
     throw new Error('The module exports no `manifest` with an `id` and a `name`.');
@@ -266,7 +285,20 @@ async function loadAppModule(url: string): Promise<AppModule> {
     throw new Error('The module\'s `cards` is no list of cards, each with an `id`, a `title` and `load`.');
   }
 
-  return { manifest, element, ...(admin ? { admin } : {}), ...(cards ? { cards } : {}) };
+  const isAction = (action: Partial<AppAction> | null) =>
+    typeof action?.id === 'string' && typeof action.label === 'string' && typeof action.path === 'string';
+
+  if (actions !== undefined && !(Array.isArray(actions) && actions.every(isAction))) {
+    throw new Error('The module\'s `actions` is no list of actions, each with an `id`, a `label` and a `path`.');
+  }
+
+  return {
+    manifest,
+    element,
+    ...(admin ? { admin } : {}),
+    ...(cards ? { cards } : {}),
+    ...(actions ? { actions } : {}),
+  };
 }
 
 /** What the catalog keeps of the app of a module: the module's manifest, read and checked. */

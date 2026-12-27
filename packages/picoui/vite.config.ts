@@ -8,7 +8,7 @@ import { defineConfig } from 'vitest/config';
 
 import { compressCssPlugin } from './scripts/compress-css.js';
 import { pagePackagesOf, writeExamples } from './scripts/examples.js';
-import { currentStatistics } from './scripts/stats.js';
+import { shownStatistics } from './scripts/stats.js';
 
 // `vite` serves the explorer (index.html), `vite build` builds the library: the main entry (src/main/index.ts), the
 // React and the Vue wrappers and the entry for Lit (src/main/react/index.ts, src/main/vue/index.ts,
@@ -40,15 +40,15 @@ const examples: Plugin = {
   },
 };
 
-// The project's statistics for the explorer's home (`npm run stats`): the file as JSON while it is up to date,
-// else `null` (none written, or a source file changed since).
+// The project's statistics for the explorer's home: the file of `npm run stats` as JSON while it is up to date,
+// else (none written, or a source file changed since) what is counted at once from the sources as they are.
 const statistics: Plugin = {
   name: 'stats',
   configureServer(server) {
     server.middlewares.use('/__stats', (_request, response) => {
       response.setHeader('Content-Type', 'application/json');
       response.setHeader('Cache-Control', 'no-store');
-      response.end(currentStatistics(import.meta.dirname) ?? 'null');
+      response.end(shownStatistics(import.meta.dirname) ?? 'null');
     });
   },
 };
@@ -108,9 +108,12 @@ const config = defineConfig({
         'button': 'src/main/ui/button.ts',
         'menu-button': 'src/main/ui/menu-button.ts',
         'meter': 'src/main/ui/meter.ts',
+        'sparkline': 'src/main/ui/sparkline.ts',
         'context-menu': 'src/main/ui/context-menu.ts',
-        'tile': 'src/main/ui/tile.ts',
+        'card-button': 'src/main/ui/card-button.ts',
+        'timeline': 'src/main/ui/timeline.ts',
         'tooltip': 'src/main/ui/tooltip.ts',
+        'pagination': 'src/main/ui/pagination.ts',
         'popover': 'src/main/ui/popover.ts',
         'dialog': 'src/main/ui/dialog.ts',
         'link': 'src/main/ui/link.ts',

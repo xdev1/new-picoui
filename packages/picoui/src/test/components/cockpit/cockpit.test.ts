@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import type {
+  CardButtonElement,
   CockpitCloseDetail,
   ContextMenuElement,
   MenuItem,
@@ -8,7 +9,6 @@ import type {
   NavTreeGroup,
   NavTreeItem,
   NavTreeNavigateDetail,
-  TileElement,
 } from '../../../main/index.js';
 import { CockpitElement, TopBarElement } from '../../../main/index.js';
 
@@ -48,8 +48,8 @@ const one = <T extends HTMLElement = HTMLElement>(cockpit: CockpitElement, selec
   cockpit.shadowRoot!.querySelector<T>(selector)!;
 
 const texts = (cockpit: CockpitElement, selector: string) => all(cockpit, selector).map((each) => each.textContent);
-const tiles = (cockpit: CockpitElement) => all(cockpit, '.card') as TileElement[];
-const headings = (cockpit: CockpitElement) => tiles(cockpit).map((tile) => tile.heading);
+const cardButtons = (cockpit: CockpitElement) => all(cockpit, '.card') as CardButtonElement[];
+const headings = (cockpit: CockpitElement) => cardButtons(cockpit).map((cardButton) => cardButton.heading);
 const click = () => new MouseEvent('click', { bubbles: true, cancelable: true, composed: true });
 
 function navigations(cockpit: CockpitElement): NavTreeNavigateDetail[] {
@@ -141,18 +141,23 @@ describe('the cockpit', () => {
     expect(texts(cockpit, '.start-heading')).toEqual(['Administration', 'Access']);
     expect(all(cockpit, '.start-heading .icon')).toHaveLength(1);
     expect(headings(cockpit)).toEqual(['Home', 'File Center', 'Users', 'Roles']);
-    // This package's tiles, without an `href`: buttons, not links (no URL in the browser's status line), and the
+    // This package's card buttons, without an `href`: buttons, not links (no URL in the browser's status line), and the
     // cockpit's own `navigate`.
     expect(one(cockpit, '.card').shadowRoot!.querySelector('button')).not.toBeNull();
-    expect(tiles(cockpit).map((tile) => tile.href)).toEqual(['', '', '', '']);
+    expect(cardButtons(cockpit).map((cardButton) => cardButton.href)).toEqual(['', '', '', '']);
     expect(one(cockpit, '.card .icon').style.maskImage).toContain('h.svg');
-    expect(tiles(cockpit).map((tile) => tile.querySelector('[slot="icon"]') !== null)).toEqual([
+    expect(cardButtons(cockpit).map((cardButton) => cardButton.querySelector('[slot="icon"]') !== null)).toEqual([
       true,
       false,
       false,
       false,
     ]);
-    expect(tiles(cockpit).map((tile) => tile.description)).toEqual(['', 'Storages and files', '', '']);
+    expect(cardButtons(cockpit).map((cardButton) => cardButton.description)).toEqual([
+      '',
+      'Storages and files',
+      '',
+      '',
+    ]);
     expect(one<TopBarElement>(cockpit, '.bar').items[0]).toMatchObject({ id: '', href: '#' });
 
     cockpit.active = 'users';

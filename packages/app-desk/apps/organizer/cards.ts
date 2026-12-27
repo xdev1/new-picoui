@@ -17,6 +17,7 @@ const cards: readonly DashboardCard[] = [
   {
     id: 'today',
     title: 'Today',
+    size: 'wide',
     priority: 70,
 
     async load(host) {

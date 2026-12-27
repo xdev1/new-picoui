@@ -266,7 +266,7 @@ const dialogCss = /* css */ `
   }
 
   /* A line between the app's controls and the header's own buttons, while both are there. */
-  .header-actions:not([hidden]) + .header-buttons:has(> :not([hidden]))::before {
+  .header-actions:not([hidden]) + .header-buttons:has(.header-button:not([hidden]))::before {
     content: '';
     flex: none;
     align-self: center;

@@ -31,5 +31,15 @@ function citiesOf(tenantId: string, userId: string): CitiesPort {
         own.splice(index, 1);
       }
     },
+
+    async reorder(timeZones) {
+      const placeOf = (timeZone: string) => {
+        const place = timeZones.indexOf(timeZone);
+
+        return place < 0 ? timeZones.length : place;
+      };
+
+      own.sort((one, other) => placeOf(one) - placeOf(other));
+    },
   };
 }

@@ -187,14 +187,14 @@ ${defaultLogoCss}
     color: var(--ui-text-color);
   }
 
-  /* The line under the chosen entry. */
+  /* The line under the chosen entry: close below its label, not at the bar's edge. */
   .tab::after {
     position: absolute;
     right: 0.5em;
-    bottom: 0;
+    bottom: 0.5em;
     left: 0.5em;
     height: 2px;
-    border-radius: 2px 2px 0 0;
+    border-radius: 1px;
     background: transparent;
     content: '';
   }

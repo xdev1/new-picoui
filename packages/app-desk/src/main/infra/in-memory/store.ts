@@ -1,9 +1,9 @@
 import type { AppEvent } from '../../apps.js';
 import type { NewAppRecord, StoredSettings } from '../../ports.js';
-import type { Tenant, TenantRole } from '../../tenants.js';
+import type { InstanceSettings, Tenant, TenantRole } from '../../tenants.js';
 
 export type { Account, Store };
-export { adminOf, createStore, isAdmin, isMember, later, mayUseApp, nameOf, newId, signedIn };
+export { adminOf, createStore, installFixedApps, isAdmin, isMember, later, mayUseApp, nameOf, newId, signedIn };
 
 /** An account, with what its profile shows. */
 type Account = {
@@ -23,7 +23,7 @@ type Store = {
   /** The id of the signed-in account; `null`: nobody. */
   userId: string | null;
   operators: Set<string>;
-  selfService: boolean;
+  instance: InstanceSettings;
   tenants: (Omit<Tenant, 'role'> & { created_at: string })[];
   memberships: {
     tenant_id: string;
@@ -58,6 +58,7 @@ const lastNames = ['Keller', 'Novak', 'Lindqvist', 'Moreau', 'Okafor', 'Tanaka']
 const groupNames = ['Engineering', 'Finance', 'Sales', 'Support'] as const;
 
 const DAY = 86_400_000;
+const HOUR = 3_600_000;
 
 function newId(): string {
   return crypto.randomUUID();
@@ -134,8 +135,26 @@ function mayUseApp(store: Store, tenantId: string, appId: string): boolean {
     );
 }
 
-/** The made-up instance a demo starts with: a signed-in operator, two workspaces, members and groups. */
-function createStore(): Store {
+/** With fixed apps, every registered app is installed in every tenant: called after a new app and a new tenant. */
+function installFixedApps(store: Store): void {
+  if (store.instance.apps !== 'bundle') {
+    return;
+  }
+
+  for (const tenant of store.tenants) {
+    for (const app of store.apps) {
+      if (!store.tenantApps.some(({ tenant_id, app_id }) => tenant_id === tenant.id && app_id === app.id)) {
+        store.tenantApps.push({ tenant_id: tenant.id, app_id: app.id, restricted: false, groups: [] });
+      }
+    }
+  }
+}
+
+/**
+ * The made-up instance a demo starts with: a signed-in operator, two workspaces (one, where the instance has only
+ * one), members and groups.
+ */
+function createStore(instance: InstanceSettings): Store {
   const now = Date.now();
   const before = (days: number) => new Date(now - days * DAY).toISOString();
 
@@ -188,20 +207,59 @@ function createStore(): Store {
     added_by: by?.id ?? null,
   });
 
+  // What happened in the first workspace lately, so its start page has an activity; some of it addressed to the
+  // signed-in user, part of that unread.
+  const happened: readonly [
+    hours: number,
+    by: Account,
+    app: string,
+    type: string,
+    text: string,
+    to?: 'new' | 'read',
+  ][] = [
+    [0.4, others[2]!, 'chat', 'mention', 'mentioned you in a channel', 'new'],
+    [1.5, others[0]!, 'notes', 'note-changed', 'changed the note "Launch plan"', 'new'],
+    [3, others[4]!, 'files', 'file-uploaded', 'uploaded "Cover green.svg"'],
+    [5, me, 'notes', 'note-created', 'created the note "Shopping list for the offsite"'],
+    [7, others[1]!, 'chat', 'direct-message', 'sent you a direct message', 'new'],
+    [9, others[3]!, 'files', 'file-uploaded', 'uploaded "Terms.md"'],
+    [14, others[0]!, 'chat', 'channel-created', 'created the channel "launch"'],
+    [20, others[5]!, 'notes', 'note-created', 'created the note "A dark mode for the reports"'],
+    [27, others[2]!, 'notes', 'note-changed', 'changed the note "Weekly, calendar week 51"', 'read'],
+    [31, me, 'files', 'file-uploaded', 'uploaded "Supplier agreement.txt"'],
+    [46, others[1]!, 'files', 'file-uploaded', 'uploaded "Cover blue.svg"'],
+    [52, others[4]!, 'notes', 'note-deleted', 'deleted the note "Old ideas"', 'read'],
+    [70, others[3]!, 'notes', 'note-created', 'created the note "Weekly, calendar week 50"'],
+    [95, others[0]!, 'chat', 'channel-created', 'created the channel "general"'],
+  ];
+
+  const events = happened.map(([hours, by, app, type, text]): Store['events'][number] => ({
+    id: newId(),
+    tenantId: acme.id,
+    app,
+    type,
+    text,
+    data: {},
+    actor: { id: by.id, name: by.name },
+    time: new Date(now - hours * HOUR).toISOString(),
+  }));
+
   return {
     accounts: [me, ...others],
     userId: me.id,
     operators: new Set([me.id]),
-    selfService: true,
-    tenants: [acme, globex],
+    instance,
+    tenants: instance.workspaces === 'one' ? [acme] : [acme, globex],
     memberships: [
       membershipOf(acme, me, 'admin', 400, null),
       ...others.map((account, index) =>
         membershipOf(acme, account, index % 13 === 0 ? 'admin' : 'member', 380 - index * 9, me, index % 11 === 10)
       ),
-      membershipOf(globex, others[0]!, 'admin', 90, null),
-      membershipOf(globex, me, 'member', 60, others[0]!),
-      ...others.slice(1, 6).map((account) => membershipOf(globex, account, 'member', 50, others[0]!)),
+      ...(instance.workspaces === 'one' ? [] : [
+        membershipOf(globex, others[0]!, 'admin', 90, null),
+        membershipOf(globex, me, 'member', 60, others[0]!),
+        ...others.slice(1, 6).map((account) => membershipOf(globex, account, 'member', 50, others[0]!)),
+      ]),
     ],
     groups,
     // Not the former members: they are in no group.
@@ -216,8 +274,10 @@ function createStore(): Store {
     tenantApps: [],
     settings: new Map(),
     pins: new Map(),
-    events: [],
-    recipients: [],
+    events,
+    recipients: happened.flatMap(([, , , , , to], index) =>
+      to === undefined ? [] : [{ eventId: events[index]!.id, userId: me.id, read: to === 'read' }]
+    ),
     files: new Map(),
   };
 }

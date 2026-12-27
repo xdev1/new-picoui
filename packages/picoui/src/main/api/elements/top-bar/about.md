@@ -19,7 +19,7 @@
     (`NavTreeGroup`: `name`, `icon?`; found by its name), in the accent like the items'; without one, none.
   - A folder of the items without a group: an entry with a menu of one pane, with the folder's icon (`folders`).
   - The active item's entry (`aria-current="page"`) and the entry of the group that has it (`aria-current="true"`):
-    bright, bold, underlined in the accent.
+    bright, bold, underlined in the accent (a line close below the label, `0.5em` above the bar's edge).
   - An item's `menu` and a folder's `menu` are the nav tree's only.
   - An item's `action` (see "The nav tree") shows at the item in a menu's pane, at its end, a tab stop after the
     item; a click keeps the menu open. Not at an entry of the line, and not in "More".

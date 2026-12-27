@@ -1,7 +1,8 @@
 // The project's statistics (`npm run stats`): its lines of code, what its API has, its tests and the sizes of
 // what it ships, as one file, `.generated/stats/stats.json`. The explorer's home shows them, and only while
 // they are up to date: the file has the fingerprint of the sources it was measured from (`sourceFingerprint`), which
-// the explorer's server compares with the sources as they are (`currentStatistics`).
+// the explorer's server compares with the sources as they are (`currentStatistics`). After a change of a source
+// it gives only what is counted at once (`quickStatistics`), from the sources as they are (`shownStatistics`).
 //
 // The command builds the library and runs every test (and again, for their coverage), so it takes a few minutes.
 // It has no relative import, so the Vite config and the tests import its functions.
@@ -20,6 +21,7 @@ export type {
   DevelopmentDependency,
   EntrySize,
   LineCount,
+  QuickStatistics,
   Statistics,
   TestStatistics,
 };
@@ -32,6 +34,8 @@ export {
   entryHooks,
   entrySizes,
   lineStatistics,
+  quickStatistics,
+  shownStatistics,
   sourceFingerprint,
 };
 
@@ -94,11 +98,10 @@ type DevelopmentDependency = {
   readonly usedFor: string;
 };
 
-type Statistics = {
+/** What is counted at once, without a build and without a test run. */
+type QuickStatistics = {
   /** The fingerprint of the sources they were measured from. */
   readonly fingerprint: string;
-  /** The day they were measured (`2026-12-19`). */
-  readonly date: string;
   readonly version: string;
   /** The whole project by its parts, the last row their sum. */
   readonly project: readonly LineCount[];
@@ -107,6 +110,19 @@ type Statistics = {
   /** The library's components, a row per folder. */
   readonly components: readonly LineCount[];
   readonly api: ApiStatistics;
+  readonly explorer: { readonly pages: number; readonly examples: number; readonly agentNotes: number };
+  readonly texts: { readonly keys: number; readonly languages: number };
+  readonly runtimeDependencies: number;
+  /** The optional peer dependencies, by their packages' names. */
+  readonly optionalPeerDependencies: readonly string[];
+  /** The development dependencies of the package and of the repository's root, by name. */
+  readonly developmentDependencies: readonly DevelopmentDependency[];
+};
+
+/** All of them: also what needs the built library and a run of every test. */
+type Statistics = QuickStatistics & {
+  /** The day they were measured (`2026-12-19`). */
+  readonly date: string;
   /** The hooks the React entry and the composables the Vue entry export (`use…`). */
   readonly hooks: { readonly react: number; readonly vue: number };
   readonly tests: readonly TestStatistics[];
@@ -116,13 +132,6 @@ type Statistics = {
    */
   readonly coverage: { readonly library: readonly Coverage[]; readonly components: readonly Coverage[] };
   readonly sizes: readonly EntrySize[];
-  readonly explorer: { readonly pages: number; readonly examples: number; readonly agentNotes: number };
-  readonly texts: { readonly keys: number; readonly languages: number };
-  readonly runtimeDependencies: number;
-  /** The optional peer dependencies, by their packages' names. */
-  readonly optionalPeerDependencies: readonly string[];
-  /** The development dependencies of the package and of the repository's root, by name. */
-  readonly developmentDependencies: readonly DevelopmentDependency[];
 };
 
 const STATISTICS_FILE = '.generated/stats/stats.json';
@@ -188,7 +197,7 @@ function filesOf(root: string, source: string): string[] {
  * The statistics as the command wrote them, as JSON; `undefined` when there are none, or when a source changed
  * since.
  */
-function currentStatistics(root: string): string | undefined {
+function currentStatistics(root: string, fingerprint = sourceFingerprint(root)): string | undefined {
   const file = join(root, STATISTICS_FILE);
 
   if (!existsSync(file)) {
@@ -196,9 +205,37 @@ function currentStatistics(root: string): string | undefined {
   }
 
   const text = readFileSync(file, 'utf8');
-  const { fingerprint } = JSON.parse(text) as Statistics;
+  const measured = JSON.parse(text) as Statistics;
 
-  return fingerprint === sourceFingerprint(root) ? text : undefined;
+  return measured.fingerprint === fingerprint ? text : undefined;
+}
+
+// The quick statistics counted last, as JSON: counted once per change of the sources, not per request.
+let countedLast: { readonly root: string; readonly fingerprint: string; readonly text: string } | undefined;
+
+/**
+ * What the explorer shows, as JSON: the statistics as the command wrote them while they are up to date, else
+ * the quick ones of the sources as they are; `undefined` where these cannot be counted either.
+ */
+function shownStatistics(root: string): string | undefined {
+  const fingerprint = sourceFingerprint(root);
+  const current = currentStatistics(root, fingerprint);
+
+  if (current !== undefined) {
+    return current;
+  }
+
+  if (countedLast?.root !== root || countedLast.fingerprint !== fingerprint) {
+    const quick = quickStatistics(root, fingerprint);
+
+    if (quick === undefined) {
+      return undefined;
+    }
+
+    countedLast = { root, fingerprint, text: JSON.stringify(quick) };
+  }
+
+  return countedLast.text;
 }
 
 // The parts of the library, by their folders in `src/main/`; a file in none of them is one of "Entries, texts, themes".
@@ -564,9 +601,46 @@ function explorerStatistics(root: string): Statistics['explorer'] {
   return { pages: pages.length, examples: examples.length, agentNotes: notes.length };
 }
 
+/**
+ * The statistics that need no build and no test run, of the sources as they are; `undefined` without the files
+ * of `npm run elements` (the API's numbers are counted from them).
+ */
+function quickStatistics(root: string, fingerprint = sourceFingerprint(root)): QuickStatistics | undefined {
+  const json = <T>(path: string) => JSON.parse(readFileSync(join(root, path), 'utf8')) as T;
+  const elements = ['custom-elements.json', 'react.json', 'vue.json'].map((file) => `.generated/elements/${file}`);
+
+  if (!elements.every((file) => existsSync(join(root, file)))) {
+    return undefined;
+  }
+
+  const packageJson = json<{
+    version: string;
+    dependencies?: Record<string, string>;
+    peerDependenciesMeta?: Record<string, { optional?: boolean }>;
+  }>('package.json');
+  const locales = filesOf(root, 'locales').filter((path) => path.endsWith('.json'));
+
+  return {
+    fingerprint,
+    version: packageJson.version,
+    ...lineStatistics(root),
+    api: apiStatistics(
+      json('.generated/elements/custom-elements.json'),
+      json('.generated/elements/react.json'),
+      json('.generated/elements/vue.json'),
+    ),
+    explorer: explorerStatistics(root),
+    texts: { keys: Object.keys(json<object>('locales/en.json')).length, languages: locales.length },
+    runtimeDependencies: Object.keys(packageJson.dependencies ?? {}).length,
+    optionalPeerDependencies: Object.entries(packageJson.peerDependenciesMeta ?? {})
+      .filter(([, meta]) => meta.optional === true)
+      .map(([name]) => name),
+    developmentDependencies: developmentDependencies([root, join(root, REPOSITORY)]),
+  };
+}
+
 // The whole command: builds, tests, measures and writes the file.
 function writeStatistics(root: string): void {
-  const json = <T>(path: string) => JSON.parse(readFileSync(join(root, path), 'utf8')) as T;
   const fingerprint = sourceFingerprint(root);
 
   mkdirSync(join(root, '.generated/stats'), { recursive: true });
@@ -579,35 +653,19 @@ function writeStatistics(root: string): void {
     runTests(root, 'Chromium', ['browser']),
   ];
   const coverage = coverageStatistics(root, measureCoverage(root));
+  const quick = quickStatistics(root, fingerprint);
 
-  const packageJson = json<{
-    version: string;
-    dependencies?: Record<string, string>;
-    peerDependenciesMeta?: Record<string, { optional?: boolean }>;
-  }>('package.json');
-  const locales = filesOf(root, 'locales').filter((path) => path.endsWith('.json'));
+  if (quick === undefined) {
+    throw new Error('The build wrote no reference of the elements: no statistics written.');
+  }
 
   const statistics: Statistics = {
-    fingerprint,
+    ...quick,
     date: new Date().toISOString().slice(0, 10),
-    version: packageJson.version,
-    ...lineStatistics(root),
-    api: apiStatistics(
-      json('.generated/elements/custom-elements.json'),
-      json('.generated/elements/react.json'),
-      json('.generated/elements/vue.json'),
-    ),
     hooks: { react: entryHooks(join(root, 'dist'), 'react.js'), vue: entryHooks(join(root, 'dist'), 'vue.js') },
     tests,
     coverage,
     sizes: entrySizes(join(root, 'dist')),
-    explorer: explorerStatistics(root),
-    texts: { keys: Object.keys(json<object>('locales/en.json')).length, languages: locales.length },
-    runtimeDependencies: Object.keys(packageJson.dependencies ?? {}).length,
-    optionalPeerDependencies: Object.entries(packageJson.peerDependenciesMeta ?? {})
-      .filter(([, meta]) => meta.optional === true)
-      .map(([name]) => name),
-    developmentDependencies: developmentDependencies([root, join(root, REPOSITORY)]),
   };
 
   // Measured from other sources than it started with: the statistics would never count as up to date.

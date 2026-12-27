@@ -1,8 +1,33 @@
-export type { AppAccess, Group, GroupName, Member, MemberStatus, NewTenant, Page, PageQuery, Tenant, TenantRole };
+export type {
+  AppAccess,
+  Group,
+  GroupName,
+  InstanceSettings,
+  Member,
+  MemberStatus,
+  NewTenant,
+  Page,
+  PageQuery,
+  Tenant,
+  TenantRole,
+};
 export { slugErrorOf, slugOf };
 
 /** The first segments of the shell's own URLs, which no tenant has. */
 const reservedSlugs: readonly string[] = ['desk', 'apps', 'assets', 'sample-apps', 'src', 'node_modules'];
+
+/** How an instance is run: what it has of tenants and of apps. */
+type InstanceSettings = {
+  /** `one`: the instance is one organization, with a single tenant; `many`: any number of them. */
+  workspaces: 'one' | 'many';
+  /**
+   * `catalog`: a tenant's administrators install and uninstall the registered apps; `bundle`: a product's fixed
+   * apps, each installed in every tenant.
+   */
+  apps: 'catalog' | 'bundle';
+  /** With `many`: whether every signed-in user may create a tenant, not only an operator. */
+  selfService: boolean;
+};
 
 type TenantRole = 'admin' | 'member';
 

@@ -16,7 +16,7 @@ export { createHome, HOME_ID, homeLinks };
 // with a filter), "Design tokens" (the theme's keys and values, `design-tokens.ts`; made when it is shown first), "Testing" (the docs' page `docs/testing.mdx`), "Lit" (a text with live demos,
 // `lit.overview.md`; they run when it is shown first), "Specs" (the files of notes and the files that
 // declare the package's API, `specs.ts`; loaded when it is shown first), "Statistics" (the project's numbers,
-// `statistics.ts`; only while they are up to date) and "MIT License" (the package's license and third-party notices,
+// `statistics.ts`; only what is counted at once while those of `npm run stats` are out of date) and "MIT License" (the package's license and third-party notices,
 // `license.ts`). The hash of a module but the first is `#home/<module>`.
 
 // The first segment of the home's hashes: no page has this id.
@@ -71,7 +71,7 @@ function createHome(items: readonly NavTreeItem[], open: (id: string) => void): 
   const allModules = Object.keys(moduleLabels) as HomeModule[];
   const hrefOf = (module: HomeModule) => (module === allModules[0] ? '#' : `#${HOME_ID}/${module}`);
 
-  // The modules shown: "Statistics" only while the server has statistics that are up to date.
+  // The modules shown: "Statistics" only where a server gives statistics (the development server).
   let modules: HomeModule[] = allModules.filter((module) => module !== 'statistics');
 
   // What the hash asked for last: chosen again when the modules change.
@@ -224,7 +224,7 @@ function createHome(items: readonly NavTreeItem[], open: (id: string) => void): 
   });
 
   // The statistics: asked for at the start and whenever the window gets the focus (the command ran, or a source
-  // file changed meanwhile). The module comes and goes with them.
+  // file changed meanwhile). The module is there while the server gives any.
   const statisticsModule = frame.querySelector<HTMLElement>('[data-module="statistics"]')!;
   let shownStatistics = '';
 
@@ -252,14 +252,14 @@ function createHome(items: readonly NavTreeItem[], open: (id: string) => void): 
   return { element: frame, choose };
 }
 
-// A page's card: a tile with its icon, its label and its description.
+// A page's card: a card button with its icon, its label and its description.
 function cardOf(item: NavTreeItem, open: (id: string) => void): HTMLElement {
-  const card = document.createElement('ui-tile');
+  const card = document.createElement('ui-card-button');
 
   card.heading = item.label;
   card.description = item.description ?? '';
 
-  // The pages' icons are CSS images, drawn as a mask in the color of the tile's icon.
+  // The pages' icons are CSS images, drawn as a mask in the color of the card button's icon.
   if (typeof item.icon === 'string') {
     const icon = document.createElement('span');
 

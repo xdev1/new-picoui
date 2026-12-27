@@ -12,6 +12,7 @@ import type {
   CalendarCreateDetail,
   CalendarEvent,
   CalendarSelectDetail,
+  CardButtonElement,
   CardElement,
   CenterElement,
   CheckboxElement,
@@ -50,10 +51,12 @@ import type {
   NavTreeElement,
   NumberFieldElement,
   PageHeaderElement,
+  PaginationElement,
   PopoverElement,
   QuickSearchElement,
   RadioGroupElement,
   SelectFieldElement,
+  SparklineElement,
   SplitPanelElement,
   StackElement,
   StatusViewElement,
@@ -64,7 +67,8 @@ import type {
   TextElement,
   TextFieldElement,
   Theme,
-  TileElement,
+  TimelineElement,
+  TimelineItemElement,
   TooltipElement,
   TopBarElement,
   TreeViewElement,
@@ -83,6 +87,7 @@ export type {
   BreadcrumbItemProps,
   BreadcrumbProps,
   ButtonProps,
+  CardButtonProps,
   CardProps,
   CenterProps,
   CheckboxGroupProps,
@@ -118,11 +123,13 @@ export type {
   NumberFieldProps,
   OptionProps,
   PageHeaderProps,
+  PaginationProps,
   PasswordFieldProps,
   PopoverProps,
   QuickSearchProps,
   RadioGroupProps,
   SelectFieldProps,
+  SparklineProps,
   SplitPanelProps,
   StackProps,
   StatusViewProps,
@@ -133,7 +140,8 @@ export type {
   TextareaFieldProps,
   TextFieldProps,
   TextProps,
-  TileProps,
+  TimelineItemProps,
+  TimelineProps,
   TooltipProps,
   TopBarProps,
   TreeViewProps,
@@ -322,6 +330,9 @@ type BadgeProps = ElementProps<BadgeElement, 'tone' | 'appearance'>;
 /** The props of the meter. */
 type MeterProps = ElementProps<MeterElement, 'value' | 'max' | 'label' | 'valueText' | 'tone' | 'color'>;
 
+/** The props of the sparkline. */
+type SparklineProps = ElementProps<SparklineElement, 'values' | 'appearance' | 'curve' | 'tone' | 'label'>;
+
 /**
  * The props of the alert; its content is the message. Its slot `actions`: at the end of the alert.
  */
@@ -397,6 +408,18 @@ type LinkProps = ElementProps<LinkElement, 'href' | 'target' | 'rel'> & {
   onNavigate?: ((href: string) => void) | undefined;
 };
 
+/** The props of the pagination. */
+type PaginationProps =
+  & ElementProps<PaginationElement, 'total' | 'pageSizeOptions' | 'showRange' | 'appearance' | 'loading' | 'label'>
+  & {
+    /** The page shown, from 1 on (`v-model:page`); left out, the element keeps the user's. */
+    page?: number | undefined;
+    'onUpdate:page'?: ((page: number) => void) | undefined;
+    /** A page's items (`v-model:page-size`); left out, the element keeps the user's choice. */
+    pageSize?: number | undefined;
+    'onUpdate:pageSize'?: ((pageSize: number) => void) | undefined;
+  };
+
 /**
  * The props of the popover; its content is the trigger: one element, e.g. a `Button`. Its slot
  * `content`: what the popover shows.
@@ -444,13 +467,19 @@ type QuickSearchProps =
   };
 
 /**
- * The props of the tile. Its slots: `icon` before the texts, `end` at the end of the heading's
- * line.
+ * The props of the card button. Its slots: `icon` before the texts, `end` at the end of the
+ * heading's line.
  */
-type TileProps = ElementProps<TileElement, 'heading' | 'description' | 'href' | 'disabled'> & {
+type CardButtonProps = ElementProps<CardButtonElement, 'heading' | 'description' | 'href' | 'disabled'> & {
   /** The app's router navigates to `href`; without a listener the page is opened by script. */
   onNavigate?: ((href: string) => void) | undefined;
 };
+
+/** The props of the timeline; its content are its `TimelineItem`s. */
+type TimelineProps = ElementProps<TimelineElement, 'label'>;
+
+/** The props of a timeline's entry. */
+type TimelineItemProps = ElementProps<TimelineItemElement, 'heading' | 'time' | 'tone'>;
 
 /** The props of the tooltip; its content is the trigger: one element, e.g. a `Button`. */
 type TooltipProps = ElementProps<TooltipElement, 'text'>;

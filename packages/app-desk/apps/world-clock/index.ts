@@ -1,16 +1,14 @@
-import { css, html, LitElement } from 'lit';
+import { css, html, LitElement, nothing } from 'lit';
+import { repeat } from 'lit/directives/repeat.js';
 
 import type { ComboFieldElement, FieldOption } from 'picoui';
 import { DialogsController, ToastsController } from 'picoui';
 import 'picoui/app-frame';
 import 'picoui/badge';
 import 'picoui/button';
-import 'picoui/card';
 import 'picoui/combo-field';
 import 'picoui/grid';
-import 'picoui/heading';
 import 'picoui/status-view';
-import 'picoui/text';
 import 'picoui/tooltip';
 
 import type { AppHost, AppManifest } from '../../src/main/apps.js';
@@ -18,7 +16,8 @@ import { cards } from './cards.js';
 import { icons } from './icons.js';
 import type { CitiesPort } from './ports.js';
 import { citiesOf } from './ports.js';
-import { cityOf, differenceOf } from './zones.js';
+import { movedTo, TileDrag } from './tile-drag.js';
+import { cityOf, differenceOf, isNight } from './zones.js';
 
 export { cards, manifest, WorldClockApp as element };
 
@@ -30,7 +29,7 @@ const manifest: AppManifest = {
 };
 
 /**
- * The world clock: the time in the cities the user chose, each a card, beside the user's own time. The cities are
+ * The world clock: the time in the cities the user chose, each a tile, beside the user's own time. The cities are
  * each user's own, kept per workspace.
  */
 class WorldClockApp extends LitElement {
@@ -39,12 +38,15 @@ class WorldClockApp extends LitElement {
     zones: { state: true },
     now: { state: true },
     error: { state: true },
+    announcement: { state: true },
   };
 
   static override styles = css`
+    /* Nothing to select: the view is tiles to look at and to act on. */
     :host {
       display: block;
       height: 100%;
+      user-select: none;
     }
 
     /* Not the host: the shell's rule for an app's element comes before the app's own for its host. */
@@ -73,12 +75,112 @@ class WorldClockApp extends LitElement {
       overscroll-behavior: none;
     }
 
+    /* A city: a tile like the dashboard's numbers, tinted towards the corner with a faint sun or moon. */
+    .city {
+      --surface: var(--ui-color-background, Canvas);
+      --tint: var(--ui-color-accent, currentcolor);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 7.5rem;
+      padding: 0.625rem 1rem 0.75rem;
+      overflow: hidden;
+      border: 1px solid color-mix(in srgb, var(--tint) 14%, var(--ui-color-divider, transparent));
+      border-radius: 0.75rem;
+      background: linear-gradient(135deg, var(--surface) 55%, color-mix(in srgb, var(--tint) 16%, var(--surface)));
+    }
+
+    .city-top {
+      display: flex;
+      align-items: center;
+      gap: 0.5625rem;
+      min-height: 2rem;
+    }
+
+    .city-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      font-size: 0.875rem;
+      font-weight: 600;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
     .time {
+      margin-block-start: 0.25rem;
+      font-size: 1.875rem;
+      font-weight: 650;
       font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .day {
+      margin-block-start: 0.125rem;
+      font-size: 0.8125rem;
     }
 
     .difference {
+      font-size: 0.8125rem;
       opacity: 0.65;
+    }
+
+    /* The sun or the moon, large and faint, in the tile's corner: only decoration. */
+    .mark {
+      position: absolute;
+      inset-block-end: -1rem;
+      inset-inline-end: -0.625rem;
+      width: 6rem;
+      height: 6rem;
+      background: var(--tint);
+      opacity: 0.14;
+      mask: center / contain no-repeat;
+      pointer-events: none;
+    }
+
+    /* A city of the user's is moved by dragging it, or with Alt and an arrow key. */
+    .city[data-zone] {
+      cursor: grab;
+    }
+
+    .city:focus-visible {
+      outline: 2px solid var(--tint);
+      outline-offset: 2px;
+    }
+
+    /* While one is dragged, the others slide to the places they would have. */
+    .city[data-sorting] {
+      transition: transform 0.18s ease;
+    }
+
+    .city[data-dragging] {
+      z-index: 1;
+      box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, black 22%, transparent);
+      cursor: grabbing;
+      transition: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .city[data-sorting] {
+        transition: none;
+      }
+    }
+
+    .announcement {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    /* Over the mark, to be clicked. */
+    .city ui-tooltip,
+    .city ui-badge {
+      position: relative;
     }
   `;
 
@@ -88,6 +190,13 @@ class WorldClockApp extends LitElement {
   /** The moment shown: a new one with every minute. */
   declare now: Date;
   declare error: string;
+  /** What a screen reader hears after a city moved. */
+  declare announcement: string;
+
+  readonly #drag = new TileDrag({
+    tiles: () => [...this.renderRoot.querySelectorAll<HTMLElement>('.city[data-zone]')],
+    moved: (from, to) => void this.#reorder(movedTo(this.#cities(), from, to)),
+  });
 
   readonly #dialogs = new DialogsController(this);
   readonly #toasts = new ToastsController(this);
@@ -101,6 +210,7 @@ class WorldClockApp extends LitElement {
     this.zones = null;
     this.now = new Date();
     this.error = '';
+    this.announcement = '';
   }
 
   override connectedCallback() {
@@ -115,12 +225,19 @@ class WorldClockApp extends LitElement {
       }
     }, 1000);
 
+    // Not passive: a finger that drags a tile must not scroll.
+    this.addEventListener('touchmove', this.#drag.touchMoved, { passive: false });
+    this.addEventListener('keydown', this.#escape);
+
     void this.#change(async () => {});
   }
 
   override disconnectedCallback() {
     super.disconnectedCallback();
     clearInterval(this.#timer);
+    this.removeEventListener('touchmove', this.#drag.touchMoved);
+    this.removeEventListener('keydown', this.#escape);
+    this.#drag.canceled();
   }
 
   override render() {
@@ -150,14 +267,18 @@ class WorldClockApp extends LitElement {
         <div class="page">
           <ui-grid min-column-width="15em">
             ${this.#card(host.timeZone, true)}
-            ${zones.filter((timeZone) => timeZone !== host.timeZone).map((timeZone) => this.#card(timeZone, false))}
+            ${repeat(this.#cities(), (timeZone) => timeZone, (timeZone) => this.#card(timeZone, false))}
           </ui-grid>
+          <div class="announcement" role="status">${this.announcement}</div>
         </div>
       </ui-app-frame>
     `;
   }
 
-  /** A city's card: its time and its day, as the user's locale writes them; `own`: the user's own time zone. */
+  /**
+   * A city's tile: its time and its day, as the user's locale writes them, with a sun by day and a moon by night;
+   * `own`: the user's own time zone.
+   */
   #card(timeZone: string, own: boolean) {
     const { locale } = this.host!;
     const city = cityOf(timeZone);
@@ -165,41 +286,122 @@ class WorldClockApp extends LitElement {
     const day = new Intl.DateTimeFormat(locale, { timeZone, weekday: 'long', day: 'numeric', month: 'long' })
       .format(this.now);
 
+    const night = isNight(timeZone, this.now);
+    const icon = night ? icons.moon : icons.sun;
+
     return html`
-      <ui-card heading=${city}>
-        ${
+      <article
+        class="city"
+        aria-label=${city}
+        data-zone=${own ? nothing : timeZone}
+        tabindex=${own ? nothing : 0}
+        aria-keyshortcuts=${own ? nothing : 'Alt+ArrowLeft Alt+ArrowRight'}
+        @pointerdown=${own ? nothing : this.#drag.pressed}
+        @pointermove=${own ? nothing : this.#drag.moved}
+        @pointerup=${own ? nothing : this.#drag.released}
+        @pointercancel=${own ? nothing : this.#drag.canceled}
+        @contextmenu=${own ? nothing : this.#drag.contextMenu}
+        @keydown=${own ? nothing : (event: KeyboardEvent) => this.#keyMoved(event, timeZone)}
+      >
+        <span class="mark" style=${`mask-image: ${icon}`}></span>
+        <div class="city-top">
+          <span class="city-name">${city}</span>
+          ${
       own
-        ? html`<ui-badge slot="actions" appearance="tinted" tone="info">Your time</ui-badge>`
+        ? html`<ui-badge appearance="tinted" tone="info">Your time</ui-badge>`
         : html`
-            <ui-tooltip slot="actions" text=${`Remove ${city}`}>
+            <ui-tooltip text=${`Remove ${city}`}>
               <ui-button variant="subtle" size="small" @click=${() => this.#remove(timeZone)}>
                 <span class="icon" style=${`mask-image: ${icons.remove}`}></span>
               </ui-button>
             </ui-tooltip>
           `
     }
-        <ui-heading class="time" level="2">${time}</ui-heading>
-        <ui-text>${day}</ui-text>
+        </div>
+        <div class="time">${time}</div>
+        <div class="day">${day}</div>
         ${
       own
         ? ''
         : html`
-            <ui-text class="difference" size="small">
+            <div class="difference">
               ${differenceOf(timeZone, this.host!.timeZone, this.now) || 'Same time as yours'}
-            </ui-text>
+            </div>
           `
     }
-      </ui-card>
+      </article>
     `;
   }
 
-  /** A change, then the cities loaded again. A failed one says so: in a toast, or in place of a page not shown yet. */
-  async #change(work: (cities: CitiesPort) => Promise<void>): Promise<void> {
+  /** The user's cities as shown: without the user's own time zone, which is the first tile anyway. */
+  #cities(): string[] {
+    return (this.zones ?? []).filter((timeZone) => timeZone !== this.host?.timeZone);
+  }
+
+  /** Escape gives a drag up. */
+  readonly #escape = (event: KeyboardEvent): void => {
+    if (event.key === 'Escape' && this.#drag.active) {
+      this.#drag.canceled();
+    }
+  };
+
+  /** Alt with an arrow key moves the focused city a place: left and up before, right and down after. */
+  #keyMoved(event: KeyboardEvent, timeZone: string): void {
+    const rightToLeft = getComputedStyle(this).direction === 'rtl';
+    const steps: Record<string, number> = {
+      ArrowLeft: rightToLeft ? 1 : -1,
+      ArrowRight: rightToLeft ? -1 : 1,
+      ArrowUp: -1,
+      ArrowDown: 1,
+    };
+    const step = steps[event.key];
+
+    if (!event.altKey || step === undefined || event.target !== event.currentTarget) {
+      return;
+    }
+
+    event.preventDefault();
+
+    const cities = this.#cities();
+    const from = cities.indexOf(timeZone);
+    const to = from + step;
+
+    if (to < 0 || to >= cities.length) {
+      return;
+    }
+
+    this.announcement = `${cityOf(timeZone)}, place ${to + 1} of ${cities.length}`;
+
+    // The tile is moved in the DOM, which takes its focus away.
+    void this.#reorder(movedTo(cities, from, to)).then(() =>
+      this.renderRoot.querySelector<HTMLElement>(`.city[data-zone="${CSS.escape(timeZone)}"]`)?.focus()
+    );
+  }
+
+  /** The cities in a new order: shown at once, then kept; a failed change puts the order back. */
+  async #reorder(cities: readonly string[]): Promise<void> {
+    const before = this.zones;
+
+    this.zones = cities;
+    await this.updateComplete;
+
+    if (!await this.#change((port) => port.reorder(cities))) {
+      this.zones = before;
+    }
+  }
+
+  /**
+   * A change, then the cities loaded again; whether it worked. A failed one says so: in a toast, or in place of a
+   * page not shown yet.
+   */
+  async #change(work: (cities: CitiesPort) => Promise<void>): Promise<boolean> {
     try {
       const cities = await citiesOf(this.host!);
 
       await work(cities);
       this.zones = await cities.list();
+
+      return true;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
 
@@ -208,6 +410,8 @@ class WorldClockApp extends LitElement {
       } else {
         this.#toasts.error(message);
       }
+
+      return false;
     }
   }
 

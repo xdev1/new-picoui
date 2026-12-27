@@ -32,13 +32,19 @@ import 'picoui/text-field';
 import 'picoui/tree-view';
 import 'pico-tiptap/rich-text-editor';
 
-import type { AppHost, AppManifest } from '../../src/main/apps.js';
+import type { AppAction, AppHost, AppManifest } from '../../src/main/apps.js';
 import { cards } from './cards.js';
 import { icons } from './icons.js';
 import type { Category, NoteRecord } from './ports.js';
 import { notesOf } from './ports.js';
 
-export { cards, manifest, NotesApp as element };
+export { actions, cards, manifest, NotesApp as element };
+
+/** The path that starts a new note. */
+const NEW_PATH = 'new';
+
+/** What a user may start in Notes from the workspace's start page and the search. */
+const actions: readonly AppAction[] = [{ id: 'new', label: 'New note', icon: icons.add, path: NEW_PATH }];
 
 const manifest: AppManifest = {
   id: 'notes',
@@ -172,6 +178,8 @@ class NotesApp extends LitElement {
 
     /* The split panel's first pane, which scrolls; its divider is the line beside it. */
     .tree {
+      box-sizing: border-box;
+      min-height: 100%;
       padding: 0 1rem 1rem 0;
     }
 
@@ -300,6 +308,8 @@ class NotesApp extends LitElement {
 
   /** Whether the notes were loaded once: only then a path is known to lead nowhere. */
   #loaded = false;
+  /** A new note was asked for by the path, and is made once the notes are there. */
+  #adding = false;
   #endRoute: (() => void) | undefined;
 
   constructor() {
@@ -368,7 +378,14 @@ class NotesApp extends LitElement {
 
   /** The route's path as the place; one that names nothing the app has is unknown, once the notes are there. */
   readonly #followRoute = () => {
-    const [first = '', id = '', ...more] = (this.host?.route.path ?? '').split('/');
+    const path = this.host?.route.path ?? '';
+
+    // The path of the action "New note": the notes without a category, and a new one among them.
+    if (path === NEW_PATH) {
+      this.#adding = true;
+    }
+
+    const [first = '', id = '', ...more] = (path === NEW_PATH ? '' : path).split('/');
     const view = views.find((candidate) => candidate.id === first && candidate.id !== 'notes')?.id;
     const note = this.notes.find((candidate) => candidate.id === id);
 
@@ -390,6 +407,11 @@ class NotesApp extends LitElement {
     this.category = known ? place.category : '';
     this.selected = known ? place.selected : '';
     this.unknown = !known;
+
+    if (this.#adding && this.#loaded) {
+      this.#adding = false;
+      void this.#addNote();
+    }
   };
 
   // One element for the app's life: its table and an open editor stay when the view changes.
@@ -477,7 +499,7 @@ class NotesApp extends LitElement {
               label="Resize the categories"
               @change=${this.#treeResized}
             >
-              <div class="tree" slot="start">
+              <div class="tree" part="desk-sidebar" slot="start">
                 <div class="tree-header">
                   <span class="caption">Categories</span>
                   <ui-button type="button" variant="subtle" size="small" @click=${this.#addCategory}>

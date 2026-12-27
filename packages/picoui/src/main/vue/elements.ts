@@ -1,6 +1,6 @@
 import type { Prop } from 'vue';
 
-import type { CalendarChangeDetail, CalendarCreateDetail } from '../index.js';
+import type { CalendarChangeDetail, CalendarCreateDetail, PaginationChangeDetail } from '../index.js';
 import {
   AlertElement,
   AppFrameElement,
@@ -9,6 +9,7 @@ import {
   BreadcrumbElement,
   BreadcrumbItemElement,
   ButtonElement,
+  CardButtonElement,
   CardElement,
   CenterElement,
   ClusterElement,
@@ -35,8 +36,10 @@ import {
   MeterElement,
   NavTreeElement,
   PageHeaderElement,
+  PaginationElement,
   PopoverElement,
   QuickSearchElement,
+  SparklineElement,
   SplitPanelElement,
   StackElement,
   StatusViewElement,
@@ -44,7 +47,8 @@ import {
   TabPanelElement,
   TabsElement,
   TextElement,
-  TileElement,
+  TimelineElement,
+  TimelineItemElement,
   TooltipElement,
   TopBarElement,
   TreeViewElement,
@@ -59,6 +63,7 @@ import type {
   BreadcrumbItemProps,
   BreadcrumbProps,
   ButtonProps,
+  CardButtonProps,
   CardProps,
   CenterProps,
   ClusterProps,
@@ -85,8 +90,10 @@ import type {
   NavTreeProps,
   OptionProps,
   PageHeaderProps,
+  PaginationProps,
   PopoverProps,
   QuickSearchProps,
+  SparklineProps,
   SplitPanelProps,
   StackProps,
   StatusViewProps,
@@ -94,7 +101,8 @@ import type {
   TabProps,
   TabsProps,
   TextProps,
-  TileProps,
+  TimelineItemProps,
+  TimelineProps,
   TooltipProps,
   TopBarProps,
   TreeViewProps,
@@ -111,6 +119,7 @@ export {
   BreadcrumbItem,
   Button,
   Card,
+  CardButton,
   Center,
   Cluster,
   Cockpit,
@@ -136,8 +145,10 @@ export {
   NavTree,
   Option,
   PageHeader,
+  Pagination,
   Popover,
   QuickSearch,
+  Sparkline,
   SplitPanel,
   Stack,
   StatusView,
@@ -145,7 +156,8 @@ export {
   TabPanel,
   Tabs,
   Text,
-  Tile,
+  Timeline,
+  TimelineItem,
   Tooltip,
   TopBar,
   TreeView,
@@ -235,6 +247,9 @@ const MenuButton: UiComponent<MenuButtonProps, 'default'> = createComponent('men
 
 /** The Vue component of the meter (`MeterElement`): a bar that shows how much of something is used or reached. */
 const Meter: UiComponent<MeterProps> = createComponent('meter', MeterElement);
+
+/** The Vue component of the sparkline (`SparklineElement`): a small line chart without axes. */
+const Sparkline: UiComponent<SparklineProps> = createComponent('sparkline', SparklineElement);
 
 /** The Vue component of the context menu (`ContextMenuElement`) of its content. */
 const ContextMenu: UiComponent<ContextMenuProps, 'default'> = createComponent('context-menu', ContextMenuElement);
@@ -402,6 +417,36 @@ const Link: UiComponent<LinkProps, 'default'> = createComponent('link', LinkElem
   events: { navigate: { values: (_element, event) => detailOf(event, 'href'), cancel: true } },
 });
 
+// What the user chose in a pagination, for one of its models. A model that is given is the app's: the element's own
+// change is canceled, and it shows what the app gives next (an app that loads the page first gives it later, and the
+// element marks it meanwhile). One that is not given, the element takes itself.
+function chosenOf(key: keyof PaginationChangeDetail) {
+  return (element: HTMLElement, event: Event, props: Readonly<Record<string, unknown>>): number => {
+    const { detail } = event as CustomEvent<PaginationChangeDetail>;
+
+    if (props['page'] !== undefined || props['pageSize'] !== undefined) {
+      event.preventDefault();
+
+      if (props[key] === undefined) {
+        Reflect.set(element, key, detail[key]);
+      }
+    }
+
+    return detail[key];
+  };
+}
+
+/**
+ * The Vue component of the pagination (`PaginationElement`): the pages of a list, with `v-model:page` and
+ * `v-model:page-size`.
+ */
+const Pagination: UiComponent<PaginationProps> = createComponent('pagination', PaginationElement, {
+  models: {
+    page: { property: 'page', type: Number, event: 'change', read: chosenOf('page') },
+    pageSize: { property: 'pageSize', type: Number, event: 'change', read: chosenOf('pageSize') },
+  },
+});
+
 /** The Vue component of the popover (`PopoverElement`): its slot `content` on a surface at its content, the trigger. */
 const Popover: UiComponent<PopoverProps, 'content' | 'default'> = createComponent('popover', PopoverElement, {
   models: { open: { property: 'open', type: Boolean, event: 'toggle' } },
@@ -431,12 +476,25 @@ const QuickSearch: UiComponent<QuickSearchProps, never> = createComponent('quick
   events: { select: { values: (_element, event) => detailOf(event, 'id', 'href'), cancel: true } },
 });
 
-/** The Vue component of the tile (`TileElement`): a card that is one button, with an icon, a title and a description. */
-const Tile: UiComponent<TileProps, 'icon' | 'end'> = createComponent('tile', TileElement, {
+/**
+ * The Vue component of the card button (`CardButtonElement`): a card that is one button, with an icon, a title
+ * and a description.
+ */
+const CardButton: UiComponent<CardButtonProps, 'icon' | 'end'> = createComponent('card-button', CardButtonElement, {
   events: { navigate: { values: (_element, event) => detailOf(event, 'href'), cancel: true } },
   slots: ['icon'],
   rowSlots: ['end'],
 });
+
+/** The Vue component of the timeline (`TimelineElement`): its `TimelineItem`s. */
+const Timeline: UiComponent<TimelineProps, 'default'> = createComponent('timeline', TimelineElement);
+
+/** An entry of a `Timeline` (`TimelineItemElement`): its heading, its time, its marker, its content. */
+const TimelineItem: UiComponent<TimelineItemProps, 'default' | 'icon'> = createComponent(
+  'timeline-item',
+  TimelineItemElement,
+  { slots: ['icon'] },
+);
 
 /** The Vue component of the tooltip (`TooltipElement`) of its content, the trigger. */
 const Tooltip: UiComponent<TooltipProps, 'default'> = createComponent('tooltip', TooltipElement);

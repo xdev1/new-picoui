@@ -74,6 +74,20 @@ function eventsOf(store: Store): EventsPort {
           .slice(0, limit)
       ),
 
+    numbers: (tenantId, userId, since) =>
+      later(() => {
+        const events = readable(tenantId);
+
+        return {
+          unread: events.filter((event) =>
+            store.recipients.some(
+              (recipient) => recipient.eventId === event.id && recipient.userId === userId && !recipient.read,
+            )
+          ).length,
+          recent: events.filter((event) => event.time >= since).length,
+        };
+      }),
+
     markRead: (userId, eventIds) =>
       later(() => {
         for (const recipient of store.recipients) {

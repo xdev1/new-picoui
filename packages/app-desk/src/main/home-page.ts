@@ -1,202 +1,414 @@
 import { css, html, LitElement, nothing } from 'lit';
 
-import 'picoui/app-frame';
-import 'picoui/badge';
+import type { MenuEntry } from 'picoui';
 import 'picoui/button';
-import 'picoui/heading';
+import 'picoui/dialog';
+import 'picoui/menu-button';
 import 'picoui/meter';
-import 'picoui/page-header';
-import 'picoui/tabs';
-import 'picoui/text';
+import 'picoui/status-view';
 
 import { appFilesOf } from './app-files.js';
-import type { AppEvent, AppRecord, DashboardCard, DashboardContent, ShellHost } from './apps.js';
+import type { AppAction, AppEvent, AppRecord, DashboardCard, DashboardContent, ShellHost } from './apps.js';
 import { loadAppModule, messageOf } from './apps.js';
 import { backend } from './backend.js';
+import type { EventNotification } from './events.js';
 import { agoText, appEventsOf, onEvent } from './events.js';
 import { linkRouteOf } from './routes.js';
 import { currentLocale } from './settings.js';
 import { settingsIcons } from './settings-icons.js';
 import type { Tenant } from './tenants.js';
 
-/** A place the user was at, or an item an app had lately. */
-type Sample = { app: string; label: string; time: string };
+export type { ShellAction };
+
+/** An action of an app, with its app. */
+type ShellAction = { app: AppRecord; action: AppAction };
 
 /** A card of an app, with what it loaded so far: neither content nor error while it loads. */
 type ShownCard = { app: AppRecord; card: DashboardCard; content?: DashboardContent; error?: string };
 
-// A draft of the page: its looks and its layout. The apps and their cards are real; what the user did last, the
-// activity and the workspace's numbers are made up, until the page gets its behavior.
-const continueSamples: readonly Sample[] = [
-  { app: 'Notes', label: 'Launch plan', time: '10 minutes ago' },
-  { app: 'Files', label: 'Contracts', time: '2 hours ago' },
-  { app: 'Administration', label: 'Members', time: 'Yesterday' },
-];
+/** A card with its place in the grid: `full` takes a whole row. */
+type PlacedCard = { shown: ShownCard; full: boolean };
 
-const adminSamples: readonly { value: string; label: string }[] = [
-  { value: '4', label: 'Members' },
-  { value: '2', label: 'Groups' },
-  { value: '1', label: 'App to install' },
-];
+/** A number of the shell's in the row of numbers. */
+type NumberTile = {
+  title: string;
+  icon: string;
+  value: string;
+  /** The line below the value. */
+  line: unknown;
+  /** Leads to what the number counts; none: the tile is only to read. */
+  open?: () => void;
+};
 
-type Gauge = { label: string; value: number; max: number; text: string; tone?: string };
+const DAY = 24 * 60 * 60 * 1000;
 
-/** What the workspace uses of what it has. */
-const usageSamples: readonly Gauge[] = [
-  { label: 'Storage', value: 3.2, max: 10, text: '3.2 of 10 GB' },
-  { label: 'Members', value: 4, max: 25, text: '4 of 25 seats', tone: 'success' },
-  { label: 'Apps installed', value: 3, max: 4, text: '3 of 4' },
-  { label: 'Mount points', value: 9, max: 10, text: '9 of 10', tone: 'danger' },
-];
-
-/** The storage by what uses it. */
-const storageSamples: readonly Gauge[] = [
-  { label: 'Files', value: 2.4, max: 3.2, text: '2.4 GB' },
-  { label: 'Notes', value: 0.5, max: 3.2, text: '0.5 GB' },
-  { label: 'Profile pictures', value: 0.3, max: 3.2, text: '0.3 GB' },
-];
-
-/** How many events "Activity" lists. */
+/** How many events the page loads: all of them are in the drawer, the latest in the page. */
 const ACTIVITY_COUNT = 50;
+const ACTIVITY_SHOWN = 6;
 
-/** The view of an app's cards: its id in the rail. */
-const APP_VIEW = 'app:';
+/** What the page has room for, whatever the number of apps: the actions, the rows of cards. */
+const ACTION_COUNT = 3;
+const CARD_ROWS = 3;
+/** The most lines a card's list shows: the cards of a row stay about as high. */
+const LIST_LINES = 4;
 
 /**
- * A tenant's start page, the dashboard, in place of the cockpit's own: an app frame with a rail of its views:
- * "Overview" (a greeting, where the user was last, the first card of each app), a view per app with cards (all of
- * its cards), "Activity" (what happened in the workspace) and "Workspace" (two tabs: what it uses, as meters,
- * and an administrator's numbers). Fires `desk-open` (its detail a path) for an app or a page of the shell.
+ * A tenant's start page, the dashboard, in place of the cockpit's own: a greeting with what the user may start in
+ * the apps, a row of the shell's own numbers, the apps' cards, and beside them what happened in the workspace. One screen
+ * whatever the number of apps: what does not fit is behind "Show more". Fires `desk-open` (its detail a path) for
+ * an app or a page of the shell.
  */
 class DeskHomePage extends LitElement {
   static override properties = {
     name: {},
     tenant: { attribute: false },
     apps: { attribute: false },
+    order: { attribute: false },
+    actions: { attribute: false },
+    fixedApps: { attribute: false },
     host: { attribute: false },
     shown: { type: Boolean },
-    view: { state: true },
     cards: { state: true },
     events: { state: true },
+    expanded: { state: true },
+    activityOpen: { state: true },
+    notifications: { attribute: false },
+    numbers: { state: true },
+    notificationsOpen: { state: true },
   };
 
   static override styles = css`
     :host {
       display: block;
       height: 100%;
-      --accent: var(--ui-color-accent, currentcolor);
-      --line: color-mix(in srgb, currentcolor 14%, transparent);
-    }
-
-    ui-app-frame {
-      height: 100%;
-    }
-
-    .scroller {
       overflow: auto;
       overscroll-behavior: none;
+      /* A gray ground, darker than the cards on it in both color schemes. */
+      background: light-dark(
+        color-mix(in srgb, var(--surface), black 5%),
+        color-mix(in srgb, var(--surface), black 35%)
+      );
+      --surface: var(--ui-color-background, Canvas);
+      --accent: var(--ui-color-accent, currentcolor);
+      --line: color-mix(in srgb, currentcolor 14%, transparent);
+      --bad: var(--ui-color-danger, light-dark(#c03434, #ff8080));
     }
 
     .page {
       display: flex;
       flex-direction: column;
-      gap: 2rem;
+      gap: 1rem;
       box-sizing: border-box;
-      max-width: 72rem;
+      max-width: 80rem;
       margin-inline: auto;
-      padding: 2rem 1.5rem 3rem;
+      padding: 1.75rem 1.75rem 2.5rem;
+      font-size: 0.875rem;
       container: home / inline-size;
+    }
+
+    /* The page's name, for assistive tech: the greeting is what shows. */
+    .title {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
 
     .icon {
       display: block;
       flex: none;
-      width: 1.25rem;
-      height: 1.25rem;
+      width: 1.125rem;
+      height: 1.125rem;
       background: currentcolor;
       mask: center / contain no-repeat;
     }
 
-    /* The greeting: a band in a tint of the accent. */
-    .hero {
+    .muted {
+      font-size: 0.8125rem;
+      opacity: 0.65;
+    }
+
+    .strong {
+      font-weight: 600;
+    }
+
+    /* The greeting, and what to start. */
+    .head {
       display: flex;
       flex-wrap: wrap;
       align-items: end;
-      justify-content: space-between;
-      gap: 1.5rem;
-      padding: 2rem;
-      border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
-      border-radius: 1rem;
-      background:
-        radial-gradient(60rem 14rem at 100% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent),
-        color-mix(in srgb, var(--accent) 5%, transparent);
-    }
-
-    .date {
-      margin-block-end: 0.5rem;
-      font-size: 0.8125rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      opacity: 0.6;
-    }
-
-    .hero ui-heading {
+      gap: 0.75rem 1.5rem;
       margin-block-end: 0.375rem;
     }
 
-    .where {
+    .greeting {
+      margin: 0;
+      font-size: 1.625rem;
+      font-weight: 650;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      margin: 0.25rem 0 0;
+      opacity: 0.65;
+    }
+
+    .actions {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
       gap: 0.5rem;
-      opacity: 0.8;
+      margin-inline-start: auto;
     }
 
-    .caption {
-      margin: 0 0 0.75rem;
-      font-size: 0.8125rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      opacity: 0.6;
+    .actions .icon {
+      width: 1rem;
+      height: 1rem;
     }
 
-    /* Where the user was last: a row of chips. */
-    .continue {
+    .action {
       display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-    }
-
-    .chip {
-      display: flex;
-      flex: 1 1 14rem;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.4375rem;
+    }
+
+    /* The shell's numbers: the tiles share the row. */
+    .stats {
+      display: grid;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
+      gap: 1rem;
+    }
+
+    .stat {
+      position: relative;
+      display: flex;
+      flex-direction: column;
       min-width: 0;
-      padding: 0.75rem 1rem;
-      border: 1px solid var(--line);
+      min-height: 8.25rem;
+      padding: 1rem 1.125rem 0;
+      overflow: hidden;
+      border: 1px solid transparent;
       border-radius: 0.75rem;
-      background: none;
+      /* A soft tint of the accent towards the corner with the app's icon. */
+      --tint: var(--accent);
+      background: linear-gradient(135deg, var(--surface) 55%, color-mix(in srgb, var(--tint) 16%, var(--surface)));
       color: inherit;
       font: inherit;
       text-align: start;
+    }
+
+    button.stat {
       cursor: pointer;
     }
 
-    .chip:hover {
-      border-color: color-mix(in srgb, var(--accent) 60%, transparent);
-      background: color-mix(in srgb, var(--accent) 5%, transparent);
+    button.stat:hover {
+      border-color: color-mix(in srgb, var(--tint) 60%, transparent);
     }
 
-    .chip .arrow {
-      margin-inline-start: auto;
-      opacity: 0.4;
+    .stat .tile {
+      background: color-mix(in srgb, var(--tint) 18%, transparent);
+      color: light-dark(color-mix(in srgb, var(--tint), black 25%), color-mix(in srgb, var(--tint), white 35%));
+    }
+
+    /* The app's icon, large and faint, in the tile's corner: only decoration. */
+    .mark {
+      position: absolute;
+      inset-block-end: -0.875rem;
+      inset-inline-end: -0.5rem;
+      width: 5rem;
+      height: 5rem;
+      background: var(--tint);
+      opacity: 0.14;
+      mask: center / contain no-repeat;
+      pointer-events: none;
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: center;
+      gap: 0.5625rem;
+      font-size: 0.8125rem;
+      opacity: 0.75;
+    }
+
+    .tile {
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: 0.5rem;
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      color: var(--accent);
+    }
+
+    .tile .icon {
+      width: 1rem;
+      height: 1rem;
+    }
+
+    .stat-value {
+      margin-block-start: 0.625rem;
+      overflow: hidden;
+      font-size: 1.875rem;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .stat-line {
+      margin-block: 0.125rem 0.75rem;
+      overflow: hidden;
+      font-size: 0.8125rem;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .stat-line .rest {
+      opacity: 0.65;
+    }
+
+    .failed {
+      color: var(--bad);
+    }
+
+    /* The cards, and the activity beside them. */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 21rem;
+      align-items: start;
+      gap: 1rem;
+    }
+
+    .main {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      border-radius: 0.75rem;
+      background: var(--surface);
+    }
+
+    .card[data-full] {
+      grid-column: 1 / -1;
+    }
+
+    .card header {
+      display: flex;
+      align-items: center;
+      gap: 0.5625rem;
+      padding: 0.75rem 0.5rem 0.5rem 1rem;
+    }
+
+    .card header .tile {
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 0.4375rem;
+    }
+
+    .card header .tile .icon {
+      width: 0.875rem;
+      height: 0.875rem;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .card h2 {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* The way to the card's app: its name, so a card says which app it is of. */
+    .card header ui-button {
+      flex: none;
+      margin-inline: auto 0.5rem;
+    }
+
+    .card header ui-button .icon {
+      display: inline-block;
+      width: 0.875rem;
+      height: 0.875rem;
+      margin-inline-start: 0.125rem;
+      vertical-align: -0.1875em;
+    }
+
+    .card-body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 1rem;
+      padding: 0.5rem 1rem 1rem;
+    }
+
+    .numbers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem 2rem;
+    }
+
+    .number {
+      font-size: 1.5rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .rows {
+      margin: 0;
+      padding: 0 1rem 0.5rem;
+      list-style: none;
+    }
+
+    .rows li {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding-block: 0.4375rem;
+    }
+
+    .rows li + li {
+      border-block-start: 1px solid var(--line);
+    }
+
+    /* A wide card has the room for its lines side by side. */
+    .card[data-full] .rows {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+      gap: 0 1.5rem;
+    }
+
+    .card[data-full] .rows li + li {
+      border-block-start: 0;
     }
 
     .two-lines {
       display: flex;
+      flex: 1;
       flex-direction: column;
       min-width: 0;
     }
@@ -207,192 +419,121 @@ class DeskHomePage extends LitElement {
       text-overflow: ellipsis;
     }
 
-    .strong {
-      font-weight: 600;
-    }
-
-    .small {
-      font-size: 0.8125rem;
-      opacity: 0.65;
-    }
-
-    .tile {
-      display: grid;
-      flex: none;
-      place-items: center;
-      width: 2.5rem;
-      height: 2.5rem;
-      border-radius: 0.625rem;
-      background: color-mix(in srgb, var(--accent) 12%, transparent);
-      color: var(--accent);
-    }
-
-    .chip .tile,
-    .chip-tile {
-      width: 2.25rem;
-      height: 2.25rem;
-    }
-
-    .two-lines .description {
-      display: -webkit-box;
-      overflow: hidden;
-      white-space: normal;
-      font-size: 0.8125rem;
-      opacity: 0.65;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      line-clamp: 2;
-    }
-
-    /* The apps' cards. */
-    .cards {
-      display: grid;
-      /* The cards share the row's width: a few of them leave no empty columns. */
-      grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
-      gap: 1rem;
-    }
-
-    .card {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      border: 1px solid var(--line);
-      border-radius: 0.875rem;
-    }
-
-    .card[data-size='wide'] {
-      grid-column: span 2;
-    }
-
-    .card header {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      padding: 0.875rem 0.5rem 0.875rem 1rem;
-      border-block-end: 1px solid var(--line);
-    }
-
-    .card header .tile {
-      width: 2rem;
-      height: 2rem;
-    }
-
-    .card header ui-button {
-      margin-inline-start: auto;
-    }
-
-    .card-body {
-      display: flex;
-      flex: 1;
-      flex-direction: column;
-      gap: 1rem;
-      padding: 1.25rem;
-    }
-
-    .card-body.flush {
-      padding: 0;
-    }
-
-    .card .numbers {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1rem 2rem;
-    }
-
-    .card .failed {
-      color: var(--ui-color-danger, #b42318);
-    }
-
-    .recent {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .recent li {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      padding: 0.625rem 1rem;
-    }
-
-    .recent li + li {
-      border-block-start: 1px solid var(--line);
-    }
-
-    .recent .time {
-      margin-inline-start: auto;
+    .time {
       white-space: nowrap;
     }
 
-    /* For an administrator: the workspace's numbers. */
-    .admin {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 2rem;
-      padding: 1.25rem 1.5rem;
-      border: 1px dashed var(--line);
-      border-radius: 0.875rem;
-    }
-
-    .number {
-      font-size: 1.5rem;
-      font-weight: 600;
-      line-height: 1.2;
-    }
-
-    .admin ui-button {
-      margin-inline-start: auto;
-    }
-
-    ui-tab-panel {
-      padding-block-start: 1.5rem;
-    }
-
-    .panel {
-      display: flex;
-      flex-direction: column;
-      gap: 2rem;
-    }
-
-    /* A box of meters, one below the other. */
-    .box {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-      padding: 1.25rem;
-      border: 1px solid var(--line);
-      border-radius: 0.875rem;
-    }
-
-    .halves {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-      gap: 2rem;
+    .more {
+      align-self: center;
     }
 
     /* What happened in the workspace: a line down the entries. */
-    .activity {
+    .timeline {
       margin: 0;
+      padding: 0.25rem 1rem 0;
+      list-style: none;
+    }
+
+    .timeline li {
+      position: relative;
+      display: flex;
+      gap: 0.6875rem;
+      padding-block-end: 0.875rem;
+    }
+
+    .timeline li:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      inset-block: 1.75rem 0.125rem;
+      inset-inline-start: 0.71875rem;
+      width: 1px;
+      background: var(--line);
+    }
+
+    .timeline .tile {
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 50%;
+    }
+
+    .timeline .tile .icon {
+      width: 0.8125rem;
+      height: 0.8125rem;
+    }
+
+    .timeline .what {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .card footer {
+      padding: 0.375rem 0.5rem;
+      border-block-start: 1px solid var(--line);
+    }
+
+    .empty {
+      padding: 0 1rem 1rem;
+    }
+
+    ui-dialog .timeline {
+      padding-inline: 0;
+    }
+
+    /* The notifications in their drawer: a row each, the whole row its button. */
+    .notices {
+      display: flex;
+      flex-direction: column;
+      gap: 0.125rem;
+      margin: 0 -0.5rem;
       padding: 0;
       list-style: none;
     }
 
-    .activity li {
-      position: relative;
+    .notices button {
       display: flex;
-      gap: 0.875rem;
-      padding-block-end: 1.25rem;
+      gap: 0.6875rem;
+      align-items: start;
+      width: 100%;
+      padding: 0.5rem;
+      border: 0;
+      border-radius: 0.5rem;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: start;
+      cursor: pointer;
     }
 
-    .activity li:not(:last-child)::before {
-      content: '';
-      position: absolute;
-      inset-block: 2.25rem 0;
-      inset-inline-start: 1.125rem;
-      width: 1px;
-      background: var(--line);
+    .notices button:hover {
+      background: color-mix(in srgb, currentcolor 6%, transparent);
+    }
+
+    .notices .tile {
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 50%;
+    }
+
+    .notices .tile .icon {
+      width: 0.8125rem;
+      height: 0.8125rem;
+    }
+
+    .notices .what {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .notices .new {
+      flex: none;
+      padding: 0.0625rem 0.4375rem;
+      border-radius: 1rem;
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 600;
     }
 
     :focus-visible {
@@ -400,9 +541,21 @@ class DeskHomePage extends LitElement {
       outline-offset: 2px;
     }
 
-    @container home (max-width: 48rem) {
-      .card[data-size='wide'] {
-        grid-column: auto;
+    @container home (max-width: 62rem) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @container home (max-width: 44rem) {
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: 1fr;
+        grid-auto-flow: row;
+      }
+
+      .cards {
+        grid-template-columns: minmax(0, 1fr);
       }
     }
   `;
@@ -411,15 +564,27 @@ class DeskHomePage extends LitElement {
   declare name: string;
   declare tenant: Tenant | null;
   declare apps: readonly AppRecord[];
+  /** The apps' ids in the navigation's order, which is the order of their numbers, actions and cards. */
+  declare order: readonly string[];
+  /** What the user may start in the apps. */
+  declare actions: readonly ShellAction[];
+  /** The instance's apps are fixed: a tenant without apps gets none by its administrators. */
+  declare fixedApps: boolean;
   /** What the apps' cards get as their host, with each app's files. */
   declare host: ShellHost | null;
   /** Whether the page is the one shown: its cards load whenever it becomes that. */
   declare shown: boolean;
   declare cards: readonly ShownCard[];
-  /** The tenant's latest events, the newest first: the view "Activity". */
+  /** The tenant's latest events, the newest first. */
   declare events: readonly AppEvent[];
-  /** The view shown: `overview`, `activity`, `workspace`, or an app's (`app:<id>`). */
-  declare view: string;
+  /** Whether the cards beyond the page's rows show too. */
+  declare expanded: boolean;
+  declare activityOpen: boolean;
+  /** What was addressed to the user in the tenant, the latest: the shell's, as its bell has them. */
+  declare notifications: readonly EventNotification[];
+  /** The shell's own numbers of the tenant; `null` until they are loaded. */
+  declare numbers: { unread: number; recent: number; members: number; administrators: number } | null;
+  declare notificationsOpen: boolean;
 
   constructor() {
     super();
@@ -427,16 +592,28 @@ class DeskHomePage extends LitElement {
     this.name = '';
     this.tenant = null;
     this.apps = [];
-    this.view = 'overview';
+    this.order = [];
+    this.actions = [];
+    this.fixedApps = false;
     this.host = null;
     this.shown = false;
     this.cards = [];
     this.events = [];
+    this.notifications = [];
+    this.numbers = null;
+    this.expanded = false;
+    this.activityOpen = false;
+    this.notificationsOpen = false;
   }
 
   override updated(changed: Map<string, unknown>) {
     if (this.shown && (changed.has('shown') || changed.has('apps') || changed.has('tenant'))) {
       void this.#loadCards();
+      void this.#loadEvents();
+    }
+
+    // A notification that came or was read changes the shell's number of them.
+    if (this.shown && changed.has('notifications') && !changed.has('shown')) {
       void this.#loadEvents();
     }
 
@@ -483,10 +660,17 @@ class DeskHomePage extends LitElement {
     }
 
     try {
-      const events = await backend().events.latest(tenant, ACTIVITY_COUNT);
+      const since = new Date(Date.now() - DAY).toISOString();
+
+      const [events, numbers, { members, administrators }] = await Promise.all([
+        backend().events.latest(tenant, ACTIVITY_COUNT),
+        backend().events.numbers(tenant, this.host?.user.id ?? '', since),
+        backend().tenants.counts(tenant),
+      ]);
 
       if (tenant === this.host?.tenant.id) {
         this.events = events;
+        this.numbers = { ...numbers, members, administrators };
       }
     } catch (error) {
       console.error('The activity could not be loaded.', error);
@@ -496,7 +680,14 @@ class DeskHomePage extends LitElement {
   /** The load whose answers count: a later one drops those of the one before. */
   #load = 0;
 
-  /** The cards of the tenant's apps, the highest priority first, each then with its content. */
+  /** An app's place: the navigation's, an app that is not in it after the others. */
+  #placeOf(app: AppRecord): number {
+    const at = this.order.indexOf(app.id);
+
+    return at === -1 ? this.order.length : at;
+  }
+
+  /** The cards of the tenant's apps, in the apps' order, an app's by their priority; each then with its content. */
   async #loadCards() {
     const { apps, host } = this;
     const load = ++this.#load;
@@ -525,7 +716,11 @@ class DeskHomePage extends LitElement {
     // What a card showed stays until its new content is there: no flicker when the user comes back.
     this.cards = found
       .flat()
-      .sort((a, b) => (b.card.priority ?? 0) - (a.card.priority ?? 0) || a.app.name.localeCompare(b.app.name))
+      .sort((a, b) =>
+        this.#placeOf(a.app) - this.#placeOf(b.app)
+        || a.app.name.localeCompare(b.app.name)
+        || (b.card.priority ?? 0) - (a.card.priority ?? 0)
+      )
       .map((card) => ({ ...card, ...before.get(keyOf(card)), app: card.app, card: card.card }));
 
     const { close: _, ...rest } = host;
@@ -561,162 +756,302 @@ class DeskHomePage extends LitElement {
       return nothing;
     }
 
+    // The shell's own numbers, the same in every tenant, whatever its apps.
+    const stats = this.apps.length === 0 ? [] : this.#ownTiles(tenant);
+
+    const { placed, hidden } = this.#placedCards();
+
+    return html`
+      <div class="page">
+        <h1 class="title">Dashboard</h1>
+        ${this.#head(tenant)}
+        ${
+      stats.length > 0
+        ? html`<section class="stats" aria-label="Numbers">${stats.map((stat) => this.#stat(stat))}</section>`
+        : nothing
+    }
+        <div class="layout">
+          <div class="main">
+            ${
+      this.apps.length === 0
+        ? this.#noApps(tenant)
+        : placed.length === 0
+        ? nothing
+        : html`<div class="cards">${placed.map((card) => this.#card(tenant, card))}</div>`
+    }
+            ${
+      hidden > 0 || this.expanded
+        ? html`
+              <ui-button class="more" type="button" variant="link" @click=${() => (this.expanded = !this.expanded)}>
+                ${this.expanded ? 'Show fewer cards' : hidden === 1 ? 'Show 1 more card' : `Show ${hidden} more cards`}
+              </ui-button>
+            `
+        : nothing
+    }
+          </div>
+          ${this.#activity()}
+        </div>
+      </div>
+      <ui-dialog
+        surface="drawer"
+        heading="Activity"
+        subheading=${`What happened in ${tenant.name}`}
+        closedby="any"
+        ?open=${this.activityOpen}
+        @toggle=${this.#activityToggled}
+      >
+        ${this.activityOpen ? this.#timeline(this.events) : nothing}
+      </ui-dialog>
+      <ui-dialog
+        surface="drawer"
+        heading="Notifications"
+        subheading="What was addressed to you"
+        closedby="any"
+        ?open=${this.notificationsOpen}
+        @toggle=${this.#notificationsToggled}
+      >
+        ${this.notificationsOpen ? this.#notificationList(tenant) : nothing}
+      </ui-dialog>
+    `;
+  }
+
+  /**
+   * The cards of the grid, in their order: one wide card on top at most, then the small ones, as many as the page's
+   * rows hold (all of them once expanded). Cards that have nothing to show are left out; a lone small card at the
+   * end takes its row. `hidden`: how many more there are.
+   */
+  #placedCards(): { placed: PlacedCard[]; hidden: number } {
+    const isEmpty = ({ content }: ShownCard) => content?.kind === 'list' && content.items.length === 0;
+    const candidates = this.cards.filter((shown) => !isEmpty(shown));
+    const wide = candidates.find(({ card }) => card.size === 'wide');
+    const small = candidates.filter((shown) => shown !== wide);
+
+    // Each row has two small cards. With more cards than rows, no row is left half empty.
+    const room = (CARD_ROWS - (wide ? 1 : 0)) * 2;
+    const top = this.expanded || small.length <= room ? small : small.slice(0, room);
+
+    const placed = [
+      ...(wide ? [{ shown: wide, full: true }] : []),
+      ...top.map((shown, index) => ({
+        shown,
+        full: shown.card.size === 'wide' || (index === top.length - 1 && top.length % 2 === 1),
+      })),
+    ];
+
+    return { placed, hidden: small.length - top.length };
+  }
+
+  /**
+   * The tenant's name (without apps: a greeting), and what the user may start in the apps: the first few as
+   * buttons, the rest in a menu.
+   */
+  #head(tenant: Tenant) {
     const now = new Date();
     const hour = now.getHours();
     const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
     const date = now.toLocaleDateString(currentLocale(), { weekday: 'long', month: 'long', day: 'numeric' });
     const firstName = this.name.split(/[\s@]/)[0] ?? '';
-    const iconOf = (name: string) => this.apps.find((app) => app.name === name)?.icon || settingsIcons.apps;
 
-    const hero = html`
-      <section class="hero">
-        <div>
-          <div class="date">${date}</div>
-          <ui-heading level="1">${greeting}${firstName ? `, ${firstName}` : ''}</ui-heading>
-          <div class="where">
-            <span>${tenant.name}</span>
-            <ui-badge appearance="tinted" tone="info">
-              ${this.apps.length === 1 ? '1 app' : `${this.apps.length} apps`}
-            </ui-badge>
-            ${tenant.role === 'admin' ? html`<ui-badge appearance="outlined">Administrator</ui-badge>` : nothing}
-          </div>
-        </div>
-      </section>
-    `;
+    // A greeting only where there is nothing else yet: it reads oddly on a page the user comes back to all day.
+    const welcomes = this.apps.length === 0;
 
-    // The apps with cards, in the navigation's order, each a view of the rail between the shell's own.
-    const withCards = this.apps.filter((app) => this.cards.some((card) => card.app.id === app.id));
-
-    const modules = [
-      { id: 'overview', label: 'Overview', icon: settingsIcons.start },
-      ...withCards.map((app) => ({ id: APP_VIEW + app.id, label: app.name, icon: app.icon || settingsIcons.apps })),
-      { id: 'activity', label: 'Activity', icon: settingsIcons.activity },
-      { id: 'workspace', label: 'Workspace', icon: settingsIcons.workspaces },
-    ];
-
-    // The view of an app that has no cards any more (uninstalled meanwhile) is the overview.
-    const view = modules.some(({ id }) => id === this.view) ? this.view : 'overview';
-    const shownApp = withCards.find((app) => APP_VIEW + app.id === view);
-
-    return html`
-      <ui-app-frame
-        nav="rail"
-        heading="Dashboard"
-        hide-breadcrumb
-        active=${view}
-        .modules=${modules.map((module) => ({ ...module, href: `#${module.id}` }))}
-        @navigate=${this.#navigate}
-      >
-        <div class="scroller">
-          <div class="page">
-            ${
-      shownApp
-        ? this.#appCards(tenant, shownApp)
-        : view === 'overview'
-        ? html`${hero}${this.#overview(tenant, iconOf)}`
-        : view === 'activity'
-        ? html`<ui-heading level="1">Activity</ui-heading>${this.#activity()}`
-        : html`<ui-heading level="1">Workspace</ui-heading>${this.#workspace(tenant)}`
-    }
-          </div>
-        </div>
-      </ui-app-frame>
-    `;
-  }
-
-  /** A view of the rail was chosen; the frame's "Home" is the overview. */
-  #navigate(event: CustomEvent<{ href: string }>) {
-    event.preventDefault();
-    this.view = event.detail.href.slice(1) || 'overview';
-  }
-
-  #meters(gauges: readonly Gauge[]) {
-    return gauges.map(
-      ({ label, value, max, text, tone }) =>
-        html`<ui-meter label=${label} value=${value} max=${max} value-text=${text} tone=${tone ?? 'info'}></ui-meter>`,
+    const actions = this.actions.toSorted((a, b) =>
+      this.#placeOf(a.app) - this.#placeOf(b.app) || (b.action.priority ?? 0) - (a.action.priority ?? 0)
     );
-  }
 
-  /** All cards of an app, below its name and the way to it. */
-  #appCards(tenant: Tenant, app: AppRecord) {
+    const start = ({ app, action }: ShellAction) => this.#open(`${tenant.slug}/${app.id}/${action.path}`);
+    const iconOf = ({ app, action }: ShellAction) => action.icon || app.icon || settingsIcons.apps;
+
+    const more: MenuEntry[] = actions.slice(ACTION_COUNT).map((action) => ({
+      label: action.action.label,
+      icon: iconOf(action),
+      onSelect: () => start(action),
+    }));
+
     return html`
-      <ui-page-header heading=${app.name} subheading=${app.description}>
-        <ui-button slot="actions" type="button" @click=${() => this.#open(`${tenant.slug}/${app.id}`)}>
-          Open ${app.name}
-        </ui-button>
-      </ui-page-header>
-      <div class="cards">
-        ${this.cards.filter((card) => card.app.id === app.id).map((card) => this.#card(tenant, card))}
-      </div>
+      <header class="head">
+        <div>
+          <p class="greeting">${welcomes ? `${greeting}${firstName ? `, ${firstName}` : ''}` : tenant.name}</p>
+          <p class="lead">${welcomes ? `${date} · ${tenant.name}` : date}</p>
+        </div>
+        ${
+      actions.length > 0
+        ? html`
+            <div class="actions">
+              ${
+          actions.slice(0, ACTION_COUNT).map(
+            (action, index) =>
+              html`
+                    <ui-button type="button" variant=${index === 0 ? 'primary' : 'secondary'} @click=${() =>
+                start(action)}>
+                      <span class="action">
+                        <span class="icon" style=${`mask-image: ${iconOf(action)}`}></span>${action.action.label}
+                      </span>
+                    </ui-button>
+                  `,
+          )
+        }
+              ${
+          more.length > 0 ? html`<ui-menu-button .items=${more} placement="bottom-end">More</ui-menu-button>` : nothing
+        }
+            </div>
+          `
+        : nothing
+    }
+      </header>
     `;
   }
 
-  /** Where the user was last, and of each app its first card: the rest is on the app's own view. */
-  #overview(tenant: Tenant, iconOf: (name: string) => string) {
-    // The cards are in their order already: an app's first one is its highest.
-    const top = this.cards.filter((card, index, cards) => cards.findIndex(({ app }) => app === card.app) === index);
+  /**
+   * The shell's own numbers: the user's unread notifications, what happened in the tenant in a day, the apps the
+   * user has there and its members. The last two lead to their pages of the administration, for an administrator.
+   */
+  #ownTiles(tenant: Tenant): NumberTile[] {
+    const admin = tenant.role === 'admin';
+    const members = this.numbers?.members;
+    const administrators = this.numbers?.administrators ?? 0;
+
+    const number = new Intl.NumberFormat(currentLocale());
+    const unread = this.numbers?.unread;
+    const recent = this.numbers?.recent;
+    const [latest] = this.events;
+
+    return [
+      {
+        title: 'Notifications',
+        icon: settingsIcons.bell,
+        value: unread === undefined ? '–' : number.format(unread),
+        line: html`<span class="rest">${
+          unread === undefined ? '' : unread === 0 ? 'All read' : 'unread, for you'
+        }</span>`,
+        open: () => (this.notificationsOpen = true),
+      },
+      {
+        title: 'Activity',
+        icon: settingsIcons.activity,
+        value: recent === undefined ? '–' : number.format(recent),
+        line: html`
+          <span class="rest">
+            ${
+          recent === undefined
+            ? ''
+            : latest
+            ? `in 24 hours · last ${agoText(latest.time, currentLocale())}`
+            : 'in 24 hours'
+        }
+          </span>
+        `,
+        open: () => (this.activityOpen = true),
+      },
+      {
+        title: 'Apps',
+        icon: settingsIcons.apps,
+        value: number.format(this.apps.length),
+        line: html`<span class="rest">for you in this workspace</span>`,
+        ...(admin ? { open: () => this.#open(`${tenant.slug}/desk/admin/workspace/apps`) } : {}),
+      },
+      {
+        title: 'Members',
+        icon: settingsIcons.members,
+        value: members === undefined ? '–' : number.format(members),
+        line: html`
+          <span class="rest">
+            ${
+          members === undefined
+            ? ''
+            : administrators === 1
+            ? '1 administrator'
+            : `${number.format(administrators)} administrators`
+        }
+          </span>
+        `,
+        ...(admin ? { open: () => this.#open(`${tenant.slug}/desk/admin/workspace/members`) } : {}),
+      },
+    ];
+  }
+
+  /** A number as a tile: a button to what it counts, or only to read. */
+  #stat({ title, icon, value, line, open }: NumberTile) {
+    const content = html`
+      <span class="stat-top">
+        <span class="tile"><span class="icon" style=${`mask-image: ${icon}`}></span></span>
+        ${title}
+      </span>
+      <span class="stat-value">${value}</span>
+      <span class="stat-line">${line}</span>
+      <span class="mark" style=${`mask-image: ${icon}`}></span>
+    `;
+
+    return open
+      ? html`<button class="stat" type="button" @click=${open}>${content}</button>`
+      : html`<div class="stat">${content}</div>`;
+  }
+
+  /** The user's latest notifications in the drawer, each leading to its app. */
+  #notificationList(tenant: Tenant) {
+    const appOf = (id: string) => this.apps.find((app) => app.id === id);
+
+    const choose = (id: string, app: string) => {
+      this.notificationsOpen = false;
+      this.dispatchEvent(new CustomEvent('desk-read', { detail: [id] }));
+
+      if (appOf(app)) {
+        this.#open(`${tenant.slug}/${app}`);
+      }
+    };
+
+    if (this.notifications.length === 0) {
+      return html`<div class="muted">Nothing for you yet.</div>`;
+    }
 
     return html`
-      <div class="panel">
-        <section>
-          <h2 class="caption">Continue where you left off</h2>
-          <div class="continue">
-            ${
-      continueSamples.map(
-        ({ app, label, time }) =>
+      <ul class="notices">
+        ${
+      this.notifications.map(
+        ({ event: { id, app, actor, text, time }, read }) =>
           html`
-                <button class="chip" type="button">
-                  <span class="tile"><span class="icon" style=${`mask-image: ${iconOf(app)}`}></span></span>
-                  <span class="two-lines">
-                    <span class="strong">${label}</span>
-                    <span class="small">${app} · ${time}</span>
-                  </span>
-                  <span class="icon arrow" style=${`mask-image: ${settingsIcons.forward}`}></span>
-                </button>
-              `,
+            <li>
+              <button type="button" @click=${() => choose(id, app)}>
+                <span class="tile">
+                  <span class="icon" style=${`mask-image: ${appOf(app)?.icon || settingsIcons.apps}`}></span>
+                </span>
+                <span class="what">
+                  <span class="strong">${actor?.name || 'Somebody'}</span> ${text}
+                  <br /><span class="muted">${appOf(app)?.name ?? app} · ${agoText(time, currentLocale())}</span>
+                </span>
+                ${read ? nothing : html`<span class="new">New</span>`}
+              </button>
+            </li>
+          `,
       )
     }
-          </div>
-        </section>
-
-        ${
-      top.length > 0
-        ? html`
-            <section>
-              <h2 class="caption">From your apps</h2>
-              <div class="cards">${top.map((card) => this.#card(tenant, card))}</div>
-            </section>
-          `
-        : html`<ui-text>${this.apps.length === 0 ? 'No apps yet.' : ''}</ui-text>`
-    }
-      </div>
+      </ul>
     `;
   }
 
   /** An app's card in the shell's frame: the app's icon, the card's title, the way to the app, the content. */
-  #card(tenant: Tenant, { app, card, content, error }: ShownCard) {
+  #card(tenant: Tenant, { shown: { app, card, content, error }, full }: PlacedCard) {
     return html`
-      <article class="card" data-size=${card.size ?? 'small'}>
+      <article class="card" ?data-full=${full}>
         <header>
           <span class="tile"><span class="icon" style=${`mask-image: ${app.icon || settingsIcons.apps}`}></span></span>
-          <span class="two-lines">
-            <span class="strong">${card.title}</span>
-            <span class="small">${app.name}</span>
-          </span>
+          <h2>${card.title}</h2>
           <ui-button
             type="button"
-            variant="subtle"
+            variant="link"
+            size="small"
             aria-label=${`Open ${app.name}`}
             @click=${() => this.#open(`${tenant.slug}/${app.id}`)}
           >
-            <span class="icon" style=${`mask-image: ${settingsIcons.forward}`}></span>
+            ${app.name}
+            <span class="icon" style=${`mask-image: ${settingsIcons.arrow}`}></span>
           </ui-button>
         </header>
         ${
       error !== undefined
-        ? html`<div class="card-body small failed">${error}</div>`
+        ? html`<div class="card-body muted failed">${error}</div>`
         : content === undefined
-        ? html`<div class="card-body small">Loading…</div>`
+        ? html`<div class="card-body muted">Loading…</div>`
         : this.#content(content)
     }
       </article>
@@ -729,7 +1064,14 @@ class DeskHomePage extends LitElement {
       case 'meters':
         return html`
           <div class="card-body">
-            ${this.#meters(content.items.map((item) => ({ ...item, text: item.text ?? '' })))}
+            ${
+          content.items.map(
+            ({ label, value, max, text, tone }) =>
+              html`<ui-meter label=${label} value=${value} max=${max} value-text=${text ?? ''} tone=${
+                tone ?? 'info'
+              }></ui-meter>`,
+          )
+        }
           </div>
         `;
 
@@ -743,7 +1085,7 @@ class DeskHomePage extends LitElement {
               html`
                     <div>
                       <div class="number">${value}</div>
-                      <div class="small">${label}</div>
+                      <div class="muted">${label}</div>
                     </div>
                   `,
           )
@@ -754,19 +1096,19 @@ class DeskHomePage extends LitElement {
 
       case 'list':
         return content.items.length === 0
-          ? html`<div class="card-body small">${content.empty ?? 'Nothing yet.'}</div>`
+          ? html`<div class="card-body muted">${content.empty ?? 'Nothing yet.'}</div>`
           : html`
-            <ul class="recent card-body flush">
+            <ul class="rows">
               ${
-            content.items.map(
+            content.items.slice(0, LIST_LINES).map(
               ({ label, detail, time }) =>
                 html`
                     <li>
                       <span class="two-lines">
-                        <span class="strong">${label}</span>
-                        ${detail ? html`<span class="small">${detail}</span>` : nothing}
+                        <span>${label}</span>
+                        ${detail ? html`<span class="muted">${detail}</span>` : nothing}
                       </span>
-                      ${time ? html`<span class="small time">${time}</span>` : nothing}
+                      ${time ? html`<span class="muted time">${time}</span>` : nothing}
                     </li>
                   `,
             )
@@ -779,27 +1121,70 @@ class DeskHomePage extends LitElement {
     }
   }
 
-  /** What happened in the workspace, the latest first. */
-  #activity() {
-    if (this.events.length === 0) {
-      return html`<ui-text>Nothing happened yet.</ui-text>`;
-    }
+  /** A tenant without apps: who may add some reads how, anybody else whom to ask. */
+  #noApps(tenant: Tenant) {
+    const adds = tenant.role === 'admin' && !this.fixedApps;
 
+    return html`
+      <article class="card">
+        <ui-status-view
+          kind="empty"
+          heading=${adds ? 'Add your first apps' : 'No apps yet'}
+          message=${
+      adds
+        ? 'Apps bring the workspace to life: each adds its pages to the navigation and its cards to this dashboard.'
+        : this.fixedApps
+        ? 'This workspace has no apps.'
+        : 'Ask an administrator of the workspace to add apps.'
+    }
+          action-label=${adds ? 'Add apps' : ''}
+          @action=${() => this.#open(`${tenant.slug}/desk/admin/workspace/apps`)}
+        ></ui-status-view>
+      </article>
+    `;
+  }
+
+  /** What happened in the workspace lately; all of it in a drawer. */
+  #activity() {
+    return html`
+      <aside class="card" aria-label="Activity">
+        <header><h2>Activity</h2></header>
+        ${
+      this.events.length === 0
+        ? html`<div class="empty muted">Nothing happened yet.</div>`
+        : this.#timeline(this.events.slice(0, ACTIVITY_SHOWN))
+    }
+        ${
+      this.events.length > ACTIVITY_SHOWN
+        ? html`
+              <footer>
+                <ui-button type="button" variant="link" @click=${() => (this.activityOpen = true)}>
+                  Show all activity
+                </ui-button>
+              </footer>
+            `
+        : nothing
+    }
+      </aside>
+    `;
+  }
+
+  #timeline(events: readonly AppEvent[]) {
     const appOf = (id: string) => this.apps.find((app) => app.id === id);
 
     return html`
-      <ul class="activity">
+      <ul class="timeline">
         ${
-      this.events.map(
+      events.map(
         ({ app, actor, text, time }) =>
           html`
             <li>
-              <span class="tile chip-tile">
+              <span class="tile">
                 <span class="icon" style=${`mask-image: ${appOf(app)?.icon || settingsIcons.apps}`}></span>
               </span>
-              <span class="two-lines">
-                <span><span class="strong">${actor?.name || 'Somebody'}</span> ${text}</span>
-                <span class="small">${appOf(app)?.name ?? app} · ${agoText(time, currentLocale())}</span>
+              <span class="what">
+                <span class="strong">${actor?.name || 'Somebody'}</span> ${text}
+                <br /><span class="muted">${appOf(app)?.name ?? app} · ${agoText(time, currentLocale())}</span>
               </span>
             </li>
           `,
@@ -809,52 +1194,21 @@ class DeskHomePage extends LitElement {
     `;
   }
 
-  /** What the workspace uses of what it has, and for an administrator its numbers. */
-  #workspace(tenant: Tenant) {
-    const usage = html`
-      <div class="halves">
-        <section>
-          <h2 class="caption">Usage</h2>
-          <div class="box">${this.#meters(usageSamples)}</div>
-        </section>
+  #activityToggled(event: Event) {
+    const dialog = event.currentTarget as HTMLElementTagNameMap['ui-dialog'];
 
-        <section>
-          <h2 class="caption">Storage by app</h2>
-          <div class="box">${this.#meters(storageSamples)}</div>
-        </section>
-      </div>
-    `;
-
-    if (tenant.role !== 'admin') {
-      return usage;
+    // Not a `toggle` of something inside it.
+    if (event.target === dialog) {
+      this.activityOpen = dialog.open;
     }
+  }
 
-    return html`
-      <ui-tabs value="usage" label="Workspace">
-        <ui-tab value="usage">Usage</ui-tab>
-        <ui-tab value="administration">Administration</ui-tab>
+  #notificationsToggled(event: Event) {
+    const dialog = event.currentTarget as HTMLElementTagNameMap['ui-dialog'];
 
-        <ui-tab-panel value="usage">${usage}</ui-tab-panel>
-        <ui-tab-panel value="administration">
-          <div class="admin">
-            ${
-      adminSamples.map(
-        ({ value, label }) =>
-          html`
-                <div>
-                  <div class="number">${value}</div>
-                  <div class="small">${label}</div>
-                </div>
-              `,
-      )
+    if (event.target === dialog) {
+      this.notificationsOpen = dialog.open;
     }
-            <ui-button type="button" @click=${() => this.#open(`${tenant.slug}/desk/admin`)}>
-              Open administration
-            </ui-button>
-          </div>
-        </ui-tab-panel>
-      </ui-tabs>
-    `;
   }
 
   #open(path: string) {

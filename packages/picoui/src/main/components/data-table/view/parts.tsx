@@ -81,18 +81,16 @@ type IconButtonProps = {
   // Turning while busy (Reload while loading).
   busy?: boolean | undefined;
   variant?: ButtonVariant | undefined;
-  // A further class, for a look of its own (the pager's round arrows).
-  extraClass?: string | undefined;
 };
 
-// A quiet icon-only button of the table itself (Reload, Clear, a pager's arrow, a details toggle).
+// A quiet icon-only button of the table itself (Reload, Clear, a details toggle).
 function IconButton(props: IconButtonProps) {
-  const { icon, tip, onclick, disabled, pressed, expanded, busy, variant = 'subtle', extraClass } = props;
+  const { icon, tip, onclick, disabled, pressed, expanded, busy, variant = 'subtle' } = props;
 
   return (
     <Tag
       of="button"
-      class={extraClass === undefined ? 'data-table__icon-button' : `data-table__icon-button ${extraClass}`}
+      class="data-table__icon-button"
       type="button"
       variant={variant}
       disabled={disabled === true}

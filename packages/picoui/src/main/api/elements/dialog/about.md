@@ -31,7 +31,8 @@
 - The look from the package's theme, the controller's, no keys of its own; its entrance and closing animated (none
   with reduced motion). Parts: `dialog`, `header`, `heading`, `subheading`, `body`, `footer`, `close`, `maximize`.
   Texts: `dialogLabelClose`, `dialogLabelMaximize`, `dialogLabelRestore`. The header's buttons are this package's
-  (`internal-dialog-button-<n>`).
+  (`internal-dialog-button-<n>`), each with its name as a tooltip, this package's too
+  (`internal-dialog-tooltip-<n>`), never a `title`.
 - The controller's element (`internal-dialogs-dialog-<n>`) holds one in its shadow root
   (`internal-dialogs-shell-<n>`) and forwards its parts into the slots (composition, not a subclass): its own
   parts stay its own (the buttons by kind, the form's flow, the question, the spinners). What the two say to each

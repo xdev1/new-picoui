@@ -25,6 +25,7 @@ import type {
   CalendarEvent,
   CalendarEventLoader,
   CalendarEventMenu,
+  CardButtonElement,
   CardElement,
   CenterElement,
   CheckboxElement,
@@ -90,6 +91,8 @@ import type {
   NumberFieldElement,
   OptionsOrientation,
   PageHeaderElement,
+  PaginationAppearance,
+  PaginationElement,
   PasswordFieldElement,
   PopoverElement,
   QuickSearchAppearance,
@@ -101,6 +104,10 @@ import type {
   SelectFieldElement,
   SelectFieldVariant,
   SelectionAppearance,
+  SparklineAppearance,
+  SparklineCurve,
+  SparklineElement,
+  SparklineTone,
   SplitPanelElement,
   SplitPanelOrientation,
   SplitPanelPane,
@@ -119,7 +126,9 @@ import type {
   TextFieldElement,
   TextSize,
   Theme,
-  TileElement,
+  TimelineElement,
+  TimelineItemElement,
+  TimelineTone,
   TooltipElement,
   TopBarAction,
   TopBarElement,
@@ -142,6 +151,7 @@ export type {
   BreadcrumbItemProps,
   BreadcrumbProps,
   ButtonProps,
+  CardButtonProps,
   CardProps,
   CenterProps,
   CheckboxGroupProps,
@@ -177,11 +187,13 @@ export type {
   NumberFieldProps,
   OptionProps,
   PageHeaderProps,
+  PaginationProps,
   PasswordFieldProps,
   PopoverProps,
   QuickSearchProps,
   RadioGroupProps,
   SelectFieldProps,
+  SparklineProps,
   SplitPanelProps,
   StackProps,
   StatusViewProps,
@@ -192,7 +204,8 @@ export type {
   TextareaFieldProps,
   TextFieldProps,
   TextProps,
-  TileProps,
+  TimelineItemProps,
+  TimelineProps,
   TooltipProps,
   TopBarProps,
   TreeViewProps,
@@ -375,6 +388,18 @@ type MeterProps = ElementProps<MeterElement, {
   valueText?: string;
   tone?: MeterTone;
   color?: string;
+}>;
+
+/**
+ * The props of the sparkline; a prop without a note of its own sets the element's property of the
+ * same name.
+ */
+type SparklineProps = ElementProps<SparklineElement, {
+  values?: readonly number[];
+  appearance?: SparklineAppearance;
+  curve?: SparklineCurve;
+  tone?: SparklineTone;
+  label?: string;
 }>;
 
 /**
@@ -840,6 +865,25 @@ type SplitPanelProps = ElementProps<SplitPanelElement, {
   onToggle?: (single: boolean) => void;
 }>;
 
+/**
+ * The props of `Pagination`; a prop without a note of its own sets the element's property of the
+ * same name.
+ */
+type PaginationProps = ElementProps<PaginationElement, {
+  /** The page shown, from 1 on; left out, the element keeps the user's choice. */
+  page?: number;
+  /** How many items a page has; left out, the element keeps the user's choice. */
+  pageSize?: number;
+  total?: number;
+  pageSizeOptions?: readonly number[];
+  showRange?: boolean;
+  appearance?: PaginationAppearance;
+  loading?: boolean;
+  label?: string;
+  /** The user chose another page or another page size. */
+  onChange?: (page: number, pageSize: number) => void;
+}>;
+
 /** The props of the popover of its children. */
 type PopoverProps = ElementProps<PopoverElement, {
   /** Whether it is shown; left out, the element keeps what the user did. */
@@ -878,10 +922,10 @@ type QuickSearchProps = ElementProps<QuickSearchElement, {
 }>;
 
 /**
- * The props of the tile; a prop without a note of its own sets the element's property of the same
- * name.
+ * The props of the card button; a prop without a note of its own sets the element's property of the
+ * same name.
  */
-type TileProps = ElementProps<TileElement, {
+type CardButtonProps = ElementProps<CardButtonElement, {
   heading?: string;
   description?: string;
   href?: string;
@@ -892,6 +936,27 @@ type TileProps = ElementProps<TileElement, {
   end?: ReactNode;
   /** The app's router navigates to `href`; without it the page is opened by script. */
   onNavigate?: (href: string) => void;
+}>;
+
+/** The props of the timeline; its children are its `TimelineItem`s. */
+type TimelineProps = ElementProps<TimelineElement, {
+  label?: string;
+  /** The entries: `TimelineItem`s. */
+  children?: ReactNode;
+}>;
+
+/**
+ * The props of a timeline's entry; a prop without a note of its own sets the element's property of
+ * the same name.
+ */
+type TimelineItemProps = ElementProps<TimelineItemElement, {
+  heading?: string;
+  time?: string;
+  tone?: TimelineTone;
+  /** What the marker shows, in a larger marker: an icon, a small avatar. */
+  icon?: ReactNode;
+  /** The entry's content, below its heading. */
+  children?: ReactNode;
 }>;
 
 /** The props of the tooltip of its children. */

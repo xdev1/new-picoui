@@ -1,8 +1,25 @@
 import type { DashboardCard } from '../../src/main/apps.js';
-import type { ChannelRecord } from './ports.js';
+import type { ChannelRecord, ChatPort } from './ports.js';
 import { chatOf } from './ports.js';
 
 export { cards };
+
+/** The names of some of the user's channels, by their ids; a direct one is named by the other one in it. */
+async function namesOf(chat: ChatPort, ids: readonly string[]): Promise<Map<string, string>> {
+  if (ids.length === 0) {
+    return new Map();
+  }
+
+  const rows = (await chat.myChannels(null)).filter(({ id }) => ids.includes(id));
+  const others = rows.flatMap(({ other }) => other ?? []);
+  const people = others.length > 0 ? await chat.people(others) : [];
+  const names = new Map(people.map((person) => [person.user_id, person.name]));
+
+  const nameOf = (channel: ChannelRecord) =>
+    channel.kind === 'direct' ? (names.get(channel.other ?? '') ?? 'Somebody') : `# ${channel.name}`;
+
+  return new Map(rows.map((channel) => [channel.id, nameOf(channel)]));
+}
 
 /** The cards of Chat on a workspace's start page. */
 const cards: readonly DashboardCard[] = [
@@ -20,22 +37,12 @@ const cards: readonly DashboardCard[] = [
         return { kind: 'list', items: [], empty: 'No unread messages.' };
       }
 
-      // The user's channels; a direct one is named by the other one in it.
-      const rows = (await chat.myChannels(null)).filter(({ id }) => ids.includes(id));
-      const others = rows.flatMap(({ other }) => other ?? []);
-      const people = others.length > 0 ? await chat.people(others) : [];
-      const names = new Map(people.map((person) => [person.user_id, person.name]));
-
-      const nameOf = (channel: ChannelRecord) =>
-        channel.kind === 'direct' ? (names.get(channel.other ?? '') ?? 'Somebody') : `# ${channel.name}`;
+      const names = await namesOf(chat, ids);
 
       return {
         kind: 'list',
-        items: rows
-          .map((channel) => ({
-            label: nameOf(channel),
-            count: unread.find((row) => row.channel === channel.id)?.unread ?? 0,
-          }))
+        items: unread
+          .map(({ channel, unread: count }) => ({ label: names.get(channel) ?? 'Somebody', count }))
           .sort((one, other) => other.count - one.count)
           .map(({ label, count }) => ({
             label,

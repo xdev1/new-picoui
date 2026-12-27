@@ -5,6 +5,7 @@ import { ContextMenuElement } from '../context-menu/context-menu-element.js';
 import { DateFieldElement } from '../date-field/date-field-element.js';
 import { MenuButtonElement } from '../menu-button/menu-button-element.js';
 import { NumberFieldElement } from '../number-field/number-field-element.js';
+import { PaginationElement } from '../pagination/pagination-element.js';
 import { RadioGroupElement } from '../radio-group/radio-group-element.js';
 import { SelectFieldElement } from '../select-field/select-field-element.js';
 import { createRegistry } from '../shared/registry.js';
@@ -25,5 +26,6 @@ const controlTags = {
   selectField: createRegistry('data-table-select-field', () => class extends SelectFieldElement {}),
   autocompleteField: createRegistry('data-table-autocomplete-field', () => class extends AutocompleteFieldElement {}),
   dateField: createRegistry('data-table-date-field', () => class extends DateFieldElement {}),
+  pagination: createRegistry('data-table-pagination', () => class extends PaginationElement {}),
   radioGroup: createRegistry('data-table-radio-group', () => class extends RadioGroupElement {}),
 };

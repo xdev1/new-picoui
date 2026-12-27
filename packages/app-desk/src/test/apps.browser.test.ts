@@ -58,6 +58,46 @@ describe('The apps', { timeout: 30_000 }, () => {
     expect(errors).toEqual([]);
   });
 
+  it('World clock: a city is moved by dragging it, and with Alt and an arrow key', async () => {
+    await open('/acme/world-clock', 'World clock');
+
+    const names = () => page.locator('.city-name').allTextContents();
+    const tile = (city: string) => page.getByRole('article', { name: city, exact: true });
+    const middleOf = async (city: string) => {
+      const box = (await tile(city).boundingBox())!;
+
+      return [box.x + box.width / 2, box.y + box.height / 2] as const;
+    };
+
+    await tile('Tokyo').waitFor();
+
+    const [own, ...cities] = await names();
+    const [first, ...others] = cities as [string, ...string[]];
+    const last = others.at(-1)!;
+
+    // The last city onto the first one's place: the others move up.
+    const [fromX, fromY] = await middleOf(last);
+    const [toX, toY] = await middleOf(first);
+
+    await page.mouse.move(fromX, fromY);
+    await page.mouse.down();
+    await page.mouse.move(fromX - 20, fromY, { steps: 2 });
+    await page.mouse.move(toX, toY, { steps: 5 });
+    await page.mouse.up();
+    await expect.poll(names).toEqual([own, last, first, ...others.slice(0, -1)]);
+
+    // Back with the keyboard: a place further, the focus still on the tile.
+    await tile(last).focus();
+    await page.keyboard.press('Alt+ArrowRight');
+    await expect.poll(names).toEqual([own, first, last, ...others.slice(0, -1)]);
+    await page.getByText(`${last}, place 2 of ${cities.length}`).waitFor({ state: 'attached' });
+    expect(await tile(last).evaluate((element) => element.matches(':focus'))).toBe(true);
+
+    // The user's own time stays the first: nothing to drag there.
+    expect(await tile(own!).getAttribute('tabindex')).toBeNull();
+    expect(errors).toEqual([]);
+  });
+
   it('Chat: shows a channel, and sends a message', async () => {
     await open('/acme/chat', 'general');
     await page.getByText('Who is in on Monday?').waitFor();
@@ -163,16 +203,11 @@ describe('The apps', { timeout: 30_000 }, () => {
     await open('/acme/files/workspace', 'Workspace');
 
     // Not one of the demo's apps (it needs a document server): registered by its module's URL.
-    await chooseInMenu('Settings', 'Catalog');
+    await chooseInMenu('Settings', 'Administration');
+    await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: 'Apps' }).click();
     await button('Register app').click();
     await page.getByRole('textbox', { name: 'Module URL' }).fill('/apps/office/index.ts');
     await button('Register').click();
-    await page.getByRole('row', { name: /^Office/ }).waitFor();
-
-    await chooseInMenu(/^Account/, 'Workspaces');
-    await button(/^Acme/).click();
-    await chooseInMenu('Settings', 'Administration');
-    await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: 'Apps' }).click();
     await page.getByRole('tab', { name: 'Available (1)' }).click();
     await page.getByRole('row', { name: /Office/ }).getByRole('button', { name: 'Install' }).click();
     await page.getByRole('tab', { name: 'Installed (6)' }).waitFor();
@@ -197,6 +232,68 @@ describe('The apps', { timeout: 30_000 }, () => {
 
     await button('Open Notes').click();
     await heading('Notes').waitFor();
+    expect(errors).toEqual([]);
+  });
+
+  it('the dashboard: shows the shell\'s own numbers as tiles, each a way to what it counts', async () => {
+    await open('/acme', 'Dashboard');
+
+    const numbers = page.getByRole('region', { name: 'Numbers' });
+
+    await numbers.getByRole('button', { name: /Activity.*in 24 hours/ }).waitFor();
+    await numbers.getByRole('button', { name: /Apps\s*5\s*for you/ }).waitFor();
+    // The made-up workspace has three unread notifications; choosing one reads it and opens its app.
+    await numbers.getByRole('button', { name: /Notifications\s*3\s*unread/ }).click();
+    await page.getByRole('button', { name: /mentioned you in a channel.*New/ }).click();
+    await heading('Chat').waitFor();
+    await page.getByRole('navigation', { name: 'Menu' }).getByRole('button', { name: 'Dashboard' }).click();
+    await numbers.getByRole('button', { name: /Notifications\s*2\s*unread/ }).waitFor();
+
+    // An administrator's way to the members.
+    await numbers.getByRole('button', { name: /Members.*administrator/ }).click();
+    await page.getByRole('tab', { name: /^Members \(/ }).waitFor();
+    expect(pathOf()).toBe('/acme/desk/admin/workspace/members');
+    expect(errors).toEqual([]);
+  });
+
+  it('the dashboard: starts what an app offers, and the search finds it too', async () => {
+    await open('/acme', 'Dashboard');
+    await page.getByText('Recent notes').waitFor();
+
+    await button('New note').click();
+    await heading('Notes').waitFor();
+    await page.getByRole('textbox', { name: 'Title' }).waitFor();
+    expect(pathOf()).toMatch(/^\/acme\/notes\/note\/[\w-]+$/);
+
+    // The new note is an event of the workspace: the shell's number of them counts it.
+    await page.getByRole('navigation', { name: 'Menu' }).getByRole('button', { name: 'Dashboard' }).click();
+    await page.getByRole('region', { name: 'Numbers' }).getByRole('button', { name: /Activity\s*9\s*in 24 hours/ })
+      .waitFor();
+
+    await page.keyboard.press('Control+k');
+    await page.getByRole('combobox').fill('upload');
+    await page.getByRole('option', { name: /Upload files/ }).click();
+    await page.getByText(/^Upload to "/).waitFor();
+    expect(pathOf()).toBe('/acme/files/workspace');
+    expect(errors).toEqual([]);
+  });
+
+  it('the dashboard: keeps to one screen of cards, and shows the rest when asked', async () => {
+    await open('/acme', 'Dashboard');
+    await page.getByText('Recent notes').waitFor();
+    expect(await page.getByText('World clock').count()).toBe(1);
+
+    await button(/^Show \d+ more cards?$/).click();
+    await page.getByRole('heading', { name: 'All notes' }).waitFor();
+    await button('Show fewer cards').click();
+    await page.getByRole('heading', { name: 'All notes' }).waitFor({ state: 'detached' });
+    expect(errors).toEqual([]);
+  });
+
+  it('the dashboard: says whom to ask in a workspace without apps', async () => {
+    await open('/globex', 'Dashboard');
+    await page.getByText('No apps yet').waitFor();
+    await page.getByText('Ask an administrator of the workspace to add apps.').waitFor();
     expect(errors).toEqual([]);
   });
 });

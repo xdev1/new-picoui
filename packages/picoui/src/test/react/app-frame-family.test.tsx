@@ -2,11 +2,11 @@ import { act, render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import type {
+  CardButtonElement,
   CockpitElement,
   LoginElement,
   NavTreeElement,
   StatusViewElement,
-  TileElement,
   TopBarElement,
 } from '../../main/index.js';
 import type { NavTreeItem } from '../../main/react/index.js';
@@ -157,7 +157,9 @@ describe('Cockpit', () => {
     expect(cockpit.querySelector('i.dashboard')).not.toBeNull();
     expect(cockpit.querySelector('main')!.textContent).toBe('Content');
 
-    [...cockpit.shadowRoot!.querySelectorAll<TileElement>('.card')].find((tile) => tile.heading === 'Employees')!
+    [...cockpit.shadowRoot!.querySelectorAll<CardButtonElement>('.card')].find((cardButton) =>
+      cardButton.heading === 'Employees'
+    )!
       .click();
     expect(onNavigate).toHaveBeenCalledWith('employees', '/employees');
 

@@ -20,6 +20,7 @@ import type {
 } from '../../index.js';
 import { AvatarElement } from '../avatar/avatar-element.js';
 import { ButtonElement } from '../button/button-element.js';
+import { CardButtonElement } from '../card-button/card-button-element.js';
 import { ContextMenuElement } from '../context-menu/context-menu-element.js';
 import { MenuButtonElement } from '../menu-button/menu-button-element.js';
 import { foldersOf, groupsOf, outerFolderOf } from '../nav-tree/groups.js';
@@ -36,7 +37,6 @@ import { withTooltip } from '../shared/tooltip.js';
 import type { VElement } from '../shared/vdom/types.js';
 import { h } from '../shared/vdom/vdom.js';
 import { TextFieldElement } from '../text-field/text-field-element.js';
-import { TileElement } from '../tile/tile-element.js';
 import { TooltipElement } from '../tooltip/tooltip-element.js';
 import { TopBarElement } from '../top-bar/top-bar-element.js';
 import { avatarOf, userHeaderOf, userHeaderSlotOf, userMenuOf } from '../top-bar/user.js';
@@ -58,7 +58,7 @@ const contextMenuTag = createRegistry('cockpit-context-menu', () => class extend
 const textFieldTag = createRegistry('cockpit-text-field', () => class extends TextFieldElement {});
 const tooltipTag = createRegistry('cockpit-tooltip', () => class extends TooltipElement {});
 const avatarTag = createRegistry('cockpit-avatar', () => class extends AvatarElement {});
-const tileTag = createRegistry('cockpit-tile', () => class extends TileElement {});
+const cardButtonTag = createRegistry('cockpit-card-button', () => class extends CardButtonElement {});
 
 // A section of the start page: the items without a group (no heading), a group's items without a folder (the group's
 // name), a folder (its name and icon).
@@ -788,7 +788,7 @@ class CockpitElement extends component({
               {section.items.map((item) => (
                 <li key={item.id}>
                   {h(
-                    tileTag(),
+                    cardButtonTag(),
                     {
                       class: 'card',
                       heading: item.label,

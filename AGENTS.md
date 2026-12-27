@@ -89,7 +89,9 @@ All in the root; they run the package's.
 - `npm install`: one `node_modules` at the root.
 - `npm run dev`: the package's explorer; `npm run explorer`: the same, opened in the browser.
 - `npm run apps`: pico:apps (`npm run apps -- --open` opens it in the browser).
-- `npm run desk`: App Desk (port 5180; it needs a running Supabase instance, see its `AGENTS.md`).
+- `npm run desk`: App Desk, opened in the browser (port 5180; it needs a running Supabase instance, see its `AGENTS.md`).
+- `npm run desk:memory`: App Desk on its backend in the page's memory (`VITE_BACKEND=in-memory`): no Supabase, the data gone
+  with the page.
 - `npm run build`: typecheck and build the library, with its type declarations and the UMD file, into
   `packages/picoui/dist/`; then `pico-chartjs`, `pico-tiptap` and `pico-upload-manager`, which need its types.
 - `npm run build:pages` (`scripts/pages.ts`): the site for GitHub Pages, into `dist/pages/`: the explorer at its
@@ -143,11 +145,8 @@ Important, decided:
 
 Open; nothing of it is decided.
 
-- App Desk's dashboard (`packages/app-desk/src/main/home-page.ts`): left as a draft.
-  - Whether its layout stays: the rail with a view per app, the overview with each app's first card.
-  - What is still made up: "Continue where you left off" and the workspace's numbers. Proposed for the first: a
-    list that every app feeds through its host (`host.visited(…)`).
-  - The user's own choice of the cards: hiding and reordering them, kept in the personal settings.
+- App Desk's dashboard (`packages/app-desk/src/main/home-page.ts`): the user's own choice of the cards ("Customize":
+  hiding and reordering them, kept in the personal settings).
 
 - `picoui/react/internal` and `picoui/vue/internal`: whether they are needed. Only `pico-tiptap` and
   `pico-upload-manager` use them (`createField`, `useUiElement`; `createField`, `createComponent`), to make the React and

@@ -34,10 +34,14 @@ function tenantsOf(client: SupabaseClient): TenantsPort {
       return rowsOf(await client.from('operators').select('user_id')).length > 0;
     },
 
-    async isSelfService() {
-      const rows = rowsOf(await client.from('instance_settings').select('self_service'));
+    async instance() {
+      const [row] = rowsOf(await client.from('instance_settings').select('workspaces, apps, self_service'));
 
-      return rows.some((row) => row.self_service === true);
+      return {
+        workspaces: row?.workspaces === 'one' ? 'one' : 'many',
+        apps: row?.apps === 'bundle' ? 'bundle' : 'catalog',
+        selfService: row?.self_service === true,
+      };
     },
 
     async create(tenant) {

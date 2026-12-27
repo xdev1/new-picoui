@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Statistics } from '../../../scripts/stats.js';
+import type { QuickStatistics, Statistics } from '../../../scripts/stats.js';
 import { statisticsHtml } from '../../explorer/home/statistics.js';
 
 const line = (name: string, source: number) => ({ name, files: 2, source, comment: 1, total: source + 3 });
@@ -50,7 +50,7 @@ const statistics: Statistics = {
   ],
 };
 
-function page(data: Statistics): HTMLElement {
+function page(data: Statistics | QuickStatistics): HTMLElement {
   const element = document.createElement('div');
 
   element.innerHTML = statisticsHtml(data);
@@ -141,5 +141,29 @@ describe('the statistics module', () => {
       'Builds the library',
     ]);
     expect(element.textContent).toContain('2 packages to build');
+  });
+
+  it('shows quick statistics without the tests, the coverage and the sizes, and says how to get them', () => {
+    const { date, hooks, tests, coverage, sizes, ...quick } = statistics;
+    const element = page(quick);
+
+    expect(texts(element, '.explorer__stat-label')).toEqual([
+      'Custom elements',
+      'React components',
+      'Vue components',
+      'Lines of library code',
+      'Runtime dependencies',
+      'Examples',
+      'Texts',
+    ]);
+    expect(texts(element, 'ui-heading')).not.toContain('Tests');
+    expect(texts(element, 'ui-heading')).not.toContain('Sizes');
+    expect(texts(element, 'th')).not.toContain('Coverage');
+    expect(element.textContent).not.toContain('hook');
+    expect(texts(element, 'p')[0]).toBe(
+      'pico:ui 1.2.3 in numbers, counted from the sources as they are now. Run npm run stats for tests, coverage '
+        + 'and sizes.',
+    );
+    expect(texts(element, 'ui-heading')).toContain('Development dependencies');
   });
 });

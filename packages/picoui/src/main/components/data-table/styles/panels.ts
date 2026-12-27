@@ -3,7 +3,6 @@ export { panelsCss };
 // What is not the grid: the footer with the pager, the rows as cards, the filter drawer and the edit form.
 const panelsCss = /* css */ `
   .data-table__footer {
-    container: data-table-footer / inline-size;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -18,11 +17,6 @@ const panelsCss = /* css */ `
     &[data-blocked] {
       opacity: 0.45;
     }
-
-    /* The divider between the pager and the page size: lower than the toolbar's. */
-    & .data-table__divider {
-      height: 0.9em;
-    }
   }
 
   /* Compact: a flatter footer. */
@@ -30,150 +24,9 @@ const panelsCss = /* css */ `
     padding: 0.5em 0.5em 0.25em;
   }
 
-  .data-table__footer-side,
-  .data-table__toolbar-pager {
-    display: flex;
-    align-items: center;
-    gap: 0.25em;
-  }
-
-  /* The pager's buttons close together, never wrapping. */
-  .data-table__pager,
-  .data-table__pager-numbers {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 0.125em;
-  }
-
-  .data-table__item-range {
-    white-space: nowrap;
-  }
-
-  /* Previous and next: fully round and small, like the page numbers (the pager is one row of circles). A disabled
-     one is only faded. */
-  .data-table__pager-button::part(button) {
-    box-sizing: border-box;
-    width: 1.7em;
-    height: 1.7em;
-    padding: 0;
-    border-radius: 999px;
-    justify-content: center;
-  }
-
-  .data-table__pager-button[disabled]::part(button) {
-    background-color: transparent;
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-
-  /* A page number: a ghost button, a circle for a short number, a pill for a longer one. Its least width is set
-     inline: what the largest page number needs. */
-  .data-table__page {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    height: 1.7em;
-    padding: 0 0.15em;
-    border: 0;
-    border-radius: 999px;
-    background: none;
-    color: var(--ui-text-color);
-    font: inherit;
-    font-size: var(--ui-font-size);
-    font-variant-numeric: tabular-nums;
-    cursor: pointer;
-    transition: background-color 0.1s;
-
-    &:hover {
-      background-color: var(--ui-hover-background-color);
-    }
-
-    &:active {
-      background-color: var(--ui-active-background-color);
-    }
-
-    /* The current page: filled like a primary button, the number bold. It does nothing when clicked, so it has no
-       pointer and keeps its look under it. */
-    &[aria-current='page'] {
-      background-color: var(--ui-accent-color);
-      color: var(--ui-accent-text-color);
-      font-weight: 600;
-      cursor: default;
-    }
-
-    /* Its page is being loaded: a thin ring in the accent turns around it, open at the top. A circle (also around a
-       wider slot), centered: as high as the button and 2px more on each side. */
-    &[data-pending]::after {
-      position: absolute;
-      top: -2px;
-      bottom: -2px;
-      left: 50%;
-      aspect-ratio: 1;
-      translate: -50% 0;
-      border: 1.5px solid var(--ui-accent-color);
-      border-top-color: transparent;
-      border-radius: 999px;
-      animation: data-table-spin 0.8s linear infinite;
-      content: '';
-      pointer-events: none;
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--ui-accent-color);
-      outline-offset: var(--ui-focus-ring-offset);
-    }
-  }
-
-  /* The pages left out: a dimmed "…", as wide as a page number. */
-  .data-table__pager-gap {
-    flex: none;
-    color: var(--ui-muted-text-color);
-    text-align: center;
-  }
-
-  .data-table__page-size {
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* Its menu of a few numbers: narrower than a menu's least width. */
-  .data-table__page-size::part(menu) {
-    min-width: 7em;
-  }
-
-  /* While a new page size loads, in the chevron's place and as large: a thin turning ring, open at the top. */
-  .data-table__pending-ring {
-    display: inline-block;
-    flex: none;
-    box-sizing: border-box;
-    font-size: var(--ui-large-font-size);
-    width: 0.9em;
-    height: 0.9em;
-    margin-inline-start: 0.25em;
-    border: 1.5px solid var(--ui-accent-color);
-    border-top-color: transparent;
-    border-radius: 50%;
-    vertical-align: middle;
-    animation: data-table-spin 0.8s linear infinite;
-  }
-
-  .data-table__pager-compact {
-    display: none;
-    padding-inline: 0.5em;
-    white-space: nowrap;
-  }
-
-  /* A narrow footer (a drawer, a phone): previous, "18 of 27", next, so the pager never wraps. */
-  @container data-table-footer (width < 28em) {
-    .data-table__pager-numbers {
-      display: none;
-    }
-
-    .data-table__pager-compact {
-      display: inline;
-    }
+  /* The pagination fills the footer: its range at the start, its pages and the page size at the end. */
+  .data-table__footer > .data-table__pagination {
+    flex: 1;
   }
 
   .data-table__cards {
@@ -640,13 +493,11 @@ const panelsCss = /* css */ `
 
   @media (prefers-reduced-motion: reduce) {
     .data-table__page[data-pending]::after,
-    .data-table__pending-ring,
     .data-table__edit-form,
     .data-table__bar[data-mode='selection'] {
       animation: none;
     }
 
-    .data-table__page,
     .data-table__drawer,
     .data-table__table-area,
     .data-table__icon,

@@ -28,8 +28,8 @@
 - It fills its container (`height: 100%`; the app gives the height, `100dvh` for the window); only the content
   scrolls (`overscroll-behavior: none`), on the theme's `backgroundColor`.
 - The start page (`startPage`, `start-page`): while `active` is `''`, in place of the app's content (the slot stays,
-  hidden): the headline as its title with the subheadline, a filter, and the items as cards (this package's tile each,
-  `internal-cockpit-tile-<n>`, see "The tile": the item's icon, label and description; without an `href`, so
+  hidden): the headline as its title with the subheadline, a filter, and the items as cards (this package's card button each,
+  `internal-cockpit-card-button-<n>`, see "The card button": the item's icon, label and description; without an `href`, so
   the click is the cockpit's `navigate`), in the nav tree's order: the items without a group first (no heading), then a group's items without a
   folder (the group's name), then each folder (its name and icon). At most `67.5em` wide, cards of at least `15em`.
   - The filter (this package's text field, `internal-cockpit-text-field-<n>`, clearable; its label only for

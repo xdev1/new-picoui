@@ -117,16 +117,11 @@ describe('The shell', { timeout: 30_000 }, () => {
     expect(await file.getByRole('button', { name: 'Open in Viewer' }).count()).toBe(0);
 
     // The made-up app of the tests, by its module's URL.
-    await chooseInMenu('Settings', 'Catalog');
+    await chooseInMenu('Settings', 'Administration');
+    await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: 'Apps' }).click();
     await button('Register app').click();
     await page.getByRole('textbox', { name: 'Module URL' }).fill('/src/test/viewer-app.ts');
     await button('Register').click();
-    await page.getByRole('row', { name: /^Viewer/ }).waitFor();
-
-    await chooseInMenu(/^Account/, 'Workspaces');
-    await button(/^Acme/).click();
-    await chooseInMenu('Settings', 'Administration');
-    await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: 'Apps' }).click();
     await page.getByRole('tab', { name: 'Available (1)' }).click();
     await page.getByRole('row', { name: /Viewer/ }).getByRole('button', { name: 'Install' }).click();
     await page.getByRole('tab', { name: 'Installed (6)' }).waitFor();
@@ -141,12 +136,16 @@ describe('The shell', { timeout: 30_000 }, () => {
     expect(errors).toEqual([]);
   });
 
-  it('shows the catalog to an operator', async () => {
+  it('lets an operator register an app on a workspace\'s "Apps", for every workspace', async () => {
     await open('/acme', 'Dashboard');
-    await chooseInMenu('Settings', 'Catalog');
-    await heading('Catalog').waitFor();
-    expect(pathOf()).toBe('/desk/catalog');
-    await page.getByRole('row', { name: /^Organizer/ }).waitFor();
-    expect(await page.getByRole('button', { name: 'Remove' }).count()).toBe(5);
+    expect(await page.getByRole('menuitem', { name: 'Catalog' }).count()).toBe(0);
+    await chooseInMenu('Settings', 'Administration');
+    await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: 'Apps' }).click();
+    await button('Register app').click();
+    await page.getByText('Every workspace of this instance can then install it.').waitFor();
+    await button('Cancel').click();
+
+    await page.goto('/desk/catalog');
+    await page.getByText('There is no such workspace, or you are no member of it.').waitFor();
   });
 });
