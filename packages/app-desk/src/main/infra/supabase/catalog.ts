@@ -32,12 +32,5 @@ function catalogOf(client: SupabaseClient): CatalogPort {
         '23505': `An app "${app.id}" is registered already.`,
       });
     },
-
-    async remove(appId) {
-      // 23503: Postgres' foreign key violation, here of an app that needs this one.
-      voidOf(await client.from('apps').delete().eq('id', appId), {
-        '23503': 'Another app of the catalog needs it.',
-      });
-    },
   };
 }

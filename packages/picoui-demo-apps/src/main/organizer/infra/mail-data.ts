@@ -80,7 +80,7 @@ const peter: MailPerson = { name: 'Peter Schmidt', email: 'peter.schmidt@example
 const clara: MailPerson = { name: 'Clara Hoffmann', email: 'clara@example.net' };
 const tom: MailPerson = { name: 'Tom Hansen', email: 'tom@example.net' };
 
-const messages: readonly SampleMessage[] = [
+const writtenMessages: readonly SampleMessage[] = [
   {
     id: 'planning',
     folder: 'work-inbox',
@@ -244,3 +244,49 @@ const messages: readonly SampleMessage[] = [
     body: ['Hi Alex,', 'I found cheap tickets for the summer. Shall I book them?', 'Clara'],
   },
 ];
+
+// Many more messages for the work account's inbox, so its list is as long as a real one: made from a few senders,
+// subjects and texts, older than the written ones, one to three a day.
+
+/** How many messages are made. */
+const MADE_COUNT = 200;
+
+const madeSenders = [anna, david, laura, marco, sofia, peter] as const;
+
+const madeSubjects = [
+  ['Minutes of the weekly', 'here are the minutes of our weekly. Please tell me by Friday if something is missing.'],
+  ['Question about the release', 'do we still plan the release for the end of the month? The tests look good so far.'],
+  ['Offer for the new laptops', 'attached is the offer you asked for. It is valid for two weeks.'],
+  ['Feedback on the draft', 'thanks for the draft. I added a few comments, most of them about the second chapter.'],
+  ['Room for the workshop', 'the large room is taken that day. Would the one on the third floor do as well?'],
+  ['Numbers of last month', 'the numbers of last month are in. Sales are a bit above the plan, support is on it.'],
+  ['Vacation in the summer', 'I would like to take two weeks off in August. Is that fine with the team\'s plans?'],
+  ['Customer call moved', 'the customer asked to move our call by a day. I sent a new invitation.'],
+  ['New colleague next week', 'our new colleague starts on Monday. Could you show her the project in her first days?'],
+  ['Invoice for the trade fair', 'the invoice for the booth arrived. Please check it before I pass it on.'],
+] as const;
+
+const madeTopics = ['spring', 'summer', 'autumn', 'winter', 'the north', 'the south', 'the east', 'the west'] as const;
+
+const madeMessages: readonly SampleMessage[] = Array.from({ length: MADE_COUNT }, (_, index): SampleMessage => {
+  const from = madeSenders[index % madeSenders.length]!;
+  const [subject, text] = madeSubjects[index % madeSubjects.length]!;
+  const topic = madeTopics[Math.floor(index / madeSubjects.length) % madeTopics.length]!;
+  const hour = 8 + ((index * 7) % 10);
+  const minute = (index * 13) % 60;
+
+  return {
+    id: `made-${index + 1}`,
+    folder: 'work-inbox',
+    subject: index % 3 === 0 ? `Re: ${subject}, ${topic}` : `${subject}, ${topic}`,
+    from,
+    to: [me],
+    date: ago(5 + Math.floor(index / 2), `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`),
+    body: ['Hi Alex,', text, `Best regards\n${from.name.split(' ')[0]}`],
+    ...(index % 9 === 4 ? { attachments: [{ name: `document-${index + 1}.pdf`, size: 40_000 + index * 1_300 }] } : {}),
+    ...(index % 40 === 7 ? { unread: true } : {}),
+    ...(index % 23 === 11 ? { starred: true } : {}),
+  };
+});
+
+const messages: readonly SampleMessage[] = [...writtenMessages, ...madeMessages];

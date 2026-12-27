@@ -1,5 +1,8 @@
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { shellApps } from '../main/apps.js';
 import { button, chooseInMenu, errors, heading, open, page, pathOf, signIn } from './browser-fixture.js';
 
 const menu = () => page.getByRole('navigation', { name: 'Menu' });
@@ -90,6 +93,26 @@ describe('The shell', { timeout: 30_000 }, () => {
     expect(errors).toEqual([]);
   });
 
+  it('has an administrator and a member to sign in with, each by that word as the user name or in the address', async () => {
+    await open('/acme', 'Dashboard');
+    await chooseInMenu(/^Account: Alex Morgan$/, 'Sign out');
+    await heading('Sign in').waitFor();
+
+    await signIn('member', 'wrong');
+    await page.getByRole('alert').first().waitFor();
+    await signIn('member', 'member');
+    await heading('Dashboard').waitFor();
+    await button(/^Account/).waitFor();
+    expect(await button('Administration').count()).toBe(0);
+
+    await chooseInMenu(/^Account/, 'Sign out');
+    await heading('Sign in').waitFor();
+    await signIn('admin@example.test', 'admin');
+    await button('Account: Alex Morgan').waitFor();
+    await button('Administration').first().waitFor();
+    expect(errors).toEqual([]);
+  });
+
   it('uninstalls an app in the administration: it leaves the navigation, and its page is gone', async () => {
     await open('/acme', 'Dashboard');
     await button('Administration').first().click();
@@ -102,7 +125,7 @@ describe('The shell', { timeout: 30_000 }, () => {
     await page.getByText('Uninstall "World clock"?').waitFor();
     await button('Uninstall').last().click();
     await page.getByRole('tab', { name: 'Installed (4)' }).waitFor();
-    await page.getByRole('tab', { name: 'Available (1)' }).waitFor();
+    await page.getByRole('tab', { name: 'Available (2)' }).waitFor();
     await menu().getByRole('button', { name: 'World clock' }).waitFor({ state: 'detached' });
     await menu().getByRole('button', { name: 'Notes' }).waitFor();
     expect(errors).toEqual([]);
@@ -117,13 +140,18 @@ describe('The shell', { timeout: 30_000 }, () => {
     await file.waitFor();
     expect(await file.getByRole('button', { name: 'Open in Viewer' }).count()).toBe(0);
 
-    // The made-up app of the tests, by its module's URL.
+    // The made-up app of the tests, registered by its module's URL as the shell registers its own apps.
+    // As a text: the test runner would rewrite an `import()` in a function for the page.
+    await page.evaluate(`(async () => {
+      const { backend } = await import('/src/main/backend.ts');
+      const { appRecordOf } = await import('/src/main/apps.ts');
+
+      await backend().catalog.register(await appRecordOf('/src/test/viewer-app.ts'));
+    })()`);
+
     await button('Administration').first().click();
     await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: 'Apps' }).click();
-    await button('Register app').click();
-    await page.getByRole('textbox', { name: 'Module URL' }).fill('/src/test/viewer-app.ts');
-    await button('Register').click();
-    await page.getByRole('tab', { name: 'Available (1)' }).click();
+    await page.getByRole('tab', { name: 'Available (2)' }).click();
     await page.getByRole('row', { name: /Viewer/ }).getByRole('button', { name: 'Install' }).click();
     await page.getByRole('tab', { name: 'Installed (6)' }).waitFor();
 
@@ -137,16 +165,29 @@ describe('The shell', { timeout: 30_000 }, () => {
     expect(errors).toEqual([]);
   });
 
-  it('lets an operator register an app on a workspace\'s "Apps", for every workspace', async () => {
+  it('registers the apps it ships with at an operator\'s start, and offers nobody to register one', async () => {
     await open('/acme', 'Dashboard');
     expect(await page.getByRole('menuitem', { name: 'Catalog' }).count()).toBe(0);
     await button('Administration').first().click();
     await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: 'Apps' }).click();
-    await button('Register app').click();
-    await page.getByText('Every workspace of this instance can then install it.').waitFor();
-    await button('Cancel').click();
+
+    // Office is no app of the demo's start: the shell registered it.
+    await page.getByRole('tab', { name: 'Available (1)' }).click();
+    await page.getByRole('row', { name: /Office/ }).getByRole('button', { name: 'Install' }).waitFor();
+    expect(await page.getByRole('button', { name: 'Register app' }).count()).toBe(0);
+    expect(await page.getByRole('button', { name: 'Remove' }).count()).toBe(0);
 
     await page.goto('/desk/catalog');
     await page.getByText('There is no such workspace, or you are no member of it.').waitFor();
+  });
+});
+
+describe('The apps the shell registers', () => {
+  it('are the folders of `apps/`', () => {
+    const folders = readdirSync(join(import.meta.dirname, '../../apps'), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name);
+
+    expect([...shellApps].sort()).toEqual(folders.sort());
   });
 });

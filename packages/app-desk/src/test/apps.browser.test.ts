@@ -75,6 +75,9 @@ describe('The apps', { timeout: 30_000 }, () => {
     const [first, ...others] = cities as [string, ...string[]];
     const last = others.at(-1)!;
 
+    // The shell's cross-fade to the app may still run, and the page takes no press meanwhile: hovering waits for it.
+    await tile(last).hover();
+
     // The last city onto the first one's place: the others move up.
     const [fromX, fromY] = await middleOf(last);
     const [toX, toY] = await middleOf(first);
@@ -181,7 +184,9 @@ describe('The apps', { timeout: 30_000 }, () => {
 
   it('Organizer: shows the mail, and the other modules', async () => {
     await open('/acme/organizer', 'Inbox');
-    await page.getByText('6 messages').waitFor();
+    await page.getByText('1-50 of 206').waitFor();
+    await page.getByRole('button', { name: 'Next page' }).click();
+    await page.getByText('51-100 of 206').waitFor();
 
     const modules = page.getByRole('navigation', { name: 'Modules' });
 
@@ -199,15 +204,12 @@ describe('The apps', { timeout: 30_000 }, () => {
     expect(errors).toEqual([]);
   });
 
-  it('Office: registered and installed, it opens a document from Files, and says what it lacks here', async () => {
+  it('Office: installed, it opens a document from Files, and says what it lacks here', async () => {
     await open('/acme/files/workspace', 'Workspace');
 
-    // Not one of the demo's apps (it needs a document server): registered by its module's URL.
+    // Not installed at the demo's start (it needs a document server), but registered like every app of the shell.
     await button('Administration').first().click();
     await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: 'Apps' }).click();
-    await button('Register app').click();
-    await page.getByRole('textbox', { name: 'Module URL' }).fill('/apps/office/index.ts');
-    await button('Register').click();
     await page.getByRole('tab', { name: 'Available (1)' }).click();
     await page.getByRole('row', { name: /Office/ }).getByRole('button', { name: 'Install' }).click();
     await page.getByRole('tab', { name: 'Installed (6)' }).waitFor();

@@ -60,6 +60,14 @@ const lastNames = ['Keller', 'Novak', 'Lindqvist', 'Moreau', 'Okafor', 'Tanaka']
 const groupNames = ['Engineering', 'Finance', 'Sales', 'Support'] as const;
 
 const DAY = 86_400_000;
+
+// The two accounts of a demo to sign in with: the operator, an administrator of the first workspace
+// (`admin@example.test`, password `admin`), and one of its members who is no administrator (`member@example.test`,
+// password `member`).
+const ADMIN_LOGIN = 'admin';
+const MEMBER_LOGIN = 'member';
+/** Which of the other accounts is that member. */
+const MEMBER_INDEX = 1;
 const HOUR = 3_600_000;
 
 function newId(): string {
@@ -154,26 +162,27 @@ function installFixedApps(store: Store): void {
 
 /**
  * The made-up instance a demo starts with: a signed-in operator, two workspaces (one, where the instance has only
- * one), members and groups.
+ * one), members and groups. Two of its accounts are to sign in with: `admin` and `member`.
  */
 function createStore(instance: InstanceSettings): Store {
   const now = Date.now();
   const before = (days: number) => new Date(now - days * DAY).toISOString();
 
-  const accountOf = (name: string, index: number): Account => ({
+  // `login`: an account to sign in with by what it is, its address and its password that word.
+  const accountOf = (name: string, index: number, login?: string): Account => ({
     id: newId(),
-    email: `${name.toLowerCase().replace(' ', '.')}@example.test`,
-    password: 'demo',
+    email: `${login ?? name.toLowerCase().replace(' ', '.')}@example.test`,
+    password: login ?? 'demo',
     name,
     picture: '',
     lastSeen: index % 7 === 6 ? null : before(index % 30),
   });
 
-  const me = accountOf('Alex Morgan', 0);
+  const me = accountOf('Alex Morgan', 0, ADMIN_LOGIN);
 
   const others = firstNames.flatMap((first, index) =>
     lastNames.slice(0, 1 + (index % 3)).map((last) => `${first} ${last}`)
-  ).map((name, index) => accountOf(name, index + 1));
+  ).map((name, index) => accountOf(name, index + 1, index === MEMBER_INDEX ? MEMBER_LOGIN : undefined));
 
   const tenantOf = (slug: string, name: string, days: number): Store['tenants'][number] => ({
     id: newId(),

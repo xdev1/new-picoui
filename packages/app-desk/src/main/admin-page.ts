@@ -41,7 +41,6 @@ class DeskAdminPage extends LitElement {
   static override properties = {
     host: { attribute: false },
     apps: { attribute: false },
-    operator: { attribute: false },
     instance: { attribute: false },
     basePath: { attribute: false },
     path: { attribute: false },
@@ -116,8 +115,6 @@ class DeskAdminPage extends LitElement {
   declare host: ShellHost | null;
   /** The tenant's installed apps. */
   declare apps: readonly AppRecord[];
-  /** The user is an operator of the instance, who has the catalog. */
-  declare operator: boolean;
   /** How the instance is run; `null`: not known yet. */
   declare instance: InstanceSettings | null;
   /** The path of the administration, without the slashes at its ends: `acme/desk/admin`. */
@@ -133,7 +130,6 @@ class DeskAdminPage extends LitElement {
 
     this.host = null;
     this.apps = [];
-    this.operator = false;
     this.instance = null;
     this.basePath = '';
     this.path = '';
@@ -242,9 +238,9 @@ class DeskAdminPage extends LitElement {
           ></desk-overview-page>
         `,
       apps: () =>
-        html`<desk-tenant-apps-page .tenant=${tenant} .operator=${this.operator} .single=${
-          this.instance?.workspaces === 'one'
-        } .fixed=${this.instance?.apps === 'bundle'} @desk-change=${this.#changed}></desk-tenant-apps-page>`,
+        html`<desk-tenant-apps-page .tenant=${tenant} .fixed=${
+          this.instance?.apps === 'bundle'
+        } @desk-change=${this.#changed}></desk-tenant-apps-page>`,
       navigation: () =>
         html`<desk-navigation-page .tenant=${tenant} .apps=${this.apps} @desk-change=${this.#changed}></desk-navigation-page>`,
       members: () =>

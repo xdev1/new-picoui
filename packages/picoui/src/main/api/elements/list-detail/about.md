@@ -8,6 +8,8 @@
   as `listDetailMarked`), `content?` (the app's own look in place of all of these, see "Icons and content"; assistive tech
   still reads them), `menu?`.
   - Without any: "No entries" (`listDetailNoItems`).
+  - Entries that are all other ones than before (another page of a pagination, another folder) start at the list's
+    top; with one of the entries before among them (a refresh, a search that narrows), the list stays where it is.
 - `groups` (`ListDetailGroup`: `name`, `action?`): what the app says of a group, found by its name.
   - Its `action` (`ListDetailAction`: `icon`, `label`, `onSelect`): this package's subtle button with only the icon at
     the end of the group's heading (`internal-list-detail-button-<n>`), named by its `label`, also its tooltip

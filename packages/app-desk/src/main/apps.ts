@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import type { NewAppRecord } from './ports.js';
+import type { CatalogPort, NewAppRecord } from './ports.js';
 import type { Tenant } from './tenants.js';
 
 export type {
@@ -21,7 +21,7 @@ export type {
   FileOpener,
   ShellHost,
 };
-export { appRecordOf, loadAppModule, messageOf };
+export { appRecordOf, loadAppModule, messageOf, moduleOf, registerShellApps, shellApps };
 
 /** What an app's module says of itself (its export `manifest`). */
 type AppManifest = {
@@ -74,7 +74,7 @@ type AppRecord = {
   fileHandlers: readonly FileHandler[];
 };
 
-/** An app of the catalog, as the operators registered it. */
+/** An app of the catalog, as it was registered. */
 type CatalogApp = AppRecord & {
   /** The ids of the apps it needs. */
   dependencies: readonly string[];
@@ -326,4 +326,41 @@ async function appRecordOf(url: string): Promise<NewAppRecord> {
       label,
     })),
   };
+}
+
+/**
+ * The apps App Desk ships with, by their folders of `apps/`, which are their ids. An app is after those it needs:
+ * they are registered in this order.
+ */
+const shellApps = ['chat', 'files', 'notes', 'office', 'organizer', 'world-clock'] as const;
+
+/** An app's module: its source while the development server serves it, else the file the build made of it. */
+function moduleOf(app: string): string {
+  return import.meta.env.DEV ? `/apps/${app}/index.ts` : `${import.meta.env.BASE_URL}apps/${app}.js`;
+}
+
+/**
+ * Registers the apps App Desk ships with that the catalog lacks, each from its module. An operator's start does
+ * it, so an instance has its apps without anybody registering them. An app that fails is left out, with a warning.
+ * Resolves with whether the catalog has a new app; it never rejects.
+ */
+async function registerShellApps(catalog: CatalogPort): Promise<boolean> {
+  let added = false;
+
+  try {
+    const registered = new Set((await catalog.list()).map(({ id }) => id));
+
+    for (const app of shellApps.filter((id) => !registered.has(id))) {
+      try {
+        await catalog.register(await appRecordOf(moduleOf(app)));
+        added = true;
+      } catch (error) {
+        console.warn(`The app "${app}" is not registered.`, error);
+      }
+    }
+  } catch (error) {
+    console.warn('The catalog could not be read, so no app is registered.', error);
+  }
+
+  return added;
 }

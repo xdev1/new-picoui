@@ -124,12 +124,31 @@ class ListDetailElement extends component({
   // The chosen entry that was scrolled into view.
   #revealed = '';
 
+  // The ids of the entries of the last render.
+  #listed: ReadonlySet<string> = new Set();
+
   constructor() {
     super();
 
     this.#host.addController({
-      hostUpdated: () => this.#reveal(),
+      hostUpdated: () => {
+        this.#restart();
+        this.#reveal();
+      },
     });
+  }
+
+  // Entries that are all other ones than before (another page, another folder) start at the list's top.
+  #restart(): void {
+    const before = this.#listed;
+
+    this.#listed = new Set(this.items.map(({ id }) => id));
+
+    if (before.size > 0 && this.#listed.size > 0 && before.isDisjointFrom(this.#listed)) {
+      this.shadowRoot!.querySelector('.scroll')!.scrollTop = 0;
+      // The chosen entry, if it is among them, is scrolled to again.
+      this.#revealed = '';
+    }
   }
 
   // The split panel shows one side from now on, or both again.

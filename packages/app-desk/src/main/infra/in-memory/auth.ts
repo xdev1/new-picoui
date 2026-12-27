@@ -25,6 +25,11 @@ function authOf(store: Store): AuthPort {
   const accountOf = (email: string) =>
     store.accounts.find((account) => account.email.toLowerCase() === email.trim().toLowerCase());
 
+  /** An account by what a user signs in with: its email address, or its user name, the address's part before the `@`. */
+  const accountOfLogin = (login: string) =>
+    accountOf(login)
+      ?? store.accounts.find((account) => account.email.split('@')[0]?.toLowerCase() === login.trim().toLowerCase());
+
   return {
     onSession(listener) {
       listeners.add(listener);
@@ -39,9 +44,11 @@ function authOf(store: Store): AuthPort {
       return () => listeners.delete(listener);
     },
 
-    signIn: (email, password) =>
+    userNames: true,
+
+    signIn: (login, password) =>
       later(() => {
-        const account = accountOf(email);
+        const account = accountOfLogin(login);
 
         if (account?.password !== password) {
           throw new Error('Invalid login credentials');

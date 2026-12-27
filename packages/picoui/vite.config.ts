@@ -18,7 +18,10 @@ import { shownStatistics } from './scripts/stats.js';
 // A file of the API, which the explorer's home shows as it is.
 const apiFile = /[\\/]src[\\/]main[\\/](?:react[\\/]|vue[\\/])?api[\\/].*\.ts$/;
 
-// The explorer's pages written in Markdown (also the docs' it shows) and the API's files: their modules again (`npm run examples`) when one
+// A master of the texts, whose functions the explorer's home shows as they are.
+const textsFile = /[\\/]texts[\\/]en\.ts$/;
+
+// The explorer's pages written in Markdown (also the docs' it shows), the API's files and the texts' masters: their modules again (`npm run examples`) when one
 // changes, so the running explorer shows it. A mistake in one is logged, not the end of the server.
 const examples: Plugin = {
   name: 'examples',
@@ -27,7 +30,7 @@ const examples: Plugin = {
     server.watcher.add(pagePackagesOf(import.meta.dirname).map((folder) => join(folder, 'src/explorer')));
 
     server.watcher.on('all', (_event, path) => {
-      if (!path.endsWith('.md') && !path.endsWith('.mdx') && !apiFile.test(path)) {
+      if (!path.endsWith('.md') && !path.endsWith('.mdx') && !apiFile.test(path) && !textsFile.test(path)) {
         return;
       }
 

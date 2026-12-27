@@ -17,6 +17,8 @@ import {
   scriptModule,
   specFilesModule,
   specNoteOf,
+  textSourcesModule,
+  textSourcesOf,
   vueModule,
 } from '../../../scripts/examples.js';
 
@@ -507,5 +509,50 @@ describe('apiLinksOf', () => {
 
   it('writes the declarations as a module', () => {
     expect(apiDeclarationsModule({ BadgeTone: ['types/badge'] })).toContain('  "BadgeTone": ["types/badge"],');
+  });
+});
+
+describe('textSourcesOf', () => {
+  const master = [
+    'const number = (value: number) => String(value);',
+    '',
+    'const en = {',
+    '  // A comment between two entries.',
+    '  retry: (_params: null) => \'Try again\',',
+    '  tooShort: ({ count }: { count: number }) =>',
+    '    `At least ${number(count)} ${count === 1 ? \'character\' : \'characters\'}.`,',
+    '} as const;',
+    '',
+  ].join('\n');
+
+  it('gives each key the source of its function, without the comments and the commas between them', () => {
+    expect(textSourcesOf(master)).toEqual({
+      retry: '(_params: null) => \'Try again\'',
+      tooShort:
+        '({ count }: { count: number }) =>\n  `At least ${number(count)} ${count === 1 ? \'character\' : \'characters\'}.`',
+    });
+  });
+
+  it('names the keys of a part with its prefix in the namespace', () => {
+    expect(Object.keys(textSourcesOf(master, 'datePicker'))).toEqual(['datePickerRetry', 'datePickerTooShort']);
+  });
+
+  it('has a default for every key of the messages', () => {
+    const root = join(import.meta.dirname, '../../..');
+    const read = (file: string) => readFileSync(join(root, file), 'utf8');
+
+    const keys = Object.keys({
+      ...textSourcesOf(read('src/main/texts/en.ts')),
+      ...textSourcesOf(read('src/main/components/shared/date-picker/texts/en.ts'), 'datePicker'),
+    });
+
+    expect(keys.toSorted()).toEqual(Object.keys(JSON.parse(read('locales/en.json'))).toSorted());
+  });
+
+  it('writes the module of the highlighted sources', () => {
+    const module = textSourcesModule({ retry: '() => \'Try again\'' });
+
+    expect(module).toContain('export { textSources };');
+    expect(module).toContain('"retry": "<span class=');
   });
 });

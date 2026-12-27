@@ -40,14 +40,20 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
     only code of the shell that knows Supabase.
   - `infra/in-memory/`: everything in the page's memory (`store.ts`), gone with the page: for a demo without a
     server. A made-up instance (`createStore()`): an operator who is signed in from the start
-    (`alex.morgan@example.test`; every made-up account's password is `demo`), two workspaces, members and groups.
-    The first workspace also starts with events of the last days, some of them addressed to the operator and
-    part of those unread: its activity and its notifications.
-    It keeps the rules the database has (who may what, what is refused), and answers a moment later, so the pages
-    load as they would.
+    (`admin@example.test`, password `admin`: an administrator of the first workspace), one of its plain members
+    to sign in as (`member@example.test`, password `member`), two workspaces, members and groups; every other
+    made-up account's password is `demo`.
+    - It has user names (`auth.userNames`): an account's is its address's part before the `@`, so `admin` and
+      `member` sign in by that word alone. The sign-in's field is then "Username or email", a text field; on
+      Supabase, which knows an account by its address only, it stays the email field.
+      The first workspace also starts with events of the last days, some of them addressed to the operator and
+      part of those unread: its activity and its notifications.
+      It keeps the rules the database has (who may what, what is refused), and answers a moment later, so the pages
+      load as they would.
     - Its catalog starts with the apps that have an adapter for the page's memory (`demoApps` of its `index.ts`),
-      registered from their modules and installed in the first workspace. Any other app is registered too, and
-      says when it is opened that it cannot run there.
+      registered from their modules and installed in the first workspace. The shell's other apps (Office) come
+      with the operator's start, like on any backend, not installed; such an app says when it is opened that it
+      cannot run there.
 - `backend.ts` is the one place that names an adapter: `VITE_BACKEND=in-memory` chooses that one when the shell is
   built or served, else Supabase's. The build has only the chosen adapter (so no Supabase client in a demo).
   `backend()` gives the ports; `hasBackend()` is `false` while Supabase's adapter lacks its configuration.
@@ -72,8 +78,8 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
   puts it back to its start, so a test that changed something goes on by clicks only.
 - What they check, by role and name, as a user does:
   - `shell.browser.test.ts`: the workspaces, the navigation and the tasks, unknown paths, a member without the
-    administration, signing out and in, uninstalling an app, an operator's "Register app"; an app left at a place is found there
-    again; an app registered by its URL (`viewer-app.ts`, made up for it), installed, and offered by Files for
+    administration, signing out and in, uninstalling an app, the apps registered at an operator's start; an app left at a place is found there
+    again; an app registered by its URL (`viewer-app.ts`, made up for it, through the catalog's port), installed, and offered by Files for
     the files it opens.
   - `apps.browser.test.ts`: each app shows its data and takes one change of the user; its URL follows its places
     and leads there again, an unknown one says so; the dashboard's cards, numbers and actions.
@@ -136,13 +142,18 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
   (`/acme/desk/admin/app-settings/<app id>`, see "The apps"): one subject for all apps, none per app, and none
   without such an app. Only for the tenant's administrators.
   - "Overview": the tenant's numbers as card buttons (picoui's, the number its heading, enlarged through its
-    part), each leading to its page, and its name to change; its address and
+    part), each leading to its page and saying so at its top end (the page's name and an arrow, in the card
+    button's slot `end`), and its name to change; its address and
     the day it was made to read.
+    - The members' card has two lines below its number: "Members", then how many of them are administrators (a
+      line break in the description, `white-space: pre-line` on the card button's part).
     - Also the top bar's texts in the tenant (`tenants.headline`, `subheadline`; at most 60 characters): empty,
       the shell's own, "App Desk" and the tenant's name.
     - And "Keep apps open" (see "The shell's bars").
     - "Language and region": the language, the formats and the time zone of the tenant's members who chose none
       of their own (`tenants.language`, `region`, `time_zone`; see "The user's settings").
+  - No data table is striped, in the shell and in every app (no `striped`): the row under the pointer and the
+    selected rows are the only grounds.
   - "Apps", "Members" and "Groups" are data tables that use what the table has, not lists of their own: its
     search, its sorting, its filters (an installed app's audience; a member's role and group), the columns to
     hide.
@@ -161,7 +172,7 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
     - "Members": two tabs over one table, "Members" and "Former members", each with its count, like "Apps". A
       picture or initials before the name, the role and the groups as badges; "Member since" and "Last sign-in"
       (the account's, Supabase Auth's), "Added by" hidden at first. A row's details have what the columns do
-      not, and the installed apps the member may use. The table is compact and striped, a row's actions icons.
+      not, and the installed apps the member may use. The table is compact, a row's actions icons.
       - When a member was added and by whom is kept with the membership (`added_at`, `added_by`; unknown for
         older ones); these and the last sign-in are given only to the tenant's administrators.
       - The filters: the name (a text the name has; the search also reads the email address), and for the members
@@ -183,13 +194,17 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
     while it has an app. A row also says who the app's entry is shown to (its access). Every change is saved at
     once.
 - Three roles:
-  - An operator (the table `operators`) runs the instance: registers the apps of the catalog, and may always create
-    tenants. The first one is made by SQL:
-    `insert into operators select id from auth.users where email = '…'`.
-    - No page of the catalog: an operator registers an app on the "Apps" of a workspace's administration
-      ("Register app", a module's URL), and removes one that is not installed there ("Remove", on "Available").
-      Both are the instance's, for every workspace; with several the dialogs say so (`single` of
-      `tenant-apps-page.ts`). So an operator does it as an administrator of a workspace.
+  - An operator (the table `operators`) runs the instance, and may always create tenants. The first one is made by
+    SQL: `insert into operators select id from auth.users where email = '…'`.
+    - No page of the catalog, and nothing to register by hand: the shell registers the apps it ships with itself
+      (`shellApps` of `apps.ts`: the folders of `apps/`, which are the apps' ids). At an operator's start
+      (`registerShellApps()`, called by `shell.ts`), each of them that the catalog lacks is registered from its
+      module, so with its manifest as it is and its URL as the shell is served (the source or the built file).
+      An app that fails is left out, with a warning. A fresh instance has its apps after its operator's first
+      sign-in. It runs beside the start, which it does not hold up; with a new app the tenant's apps are read again
+      (with fixed apps it is installed everywhere).
+    - No way to register any other app, or to take one out of the catalog, in the shell: `catalog.register()` is
+      the port's only way to write, and the tests use it for their made-up app.
   - A tenant's `admin` installs and uninstalls its apps, and adds members (by the email address of an account), sets
     their roles and removes them; not their own membership, so a tenant keeps an administrator.
     - A member leaves a tenant themselves ("Personal settings", "Workspaces"; `leave_tenant()`), and is a former one
@@ -224,8 +239,7 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
     - Every registered app is installed in every tenant: the database installs them after a new app, a new tenant
       and when the setting becomes `bundle` (`private.install_fixed_apps()`). The installations stay rows
       (`tenant_apps`), so who an app is for and every rule of an app's table work as with a catalog.
-    - `install_app()` and `uninstall_app()` refuse. Not on the administration's "Apps": an operator's "Register
-      app" and "Remove" (the deployment registers the apps, by `register_app()`), the tabs, "Install" and
+    - `install_app()` and `uninstall_app()` refuse. Not on the administration's "Apps": the tabs, "Install" and
       "Uninstall": it lists the apps with who each is for.
   - In memory: the page's address says it (`?workspaces=one`, `?apps=bundle`), and the tab keeps it
     (`sessionStorage`), so a reload stays in it. With `one` the made-up instance has only `acme`.
@@ -414,9 +428,9 @@ a removed member does not. No copied names.
   not the settings).
 - `color_scheme` (`system`, `light`, `dark`): `data-scheme` on `<html>`. `theme` (`default`, `fluent`, `mantine`):
   picoui's ready themes, on the app root.
-- `accent` (`default`: the theme's own, or one of ten colors): `data-accent` on `<html>`, for which `app-desk.css`
-  sets the design language's `--ui-color-accent`; with one, the theme gets the default theme's accent keys, which
-  read that token.
+- `accent` (one of ten colors; `indigo` for a user who chose none, also the column's default): `data-accent` on
+  `<html>`, for which `app-desk.css` sets the design language's `--ui-color-accent`; every theme gets the default
+  theme's accent keys, which read that token, so no theme has an accent of its own here.
 - A copy in `localStorage` (`app-desk-settings`) is applied before the first render, so the sign-in has them and
   nothing flashes; the database's row replaces it after the sign-in.
 - An app gets them as `host.language` (the texts', `de`), `host.locale` (the formats' locale, `de-CH`) and
@@ -453,13 +467,12 @@ a removed member does not. No copied names.
     user's channels with unread messages. The organizer: "Today" (wide), the user's events of the day. The world
     clock: "World clock", the user's cities with their times.
 - Two levels:
-  - Registered in the instance, by an operator (on a workspace's "Apps", see below): the shell loads the module from its URL and keeps
+  - Registered in the instance, by the shell at an operator's start (`registerShellApps()`): it loads the module from its URL and keeps
     its manifest and the URL as a row of the table `apps`. An app's own tables come by a migration, applied by who
     runs the instance, not at run time.
   - Installed for a tenant, by its administrators (the page "Apps"): a row of `tenant_apps`.
 - Dependencies: an app names the apps it needs (`dependencies`, their ids; no versions), kept in `app_dependencies`.
-  - Registered only after what it needs, so no app needs itself by a detour; a needed app is not removed from the
-    catalog.
+  - Registered only after what it needs, so no app needs itself by a detour.
   - Installing an app installs what it needs too, also what those need (the page asks first, naming them).
   - Uninstalling an app that an installed one needs is refused, naming those: only the app the administrator named
     loses its data. An app that came along stays when the one that needed it goes.
@@ -540,7 +553,7 @@ a removed member does not. No copied names.
   - Notes: `note-created`, `note-changed` and `note-deleted`, the last two addressed to the notes' authors.
     Files: `file-uploaded` (the workspace's own storage).
   - No path into the app with an event: the bell opens the app.
-- To register:
+- The apps (each `shellApps` names, registered by the shell):
   - `/apps/notes/index.ts` (`apps/notes/`): Notes, in Lit on picoui's elements: a tenant's notes, shared by its
     members. The development server serves its source; it has no build of its own yet. Picoui's app frame with
     the views "Notes", "Recent", "Favorites" and "Trash", each its notes as a data table (the title, the first line, the

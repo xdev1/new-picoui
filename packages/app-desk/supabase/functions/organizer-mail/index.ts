@@ -4,7 +4,7 @@
 // One request per operation: `POST /functions/v1/organizer-mail` with the user's token and a JSON body,
 // `{ op, account, … }`; `account` is the id of a row of `organizer_accounts`. It answers JSON, `attachment` a file's
 // content. A connection lasts one request: nothing stays open, so nothing is pushed to the browser.
-// - `folders`, `messages` (`folder`, `limit`, `text`, `filter`), `message` (`folder`, `uid`), `attachment` (also
+// - `folders`, `messages` (`folder`, `page`, `pageSize`, `text`, `filter`), `message` (`folder`, `uid`), `attachment` (also
 //   `index`): reading.
 // - `flags` (`folder`, `uids` or `all`, `seen`, `flagged`), `move` (`folder`, `uids`, `to`), `delete` (`folder`,
 //   `uids` or `all`): the messages. `createFolder` (`path`), `renameFolder` (`folder`, `to`), `deleteFolder`.
@@ -62,8 +62,8 @@ const EXTRA_CA = Deno.env.get('ORGANIZER_MAIL_CA') ?? '';
 const SERVER_TIMEOUT = 20_000;
 
 /** How many messages a list has when the request names no number, and at most. */
-const DEFAULT_LIMIT = 50;
-const MAX_LIMIT = 500;
+const DEFAULT_PAGE_SIZE = 50;
+const MAX_PAGE_SIZE = 500;
 
 const DEFAULT_PORTS = {
   incoming: { tls: 993, starttls: 143, none: 143 },
@@ -334,16 +334,19 @@ function hasAttachment(node: Json): boolean {
   return node.disposition === 'attachment' || (!String(node.type).startsWith('text/') && Boolean(name));
 }
 
-/** The newest messages of a folder, at most `limit`, the newest first; `total`: how many fit the search. */
+/** A page (from 1 on) of a folder's messages, the newest first; `total`: how many fit the search, on all pages. */
 async function messagesOf(client: Json, folder: string, body: Json) {
-  const limit = Math.min(Math.max(Number(body.limit) || DEFAULT_LIMIT, 1), MAX_LIMIT);
+  const size = Math.min(Math.max(Math.trunc(Number(body.pageSize)) || DEFAULT_PAGE_SIZE, 1), MAX_PAGE_SIZE);
+  // How many newer messages the pages before have.
+  const skipped = (Math.max(Math.trunc(Number(body.page)) || 1, 1) - 1) * size;
   const text = textOf(body.text, 'text', false).trim();
   const filter = body.filter ?? 'all';
 
   return await inFolder(client, folder, async () => {
     const exists: number = client.mailbox.exists;
     const searched = text !== '' || filter !== 'all';
-    let range = exists === 0 ? '' : `${Math.max(1, exists - limit + 1)}:*`;
+    const last = exists - skipped;
+    let range = last < 1 ? '' : `${Math.max(1, last - size + 1)}:${last}`;
     let total = exists;
 
     if (searched) {
@@ -354,7 +357,7 @@ async function messagesOf(client: Json, folder: string, body: Json) {
       }, { uid: true }) || [];
 
       total = found.length;
-      range = found.slice(-limit).join(',');
+      range = found.slice(Math.max(0, total - skipped - size), Math.max(0, total - skipped)).join(',');
     }
 
     const messages = [];

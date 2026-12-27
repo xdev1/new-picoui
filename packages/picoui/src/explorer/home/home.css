@@ -300,6 +300,80 @@
   background: var(--ui-accent-color);
 }
 
+/* The module "Texts": a table per part of the package, a text's default above its message in the chosen language. */
+.explorer__texts-page {
+  max-width: 72rem;
+}
+
+.explorer__texts-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+  margin-block: 1.5rem 0.5rem;
+
+  & .explorer__home-filter {
+    flex: 1 1 16rem;
+  }
+}
+
+.explorer__texts-language {
+  flex: 0 1 14rem;
+
+  /* Always a language: required only so that it has no clear button. */
+  &::part(required-mark) {
+    display: none;
+  }
+}
+
+.example-page .explorer__texts-count {
+  margin-block: 0.5rem 0;
+  color: var(--ui-muted-text-color);
+  font-size: var(--ui-small-font-size);
+}
+
+.example-page .explorer__texts {
+  width: 100%;
+  table-layout: fixed;
+
+  & :is(th, td) {
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  & thead th:first-child {
+    width: 30%;
+  }
+
+  & tbody th {
+    color: var(--ui-text-color);
+    font-weight: normal;
+  }
+
+  & pre {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: var(--ui-small-font-size);
+    white-space: pre-wrap;
+  }
+
+  /* A dashed line between a default and its message. */
+  & pre.explorer__text-message {
+    margin-block-start: 0.4rem;
+    padding-block-start: 0.4rem;
+    border-block-start: 1px dashed var(--ui-divider-color);
+  }
+}
+
+.explorer__text-missing {
+  display: block;
+  margin-block-start: 0.5rem;
+  color: var(--ui-muted-text-color);
+  font-size: var(--ui-small-font-size);
+}
+
 /* The module "Design tokens": a table per kind of token, all with the same columns; wider than a text. */
 .explorer__tokens-page {
   max-width: 72rem;

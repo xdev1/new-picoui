@@ -4,7 +4,6 @@ import type { TableActions, TableColumns, TableController, TableFilters } from '
 import {
   createDataTableController,
   DialogsController,
-  generalAction,
   localPage,
   multiRowAction,
   selectFilter,
@@ -20,7 +19,7 @@ import 'picoui/radio-group';
 import 'picoui/tabs';
 
 import type { CatalogApp } from './apps.js';
-import { appRecordOf, messageOf } from './apps.js';
+import { messageOf } from './apps.js';
 import { backend } from './backend.js';
 import { pageStyles } from './page-styles.js';
 import { settingsIcons } from './settings-icons.js';
@@ -43,15 +42,11 @@ type Row = CatalogApp & {
 /**
  * A tenant's apps, for its administrators: the catalog in two groups, the installed apps and the others, to search,
  * filter and sort; each app to install or to uninstall, and who an installed one is for. With fixed apps (`fixed`)
- * only the apps and who each is for. An operator of the instance registers an app here, and removes one that is not
- * installed: both for every workspace of the instance, which the dialogs say where it has several (not `single`).
- * Fires `desk-change`.
+ * only the apps and who each is for. Fires `desk-change`.
  */
 class DeskTenantAppsPage extends LitElement {
   static override properties = {
     tenant: { attribute: false },
-    operator: { attribute: false },
-    single: { attribute: false },
     fixed: { attribute: false },
     status: { state: true },
     counts: { state: true },
@@ -67,10 +62,6 @@ class DeskTenantAppsPage extends LitElement {
   ];
 
   declare tenant: Tenant | null;
-  /** The user is an operator of the instance, who registers and removes its apps. */
-  declare operator: boolean;
-  /** The instance has one workspace: what an operator does here needs no word about the other workspaces. */
-  declare single: boolean;
   /** The instance's apps are fixed: each is installed, and none is installed or uninstalled. */
   declare fixed: boolean;
   /** The tab shown: the installed apps, or the catalog's others. */
@@ -116,8 +107,6 @@ class DeskTenantAppsPage extends LitElement {
     super();
 
     this.tenant = null;
-    this.operator = false;
-    this.single = false;
     this.fixed = false;
     this.status = INSTALLED;
     this.counts = null;
@@ -149,7 +138,7 @@ class DeskTenantAppsPage extends LitElement {
   }
 
   override updated(changed: Map<string, unknown>) {
-    if (changed.has('operator') || changed.has('single') || changed.has('fixed')) {
+    if (changed.has('fixed')) {
       this.#table.update(this.#partsOf(this.status));
     }
 
@@ -235,21 +224,7 @@ class DeskTenantAppsPage extends LitElement {
           label: 'Install',
           icon: settingsIcons.install,
         }),
-        ...(this.operator
-          ? [
-            singleRowAction<Row>('remove', (app) => this.#remove(app), {
-              label: 'Remove',
-              icon: settingsIcons.uninstall,
-              danger: true,
-            }),
-          ]
-          : []),
       ];
-
-    const register = generalAction('register', () => this.#register(), {
-      label: 'Register app',
-      icon: settingsIcons.catalog,
-    });
 
     if (this.fixed) {
       return { columns, filters, actions: actions.slice(0, 1), empty: 'This workspace has no apps.' };
@@ -258,7 +233,7 @@ class DeskTenantAppsPage extends LitElement {
     return {
       columns,
       filters,
-      actions: this.operator ? [...actions, register] : actions,
+      actions,
       empty: installed ? 'Nothing installed yet. See "Available".' : 'Every registered app is installed.',
     };
   }
@@ -454,37 +429,6 @@ class DeskTenantAppsPage extends LitElement {
         await backend().tenants.uninstall(this.tenant?.id ?? '', app.id);
       }
     });
-  }
-
-  /** Registers the app of a module's URL, which the user gives: it is then among the available ones. */
-  async #register() {
-    const answer = await this.#dialogs.prompt({
-      title: 'Register app',
-      label: 'Module URL',
-      ...(this.single ? {} : { intro: 'Every workspace of this instance can then install it.' }),
-      placeholder: '/apps/notes/index.ts',
-      required: true,
-      buttons: { confirm: 'Register' },
-    });
-
-    if (!answer.canceled) {
-      await this.#run(async () => backend().catalog.register(await appRecordOf(answer.value)));
-    }
-  }
-
-  /** Takes an app that is not installed out of the instance. */
-  async #remove(app: Row) {
-    const answer = await this.#dialogs.confirm({
-      critical: true,
-      content: this.single
-        ? `Remove "${app.name}"? It can no longer be installed until it is registered again.`
-        : `Remove "${app.name}" from the instance? Every workspace that has it installed loses it, with its data.`,
-      buttons: { confirm: 'Remove' },
-    });
-
-    if (!answer.canceled) {
-      await this.#run(() => backend().catalog.remove(app.id));
-    }
   }
 
   async #run(change: () => Promise<unknown>) {

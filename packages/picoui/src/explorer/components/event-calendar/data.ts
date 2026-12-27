@@ -11,11 +11,14 @@ const colors = {
   red: 'light-dark(#c92a2a, #ff8787)',
 } as const;
 
-/** The day so many days after this week's Monday, so the examples always have events. */
+/**
+ * The day so many days after the Monday of the week a calendar shows today, so the examples always have events. The
+ * explorer's weeks start on Sunday (`en-US`): on a Sunday that Monday is tomorrow.
+ */
 function dayFrom(days: number): string {
   const today = Temporal.Now.plainDateISO();
 
-  return today.add({ days: 1 - today.dayOfWeek + days }).toString();
+  return today.add({ days: 1 - (today.dayOfWeek % 7) + days }).toString();
 }
 
 /** The events of a made-up team around this week. */

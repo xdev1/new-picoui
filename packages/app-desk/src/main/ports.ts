@@ -75,7 +75,10 @@ type AuthPort = {
    * function that ends it.
    */
   onSession(listener: (session: Session | null) => void): () => void;
-  signIn(email: string, password: string): Promise<void>;
+  /** Whether an account also signs in by a user name, not only by its email address. */
+  userNames: boolean;
+  /** `login`: the account's email address, or with `userNames` its user name. */
+  signIn(login: string, password: string): Promise<void>;
   /** A new account, signed in at once where the backend asks for no confirmation. */
   signUp(email: string, password: string): Promise<void>;
   signOut(): Promise<void>;
@@ -183,8 +186,6 @@ type CatalogPort = {
   list(): Promise<CatalogApp[]>;
   /** A new app; a taken id is refused, and an app whose needed ones are not registered. */
   register(app: NewAppRecord): Promise<void>;
-  /** Takes an app out of the catalog and of every tenant; refused while another app needs it. */
-  remove(appId: string): Promise<void>;
 };
 
 /** What the shell and the apps show of an account. */

@@ -135,7 +135,6 @@ class DeskMembersPage extends LitElement {
         searchable
         reloadable
         show-total
-        striped
         density="compact"
         row-action-look="icon"
       ></ui-data-table>

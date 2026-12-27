@@ -33,17 +33,5 @@ function catalogOf(store: Store): CatalogPort {
         store.apps.push({ ...app });
         installFixedApps(store);
       }),
-
-    remove: (appId) =>
-      later(() => {
-        operator();
-
-        if (store.apps.some(({ dependencies }) => dependencies.includes(appId))) {
-          throw new Error('Another app of the catalog needs it.');
-        }
-
-        store.apps = store.apps.filter(({ id }) => id !== appId);
-        store.tenantApps = store.tenantApps.filter(({ app_id }) => app_id !== appId);
-      }),
   };
 }

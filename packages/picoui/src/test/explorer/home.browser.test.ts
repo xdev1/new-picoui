@@ -1,5 +1,7 @@
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
+import german from '../../../locales/de.json' with { type: 'json' };
+import english from '../../../locales/en.json' with { type: 'json' };
 import { createHome } from '../../explorer/home/home.js';
 import type { CheckboxElement, TextFieldElement } from '../../main/index.js';
 import { createTheme } from '../../main/themes/index.js';
@@ -26,11 +28,12 @@ describe('The home\'s modules', () => {
     const labels = home.element.modules.map((module) => module.label);
     const testing = home.element.querySelector<HTMLElement>('[data-module="testing"]')!;
 
-    expect(labels.slice(0, 5)).toEqual([
+    expect(labels.slice(0, 6)).toEqual([
       'Introduction',
       'Getting started',
       'Components',
       'Design tokens',
+      'Texts',
       'Testing',
     ]);
     expect(testing.hidden).toBe(true);
@@ -118,6 +121,46 @@ describe('The home\'s modules', () => {
 
     provider.theme = createTheme({ borderColor: 'rebeccapurple' });
     await vi.waitFor(() => expect(texts('borderColor')).toEqual(['#663399', '#663399', '–']));
+  });
+
+  it('shows every text in "Texts": its default and its message in the chosen language, filtered', async () => {
+    const home = createHome([], () => {});
+
+    document.body.replaceChildren(home.element);
+    home.choose('texts');
+
+    const texts = home.element.querySelector<HTMLElement>('[data-module="texts"]')!;
+    const keys = () => [...texts.querySelectorAll('tbody th > code')].map((key) => key.textContent);
+    const cellOf = (key: string) =>
+      [...texts.querySelectorAll('tbody tr')].find((row) => row.querySelector('th > code')?.textContent === key)!
+        .querySelector('td')!;
+
+    await vi.waitFor(() => expect(keys()).toContain('tooShort'));
+    expect(keys().toSorted()).toEqual(Object.keys(english).toSorted());
+    expect(texts.querySelector('[data-count]')!.textContent).toBe(`${keys().length} texts`);
+    expect(cellOf('tooShort').querySelector('.explorer__text-default')!.textContent).toContain(
+      '`Please enter at least',
+    );
+    expect(cellOf('tooShort').querySelector('.explorer__text-message')!.textContent).toBe(english.tooShort);
+    expect(texts.querySelector('ui-heading[level="2"]')!.textContent).toBe('Fields');
+
+    home.choose('texts', 'de');
+    await vi.waitFor(() =>
+      expect(cellOf('tooShort').querySelector('.explorer__text-message')!.textContent).toBe(german.tooShort)
+    );
+    expect(texts.querySelector('ui-select-field')!.value).toBe('de');
+
+    const filter = texts.querySelector('ui-text-field')!;
+
+    filter.value = 'datePickerNavNext monat';
+    filter.dispatchEvent(new Event('input'));
+    expect(keys()).toEqual(['datePickerNavNextMonth']);
+    expect(texts.querySelector('[data-count]')!.textContent).toBe(`1 of ${Object.keys(english).length} texts`);
+
+    filter.value = 'no such text';
+    filter.dispatchEvent(new Event('input'));
+    expect(keys()).toEqual([]);
+    expect(texts.querySelector<HTMLElement>('ui-status-view')!.hidden).toBe(false);
   });
 
   it('has the frame\'s Back and Forward in "Specs" only, through the module\'s places in the history', async () => {

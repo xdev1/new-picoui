@@ -78,14 +78,15 @@ type Message = MessageSummary & {
 /** Which messages of a folder show. */
 type MessageFilter = 'all' | 'unread' | 'starred';
 
-/** The messages of a folder to show: those that fit the filter and have the text, at most `limit` of them. */
+/** The messages of a folder to show: a page (from 1 on) of those that fit the filter and have the text. */
 type MessageQuery = {
   filter: MessageFilter;
   text: string;
-  limit: number;
+  page: number;
+  pageSize: number;
 };
 
-/** The newest of the messages that were asked for, the newest first, and how many there are in all. */
+/** A page of the messages that were asked for, the newest first, and how many there are on all pages. */
 type MessagePage = {
   messages: readonly MessageSummary[];
   total: number;

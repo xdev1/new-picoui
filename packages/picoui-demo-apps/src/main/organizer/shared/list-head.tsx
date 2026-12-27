@@ -8,8 +8,8 @@ export { ListHead };
 
 type ListHeadProps = {
   title: string;
-  /** How many entries the list has, e.g. "7 messages". */
-  count: string;
+  /** How many entries the list has, e.g. "7 messages", or its pagination. */
+  count: ReactNode;
   /** What the search is for, e.g. "Search messages". */
   searchLabel: string;
   /** The searched text. */
@@ -25,7 +25,7 @@ function ListHead({ title, count, searchLabel, text, onTextChange, children }: L
     <div className="organizer__list-head">
       <div className="organizer__row">
         <h2 className="organizer__title">{title}</h2>
-        <span className="organizer__muted">{count}</span>
+        {typeof count === 'string' ? <span className="organizer__count">{count}</span> : count}
       </div>
       <TextField
         className="organizer__unlabeled"

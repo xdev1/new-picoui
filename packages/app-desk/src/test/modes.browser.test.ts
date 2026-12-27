@@ -36,20 +36,6 @@ describe('An instance with one workspace', { timeout: 30_000 }, () => {
     expect(pathOf()).toBe('/acme');
     expect(errors).toEqual([]);
   });
-
-  it('lets its operator register an app on the administration\'s "Apps", with no word about other workspaces', async () => {
-    await page.goto('/acme?workspaces=one');
-    await heading('Dashboard').waitFor();
-    await button('Administration').first().click();
-    await heading('Administration').waitFor();
-    await adminPage('Apps').click();
-
-    await button('Register app').click();
-    await page.getByRole('textbox', { name: 'Module URL' }).waitFor();
-    expect(await page.getByText('Every workspace of this instance can then install it.').count()).toBe(0);
-    await button('Cancel').click();
-    expect(errors).toEqual([]);
-  });
 });
 
 describe('An instance with fixed apps', { timeout: 30_000 }, () => {

@@ -1,4 +1,4 @@
-import { keepPreviousData, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useIsFetching, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
 import { useToasts } from 'picoui/react';
@@ -6,7 +6,16 @@ import { useToasts } from 'picoui/react';
 import { useMailSource } from '../../app/sources.js';
 import type { MailAccount, MailFolder, MessageQuery, MessageSummary } from '../../domain/mail.js';
 
-export { mailKeys, useDebounced, useMailAccounts, useMailChange, useMailFolders, useMessage, useMessages };
+export {
+  mailKeys,
+  useDebounced,
+  useMailAccounts,
+  useMailChange,
+  useMailFolders,
+  useMailRefresh,
+  useMessage,
+  useMessages,
+};
 
 // A connection to a mail server lasts one request, so nothing tells of new mail: the folders and the shown
 // messages are asked again every minute.
@@ -94,6 +103,23 @@ function useMessage(summary: MessageSummary | undefined) {
     enabled: summary !== undefined,
     staleTime: Infinity,
   });
+}
+
+/**
+ * Asks the servers for new mail now, not at the next minute: `refresh()` asks the folders and the shown messages
+ * again; `refreshing` while they are asked for, also by themselves.
+ */
+function useMailRefresh(): { refresh: () => void; refreshing: boolean } {
+  const queries = useQueryClient();
+  const fetching = useIsFetching({ queryKey: mailKeys.folders }) + useIsFetching({ queryKey: mailKeys.messages });
+
+  return {
+    refresh: () => {
+      void queries.invalidateQueries({ queryKey: mailKeys.folders });
+      void queries.invalidateQueries({ queryKey: mailKeys.messages });
+    },
+    refreshing: fetching > 0,
+  };
 }
 
 /**

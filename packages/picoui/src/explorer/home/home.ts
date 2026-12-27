@@ -5,6 +5,7 @@ import type { FileList } from './file-list.js';
 import { homeHero } from './hero.js';
 import { licenseHtml } from './license.js';
 import { loadStatistics, statisticsHtml } from './statistics.js';
+import type { TextsModule } from './texts.js';
 import './home.css';
 
 export type { ExplorerHome };
@@ -13,7 +14,8 @@ export { createHome, HOME_ID, homeLinks };
 // The explorer's home, the cockpit's own start page: this package's app frame (no title: the top bar has the project's name) with a module
 // per part: "Introduction" (a text, `home.overview.md`, with the hero of `hero.ts` after its lead),
 // "Getting started" (a text, `getting-started.overview.md`), "Components" (every page as a card, by its folder,
-// with a filter), "Design tokens" (the theme's keys and values, `design-tokens.ts`; made when it is shown first), "Testing" (the docs' page `docs/testing.mdx`), "Lit" (a text with live demos,
+// with a filter), "Design tokens" (the theme's keys and values, `design-tokens.ts`; made when it is shown first), "Texts" (every text's default and its message in a language,
+// `texts.ts`; loaded when it is shown first), "Testing" (the docs' page `docs/testing.mdx`), "Lit" (a text with live demos,
 // `lit.overview.md`; they run when it is shown first), "Specs" (the files of notes and the files that
 // declare the package's API, `specs.ts`; loaded when it is shown first), "Statistics" (the project's numbers,
 // `statistics.ts`; only what is counted at once while those of `npm run stats` are out of date) and "MIT License" (the package's license and third-party notices,
@@ -28,6 +30,7 @@ const moduleLabels = {
   'getting-started': 'Getting started',
   components: 'Components',
   'design-tokens': 'Design tokens',
+  texts: 'Texts',
   testing: 'Testing',
   lit: 'Lit',
   specs: 'Specs',
@@ -96,6 +99,7 @@ function createHome(items: readonly NavTreeItem[], open: (id: string) => void): 
       <ui-status-view kind="no-results" hidden></ui-status-view>
     </div>
     <div class="explorer__home" data-module="design-tokens" hidden></div>
+    <div class="explorer__home" data-module="texts" hidden></div>
     <div class="explorer__home" data-module="testing" hidden>${overviewHtml(TESTING_ID) ?? ''}</div>
     <div class="explorer__home" data-module="lit" hidden>${overviewHtml(LIT_ID) ?? ''}</div>
     <div class="explorer__home explorer__home--files" data-module="specs" hidden></div>
@@ -119,6 +123,24 @@ function createHome(items: readonly NavTreeItem[], open: (id: string) => void): 
     });
 
     return specs;
+  };
+
+  // The texts: loaded when the module is shown first (every default's highlighted source); a language chosen there
+  // is a new entry of the history.
+  let texts: Promise<TextsModule> | undefined;
+
+  const loadTexts = (): Promise<TextsModule> => {
+    texts ??= import('./texts.js').then(({ createTexts }) => {
+      const module = createTexts((language) => {
+        history.pushState(null, '', `${location.pathname}${location.search}#${HOME_ID}/texts/${language}`);
+      });
+
+      frame.querySelector('[data-module="texts"]')!.append(module.element);
+
+      return module;
+    });
+
+    return texts;
   };
 
   runOverviewDemos(HOME_ID, frame.querySelector('[data-module="introduction"]')!);
@@ -184,6 +206,15 @@ function createHome(items: readonly NavTreeItem[], open: (id: string) => void): 
       void loadSpecs().then((files) => {
         if (asked.segment === segment) {
           files.choose(asked.part);
+        }
+      });
+    }
+
+    // Likewise the language.
+    if (module === 'texts') {
+      void loadTexts().then((loaded) => {
+        if (asked.segment === segment) {
+          loaded.choose(asked.part);
         }
       });
     }

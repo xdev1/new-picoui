@@ -107,6 +107,21 @@ describe('ListDetailElement in the browser', () => {
     expect(document.scrollingElement!.scrollTop).toBe(0);
   });
 
+  it('starts at its top with entries that are all other ones, and stays with some of the same', async () => {
+    const list = await mount(900);
+    const scroll = find(list, '.scroll');
+
+    scroll.scrollTop = 100;
+    list.items = items.slice(0, -1);
+
+    // Reading the shadow root renders.
+    expect(find(list, '.scroll').scrollTop).toBe(100);
+
+    list.items = items.map((item) => ({ ...item, id: `other-${item.id}` }));
+
+    expect(find(list, '.scroll').scrollTop).toBe(0);
+  });
+
   it('shows one side at a time in a narrow place, the focus going along', async () => {
     const list = await mount(400);
 

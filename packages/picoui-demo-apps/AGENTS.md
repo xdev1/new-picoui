@@ -148,6 +148,8 @@ tasks.
   (`app/sources.ts`), through TanStack Query (a `use-….ts` in each feature's folder).
   - Without one (the explorer): made-up sources in the page's memory (`infra/sample-….ts`): what was sent, moved,
     created, changed or deleted stays until the page is loaded again.
+    - The work account's inbox has 200 made messages beside the written ones (`infra/mail-data.ts`), so its
+      list is as long as a real one (its pages, the scrolling).
   - App Desk gives its own: the mail on real servers, the rest in its database (its `AGENTS.md`).
   - A source of contacts or calendars gives all of them at once (the contacts, the events, the tasks), and the
     pages choose and search among them: one user has few. It never gives no book and no calendar: a user starts with one of each.
@@ -156,9 +158,15 @@ tasks.
 - Its modules: "Mail" (the start page), "Address book", "Calendar", "Tasks" and "Accounts", in the app frame's
   rail, like Thunderbird's spaces. Always the rail: no menu to choose another place for them (the kit's `FrameNavMenu`), unlike
   the other apps.
-- "Mail" (`features/mail/`): on the left "New message" and the accounts' folders (picoui's nav tree, a group per account, which opens and closes,
+- "Mail" (`features/mail/`): on the left "Check for new messages" (a subtle button of only an icon, which turns
+  while the servers are asked: `useMailRefresh()` asks the folders and the shown messages again), "New message"
+  beside it and the accounts' folders (picoui's nav tree, a group per account, which opens and closes,
   the unread messages as badges, a folder's menu by its kind: the right click and a ⋯ at its end); the messages of the chosen folder with a search and a filter; the chosen message with
   its actions and its attachments.
+  - Two dividers to drag: between the folders and the messages (picoui's split panel around both sides, the
+    folders at least `12rem` and at most half), and between the messages and the chosen one (the list with its
+    detail, `resizable`). Both widths are kept on the device (`shared/use-stored-width.ts`, `localStorage`). In
+    an app narrower than `64rem` only the messages show (the split panel's `singleBelow`).
   - Writing (`compose-dialog.tsx`): "New message", "Reply", "Reply all" and "Forward" open a dialog with the sender's
     account, To, Cc, Bcc, the subject, a plain text and files to attach; an answer quotes the message. No drafts.
   - A message: read, unread, starred, archived, to the junk or another folder, deleted (to the trash; there, and
@@ -167,8 +175,11 @@ tasks.
   - A message's markup shows in a frame of its own that runs no script and loads nothing from the network
     (`message-body.tsx`: `sandbox`, a content security policy): no remote pictures. An attachment is saved by a
     download.
-  - The search and the filter are the source's; the list has 50 messages, more by "Show more". The folders and the
-    messages are asked again every minute: a source has no push.
+  - The search and the filter are the source's; and so are the pages: the list shows a page of 50 messages. The
+    folders and the messages are asked again every minute: a source has no push.
+    - A folder of more than one page has this package's pagination at the end of the list's head, in its `minimal`
+      form with the range ("51-100 of 206"), in place of the number of messages. Another folder, search or filter
+      starts at the first page; the open message stays open on another page.
 - "Address book" (`features/contacts/`): on the left "New contact" and the address books; the contacts of the chosen one
   by the first letter of their last names, with a search; the chosen contact, its details in cards.
   - A contact is created and edited in a dialog (`contact-dialog.tsx`): its names, company and role, its book, its

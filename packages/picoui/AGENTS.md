@@ -1022,6 +1022,16 @@ its children).
     "Design tokens" (`home/design-tokens.ts`: every key of the theme the explorer has now, drawn, with its real value,
     the colors in both color schemes, and the custom property it reads; the keys and their descriptions from the
     declaration of `Theme` itself, whose keys so all have a TSDoc),
+    "Texts" (`home/texts.ts`: every text of the namespace `ui`, a table per part of the package (by the keys'
+    prefixes; a key without one is a field's), filtered by a search over the key and the message, with the number of texts above the tables ("303 texts",
+    filtered "12 of 303 texts", and how many the language has no message for): a text's key, its
+    default (the function of the master, `texts/en.ts`, and the date picker core's own, as they are written,
+    highlighted) and below it its message in the chosen language, as it ships (MessageFormat 2); one language at a
+    time, chosen in a select of the files of `locales/`, each loaded when chosen first, so a new file is a new
+    language by itself; the hash `#home/texts/<language>`, English without one; the defaults written by
+    `npm run examples` into `.generated/examples/text-sources.ts` (`textSourcesOf`), again when a master changes
+    while the explorer runs; loaded when the module is shown first; not the add-ons' texts, which have namespaces of
+    their own),
     "Testing" (the docs' page `docs/testing.mdx` itself, so one text for the documentation site and the explorer:
     `npm run examples` makes it an overview, its front matter's `title` the heading (`docsOverviews`,
     `docsMarkdown` of `scripts/examples.ts`); such a page is plain Markdown, an import or a component of the

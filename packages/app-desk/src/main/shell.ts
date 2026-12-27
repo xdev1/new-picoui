@@ -26,7 +26,7 @@ import './app-view.js';
 
 import { APP_SUBTITLE, APP_TITLE } from './app-title.js';
 import type { AppRecord, FileOpener, ShellHost } from './apps.js';
-import { loadAppModule, messageOf } from './apps.js';
+import { loadAppModule, messageOf, registerShellApps } from './apps.js';
 import { backend } from './backend.js';
 import { pathOf, urlOf } from './base.js';
 import type { EventNotification } from './events.js';
@@ -712,7 +712,6 @@ class DeskShell extends LitElement {
           exportparts="desk-sidebar"
           .host=${host}
           .apps=${this.apps}
-          .operator=${this.operator}
           .instance=${this.instance}
           .basePath=${base}
           .path=${path.slice(base.length + 1)}
@@ -810,6 +809,17 @@ class DeskShell extends LitElement {
         loadSettings(),
         this.#loadProfile(),
       ]);
+
+      // An operator's start gives the catalog the apps App Desk ships with: beside the start, which it does not
+      // hold up. With fixed apps a new one is installed in every tenant, so the tenant's apps are read again.
+      if (this.operator) {
+        void registerShellApps(backend().catalog).then((added) => {
+          if (added) {
+            void this.#loadApps();
+          }
+        });
+      }
+
       await this.#loadTenants();
 
       const start = this.path === '' ? this.#startPath() : '';

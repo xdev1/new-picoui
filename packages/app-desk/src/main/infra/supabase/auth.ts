@@ -17,6 +17,9 @@ function authOf(client: SupabaseClient): AuthPort {
       return () => data.subscription.unsubscribe();
     },
 
+    // Supabase Auth knows an account by its email address only.
+    userNames: false,
+
     async signIn(email, password) {
       voidOf(await client.auth.signInWithPassword({ email, password }));
     },

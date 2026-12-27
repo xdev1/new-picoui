@@ -5,12 +5,16 @@ import 'picoui/email-field';
 import 'picoui/form-layout';
 import 'picoui/login';
 import 'picoui/password-field';
+import 'picoui/text-field';
 
 import { APP_SUBTITLE, APP_TITLE } from './app-title.js';
 import { messageOf } from './apps.js';
 import { backend } from './backend.js';
 
-/** The sign-in, and the way to a new account: an email address and a password. */
+/**
+ * The sign-in, and the way to a new account: an email address and a password. Where the backend has user names
+ * (`auth.userNames`), the sign-in takes one in the address's place.
+ */
 class DeskSignIn extends LitElement {
   static override properties = {
     creating: { state: true },
@@ -45,7 +49,11 @@ class DeskSignIn extends LitElement {
       >
         <form @submit=${this.#submit}>
           <ui-form-layout>
-            <ui-email-field name="email" label="Email" autocomplete="username" required></ui-email-field>
+            ${
+      !this.creating && backend().auth.userNames
+        ? html`<ui-text-field name="login" label="Username or email" autocomplete="username" required></ui-text-field>`
+        : html`<ui-email-field name="login" label="Email" autocomplete="username" required></ui-email-field>`
+    }
             <ui-password-field
               name="password"
               label="Password"
@@ -75,7 +83,7 @@ class DeskSignIn extends LitElement {
 
     const data = new FormData(event.target as HTMLFormElement);
 
-    const email = String(data.get('email'));
+    const login = String(data.get('login'));
     const password = String(data.get('password'));
 
     this.error = '';
@@ -83,7 +91,7 @@ class DeskSignIn extends LitElement {
 
     // Signed in, the page's root shows the shell in this element's place.
     try {
-      await (this.creating ? backend().auth.signUp(email, password) : backend().auth.signIn(email, password));
+      await (this.creating ? backend().auth.signUp(login, password) : backend().auth.signIn(login, password));
     } catch (error) {
       this.error = messageOf(error);
     }

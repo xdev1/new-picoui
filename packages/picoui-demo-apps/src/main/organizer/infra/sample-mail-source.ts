@@ -44,7 +44,7 @@ function createSampleMailSource(): MailSource {
           unread: messages.filter((message) => message.folder === folder.id && message.unread === true).length,
         })),
 
-    async messages(folder, { filter, text, limit }) {
+    async messages(folder, { filter, text, page, pageSize }) {
       const searched = text.trim().toLowerCase();
 
       const found = messages
@@ -53,7 +53,7 @@ function createSampleMailSource(): MailSource {
         .filter(({ subject, from, body }) => [subject, from.name, ...body].join('\n').toLowerCase().includes(searched))
         .toSorted((one, other) => other.date.localeCompare(one.date));
 
-      return { messages: found.slice(0, limit).map(summaryOf), total: found.length };
+      return { messages: found.slice((page - 1) * pageSize, page * pageSize).map(summaryOf), total: found.length };
     },
 
     async message(summary) {

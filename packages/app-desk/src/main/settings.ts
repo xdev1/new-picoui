@@ -31,7 +31,7 @@ type UserSettings = {
   language: string;
   color_scheme: string;
   theme: string;
-  /** `default`: the theme's own accent. */
+  /** One of ten colors, in every theme. A user who chose none has indigo. */
   accent: string;
   text_size: string;
   /** The formats of dates and numbers: `workspace` (as the tenant says), `language` (the language's), or a locale. */
@@ -85,7 +85,10 @@ const workspaceChoices = {
   ],
 } as const satisfies Record<string, readonly SettingChoice[]>;
 
-/** What each setting may be; the first one is its default. The accents' colors: `app-desk.css`, by `data-accent`. */
+/**
+ * What each setting may be; the first one is its default, but the accent's (`ownDefaults`). The accents' colors:
+ * `app-desk.css`, by `data-accent`.
+ */
 const settingChoices = {
   language: [asWorkspace, ...workspaceChoices.language],
   color_scheme: [
@@ -99,7 +102,6 @@ const settingChoices = {
     { value: 'mantine', label: 'Mantine style' },
   ],
   accent: [
-    { value: 'default', label: 'The theme\'s own' },
     { value: 'blue', label: 'Blue' },
     { value: 'indigo', label: 'Indigo' },
     { value: 'violet', label: 'Violet' },
@@ -138,6 +140,9 @@ const settingChoices = {
 } as const satisfies Record<ChoiceKey, readonly SettingChoice[]>;
 
 const choiceKeys = Object.keys(settingChoices) as ChoiceKey[];
+
+/** The defaults that are not their setting's first choice: the accent of a user who chose none is indigo. */
+const ownDefaults: Partial<Readonly<Record<ChoiceKey, string>>> = { accent: 'indigo' };
 
 /** The time zones a user may choose. */
 const timeZones: readonly string[] = Intl.supportedValuesOf('timeZone');
@@ -208,7 +213,9 @@ function settingsOf(values: Readonly<Record<string, unknown>>): UserSettings {
     choiceKeys.map((key) => {
       const choices: readonly SettingChoice[] = settingChoices[key];
 
-      return [key, choices.find(({ value }) => value === values[key])?.value ?? choices[0]?.value];
+      const valid = choices.find(({ value }) => value === values[key])?.value;
+
+      return [key, valid ?? ownDefaults[key] ?? choices[0]?.value];
     }),
   ) as Record<ChoiceKey, string>;
 
@@ -245,10 +252,10 @@ function applySettings(settings: UserSettings = current): void {
   page.dataset['accent'] = accent;
 
   if (root) {
-    // An accent of the user's is the default theme's, which reads the token `app-desk.css` sets by `data-accent`.
+    // The accent is the default theme's in every theme: it reads the token `app-desk.css` sets by `data-accent`.
     const { accentColor, accentTextColor } = createTheme();
 
-    const made = themes[theme as keyof typeof themes](accent === 'default' ? {} : { accentColor, accentTextColor });
+    const made = themes[theme as keyof typeof themes]({ accentColor, accentTextColor });
     const scale = textScales[text_size] ?? 1;
 
     // The text size: every font size of the theme, so each element as a whole (their sizes are in `em`).

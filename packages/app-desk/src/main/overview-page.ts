@@ -62,11 +62,31 @@ class DeskOverviewPage extends LitElement {
         line-height: 1.1;
       }
 
+      /* A line break in a card button's description starts its second line. */
+      ui-card-button::part(description) {
+        white-space: pre-line;
+      }
+
       .icon {
         width: 1.25rem;
         height: 1.25rem;
         background: currentcolor;
         mask: center / contain no-repeat;
+      }
+
+      /* Where a card button leads, at its top end: the page's name and an arrow, like a link. */
+      .go {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        color: var(--ui-color-accent, currentcolor);
+        font-size: 0.8125rem;
+        font-weight: normal;
+      }
+
+      .go .icon {
+        width: 0.875rem;
+        height: 0.875rem;
       }
 
       ui-card {
@@ -119,14 +139,16 @@ class DeskOverviewPage extends LitElement {
         icon: settingsIcons.apps,
         value: this.installed,
         label: this.instance?.apps === 'bundle' ? 'Apps' : 'Apps installed',
+        page: 'Apps',
       },
       {
         entry: 'members',
         icon: settingsIcons.members,
         value: counts?.members,
-        label: counts ? `Members, ${counts.administrators} of them administrators` : 'Members',
+        label: counts ? `Members\n${counts.administrators} of them administrators` : 'Members',
+        page: 'Members',
       },
-      { entry: 'groups', icon: settingsIcons.groups, value: counts?.groups, label: 'Groups' },
+      { entry: 'groups', icon: settingsIcons.groups, value: counts?.groups, label: 'Groups', page: 'Groups' },
     ];
 
     return html`
@@ -134,10 +156,13 @@ class DeskOverviewPage extends LitElement {
 
       <div class="tiles">
         ${
-      tiles.map(({ entry, icon, value, label }) =>
+      tiles.map(({ entry, icon, value, label, page }) =>
         html`
           <ui-card-button heading=${number(value)} description=${label} @click=${() => this.#openEntry(entry)}>
             <span slot="icon" class="icon" style=${`mask-image: ${icon}`}></span>
+            <span slot="end" class="go">
+              ${page}<span class="icon" style=${`mask-image: ${settingsIcons.arrow}`}></span>
+            </span>
           </ui-card-button>
         `
       )

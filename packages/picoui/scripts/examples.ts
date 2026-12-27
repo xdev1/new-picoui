@@ -36,6 +36,8 @@ export {
   scriptModule,
   specFilesModule,
   specNoteOf,
+  textSourcesModule,
+  textSourcesOf,
   vueModule,
   writeExamples,
 };
@@ -54,6 +56,13 @@ const OVERVIEW_SUFFIX = '.overview';
 
 // The pages of the docs (`docs/`) that the explorer's home shows too, by the id of their overview: one text for
 // the documentation site and the explorer.
+// The masters of the texts, each with the prefix its keys have in the namespace `ui`: the package's, and the date
+// picker core's own.
+const textMasters: readonly { file: string; prefix: string }[] = [
+  { file: 'src/main/texts/en.ts', prefix: '' },
+  { file: 'src/main/components/shared/date-picker/texts/en.ts', prefix: 'datePicker' },
+];
+
 const docsOverviews: Readonly<Record<string, string>> = { testing: 'docs/testing.mdx' };
 
 /** A `##` heading: it starts a view of the page, which has all blocks up to the next one. */
@@ -996,6 +1005,60 @@ function apiPreviewsModule(previews: Readonly<Record<string, string>>): string {
   ].join('\n');
 }
 
+// --- The texts ---
+
+/**
+ * The texts of a master (`const en = { … }`): per key the source of its function, as it is written there, without
+ * the comments between the entries. With a `prefix` the keys are those of the namespace (`navNextMonth` with
+ * `datePicker`: `datePickerNavNextMonth`).
+ */
+function textSourcesOf(source: string, prefix = ''): Record<string, string> {
+  const lines = source.split('\n');
+  const start = lines.findIndex((line) => line.startsWith('const en = {'));
+  const end = lines.findIndex((line, index) => index > start && line.startsWith('}'));
+  const sources: Record<string, string> = {};
+  let key = '';
+
+  if (start === -1 || end === -1) {
+    throw new Error('A master of the texts has no `const en = { … }`.');
+  }
+
+  for (const line of lines.slice(start + 1, end)) {
+    const entry = /^ {2}(\w+): (.*)$/.exec(line);
+
+    if (entry !== null) {
+      const name = entry[1]!;
+
+      key = prefix === '' ? name : `${prefix}${name[0]!.toUpperCase()}${name.slice(1)}`;
+      sources[key] = entry[2]!;
+    } else if (key !== '' && !/^ {2}\/\//.test(line)) {
+      // A further line of the entry, two columns less indented: the entry starts at the margin.
+      sources[key] += `\n${line.replace(/^ {2}/, '')}`;
+    }
+  }
+
+  for (const [name, text] of Object.entries(sources)) {
+    sources[name] = text.replace(/,\s*$/, '');
+  }
+
+  return sources;
+}
+
+/** The module of the texts' defaults (`textSources`: per key the highlighted source of its function), in their order. */
+function textSourcesModule(sources: Readonly<Record<string, string>>): string {
+  return [
+    '// The defaults of the texts (the masters\' functions), per key of the namespace `ui`, by `npm run examples`.',
+    'export { textSources };',
+    '',
+    'const textSources: Readonly<Record<string, string>> = {',
+    ...Object.entries(sources).map(([key, source]) =>
+      `  ${JSON.stringify(key)}: ${JSON.stringify(highlight(source, 'ts'))},`
+    ),
+    '};',
+    '',
+  ].join('\n');
+}
+
 // --- The command ---
 
 /** The folders of the packages beside the one in `root` that have pages for the explorer. */
@@ -1153,6 +1216,15 @@ function writeExamples(root: string): number {
   );
   files.set('api-declarations.ts', apiDeclarationsModule(links.declarations));
   files.set('api-previews.ts', apiPreviewsModule(links.previews));
+  files.set(
+    'text-sources.ts',
+    textSourcesModule(
+      Object.assign(
+        {},
+        ...textMasters.map(({ file, prefix }) => textSourcesOf(readFileSync(join(root, file), 'utf8'), prefix)),
+      ),
+    ),
+  );
 
   [{ folder: root, files }, ...others].forEach((each) => writeFiles(each.folder, each.files));
 

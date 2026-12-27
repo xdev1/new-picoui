@@ -1,4 +1,4 @@
-import { appRecordOf } from '../../apps.js';
+import { appRecordOf, moduleOf } from '../../apps.js';
 import type { Backend } from '../../ports.js';
 import type { InstanceSettings } from '../../tenants.js';
 import { dashboardOf, navigationOf, profilesOf, settingsOf } from './account.js';
@@ -15,14 +15,9 @@ export { createBackend };
 /** The apps the made-up instance starts with, by their folders: those with an adapter for the page's memory. */
 const demoApps: readonly string[] = ['chat', 'files', 'notes', 'organizer', 'world-clock'];
 
-/** An app's module: its source while the development server serves it, else the file the build made of it. */
-function moduleOf(app: string): string {
-  return import.meta.env.DEV ? `/apps/${app}/index.ts` : `${import.meta.env.BASE_URL}apps/${app}.js`;
-}
-
 /**
- * Registers the demo's apps, as an operator would, and installs them in the first workspace (with fixed apps: in
- * every one). A module that does not load is left out.
+ * Registers the demo's apps and installs them in the first workspace (with fixed apps: in every one). A module that
+ * does not load is left out.
  */
 async function registerDemoApps(store: Store): Promise<void> {
   const [tenant] = store.tenants;
