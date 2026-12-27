@@ -8,7 +8,7 @@ describe('createTheme', () => {
 
     expect(theme.borderRadius).toBe('var(--ui-radius-sm, 2px)');
     expect(theme.accentColor).toBe('var(--ui-color-accent, light-dark(#1a1a1a, #f0f0f0))');
-    expect(theme.focusRingOffset).toBe('-1px');
+    expect(theme.focusRingOffset).toBe('-2px');
   });
 
   it('draws the whole frame of a field in the border color, unless its bottom line has its own', () => {

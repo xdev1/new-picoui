@@ -296,7 +296,7 @@ const baseCss = /* css */ `
 
     &:focus-visible {
       outline: 2px solid var(--ui-accent-color);
-      outline-offset: 1px;
+      outline-offset: var(--ui-focus-ring-offset);
     }
   }
 

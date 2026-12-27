@@ -392,7 +392,13 @@ a removed member does not. No copied names.
 ## The user's settings
 
 - A user's own, the same in every tenant and on every device: the table `user_settings` (a row per user, which only
-  that user reads and writes; none: the defaults). A change applies at once and is saved, no Save button.
+  that user reads and writes; none: the defaults).
+- Nothing changes without the user's say: what is chosen in a form (the name, "Look", "Language and region",
+  "Start") is a draft, also for the page's look. "Save" (primary, below the form) applies and keeps it, with a
+  toast; "Discard" puts the form back; both are off while the form shows what is saved.
+  - Another page of the settings and the frame's Close ask first while there is a draft ("Discard your changes?").
+    A step in the browser's history, and another app while the settings stay open, keep the draft.
+  - At once, as they are actions and no fields: the picture, the default workspace, leaving a workspace.
 - "Personal settings" of the user's menu: a frame of its own (picoui's app frame, `nav="rail"`), like
   pico:apps' Settings.
   - A rail of subjects, each a module of the frame; beside it the chosen subject's entries (picoui's nav tree) and
@@ -522,7 +528,7 @@ a removed member does not. No copied names.
   - Notes: `category/<id>`, `note/<id>`, `recent`, `favorites`, `trash`, the last three with an open note's id
     after them. Files: `workspace`, `folder/<id>`, `mount/<mount's id>/<path>`, `recent`, `favorites`, `trash`.
     Chat: `channel/<id>`, `channel/<id>/thread/<message's id>` (only a thread whose first message is among the
-    loaded ones), `threads`, `channels`, `people`. The world clock has no places. The organizer keeps its own
+    loaded ones), `threads`, `channels`, `people`, `search/<what was typed>`. The world clock has no places. The organizer keeps its own
     in the URL's hash.
 - An app's element is sized by the shell (a block as high as the content): an app lays out a box inside its host, as
   the shell's rule for the element comes before the app's own for `:host`.
@@ -745,31 +751,41 @@ a removed member does not. No copied names.
       - People are a cache, filled by what is shown (`chat_people()`: the authors of the loaded messages, the
         mentioned ones, the direct channels' partners). A member is chosen in an autocomplete field that asks
         the database for the typed text (a new direct message, a channel's members, an `@`).
-      - The user's channels come with their number of members and their direct partner (`chat_my_channels()`),
+      - The user's channels come with their number of members and, a direct one, the others in it (`chat_my_channels()`),
         not with their members; a channel's members are listed a page at a time.
     - While something is unread, the rail's "Chats" has an icon with a dot and names the number: the frame's
       modules have no badge.
     - A view keeps its elements while another one shows (Lit's `cache`): a data table's controller serves one
       table element.
     - Three kinds of channels (`chat_channels.kind`): `public` (everybody who may use the app reads it and may
-      join; only its members write), `private` (only its members know of it; a member adds others), `direct` (two
-      members' own, one per pair, found by `direct_key`; nobody leaves or deletes it).
-    - The list of "Chats": "Channels" and "Direct messages" (the user's own). Each heading has a "+" (the
-      list's `groups`): "New channel", and "New direct message", which asks for a member (an autocomplete field of the
-      tenant's others) and opens the direct channel with them, also one the user has not written yet. An
+      join; only its members write), `private` (only its members know of it; a member adds others), `direct` (the
+      own one of the user and one or several others, at most eight people; one per set of people, found by
+      `direct_key`, their ids in order; nobody joins later, leaves or deletes it: for other people, a new one or a
+      channel).
+    - The list of "Chats": "Channels" and "Direct messages" (the user's own). On top of it, the
+      app's main action, a primary button "New message": it asks for one or several members (an autocomplete
+      field of the tenant's others; more than seven are refused there) and opens the direct channel with them, also
+      one the user has not written yet; the same people again are the same channel. A direct channel of several is
+      named by the others ("Priya Nair, Jonas Weber"), with an icon of people in place of the one's picture and
+      dot, and its lead says how many they are. After it two subtle
+      buttons with only an icon, each with its tooltip: a "+", "New channel" (both ways to something new are there,
+      none at the headings), and three lines getting shorter, "Filter conversations", which shows the filter. An
       unread one is marked, with the number of its unread messages. A public channel opened without being
       in it is there too while it is shown ("Not joined"): read, with "Join channel" in place of the field
       to write.
     - Favorites: a conversation of any kind that the user marked (`chat_members.favorite`, the user's own;
       `chat_set_favorite()`), by the star in its header or its menu. The list's first section, "Favorites", only
       while there is one; a favorite is there and not in its own section too.
-    - A filter on top of the list (a text field in the list's slot `top`): the user's conversations whose name
-      has every typed word, the sections without a match gone. Enter opens the first one found, Escape empties
-      it. Only what the list has: no request, no people or channels the user is not in, no messages' texts.
+    - A filter on top of the list (a text field in the list's slot `top`), only on demand: that button shows
+      it, with the focus in it, and is pressed meanwhile. The user's conversations whose name has every typed word,
+      the sections without a match gone. Enter opens the first one found, and the filter goes; Escape empties
+      it, and takes an empty one away; so does the button again. It stays while the focus is elsewhere. Gone, it
+      is empty: no filter that is not seen narrows the list. Only what the list has: no request, no people or channels the user is not in, no messages' texts.
     - An entry of the list has its conversation's menu (the list's `menu`: the right click, a ⋯ at its end):
       the favorite, and for a channel "Members", "Rename", "Leave" and "Delete", as its header's ⋯.
     - A conversation's header has an avatar before its name and its lead: a direct one's other member (their
-      picture, else their initials; the user in their own space), a channel's the icon of its kind. Not on a
+      picture, else their initials; the user in their own space; of several, an icon of people), a channel's the
+      icon of its kind. Not on a
       phone, where the header has only its actions.
     - The user's own space: the direct channel with themselves, its one member, for notes and drafts that
       nobody else reads. Always the first of "Direct messages", named by the user with "(you)", and the user's
@@ -799,7 +815,7 @@ a removed member does not. No copied names.
     - The channel shown is read while the page is in sight. The app opens with the channel shown last
       (`localStorage`, per tenant), else an unread one. What was typed and not sent is kept per channel while
       the app is shown.
-    - Its events: `channel-created` (a public channel), and `direct-message`, addressed to the other one: their
+    - Its events: `channel-created` (a public channel), and `direct-message`, addressed to each other one in it: their
       bell, once until they read it, and not while they have Chat open. Its text names nobody: the activity lists
       it for everybody. A channel's messages publish no events.
     - Its card: "Unread messages", the user's channels with unread messages.
@@ -842,9 +858,29 @@ a removed member does not. No copied names.
       not with a conversation.
     - On a touch screen (no pointer that hovers) a message's row has no buttons: a tap on it opens its menu,
       a sheet. Not a tap on a link or on its replies' line, and not while text is selected.
-    - Not in it: reactions, mentioning a channel or a group, attachments, typing indicators, a search, removing somebody else
+    - The search of the messages: a field in the frame's line (its slot `end`, "Search messages…", with a
+      magnifier), there in every view; in a narrow app only the magnifier until it has the focus or a text. Enter
+      shows what was found, the app's fourth view, `search` (none of the rail; the breadcrumb ends with "Search").
+      - What is typed (`search.ts`, no DOM: `parseSearch`): words and `"a phrase"`, which a message has all of,
+        anywhere in its text and whatever their case; `from:` (a text the author's name has), `in:` (one of the
+        user's conversations: the one of that name, else those whose name has it; several: any of them),
+        `on:`, `before:` and `after:` (a day, `2026-12-24`, in the user's time zone; `after:` from the next day
+        on). A value with a space is in quotes (`from:"Priya Nair"`). No `-`, `*` or `#`.
+      - What the field offers while typing (a list below it, in the top layer; the arrows, Enter and Tab, or a
+        click): its modifiers while it is empty, the user's conversations for an `in:`, the tenant's members for
+        a `from:`. Enter without a chosen one searches.
+      - It finds messages and replies the user may read, not deleted ones, the newest first, 30 at a time ("Show
+        more messages"): each with its conversation, its author, its text with what was searched marked, and its
+        time. A search that names no word and no modifier, or a conversation the user has none of, says so.
+      - A found message leads to its place: its channel, the message marked for a moment; a reply, and a message
+        that is not among the channel's loaded ones, in its thread beside the channel. Back leads to what was
+        found again; the field keeps what was typed.
+      - The database: `chat_search()`, with the user's rights (so the reading rules), the texts found by `ilike`
+        over an index of the texts' trigrams (`pg_trgm`). A mention is stored as an id, so a name finds no
+        mention of it.
+    - Not in it: reactions, mentioning a channel or a group, attachments, typing indicators, removing somebody else
       from a channel.
-    - Its port: `ChatPort` (`ports.ts`): the channels, the people, the messages and threads as use cases, and
+    - Its port: `ChatPort` (`ports.ts`): the channels, the people, the messages, threads and the search as use cases, and
       what is live as two methods that listen until the function they give is called (`watchChannel`,
       `watchMemberships`). The element keeps one port while it is connected; no topic of Supabase Realtime is
       known outside the Supabase adapter.
@@ -852,18 +888,27 @@ a removed member does not. No copied names.
         members, so they are not those of the administration), three channels with messages, a thread, a
         mention and a direct message, some of it unread. The adapter keeps the database's rules (who writes,
         edits, deletes and leaves what) and tells its listeners a moment later, as a server would.
-      - Nobody else is signed in there: a made-up colleague answers a direct message after a moment, so
+      - Nobody else is signed in there: a made-up colleague (of several in it, one) answers a direct message after a moment, so
         something arrives live.
   - `/apps/world-clock/index.ts` (`apps/world-clock/`): the world clock, in Lit: what time it is elsewhere. Picoui's
     app frame without modules and without a breadcrumb; a grid of tiles, one per city: its time and its day as the
     user's locale writes them (`host.locale`), and how far it is ahead of the user's own time ("+8 h").
+    - The grid is as wide as the app, with as many columns as fit (a tile at least `15em`): no widest page.
     - A tile has the look of the dashboard's numbers: a soft tint of the accent towards its corner, and there, large
       and faint, a sun by day or a moon by night (`zones.ts`, `isNight`: before 6 and from 18 o'clock there). Every tile has
       the same shade: the icon alone says day or night.
-    - The user's own time zone (`host.timeZone`) is the first tile, "Your time": not stored, not to remove.
+    - The user's own time zone (`host.timeZone`) is the first tile, "Your time": not stored, not to remove. A
+      city of that time zone that the user added is a tile of its own.
     - The cities are each user's own, per tenant (`world_clock_cities`: a time zone each, which nobody else reads),
       in the user's order (`position`; a new city is the last). A city is its time zone's last part (`Asia/Tokyo`:
       "Tokyo"; `zones.ts`).
+    - A city's name of the user's own (`label`, at most 40 characters; empty: the time zone's city): the tile's
+      pencil button, before the one that removes it, asks for it in a dialog. So a city that has no time zone of
+      its own is there too ("Munich" on Berlin's).
+    - Several cities may have one time zone (Berlin, Hamburg, Munich): a city is known by its row's id, not by
+      its time zone, in the port, the order and the tiles. A tile with such a name says the time zone's city before how
+      far it is ahead ("Berlin · Same time as yours"); the dashboard's card has the name. Not "Your time".
+      The dialog has a link button "Reset": the time zone's city again.
     - The order is changed by dragging a tile onto another place, or with Alt and an arrow key on the focused tile
       (announced: "Tokyo, place 2 of 3"); shown at once, then kept (`reorder`; the function `world_clock_reorder`
       sets all positions in one statement), put back when that fails. The dashboard's card has the same order.
@@ -875,10 +920,11 @@ a removed member does not. No copied names.
       reduced motion. Not the tiles of the app's start.
     - Nothing in its view is selectable.
     - "Add city" (the frame's `end`): a form dialog with a combo field of the time zones the browser knows
-      (`Intl.supportedValuesOf('timeZone')`) but those shown; a tile's button removes its city, at once.
+      (`Intl.supportedValuesOf('timeZone')`), also those shown, and below it a field for the city's name of the
+      user's own, which may stay empty; a tile's button removes its city, at once.
     - The times follow the clock: a new minute renders.
     - No settings (how the time is written is the user's locale), no administration, no events.
-    - Its port: `CitiesPort` (`ports.ts`: `list`, `add`, `remove`, `reorder`); in memory a user starts with three cities.
+    - Its port: `CitiesPort` (`ports.ts`: `list`, `add`, `remove`, `rename`, `reorder`); in memory a user starts with three cities.
   - `/apps/office/index.ts` (`apps/office/`): Office, in Lit: a document of Files in the editor of the tenant's
     Euro-Office document server (a fork of ONLYOFFICE Docs, with its API). It needs Files and has no documents of
     its own: it is a file handler (see "The apps") for text documents, spreadsheets and presentations ("Edit in

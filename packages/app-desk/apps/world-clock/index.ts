@@ -1,21 +1,23 @@
 import { css, html, LitElement, nothing } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 
-import type { ComboFieldElement, FieldOption } from 'picoui';
+import type { ComboFieldElement, FieldOption, TextFieldElement } from 'picoui';
 import { DialogsController, ToastsController } from 'picoui';
 import 'picoui/app-frame';
 import 'picoui/badge';
 import 'picoui/button';
 import 'picoui/combo-field';
 import 'picoui/grid';
+import 'picoui/stack';
 import 'picoui/status-view';
+import 'picoui/text-field';
 import 'picoui/tooltip';
 
 import type { AppHost, AppManifest } from '../../src/main/apps.js';
 import { cards } from './cards.js';
 import { icons } from './icons.js';
-import type { CitiesPort } from './ports.js';
-import { citiesOf } from './ports.js';
+import type { CitiesPort, City } from './ports.js';
+import { citiesOf, NAME_LIMIT } from './ports.js';
 import { movedTo, TileDrag } from './tile-drag.js';
 import { cityOf, differenceOf, isNight } from './zones.js';
 
@@ -31,6 +33,9 @@ const manifest: AppManifest = {
   icon: icons.app,
 };
 
+/** What a city's tile is headed: the user's own name for it, else its time zone's city. */
+const nameOf = ({ timeZone, name }: City) => name || cityOf(timeZone);
+
 /**
  * The world clock: the time in the cities the user chose, each a tile, beside the user's own time. The cities are
  * each user's own, kept per workspace.
@@ -38,7 +43,7 @@ const manifest: AppManifest = {
 class WorldClockApp extends LitElement {
   static override properties = {
     host: { attribute: false },
-    zones: { state: true },
+    cities: { state: true },
     now: { state: true },
     error: { state: true },
     announcement: { state: true },
@@ -72,7 +77,6 @@ class WorldClockApp extends LitElement {
 
     .page {
       box-sizing: border-box;
-      max-width: 72rem;
       padding-block-end: 1rem;
       overflow: auto;
       overscroll-behavior: none;
@@ -97,13 +101,14 @@ class WorldClockApp extends LitElement {
     .city-top {
       display: flex;
       align-items: center;
-      gap: 0.5625rem;
+      gap: 1px;
       min-height: 2rem;
     }
 
     .city-name {
       flex: 1;
       min-width: 0;
+      margin-inline-end: 0.5rem;
       overflow: hidden;
       font-size: 0.875rem;
       font-weight: 600;
@@ -144,7 +149,7 @@ class WorldClockApp extends LitElement {
     }
 
     /* A city of the user's is moved by dragging it, or with Alt and an arrow key. */
-    .city[data-zone] {
+    .city[data-city] {
       cursor: grab;
     }
 
@@ -188,8 +193,8 @@ class WorldClockApp extends LitElement {
   `;
 
   declare host: AppHost | null;
-  /** The time zones of the user's cities; `null`: not loaded yet. */
-  declare zones: readonly string[] | null;
+  /** The user's cities, in the user's order; `null`: not loaded yet. */
+  declare cities: readonly City[] | null;
   /** The moment shown: a new one with every minute. */
   declare now: Date;
   declare error: string;
@@ -197,8 +202,8 @@ class WorldClockApp extends LitElement {
   declare announcement: string;
 
   readonly #drag = new TileDrag({
-    tiles: () => [...this.renderRoot.querySelectorAll<HTMLElement>('.city[data-zone]')],
-    moved: (from, to) => void this.#reorder(movedTo(this.#cities(), from, to)),
+    tiles: () => [...this.renderRoot.querySelectorAll<HTMLElement>('.city[data-city]')],
+    moved: (from, to) => void this.#reorder(movedTo(this.cities ?? [], from, to)),
   });
 
   readonly #dialogs = new DialogsController(this);
@@ -210,7 +215,7 @@ class WorldClockApp extends LitElement {
     super();
 
     this.host = null;
-    this.zones = null;
+    this.cities = null;
     this.now = new Date();
     this.error = '';
     this.announcement = '';
@@ -244,13 +249,13 @@ class WorldClockApp extends LitElement {
   }
 
   override render() {
-    const { host, zones } = this;
+    const { host, cities } = this;
 
     if (this.error !== '') {
       return html`<ui-status-view kind="error" message=${this.error}></ui-status-view>`;
     }
 
-    if (!host || zones === null) {
+    if (!host || cities === null) {
       return html``;
     }
 
@@ -269,8 +274,8 @@ class WorldClockApp extends LitElement {
 
         <div class="page">
           <ui-grid min-column-width="15em">
-            ${this.#card(host.timeZone, true)}
-            ${repeat(this.#cities(), (timeZone) => timeZone, (timeZone) => this.#card(timeZone, false))}
+            ${this.#card({ id: '', timeZone: host.timeZone, name: '' }, true)}
+            ${repeat(cities, ({ id }) => id, (city) => this.#card(city, false))}
           </ui-grid>
           <div class="announcement" role="status">${this.announcement}</div>
         </div>
@@ -282,9 +287,11 @@ class WorldClockApp extends LitElement {
    * A city's tile: its time and its day, as the user's locale writes them, with a sun by day and a moon by night;
    * `own`: the user's own time zone.
    */
-  #card(timeZone: string, own: boolean) {
+  #card(shown: City, own: boolean) {
     const { locale } = this.host!;
-    const city = cityOf(timeZone);
+    // The user's own name for it; then the tile still says whose time it is.
+    const { id, timeZone, name: named } = shown;
+    const city = nameOf(shown);
     const time = new Intl.DateTimeFormat(locale, { timeZone, timeStyle: 'short' }).format(this.now);
     const day = new Intl.DateTimeFormat(locale, { timeZone, weekday: 'long', day: 'numeric', month: 'long' })
       .format(this.now);
@@ -296,7 +303,7 @@ class WorldClockApp extends LitElement {
       <article
         class="city"
         aria-label=${city}
-        data-zone=${own ? nothing : timeZone}
+        data-city=${own ? nothing : id}
         tabindex=${own ? nothing : 0}
         aria-keyshortcuts=${own ? nothing : 'Alt+ArrowLeft Alt+ArrowRight'}
         @pointerdown=${own ? nothing : this.#drag.pressed}
@@ -304,7 +311,7 @@ class WorldClockApp extends LitElement {
         @pointerup=${own ? nothing : this.#drag.released}
         @pointercancel=${own ? nothing : this.#drag.canceled}
         @contextmenu=${own ? nothing : this.#drag.contextMenu}
-        @keydown=${own ? nothing : (event: KeyboardEvent) => this.#keyMoved(event, timeZone)}
+        @keydown=${own ? nothing : (event: KeyboardEvent) => this.#keyMoved(event, shown)}
       >
         <span class="mark" style=${`mask-image: ${icon}`}></span>
         <div class="city-top">
@@ -313,8 +320,13 @@ class WorldClockApp extends LitElement {
       own
         ? html`<ui-badge appearance="tinted" tone="info">Your time</ui-badge>`
         : html`
+            <ui-tooltip text=${`Rename ${city}`}>
+              <ui-button variant="subtle" size="small" @click=${() => this.#rename(shown)}>
+                <span class="icon" style=${`mask-image: ${icons.edit}`}></span>
+              </ui-button>
+            </ui-tooltip>
             <ui-tooltip text=${`Remove ${city}`}>
-              <ui-button variant="subtle" size="small" @click=${() => this.#remove(timeZone)}>
+              <ui-button variant="subtle" size="small" @click=${() => this.#remove(id)}>
                 <span class="icon" style=${`mask-image: ${icons.remove}`}></span>
               </ui-button>
             </ui-tooltip>
@@ -328,7 +340,9 @@ class WorldClockApp extends LitElement {
         ? ''
         : html`
             <div class="difference">
-              ${differenceOf(timeZone, this.host!.timeZone, this.now) || 'Same time as yours'}
+              ${named ? `${cityOf(timeZone)} · ` : ''}${
+          differenceOf(timeZone, this.host!.timeZone, this.now) || 'Same time as yours'
+        }
             </div>
           `
     }
@@ -336,9 +350,9 @@ class WorldClockApp extends LitElement {
     `;
   }
 
-  /** The user's cities as shown: without the user's own time zone, which is the first tile anyway. */
-  #cities(): string[] {
-    return (this.zones ?? []).filter((timeZone) => timeZone !== this.host?.timeZone);
+  /** A city's tile. */
+  #tile(id: string): HTMLElement | null {
+    return this.renderRoot.querySelector<HTMLElement>(`.city[data-city="${CSS.escape(id)}"]`);
   }
 
   /** Escape gives a drag up. */
@@ -349,7 +363,7 @@ class WorldClockApp extends LitElement {
   };
 
   /** Alt with an arrow key moves the focused city a place: left and up before, right and down after. */
-  #keyMoved(event: KeyboardEvent, timeZone: string): void {
+  #keyMoved(event: KeyboardEvent, city: City): void {
     const rightToLeft = getComputedStyle(this).direction === 'rtl';
     const steps: Record<string, number> = {
       ArrowLeft: rightToLeft ? 1 : -1,
@@ -365,31 +379,29 @@ class WorldClockApp extends LitElement {
 
     event.preventDefault();
 
-    const cities = this.#cities();
-    const from = cities.indexOf(timeZone);
+    const cities = this.cities ?? [];
+    const from = cities.indexOf(city);
     const to = from + step;
 
     if (to < 0 || to >= cities.length) {
       return;
     }
 
-    this.announcement = `${cityOf(timeZone)}, place ${to + 1} of ${cities.length}`;
+    this.announcement = `${nameOf(city)}, place ${to + 1} of ${cities.length}`;
 
     // The tile is moved in the DOM, which takes its focus away.
-    void this.#reorder(movedTo(cities, from, to)).then(() =>
-      this.renderRoot.querySelector<HTMLElement>(`.city[data-zone="${CSS.escape(timeZone)}"]`)?.focus()
-    );
+    void this.#reorder(movedTo(cities, from, to)).then(() => this.#tile(city.id)?.focus());
   }
 
   /** The cities in a new order: shown at once, then kept; a failed change puts the order back. */
-  async #reorder(cities: readonly string[]): Promise<void> {
-    const before = this.zones;
+  async #reorder(cities: readonly City[]): Promise<void> {
+    const before = this.cities;
 
-    this.zones = cities;
+    this.cities = cities;
     await this.updateComplete;
 
-    if (!await this.#change((port) => port.reorder(cities))) {
-      this.zones = before;
+    if (!await this.#change((port) => port.reorder(cities.map(({ id }) => id)))) {
+      this.cities = before;
     }
   }
 
@@ -402,13 +414,14 @@ class WorldClockApp extends LitElement {
       const cities = await citiesOf(this.host!);
 
       await work(cities);
-      this.zones = await cities.list();
+
+      this.cities = await cities.list();
 
       return true;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
 
-      if (this.zones === null) {
+      if (this.cities === null) {
         this.error = message;
       } else {
         this.#toasts.error(message);
@@ -418,40 +431,91 @@ class WorldClockApp extends LitElement {
     }
   }
 
-  /** Asks for a city, of all the time zones the browser knows but those shown, and adds it. */
+  /**
+   * Asks for a city, of all the time zones the browser knows, also one that is shown, and for a name of the user's
+   * own (a city that has no time zone of its own: "Hamburg" on Berlin's), and adds it.
+   */
   async #add(): Promise<void> {
-    const { timeZone: own } = this.host!;
-    const shown = new Set([own, ...(this.zones ?? [])]);
-
     const options: FieldOption[] = Intl.supportedValuesOf('timeZone')
-      .filter((timeZone) => !shown.has(timeZone))
       .map((timeZone) => ({ value: timeZone, label: cityOf(timeZone), description: timeZone }));
 
     const field = Object.assign(document.createElement('ui-combo-field') as ComboFieldElement, {
       label: 'City',
+      description: 'Whose time it shows',
       placeholder: 'Search a city…',
       required: true,
       options,
     });
 
-    const answer = await this.#dialogs.form({ title: 'Add city', content: field, buttons: { confirm: 'Add' } });
+    const named = Object.assign(document.createElement('ui-text-field') as TextFieldElement, {
+      label: 'Name',
+      description: 'Your own, for a place that is not in the list; else the city\'s',
+      maxLength: NAME_LIMIT,
+    });
+
+    const content = document.createElement('ui-stack');
+
+    content.append(field, named);
+
+    const answer = await this.#dialogs.form({ title: 'Add city', content, buttons: { confirm: 'Add' } });
     const timeZone = field.value;
 
     if (answer.canceled || timeZone === '') {
       return;
     }
 
-    if (await this.#change((cities) => cities.add(timeZone))) {
+    const name = named.value.trim();
+    let added = '';
+
+    const worked = await this.#change(async (cities) => {
+      added = await cities.add(timeZone, name === cityOf(timeZone) ? '' : name);
+    });
+
+    if (worked) {
       await this.updateComplete;
-      this.#fade(timeZone, 'in');
+      this.#fade(added, 'in');
     }
   }
 
-  async #remove(timeZone: string): Promise<void> {
-    const leaving = this.#fade(timeZone, 'out');
+  /**
+   * Asks for a city's name of the user's own; an empty one is the time zone's city again, and so is "Reset".
+   */
+  async #rename({ id, timeZone, name: named }: City): Promise<void> {
+    const field = Object.assign(document.createElement('ui-text-field') as TextFieldElement, {
+      label: 'Name',
+      value: named || cityOf(timeZone),
+      placeholder: cityOf(timeZone),
+      maxLength: NAME_LIMIT,
+    });
+
+    const asked = this.#dialogs.form({
+      title: `Rename ${cityOf(timeZone)}`,
+      content: field,
+      buttons: {
+        confirm: 'Rename',
+        reset: { text: 'Reset', variant: 'link', validate: false },
+      },
+    });
+
+    // The whole name, to type another one over it.
+    setTimeout(() => field.select());
+
+    const answer = await asked;
+
+    if (answer.canceled) {
+      return;
+    }
+
+    const name = answer.action === 'reset' ? '' : field.value.trim();
+
+    await this.#change((cities) => cities.rename(id, name === cityOf(timeZone) ? '' : name));
+  }
+
+  async #remove(id: string): Promise<void> {
+    const leaving = this.#fade(id, 'out');
 
     await leaving?.finished;
-    await this.#change((cities) => cities.remove(timeZone));
+    await this.#change((cities) => cities.remove(id));
     leaving?.cancel();
   }
 
@@ -459,8 +523,8 @@ class WorldClockApp extends LitElement {
    * A city's tile appears or goes like a dialog: it fades and grows from a bit smaller, or the same played back.
    * One that goes stays gone until the animation is canceled. None for a user who asked for less motion.
    */
-  #fade(timeZone: string, direction: 'in' | 'out'): Animation | undefined {
-    const tile = this.renderRoot.querySelector<HTMLElement>(`.city[data-zone="${CSS.escape(timeZone)}"]`);
+  #fade(id: string, direction: 'in' | 'out'): Animation | undefined {
+    const tile = this.#tile(id);
 
     if (!tile || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return undefined;

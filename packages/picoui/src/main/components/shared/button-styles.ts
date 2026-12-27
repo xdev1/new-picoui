@@ -135,9 +135,11 @@ const buttonStyles = css`
       background-color: color-mix(in srgb, var(--ui-accent-color) 72%, var(--ui-background-color));
     }
 
-    /* A fill in the ring's color: the ring at a gap, whatever the theme's offset. */
+    /* A fill in the ring's color: the ring in the color of the text on it, inside the edge, whatever the theme's
+       offset. Nothing of it is outside the button, so no scroll area cuts it. */
     &:focus-visible {
-      outline-offset: 1px;
+      outline-color: var(--ui-accent-text-color);
+      outline-offset: -3px;
     }
   }
 

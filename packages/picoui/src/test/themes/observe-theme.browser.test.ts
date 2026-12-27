@@ -46,7 +46,7 @@ describe('observeTheme()', () => {
       fontSize: '14px',
       borderRadius: '2px',
       headingFontWeight: '600',
-      focusRingOffset: '-1px',
+      focusRingOffset: '-2px',
       errorPlacement: 'overlay',
     });
     expect(theme?.fontFamily).toContain('Inter');

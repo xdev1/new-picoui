@@ -4,19 +4,21 @@ import { chatOf } from './ports.js';
 
 export { cards };
 
-/** The names of some of the user's channels, by their ids; a direct one is named by the other one in it. */
+/** The names of some of the user's channels, by their ids; a direct one is named by the others in it. */
 async function namesOf(chat: ChatPort, ids: readonly string[]): Promise<Map<string, string>> {
   if (ids.length === 0) {
     return new Map();
   }
 
   const rows = (await chat.myChannels(null)).filter(({ id }) => ids.includes(id));
-  const others = rows.flatMap(({ other }) => other ?? []);
+  const others = rows.flatMap((row) => row.others ?? []);
   const people = others.length > 0 ? await chat.people(others) : [];
   const names = new Map(people.map((person) => [person.user_id, person.name]));
 
   const nameOf = (channel: ChannelRecord) =>
-    channel.kind === 'direct' ? (names.get(channel.other ?? '') ?? 'Somebody') : `# ${channel.name}`;
+    channel.kind === 'direct'
+      ? ((channel.others ?? []).map((other) => names.get(other) ?? 'Somebody').join(', ') || 'Somebody')
+      : `# ${channel.name}`;
 
   return new Map(rows.map((channel) => [channel.id, nameOf(channel)]));
 }

@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import type { ChannelRecord, ChatPort, Message, PersonRecord, ThreadRecord } from '../ports.js';
+import type { ChannelRecord, ChatPort, FoundMessage, Message, PersonRecord, ThreadRecord } from '../ports.js';
 
 export { chatOf };
 
@@ -55,8 +55,8 @@ function chatOf(client: SupabaseClient, tenant: string, me: string): ChatPort {
       return rowsOf(await client.rpc('chat_create_channel', { tenant, ...channel })) as string;
     },
 
-    async openDirect(other) {
-      return rowsOf(await client.rpc('chat_open_direct', { tenant, other })) as string;
+    async openDirect(others) {
+      return rowsOf(await client.rpc('chat_open_direct', { tenant, others })) as string;
     },
 
     async renameChannel(id, names) {
@@ -175,6 +175,34 @@ function chatOf(client: SupabaseClient, tenant: string, me: string): ChatPort {
       const rows = rowsOf(await client.rpc('chat_my_threads', { tenant, skip, take })) as ThreadRecord[];
 
       return rows.map((row) => ({ ...row, replies: Number(row.replies) }));
+    },
+
+    async search({ terms, authors, channels, after, before }, { skip, take }) {
+      // A text as a pattern that has it anywhere: its own `%`, `_` and `\` stand for themselves.
+      const has = (text: string) => `%${text.replaceAll(/[\\%_]/g, '\\$&')}%`;
+
+      return rowsOf(
+        await client.rpc('chat_search', {
+          tenant,
+          terms: terms.map(has),
+          authors: authors.map(has),
+          channels,
+          after: after ?? null,
+          before: before ?? null,
+          skip,
+          take,
+        }),
+      ) as FoundMessage[];
+    },
+
+    async message(id) {
+      const { data, error } = await messages().select(MESSAGE_COLUMNS).eq('id', id).maybeSingle();
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      return data as Message | null;
     },
 
     async send(channel, body, parent) {

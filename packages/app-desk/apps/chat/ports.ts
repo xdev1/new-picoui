@@ -6,12 +6,17 @@ export type {
   ChannelRecord,
   ChannelWatcher,
   ChatPort,
+  FoundMessage,
   MemberQuery,
   Message,
+  MessageSearch,
   PersonRecord,
   ThreadRecord,
 };
-export { chatOf };
+export { chatOf, DIRECT_LIMIT };
+
+/** How many people a direct channel has at most, the user among them: more are a channel. */
+const DIRECT_LIMIT = 8;
 
 type ChannelKind = 'public' | 'private' | 'direct';
 
@@ -30,8 +35,8 @@ type ChannelRecord = {
   members: number;
   /** Up to when the user read it; `null`: the user is not in it. */
   read_until: string | null;
-  /** A direct one's other member; `null` or left out: none, as in the user's own space. */
-  other?: string | null;
+  /** A direct one's other members; none or left out: nobody, as in the user's own space. */
+  others?: readonly string[] | null;
   /** Whether it is one of the user's favorites. */
   favorite?: boolean;
 };
@@ -53,6 +58,23 @@ type Message = {
 
 /** A thread the user takes part in: its first message, with its channel and its replies. */
 type ThreadRecord = Message & { channel_kind: ChannelKind; channel_name: string; replies: number; last_at: string };
+
+/** A message a search found, with its channel. */
+type FoundMessage = Message & { channel_kind: ChannelKind; channel_name: string };
+
+/** What a search of the messages asks for; every part narrows it. */
+type MessageSearch = {
+  /** Texts the message has, all of them, whatever their case. */
+  terms: readonly string[];
+  /** Texts of which its author's name has one; none: anybody's. */
+  authors: readonly string[];
+  /** The ids of the channels it may be in; `null`: any the user may read. */
+  channels: readonly string[] | null;
+  /** Written at this moment or later. */
+  after?: string;
+  /** Written before this moment. */
+  before?: string;
+};
 
 /** A page of the channels with a name that the user may read. */
 type ChannelQuery = {
@@ -108,8 +130,11 @@ type ChatPort = {
   createChannel(
     channel: { name: string; topic: string; private: boolean; members: readonly string[] },
   ): Promise<string>;
-  /** The id of the direct channel with a member (the user themselves: their own space), made when there is none. */
-  openDirect(other: string): Promise<string>;
+  /**
+   * The id of the direct channel of the user and the given members (none: the user's own space), made when there is
+   * none: one per set of people, at most `DIRECT_LIMIT` of them.
+   */
+  openDirect(others: readonly string[]): Promise<string>;
   renameChannel(id: string, names: { name: string; topic: string }): Promise<void>;
   /** Deletes the channel and its messages, for everybody. */
   deleteChannel(id: string): Promise<void>;
@@ -145,6 +170,13 @@ type ChatPort = {
   threadSummaries(parents: readonly string[]): Promise<{ parent: string; replies: number; last_at: string }[]>;
   /** The threads the user takes part in, the one answered last first. */
   myThreads(page: { skip: number; take: number }): Promise<ThreadRecord[]>;
+  /**
+   * The messages and replies the user may read that fit a search, the newest first; not the deleted ones. A
+   * search that asks for nothing finds nothing.
+   */
+  search(search: MessageSearch, page: { skip: number; take: number }): Promise<FoundMessage[]>;
+  /** One message the user may read; `null`: there is none of the id. */
+  message(id: string): Promise<Message | null>;
   /** Writes a message into a channel, or with `parent` a reply into that message's thread. */
   send(channel: string, body: string, parent?: string): Promise<Message>;
   editMessage(id: string, body: string): Promise<Message>;

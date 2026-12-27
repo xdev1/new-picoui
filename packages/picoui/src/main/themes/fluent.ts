@@ -24,7 +24,7 @@ const fluentTheme: Theme = {
   highlightBackgroundColor: neutral('colorNeutralBackground2', '#fafafa', '#1f1f1f'),
   accentColor: 'var(--colorCompoundBrandBackground, light-dark(#0f6cbd, #479ef5))',
   fieldFocusIndicator: 'line',
-  focusRingOffset: '-1px',
+  focusRingOffset: '-2px',
   accentTextColor: 'var(--colorNeutralForegroundInverted, light-dark(#fff, #242424))',
   dangerColor: 'var(--colorStatusDangerBorder2, light-dark(#c50f1f, #dc626d))',
   errorPlacement: 'overlay',

@@ -218,6 +218,31 @@ describe('a danger button', () => {
   });
 });
 
+describe('the focus ring of a button', () => {
+  it('is all inside the button, a filled one\'s in the color of its text: no scroll area cuts it', () => {
+    document.body.innerHTML = `
+      <browser-button>Save</browser-button>
+      <browser-button variant="primary">Save</browser-button>
+      <browser-button variant="primary" danger>Delete</browser-button>`;
+
+    const ringOf = (host: Element) => {
+      const button = host.shadowRoot!.querySelector('button')!;
+
+      button.focus();
+
+      const { outlineWidth, outlineOffset, outlineColor, color } = getComputedStyle(button);
+
+      return { inside: parseFloat(outlineWidth) + parseFloat(outlineOffset) <= 0, outlineColor, color };
+    };
+
+    const [plain, primary, danger] = [...document.querySelectorAll('browser-button')].map(ringOf);
+
+    expect(plain!.inside).toBe(true);
+    expect([primary!.inside, primary!.outlineColor]).toEqual([true, primary!.color]);
+    expect([danger!.inside, danger!.outlineColor]).toEqual([true, danger!.color]);
+  });
+});
+
 describe('the focus ring of a link button', () => {
   it('has the other buttons\' corners, at a gap to its text', () => {
     document.body.innerHTML = `

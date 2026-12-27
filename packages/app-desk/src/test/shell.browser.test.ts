@@ -67,6 +67,30 @@ describe('The shell', { timeout: 30_000 }, () => {
     await notFound().waitFor();
   });
 
+  it('changes a personal setting only with Save, and asks before it drops changes', async () => {
+    const scheme = () => page.evaluate(() => document.documentElement.dataset['scheme']);
+
+    await open('/acme/desk/settings/appearance/look', 'Look');
+    expect(await button('Save').isDisabled()).toBe(true);
+
+    await page.getByText('Dark', { exact: true }).click();
+    expect(await scheme()).toBe('system');
+
+    await button('Save').click();
+    await page.getByText('Saved', { exact: true }).waitFor();
+    expect(await scheme()).toBe('dark');
+    expect(await button('Save').isDisabled()).toBe(true);
+
+    // Leaving with a change that is not saved: asked, and dropped.
+    await page.getByText('Light', { exact: true }).click();
+    await page.getByRole('navigation', { name: 'Appearance' }).getByRole('button', { name: 'Start' }).click();
+    await page.getByText('Discard your changes? They are not saved yet.').waitFor();
+    await button('Discard').last().click();
+    await heading('Start').waitFor();
+    expect(await scheme()).toBe('dark');
+    expect(errors).toEqual([]);
+  });
+
   it('keeps the administration from a member who is no administrator', async () => {
     await open('/globex', 'Dashboard');
     await button(/^Account/).click();

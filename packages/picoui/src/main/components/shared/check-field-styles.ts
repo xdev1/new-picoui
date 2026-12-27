@@ -81,9 +81,11 @@ const css = /* css */ `
       outline-offset: var(--ui-focus-ring-offset);
     }
 
-    /* A fill in the ring's color: the ring at a gap, whatever the theme's offset. */
+    /* A fill in the ring's color: the ring in the color of the mark on it, inside the edge, whatever the theme's
+       offset. */
     &:is(:checked, :indeterminate):focus-visible {
-      outline-offset: 1px;
+      outline-color: var(--ui-accent-text-color);
+      outline-offset: -3px;
     }
 
     &:disabled {
@@ -190,9 +192,11 @@ const css = /* css */ `
       outline-offset: var(--ui-focus-ring-offset);
     }
 
-    /* A fill in the ring's color: the ring at a gap, whatever the theme's offset. */
+    /* A fill in the ring's color: the ring in the color of the mark on it, inside the edge, whatever the theme's
+       offset. */
     &:is(:checked, :indeterminate):focus-visible {
-      outline-offset: 1px;
+      outline-color: var(--ui-accent-text-color);
+      outline-offset: -3px;
     }
 
     &:disabled {
@@ -266,7 +270,8 @@ const css = /* css */ `
       }
 
       &:has(:checked):has(:focus-visible) {
-        outline-offset: 1px;
+        outline-color: var(--ui-accent-text-color);
+        outline-offset: -3px;
       }
 
       &:has(:disabled) {

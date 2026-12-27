@@ -33,6 +33,9 @@ const icons = {
   online: line('<circle cx="12" cy="12" r="5" fill="black"/>'),
   offline: line('<circle cx="12" cy="12" r="5"/>'),
   add: line('<path d="M12 5v14M5 12h14"/>'),
+  search: line('<path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-6-6"/>'),
+  // Three lines, each shorter: a list that is narrowed. No funnel, and not the magnifier of a search.
+  filter: line('<path d="M4 7h16M7 12h10M10 17h4"/>'),
   write: line('<path d="M4 20h4L18.5 9.5a2.83 2.83 0 0 0-4-4L4 16v4M13.5 6.5l4 4"/>'),
   send: line('<path d="M10 14 21 3M21 3l-6.5 18a.55.55 0 0 1-1 0L10 14l-7-3.5a.55.55 0 0 1 0-1z"/>'),
   members: line(

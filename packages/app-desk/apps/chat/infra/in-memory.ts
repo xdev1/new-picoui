@@ -1,4 +1,13 @@
-import type { ChannelRecord, ChannelWatcher, ChatPort, Message, PersonRecord, ThreadRecord } from '../ports.js';
+import type {
+  ChannelRecord,
+  ChannelWatcher,
+  ChatPort,
+  FoundMessage,
+  Message,
+  PersonRecord,
+  ThreadRecord,
+} from '../ports.js';
+import { DIRECT_LIMIT } from '../ports.js';
 
 export { chatOf };
 
@@ -8,7 +17,7 @@ type StoredChannel = {
   name: string;
   topic: string;
   created_by: string | null;
-  /** A direct one's two members' ids, sorted and joined (one id: somebody's own space); else `''`. */
+  /** A direct one's members' ids, sorted and joined (one id: somebody's own space); else `''`. */
   direct: string;
 };
 
@@ -49,7 +58,7 @@ const answers = [
 /** Every tenant's chat in the page's memory, by the tenant's id: gone with the page. */
 const tenants = new Map<string, TenantChat>();
 
-const directOf = (one: string, other: string) => (one === other ? one : [one, other].sort().join('+'));
+const directOf = (users: readonly string[]) => [...new Set(users)].sort().join('+');
 
 /** What a tenant starts with: the colleagues, two channels they wrote in, and a direct message to the first user. */
 function firstChat(me: string): TenantChat {
@@ -81,7 +90,7 @@ function firstChat(me: string): TenantChat {
       deleted_at: null,
     }) satisfies Message;
 
-  const direct = directOf(me, priya);
+  const direct = directOf([me, priya]);
 
   return {
     people: new Map(colleagues.map((person) => [person.user_id, person])),
@@ -190,7 +199,7 @@ function chatOf(tenantId: string, user: { id: string; name: string; email: strin
       created_by: channel.created_by,
       members: members.length,
       read_until: membership?.read_until ?? null,
-      other: channel.kind === 'direct' ? (members.find((member) => member.user !== me)?.user ?? null) : null,
+      others: channel.kind === 'direct' ? members.map(({ user }) => user).filter((user) => user !== me) : null,
       favorite: membership?.favorite ?? false,
     };
   };
@@ -332,12 +341,18 @@ function chatOf(tenantId: string, user: { id: string; name: string; email: strin
       return id;
     },
 
-    async openDirect(other) {
-      if (!own.people.has(other)) {
+    async openDirect(others) {
+      const users = [...new Set([me, ...others])];
+
+      if (users.some((user) => !own.people.has(user))) {
         throw new Error('This member is gone.');
       }
 
-      const direct = directOf(me, other);
+      if (users.length > DIRECT_LIMIT) {
+        throw new Error(`A direct message has at most ${DIRECT_LIMIT} people.`);
+      }
+
+      const direct = directOf(users);
       const existing = own.channels.find((channel) => channel.direct === direct);
 
       if (existing) {
@@ -345,7 +360,6 @@ function chatOf(tenantId: string, user: { id: string; name: string; email: strin
       }
 
       const id = crypto.randomUUID();
-      const users = [...new Set([me, other])];
 
       own.channels.push({ id, kind: 'direct', name: '', topic: '', created_by: me, direct });
       own.members.push(...users.map((member) => ({ channel: id, user: member, read_until: now(), favorite: false })));
@@ -514,6 +528,36 @@ function chatOf(tenantId: string, user: { id: string; name: string; email: strin
       return threads.sort((one, other) => other.last_at.localeCompare(one.last_at)).slice(skip, skip + take);
     },
 
+    async search({ terms, authors, channels, after, before }, { skip, take }) {
+      const has = (text: string, part: string) => text.toLowerCase().includes(part.toLowerCase());
+      const nameOf = (author: string | null) => (author === null ? '' : own.people.get(author)?.name ?? '');
+
+      if (terms.length + authors.length === 0 && channels === null && after === undefined && before === undefined) {
+        return [];
+      }
+
+      return own.messages
+        .flatMap((message): FoundMessage[] => {
+          const channel = own.channels.find(({ id }) => id === message.channel);
+          const readable = channel !== undefined && (channel.kind === 'public' || mine(channel.id) !== undefined);
+
+          const fits = message.deleted_at === null
+            && terms.every((term) => has(message.body, term))
+            && (authors.length === 0 || authors.some((author) => has(nameOf(message.author), author)))
+            && (channels === null || channels.includes(message.channel))
+            && (after === undefined || Date.parse(message.created_at) >= Date.parse(after))
+            && (before === undefined || Date.parse(message.created_at) < Date.parse(before));
+
+          return readable && fits ? [{ ...message, channel_kind: channel.kind, channel_name: channel.name }] : [];
+        })
+        .sort((one, other) => other.created_at.localeCompare(one.created_at))
+        .slice(skip, skip + take);
+    },
+
+    async message(id) {
+      return own.messages.find((message) => message.id === id) ?? null;
+    },
+
     async send(channel, body, parent) {
       const stored = channelOf(channel);
 
@@ -522,12 +566,13 @@ function chatOf(tenantId: string, user: { id: string; name: string; email: strin
       }
 
       const sent = write(channel, me, body, parent);
+      // Nobody else is signed in: a made-up colleague answers a direct message (the first of several in it), so
+      // something comes back.
       const other = stored.kind === 'direct'
-        ? membersOf(channel).find((member) => member.user !== me)?.user
+        ? membersOf(channel).find(({ user }) => colleagues.some(({ user_id }) => user_id === user))?.user
         : undefined;
 
-      // Nobody else is signed in: a made-up colleague answers a direct message, so something comes back.
-      if (other !== undefined && colleagues.some(({ user_id }) => user_id === other)) {
+      if (other !== undefined) {
         setTimeout(() => {
           if (own.channels.includes(stored)) {
             write(channel, other, answers[Math.floor(Math.random() * answers.length)] ?? answers[0], parent);

@@ -105,8 +105,8 @@ const subjects: readonly Subject[] = [
 
 /**
  * The user's own settings, with the name of their profile: a frame of subjects, beside its rail the chosen subject's
- * entries and the page of one. Each change applies at once and is saved. Fires `desk-change` after one, and
- * `desk-open` (its detail the path) for a page of its own.
+ * entries and the page of one. What the user chooses in a form is a draft, which "Save" applies and keeps and
+ * "Discard" drops. Fires `desk-change` after a change, and `desk-open` (its detail the path) for a page of its own.
  */
 class DeskSettingsPage extends LitElement {
   static override properties = {
@@ -119,6 +119,8 @@ class DeskSettingsPage extends LitElement {
     path: { attribute: false },
     closable: { attribute: false },
     settings: { state: true },
+    draft: { state: true },
+    nameDraft: { state: true },
   };
 
   static override styles = css`
@@ -225,7 +227,12 @@ class DeskSettingsPage extends LitElement {
   declare path: string;
   /** Whether it is a task of the taskbar, which its close button closes (`desk-close`). */
   declare closable: boolean;
+  /** The settings as they are saved. */
   declare settings: UserSettings;
+  /** The settings as the forms show them: the saved ones with what the user chose since. */
+  declare draft: UserSettings;
+  /** The name as the user typed it; `null`: the profile's. */
+  declare nameDraft: string | null;
 
   readonly #dialogs = new DialogsController(this);
   readonly #toasts = new ToastsController(this);
@@ -269,6 +276,8 @@ class DeskSettingsPage extends LitElement {
     this.path = '';
     this.closable = false;
     this.settings = currentSettings();
+    this.draft = this.settings;
+    this.nameDraft = null;
   }
 
   override render() {
@@ -302,7 +311,7 @@ class DeskSettingsPage extends LitElement {
         .back=${navigation.canGoBack ? {} : null}
         .forward=${navigation.canGoForward ? {} : null}
         ?closable=${this.closable}
-        @close=${() => this.dispatchEvent(new CustomEvent('desk-close'))}
+        @close=${this.#close}
         @navigate=${this.#navigate}
       >
         <span slot="icon" class="icon" style=${`mask-image: ${settingsIcons.settings}`}></span>
@@ -331,6 +340,13 @@ class DeskSettingsPage extends LitElement {
     }
       </ui-app-frame>
     `;
+  }
+
+  override willUpdate(changed: Map<string, unknown>) {
+    // The saved name arrived with the profile: the field shows the profile's again.
+    if (changed.has('profile') && this.nameDraft?.trim() === this.profile.name) {
+      this.nameDraft = null;
+    }
   }
 
   override updated(changed: Map<string, unknown>) {
@@ -382,8 +398,8 @@ class DeskSettingsPage extends LitElement {
     }
           required
           maxlength="80"
-          .value=${name}
-          @change=${this.#renamed}
+          .value=${this.nameDraft ?? name}
+          @input=${this.#nameTyped}
         ></ui-text-field>
         <ui-email-field
           label="Email"
@@ -391,6 +407,7 @@ class DeskSettingsPage extends LitElement {
           readonly
           .value=${this.email}
         ></ui-email-field>
+        ${this.#actions()}
       </ui-form-layout>
     `;
   }
@@ -439,7 +456,7 @@ class DeskSettingsPage extends LitElement {
   }
 
   #lookForm() {
-    const { color_scheme, theme, accent, text_size } = this.settings;
+    const { color_scheme, theme, accent, text_size } = this.draft;
     const [normal, small, large] = settingChoices.text_size;
 
     return html`
@@ -472,12 +489,13 @@ class DeskSettingsPage extends LitElement {
           .value=${text_size}
           @change=${this.#changed('text_size')}
         ></ui-radio-group>
+        ${this.#actions()}
       </ui-form-layout>
     `;
   }
 
   #languageForm() {
-    const { language, region, time_zone } = this.settings;
+    const { language, region, time_zone } = this.draft;
     const locale = currentLocale();
 
     const zones = [
@@ -516,6 +534,7 @@ class DeskSettingsPage extends LitElement {
           .value=${time_zone || WORKSPACE_ZONE}
           @change=${this.#zoneChanged}
         ></ui-combo-field>
+        ${this.#actions()}
       </ui-form-layout>
       <ui-text class="example">Example: ${date} · ${(1234567.89).toLocaleString(locale)}</ui-text>
     `;
@@ -527,32 +546,116 @@ class DeskSettingsPage extends LitElement {
         <ui-radio-group
           label="Open with"
           .options=${this.single ? singleStartChoices : settingChoices.start}
-          .value=${this.single && this.settings.start !== 'last' ? 'workspaces' : this.settings.start}
+          .value=${this.single && this.draft.start !== 'last' ? 'workspaces' : this.draft.start}
           @change=${this.#changed('start')}
         ></ui-radio-group>
         <ui-radio-group
           label="Opened apps"
           .options=${settingChoices.keep_apps_open}
-          .value=${this.settings.keep_apps_open}
+          .value=${this.draft.keep_apps_open}
           @change=${this.#changed('keep_apps_open')}
         ></ui-radio-group>
+        ${this.#actions()}
       </ui-form-layout>
     `;
   }
 
-  /** The frame's own navigation, and its tree's inside: another page of the settings, by the shell's router. */
-  #navigate(event: CustomEvent<AppFrameNavigateDetail>) {
-    event.preventDefault();
-    event.stopPropagation();
-    this.dispatchEvent(new CustomEvent('desk-open', { detail: event.detail.href.replace(/^\/+/, '') }));
+  /** A form's buttons: both off while the forms show what is saved. */
+  #actions() {
+    const unchanged = !this.#isChanged;
+
+    return html`
+      <ui-form-actions>
+        <ui-button type="button" variant="primary" ?disabled=${unchanged} @click=${this.#save}>Save</ui-button>
+        <ui-button type="button" ?disabled=${unchanged} @click=${this.#discard}>Discard</ui-button>
+      </ui-form-actions>
+    `;
   }
 
-  readonly #renamed = async (event: Event) => {
-    const name = (event.target as HTMLElement & { value: string }).value.trim();
+  get #isRenamed(): boolean {
+    return this.nameDraft !== null && this.nameDraft.trim() !== this.profile.name;
+  }
 
-    if (name && name !== this.profile.name) {
-      await this.#run(() => backend().profiles.saveName(this.userId, name));
+  get #isChanged(): boolean {
+    const keys = Object.keys(this.settings) as (keyof UserSettings)[];
+
+    return this.#isRenamed || keys.some((key) => this.draft[key] !== this.settings[key]);
+  }
+
+  /** The frame's own navigation, and its tree's inside: another page of the settings, by the shell's router. */
+  async #navigate(event: CustomEvent<AppFrameNavigateDetail>) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const path = event.detail.href.replace(/^\/+/, '');
+
+    if (await this.#mayLeave()) {
+      this.dispatchEvent(new CustomEvent('desk-open', { detail: path }));
     }
+  }
+
+  readonly #close = async () => {
+    if (await this.#mayLeave()) {
+      this.dispatchEvent(new CustomEvent('desk-close'));
+    }
+  };
+
+  /** Asks before changes that are not saved are dropped; `false`: the user stays. */
+  async #mayLeave(): Promise<boolean> {
+    if (!this.#isChanged) {
+      return true;
+    }
+
+    const answer = await this.#dialogs.confirm({
+      content: 'Discard your changes? They are not saved yet.',
+      buttons: { confirm: 'Discard' },
+    });
+
+    if (!answer.canceled) {
+      this.#discard();
+    }
+
+    return !answer.canceled;
+  }
+
+  readonly #nameTyped = (event: Event) => {
+    this.nameDraft = (event.target as HTMLElement & { value: string }).value;
+  };
+
+  /** Applies and keeps what the forms show. */
+  readonly #save = async () => {
+    const name = this.nameDraft?.trim() ?? '';
+
+    if (this.#isRenamed && name === '') {
+      this.renderRoot.querySelector('ui-text-field')?.reportValidity();
+
+      return;
+    }
+
+    const draft = this.draft;
+
+    try {
+      if (draft !== this.settings) {
+        await saveSettings(draft, this.userId);
+        this.settings = draft;
+      }
+
+      if (this.#isRenamed) {
+        await backend().profiles.saveName(this.userId, name);
+      }
+
+      this.#toasts.success('Saved');
+    } catch (error) {
+      void this.#dialogs.error({ content: messageOf(error) });
+    }
+
+    this.dispatchEvent(new Event('desk-change'));
+    await this.#workspaces.reload();
+  };
+
+  readonly #discard = () => {
+    this.draft = this.settings;
+    this.nameDraft = null;
   };
 
   readonly #pictureChosen = (event: Event) => {
@@ -571,7 +674,7 @@ class DeskSettingsPage extends LitElement {
     const { value } = event.target as HTMLElement & { value: string };
 
     if (value) {
-      void this.#set('time_zone', value === WORKSPACE_ZONE ? '' : value);
+      this.draft = { ...this.draft, time_zone: value === WORKSPACE_ZONE ? '' : value };
     }
   };
 
@@ -674,18 +777,19 @@ class DeskSettingsPage extends LitElement {
       const { value } = event.target as HTMLElement & { value: string };
 
       if (value) {
-        void this.#set(key, value);
+        this.draft = { ...this.draft, [key]: value };
       }
     };
   }
 
-  /** One setting changed: applied, saved, and told. */
+  /** One setting that is no part of a form (the default workspace): saved at once, and told. */
   async #set(key: keyof UserSettings, value: string) {
     if (value === this.settings[key]) {
       return;
     }
 
     this.settings = { ...this.settings, [key]: value };
+    this.draft = { ...this.draft, [key]: value };
 
     await this.#run(() => saveSettings(this.settings, this.userId));
     await this.#workspaces.reload();

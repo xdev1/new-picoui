@@ -92,7 +92,7 @@ const defaultToastTheme: ToastTheme = toastThemeOf({
   highlightBackgroundColor: 'Canvas',
   accentColor: 'CanvasText',
   fieldFocusIndicator: 'ring',
-  focusRingOffset: '-1px',
+  focusRingOffset: '-2px',
   accentTextColor: 'Canvas',
   dangerColor: 'light-dark(#b3141f, #ff6b63)',
   errorPlacement: 'inline',

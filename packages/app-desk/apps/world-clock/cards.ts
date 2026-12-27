@@ -12,14 +12,14 @@ const cards: readonly DashboardCard[] = [
     priority: 20,
 
     async load(host) {
-      const zones = await (await citiesOf(host)).list();
+      const cities = await (await citiesOf(host)).list();
       const now = new Date();
 
       return {
         kind: 'list',
         empty: 'No cities yet.',
-        items: zones.map((timeZone) => ({
-          label: cityOf(timeZone),
+        items: cities.map(({ timeZone, name }) => ({
+          label: name || cityOf(timeZone),
           detail: new Intl.DateTimeFormat(host.locale, { timeZone, weekday: 'long' }).format(now),
           time: new Intl.DateTimeFormat(host.locale, { timeZone, timeStyle: 'short' }).format(now),
         })),

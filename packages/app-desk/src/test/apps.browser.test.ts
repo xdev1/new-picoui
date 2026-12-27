@@ -58,6 +58,37 @@ describe('The apps', { timeout: 30_000 }, () => {
     expect(errors).toEqual([]);
   });
 
+  it('World clock: a city gets a name of the user\'s own, and its time zone\'s again', async () => {
+    await open('/acme/world-clock', 'World clock');
+    await button('Rename Tokyo').click();
+    await page.getByRole('textbox', { name: /^Name/ }).fill('Head office');
+    await button('Rename').click();
+    await page.getByRole('dialog').waitFor({ state: 'hidden' });
+
+    // The tile still says whose time it is.
+    await page.getByText('Head office', { exact: true }).waitFor();
+    await page.getByText(/Tokyo · /).waitFor();
+
+    await button('Rename Head office').click();
+    await button('Reset').click();
+    await button('Rename Tokyo').waitFor();
+    expect(await page.getByText('Head office').count()).toBe(0);
+    expect(errors).toEqual([]);
+  });
+
+  it('World clock: a second city of a time zone that is shown is added, with its own name', async () => {
+    await open('/acme/world-clock', 'World clock');
+    await button('Add city').click();
+    await page.getByRole('combobox', { name: /^City/ }).fill('Tokyo');
+    await page.getByRole('option', { name: /^Tokyo/ }).click();
+    await page.getByRole('textbox', { name: /^Name/ }).fill('Osaka');
+    await button('Add').click();
+
+    await page.getByRole('article', { name: 'Osaka', exact: true }).getByText(/Tokyo · /).waitFor();
+    await page.getByRole('article', { name: 'Tokyo', exact: true }).waitFor();
+    expect(errors).toEqual([]);
+  });
+
   it('World clock: a city is moved by dragging it, and with Alt and an arrow key', async () => {
     await open('/acme/world-clock', 'World clock');
 
@@ -94,7 +125,7 @@ describe('The apps', { timeout: 30_000 }, () => {
     await page.keyboard.press('Alt+ArrowRight');
     await expect.poll(names).toEqual([own, first, last, ...others.slice(0, -1)]);
     await page.getByText(`${last}, place 2 of ${cities.length}`).waitFor({ state: 'attached' });
-    expect(await tile(last).evaluate((element) => element.matches(':focus'))).toBe(true);
+    await expect.poll(() => tile(last).evaluate((element) => element.matches(':focus'))).toBe(true);
 
     // The user's own time stays the first: nothing to drag there.
     expect(await tile(own!).getAttribute('tabindex')).toBeNull();
@@ -105,10 +136,121 @@ describe('The apps', { timeout: 30_000 }, () => {
     await open('/acme/chat', 'general');
     await page.getByText('Who is in on Monday?').waitFor();
 
-    await page.getByRole('textbox', { name: 'Message' }).fill('I am, from nine.');
+    await page.getByRole('textbox', { name: 'Message', exact: true }).fill('I am, from nine.');
     await button('Send').click();
     await page.getByText('I am, from nine.').waitFor();
     expect(errors).toEqual([]);
+  });
+
+  it('Chat: a search finds messages by a word and a modifier, and leads to one', async () => {
+    await open('/acme/chat', 'Chat');
+    await page.getByRole('region', { name: 'Conversations' }).getByRole('button', { name: /^general/ }).click();
+
+    // A message to find, in the shown channel.
+    const field = page.getByRole('textbox', { name: /^Message/ }).first();
+
+    await field.fill('The quarterly zebra report is ready');
+    await field.press('Enter');
+    await page.getByText('The quarterly zebra report is ready').waitFor();
+
+    const search = page.getByRole('textbox', { name: 'Search messages' });
+
+    await search.fill('zebra');
+    await search.press('Enter');
+    await heading('Search').waitFor();
+    expect(pathOf()).toBe('/acme/chat/search/zebra');
+
+    const hit = page.getByRole('button', { name: /quarterly zebra report/ });
+
+    await hit.waitFor();
+    expect(await hit.locator('mark').textContent()).toBe('zebra');
+
+    // Narrowed to a conversation that has no such message, then to the one that has it.
+    await search.fill('zebra in:launch');
+    await search.press('Enter');
+    await page.getByText('No message fits.').waitFor();
+
+    // What the field offers for a modifier.
+    await search.fill('zebra in:gen');
+    await page.getByRole('option', { name: /^general/ }).click();
+    await search.press('Enter');
+    await hit.waitFor();
+
+    // Its place: the channel, with the message; Back leads to what was found.
+    await hit.click();
+    await page.getByRole('textbox', { name: /^Message/ }).first().waitFor();
+    expect(pathOf()).toMatch(/^\/acme\/chat\/channel\//);
+    await page.goBack();
+    await hit.waitFor();
+    expect(errors).toEqual([]);
+  });
+
+  it('Chat: the filter of the conversations shows only on demand', async () => {
+    await open('/acme/chat', 'Chat');
+
+    const list = page.getByRole('region', { name: 'Conversations' });
+    const filter = page.getByRole('textbox', { name: 'Filter conversations' });
+
+    await list.getByRole('button', { name: /^general/ }).waitFor();
+    expect(await filter.count()).toBe(0);
+
+    // Shown with the focus in it; it narrows the list.
+    await button('Filter conversations').click();
+    await page.keyboard.type('laun');
+    await list.getByRole('button', { name: /^general/ }).waitFor({ state: 'detached' });
+    await list.getByRole('button', { name: /^launch/ }).waitFor();
+
+    // Escape empties it, then takes it away.
+    await page.keyboard.press('Escape');
+    await list.getByRole('button', { name: /^general/ }).waitFor();
+    await page.keyboard.press('Escape');
+    await filter.waitFor({ state: 'detached' });
+    expect(errors).toEqual([]);
+  });
+
+  it('Chat: a new message to several people opens one conversation of them, the same one again', async () => {
+    await open('/acme/chat', 'general');
+
+    const write = async () => {
+      await button('New message').click();
+
+      const to = page.getByRole('combobox', { name: /^To/ });
+
+      for (const name of ['Jonas', 'Mei']) {
+        await to.fill(name);
+        await page.getByRole('option', { name: new RegExp(name) }).click();
+      }
+
+      // The list stays open for more people, over the dialog's buttons: leaving the field closes it.
+      await to.press('Tab');
+      await button('Open').click();
+      await heading('Jonas Weber, Mei Tanaka').waitFor();
+      // The page takes no input while the dialog closes.
+      await page.getByRole('dialog').waitFor({ state: 'hidden' });
+    };
+
+    await write();
+    await page.getByText('Direct message of 3 people').waitFor();
+    await page.getByText('No messages yet. Write the first one.').waitFor();
+
+    const first = pathOf();
+
+    await page.getByRole('textbox', { name: 'Message', exact: true }).fill('Lunch at twelve?');
+    await button('Send').click();
+    await page.getByText('Lunch at twelve?').waitFor();
+
+    // The same people again: the conversation there is, not a second one.
+    await page.getByRole('region', { name: 'Conversations' }).getByRole('button', { name: /^general/ }).click();
+    await heading('general').waitFor();
+    await write();
+    expect(pathOf()).toBe(first);
+    await page.getByText('Lunch at twelve?').waitFor();
+    expect(errors).toEqual([]);
+
+    // The channel opened last is kept by the browser, and this one is gone with the page's memory: the next test
+    // starts in one that is there.
+    await page.getByRole('region', { name: 'Conversations' }).getByRole('button', { name: /^general/ }).click();
+    await heading('general').waitFor();
   });
 
   it('Chat: the URL follows the place, and leads there again', async () => {

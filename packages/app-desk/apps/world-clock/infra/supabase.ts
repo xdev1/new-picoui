@@ -10,20 +10,20 @@ function citiesOf(client: SupabaseClient, tenantId: string): CitiesPort {
     async list() {
       const { data, error } = await client
         .from('world_clock_cities')
-        .select('time_zone')
+        .select('id, time_zone, label')
         .eq('tenant_id', tenantId)
         .order('position')
         .order('created_at')
-        .overrideTypes<{ time_zone: string }[]>();
+        .overrideTypes<{ id: string; time_zone: string; label: string }[]>();
 
       if (error) {
         throw new Error(error.message);
       }
 
-      return data.map((row) => row.time_zone);
+      return data.map((row) => ({ id: row.id, timeZone: row.time_zone, name: row.label }));
     },
 
-    async add(timeZone) {
+    async add(timeZone, name) {
       // After the others: their number is the next position.
       const { count, error: countError } = await client
         .from('world_clock_cities')
@@ -34,29 +34,38 @@ function citiesOf(client: SupabaseClient, tenantId: string): CitiesPort {
         throw new Error(countError.message);
       }
 
-      const { error } = await client
+      const { data, error } = await client
         .from('world_clock_cities')
-        .insert({ tenant_id: tenantId, time_zone: timeZone, position: count ?? 0 });
+        .insert({ tenant_id: tenantId, time_zone: timeZone, label: name, position: count ?? 0 })
+        .select('id')
+        .single()
+        .overrideTypes<{ id: string }>();
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      return data.id;
+    },
+
+    async remove(id) {
+      const { error } = await client.from('world_clock_cities').delete().eq('id', id);
 
       if (error) {
         throw new Error(error.message);
       }
     },
 
-    async remove(timeZone) {
-      const { error } = await client
-        .from('world_clock_cities')
-        .delete()
-        .eq('tenant_id', tenantId)
-        .eq('time_zone', timeZone);
+    async rename(id, name) {
+      const { error } = await client.from('world_clock_cities').update({ label: name }).eq('id', id);
 
       if (error) {
         throw new Error(error.message);
       }
     },
 
-    async reorder(timeZones) {
-      const { error } = await client.rpc('world_clock_reorder', { tenant: tenantId, time_zones: timeZones });
+    async reorder(ids) {
+      const { error } = await client.rpc('world_clock_reorder', { tenant: tenantId, cities: ids });
 
       if (error) {
         throw new Error(error.message);

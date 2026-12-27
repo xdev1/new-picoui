@@ -59,7 +59,8 @@ type Theme = {
   fieldFocusIndicator: FieldFocusIndicator;
   /**
    * From a control's edge to its focus ring (a ring inside a control, e.g. a row's or a tab's, has
-   * none).
+   * none). The default is the ring's width inwards, so nothing of a ring is outside its control,
+   * where a scroll area would cut it.
    */
   focusRingOffset: string;
   /** Text and marks on the accent. */

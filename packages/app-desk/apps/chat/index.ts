@@ -36,8 +36,17 @@ import 'picoui/tooltip';
 import type { AppHost, AppManifest } from '../../src/main/apps.js';
 import { cards } from './cards.js';
 import { icons } from './icons.js';
-import type { ChannelKind, ChannelQuery, ChannelRecord, ChatPort, Message, PersonRecord } from './ports.js';
-import { chatOf } from './ports.js';
+import type {
+  ChannelKind,
+  ChannelQuery,
+  ChannelRecord,
+  ChatPort,
+  FoundMessage,
+  Message,
+  PersonRecord,
+} from './ports.js';
+import { chatOf, DIRECT_LIMIT } from './ports.js';
+import { markedParts, parseSearch, quoted, tokenAt } from './search.js';
 
 export { ChatApp as element, cards, manifest };
 
@@ -84,9 +93,25 @@ const THREADS = 'threads';
 /** How many of the user's threads are loaded at a time. */
 const THREADS_PAGE = 30;
 
-type View = 'chats' | 'channels' | 'people';
+/** How many messages a search shows at a time. */
+const SEARCH_PAGE = 30;
 
-const views: readonly { id: View; label: string; icon: string; lead: string }[] = [
+/** How many people or conversations the search's field offers for a modifier at most. */
+const SEARCH_CHOICES = 8;
+
+/** The app's views: those of its rail, and `search`, the messages a search found, which the search's field leads to. */
+type View = 'chats' | 'channels' | 'people' | 'search';
+
+/** What the search's field offers while nothing is typed: its modifiers. */
+const searchModifiers: readonly SearchChoice[] = [
+  { label: 'from:', detail: 'Messages of a person', insert: 'from:' },
+  { label: 'in:', detail: 'In a conversation', insert: 'in:' },
+  { label: 'on:', detail: 'Of a day, like 2026-12-24', insert: 'on:' },
+  { label: 'before:', detail: 'Before a day', insert: 'before:' },
+  { label: 'after:', detail: 'After a day', insert: 'after:' },
+];
+
+const views: readonly { id: Exclude<View, 'search'>; label: string; icon: string; lead: string }[] = [
   {
     id: 'chats',
     label: 'Chats',
@@ -129,8 +154,8 @@ type Channel = {
   created_by: string | null;
   /** How many members it has. */
   memberCount: number;
-  /** A direct one's other member; `null`: none, as in the user's own space. */
-  other: string | null;
+  /** A direct one's other members; none: nobody, as in the user's own space. */
+  others: readonly string[];
   /** Up to when the user read it; `null`: the user is not in it. */
   readUntil: string | null;
   /** Whether it is one of the user's favorites, the list's first section. */
@@ -147,6 +172,12 @@ type MentionChoice = { place: WritingPlace; start: number; matches: readonly Per
 type ThreadSummary = { replies: number; last: string };
 
 /** A thread the user takes part in: its first message, with its channel and its replies. */
+/** Something the search's field offers: what it shows, and the text it puts in place of what is being typed. */
+type SearchChoice = { label: string; detail: string; insert: string };
+
+/** What the search's field offers now: from where in its text, and which one the keyboard is at (`-1`: none). */
+type SearchHelp = { start: number; choices: readonly SearchChoice[]; index: number };
+
 type MyThread = Message & { channelKind: ChannelKind; channelName: string; replies: number; last: string };
 
 /**
@@ -173,17 +204,26 @@ class ChatApp extends LitElement {
     below: { state: true },
     error: { state: true },
     filter: { state: true },
+    filterShown: { state: true },
     threadsShown: { state: true },
     myThreads: { state: true },
     moreThreads: { state: true },
     threadFirst: { state: true },
     unknown: { state: true },
+    query: { state: true },
+    searched: { state: true },
+    found: { state: true },
+    moreFound: { state: true },
+    searching: { state: true },
+    searchNote: { state: true },
+    searchHelp: { state: true },
   };
 
   static override styles = css`
     :host {
       display: block;
       height: 100%;
+      container: chat / inline-size;
     }
 
     /* A path that names nothing: the view stays, not shown, so its elements are kept. */
@@ -198,6 +238,159 @@ class ChatApp extends LitElement {
 
     ui-list-detail {
       height: 100%;
+    }
+
+    /* On top of the list: the main action, which fills the row, then a new channel and the filter's switch. */
+    .new {
+      display: flex;
+      align-items: center;
+      gap: 1px;
+      margin: 0.5rem 0.625rem 0.25rem;
+    }
+
+    .write {
+      display: block;
+      flex: 1 1 auto;
+      min-width: 0;
+      margin-inline-end: 0.375rem;
+    }
+
+    .write::part(button) {
+      width: 100%;
+      white-space: nowrap;
+    }
+
+    /* The search of the messages, in the frame's line: a field, and below it what it offers while typing. */
+    .search-box {
+      anchor-name: --chat-search;
+    }
+
+    .search {
+      width: 17rem;
+    }
+
+    .search::part(label) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .search-icon {
+      padding-inline-start: 0.5rem;
+      opacity: 0.7;
+    }
+
+    .search-icon .icon {
+      width: 1.125em;
+      height: 1.125em;
+    }
+
+    /* In a narrow app only the magnifier, until the field has the focus or a text. */
+    @container chat (width < 46rem) {
+      .search:not(:focus-within, [data-filled]) {
+        width: 2.75rem;
+      }
+    }
+
+    .search-help {
+      position-anchor: --chat-search;
+      inset: auto;
+      inset-block-start: anchor(bottom);
+      inset-inline-end: anchor(end);
+      box-sizing: border-box;
+      width: max(anchor-size(width), 17rem);
+      max-height: 18rem;
+      margin: 0.25rem 0 0;
+      padding: 0.25rem;
+      overflow: auto;
+      overscroll-behavior: none;
+      border: 1px solid color-mix(in srgb, currentcolor 20%, transparent);
+      border-radius: 0.5rem;
+      background: Canvas;
+      box-shadow: 0 4px 16px rgb(0 0 0 / 0.18);
+      color: CanvasText;
+      font-size: 0.875rem;
+      list-style: none;
+      user-select: none;
+    }
+
+    .search-help li {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.375rem;
+      cursor: pointer;
+    }
+
+    .search-help li[data-active] {
+      background: color-mix(in srgb, currentcolor 9%, transparent);
+    }
+
+    .search-help b {
+      flex: none;
+      max-width: 70%;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .search-help span {
+      overflow: hidden;
+      font-size: 0.8125rem;
+      opacity: 0.7;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    /* The messages a search found: the list scrolls, its header stays. */
+    .found {
+      display: flex;
+      flex: 1 1 0;
+      flex-direction: column;
+      gap: 0.25rem;
+      min-height: 0;
+      overflow: auto;
+      overscroll-behavior: none;
+    }
+
+    .found .my-thread .what {
+      display: -webkit-box;
+      overflow: hidden;
+      white-space: normal;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+    }
+
+    .found mark {
+      border-radius: 0.2em;
+      background: color-mix(in srgb, var(--ui-color-accent, Highlight) 22%, transparent);
+      color: inherit;
+      font-weight: 600;
+    }
+
+    .found .none {
+      margin: 2rem 0;
+      text-align: center;
+      opacity: 0.7;
+    }
+
+    /* The message a search led to, for a moment. */
+    .message[data-id][data-found] {
+      background: color-mix(in srgb, var(--ui-color-accent, Highlight) 16%, transparent);
+    }
+
+    .message {
+      transition: background-color 0.6s ease;
+    }
+
+    /* Pressed while the filter shows. */
+    .filter-switch[aria-pressed='true']::part(button) {
+      background: color-mix(in srgb, var(--ui-color-accent, currentcolor) 14%, transparent);
+      color: var(--ui-color-accent, currentcolor);
     }
 
     /* Only its placeholder names it; the room is the list's entries'. */
@@ -685,6 +878,8 @@ class ChatApp extends LitElement {
   declare error: string;
   /** What is typed into the list's filter. */
   declare filter: string;
+  /** Whether the list's filter shows: only on the user's demand. */
+  declare filterShown: boolean;
   /** Whether "Threads" shows in place of a channel. */
   declare threadsShown: boolean;
   /** The threads the user takes part in, the one answered last first. */
@@ -695,6 +890,19 @@ class ChatApp extends LitElement {
   declare threadFirst: Message | null;
   /** The route's path names nothing the user may read. */
   declare unknown: boolean;
+  /** What the search's field has. */
+  declare query: string;
+  /** The search whose messages the view `search` shows, as it was typed. */
+  declare searched: string;
+  /** The messages it found, the newest first. */
+  declare found: readonly FoundMessage[];
+  /** Whether there are more of them to load. */
+  declare moreFound: boolean;
+  declare searching: boolean;
+  /** Why a search finds nothing though it could (a conversation it names is not known); `''`: no reason. */
+  declare searchNote: string;
+  /** What the search's field offers; `null`: nothing. */
+  declare searchHelp: SearchHelp | null;
 
   readonly #dialogs = new DialogsController(this);
   readonly #toasts = new ToastsController(this);
@@ -725,14 +933,8 @@ class ChatApp extends LitElement {
   #unreadAfter: string | null = null;
   /** The ids of the people chosen for an `@`, by their names: a written `@Name` of them is sent as a mention. */
   readonly #picked = new Map<string, string>();
-  /** The groups of the list of "Chats", each with the way to a new entry; both show without entries too. */
-  readonly #sections: readonly ListDetailGroup[] = [
-    { name: 'Channels', action: { icon: icons.add, label: 'New channel', onSelect: () => void this.#newChannel() } },
-    {
-      name: 'Direct messages',
-      action: { icon: icons.add, label: 'New direct message', onSelect: () => void this.#newDirect() },
-    },
-  ];
+  /** The groups of the list of "Chats"; both show without entries too. The ways to new ones are on top of the list. */
+  readonly #sections: readonly ListDetailGroup[] = [{ name: 'Channels' }, { name: 'Direct messages' }];
   /** The same, below the user's favorites. */
   readonly #sectionsWithFavorites: readonly ListDetailGroup[] = [{ name: 'Favorites' }, ...this.#sections];
   /** What was typed and not sent, by the channels' ids. */
@@ -762,6 +964,14 @@ class ChatApp extends LitElement {
     this.below = false;
     this.error = '';
     this.filter = '';
+    this.filterShown = false;
+    this.query = '';
+    this.searched = '';
+    this.found = [];
+    this.moreFound = false;
+    this.searching = false;
+    this.searchNote = '';
+    this.searchHelp = null;
     this.threadsShown = false;
     this.myThreads = [];
     this.moreThreads = false;
@@ -834,6 +1044,7 @@ class ChatApp extends LitElement {
     }
 
     const view = views.find(({ id }) => id === this.view) ?? views[0]!;
+    const searching = this.view === 'search';
     const unread = [...this.unread.values()].reduce((sum, count) => sum + count, 0);
 
     const modules = views.map(({ id, label, icon }) =>
@@ -848,18 +1059,19 @@ class ChatApp extends LitElement {
         nav="rail"
         heading="Chat"
         home-href="#view:chats"
-        active=${view.id}
+        active=${searching ? '' : view.id}
         .modules=${modules}
-        .crumbs=${this.#crumbs(view)}
+        .crumbs=${searching ? [{ label: 'Search' }] : this.#crumbs(view)}
         ?closable=${this.host?.close !== undefined}
         @close=${() => this.host?.close?.()}
         @navigate=${this.#navigate}
         ?data-unknown=${this.unknown}
       >
         <span slot="icon" class="icon" style=${`mask-image: ${icons.app}`}></span>
+        ${this.#searchField()}
 
         <!-- Each view's elements are kept while another shows: a table's controller serves one table. -->
-        ${cache(view.id === 'chats' ? this.#chats() : this.#page(view))}
+        ${cache(searching ? this.#results() : view.id === 'chats' ? this.#chats() : this.#page(view))}
         ${this.unknown ? html`<ui-status-view kind="not-found"></ui-status-view>` : nothing}
       </ui-app-frame>
     `;
@@ -891,7 +1103,7 @@ class ChatApp extends LitElement {
   // The place (the view, the conversation, its thread) is the app's state, and the route follows it: whatever
   // changes the place needs to know nothing of paths.
   override willUpdate(changed: Map<string, unknown>) {
-    const moved = ['view', 'selected', 'thread', 'threadsShown'].some((key) => changed.has(key));
+    const moved = ['view', 'selected', 'thread', 'threadsShown', 'searched'].some((key) => changed.has(key));
 
     // A path that led nowhere says so until the user goes elsewhere.
     if (this.unknown && !changed.has('unknown') && moved && this.#following === 0) {
@@ -903,10 +1115,14 @@ class ChatApp extends LitElement {
 
   /**
    * The place as the app's part of the URL: `channels`, `people`, `threads` (the user's threads),
-   * `channel/<id>` and `channel/<id>/thread/<its first message's id>`; `''`: the list of the conversations where
+   * `search/<what was typed>`, `channel/<id>` and `channel/<id>/thread/<its first message's id>`; `''`: the list of the conversations where
    * it shows alone, else the conversation the app chooses.
    */
   #routePath(): string {
+    if (this.view === 'search') {
+      return `search/${encodeURIComponent(this.searched)}`;
+    }
+
     if (this.view !== 'chats') {
       return this.view;
     }
@@ -946,6 +1162,15 @@ class ChatApp extends LitElement {
 
       if (view !== undefined) {
         this.#show(view);
+      } else if (first === 'search' && id !== '' && part === '') {
+        // A path that is no text names nothing.
+        const typed = URL.canParse(`https://x/${id}`) ? decodeURIComponent(id) : '';
+
+        known = typed.trim() !== '';
+
+        if (known && (this.view !== 'search' || this.searched !== typed.trim())) {
+          await this.#search(typed);
+        }
       } else if (path === '') {
         this.#show('chats');
 
@@ -1040,6 +1265,356 @@ class ChatApp extends LitElement {
     this.threadsShown = false;
   }
 
+  // The search of the messages
+
+  /** The search's field, in the frame's line, with what it offers below it. */
+  #searchField() {
+    const help = this.searchHelp;
+
+    return html`
+      <div slot="end" class="search-box">
+        <ui-text-field
+          class="search"
+          label="Search messages"
+          placeholder="Search messages…"
+          clearable
+          ?data-filled=${this.query !== ''}
+          .value=${this.query}
+          @input=${this.#searchTyped}
+          @keydown=${this.#searchKey}
+          @click=${() => this.#lookForSearchHelp()}
+          @focusin=${() => this.#lookForSearchHelp()}
+          @focusout=${this.#closeSearchHelp}
+        >
+          <span slot="start" class="search-icon">
+            <span class="icon" style=${`mask-image: ${icons.search}`}></span>
+          </span>
+        </ui-text-field>
+        ${
+      help
+        ? html`
+            <ul class="search-help" popover="manual" role="listbox" aria-label="What to search for">
+              ${
+          help.choices.map((choice, index) =>
+            html`
+              <li
+                role="option"
+                aria-selected=${index === help.index}
+                ?data-active=${index === help.index}
+                @pointerdown=${(event: Event) => event.preventDefault()}
+                @pointermove=${() => this.searchHelp = { ...help, index }}
+                @click=${() => this.#chooseSearchHelp(choice)}
+              >
+                <b>${choice.label}</b><span>${choice.detail}</span>
+              </li>
+            `
+          )
+        }
+            </ul>
+          `
+        : nothing
+    }
+      </div>
+    `;
+  }
+
+  get #searchInput() {
+    return this.renderRoot.querySelector<TextFieldElement>('.search');
+  }
+
+  readonly #searchTyped = (event: Event) => {
+    this.query = (event.currentTarget as TextFieldElement).value;
+    this.#lookForSearchHelp();
+  };
+
+  #helpSearch = 0;
+
+  /**
+   * What the field offers for what is being typed: its modifiers while it is empty, the user's conversations for
+   * an `in:`, the tenant's members for a `from:`; else nothing.
+   */
+  #lookForSearchHelp() {
+    const field = this.#searchInput;
+    const search = ++this.#helpSearch;
+
+    if (!field) {
+      return;
+    }
+
+    const text = field.value;
+    const caret = field.selectionStart ?? text.length;
+    const token = tokenAt(text, caret);
+
+    if (text.trim() === '') {
+      this.searchHelp = { start: caret, choices: searchModifiers, index: -1 };
+    } else if (token?.key === 'in') {
+      const typed = token.value.replace(/^@/, '').toLowerCase();
+
+      const choices = this.#mine
+        .map((channel) => ({ channel, name: this.#nameOf(channel) }))
+        .filter(({ name }) => name.toLowerCase().includes(typed))
+        .slice(0, SEARCH_CHOICES)
+        .map(({ channel, name }) => ({
+          label: name,
+          detail: channel.kind === 'direct' ? 'Direct message' : 'Channel',
+          insert: `in:${quoted(name)} `,
+        }));
+
+      this.searchHelp = choices.length > 0 ? { start: token.start, choices, index: -1 } : null;
+    } else if (token?.key === 'from') {
+      void this.#port()
+        .then((port) =>
+          port.findMembers({ search: token.value, withMe: true, sort: 'match', skip: 0, take: SEARCH_CHOICES })
+        )
+        .then(
+          ({ rows }) => {
+            // The user typed on, or left the field, meanwhile.
+            if (search !== this.#helpSearch) {
+              return;
+            }
+
+            const choices = this.#known(rows).map(({ name, email }) => ({
+              label: name,
+              detail: email,
+              insert: `from:${quoted(name)} `,
+            }));
+
+            this.searchHelp = choices.length > 0 ? { start: token.start, choices, index: -1 } : null;
+          },
+          (error: unknown) => console.error('The people could not be found.', error),
+        );
+    } else {
+      this.searchHelp = null;
+    }
+  }
+
+  readonly #closeSearchHelp = () => {
+    this.#helpSearch++;
+    this.searchHelp = null;
+  };
+
+  /** Puts what was offered in place of what is being typed, and offers what follows it. */
+  #chooseSearchHelp(choice: SearchChoice) {
+    const field = this.#searchInput;
+    const help = this.searchHelp;
+
+    if (!field || !help) {
+      return;
+    }
+
+    const caret = field.selectionStart ?? field.value.length;
+    const end = help.start + choice.insert.length;
+
+    field.value = field.value.slice(0, help.start) + choice.insert + field.value.slice(caret);
+    field.setSelectionRange(end, end);
+    field.focus();
+    this.query = field.value;
+    this.#lookForSearchHelp();
+  }
+
+  /** The field's keys: the arrows move through what is offered, Enter or Tab take it; else Enter searches. */
+  readonly #searchKey = (event: KeyboardEvent) => {
+    const help = this.searchHelp;
+    const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
+
+    if (help && step !== 0) {
+      event.preventDefault();
+
+      const count = help.choices.length;
+
+      this.searchHelp = { ...help, index: (help.index + step + (help.index < 0 && step < 0 ? 1 : 0) + count) % count };
+    } else if (help && help.index >= 0 && (event.key === 'Enter' || event.key === 'Tab')) {
+      event.preventDefault();
+      this.#chooseSearchHelp(help.choices[help.index]!);
+    } else if (help && event.key === 'Escape') {
+      event.preventDefault();
+      this.#closeSearchHelp();
+    } else if (event.key === 'Enter' && this.query.trim() !== '') {
+      event.preventDefault();
+      void this.#search(this.query);
+    }
+  };
+
+  /** The channels a search's `in:` names: of the user's, the one of that name, else those whose name has it. */
+  #channelsNamed(name: string): Channel[] {
+    const wanted = name.toLowerCase();
+    const named = this.#mine.map((channel) => ({ channel, name: this.#nameOf(channel).toLowerCase() }));
+    const exact = named.filter((one) => one.name === wanted);
+
+    return (exact.length > 0 ? exact : named.filter((one) => one.name.includes(wanted))).map(({ channel }) => channel);
+  }
+
+  /**
+   * Searches the messages for what was typed and shows what was found, in the view `search`; with `further`, the
+   * next messages after those shown.
+   */
+  async #search(typed: string, further = false) {
+    const text = typed.trim();
+    const parsed = parseSearch(text);
+    const zone = this.host?.timeZone ?? 'UTC';
+
+    // A day's start in the user's time zone, as a moment.
+    const startOf = (day: string, days = 0) =>
+      Temporal.PlainDate.from(day).add({ days }).toZonedDateTime(zone).toInstant().toString();
+
+    const unknown = parsed.in.filter((name) => this.#channelsNamed(name).length === 0);
+    const channels = parsed.in.length === 0
+      ? null
+      : parsed.in.flatMap((name) => this.#channelsNamed(name)).map(({ id }) => id);
+    const after = parsed.on ? startOf(parsed.on) : parsed.after ? startOf(parsed.after, 1) : undefined;
+    const before = parsed.on ? startOf(parsed.on, 1) : parsed.before ? startOf(parsed.before) : undefined;
+    const asksNothing = parsed.terms.length + parsed.from.length === 0 && channels === null && !after && !before;
+
+    this.#closeSearchHelp();
+    this.#show('search');
+    this.query = text;
+    this.searched = text;
+    this.searching = true;
+
+    if (!further) {
+      this.found = [];
+      this.moreFound = false;
+    }
+
+    this.searchNote = unknown.length > 0
+      ? `None of your conversations is named "${unknown.join('", "')}".`
+      : asksNothing
+      ? 'Type a word, or one of from:, in:, on:, before: and after:.'
+      : '';
+
+    await this.#attempt(async () => {
+      const skip = further ? this.found.length : 0;
+
+      const rows = asksNothing || channels?.length === 0 ? [] : await (await this.#port()).search(
+        {
+          terms: parsed.terms,
+          authors: parsed.from,
+          channels,
+          ...(after === undefined ? {} : { after }),
+          ...(before === undefined ? {} : { before }),
+        },
+        { skip, take: SEARCH_PAGE + 1 },
+      );
+
+      await this.#needPeopleOf(rows);
+
+      // The user searched for something else meanwhile.
+      if (this.searched === text) {
+        const known = new Set(further ? this.found.map(({ id }) => id) : []);
+
+        this.found = [...(further ? this.found : []), ...rows.slice(0, SEARCH_PAGE).filter(({ id }) => !known.has(id))];
+        this.moreFound = rows.length > SEARCH_PAGE;
+      }
+    });
+
+    if (this.searched === text) {
+      this.searching = false;
+    }
+  }
+
+  /** The messages a search found, each leading to its place. */
+  #results() {
+    const { terms } = parseSearch(this.searched);
+    const count = this.found.length;
+
+    const lead = this.searching && count === 0
+      ? 'Searching…'
+      : `${count === 1 ? '1 message' : `${count}${this.moreFound ? '+' : ''} messages`} for "${this.searched}"`;
+
+    return html`
+      <div class="page">
+        <ui-page-header heading="Search" subheading=${lead}></ui-page-header>
+        <div class="found">
+          ${
+      this.searchNote !== ''
+        ? html`<p class="none">${this.searchNote}</p>`
+        : count === 0 && !this.searching
+        ? html`<p class="none">No message fits.</p>`
+        : nothing
+    }
+          ${
+      repeat(this.found, ({ id }) => id, (message) => {
+        const channel = this.channels.find(({ id }) => id === message.channel);
+        const author = message.author === null ? undefined : this.people.get(message.author);
+        const kind = message.channel_kind === 'direct' ? 'online' : message.channel_kind;
+
+        return html`
+          <button type="button" class="my-thread" @click=${() => void this.#openFound(message)}>
+            <span class="where">
+              <span class="icon" style=${`mask-image: ${icons[kind]}`}></span>
+              ${channel ? this.#nameOf(channel) : message.channel_name || 'Direct message'}
+              ${message.parent === null ? nothing : ' · in a thread'}
+            </span>
+            <span class="what">
+              <b>${author?.name ?? 'Somebody'}:</b>
+              ${
+          markedParts(this.#written(message.body), terms).map(({ text, marked }) =>
+            marked ? html`<mark>${text}</mark>` : text
+          )
+        }
+            </span>
+            <span class="time">${this.#whenOf(message.created_at)}</span>
+          </button>
+        `;
+      })
+    }
+          ${
+      this.moreFound
+        ? html`
+            <div class="earlier">
+              <ui-button type="button" variant="link" @click=${() => void this.#search(this.searched, true)}>
+                Show more messages
+              </ui-button>
+            </div>
+          `
+        : nothing
+    }
+        </div>
+      </div>
+    `;
+  }
+
+  /**
+   * Opens a found message's place: its channel, and the message there, marked for a moment. A reply, and a
+   * message that is not among the channel's loaded ones, in its thread beside the channel.
+   */
+  async #openFound(found: FoundMessage) {
+    const { channel_kind: _kind, channel_name: _name, ...message } = found;
+
+    this.#show('chats');
+    await this.#open(message.channel);
+
+    if (this.selected !== message.channel) {
+      return;
+    }
+
+    const loaded = (id: string) => this.messages.find((candidate) => candidate.id === id);
+
+    if (message.parent === null && loaded(message.id)) {
+      // Not at the channel's end then.
+      this.#follow = false;
+    } else {
+      const first = message.parent === null
+        ? message
+        : loaded(message.parent) ?? await (await this.#port()).message(message.parent).catch(() => null);
+
+      if (!first || this.selected !== message.channel) {
+        return;
+      }
+
+      this.threadFirst = first;
+      await this.#openThread(first.id);
+    }
+
+    await this.updateComplete;
+
+    const shown = this.renderRoot.querySelector<HTMLElement>(`.message[data-id="${CSS.escape(message.id)}"]`);
+
+    shown?.scrollIntoView({ block: 'center' });
+    shown?.toggleAttribute('data-found', true);
+    setTimeout(() => shown?.removeAttribute('data-found'), 2500);
+  }
+
   /** Another view; what was typed in "Chats" is kept. */
   #show(view: View) {
     if (view !== this.view) {
@@ -1078,18 +1653,47 @@ class ChatApp extends LitElement {
         selected=${this.threadsShown ? THREADS : channel?.id ?? ''}
         @select=${this.#chosen}
       >
-        <ui-text-field
-          slot="top"
-          class="filter"
-          label="Filter conversations"
-          placeholder="Filter…"
-          clearable
-          .value=${this.filter}
-          @input=${(event: Event) => {
-      this.filter = (event.currentTarget as TextFieldElement).value;
-    }}
-          @keydown=${(event: KeyboardEvent) => this.#filterKey(event, found)}
-        ></ui-text-field>
+        <div slot="top" class="new">
+          <ui-button class="write" type="button" variant="primary" @click=${() => void this.#newDirect()}>
+            <span class="icon" style=${`mask-image: ${icons.write}`}></span>
+            New message
+          </ui-button>
+          <ui-tooltip text="New channel">
+            <ui-button type="button" variant="subtle" aria-label="New channel" @click=${this.#newChannel}>
+              <span class="icon" style=${`mask-image: ${icons.add}`}></span>
+            </ui-button>
+          </ui-tooltip>
+          <ui-tooltip text="Filter conversations">
+            <ui-button
+              class="filter-switch"
+              type="button"
+              variant="subtle"
+              aria-label="Filter conversations"
+              aria-pressed=${this.filterShown ? 'true' : 'false'}
+              @click=${() => void this.#showFilter(!this.filterShown)}
+            >
+              <span class="icon" style=${`mask-image: ${icons.filter}`}></span>
+            </ui-button>
+          </ui-tooltip>
+        </div>
+        ${
+      this.filterShown
+        ? html`
+            <ui-text-field
+              slot="top"
+              class="filter"
+              label="Filter conversations"
+              placeholder="Filter…"
+              clearable
+              .value=${this.filter}
+              @input=${(event: Event) => {
+          this.filter = (event.currentTarget as TextFieldElement).value;
+        }}
+              @keydown=${(event: KeyboardEvent) => this.#filterKey(event, found)}
+            ></ui-text-field>
+          `
+        : nothing
+    }
         <ui-status-view
           slot="empty"
           kind="empty"
@@ -1255,7 +1859,7 @@ class ChatApp extends LitElement {
               avatarNodeOf(person),
               linkOf(
                 person.id === this.host?.user.id ? ownName(person.name) : person.name,
-                () => void this.#write(person.id),
+                () => void this.#write([person.id]),
               ),
             );
 
@@ -1280,7 +1884,7 @@ class ChatApp extends LitElement {
       ],
       defaultSort: { key: 'name', direction: 'asc' },
       actions: [
-        singleRowAction<PersonRow>('write', (person) => this.#write(person.id), {
+        singleRowAction<PersonRow>('write', (person) => this.#write([person.id]), {
           label: 'Write a message',
           icon: icons.write,
           default: true,
@@ -1721,6 +2325,7 @@ class ChatApp extends LitElement {
       <ui-context-menu .items=${deleted ? noEntries : this.#contextMenu(message, place)}>
       <div
         class="message"
+        data-id=${message.id}
         ?data-first=${first}
         ?data-mentioned=${!deleted && this.#mentionsMe(message)}
         @click=${deleted ? nothing : this.#tapped}
@@ -1942,34 +2547,43 @@ class ChatApp extends LitElement {
     ];
   }
 
-  /** A channel's name; a direct one's is the other one in it, the user's own space has their name. */
+  /** A channel's name; a direct one's is the others in it, the user's own space has their name. */
   #nameOf(channel: Channel): string {
     if (this.#isOwn(channel)) {
       return ownName(this.host?.user.name ?? '');
     }
 
-    return channel.kind === 'direct' ? (this.#otherOf(channel)?.name || 'Somebody') : channel.name;
+    return channel.kind === 'direct'
+      ? channel.others.map((other) => this.people.get(other)?.name || 'Somebody').join(', ')
+      : channel.name;
   }
 
   /** Whether a channel is the user's own space: the direct one with nobody else in it. */
   #isOwn(channel: Channel): boolean {
-    return channel.kind === 'direct' && channel.other === null;
+    return channel.kind === 'direct' && channel.others.length === 0;
   }
 
-  /** The other one of a direct channel. */
+  /** Whether a channel is a direct one of several people: the user and more than one other. */
+  #isGroup(channel: Channel): boolean {
+    return channel.kind === 'direct' && channel.others.length > 1;
+  }
+
+  /** The other one of a direct channel of two. */
   #otherOf(channel: Channel): Person | undefined {
-    return channel.other === null ? undefined : this.people.get(channel.other);
+    return channel.others.length === 1 ? this.people.get(channel.others[0]!) : undefined;
   }
 
   /**
    * Who or what a channel is, before its name: a direct one's other member (the user in their own space), else a
-   * circle with the icon of its kind.
+   * circle with the icon of its kind (a direct one of several: people).
    */
   #avatarOf(channel: Channel) {
-    if (channel.kind !== 'direct') {
+    const icon = this.#isGroup(channel) ? icons.members : channel.kind === 'direct' ? undefined : icons[channel.kind];
+
+    if (icon !== undefined) {
       return html`
         <ui-avatar aria-hidden="true">
-          <span class="icon" style=${`mask-image: ${icons[channel.kind]}`}></span>
+          <span class="icon" style=${`mask-image: ${icon}`}></span>
         </ui-avatar>
       `;
     }
@@ -1982,6 +2596,10 @@ class ChatApp extends LitElement {
       return icons[channel.kind];
     }
 
+    if (this.#isGroup(channel)) {
+      return icons.members;
+    }
+
     return this.#isOwn(channel) || this.online.has(this.#otherOf(channel)?.id ?? '') ? icons.online : icons.offline;
   }
 
@@ -1991,6 +2609,10 @@ class ChatApp extends LitElement {
       case 'direct':
         if (this.#isOwn(channel)) {
           return 'Your own space, for notes, drafts and links: nobody else reads it.';
+        }
+
+        if (this.#isGroup(channel)) {
+          return `Direct message of ${channel.others.length + 1} people`;
         }
 
         return this.online.has(this.#otherOf(channel)?.id ?? '')
@@ -2054,6 +2676,13 @@ class ChatApp extends LitElement {
   }
 
   override updated(changed: Map<string, unknown>) {
+    // What the search's field offers is in the top layer: no bar and no pane cuts it.
+    const help = this.renderRoot.querySelector<HTMLElement>('.search-help');
+
+    if (help && !help.matches(':popover-open')) {
+      help.showPopover();
+    }
+
     // A table shows what there is now whenever its view is shown again.
     if (changed.has('view') && this.view === 'channels') {
       this.#channelsTable.reload();
@@ -2268,7 +2897,9 @@ class ChatApp extends LitElement {
   }
 
   /** A field to choose members by typing: its options come from the database, a few at a time. */
-  #memberField(settings: { label: string; multiple?: boolean; required?: boolean; channel?: string }) {
+  #memberField(
+    settings: { label: string; description?: string; multiple?: boolean; required?: boolean; channel?: string },
+  ) {
     const { channel, ...props } = settings;
 
     return Object.assign(document.createElement('ui-autocomplete-field'), {
@@ -2290,7 +2921,7 @@ class ChatApp extends LitElement {
   async #here() {
     try {
       const chat = await this.#port();
-      const others = this.channels.flatMap(({ other }) => other ?? []);
+      const others = this.channels.flatMap((channel) => channel.others);
 
       await chat.beat(true);
 
@@ -2339,7 +2970,7 @@ class ChatApp extends LitElement {
     }
 
     // The names of the direct messages.
-    await this.#needPeople(this.channels.map(({ other }) => other));
+    await this.#needPeople(this.channels.flatMap((channel) => channel.others));
   }
 
   /** Whether the user looks at a channel now: "Chats" shows it, and the page is in sight. */
@@ -2964,23 +3595,31 @@ class ChatApp extends LitElement {
   };
 
   /**
-   * A direct message rings the other one's bell: once, until they read it, and not while they have Chat open (there
-   * the list shows it).
+   * A direct message rings the bell of each other one in it: once, until they read it, and not while they have Chat
+   * open (there the list shows it).
    */
   async #notify(channel: Channel, sent: Message) {
-    const other = this.#otherOf(channel);
+    const away = channel.kind === 'direct' ? channel.others.filter((other) => !this.online.has(other)) : [];
 
-    if (channel.kind !== 'direct' || !other || this.online.has(other.id)) {
+    if (away.length === 0) {
       return;
     }
 
     try {
       const { me } = this.#place;
+      const chat = await this.#port();
       const before = this.messages.findLast(({ id, author }) => id !== sent.id && author === me);
-      const readUntil = await (await this.#port()).readUntilOf(channel.id, other.id);
 
-      // An earlier message of the user is still unread: its bell rang already.
-      if (before && readUntil !== null && Date.parse(readUntil) < Date.parse(before.created_at)) {
+      // Not who has an earlier message of the user still unread: their bell rang already.
+      const rung = async (other: string) => {
+        const readUntil = await chat.readUntilOf(channel.id, other);
+
+        return before !== undefined && readUntil !== null && Date.parse(readUntil) < Date.parse(before.created_at);
+      };
+
+      const to = (await Promise.all(away.map(async (other) => ((await rung(other)) ? [] : [other])))).flat();
+
+      if (to.length === 0) {
         return;
       }
 
@@ -2988,7 +3627,7 @@ class ChatApp extends LitElement {
       await this.host?.events.publish('direct-message', {
         text: 'sent a direct message',
         data: { channel: channel.id },
-        to: [other.id],
+        to,
       });
     } catch (error) {
       console.error('The event could not be published.', error);
@@ -3043,20 +3682,44 @@ class ChatApp extends LitElement {
 
   // The channels
 
-  /** The filter's keys: Enter opens the first conversation found, Escape empties the filter. */
+  /**
+   * Shows the list's filter, with the focus in it, or takes it away with what was typed: no filter that is not
+   * seen narrows the list.
+   */
+  async #showFilter(shown: boolean, refocus = false) {
+    this.filterShown = shown;
+    this.filter = '';
+    await this.updateComplete;
+
+    if (shown) {
+      this.renderRoot.querySelector<TextFieldElement>('.filter')?.focus();
+    } else if (refocus) {
+      this.renderRoot.querySelector<HTMLElement>('.filter-switch')?.focus();
+    }
+  }
+
+  /**
+   * The filter's keys: Enter opens the first conversation found, and the filter goes; Escape empties the filter,
+   * and takes an empty one away.
+   */
   #filterKey(event: KeyboardEvent, found: readonly ListDetailItem[]) {
     const first = found[0];
 
-    if (event.key === 'Escape' && this.filter !== '') {
+    if (event.key === 'Escape') {
       event.preventDefault();
-      this.filter = '';
+
+      if (this.filter !== '') {
+        this.filter = '';
+      } else {
+        void this.#showFilter(false, true);
+      }
     } else if (event.key === 'Enter' && this.filter.trim() !== '' && first) {
       event.preventDefault();
-      this.filter = '';
+      void this.#showFilter(false);
       void (first.id === THREADS
         ? this.#showThreads()
         : first.id === OWN_SPACE
-        ? this.#write(this.#place.me)
+        ? this.#write([])
         : this.#open(first.id));
     }
   }
@@ -3075,9 +3738,9 @@ class ChatApp extends LitElement {
     } else if (event.detail.id === THREADS) {
       void this.#showThreads();
     } else if (event.detail.id === OWN_SPACE) {
-      // Its entry before its channel: opened by the user themselves as the other one.
+      // Its entry before its channel: the direct channel with nobody else.
       event.preventDefault();
-      void this.#write(this.#place.me);
+      void this.#write([]);
     } else if (event.detail.id !== this.selected) {
       void this.#open(event.detail.id);
     }
@@ -3141,25 +3804,40 @@ class ChatApp extends LitElement {
     }
   }
 
-  /** Asks for a member and opens the direct channel with them: also one the user has not written yet. */
+  /**
+   * Asks for one or several members and opens the direct channel with them: also one the user has not written yet.
+   * The same people again are the same channel.
+   */
   async #newDirect() {
-    const member = this.#memberField({ label: 'Member', required: true });
+    const most = DIRECT_LIMIT - 1;
+
+    const members = this.#memberField({
+      label: 'To',
+      description: 'One person, or several for a message among all of you.',
+      multiple: true,
+      required: true,
+    });
+
+    // More people are a channel: the dialog stays open until they are fewer.
+    members.addEventListener('change', () => {
+      members.error = members.values.length > most ? `At most ${most} people. For more, make a channel.` : '';
+    });
 
     const answer = await this.#dialogs.form({
-      title: 'New direct message',
-      content: member,
+      title: 'New message',
+      content: members,
       buttons: { confirm: 'Open' },
     });
 
-    if (!answer.canceled && member.value !== '') {
-      await this.#write(member.value);
+    if (!answer.canceled && members.values.length > 0) {
+      await this.#write(members.values);
     }
   }
 
-  /** The direct channel with somebody, made when there is none, ready to write. */
-  async #write(person: string) {
+  /** The direct channel with some people (none: the user's own space), made when there is none, ready to write. */
+  async #write(people: readonly string[]) {
     await this.#attempt(async () => {
-      const id = await (await this.#port()).openDirect(person);
+      const id = await (await this.#port()).openDirect(people);
 
       if (!this.channels.some((channel) => channel.id === id)) {
         await this.#loadChannels();
@@ -3359,9 +4037,9 @@ const channelSorts: Readonly<Record<string, ChannelQuery['sort']>> = {
 
 /** A channel as the app has it, from the database's. */
 function channelOf(
-  { members, read_until, other = null, favorite = false, ...channel }: ChannelRecord,
+  { members, read_until, others, favorite = false, ...channel }: ChannelRecord,
 ): Channel {
-  return { ...channel, memberCount: members, other, readUntil: read_until, favorite };
+  return { ...channel, memberCount: members, others: others ?? [], readUntil: read_until, favorite };
 }
 
 /** What a table's query asks of a page, for the database's functions. */
