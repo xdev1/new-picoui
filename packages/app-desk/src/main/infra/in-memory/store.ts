@@ -1,5 +1,5 @@
 import type { AppEvent } from '../../apps.js';
-import type { NewAppRecord, StoredSettings } from '../../ports.js';
+import type { DashboardLayout, NewAppRecord, StoredSettings } from '../../ports.js';
 import type { InstanceSettings, Tenant, TenantRole } from '../../tenants.js';
 
 export type { Account, Store };
@@ -43,6 +43,8 @@ type Store = {
   settings: Map<string, StoredSettings>;
   /** The pinned apps, by the tenant's id, `/` and the user's. */
   pins: Map<string, string[]>;
+  /** The users' own dashboards, by the tenant's id, `/` and the user's. */
+  layouts: Map<string, DashboardLayout>;
   events: (AppEvent & { tenantId: string })[];
   recipients: { eventId: string; userId: string; read: boolean }[];
   /** The apps' file contents, by the tenant's id, the app's and the key, a `/` between them. */
@@ -274,6 +276,7 @@ function createStore(instance: InstanceSettings): Store {
     tenantApps: [],
     settings: new Map(),
     pins: new Map(),
+    layouts: new Map(),
     events,
     recipients: happened.flatMap(([, , , , , to], index) =>
       to === undefined ? [] : [{ eventId: events[index]!.id, userId: me.id, read: to === 'read' }]

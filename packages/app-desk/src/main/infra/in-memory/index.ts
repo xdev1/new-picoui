@@ -1,7 +1,7 @@
 import { appRecordOf } from '../../apps.js';
 import type { Backend } from '../../ports.js';
 import type { InstanceSettings } from '../../tenants.js';
-import { navigationOf, profilesOf, settingsOf } from './account.js';
+import { dashboardOf, navigationOf, profilesOf, settingsOf } from './account.js';
 import { authOf } from './auth.js';
 import { catalogOf } from './catalog.js';
 import { eventsOf } from './events.js';
@@ -88,6 +88,7 @@ async function createBackend(): Promise<Backend> {
     profiles: profilesOf(store),
     settings: settingsOf(store),
     navigation: navigationOf(store),
+    dashboard: dashboardOf(store),
     events: eventsOf(store),
     files: filesOf(store),
     apps: { kind: 'in-memory' },

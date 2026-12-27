@@ -52,13 +52,20 @@ class OrganizerApp extends OrganizerDemo {
   #endTheme: (() => void) | undefined;
 
   /**
-   * Names the organizer's sidebars (its `organizer__side`) as the shell's part `desk-sidebar`, for the look the
-   * shell gives every sidebar. Here, not in the organizer: it knows nothing of App Desk. React renders them, and
-   * leaves an attribute alone that it did not set.
+   * Names the organizer's sidebars as the shell's part `desk-sidebar`, for the look the shell gives every
+   * sidebar: its `organizer__side`, and on a page without one (the accounts) the list of its list with its
+   * detail. Here, not in the organizer: it knows nothing of App Desk. React renders them, and leaves an attribute
+   * alone that it did not set.
    */
   readonly #sidebars = new MutationObserver(() => {
     for (const side of this.querySelectorAll('.organizer__side:not([part])')) {
       side.setAttribute('part', 'desk-sidebar');
+    }
+
+    for (const list of this.querySelectorAll('.organizer__body > .organizer__list-detail:first-child')) {
+      if (!list.hasAttribute('exportparts')) {
+        list.setAttribute('exportparts', 'list: desk-sidebar, divider: desk-sidebar-line');
+      }
     }
   });
 

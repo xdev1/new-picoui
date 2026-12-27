@@ -145,9 +145,6 @@ Important, decided:
 
 Open; nothing of it is decided.
 
-- App Desk's dashboard (`packages/app-desk/src/main/home-page.ts`): the user's own choice of the cards ("Customize":
-  hiding and reordering them, kept in the personal settings).
-
 - `picoui/react/internal` and `picoui/vue/internal`: whether they are needed. Only `pico-tiptap` and
   `pico-upload-manager` use them (`createField`, `useUiElement`; `createField`, `createComponent`), to make the React and
   Vue components of their elements; no app does.

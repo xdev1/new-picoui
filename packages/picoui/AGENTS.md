@@ -1162,8 +1162,9 @@ its children).
     - A component's page: its examples of each stack (`<ui-example-page>`); without React and Vue
       examples a status view as theirs ("No React component yet").
   - The quick search (`<ui-quick-search>`, in the page's provider before the cockpit, so the first on the page: its
-    Ctrl+K is the explorer's, also on a page whose examples have quick searches): opened by the cockpit's first
-    action too ("Search", a magnifier, with the shortcut's keys in its name).
+    Ctrl+K is the explorer's, also on a page whose examples have quick searches): opened by a box at the top bar's
+    end too (its slot `end`, after the stack switch: a button that looks like a field without a frame, "Search" with
+    the shortcut's keys); in the cockpit's narrow layout by its first action, a magnifier.
     - Its `items`: the home's modules ("Home"), then every page under its folder, an app under "Demo apps".
     - Dark, and hanging from the top bar in the middle (`appearance="dark"`; its `anchor` the home or the page the
       cockpit shows, set when it opens).

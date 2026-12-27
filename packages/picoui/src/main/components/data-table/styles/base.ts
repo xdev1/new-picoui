@@ -80,9 +80,9 @@ const baseCss = /* css */ `
   .data-table__divider {
     flex: none;
     align-self: center;
-    width: 1px;
+    width: 0;
     height: 1.1em;
-    background-color: var(--ui-divider-color);
+    border-inline-start: 1px solid var(--ui-divider-color);
   }
 
   .data-table__badge {

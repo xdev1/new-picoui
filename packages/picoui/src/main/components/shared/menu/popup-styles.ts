@@ -183,9 +183,9 @@ const css = /* css */ `
   }
 
   & .menu-popup__separator {
-    height: 1px;
+    height: 0;
     margin: 5px -5px;
-    background-color: var(--ui-divider-color);
+    border-block-start: 1px solid var(--ui-divider-color);
   }
 
   & .menu-popup__item {

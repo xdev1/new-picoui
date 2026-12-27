@@ -1,4 +1,5 @@
 import { css, html, LitElement, nothing } from 'lit';
+import { repeat } from 'lit/directives/repeat.js';
 
 import type { MenuEntry } from 'picoui';
 import 'picoui/button';
@@ -6,6 +7,7 @@ import 'picoui/dialog';
 import 'picoui/menu-button';
 import 'picoui/meter';
 import 'picoui/status-view';
+import 'picoui/switch';
 
 import { appFilesOf } from './app-files.js';
 import type { AppAction, AppEvent, AppRecord, DashboardCard, DashboardContent, ShellHost } from './apps.js';
@@ -13,6 +15,7 @@ import { loadAppModule, messageOf } from './apps.js';
 import { backend } from './backend.js';
 import type { EventNotification } from './events.js';
 import { agoText, appEventsOf, onEvent } from './events.js';
+import type { DashboardLayout } from './ports.js';
 import { linkRouteOf } from './routes.js';
 import { currentLocale } from './settings.js';
 import { settingsIcons } from './settings-icons.js';
@@ -25,6 +28,12 @@ type ShellAction = { app: AppRecord; action: AppAction };
 
 /** A card of an app, with what it loaded so far: neither content nor error while it loads. */
 type ShownCard = { app: AppRecord; card: DashboardCard; content?: DashboardContent; error?: string };
+
+/** A card's name in a user's layout. */
+const keyOf = ({ app, card }: ShownCard): string => `${app.id}/${card.id}`;
+
+/** Nothing chosen: the dashboard's own order, every card shown. */
+const noLayout: DashboardLayout = { cards: [], hidden: [] };
 
 /** A card with its place in the grid: `full` takes a whole row. */
 type PlacedCard = { shown: ShownCard; full: boolean };
@@ -75,6 +84,10 @@ class DeskHomePage extends LitElement {
     notifications: { attribute: false },
     numbers: { state: true },
     notificationsOpen: { state: true },
+    layout: { state: true },
+    customizing: { state: true },
+    ready: { state: true },
+    announcement: { state: true },
   };
 
   static override styles = css`
@@ -183,6 +196,12 @@ class DeskHomePage extends LitElement {
       gap: 1rem;
     }
 
+    .stats[data-square] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: 1fr;
+      grid-auto-flow: row;
+    }
+
     .stat {
       position: relative;
       display: flex;
@@ -209,18 +228,13 @@ class DeskHomePage extends LitElement {
       border-color: color-mix(in srgb, var(--tint) 60%, transparent);
     }
 
-    .stat .tile {
-      background: color-mix(in srgb, var(--tint) 18%, transparent);
-      color: light-dark(color-mix(in srgb, var(--tint), black 25%), color-mix(in srgb, var(--tint), white 35%));
-    }
-
     /* The app's icon, large and faint, in the tile's corner: only decoration. */
     .mark {
       position: absolute;
-      inset-block-end: -0.875rem;
-      inset-inline-end: -0.5rem;
-      width: 5rem;
-      height: 5rem;
+      inset-block-end: 0.375rem;
+      inset-inline-end: 0.375rem;
+      width: 3.25rem;
+      height: 3.25rem;
       background: var(--tint);
       opacity: 0.14;
       mask: center / contain no-repeat;
@@ -480,6 +494,60 @@ class DeskHomePage extends LitElement {
       padding-inline: 0;
     }
 
+    /* The cards to choose from, in the drawer: a handle, the app's icon, and a switch named by the card. */
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 0.125rem;
+      margin: 0 -0.5rem;
+      padding: 0;
+      list-style: none;
+      user-select: none;
+    }
+
+    .choice {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      padding: 0.5rem;
+      border-radius: 0.5rem;
+    }
+
+    .choice[data-dragged] {
+      background: color-mix(in srgb, currentcolor 8%, transparent);
+    }
+
+    .choice ui-switch {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .grip {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 1.75rem;
+      height: 1.75rem;
+      padding: 0;
+      border: 0;
+      border-radius: 0.375rem;
+      background: none;
+      color: inherit;
+      cursor: grab;
+      opacity: 0.55;
+      touch-action: none;
+    }
+
+    .grip:hover,
+    .grip:focus-visible {
+      background: color-mix(in srgb, currentcolor 8%, transparent);
+      opacity: 1;
+    }
+
+    .grip:focus-visible {
+      outline: 2px solid var(--accent);
+    }
+
     /* The notifications in their drawer: a row each, the whole row its button. */
     .notices {
       display: flex;
@@ -583,8 +651,21 @@ class DeskHomePage extends LitElement {
   /** What was addressed to the user in the tenant, the latest: the shell's, as its bell has them. */
   declare notifications: readonly EventNotification[];
   /** The shell's own numbers of the tenant; `null` until they are loaded. */
-  declare numbers: { unread: number; recent: number; members: number; administrators: number } | null;
+  declare numbers: {
+    unread: number;
+    recent: number;
+    members: number;
+    administrators: number;
+    groups: number;
+  } | null;
   declare notificationsOpen: boolean;
+  /** The user's own choice of the cards. */
+  declare layout: DashboardLayout;
+  declare customizing: boolean;
+  /** Whether the cards and the user's layout were loaded once: only then the page knows that it has no cards. */
+  declare ready: boolean;
+  /** What a move by the keyboard did, for assistive tech. */
+  declare announcement: string;
 
   constructor() {
     super();
@@ -604,12 +685,19 @@ class DeskHomePage extends LitElement {
     this.expanded = false;
     this.activityOpen = false;
     this.notificationsOpen = false;
+    this.layout = noLayout;
+    this.customizing = false;
+    this.ready = false;
+    this.announcement = '';
   }
 
   override updated(changed: Map<string, unknown>) {
     if (this.shown && (changed.has('shown') || changed.has('apps') || changed.has('tenant'))) {
-      void this.#loadCards();
       void this.#loadEvents();
+
+      void Promise.all([this.#loadCards(), this.#loadLayout()]).then(() => {
+        this.ready = true;
+      });
     }
 
     // A notification that came or was read changes the shell's number of them.
@@ -662,7 +750,7 @@ class DeskHomePage extends LitElement {
     try {
       const since = new Date(Date.now() - DAY).toISOString();
 
-      const [events, numbers, { members, administrators }] = await Promise.all([
+      const [events, numbers, { members, administrators, groups }] = await Promise.all([
         backend().events.latest(tenant, ACTIVITY_COUNT),
         backend().events.numbers(tenant, this.host?.user.id ?? '', since),
         backend().tenants.counts(tenant),
@@ -670,7 +758,7 @@ class DeskHomePage extends LitElement {
 
       if (tenant === this.host?.tenant.id) {
         this.events = events;
-        this.numbers = { ...numbers, members, administrators };
+        this.numbers = { ...numbers, members, administrators, groups };
       }
     } catch (error) {
       console.error('The activity could not be loaded.', error);
@@ -710,7 +798,6 @@ class DeskHomePage extends LitElement {
       return;
     }
 
-    const keyOf = ({ app, card }: ShownCard) => `${app.id}/${card.id}`;
     const before = new Map(this.cards.map((card) => [keyOf(card), card]));
 
     // What a card showed stays until its new content is there: no flicker when the user comes back.
@@ -759,19 +846,27 @@ class DeskHomePage extends LitElement {
     // The shell's own numbers, the same in every tenant, whatever its apps.
     const stats = this.apps.length === 0 ? [] : this.#ownTiles(tenant);
 
-    const { placed, hidden } = this.#placedCards();
+    const { placed, hidden } = this.ready ? this.#placedCards() : { placed: [], hidden: 0 };
+
+    // Without any card the numbers take the cards' place, two by two, beside the activity.
+    const square = this.ready && stats.length > 0 && placed.length === 0 && hidden === 0 && !this.expanded;
+
+    const numbers = stats.length > 0
+      ? html`
+        <section class="stats" ?data-square=${square} aria-label="Numbers">
+          ${stats.map((stat) => this.#stat(stat))}
+        </section>
+      `
+      : nothing;
 
     return html`
       <div class="page">
         <h1 class="title">Dashboard</h1>
         ${this.#head(tenant)}
-        ${
-      stats.length > 0
-        ? html`<section class="stats" aria-label="Numbers">${stats.map((stat) => this.#stat(stat))}</section>`
-        : nothing
-    }
+        ${square ? nothing : numbers}
         <div class="layout">
           <div class="main">
+            ${square ? numbers : nothing}
             ${
       this.apps.length === 0
         ? this.#noApps(tenant)
@@ -812,33 +907,256 @@ class DeskHomePage extends LitElement {
       >
         ${this.notificationsOpen ? this.#notificationList(tenant) : nothing}
       </ui-dialog>
+      <ui-dialog
+        surface="drawer"
+        heading="Customize dashboard"
+        subheading="Which cards you see, and in what order"
+        closedby="any"
+        ?open=${this.customizing}
+        @toggle=${this.#customizingToggled}
+      >
+        ${this.customizing ? this.#cardList() : nothing}
+        <ui-button slot="footer" type="button" ?disabled=${!this.#isCustomized} @click=${this.#resetLayout}>
+          Reset
+        </ui-button>
+        <ui-button slot="footer" type="button" variant="primary" @click=${() => (this.customizing = false)}>
+          Done
+        </ui-button>
+      </ui-dialog>
     `;
   }
 
   /**
-   * The cards of the grid, in their order: one wide card on top at most, then the small ones, as many as the page's
-   * rows hold (all of them once expanded). Cards that have nothing to show are left out; a lone small card at the
-   * end takes its row. `hidden`: how many more there are.
+   * The cards of the grid, in rows of two small cards or one wide one, as many rows as the page holds (all of them
+   * once expanded). In the dashboard's own order the first wide card is on top; in the user's order every card is
+   * at its place. A small card alone in its row (before a wide one, or the last) takes the row. Cards that have
+   * nothing to show and those the user hid are left out. `hidden`: how many more there are.
    */
   #placedCards(): { placed: PlacedCard[]; hidden: number } {
     const isEmpty = ({ content }: ShownCard) => content?.kind === 'list' && content.items.length === 0;
-    const candidates = this.cards.filter((shown) => !isEmpty(shown));
-    const wide = candidates.find(({ card }) => card.size === 'wide');
-    const small = candidates.filter((shown) => shown !== wide);
+    const isWide = ({ card }: ShownCard) => card.size === 'wide';
 
-    // Each row has two small cards. With more cards than rows, no row is left half empty.
-    const room = (CARD_ROWS - (wide ? 1 : 0)) * 2;
-    const top = this.expanded || small.length <= room ? small : small.slice(0, room);
+    const candidates = this.#ordered().filter((shown) => !isEmpty(shown) && !this.layout.hidden.includes(keyOf(shown)));
 
-    const placed = [
-      ...(wide ? [{ shown: wide, full: true }] : []),
-      ...top.map((shown, index) => ({
-        shown,
-        full: shown.card.size === 'wide' || (index === top.length - 1 && top.length % 2 === 1),
-      })),
-    ];
+    const onTop = this.layout.cards.length === 0 ? candidates.find(isWide) : undefined;
+    const cards = onTop ? [onTop, ...candidates.filter((shown) => shown !== onTop)] : candidates;
+    const rows: PlacedCard[][] = [];
+    let open: PlacedCard[] | undefined;
 
-    return { placed, hidden: small.length - top.length };
+    for (const shown of cards) {
+      if (isWide(shown)) {
+        // A small card before it stays alone in its row.
+        if (open?.[0]) {
+          open[0].full = true;
+        }
+
+        open = undefined;
+        rows.push([{ shown, full: true }]);
+      } else if (open) {
+        open.push({ shown, full: false });
+        open = undefined;
+      } else {
+        open = [{ shown, full: false }];
+        rows.push(open);
+      }
+    }
+
+    if (open?.[0]) {
+      open[0].full = true;
+    }
+
+    const placed = (this.expanded ? rows : rows.slice(0, CARD_ROWS)).flat();
+
+    return { placed, hidden: cards.length - placed.length };
+  }
+
+  /** The user's own layout of the tenant's cards. */
+  async #loadLayout() {
+    const { host } = this;
+
+    if (!host) {
+      return;
+    }
+
+    try {
+      const layout = await backend().dashboard.layout(host.tenant.id, host.user.id);
+
+      if (host.tenant.id === this.host?.tenant.id) {
+        this.layout = layout;
+      }
+    } catch (error) {
+      console.error('The dashboard\'s layout could not be loaded.', error);
+    }
+  }
+
+  /** A new layout, shown at once and kept. */
+  #saveLayout(layout: DashboardLayout) {
+    const { host } = this;
+
+    this.layout = layout;
+
+    if (host) {
+      backend().dashboard.saveLayout(host.tenant.id, host.user.id, layout).catch((error: unknown) =>
+        console.error('The dashboard\'s layout could not be saved.', error)
+      );
+    }
+  }
+
+  /** The cards in the user's order: the listed ones first, then the others in the dashboard's own. */
+  #ordered(): ShownCard[] {
+    const placeOf = (shown: ShownCard) => {
+      const at = this.layout.cards.indexOf(keyOf(shown));
+
+      return at === -1 ? Infinity : at;
+    };
+
+    // The sort is stable: cards that are not listed keep their order.
+    return this.cards.toSorted((a, b) => {
+      const [first, second] = [placeOf(a), placeOf(b)];
+
+      return first === second ? 0 : first - second;
+    });
+  }
+
+  get #isCustomized(): boolean {
+    return this.layout.cards.length > 0 || this.layout.hidden.length > 0;
+  }
+
+  readonly #resetLayout = () => this.#saveLayout(noLayout);
+
+  readonly #customizingToggled = (event: Event) => {
+    if (event.target === event.currentTarget) {
+      this.customizing = (event.currentTarget as HTMLElement & { open: boolean }).open;
+    }
+  };
+
+  /** Shows or hides a card. */
+  #setShown(key: string, shown: boolean) {
+    const hidden = this.layout.hidden.filter((each) => each !== key);
+
+    this.#saveLayout({ cards: this.layout.cards, hidden: shown ? hidden : [...hidden, key] });
+  }
+
+  /** Puts a card at another place among all of them, which are listed from then on. */
+  #moveCard(key: string, to: number) {
+    const keys = this.#ordered().map(keyOf);
+    const from = keys.indexOf(key);
+    const place = Math.max(0, Math.min(keys.length - 1, to));
+
+    if (from === -1 || from === place) {
+      return;
+    }
+
+    keys.splice(place, 0, ...keys.splice(from, 1));
+    this.#saveLayout({ cards: keys, hidden: this.layout.hidden });
+  }
+
+  /** A card's handle is dragged: the card follows the pointer, row by row. */
+  readonly #dragStarted = (event: PointerEvent) => {
+    const key = (event.currentTarget as HTMLElement).dataset['key'] ?? '';
+
+    if (event.button !== 0) {
+      return;
+    }
+
+    event.preventDefault();
+
+    const moved = ({ clientY }: PointerEvent) => {
+      const rows = [...this.renderRoot.querySelectorAll<HTMLElement>('.choice')];
+
+      const over = rows.findIndex((row) => {
+        const { top, bottom } = row.getBoundingClientRect();
+
+        return clientY >= top && clientY < bottom;
+      });
+
+      if (over !== -1) {
+        this.#moveCard(key, over);
+      }
+    };
+
+    const ended = () => {
+      removeEventListener('pointermove', moved);
+      removeEventListener('pointerup', ended);
+      removeEventListener('pointercancel', ended);
+      this.#dragged = '';
+      this.requestUpdate();
+    };
+
+    // On the window, not captured by the handle: the handle's row is moved in the list while it is dragged.
+    addEventListener('pointermove', moved);
+    addEventListener('pointerup', ended);
+    addEventListener('pointercancel', ended);
+    this.#dragged = key;
+    this.requestUpdate();
+  };
+
+  /** The card whose handle is dragged. */
+  #dragged = '';
+
+  /** Alt and an arrow on a card's handle move the card. */
+  readonly #handleKey = (event: KeyboardEvent) => {
+    const handle = event.currentTarget as HTMLElement;
+    const key = handle.dataset['key'] ?? '';
+    const step = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0;
+
+    if (!event.altKey || step === 0) {
+      return;
+    }
+
+    event.preventDefault();
+
+    const cards = this.#ordered();
+    const from = cards.findIndex((shown) => keyOf(shown) === key);
+    const to = Math.max(0, Math.min(cards.length - 1, from + step));
+
+    this.#moveCard(key, to);
+    this.announcement = `${cards[from]?.card.title ?? ''}, place ${to + 1} of ${cards.length}`;
+    void this.updateComplete.then(() => handle.focus());
+  };
+
+  /** Every card of the user's apps in the drawer: a handle to move it, and a switch to show it. */
+  #cardList() {
+    const cards = this.#ordered();
+
+    return html`
+      <ul class="choices">
+        ${
+      repeat(cards, keyOf, (shown) => {
+        const key = keyOf(shown);
+        const { app, card } = shown;
+
+        return html`
+          <li class="choice" ?data-dragged=${key === this.#dragged}>
+            <button
+              class="grip"
+              type="button"
+              data-key=${key}
+              aria-label=${`Move ${card.title}`}
+              aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+              @pointerdown=${this.#dragStarted}
+              @keydown=${this.#handleKey}
+            >
+              <span class="icon" style=${`mask-image: ${settingsIcons.grip}`}></span>
+            </button>
+            <span class="tile"><span class="icon" style=${`mask-image: ${
+          app.icon || settingsIcons.apps
+        }`}></span></span>
+            <ui-switch
+              label=${card.title}
+              description=${app.name}
+              .checked=${!this.layout.hidden.includes(key)}
+              @change=${(event: Event) =>
+          this.#setShown(key, (event.currentTarget as HTMLElement & { checked: boolean }).checked)}
+            ></ui-switch>
+          </li>
+        `;
+      })
+    }
+      </ul>
+      ${cards.length === 0 ? html`<p class="muted">Your apps have no cards.</p>` : nothing}
+      <span class="title" role="status">${this.announcement}</span>
+    `;
   }
 
   /**
@@ -875,7 +1193,7 @@ class DeskHomePage extends LitElement {
           <p class="lead">${welcomes ? `${date} · ${tenant.name}` : date}</p>
         </div>
         ${
-      actions.length > 0
+      actions.length > 0 || this.cards.length > 0
         ? html`
             <div class="actions">
               ${
@@ -894,6 +1212,17 @@ class DeskHomePage extends LitElement {
               ${
           more.length > 0 ? html`<ui-menu-button .items=${more} placement="bottom-end">More</ui-menu-button>` : nothing
         }
+              ${
+          this.cards.length > 0
+            ? html`
+                  <ui-button type="button" variant="subtle" @click=${() => (this.customizing = true)}>
+                    <span class="action">
+                      <span class="icon" style=${`mask-image: ${settingsIcons.customize}`}></span>Customize
+                    </span>
+                  </ui-button>
+                `
+            : nothing
+        }
             </div>
           `
         : nothing
@@ -910,6 +1239,7 @@ class DeskHomePage extends LitElement {
     const admin = tenant.role === 'admin';
     const members = this.numbers?.members;
     const administrators = this.numbers?.administrators ?? 0;
+    const groups = this.numbers?.groups ?? 0;
 
     const number = new Intl.NumberFormat(currentLocale());
     const unread = this.numbers?.unread;
@@ -959,9 +1289,9 @@ class DeskHomePage extends LitElement {
             ${
           members === undefined
             ? ''
-            : administrators === 1
-            ? '1 administrator'
-            : `${number.format(administrators)} administrators`
+            : `${number.format(administrators)} ${administrators === 1 ? 'administrator' : 'administrators'} · ${
+              number.format(groups)
+            } ${groups === 1 ? 'group' : 'groups'}`
         }
           </span>
         `,
@@ -974,7 +1304,6 @@ class DeskHomePage extends LitElement {
   #stat({ title, icon, value, line, open }: NumberTile) {
     const content = html`
       <span class="stat-top">
-        <span class="tile"><span class="icon" style=${`mask-image: ${icon}`}></span></span>
         ${title}
       </span>
       <span class="stat-value">${value}</span>

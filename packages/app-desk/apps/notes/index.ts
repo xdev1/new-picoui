@@ -492,6 +492,7 @@ class NotesApp extends LitElement {
       inNotes
         ? html`
             <ui-split-panel
+              exportparts="divider: desk-sidebar-line"
               position=${this.#treeWidth}
               min="10em"
               max="60%"

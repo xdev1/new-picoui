@@ -1,5 +1,15 @@
 :root {
   color-scheme: light dark;
+  --desk-sidebar-line: linear-gradient(
+    to bottom,
+    color-mix(in srgb, currentcolor 15%, transparent) 55%,
+    color-mix(in srgb, var(--ui-color-accent, currentcolor) 45%, transparent)
+  );
+  /* Every scrollbar, also in the elements' and the apps' shadow roots (the property is inherited): a quiet thumb,
+     a tint of the text color where it is, without a track. */
+  scrollbar-color: color-mix(in srgb, currentcolor 28%, transparent) transparent;
+  /* The page itself never bounces at its ends (Firefox, Safari); every scroll area in it has the same rule. */
+  overscroll-behavior: none;
 }
 
 /* The user's settings (`settings.ts`): the color scheme, and the accent as the design language's token, which the
@@ -105,4 +115,18 @@ app-desk::part(desk-sidebar) {
     var(--ui-color-background, Canvas) 55%,
     color-mix(in srgb, var(--ui-color-accent, currentcolor) 6%, var(--ui-color-background, Canvas))
   );
+}
+
+/*
+ * The line at a sidebar's end follows that tint: the dividers' color on top, towards the accent at the bottom. A
+ * sidebar's own border, or the line beside it (a split panel's divider, the page's part `desk-sidebar-line`), which
+ * keeps its own look while the user moves it.
+ */
+app-desk::part(desk-sidebar),
+app-desk::part(desk-sidebar-line) {
+  border-image: var(--desk-sidebar-line) 1;
+}
+
+app-desk::part(desk-sidebar-line):is(:hover, :focus-visible, :active) {
+  border-image: none;
 }

@@ -78,6 +78,8 @@
   with content. With a height from the app (a flex item, or `height`), only the list scrolls
   (`overscroll-behavior: none`); without one, the tree is as tall as its content. The list reaches `0.75em` out on
   both sides (the app's padding), so the active item's mark is not cut off.
+  - The list keeps the wheel (`overscroll-behavior: none`) only while it scrolls (measured, a `ResizeObserver`):
+    the rule on a list as high as its content would keep the wheel from the scroll area around the tree.
 - The look from the package's theme, no keys of its own: the text color and the font inherited, the active item (with
   its icon) in the accent, the other icons in the text color, hover on `hoverBackgroundColor`, the rows' radius the buttons'. In a dark surface
   (`color-scheme: dark` on a parent) the theme's `light-dark()` values give its dark side. `density`: `compact`,

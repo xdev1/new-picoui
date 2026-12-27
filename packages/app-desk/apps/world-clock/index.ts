@@ -21,6 +21,9 @@ import { cityOf, differenceOf, isNight } from './zones.js';
 
 export { cards, manifest, WorldClockApp as element };
 
+/** How long a tile takes to appear and to go, in milliseconds: a dialog's time. */
+const FADE_TIME = 300;
+
 const manifest: AppManifest = {
   id: 'world-clock',
   name: 'World clock',
@@ -130,10 +133,10 @@ class WorldClockApp extends LitElement {
     /* The sun or the moon, large and faint, in the tile's corner: only decoration. */
     .mark {
       position: absolute;
-      inset-block-end: -1rem;
-      inset-inline-end: -0.625rem;
-      width: 6rem;
-      height: 6rem;
+      inset-block-end: 0.375rem;
+      inset-inline-end: 0.375rem;
+      width: 3.25rem;
+      height: 3.25rem;
       background: var(--tint);
       opacity: 0.14;
       mask: center / contain no-repeat;
@@ -438,10 +441,38 @@ class WorldClockApp extends LitElement {
       return;
     }
 
-    await this.#change((cities) => cities.add(timeZone));
+    if (await this.#change((cities) => cities.add(timeZone))) {
+      await this.updateComplete;
+      this.#fade(timeZone, 'in');
+    }
   }
 
   async #remove(timeZone: string): Promise<void> {
+    const leaving = this.#fade(timeZone, 'out');
+
+    await leaving?.finished;
     await this.#change((cities) => cities.remove(timeZone));
+    leaving?.cancel();
+  }
+
+  /**
+   * A city's tile appears or goes like a dialog: it fades and grows from a bit smaller, or the same played back.
+   * One that goes stays gone until the animation is canceled. None for a user who asked for less motion.
+   */
+  #fade(timeZone: string, direction: 'in' | 'out'): Animation | undefined {
+    const tile = this.renderRoot.querySelector<HTMLElement>(`.city[data-zone="${CSS.escape(timeZone)}"]`);
+
+    if (!tile || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return undefined;
+    }
+
+    const small = { opacity: 0, scale: 0.95 };
+    const full = { opacity: 1, scale: 1 };
+
+    return tile.animate(direction === 'in' ? [small, full] : [full, small], {
+      duration: FADE_TIME,
+      easing: 'ease',
+      fill: direction === 'in' ? 'none' : 'forwards',
+    });
   }
 }

@@ -193,9 +193,8 @@ ${defaultLogoCss}
     right: 0.5em;
     bottom: 0.5em;
     left: 0.5em;
-    height: 2px;
-    border-radius: 1px;
-    background: transparent;
+    height: 0;
+    border-block-start: 2px solid transparent;
     content: '';
   }
 
@@ -206,7 +205,7 @@ ${defaultLogoCss}
   }
 
   .tab[aria-current]::after {
-    background: var(--ui-accent-color);
+    border-color: var(--ui-accent-color);
   }
 
   .icon {

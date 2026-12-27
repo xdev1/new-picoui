@@ -21,6 +21,8 @@ export type {
   AuthPort,
   Backend,
   CatalogPort,
+  DashboardLayout,
+  DashboardPort,
   EventsPort,
   EventWatcher,
   FilesPort,
@@ -51,6 +53,7 @@ type Backend = {
   profiles: ProfilesPort;
   settings: SettingsPort;
   navigation: NavigationPort;
+  dashboard: DashboardPort;
   events: EventsPort;
   files: FilesPort;
   /** What the apps run on (`host.backend`): each app has its own ports, and an adapter for each kind. */
@@ -210,6 +213,23 @@ type NavigationPort = {
   /** The ids of the apps a user pinned in a tenant. */
   pins(tenantId: string, userId: string): Promise<string[]>;
   savePins(tenantId: string, userId: string, appIds: readonly string[]): Promise<void>;
+};
+
+/**
+ * A user's own choice of the cards of a tenant's dashboard, each card named by its app's id, `/` and its own.
+ * Nothing chosen: both lists empty.
+ */
+type DashboardLayout = {
+  /** The cards in the user's order. A card that is not listed comes after them, in the dashboard's own order. */
+  cards: readonly string[];
+  /** The cards the user does not want to see. */
+  hidden: readonly string[];
+};
+
+/** The users' own dashboards. */
+type DashboardPort = {
+  layout(tenantId: string, userId: string): Promise<DashboardLayout>;
+  saveLayout(tenantId: string, userId: string, layout: DashboardLayout): Promise<void>;
 };
 
 /** What an app tells of. */

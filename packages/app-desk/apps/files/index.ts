@@ -43,8 +43,8 @@ import { filesOf, mountsOf } from './ports.js';
 
 export { actions, cards, FilesAdmin as admin, FilesApp as element, manifest };
 
-/** The path that starts an upload. */
-const UPLOAD_PATH = 'upload';
+/** Where files are uploaded: the workspace's own files. */
+const UPLOAD_PATH = 'workspace';
 
 /** What a user may start in Files from the workspace's start page and the search. */
 const actions: readonly AppAction[] = [{ id: 'upload', label: 'Upload files', icon: icons.upload, path: UPLOAD_PATH }];
@@ -239,8 +239,6 @@ class FilesApp extends LitElement {
   /** A table per module: each has its columns, its actions and its sort. */
   /** Whether the folders were loaded once: only then a path is known to lead nowhere. */
   #loaded = false;
-  /** An upload was asked for by the path, and starts once the folders are there. */
-  #uploading = false;
   #endRoute: (() => void) | undefined;
 
   readonly #tables: Readonly<Record<View, TableController<Entry>>> = {
@@ -335,12 +333,7 @@ class FilesApp extends LitElement {
   readonly #followRoute = () => {
     const path = this.host?.route.path ?? '';
 
-    // The path of the action "Upload files": the workspace's own files, and an upload into them.
-    if (path === UPLOAD_PATH) {
-      this.#uploading = true;
-    }
-
-    const [first = '', ...rest] = (path === UPLOAD_PATH ? 'workspace' : path).split('/').map(decodeURIComponent);
+    const [first = '', ...rest] = path.split('/').map(decodeURIComponent);
     const [id = ''] = rest;
     const view = rest.length === 0
       ? views.find((candidate) => candidate.id === first && first !== 'files')?.id
@@ -363,11 +356,6 @@ class FilesApp extends LitElement {
     }
 
     this.unknown = folder === undefined;
-
-    if (this.#uploading && this.#loaded) {
-      this.#uploading = false;
-      void this.#uploadFiles();
-    }
   };
 
   // One element for the app's life: its table and an open editor stay when the view changes.
@@ -438,6 +426,7 @@ class FilesApp extends LitElement {
       view.id === 'files'
         ? html`
             <ui-split-panel
+              exportparts="divider: desk-sidebar-line"
               position=${this.#treeWidth}
               min="10em"
               max="60%"

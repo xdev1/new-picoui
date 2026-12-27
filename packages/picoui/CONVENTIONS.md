@@ -171,6 +171,11 @@ for each element: `AGENTS.md`.
 - State as attributes (`data-*`, `inert`, `hidden`), not as conditional inline styles. No inline styles where a stylesheet
   can do it, no `!important`, never remove focus outlines.
 - Every scroll area has `overscroll-behavior: none` (sideways-only ones `overscroll-behavior-x: none`).
+- A line (a divider, a guide line, a frame, a mark) is a border, on an element or pseudo-element without a width or
+  height of its own (`width: 0; border-inline-start: 1px solid …`); what marks it while active, an outline. Never a
+  box of `1px` with a background, a background image or a shadow: the browser draws only borders and outlines in
+  whole device pixels, so only they are as thick at every place and zoom. Not a bar that moves (a loading bar, a
+  field's focus line).
 
 ## The design language
 

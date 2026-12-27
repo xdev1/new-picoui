@@ -1,8 +1,8 @@
-import type { NavigationPort, ProfilesPort, SettingsPort } from '../../ports.js';
+import type { DashboardPort, NavigationPort, ProfilesPort, SettingsPort } from '../../ports.js';
 import type { Store } from './store.js';
 import { adminOf, later, signedIn } from './store.js';
 
-export { navigationOf, profilesOf, settingsOf };
+export { dashboardOf, navigationOf, profilesOf, settingsOf };
 
 /** The profiles of the accounts in memory; a picture is a URL of the page's own (an object URL). */
 function profilesOf(store: Store): ProfilesPort {
@@ -55,6 +55,23 @@ function settingsOf(store: Store): SettingsPort {
     saveLastPath: (userId, path) =>
       later(() => {
         store.settings.set(userId, { ...store.settings.get(userId), last_path: path });
+      }),
+  };
+}
+
+/** The users' own dashboards in memory. */
+function dashboardOf(store: Store): DashboardPort {
+  return {
+    layout: (tenantId, userId) =>
+      later(() => {
+        const layout = store.layouts.get(`${tenantId}/${userId}`);
+
+        return { cards: [...(layout?.cards ?? [])], hidden: [...(layout?.hidden ?? [])] };
+      }),
+
+    saveLayout: (tenantId, userId, { cards, hidden }) =>
+      later(() => {
+        store.layouts.set(`${tenantId}/${userId}`, { cards: [...cards], hidden: [...hidden] });
       }),
   };
 }

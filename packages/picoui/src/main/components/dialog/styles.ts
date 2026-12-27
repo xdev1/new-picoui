@@ -270,10 +270,10 @@ const dialogCss = /* css */ `
     content: '';
     flex: none;
     align-self: center;
-    width: 1px;
+    width: 0;
     height: 1.1em;
     margin-inline-end: 0.45em;
-    background-color: var(--ui-divider-color);
+    border-inline-start: 1px solid var(--ui-divider-color);
   }
 
   .header-button {

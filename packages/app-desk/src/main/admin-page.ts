@@ -14,6 +14,7 @@ import './navigation-page.js';
 import './overview-page.js';
 import { settingsIcons } from './settings-icons.js';
 import './tenant-apps-page.js';
+
 import type { InstanceSettings } from './tenants.js';
 
 /** The subject of the shell's own pages. */

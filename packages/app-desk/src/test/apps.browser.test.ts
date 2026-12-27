@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { button, chooseInMenu, errors, heading, open, page, pathOf } from './browser-fixture.js';
+import { button, errors, heading, open, page, pathOf } from './browser-fixture.js';
 
 // Each app on its adapter for the page's memory: it shows its made-up data, and one change of the user arrives.
 describe('The apps', { timeout: 30_000 }, () => {
@@ -203,7 +203,7 @@ describe('The apps', { timeout: 30_000 }, () => {
     await open('/acme/files/workspace', 'Workspace');
 
     // Not one of the demo's apps (it needs a document server): registered by its module's URL.
-    await chooseInMenu('Settings', 'Administration');
+    await button('Administration').first().click();
     await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: 'Apps' }).click();
     await button('Register app').click();
     await page.getByRole('textbox', { name: 'Module URL' }).fill('/apps/office/index.ts');
@@ -273,8 +273,40 @@ describe('The apps', { timeout: 30_000 }, () => {
     await page.keyboard.press('Control+k');
     await page.getByRole('combobox').fill('upload');
     await page.getByRole('option', { name: /Upload files/ }).click();
-    await page.getByText(/^Upload to "/).waitFor();
+    await page.getByRole('button', { name: 'Upload', exact: true }).waitFor();
+    expect(await page.getByText(/^Upload to "/).count()).toBe(0);
     expect(pathOf()).toBe('/acme/files/workspace');
+    expect(errors).toEqual([]);
+  });
+
+  it('the dashboard: the user hides a card and moves one, and resets it', async () => {
+    await open('/acme', 'Dashboard');
+    await page.getByText('Recent notes').waitFor();
+
+    const cards = () => page.locator('desk-home-page .cards h2').allInnerTexts();
+
+    expect((await cards()).slice(0, 2)).toEqual(['Today', 'Unread messages']);
+
+    await button('Customize').click();
+    await page.getByRole('switch', { name: 'Unread messages' }).click();
+    await page.getByRole('button', { name: 'Move Storage' }).focus();
+    await page.keyboard.press('Alt+ArrowUp');
+    await page.keyboard.press('Alt+ArrowUp');
+    await page.getByText('Storage, place 1 of 7').waitFor({ state: 'attached' });
+    await button('Done').click();
+    expect((await cards()).slice(0, 3)).toEqual(['Storage', 'Recent files', 'Recent notes']);
+
+    // Kept: the dashboard has it again after another page.
+    await page.getByRole('navigation', { name: 'Menu' }).getByRole('button', { name: 'World clock' }).click();
+    await heading('World clock').waitFor();
+    await page.getByRole('navigation', { name: 'Menu' }).getByRole('button', { name: 'Dashboard' }).click();
+    await page.getByText('Recent notes').waitFor();
+    expect((await cards())[0]).toBe('Storage');
+
+    await button('Customize').click();
+    await button('Reset').click();
+    await button('Done').click();
+    expect((await cards()).slice(0, 2)).toEqual(['Today', 'Unread messages']);
     expect(errors).toEqual([]);
   });
 

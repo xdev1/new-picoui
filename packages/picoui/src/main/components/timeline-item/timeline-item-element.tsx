@@ -102,11 +102,10 @@ const timelineItemCss = /* css */ `
 
   .connector {
     flex: 1 1 auto;
-    width: 2px;
+    width: 0;
     min-height: 0.5em;
     margin-block: 0.25em;
-    border-radius: 1px;
-    background: var(--ui-divider-color);
+    border-inline-start: 2px solid var(--ui-divider-color);
   }
 
   .item[data-wide] .rail {
@@ -170,7 +169,7 @@ const timelineItemCss = /* css */ `
     }
 
     .connector {
-      background: CanvasText;
+      border-color: CanvasText;
     }
   }
 `;

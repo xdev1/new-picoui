@@ -46,8 +46,8 @@
 - A row's menu is the nav tree's: this package's context menu around it and a ⋯ at its end (no tab stop;
   `listDetailActionsFor`).
 - `label`: the name of the list's side for assistive tech.
-- The look from the package's theme, no keys of its own: the chosen entry on a tint of the accent. Parts: `list`, `entry`,
-  `detail`, `back`. Its buttons and menus: `internal-list-detail-button-<n>`, `-menu-button-`, `-context-menu-`.
+- The look from the package's theme, no keys of its own: the chosen entry on a tint of the accent. Parts: `list`,
+  `divider` (the line between the sides, the split panel's), `entry`, `detail`, `back`. Its buttons and menus: `internal-list-detail-button-<n>`, `-menu-button-`, `-context-menu-`.
 - Not in it: several chosen entries, entries loaded while scrolling, a search of its own
   (the slot `top`), until a page needs them.
 - React: `ListDetail` (`items`, `label`, `listWidth`, `resizable`, `onResize(listWidth)`; `selected` controlled

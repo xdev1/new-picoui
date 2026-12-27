@@ -13,6 +13,12 @@ const icon = (path: string) =>
 /** The icons of the settings: the frame's, its subjects' and their entries'. */
 const settingsIcons = {
   forward: icon('<path d="M9 6l6 6-6 6"/>'),
+  customize: icon(
+    '<circle cx="14" cy="6" r="2"/><path d="M4 6h8M16 6h4"/><circle cx="8" cy="12" r="2"/><path d="M4 12h2M10 12h10"/><circle cx="17" cy="18" r="2"/><path d="M4 18h11M19 18h1"/>',
+  ),
+  grip: icon(
+    '<circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/>',
+  ),
   arrow: icon('<path d="M5 12h14M13 6l6 6-6 6"/>'),
   activity: icon('<path d="M3 12h4l3 8l4-16l3 8h4" />'),
   bell: icon(

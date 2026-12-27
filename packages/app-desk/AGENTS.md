@@ -28,8 +28,9 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
 ## The backend
 
 - Hexagonal: the shell asks its backend only through ports (`src/main/ports.ts`, `Backend`), a port per subject
-  (`auth`, `tenants`, `members`, `groups`, `catalog`, `profiles`, `settings`, `navigation`, `events`, `files`), each
-  a set of use cases (`members.find(tenantId, query)`, `tenants.install(tenantId, appId)`), not tables or queries.
+  (`auth`, `tenants`, `members`, `groups`, `catalog`, `profiles`, `settings`, `navigation`, `dashboard`, `events`,
+  `files`), each a set of use cases (`members.find(tenantId, query)`, `tenants.install(tenantId, appId)`), not tables
+  or queries.
   - A port's method rejects with an `Error` whose message the page shows; it gives no backend's own types.
   - The shell's modules have the types and the rules that need no backend (`tenants.ts`: `slugOf`; `navigation.ts`:
     `placementsOf`; `events.ts`: who listens to what), the pages call the ports (`backend().members.find(…)`).
@@ -129,7 +130,7 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
 - The URL's first segment is the tenant (its `slug`), the second the app: `/acme/notes/42`, `/acme` the tenant's start
   page (the cockpit's cards), `/` the user's tenants (with only one: straight into it). The shell's own pages have
   `desk` there: `/desk/settings`, `/acme/desk/admin/…` (the tenant's administration).
-- The administration ("Administration" of the top bar's "Settings", `admin-page.ts`): a frame of subjects like the
+- The administration (the top bar's "Administration", `admin-page.ts`): a frame of subjects like the
   personal settings'. "Workspace" has the shell's own pages (`/acme/desk/admin/workspace/overview`, `…/apps`,
   `…/navigation`, `…/members`, `…/groups`); "App settings" has an entry per installed app with an administration of its own
   (`/acme/desk/admin/app-settings/<app id>`, see "The apps"): one subject for all apps, none per app, and none
@@ -238,10 +239,9 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
 
 ## The shell's bars
 
-- "Settings" (a gear in the top bar, the cockpit's action with a menu): everything there is to set, by what the
-  user may: "Personal settings", for a tenant's administrator its "Administration" (under the tenant's name).
-  The user's menu has "Profile" (the personal settings' first
-  page), "Workspaces" and "Sign out".
+- What is the user's own is in the user's menu: "Personal settings", "Workspaces" and "Sign out".
+- "Administration" (a gear in the top bar, the cockpit's action, without a menu): the tenant's administration,
+  only for its administrators; nobody else has the gear.
 - The apps in the top bar, in two layers:
   - The tenant's structure, its administrators' (`tenants.navigation`, the page "Navigation"): per app the
     bar's menu it is in (the cockpit's group; none: directly in the bar) and its folder there, in the bar's
@@ -256,7 +256,9 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
       it had in a menu counts for nothing.
     - No list of the pins elsewhere: a tenant may have many apps.
   - No structure of a user's own, and no hiding of apps.
-- The search: a box in the top bar (in a narrow window an icon), or Ctrl+K (⌘K), opens picoui's quick search. It
+- The search: a box in the top bar (in a narrow window an icon), or Ctrl+K (⌘K), opens picoui's quick search. The
+  quick search is in the bar too (the cockpit's slot `end`), so its dialog is dark like the bar; in a narrow window,
+  where that slot is in the closed drawer, in the cockpit's content. It
   finds the tenant's apps, the shell's pages the user may open (the profile, the personal settings, the
   administration) and the user's other tenants; not what the apps have in them.
 - A tenant's start page, the "Dashboard" (`home-page.ts`, in the cockpit's slot `start-page`, in place of its
@@ -269,7 +271,8 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
     - "Notifications": what was addressed to the user there and is not read; it opens the latest ones in a drawer,
       each leading to its app and read then. "Activity": the tenant's events of the last 24 hours; it opens the
       activity's drawer. Both counted by the backend (`events.numbers()`).
-    - "Apps": the apps the user has there. "Members": the tenant's members, with its administrators. For an
+    - "Apps": the apps the user has there. "Members": the tenant's members, with the numbers of its
+      administrators and groups. For an
       administrator each leads to its page of the administration; for a member they are only to read.
     - A tile has a soft tint of the accent and its icon again, large and faint, in its corner.
   - The apps' cards in two columns, and beside them the activity: the tenant's latest events (see "The
@@ -277,6 +280,17 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
   - It looks right with nothing set up: the order is the navigation's (an app's cards by their `priority`); a
     card whose list is empty is left out; a wide card is on top, the small ones fill three rows, the rest is
     behind "Show N more cards"; a last small card alone in its row is as wide as the row.
+  - "Customize" (the head's last button, with any card): a drawer of every card of the user's apps, each with a
+    handle to move it (dragged, or Alt and an arrow; announced) and a switch to show it; "Reset" goes back to
+    the dashboard's own. Shown at once and kept at once.
+    - A user's own, per tenant (`dashboard_layouts`; the port `dashboard`: `layout()`, `saveLayout()`): the cards
+      in the user's order and the hidden ones, a card named by its app's id, `/` and its own.
+    - Read leniently: a card that is not listed (a new app's) comes after the listed ones, shown; an entry of a
+      card that is gone counts for nothing. Nothing chosen: the dashboard's own order.
+    - In the user's order every card is at its place, also a wide one (a small card alone before it takes its
+      row); the rows the page holds, the empty lists left out and "Show N more cards" stay.
+  - Without any card to show (the apps have none, or the user hid them all): the four numbers take the cards'
+    place, two by two, beside the activity.
   - A tenant without apps: a status view in the cards' place, for an administrator with a catalog the way to
     the administration's apps ("Add apps").
   - While it is shown, an event of any app brings the activity and the cards up to date.
@@ -317,8 +331,16 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
   - An app or a page names its sidebar by that part (an element of picoui's by `exportparts`: Chat's
     `list: desk-sidebar`), and makes it as high as its place. The hosts between it and the page pass the part on:
     the shell sets `exportparts` on an app's element and on its own pages.
+  - The line at a sidebar's end follows the tint (the dividers' color on top, towards the accent at the bottom): the
+    sidebar's own border, or the line beside it, named by the part `desk-sidebar-line` (a split panel's `divider`,
+    by `exportparts`), which keeps its own look while the user moves it.
   - The organizer's sidebars are named by its wrapper (an observer of its content): the demo knows nothing of
-    App Desk.
+    App Desk. On a page whose first pane is a list with its detail (the accounts), that list is the sidebar.
+- The scrollbars: a quiet thumb (a tint of the text color where it is) without a track, everywhere: one line,
+  `scrollbar-color` on the page's root in `app-desk.css`, which is inherited into every shadow root. Nothing more:
+  a scrollbar's width is each scroll area's own.
+- Nothing bounces at its ends (Firefox, Safari): `overscroll-behavior: none` on the page's root, as on every
+  scroll area.
 - Close (the app frame's `closable`, the last button of its breadcrumb's line): what the task's close button
   does, for the shown app or page of the shell. Only where there is a task to close: in a tenant where opened
   apps stay open, so not in the personal settings outside one. The list of the workspaces has a Close of
@@ -357,7 +379,7 @@ a removed member does not. No copied names.
 
 - A user's own, the same in every tenant and on every device: the table `user_settings` (a row per user, which only
   that user reads and writes; none: the defaults). A change applies at once and is saved, no Save button.
-- "Personal settings" of the top bar's "Settings": a frame of its own (picoui's app frame, `nav="rail"`), like
+- "Personal settings" of the user's menu: a frame of its own (picoui's app frame, `nav="rail"`), like
   pico:apps' Settings.
   - A rail of subjects, each a module of the frame; beside it the chosen subject's entries (picoui's nav tree) and
     the chosen entry's page: a page header with a line of explanation, then a form with the labels aside.
@@ -423,7 +445,8 @@ a removed member does not. No copied names.
   - The shell loads the module of every app the user may use to know its cards: the start page loads them all.
 - An app's actions: the module's export `actions` (`AppAction`: `id`, `label`, `icon?`, `path`, `priority?`): what
   a user starts in the app from outside it, each a path of the app, which the app follows like any other ("New
-  note": `new`; "Upload files": `upload`). On the start page's head, and in the quick search under "Actions".
+  note": `new`; "Upload files": `workspace`, the place to upload at: an action opens no dialog). On the start
+  page's head, and in the quick search under "Actions".
   - The shell loads them with the apps' modules, only where they show: on the start page and when the search opens.
   - Notes: "Recent notes", "All notes" (its numbers); the action "New note". Files: "Recent files", "Storage" (the
     sizes by kind of file, of the workspace's own storage); the action "Upload files". Chat: "Unread messages", the
@@ -835,6 +858,8 @@ a removed member does not. No copied names.
         transform to the place it would have (they are of one size), so nothing renders meanwhile. A mouse drags
         after a few pixels, a finger after a rest of 350 ms (before that it scrolls); Escape gives a drag up. Not a
         press on a tile's button.
+    - A city's tile appears and goes like a dialog: it fades and grows from a bit smaller, 300 ms; at once with
+      reduced motion. Not the tiles of the app's start.
     - Nothing in its view is selectable.
     - "Add city" (the frame's `end`): a form dialog with a combo field of the time zones the browser knows
       (`Intl.supportedValuesOf('timeZone')`) but those shown; a tile's button removes its city, at once.

@@ -15,6 +15,7 @@ export type { ListDetailAction, ListDetailElement, ListDetailGroup, ListDetailIt
  * @csspart list - The list's side, with the slot `top`.
  * @csspart entry - An entry of the list.
  * @csspart detail - The content's side.
+ * @csspart divider - The line between the two sides.
  * @csspart back - The button back to the list, in a narrow place.
  * @fires {CustomEvent<ListDetailSelectDetail>} select - The user chose an entry (`detail.id`), or
  *   went back to the list (`''`); canceled, nothing changes.

@@ -275,6 +275,8 @@ class ListDetailElement extends component({
       splitPanelTag(),
       {
         'class': 'layout',
+        // The line between the sides is a part of this element too.
+        'exportparts': 'divider',
         'data-narrow': this.#narrow ? '' : undefined,
         'position': listWidth,
         'min': resizable ? MIN_LIST_WIDTH : '',

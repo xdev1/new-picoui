@@ -1,9 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import type { NavigationPort, ProfilesPort, SettingsPort } from '../../ports.js';
+import type { DashboardPort, NavigationPort, ProfilesPort, SettingsPort } from '../../ports.js';
 import { rowsOf, voidOf } from './client.js';
 
-export { navigationOf, profilesOf, settingsOf };
+export { dashboardOf, navigationOf, profilesOf, settingsOf };
 
 /** The bucket of the profiles' pictures, public; a user's are in the folder of their id. */
 const AVATARS = 'avatars';
@@ -67,6 +67,28 @@ function settingsOf(client: SupabaseClient): SettingsPort {
 
     async saveLastPath(userId, path) {
       await client.from('user_settings').upsert({ user_id: userId, last_path: path });
+    },
+  };
+}
+
+/** The users' own dashboards (`dashboard_layouts`). */
+function dashboardOf(client: SupabaseClient): DashboardPort {
+  return {
+    async layout(tenantId, userId) {
+      const rows = rowsOf(
+        await client.from('dashboard_layouts').select('cards, hidden').eq('tenant_id', tenantId).eq('user_id', userId),
+      ) as readonly { cards: string[]; hidden: string[] }[];
+
+      return { cards: rows[0]?.cards ?? [], hidden: rows[0]?.hidden ?? [] };
+    },
+
+    async saveLayout(tenantId, userId, { cards, hidden }) {
+      rowsOf(
+        await client
+          .from('dashboard_layouts')
+          .upsert({ tenant_id: tenantId, user_id: userId, cards, hidden })
+          .select('user_id'),
+      );
     },
   };
 }

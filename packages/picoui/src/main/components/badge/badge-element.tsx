@@ -67,13 +67,16 @@ const badgeElementCss = /* css */ `
     background: color-mix(in srgb, currentColor 14%, transparent);
   }
 
-  /* The line is a shadow inside: the badge is as large as a filled one. */
+  /* The line is a border (of whole device pixels at every zoom), taken off the padding and the line's height: the
+     badge is as large as a filled one. */
   .badge[data-appearance='outlined'] {
+    padding: 0 calc(0.65em - 1px);
+    border: 1px solid currentColor;
     background: none;
-    box-shadow: inset 0 0 0 1px currentColor;
+    line-height: calc(1.85em - 2px);
 
     &[data-tone='neutral'] {
-      box-shadow: inset 0 0 0 1px var(--ui-border-color);
+      border-color: var(--ui-border-color);
     }
   }
 

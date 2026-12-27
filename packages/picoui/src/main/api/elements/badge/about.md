@@ -10,7 +10,8 @@
   - `filled` (the default): a pill in the tone's color, the text in the color on it.
   - `tinted`: a pill in a light tint of the tone's color (14% of it), the text in that color; `neutral` like filled.
   - `outlined`: no ground, a line of `1px` and the text in the tone's color (`neutral`: the line `borderColor`, the
-    text `textColor`). The line is an inner shadow: as large as a filled badge.
+    text `textColor`). The line is a border, taken off the padding and the line's height: as large as a filled
+    badge.
   - `dot`: no pill: a dot in the tone's color before the text in `textColor` (`neutral`: a muted dot); for a status
     in a table's column.
   - Only the badge element's: the badges of the nav tree and the top bar are filled.

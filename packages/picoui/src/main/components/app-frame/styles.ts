@@ -132,8 +132,8 @@ const appFrameCss = /* css */ `
     &::after {
       position: absolute;
       inset: auto 0.5em 0;
-      height: 1px;
-      background: var(--ui-divider-color);
+      height: 0;
+      border-block-start: 1px solid var(--ui-divider-color);
       content: '';
     }
 
@@ -448,10 +448,10 @@ const appFrameCss = /* css */ `
 
   .divider {
     flex: none;
-    width: 1px;
+    width: 0;
     height: 1.25em;
     margin-inline: 0.25em;
-    background: var(--ui-divider-color);
+    border-inline-start: 1px solid var(--ui-divider-color);
   }
 
   /* The title as the way home, before the breadcrumb: the breadcrumb's separator after it. */

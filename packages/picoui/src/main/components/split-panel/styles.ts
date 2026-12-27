@@ -41,12 +41,14 @@ const splitPanelCss = /* css */ `
     user-select: none;
   }
 
-  /* A line; what is grabbed is wider than it (a pseudo-element across it, over the panes' edges). */
+  /* A line; what is grabbed is wider than it (a pseudo-element across it, over the panes' edges). The line is a
+     border, and what marks it an outline: the browser draws both in whole device pixels, so the line is as thick
+     at every place and zoom; a box of 1px with a background is not. */
   .divider {
     position: relative;
     z-index: 1;
-    width: 1px;
-    background-color: var(--ui-divider-color);
+    width: 0;
+    border-inline-start: 1px solid var(--ui-divider-color);
     cursor: col-resize;
     touch-action: none;
     outline: none;
@@ -61,14 +63,16 @@ const splitPanelCss = /* css */ `
     &:hover,
     &:focus-visible,
     .layout[data-dragging] > & {
-      background-color: var(--ui-accent-color);
-      box-shadow: 0 0 0 1px var(--ui-accent-color);
+      border-color: var(--ui-accent-color);
+      outline: 1px solid var(--ui-accent-color);
     }
   }
 
   :host([orientation='vertical']) .divider {
     width: auto;
-    height: 1px;
+    height: 0;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--ui-divider-color);
     cursor: row-resize;
 
     &::after {
@@ -85,8 +89,8 @@ const splitPanelCss = /* css */ `
     }
 
     &:hover {
-      background-color: var(--ui-divider-color);
-      box-shadow: none;
+      border-color: var(--ui-divider-color);
+      outline: none;
     }
   }
 

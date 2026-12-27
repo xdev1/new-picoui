@@ -3,6 +3,8 @@
 :root {
   color-scheme: light dark;
   font-family: var(--ui-font-family);
+  /* The page itself never bounces at its ends (Firefox, Safari), like every scroll area in it. */
+  overscroll-behavior: none;
 
   &[data-scheme='light'] {
     color-scheme: light;
@@ -83,11 +85,45 @@ pre {
   white-space: nowrap;
 
   &::after {
-    width: 1px;
+    width: 0;
     height: 1.25rem;
-    background: var(--ui-border-color);
+    border-inline-start: 1px solid var(--ui-border-color);
     content: '';
   }
+}
+
+/* The search in the top bar: a button that looks like a field, without a frame, on a faint lighter ground. */
+.explorer__search {
+  align-self: center;
+  margin-inline: 0.5rem;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &::part(button) {
+    border-color: transparent;
+    background: color-mix(in srgb, currentcolor 8%, transparent);
+    font-weight: normal;
+  }
+
+  &::part(button):hover {
+    background: color-mix(in srgb, currentcolor 14%, transparent);
+  }
+}
+
+.explorer__search-icon {
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  mask: center / contain no-repeat;
+}
+
+.explorer__search-keys {
+  margin-inline-start: 0.5rem;
+  font: inherit;
+  font-size: 0.75rem;
+  opacity: 0.7;
 }
 
 /* The sidebar: the page's title on top (the nav tree's slot), the tree below (its list reaches into the padding). */

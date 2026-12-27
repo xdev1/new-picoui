@@ -66,9 +66,10 @@ describe('The shell', { timeout: 30_000 }, () => {
 
   it('keeps the administration from a member who is no administrator', async () => {
     await open('/globex', 'Dashboard');
-    await button('Settings').click();
+    await button(/^Account/).click();
     await page.getByRole('menuitem', { name: 'Personal settings' }).waitFor();
-    expect(await page.getByRole('menuitem', { name: 'Administration' }).count()).toBe(0);
+    await page.keyboard.press('Escape');
+    expect(await button('Administration').count()).toBe(0);
 
     await page.goto('/globex/desk/admin');
     await notFound().waitFor();
@@ -91,7 +92,7 @@ describe('The shell', { timeout: 30_000 }, () => {
 
   it('uninstalls an app in the administration: it leaves the navigation, and its page is gone', async () => {
     await open('/acme', 'Dashboard');
-    await chooseInMenu('Settings', 'Administration');
+    await button('Administration').first().click();
     await heading('Administration').waitFor();
     await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: 'Apps' }).click();
     await page.getByRole('tab', { name: 'Installed (5)' }).waitFor();
@@ -117,7 +118,7 @@ describe('The shell', { timeout: 30_000 }, () => {
     expect(await file.getByRole('button', { name: 'Open in Viewer' }).count()).toBe(0);
 
     // The made-up app of the tests, by its module's URL.
-    await chooseInMenu('Settings', 'Administration');
+    await button('Administration').first().click();
     await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: 'Apps' }).click();
     await button('Register app').click();
     await page.getByRole('textbox', { name: 'Module URL' }).fill('/src/test/viewer-app.ts');
@@ -139,7 +140,7 @@ describe('The shell', { timeout: 30_000 }, () => {
   it('lets an operator register an app on a workspace\'s "Apps", for every workspace', async () => {
     await open('/acme', 'Dashboard');
     expect(await page.getByRole('menuitem', { name: 'Catalog' }).count()).toBe(0);
-    await chooseInMenu('Settings', 'Administration');
+    await button('Administration').first().click();
     await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: 'Apps' }).click();
     await button('Register app').click();
     await page.getByText('Every workspace of this instance can then install it.').waitFor();

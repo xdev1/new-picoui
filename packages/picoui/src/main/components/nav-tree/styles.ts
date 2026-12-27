@@ -160,9 +160,14 @@ const navTreeCss = /* css */ `
     margin-inline: -0.75em;
     padding-inline: 0.75em;
     overflow-y: auto;
-    overscroll-behavior: none;
     scrollbar-width: thin;
     scrollbar-color: var(--ui-divider-color) transparent;
+
+    /* Only a list that scrolls keeps the wheel: one as high as its content leaves it to the scroll area around
+       the tree, which the browser would not reach through an area with this rule. */
+    &[data-scrolls] {
+      overscroll-behavior: none;
+    }
   }
 
   :focus-visible {
@@ -198,10 +203,10 @@ const navTreeCss = /* css */ `
 
   /* A group without a name: a line in place of its heading, none for the first. */
   .section-rule {
-    height: 1px;
+    height: 0;
     margin: 0 0.5em 0.75em;
     border: 0;
-    background: var(--ui-divider-color);
+    border-block-start: 1px solid var(--ui-divider-color);
   }
 
   .section:first-child > .section-rule {
@@ -432,8 +437,8 @@ const navTreeCss = /* css */ `
     top: 0;
     bottom: -1px;
     inset-inline-start: calc(-0.4625em - var(--ui-font-size));
-    width: 1px;
-    background: var(--ui-divider-color);
+    width: 0;
+    border-inline-start: 1px solid var(--ui-divider-color);
     content: '';
   }
 
@@ -454,8 +459,8 @@ const navTreeCss = /* css */ `
     top: 50%;
     inset-inline-start: calc(1px - 0.4625em - var(--ui-font-size));
     width: calc(0.2125em + var(--ui-font-size) - 1px);
-    height: 1px;
-    background: var(--ui-divider-color);
+    height: 0;
+    border-block-start: 1px solid var(--ui-divider-color);
     content: '';
   }
 

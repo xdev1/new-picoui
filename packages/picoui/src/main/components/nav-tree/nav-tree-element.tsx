@@ -155,6 +155,39 @@ class NavTreeElement extends component({
 
   #hasBottom = false;
 
+  // Whether the list has more than fits, so scrolls: only then it keeps the wheel to itself (`data-scrolls`).
+  #scrolls = false;
+
+  readonly #sizes = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(() => this.#measure());
+
+  constructor() {
+    super();
+
+    this.#host.addController({
+      // The list and what is in it: a folder that opens changes only the latter's height.
+      hostUpdated: () => {
+        const scroll = this.shadowRoot?.querySelector('.scroll');
+
+        for (const element of [scroll, scroll?.firstElementChild]) {
+          if (element) {
+            this.#sizes?.observe(element);
+          }
+        }
+      },
+      hostDisconnected: () => this.#sizes?.disconnect(),
+    });
+  }
+
+  #measure(): void {
+    const scroll = this.shadowRoot?.querySelector('.scroll');
+    const scrolls = scroll !== null && scroll !== undefined && scroll.scrollHeight > scroll.clientHeight;
+
+    if (scrolls !== this.#scrolls) {
+      this.#scrolls = scrolls;
+      this.#host.requestUpdate();
+    }
+  }
+
   #setOpen(key: string, open: boolean): void {
     this.#open = { ...this.#open, [key]: open };
     this.#host.requestUpdate();
@@ -363,7 +396,7 @@ class NavTreeElement extends component({
           </div>
           {select}
         </div>
-        <div class="scroll">{tree}</div>
+        <div class="scroll" data-scrolls={this.#scrolls ? '' : undefined}>{tree}</div>
         <div class="bottom" hidden={!this.#hasBottom}>
           <slot name="bottom" onslotchange={(event: Event) => this.#onSlotChange(event)} />
         </div>

@@ -17,7 +17,7 @@ describe('An instance with one workspace', { timeout: 30_000 }, () => {
     expect(await page.getByRole('menuitem', { name: 'Workspaces' }).count()).toBe(0);
     await page.keyboard.press('Escape');
 
-    await chooseInMenu('Settings', 'Personal settings');
+    await chooseInMenu(/^Account/, 'Personal settings');
     await heading('Personal settings').waitFor();
     await page.getByRole('button', { name: 'Password' }).waitFor();
     expect(await page.getByRole('button', { name: 'Workspaces' }).count()).toBe(0);
@@ -40,7 +40,7 @@ describe('An instance with one workspace', { timeout: 30_000 }, () => {
   it('lets its operator register an app on the administration\'s "Apps", with no word about other workspaces', async () => {
     await page.goto('/acme?workspaces=one');
     await heading('Dashboard').waitFor();
-    await chooseInMenu('Settings', 'Administration');
+    await button('Administration').first().click();
     await heading('Administration').waitFor();
     await adminPage('Apps').click();
 
@@ -66,7 +66,7 @@ describe('An instance with fixed apps', { timeout: 30_000 }, () => {
   it('offers an administrator who an app is for, and neither to install nor to uninstall', async () => {
     await page.goto('/acme?apps=bundle');
     await heading('Dashboard').waitFor();
-    await chooseInMenu('Settings', 'Administration');
+    await button('Administration').first().click();
     await heading('Administration').waitFor();
     await adminPage('Apps').click();
 

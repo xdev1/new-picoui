@@ -1,5 +1,5 @@
 import type { Backend } from '../../ports.js';
-import { navigationOf, profilesOf, settingsOf } from './account.js';
+import { dashboardOf, navigationOf, profilesOf, settingsOf } from './account.js';
 import { authOf } from './auth.js';
 import { catalogOf } from './catalog.js';
 import { createSupabaseClient } from './client.js';
@@ -22,6 +22,7 @@ function createBackend(): Backend | null {
     profiles: profilesOf(client),
     settings: settingsOf(client),
     navigation: navigationOf(client),
+    dashboard: dashboardOf(client),
     events: eventsOf(client),
     files: filesOf(client),
     apps: { kind: 'supabase', client },

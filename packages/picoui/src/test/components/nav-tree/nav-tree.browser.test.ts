@@ -14,6 +14,30 @@ const frames = (count = 2) =>
   });
 
 describe('NavTreeElement in the browser', () => {
+  it('keeps the wheel to its list only while that scrolls', async () => {
+    const items = Array.from(
+      { length: 30 },
+      (_, index) => ({ id: `item-${index}`, label: `Item ${index}`, href: '#' }),
+    );
+    document.body.innerHTML = '<browser-nav-tree></browser-nav-tree>';
+
+    const tree = document.querySelector<NavTreeElement>('browser-nav-tree')!;
+    const behavior = () => getComputedStyle(tree.shadowRoot!.querySelector('.scroll')!).overscrollBehaviorY;
+
+    // As high as its items: the wheel is the scroll area's around it.
+    tree.items = items;
+    await frames(4);
+    expect(behavior()).toBe('auto');
+
+    tree.style.cssText = 'display: flex; flex-direction: column; height: 200px';
+    await frames(4);
+    expect(behavior()).toBe('none');
+
+    tree.items = items.slice(0, 2);
+    await frames(4);
+    expect(behavior()).toBe('auto');
+  });
+
   it('shows the active item in the accent, or in the text color with selection-appearance="neutral"', async () => {
     document.body.innerHTML = '<browser-nav-tree active="home" style="color: rgb(1, 2, 3)"></browser-nav-tree>';
 

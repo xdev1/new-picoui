@@ -133,8 +133,8 @@ class DeskAppView extends LitElement {
       };
       const element = Object.assign(document.createElement(tag), { host: appHost });
 
-      // An app's sidebars (its part `desk-sidebar`) get their look from the page's stylesheet.
-      element.setAttribute('exportparts', 'desk-sidebar');
+      // An app's sidebars (its parts `desk-sidebar` and `desk-sidebar-line`) get their look from the page's stylesheet.
+      element.setAttribute('exportparts', 'desk-sidebar, desk-sidebar-line');
 
       this.append(element);
       this.element = element;

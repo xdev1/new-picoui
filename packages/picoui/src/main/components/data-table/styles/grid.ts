@@ -41,8 +41,8 @@ const gridCss = /* css */ `
       inset-inline: 0;
       bottom: 0;
       z-index: 2;
-      height: 1px;
-      background-color: var(--ui-divider-color);
+      height: 0;
+      border-block-start: 1px solid var(--ui-divider-color);
       pointer-events: none;
     }
 
@@ -187,16 +187,15 @@ const gridCss = /* css */ `
       position: absolute;
       inset-block: 25%;
       inset-inline-start: 4px;
-      width: 1px;
-      background-color: var(--ui-divider-color);
+      width: 0;
+      border-inline-start: 1px solid var(--ui-divider-color);
     }
 
     &:hover::after,
     &[data-dragging]::after {
       inset-block: 0;
-      width: 2px;
       inset-inline-start: 3.5px;
-      background-color: var(--ui-accent-color);
+      border-inline-start: 2px solid var(--ui-accent-color);
     }
   }
 

@@ -10,6 +10,7 @@ import type {
   QuickSearchItem,
   RadioGroupElement,
   Theme,
+  TopBarAction,
 } from '../main/index.js';
 import { createFluentTheme, createMantineTheme, createTheme } from '../main/themes/index.js';
 // Every element under the design language's prefix (`<ui-text-field>`, …).
@@ -613,7 +614,26 @@ class UiExplorer extends HTMLElement {
     versionText.className = 'explorer__version';
     versionText.textContent = version;
 
-    cockpit.append(versionText, stackSwitch);
+    // The search's box in the bar: a button that looks like a field, with the key that opens it. In the cockpit's
+    // narrow layout an action of the bar, an icon, stands in for it.
+    const searchBox = document.createElement('ui-button');
+    const narrow = matchMedia('(width < 720px)');
+
+    searchBox.slot = 'end';
+    searchBox.className = 'explorer__search';
+    searchBox.type = 'button';
+    searchBox.setAttribute('aria-label', 'Search');
+    searchBox.innerHTML = `
+      <span class="explorer__search-icon"></span>
+      <span>Search</span>
+      <kbd class="explorer__search-keys">${search.shortcutLabel}</kbd>
+    `;
+    searchBox.querySelector<HTMLElement>('.explorer__search-icon')!.style.maskImage = icons.search;
+    searchBox.addEventListener('click', () => {
+      search.open = true;
+    });
+
+    cockpit.append(versionText, stackSwitch, searchBox);
     this.#cleanups.push(onStackChange(() => {
       stackSwitch.value = currentStack();
     }));
@@ -646,16 +666,19 @@ class UiExplorer extends HTMLElement {
 
       const menu = settingChoices.map(({ key, label, choices }) => ({ label, items: radioItems(key, choices) }));
 
-      cockpit.actions = [
-        {
-          id: 'search',
-          label: `Search (${search.shortcutLabel})`,
-          icon: icons.search,
-          pinned: true,
-          onSelect: () => {
-            search.open = true;
-          },
+      const searchAction: TopBarAction = {
+        id: 'search',
+        label: `Search (${search.shortcutLabel})`,
+        icon: icons.search,
+        pinned: true,
+        onSelect: () => {
+          search.open = true;
         },
+      };
+
+      searchBox.hidden = narrow.matches;
+      cockpit.actions = [
+        ...(narrow.matches ? [searchAction] : []),
         {
           id: 'accent',
           label: 'Accent color',
@@ -669,6 +692,11 @@ class UiExplorer extends HTMLElement {
     };
 
     applySettings(loadSettings());
+
+    const followWidth = (): void => applySettings(loadSettings());
+
+    narrow.addEventListener('change', followWidth);
+    this.#cleanups.push(() => narrow.removeEventListener('change', followWidth));
 
     // The page of the hash; `fromHash`: the hash also says what is chosen on it (a load, back and forward), else the
     // page keeps its choice.

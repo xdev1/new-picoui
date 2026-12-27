@@ -1,4 +1,4 @@
-import { css, html, LitElement } from 'lit';
+import { css, html, LitElement, nothing } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 
 import type {
@@ -15,6 +15,8 @@ import type {
 } from 'picoui';
 import 'picoui/button';
 import 'picoui/cockpit';
+// Lit templates as the icons of menu items.
+import 'picoui/lit';
 import 'picoui/quick-search';
 import 'picoui/status-view';
 
@@ -151,13 +153,28 @@ class DeskShell extends LitElement {
     }
 
     .search-box::part(button) {
+      border-color: transparent;
+      background: color-mix(in srgb, currentcolor 8%, transparent);
       font-weight: normal;
+    }
+
+    .search-box::part(button):hover {
+      background: color-mix(in srgb, currentcolor 14%, transparent);
     }
 
     .search-icon {
       width: 1rem;
       height: 1rem;
       background: currentColor;
+      mask: center / contain no-repeat;
+    }
+
+    /* A notification's icon in the bell's menu: its app's, in the accent. */
+    .notification-icon {
+      display: block;
+      width: 1em;
+      height: 1em;
+      background: var(--ui-color-accent, currentcolor);
       mask: center / contain no-repeat;
     }
 
@@ -503,6 +520,12 @@ class DeskShell extends LitElement {
         @close=${this.#close}
       >
         ${this.narrow ? '' : this.#searchBox()}
+        <ui-quick-search
+          slot=${this.narrow ? nothing : 'end'}
+          .items=${this.#searchItems(tenant, items)}
+          @toggle=${() => this.#needActions()}
+          @select=${this.#found}
+        ></ui-quick-search>
         ${
       tenant
         ? html`
@@ -530,11 +553,6 @@ class DeskShell extends LitElement {
         : this.#content()
     }
       </ui-cockpit>
-      <ui-quick-search
-        .items=${this.#searchItems(tenant, items)}
-        @toggle=${() => this.#needActions()}
-        @select=${this.#found}
-      ></ui-quick-search>
     `;
   }
 
@@ -745,12 +763,12 @@ class DeskShell extends LitElement {
     return [
       {
         items: [
-          { label: 'Profile', icon: settingsIcons.personal, onSelect: () => this.#open(`${settings}/account/profile`) },
+          { label: 'Personal settings', icon: settingsIcons.personal, onSelect: () => this.#open(settings) },
+          ...(this.#single
+            ? []
+            : [{ label: 'Workspaces', icon: settingsIcons.workspaces, onSelect: () => this.#open('') }]),
         ],
       },
-      ...(this.#single
-        ? []
-        : [{ items: [{ label: 'Workspaces', icon: settingsIcons.workspaces, onSelect: () => this.#open('') }] }]),
       { items: [{ label: 'Sign out', icon: settingsIcons.signOut, onSelect: () => void backend().auth.signOut() }] },
     ];
   }
@@ -765,38 +783,23 @@ class DeskShell extends LitElement {
     ];
   }
 
-  /** The top bar's actions: "Settings", a menu of everything there is to set, by what the user may. */
+  /** The top bar's actions: the search in a narrow window, the bell, and for an administrator "Administration". */
   #actions(tenant: Tenant | undefined): TopBarAction[] {
     const search: TopBarAction[] = this.narrow
       ? [{ id: 'search', label: 'Search', icon: settingsIcons.search, onSelect: this.#showSearch, pinned: true }]
       : [];
 
-    const menu: MenuEntry[] = [
-      {
-        label: 'Personal settings',
-        icon: settingsIcons.personal,
-        onSelect: () => this.#open(tenant ? `${tenant.slug}/${SETTINGS_PAGE}` : SETTINGS_PAGE),
-      },
-    ];
+    const administration: TopBarAction[] = tenant?.role === 'admin'
+      ? [{
+        id: 'administration',
+        label: 'Administration',
+        icon: settingsIcons.settings,
+        onSelect: () => this.#open(`${tenant.slug}/${ADMIN_PAGE}`),
+        pinned: true,
+      }]
+      : [];
 
-    if (tenant?.role === 'admin') {
-      menu.push({
-        label: tenant.name,
-        items: [
-          {
-            label: 'Administration',
-            icon: settingsIcons.admin,
-            onSelect: () => this.#open(`${tenant.slug}/${ADMIN_PAGE}`),
-          },
-        ],
-      });
-    }
-
-    return [
-      ...search,
-      ...(tenant ? [this.#bell(tenant)] : []),
-      { id: 'settings', label: 'Settings', icon: settingsIcons.settings, menu, pinned: true },
-    ];
+    return [...search, ...(tenant ? [this.#bell(tenant)] : []), ...administration];
   }
 
   async #start() {
@@ -909,7 +912,7 @@ class DeskShell extends LitElement {
       return {
         label: `${event.actor?.name || 'Somebody'} ${event.text}`,
         description: `${app?.name ?? event.app} · ${agoText(event.time, currentLocale())}`,
-        icon: app?.icon || settingsIcons.apps,
+        icon: html`<span class="notification-icon" style="mask-image: ${app?.icon || settingsIcons.apps}"></span>`,
         ...(read ? {} : { detail: 'New' }),
         onSelect: () => {
           this.#read([event.id]);

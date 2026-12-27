@@ -22,7 +22,8 @@
     do bubble through; the app reads `position`). A position set by the app fires none.
   - The element stores nothing: an app that remembers the position keeps it on `change` and sets it.
 - `disabled` (reflected): only a line, no dragging, no tab stop.
-- The divider: a line of `1px` in `dividerColor`, the part `divider`; what is grabbed is wider (`0.5em`, on a touch
+- The divider: a line of `1px` in `dividerColor` (a border, so of whole device pixels at every zoom), the part
+  `divider`; what is grabbed is wider (`0.5em`, on a touch
   screen `2.75em`), over the panes' edges. In the accent while under the pointer, focused or dragged.
   - For assistive tech a `role="separator"` with the primary pane's share as its value (`aria-valuenow`, 0 to
     100), named by `label`, else the text `splitPanelResize` ("Resize").
