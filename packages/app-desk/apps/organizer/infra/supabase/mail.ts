@@ -231,7 +231,7 @@ function mailSourceOf(place: Place): MailSource {
       await askGateway(place, { op: 'delete', ...folderPlaceOf(folder.id), all: true });
     },
 
-    async send({ account, to, cc, bcc, subject, text, attachments, replyTo, forwardOf }) {
+    async send({ account, to, cc, bcc, subject, html, text, attachments, replyTo, forwardOf }) {
       const refOf = (message: MessageSummary | undefined) => {
         if (message === undefined) {
           return undefined;
@@ -249,6 +249,7 @@ function mailSourceOf(place: Place): MailSource {
         cc,
         bcc,
         subject,
+        html,
         text,
         attachments: await Promise.all(
           attachments.map(async (file) => ({ name: file.name, type: file.type, content: await base64Of(file) })),

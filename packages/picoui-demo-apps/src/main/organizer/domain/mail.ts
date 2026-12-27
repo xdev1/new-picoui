@@ -106,6 +106,9 @@ type MailDraft = {
   cc: readonly MailPerson[];
   bcc: readonly MailPerson[];
   subject: string;
+  /** Its markup, as the editor gives it; `''`: nothing written. */
+  html: string;
+  /** The same without markup, for a reader that shows none: made of the markup when the message is sent. */
   text: string;
   attachments: readonly File[];
   /** The message it answers. */
@@ -166,7 +169,19 @@ function peopleOf(text: string): readonly MailPerson[] | null {
 const prefixed = (prefix: string, subject: string) =>
   subject.toLowerCase().startsWith(`${prefix.toLowerCase()}:`) ? subject : `${prefix}: ${subject}`;
 
-const signed = (text: string, { signature }: MailAccount) => (signature === '' ? text : `\n\n${signature}${text}`);
+const escaped = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
+/** A plain text as markup: a paragraph each, its lines kept. */
+const paragraphsOf = (text: string) =>
+  text
+    .trim()
+    .split(/\n{2,}/)
+    .filter((paragraph) => paragraph !== '')
+    .map((paragraph) => `<p>${escaped(paragraph).replaceAll('\n', '<br>')}</p>`)
+    .join('');
+
+/** A draft's markup: an empty line to write in, the account's signature, then what the message brings along. */
+const signed = (html: string, { signature }: MailAccount) => `<p></p>${paragraphsOf(signature)}${html}`;
 
 /** The answer to a message, to its sender or (`all`) also to everybody else it went to; `when`: its date as text. */
 /** A message that is not written yet, to the given people. */
@@ -176,7 +191,8 @@ const emptyDraft = ({ id, signature }: MailAccount, to: readonly MailPerson[] = 
   cc: [],
   bcc: [],
   subject: '',
-  text: signature === '' ? '' : `\n\n${signature}`,
+  html: signature === '' ? '' : `<p></p>${paragraphsOf(signature)}`,
+  text: '',
   attachments: [],
 });
 
@@ -184,7 +200,7 @@ function replyTo(message: Message, account: MailAccount, all: boolean, when: str
   const others = [...message.to, ...message.cc].filter(({ email }) =>
     email.toLowerCase() !== account.email.toLowerCase() && email.toLowerCase() !== message.from.email.toLowerCase()
   );
-  const quoted = message.text.trimEnd().split('\n').map((line) => `> ${line}`).join('\n');
+  const head = `On ${when}, ${message.from.name} wrote:`;
 
   return {
     account: account.id,
@@ -192,7 +208,9 @@ function replyTo(message: Message, account: MailAccount, all: boolean, when: str
     cc: all ? others : [],
     bcc: [],
     subject: prefixed('Re', message.subject),
-    text: signed(`\n\nOn ${when}, ${message.from.name} wrote:\n${quoted}\n`, account),
+    // The answered message's text, not its markup: a quote the editor shows whole and the user can cut.
+    html: signed(`<p>${escaped(head)}</p><blockquote>${paragraphsOf(message.text)}</blockquote>`, account),
+    text: '',
     attachments: [],
     replyTo: message,
   };
@@ -214,7 +232,8 @@ function forwardOf(message: Message, account: MailAccount, when: string): MailDr
     cc: [],
     bcc: [],
     subject: prefixed('Fwd', message.subject),
-    text: signed(`\n\n${head}\n\n${message.text.trimEnd()}\n`, account),
+    html: signed(`${paragraphsOf(head)}${paragraphsOf(message.text)}`, account),
+    text: '',
     attachments: [],
     forwardOf: message,
   };

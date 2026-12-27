@@ -8,7 +8,7 @@
 //   `index`): reading.
 // - `flags` (`folder`, `uids` or `all`, `seen`, `flagged`), `move` (`folder`, `uids`, `to`), `delete` (`folder`,
 //   `uids` or `all`): the messages. `createFolder` (`path`), `renameFolder` (`folder`, `to`), `deleteFolder`.
-// - `send` (`to`, `cc`, `bcc`, `subject`, `text`, `attachments`, `replyTo` or `forwardOf`: `{ folder, uid }`).
+// - `send` (`to`, `cc`, `bcc`, `subject`, `html`, `text`, `attachments`, `replyTo` or `forwardOf`: `{ folder, uid }`).
 // - `test` (`incoming`, `outgoing`, `passwords`; without `account` for one not saved yet), `discover` (`email`).
 //
 // The database is asked by its REST API; the mail libraries are npm's.
@@ -559,13 +559,16 @@ async function send(account: Account, body: Json) {
   }
 
   const from = addressOf({ name: account.person, email: account.email });
+  const html = textOf(body.html, 'html', false);
 
   const raw: Uint8Array = await new MailComposer({
     from,
     to: to.map(addressOf),
     cc: cc.map(addressOf),
     subject: textOf(body.subject, 'subject', false),
+    // Both forms of the message, for the reader to choose; without markup only the text.
     text: textOf(body.text, 'text', false),
+    ...(html === '' ? {} : { html }),
     attachments,
     ...thread,
   }).compile().build();

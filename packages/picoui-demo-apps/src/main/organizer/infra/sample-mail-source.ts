@@ -70,7 +70,7 @@ function createSampleMailSource(): MailSource {
         unread: false,
         cc: [],
         text: message.body.join('\n\n'),
-        html: '',
+        html: message.html ?? '',
         attachments: (message.attachments ?? []).map(({ name, size }) => ({ id: name, name, size })),
       } satisfies Message;
     },
@@ -104,7 +104,7 @@ function createSampleMailSource(): MailSource {
       messages = messages.filter((message) => message.folder !== folder.id);
     },
 
-    async send({ account, to, cc, subject, text, attachments, forwardOf }) {
+    async send({ account, to, cc, subject, html, text, attachments, forwardOf }) {
       const sender = accounts.find(({ id }) => id === account);
       const passedOn = messages.find(({ id }) => id === forwardOf?.id)?.attachments ?? [];
       const files = [...passedOn, ...attachments.map(({ name, size }) => ({ name, size }))];
@@ -118,6 +118,7 @@ function createSampleMailSource(): MailSource {
         date: Temporal.Now.plainDateTimeISO().toString({ smallestUnit: 'minute' }),
         // The first paragraph is the greeting, which a list leaves out.
         body: ['', ...text.trim().split(/\n{2,}/)],
+        ...(html === '' ? {} : { html }),
         ...(files.length === 0 ? {} : { attachments: files }),
       }];
     },

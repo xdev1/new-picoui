@@ -1,27 +1,36 @@
+import type { RichTextTool } from 'pico-tiptap';
+import { RichTextEditor } from 'pico-tiptap/react';
 import { useState } from 'react';
 
 import type { FileItem } from 'picoui/react';
-import {
-  Alert,
-  Button,
-  Dialog,
-  FileUpload,
-  FormLayout,
-  SelectField,
-  TextareaField,
-  TextField,
-  useDialogs,
-} from 'picoui/react';
+import { Alert, Button, Dialog, FileUpload, FormLayout, SelectField, TextField, useDialogs } from 'picoui/react';
 
 import { useMailSource } from '../../app/sources.js';
 import type { MailAccount, MailDraft } from '../../domain/mail.js';
 import { peopleOf, peopleText } from '../../domain/mail.js';
+import { plainTextOf } from './plain-text.js';
 import { useMailChange } from './use-mail.js';
 
 export { ComposeDialog };
 
 // The most a file to attach may have: the message goes to the gateway in one request.
 const MAX_ATTACHMENT_SIZE = 10 * 1024 * 1024;
+
+// What a message is formatted with. No pictures: one in a mail is a file sent along, not an address.
+const messageTools: readonly RichTextTool[] = [
+  'bold',
+  'italic',
+  'underline',
+  '|',
+  'bulletList',
+  'orderedList',
+  'blockquote',
+  '|',
+  'link',
+  '|',
+  'undo',
+  'redo',
+];
 
 // An attached file is kept in the page until the message is sent: nothing is uploaded before.
 const keepFile = () => Promise.resolve();
@@ -46,7 +55,7 @@ function ComposeDialog({ draft, accounts, onClose }: ComposeDialogProps) {
   const [cc, setCc] = useState(peopleText(draft.cc));
   const [bcc, setBcc] = useState(peopleText(draft.bcc));
   const [subject, setSubject] = useState(draft.subject);
-  const [text, setText] = useState(draft.text);
+  const [html, setHtml] = useState(draft.html);
   const [files, setFiles] = useState<readonly FileItem[]>([]);
   const [changed, setChanged] = useState(false);
   // After the first try to send, the fields say what is wrong with them.
@@ -91,7 +100,8 @@ function ComposeDialog({ draft, accounts, onClose }: ComposeDialogProps) {
           cc: recipients.cc ?? [],
           bcc: recipients.bcc ?? [],
           subject: subject.trim(),
-          text,
+          html,
+          text: plainTextOf(html),
           attachments: attached,
         }),
       'Message sent',
@@ -161,13 +171,14 @@ function ComposeDialog({ draft, accounts, onClose }: ComposeDialogProps) {
         <TextField label="Cc" value={cc} error={errorOf(recipients.cc)} onChange={edit(setCc)} />
         <TextField label="Bcc" value={bcc} error={errorOf(recipients.bcc)} onChange={edit(setBcc)} />
         <TextField label="Subject" value={subject} onChange={edit(setSubject)} />
-        <TextareaField
+        <RichTextEditor
           label="Message"
           rows={12}
           maxRows={24}
+          toolbar={messageTools}
           autoFocus={draft.to.length > 0}
-          value={text}
-          onChange={edit(setText)}
+          value={html}
+          onChange={edit(setHtml)}
         />
         <FileUpload
           label="Attachments"

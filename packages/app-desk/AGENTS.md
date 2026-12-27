@@ -163,12 +163,16 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
       the groups an app is for, the group of the members' filter. The overview's numbers are counted by the
       database (`tenant_counts()`); the shell reads only the user's own groups.
     - "Apps" loads all its rows, and the table's `localPage()` does the rest: a catalog has few apps.
-    - "Apps": two tabs over one table, "Installed" and "Available", each with its count; a tab has its own
-      columns, filters and actions (the controller's `update()`). A row's details have what the columns do not
+    - "Apps": two tabs, "Installed" and "Available", each with its count and its own columns, filters and
+      actions. A row's details have what the columns do not
       (its id, its module, what needs it). A row's actions are icons; the toolbar has them with their labels for
       the chosen rows: several apps are installed or uninstalled at once, an app that another chosen one needs
       after it. The
       table is compact.
+      - "Installed" is in the top bar's order, and a row is moved by its handle (or Alt and an arrow): the app has
+        that place in the bar's order, saved at once, and keeps its menu and its folder; the same order as the page
+        "Navigation" has. Rows that are moved are not sorted, so only "Available" sorts by its columns, by the
+        name at first. So each tab has a table of its own, both in the page, the tab's one shown.
     - "Members": two tabs over one table, "Members" and "Former members", each with its count, like "Apps". A
       picture or initials before the name, the role and the groups as badges; "Member since" and "Last sign-in"
       (the account's, Supabase Auth's), "Added by" hidden at first. A row's details have what the columns do
@@ -648,7 +652,8 @@ a removed member does not. No copied names.
       (the row-level rule), and only then reads its passwords with the service's key.
       - A connection per request: nothing is kept open, so no push. The app asks the folders and the messages
         again every minute.
-      - `send` builds the message once, sends it and puts the same bytes into the account's "Sent" folder (made
+      - `send` builds the message once, of its markup and its text (both forms in one message; without markup
+        only the text), sends it and puts the same bytes into the account's "Sent" folder (made
         when there is none); an answered message is marked so.
       - A folder's kind (inbox, sent, trash, …) is the server's (SPECIAL-USE), else guessed by its name.
       - `test` is also of an account that is not saved yet, with the passwords it carries.
@@ -665,14 +670,17 @@ a removed member does not. No copied names.
       - STARTTLS is written, not tested.
       - The gateway connects to the hosts a user enters: whoever runs the instance trusts its users with the
         server's network.
-      - Plain text only when writing, no drafts, no remote pictures in a message, no rules, no search across
+      - No pictures in a written message, no drafts, no rules, no search across
         folders.
   - `/apps/files/index.ts` (`apps/files/`): Files, in Lit: picoui's app frame with the modules "Files", "Recent",
     "Favorites" and "Trash", each a data table (search, sorting, a filter by kind, a file's details, the row's
     actions as icons, several rows at once). Its places (a module, a folder) are in its route.
     - "Files": a tenant's folders as a tree, the open folder's folders and files in the table, with upload,
       download, rename, move and delete; the frame's breadcrumb is the folder's path.
-    - "Upload" (the toolbar's, not above the storages): picoui's file upload in a drawer of the dialogs. A
+    - "Upload" adds rows, so it is a general action of the table, its primary button; not above the storages.
+      "New folder" adds a node, so it is the tree's: a small subtle button in the tree's header, off above the
+      storages; in the table's toolbar only where the tree is not shown (a narrow place).
+    - "Upload": picoui's file upload in a drawer of the dialogs. A
       file is stored as soon as it is added; "Apply" keeps the stored files, "Cancel" takes them away again,
       also one the user removed from the list. So until then a stored file is in its folder already, for
       whoever lists it meanwhile. The same in a mount.
@@ -777,7 +785,8 @@ a removed member does not. No copied names.
       `chat_set_favorite()`), by the star in its header or its menu. The list's first section, "Favorites", only
       while there is one; a favorite is there and not in its own section too.
     - A filter on top of the list (a text field in the list's slot `top`), only on demand: that button shows
-      it, with the focus in it, and is pressed meanwhile. The user's conversations whose name has every typed word,
+      it, with the focus in it, and is pressed meanwhile. It slides open and closed and fades (180 ms; at once
+      with reduced motion). The user's conversations whose name has every typed word,
       the sections without a match gone. Enter opens the first one found, and the filter goes; Escape empties
       it, and takes an empty one away; so does the button again. It stays while the focus is elsewhere. Gone, it
       is empty: no filter that is not seen narrows the list. Only what the list has: no request, no people or channels the user is not in, no messages' texts.

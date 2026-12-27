@@ -67,7 +67,8 @@ const enumeratedNames: ReadonlySet<string> = new Set(['contentEditable', 'dragga
 /**
  * Of a component's props those of every HTML element, as React sets them on its custom element: the attributes, `style`
  * and the events. What is neither is a prop of the component's own. `autoFocus` focuses the element once it is there, as
- * React does for an `<input>`.
+ * React does for an `<input>`, and gives it the attribute `autofocus`: what focuses later by that attribute (a dialog
+ * that opens, this package's too) finds it.
  */
 function useHostProps<E extends HTMLElement>(
   props: HostProps<E>,
@@ -86,7 +87,10 @@ function useHostProps<E extends HTMLElement>(
     // Only when the element is new, not when the prop changes.
   }, []);
 
-  return Object.fromEntries(Object.entries(props).flatMap(([name, value]) => hostPropOf(name, value)));
+  const hostProps = Object.fromEntries(Object.entries(props).flatMap(([name, value]) => hostPropOf(name, value)));
+
+  // In capitals, like every attribute here; React makes a custom element's `true` an empty attribute.
+  return autoFocus ? { ...hostProps, AUTOFOCUS: true } : hostProps;
 }
 
 function hostPropOf(name: string, value: unknown): [name: string, value: unknown][] {

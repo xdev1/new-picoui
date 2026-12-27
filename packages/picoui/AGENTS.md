@@ -652,6 +652,8 @@ On top of it:
   - Attributes, never properties: React would set `title` as a property, and to the text "undefined" when the prop goes away.
     `false` is kept where it is a value (`aria-pressed`, `draggable`).
   - `autoFocus` focuses the element when it is new, like React's `<input>`.
+    - It also gives the element the attribute `autofocus`, as markup and Vue have it: the dialog chooses its first
+      focus by that attribute a frame after it opened, so a field with `autoFocus` in a `Dialog` keeps the focus.
   - Not the props of a certain HTML element, which would do nothing here: a button's `formAction`, `popoverTarget`.
     The button's `name` and `value` are its element's (see "The button"); `form`: the `id` of a form it is outside
     of (form association has it).

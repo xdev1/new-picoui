@@ -2,6 +2,7 @@ import { css, html, LitElement, nothing, render as renderInto } from 'lit';
 
 import type {
   AppFrameNavigateDetail,
+  SplitPanelElement,
   TableActions,
   TableColumn,
   TableController,
@@ -174,6 +175,11 @@ class FilesApp extends LitElement {
       padding-inline-start: 0.4rem;
     }
 
+    .tree-actions {
+      display: flex;
+      gap: 1px;
+    }
+
     .caption {
       font-size: 0.75rem;
       font-weight: 600;
@@ -240,6 +246,12 @@ class FilesApp extends LitElement {
   /** Whether the folders were loaded once: only then a path is known to lead nowhere. */
   #loaded = false;
   #endRoute: (() => void) | undefined;
+
+  /**
+   * Whether the tree is not shown (a narrow page: the split panel shows its content alone): its buttons are then
+   * the table's. Before the tables, whose actions ask it.
+   */
+  #treeless = false;
 
   readonly #tables: Readonly<Record<View, TableController<Entry>>> = {
     files: this.#tableOf('files'),
@@ -433,10 +445,24 @@ class FilesApp extends LitElement {
               single-below="44em"
               label="Resize the folders"
               @change=${this.#treeResized}
+              @toggle=${this.#treeToggled}
             >
               <div class="tree" part="desk-sidebar" slot="start">
                 <div class="tree-header">
                   <span class="caption">Folders</span>
+                  <span class="tree-actions">
+                  <ui-tooltip text="New folder">
+                    <ui-button
+                      type="button"
+                      variant="subtle"
+                      size="small"
+                      aria-label="New folder"
+                      ?disabled=${this.folder === ROOT}
+                      @click=${() => void this.#addFolder()}
+                    >
+                      <span class="icon" style=${`mask-image: ${icons.newFolder}`}></span>
+                    </ui-button>
+                  </ui-tooltip>
                   <ui-tooltip text="Collapse all">
                     <ui-button
                       type="button"
@@ -448,6 +474,7 @@ class FilesApp extends LitElement {
                       <span class="icon" style=${`mask-image: ${icons.collapseAll}`}></span>
                     </ui-button>
                   </ui-tooltip>
+                  </span>
                 </div>
                 <ui-tree-view
                   label="Folders"
@@ -473,7 +500,18 @@ class FilesApp extends LitElement {
     if (tree) {
       tree.expanded = [TOP];
     }
+
+    this.#treeToggled();
   }
+
+  readonly #treeToggled = () => {
+    const treeless = this.renderRoot.querySelector<SplitPanelElement>('ui-split-panel')?.single ?? false;
+
+    if (treeless !== this.#treeless) {
+      this.#treeless = treeless;
+      this.#tables.files.update({ actions: this.#actionsOf('files') });
+    }
+  };
 
   // The tables
 
@@ -698,12 +736,20 @@ class FilesApp extends LitElement {
               tip: 'Up',
               pinned: true,
             }),
-            generalAction('upload', () => this.#uploadFiles(), { label: 'Upload', icon: icons.upload }),
-            generalAction('new-folder', () => this.#addFolder(), {
-              label: 'New folder',
-              icon: icons.newFolder,
+            generalAction('upload', () => this.#uploadFiles(), {
+              label: 'Upload',
+              icon: icons.upload,
               variant: 'primary',
             }),
+            // The tree's own button, where the tree is not shown.
+            ...(this.#treeless
+              ? [
+                generalAction('new-folder', () => this.#addFolder(), {
+                  label: 'New folder',
+                  icon: icons.newFolder,
+                }),
+              ]
+              : []),
           ]),
         open,
         ...openers,

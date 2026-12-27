@@ -149,6 +149,14 @@ Open; nothing of it is decided.
   `pico-upload-manager` use them (`createField`, `useUiElement`; `createField`, `createComponent`), to make the React and
   Vue components of their elements; no app does.
 
+- Pictures pasted into the editors of `pico-tiptap`, above all the organizer's mail editor: today a pasted, dropped
+  or chosen picture is taken only where the app gives `uploadImage`, and the mail editor gives none.
+  - The mail editor, proposed: a picture is kept in the message as a `data:` address (at most 5 MB each), the
+    toolbar gets the picture tool, and the gateway sends each as an inline part of the mail (nodemailer's
+    `attachDataUrls`: Gmail and Outlook show no `data:` pictures).
+  - An editor without `uploadImage`, to decide: nothing as now; a ready function of `pico-tiptap` the app names
+    (`uploadImage={embedImage}`); or embedding as the default (then megabytes of base64 in a value an app saves).
+
 - `constant(…)` for class members: whether an object or array of fixed data in a static class field is made
   through it too, like a module's top-level one (`CONVENTIONS.md`, "TypeScript").
 

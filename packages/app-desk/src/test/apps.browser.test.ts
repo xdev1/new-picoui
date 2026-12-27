@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { button, errors, heading, open, page, pathOf } from './browser-fixture.js';
+import { button, chooseInMenu, errors, heading, open, page, pathOf } from './browser-fixture.js';
 
 // Each app on its adapter for the page's memory: it shows its made-up data, and one change of the user arrives.
 describe('The apps', { timeout: 30_000 }, () => {
@@ -295,9 +295,19 @@ describe('The apps', { timeout: 30_000 }, () => {
   it('Files: shows the storage\'s folders, and opens one', async () => {
     await open('/acme/files', 'Storages');
 
+    // Above the storages there is no folder to upload into, or to make one in.
+    expect(await button('Upload').count()).toBe(0);
+    expect(await button('New folder').isDisabled()).toBe(true);
+
     await page.getByRole('treeitem', { name: 'Contracts' }).click();
     await heading('Contracts').waitFor();
     await page.getByRole('row', { name: /Supplier agreement\.txt/ }).waitFor();
+
+    // "Upload" is the table's, "New folder" the tree's: each once.
+    expect(await button('Upload').count()).toBe(1);
+    expect(await button('New folder').count()).toBe(1);
+    await button('Upload').click();
+    await page.getByText('Upload to "Contracts"').waitFor();
     expect(errors).toEqual([]);
   });
 
@@ -342,6 +352,12 @@ describe('The apps', { timeout: 30_000 }, () => {
       await modules.getByRole('button', { name: module }).click();
       await modules.getByRole('button', { name: module }).and(page.locator('[aria-current]')).waitFor();
     }
+
+    // An account's menu: what is done with it without opening its settings.
+    await chooseInMenu('Actions for Private', 'Test connection');
+    await page.getByText('Connected to both mail servers', { exact: true }).waitFor();
+    await chooseInMenu('Actions for Private', 'Make default');
+    await page.getByText('Settings saved', { exact: true }).waitFor();
 
     expect(errors).toEqual([]);
   });

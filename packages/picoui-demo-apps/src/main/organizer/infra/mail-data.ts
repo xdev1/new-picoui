@@ -16,6 +16,8 @@ type SampleMessage = {
   /** The time on the clock (`2026-12-23T14:30`). */
   date: string;
   body: readonly string[];
+  /** Its markup, of a message that was written here; none: only the text. */
+  html?: string;
   attachments?: readonly { name: string; size: number }[];
   unread?: boolean;
   starred?: boolean;

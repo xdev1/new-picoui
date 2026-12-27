@@ -128,7 +128,7 @@ function MessageView({ summary, folders, actions, onMove, onCompose }: MessageVi
           />
         )}
         {message === undefined && error === null && <p className="organizer__muted">Loading…</p>}
-        {message !== undefined && <MessageBody text={message.text} html={message.html} />}
+        {message !== undefined && <MessageBody key={message.id} text={message.text} html={message.html} />}
         {message !== undefined && message.attachments.length > 0 && (
           <section className="organizer__section">
             <h3 className="organizer__caption">Attachments</h3>

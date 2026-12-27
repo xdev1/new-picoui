@@ -1,6 +1,6 @@
 import { css, html, LitElement } from 'lit';
 
-import type { TableActions, TableColumns, TableController, TableFilters } from 'picoui';
+import type { RowMove, TableActions, TableColumns, TableController, TableFilters } from 'picoui';
 import {
   createDataTableController,
   DialogsController,
@@ -21,6 +21,7 @@ import 'picoui/tabs';
 import type { CatalogApp } from './apps.js';
 import { messageOf } from './apps.js';
 import { backend } from './backend.js';
+import { placementsOf } from './navigation.js';
 import { pageStyles } from './page-styles.js';
 import { settingsIcons } from './settings-icons.js';
 import type { AppAccess, Tenant } from './tenants.js';
@@ -40,9 +41,10 @@ type Row = CatalogApp & {
 };
 
 /**
- * A tenant's apps, for its administrators: the catalog in two groups, the installed apps and the others, to search,
- * filter and sort; each app to install or to uninstall, and who an installed one is for. With fixed apps (`fixed`)
- * only the apps and who each is for. Fires `desk-change`.
+ * A tenant's apps, for its administrators: the catalog in two groups, the installed apps and the others, to search
+ * and filter; each app to install or to uninstall, and who an installed one is for. The installed apps are in the
+ * top bar's order, which moving a row changes; the others are sorted. With fixed apps (`fixed`) only the apps and
+ * who each is for. Fires `desk-change`.
  */
 class DeskTenantAppsPage extends LitElement {
   static override properties = {
@@ -57,6 +59,10 @@ class DeskTenantAppsPage extends LitElement {
     css`
       ui-tabs {
         margin-block-end: 0.75rem;
+      }
+
+      ui-data-table[hidden] {
+        display: none;
       }
     `,
   ];
@@ -74,34 +80,23 @@ class DeskTenantAppsPage extends LitElement {
   /** The rows of the last load. */
   #rows: readonly Row[] = [];
 
-  readonly #table: TableController<Row> = createDataTableController<Row>({
-    source: async (query) => {
-      this.#rows = await this.#load();
+  /**
+   * The navigation as it was saved last: the tenant's when the page opens, then what was changed here (the shell
+   * loads the tenant again after each change, later than the page has it).
+   */
+  #navigation: unknown;
 
-      const counts = {
-        [INSTALLED]: this.#rows.filter(({ status }) => status === INSTALLED).length,
-        [AVAILABLE]: this.#rows.filter(({ status }) => status === AVAILABLE).length,
-      };
+  /** The tenant `#navigation` is of. */
+  #tenantId = '';
 
-      if (counts[INSTALLED] !== this.counts?.[INSTALLED] || counts[AVAILABLE] !== this.counts?.[AVAILABLE]) {
-        this.counts = counts;
-      }
-
-      const rows = this.#rows.filter(({ status }) => status === this.status);
-
-      return localPage(rows, query, {
-        search: ['name', 'description', 'needs'],
-        filters: {
-          audience: (row, value) => value === null || value === '' || this.#audienceKindOf(row) === value,
-        },
-        sortValue: { name: (row) => row.name.toLowerCase() },
-      });
-    },
-    rowKey: 'id',
-    ...this.#partsOf(INSTALLED),
-    defaultSort: { key: 'name', direction: 'asc' },
-    renderDetail: (app) => this.#detailOf(app),
-  });
+  /**
+   * A table per tab: rows that are moved cannot be sorted, so the two are not one table with other parts. Both
+   * are in the page, the tab's one shown.
+   */
+  readonly #tables: Readonly<Record<Row['status'], TableController<Row>>> = {
+    [INSTALLED]: this.#tableOf(INSTALLED),
+    [AVAILABLE]: this.#tableOf(AVAILABLE),
+  };
 
   constructor() {
     super();
@@ -110,6 +105,15 @@ class DeskTenantAppsPage extends LitElement {
     this.fixed = false;
     this.status = INSTALLED;
     this.counts = null;
+  }
+
+  override willUpdate() {
+    const { tenant } = this;
+
+    if (tenant?.id !== this.#tenantId) {
+      this.#tenantId = tenant?.id ?? '';
+      this.#navigation = tenant?.navigation;
+    }
   }
 
   override render() {
@@ -133,17 +137,106 @@ class DeskTenantAppsPage extends LitElement {
       `
     }
 
-      <ui-data-table .controller=${this.#table} searchable reloadable show-total density="compact" row-action-look="icon"></ui-data-table>
+      ${
+      ([INSTALLED, AVAILABLE] as const).map((status) =>
+        html`
+          <ui-data-table
+            .controller=${this.#tables[status]}
+            ?hidden=${status !== this.status}
+            searchable
+            reloadable
+            show-total
+            density="compact"
+            row-action-look="icon"
+          ></ui-data-table>
+        `
+      )
+    }
     `;
   }
 
   override updated(changed: Map<string, unknown>) {
     if (changed.has('fixed')) {
-      this.#table.update(this.#partsOf(this.status));
+      this.#tables[INSTALLED].update(this.#partsOf(INSTALLED));
+      this.#tables[AVAILABLE].update(this.#partsOf(AVAILABLE));
     }
 
     if (changed.has('tenant') && changed.get('tenant') !== undefined) {
-      void this.#table.reload();
+      this.#reload();
+    }
+  }
+
+  #reload() {
+    void this.#tables[INSTALLED].reload();
+    void this.#tables[AVAILABLE].reload();
+  }
+
+  #tableOf(status: Row['status']): TableController<Row> {
+    const installed = status === INSTALLED;
+
+    return createDataTableController<Row>({
+      source: async (query) => {
+        this.#rows = await this.#load();
+
+        const counts = {
+          [INSTALLED]: this.#rows.filter((row) => row.status === INSTALLED).length,
+          [AVAILABLE]: this.#rows.filter((row) => row.status === AVAILABLE).length,
+        };
+
+        if (counts[INSTALLED] !== this.counts?.[INSTALLED] || counts[AVAILABLE] !== this.counts?.[AVAILABLE]) {
+          this.counts = counts;
+        }
+
+        return localPage(installed ? this.#installed() : this.#rows.filter((row) => row.status === status), query, {
+          search: ['name', 'description', 'needs'],
+          filters: {
+            audience: (row, value) => value === null || value === '' || this.#audienceKindOf(row) === value,
+          },
+          sortValue: { name: (row) => row.name.toLowerCase() },
+        });
+      },
+      rowKey: 'id',
+      ...this.#partsOf(status),
+      // The installed apps have the top bar's order, the user's to change.
+      ...(installed
+        ? { reorder: (move: RowMove<Row>) => this.#moved(move) }
+        : { defaultSort: { key: 'name', direction: 'asc' } as const }),
+      renderDetail: (app) => this.#detailOf(app),
+    });
+  }
+
+  /** The installed apps of the last load, in the top bar's order. */
+  #installed(): readonly Row[] {
+    const rows = this.#rows.filter(({ status }) => status === INSTALLED);
+
+    return placementsOf(this.#navigation, rows).flatMap(({ app }) => rows.find(({ id }) => id === app) ?? []);
+  }
+
+  /** A row was moved: the app has that place in the bar's order, and keeps its menu and its folder. */
+  async #moved({ row, after, before }: RowMove<Row>) {
+    const placements = placementsOf(this.#navigation, this.#installed());
+    const moved = placements.find(({ app }) => app === row.id);
+    const rest = placements.filter(({ app }) => app !== row.id);
+
+    if (!moved) {
+      return;
+    }
+
+    const index = after
+      ? rest.findIndex(({ app }) => app === after.id) + 1
+      : before
+      ? rest.findIndex(({ app }) => app === before.id)
+      : rest.length;
+
+    const ordered = rest.toSpliced(index, 0, moved);
+
+    try {
+      await backend().navigation.save(this.#tenantId, ordered);
+      this.#navigation = ordered;
+      this.dispatchEvent(new Event('desk-change'));
+    } catch (error) {
+      void this.#dialogs.error({ content: messageOf(error) });
+      void this.#tables[INSTALLED].reload();
     }
   }
 
@@ -162,8 +255,6 @@ class DeskTenantAppsPage extends LitElement {
     }
 
     this.status = tabs.value === AVAILABLE ? AVAILABLE : INSTALLED;
-    this.#table.update(this.#partsOf(this.status));
-    this.#table.reload();
   }
 
   /** What the table of a tab has of its own: its columns, filters and actions. */
@@ -171,13 +262,14 @@ class DeskTenantAppsPage extends LitElement {
     const installed = status === INSTALLED;
 
     const columns: TableColumns<Row> = [
-      { key: 'name', header: 'App', width: 3, sortable: true, render: (app) => appOf(app) },
+      // Rows that are moved are not sorted.
+      { key: 'name', header: 'App', width: 3, sortable: !installed, render: (app) => appOf(app) },
       { key: 'description', width: 4 },
       ...(installed
-        ? [{ key: 'audience', header: 'For', width: 2, sortable: true, render: audienceOf } as const]
+        ? [{ key: 'audience', header: 'For', width: 2, render: audienceOf } as const]
         : []),
       { key: 'needs', width: 2, hideable: true },
-      { key: 'id', header: 'Id', width: '10em', sortable: true, hideable: true, hidden: true },
+      { key: 'id', header: 'Id', width: '10em', sortable: !installed, hideable: true, hidden: true },
     ];
 
     const filters: TableFilters = installed
@@ -439,7 +531,7 @@ class DeskTenantAppsPage extends LitElement {
       void this.#dialogs.error({ content: messageOf(error) });
     }
 
-    this.#table.reload();
+    this.#reload();
   }
 }
 

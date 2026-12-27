@@ -393,6 +393,33 @@ class ChatApp extends LitElement {
       color: var(--ui-color-accent, currentcolor);
     }
 
+    /* The filter slides open and closed, and fades; closed, it is not there for the keyboard or assistive tech. */
+    .filter-box {
+      display: grid;
+      grid-template-rows: 0fr;
+      visibility: hidden;
+      opacity: 0;
+      transition: grid-template-rows 180ms ease, opacity 180ms ease, visibility 0s 180ms;
+    }
+
+    .filter-box[data-shown] {
+      grid-template-rows: 1fr;
+      visibility: visible;
+      opacity: 1;
+      transition-delay: 0s;
+    }
+
+    .filter-room {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .filter-box {
+        transition: none;
+      }
+    }
+
     /* Only its placeholder names it; the room is the list's entries'. */
     .filter {
       margin: 0.5rem 0.625rem 0.25rem;
@@ -1676,24 +1703,21 @@ class ChatApp extends LitElement {
             </ui-button>
           </ui-tooltip>
         </div>
-        ${
-      this.filterShown
-        ? html`
+        <div slot="top" class="filter-box" ?data-shown=${this.filterShown}>
+          <div class="filter-room">
             <ui-text-field
-              slot="top"
               class="filter"
               label="Filter conversations"
               placeholder="Filter…"
               clearable
               .value=${this.filter}
               @input=${(event: Event) => {
-          this.filter = (event.currentTarget as TextFieldElement).value;
-        }}
+      this.filter = (event.currentTarget as TextFieldElement).value;
+    }}
               @keydown=${(event: KeyboardEvent) => this.#filterKey(event, found)}
             ></ui-text-field>
-          `
-        : nothing
-    }
+          </div>
+        </div>
         <ui-status-view
           slot="empty"
           kind="empty"

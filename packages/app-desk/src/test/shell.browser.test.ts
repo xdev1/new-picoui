@@ -137,6 +137,33 @@ describe('The shell', { timeout: 30_000 }, () => {
     expect(errors).toEqual([]);
   });
 
+  it('moves an installed app in the administration: the top bar has that order', async () => {
+    const entries = async () => (await menu().getByRole('button').allTextContents()).map((text) => text.trim());
+
+    await open('/acme', 'Dashboard');
+    await button('Administration').first().click();
+    await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: 'Apps' }).click();
+    await page.getByRole('tab', { name: 'Installed (5)' }).waitFor();
+
+    const before = (await entries()).filter((entry) => entry === 'Chat' || entry === 'Files');
+
+    expect(before).toEqual(['Chat', 'Files']);
+
+    const handle = page.getByRole('row', { name: /Chat/ }).getByRole('button', { name: 'Move row' });
+
+    await handle.focus();
+    await page.keyboard.press('Alt+ArrowDown');
+
+    await expect
+      .poll(async () => (await entries()).filter((entry) => entry === 'Chat' || entry === 'Files'))
+      .toEqual(['Files', 'Chat']);
+
+    // The other apps are sorted, not moved.
+    await page.getByRole('tab', { name: 'Available (1)' }).click();
+    expect(await button('Move row').count()).toBe(0);
+    expect(errors).toEqual([]);
+  });
+
   it('uninstalls an app in the administration: it leaves the navigation, and its page is gone', async () => {
     await open('/acme', 'Dashboard');
     await button('Administration').first().click();

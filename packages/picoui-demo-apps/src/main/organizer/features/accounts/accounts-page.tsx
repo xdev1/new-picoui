@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import type { ListDetailItem } from 'picoui/react';
+import type { ListDetailItem, MenuEntry } from 'picoui/react';
 import { Avatar, Button, ListDetail, StatusView, useDialogs, useToasts } from 'picoui/react';
 
 import { useAccountSource } from '../../app/sources.js';
@@ -15,8 +15,36 @@ import { useAccountChange, useAccounts } from './use-accounts.js';
 
 export { AccountsPage };
 
-/** An account as an entry of the list: its name, its address, and what it is used for. */
-const accountItem = (account: Account, services: readonly AccountService[]): ListDetailItem => {
+type AccountActions = {
+  makeDefault: (account: Account) => void;
+  test: (account: Account) => void;
+  remove: (account: Account) => void;
+};
+
+// An account's menu: what is done with it without opening its settings, then removing it.
+const accountMenu = (account: Account, mail: boolean, actions: AccountActions): readonly MenuEntry[] => [
+  {
+    items: [
+      // One account is the default: it stops being it when another one becomes it.
+      ...(account.isDefault
+        ? []
+        : [{ label: 'Make default', icon: appIcons.star, onSelect: () => actions.makeDefault(account) }]),
+      ...(mail
+        ? [{ label: 'Test connection', icon: appIcons.plug, onSelect: () => actions.test(account) }]
+        : []),
+    ],
+  },
+  {
+    items: [{ label: 'Remove', icon: appIcons.trash, danger: true, onSelect: () => actions.remove(account) }],
+  },
+];
+
+/** An account as an entry of the list: its name, its address, what it is used for, and its menu. */
+const accountItem = (
+  account: Account,
+  services: readonly AccountService[],
+  actions: AccountActions,
+): ListDetailItem => {
   const used = servicesOf(account)
     .filter((service) => services.includes(service))
     .map((service) => serviceLabels[service])
@@ -26,6 +54,7 @@ const accountItem = (account: Account, services: readonly AccountService[]): Lis
     id: account.id,
     label: account.name,
     description: `${account.email}, ${used}`,
+    menu: accountMenu(account, services.includes('mail') && account.mail.enabled, actions),
     content: (
       <span className="organizer__person">
         <Avatar name={account.name} aria-hidden />
@@ -71,6 +100,13 @@ function AccountsPage() {
     }
   };
 
+  const actions: AccountActions = {
+    makeDefault: (chosen) => save({ ...chosen, isDefault: true }),
+    // Without passwords: the source tests with the saved ones.
+    test: (tested) => test(tested, {}),
+    remove: (removed) => void remove(removed),
+  };
+
   if (error !== null) {
     return <StatusView kind="error" heading="The accounts could not be loaded" message={error.message} />;
   }
@@ -81,7 +117,7 @@ function AccountsPage() {
         className="organizer__list-detail"
         label="Accounts"
         listWidth="19em"
-        items={accounts.map((each) => accountItem(each, source.services))}
+        items={accounts.map((each) => accountItem(each, source.services, actions))}
         selected={selected}
         onSelect={setSelected}
         top={

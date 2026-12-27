@@ -15,6 +15,7 @@ const {
   Button,
   Cockpit,
   DataTable,
+  Dialog,
   FileUpload,
   NumberField,
   Tabs,
@@ -245,6 +246,25 @@ describe('the props of every HTML element', () => {
     element.blur();
     show(<TextField label="First name" autoFocus />);
     expect(document.activeElement).toBe(document.body);
+  });
+
+  it('has the attribute `autofocus` with `autoFocus`, so a dialog that opens focuses it', async () => {
+    show(
+      <Dialog open heading="Reply">
+        <TextField label="To" />
+        <TextField label="Message" autoFocus />
+      </Dialog>,
+    );
+
+    const [to, message] = [...host.querySelectorAll<HTMLElement>('[label]')];
+
+    expect(to!.hasAttribute('autofocus')).toBe(false);
+    expect(message!.getAttribute('autofocus')).toBe('');
+
+    // The dialog chooses its first focus a frame after it opened.
+    await expect.poll(() => host.ownerDocument.activeElement).toBe(message);
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    expect(host.ownerDocument.activeElement).toBe(message);
   });
 });
 

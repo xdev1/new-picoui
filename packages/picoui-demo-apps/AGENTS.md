@@ -168,13 +168,24 @@ tasks.
     detail, `resizable`). Both widths are kept on the device (`shared/use-stored-width.ts`, `localStorage`). In
     an app narrower than `64rem` only the messages show (the split panel's `singleBelow`).
   - Writing (`compose-dialog.tsx`): "New message", "Reply", "Reply all" and "Forward" open a dialog with the sender's
-    account, To, Cc, Bcc, the subject, a plain text and files to attach; an answer quotes the message. No drafts.
+    account, To, Cc, Bcc, the subject, the message and files to attach. No drafts.
+    - The message is formatted text: pico-tiptap's rich text editor, with a short toolbar (bold, italic, underlined,
+      the lists, a quote, a link, undo and redo). No pictures: one in a mail is a file sent along, not an address.
+    - A draft has its markup (`MailDraft.html`), and the same without markup (`text`), which the dialog makes of it
+      when the message is sent (`plain-text.ts`: a quote's lines with `> `, a list's items marked, a link with its
+      address), so a source sends both forms.
+    - A draft starts with an empty line, then the account's signature (a plain text, a paragraph each), then what
+      it brings along: an answer the message's text in a quote block, never its markup (always whole in the
+      editor, and the user can cut it); a forwarded message its head and its text.
   - A message: read, unread, starred, archived, to the junk or another folder, deleted (to the trash; there, and
     without a trash, for good, after a question). A folder: all read, emptied (the trash, the junk), new, renamed,
     deleted.
   - A message's markup shows in a frame of its own that runs no script and loads nothing from the network
-    (`message-body.tsx`: `sandbox`, a content security policy): no remote pictures. An attachment is saved by a
-    download.
+    (`message-body.tsx`: `sandbox`, a content security policy). An attachment is saved by a download.
+    - Pictures of other servers (a picture that is loaded tells its sender that the message was read): not shown,
+      and a line above the message says so (picoui's alert), with "Show pictures". Only for a message that has
+      some (its images, the backgrounds of its styles). The answer allows them over `https` only, and counts for
+      that message while it is open: another message starts without them.
   - The search and the filter are the source's; and so are the pages: the list shows a page of 50 messages. The
     folders and the messages are asked again every minute: a source has no push.
     - A folder of more than one page has this package's pagination at the end of the list's head, in its `minimal`
@@ -220,6 +231,9 @@ tasks.
     server), "Calendars" and "Contacts" (the server, then what it has, each calendar or address book to switch).
   - Only the tabs of the services the source has (`services`; App Desk: mail). A password is never read back: an
     empty field keeps the saved one. "Test connection" asks both servers with what the form has.
+  - An account's entry of the list has a menu (the list's `menu`: the right click, a ⋯ at its end): "Make default"
+    (not the default one's), "Test connection" (an account with mail: both servers, with the saved passwords) and,
+    after a line, "Remove".
   - "Add account": a dialog in two steps, the name, the address and the password, then what the source found for
     the address's domain (`discover`); it saves the account with that password for both servers and tests it.
     "Manual setup" skips the lookup and opens the new account's "Mail".
