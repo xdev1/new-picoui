@@ -50,4 +50,5 @@ const iconImages = {
   upload: imageOf(iconPaths.upload),
   download: imageOf(iconPaths.download),
   list: imageOf(iconPaths.list),
-} as const;
+  settings: imageOf(iconPaths.settings),
+} as const satisfies Record<IconName, string>;

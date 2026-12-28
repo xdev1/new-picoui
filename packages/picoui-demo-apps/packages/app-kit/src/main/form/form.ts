@@ -9,7 +9,7 @@ import { createFormCore } from './form-core.js';
 import { leavesOf } from './leaves.js';
 
 export type { FormBinding, FormModel, FormOptions, FormState, SubmitOutcome };
-export { createForm, nested };
+export { createForm, formOf, nested };
 
 type Values = Readonly<Record<string, unknown>>;
 
@@ -65,6 +65,8 @@ type FormModel = Watch<FormState> & {
   readonly initial: Values;
   /** Other texts (another language) or another `submit`: with each render is fine. Tells no one. */
   update(texts: KitTexts, submit: FormOptions['submit']): void;
+  /** Other texts alone. */
+  setTexts(texts: KitTexts): void;
   /** The `<form>`, or an element in it: how the form finds its fields. Returns the function that ends it. */
   attach(element: Element | null): () => void;
   /** Checks and submits; when that fails, the first field with a message takes the focus. */
@@ -72,6 +74,12 @@ type FormModel = Watch<FormState> & {
   /** The focus on the first field with a message. */
   focusInvalid(): void;
 };
+
+// The form of each binding it gave.
+const forms = new WeakMap<object, FormModel>();
+
+/** The form a binding is of, whose state has the next one of its field; `undefined` for another form engine's. */
+const formOf = (binding: object): FormModel | undefined => forms.get(binding);
 
 /**
  * A form's state in its texts: the fields' bindings, the checks of the field types and the app's (`check`), the
@@ -88,9 +96,9 @@ function createForm(source: FieldMap | AnyEntity, options: FormOptions, texts: K
   let current = { texts, submit: options.submit };
 
   const fields = () => {
-    const form = [...elements].map((element) => element.closest('form')).find((each) => each !== null);
+    const element = [...elements].map((each) => each.closest('form')).find((each) => each !== null);
 
-    return [...(form?.elements ?? [])] as HTMLInputElement[];
+    return [...(element?.elements ?? [])] as HTMLInputElement[];
   };
 
   // The field of a path, by its name among the form's elements.
@@ -98,7 +106,7 @@ function createForm(source: FieldMap | AnyEntity, options: FormOptions, texts: K
 
   const focusInvalid = () => focus(core.leaves.find((leaf) => core.message(leaf.path) !== undefined)?.path);
 
-  return {
+  const form: FormModel = {
     core,
     entity,
     labels,
@@ -108,9 +116,12 @@ function createForm(source: FieldMap | AnyEntity, options: FormOptions, texts: K
     state: () =>
       keepState([core.version(), current.texts], () => {
         const formMessage = core.formMessage();
+        const bindings = bindingsOf(core, current.texts, labels);
+
+        Object.values(bindings).forEach((binding) => forms.set(binding, form));
 
         return {
-          bindings: bindingsOf(core, current.texts, labels),
+          bindings,
           submitting: core.submitting(),
           valid: core.valid(),
           formError: formMessage === undefined ? undefined : current.texts.message(formMessage),
@@ -118,6 +129,9 @@ function createForm(source: FieldMap | AnyEntity, options: FormOptions, texts: K
       }),
     update: (nextTexts, submit) => {
       current = { texts: nextTexts, submit };
+    },
+    setTexts: (nextTexts) => {
+      current = { ...current, texts: nextTexts };
     },
     attach: (element) => {
       if (element !== null) {
@@ -169,6 +183,8 @@ function createForm(source: FieldMap | AnyEntity, options: FormOptions, texts: K
       }
     },
   };
+
+  return form;
 }
 
 // The bindings of the fields by path: the value as the field has it, the label, the message while it shows.

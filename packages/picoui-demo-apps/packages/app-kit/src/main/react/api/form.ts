@@ -1,10 +1,16 @@
 import type { ComponentType, FormEvent, ReactNode } from 'react';
 
-import type { DialogWidth, FieldBinding } from 'picoui/react';
+import type { DialogWidth } from 'picoui/react';
 
-import type { AnyEntity } from '../../api/entity.js';
-import type { FieldMap, ValueOf, ValuesOf } from '../../api/fields.js';
 import type { SubmitOutcome } from '../../form/form.js';
+import type {
+  FieldBindingOf,
+  FieldsOf,
+  FormBindings,
+  FormParts,
+  FormSettings,
+  FormSource,
+} from '../../form/typed-form.js';
 import type { FormItemOf, FormLayoutOf } from '../../shared/views.js';
 
 export type {
@@ -22,43 +28,8 @@ export type {
   UseFormResult,
 };
 
-/** What a form is made of: fields (`fields({ … })`), or an entity's. */
-type FormSource = FieldMap | AnyEntity;
-
-/** The fields of a form's source. */
-type FieldsOf<S> = S extends AnyEntity ? S['fields'] : S;
-
-/**
- * The binding of a field, as picoui's fields take it (`bind`): a text, a choice, a relation or a date a string (`''`
- * while empty; a date the picker's text), a number `number | null`, a boolean `boolean`, several values an array.
- */
-type FieldBindingOf<S> = [NonNullable<ValueOf<S>>] extends [boolean] ? FieldBinding<boolean>
-  : [NonNullable<ValueOf<S>>] extends [number] ? FieldBinding<number | null>
-  : [NonNullable<ValueOf<S>>] extends [readonly string[]] ? FieldBinding<readonly string[]>
-  : [NonNullable<ValueOf<S>>] extends [readonly (infer I)[]] ? FieldBinding<readonly I[]>
-  : FieldBinding<string>;
-
-/** The bindings of a form's fields by name, a group's nested: `<TextField bind={field.address.city} />`. */
-type FormBindings<F> = {
-  readonly [K in keyof F as F[K] extends { readonly computed: false } ? K : never]: F[K] extends
-    { readonly kind: 'group'; readonly fields: infer G } ? FormBindings<G>
-    : FieldBindingOf<F[K]>;
-};
-
 /** The options of `useForm`. */
-type UseFormOptions<F> = {
-  /** The start values: a record's, or some of them. */
-  initial?: Partial<ValuesOf<F>>;
-  /** The prefix of the labels' keys (an entity's: its name). */
-  labels?: string;
-  /** Only these fields (by name), e.g. a module's form. */
-  only?: readonly string[];
-  /**
-   * Called with the checked, typed values when the form is submitted. A `DataError` it throws shows on the fields
-   * (`invalid`) or as the form's message; another error as the general one.
-   */
-  submit?: (values: ValuesOf<F>) => unknown;
-};
+type UseFormOptions<F> = FormSettings<F>;
 
 /** The props of the `<form>` (`<form {...form}>`). */
 type FormProps = {
@@ -68,25 +39,11 @@ type FormProps = {
 };
 
 /** What `useForm` gives. */
-type UseFormResult<F> = {
+type UseFormResult<F> = FormParts<F> & {
   /** The props of a `<form>` of the app's. */
   readonly form: FormProps;
-  /** The fields' bindings; new on every render. */
-  readonly field: FormBindings<F>;
   /** The content of a form dialog (`dialogs.form`): picoui's `DialogForm`, bound to the form. */
   readonly DialogForm: ComponentType<{ children?: ReactNode }>;
-  readonly submitting: boolean;
-  /** No message, whether shown or not. */
-  readonly valid: boolean;
-  /** The form's message (the backend's, or a failed submit's), translated. */
-  readonly formError: string | undefined;
-  reset(): void;
-  /** Checks and submits, as a submit of the `<form>` does. */
-  requestSubmit(): Promise<SubmitOutcome>;
-  /** Whether a value differs from its start value; reads the values of the moment. */
-  isDirty(): boolean;
-  /** The checked, typed values, or `undefined` while a field is invalid. */
-  values(): ValuesOf<F> | undefined;
 };
 
 /** A field of a form's layout: its name, or its name and what the app shows for it (`render`, with its binding). */

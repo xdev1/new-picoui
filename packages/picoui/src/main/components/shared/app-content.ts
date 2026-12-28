@@ -4,7 +4,7 @@ import type { VElement } from './vdom/types.js';
 import { h } from './vdom/vdom.js';
 
 export type { ContentRenderer, IconProps, ItemContentProps, MountedContent };
-export { addContentRenderer, contentElementOf, Icon, ItemContentPlace, iconElementOf, passContentOn };
+export { addContentRenderer, contentElementOf, Icon, ItemContentPlace, iconElementOf, mountContent, passContentOn };
 
 // The app's content inside an element's shadow root: the icons and the content of items (a menu's, a nav tree's).
 //
@@ -52,6 +52,57 @@ const renderers = new Set<ContentRenderer>([nodeRenderer]);
 /** Adds the renderer of a framework's content (again: no change). */
 function addContentRenderer(renderer: ContentRenderer): void {
   renderers.add(renderer);
+}
+
+const rendererOf = (content: unknown): ContentRenderer | undefined =>
+  [...renderers].find((renderer) => renderer.matches(content));
+
+function warnOf(content: unknown): void {
+  console.warn('picoui: nothing renders this content. Is the entry of its framework imported?', content);
+}
+
+/**
+ * Renders a content as all there is in a container of the document: the app's DOM node (a function that makes it), or
+ * what the framework of a loaded entry renders. For a package beside this one, whose content is not an item's.
+ */
+function mountContent(container: HTMLElement, content: unknown): MountedContent {
+  let current: { renderer: ContentRenderer; content: MountedContent } | undefined;
+
+  const update = (next: unknown): void => {
+    const renderer = rendererOf(next);
+
+    if (renderer !== undefined && renderer === current?.renderer) {
+      current.content.update(next);
+
+      return;
+    }
+
+    current?.content.unmount();
+    current = undefined;
+
+    if (renderer === undefined) {
+      container.replaceChildren();
+      warnOf(next);
+    } else {
+      // Of its own, so what a framework leaves in it goes with it.
+      const place = document.createElement('span');
+
+      place.style.display = 'contents';
+      container.replaceChildren(place);
+      current = { renderer, content: renderer.mount(place, next) };
+    }
+  };
+
+  update(content);
+
+  return {
+    update,
+    unmount: () => {
+      current?.content.unmount();
+      current = undefined;
+      container.replaceChildren();
+    },
+  };
 }
 
 // The shadow roots without any DOM of the app's: a content in one belongs to their host's children.
@@ -262,7 +313,7 @@ const placeTagOf = createRegistry('place', () =>
     }
 
     #render(content: unknown): void {
-      const renderer = [...renderers].find((each) => each.matches(content));
+      const renderer = rendererOf(content);
 
       if (renderer !== undefined && renderer === this.#mounted?.renderer) {
         this.#mounted.container.restore();
@@ -274,7 +325,7 @@ const placeTagOf = createRegistry('place', () =>
       this.#unmount();
 
       if (renderer === undefined) {
-        console.warn('picoui: nothing renders this content. Is the entry of its framework imported?', content);
+        warnOf(content);
       } else {
         const container = containerOf(this, this.#kind !== 'content');
 

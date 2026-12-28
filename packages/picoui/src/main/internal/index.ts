@@ -2,8 +2,8 @@
 // one of this package's (`pico-tiptap`, `pico-upload-manager`). Not for apps: what is in it may change with every version, so such a package
 // needs exactly the version of picoui it was released with.
 
-export type { IconProps } from '../components/shared/app-content.js';
-export { Icon } from '../components/shared/app-content.js';
+export type { IconProps, MountedContent } from '../components/shared/app-content.js';
+export { Icon, mountContent } from '../components/shared/app-content.js';
 export type {
   Component,
   ComponentConfig,

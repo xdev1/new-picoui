@@ -2,8 +2,9 @@
   "name": "app-kit",
   "version": "0.0.0",
   "private": true,
-  "description": "An app on picoui as a description of its business: entities and rules in TypeScript for any stack, and in React the forms, the tables, the pages, the routes and the flows made from them, on a backend behind a port.",
+  "description": "An app on picoui as a description of its business: entities and rules in TypeScript, and the forms, the tables, the pages, the routes and the flows made from them, without a framework or in React, on a backend behind a port.",
   "license": "MIT",
+  "sideEffects": false,
   "type": "module",
   "exports": {
     ".": "./src/main/index.ts",
@@ -41,16 +42,10 @@
     "zod": "^4.6.7"
   },
   "peerDependenciesMeta": {
-    "@tanstack/query-core": {
-      "optional": true
-    },
     "react": {
       "optional": true
     },
     "react-dom": {
-      "optional": true
-    },
-    "zod": {
       "optional": true
     }
   },

@@ -1,6 +1,6 @@
 import type { RowMove } from 'picoui';
 
-import type { AnyEntity, DataProvider, FindQuery, FindResult, MovePosition } from '../api/index.js';
+import type { AnyEntity, DataProvider, FindQuery, FindResult, MovePosition, RecordOf } from '../api/index.js';
 import type { DataCache, Watch } from '../data/data-cache.js';
 import type { DataQuery } from '../data/queries.js';
 import { entityKey, isBelow, listQuery } from '../data/queries.js';
@@ -12,7 +12,7 @@ import type { KitTexts } from '../texts/texts.js';
 import type { CachedRowSource, RecordRow } from './row-source.js';
 import { until } from './row-source.js';
 
-export type { OrderedItem, OrderedOptions, OrderedPart };
+export type { GroupedRecords, OrderedItem, OrderedOptions, OrderedPart };
 export { createOrderedSource, GROUP_KEY, moveOf, NUMBER_KEY, watchOrdered };
 
 // The records of an entity with an order of its own, all of one parent: as one list, or in groups by a relation field
@@ -44,6 +44,9 @@ type OrderedPart<R = AnyRecord> = {
   readonly title: string;
   readonly items: readonly OrderedItem<R>[];
 };
+
+/** The records of an entity in their groups, each numbered by its place. */
+type GroupedRecords<E extends AnyEntity> = readonly OrderedPart<RecordOf<E>>[];
 
 // What a row has besides its record: its number and its group.
 const NUMBER_KEY = '$number';

@@ -1,8 +1,8 @@
 # app-kit
 
 `app-kit`: what an app on picoui needs beyond it, so that the app itself is mostly a description of its business: its
-entities described in TypeScript, for any stack, and in React the forms, the tables, the pages, the routes and the
-flows made from them, on a backend behind a port. The board manager is its first user.
+entities described in TypeScript, and the forms, the tables, the pages, the routes and the flows made from them, without a
+framework or in React, on a backend behind a port. The board manager is its first user.
 
 - picoui's conventions apply (`../../../picoui/CONVENTIONS.md`).
 - A workspace of the root, private (`"private": true`), never published under this name.
@@ -10,16 +10,20 @@ flows made from them, on a backend behind a port. The board manager is its first
 
 ## The two entries (decided)
 
-- `app-kit` (`src/main/index.ts`): the business and the backend, for any stack, also a server's: the fields, the
-  entities, the links, the actions, the rules, `defineDomain`, the ports, `DataError`, the adapters in memory. It loads
-  no library: no React, no picoui (only types), no Zod.
-- `app-kit/react` (`src/main/react/index.ts`): the views in React: `defineApp`, `entityModule`, `page`, `related`,
-  `listOf` (they describe views, which may be components), `AppRoot`, the router, the lists, the forms, the flows, the
-  hooks. It exports nothing of `app-kit` again.
+- `app-kit` (`src/main/index.ts`): the business and the backend (the fields, the entities, the links, the actions, the
+  rules, `defineDomain`, the ports, `DataError`, the adapters in memory), and the whole app without a framework, for apps in
+  plain DOM and in Lit (see "The views without a framework"): `defineApp`, `entityModule`, `page`, `related`, `listOf`,
+  `appElement`, `kitOf`, `bindField`.
+  - It loads on a server, too: no element is made there.
+- `app-kit/react` (`src/main/react/index.ts`): the views in React: its own `defineApp`, `entityModule`, `page`, `related`,
+  `listOf` (the same names, their components React's), `AppRoot`, the router, the lists, the forms, the flows, the
+  hooks. It exports nothing of `app-kit` again but `iconImages`.
+- No entry for Lit: nothing of the views needs it, and `picoui/lit` has what a Lit app needs besides.
 - Code outside `src/main/react/` imports nothing of it, nor React; what needs no React is outside, also where only
-  the React entry uses it (the forms, the views' models, the router, the data's cache, the texts), so an
-  entry for another stack (Lit, Vue) has it too. Such code may load Zod, TanStack Query's core and picoui (its main
-  entry and `picoui/internal`), `app-kit` itself loads none of them. A test checks it (`src/test/boundary.test.ts`).
+  the React entry uses it. It may load Zod, TanStack Query's core and picoui (its main entry and `picoui/internal`). The
+  views without a framework are in `src/main/vanilla/`, which only the entry imports; the business and the adapters in
+  memory load no library. A test checks it (`src/test/boundary.test.ts`).
+  - `sideEffects` of `package.json` is `false`, so a React app's bundle has none of the other views.
 - The business is an object of its own, the domain, which an adapter and the app are built on:
   ```ts
   import { defineDomain, inMemoryProvider } from 'app-kit';
@@ -34,11 +38,11 @@ flows made from them, on a backend behind a port. The board manager is its first
 
 ## The stack (decided)
 
-- Concrete, fixed for every app's views: React 19, picoui (every element and component). Abstract, behind a port, for the
-  rest: the backend, the texts, the files, the current user.
+- Concrete, fixed for every app's views: picoui (every element and component), and in `app-kit/react` React 19. Abstract,
+  behind a port, for the rest: the backend, the texts, the files, the current user.
 - Zod 4 only inside the kit (its form engine), never in its API, like TanStack Query's core (its cache).
-- Peers: `picoui`, and for `app-kit/react` (optional) `react`, `react-dom`, `zod`,
-  `@tanstack/query-core`. No i18next, no router's library, no UI library.
+- Peers: `picoui`, `zod`, `@tanstack/query-core`, and for `app-kit/react` (optional) `react`, `react-dom`. No i18next, no
+  router's library, no UI library.
 - No re-exports of picoui: an app imports picoui's fields and components from `picoui/react`, and only what the kit
   adds or wraps from the kit.
   ```tsx
@@ -247,6 +251,47 @@ flows made from them, on a backend behind a port. The board manager is its first
 - A stack has besides the templates only what is its own: mounting the app, a page's error (React's boundary), its hooks.
 - "Delete" on a record's page leads to the list of the module the page is in.
 
+## The views without a framework (decided)
+
+- The whole app as a custom element, made by `appElement({ root, hashPrefix })`; an app writes only its components.
+  ```ts
+  import { appElement, defineApp, entityModule } from 'app-kit';
+
+  const app = defineApp({ domain, title: 'Boards', home: HomePage, modules: { boards: board } });
+
+  customElements.define('board-manager', appElement({ root: () => ({ app, data, files }) }));
+  ```
+- A component of the app's, at every place that takes one (`ViewComponent`), is one of two:
+  - A function of its props with the app as `kit`, called again when something it read changed. It has no state.
+    ```ts
+    const HomePage = ({ kit }: { kit: AppKit }) => html`<p>${kit.list(meeting).total} meetings</p>`;
+    ```
+  - The class of a custom element (its props are properties), for a state, a form, a listener. `kitOf(this)` in a field of
+    the class is its app; the element needs `addController()` and `requestUpdate()`, as Lit's have. The kit registers
+    a class that is not registered.
+    ```ts
+    class SearchPage extends LitElement {
+      readonly #kit = kitOf(this);
+      readonly #form = this.#kit.form(search, { submit: (values) => find(values) });
+    }
+    ```
+- What it shows (`ViewContent`): a text, a DOM node, a function that makes one, or a template of Lit's once the app imports
+  `picoui/lit`: picoui's renderers of content draw it, the kit knows no Lit. A function's DOM node is
+  replaced with each call; a template's elements stay.
+- One object, `AppKit`, in place of React's hooks: `record`, `list`, `data`, `orderedList`, `dataSource`, `entityList`, `hrefOf`,
+  `navigateTo`, `openForm`, `changes`, `flows`, `texts`. No hooks, no controllers per topic: what a render reads is known
+  by its key, so it may be read in any order, in a condition or a loop; it is followed until a render no longer
+  reads it.
+- `form(source, options)` only for elements (it has a state). Its fields are bound by `bind()` of `picoui/lit`, or
+  by `bindField(element, form.field.title)`, which follows the form by itself; `form.fields(layout)` gives the kit's
+  own. The `<form>` has `novalidate` and `form.submit` as its listener.
+- Dialogs and toasts of the app's own: picoui's controllers (or `picoui/lit`'s), nothing of the kit.
+- An element finds its app by a DOM event that bubbles through shadow roots (`app/app-parts.ts`), also in the app's dialogs,
+  which are in the app's element.
+- An error of a function shows in its place, like in React; one in an element's own render is the element's.
+- The kit's views are internal custom elements in the light DOM without a box (`shared/view.ts`, `defineView`), so the
+  app's CSS reaches what is in them, drawn with picoui's virtual DOM.
+
 ## Actions (decided)
 
 - What is done besides New, Edit and Delete, with a meaning of the business (cancel a meeting, approve the minutes):
@@ -308,7 +353,7 @@ flows made from them, on a backend behind a port. The board manager is its first
 
 ## The backend (decided)
 
-- Ports and adapters: the kit knows only four ports, which `AppRoot` takes (`data`, `files`, `user`,
+- Ports and adapters: the kit knows only four ports, which `AppRoot` and `appElement` take (`data`, `files`, `user`,
   `savedFilters`), besides picoui's `I18nAdapter`. An adapter is written once per backend, not per entity: it reads the
   definitions.
 - The data provider (`DataProvider`), one generic interface for every entity, typed by the definitions:
@@ -357,7 +402,8 @@ flows made from them, on a backend behind a port. The board manager is its first
   - Built on TanStack Query's core (`@tanstack/query-core`), which only that file knows: loads shared and canceled, 30
     seconds until data is old, a failed list tried again. No TanStack package for a framework.
   - A framework's layer follows a `Watch` (`state()`, `subscribe()`; another key is another watch) and renders its state
-    again: React's is `useWatch` of `react/data/queries.ts`, below `useRecord`, `useList` and `useData`.
+    again: React's is `useWatch` of `react/data/queries.ts`, below `useRecord`, `useList` and `useData`; without a framework
+    it is `vanilla/app/kit-reader.ts`.
   - `AppRoot` makes one per domain and data provider: another provider starts with nothing loaded.
   - Never in the kit's API: no `queryKey` and no `QueryClient` in an app.
 - What depends on a change is refreshed by the kit, from the relations (a saved meeting: the meetings' queries and its
@@ -418,7 +464,14 @@ flows made from them, on a backend behind a port. The board manager is its first
   modules, typed),
   `data/` (the hooks on the cache), `form/` (`useForm`, `FormFields`, `useOpenForm`), `list/` (`EntityList`), `record/`
   (`RecordPage`, the flows, the values' views), `app/` (`AppRoot`, `AppRouter`, `appElement`, the links), `shared/` (the
-  context, the icons, what the views need of React), `texts/` (`useTexts`), `kit.css` (the block `app-kit`).
+  context, the icons, what the views need of React), `texts/` (`useTexts`).
+- `src/main/vanilla/`, in the same folders: `api/`, `dsl/`, `app/` (`appElement`, the running app, the frame, `kitOf` and
+  what is read by it), `form/` (`bindField`, the fields), `list/`, `record/`, `shared/` (the views as elements, the app's
+  content and components, picoui's elements under internal tags).
+- The types both have, but for what they render, are written once with a parameter for it (`shared/typed-views.ts`,
+  `form/typed-form.ts`).
+- The kit's CSS (the block `app-kit`): `shared/kit-styles.ts`, a `<style>` that the app adds to its document or shadow
+  root, first in it, so the app's CSS wins.
 - An entity names another by a function typed `() => void` (`belongsTo(() => board)`), so TypeScript never infers
   one entity's type from the other's: entities that name each other type-check without annotations.
 - The field builders infer only `required`, `multiple` and `zone`: the rest of the options stays contextually typed
@@ -439,7 +492,8 @@ flows made from them, on a backend behind a port. The board manager is its first
 - `appElement({ root, hashPrefix })`: the app as a custom element (light DOM) for a page that registers it; with
   `hashPrefix` its routes are in the page's hash after it.
 - Tests: Vitest in jsdom with picoui's setup (`src/test/setup.ts`), also for the types (`expectTypeOf`): the DSL, the
-  in-memory adapter, the form engine, and in `react/` the whole app (`app/app.test.tsx`). `npm test` in the folder.
+  in-memory adapter, the form engine, and the whole app, in `react/` and in `vanilla/` (with components in plain DOM and in
+  Lit); `*.server.test.ts` in plain Node. `npm test` in the folder.
 
 ## Not yet
 

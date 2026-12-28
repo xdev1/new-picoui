@@ -6,5 +6,20 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   resolve: { conditions: ['source', ...defaultClientConditions] },
   plugins: [react()],
-  test: { environment: 'jsdom', setupFiles: ['./src/test/setup.ts'], include: ['src/test/**/*.test.{ts,tsx}'] },
+  test: {
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'jsdom',
+          environment: 'jsdom',
+          setupFiles: ['./src/test/setup.ts'],
+          include: ['src/test/**/*.test.{ts,tsx}'],
+          exclude: ['src/test/**/*.server.test.ts'],
+        },
+      },
+      // Plain Node, without a DOM.
+      { extends: true, test: { name: 'server', environment: 'node', include: ['src/test/**/*.server.test.ts'] } },
+    ],
+  },
 });

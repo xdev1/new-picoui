@@ -2,13 +2,15 @@ import { useMemo, useRef, useSyncExternalStore } from 'react';
 
 import type { RowPage, RowQuery, RowSource } from 'picoui/react';
 
-import type { AnyEntity, DataProvider, FindQuery, RecordOf } from '../../api/index.js';
+import type { AnyEntity, DataProvider, FindQuery } from '../../api/index.js';
 import type { DataCache, DataState, Watch } from '../../data/data-cache.js';
 import { keyText } from '../../data/data-cache.js';
 import type { DataChanges } from '../../data/data-changes.js';
 import { changesOf } from '../../data/data-changes.js';
 import type { DataQuery } from '../../data/queries.js';
 import { listQuery, ownQuery, recordQuery } from '../../data/queries.js';
+import type { ListState, RecordState } from '../../data/states.js';
+import { listState, recordState } from '../../data/states.js';
 import { createRowSource, ownRequests } from '../../list/row-source.js';
 import { useKit } from '../shared/context.js';
 
@@ -53,38 +55,14 @@ function useQuery<T>(query: DataQuery<T>): DataState<T> {
   return useWatch(watch);
 }
 
-/** A record as it loads: `undefined` while it loads, and when there is none (`error`). */
-type RecordState<E extends AnyEntity> = {
-  readonly record: RecordOf<E> | undefined;
-  readonly isPending: boolean;
-  readonly error: unknown;
-};
-
 /** A record of an entity, loaded and cached, loaded again after a change of it or of what is related to it. */
 function useRecord<E extends AnyEntity>(entity: E, id: string): RecordState<E> {
-  const { data: record, isPending, error } = useQuery(recordQuery(useDataProvider(), entity, id));
-
-  return { record, isPending, error };
+  return recordState(useQuery(recordQuery(useDataProvider(), entity, id)));
 }
-
-/** Records of an entity as they load. */
-type ListState<E extends AnyEntity> = {
-  readonly records: readonly RecordOf<E>[];
-  readonly total: number;
-  readonly isPending: boolean;
-  readonly error: unknown;
-};
 
 /** The records of an entity a query finds, loaded and cached like `useRecord`. */
 function useList<E extends AnyEntity>(entity: E, query: FindQuery<E> = {}): ListState<E> {
-  const { data: found, isPending, error } = useQuery(listQuery(useDataProvider(), entity, query));
-
-  return {
-    records: found?.records ?? [],
-    total: found?.total ?? 0,
-    isPending,
-    error,
-  };
+  return listState(useQuery(listQuery(useDataProvider(), entity, query)));
 }
 
 /**

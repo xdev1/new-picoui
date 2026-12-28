@@ -1,17 +1,14 @@
 import { useMemo } from 'react';
 
-import type { AnyEntity, RecordOf, WhereOf } from '../../api/index.js';
+import type { AnyEntity, WhereOf } from '../../api/index.js';
 import { keyText } from '../../data/data-cache.js';
-import type { OrderedPart } from '../../list/ordered-list.js';
+import type { GroupedRecords } from '../../list/ordered-list.js';
 import { watchOrdered } from '../../list/ordered-list.js';
 import { useBackend, useWatch } from '../data/queries.js';
 import { useKitTexts } from '../texts/use-kit-texts.js';
 
 export type { GroupedRecords };
 export { useOrderedList };
-
-/** The records of an entity in their groups, each numbered by its place. */
-type GroupedRecords<E extends AnyEntity> = readonly OrderedPart<RecordOf<E>>[];
 
 type OrderedListOptions<E extends AnyEntity> = {
   /** The parent the records have their order in, by its field (`{ meeting: id }`). */

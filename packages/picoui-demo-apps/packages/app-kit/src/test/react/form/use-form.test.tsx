@@ -1,8 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 
-import type { FieldBinding } from 'picoui/react';
-
+import type { FormBinding } from '../../../main/form/form.js';
 import { DataError, fields, number, password, text } from '../../../main/index.js';
 import { useForm } from '../../../main/react/index.js';
 import { organization } from '../../model.js';
@@ -13,8 +12,8 @@ describe('useForm', () => {
   it('types the bindings by the fields', () => {
     const { result } = renderHook(() => useForm(login));
 
-    expectTypeOf(result.current.field.username).toEqualTypeOf<FieldBinding<string>>();
-    expectTypeOf(result.current.field.pin).toEqualTypeOf<FieldBinding<number | null>>();
+    expectTypeOf(result.current.field.username).toEqualTypeOf<FormBinding<string>>();
+    expectTypeOf(result.current.field.pin).toEqualTypeOf<FormBinding<number | null>>();
     expectTypeOf(result.current.values()).toEqualTypeOf<
       { readonly username: string; readonly password: string; readonly pin?: number } | undefined
     >();
