@@ -15,7 +15,8 @@ manager stays as it is beside it, so the two can be compared.
     browser), the only file that names an adapter, and `seed/`: the first records, and the filters colleagues share.
   - `features/`: the app's own components, what is no list, form or record page of app-kit's.
     - `home/`: the start page (a way into each module, the next meetings and those to approve, what needs a look).
-    - `minutes/`: a held meeting's tab "Minutes", the items' minutes as one document (`useOrderedList`).
+    - `minutes/`: a held meeting's tab "Minutes", the items' minutes as one document (`useOrderedList`), each
+      item's minutes and decision edited in their place (`EntityRecord`).
   - The agenda is no component: a `related` tab in `app.ts`, in groups by its sections, with the action
     `recordMinutes`.
   - `domain/`: the business in app-kit's DSL, no UI: `entities.ts`, `actions.ts` (with what they do), `rules.ts` (the

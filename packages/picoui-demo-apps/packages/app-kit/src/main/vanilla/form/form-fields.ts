@@ -1,15 +1,25 @@
-import type { TextFieldElement } from 'picoui';
+import type {
+  ButtonElement,
+  FileUploadElement,
+  LinkElement,
+  TabElement,
+  TabPanelElement,
+  TextFieldElement,
+} from 'picoui';
+import { formSection } from 'picoui/internal';
 
 import type { DataProvider } from '../../api/index.js';
 import type { FormModel } from '../../form/form.js';
 import type { FieldKind, FieldSettings, FormField } from '../../form/form-fields.js';
 import { formFieldsOf, selectNameOnFocus } from '../../form/form-fields.js';
-import { isList } from '../../shared/utils.js';
+import { iconImages } from '../../shared/icon-images.js';
 import type { FormItemOf, FormLayoutOf } from '../../shared/views.js';
+import { mapLayout } from '../../shared/views.js';
 import type { KitTexts } from '../../texts/texts.js';
 import type { Shown } from '../shared/content.js';
 import { createContentPlace } from '../shared/content.js';
 import { elementOf, tags } from '../shared/elements.js';
+import { iconNode } from '../shared/icon.js';
 import { defineView } from '../shared/view.js';
 import { bindField } from './bind-field.js';
 
@@ -20,7 +30,17 @@ type FormFieldsProps = {
   readonly layout: FormLayoutOf<Shown> | undefined;
   readonly texts: KitTexts;
   readonly data: DataProvider | undefined;
+  /** In a form layout: the fields are its own, with their labels where it puts them. */
+  readonly inLayout?: boolean;
+  /** An item of a list: the fields alone, for the item's own layout. */
+  readonly isItem?: boolean;
 };
+
+type FilesField = Extract<FormField<Shown>, { readonly kind: 'files' }>;
+
+type TabsField = Extract<FormField<Shown>, { readonly kind: 'tabs' }>;
+
+type ListField = Extract<FormField<Shown>, { readonly kind: 'list' }>;
 
 // picoui's fields by the kinds of the form's.
 const fieldTags = {
@@ -47,7 +67,7 @@ const formFieldsView = defineView<FormFieldsProps>('form-fields', (element) => {
   const nodes = new Map<string, HTMLElement>();
   // The app's own fields that are nodes: the first one stays, and follows the form (`bindField()`).
   const ownNodes = new Map<string, Node>();
-  const stack = elementOf(tags.stack);
+  let root: HTMLElement | undefined;
   let current: FormFieldsProps | undefined;
   let shownTexts: KitTexts | undefined;
   let ends: readonly (() => void)[] = [];
@@ -105,7 +125,29 @@ const formFieldsView = defineView<FormFieldsProps>('form-fields', (element) => {
         return withChildren(Object.assign(section, { heading: field.heading }), field.fields, key);
       }
 
+      case 'beside': {
+        const boxes = field.sections.map((section) =>
+          withChildren(keep(`${key}/${section.key}`, () => elementOf(tags.stack)), [section], key)
+        );
+
+        return withNodes(keep(key, () => boxOf('app-kit__beside')), boxes);
+      }
+
+      case 'tabs':
+        return tabsNode(field, key);
+
+      case 'files':
+        return filesNode(field, key);
+
+      case 'list':
+        return listNode(field, key);
+
       case 'own': {
+        // The layout knows its own children only.
+        if (current?.inLayout && field.content instanceof HTMLElement) {
+          return field.content;
+        }
+
         const box = keep(key, () => {
           const made = boxOf('');
 
@@ -121,15 +163,146 @@ const formFieldsView = defineView<FormFieldsProps>('form-fields', (element) => {
     }
   };
 
-  const withChildren = (node: HTMLElement, fields: readonly FormField<Shown>[], path: string): HTMLElement => {
-    const children = fields.map((field) => fieldNode(field, path));
+  const withChildren = (node: HTMLElement, fields: readonly FormField<Shown>[], path: string): HTMLElement =>
+    withNodes(node, fields.map((field) => fieldNode(field, path)));
 
-    if (children.length !== node.children.length || children.some((child, index) => node.children[index] !== child)) {
-      node.replaceChildren(...children);
-    }
+  const tabsNode = ({ tabs }: TabsField, key: string): HTMLElement => {
+    const labels = tabs.map((tab) => {
+      const node = keep(`${key}/tab/${tab.key}`, () => elementOf<TabElement>(tags.tab, { value: tab.key }));
 
-    return node;
+      node.textContent = tab.label;
+
+      return node;
+    });
+
+    const panels = tabs.map((tab) => {
+      const box = keep(`${key}/fields/${tab.key}`, () => {
+        const made = elementOf(tags.stack);
+
+        made.className = 'app-kit__tab';
+
+        return made;
+      });
+      const panel = keep(
+        `${key}/panel/${tab.key}`,
+        () => elementOf<TabPanelElement>(tags.tabPanel, { value: tab.key }),
+      );
+
+      return withNodes(panel, [withChildren(box, tab.fields, `${key}/${tab.key}`)]);
+    });
+
+    return withNodes(keep(key, () => elementOf(tags.tabs)), [...labels, ...panels]);
   };
+
+  const filesNode = (field: FilesField, key: string): HTMLElement => {
+    const { label, required, description, kept, settings, round, onChange } = field;
+    const upload = keep(`${key}/${round}`, () => {
+      const made = elementOf<FileUploadElement>(tags.fileUpload, { previews: true });
+
+      made.addEventListener('change', () => onChange(made.items));
+
+      return made;
+    }) as FileUploadElement;
+
+    upload.setAttribute('aria-label', label);
+    assignChanged(upload, settings);
+
+    const name = keep(`${key}/label`, () => textOf('app-kit__form-files-label'));
+    const help = keep(`${key}/help`, () => textOf('app-kit__form-files-help'));
+    const list = keep(`${key}/kept`, () => elementWith('ul', 'app-kit__form-files-kept'));
+
+    name.ariaHidden = 'true';
+    name.textContent = required ? `${label} *` : label;
+    help.textContent = description ?? '';
+
+    withNodes(
+      list,
+      kept.map(({ id, name, href, removeLabel, remove }) =>
+        keep(`${key}/kept/${id}`, () => {
+          const entry = document.createElement('li');
+          const link = href === undefined
+            ? document.createElement('span')
+            : elementOf<LinkElement>(tags.link, { href, target: '_blank', rel: 'noreferrer' });
+
+          link.textContent = name;
+          entry.append(link, removeButton(removeLabel, remove));
+
+          return entry;
+        })
+      ),
+    );
+
+    const body = keep(`${key}/body`, () => boxOf('app-kit__form-files-body'));
+
+    withNodes(body, [...(description === undefined ? [] : [help]), ...(kept.length > 0 ? [list] : []), upload]);
+
+    return withNodes(keep(key, () => boxOf('app-kit__form-files')), [name, body]);
+  };
+
+  const listNode = (field: ListField, key: string): HTMLElement => {
+    const { heading, items, line, error, name, addLabel, full, add } = field;
+    const button = keep(`${key}/add`, () => {
+      const made = elementOf<ButtonElement>(tags.button, { type: 'button', size: 'small', variant: 'subtle' });
+
+      made.slot = 'actions';
+      made.append(iconNode(iconImages.add), '');
+      made.addEventListener('click', add);
+
+      return made;
+    }) as ButtonElement;
+
+    assignChanged(button, { name, disabled: full });
+    button.lastChild!.textContent = addLabel;
+
+    const nodes = items.map((item) => {
+      const itemKey = `${key}/item/${item.key}`;
+      const box = keep(itemKey, () => {
+        const made = boxOf('app-kit__form-item');
+        const inner = boxOf('app-kit__form-item-fields');
+
+        made.toggleAttribute('data-line', line);
+        inner.append(formFieldsView.node(itemProps(item.form)));
+        made.append(inner, removeButton(item.removeLabel, item.remove));
+
+        return made;
+      });
+
+      box.lastElementChild!.ariaLabel = item.removeLabel;
+
+      if (current?.texts !== shownTexts) {
+        (box.firstElementChild!.firstElementChild as ReturnType<typeof formFieldsView.node>).props = itemProps(
+          item.form,
+        );
+      }
+
+      return box;
+    });
+
+    const message = keep(`${key}/message`, () => {
+      const made = textOf('app-kit__form-message');
+
+      made.role = 'alert';
+
+      return made;
+    });
+
+    message.textContent = error;
+
+    const box = keep(`${key}/items`, () => boxOf('app-kit__form-items'));
+    const section = keep(key, () => elementOf(tags.formSection));
+
+    withNodes(box, [...nodes, ...(error === '' ? [] : [message])]);
+
+    return withNodes(Object.assign(section, { heading }), [button, box]);
+  };
+
+  const itemProps = (form: FormModel): FormFieldsProps => ({
+    form,
+    layout: undefined,
+    texts: current!.texts,
+    data: current!.data,
+    isItem: true,
+  });
 
   const draw = () => {
     if (current === undefined) {
@@ -140,10 +313,10 @@ const formFieldsView = defineView<FormFieldsProps>('form-fields', (element) => {
 
     form.setTexts(texts);
     withChildren(
-      stack,
+      root ??= rootOf(current),
       formFieldsOf(
         form,
-        layout?.map((item) => (isList(item) ? item.map(withKeptNodes) : withKeptNodes(item))),
+        layout && mapLayout(layout, (item) => [withKeptNodes(item)]),
         texts,
         data,
       ),
@@ -152,7 +325,24 @@ const formFieldsView = defineView<FormFieldsProps>('form-fields', (element) => {
     shownTexts = texts;
   };
 
-  element.replaceChildren(stack);
+  const rootOf = ({ inLayout, isItem }: FormFieldsProps): HTMLElement => {
+    if (isItem) {
+      return element;
+    }
+
+    if (inLayout) {
+      // A section of the layout, like a `<fieldset>`: without a box, its children the layout's.
+      return Object.assign(element, { [formSection]: true });
+    }
+
+    const stack = elementOf(tags.stack);
+
+    stack.className = 'app-kit__form';
+
+    element.replaceChildren(stack);
+
+    return stack;
+  };
 
   return {
     show: (props) => {
@@ -181,13 +371,44 @@ function newField(kind: FieldKind, settings: FieldSettings): HTMLElement {
   return field;
 }
 
-function boxOf(className: string): HTMLElement {
-  const box = document.createElement('div');
+// Its children, where they are others: the same ones stay, with their focus.
+function withNodes(node: HTMLElement, children: readonly HTMLElement[]): HTMLElement {
+  if (children.length !== node.children.length || children.some((child, index) => node.children[index] !== child)) {
+    node.replaceChildren(...children);
+  }
 
-  box.className = className;
-
-  return box;
+  return node;
 }
+
+function assignChanged<E extends HTMLElement>(element: E, props: Partial<E>): void {
+  for (const [key, value] of Object.entries(props)) {
+    if (Reflect.get(element, key) !== value) {
+      Reflect.set(element, key, value);
+    }
+  }
+}
+
+function removeButton(label: string, remove: () => void): HTMLElement {
+  const button = elementOf<ButtonElement>(tags.button, { type: 'button', variant: 'subtle' });
+
+  button.ariaLabel = label;
+  button.append(iconNode(iconImages.remove));
+  button.addEventListener('click', remove);
+
+  return button;
+}
+
+function elementWith(tag: string, className: string): HTMLElement {
+  const element = document.createElement(tag);
+
+  element.className = className;
+
+  return element;
+}
+
+const boxOf = (className: string): HTMLElement => elementWith('div', className);
+
+const textOf = (className: string): HTMLElement => elementWith('span', className);
 
 const places = new WeakMap<HTMLElement, ReturnType<typeof createContentPlace>>();
 

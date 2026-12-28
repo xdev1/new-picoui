@@ -1,7 +1,7 @@
 import type { FilterValue } from 'picoui';
 
 import type { AnyEntity } from '../api/index.js';
-import { fieldAt } from '../shared/model.js';
+import { fieldAt, ownFilterOf } from '../shared/model.js';
 
 export { whereOf };
 
@@ -13,12 +13,21 @@ const isObject = (value: FilterValue | undefined): value is Values =>
 /**
  * The table's filter values as the data provider's conditions, by the fields' types: a text's `{ text, match }` as
  * `contains` or `startsWith`, a range's `{ from, to }` as `{ min, max }` (dates as Temporal's: a date-time's day from
- * its start to its end), a choice's and a relation's values as `{ in }`, a boolean as itself.
+ * its start to its end), a choice's and a relation's values as `{ in }`, a boolean as itself. A filter of the entity's own
+ * gets its value as it is: its rule reads it.
  */
 function whereOf(entity: AnyEntity, filters: Readonly<Record<string, FilterValue>>): Record<string, unknown> {
   const result: Record<string, unknown> = {};
 
   for (const [path, value] of Object.entries(filters)) {
+    if (ownFilterOf(entity, path) !== undefined) {
+      if (value !== null && value !== '' && !(Array.isArray(value) && value.length === 0)) {
+        result[path] = value;
+      }
+
+      continue;
+    }
+
     const field = fieldAt(entity, path);
 
     if (field === undefined || value === null) {

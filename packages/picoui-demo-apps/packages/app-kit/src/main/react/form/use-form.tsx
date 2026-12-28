@@ -8,6 +8,7 @@ import type { FormModel, FormOptions } from '../../form/form.js';
 import { createForm, nested } from '../../form/form.js';
 import type { FieldsOf, FormBindings, FormProps, FormSource, UseFormOptions, UseFormResult } from '../api/index.js';
 import { useWatch } from '../data/queries.js';
+import { useKit } from '../shared/context.js';
 import { useKitTexts } from '../texts/use-kit-texts.js';
 
 export { modelOf, useForm, useFormModel };
@@ -28,8 +29,9 @@ function useForm<const S extends FormSource>(
   options: UseFormOptions<FieldsOf<S>> = {},
 ): UseFormResult<FieldsOf<S>> {
   const texts = useKitTexts();
+  const { files } = useKit();
   const { submit } = options as FormOptions;
-  const [model] = useState(() => createForm(source, options as FormOptions, texts));
+  const [model] = useState(() => createForm(source, { ...(options as FormOptions), files: () => files }, texts));
 
   model.update(texts, submit);
 
@@ -38,7 +40,7 @@ function useForm<const S extends FormSource>(
 
 /** A form that is there already (a dialog's), as `useForm` gives it. */
 function useFormModel(model: FormModel): UseFormResult<FieldMap> {
-  const { core, requestSubmit } = model;
+  const { requestSubmit } = model;
   const [parts] = useState(() => partsOf(model));
   const { bindings, submitting, valid, formError } = useWatch(model);
 
@@ -48,16 +50,16 @@ function useFormModel(model: FormModel): UseFormResult<FieldMap> {
     submitting,
     valid,
     formError,
-    reset: core.reset,
+    reset: model.reset,
     requestSubmit,
-    isDirty: core.changed,
-    values: () => (core.valid() ? (core.typed() as ValuesOf<FieldMap>) : undefined),
+    isDirty: model.changed,
+    values: () => (model.valid() ? (model.values() as ValuesOf<FieldMap>) : undefined),
   };
 }
 
 // The `<form>`'s props and the dialog's form: the same on every render.
 function partsOf(model: FormModel): Pick<UseFormResult<FieldMap>, 'DialogForm' | 'form'> {
-  const { attach, core, requestSubmit } = model;
+  const { attach, changed, requestSubmit } = model;
 
   const form: FormProps = Object.freeze({
     noValidate: true,
@@ -71,7 +73,7 @@ function partsOf(model: FormModel): Pick<UseFormResult<FieldMap>, 'DialogForm' |
   // The dialog's own `<form>` is around it.
   function DialogForm({ children }: { children?: ReactNode }): ReactElement {
     return (
-      <UiDialogForm confirm={requestSubmit} dirty={core.changed}>
+      <UiDialogForm confirm={requestSubmit} dirty={changed}>
         <span hidden ref={attach} />
         {children}
       </UiDialogForm>

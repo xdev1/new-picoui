@@ -6,7 +6,7 @@ import type { FormModel } from '../../main/form/form.js';
 import { createForm } from '../../main/form/form.js';
 import { formFieldsOf } from '../../main/form/form-fields.js';
 import type { FormDialogOptions } from '../../main/form/open-form.js';
-import { createOpenForm } from '../../main/form/open-form.js';
+import { createOpenForm, prepareForm } from '../../main/form/open-form.js';
 import { DataError, fields, inMemoryProvider, number, seed, text } from '../../main/index.js';
 import type { ViewDialogs } from '../../main/shared/overlays.js';
 import { createTexts } from '../../main/texts/texts.js';
@@ -206,5 +206,42 @@ describe('a form', () => {
 
     end();
     document.body.innerHTML = '';
+  });
+
+  it('has rows and sections, without the fixed fields; an empty one goes', async () => {
+    let shown: unknown;
+
+    await run([(form) => {
+      const layout = [{ section: 'place', fields: [['name', 'seats']] }, { section: 'none', fields: [] }] as const;
+
+      shown = formFieldsOf(form, layout, texts, undefined);
+
+      return { kind: 'close' };
+    }]);
+
+    expect(shown).toMatchObject([{
+      kind: 'group',
+      heading: 'Place',
+      fields: [{ kind: 'row', fields: [{ key: 'name' }, { key: 'seats' }] }],
+    }]);
+
+    const { content } = prepareForm<string>(
+      room,
+      { layout: [['name', 'seats'], { section: 'place', fields: ['seats'] }], fixed: { seats: 5 } },
+      texts,
+    );
+
+    expect(content.layout).toEqual([['name']]);
+
+    const tabs = [
+      [{ section: 'who', fields: ['name'] }, { section: 'none', fields: [] }],
+      { tab: 'size', fields: [{ section: 'room', fields: ['seats'] }] },
+      { tab: 'empty', fields: [] },
+    ] as const;
+
+    expect(formFieldsOf(createForm(room, {}, texts), tabs, texts, undefined)).toMatchObject([
+      { kind: 'beside', sections: [{ heading: 'Who', fields: [{ key: 'name' }] }] },
+      { kind: 'tabs', tabs: [{ label: 'Size', fields: [{ heading: 'Room', fields: [{ key: 'seats' }] }] }] },
+    ]);
   });
 });

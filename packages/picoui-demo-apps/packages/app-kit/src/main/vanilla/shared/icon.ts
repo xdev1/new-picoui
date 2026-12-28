@@ -11,12 +11,17 @@ const iconOf = (icon: IconContent, fill = false): VElement => {
   return { ...element, props: { ...element.props, ...(fill ? { 'data-fill': true } : {}) } };
 };
 
-/** The same as a node, in a slot. */
-function iconNode(icon: IconContent, slot: string): HTMLElement {
+/** The same as a node; in a slot as large as that. */
+function iconNode(icon: IconContent, slot = ''): HTMLElement {
   const place = document.createElement('span');
 
   place.slot = slot;
-  render(iconOf(icon, true), place);
+
+  if (slot === '') {
+    place.style.display = 'contents';
+  }
+
+  render(iconOf(icon, slot !== ''), place);
 
   return place;
 }

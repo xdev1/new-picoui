@@ -79,6 +79,17 @@ describe('the form layout in the browser', () => {
     expect(name.matches(':state(labels-aside)')).toBe(false);
   });
 
+  it('stays as it was while it is not shown', async () => {
+    const { layout, name } = mount();
+
+    await frame();
+    await frame();
+    layout.hidden = true;
+    await frame();
+    await frame();
+    expect(name.matches(':state(labels-aside)')).toBe(true);
+  });
+
   it('aligns the labels to the start with aside-start', async () => {
     const { layout, name } = mount();
 
@@ -105,6 +116,24 @@ describe('the form layout in the browser', () => {
     expect(left(get('account'), 'input')).toBe(left(get('city'), 'input'));
     expect(get('account').matches(':disabled')).toBe(true);
     expect(get('city').matches(':disabled')).toBe(false);
+  });
+
+  it('gives a control the rest of a layout with more columns, and a section without a heading no room', async () => {
+    document.body.innerHTML = `
+      <browser-form-layout labels="aside" style="width: 600px; grid-template-columns: repeat(2, 100px minmax(0, 1fr))">
+        <browser-layout-text-field id="name" label="Name"></browser-layout-text-field>
+        <browser-form-section id="row"><browser-layout-text-field id="city" label="City"></browser-layout-text-field></browser-form-section>
+      </browser-form-layout>
+    `;
+    await frame();
+
+    const boxOf = (id: string, part: string) =>
+      document.getElementById(id)!.shadowRoot!.querySelector(`[part~="${part}"]`)!.getBoundingClientRect();
+
+    expect(boxOf('name', 'frame').right).toBe(
+      document.querySelector('browser-form-layout')!.getBoundingClientRect().right,
+    );
+    expect(boxOf('row', 'header').height).toBe(0);
   });
 
   it('spans what is no field over both columns, also in a form section', async () => {

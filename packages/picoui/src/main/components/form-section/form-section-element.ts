@@ -32,6 +32,10 @@ const formSectionCss = /* css */ `
     color: var(--ui-text-color);
   }
 
+  .header[hidden] {
+    display: none;
+  }
+
   .heading {
     font-size: var(--ui-large-font-size);
     font-weight: 600;

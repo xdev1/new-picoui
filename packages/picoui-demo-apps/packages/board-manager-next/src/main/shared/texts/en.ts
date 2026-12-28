@@ -75,8 +75,6 @@ const en = {
   ownMinutesMembers: ({ names }: { names: string }) => `Members: ${names}`,
   ownMinutesApproved: 'Approved',
   ownMinutesDraft: 'Draft: not approved yet',
-  ownMinutesDecision: ({ decision }: { decision: string }) => `Decision: ${decision}`,
-  ownMinutesNone: '(No minutes.)',
   ownMinutesCancelled: 'The meeting was cancelled: there are no minutes.',
   ownMinutesPlanned: 'The minutes are recorded per agenda item ("Minutes" in the agenda), during or after the meeting.',
 

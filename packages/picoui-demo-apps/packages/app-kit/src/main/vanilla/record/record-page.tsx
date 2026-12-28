@@ -14,7 +14,7 @@ import { childOf, createContentPlace } from '../shared/content.js';
 import { tags } from '../shared/elements.js';
 import { iconOf } from '../shared/icon.js';
 import { defineView } from '../shared/view.js';
-import { showFields } from './value-view.js';
+import { entityRecordView } from './entity-record.js';
 
 export { recordPageView };
 
@@ -133,7 +133,7 @@ function contentOf(kit: ViewKit<Shown>, content: PageContent<Shown>): VNode {
     case 'list':
       return listView({ kit, options: content.list });
 
-    case 'fields':
-      return childOf(showFields(content.fields));
+    case 'record':
+      return entityRecordView({ kit, options: content.record });
   }
 }

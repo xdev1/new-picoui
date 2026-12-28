@@ -1,12 +1,15 @@
 import type { FieldMessage } from '../api/index.js';
+import { withoutUnasked } from '../shared/conditions.js';
 import { readPath, sameValue } from '../shared/values.js';
 import type { FormLeaf } from './leaves.js';
-import { checkLeaf, shownValue, typedValues } from './leaves.js';
+import { checkLeaf, mapOf, newItem, shownValue, typedValues } from './leaves.js';
 
-export type { FormCore };
+export type { FormCore, Values };
 export { createFormCore };
 
 type Listener = () => void;
+
+type Values = Readonly<Record<string, unknown>>;
 
 /**
  * A form's state, without React: the fields' values as their picoui fields have them, their messages, and who
@@ -20,6 +23,8 @@ type FormCore = {
   /** Changes with every change of the state. */
   version(): number;
   value(path: string): unknown;
+  /** Whether a field is asked for (`onlyIf()`), by the values of the moment. */
+  asked(path: string): boolean;
   change(path: string, value: unknown): void;
   blur(path: string): void;
   /** The message the user sees, and whether its text shows (else the field is only marked). */
@@ -29,7 +34,10 @@ type FormCore = {
   valid(): boolean;
   /** Whether a value differs from its initial one (a value changed back does not count). */
   changed(): boolean;
-  /** The typed values (Temporal's for dates, a group an object, nothing for an empty field). */
+  /**
+   * The typed values: Temporal's for dates, a group an object, `undefined` for an empty field; of a field that is not
+   * asked for its empty value.
+   */
   typed(): Record<string, unknown>;
   /** A submit: every message shows; whether the form is valid. The first invalid field's path, if any. */
   attempt(): { readonly valid: boolean; readonly first?: string };
@@ -41,22 +49,30 @@ type FormCore = {
 };
 
 /**
- * A form's state. Its start values: `initial`'s, and the fields' defaults where it has none, unless it is a record (it
- * has an `id`): an edited record keeps its empty fields.
+ * A form's state. Its start values: `initial`'s, and the fields' defaults where it has none and is `fresh`; an edited
+ * record (it has an `id`) keeps its empty fields.
  */
 function createFormCore(
   leaves: readonly FormLeaf[],
-  initial: Readonly<Record<string, unknown>>,
+  initial: Values,
   zone: string,
+  fresh = !('id' in initial),
 ): FormCore {
-  const fresh = !('id' in initial);
+  const map = mapOf(leaves);
   const startOf = (leaf: FormLeaf) => {
     const given = readPath(initial, leaf.path);
 
-    return shownValue(leaf.spec, given === undefined && fresh ? leaf.spec.default : given);
+    const value = shownValue(leaf.spec, given === undefined && fresh ? leaf.spec.default : given, zone);
+
+    // The items a list has at least are there from the start.
+    return leaf.spec.kind === 'list' && fresh && (value as readonly unknown[]).length === 0
+      ? Array.from({ length: leaf.spec.minItems ?? 0 }, () => newItem(leaf.spec, zone))
+      : value;
   };
   const start = Object.fromEntries(leaves.map((leaf) => [leaf.path, startOf(leaf)]));
   let values: Record<string, unknown> = { ...start };
+  let unasked: ReadonlySet<string> = new Set();
+  let typed: Record<string, unknown> = {};
   const errors = new Map<string, FieldMessage>();
   const server = new Map<string, FieldMessage>();
   const shown = new Set<string>();
@@ -67,16 +83,19 @@ function createFormCore(
   let busy = false;
   let count = 0;
 
-  const typed = () => typedValues(leaves, values, zone);
+  const asked = (path: string) => !unasked.has(path) && !unasked.has(path.split('.')[0] ?? '');
 
   const validate = () => {
     errors.clear();
 
-    let cache: Record<string, unknown> | undefined;
-    const lazy = () => (cache ??= typed());
+    // The conditions and the app's checks read the start's other values too (a new record's parent).
+    const all = withoutUnasked(map, { ...initial, ...typedValues(leaves, values, zone) });
 
-    for (const leaf of leaves) {
-      const message = checkLeaf(leaf, values, lazy, leaves);
+    unasked = all.unasked;
+    typed = Object.fromEntries(Object.keys(map).map((key) => [key, all.values[key]]));
+
+    for (const leaf of leaves.filter(({ path }) => asked(path))) {
+      const message = checkLeaf(leaf, values, () => all.values, leaves);
 
       if (message !== undefined) {
         errors.set(leaf.path, message);
@@ -103,6 +122,7 @@ function createFormCore(
     },
     version: () => count,
     value: (path) => values[path],
+    asked,
     change(path, value) {
       commit(() => {
         const before = displayed(path);
@@ -135,8 +155,8 @@ function createFormCore(
     },
     formMessage: () => formError,
     valid: () => errors.size === 0,
-    changed: () => leaves.some((leaf) => !sameValue(values[leaf.path], start[leaf.path])),
-    typed,
+    changed: () => leaves.some(({ path }) => asked(path) && !sameValue(values[path], start[path])),
+    typed: () => typed,
     attempt() {
       commit(() => {
         leaves.forEach((leaf) => shown.add(leaf.path));

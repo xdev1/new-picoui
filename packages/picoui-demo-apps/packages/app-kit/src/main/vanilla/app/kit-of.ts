@@ -71,7 +71,7 @@ function kitOf(host: KitHost): ElementKit {
   return Object.defineProperties(
     {
       form: (source: Parameters<typeof createForm>[0], options: AnyFormOptions = {}) => {
-        const model = createForm(source, options, noTexts);
+        const model = createForm(source, { ...options, files: () => app?.state().files }, noTexts);
 
         followed.add(model);
 

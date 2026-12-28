@@ -5,7 +5,8 @@
   column of their own as wide as the longest label (each field a subgrid of the layout's two columns: no fixed label
   width), aligned to its end, next to the fields; `aside-start` aligned to its start. One property, so no setting does
   nothing (an alignment with the labels above). An invalid attribute is `above`, an invalid property throws.
-- Narrower than 17.5em (of its own, a `ResizeObserver`), the labels go above their fields.
+- Narrower than 17.5em (of its own, a `ResizeObserver`), the labels go above their fields. While it is not shown (a closed
+  tab's) it stays as it was.
 - Aside, a field's label is on the control's baseline (in the label column, also when empty), its description and
   message below the control; a checkbox or switch keeps its label after its box, in the fields' column; a group's
   label goes in the label column; the form actions go in the
@@ -17,5 +18,7 @@
   `::slotted`); a field in a `<div>` keeps its label above. The layout tells its
   children (an internal method), and a field connected later asks its parents (through its sections). The fields show it as custom states
   (`labels-aside`, `labels-start`, `aside-control`), which their stylesheets follow: no attribute on the field.
+- A field's control takes the columns after the label's, so a page's CSS may give the layout more than two
+  (`app-kit`'s rows).
 - No several columns, `colspan`, rows or responsive steps until a form needs them.
 - React: `FormLayout` (`labels`, `children`, `ref`); on the server only its children.

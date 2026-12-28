@@ -50,6 +50,8 @@ const en = {
   addRecord: ({ entity }: { entity: string }) => `Add ${entity.toLowerCase()}`,
   added: ({ title }: { title: string }) => `"${title}" was added.`,
   remove: () => 'Remove',
+  // A file or an item of a form's field.
+  removeItem: ({ title }: { title: string }) => `Remove ${title}`,
   removeQuestion: ({ title }: { title: string }) => `Remove "${title}"?`,
   removeManyQuestion: ({ count }: { count: number }, locale: string) =>
     `Remove ${number(count, locale)} ${count === 1 ? 'entry' : 'entries'}?`,
@@ -65,6 +67,9 @@ const en = {
   apply: () => 'Apply',
   cancel: () => 'Cancel',
   save: () => 'Save',
+  discardQuestion: () => 'Discard your changes?',
+  discard: () => 'Discard',
+  keepEditing: () => 'Keep editing',
   close: () => 'Close',
   overview: () => 'Overview',
   manage: ({ entity }: { entity: string }) => `Manage ${entity.toLowerCase()}`,

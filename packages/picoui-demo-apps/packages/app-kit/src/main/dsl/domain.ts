@@ -6,8 +6,8 @@ type DomainOptions = {
   /** The entities; those only a relation or a rule of these names are found by it. */
   readonly entities: readonly AnyEntity[];
   /**
-   * The functions of the computed fields and of the entities' filters, and what a save brings along
-   * (`computedValues()`, `entityFilters()`, `onSave()`): written once, carried out by the adapter of whatever backend
+   * The functions of the computed fields and of the entities' filters, what may be changed, and what a change brings
+   * along (`computedValues()`, `entityFilters()`, `checkSave()`, `allowChanges()`, `onSave()`, `onRemove()`): written once, carried out by the adapter of whatever backend
    * the app runs on.
    */
   readonly rules?: readonly EntityRules[];

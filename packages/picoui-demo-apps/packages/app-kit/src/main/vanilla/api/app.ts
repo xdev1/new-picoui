@@ -50,7 +50,7 @@ type AppIcon = IconContent;
  */
 type FieldView<E extends AnyEntity> = FieldViewIn<E, ViewContent>;
 
-/** A form's fields in their order; an array of several is one row. */
+/** A form's fields in their order; an array of several is one row, with sections and tabs (`FormLayoutIn`). */
 type FormLayout<E extends AnyEntity> = FormLayoutIn<E, ViewContent>;
 
 /**

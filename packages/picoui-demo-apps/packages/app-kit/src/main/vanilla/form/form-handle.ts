@@ -3,8 +3,7 @@ import { keyText } from '../../data/data-cache.js';
 import type { FormModel } from '../../form/form.js';
 import { nested } from '../../form/form.js';
 import type { FormBindings } from '../../form/typed-form.js';
-import { isList } from '../../shared/utils.js';
-import { pathOfView } from '../../shared/views.js';
+import { mapLayout, pathOfView } from '../../shared/views.js';
 import type { KitTexts } from '../../texts/texts.js';
 import type { FormHandle, FormLayoutSpec } from '../api/index.js';
 import { formFieldsView } from './form-fields.js';
@@ -16,15 +15,14 @@ type Place = { readonly texts: KitTexts; readonly data: DataProvider | undefined
 // The nodes of a form's fields by their names: the same for each handle of the form.
 const fieldNodes = new WeakMap<FormModel, Map<string, ReturnType<typeof formFieldsView.node>>>();
 
-const namesOf = (layout: FormLayoutSpec) =>
-  layout.map((item) => (isList(item) ? item.map(pathOfView) : pathOfView(item)));
+const namesOf = (layout: FormLayoutSpec) => mapLayout(layout, (item) => [pathOfView(item)]);
 
 /**
  * A form as an app uses it; what it gives is of the moment. `placeOf`: the texts and the data of
  * its app.
  */
 function createFormHandle(model: FormModel, placeOf: () => Place): FormHandle<FieldMap> {
-  const { attach, core, requestSubmit } = model;
+  const { attach, requestSubmit } = model;
   const nodes = fieldNodes.get(model) ?? new Map<string, ReturnType<typeof formFieldsView.node>>();
 
   fieldNodes.set(model, nodes);
@@ -48,10 +46,10 @@ function createFormHandle(model: FormModel, placeOf: () => Place): FormHandle<Fi
     get formError() {
       return state().formError;
     },
-    reset: core.reset,
+    reset: model.reset,
     requestSubmit,
-    isDirty: core.changed,
-    values: () => (core.valid() ? (core.typed() as ValuesOf<FieldMap>) : undefined),
+    isDirty: model.changed,
+    values: () => (model.valid() ? (model.values() as ValuesOf<FieldMap>) : undefined),
     submit: (event) => {
       event.preventDefault();
       attach(event.currentTarget as Element);

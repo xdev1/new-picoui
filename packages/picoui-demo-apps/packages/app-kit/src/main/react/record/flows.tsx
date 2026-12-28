@@ -4,18 +4,18 @@ import { useContext, useMemo } from 'react';
 import { FileUpload, useDialogs, useToasts } from 'picoui/react';
 
 import { moduleOf } from '../../app/modules.js';
-import type { FlowOptionsOf, RecordFlowsOf } from '../../record/flows.js';
+import type { FlowOptionsOf, KitFlows, RecordFlowsOf } from '../../record/flows.js';
 import { createRecordFlows } from '../../record/flows.js';
 import type { FormContentProps } from '../api/index.js';
 import { RouterContext } from '../app/use-router.js';
 import { useChanges } from '../data/queries.js';
 import { useFormDialog } from '../form/open-form.js';
-import { EntityList } from '../list/entity-list.js';
+import { RecordList } from '../list/entity-list.js';
 import { useKit } from '../shared/context.js';
 import { useKitTexts } from '../texts/use-kit-texts.js';
 
 export type { FlowOptions, RecordFlows };
-export { useRecordFlows };
+export { useKitFlows, useRecordFlows };
 
 type Content = ComponentType<FormContentProps<never>>;
 
@@ -25,7 +25,10 @@ type FlowOptions = FlowOptionsOf<ReactNode, Content>;
 /** The flows of records, with their dialogs, toasts and refreshes; each resolves whether it was done. */
 type RecordFlows = RecordFlowsOf<ReactNode, Content>;
 
-function useRecordFlows(): RecordFlows {
+const useRecordFlows = (): RecordFlows => useKitFlows();
+
+/** The same, for the kit's own views. */
+function useKitFlows(): KitFlows<ReactNode> {
   const dialogs = useDialogs();
   const toasts = useToasts();
   const texts = useKitTexts();
@@ -49,7 +52,7 @@ function useRecordFlows(): RecordFlows {
         showList: (list) => (
           <RouterContext value={router}>
             <div className="app-kit__drawer">
-              <EntityList {...list} />
+              <RecordList {...list} />
             </div>
           </RouterContext>
         ),

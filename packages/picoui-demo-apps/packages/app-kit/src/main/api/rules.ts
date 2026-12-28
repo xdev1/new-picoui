@@ -1,8 +1,19 @@
-import type { MovePosition } from './data.js';
+import type { FieldMessage, MovePosition } from './data.js';
 import type { AnyEntity } from './entity.js';
 import type { NewValuesOf, ValuesOf } from './fields.js';
 
-export type { ComputedValues, EntityFilters, EntityRules, RecordStore, SaveRule, StoredRecord };
+export type {
+  ChangeLimits,
+  CheckRule,
+  ComputedValues,
+  EntityFilters,
+  EntityRules,
+  RecordStore,
+  RemoveRule,
+  SaveRefusal,
+  SaveRule,
+  StoredRecord,
+};
 
 /** A record as a backend keeps it: its values (none computed) and its id. */
 type StoredRecord<E extends AnyEntity> = ValuesOf<E['fields']> & { readonly id: string };
@@ -45,5 +56,30 @@ type SaveRule = {
   run(record: never, before: never, records: RecordStore): Readonly<Record<string, unknown>> | void;
 };
 
+/** Why a record cannot be saved: a message for the whole record, or one per field path (a text key, or a text). */
+type SaveRefusal = string | Readonly<Record<string, string | FieldMessage | undefined>>;
+
+/** Whether a record may be saved, by the other records too (`checkSave()`). */
+type CheckRule = {
+  readonly kind: 'check';
+  readonly entity: AnyEntity;
+  run(record: never, before: never, records: RecordStore): SaveRefusal | undefined;
+};
+
+/** What deleting a record brings along (`onRemove()`). */
+type RemoveRule = {
+  readonly kind: 'remove';
+  readonly entity: AnyEntity;
+  run(record: never, records: RecordStore): void;
+};
+
+/** Whether a record's state allows "Edit" and "Delete" (`allowChanges()`). */
+type ChangeLimits = {
+  readonly kind: 'allow';
+  readonly entity: AnyEntity;
+  readonly edit?: (record: never, records: RecordStore) => boolean;
+  readonly remove?: (record: never, records: RecordStore) => boolean;
+};
+
 /** A rule of the app's business that its definition has and every backend's adapter carries out. */
-type EntityRules = ComputedValues | EntityFilters | SaveRule;
+type EntityRules = ChangeLimits | CheckRule | ComputedValues | EntityFilters | RemoveRule | SaveRule;

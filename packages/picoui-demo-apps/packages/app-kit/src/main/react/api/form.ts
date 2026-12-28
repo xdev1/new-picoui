@@ -49,7 +49,7 @@ type UseFormResult<F> = FormParts<F> & {
 /** A field of a form's layout: its name, or its name and what the app shows for it (`render`, with its binding). */
 type FormItemSpec = FormItemOf<ReactNode>;
 
-/** A form's fields in their order; an array of several is one row. */
+/** A form's fields in their order; an array of several is one row, with sections and tabs (`FormLayoutIn`). */
 type FormLayoutSpec = FormLayoutOf<ReactNode>;
 
 /** The props of a form's content of the app's own. */

@@ -162,8 +162,7 @@ Open; nothing of it is decided.
 
 - A list field (`ListFieldElement`, `<ui-list-field>`): a form field whose value is a list of items, each item the
   app's fields (a `<template>`, in React a function per item), a row per item with buttons to remove and move it and
-  one to add; its validity (`min`, `max`), the focus after adding and removing, what a screen reader hears. Needed by
-  `app-kit`'s lists of sub-records.
+  one to add; its validity (`min`, `max`), the focus after adding and removing, what a screen reader hears.
 
 - The overviews' playgrounds: seven, written by hand (the date picker, the data table, the toasts, the dialogs, the file
   upload, the nav tree, the cockpit). A generic playground built from what an element's class declares (a control per

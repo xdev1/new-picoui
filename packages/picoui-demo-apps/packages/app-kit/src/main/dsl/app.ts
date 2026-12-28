@@ -1,16 +1,18 @@
-import type { AnyAction, AnyEntity, AppTexts, BaseRecord, DomainSpec, SortDirection } from '../api/index.js';
+import type { AnyAction, AnyEntity, AppTexts, BaseRecord, DomainSpec } from '../api/index.js';
 import type { AnyModuleOf, AppSpecOf, EntityModuleOf, PageModuleOf } from '../app/app-spec.js';
 import { groupTargetOf, relationsTo } from '../shared/model.js';
 import { isEntity, isList } from '../shared/utils.js';
 import type {
   FieldViewOf,
   ListActionView,
+  ListSortOption,
   ListTabView,
+  RecordLayoutOf,
   RecordPageView,
   RelatedListOf,
   RelatedTabView,
 } from '../shared/views.js';
-import { OVERVIEW } from '../shared/views.js';
+import { OVERVIEW, sortOf } from '../shared/views.js';
 
 export type { Definitions, ListOption, RelatedOption, TabOption };
 export { createDefinitions };
@@ -20,7 +22,8 @@ export { createDefinitions };
 type ListDetails<C> = {
   readonly columns?: readonly FieldViewOf<C>[];
   readonly hidden?: readonly string[];
-  readonly sort?: string | Readonly<Record<string, SortDirection>>;
+  readonly sort?: ListSortOption;
+  readonly filters?: readonly string[];
   readonly detail?: readonly FieldViewOf<C>[];
 };
 
@@ -42,9 +45,9 @@ type TabOption<C> = readonly FieldViewOf<C>[] | TabDetails<C>;
 type RelatedOption<C> = readonly FieldViewOf<C>[] | RelatedDetails<C>;
 
 /** A record's page: its overview's fields alone, or its details. */
-type RecordPageOption<C> = readonly FieldViewOf<C>[] | {
+type RecordPageOption<C> = RecordLayoutOf<C> | {
   readonly subtitle?: readonly FieldViewOf<C>[];
-  readonly fields?: readonly FieldViewOf<C>[] | object;
+  readonly fields?: RecordLayoutOf<C> | object;
   readonly actions?: readonly AnyAction[];
   readonly tabs?: Readonly<Record<string, object>>;
 };
@@ -152,12 +155,12 @@ function listSpec<C>(view: RelatedOption<C>): RelatedListOf<FieldViewOf<C>> {
     return { columns: view as readonly FieldViewOf<C>[] };
   }
 
-  const { sort, ...rest } = view as RelatedDetails<C>;
-  const [first] = typeof sort === 'string' ? [[sort, 'asc'] as const] : Object.entries(sort ?? {});
+  const { sort: option, ...rest } = view as RelatedDetails<C>;
+  const sort = sortOf(option);
 
   return {
     ...rest,
-    ...(first === undefined ? {} : { sort: { field: first[0], direction: first[1] } }),
+    ...(sort === undefined ? {} : { sort }),
   };
 }
 

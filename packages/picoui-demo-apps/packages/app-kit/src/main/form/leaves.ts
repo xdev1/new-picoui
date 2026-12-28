@@ -1,10 +1,11 @@
 import { z } from 'zod';
 
 import type { AnyFieldSpec, FieldMap, FieldMessage } from '../api/index.js';
+import { withoutUndefined } from '../shared/utils.js';
 import { isEmpty, readPath } from '../shared/values.js';
 
 export type { FormLeaf };
-export { checkLeaf, leavesOf, shownValue, typedValue, typedValues };
+export { checkLeaf, leavesOf, mapOf, newItem, shownValue, typedValues };
 
 /** A field of a form as the engine has it: its path, its spec, and its group's (`address.city`: `address`). */
 type FormLeaf = {
@@ -33,6 +34,12 @@ function leavesOf(map: FieldMap, only?: readonly string[]): readonly FormLeaf[] 
     return [{ path: key, spec, schema: schemaOf(spec) }];
   });
 }
+
+/** The fields of the leaves, a group as a whole. */
+const mapOf = (leaves: readonly FormLeaf[]): FieldMap =>
+  Object.fromEntries(
+    leaves.map(({ path, spec, group }) => (group === undefined ? [path, spec] : [group.key, group.spec])),
+  );
 
 // What Zod checks of a field's value as its picoui field has it (a date as the picker's text).
 function schemaOf(spec: AnyFieldSpec): z.ZodType {
@@ -184,9 +191,18 @@ function cleaned(spec: AnyFieldSpec, value: unknown): unknown {
 
 const minutes = { smallestUnit: 'minute' } as const;
 
-/** A typed value as its picoui field shows it: `''`, `null`, `false` or `[]` while empty, a date as the picker's text. */
-function shownValue(spec: AnyFieldSpec, value: unknown): unknown {
-  if (spec.multiple || spec.kind === 'files' || spec.kind === 'list') {
+/**
+ * A typed value as its picoui field shows it: `''`, `null`, `false` or `[]` while empty, a date as the picker's text. A
+ * list's items stay typed, each as its form would give it.
+ */
+function shownValue(spec: AnyFieldSpec, value: unknown, zone: string): unknown {
+  if (spec.kind === 'list') {
+    const items = Array.isArray(value) ? (value as readonly Readonly<Record<string, unknown>>[]) : [];
+
+    return items.map((item) => itemOf(spec, (leaf) => readPath(item, leaf.path), zone));
+  }
+
+  if (spec.multiple || spec.kind === 'files') {
     return Array.isArray(value) ? value : [];
   }
 
@@ -214,6 +230,16 @@ function shownValue(spec: AnyFieldSpec, value: unknown): unknown {
       return typeof value === 'string' ? value : '';
   }
 }
+
+function itemOf(list: AnyFieldSpec, valueOf: (leaf: FormLeaf) => unknown, zone: string): object {
+  const leaves = leavesOf(list.fields ?? {});
+  const shown = leaves.map((leaf) => [leaf.path, shownValue(leaf.spec, valueOf(leaf), zone)]);
+
+  return withoutUndefined(typedValues(leaves, Object.fromEntries(shown), zone));
+}
+
+/** An item a list has from the start, with its fields' defaults. */
+const newItem = (list: AnyFieldSpec, zone: string): object => itemOf(list, (leaf) => leaf.spec.default, zone);
 
 /** A field's value (as its picoui field has it) typed: Temporal's for dates, `undefined` while empty. */
 function typedValue(spec: AnyFieldSpec, value: unknown, zone: string): unknown {
@@ -260,9 +286,8 @@ function typedValues(
     const value = typedValue(leaf.spec, shown[leaf.path], zone);
 
     if (leaf.group === undefined) {
-      if (value !== undefined) {
-        result[leaf.path] = value;
-      }
+      // An emptied field too, as `undefined`: saved over a record's values it clears the old one.
+      result[leaf.path] = value;
     } else {
       const group = (result[leaf.group.key] ??= {}) as Record<string, unknown>;
       const key = leaf.path.slice(leaf.group.key.length + 1);

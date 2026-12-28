@@ -1,12 +1,11 @@
 import type { GroupedRecords, RecordTabProps } from 'app-kit/react';
-import { useList, useOrderedList, useTexts } from 'app-kit/react';
+import { EntityRecord, useList, useOrderedList, useTexts } from 'app-kit/react';
 import type { ReactElement } from 'react';
 
 import { Badge, Heading, Stack, Text } from 'picoui/react';
 
 import { agendaItem, type meeting, membership } from '../../domain/entities.js';
 import { useText } from '../../shared/texts/use-text.js';
-import { MinutesText } from './minutes-text.js';
 
 export { MinutesTab };
 
@@ -59,20 +58,14 @@ function MinutesTab({ record }: RecordTabProps<typeof meeting>): ReactElement | 
 
 type MinutesItemProps = { item: GroupedRecords<typeof agendaItem>[number]['items'][number]; indented: boolean };
 
+// Its minutes and its decision are edited in their place.
 function MinutesItem({ item: { title, record }, indented }: MinutesItemProps) {
-  const t = useText();
-
   return (
     <div className="board-manager-next__minutes-item" data-indented={indented ? '' : undefined}>
       <Text>
         <strong>{title}</strong>
       </Text>
-      <MinutesText minutes={record.minutes} />
-      {record.decision !== undefined && (
-        <Text>
-          <em>{t('ownMinutesDecision', { decision: record.decision })}</em>
-        </Text>
-      )}
+      <EntityRecord entity={agendaItem} id={record.id} fields={['minutes', 'decision']} />
     </div>
   );
 }

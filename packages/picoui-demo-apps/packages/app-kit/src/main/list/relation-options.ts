@@ -3,20 +3,20 @@ import type { FieldOption } from 'picoui';
 import type { AnyEntity, DataProvider } from '../api/index.js';
 import type { DataCache, Watch } from '../data/data-cache.js';
 import { listQuery } from '../data/queries.js';
-import { fieldAt } from '../shared/model.js';
+import { fieldAt, ownFilterOf } from '../shared/model.js';
 import { recordTitle } from '../texts/labels.js';
 
 export type { RelationOptions };
 export { watchRelationOptions };
 
-/** The options of the columns' relations, by the columns' paths. */
+/** The options of the filters' relations, by the filters' paths. */
 type RelationOptions = Readonly<Record<string, readonly FieldOption[]>>;
 
 // So many records of another entity are a list to choose from, more are found by typing.
 const LONG_RELATION = 50;
 
 /**
- * The records of the columns' relations as options of their filters: only for those with few records. A relation is
+ * The records of the relations that have a filter as its options: only for those with few records. A relation is
  * not there while it loads, and when it has too many. The same object while the options stay the same: the table's
  * filters are made of it.
  */
@@ -24,10 +24,10 @@ function watchRelationOptions(
   cache: DataCache,
   data: DataProvider,
   entity: AnyEntity,
-  columns: readonly string[],
+  filters: readonly string[],
 ): Watch<RelationOptions> {
-  const relations = columns.flatMap((path) => {
-    const field = fieldAt(entity, path);
+  const relations = filters.flatMap((path) => {
+    const field = ownFilterOf(entity, path) ?? fieldAt(entity, path);
     const target = field?.kind === 'belongsTo' ? field.target?.() : undefined;
 
     if (target === undefined) {

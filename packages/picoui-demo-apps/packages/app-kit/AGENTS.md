@@ -61,7 +61,7 @@ framework or in React, on a backend behind a port. The board manager is its firs
 - The views are not in the entity: a module describes them (`entityModule(entity, { … })`: the list's columns and
   default sort, the form's fields, the record page's fields and tabs). So an entity has several views (all meetings,
   my meetings), apps share entities and show them their own way, and the backend and the tests need only the entities.
-- Not in it: layouts, colors and conditions between fields (a component of the app's replaces the standard one),
+- Not in it: layouts and colors (a component of the app's replaces the standard one),
   rights (the server sends what a record allows), business logic (the backend's), texts (a file per language whose keys
   are checked against the description).
 - Every place of a description takes three forms, so it is short where the kit's choice is right and open where it is
@@ -70,20 +70,41 @@ framework or in React, on a backend behind a port. The board manager is its firs
   2. An object: single details of it.
   3. A component of the app's in that place; everything around it stays the kit's.
   - A module: the entity alone (`{ boards: board }`), `entityModule(…)`, or a page's component.
-  - `list`: its columns (`['name', 'people']`), `{ columns?, hidden?, sort?, detail? }`, or the module's page. Without
-    columns: every field, the title first, long texts hidden. `detail`: the fields an expanded row shows, those with a
+  - `list`: its columns (`['name', 'people']`), `{ columns?, hidden?, sort?, filters?, detail? }`, or the module's page.
+    Without columns: every field, the title first, long texts hidden. `filters`: the fields with a filter, columns or not;
+    without it every column has one whose type allows it. The entity's own filters too (`filters: ['start', 'attendee']`):
+    a relation, a choice or a boolean, of one value, which its rule gets as it is; only where they are named. `detail`: the fields an expanded row shows, those with a
     value; a row without any does not expand.
-  - `form`: its fields (an array in it: a row), or the content of the form's dialog (`FormContentProps`: `form`,
+  - `form`: its fields (in rows and sections, see below), or the content of the form's dialog (`FormContentProps`: `form`,
     `fixed`). Without it: every field that is edited.
-  - `page`: its overview's fields, `{ subtitle?, fields?, actions?, tabs? }`, or the record's whole page. `fields` may
+  - `page`: its overview's fields (in rows and sections), `{ subtitle?, fields?, actions?, tabs? }`, or the record's whole page. `fields` may
     be a component too: the overview.
+  - Rows, sections and tabs, one notation for a form's fields, a page's and `EntityRecord`'s: an inner array of fields is a
+    row, an object with `section` a section, an inner array of sections has them side by side, an object with `tab` a tab.
+    Only how it looks: the data stays the same, and is edited and saved as one.
+    ```ts
+    fields: [
+      'title',
+      { section: 'schedule', fields: [['start', 'location'], 'board'] },
+      [{ section: 'details', fields: ['status'] }, { section: 'people', fields: ['chair', 'guests'] }],
+      { tab: 'minutes', fields: [{ section: 'summary', fields: ['summary'] }] },
+      { tab: 'papers', fields: ['documents'] },
+    ],
+    ```
+    - A section's heading and a tab's label are the app's text of the entity and its name (`meetingSchedule`), else the name's words. One
+      whose fields are all not asked for (`onlyIf()`) goes with its heading. No section in a section, no
+      tab in a tab or a section.
+    - A row in a narrow place: its fields below each other; sections side by side likewise.
+    - Tabs after each other are one bar of them. A submit that fails opens the tab of the first field on the page with a
+      message (picoui's request to show it, `focusRevealed`), also in a form of the app's own with picoui's tabs.
+    - A dialog of a form with sections side by side is `wide` without a `width` of its own.
   - A field in any of them: its path, or `{ field, render }`: `render` gets the record, in a form the field's binding.
   - A tab: the entity whose records point to this one, `related(entity, list)`, `listOf(entity, where, list)` (each
     list as above), or a component. Its list has besides:
     - `actions`: an action, or `{ action, icon?, width?, maximizable? }`: with an icon it is a button of each row too.
     - `related` only: `group`, `numbered`, `sum` (see "Records with an order").
   - The components get what the kit has loaded (`RecordTabProps`: `record`), and may use its parts (`EntityList`,
-    `FormFields`, `useRecordFlows`, `RecordLink`).
+    `EntityRecord`, `FormFields`, `useRecordFlows`, `RecordLink`).
   ```tsx
   const meeting = entity('meeting', {
     fields: {
@@ -113,7 +134,15 @@ framework or in React, on a backend behind a port. The board manager is its firs
     among the app's rules; `listOf(entity, query)` makes one a record page's tab.
   - `search`: the fields a search looks in, in place of the texts; a relation by its title.
   - `choice`'s `label`: a function for a value's label, where the app's texts are not its source (a country's name by
-    `Intl`). A number's `format`: `bytes` or `minutes`. A long text's `rows`.
+    `Intl`). A number's `format`: `bytes`, `minutes` or `{ currency: 'EUR' }` (one currency per field; its form field's
+    label names it). A long text's `rows`.
+  - `onlyIf(condition, field)`: a field that is only asked for while a condition on the other values holds
+    (`onlyIf((values) => values['status'] === 'cancelled', longText({ required: true }))`). Else it is in no form and on
+    no page, is not checked, and is saved as empty (also by the adapter); its `required` counts only while it is asked
+    for, so its type is optional.
+    - A condition reads the fields before its own as they are by then, and the start values the form does not show.
+    - What was typed stays while the form is open, so choosing back brings it back.
+    - Within a group and a list's items too. A form of the app's own decides by itself what it shows.
   - `belongsTo`'s `among`: its choice of records limited by the record's own values, a query of the other entity
     (`(values, { get }) => ({ boards: [...] })`: `get` loads a record while the form is filled in).
   - `choice`'s `tones`: a badge per value (picoui's badge tones) in the column and on the record page. A choice sorts
@@ -121,6 +150,42 @@ framework or in React, on a backend behind a port. The board manager is its firs
   - A field's `unique` (checked by the backend, shown on the field); a link's `sort` (its tabs' order).
   - "New" in a `hasMany` tab sets the parent, and its form leaves that field out.
 
+- An entity's list in a view of the app's own: `<EntityList entity={meeting} />` (without a framework
+  `kit.entityList({ entity: meeting })`), the same table as a module's and a tab's.
+  - Its columns, filters, sort, search, pages and actions follow from the entity and its module; each is said only where
+    it is another one: what a module's `list` takes, and besides `where`, `fixed`, `actions`, `open`, `title`, `subtitle`, `name`,
+    `group`, `numbered`, `sum`. Typed by the entity.
+  - With `columns` of its own, the module's `hidden`, `sort` and `filters` do not count.
+  - Its lists and conditions may be written in the render: they are compared by what they say.
+  ```tsx
+  <EntityList entity={meeting} columns={['start', 'title']} sort={{ start: 'desc' }} filters={['start', 'board']} />;
+  ```
+- A record in a view of the app's own, shown and edited in its place: `<EntityRecord entity={meeting} id={id} />` (without a
+  framework `kit.entityRecord({ entity: meeting, id })`).
+  - It loads the record and shows its fields as labels and values; "Edit", only where the user may, makes form fields
+    of those that may change, with "Save" and "Cancel" (with changes it asks first). Every row stays at its place: what
+    does not change there is still a value (a computed one: the saved record's). What only the form has comes first (on
+    a record's page the title, its heading). A form that is a component of the app's takes the place of all rows.
+  - "Edit" (primary, like "Save") is below the values, "Save" and "Cancel" below the form's fields: each in that
+    column, at its start.
+  - Its parts (`recordPartsOf()` of `record/placed-fields.ts`) are grids of fields, below or beside each other, and tabs. The
+    open tab stays when the form takes the place of the values; another record starts with the first one. The buttons are
+    in the last grid, in line with its fields; after tabs or sections side by side below all of them. With sections side by
+    side it is at most 1240px wide, else 820px.
+  - The labels stay beside the fields, by picoui's form layout. The fields of a row have a pair of columns each, a label's
+    and a value's, in line over all rows and sections of a grid, shown and edited alike; at most three
+    side by side (two below `50rem`, one below `36rem` of the grid's own width), more go on in the next line. A row of
+    one field takes one pair, not the whole width.
+  - Saving, its toast and its messages are those of the dialog of "Edit" in a list (`flows.edit`).
+  - The overview of a module's record page is the same view, so the page's header has no "Edit"; only a page whose overview
+    is a component of the app's has it there, with the dialog.
+  - `fields`: the fields it shows, in their order. Edited, each has the form field of its type (a field's `render` is
+    only for showing it), a group as a whole.
+  - Without `fields`: the title and the fields of the module's page (else every field), and the module's form.
+  - Another `id` starts anew: a form that is open is given up without a question.
+  ```tsx
+  <EntityRecord entity={meeting} id={id} fields={['title', 'board', 'start']} />;
+  ```
 - A record page's `tabs`, when given, are exactly the ones it names, in their order. Without `tabs`: one per relation
   that points to the entity. No tab is named `overview`: that is the page's first one.
 - A module's, a page's and the app's `icon`: a CSS image (`url(…)`), drawn in the color of its place, or an element.
@@ -164,7 +229,7 @@ framework or in React, on a backend behind a port. The board manager is its firs
   its check: `text` (`TextField`), `longText` (`TextareaField`), `email` (`EmailField`), `url` (`TextField`, a link in
   the column), `password` (`PasswordField`, never a column), `number` (`NumberField`), `boolean` (`Checkbox` or
   `Switch`), `choice` (`SelectField`, `RadioGroup` for a few; `multiple`), `date`, `dateTime`, `time` (`DateField` in
-  its mode), `files` (`FileUpload`: the uploaded files' ids).
+  its mode), `files` (`FileUpload`: `FileRef`s, `max` of them).
   - Options of every type: `required` (the value's type not optional, the mark `*`), `default`, `readOnly` (shown,
     never edited: e.g. a status an action sets), `check`.
 - Relations: `belongsTo(() => other)` (the other record's id; a select or an autocomplete, a link in the column, a
@@ -183,11 +248,20 @@ framework or in React, on a backend behind a port. The board manager is its firs
 - Lists of sub-records: `list(fields, { min, max })`, the items any `fields({ … })`, without ids of their own (the
   kit keys them internally): parts of the record (an aggregate), edited in its form and saved with it, all or nothing.
   Parts edited on their own, or more than about a hundred, are an entity of their own (`hasMany`).
-  - The form: picoui's list field (`<ui-list-field>`, its design open), `display: 'table'` (a row per item) or
-    `'stack'` (an item's fields under each other); an item's error on its field (`lines.2.quantity`), `min` and `max`
-    on the list.
-  - The table: the number of items or `format`; the record page: the items as a table.
-  - Not in it: lists in a list's items, totals in the client, filters by the items.
+  - The form: a section with "Add" in its header and a remove button per item. `display: 'table'` (the default): an
+    item's fields in one line, their labels above the first one; below each other in a narrow form, and where a field
+    needs the room (a long text, a group, files). `'stack'`: always below each other.
+    - Each item is a form of its own (`form/form-list.ts`), its fields named by their place (`lines.2.quantity`), where
+      the backend's messages find them; `min` and `max` are the list's. A new record starts with `min` items.
+    - The focus: on the new item's first field, on "Add" after a removal.
+  - A column: the number of items; the record page: the items as a small table.
+  - A record that an item's relation points to is not deleted (`restrict`), whatever its `onDelete`; the same for a
+    relation in a group.
+  - Not in it: lists in a list's items, another order of the items, totals in the client, filters by the items.
+- Files in a form (`form/form-files.ts`): those the record has, each a link with a remove button, and picoui's file upload
+  for more. An upload is staged until the form is saved with it; what a save did not take is discarded when the form is
+  given up, done or reset. What a closed page leaves staged is the backend's to clear.
+- An emptied field is among the submitted values, as `undefined`: so it clears the record's value.
 - Relations of many to many: `link(name, { between, fields?, show? })`, the link a small entity of its own between
   two (a board's members with their role and since when: the link's data, neither the board's nor the person's).
   - Two records are linked once at most. No module, page or list of its own: it shows on both records.
@@ -203,7 +277,7 @@ framework or in React, on a backend behind a port. The board manager is its firs
     fields: { role: choice(['chair', 'member', 'guest'], { required: true }), since: date() },
   });
   ```
-- `openForm`'s dialog has the dialogs' `medium` width: room for a row of two fields.
+- `openForm`'s dialog has the dialogs' `medium` width: room for a row of two fields; `wide` with sections side by side.
 - `useForm` and `openForm` (a form in a dialog) take fields or an entity and give typed values; field names are
   checked at compile time (`bind`).
 - `createFormValidation(schema)` for a form outside the field types: any schema of Standard Schema (Zod, Valibot,
@@ -220,7 +294,9 @@ framework or in React, on a backend behind a port. The board manager is its firs
     a part of which nothing changed stays the same object.
   - A record's page (`record/record-page.ts`, `createRecordPage(kit, options)`) is such a model too: it loads the record
     and says its title, badges, subtitle, buttons (disabled where not possible), tabs and what the shown tab has (the
-    fields, a list's options, the app's own content). A stack has only the template of picoui's components.
+    record's view, a list's options, the app's own content). A stack has only the template of picoui's components.
+  - A record in the app's own view (`record/entity-record.ts`, `createEntityRecord(kit, options)`): its fields or its form
+    as content, and `edit()`, `save()`, `cancel()`.
   - Where the kit draws markup of its own, a custom element on picoui's component library and its virtual DOM: a value
     that is more than a plain text (`record/value-element.tsx`: links, badges, lines), in a cell and on the record page.
     What it draws is said by data (`record/value-content.ts`, `valueContentOf()`).
@@ -242,6 +318,8 @@ framework or in React, on a backend behind a port. The board manager is its firs
   - The form is made before its dialog, whose loop asks it: each submit, and each request to close (with changes: the
     discard question). "Create another" starts the form anew.
   - A refused submit moves the focus to the first field with a message.
+  - After a conflict the record is loaded again: once the form is given up, the record shows as it is now, and "Edit"
+    starts from that.
 - The app's frame (`app/app-frame.ts`, `createAppFrame(kit, app)`) is a model of picoui's app frame: the modules, the
   crumbs (a record by its title), the menu of where the modules show, and what the path leads to, as data
   (`FramePage`: a list, a record's page, a component of the app's, not found).
@@ -278,8 +356,8 @@ framework or in React, on a backend behind a port. The board manager is its firs
 - What it shows (`ViewContent`): a text, a DOM node, a function that makes one, or a template of Lit's once the app imports
   `picoui/lit`: picoui's renderers of content draw it, the kit knows no Lit. A function's DOM node is
   replaced with each call; a template's elements stay.
-- One object, `AppKit`, in place of React's hooks: `record`, `list`, `data`, `orderedList`, `dataSource`, `entityList`, `hrefOf`,
-  `navigateTo`, `openForm`, `changes`, `flows`, `texts`. No hooks, no controllers per topic: what a render reads is known
+- One object, `AppKit`, in place of React's hooks: `record`, `list`, `data`, `orderedList`, `dataSource`, `entityList`,
+  `entityRecord`, `hrefOf`, `navigateTo`, `openForm`, `changes`, `flows`, `texts`. No hooks, no controllers per topic: what a render reads is known
   by its key, so it may be read in any order, in a condition or a loop; it is followed until a render no longer
   reads it.
 - `form(source, options)` only for elements (it has a state). Its fields are bound by `bind()` of `picoui/lit`, or
@@ -334,6 +412,14 @@ framework or in React, on a backend behind a port. The board manager is its firs
     meeting's first agenda items). Called after a create (`before`: `undefined`), an update, and
     for a record that loses a relation because the other one is deleted (`onDelete: 'clear'`); it gives the record's
     further changes, or changes others through `records`.
+  - `checkSave(entity, (record, before, records) => messages)`: whether a new or changed record may be saved, where a
+    field's own `check` is not enough because it depends on other records. Nothing, or messages by field path (text keys of
+    the app's, or texts), or one text for the whole record.
+  - `allowChanges(entity, { edit?, remove? })`: whether a record's state allows "Edit" and "Delete", each a function of
+    the record and the records. The answer is in the record's `can`, so the views show it like a missing right.
+  - `onRemove(entity, (record, records) => …)`: what deleting a record brings along, also for one that goes with another
+    (`cascade`).
+  - A rule may refuse by throwing a `DataError`. A change with all its rules is made as a whole or not at all.
   ```ts
   const domain = defineDomain({
     entities: [board, membership, person],
@@ -347,7 +433,7 @@ framework or in React, on a backend behind a port. The board manager is its firs
   ```
 - `records` (`RecordStore`: `all`, `get`, `insert`, `patch`, `remove`, `move`): the records as a rule reads and changes
   them, given by the adapter of the backend the app runs on. `remove` does what the relations say (`onDelete`); what a
-  rule changes is not checked and calls no `onSave`.
+  rule or an action changes is not checked, needs no right and calls no rule.
 - Each adapter decides how it carries a rule out (calling the function, or its own way to the same result). The
   in-memory adapter calls them; a filter or an action without its function throws when it is used.
 
@@ -384,6 +470,7 @@ framework or in React, on a backend behind a port. The board manager is its firs
     to reload), `invalid` (messages per field path, each a text key with its values, shown on its field) and
     `unavailable` (the network, the server: the kit offers to retry). Its texts are keys of the kit or the app,
     translated by the adapter; another error is a bug, shown as a general error and reported.
+  - The adapter enforces the rights it gives (`can`) and the rules: a refused change is `forbidden` or `invalid`.
 - The files' port (`FileStore`): `upload(file, { signal, onProgress })` gives a `FileRef` (`id`, `name`, `type`,
   `size`, `uploadedBy`, `uploadedAt`) that is staged until the record that names it is saved, `discard(refs)` (a form
   canceled), `url(ref)` (download, preview). The upload's shape is picoui's file upload's `upload`.
@@ -458,12 +545,12 @@ framework or in React, on a backend behind a port. The board manager is its firs
   rules, `defineDomain`, an app's description), `app/` (the frame, the modules' lookups, an app as it is read), `data/` (`DataError`, the adapters in memory, the cache with its queries and changes), `form/`
   (the form engine: the leaves with their Zod schemas, the core, the form, its fields, its dialog), `list/` (an entity's
   list, the tables' filters as a query, their sources, their relations' options, the saved filters), `record/` (a
-  record's page, the flows, a value's content and element), `shared/` (the model's lookups, the values' compare, what
+  record's page, a record in the app's own view, the flows, a value's content and element), `shared/` (the model's lookups, the values' compare, what
   the views need of a stack), `router/` (the hash's router, the paths), `texts/` (the kit's English texts).
 - `src/main/react/`, in the same folders: `api/` (the views' types, the forms'), `dsl/` (`defineApp` and the
   modules, typed),
   `data/` (the hooks on the cache), `form/` (`useForm`, `FormFields`, `useOpenForm`), `list/` (`EntityList`), `record/`
-  (`RecordPage`, the flows, the values' views), `app/` (`AppRoot`, `AppRouter`, `appElement`, the links), `shared/` (the
+  (`RecordPage`, `EntityRecord`, the flows, the values' views), `app/` (`AppRoot`, `AppRouter`, `appElement`, the links), `shared/` (the
   context, the icons, what the views need of React), `texts/` (`useTexts`).
 - `src/main/vanilla/`, in the same folders: `api/`, `dsl/`, `app/` (`appElement`, the running app, the frame, `kitOf` and
   what is read by it), `form/` (`bindField`, the fields), `list/`, `record/`, `shared/` (the views as elements, the app's
@@ -499,13 +586,12 @@ framework or in React, on a backend behind a port. The board manager is its firs
 
 - `app-kit/vue`: the entry for Vue on the shared models, the first test of their split from React. To design first: its
   templates, its composables, mounting the app, a page's error, the typed `defineApp` and `entityModule`.
-- The form fields of `files` and `list` (the file upload with the files' port, picoui's list field).
 - The user in the frame, a table's state in the query string, the question before leaving unsaved changes, modules loaded on their first visit.
 - The kit's translations (`locales/`), the i18next adapter.
 
 ## Open
 
-- Field types after the first version: money with its currency, rich text.
+- Field types after the first version: money with a currency per record, rich text.
 - The app's definition as an interface for AI: its entities, queries and actions as an assistant's tools (a chat in
   the app, or an MCP server), through the data provider (the server's rights), with `when`, `confirm` and the fields'
   checks as for a user. Needs texts an AI understands and a backend that talks to a model.

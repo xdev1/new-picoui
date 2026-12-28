@@ -78,6 +78,27 @@ describe('an app\'s modules', () => {
     // @ts-expect-error A computed field is not edited.
     entityModule(meeting, { form: ['items'] });
 
+    entityModule(meeting, {
+      form: [{ section: 'schedule', fields: [['start', 'title'], 'board'] }],
+      page: ['status', { section: 'schedule', fields: [['start', 'title'], 'board'] }],
+    });
+
+    entityModule(meeting, {
+      page: [
+        [{ section: 'schedule', fields: ['start'] }, { section: 'place', fields: ['board'] }],
+        { tab: 'details', fields: [{ section: 'state', fields: ['status'] }, 'title'] },
+      ],
+    });
+
+    // @ts-expect-error No tab in a tab.
+    entityModule(meeting, { page: [{ tab: 'a', fields: [{ tab: 'b', fields: ['title'] }] }] });
+
+    // @ts-expect-error No such field, in a tab.
+    entityModule(meeting, { form: [{ tab: 'a', fields: [[{ section: 'b', fields: ['size'] }]] }] });
+
+    // @ts-expect-error No section in a section.
+    entityModule(meeting, { page: [{ section: 'a', fields: [{ section: 'b', fields: ['title'] }] }] });
+
     // @ts-expect-error No such field of the other entity.
     related(meeting, ['size']);
   });

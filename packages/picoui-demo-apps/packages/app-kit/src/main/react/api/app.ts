@@ -14,7 +14,7 @@ import type {
   RelatedListViewIn,
   TabListViewIn,
 } from '../../shared/typed-views.js';
-import type { ListTabView, ListViewOf, RelatedTabView } from '../../shared/views.js';
+import type { LayoutOf, ListTabView, ListViewOf, RelatedTabView } from '../../shared/views.js';
 import type { FormContentProps, FormLayoutSpec } from './form.js';
 
 export type {
@@ -51,7 +51,7 @@ type FieldViewSpec = string | {
   render(record: BaseRecord & Readonly<Record<string, unknown>>): ReactNode;
 };
 
-/** A form's fields in their order; an array of several is one row. */
+/** A form's fields in their order; an array of several is one row, with sections and tabs (`FormLayoutIn`). */
 type FormLayout<E extends AnyEntity> = FormLayoutIn<E, ReactNode>;
 
 /** A list: its columns alone, or its columns, the hidden ones, its sort and an expanded row's fields. */
@@ -106,7 +106,7 @@ type EntityModuleSpec = {
   readonly page: {
     readonly component?: RecordComponent;
     readonly subtitle: readonly FieldViewSpec[];
-    readonly fields?: readonly FieldViewSpec[] | RecordComponent;
+    readonly fields?: LayoutOf<FieldViewSpec> | RecordComponent;
     readonly actions: readonly AnyAction[];
     readonly tabs?: Readonly<Record<string, RecordComponent | ListTabSpec | RelatedTabSpec>>;
   };

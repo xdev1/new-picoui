@@ -22,6 +22,8 @@ import type { EntityListProps } from './list/entity-list.js';
 import { EntityList } from './list/entity-list.js';
 import type { GroupedRecords } from './list/use-ordered-list.js';
 import { useOrderedList } from './list/use-ordered-list.js';
+import type { EntityRecordProps } from './record/entity-record.js';
+import { EntityRecord } from './record/entity-record.js';
 import type { FlowOptions, RecordFlows } from './record/flows.js';
 import { useRecordFlows } from './record/flows.js';
 import { useKitTexts } from './texts/use-kit-texts.js';
@@ -33,6 +35,7 @@ export type {
   AppRouterProps,
   DataChanges,
   EntityListProps,
+  EntityRecordProps,
   FlowOptions,
   FormFieldsProps,
   GroupedRecords,
@@ -48,6 +51,7 @@ export {
   appElement,
   defineApp,
   EntityList,
+  EntityRecord,
   entityModule,
   FormFields,
   iconImages,

@@ -21,7 +21,8 @@
   - How: before a field takes the focus for an invalid form, it asks the containers around it to show it
     (`shared/reveal.ts`: `focusRevealed`, the internal event `REVEAL_REQUEST`, bubbling and composed), and the tabs
     select the tab of the panel it comes from. Every way to that focus asks: a field's own on a native submit, the
-    form validation's of React and Lit, and a form dialog's. Not a plain `<input>` of the app's: the browser
+    form validation's of React and Lit, and a form dialog's. A package beside this one has it from
+    `picoui/internal` (`focusRevealed`: `app-kit`'s forms). Not a plain `<input>` of the app's: the browser
     focuses it itself, and tells nobody.
 - Only the selected tab's panel shows (`hidden` on the others, which stay in the DOM: their content keeps its state);
   a panel is in the Tab order (`tabindex="0"`).

@@ -10,6 +10,7 @@ import type { FormContent } from '../../form/open-form.js';
 import { createOpenForm } from '../../form/open-form.js';
 import type { UploadView } from '../../record/flows.js';
 import { createRecordFlows } from '../../record/flows.js';
+import { gridOf } from '../../record/placed-fields.js';
 import type { HashRouter } from '../../router/hash-router.js';
 import { relationsTo } from '../../shared/model.js';
 import type { ViewDialogs } from '../../shared/overlays.js';
@@ -51,6 +52,7 @@ function createApp(
     const openForm = createOpenForm<Shown>({
       texts,
       dialogs: dialogsOf(dialogs),
+      files,
       showForm: (form, content) => formNode(form, content, texts, data),
     });
 
@@ -87,15 +89,18 @@ function createApp(
           key,
           icon: module.icon === undefined ? undefined : iconOf(module.icon as AppIcon),
           list: module.list,
+          page: module.page,
         };
       },
       relationsTo: (entity) => relationsTo(domain, entity),
       show: showValue,
-      showFields,
+      showFields: (fields) => showFields(gridOf(fields)),
+      showForm: (form, content) => formNode(form, content, texts, data),
+      urlOf: (file) => files?.url(file),
       showRecord: (component, record) => componentView({ component, values: { record } }),
     };
 
-    return { app, kit, changes, openForm };
+    return { app, kit, changes, files, openForm };
   };
 
   const textsOf = () => createTexts(i18n, app.texts);
@@ -130,8 +135,8 @@ const dialogsOf = (dialogs: DialogsController): ViewDialogs<Shown> => ({
   scope: () => dialogs.scope(),
 });
 
-// The content of a form's dialog: the form's fields, or the app's own content, which gets the form
-// anew with each change.
+// A form as content, of a dialog or in place of a record's fields: its fields, or the app's own
+// content, which gets the form anew with each change.
 function formNode(
   form: FormModel,
   { layout, component, fixed }: FormContent<Shown>,

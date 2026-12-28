@@ -11,7 +11,7 @@ import { createHashRouter } from '../../router/hash-router.js';
 import { pathFrom } from '../../router/paths.js';
 import type { AppSpec } from '../api/index.js';
 import { useWatch } from '../data/queries.js';
-import { EntityList } from '../list/entity-list.js';
+import { RecordList } from '../list/entity-list.js';
 import { RecordPage } from '../record/record-page.js';
 import { AppIconView } from '../shared/app-icon.js';
 import { useKit } from '../shared/context.js';
@@ -115,7 +115,7 @@ function Page({ page }: { page: FramePage<ReactNode> }) {
 
   switch (page.kind) {
     case 'list':
-      return <EntityList key={page.key} {...page.list} />;
+      return <RecordList key={page.key} {...page.list} />;
 
     case 'record':
       return <RecordPage key={page.key} {...page.record} />;

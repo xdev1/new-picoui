@@ -1,4 +1,5 @@
 import type {
+  AnyFieldSpec,
   BelongsToOptions,
   ChoiceOptions,
   DateTimeOptions,
@@ -8,10 +9,13 @@ import type {
   FieldPresence,
   FieldSpec,
   FileRef,
+  FilesOptions,
   GroupOptions,
   ListOptions,
   NumberOptions,
+  OnlyIfCondition,
   TextOptions,
+  ValueOf,
   ValuesOf,
 } from '../api/index.js';
 
@@ -30,6 +34,7 @@ export {
   list,
   longText,
   number,
+  onlyIf,
   password,
   text,
   time,
@@ -65,6 +70,11 @@ function spec(kind: FieldKind, options: object, extra: object = {}) {
     ...extra,
   });
 }
+
+// Several values are always a list, which may be empty unless one is required.
+const several = (options: { required?: boolean } = {}) => ({
+  presence: options.required === true ? 'required' : 'always',
+});
 
 // A builder's result, typed by its options (the value's type and whether it is required).
 const as = <S>(value: object) => value as S;
@@ -120,7 +130,7 @@ function choice<const V extends string, const R extends boolean = false, const M
 ): ChoiceSpec<V, R, M> {
   const multiple = options?.multiple === true;
 
-  return as(spec('choice', options ?? {}, { values, ...(multiple ? { presence: 'always' } : {}) }));
+  return as(spec('choice', options ?? {}, { values, ...(multiple ? several(options) : {}) }));
 }
 
 /** A day (`Temporal.PlainDate`). */
@@ -146,9 +156,11 @@ function time<const R extends boolean = false>(
   return as(spec('time', options ?? {}));
 }
 
-/** Uploaded files, through the files' port. */
-function files(options?: FieldOptions<readonly FileRef[]>): FieldSpec<readonly FileRef[], 'always', false> {
-  return as(spec('files', options ?? {}, { presence: 'always' }));
+/** Uploaded files, through the files' port; `max`: how many at most. */
+function files(options: FilesOptions = {}): FieldSpec<readonly FileRef[], 'always', false> {
+  const { max, ...rest } = options;
+
+  return as(spec('files', rest, { ...several(options), ...(max === undefined ? {} : { maxItems: max }) }));
 }
 
 type BelongsToSpec<R extends boolean, M extends boolean> = M extends true
@@ -163,7 +175,7 @@ function belongsTo<const R extends boolean = false, const M extends boolean = fa
   const multiple = options?.multiple === true;
 
   return as(
-    spec('belongsTo', { onDelete: 'restrict', ...options }, { target, ...(multiple ? { presence: 'always' } : {}) }),
+    spec('belongsTo', { onDelete: 'restrict', ...options }, { target, ...(multiple ? several(options) : {}) }),
   );
 }
 
@@ -204,4 +216,20 @@ function list<const G extends FieldMap>(
       ...(options.max === undefined ? {} : { maxItems: options.max }),
     }),
   );
+}
+
+type AskedFor<S extends AnyFieldSpec> = S extends { readonly presence: 'required' }
+  ? FieldSpec<ValueOf<S>, 'optional', S['computed']>
+  : S;
+
+/**
+ * A field that is only asked for while a condition on the other values holds. Else it is not in the form, has no value
+ * and shows nowhere; its `required` counts only while it is asked for. A condition reads the fields before its own.
+ *
+ * ```ts
+ * reason: onlyIf((values) => values['status'] === 'cancelled', longText({ required: true }))
+ * ```
+ */
+function onlyIf<S extends AnyFieldSpec>(condition: OnlyIfCondition, field: S): AskedFor<S> {
+  return as(Object.freeze({ ...field, onlyIf: condition }));
 }

@@ -82,10 +82,231 @@ const kitCss = /* css */ `
     max-inline-size: 820px;
   }
 
+  /* A record in a view of the app's own: its fields or its form, and the buttons below. */
+  .app-kit__record {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-inline-size: 820px;
+
+    /* Room for two columns of sections. */
+    &:has(.app-kit__beside) {
+      max-inline-size: 1240px;
+    }
+
+    .app-kit__record-fields {
+      max-inline-size: none;
+    }
+  }
+
+  /* One grid of a record's fields; how many are side by side in it goes by its own width. */
+  .app-kit__record-part {
+    container: app-kit-form / inline-size;
+    min-width: 0;
+  }
+
+  /* Sections side by side, where there is room; else below each other. */
+  .app-kit__beside {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+    gap: 1rem 2.5rem;
+    align-items: start;
+  }
+
+  /* What is in a tab among a record's or a form's fields. */
+  .app-kit__tab {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .app-kit__record-buttons {
+    padding-top: 0.5rem;
+  }
+
+  /* The fields of its form, in the columns of the layout around them. */
+  .app-kit__record-form {
+    display: contents;
+  }
+
+  /* A section's heading among the values, like picoui's form section's. */
+  .app-kit__record-heading {
+    margin-block-start: 0.5rem;
+    padding-block-end: 0.25rem;
+    border-block-end: 1px solid var(--ui-divider-color);
+
+    &::part(label) {
+      display: none;
+    }
+
+    &::part(value) {
+      grid-column: 1 / -1;
+    }
+
+    > * {
+      font-size: var(--ui-large-font-size);
+    }
+  }
+
+  /* A field in a row, in the columns of the layout around it. */
+  .app-kit__record-cell {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  /* Rows: a pair of columns, a label's and a value's, for each field side by side; where there is no room, the
+     fields are below each other. */
+  @container app-kit-form (width >= 36rem) {
+    .app-kit__record-layout:is([data-columns='2'], [data-columns='3']),
+    .app-kit__record-fields:is([data-columns='2'], [data-columns='3'])::part(list) {
+      grid-template-columns: repeat(2, max-content minmax(0, 1fr));
+      align-items: baseline;
+    }
+
+    :is([data-columns='2'], [data-columns='3']) {
+      & [data-place='first'] {
+        grid-column: 1 / span 2;
+      }
+
+      & [data-place='next'] {
+        grid-column: auto / span 2;
+      }
+
+      & [data-place='whole']::part(value),
+      & .app-kit__record-buttons::part(value),
+      & [data-place='whole'] > .app-kit__record-value-body,
+      & .app-kit__form-files-body {
+        grid-column: 2 / -1;
+      }
+    }
+  }
+
+  @container app-kit-form (width >= 50rem) {
+    .app-kit__record-layout[data-columns='3'],
+    .app-kit__record-fields[data-columns='3']::part(list) {
+      grid-template-columns: repeat(3, max-content minmax(0, 1fr));
+    }
+  }
+
+  /* A value between them: its label and itself in the same columns, below each other where there is only one. */
+  .app-kit__record-value {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    row-gap: 0.25rem;
+    align-items: baseline;
+    font-size: var(--ui-font-size);
+  }
+
+  .app-kit__record-value-label {
+    font-weight: 600;
+  }
+
   .app-kit__form-row {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
     gap: 1rem;
+  }
+
+  /* A field's files: its label and what it has in the columns of the layout around it, below each other without. */
+  .app-kit__form-files {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    row-gap: 0.25rem;
+    font-size: var(--ui-font-size);
+  }
+
+  .app-kit__form-files-label {
+    font-weight: 600;
+  }
+
+  .app-kit__form-files-body {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .app-kit__form-files-help {
+    color: var(--ui-muted-text-color);
+  }
+
+  .app-kit__form-files-kept {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+  }
+
+  /* The items of a list: a line each, their labels above the first one; in a narrow place, and where an item needs the
+     room, its fields below each other. */
+  .app-kit__form-items {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  /* The form with a list says how wide the list is, not the list: Chromium lays out nothing in a container among the
+     children of a display: contents once an element comes before it (a field that is asked for now). */
+  .app-kit__form:has(.app-kit__form-items) {
+    container: app-kit-form / inline-size;
+  }
+
+  .app-kit__form-items > * + * {
+    margin-block-start: 0.5rem;
+  }
+
+  .app-kit__form-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    align-items: end;
+
+    &:not([data-line]) {
+      align-items: start;
+      padding-block-end: 1rem;
+      border-block-end: 1px solid var(--ui-divider-color);
+    }
+  }
+
+  .app-kit__form-item-fields {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  @container app-kit-form (width >= 30rem) {
+    .app-kit__form-item[data-line] .app-kit__form-item-fields {
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
+      align-items: end;
+    }
+
+    /* Out of sight only: it names the field. */
+    .app-kit__form-item[data-line] + .app-kit__form-item[data-line] ::part(label) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  @container app-kit-form (width < 30rem) {
+    .app-kit__form-item[data-line] {
+      padding-block-end: 1rem;
+      border-block-end: 1px solid var(--ui-divider-color);
+    }
+  }
+
+  .app-kit__form-message {
+    color: var(--ui-danger-color);
+    font-size: var(--ui-font-size);
   }
 
   /* An icon of the app's that picoui draws: an image, or what its framework renders. */

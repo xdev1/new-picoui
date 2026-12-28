@@ -9,11 +9,12 @@ import { fieldPaths } from '../shared/model.js';
 import { textKey } from '../shared/utils.js';
 import { isEmpty, readPath } from '../shared/values.js';
 import type { AnyRecord, ShownField, ViewKit } from '../shared/view-kit.js';
-import { isAllowed, pathOfRecord, shownField } from '../shared/view-kit.js';
+import { isAllowed, isViews, pathOfRecord, shownField } from '../shared/view-kit.js';
 import type { FieldViewOf, ListTabView, RecordPageView, RelatedTabView } from '../shared/views.js';
 import { completeList, OVERVIEW, pathOfView } from '../shared/views.js';
 import { createKept, createSwitch } from '../shared/watching.js';
 import { actionLabel, recordTitle } from '../texts/labels.js';
+import type { EntityRecordOptions } from './entity-record.js';
 
 export type { PageAction, PageContent, PageTab, RecordPageModel, RecordPageOptions, RecordPageState };
 export { createRecordPage };
@@ -40,9 +41,9 @@ type PageAction = {
 
 type PageTab<C> = { readonly key: string; readonly label: string; readonly icon?: C | undefined };
 
-/** What the shown tab has: the record's fields, a list, or what the app shows. */
+/** What the shown tab has: the record's fields, edited in their place, a list, or what the app shows. */
 type PageContent<C> =
-  | { readonly kind: 'fields'; readonly fields: readonly ShownField<C>[] }
+  | { readonly kind: 'record'; readonly record: EntityRecordOptions<C> }
   | { readonly kind: 'list'; readonly list: EntityListOptions<C> }
   | { readonly kind: 'own'; readonly content: C };
 
@@ -84,8 +85,8 @@ const loading: Watch<DataState<unknown>> = {
 };
 
 /**
- * A record's page: its header (the title, its choices with tones as badges, "Edit", "Delete" and the actions; the
- * module's `subtitle` below), then tabs: "Overview" (its fields) and the module's; without any, one per entity whose
+ * A record's page: its header (the title, its choices with tones as badges, "Delete" and the actions; the
+ * module's `subtitle` below), then tabs: "Overview" (its fields, edited there) and the module's; without any, one per entity whose
  * records point to it (their list; "New" there sets this record) and per link (the other records). A page of the app's
  * own gets the loaded record instead.
  */
@@ -160,7 +161,7 @@ function stateOf<C>(kit: ViewKit<C>, options: RecordPageOptions<C>, record: AnyR
       ...tabs.map(({ key, label, icon }) => ({ key, label, icon })),
     ],
     tab: shown?.key ?? OVERVIEW,
-    content: shown === undefined ? overviewOf(kit, options, record, fieldOf) : shown.contentOf(record),
+    content: shown === undefined ? overviewOf(kit, options, record) : shown.contentOf(record),
   };
 }
 
@@ -178,16 +179,19 @@ function actionsOf<C>(
     },
   });
 
-  return [
-    {
-      key: 'edit',
-      label: texts.kit('edit'),
-      icon: 'edit',
-      disabled: record.can['edit'] === false,
-      run: async () => {
-        await flows.edit(entity, record);
-      },
+  const edit: PageAction = {
+    key: 'edit',
+    label: texts.kit('edit'),
+    icon: 'edit',
+    disabled: record.can['edit'] === false,
+    run: async () => {
+      await flows.edit(entity, record);
     },
+  };
+
+  return [
+    // The kit's own overview is edited in its place; one of the app's has no form.
+    ...(page.fields === undefined || isViews<C>(page.fields) ? [] : [edit]),
     {
       key: 'delete',
       label: texts.kit('delete'),
@@ -203,12 +207,11 @@ function actionsOf<C>(
   ];
 }
 
-// The record's fields as labels and values, an empty one as "–"; or the app's own overview.
+// The record's fields, edited in their place; or the app's own overview.
 function overviewOf<C>(
   kit: ViewKit<C>,
   { entity, page }: RecordPageOptions<C>,
   record: AnyRecord,
-  fieldOf: (view: FieldViewOf<C>) => ShownField<C>,
 ): PageContent<C> {
   const { fields = fieldPaths(entity).filter((path) => path !== entity.title) } = page;
 
@@ -216,17 +219,8 @@ function overviewOf<C>(
     return { kind: 'own', content: kit.showRecord(fields, record) };
   }
 
-  return {
-    kind: 'fields',
-    fields: fields.map((view) => {
-      const field = fieldOf(view);
-
-      return typeof view === 'string' && isEmpty(readPath(record, view)) ? { ...field, value: kit.show('–') } : field;
-    }),
-  };
+  return { kind: 'record', record: { entity, id: record.id, shown: fields } };
 }
-
-const isViews = <C>(fields: object): fields is readonly FieldViewOf<C>[] => Array.isArray(fields);
 
 type TabModel<C> = PageTab<C> & { readonly contentOf: (record: AnyRecord) => PageContent<C> };
 
@@ -319,7 +313,8 @@ function relationTab<C>(kit: ViewKit<C>, { entity, field }: Relation, view?: Rel
     }
   };
 
-  const { group, hidden = listed.hidden, sort, detail = listed.detail, ...rest } = view?.tab.list ?? {};
+  const { group, hidden = listed.hidden, sort, filters = listed.filters, detail = listed.detail, ...rest } =
+    view?.tab.list ?? {};
   // Every record's own: this one, and the group it is shown in.
   const implied = new Set([field, group]);
 
@@ -327,6 +322,7 @@ function relationTab<C>(kit: ViewKit<C>, { entity, field }: Relation, view?: Rel
     ...rest,
     entity,
     group,
+    filters,
     detail,
     columns: columns.filter((each) => !implied.has(pathOfView(each))),
     hidden,

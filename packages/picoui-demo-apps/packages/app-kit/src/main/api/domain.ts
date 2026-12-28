@@ -11,6 +11,6 @@ type DomainSpec = {
   readonly kind: 'domain';
   /** Every entity, also those only a relation or a rule names. */
   readonly entities: readonly AnyEntity[];
-  /** What the business does by itself (`computedValues()`, `entityFilters()`, `onSave()`). */
+  /** What the business does by itself (`computedValues()`, `checkSave()`, `onSave()`, …). */
   readonly rules: readonly EntityRules[];
 };

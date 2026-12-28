@@ -28,8 +28,15 @@ export type { FieldValues } from '../components/shared/field-props.js';
 export { fieldProps, placeholderProp, readOnlyProp } from '../components/shared/field-props.js';
 export { focusLineCss } from '../components/shared/focus-line-styles.js';
 export type { LabelsPlacement } from '../components/shared/form-layout-channel.js';
-export { labelsOfParent, noLayout, showLabels, syncLabels } from '../components/shared/form-layout-channel.js';
+export {
+  formSection,
+  labelsOfParent,
+  noLayout,
+  showLabels,
+  syncLabels,
+} from '../components/shared/form-layout-channel.js';
 export { createRegistry } from '../components/shared/registry.js';
+export { focusRevealed } from '../components/shared/reveal.js';
 export { themedStyles } from '../components/shared/stylesheet.js';
 export type { Texts } from '../components/shared/texts.js';
 export { createLocalizer, localeOf, localizerOf } from '../components/shared/texts.js';

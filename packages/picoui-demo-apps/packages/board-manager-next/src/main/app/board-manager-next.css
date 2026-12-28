@@ -1,12 +1,8 @@
 /* The app's own components (the start page, the minutes), on the theme's values. */
 
-.board-manager-next__muted,
-.board-manager-next__minutes-text {
+.board-manager-next__muted {
   margin: 0;
   font-size: var(--ui-font-size);
-}
-
-.board-manager-next__muted {
   color: var(--ui-muted-text-color);
 }
 
@@ -75,10 +71,6 @@
   padding: 1.25rem;
   border: 1px solid var(--ui-divider-color);
   border-radius: var(--ui-button-border-radius);
-}
-
-.board-manager-next__minutes-text {
-  white-space: pre-wrap;
 }
 
 .board-manager-next__minutes-item[data-indented] {

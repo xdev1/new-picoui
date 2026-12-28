@@ -1,5 +1,5 @@
 import type { FormBinding, FormModel } from '../../form/form.js';
-import { formOf } from '../../form/form.js';
+import { bindingNow, formOf } from '../../form/form.js';
 
 export { bindField };
 
@@ -42,7 +42,7 @@ function bindField<E extends HTMLElement>(element: E, binding: AnyBinding): E {
     bound.unfollow?.();
     bound.form = form;
     bound.unfollow = form?.subscribe(() => {
-      bound.binding = form.state().bindings[bound.binding.name] ?? bound.binding;
+      bound.binding = bindingNow(bound.binding);
       apply(element, bound.binding);
     });
   }

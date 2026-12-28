@@ -15,6 +15,7 @@ export type {
   FieldPresence,
   FieldSpec,
   FileRef,
+  FilesOptions,
   GroupOptions,
   InputFieldMap,
   ListOptions,
@@ -22,6 +23,7 @@ export type {
   NumberFormat,
   NumberOptions,
   OnDelete,
+  OnlyIfCondition,
   RecordValuesOf,
   TextOptions,
   ValueOf,
@@ -55,8 +57,8 @@ type FieldKind =
  */
 type FieldPresence = 'always' | 'required' | 'optional';
 
-/** What a number counts, for how it shows: bytes (`1.4 MB`), minutes (`45 min`). */
-type NumberFormat = 'bytes' | 'minutes';
+/** What a number counts, for how it shows: bytes (`1.4 MB`), minutes (`45 min`), money of a currency (`€12.50`). */
+type NumberFormat = 'bytes' | 'minutes' | { readonly currency: string };
 
 /** What a deleted record does to the records that belong to it: refuse, delete them too, or clear their field. */
 type OnDelete = 'restrict' | 'cascade' | 'clear';
@@ -66,6 +68,9 @@ type OnDelete = 'restrict' | 'cascade' | 'clear';
  * `undefined`. Called only with a value (not while empty), with the form's other values.
  */
 type FieldCheck<V> = (value: V, values: Readonly<Record<string, unknown>>) => string | undefined;
+
+/** Whether a field is asked for, by the other values of its form or its record (`onlyIf()`). */
+type OnlyIfCondition = (values: Readonly<Record<string, unknown>>) => boolean;
 
 /** A file as the files' port knows it (`FileStore`). */
 type FileRef = {
@@ -118,13 +123,15 @@ type FieldSpec<V = unknown, P extends FieldPresence = FieldPresence, C extends b
   readonly fields?: FieldMap;
   /** A group whose fields' `required` always counts, not only once one of them is filled. */
   readonly requiredGroup?: boolean;
-  /** A list's limits and look. */
+  /** A list's and files' limits, a list's look. */
   readonly minItems?: number;
   readonly maxItems?: number;
   readonly display?: 'table' | 'stack';
   /** A choice's label per value, where the app's texts are not its source. */
   label?(value: string, locale: string): string;
   check?(value: V, values: Readonly<Record<string, unknown>>): string | undefined;
+  /** Only asked for while this holds (`onlyIf()`): else it has no value, and shows nowhere. */
+  readonly onlyIf?: OnlyIfCondition;
   /** Only for the types: the value's type. */
   readonly [valueType]?: V;
 };
@@ -166,6 +173,8 @@ type ChoiceOptions<V extends string> = FieldOptions<V> & {
 type DateTimeOptions<V> = FieldOptions<V> & { zone?: boolean };
 
 type BelongsToOptions = FieldOptions<string> & { multiple?: boolean; onDelete?: OnDelete };
+
+type FilesOptions = FieldOptions<readonly FileRef[]> & { max?: number };
 
 type GroupOptions = { required?: boolean };
 

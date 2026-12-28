@@ -94,9 +94,11 @@ class FormLayoutElement extends component({
       ? undefined
       : new ResizeObserver(([entry]) => {
         const em = Number.parseFloat(getComputedStyle(this).fontSize) || 16;
-        const wide = entry!.contentRect.width >= MIN_ASIDE_WIDTH_EM * em;
+        const { width } = entry!.contentRect;
+        const wide = width >= MIN_ASIDE_WIDTH_EM * em;
 
-        if (wide !== this.#wide) {
+        // Without a width it is not shown (a closed tab's): it stays as it was.
+        if (width > 0 && wide !== this.#wide) {
           this.#wide = wide;
           this.#sync(false);
         }

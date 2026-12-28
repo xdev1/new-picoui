@@ -1,16 +1,20 @@
 import type { DialogWidth } from 'picoui';
 
-import type { ActionSpec, AnyEntity, RecordOf, SortDirection } from '../api/entity.js';
-import type { FieldPath, ValueOf } from '../api/fields.js';
+import type { ActionSpec, AnyEntity, RecordOf, SortDirection, WhereOf } from '../api/entity.js';
+import type { FieldPath, ValueOf, ValuesOf } from '../api/fields.js';
 import type { FormBindings } from '../form/typed-form.js';
+import type { LayoutOf } from './views.js';
 
 export type {
+  EntityListIn,
   EntityModuleViewOf,
+  EntityRecordIn,
   FieldViewIn,
   FormLayoutIn,
   ListActionOf,
   ListViewIn,
   PageViewOf,
+  RecordLayoutIn,
   RecordTabProps,
   RelatedListViewIn,
   TabListViewIn,
@@ -44,13 +48,20 @@ type FormItemIn<E extends AnyEntity, C> =
     };
   }[Editable<E>];
 
-/** A form's fields in their order; an array of several is one row. */
-type FormLayoutIn<E extends AnyEntity, C> = readonly (FormItemIn<E, C> | readonly FormItemIn<E, C>[])[];
+/**
+ * A form's fields in their order; an array of several is one row, `{ section, fields }` fields under
+ * a heading, an array of sections several side by side, `{ tab, fields }` all of these in a tab.
+ * The headings and the tabs' labels are the app's texts of those keys.
+ */
+type FormLayoutIn<E extends AnyEntity, C> = LayoutOf<FormItemIn<E, C>>;
+
+/** The fields a record shows, in rows, sections and tabs like a form's. */
+type RecordLayoutIn<E extends AnyEntity, C> = LayoutOf<FieldViewIn<E, C>>;
 
 /**
  * A list: its columns alone, or its columns, the ones hidden at the start (all the columns name
- * them too) and its sort, each optional. Without columns: every field, the title first, long texts
- * hidden.
+ * them too), its sort and its filters, each optional. Without columns: every field, the title
+ * first, long texts hidden.
  */
 type ListViewIn<E extends AnyEntity, C> = readonly FieldViewIn<E, C>[] | ListDetails<E, C>;
 
@@ -58,6 +69,13 @@ type ListDetails<E extends AnyEntity, C> = {
   readonly columns?: readonly FieldViewIn<E, C>[];
   readonly hidden?: readonly FieldPath<E['fields']>[];
   readonly sort?: FieldPath<E['fields']> | { readonly [P in FieldPath<E['fields']>]?: SortDirection };
+  /**
+   * The fields with a filter, in their order, columns or not; each filter by its field's type. Also
+   * the entity's own filters, by their names: a relation, a choice or a boolean, of one value.
+   * Without it, every column has one whose type allows it; `[]`: none. Records with an order of
+   * their own have none.
+   */
+  readonly filters?: readonly (FieldPath<E['fields']> | (keyof E['filters'] & string))[];
   /**
    * What an expanded row shows: the fields that have a value; without any, the row does not expand.
    */
@@ -90,20 +108,52 @@ type NumberField<E extends AnyEntity> = {
  * A tab's list of the records that point to the page's. Where they have an order of their own (the
  * entity's `order`), they are dragged to their places, and the list may be in groups.
  */
-type RelatedListViewIn<E extends AnyEntity, C> =
-  | readonly FieldViewIn<E, C>[]
-  | TabDetails<E, C> & {
-    /**
-     * The relation whose records are the groups, in their order, the empty ones too; they have an
-     * `order` within the same record. A button opens a list of them, to add, rename, delete and
-     * drag them.
-     */
-    readonly group?: keyof E['fields'] & string;
-    /** Numbers by the records' places: `2`, in a group `2.1`. */
-    readonly numbered?: boolean;
-    /** The number whose sum each group's header shows. */
-    readonly sum?: NumberField<E>;
-  };
+type RelatedListViewIn<E extends AnyEntity, C> = readonly FieldViewIn<E, C>[] | RelatedDetails<E, C>;
+
+type RelatedDetails<E extends AnyEntity, C> = TabDetails<E, C> & {
+  /**
+   * The relation whose records are the groups, in their order, the empty ones too; they have an
+   * `order` within the same record. A button opens a list of them, to add, rename, delete and
+   * drag them.
+   */
+  readonly group?: keyof E['fields'] & string;
+  /** Numbers by the records' places: `2`, in a group `2.1`. */
+  readonly numbered?: boolean;
+  /** The number whose sum each group's header shows. */
+  readonly sum?: NumberField<E>;
+};
+
+/**
+ * An entity's list as a part of the app's own view: the entity, and what of it is not the kit's
+ * choice. Without columns, the list is as the entity's module describes it. With `where` naming the
+ * parent of records that have an order of their own, they are dragged to their places.
+ */
+type EntityListIn<E extends AnyEntity, C> = RelatedDetails<E, C> & {
+  readonly entity: E;
+  /** Conditions of its own, besides the user's filters. */
+  readonly where?: WhereOf<E>;
+  /** The values a new record gets and its form does not ask for. */
+  readonly fixed?: Partial<ValuesOf<E['fields']>>;
+  /** In place of the record's page: where "Open" leads. */
+  readonly open?: (record: RecordOf<E>) => void;
+  /** The heading, after which the number of rows shows. */
+  readonly title?: string;
+  /** A line below the heading. */
+  readonly subtitle?: string;
+  /** The list's name for its saved filters; without it, none are saved. */
+  readonly name?: string;
+};
+
+/**
+ * A record as a part of the app's own view, shown and edited there: the entity, the record's id, and
+ * its fields in their order, laid out like a form's. A field's `render` is what it shows of the record; it is edited by its
+ * type. Without `fields`, the record is as its module describes it: its page's fields, and its form.
+ */
+type EntityRecordIn<E extends AnyEntity, C> = {
+  readonly entity: E;
+  readonly id: string;
+  readonly fields?: RecordLayoutIn<E, C>;
+};
 
 /**
  * What a component gets that shows a record: a record page of the app's own, its overview, a tab.
@@ -116,9 +166,9 @@ type RecordTabProps<E extends AnyEntity> = { readonly record: RecordOf<E> };
  * header, and its tabs in their order, by their key, which is their path. Without `tabs`: one per
  * relation that points to the entity. `Part` is a stack's component that gets a record.
  */
-type PageViewOf<E extends AnyEntity, C, Part, Tab> = readonly FieldViewIn<E, C>[] | {
+type PageViewOf<E extends AnyEntity, C, Part, Tab> = RecordLayoutIn<E, C> | {
   readonly subtitle?: readonly FieldViewIn<E, C>[];
-  readonly fields?: readonly FieldViewIn<E, C>[] | Part;
+  readonly fields?: RecordLayoutIn<E, C> | Part;
   readonly actions?: readonly ActionSpec<E>[];
   readonly tabs?: Readonly<Record<string, Tab>>;
 };

@@ -88,17 +88,13 @@ describe('a record\'s page', () => {
 
     expect(page.title).toBe('Ada');
     expect(page.subtitle.map((field) => field.value)).toEqual(['#/organization/o1', 'mail']);
-    expect(page.content).toMatchObject({
-      kind: 'fields',
-      fields: [
-        { label: 'Email', value: 'mailto:ada@example.com' },
-        { label: 'Organization', value: '#/organization/o1' },
-        { label: 'Boards' },
-      ],
+    expect(page.content).toEqual({
+      kind: 'record',
+      record: { entity: person, id: 'p1', shown: ['email', 'organization', 'boards'] },
     });
   });
 
-  it('shows an empty field as a dash, and leaves it out of the subtitle', async () => {
+  it('shows the module\'s fields, and leaves an empty one out of the subtitle', async () => {
     const page = pageOf(
       await opened(kitOf(), {
         ...personPage,
@@ -109,7 +105,7 @@ describe('a record\'s page', () => {
     );
 
     expect(page.subtitle).toEqual([]);
-    expect(page.content).toMatchObject({ fields: [{ key: 'description', value: '–' }] });
+    expect(page.content).toMatchObject({ record: { shown: ['description'] } });
   });
 
   it('is missing without its record', async () => {
@@ -134,7 +130,18 @@ describe('a record\'s page', () => {
     );
 
     expect(page.actions.map(({ key, disabled }) => [key, disabled]))
-      .toEqual([['edit', false], ['delete', false], ['cancel', false], ['approve', true]]);
+      .toEqual([['delete', false], ['cancel', false], ['approve', true]]);
+  });
+
+  it('has "Edit" in its header only with an overview of the app\'s own', async () => {
+    const fields = ({ name }: { name: string }) => `Own ${name}`;
+    const kit = kitOf();
+    const page = pageOf(await opened(kit, { ...personPage, page: { ...plain, fields } }));
+
+    expect(page.content).toEqual({ kind: 'own', content: 'Own Ada' });
+    expect(page.actions.map(({ key }) => key)).toEqual(['edit', 'delete']);
+    await page.actions[0]?.run();
+    expect(kit.flows.edit).toHaveBeenCalled();
   });
 
   it('leads to its module\'s list once its record is deleted', async () => {

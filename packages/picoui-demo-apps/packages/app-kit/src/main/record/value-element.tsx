@@ -4,7 +4,7 @@ import { BadgeElement, LinkElement } from 'picoui';
 import type { VElement, VNode } from 'picoui/internal';
 import { component, createHost, createRegistry, css, h } from 'picoui/internal';
 
-import type { ValuePart } from './value-content.js';
+import type { ValueContent, ValuePart } from './value-content.js';
 
 export { ValueElement };
 
@@ -32,6 +32,39 @@ class ValueElement extends component({
       color: var(--ui-muted-text-color);
       font-weight: normal;
     }
+
+    /* A list's items; a table wider than its place scrolls. */
+    .items {
+      overflow-x: auto;
+      overscroll-behavior-x: none;
+      white-space: normal;
+
+      table {
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        padding: 0.3em 0.75em;
+        border-bottom: 1px solid var(--ui-divider-color);
+        text-align: start;
+        vertical-align: top;
+      }
+
+      :is(th, td):first-child {
+        padding-inline-start: 0;
+      }
+
+      th {
+        padding-top: 0;
+        color: var(--ui-muted-text-color);
+        font-weight: normal;
+      }
+
+      .number {
+        text-align: end;
+      }
+    }
   `,
 }) {
   constructor() {
@@ -44,7 +77,31 @@ class ValueElement extends component({
   }
 }
 
-function partOf({ text, href, external = false, tone, muted = false }: ValuePart): VNode {
+const contentOf = (content: ValueContent): VNode[] => (typeof content === 'string' ? [content] : content.map(partOf));
+
+function tableOf({ columns, rows }: NonNullable<ValuePart['table']>): VElement {
+  const classOf = (index: number) => (columns[index]?.numeric ? 'number' : '');
+
+  return (
+    <div class="items">
+      <table>
+        <thead>
+          <tr>{columns.map(({ label }, index) => <th class={classOf(index)}>{label}</th>)}</tr>
+        </thead>
+        <tbody>
+          {rows.map((cells) => <tr>{cells.map((cell, index) => <td class={classOf(index)}>{contentOf(cell)}</td>)}
+          </tr>)}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function partOf({ text, href, external = false, tone, muted = false, table }: ValuePart): VNode {
+  if (table !== undefined) {
+    return tableOf(table);
+  }
+
   if (href !== undefined) {
     return h(linkTag(), { href, target: external ? '_blank' : '', rel: external ? 'noreferrer' : '' }, text);
   }

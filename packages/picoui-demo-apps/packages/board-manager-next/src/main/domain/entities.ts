@@ -138,9 +138,8 @@ const agendaItem = entity('agendaItem', {
     presenter: belongsTo(() => person, { onDelete: 'clear' }),
     duration: number({ required: true, min: 5, max: 240, step: 5, default: 15, format: 'minutes' }),
     description: longText({ rows: 3 }),
-    // Recorded by an action of their own.
-    minutes: longText({ readOnly: true }),
-    decision: longText({ readOnly: true }),
+    minutes: longText({ rows: 8 }),
+    decision: longText({ rows: 3 }),
     recorded: computed(boolean()),
   },
   title: 'title',

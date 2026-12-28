@@ -12,9 +12,10 @@ import type {
 } from '../api/index.js';
 import type { DataChanges } from '../data/data-changes.js';
 import { DataError } from '../data/data-error.js';
-import type { FormDialogOptions, OpenForm } from '../form/open-form.js';
+import type { FormDialogOptions, OpenForm, PreparedForm } from '../form/open-form.js';
+import { prepareForm } from '../form/open-form.js';
 import type { EntityListOptions } from '../list/entity-list.js';
-import { isLink } from '../shared/model.js';
+import { editableKeys, isLink } from '../shared/model.js';
 import type { ViewDialogs, ViewToasts } from '../shared/overlays.js';
 import { isList, textKey } from '../shared/utils.js';
 import { isEmpty } from '../shared/values.js';
@@ -23,7 +24,7 @@ import type { FormLayoutOf } from '../shared/views.js';
 import { actionLabel, addLabel, recordTitle } from '../texts/labels.js';
 import type { KitTexts } from '../texts/texts.js';
 
-export type { ActionDialog, FlowOptionsOf, FlowsKit, RecordFlowsOf, UploadView };
+export type { ActionDialog, FlowOptionsOf, FlowsKit, KitFlows, RecordFlowsOf, UploadView };
 export { createRecordFlows };
 
 /**
@@ -64,6 +65,17 @@ type RecordFlowsOf<C, P extends object = object> = {
   manage(entity: AnyEntity, where: Values): Promise<void>;
 };
 
+/** The flows with what only the kit's own views use of them. */
+type KitFlows<C> = RecordFlowsOf<C> & {
+  /**
+   * A record's form outside a dialog: that of "Edit", or with other fields. Submitted, it saves the record like the
+   * dialog's.
+   */
+  editForm(entity: AnyEntity, record: AnyRecord, layout?: FormLayoutOf<C>): PreparedForm<C>;
+  /** Asks whether unsaved changes may go. */
+  askDiscard(): Promise<boolean>;
+};
+
 /** The content of the upload's dialog: picoui's file upload with these. */
 type UploadView = {
   readonly label: string;
@@ -102,7 +114,7 @@ function sumsOf(entity: AnyEntity, records: readonly AnyRecord[]): Record<string
 }
 
 /** The flows of records: what the views' buttons do, in every stack. */
-function createRecordFlows<C>(kit: FlowsKit<C>): RecordFlowsOf<C> {
+function createRecordFlows<C>(kit: FlowsKit<C>): KitFlows<C> {
   const { texts, changes, files, dialogs, toasts, openForm, showUpload, showList } = kit;
 
   // What an entity's form shows: what the call says, else its module's; a file's name; of a link to edit, its own fields.
@@ -112,19 +124,38 @@ function createRecordFlows<C>(kit: FlowsKit<C>): RecordFlowsOf<C> {
     return own === undefined ? {} : isLayout<C>(own) ? { layout: own } : { content: own };
   };
 
-  const formOf = (entity: AnyEntity, edited: boolean) => {
-    if (entity.file && edited) {
-      return [entity.title];
-    }
+  const formOf = (entity: AnyEntity, edited: boolean) =>
+    edited && (entity.file || isLink(entity)) ? editableKeys(entity) : kit.formOf(entity);
 
-    if (isLink(entity) && edited) {
-      return Object.entries(entity.fields).flatMap(([key, field]) =>
-        field.computed || field.readOnly || entity.link?.includes(key) === true ? [] : [key]
-      );
-    }
+  // What the form of a record that is there starts with, shows and saves.
+  const editOptions = (
+    entity: AnyEntity,
+    record: AnyRecord,
+    { fixed = {}, initial = {}, ...view }: FlowOptionsOf<C>,
+    onSaved: (saved: AnyRecord) => void,
+  ) => ({
+    initial: { ...record, ...initial, ...fixed },
+    fixed,
+    ...viewOf(entity, true, view),
+    submit: async (values: Values) => {
+      // The fields the form leaves out keep the record's values.
+      const all = { ...record, ...values } as ValuesOf<FieldMap>;
 
-    return kit.formOf(entity);
-  };
+      try {
+        onSaved(await changes.update(entity, record.id, all, record.version));
+      } catch (error) {
+        // Someone else's change: once this form is given up, the record shows as it is now.
+        if (error instanceof DataError && error.kind === 'conflict') {
+          void changes.refresh([entity]);
+        }
+
+        throw error;
+      }
+    },
+  });
+
+  const reportSaved = (entity: AnyEntity, saved: AnyRecord) =>
+    toasts.success(texts.kit('saved', { title: recordTitle(entity, saved) }));
 
   // An error of a change that has no dialog to show it in.
   const report = (error: unknown) => {
@@ -244,35 +275,53 @@ function createRecordFlows<C>(kit: FlowsKit<C>): RecordFlowsOf<C> {
       return true;
     },
 
-    async edit(entity, record, { fixed = {}, initial = {}, title, ...view } = {}) {
+    async edit(entity, record, { title, ...options } = {}) {
       let saved: AnyRecord | undefined;
 
       const values = await openForm(entity, {
         title: title ?? texts.kit('editRecord', { entity: texts.entity(entity) }),
-        initial: { ...record, ...initial, ...fixed },
-        fixed,
-        ...viewOf(entity, true, view),
-        // The fields the form leaves out keep the record's values.
-        submit: async (values) => {
-          saved = await changes.update(
-            entity,
-            record.id,
-            { ...record, ...values } as ValuesOf<FieldMap>,
-            record.version,
-          );
-        },
+        ...editOptions(entity, record, options, (record) => {
+          saved = record;
+        }),
       });
 
       if (values === undefined || saved === undefined) {
         return false;
       }
 
-      toasts.success(texts.kit('saved', { title: recordTitle(entity, saved) }));
+      reportSaved(entity, saved);
 
       return true;
     },
 
-    async remove(entity, records) {
+    editForm: (entity, record, layout) =>
+      prepareForm(
+        entity,
+        editOptions(entity, record, layout === undefined ? {} : { layout }, (saved) => reportSaved(entity, saved)),
+        texts,
+        files,
+      ),
+
+    async askDiscard() {
+      using scope = dialogs.scope();
+
+      const { canceled } = await scope.confirm({
+        title: texts.kit('discardQuestion'),
+        buttons: { confirm: texts.kit('discard'), cancel: texts.kit('keepEditing') },
+        critical: false,
+      });
+
+      return !canceled;
+    },
+
+    async remove(entity, chosen) {
+      // Of several chosen ones, those that may go.
+      const records = chosen.filter((record) => record.can['remove'] !== false);
+
+      if (records.length === 0 && chosen.length > 0) {
+        report(new DataError('forbidden'));
+      }
+
       const [first] = records;
       const linked = isLink(entity);
 

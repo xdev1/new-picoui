@@ -1,3 +1,4 @@
+import type { FileStore } from '../../api/index.js';
 import type { Watch } from '../../data/data-cache.js';
 import type { DataChanges } from '../../data/data-changes.js';
 import type { OpenForm } from '../../form/open-form.js';
@@ -13,6 +14,7 @@ type AppParts = {
   readonly app: AppSpec;
   readonly kit: ViewKit<Shown>;
   readonly changes: DataChanges;
+  readonly files: FileStore | undefined;
   readonly openForm: OpenForm<Shown>;
 };
 

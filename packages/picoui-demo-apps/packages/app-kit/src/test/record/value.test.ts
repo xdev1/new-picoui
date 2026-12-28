@@ -1,11 +1,24 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { AnyEntity } from '../../main/api/index.js';
-import { choice, date, email, entity, longText, text, url } from '../../main/index.js';
+import {
+  belongsTo,
+  choice,
+  date,
+  email,
+  entity,
+  fields,
+  files,
+  list,
+  longText,
+  number,
+  text,
+  url,
+} from '../../main/index.js';
+import type { ValueLinks } from '../../main/record/value-content.js';
 import { valueContentOf } from '../../main/record/value-content.js';
 import { ValueElement } from '../../main/record/value-element.js';
 import { createTexts } from '../../main/texts/texts.js';
-import { meeting, person } from '../model.js';
+import { board, meeting, person } from '../model.js';
 
 const note = entity('note', {
   fields: {
@@ -20,10 +33,21 @@ const note = entity('note', {
   title: 'title',
 });
 
-const texts = createTexts(undefined, {});
-const hrefOf = (target: AnyEntity, id: string) => (target.name === 'board' ? `#/boards/${id}` : undefined);
+const bill = entity('bill', {
+  fields: {
+    lines: list(fields({ board: belongsTo(() => board), price: number({ format: { currency: 'EUR' } }) })),
+    scans: files(),
+  },
+  title: 'lines',
+});
 
-const contentOf = (path: string, value: unknown) => valueContentOf(note, path, { [path]: value }, texts, hrefOf);
+const texts = createTexts(undefined, {});
+const links: ValueLinks = {
+  hrefOf: (target, id) => (target.name === 'board' ? `#/boards/${id}` : undefined),
+  urlOf: (file) => `/files/${file.id}`,
+};
+
+const contentOf = (path: string, value: unknown) => valueContentOf(note, path, { [path]: value }, texts, links);
 
 describe('what a value shows', () => {
   it('is a plain text where it is no more than that', () => {
@@ -41,12 +65,33 @@ describe('what a value shows', () => {
     expect(contentOf('state', 'done')).toEqual([{ text: 'Done', tone: 'success' }]);
   });
 
+  it('is a table of a list\'s items where there is room, else their number', () => {
+    const record = {
+      lines: [{ board: 'b1', price: 12.5 }, { price: 3 }],
+      refs: { 'lines.board': [{ id: 'b1', title: 'Finance' }] },
+    };
+
+    expect(valueContentOf(bill, 'lines', record, texts, links)).toBe('2');
+    expect(valueContentOf(bill, 'lines', record, texts, links, true)).toEqual([{
+      text: '',
+      table: {
+        columns: [{ label: 'Board', numeric: false }, { label: 'Price', numeric: true }],
+        rows: [[[{ text: 'Finance', href: '#/boards/b1' }], '€12.50'], ['', '€3.00']],
+      },
+    }]);
+  });
+
+  it('is a link per file', () => {
+    expect(valueContentOf(bill, 'scans', { scans: [{ id: 'f1', name: 'a.pdf' }] }, texts, links))
+      .toEqual([{ text: 'a.pdf', href: '/files/f1', external: true }]);
+  });
+
   it('is a link to a record that has a page, else its title', () => {
     const refs = { board: [{ id: 'b1', title: 'Finance' }], organization: [{ id: 'o1', title: 'Acme' }] };
 
-    expect(valueContentOf(meeting, 'board', { board: 'b1', refs }, texts, hrefOf))
+    expect(valueContentOf(meeting, 'board', { board: 'b1', refs }, texts, links))
       .toEqual([{ text: 'Finance', href: '#/boards/b1' }]);
-    expect(valueContentOf(person, 'organization', { organization: 'o1', refs }, texts, hrefOf)).toBe('Acme');
+    expect(valueContentOf(person, 'organization', { organization: 'o1', refs }, texts, links)).toBe('Acme');
   });
 });
 

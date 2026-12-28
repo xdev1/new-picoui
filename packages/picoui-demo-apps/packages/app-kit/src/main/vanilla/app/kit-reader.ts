@@ -6,11 +6,15 @@ import type { DataQuery } from '../../data/queries.js';
 import { listQuery, ownQuery, recordQuery } from '../../data/queries.js';
 import { listState, recordState } from '../../data/states.js';
 import type { FormDialogOptions } from '../../form/open-form.js';
+import { listOptionsOf } from '../../list/entity-list.js';
 import type { GroupedRecords } from '../../list/ordered-list.js';
 import { watchOrdered } from '../../list/ordered-list.js';
 import { createRowSource, ownRequests } from '../../list/row-source.js';
-import type { AppKit, RecordFlows } from '../api/index.js';
+import { recordOptionsOf } from '../../record/entity-record.js';
+import { mapLayout, pathOfView } from '../../shared/views.js';
+import type { AppKit, RecordFlows, ViewContent } from '../api/index.js';
 import { listView } from '../list/entity-list.js';
+import { entityRecordView } from '../record/entity-record.js';
 import type { Shown } from '../shared/content.js';
 import type { AppParts } from './app-parts.js';
 
@@ -107,11 +111,25 @@ function createKitReader(appOf: () => Watch<AppParts>, changed: () => void): Kit
 
         return { value: createRowSource(cache, () => requests) };
       }),
-    entityList: (options) => {
+    entityList: (view) => {
+      const options = listOptionsOf<AnyEntity, ViewContent>(view as never);
       const props = { kit: parts().kit, options };
       const node = keep<ReturnType<typeof listView.node>>(
         ['list', options.entity.name, options.where, options.name, options.group],
         () => ({ value: listView.node(props) }),
+      );
+
+      node.props = props;
+
+      return node;
+    },
+    entityRecord: (view) => {
+      const options = recordOptionsOf<AnyEntity, ViewContent>(view as never);
+      const props = { kit: parts().kit, options };
+      const paths = options.fields && mapLayout(options.fields, (view) => [pathOfView(view)]);
+      const node = keep<ReturnType<typeof entityRecordView.node>>(
+        ['record', options.entity.name, options.id, paths],
+        () => ({ value: entityRecordView.node(props) }),
       );
 
       node.props = props;

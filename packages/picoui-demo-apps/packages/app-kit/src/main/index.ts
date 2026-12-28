@@ -22,12 +22,13 @@ import {
   list,
   longText,
   number,
+  onlyIf,
   password,
   text,
   time,
   url,
 } from './dsl/fields.js';
-import { computedValues, entityFilters, onSave } from './dsl/rules.js';
+import { allowChanges, checkSave, computedValues, entityFilters, onRemove, onSave } from './dsl/rules.js';
 import { iconImages } from './shared/icon-images.js';
 import { appElement, bindField, defineApp, entityModule, kitOf, listOf, page, related } from './vanilla/index.js';
 
@@ -39,10 +40,12 @@ export type { KitTexts } from './texts/texts.js';
 export type * from './vanilla/index.js';
 export {
   action,
+  allowChanges,
   appElement,
   belongsTo,
   bindField,
   boolean,
+  checkSave,
   choice,
   computed,
   computedValues,
@@ -69,6 +72,8 @@ export {
   localSavedFilters,
   longText,
   number,
+  onlyIf,
+  onRemove,
   onSave,
   page,
   password,

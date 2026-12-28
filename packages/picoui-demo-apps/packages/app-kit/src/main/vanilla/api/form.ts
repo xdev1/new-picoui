@@ -15,7 +15,7 @@ type FormOptions<F> = FormSettings<F>;
  */
 type FormItemSpec = FormItemOf<ViewContent>;
 
-/** A form's fields in their order; an array of several is one row. */
+/** A form's fields in their order; an array of several is one row, with sections and tabs (`FormLayoutIn`). */
 type FormLayoutSpec = FormLayoutOf<ViewContent>;
 
 /**

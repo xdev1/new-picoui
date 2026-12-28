@@ -6,10 +6,10 @@ import { Button, PageHeader, Stack, StatusView, Tab, TabPanel, Tabs } from 'pico
 import type { PageContent, RecordPageOptions } from '../../record/record-page.js';
 import { createRecordPage } from '../../record/record-page.js';
 import { useWatch } from '../data/queries.js';
-import { EntityList } from '../list/entity-list.js';
+import { RecordList } from '../list/entity-list.js';
 import { Icon } from '../shared/icons.js';
 import { useViewKit } from '../shared/use-view-kit.js';
-import { RecordFields } from './record-fields.js';
+import { RecordView } from './entity-record.js';
 
 export { RecordPage };
 
@@ -92,9 +92,9 @@ function TabContent({ content }: TabContentProps): ReactNode {
       return content.content;
 
     case 'list':
-      return <EntityList {...content.list} />;
+      return <RecordList {...content.list} />;
 
-    case 'fields':
-      return <RecordFields fields={content.fields} />;
+    case 'record':
+      return <RecordView {...content.record} />;
   }
 }

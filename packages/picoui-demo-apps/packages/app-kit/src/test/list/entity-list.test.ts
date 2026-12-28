@@ -1,13 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { FilterValue } from 'picoui';
+
 import type { SavedFilterStore } from '../../main/api/index.js';
+import { inMemoryProvider, seed } from '../../main/index.js';
 import type { EntityListModel } from '../../main/list/entity-list.js';
-import { createEntityList } from '../../main/list/entity-list.js';
+import { createEntityList, listOptionsOf } from '../../main/list/entity-list.js';
 import type { HashRouter } from '../../main/router/hash-router.js';
 import { createHashRouter } from '../../main/router/hash-router.js';
 import type { ViewKit } from '../../main/shared/view-kit.js';
-import { board, cancel, meeting, membership, person } from '../model.js';
-import { viewKitOf } from '../view-kit.js';
+import { board, cancel, domain, meeting, membership, organization, person } from '../model.js';
+import { plainPage, viewKitOf } from '../view-kit.js';
 
 // The list without a framework: its content is a text.
 
@@ -27,7 +30,9 @@ afterEach(() => {
 
 const kitOf = (parts: Partial<ViewKit<string>> = {}) => viewKitOf(router, parts);
 
-const listed = (columns: readonly string[]) => ({ moduleOf: () => ({ key: 'people', list: { columns } }) });
+const listed = (columns: readonly string[]) => ({
+  moduleOf: () => ({ key: 'people', list: { columns }, page: plainPage }),
+});
 
 const follow = (list: EntityListModel<string>, listener: () => void = () => {}) => {
   const end = list.subscribe(listener);
@@ -101,6 +106,97 @@ describe('an entity\'s list', () => {
     const list = createEntityList(kitOf(), { entity: meeting, columns: ['title', 'board'], where: { board: 'b1' } });
 
     expect(Object.keys(list.state().table.filters)).toEqual(['title']);
+  });
+
+  it('has the filters it names, also of fields without a column', () => {
+    const list = createEntityList(kitOf(), {
+      entity: meeting,
+      columns: ['title', 'status'],
+      filters: ['start', 'title'],
+    });
+    const { filters } = list.state().table;
+
+    expect(Object.keys(filters)).toEqual(['start', 'title']);
+    expect(filters['start']).toMatchObject({ label: 'Start' });
+    expect(filters['title']).not.toHaveProperty('label');
+    expect(createEntityList(kitOf(), { entity: meeting, filters: [] }).state().table.filters).toEqual({});
+  });
+
+  it('has its module\'s filters, unless it has columns of its own', () => {
+    const kit = kitOf({
+      moduleOf: () => ({ key: 'people', list: { columns: ['name', 'email'], filters: ['email'] }, page: plainPage }),
+    });
+    const filtersOf = (columns?: readonly string[]) =>
+      Object.keys(createEntityList(kit, { entity: person, columns }).state().table.filters);
+
+    expect(filtersOf()).toEqual(['email']);
+    expect(filtersOf(['name'])).toEqual(['name']);
+  });
+
+  it('gives a relation without a column its records as the options of its filter', async () => {
+    const list = createEntityList(kitOf(), { entity: person, columns: ['name'], filters: ['organization'] });
+
+    follow(list);
+
+    const before = list.state().table.filters['organization'];
+
+    await vi.waitFor(() => expect(list.state().table.filters['organization']).not.toBe(before));
+  });
+
+  it('has the entity\'s own filters by their names, of one value for their rule', async () => {
+    const data = inMemoryProvider(domain, {
+      seed: [
+        seed(person, [{ id: 'p1', name: 'Ada', email: 'ada@example.com' }]),
+        seed(board, [{ id: 'b1', name: 'Finance' }, { id: 'b2', name: 'Audit' }]),
+        seed(membership, [{ id: 'm1', board: 'b1', person: 'p1', role: 'chair' }]),
+        seed(
+          meeting,
+          ['b1', 'b2'].map((each) => ({
+            id: `of-${each}`,
+            board: each,
+            title: each,
+            start: Temporal.PlainDateTime.from('2026-03-01T10:00'),
+          })),
+        ),
+      ],
+    });
+    const list = createEntityList(kitOf({ data }), { entity: meeting, columns: ['title'], filters: ['attendee'] });
+    const { filters, source } = list.state().table;
+    const load = typeof source === 'function' ? source : source.load;
+    const idsOf = async (value: FilterValue) => {
+      const query = { page: 1, pageSize: 10, search: '', filters: { attendee: value } };
+
+      return (await load(query, new AbortController().signal)).rows.map(({ id }) => id);
+    };
+
+    expect(filters['attendee']).toMatchObject({ label: 'Attendee' });
+    expect(await idsOf('p1')).toEqual(['of-b1']);
+    expect(await idsOf(null)).toEqual(['of-b1', 'of-b2']);
+  });
+
+  it('refuses a filter of a field that has none', () => {
+    const list = createEntityList(kitOf(), { entity: organization, filters: ['address'] });
+
+    expect(() => list.state()).toThrow('"address"');
+  });
+
+  it('stays the same with lists and conditions written anew in each render', () => {
+    const kit = kitOf();
+    const options = () =>
+      listOptionsOf({
+        entity: meeting,
+        columns: ['start', 'title'],
+        hidden: ['title'],
+        sort: { start: 'desc' },
+        filters: ['start'],
+        where: { status: { in: ['planned'] } },
+      });
+    const list = createEntityList(kit, options());
+    const before = list.state();
+
+    expect(before.table.defaultSort).toEqual({ key: 'start', direction: 'desc' });
+    list.update(kit, options());
+    expect(list.state()).toBe(before);
   });
 
   it('has the actions the entity allows', () => {

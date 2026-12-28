@@ -56,6 +56,14 @@ class MottoTab extends HTMLElement {
   }
 }
 
+// The kit's list in a page of the app's own: the same node from call to call.
+const RosterPage = ({ kit }: { readonly kit: AppKit }) =>
+  kit.entityList({ entity: player, columns: ['name'], sort: 'name' });
+
+// The kit's record in a page of the app's own.
+const ProfilePage = ({ kit }: { readonly kit: AppKit }) =>
+  kit.entityRecord({ entity: team, id: 't1', fields: ['name', 'motto'] });
+
 function BrokenPage(): never {
   throw new Error('broken');
 }
@@ -79,6 +87,8 @@ const app = defineApp({
     }),
     players: entityModule(player, { form: PlayerForm }),
     broken: page(BrokenPage),
+    roster: page(RosterPage),
+    profile: page(ProfilePage),
   },
 });
 
@@ -162,8 +172,33 @@ describe('an app without a framework', () => {
     await vi.waitFor(() => expect(element.querySelector('.motto')?.textContent).toBe('Motto: Go'));
   });
 
+  it('shows a record in a page of the app\'s own, and edits it in its place', async () => {
+    const element = open('#/profile');
+
+    await vi.waitFor(() => expect(element.querySelector('.app-kit__record')?.textContent).toContain('Go'));
+    element.querySelector<HTMLElement>('[data-edit]')?.click();
+
+    const form = element.querySelector<HTMLFormElement>('form.app-kit__record')!;
+    const [, motto] = byTag(form, 'text-field') as HTMLInputElement[];
+
+    motto!.value = 'Go on';
+    motto!.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(element.querySelector('form')).toBe(form);
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+
+    await vi.waitFor(() => expect(element.querySelector('form')).toBeNull());
+    expect(element.querySelector('.app-kit__record')?.textContent).toContain('Go on');
+    expect((await data.get(team, 't1')).motto).toBe('Go on');
+  });
+
   it('shows the records that point to the page\'s as a tab', async () => {
     const element = open('#/teams/t1/players');
+
+    await vi.waitFor(() => expect(textOf(element)).toContain('Ada'));
+  });
+
+  it('shows an entity\'s list in a page of the app\'s own', async () => {
+    const element = open('#/roster');
 
     await vi.waitFor(() => expect(textOf(element)).toContain('Ada'));
   });

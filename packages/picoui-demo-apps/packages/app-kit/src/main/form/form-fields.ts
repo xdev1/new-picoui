@@ -1,9 +1,9 @@
-import type { FieldOption, TextFieldElement } from 'picoui';
+import type { FieldOption, FileItem, TextFieldElement, UploadFunction } from 'picoui';
 
 import type { AnyEntity, AnyFieldSpec, DataProvider, WhereOf } from '../api/index.js';
 import { isList, textKey } from '../shared/utils.js';
-import type { FormItemOf, FormLayoutOf } from '../shared/views.js';
-import { pathOfView } from '../shared/views.js';
+import type { BlocksOf, FormItemOf, FormLayoutOf, RowsOf, SectionOf } from '../shared/views.js';
+import { isBeside, isSection, pathOfView, runsOf } from '../shared/views.js';
 import { choiceOptions, LONG_CHOICE, recordTitle } from '../texts/labels.js';
 import type { KitTexts } from '../texts/texts.js';
 import type { FormBinding, FormModel } from './form.js';
@@ -31,6 +31,34 @@ type FieldKind =
   /** An autocomplete field. */
   | 'relation';
 
+/** A file the record has already: its name, where it is to be had, and its removal. */
+type KeptFile = {
+  readonly id: string;
+  readonly name: string;
+  readonly href: string | undefined;
+  /** What its button does, as a text. */
+  readonly removeLabel: string;
+  readonly remove: () => void;
+};
+
+/** The properties of picoui's file upload. */
+type UploadSettings = {
+  readonly name: string;
+  readonly multiple: boolean;
+  readonly maxFiles: number;
+  readonly error: string;
+  readonly disabled: boolean;
+  readonly upload: UploadFunction;
+};
+
+/** An item of a list: a form of its own. */
+type FormItem = {
+  readonly key: string;
+  readonly form: FormModel;
+  readonly removeLabel: string;
+  readonly remove: () => void;
+};
+
 /** The properties of picoui's field besides its binding, named as in every stack. */
 type FieldSettings = {
   readonly disabled: boolean;
@@ -45,6 +73,8 @@ type FieldSettings = {
   readonly selectedOptions?: readonly FieldOption[];
 };
 
+type FormTab<C> = { readonly key: string; readonly label: string; readonly fields: readonly FormField<C>[] };
+
 /** What a form shows, in its order. `C` is what the stack renders. */
 type FormField<C> =
   | {
@@ -56,8 +86,40 @@ type FormField<C> =
   }
   /** Several side by side. */
   | { readonly kind: 'row'; readonly key: string; readonly fields: readonly FormField<C>[] }
-  /** A group's fields under its heading. */
+  /** A section's or a group's fields under its heading. */
   | { readonly kind: 'group'; readonly key: string; readonly heading: string; readonly fields: readonly FormField<C>[] }
+  /** Sections side by side. */
+  | { readonly kind: 'beside'; readonly key: string; readonly sections: readonly FormField<C>[] }
+  /** Tabs, each with its fields. */
+  | { readonly kind: 'tabs'; readonly key: string; readonly tabs: readonly FormTab<C>[] }
+  /** Files: those the record has, and picoui's file upload for more. */
+  | {
+    readonly kind: 'files';
+    readonly key: string;
+    readonly label: string;
+    readonly required: boolean;
+    readonly description: string | undefined;
+    readonly kept: readonly KeptFile[];
+    readonly settings: UploadSettings;
+    /** Another file upload for another one of these: it keeps its files itself. */
+    readonly round: number;
+    readonly onChange: (items: readonly FileItem[]) => void;
+  }
+  /** A list's items under its heading, with "Add"; `line`: an item's fields side by side. */
+  | {
+    readonly kind: 'list';
+    readonly key: string;
+    readonly heading: string;
+    readonly items: readonly FormItem[];
+    readonly line: boolean;
+    readonly error: string;
+    /** The name of "Add": the list's place in the `<form>`, which takes its focus. */
+    readonly name: string;
+    readonly addLabel: string;
+    /** No more items: the list has as many as it may. */
+    readonly full: boolean;
+    readonly add: () => void;
+  }
   /** The app's own field. */
   | { readonly kind: 'own'; readonly key: string; readonly content: C };
 
@@ -71,23 +133,70 @@ function formFieldsOf<C>(
   data: DataProvider | undefined,
 ): readonly FormField<C>[] {
   const context = { form, texts, data };
-  const items = layout ?? [...new Set(form.core.leaves.map((leaf) => leaf.group?.key ?? leaf.path))];
+  const entries: FormLayoutOf<C> = layout
+    ?? [...new Set(form.core.leaves.map((leaf) => leaf.group?.key ?? leaf.path))];
 
-  return items.flatMap((item): readonly FormField<C>[] =>
-    isList(item)
-      ? [{
-        kind: 'row',
-        key: item.map(pathOfView).join(),
-        fields: item.flatMap((each: FormItemOf<C>) => itemOf(context, each)),
-      }]
-      : itemOf(context, item)
-  );
+  return runsOf(entries).flatMap((run, index): readonly FormField<C>[] => {
+    if (run.kind === 'blocks') {
+      return blocksOf(context, run.blocks);
+    }
+
+    const tabs = run.tabs
+      .map(({ tab, fields }) => ({ key: tab, label: headingOf(context, tab), fields: blocksOf(context, fields) }))
+      .filter(({ fields }) => fields.length > 0);
+
+    return tabs.length === 0 ? [] : [{ kind: 'tabs', key: `tabs:${index}`, tabs }];
+  });
 }
 
-// A field, the app's own in its place, or a group's fields.
+const blocksOf = <C>(context: Context, blocks: BlocksOf<FormItemOf<C>>): readonly FormField<C>[] =>
+  blocks.flatMap((entry): readonly FormField<C>[] => {
+    if (isSection(entry)) {
+      return sectionOf(context, entry);
+    }
+
+    if (isBeside(entry)) {
+      const sections = entry.flatMap((section) => sectionOf(context, section));
+
+      return sections.length === 0
+        ? []
+        : [{ kind: 'beside', key: `beside:${entry.map(({ section }) => section).join()}`, sections }];
+    }
+
+    return rowsOf(context, [entry]);
+  });
+
+function sectionOf<C>(context: Context, { section, fields: rows }: SectionOf<FormItemOf<C>>): readonly FormField<C>[] {
+  const fields = rowsOf(context, rows);
+
+  return fields.length === 0
+    ? []
+    : [{ kind: 'group', key: `section:${section}`, heading: headingOf(context, section), fields }];
+}
+
+const headingOf = ({ form, texts }: Context, key: string): string =>
+  form.labels === undefined ? texts.label(key) : texts.label(form.labels, key);
+
+function rowsOf<C>(context: Context, rows: RowsOf<FormItemOf<C>>): readonly FormField<C>[] {
+  return rows.flatMap((entry): readonly FormField<C>[] => {
+    if (!isList(entry)) {
+      return itemOf(context, entry);
+    }
+
+    const fields = entry.flatMap((item: FormItemOf<C>) => itemOf(context, item));
+
+    return fields.length === 0 ? [] : [{ kind: 'row', key: entry.map(pathOfView).join(), fields }];
+  });
+}
+
+// A field, the app's own in its place, or a group's fields; nothing for one that is not asked for.
 function itemOf<C>(context: Context, item: FormItemOf<C>): readonly FormField<C>[] {
-  const { form, texts } = context;
+  const { form } = context;
   const name = pathOfView(item);
+
+  if (!form.core.asked(name)) {
+    return [];
+  }
 
   if (typeof item !== 'string') {
     const bind = nested(form.state().bindings)[name];
@@ -95,16 +204,13 @@ function itemOf<C>(context: Context, item: FormItemOf<C>): readonly FormField<C>
     return bind === undefined ? [] : [{ kind: 'own', key: name, content: item.render(bind) }];
   }
 
-  const leaves = form.core.leaves.filter((leaf) => leaf.path === name || leaf.group?.key === name);
+  const leaves = form.core.leaves.filter((leaf) =>
+    (leaf.path === name || leaf.group?.key === name) && form.core.asked(leaf.path)
+  );
   const fields = leaves.flatMap((leaf) => fieldOf<C>(context, leaf));
 
   return leaves[0]?.group?.key === name
-    ? [{
-      kind: 'group',
-      key: name,
-      heading: form.labels === undefined ? texts.label(name) : texts.label(form.labels, name),
-      fields,
-    }]
+    ? [{ kind: 'group', key: name, heading: headingOf(context, name), fields }]
     : fields;
 }
 
@@ -112,14 +218,21 @@ function itemOf<C>(context: Context, item: FormItemOf<C>): readonly FormField<C>
 function fieldOf<C>(context: Context, { path, spec }: FormLeaf): readonly FormField<C>[] {
   const { form, texts } = context;
   const bind = form.state().bindings[path];
-  const chosen = choose(context, path, spec);
+  const help = texts.app(textKey(form.labels ?? '', path, 'help'));
 
-  if (bind === undefined || chosen === undefined) {
+  if (bind !== undefined && spec.kind === 'files') {
+    return filesOf(context, path, spec, bind, help ?? undefined);
+  }
+
+  if (bind !== undefined && spec.kind === 'list') {
+    return listOf(context, path, spec, bind);
+  }
+
+  if (bind === undefined) {
     return [];
   }
 
-  const [field, settings] = chosen;
-  const help = texts.app(textKey(form.labels ?? '', path, 'help'));
+  const [field, settings] = choose(context, path, spec);
 
   return [{
     kind: 'field',
@@ -130,9 +243,87 @@ function fieldOf<C>(context: Context, { path, spec }: FormLeaf): readonly FormFi
   }];
 }
 
+function filesOf<C>(
+  { form, texts }: Context,
+  path: string,
+  spec: AnyFieldSpec,
+  bind: FormBinding,
+  description: string | undefined,
+): readonly FormField<C>[] {
+  const files = form.files.get(path);
+
+  if (files === undefined) {
+    return [];
+  }
+
+  const kept = files.kept();
+  const max = spec.maxItems ?? Infinity;
+
+  return [{
+    kind: 'files',
+    key: path,
+    label: bind.label,
+    required: bind.required,
+    description,
+    kept: kept.map((file) => ({
+      id: file.id,
+      name: file.name,
+      href: form.urlOf(file),
+      removeLabel: texts.kit('removeItem', { title: file.name }),
+      remove: () => files.removeKept(file.id),
+    })),
+    settings: {
+      name: bind.name,
+      multiple: max > 1,
+      maxFiles: Math.max(max - kept.length, 0),
+      error: bind.error,
+      disabled: spec.readOnly,
+      upload: files.upload,
+    },
+    round: files.round(),
+    onChange: files.change,
+  }];
+}
+
+// What needs more room than a part of a line.
+const roomy = new Set(['longText', 'group', 'files', 'list']);
+
+function listOf<C>(
+  { form, texts }: Context,
+  path: string,
+  spec: AnyFieldSpec,
+  bind: FormBinding,
+): readonly FormField<C>[] {
+  const list = form.lists.get(path);
+
+  if (list === undefined) {
+    return [];
+  }
+
+  const items = list.items();
+
+  return [{
+    kind: 'list',
+    key: path,
+    heading: bind.label,
+    items: items.map(({ key, form }, index) => ({
+      key,
+      form,
+      removeLabel: texts.kit('removeItem', { title: `${bind.label} ${index + 1}` }),
+      remove: () => list.remove(key),
+    })),
+    line: spec.display !== 'stack' && Object.values(spec.fields ?? {}).every((field) => !roomy.has(field.kind)),
+    error: bind.error,
+    name: bind.name,
+    addLabel: texts.kit('add'),
+    full: items.length >= (spec.maxItems ?? Infinity),
+    add: list.add,
+  }];
+}
+
 type Choice = readonly [field: FieldKind, settings?: Partial<FieldSettings>];
 
-function choose(context: Context, path: string, spec: AnyFieldSpec): Choice | undefined {
+function choose(context: Context, path: string, spec: AnyFieldSpec): Choice {
   const { form, texts } = context;
   const { entity } = form;
 
@@ -163,11 +354,6 @@ function choose(context: Context, path: string, spec: AnyFieldSpec): Choice | un
 
     case 'belongsTo':
       return relationOf(context, path, spec);
-
-    case 'files':
-    case 'list':
-      // picoui's file upload and list field come in a later step.
-      return undefined;
 
     default:
       return [entity?.file === true && path === entity.title ? 'fileName' : 'text'];

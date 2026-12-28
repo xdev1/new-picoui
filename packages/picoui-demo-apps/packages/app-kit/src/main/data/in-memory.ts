@@ -1,8 +1,12 @@
 import type {
   AnyEntity,
+  AnyFieldSpec,
   BaseRecord,
+  ChangeLimits,
+  CheckRule,
   DataProvider,
   DomainSpec,
+  FieldMap,
   FieldMessage,
   FileRef,
   FindQuery,
@@ -12,11 +16,13 @@ import type {
   RecordOf,
   RecordRef,
   RecordStore,
+  RemoveRule,
   SaveRule,
   SeedRecords,
   StoredRecord,
   ValuesOf,
 } from '../api/index.js';
+import { withoutUnasked } from '../shared/conditions.js';
 import { fieldAt, relationsTo } from '../shared/model.js';
 import { compareValues, isEmpty, readPath, sameValue } from '../shared/values.js';
 import { DataError } from './data-error.js';
@@ -37,8 +43,9 @@ function seed<E extends AnyEntity>(
 
 /**
  * The kit's data provider in memory, for demos and tests: the domain's entities with their relations (counts,
- * what a delete does, links), queries, versions, orders, and its rules (the computed values, the filters, what a save
- * brings along) and actions.
+ * what a delete does, links), queries, versions, orders, and its rules (the computed values, the filters, what may be
+ * changed, what a change brings along) and actions. A change is made as a whole or, when something refuses it, not at
+ * all.
  */
 function inMemoryProvider(domain: DomainSpec, options: InMemoryOptions = {}): DataProvider {
   const tables = new Map<string, Table>();
@@ -100,17 +107,97 @@ function inMemoryProvider(domain: DomainSpec, options: InMemoryOptions = {}): Da
   const computers = new Map<string, Record<string, unknown>>();
   const filterers = new Map<string, Record<string, unknown>>();
   const savers = new Map<string, SaveRule['run'][]>();
+  const checkers = new Map<string, CheckRule['run'][]>();
+  const removers = new Map<string, RemoveRule['run'][]>();
+  const limits = new Map<string, ChangeLimits[]>();
+
+  const add = <T>(lists: Map<string, T[]>, entity: AnyEntity, rule: T) =>
+    lists.set(entity.name, [...(lists.get(entity.name) ?? []), rule]);
 
   for (const rule of domain.rules) {
-    if (rule.kind === 'save') {
-      savers.set(rule.entity.name, [...(savers.get(rule.entity.name) ?? []), rule.run]);
-      continue;
+    const { entity } = rule;
+
+    switch (rule.kind) {
+      case 'save':
+        add(savers, entity, rule.run);
+        break;
+
+      case 'check':
+        add(checkers, entity, rule.run);
+        break;
+
+      case 'remove':
+        add(removers, entity, rule.run);
+        break;
+
+      case 'allow':
+        add(limits, entity, rule);
+        break;
+
+      case 'computed':
+        computers.set(entity.name, { ...computers.get(entity.name), ...rule.values });
+        break;
+
+      case 'filters':
+        filterers.set(entity.name, { ...filterers.get(entity.name), ...rule.filters });
+        break;
+    }
+  }
+
+  // All of a change or nothing: what refuses it may come after a part of it is made (a rule that throws).
+  const asOne = <T>(change: () => T): T => {
+    const before = [...tables.values()].map((table) => ({
+      table,
+      rows: new Map(table.rows),
+      versions: new Map(table.versions),
+      next: table.next,
+    }));
+
+    try {
+      return change();
+    } catch (error) {
+      before.forEach(({ table, ...state }) => Object.assign(table, state));
+
+      throw error;
+    }
+  };
+
+  // Whether the state of a record allows a change of the user's.
+  const isAllowedByState = (entity: AnyEntity, row: Row, change: 'edit' | 'remove') =>
+    (limits.get(entity.name) ?? []).every((each) => each[change]?.(row as never, db) !== false);
+
+  const refuseUnlessAllowed = (entity: AnyEntity, row: Row, change: 'edit' | 'remove') => {
+    if (!isAllowedByState(entity, row, change)) {
+      throw new DataError('invalid', { message: { key: 'actionNotPossible' } });
     }
 
-    const [byEntity, functions] = rule.kind === 'computed' ? [computers, rule.values] : [filterers, rule.filters];
+    if (recordOf(entity, row).can[change] === false) {
+      throw new DataError('forbidden');
+    }
+  };
 
-    byEntity.set(rule.entity.name, { ...byEntity.get(rule.entity.name), ...functions });
-  }
+  // The app's own checks of a record that is about to be saved.
+  const checkRules = (entity: AnyEntity, row: Row, before: Row | undefined) => {
+    const fields: Record<string, FieldMessage> = {};
+
+    for (const run of checkers.get(entity.name) ?? []) {
+      const refusal = run(row as never, before as never, db);
+
+      if (typeof refusal === 'string') {
+        throw new DataError('invalid', { message: { key: refusal } });
+      }
+
+      for (const [path, message] of Object.entries(refusal ?? {})) {
+        if (message !== undefined) {
+          fields[path] ??= typeof message === 'string' ? { key: message } : message;
+        }
+      }
+    }
+
+    if (Object.keys(fields).length > 0) {
+      throw new DataError('invalid', { fields });
+    }
+  };
 
   // After a record was created or updated: what the app's rules say it brings along.
   const saved = (entity: AnyEntity, id: string, before: Row | undefined) => {
@@ -147,17 +234,22 @@ function inMemoryProvider(domain: DomainSpec, options: InMemoryOptions = {}): Da
 
     const refs: Record<string, RecordRef[]> = {};
 
-    for (const [key, field] of Object.entries(entity.fields)) {
-      const target = field.kind === 'belongsTo' ? field.target?.() : undefined;
+    for (const { path, field } of relationPaths(entity.fields)) {
+      const target = field.target?.();
 
       if (target !== undefined) {
-        const ids = [values[key]].flat().filter((id): id is string => typeof id === 'string');
-
-        refs[key] = ids.map((id) => ({ entity: target.name, id, title: titleOf(target, id) }));
+        refs[path] = idsAt(values, path).map((id) => ({ entity: target.name, id, title: titleOf(target, id) }));
       }
     }
 
-    const rights = options.can?.(entity, values) ?? allRights;
+    const rights: Record<string, boolean> = { ...(options.can?.(entity, values) ?? allRights) };
+
+    for (const change of ['edit', 'remove'] as const) {
+      if (!isAllowedByState(entity, row, change)) {
+        rights[change] = false;
+      }
+    }
+
     const base: BaseRecord = {
       id: row.id,
       version: String(tableOf(entity).versions.get(row.id) ?? 1),
@@ -246,13 +338,14 @@ function inMemoryProvider(domain: DomainSpec, options: InMemoryOptions = {}): Da
 
   const checkValues = (entity: AnyEntity, values: Readonly<Record<string, unknown>>, id?: string) => {
     const messages: Record<string, FieldMessage> = {};
+    const { unasked } = withoutUnasked(entity.fields, values);
 
     for (const [key, field] of Object.entries(entity.fields)) {
       if (field.computed) {
         continue;
       }
 
-      if (field.presence === 'required' && isEmpty(values[key])) {
+      if (field.presence === 'required' && isEmpty(values[key]) && !unasked.has(key)) {
         messages[key] = { key: 'required' };
       } else if (field.unique && !isEmpty(values[key])) {
         const taken = [...tableOf(entity).rows.values()].some((row) =>
@@ -314,6 +407,19 @@ function inMemoryProvider(domain: DomainSpec, options: InMemoryOptions = {}): Da
 
     ids.forEach((id) => visit(entity, id));
 
+    // A relation within a group or a list (an order's lines) has no record of its own to delete or to clear.
+    for (const { entity: other, rows } of tables.values()) {
+      for (const { path, field } of relationPaths(other.fields).filter((each) => each.path.includes('.'))) {
+        const gone = removed.get(field.target?.().name ?? '');
+
+        for (const row of gone === undefined ? [] : rows.values()) {
+          if (idsAt(row, path).some((id) => gone?.has(id))) {
+            cleared.push({ entity: other, id: row.id, field: '', gone: '' });
+          }
+        }
+      }
+    }
+
     const restricted = cleared.find((each) =>
       each.field === '' && removed.get(each.entity.name)?.has(each.id) !== true
     );
@@ -324,11 +430,22 @@ function inMemoryProvider(domain: DomainSpec, options: InMemoryOptions = {}): Da
       });
     }
 
-    return (onClear?: (entity: AnyEntity, id: string, before: Row) => void) => {
+    return (
+      onClear?: (entity: AnyEntity, id: string, before: Row) => void,
+      onGone?: (entity: AnyEntity, row: Row) => void,
+    ) => {
+      const gone: { entity: AnyEntity; row: Row }[] = [];
+
       for (const [name, set] of removed) {
         const table = tables.get(name);
 
         set.forEach((id) => {
+          const row = table?.rows.get(id);
+
+          if (table !== undefined && row !== undefined) {
+            gone.push({ entity: table.entity, row });
+          }
+
           table?.rows.delete(id);
           table?.versions.delete(id);
         });
@@ -346,6 +463,8 @@ function inMemoryProvider(domain: DomainSpec, options: InMemoryOptions = {}): Da
           onClear?.(each.entity, each.id, row);
         }
       }
+
+      gone.forEach((each) => onGone?.(each.entity, each.row));
     };
   };
 
@@ -407,15 +526,18 @@ function inMemoryProvider(domain: DomainSpec, options: InMemoryOptions = {}): Da
     async create<E extends AnyEntity>(entity: E, values: NewValuesOf<E['fields']>) {
       await wait();
 
-      const own = editable(entity, values);
+      const own = withoutUnasked(entity.fields, withDefaults(entity, editable(entity, values))).values;
 
-      checkValues(entity, withDefaults(entity, own));
+      checkValues(entity, own);
+      checkRules(entity, { ...own, id: '' }, undefined);
 
-      const id = insert(entity, own);
+      return asOne(() => {
+        const id = insert(entity, own);
 
-      saved(entity, id, undefined);
+        saved(entity, id, undefined);
 
-      return recordOf(entity, found(entity, id)) as unknown as RecordOf<E>;
+        return recordOf(entity, found(entity, id)) as unknown as RecordOf<E>;
+      });
     },
 
     async update<E extends AnyEntity>(entity: E, id: string, values: ValuesOf<E['fields']>, version: string) {
@@ -427,26 +549,39 @@ function inMemoryProvider(domain: DomainSpec, options: InMemoryOptions = {}): Da
         throw new DataError('conflict');
       }
 
-      const own = editable(entity, values);
+      refuseUnlessAllowed(entity, before, 'edit');
+
+      const own = withoutUnasked(entity.fields, { ...before, ...editable(entity, values) }).values;
 
       checkValues(entity, own, id);
-      patch(entity, id, own);
-      saved(entity, id, before);
+      checkRules(entity, { ...own, id }, before);
 
-      return recordOf(entity, found(entity, id)) as unknown as RecordOf<E>;
+      return asOne(() => {
+        patch(entity, id, own);
+        saved(entity, id, before);
+
+        return recordOf(entity, found(entity, id)) as unknown as RecordOf<E>;
+      });
     },
 
     async remove(entity, ids) {
       await wait();
 
-      ids.forEach((id) => found(entity, id));
-      // A record that loses a relation by it is saved without it, with what a save brings along.
-      removal(entity, ids)(saved);
+      ids.forEach((id) => refuseUnlessAllowed(entity, found(entity, id), 'remove'));
+
+      asOne(() => {
+        // A record that loses a relation by it is saved without it, with what a save brings along.
+        removal(entity, ids)(
+          saved,
+          (gone, row) => removers.get(gone.name)?.forEach((run) => run(row as never, db)),
+        );
+      });
     },
 
     async move(entity, id, to: MovePosition) {
       await wait();
-      moveRow(entity, id, to);
+      refuseUnlessAllowed(entity, found(entity, id), 'edit');
+      asOne(() => moveRow(entity, id, to));
     },
 
     async run(action, ids, params) {
@@ -469,17 +604,19 @@ function inMemoryProvider(domain: DomainSpec, options: InMemoryOptions = {}): Da
         }
       }
 
-      if (action.target === 'none') {
-        run(undefined, params, db);
-      }
-
-      for (const row of rows) {
-        const changes = run(row, params, db);
-
-        if (changes !== undefined) {
-          patch(entity, row.id, changes as Record<string, unknown>);
+      asOne(() => {
+        if (action.target === 'none') {
+          run(undefined, params, db);
         }
-      }
+
+        for (const row of rows) {
+          const changes = run(row, params, db);
+
+          if (changes !== undefined) {
+            patch(entity, row.id, changes as Record<string, unknown>);
+          }
+        }
+      });
     },
   };
 
@@ -501,6 +638,37 @@ function fileValues(row: Row): Record<string, unknown> {
   };
 }
 
+type RelationPath = { readonly path: string; readonly field: AnyFieldSpec };
+
+// The relations among the fields, also those within a group or a list (`lines.product`).
+const relationPaths = (map: FieldMap): readonly RelationPath[] =>
+  Object.entries(map).flatMap(([key, field]) => {
+    if (field.kind === 'belongsTo') {
+      return [{ path: key, field }];
+    }
+
+    return field.kind === 'group' || field.kind === 'list'
+      ? relationPaths(field.fields ?? {}).map((inner) => ({ ...inner, path: `${key}.${inner.path}` }))
+      : [];
+  });
+
+// The ids at a relation's path, of a list those of all its items.
+function idsAt(value: unknown, path: string): readonly string[] {
+  if (Array.isArray(value)) {
+    return [...new Set(value.flatMap((each) => idsAt(each, path)))];
+  }
+
+  if (path === '') {
+    return typeof value === 'string' ? [value] : [];
+  }
+
+  const [head = '', ...rest] = path.split('.');
+
+  return typeof value === 'object' && value !== null
+    ? idsAt((value as Record<string, unknown>)[head], rest.join('.'))
+    : [];
+}
+
 // Every right; an action is allowed unless it is named as not.
 const allRights: Readonly<Record<string, boolean>> = { edit: true, remove: true };
 
@@ -518,7 +686,8 @@ function withDefaults(entity: AnyEntity, values: Readonly<Record<string, unknown
       continue;
     }
 
-    if (field.default !== undefined) {
+    // A field that was emptied (`undefined`) stays empty.
+    if (field.default !== undefined && !(key in values)) {
       result[key] = field.default;
     } else if (field.kind === 'boolean') {
       result[key] = false;

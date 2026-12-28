@@ -1,4 +1,5 @@
 import {
+  AlertElement,
   AppFrameElement,
   AppRootElement,
   AutocompleteFieldElement,
@@ -11,7 +12,11 @@ import {
   DescriptionListItemElement,
   EmailFieldElement,
   FileUploadElement,
+  FormActionsElement,
+  FormLayoutElement,
   FormSectionElement,
+  HeadingElement,
+  LinkElement,
   MenuButtonElement,
   NumberFieldElement,
   PageHeaderElement,
@@ -32,6 +37,7 @@ export { elementOf, tags };
 // picoui's elements in the kit's views, each under an internal tag, registered on first use: the
 // app's own `<ui-…>` stay its business.
 const tags = {
+  alert: /* @__PURE__ */ createRegistry('app-kit-alert', () => class extends AlertElement {}),
   appFrame: /* @__PURE__ */ createRegistry('app-kit-frame', () => class extends AppFrameElement {}),
   appRoot: /* @__PURE__ */ createRegistry('app-kit-root', () => class extends AppRootElement {}),
   autocompleteField: /* @__PURE__ */ createRegistry(
@@ -53,7 +59,11 @@ const tags = {
   ),
   emailField: /* @__PURE__ */ createRegistry('app-kit-email-field', () => class extends EmailFieldElement {}),
   fileUpload: /* @__PURE__ */ createRegistry('app-kit-file-upload', () => class extends FileUploadElement {}),
+  formActions: /* @__PURE__ */ createRegistry('app-kit-form-actions', () => class extends FormActionsElement {}),
+  formLayout: /* @__PURE__ */ createRegistry('app-kit-form-layout', () => class extends FormLayoutElement {}),
   formSection: /* @__PURE__ */ createRegistry('app-kit-form-section', () => class extends FormSectionElement {}),
+  heading: /* @__PURE__ */ createRegistry('app-kit-heading', () => class extends HeadingElement {}),
+  link: /* @__PURE__ */ createRegistry('app-kit-form-link', () => class extends LinkElement {}),
   menuButton: /* @__PURE__ */ createRegistry('app-kit-menu-button', () => class extends MenuButtonElement {}),
   numberField: /* @__PURE__ */ createRegistry('app-kit-number-field', () => class extends NumberFieldElement {}),
   pageHeader: /* @__PURE__ */ createRegistry('app-kit-page-header', () => class extends PageHeaderElement {}),

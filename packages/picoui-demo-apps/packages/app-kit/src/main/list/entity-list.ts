@@ -26,12 +26,13 @@ import { keyText } from '../data/data-cache.js';
 import type { ActionDialog } from '../record/flows.js';
 import { formatValue } from '../record/value-content.js';
 import { iconImages } from '../shared/icon-images.js';
-import { fieldAt, groupTargetOf, isLink } from '../shared/model.js';
+import { fieldAt, groupTargetOf, isLink, ownFilterOf } from '../shared/model.js';
+import type { EntityListIn } from '../shared/typed-views.js';
 import { isEmpty, readPath } from '../shared/values.js';
 import type { Values, ViewKit } from '../shared/view-kit.js';
 import { isAllowed, pathOfRecord, showField, shownField } from '../shared/view-kit.js';
-import type { FieldViewOf, ListActionView } from '../shared/views.js';
-import { completeList, pathOfView } from '../shared/views.js';
+import type { FieldViewOf, ListActionView, ListSort, ListSortOption } from '../shared/views.js';
+import { completeList, pathOfView, sortOf } from '../shared/views.js';
 import { createKept, createSwitch } from '../shared/watching.js';
 import { actionLabel, addLabel, choiceOptions, LONG_CHOICE, recordTitle } from '../texts/labels.js';
 import type { KitTexts } from '../texts/texts.js';
@@ -44,7 +45,7 @@ import { createRowSource, findRequests } from './row-source.js';
 import { noSavedFilters, watchSavedFilters } from './saved-filters.js';
 
 export type { EntityListModel, EntityListOptions, EntityListState };
-export { createEntityList };
+export { createEntityList, listOptionsOf };
 
 /** What an entity's list shows, for any stack: `C` is what the stack renders. */
 type EntityListOptions<C> = {
@@ -56,7 +57,9 @@ type EntityListOptions<C> = {
   columns?: readonly FieldViewOf<C>[] | undefined;
   /** The columns hidden at the start (the user shows them). */
   hidden?: readonly string[];
-  sort?: { readonly field: string; readonly direction: SortDirection } | undefined;
+  sort?: ListSort | undefined;
+  /** The fields with a filter, columns or not; without them, the columns. */
+  filters?: readonly string[] | undefined;
   /** Conditions of its own, besides the user's filters (a record page's tab). */
   where?: Values;
   /** The values a new record gets and does not show (a tab's parent). */
@@ -86,7 +89,10 @@ type EntityListOptions<C> = {
 
 type ListColumn<C> = Omit<TableColumn<Row>, 'render' | 'edit'> & { readonly render: (row: Row) => C };
 
-type BuiltInFilters = Readonly<Record<string, BuiltInFilter>>;
+// A column's filter has the column's header; any other its own label.
+type BuiltInFilters = Readonly<
+  Record<string, BuiltInFilter | { readonly label: string; readonly filter: BuiltInFilter }>
+>;
 
 /** The list as picoui's table takes it, in every stack. Each part stays the same object while nothing of it changed. */
 type EntityListState<C> = {
@@ -128,6 +134,13 @@ type EntityListModel<C> = Watch<EntityListState<C>> & {
   /** Other options, or a kit with other parts: with each render is fine. Tells no one: who calls it reads the state. */
   update(kit: ViewKit<C>, options: EntityListOptions<C>): void;
 };
+
+/** The list as an app writes it, as the kit reads it. */
+const listOptionsOf = <E extends AnyEntity, C>({ sort, ...options }: EntityListIn<E, C>): EntityListOptions<C> => ({
+  // Untyped below: the paths and the values are the entity's.
+  ...(options as unknown as EntityListOptions<C>),
+  sort: sortOf(sort as ListSortOption | undefined),
+});
 
 const unsorted = new Set(['group', 'list', 'files', 'password']);
 
@@ -171,7 +184,12 @@ function createEntityList<C>(kit: ViewKit<C>, options: EntityListOptions<C>): En
 
   const keepList = createKept<ReturnType<typeof completeList<FieldViewOf<C>>>>();
   const keepViews = createKept<readonly FieldViewOf<C>[]>();
+  const keepOwnViews = createKept<readonly FieldViewOf<C>[] | undefined>();
+  const keepHidden = createKept<readonly string[] | undefined>();
   const keepPaths = createKept<readonly string[]>();
+  const keepFilterPaths = createKept<readonly string[] | undefined>();
+  const keepWhere = createKept<Values>();
+  const keepSort = createKept<ListSort | undefined>();
   const keepSource = createKept<RowSource<Row>>();
   const keepColumns = createKept<readonly ListColumn<C>[]>();
   const keepFilters = createKept<BuiltInFilters>();
@@ -195,17 +213,25 @@ function createEntityList<C>(kit: ViewKit<C>, options: EntityListOptions<C>): En
 
   // What the list shows: as it is told, else as the entity's module describes it.
   const viewOf = () => {
-    const { entity, columns: views, hidden, sort } = current.options;
+    const { entity } = current.options;
+    // Lists written in a render are other ones each time, with the same paths.
+    const views = keepOwnViews(reasonsOf(current.options.columns), () => current.options.columns);
+    const hidden = keepHidden(reasonsOf(current.options.hidden), () => current.options.hidden);
+    const filters = keepFilterPaths(reasonsOf(current.options.filters), () => current.options.filters);
+    const { field, direction } = current.options.sort ?? {};
+    const sort = keepSort([field, direction], () => current.options.sort);
     const described = current.kit.moduleOf(entity)?.list;
     const listed = keepList([entity, described], () => completeList(entity, described));
     const parent = orderedOf()?.entity.order;
     const columns = views ?? keepViews([listed, parent], () => listed.columns.filter((view) => view !== parent));
+    const paths = columns.map(pathOfView);
 
     return {
       columns,
-      paths: keepPaths([columns], () => columns.map(pathOfView)),
+      paths: keepPaths(paths, () => paths),
       hidden: hidden ?? (views === undefined ? listed.hidden : noColumns),
       sort: sort ?? (views === undefined ? listed.sort : undefined),
+      filters: filters ?? (views === undefined ? listed.filters : undefined),
       detail: current.options.detail ?? (views === undefined ? listed.detail : undefined),
     };
   };
@@ -215,10 +241,10 @@ function createEntityList<C>(kit: ViewKit<C>, options: EntityListOptions<C>): En
 
     const { cache, data, texts, savedFilters: store } = nextKit;
     const { entity, name } = nextOptions;
-    const { paths } = viewOf();
+    const { paths, filters = paths } = viewOf();
     const ordered = orderedOf();
 
-    relations.to([cache, data, entity, paths], () => watchRelationOptions(cache, data, entity, paths));
+    relations.to([cache, data, entity, filters], () => watchRelationOptions(cache, data, entity, filters));
     savedFilters.to(
       [store, name],
       () => (store === undefined || name === undefined ? noSavedFilters : watchSavedFilters(store, name)),
@@ -236,8 +262,9 @@ function createEntityList<C>(kit: ViewKit<C>, options: EntityListOptions<C>): En
     state: () => {
       const { kit, options } = current;
       const { cache, data, texts } = kit;
-      const { entity, where = noValues, fixed, actions = noActions, open, title, subtitle, sum } = options;
-      const { columns: views, paths, hidden, sort, detail } = viewOf();
+      const { entity, fixed, actions = noActions, open, title, subtitle, sum } = options;
+      const { columns: views, paths, hidden, sort, filters: named, detail } = viewOf();
+      const where = keepWhere([keyText([options.where])], () => options.where ?? noValues);
       const ordered = orderedOf();
       const groups = parts.state();
       const found = relations.state();
@@ -270,8 +297,8 @@ function createEntityList<C>(kit: ViewKit<C>, options: EntityListOptions<C>): En
         ],
       );
       const filters = keepFilters(
-        [entity, paths, where, texts, data, found, ordered],
-        () => (ordered === undefined ? filtersOf(entity, paths, where, texts, data, found) : noFilters),
+        [entity, paths, named, where, texts, data, found, ordered],
+        () => (ordered === undefined ? filtersOf(entity, paths, named, where, texts, data, found) : noFilters),
       );
       const buttons = keepActions(
         [kit, entity, fixed, actions, open, ordered, kind],
@@ -543,88 +570,118 @@ function actionsOf<C>(
   return list;
 }
 
+// By what a list is another one: its paths, or itself where the app renders some of it.
+const reasonsOf = (views: readonly (string | object)[] | undefined): readonly unknown[] => views ?? [undefined];
+
 const iconOf = (icon: string | undefined) => (icon === undefined ? {} : { icon });
 
-// A filter per column by its field's type; none for a column the list's own conditions fix.
+// A filter by its type for each field the app names, else for each column that may have one; none for a field the list's
+// own conditions fix.
 function filtersOf(
   entity: AnyEntity,
   columns: readonly string[],
+  named: readonly string[] | undefined,
   where: Readonly<Record<string, unknown>>,
   texts: KitTexts,
   data: DataProvider,
   relations: RelationOptions,
 ): BuiltInFilters {
-  const result: Record<string, BuiltInFilter> = {};
+  const result: Record<string, BuiltInFilters[string]> = {};
 
-  for (const path of columns) {
-    const field = fieldAt(entity, path);
-
-    if (field === undefined || path in where) {
+  for (const path of named ?? columns) {
+    if (path in where) {
       continue;
     }
 
-    switch (field.kind) {
-      case 'text':
-      case 'longText':
-      case 'email':
-      case 'url':
-        result[path] = textFilter({ matchModes: true });
-        break;
+    const filter = filterOf(entity, path, texts, data, relations);
 
-      case 'number':
-      case 'count':
-        // Nobody types a file's size in bytes.
-        if (field.format !== 'bytes') {
-          result[path] = numberRangeFilter();
-        }
-
-        break;
-
-      case 'date':
-      case 'dateTime':
-        result[path] = dateRangeFilter();
-        break;
-
-      case 'boolean':
-        result[path] = booleanFilter();
-        break;
-
-      case 'choice':
-        result[path] = choiceFilter(choiceOptions(texts, entity.name, path, field));
-        break;
-
-      case 'belongsTo': {
-        const target = field.target?.();
-        const options = relations[path];
-
-        if (options !== undefined) {
-          result[path] = selectFilter({ options, multiple: true });
-        } else if (target !== undefined) {
-          result[path] = autocompleteFilter({
-            multiple: true,
-            minQueryLength: 0,
-            load: async (search, signal) => {
-              const found = await data.find(target, { search, page: { offset: 0, limit: 20 } }, signal);
-
-              return found.records.map((record) => ({ value: record.id, label: recordTitle(target, record) }));
-            },
-          });
-        }
-
-        break;
-      }
+    if (filter !== undefined) {
+      result[path] = columns.includes(path) ? filter : { label: texts.label(entity.name, path), filter };
+    } else if (named !== undefined) {
+      throw new Error(`The list of "${entity.name}": "${path}" has no filter of its type.`);
     }
   }
 
   return result;
 }
 
+const ownFilterKinds = new Set(['belongsTo', 'choice', 'boolean']);
+
+function filterOf(
+  entity: AnyEntity,
+  path: string,
+  texts: KitTexts,
+  data: DataProvider,
+  relations: RelationOptions,
+): BuiltInFilter | undefined {
+  const own = ownFilterOf(entity, path);
+  const field = own ?? fieldAt(entity, path);
+  // The rule of a filter of the entity's own gets one value; a field has one of several.
+  const multiple = own?.multiple ?? true;
+
+  // Of any other kind the table gives a condition, no value.
+  if (own !== undefined && !ownFilterKinds.has(own.kind)) {
+    return undefined;
+  }
+
+  switch (field?.kind) {
+    case 'text':
+    case 'longText':
+    case 'email':
+    case 'url':
+      return textFilter({ matchModes: true });
+
+    case 'number':
+    case 'count':
+      // Nobody types a file's size in bytes.
+      return field.format === 'bytes' ? undefined : numberRangeFilter();
+
+    case 'date':
+    case 'dateTime':
+      return dateRangeFilter();
+
+    case 'boolean':
+      return booleanFilter();
+
+    case 'choice':
+      return choiceFilter(choiceOptions(texts, entity.name, path, field), multiple);
+
+    case 'belongsTo':
+      return relationFilter(field.target?.(), relations[path], data, multiple);
+
+    default:
+      return undefined;
+  }
+}
+
+// A relation's filter: a list of its records, or, of many, those that fit a typed text.
+function relationFilter(
+  target: AnyEntity | undefined,
+  options: readonly FieldOption[] | undefined,
+  data: DataProvider,
+  multiple: boolean,
+): BuiltInFilter | undefined {
+  if (options !== undefined || target === undefined) {
+    return options && selectFilter({ options, multiple });
+  }
+
+  return autocompleteFilter({
+    multiple,
+    minQueryLength: 0,
+    load: async (search, signal) => {
+      const found = await data.find(target, { search, page: { offset: 0, limit: 20 } }, signal);
+
+      return found.records.map((record) => ({ value: record.id, label: recordTitle(target, record) }));
+    },
+  });
+}
+
 // A choice's filter: a list of its values, or, of many, those that fit a typed text.
-function choiceFilter(options: readonly FieldOption[]): BuiltInFilter {
+function choiceFilter(options: readonly FieldOption[], multiple: boolean): BuiltInFilter {
   return options.length <= LONG_CHOICE
-    ? selectFilter({ options, multiple: true })
+    ? selectFilter({ options, multiple })
     : autocompleteFilter({
-      multiple: true,
+      multiple,
       minQueryLength: 0,
       load: async (search) => {
         const lower = search.trim().toLowerCase();

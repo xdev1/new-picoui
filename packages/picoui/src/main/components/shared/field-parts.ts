@@ -90,7 +90,6 @@ const fieldPartsCss = /* css */ `
     /* In a row of its own between the control and the description: the message lies over the description. */
     :host(:state(labels-aside)) .error-anchor {
       grid-row: 2;
-      grid-column: 2;
       margin-top: 0;
     }
 
@@ -134,9 +133,9 @@ const fieldPartsCss = /* css */ `
     }
   }
 
-  /* In a form layout with the labels aside: a subgrid of its two columns, the label in the first (on the control's
-     baseline, kept also when empty, so the control stays in the second), the description and the message below the
-     control. */
+  /* In a form layout with the labels aside: a subgrid of its columns, the label in the first (on the control's
+     baseline, kept also when empty, so the control stays beside it), the control in the rest (a page's CSS may give the
+     layout more than two), the description and the message below it. */
   :host(:state(labels-aside)) {
     display: grid;
     grid-template-columns: subgrid;
@@ -161,15 +160,17 @@ const fieldPartsCss = /* css */ `
     text-align: start;
   }
 
+  :host(:state(labels-aside)) .label ~ * {
+    grid-column: 2 / -1;
+  }
+
   :host(:state(labels-aside)) .description {
     grid-row: 3;
-    grid-column: 2;
     margin-top: 0.35em;
   }
 
   :host(:state(labels-aside)) .error {
     grid-row: 4;
-    grid-column: 2;
     margin-top: 0.35em;
   }
 `;
