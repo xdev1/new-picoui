@@ -31,9 +31,13 @@ function renderApp(hash: string) {
   );
 }
 
-// The whole text of the page, also in the elements' shadow roots (the data table's cells are in its light DOM).
+// The whole text of the page, also in the shadow roots of the tables (their plain cells) and of the values' elements.
 function textOf(container: HTMLElement): string {
-  return container.textContent ?? '';
+  const roots = [...container.querySelectorAll('*')].flatMap((each) =>
+    /^internal-(data-table|app-kit-value)-/.test(each.localName) ? [each.shadowRoot] : []
+  );
+
+  return [container, ...roots].map((root) => root?.textContent ?? '').join(' ');
 }
 
 describe('the app', () => {

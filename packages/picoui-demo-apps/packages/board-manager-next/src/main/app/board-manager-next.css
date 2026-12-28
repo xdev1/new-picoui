@@ -1,8 +1,7 @@
-/* The app's own components (the start page, the agenda, the minutes), on the theme's values. */
+/* The app's own components (the start page, the minutes), on the theme's values. */
 
 .board-manager-next__muted,
-.board-manager-next__minutes-text,
-.board-manager-next__detail > p {
+.board-manager-next__minutes-text {
   margin: 0;
   font-size: var(--ui-font-size);
 }
@@ -68,24 +67,6 @@
 .board-manager-next__day {
   font-size: 1.125rem;
   font-weight: 700;
-}
-
-.board-manager-next__detail {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-/* The sections' table: as high as the drawer's room. */
-.board-manager-next__section-table {
-  display: flex;
-  flex-direction: column;
-  height: calc(100dvh - 11rem);
-
-  > * {
-    flex: 1 1 auto;
-    min-height: 0;
-  }
 }
 
 /* The minutes as a document. */

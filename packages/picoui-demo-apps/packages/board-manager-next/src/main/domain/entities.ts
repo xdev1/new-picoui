@@ -133,16 +133,18 @@ const agendaSection = entity('agendaSection', {
 const agendaItem = entity('agendaItem', {
   fields: {
     meeting: belongsTo(() => meeting, { required: true, onDelete: 'cascade' }),
-    section: belongsTo(() => agendaSection, { onDelete: 'clear' }),
     title: text({ required: true }),
+    section: belongsTo(() => agendaSection, { onDelete: 'clear' }),
     presenter: belongsTo(() => person, { onDelete: 'clear' }),
     duration: number({ required: true, min: 5, max: 240, step: 5, default: 15, format: 'minutes' }),
     description: longText({ rows: 3 }),
     // Recorded by an action of their own.
     minutes: longText({ readOnly: true }),
     decision: longText({ readOnly: true }),
+    recorded: computed(boolean()),
   },
   title: 'title',
+  search: ['title', 'presenter', 'description', 'decision'],
   order: 'meeting',
   // Choices of records limited by the record's values: a section of its meeting, a member of its meeting's board.
   among: {

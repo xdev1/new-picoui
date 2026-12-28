@@ -30,6 +30,18 @@
   display: contents;
 }
 
+/* A list in a drawer: as high as the drawer's room, so its footer is at the bottom. */
+.app-kit__drawer {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 11rem);
+
+  .app-kit__table > * {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}
+
 /* An icon of the app's: its CSS image as a mask in the text's color. */
 .app-kit__icon {
   display: inline-block;
@@ -63,10 +75,6 @@
 
 .app-kit__record-fields {
   max-inline-size: 820px;
-}
-
-.app-kit__long-text {
-  white-space: pre-line;
 }
 
 .app-kit__form-row {

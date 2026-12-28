@@ -15,9 +15,9 @@ manager stays as it is beside it, so the two can be compared.
     browser), the only file that names an adapter, and `seed/`: the first records, and the filters colleagues share.
   - `features/`: the app's own components, what is no list, form or record page of app-kit's.
     - `home/`: the start page (a way into each module, the next meetings and those to approve, what needs a look).
-    - `agenda/`: a meeting's tabs "Agenda" and "Minutes". The agenda is a table by sections, its items dragged also
-      into another section, numbered by their place; its dialogs record an item's minutes and edit the sections, as a
-      draft until "Apply". What they change are actions of the domain (`moveItem`, `recordMinutes`, `saveSections`).
+    - `minutes/`: a held meeting's tab "Minutes", the items' minutes as one document (`useOrderedList`).
+  - The agenda is no component: a `related` tab in `app.ts`, in groups by its sections, with the action
+    `recordMinutes`.
   - `domain/`: the business in app-kit's DSL, no UI: `entities.ts`, `actions.ts` (with what they do), `rules.ts` (the
     computed values, the filters, what a save brings along), `domain.ts` (the entities and the rules as one, by
     `defineDomain`), `countries.ts`.
@@ -26,4 +26,4 @@ manager stays as it is beside it, so the two can be compared.
   - `shared/`: `icons.ts`, and `texts/`: the app's English texts (`en.ts`), those of its own components with the prefix
     `own` (`useText()`, typed). English only.
 - Rules of the agenda: a new item goes to its section's end, without a section before "Any other business"; the items of
-  a deleted section stay, before those without one.
+  a deleted section stay, before it too.

@@ -65,7 +65,11 @@ const en = {
   apply: () => 'Apply',
   cancel: () => 'Cancel',
   save: () => 'Save',
+  close: () => 'Close',
   overview: () => 'Overview',
+  manage: ({ entity }: { entity: string }) => `Manage ${entity.toLowerCase()}`,
+  // The records that are in no group of a list, below the groups.
+  otherGroup: () => 'Other',
   newRecord: ({ entity }: { entity: string }) => `New ${entity.toLowerCase()}`,
   editRecord: ({ entity }: { entity: string }) => `Edit ${entity.toLowerCase()}`,
   created: ({ title }: { title: string }) => `"${title}" was created.`,

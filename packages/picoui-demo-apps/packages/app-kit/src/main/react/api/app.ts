@@ -1,9 +1,12 @@
 import type { ComponentType, ReactElement, ReactNode } from 'react';
 
+import type { DialogWidth } from 'picoui/react';
+
 import type { DomainSpec } from '../../api/domain.js';
 import type { ActionSpec, AnyAction, AnyEntity, BaseRecord, RecordOf, SortDirection } from '../../api/entity.js';
-import type { FieldPath } from '../../api/fields.js';
+import type { FieldPath, ValueOf } from '../../api/fields.js';
 import type { AppTexts } from '../../api/texts.js';
+import type { ListTabView, ListViewOf, RelatedTabView } from '../../shared/views.js';
 import type { FormBindings, FormContentProps, FormLayoutSpec } from './form.js';
 
 export type {
@@ -15,6 +18,7 @@ export type {
   FieldView,
   FieldViewSpec,
   FormLayout,
+  ListAction,
   ListSpec,
   ListTabSpec,
   ListView,
@@ -22,7 +26,9 @@ export type {
   PageView,
   RecordTab,
   RecordTabProps,
+  RelatedListView,
   RelatedTabSpec,
+  TabListView,
 };
 
 /** An icon: a CSS image (`url(…)` of an SVG, drawn in the color of its place), or an element. */
@@ -63,18 +69,57 @@ type FormLayout<E extends AnyEntity> = readonly (FormItem<E> | readonly FormItem
  * A list: its columns alone, or its columns, the ones hidden at the start (all the columns name them too) and its sort,
  * each optional. Without columns: every field, the title first, long texts hidden.
  */
-type ListView<E extends AnyEntity> = readonly FieldView<E>[] | {
+type ListView<E extends AnyEntity> = readonly FieldView<E>[] | ListDetails<E>;
+
+type ListDetails<E extends AnyEntity> = {
   readonly columns?: readonly FieldView<E>[];
   readonly hidden?: readonly FieldPath<E['fields']>[];
   readonly sort?: FieldPath<E['fields']> | { readonly [P in FieldPath<E['fields']>]?: SortDirection };
+  /** What an expanded row shows: the fields that have a value; without any, the row does not expand. */
+  readonly detail?: readonly FieldView<E>[];
 };
 
-/** A list of any entity as the kit reads it; what is not there is the kit's choice. */
-type ListSpec = {
-  readonly columns?: readonly FieldViewSpec[];
-  readonly hidden?: readonly string[];
-  readonly sort?: { readonly field: string; readonly direction: SortDirection };
+/**
+ * An action on a list's records: itself, or with how it shows: with an `icon` (a CSS image) it is a button of each row
+ * too, not only of the toolbar; `width` and `maximizable` are its form's dialog's.
+ */
+type ListAction<E extends AnyEntity> = ActionSpec<E> | {
+  readonly action: ActionSpec<E>;
+  readonly icon?: string;
+  readonly width?: DialogWidth;
+  readonly maximizable?: boolean;
 };
+
+type TabDetails<E extends AnyEntity> = ListDetails<E> & { readonly actions?: readonly ListAction<E>[] };
+
+/** A list in a record page's tab: like a module's, with actions. */
+type TabListView<E extends AnyEntity> = readonly FieldView<E>[] | TabDetails<E>;
+
+// The fields whose values are numbers, by name.
+type NumberField<E extends AnyEntity> = {
+  [P in keyof E['fields'] & string]: NonNullable<ValueOf<E['fields'][P]>> extends number ? P : never;
+}[keyof E['fields'] & string];
+
+/**
+ * A tab's list of the records that point to the page's. Where they have an order of their own (the entity's `order`),
+ * they are dragged to their places, and the list may be in groups.
+ */
+type RelatedListView<E extends AnyEntity> =
+  | readonly FieldView<E>[]
+  | TabDetails<E> & {
+    /**
+     * The relation whose records are the groups, in their order, the empty ones too; they have an `order` within the same
+     * record. A button opens a list of them, to add, rename, delete and drag them.
+     */
+    readonly group?: keyof E['fields'] & string;
+    /** Numbers by the records' places: `2`, in a group `2.1`. */
+    readonly numbered?: boolean;
+    /** The number whose sum each group's header shows. */
+    readonly sum?: NumberField<E>;
+  };
+
+/** A list of any entity as the kit reads it; what is not there is the kit's choice. */
+type ListSpec = ListViewOf<FieldViewSpec>;
 
 /** The props of what shows a record: a record page of the app's own, its overview, a tab. */
 type RecordTabProps<E extends AnyEntity> = { readonly record: RecordOf<E> };
@@ -86,19 +131,10 @@ type RecordTabProps<E extends AnyEntity> = { readonly record: RecordOf<E> };
 type RecordTab<E extends AnyEntity> = AnyEntity | RelatedTabSpec | ListTabSpec | ComponentType<RecordTabProps<E>>;
 
 /** A record page's tab of the records of an entity (or a link) that point to this record. */
-type RelatedTabSpec = {
-  readonly kind: 'related';
-  readonly entity: AnyEntity;
-  readonly list: ListSpec;
-};
+type RelatedTabSpec = RelatedTabView<ReactNode>;
 
 /** A record page's tab that lists the records of another entity a query of the record finds. */
-type ListTabSpec = {
-  readonly kind: 'list';
-  readonly entity: AnyEntity;
-  readonly list: ListSpec;
-  where(record: BaseRecord): Readonly<Record<string, unknown>>;
-};
+type ListTabSpec = ListTabView<ReactNode>;
 
 /**
  * A module's record page: its overview's fields alone, or the fields below its title that have a value, its overview

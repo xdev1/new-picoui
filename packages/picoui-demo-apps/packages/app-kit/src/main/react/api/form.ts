@@ -4,6 +4,8 @@ import type { DialogWidth, FieldBinding } from 'picoui/react';
 
 import type { AnyEntity } from '../../api/entity.js';
 import type { FieldMap, ValueOf, ValuesOf } from '../../api/fields.js';
+import type { SubmitOutcome } from '../../form/form.js';
+import type { FormItemOf, FormLayoutOf } from '../../shared/views.js';
 
 export type {
   FieldBindingOf,
@@ -65,9 +67,6 @@ type FormProps = {
   readonly ref: (element: HTMLFormElement | null) => void;
 };
 
-/** How a submit went: done, or not (invalid, refused; `error`: the form's message). */
-type SubmitOutcome = { readonly ok: true } | { readonly ok: false; readonly error?: string };
-
 /** What `useForm` gives. */
 type UseFormResult<F> = {
   /** The props of a `<form>` of the app's. */
@@ -91,10 +90,10 @@ type UseFormResult<F> = {
 };
 
 /** A field of a form's layout: its name, or its name and what the app shows for it (`render`, with its binding). */
-type FormItemSpec = string | { readonly field: string; render(bind: unknown): ReactNode };
+type FormItemSpec = FormItemOf<ReactNode>;
 
 /** A form's fields in their order; an array of several is one row. */
-type FormLayoutSpec = readonly (FormItemSpec | readonly FormItemSpec[])[];
+type FormLayoutSpec = FormLayoutOf<ReactNode>;
 
 /** The props of a form's content of the app's own. */
 type FormContentProps<F> = {

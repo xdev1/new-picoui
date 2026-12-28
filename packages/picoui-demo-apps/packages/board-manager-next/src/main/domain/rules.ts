@@ -37,6 +37,9 @@ const rules: readonly EntityRules[] = [
     duration: durationOf,
     end: (record, records) => record.start.add({ minutes: durationOf(record, records) }),
   }),
+  computedValues(agendaItem, {
+    recorded: (record) => record.minutes !== undefined || record.decision !== undefined,
+  }),
   computedValues(membership, {
     organization: (record, records) => records.get(person, record.person)?.organization,
     email: (record, records) => records.get(person, record.person)?.email,

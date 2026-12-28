@@ -7,6 +7,9 @@ const react = join(main, 'react');
 
 type Import = { readonly file: string; readonly specifier: string; readonly isType: boolean };
 
+// What they may load; only the entries of the stacks do.
+const libraries = ['zod', '@tanstack/query-core', 'picoui', 'picoui/internal'];
+
 const isInside = (folder: string, path: string) => !relative(folder, path).startsWith('..');
 
 // What the files outside `react/` import or export from.
@@ -20,7 +23,7 @@ const imports: readonly Import[] = readdirSync(main, { recursive: true, encoding
 // The libraries the entry `app-kit` loads: every module it reaches by an import of a value.
 function loadedBy(entry: string): readonly string[] {
   const seen = new Set<string>();
-  const libraries = new Set<string>();
+  const loaded = new Set<string>();
 
   const visit = (file: string) => {
     seen.add(file);
@@ -33,7 +36,7 @@ function loadedBy(entry: string): readonly string[] {
       }
 
       if (!specifier.startsWith('.')) {
-        libraries.add(specifier);
+        loaded.add(specifier);
       } else if (!seen.has(next)) {
         visit(next);
       }
@@ -43,15 +46,15 @@ function loadedBy(entry: string): readonly string[] {
   visit(entry);
   expect(seen.size).toBeGreaterThan(5);
 
-  return [...libraries];
+  return [...loaded];
 }
 
 describe('app-kit without React', () => {
-  it('imports nothing of `react/`, and of picoui only the types of its main entry', () => {
-    const wrong = imports.filter(({ file, specifier, isType }) =>
+  it('imports nothing of `react/`, and of the libraries only those without a framework', () => {
+    const wrong = imports.filter(({ file, specifier }) =>
       specifier.startsWith('.')
         ? isInside(react, resolve(main, dirname(file), specifier))
-        : !(specifier === 'zod' || (specifier === 'picoui' && isType))
+        : !libraries.includes(specifier)
     );
 
     expect(wrong).toEqual([]);

@@ -16,9 +16,10 @@ flows made from them, on a backend behind a port. The board manager is its first
 - `app-kit/react` (`src/main/react/index.ts`): the views in React: `defineApp`, `entityModule`, `page`, `related`,
   `listOf` (they describe views, which may be components), `AppRoot`, the router, the lists, the forms, the flows, the
   hooks. It exports nothing of `app-kit` again.
-- Code outside `src/main/react/` imports nothing of it, nor React or TanStack; what needs no React is outside, also
-  where only the React entry uses it (the form engine's core, the filters as queries, the texts). A test checks it
-  (`src/test/boundary.test.ts`).
+- Code outside `src/main/react/` imports nothing of it, nor React; what needs no React is outside, also where only
+  the React entry uses it (the forms, the views' models, the router, the data's cache, the texts), so an
+  entry for another stack (Lit, Vue) has it too. Such code may load Zod, TanStack Query's core and picoui (its main
+  entry and `picoui/internal`), `app-kit` itself loads none of them. A test checks it (`src/test/boundary.test.ts`).
 - The business is an object of its own, the domain, which an adapter and the app are built on:
   ```ts
   import { defineDomain, inMemoryProvider } from 'app-kit';
@@ -35,9 +36,9 @@ flows made from them, on a backend behind a port. The board manager is its first
 
 - Concrete, fixed for every app's views: React 19, picoui (every element and component). Abstract, behind a port, for the
   rest: the backend, the texts, the files, the current user.
-- Zod 4 only inside the kit (its form engine), never in its API, like TanStack Query and TanStack Router.
-- Peers: `picoui`, and for `app-kit/react` (optional) `react`, `react-dom`, `zod`, `@tanstack/react-query`,
-  `@tanstack/react-router`. No i18next, no UI library.
+- Zod 4 only inside the kit (its form engine), never in its API, like TanStack Query's core (its cache).
+- Peers: `picoui`, and for `app-kit/react` (optional) `react`, `react-dom`, `zod`,
+  `@tanstack/query-core`. No i18next, no router's library, no UI library.
 - No re-exports of picoui: an app imports picoui's fields and components from `picoui/react`, and only what the kit
   adds or wraps from the kit.
   ```tsx
@@ -65,15 +66,18 @@ flows made from them, on a backend behind a port. The board manager is its first
   2. An object: single details of it.
   3. A component of the app's in that place; everything around it stays the kit's.
   - A module: the entity alone (`{ boards: board }`), `entityModule(…)`, or a page's component.
-  - `list`: its columns (`['name', 'people']`), `{ columns?, hidden?, sort? }`, or the module's page. Without columns:
-    every field, the title first, long texts hidden.
+  - `list`: its columns (`['name', 'people']`), `{ columns?, hidden?, sort?, detail? }`, or the module's page. Without
+    columns: every field, the title first, long texts hidden. `detail`: the fields an expanded row shows, those with a
+    value; a row without any does not expand.
   - `form`: its fields (an array in it: a row), or the content of the form's dialog (`FormContentProps`: `form`,
     `fixed`). Without it: every field that is edited.
   - `page`: its overview's fields, `{ subtitle?, fields?, actions?, tabs? }`, or the record's whole page. `fields` may
     be a component too: the overview.
   - A field in any of them: its path, or `{ field, render }`: `render` gets the record, in a form the field's binding.
   - A tab: the entity whose records point to this one, `related(entity, list)`, `listOf(entity, where, list)` (each
-    list as above), or a component.
+    list as above), or a component. Its list has besides:
+    - `actions`: an action, or `{ action, icon?, width?, maximizable? }`: with an icon it is a button of each row too.
+    - `related` only: `group`, `numbered`, `sum` (see "Records with an order").
   - The components get what the kit has loaded (`RecordTabProps`: `record`), and may use its parts (`EntityList`,
     `FormFields`, `useRecordFlows`, `RecordLink`).
   ```tsx
@@ -97,7 +101,7 @@ flows made from them, on a backend behind a port. The board manager is its first
   - `computed(field)`: a value of any field type that is computed, read only, sortable and filterable (a board's
     chair as a link, a person's boards, the minutes' state as a choice); its function is one of the app's rules.
   - `order: '<parent field>'`: an order of its own within its parent (a position the kit and the adapter keep),
-    changed by dragging in its tab (the data provider's `move`).
+    changed by dragging in its tab (see "Records with an order").
   - `file: true`: a record that is a file: its `name` and its `file` (a `FileRef` of the files' port), and read from
     it its type (the name's extension), its size, who uploaded it and when; the entity itself only names its relations.
     "Upload" of several in place of "New", "Download" (also by a double click), "Edit" renames.
@@ -117,6 +121,28 @@ flows made from them, on a backend behind a port. The board manager is its first
   that points to the entity. No tab is named `overview`: that is the page's first one.
 - A module's, a page's and the app's `icon`: a CSS image (`url(…)`), drawn in the color of its place, or an element.
   The kit's own are `iconImages` (`add`, `edit`, …), for an app's own tables and buttons.
+
+## Records with an order (decided)
+
+- An entity with an `order`, in a list of one parent's records (a tab; `where` names the parent): dragged to their
+  places, all on one page, never as cards, not sorted and not filtered; a search keeps the numbers of the whole list.
+  ```ts
+  agenda: related(agendaItem, {
+    columns: ['title', 'presenter', 'duration'],
+    group: 'section', // a relation whose records have an order within the same parent
+    numbered: true, // 1, 2, … or 2.1 within a group
+    sum: 'duration', // in each group's header
+  }),
+  ```
+- `group`: the groups in their order, the empty ones too, the records in none last ("Other"). `defineApp` checks that
+  the groups have an `order` within the same record.
+  - A record dragged into another group gets it as its value, with its place in one `move`; that is no save (no
+    `onSave`).
+  - "Manage {groups}" opens the kit's own list of them in a drawer (`flows.manage`): each change is saved at once, a
+    delete asks first; no draft, no "Apply".
+  - Without a group the list is flat, and a record's form does not ask for one.
+- `useOrderedList(entity, { where, group })`: the same groups and numbers for a view of the app's own.
+- `list/ordered-list.ts` has all of it without a framework; `list/entity-list.ts` makes the table of it.
 
 ## Forms (decided)
 
@@ -181,6 +207,46 @@ flows made from them, on a backend behind a port. The board manager is its first
   name) and `values(form)` (the checked, typed values), on any `<form>`, also a dialog's (`validate`,
   `nativeValidation: false`).
 
+## The views for every stack (decided)
+
+- What a view shows is worked out once, without a framework; a stack's entry only follows it and renders.
+  - Where picoui has a component that takes data, the kit has a model of that data: an entity's list
+    (`list/entity-list.ts`, `createEntityList(kit, options)`) gives the parts of picoui's data table (its columns,
+    filters, actions, source) and its settings. It is a `Watch`; `update(kit, options)` may be called with each render:
+    a part of which nothing changed stays the same object.
+  - A record's page (`record/record-page.ts`, `createRecordPage(kit, options)`) is such a model too: it loads the record
+    and says its title, badges, subtitle, buttons (disabled where not possible), tabs and what the shown tab has (the
+    fields, a list's options, the app's own content). A stack has only the template of picoui's components.
+  - Where the kit draws markup of its own, a custom element on picoui's component library and its virtual DOM: a value
+    that is more than a plain text (`record/value-element.tsx`: links, badges, lines), in a cell and on the record page.
+    What it draws is said by data (`record/value-content.ts`, `valueContentOf()`).
+- `C` in this code is what a stack renders (React's `ReactNode`): the app's own content (a column's `render`) goes
+  through it untouched.
+- What the models need of their app and their stack is one object (`ViewKit`, `shared/view-kit.ts`): the data, the cache,
+  the texts, the router, the flows, the saved filters, the modules, and how the stack shows a value and a component of
+  the app's that gets a record (for the models an `object`: only the stack knows what it is). A stack makes it at one
+  place (React: `useViewKit()`).
+- A value's link is one to the app's hash, which the router follows like any other link to it.
+- A form (`form/form.ts`, `createForm(source, options, texts)`) is a `Watch` too: its bindings, its messages, its submit
+  and the focus on the first field with a message. It knows the `<form>` by an element in it (`attach()`).
+  - Its fields (`form/form-fields.ts`, `formFieldsOf()`) are data: which of picoui's fields, its binding, its settings
+    (options, a relation's `load`), rows and groups. A stack has a component for each kind. No custom element of all
+    fields: fields in a shadow root would not belong to the `<form>` around it.
+- A form's dialog (`form/open-form.ts`) and the flows (`record/flows.ts`) are one code on picoui's dialogs and toasts,
+  whose methods are the same in every stack (`shared/overlays.ts`: what is used of them). A stack gives only two
+  contents: a form in a dialog (`showForm`) and the file upload (`showUpload`).
+  - The form is made before its dialog, whose loop asks it: each submit, and each request to close (with changes: the
+    discard question). "Create another" starts the form anew.
+  - A refused submit moves the focus to the first field with a message.
+- The app's frame (`app/app-frame.ts`, `createAppFrame(kit, app)`) is a model of picoui's app frame: the modules, the
+  crumbs (a record by its title), the menu of where the modules show, and what the path leads to, as data
+  (`FramePage`: a list, a record's page, a component of the app's, not found).
+- An app's description is read by one code (`dsl/app.ts`, `createDefinitions(isComponent)`), into types for any stack
+  (`app/app-spec.ts`). A stack says what a component is, and exports `defineApp`, `entityModule`, … with the types of its
+  own components.
+- A stack has besides the templates only what is its own: mounting the app, a page's error (React's boundary), its hooks.
+- "Delete" on a record's page leads to the list of the module the page is in.
+
 ## Actions (decided)
 
 - What is done besides New, Edit and Delete, with a meaning of the business (cancel a meeting, approve the minutes):
@@ -197,6 +263,9 @@ flows made from them, on a backend behind a port. The board manager is its first
   record: `can: { cancel: true }`).
 - The kit makes the button (disabled, with a tooltip, when not possible), the question or the form dialog, the
   spinner, the toast, the error as the dialog's note, and the refresh.
+- The form of an action on one record starts with the record's values of the same names, its title below the dialog's.
+- A double click on a row that opens nothing (no page, no file) runs the list's first action on one record, else
+  "Edit".
 - Not in it: long actions with their progress, undo, a partial success for several records.
   ```ts
   const cancel = action(meeting, 'cancel', {
@@ -217,7 +286,8 @@ flows made from them, on a backend behind a port. The board manager is its first
     `entityFilters(entity, { filter: (record, value, records) => boolean })`. Not options of `entity()`: they read
     other entities, and entities that read each other in their own initializers do not type-check without annotations.
   - `onSave(entity, (record, before, records) => changes)`, among them too: what saving a record brings along (a new
-    meeting's first agenda items). Called after a create (`before`: `undefined`) and an update; it gives the record's
+    meeting's first agenda items). Called after a create (`before`: `undefined`), an update, and
+    for a record that loses a relation because the other one is deleted (`onDelete: 'clear'`); it gives the record's
     further changes, or changes others through `records`.
   ```ts
   const domain = defineDomain({
@@ -249,10 +319,12 @@ flows made from them, on a backend behind a port. The board manager is its first
     create<E extends AnyEntity>(entity: E, values: ValuesOf<E>): Promise<RecordOf<E>>;
     update<E extends AnyEntity>(entity: E, id: string, values: ValuesOf<E>, version: string): Promise<RecordOf<E>>;
     remove<E extends AnyEntity>(entity: E, ids: readonly string[]): Promise<void>;
-    move<E extends AnyEntity>(entity: E, id: string, to: { before: string } | { after: string }): Promise<void>;
+    move<E extends AnyEntity>(entity: E, id: string, to: MovePosition): Promise<void>;
     run<A extends AnyAction>(action: A, ids: readonly string[], params: ParamsOf<A>): Promise<void>;
   };
   ```
+  - `MovePosition`: `{ before }` or `{ after }` another record of the same parent, with the `values` the record gets
+    there (its group), or these alone.
   - A link is an entity to it (`find`, `create`, `update`, `remove` of memberships). Several ids: all or nothing.
   - `FindQuery<E>`: `where` (per field, by its type: a text `{ contains }`, `{ equals }` or `{ startsWith }`; a number,
     date or time `{ min, max }`, both inclusive; a choice or a relation `{ in: [...] }`; a boolean its value; any
@@ -279,9 +351,15 @@ flows made from them, on a backend behind a port. The board manager is its first
   browser's `localStorage`, with the made-up shared ones of others); XWiki's is a package of its own.
 - Where an action runs and where a rule is enforced is the adapter's business; what the rule is, the definition
   says (see "The rules").
-- TanStack Query only inside the kit, never in its API: `AppRoot` makes the client, the kit's hooks give their own
-  types (`useRecord`, `useList`, `useData`), its settings are the kit's own options, a test helper renders with the
-  in-memory adapter. No `queryKey`, `useQuery` or `QueryClient` in an app.
+- What was loaded is kept in a cache without React (`data/data-cache.ts`, `createDataCache(domain)`), so every stack's
+  entry shares it, with the keys (`data/queries.ts`), the changes with their refresh (`data/data-changes.ts`) and the
+  tables' sources (`list/row-source.ts`).
+  - Built on TanStack Query's core (`@tanstack/query-core`), which only that file knows: loads shared and canceled, 30
+    seconds until data is old, a failed list tried again. No TanStack package for a framework.
+  - A framework's layer follows a `Watch` (`state()`, `subscribe()`; another key is another watch) and renders its state
+    again: React's is `useWatch` of `react/data/queries.ts`, below `useRecord`, `useList` and `useData`.
+  - `AppRoot` makes one per domain and data provider: another provider starts with nothing loaded.
+  - Never in the kit's API: no `queryKey` and no `QueryClient` in an app.
 - What depends on a change is refreshed by the kit, from the relations (a saved meeting: the meetings' queries and its
   board's); data outside the entities names the entities it depends on (`dependsOn`).
 - A table of the app's own (picoui's `DataTable`, for rows made of several entities): `useDataSource(key, load,
@@ -299,9 +377,16 @@ flows made from them, on a backend behind a port. The board manager is its first
     overview.
   - `page(SettingsPage, { pages: { users: UsersPage } })`: the pages below one of the app's own (`/settings/users`), one
     level; the page itself links to them.
-- TanStack Router inside the kit, never in its API: its routes made in code from the definition (no route files), its
-  own typing unused (the types come from the definitions, so an app declares no `Register`).
-- The URL is the hash (`#/meetings/m1`): it works on any server, XWiki's too.
+- The router is the kit's own, without React (`src/main/router/`), never in its API:
+  - `paths.ts`: a path has at most three parts (the module, the record, its tab), so a route is read from it by its
+    parts: no patterns, no route table.
+  - `hash-router.ts` (`createHashRouter`): the app's place in the page's hash, in step with the browser's history. It
+    keeps a history of its own, whose Back and Forward skip the entries of the page's other apps.
+- The URL is the hash (`#/meetings/m1`, with a `hashPrefix` `#board-manager/meetings/m1`): it works on any server,
+  XWiki's too.
+  - The app writes it only while its element is shown (not inside `[hidden]`), and writes it again when it is shown.
+  - Without a start page `/` is the first module's path.
+- A page that throws shows an error in its place (`page-boundary.tsx`); the frame stays, and another path tries again.
 - Links go to records, not to URLs, and are typed (`navigateTo(meeting, id)`, `<RecordLink to={meeting} id={id}>`,
   with `tab` to one of its tabs, `to={UsersPage}` to a page of the app's own by its component);
   a click with a modifier opens a new tab like a link. `RecordLink`, and a `url`'s and an `email`'s value, are
@@ -322,15 +407,18 @@ flows made from them, on a backend behind a port. The board manager is its first
 ## The code (decided)
 
 - Built anew, not moved: the apps' kit (`../../src/main/kit/`) and the apps on it stay as they are; what fits is
-  copied from it (the hash history, the icons).
+  copied from it (the icons).
 - `src/main/`: `api/` (the public types, a file per topic), `dsl/` (the builders: fields, entities, links, actions,
-  rules, `defineDomain`), `data/` (`DataError`, the adapters in memory), `form/` (the form engine: the leaves with their
-  Zod schemas, the core), `list/` (the table's filters as a query), `shared/` (the model's lookups, the values'
-  compare), `texts/` (the kit's English texts).
-- `src/main/react/`, in the same folders: `api/` (the views' types, the forms'), `dsl/` (`defineApp`, the modules),
-  `data/` (the queries on TanStack Query), `form/` (`useForm`, `FormFields`, `useOpenForm`), `list/` (`EntityList`, its
-  sources), `record/` (`RecordPage`, the flows, the values' views), `app/` (`AppRoot`, `AppRouter`, `appElement`, the
-  links), `shared/` (the context, the icons, a module's lookups), `texts/` (`useTexts`), `kit.css` (the block `app-kit`).
+  rules, `defineDomain`, an app's description), `app/` (the frame, the modules' lookups, an app as it is read), `data/` (`DataError`, the adapters in memory, the cache with its queries and changes), `form/`
+  (the form engine: the leaves with their Zod schemas, the core, the form, its fields, its dialog), `list/` (an entity's
+  list, the tables' filters as a query, their sources, their relations' options, the saved filters), `record/` (a
+  record's page, the flows, a value's content and element), `shared/` (the model's lookups, the values' compare, what
+  the views need of a stack), `router/` (the hash's router, the paths), `texts/` (the kit's English texts).
+- `src/main/react/`, in the same folders: `api/` (the views' types, the forms'), `dsl/` (`defineApp` and the
+  modules, typed),
+  `data/` (the hooks on the cache), `form/` (`useForm`, `FormFields`, `useOpenForm`), `list/` (`EntityList`), `record/`
+  (`RecordPage`, the flows, the values' views), `app/` (`AppRoot`, `AppRouter`, `appElement`, the links), `shared/` (the
+  context, the icons, what the views need of React), `texts/` (`useTexts`), `kit.css` (the block `app-kit`).
 - An entity names another by a function typed `() => void` (`belongsTo(() => board)`), so TypeScript never infers
   one entity's type from the other's: entities that name each other type-check without annotations.
 - The field builders infer only `required`, `multiple` and `zone`: the rest of the options stays contextually typed
@@ -349,15 +437,16 @@ flows made from them, on a backend behind a port. The board manager is its first
 - `defineDomain` checks the entities when the app starts (their names, the title field, a count's field), `defineApp`
   the modules, and both throw.
 - `appElement({ root, hashPrefix })`: the app as a custom element (light DOM) for a page that registers it; with
-  `hashPrefix` the routes live in memory, mirrored in the page's hash after it.
+  `hashPrefix` its routes are in the page's hash after it.
 - Tests: Vitest in jsdom with picoui's setup (`src/test/setup.ts`), also for the types (`expectTypeOf`): the DSL, the
   in-memory adapter, the form engine, and in `react/` the whole app (`app/app.test.tsx`). `npm test` in the folder.
 
 ## Not yet
 
+- `app-kit/vue`: the entry for Vue on the shared models, the first test of their split from React. To design first: its
+  templates, its composables, mounting the app, a page's error, the typed `defineApp` and `entityModule`.
 - The form fields of `files` and `list` (the file upload with the files' port, picoui's list field).
-- Drag to reorder (`move`) in the kit's lists, actions in a record page's tabs, the user in the frame, a table's state in the query
-  string, the question before leaving unsaved changes, modules loaded on their first visit.
+- The user in the frame, a table's state in the query string, the question before leaving unsaved changes, modules loaded on their first visit.
 - The kit's translations (`locales/`), the i18next adapter.
 
 ## Open

@@ -1,13 +1,13 @@
 import '../kit.css';
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactElement, ReactNode } from 'react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 
 import type { I18nAdapter, Theme } from 'picoui/react';
 import { AppRoot as UiRoot } from 'picoui/react';
 
 import type { DataProvider, FileStore, SavedFilterStore, UserProvider } from '../../api/index.js';
+import { createDataCache } from '../../data/data-cache.js';
 import type { AppSpec } from '../api/index.js';
 import { KitContext } from '../shared/context.js';
 
@@ -18,7 +18,7 @@ export { AppRoot };
 type AppRootProps = {
   /** The app's definition (`defineApp()`). */
   app: AppSpec;
-  /** The backend. */
+  /** The backend: one object for the app's life, as another one starts with nothing loaded. */
   data: DataProvider;
   /** The files' port. */
   files?: FileStore;
@@ -35,24 +35,25 @@ type AppRootProps = {
 
 /**
  * The root of an app on the kit, around all of it: its definition and its ports for the kit's parts, the cache of
- * its data (TanStack Query, inside the kit), and picoui's root (the theme, the texts, the dialogs, the toasts).
+ * its data, and picoui's root (the theme, the texts, the dialogs, the toasts).
  */
 function AppRoot({ app, data, files, user, savedFilters, i18n, theme, children }: AppRootProps): ReactElement {
-  const [client] = useState(
-    () => new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false } } }),
-  );
+  const { domain } = app;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: what one backend gave is not another's.
+  const cache = useMemo(() => createDataCache(domain), [domain, data]);
+
+  useEffect(() => cache.connect(), [cache]);
+
   const value = useMemo(
-    () => ({ app, data, files, user, savedFilters, i18n }),
-    [app, data, files, user, savedFilters, i18n],
+    () => ({ app, data, cache, files, user, savedFilters, i18n }),
+    [app, data, cache, files, user, savedFilters, i18n],
   );
 
   return (
     <KitContext.Provider value={value}>
-      <QueryClientProvider client={client}>
-        <UiRoot {...(i18n === undefined ? {} : { i18n })} {...(theme === undefined ? {} : { theme })}>
-          {children}
-        </UiRoot>
-      </QueryClientProvider>
+      <UiRoot {...(i18n === undefined ? {} : { i18n })} {...(theme === undefined ? {} : { theme })}>
+        {children}
+      </UiRoot>
     </KitContext.Provider>
   );
 }

@@ -165,6 +165,53 @@ describe('iterated forms', () => {
     }
   });
 
+  it('after a slow submit the focus goes back to the button, but not away from a field the app focused', async () => {
+    const handle = controller().form({ content: fields('Ada') });
+    const focusButton = () => button('OK').focus();
+    const hasButtonFocus = () => button('OK').matches(':focus-within');
+    // Longer than the button's delay, so its spinner shows and the content is inert.
+    const save = () => new Promise((resolve) => setTimeout(resolve, 300));
+    const frames = async () => {
+      await tick();
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    };
+
+    let refusals = 0;
+
+    void (async () => {
+      for await (const attempt of handle) {
+        await save();
+        attempt.reject();
+        refusals++;
+
+        if (refusals === 2) {
+          requestAnimationFrame(() => nameInput().focus());
+        }
+      }
+    })();
+
+    await openDialog();
+    focusButton();
+    await click('OK');
+    await vi.waitFor(() => expect(refusals).toBe(1));
+    await frames();
+    expect(hasButtonFocus()).toBe(true);
+
+    await click('OK');
+    await vi.waitFor(() => expect(refusals).toBe(2));
+    await frames();
+    expect(document.activeElement).toBe(nameInput());
+
+    // From the field (Enter) the content's inertness takes the focus: it is given back.
+    await click('OK');
+    await vi.waitFor(() => expect(refusals).toBe(3));
+    await frames();
+    expect(document.activeElement).toBe(nameInput());
+
+    handle.abort();
+    await handle;
+  });
+
   it('accept(data) replaces the result\'s data', async () => {
     const handle = controller().form({ content: fields('a') });
     await openDialog();

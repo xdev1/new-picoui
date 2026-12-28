@@ -1,54 +1,56 @@
-import type { QueryClient, QueryKey } from '@tanstack/react-query';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useMemo } from 'react';
+import { useMemo, useRef, useSyncExternalStore } from 'react';
 
-import type {
-  AnyAction,
-  AnyEntity,
-  DataProvider,
-  FindQuery,
-  MovePosition,
-  NewValuesOf,
-  ParamsOf,
-  RecordOf,
-  ValuesOf,
-} from '../../api/index.js';
-import { relationsTo } from '../../shared/model.js';
-import type { AppSpec } from '../api/index.js';
+import type { RowPage, RowQuery, RowSource } from 'picoui/react';
+
+import type { AnyEntity, DataProvider, FindQuery, RecordOf } from '../../api/index.js';
+import type { DataCache, DataState, Watch } from '../../data/data-cache.js';
+import { keyText } from '../../data/data-cache.js';
+import type { DataChanges } from '../../data/data-changes.js';
+import { changesOf } from '../../data/data-changes.js';
+import type { DataQuery } from '../../data/queries.js';
+import { listQuery, ownQuery, recordQuery } from '../../data/queries.js';
+import { createRowSource, ownRequests } from '../../list/row-source.js';
 import { useKit } from '../shared/context.js';
 
-export type { DataChanges, ListState, RecordState };
-export { entityKey, findKey, ownKey, recordKey, useChanges, useData, useDataProvider, useList, useRecord };
+export type { ListState, RecordState };
+export { useBackend, useChanges, useData, useDataProvider, useDataSource, useList, useRecord, useWatch };
 
-// Every read of the kit is a query under `['app-kit', <entity>, …]`: a change invalidates its entity's and those of
-// the entities related to it.
-const ROOT = 'app-kit';
+/** The data provider of the `AppRoot` around, and the cache of its data. */
+function useBackend(): { readonly data: DataProvider; readonly cache: DataCache } {
+  const { data, cache } = useKit();
 
-const STALE_TIME = 30_000;
-
-const entityKey = (entity: AnyEntity): QueryKey => [ROOT, entity.name];
-
-const findKey = (entity: AnyEntity, query: unknown): QueryKey => [...entityKey(entity), 'find', query];
-
-const recordKey = (entity: AnyEntity, id: string): QueryKey => [...entityKey(entity), 'get', id];
-
-// The app's own data, below the names of the entities it depends on.
-const ownKey = (dependsOn: readonly AnyEntity[], key: readonly unknown[]): QueryKey => [
-  ROOT,
-  'own',
-  ...dependsOn.map((entity) => entity.name),
-  ...key,
-];
-
-/** The data provider of the `AppRoot` around. */
-function useDataProvider(): DataProvider {
-  const { data } = useKit();
-
-  if (data === undefined) {
+  if (data === undefined || cache === undefined) {
     throw new Error('app-kit: no data provider; give one to the AppRoot (`data`).');
   }
 
-  return data;
+  return { data, cache };
+}
+
+/** The data provider of the `AppRoot` around. */
+function useDataProvider(): DataProvider {
+  return useBackend().data;
+}
+
+/** The state of a watch; renders again with each change. The watch stays the same from render to render. */
+function useWatch<T>(watch: Watch<T>): T {
+  return useSyncExternalStore(watch.subscribe, watch.state);
+}
+
+// The data of a query, by its key: a query made on every render is fine.
+function useQuery<T>(query: DataQuery<T>): DataState<T> {
+  const { cache } = useBackend();
+  const latest = useRef(query);
+  const text = keyText(query.key);
+
+  latest.current = query;
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the text stands for the query.
+  const watch = useMemo(
+    () => cache.watch<T>({ ...query, load: (signal) => latest.current.load(signal) }),
+    [cache, text],
+  );
+
+  return useWatch(watch);
 }
 
 /** A record as it loads: `undefined` while it loads, and when there is none (`error`). */
@@ -60,15 +62,9 @@ type RecordState<E extends AnyEntity> = {
 
 /** A record of an entity, loaded and cached, loaded again after a change of it or of what is related to it. */
 function useRecord<E extends AnyEntity>(entity: E, id: string): RecordState<E> {
-  const data = useDataProvider();
-  const query = useQuery({
-    queryKey: recordKey(entity, id),
-    queryFn: ({ signal }) => data.get(entity, id, signal),
-    staleTime: STALE_TIME,
-    retry: false,
-  });
+  const { data: record, isPending, error } = useQuery(recordQuery(useDataProvider(), entity, id));
 
-  return { record: query.data, isPending: query.isPending, error: query.error };
+  return { record, isPending, error };
 }
 
 /** Records of an entity as they load. */
@@ -81,18 +77,13 @@ type ListState<E extends AnyEntity> = {
 
 /** The records of an entity a query finds, loaded and cached like `useRecord`. */
 function useList<E extends AnyEntity>(entity: E, query: FindQuery<E> = {}): ListState<E> {
-  const data = useDataProvider();
-  const result = useQuery({
-    queryKey: findKey(entity, query),
-    queryFn: ({ signal }) => data.find(entity, query, signal),
-    staleTime: STALE_TIME,
-  });
+  const { data: found, isPending, error } = useQuery(listQuery(useDataProvider(), entity, query));
 
   return {
-    records: result.data?.records ?? [],
-    total: result.data?.total ?? 0,
-    isPending: result.isPending,
-    error: result.error,
+    records: found?.records ?? [],
+    total: found?.total ?? 0,
+    isPending,
+    error,
   };
 }
 
@@ -104,102 +95,31 @@ function useData<T>(
   key: readonly unknown[],
   load: (data: DataProvider, signal: AbortSignal) => Promise<T>,
   dependsOn: readonly AnyEntity[],
-): { readonly data: T | undefined; readonly isPending: boolean; readonly error: unknown } {
-  const data = useDataProvider();
-  const query = useQuery({
-    queryKey: ownKey(dependsOn, key),
-    queryFn: ({ signal }) => load(data, signal),
-    staleTime: STALE_TIME,
-  });
-
-  return { data: query.data, isPending: query.isPending, error: query.error };
+): DataState<T> {
+  return useQuery(ownQuery(useDataProvider(), key, load, dependsOn));
 }
 
-/** The changes of the data, each followed by a refresh of what depends on it. */
-type DataChanges = {
-  create<E extends AnyEntity>(entity: E, values: NewValuesOf<E['fields']>): Promise<RecordOf<E>>;
-  update<E extends AnyEntity>(
-    entity: E,
-    id: string,
-    values: ValuesOf<E['fields']>,
-    version: string,
-  ): Promise<RecordOf<E>>;
-  remove(entity: AnyEntity, ids: readonly string[]): Promise<void>;
-  move(entity: AnyEntity, id: string, to: MovePosition): Promise<void>;
-  run<A extends AnyAction>(action: A, ids: readonly string[], params: ParamsOf<A>): Promise<void>;
-  /** Loads again what depends on the entities. */
-  refresh(entities: readonly AnyEntity[]): Promise<void>;
-};
+/**
+ * The source of a table of the app's own (picoui's `DataTable`): rows made of the app's data, cached under their key
+ * and loaded again after a change of an entity they depend on (`dependsOn`), like `useData`. The same source for the
+ * component's life, with what its last render gave.
+ */
+function useDataSource<Row>(
+  key: readonly (string | number)[],
+  load: (data: DataProvider, query: RowQuery, signal: AbortSignal) => Promise<RowPage<Row>>,
+  dependsOn: readonly AnyEntity[],
+): RowSource<Row> {
+  const { data, cache } = useBackend();
+  const latest = useRef(ownRequests(data, key, load, dependsOn));
+
+  latest.current = ownRequests(data, key, load, dependsOn);
+
+  return useMemo(() => createRowSource(cache, () => latest.current), [cache]);
+}
 
 /** The data provider's changes, each followed by a refresh of the entities it touches and of those related to them. */
 function useChanges(): DataChanges {
-  const data = useDataProvider();
-  const client = useQueryClient();
-  const { app } = useKit();
+  const { data, cache } = useBackend();
 
-  const refresh = useCallback((entities: readonly AnyEntity[]) => invalidate(client, app, entities), [client, app]);
-
-  return useMemo(
-    () => ({
-      create: async (entity, values) => {
-        const record = await data.create(entity, values);
-
-        await refresh([entity]);
-
-        return record;
-      },
-      update: async (entity, id, values, version) => {
-        const record = await data.update(entity, id, values, version);
-
-        await refresh([entity]);
-
-        return record;
-      },
-      remove: async (entity, ids) => {
-        await data.remove(entity, ids);
-        await refresh([entity]);
-      },
-      move: async (entity, id, to) => {
-        await data.move(entity, id, to);
-        await refresh([entity]);
-      },
-      run: async (action, ids, params) => {
-        await data.run(action, ids, params);
-        await refresh(action.changes);
-      },
-      refresh,
-    }),
-    [data, refresh],
-  );
-}
-
-// The queries of the entities, of the entities their relations point to (their counts, their computed values), of
-// those that point to them (their titles), and the app's own data that depends on any of them.
-async function invalidate(client: QueryClient, app: AppSpec | undefined, entities: readonly AnyEntity[]) {
-  const names = new Set<string>();
-
-  for (const entity of entities) {
-    names.add(entity.name);
-
-    for (const field of Object.values(entity.fields)) {
-      const target = field.target?.();
-
-      if (target !== undefined) {
-        names.add(target.name);
-      }
-    }
-
-    if (app !== undefined) {
-      relationsTo(app.domain, entity).forEach((relation) => names.add(relation.entity.name));
-    }
-  }
-
-  await client.invalidateQueries({
-    predicate: (query) => {
-      const [root, name, ...rest] = query.queryKey;
-
-      return root === ROOT
-        && (names.has(String(name)) || (name === 'own' && rest.some((part) => names.has(String(part)))));
-    },
-  });
+  return useMemo(() => changesOf(data, cache), [data, cache]);
 }

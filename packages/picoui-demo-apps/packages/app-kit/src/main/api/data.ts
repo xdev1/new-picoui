@@ -12,8 +12,15 @@ export type {
   UserProvider,
 };
 
-/** Where a moved record goes: before or after another of the same parent. */
-type MovePosition = { readonly before: string } | { readonly after: string };
+/**
+ * Where a moved record goes: before or after another of the same parent, with the `values` it gets there (the group it
+ * was dragged into; `undefined` clears one). Values alone: it keeps its place.
+ */
+type MovePosition =
+  & ({ readonly before: string } | { readonly after: string } | { readonly values: MovedValues })
+  & { readonly values?: MovedValues };
+
+type MovedValues = Readonly<Record<string, unknown>>;
 
 /**
  * The backend, one generic interface for every entity, typed by the definitions: an adapter is written once per
@@ -30,7 +37,7 @@ type DataProvider = {
     version: string,
   ): Promise<RecordOf<E>>;
   remove<E extends AnyEntity>(entity: E, ids: readonly string[]): Promise<void>;
-  /** Moves a record within its parent (an entity with an `order`). */
+  /** Moves a record within its parent (an entity with an `order`). No save: it calls no `onSave`. */
   move<E extends AnyEntity>(entity: E, id: string, to: MovePosition): Promise<void>;
   run<A extends AnyAction>(action: A, ids: readonly string[], params: ParamsOf<A>): Promise<void>;
 };

@@ -1,15 +1,12 @@
-import type { RecordTabProps } from 'app-kit/react';
-import { useList, useTexts } from 'app-kit/react';
+import type { GroupedRecords, RecordTabProps } from 'app-kit/react';
+import { useList, useOrderedList, useTexts } from 'app-kit/react';
 import type { ReactElement } from 'react';
 
 import { Badge, Heading, Stack, Text } from 'picoui/react';
 
-import { type meeting, membership } from '../../domain/entities.js';
+import { agendaItem, type meeting, membership } from '../../domain/entities.js';
 import { useText } from '../../shared/texts/use-text.js';
-import type { NumberedItem } from './agenda.js';
-import { numbered } from './agenda.js';
 import { MinutesText } from './minutes-text.js';
-import { useAgenda } from './use-agenda.js';
 
 export { MinutesTab };
 
@@ -17,7 +14,7 @@ export { MinutesTab };
 function MinutesTab({ record }: RecordTabProps<typeof meeting>): ReactElement | null {
   const t = useText();
   const { locale } = useTexts();
-  const agenda = useAgenda(record.id);
+  const agenda = useOrderedList(agendaItem, { where: { meeting: record.id }, group: 'section' });
   const members = useList(membership, { where: { board: record.board } });
 
   if (record.status !== 'held') {
@@ -51,10 +48,8 @@ function MinutesTab({ record }: RecordTabProps<typeof meeting>): ReactElement | 
         </div>
         {agenda.map((part) => (
           <Stack key={part.key}>
-            {part.number !== '' && (
-              <Heading level={4}>{numbered(part.number, part.title ?? t('ownAgendaOther'))}</Heading>
-            )}
-            {part.items.map((each) => <MinutesItem key={each.item.id} {...each} indented={part.number !== ''} />)}
+            {part.title !== '' && <Heading level={4}>{part.title}</Heading>}
+            {part.items.map((item) => <MinutesItem key={item.record.id} item={item} indented={part.title !== ''} />)}
           </Stack>
         ))}
       </Stack>
@@ -62,18 +57,20 @@ function MinutesTab({ record }: RecordTabProps<typeof meeting>): ReactElement | 
   );
 }
 
-function MinutesItem({ number, item, indented }: NumberedItem & { indented: boolean }) {
+type MinutesItemProps = { item: GroupedRecords<typeof agendaItem>[number]['items'][number]; indented: boolean };
+
+function MinutesItem({ item: { title, record }, indented }: MinutesItemProps) {
   const t = useText();
 
   return (
     <div className="board-manager-next__minutes-item" data-indented={indented ? '' : undefined}>
       <Text>
-        <strong>{numbered(number, item.title)}</strong>
+        <strong>{title}</strong>
       </Text>
-      <MinutesText minutes={item.minutes} />
-      {item.decision !== undefined && (
+      <MinutesText minutes={record.minutes} />
+      {record.decision !== undefined && (
         <Text>
-          <em>{t('ownAgendaDecision', { decision: item.decision })}</em>
+          <em>{t('ownMinutesDecision', { decision: record.decision })}</em>
         </Text>
       )}
     </div>

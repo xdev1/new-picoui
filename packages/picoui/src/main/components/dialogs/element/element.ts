@@ -1051,7 +1051,9 @@ class Dialog extends DialogElementBase {
       const toRestore = this.#focusBeforeBusy;
       this.#focusBeforeBusy = null;
       requestAnimationFrame(() => {
-        if (toRestore?.isConnected) {
+        // Only where nothing has the focus: the caller may have put it on the field that has
+        // to change, the user on Cancel.
+        if (toRestore?.isConnected && this.#isFocusLost()) {
           toRestore.focus();
         }
       });
@@ -1059,6 +1061,13 @@ class Dialog extends DialogElementBase {
     this.#busy = nowBusy;
     this.#shell[dialogParts].content.inert = nowBusy;
     this.#syncButtonsInert(props, nowBusy);
+  }
+
+  // Whether no control has the focus: it is on the page, or on the dialog's surface itself.
+  #isFocusLost(): boolean {
+    const focused = deepActiveElement();
+
+    return focused === null || focused === document.body || focused === this.#shell[dialogParts].surface;
   }
 
   // The affordance, not the rule: the controller drops a repeat activation from the click

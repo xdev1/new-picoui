@@ -1,7 +1,7 @@
 import type { AnyEntity, AnyFieldSpec, DomainSpec } from '../api/index.js';
 
 export type { Relation };
-export { fieldAt, fieldPaths, isLink, relationsTo };
+export { fieldAt, fieldPaths, groupTargetOf, isLink, relationsTo };
 
 /** A relation field of an entity that points to another. */
 type Relation = { readonly entity: AnyEntity; readonly field: string; readonly spec: AnyFieldSpec };
@@ -14,6 +14,10 @@ function relationsTo(domain: DomainSpec, entity: AnyEntity): readonly Relation[]
     )
   );
 }
+
+/** The entity whose records are the groups of a list by a relation field. */
+const groupTargetOf = (entity: AnyEntity, group: string | undefined): AnyEntity | undefined =>
+  group === undefined ? undefined : entity.fields[group]?.target?.();
 
 const isLink = (entity: AnyEntity) => entity.link !== undefined;
 

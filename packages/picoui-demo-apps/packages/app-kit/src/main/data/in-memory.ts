@@ -84,7 +84,9 @@ function inMemoryProvider(domain: DomainSpec, options: InMemoryOptions = {}): Da
       tableOf(entity).rows.get(id) as unknown as StoredRecord<E> | undefined,
     insert: (entity, values) => insert(entity, values),
     patch: (entity, id, values) => patch(entity, id, values),
-    remove: (entity, ids) => removal(entity, ids)(),
+    remove: (entity, ids) => {
+      removal(entity, ids)();
+    },
     move: (entity, id, to) => moveRow(entity, id, to),
   };
 
@@ -322,18 +324,7 @@ function inMemoryProvider(domain: DomainSpec, options: InMemoryOptions = {}): Da
       });
     }
 
-    return () => {
-      for (const each of cleared) {
-        if (each.field !== '' && removed.get(each.entity.name)?.has(each.id) !== true) {
-          const row = tableOf(each.entity).rows.get(each.id);
-          const value = row?.[each.field];
-
-          patch(each.entity, each.id, {
-            [each.field]: Array.isArray(value) ? value.filter((id) => id !== each.gone) : undefined,
-          });
-        }
-      }
-
+    return (onClear?: (entity: AnyEntity, id: string, before: Row) => void) => {
       for (const [name, set] of removed) {
         const table = tables.get(name);
 
@@ -342,27 +333,42 @@ function inMemoryProvider(domain: DomainSpec, options: InMemoryOptions = {}): Da
           table?.versions.delete(id);
         });
       }
+
+      for (const each of cleared) {
+        const row = tableOf(each.entity).rows.get(each.id);
+
+        if (row !== undefined) {
+          const value = row[each.field];
+
+          patch(each.entity, each.id, {
+            [each.field]: Array.isArray(value) ? value.filter((id) => id !== each.gone) : undefined,
+          });
+          onClear?.(each.entity, each.id, row);
+        }
+      }
     };
   };
 
-  // A record's new place in the order of its table, next to one of the same parent.
+  // A record's new place in the order of its table, next to one of the same parent, and the values it gets there.
   const moveRow = (entity: AnyEntity, id: string, to: MovePosition) => {
     const table = tableOf(entity);
-    const row = found(entity, id);
-    const other = 'before' in to ? to.before : to.after;
-
-    found(entity, other);
-
-    if (other === id) {
-      return;
-    }
-
+    const other = 'before' in to ? to.before : 'after' in to ? to.after : undefined;
     const parent = entity.order;
+    const before = found(entity, id);
 
-    if (parent !== undefined && table.rows.get(other)?.[parent] !== row[parent]) {
+    if (other !== undefined && parent !== undefined && found(entity, other)[parent] !== before[parent]) {
       throw new DataError('invalid', { message: { key: 'moveOutside' } });
     }
 
+    if (to.values !== undefined) {
+      patch(entity, id, editable(entity, to.values));
+    }
+
+    if (other === undefined || other === id) {
+      return;
+    }
+
+    const row = found(entity, id);
     const rest = [...table.rows.entries()].filter(([key]) => key !== id);
     const index = rest.findIndex(([key]) => key === other) + ('before' in to ? 0 : 1);
 
@@ -434,7 +440,8 @@ function inMemoryProvider(domain: DomainSpec, options: InMemoryOptions = {}): Da
       await wait();
 
       ids.forEach((id) => found(entity, id));
-      removal(entity, ids)();
+      // A record that loses a relation by it is saved without it, with what a save brings along.
+      removal(entity, ids)(saved);
     },
 
     async move(entity, id, to: MovePosition) {

@@ -51,6 +51,9 @@ and elements, built on the dialog element (`<ui-dialog>`, see "The dialog").
   focus, the scroll lock, the close and the maximize button; the controller's element the rest (the buttons by
   kind, the form's flow, the question, the spinners). A part without content is taken out of the element, so it
   leaves no room.
+- While a submit runs (its button spins) the content is inert, which takes the focus from a field. Afterwards the focus
+  goes back to where it was, only if nothing else has it: a field the app focused meanwhile (the one to
+  change) and Cancel keep it.
 - Its controls are this package's elements under internal tags (`internal-dialogs-button-<n>`,
   `internal-dialogs-checkbox-<n>`): the action buttons (`primary`,
   `secondary`; an own button also `link`, a tertiary action; `danger` for a critical dialog's and a warning's or an

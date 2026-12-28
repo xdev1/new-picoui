@@ -2,12 +2,11 @@
 
 import { defineApp, entityModule, listOf, page, related } from 'app-kit/react';
 
-import { approveMinutes, cancel, markHeld } from '../domain/actions.js';
+import { approveMinutes, cancel, markHeld, recordMinutes } from '../domain/actions.js';
 import { domain } from '../domain/domain.js';
-import { board, document, meeting, membership, organization, person } from '../domain/entities.js';
-import { AgendaTab } from '../features/agenda/agenda-tab.js';
-import { MinutesTab } from '../features/agenda/minutes-tab.js';
+import { agendaItem, board, document, meeting, membership, organization, person } from '../domain/entities.js';
 import { HomePage } from '../features/home/home-page.js';
+import { MinutesTab } from '../features/minutes/minutes-tab.js';
 import { icons } from '../shared/icons.js';
 import { en } from '../shared/texts/en.js';
 
@@ -46,7 +45,18 @@ const app = defineApp({
         subtitle: ['board', 'start', 'location', 'duration'],
         fields: ['board', 'start', 'end', 'location', 'status', 'minutes', 'items', 'sections', 'documents'],
         actions: [cancel, markHeld, approveMinutes],
-        tabs: { agenda: AgendaTab, minutes: MinutesTab, documents: document },
+        tabs: {
+          agenda: related(agendaItem, {
+            columns: ['title', 'presenter', 'duration', 'recorded'],
+            group: 'section',
+            numbered: true,
+            sum: 'duration',
+            detail: ['description', 'minutes', 'decision'],
+            actions: [{ action: recordMinutes, icon: icons.minutes, width: 'extraWide', maximizable: true }],
+          }),
+          minutes: MinutesTab,
+          documents: document,
+        },
       },
     }),
     members: entityModule(person, {
