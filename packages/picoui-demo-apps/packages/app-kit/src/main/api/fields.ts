@@ -1,4 +1,4 @@
-import type { BadgeTone } from 'picoui/react';
+import type { BadgeTone } from 'picoui';
 
 import type { AnyEntity } from './entity.js';
 
@@ -19,6 +19,7 @@ export type {
   InputFieldMap,
   ListOptions,
   NewValuesOf,
+  NumberFormat,
   NumberOptions,
   OnDelete,
   RecordValuesOf,
@@ -53,6 +54,9 @@ type FieldKind =
  * or `optional` (`undefined` while empty).
  */
 type FieldPresence = 'always' | 'required' | 'optional';
+
+/** What a number counts, for how it shows: bytes (`1.4 MB`), minutes (`45 min`). */
+type NumberFormat = 'bytes' | 'minutes';
 
 /** What a deleted record does to the records that belong to it: refuse, delete them too, or clear their field. */
 type OnDelete = 'restrict' | 'cascade' | 'clear';
@@ -90,10 +94,13 @@ type FieldSpec<V = unknown, P extends FieldPresence = FieldPresence, C extends b
   /** A text's limits. */
   readonly minLength?: number;
   readonly maxLength?: number;
+  /** The lines a long text's field has at least. */
+  readonly rows?: number;
   /** A number's limits and step. */
   readonly min?: number;
   readonly max?: number;
   readonly step?: number;
+  readonly format?: NumberFormat;
   /** A choice's values, in their order (a choice sorts by it). */
   readonly values?: readonly string[];
   /** A choice's badge per value. */
@@ -115,6 +122,8 @@ type FieldSpec<V = unknown, P extends FieldPresence = FieldPresence, C extends b
   readonly minItems?: number;
   readonly maxItems?: number;
   readonly display?: 'table' | 'stack';
+  /** A choice's label per value, where the app's texts are not its source. */
+  label?(value: string, locale: string): string;
   check?(value: V, values: Readonly<Record<string, unknown>>): string | undefined;
   /** Only for the types: the value's type. */
   readonly [valueType]?: V;
@@ -138,13 +147,20 @@ type FieldOptions<V> = {
   check?: FieldCheck<V>;
 };
 
-type TextOptions = FieldOptions<string> & { minLength?: number; maxLength?: number };
+type TextOptions = FieldOptions<string> & { minLength?: number; maxLength?: number; rows?: number };
 
-type NumberOptions = FieldOptions<number> & { min?: number; max?: number; step?: number };
+type NumberOptions = FieldOptions<number> & {
+  min?: number;
+  max?: number;
+  step?: number;
+  format?: NumberFormat;
+};
 
 type ChoiceOptions<V extends string> = FieldOptions<V> & {
   multiple?: boolean;
   tones?: Partial<Record<V, BadgeTone>>;
+  /** The label of a value, in place of the app's texts: a country's name by `Intl`. */
+  label?: (value: V, locale: string) => string;
 };
 
 type DateTimeOptions<V> = FieldOptions<V> & { zone?: boolean };

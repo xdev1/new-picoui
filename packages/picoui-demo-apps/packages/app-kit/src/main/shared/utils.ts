@@ -1,4 +1,16 @@
-export { humanize, textKey, withoutUndefined };
+import type { AnyEntity } from '../api/index.js';
+
+export { humanize, isComponent, isEntity, isList, textKey, withoutUndefined };
+
+type AnyComponent = ((props: never) => unknown) | (new(props: never) => unknown);
+
+// What stands at a place of the description: a component (also a wrapped one: `memo`, `lazy`), an entity, a list.
+const isComponent = <T>(value: T): value is Extract<T, AnyComponent> =>
+  typeof value === 'function' || (typeof value === 'object' && value !== null && '$$typeof' in value);
+
+const isEntity = (value: object): value is AnyEntity => 'kind' in value && value.kind === 'entity' && 'fields' in value;
+
+const isList = <T>(value: T): value is Extract<T, readonly unknown[]> => Array.isArray(value);
 
 // The keys that are set: an `undefined` key is left out, so it hides nothing when spread over defaults.
 function withoutUndefined<T extends object>(value: T): Partial<T> {

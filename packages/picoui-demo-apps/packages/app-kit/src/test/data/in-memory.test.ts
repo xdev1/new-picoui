@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { computedValues, DataError, entityFilters, handle, inMemoryProvider, seed } from '../../main/index.js';
-import { agendaItem, app, approve, board, cancel, meeting, membership, organization, person } from '../model.js';
+import { DataError, inMemoryProvider, seed } from '../../main/index.js';
+import { agendaItem, approve, board, cancel, domain, meeting, membership, organization, person } from '../model.js';
 
 const at = (text: string) => Temporal.PlainDateTime.from(text);
 
 function provider() {
-  return inMemoryProvider(app, {
+  return inMemoryProvider(domain, {
     seed: [
       seed(organization, [
         { id: 'o1', name: 'Acme', address: { city: 'Berlin', country: 'de' } },
@@ -28,21 +28,6 @@ function provider() {
         { id: 'a2', meeting: 'e1', title: 'Numbers', duration: 30 },
         { id: 'a3', meeting: 'e1', title: 'Closing', duration: 5 },
       ]),
-    ],
-    computed: [
-      computedValues(person, {
-        boards: (record, db) => db.all(membership).flatMap((each) => (each.person === record.id ? [each.board] : [])),
-      }),
-    ],
-    filters: [
-      entityFilters(meeting, {
-        attendee: (record, value, db) =>
-          db.all(membership).some((each) => each.person === value && each.board === record.board),
-      }),
-    ],
-    actions: [
-      handle(cancel, () => ({ status: 'cancelled' })),
-      handle(approve, () => ({ approved: true })),
     ],
   });
 }

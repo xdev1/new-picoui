@@ -1,18 +1,10 @@
-// The entry of the app-kit package.
+// The entry `app-kit`: an app's business, its ports and their adapters in memory, for any stack.
 
-import type { AppElementOptions } from './app/app-element.js';
-import { appElement } from './app/app-element.js';
-import type { AppRootProps } from './app/app-root.js';
-import { AppRoot } from './app/app-root.js';
-import type { AppRouterProps } from './app/app-router.js';
-import { AppRouter } from './app/app-router.js';
-import type { RecordLinkProps } from './app/navigation.js';
-import { RecordLink, useNavigateTo } from './app/navigation.js';
 import { DataError } from './data/data-error.js';
-import { computedValues, entityFilters, handle, inMemoryProvider, seed } from './data/in-memory.js';
-import type { DataChanges, ListState, RecordState } from './data/queries.js';
-import { useChanges, useData, useList, useRecord } from './data/queries.js';
-import { defineApp, entityModule, listOf, page } from './dsl/app.js';
+import { inMemoryProvider, seed } from './data/in-memory.js';
+import { inMemoryFiles } from './data/in-memory-files.js';
+import { localSavedFilters } from './data/saved-filters.js';
+import { defineDomain } from './dsl/domain.js';
 import { action, entity, link } from './dsl/entity.js';
 import {
   belongsTo,
@@ -34,36 +26,11 @@ import {
   time,
   url,
 } from './dsl/fields.js';
-import type { FormFieldsProps } from './form/form-fields.js';
-import { FormFields } from './form/form-fields.js';
-import { useOpenForm } from './form/open-form.js';
-import { useForm } from './form/use-form.js';
-import type { EntityListProps } from './list/entity-list.js';
-import { EntityList } from './list/entity-list.js';
-import type { RecordFlows } from './record/flows.js';
-import { useRecordFlows } from './record/flows.js';
-import type { KitTexts } from './texts/texts.js';
-import { useKitTexts } from './texts/texts.js';
+import { computedValues, entityFilters, onSave } from './dsl/rules.js';
 
 export type * from './api/index.js';
-export type {
-  AppElementOptions,
-  AppRootProps,
-  AppRouterProps,
-  DataChanges,
-  EntityListProps,
-  FormFieldsProps,
-  KitTexts,
-  ListState,
-  RecordFlows,
-  RecordLinkProps,
-  RecordState,
-};
 export {
-  AppRoot,
-  AppRouter,
   action,
-  appElement,
   belongsTo,
   boolean,
   choice,
@@ -73,37 +40,24 @@ export {
   DataError,
   date,
   dateTime,
-  defineApp,
-  EntityList,
+  defineDomain,
   email,
   entity,
   entityFilters,
-  entityModule,
-  FormFields,
   fields,
   files,
   group,
-  handle,
+  inMemoryFiles,
   inMemoryProvider,
   link,
   list,
-  listOf,
+  localSavedFilters,
   longText,
   number,
-  page,
+  onSave,
   password,
-  RecordLink,
   seed,
   text,
   time,
   url,
-  useChanges,
-  useData,
-  useForm,
-  useKitTexts as useTexts,
-  useList,
-  useNavigateTo,
-  useOpenForm,
-  useRecord,
-  useRecordFlows,
 };

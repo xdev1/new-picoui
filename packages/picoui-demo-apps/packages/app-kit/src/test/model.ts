@@ -4,23 +4,23 @@ import {
   boolean,
   choice,
   computed,
+  computedValues,
   count,
   dateTime,
-  defineApp,
+  defineDomain,
   email,
   entity,
-  entityModule,
+  entityFilters,
   fields,
   group,
   link,
-  listOf,
   longText,
   number,
   text,
   url,
 } from '../main/index.js';
 
-export { agendaItem, app, approve, board, cancel, meeting, membership, organization, person };
+export { agendaItem, approve, board, cancel, domain, meeting, membership, organization, person };
 
 // A small model of the board manager, for the tests: every kind of relation, a group, a link, actions.
 
@@ -90,26 +90,25 @@ const cancel = action(meeting, 'cancel', {
   params: fields({ reason: longText({ required: true }) }),
   confirm: 'critical',
   when: (record) => record.status === 'planned',
+  run: () => ({ status: 'cancelled' }),
 });
 
-const approve = action(meeting, 'approve', { confirm: true, when: (record) => record.status === 'held' });
+const approve = action(meeting, 'approve', {
+  confirm: true,
+  when: (record) => record.status === 'held',
+  run: () => ({ approved: true }),
+});
 
-const app = defineApp({
-  title: 'Boards',
-  modules: {
-    organizations: entityModule(organization, {
-      list: { columns: ['name', 'address.city', 'website', 'people'], sort: 'name' },
-      form: ['name', 'address', 'website'],
+const domain = defineDomain({
+  entities: [organization, person, board, membership, meeting, agendaItem],
+  rules: [
+    computedValues(person, {
+      boards: (record, records) =>
+        records.all(membership).flatMap((each) => (each.person === record.id ? [each.board] : [])),
     }),
-    people: entityModule(person, {
-      list: { columns: ['name', 'email', 'organization', 'boards'], sort: 'name' },
-      page: { tabs: { meetings: listOf(meeting, (record) => ({ attendee: record.id })) } },
+    entityFilters(meeting, {
+      attendee: (record, value, records) =>
+        records.all(membership).some((each) => each.person === value && each.board === record.board),
     }),
-    boards: entityModule(board, { list: { columns: ['name', 'members'], sort: 'name' } }),
-    meetings: entityModule(meeting, {
-      list: { columns: ['start', 'title', 'board', 'status'], sort: { start: 'desc' } },
-      form: ['board', 'title', ['start']],
-      page: { actions: [cancel, approve] },
-    }),
-  },
+  ],
 });

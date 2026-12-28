@@ -1,25 +1,48 @@
 # app-kit
 
-`app-kit`: what a React app on picoui needs beyond it, so that the app itself is mostly a description of its business:
-its entities described in TypeScript, and from them the forms, the tables, the pages, the routes and the flows, on a
-backend behind a port. The board manager is its first user.
+`app-kit`: what an app on picoui needs beyond it, so that the app itself is mostly a description of its business: its
+entities described in TypeScript, for any stack, and in React the forms, the tables, the pages, the routes and the
+flows made from them, on a backend behind a port. The board manager is its first user.
 
 - picoui's conventions apply (`../../../picoui/CONVENTIONS.md`).
 - A workspace of the root, private (`"private": true`), never published under this name.
-- `package.json`'s `exports` point to the source (`src/main/index.ts`): the apps read it as it is, with no build.
+- `package.json`'s `exports` point to the source: the apps read it as it is, with no build.
+
+## The two entries (decided)
+
+- `app-kit` (`src/main/index.ts`): the business and the backend, for any stack, also a server's: the fields, the
+  entities, the links, the actions, the rules, `defineDomain`, the ports, `DataError`, the adapters in memory. It loads
+  no library: no React, no picoui (only types), no Zod.
+- `app-kit/react` (`src/main/react/index.ts`): the views in React: `defineApp`, `entityModule`, `page`, `related`,
+  `listOf` (they describe views, which may be components), `AppRoot`, the router, the lists, the forms, the flows, the
+  hooks. It exports nothing of `app-kit` again.
+- Code outside `src/main/react/` imports nothing of it, nor React or TanStack; what needs no React is outside, also
+  where only the React entry uses it (the form engine's core, the filters as queries, the texts). A test checks it
+  (`src/test/boundary.test.ts`).
+- The business is an object of its own, the domain, which an adapter and the app are built on:
+  ```ts
+  import { defineDomain, inMemoryProvider } from 'app-kit';
+  import { defineApp } from 'app-kit/react';
+
+  const domain = defineDomain({ entities: [board, meeting, person], rules });
+  const data = inMemoryProvider(domain, { seed });
+  const app = defineApp({ domain, title: 'Board Manager', modules: { boards: board, meetings: meeting } });
+  ```
+  - `entities`: those that a relation or a rule of these names are found by it.
+  - `defineApp` refuses a module, a tab or an action's change of an entity that is not one of the domain's.
 
 ## The stack (decided)
 
-- Concrete, fixed for every app: React 19, picoui (every element and component). Abstract, behind a port, for the
+- Concrete, fixed for every app's views: React 19, picoui (every element and component). Abstract, behind a port, for the
   rest: the backend, the texts, the files, the current user.
 - Zod 4 only inside the kit (its form engine), never in its API, like TanStack Query and TanStack Router.
-- Peers: `picoui`, `react`, `react-dom`, `zod`, `@tanstack/react-query`, `@tanstack/react-router`. No i18next, no UI
-  library.
+- Peers: `picoui`, and for `app-kit/react` (optional) `react`, `react-dom`, `zod`, `@tanstack/react-query`,
+  `@tanstack/react-router`. No i18next, no UI library.
 - No re-exports of picoui: an app imports picoui's fields and components from `picoui/react`, and only what the kit
   adds or wraps from the kit.
   ```tsx
   import { TextField } from 'picoui/react';
-  import { useForm } from 'app-kit';
+  import { useForm } from 'app-kit/react';
   ```
 
 ## Entities (decided)
@@ -36,8 +59,23 @@ backend behind a port. The board manager is its first user.
 - Not in it: layouts, colors and conditions between fields (a component of the app's replaces the standard one),
   rights (the server sends what a record allows), business logic (the backend's), texts (a file per language whose keys
   are checked against the description).
-- It covers only the standard case: anything else is a plain React component in the same place, never a further option
-  of the DSL.
+- Every place of a description takes three forms, so it is short where the kit's choice is right and open where it is
+  not; never a further option for a special case:
+  1. Nothing, or a short form: the kit chooses the rest.
+  2. An object: single details of it.
+  3. A component of the app's in that place; everything around it stays the kit's.
+  - A module: the entity alone (`{ boards: board }`), `entityModule(…)`, or a page's component.
+  - `list`: its columns (`['name', 'people']`), `{ columns?, hidden?, sort? }`, or the module's page. Without columns:
+    every field, the title first, long texts hidden.
+  - `form`: its fields (an array in it: a row), or the content of the form's dialog (`FormContentProps`: `form`,
+    `fixed`). Without it: every field that is edited.
+  - `page`: its overview's fields, `{ subtitle?, fields?, actions?, tabs? }`, or the record's whole page. `fields` may
+    be a component too: the overview.
+  - A field in any of them: its path, or `{ field, render }`: `render` gets the record, in a form the field's binding.
+  - A tab: the entity whose records point to this one, `related(entity, list)`, `listOf(entity, where, list)` (each
+    list as above), or a component.
+  - The components get what the kit has loaded (`RecordTabProps`: `record`), and may use its parts (`EntityList`,
+    `FormFields`, `useRecordFlows`, `RecordLink`).
   ```tsx
   const meeting = entity('meeting', {
     fields: {
@@ -55,21 +93,30 @@ backend behind a port. The board manager is its first user.
   });
   ```
 
-- What else an entity can say (found by board-manager-next's sketch, `../board-manager-next/src/main/definition.ts`):
-  - `computed(field)`: a value of any field type the backend computes, read only, sortable and filterable (a board's
-    chair as a link, a person's boards, the minutes' state as a choice); the in-memory adapter gets a function each.
+- What else an entity can say (in use: `../board-manager-next/src/main/domain/entities.ts`):
+  - `computed(field)`: a value of any field type that is computed, read only, sortable and filterable (a board's
+    chair as a link, a person's boards, the minutes' state as a choice); its function is one of the app's rules.
   - `order: '<parent field>'`: an order of its own within its parent (a position the kit and the adapter keep),
     changed by dragging in its tab (the data provider's `move`).
-  - `file: true`: a record that is a file (its name, type, size, who uploaded it and when, from the files' port);
-    "Upload" of several in place of "New", "Download", "Edit" renames.
-  - `filters`: filters the backend knows besides the fields (`attendee`: the meetings of a person's boards);
-    `listOf(entity, query)` makes one a record page's tab.
+  - `file: true`: a record that is a file: its `name` and its `file` (a `FileRef` of the files' port), and read from
+    it its type (the name's extension), its size, who uploaded it and when; the entity itself only names its relations.
+    "Upload" of several in place of "New", "Download" (also by a double click), "Edit" renames.
+  - `filters`: filters besides the fields (`attendee`: the meetings of a person's boards), each with its function
+    among the app's rules; `listOf(entity, query)` makes one a record page's tab.
+  - `search`: the fields a search looks in, in place of the texts; a relation by its title.
+  - `choice`'s `label`: a function for a value's label, where the app's texts are not its source (a country's name by
+    `Intl`). A number's `format`: `bytes` or `minutes`. A long text's `rows`.
   - `belongsTo`'s `among`: its choice of records limited by the record's own values, a query of the other entity
     (`(values, { get }) => ({ boards: [...] })`: `get` loads a record while the form is filled in).
   - `choice`'s `tones`: a badge per value (picoui's badge tones) in the column and on the record page. A choice sorts
     by the order of its values.
   - A field's `unique` (checked by the backend, shown on the field); a link's `sort` (its tabs' order).
   - "New" in a `hasMany` tab sets the parent, and its form leaves that field out.
+
+- A record page's `tabs`, when given, are exactly the ones it names, in their order. Without `tabs`: one per relation
+  that points to the entity. No tab is named `overview`: that is the page's first one.
+- A module's, a page's and the app's `icon`: a CSS image (`url(…)`), drawn in the color of its place, or an element.
+  The kit's own are `iconImages` (`add`, `edit`, …), for an app's own tables and buttons.
 
 ## Forms (decided)
 
@@ -142,8 +189,9 @@ backend behind a port. The board manager is its first user.
     the danger button). `changes`: the entities to refresh afterwards (the action's own by default).
   - `target`: one record (the record page, a table's row), several (a table's selected rows, all or nothing) or none
     (the module's toolbar).
-- The definition describes it, the backend does it: each adapter has a handler per action (the in-memory one a
-  function of the record and the params). The app runs it typed, not knowing where: `run(cancel, id, params)`.
+- The definition describes it and says what it does (`run`, a function of the record, the params and the records:
+  see "The rules"); the backend's adapter carries it out. The app runs it typed, not knowing where:
+  `run(cancel, id, params)`.
 - Possible only when both allow it: `when` (the business state, a function of the record, in the definition: the
   kit disables the button, an adapter that runs TypeScript checks it too) and the rights (the server's, with each
   record: `can: { cancel: true }`).
@@ -155,13 +203,44 @@ backend behind a port. The board manager is its first user.
     params: fields({ reason: longText({ required: true }), notify: boolean({ default: true }) }),
     confirm: 'critical',
     when: (m) => m.status === 'planned',
+    run: () => ({ status: 'cancelled' }),
   });
   ```
 
+## The rules (decided)
+
+- An app's rules are part of its domain, written once, in TypeScript, neutral to the backend: an app has no code
+  of an adapter. What a computed field is, whether a record matches a filter, what an action does.
+  - `action(…, { run })`: `(record, params, records) => changes`: the record's changed values (or nothing), or changes
+    through `records`.
+  - `defineDomain({ entities, rules })`: `computedValues(entity, { field: (record, records) => value })` and
+    `entityFilters(entity, { filter: (record, value, records) => boolean })`. Not options of `entity()`: they read
+    other entities, and entities that read each other in their own initializers do not type-check without annotations.
+  - `onSave(entity, (record, before, records) => changes)`, among them too: what saving a record brings along (a new
+    meeting's first agenda items). Called after a create (`before`: `undefined`) and an update; it gives the record's
+    further changes, or changes others through `records`.
+  ```ts
+  const domain = defineDomain({
+    entities: [board, membership, person],
+    rules: [
+      computedValues(board, {
+        chair: (record, records) =>
+          records.all(membership).find((each) => each.board === record.id && each.role === 'chair')?.person,
+      }),
+    ],
+  });
+  ```
+- `records` (`RecordStore`: `all`, `get`, `insert`, `patch`, `remove`, `move`): the records as a rule reads and changes
+  them, given by the adapter of the backend the app runs on. `remove` does what the relations say (`onDelete`); what a
+  rule changes is not checked and calls no `onSave`.
+- Each adapter decides how it carries a rule out (calling the function, or its own way to the same result). The
+  in-memory adapter calls them; a filter or an action without its function throws when it is used.
+
 ## The backend (decided)
 
-- Ports and adapters: the kit knows only three ports, which `AppRoot` takes (`data`, `files`, `user`), besides
-  picoui's `I18nAdapter`. An adapter is written once per backend, not per entity: it reads the definitions.
+- Ports and adapters: the kit knows only four ports, which `AppRoot` takes (`data`, `files`, `user`,
+  `savedFilters`), besides picoui's `I18nAdapter`. An adapter is written once per backend, not per entity: it reads the
+  definitions.
 - The data provider (`DataProvider`), one generic interface for every entity, typed by the definitions:
   ```ts
   type DataProvider = {
@@ -194,23 +273,37 @@ backend behind a port. The board manager is its first user.
 - The current user's port (`UserProvider`): `current()` (`CurrentUser`: `id`, `name`, `email?`, `picture?`; `null`
   when signed out), `onChange(listener)`, `signOut?()`. The top bar's user and its menu come from it; the rights come
   with the records (`can`), never from the user's roles in the client.
-- The kit's in-memory adapter (the demos, the tests) is one of them; XWiki's is a package of its own.
-- Where an action runs and where a rule is enforced is the adapter's business; the app names the action in its
-  definition.
+- The saved filters' port (`SavedFilterStore`): `list`, `save`, `remove` and `setShared?` per list, by its module's
+  name; without the port the lists have no saved filters, without `setShared` nothing is shared.
+- The kit's adapters for the demos and the tests: `inMemoryProvider`, `inMemoryFiles`, and `localSavedFilters` (the
+  browser's `localStorage`, with the made-up shared ones of others); XWiki's is a package of its own.
+- Where an action runs and where a rule is enforced is the adapter's business; what the rule is, the definition
+  says (see "The rules").
 - TanStack Query only inside the kit, never in its API: `AppRoot` makes the client, the kit's hooks give their own
   types (`useRecord`, `useList`, `useData`), its settings are the kit's own options, a test helper renders with the
   in-memory adapter. No `queryKey`, `useQuery` or `QueryClient` in an app.
 - What depends on a change is refreshed by the kit, from the relations (a saved meeting: the meetings' queries and its
   board's); data outside the entities names the entities it depends on (`dependsOn`).
+- A table of the app's own (picoui's `DataTable`, for rows made of several entities): `useDataSource(key, load,
+  dependsOn)` gives its source, cached and refreshed like the kit's lists. On a page it is in a
+  `<div className="app-kit__table">`, by which the page gives it the rest of the height: its rows scroll, not the page.
+- A relation's filter in a list: a select with the records' titles for up to 50 of them, so a saved filter shows
+  names too; more: an autocomplete, where a saved value shows its id.
 
 ## The router (decided)
 
 - The routes follow from the app's definition (its modules: an entity's list and record page, or a page of the app's
   own); the app writes no route table.
+  - `/meetings` a module, `/meetings/m1` a record, `/meetings/m1/agenda` its tab: a tab's key is its path (one of the
+    kit's own choice: the other entity's module). A tab is a step of the browser's history; an unknown one shows the
+    overview.
+  - `page(SettingsPage, { pages: { users: UsersPage } })`: the pages below one of the app's own (`/settings/users`), one
+    level; the page itself links to them.
 - TanStack Router inside the kit, never in its API: its routes made in code from the definition (no route files), its
   own typing unused (the types come from the definitions, so an app declares no `Register`).
 - The URL is the hash (`#/meetings/m1`): it works on any server, XWiki's too.
-- Links go to records, not to URLs, and are typed (`navigateTo(meeting, id)`, `<RecordLink to={meeting} id={id}>`);
+- Links go to records, not to URLs, and are typed (`navigateTo(meeting, id)`, `<RecordLink to={meeting} id={id}>`,
+  with `tab` to one of its tabs, `to={UsersPage}` to a page of the app's own by its component);
   a click with a modifier opens a new tab like a link. `RecordLink`, and a `url`'s and an `email`'s value, are
   picoui's `Link`; the kit has no link look of its own.
 - The crumbs from the relations; Back and Forward from the browser's history; a table's page, sort and filters in the
@@ -231,11 +324,13 @@ backend behind a port. The board manager is its first user.
 - Built anew, not moved: the apps' kit (`../../src/main/kit/`) and the apps on it stay as they are; what fits is
   copied from it (the hash history, the icons).
 - `src/main/`: `api/` (the public types, a file per topic), `dsl/` (the builders: fields, entities, links, actions,
-  modules, `defineApp`), `data/` (`DataError`, the in-memory adapter, the queries on TanStack Query), `form/` (the
-  form engine: the leaves with their Zod schemas, the core, `useForm`, `FormFields`, `useOpenForm`), `list/`
-  (`EntityList`, the table's filters as a query), `record/` (`RecordPage`, the flows, the values' views), `app/`
-  (`AppRoot`, `AppRouter`, `appElement`, the links), `shared/` (the model's lookups, the values' compare, the context),
-  `texts/` (the kit's English texts, `useTexts`), `kit.css` (the block `app-kit`).
+  rules, `defineDomain`), `data/` (`DataError`, the adapters in memory), `form/` (the form engine: the leaves with their
+  Zod schemas, the core), `list/` (the table's filters as a query), `shared/` (the model's lookups, the values'
+  compare), `texts/` (the kit's English texts).
+- `src/main/react/`, in the same folders: `api/` (the views' types, the forms'), `dsl/` (`defineApp`, the modules),
+  `data/` (the queries on TanStack Query), `form/` (`useForm`, `FormFields`, `useOpenForm`), `list/` (`EntityList`, its
+  sources), `record/` (`RecordPage`, the flows, the values' views), `app/` (`AppRoot`, `AppRouter`, `appElement`, the
+  links), `shared/` (the context, the icons, a module's lookups), `texts/` (`useTexts`), `kit.css` (the block `app-kit`).
 - An entity names another by a function typed `() => void` (`belongsTo(() => board)`), so TypeScript never infers
   one entity's type from the other's: entities that name each other type-check without annotations.
 - The field builders infer only `required`, `multiple` and `zone`: the rest of the options stays contextually typed
@@ -248,17 +343,20 @@ backend behind a port. The board manager is its first user.
 - A field's `default` applies to a new record only (initial values without an `id`).
 - The texts' keys: flat camelCase from the parts (`organization`, `organizationPlural`, `organizationAddressCity`,
   `meetingStatusPlanned`, `meetingCancel`); the kit's namespace `appKit`. Without a text: the key's words.
-- `defineApp` checks the definition when the app starts (the title field, a count's field), and throws.
+  - A text with values is a function of them and the locale.
+  - Texts that show only where the app has one: a list's subtitle, a field's description, a delete's note, an action's
+    question, toast and "keep" button (their keys: the TSDoc of `AppTexts`).
+- `defineDomain` checks the entities when the app starts (their names, the title field, a count's field), `defineApp`
+  the modules, and both throw.
 - `appElement({ root, hashPrefix })`: the app as a custom element (light DOM) for a page that registers it; with
   `hashPrefix` the routes live in memory, mirrored in the page's hash after it.
 - Tests: Vitest in jsdom with picoui's setup (`src/test/setup.ts`), also for the types (`expectTypeOf`): the DSL, the
-  in-memory adapter, the form engine, the whole app (`app/app.test.tsx`). `npm test` in the folder.
+  in-memory adapter, the form engine, and in `react/` the whole app (`app/app.test.tsx`). `npm test` in the folder.
 
 ## Not yet
 
-- The form fields of `files` and `list` (the file upload with the files' port, picoui's list field), a file entity's
-  "Upload".
-- Drag to reorder (`move`), actions in a record page's tabs, the user in the frame, a table's state in the query
+- The form fields of `files` and `list` (the file upload with the files' port, picoui's list field).
+- Drag to reorder (`move`) in the kit's lists, actions in a record page's tabs, the user in the frame, a table's state in the query
   string, the question before leaving unsaved changes, modules loaded on their first visit.
 - The kit's translations (`locales/`), the i18next adapter.
 

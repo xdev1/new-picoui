@@ -1,4 +1,4 @@
-import type { FilterValue } from 'picoui/react';
+import type { FilterValue } from 'picoui';
 
 import type { AnyEntity } from '../api/index.js';
 import { fieldAt } from '../shared/model.js';

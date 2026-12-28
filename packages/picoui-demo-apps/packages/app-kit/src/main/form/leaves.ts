@@ -106,7 +106,7 @@ function checkLeaf(
   typed: () => Readonly<Record<string, unknown>>,
   leaves: readonly FormLeaf[],
 ): FieldMessage | undefined {
-  const value = shown[leaf.path];
+  const value = cleaned(leaf.spec, shown[leaf.path]);
 
   if (isEmpty(value)) {
     const group = leaf.group;
@@ -171,6 +171,17 @@ function messageOf(spec: AnyFieldSpec, issue: z.core.$ZodIssue | undefined): Fie
   }
 }
 
+// A line of text without the spaces at its ends; a web address with its scheme, which users leave out.
+function cleaned(spec: AnyFieldSpec, value: unknown): unknown {
+  if (typeof value !== 'string' || !['text', 'email', 'url'].includes(spec.kind)) {
+    return value;
+  }
+
+  const text = value.trim();
+
+  return spec.kind === 'url' && text !== '' && !/^[a-z][a-z0-9+.-]*:/i.test(text) ? `https://${text}` : text;
+}
+
 const minutes = { smallestUnit: 'minute' } as const;
 
 /** A typed value as its picoui field shows it: `''`, `null`, `false` or `[]` while empty, a date as the picker's text. */
@@ -210,11 +221,13 @@ function typedValue(spec: AnyFieldSpec, value: unknown, zone: string): unknown {
     return value;
   }
 
-  if (isEmpty(value)) {
+  const clean = cleaned(spec, value);
+
+  if (isEmpty(clean)) {
     return undefined;
   }
 
-  const text = String(value);
+  const text = String(clean);
 
   try {
     switch (spec.kind) {
@@ -228,7 +241,7 @@ function typedValue(spec: AnyFieldSpec, value: unknown, zone: string): unknown {
         return Temporal.PlainTime.from(text);
 
       default:
-        return value;
+        return clean;
     }
   } catch {
     return undefined;

@@ -1,4 +1,5 @@
 import type { FieldMap, FieldPath, RecordValuesOf, ValueOf, ValuesOf } from './fields.js';
+import type { RecordStore, StoredRecord } from './rules.js';
 
 export type {
   ActionConfirm,
@@ -159,6 +160,11 @@ type ActionSpec<E extends AnyEntity = AnyEntity, P extends FieldMap = FieldMap> 
   readonly changes: readonly AnyEntity[];
   /** Whether the record's state allows it. */
   when?(record: RecordOf<E>): boolean;
+  /**
+   * What it does, on whatever backend: the record's changed values (or nothing), or changes through `records`. Called
+   * per record; once without one for the target `none`.
+   */
+  run?(record: StoredRecord<E>, params: ValuesOf<P>, records: RecordStore): Partial<ValuesOf<E['fields']>> | void;
 };
 
 /** Any action. */

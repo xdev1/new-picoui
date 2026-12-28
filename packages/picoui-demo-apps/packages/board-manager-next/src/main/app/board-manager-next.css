@@ -1,0 +1,105 @@
+/* The app's own components (the start page, the agenda, the minutes), on the theme's values. */
+
+.board-manager-next__muted,
+.board-manager-next__minutes-text,
+.board-manager-next__detail > p {
+  margin: 0;
+  font-size: var(--ui-font-size);
+}
+
+.board-manager-next__muted {
+  color: var(--ui-muted-text-color);
+}
+
+/* One line, cut with an ellipsis. */
+.board-manager-next__line {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.board-manager-next__icon {
+  display: block;
+  width: 1.25em;
+  height: 1.25em;
+  background: currentColor;
+  mask: center / contain no-repeat;
+}
+
+.board-manager-next__tab-panel {
+  padding-top: 1rem;
+}
+
+/* A meeting of the start page: its day, its title above its board, how far away it is. */
+.board-manager-next__meeting,
+.board-manager-next__entry {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.board-manager-next__entry {
+  gap: 0.5rem;
+}
+
+.board-manager-next__meeting-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.board-manager-next__date {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  width: 2.75rem;
+  padding: 0.25rem 0;
+  border-radius: var(--ui-button-border-radius);
+  background: var(--ui-active-background-color);
+  line-height: 1.1;
+}
+
+.board-manager-next__month {
+  font-size: var(--ui-small-font-size);
+  text-transform: uppercase;
+}
+
+.board-manager-next__day {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.board-manager-next__detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* The sections' table: as high as the drawer's room. */
+.board-manager-next__section-table {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 11rem);
+
+  > * {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}
+
+/* The minutes as a document. */
+.board-manager-next__document {
+  max-width: 820px;
+  padding: 1.25rem;
+  border: 1px solid var(--ui-divider-color);
+  border-radius: var(--ui-button-border-radius);
+}
+
+.board-manager-next__minutes-text {
+  white-space: pre-wrap;
+}
+
+.board-manager-next__minutes-item[data-indented] {
+  padding-inline-start: 1rem;
+}

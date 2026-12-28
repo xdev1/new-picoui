@@ -1,8 +1,8 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import type { FindQuery, ParamsOf, RecordOf, ValuesOf } from '../../main/index.js';
-import { defineApp, entity, entityModule, text } from '../../main/index.js';
-import { agendaItem, app, cancel, meeting, membership, organization, person } from '../model.js';
+import { defineDomain, entity, onSave, text } from '../../main/index.js';
+import { agendaItem, cancel, meeting, membership, organization, person } from '../model.js';
 
 describe('the types of the DSL', () => {
   it('types a form\'s values by its fields', () => {
@@ -86,15 +86,6 @@ describe('the DSL at run time', () => {
     expect(cancel.target).toBe('one');
   });
 
-  it('reads a module\'s sort', () => {
-    expect(app.modules['meetings']).toMatchObject({ list: { sort: { field: 'start', direction: 'desc' } } });
-    expect(app.modules['organizations']).toMatchObject({ list: { sort: { field: 'name', direction: 'asc' } } });
-  });
-
-  it('gives a module without a form every field that is edited', () => {
-    expect(app.modules['boards']).toMatchObject({ form: ['name', 'description'] });
-  });
-
   it('refuses a count by a field that does not point back', () => {
     const lost = entity('lost', { fields: { name: text() }, title: 'name' });
     const broken = entity('broken', {
@@ -102,7 +93,20 @@ describe('the DSL at run time', () => {
       title: 'name',
     });
 
-    expect(() => defineApp({ title: '', modules: { broken: entityModule(broken, { list: { columns: [] } }) } }))
+    expect(() => defineDomain({ entities: [broken] }))
       .toThrow('the count "items"');
+  });
+
+  it('finds the entities a relation or a rule names', () => {
+    const chosen = defineDomain({ entities: [meeting], rules: [onSave(organization, () => undefined)] });
+
+    expect(chosen.entities.map((each) => each.name).sort())
+      .toEqual(['agendaItem', 'board', 'meeting', 'membership', 'organization', 'person']);
+  });
+
+  it('refuses two entities of one name', () => {
+    const other = entity('person', { fields: { name: text() }, title: 'name' });
+
+    expect(() => defineDomain({ entities: [person, other] })).toThrow('Two entities are named "person"');
   });
 });

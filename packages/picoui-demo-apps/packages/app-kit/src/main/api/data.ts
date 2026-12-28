@@ -53,8 +53,8 @@ type FileUploadOptions = { signal?: AbortSignal; onProgress?: (loaded: number, t
 type FileStore = {
   upload(file: File, options?: FileUploadOptions): Promise<FileRef>;
   discard(files: readonly FileRef[]): Promise<void>;
-  /** Where the file is downloaded and shown. */
-  url(file: FileRef): string;
+  /** Where the file is downloaded and shown; `undefined`: it has no content here. */
+  url(file: FileRef): string | undefined;
 };
 
 /** The signed-in user. */

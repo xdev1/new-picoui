@@ -1,14 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
-
-import type { I18nAdapter } from 'picoui/react';
+import type { I18nAdapter } from 'picoui';
 
 import type { AnyEntity, AppTexts, FieldMessage } from '../api/index.js';
-import { useKit } from '../shared/context.js';
 import { humanize, textKey } from '../shared/utils.js';
 import { en } from './en.js';
 
 export type { KitTextKey, KitTexts };
-export { createTexts, KIT_NAMESPACE, useKitTexts };
+export { createTexts };
 
 /** The namespace of the kit's texts for the adapter. */
 const KIT_NAMESPACE = 'appKit';
@@ -39,13 +36,22 @@ function createTexts(adapter: I18nAdapter | undefined, master: AppTexts): KitTex
   const locale = adapter?.currentLocale() ?? DEFAULT_LOCALE;
 
   const kit = (key: KitTextKey, params: Params = {}) => {
-    const english = en[key] as (values: Params, locale: string) => string;
+    const text = en[key] as (values: Params, locale: string) => string;
 
-    return adapter?.translate(KIT_NAMESPACE, key, params, locale) ?? english(params, locale);
+    return adapter?.translate(KIT_NAMESPACE, key, params, locale) ?? text(params, locale);
+  };
+
+  // The app's own English text: as it is, or a function of its values.
+  const english = (key: string, params: Params) => {
+    const text = master[key];
+
+    return typeof text === 'function'
+      ? (text as (values: Params, locale: string) => string)(params, locale)
+      : text ?? null;
   };
 
   const app = (key: string, params: Params = {}) =>
-    adapter?.translate(null, key, params, locale) ?? master[key] ?? null;
+    adapter?.translate(null, key, params, locale) ?? english(key, params);
 
   const label = (...parts: readonly string[]) =>
     app(textKey(...parts)) ?? humanize(parts.at(-1)?.split('.').at(-1) ?? '');
@@ -59,16 +65,4 @@ function createTexts(adapter: I18nAdapter | undefined, master: AppTexts): KitTex
       plural ? (app(textKey(entity.name, 'plural')) ?? `${humanize(entity.name)}s`) : label(entity.name),
     message: ({ key, params }) => (key in en ? kit(key as KitTextKey, params) : (app(key, params) ?? key)),
   };
-}
-
-/** The texts of the app's adapter (its `AppRoot`'s `i18n`), following a change of its language. */
-function useKitTexts(): KitTexts {
-  const { i18n, app } = useKit();
-  const [version, setVersion] = useState(0);
-
-  useEffect(() => i18n?.onChange?.(() => setVersion((count) => count + 1)), [i18n]);
-
-  // `version`: a new language, new texts.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the version is the reason to make them anew.
-  return useMemo(() => createTexts(i18n, app?.texts ?? {}), [i18n, app, version]);
 }

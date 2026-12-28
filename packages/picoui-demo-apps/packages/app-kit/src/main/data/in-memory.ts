@@ -1,32 +1,27 @@
 import type {
-  ActionHandler,
-  ActionSpec,
-  AnyAction,
   AnyEntity,
-  AppSpec,
   BaseRecord,
-  ComputedValues,
   DataProvider,
-  EntityFilters,
-  FieldMap,
+  DomainSpec,
   FieldMessage,
+  FileRef,
   FindQuery,
-  InMemoryDb,
   InMemoryOptions,
   MovePosition,
   NewValuesOf,
   RecordOf,
   RecordRef,
-  RecordValuesOf,
+  RecordStore,
+  SaveRule,
   SeedRecords,
   StoredRecord,
   ValuesOf,
 } from '../api/index.js';
-import { entitiesOf, fieldAt, relationsTo } from '../shared/model.js';
+import { fieldAt, relationsTo } from '../shared/model.js';
 import { compareValues, isEmpty, readPath, sameValue } from '../shared/values.js';
 import { DataError } from './data-error.js';
 
-export { computedValues, entityFilters, handle, inMemoryProvider, seed };
+export { inMemoryProvider, seed };
 
 type Row = Record<string, unknown> & { id: string };
 
@@ -40,50 +35,16 @@ function seed<E extends AnyEntity>(
   return { entity, records };
 }
 
-/** An entity's computed values, a function per field, of the record and the records. */
-function computedValues<E extends AnyEntity>(
-  entity: E,
-  values: {
-    readonly [K in keyof RecordValuesOf<E['fields']>]?: (
-      record: StoredRecord<E>,
-      db: InMemoryDb,
-    ) => RecordValuesOf<E['fields']>[K];
-  },
-): ComputedValues {
-  return { entity, values: values as ComputedValues['values'] };
-}
-
-/** An entity's filters besides its fields: whether a record matches the filter's value. */
-function entityFilters<E extends AnyEntity>(
-  entity: E,
-  filters: {
-    readonly [K in keyof E['filters']]?: (
-      record: StoredRecord<E>,
-      value: ValuesOf<E['filters']>[K & keyof ValuesOf<E['filters']>],
-      db: InMemoryDb,
-    ) => boolean;
-  },
-): EntityFilters {
-  return { entity, filters: filters as EntityFilters['filters'] };
-}
-
-/** What an action does: the record's changed values, or changes through `db`. */
-function handle<E extends AnyEntity, P extends FieldMap>(
-  action: ActionSpec<E, P>,
-  run: NoInfer<(record: StoredRecord<E>, params: ValuesOf<P>, db: InMemoryDb) => Partial<ValuesOf<E['fields']>> | void>,
-): ActionHandler {
-  return { action: action as unknown as AnyAction, run: run as ActionHandler['run'] };
-}
-
 /**
- * The kit's data provider in memory, for demos and tests: the app's entities with their relations (counts, what a
- * delete does, links), queries, versions, orders, actions, with the app's functions for what a backend computes.
+ * The kit's data provider in memory, for demos and tests: the domain's entities with their relations (counts,
+ * what a delete does, links), queries, versions, orders, and its rules (the computed values, the filters, what a save
+ * brings along) and actions.
  */
-function inMemoryProvider(app: AppSpec, options: InMemoryOptions = {}): DataProvider {
+function inMemoryProvider(domain: DomainSpec, options: InMemoryOptions = {}): DataProvider {
   const tables = new Map<string, Table>();
   const collator = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
 
-  for (const entity of entitiesOf(app)) {
+  for (const entity of domain.entities) {
     tables.set(entity.name, { entity, rows: new Map(), versions: new Map(), next: 1 });
   }
 
@@ -91,7 +52,7 @@ function inMemoryProvider(app: AppSpec, options: InMemoryOptions = {}): DataProv
     const table = tables.get(entity.name);
 
     if (table === undefined) {
-      throw new Error(`The entity "${entity.name}" is not one of the app's.`);
+      throw new Error(`The entity "${entity.name}" is not one of the domain's.`);
     }
 
     return table;
@@ -117,12 +78,14 @@ function inMemoryProvider(app: AppSpec, options: InMemoryOptions = {}): DataProv
     }
   };
 
-  const db: InMemoryDb = {
+  const db: RecordStore = {
     all: <E extends AnyEntity>(entity: E) => [...tableOf(entity).rows.values()] as unknown as StoredRecord<E>[],
     get: <E extends AnyEntity>(entity: E, id: string) =>
       tableOf(entity).rows.get(id) as unknown as StoredRecord<E> | undefined,
     insert: (entity, values) => insert(entity, values),
     patch: (entity, id, values) => patch(entity, id, values),
+    remove: (entity, ids) => removal(entity, ids)(),
+    move: (entity, id, to) => moveRow(entity, id, to),
   };
 
   for (const { entity, records } of options.seed ?? []) {
@@ -131,9 +94,33 @@ function inMemoryProvider(app: AppSpec, options: InMemoryOptions = {}): DataProv
     }
   }
 
-  const computers = new Map(options.computed?.map((each) => [each.entity.name, each.values]));
-  const filterers = new Map(options.filters?.map((each) => [each.entity.name, each.filters]));
-  const handlers = new Map(options.actions?.map((each) => [each.action, each]));
+  // An entity's rules of one kind, merged: the app may give them in several pieces.
+  const computers = new Map<string, Record<string, unknown>>();
+  const filterers = new Map<string, Record<string, unknown>>();
+  const savers = new Map<string, SaveRule['run'][]>();
+
+  for (const rule of domain.rules) {
+    if (rule.kind === 'save') {
+      savers.set(rule.entity.name, [...(savers.get(rule.entity.name) ?? []), rule.run]);
+      continue;
+    }
+
+    const [byEntity, functions] = rule.kind === 'computed' ? [computers, rule.values] : [filterers, rule.filters];
+
+    byEntity.set(rule.entity.name, { ...byEntity.get(rule.entity.name), ...functions });
+  }
+
+  // After a record was created or updated: what the app's rules say it brings along.
+  const saved = (entity: AnyEntity, id: string, before: Row | undefined) => {
+    for (const run of savers.get(entity.name) ?? []) {
+      const row = tableOf(entity).rows.get(id);
+      const changes = row === undefined ? undefined : run(row as never, before as never, db);
+
+      if (changes !== undefined) {
+        patch(entity, id, changes);
+      }
+    }
+  };
 
   const titleOf = (entity: AnyEntity, id: string) => {
     const row = tableOf(entity).rows.get(id);
@@ -143,7 +130,7 @@ function inMemoryProvider(app: AppSpec, options: InMemoryOptions = {}): DataProv
 
   // A record as the provider gives it: its values with the computed ones, its refs, version and rights.
   const recordOf = (entity: AnyEntity, row: Row) => {
-    const values: Record<string, unknown> = { ...row };
+    const values: Record<string, unknown> = { ...row, ...(entity.file ? fileValues(row) : {}) };
     const ownComputers = computers.get(entity.name) ?? {};
 
     for (const [key, field] of Object.entries(entity.fields)) {
@@ -151,8 +138,8 @@ function inMemoryProvider(app: AppSpec, options: InMemoryOptions = {}): DataProv
         const via = field.via;
 
         values[key] = [...tableOf(field.target()).rows.values()].filter((other) => pointsTo(other[via], row.id)).length;
-      } else if (field.computed) {
-        values[key] = (ownComputers[key] as ((record: Row, data: InMemoryDb) => unknown) | undefined)?.(row, db);
+      } else if (field.computed && !(entity.file && fileKeys.has(key))) {
+        values[key] = (ownComputers[key] as ((record: Row, records: RecordStore) => unknown) | undefined)?.(row, db);
       }
     }
 
@@ -168,7 +155,7 @@ function inMemoryProvider(app: AppSpec, options: InMemoryOptions = {}): DataProv
       }
     }
 
-    const rights = options.can?.(entity, values) ?? allRights(app, entity);
+    const rights = options.can?.(entity, values) ?? allRights;
     const base: BaseRecord = {
       id: row.id,
       version: String(tableOf(entity).versions.get(row.id) ?? 1),
@@ -187,11 +174,11 @@ function inMemoryProvider(app: AppSpec, options: InMemoryOptions = {}): DataProv
 
       if (key in entity.filters) {
         const filter = filterers.get(entity.name)?.[key] as
-          | ((record: Row, value: unknown, data: InMemoryDb) => boolean)
+          | ((record: Row, value: unknown, records: RecordStore) => boolean)
           | undefined;
 
         if (filter === undefined) {
-          throw new Error(`The filter "${key}" of "${entity.name}" has no function of the in-memory adapter.`);
+          throw new Error(`The filter "${key}" of "${entity.name}" has no function among the domain's rules.`);
         }
 
         return filter(row, condition, db);
@@ -203,7 +190,11 @@ function inMemoryProvider(app: AppSpec, options: InMemoryOptions = {}): DataProv
   const searched = (entity: AnyEntity, record: Readonly<Record<string, unknown>>, text: string) => {
     const lower = text.trim().toLowerCase();
 
-    return lower === '' || entity.search.some((key) => String(record[key] ?? '').toLowerCase().includes(lower));
+    return lower === '' || entity.search.some((key) => {
+      const value = entity.fields[key]?.kind === 'belongsTo' ? refTitle(record, key) : record[key];
+
+      return String(value ?? '').toLowerCase().includes(lower);
+    });
   };
 
   const ordered = (entity: AnyEntity, records: Readonly<Record<string, unknown>>[], query: FindQuery<AnyEntity>) => {
@@ -304,7 +295,7 @@ function inMemoryProvider(app: AppSpec, options: InMemoryOptions = {}): DataProv
       set.add(id);
       removed.set(current.name, set);
 
-      for (const relation of relationsTo(app, current)) {
+      for (const relation of relationsTo(domain, current)) {
         for (const row of tableOf(relation.entity).rows.values()) {
           if (pointsTo(row[relation.field], id)) {
             if (relation.spec.onDelete === 'cascade') {
@@ -354,6 +345,31 @@ function inMemoryProvider(app: AppSpec, options: InMemoryOptions = {}): DataProv
     };
   };
 
+  // A record's new place in the order of its table, next to one of the same parent.
+  const moveRow = (entity: AnyEntity, id: string, to: MovePosition) => {
+    const table = tableOf(entity);
+    const row = found(entity, id);
+    const other = 'before' in to ? to.before : to.after;
+
+    found(entity, other);
+
+    if (other === id) {
+      return;
+    }
+
+    const parent = entity.order;
+
+    if (parent !== undefined && table.rows.get(other)?.[parent] !== row[parent]) {
+      throw new DataError('invalid', { message: { key: 'moveOutside' } });
+    }
+
+    const rest = [...table.rows.entries()].filter(([key]) => key !== id);
+    const index = rest.findIndex(([key]) => key === other) + ('before' in to ? 0 : 1);
+
+    rest.splice(index, 0, [id, row]);
+    table.rows = new Map(rest);
+  };
+
   const provider: DataProvider = {
     async find<E extends AnyEntity>(entity: E, query: FindQuery<E>, signal?: AbortSignal) {
       await wait(signal);
@@ -391,13 +407,15 @@ function inMemoryProvider(app: AppSpec, options: InMemoryOptions = {}): DataProv
 
       const id = insert(entity, own);
 
+      saved(entity, id, undefined);
+
       return recordOf(entity, found(entity, id)) as unknown as RecordOf<E>;
     },
 
     async update<E extends AnyEntity>(entity: E, id: string, values: ValuesOf<E['fields']>, version: string) {
       await wait();
 
-      found(entity, id);
+      const before = found(entity, id);
 
       if (String(tableOf(entity).versions.get(id)) !== version) {
         throw new DataError('conflict');
@@ -407,6 +425,7 @@ function inMemoryProvider(app: AppSpec, options: InMemoryOptions = {}): DataProv
 
       checkValues(entity, own, id);
       patch(entity, id, own);
+      saved(entity, id, before);
 
       return recordOf(entity, found(entity, id)) as unknown as RecordOf<E>;
     },
@@ -420,34 +439,17 @@ function inMemoryProvider(app: AppSpec, options: InMemoryOptions = {}): DataProv
 
     async move(entity, id, to: MovePosition) {
       await wait();
-
-      const table = tableOf(entity);
-      const row = found(entity, id);
-      const other = 'before' in to ? to.before : to.after;
-
-      found(entity, other);
-
-      const parent = entity.order;
-
-      if (parent !== undefined && table.rows.get(other)?.[parent] !== row[parent]) {
-        throw new DataError('invalid', { message: { key: 'moveOutside' } });
-      }
-
-      const rest = [...table.rows.entries()].filter(([key]) => key !== id);
-      const index = rest.findIndex(([key]) => key === other) + ('before' in to ? 0 : 1);
-
-      rest.splice(index, 0, [id, row]);
-      table.rows = new Map(rest);
+      moveRow(entity, id, to);
     },
 
     async run(action, ids, params) {
       await wait();
 
-      const handler = handlers.get(action as unknown as AnyAction);
-
-      if (handler === undefined) {
-        throw new Error(`The action "${action.name}" has no handler of the in-memory adapter.`);
+      if (action.run === undefined) {
+        throw new Error(`The action "${action.name}" does not say what it does (\`run\`).`);
       }
+
+      const run = action.run as (record: Row | undefined, params: unknown, records: RecordStore) => object | void;
 
       const entity = action.entity;
       const rows = ids.map((id) => found(entity, id));
@@ -461,11 +463,11 @@ function inMemoryProvider(app: AppSpec, options: InMemoryOptions = {}): DataProv
       }
 
       if (action.target === 'none') {
-        handler.run(undefined as never, params as never, db);
+        run(undefined, params, db);
       }
 
       for (const row of rows) {
-        const changes = handler.run(row as never, params as never, db);
+        const changes = run(row, params, db);
 
         if (changes !== undefined) {
           patch(entity, row.id, changes as Record<string, unknown>);
@@ -477,14 +479,23 @@ function inMemoryProvider(app: AppSpec, options: InMemoryOptions = {}): DataProv
   return provider;
 }
 
-// Every right: editing, removing, each of the entity's actions.
-function allRights(app: AppSpec, entity: AnyEntity): Readonly<Record<string, boolean>> {
-  const actions = Object.values(app.modules).flatMap((module) =>
-    module.kind === 'entity' && module.entity === entity ? module.page.actions.map((action) => action.name) : []
-  );
+const fileKeys = new Set(['type', 'size', 'uploadedBy', 'uploadedAt']);
 
-  return Object.fromEntries([['edit', true], ['remove', true], ...actions.map((name) => [name, true])]);
+// What a file's record says of its file; its type is its name's extension, which a new name may change.
+function fileValues(row: Row): Record<string, unknown> {
+  const file = (row['file'] as readonly FileRef[] | undefined)?.[0];
+  const extension = /\.([^.]+)$/.exec(String(row['name'] ?? ''))?.[1];
+
+  return {
+    type: extension?.toUpperCase() ?? 'FILE',
+    size: file?.size,
+    uploadedBy: file?.uploadedBy,
+    uploadedAt: file?.uploadedAt.toZonedDateTimeISO(Temporal.Now.timeZoneId()).toPlainDateTime(),
+  };
 }
+
+// Every right; an action is allowed unless it is named as not.
+const allRights: Readonly<Record<string, boolean>> = { edit: true, remove: true };
 
 // The values a form gives, without the computed ones.
 function editable(entity: AnyEntity, values: Readonly<Record<string, unknown>>): Record<string, unknown> {

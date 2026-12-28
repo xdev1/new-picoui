@@ -10,18 +10,25 @@ import type {
   FieldSpec,
   FileRef,
   RecordOf,
+  RecordStore,
+  StoredRecord,
   ValuesOf,
 } from '../api/index.js';
-import { belongsTo, files, text } from './fields.js';
+import { belongsTo, computed, dateTime, files, number, text } from './fields.js';
 
 export { action, entity, link };
 
 type Keys<F> = keyof F & string;
 
-/** The fields a file's record has besides its own: its name (its title) and the file. */
+/** The fields a file's record has besides its own: its name (its title), the file, and what the file says of itself. */
 type FileFields = {
   readonly name: FieldSpec<string, 'required', false>;
   readonly file: FieldSpec<readonly FileRef[], 'always', false>;
+  /** The name's extension in capitals (`PDF`). */
+  readonly type: FieldSpec<string, 'optional', true>;
+  readonly size: FieldSpec<number, 'optional', true>;
+  readonly uploadedBy: FieldSpec<string, 'optional', true>;
+  readonly uploadedAt: FieldSpec<Temporal.PlainDateTime, 'optional', true>;
 };
 
 type WithFile<F, O> = O extends { file: true } ? F & FileFields : F;
@@ -36,7 +43,7 @@ type EntityOptions<F extends FieldMap, T extends string, X extends FieldMap> = {
   readonly order?: Keys<F>;
   /** A record that is a file: a `name` and the `file`, through the files' port. */
   readonly file?: boolean;
-  /** The fields a search looks in; without it, those of text. */
+  /** The fields a search looks in (a relation: its records' titles); without it, those of text, and what a file says of itself. */
   readonly search?: readonly Keys<F>[];
   /** The records' sort without one of their own. */
   readonly sort?: Keys<F>;
@@ -63,11 +70,22 @@ function entity<
   options: EntityOptions<F, T, X> & O,
 ): EntitySpec<N, WithFile<F, O>, T, X> {
   const own = options.file === true
-    ? { name: text({ required: true }), ...options.fields, file: files() }
+    ? {
+      name: text({ required: true }),
+      type: computed(text()),
+      size: computed(number({ format: 'bytes' })),
+      uploadedBy: computed(text()),
+      uploadedAt: computed(dateTime()),
+      ...options.fields,
+      file: files(),
+    }
     : options.fields;
 
   const search = options.search
-    ?? Object.entries(own).flatMap(([key, field]) => (searched.has(field.kind) && !field.computed ? [key] : []));
+    ?? [
+      ...Object.entries(own).flatMap(([key, field]) => (searched.has(field.kind) && !field.computed ? [key] : [])),
+      ...(options.file === true ? ['type', 'uploadedBy'] : []),
+    ];
 
   return Object.freeze({
     kind: 'entity',
@@ -96,6 +114,10 @@ function link<const N extends string, const S extends string, const F extends Fi
     readonly fields?: F;
     /** The links' sort in their tabs. */
     readonly sort?: Keys<F>;
+    /** The choice of the records of a side limited by the link's values, as an entity's `among`. */
+    readonly among?: {
+      readonly [K in S]?: (values: Partial<Readonly<Record<S, string>>>, context: AmongContext) => AmongResult;
+    };
   },
 ): EntitySpec<N, LinkFields<S> & F, '', {}> {
   const sides = Object.keys(options.between) as S[];
@@ -117,7 +139,7 @@ function link<const N extends string, const S extends string, const F extends Fi
     file: false,
     link: Object.freeze([sides[0], sides[1]]),
     search: [],
-    among: Object.freeze({}),
+    among: Object.freeze({ ...options.among }),
     ...(options.sort === undefined ? {} : { sort: options.sort }),
   }) as unknown as EntitySpec<N, LinkFields<S> & F, '', {}>;
 }
@@ -129,19 +151,26 @@ type ActionOptions<E extends AnyEntity, P extends FieldMap> = {
   readonly confirm?: ActionConfirm;
   /** Whether the record's state allows it (the rights come from the server). */
   readonly when?: (record: RecordOf<E>) => boolean;
+  /**
+   * What it does: the record's changed values (or nothing), or changes through `records`. Written once: the adapter
+   * of the backend the app runs on carries it out.
+   */
+  readonly run?: NoInfer<
+    (record: StoredRecord<E>, params: ValuesOf<P>, records: RecordStore) => Partial<ValuesOf<E['fields']>> | void
+  >;
   /** The entities to refresh afterwards; the action's own always. */
   readonly changes?: readonly AnyEntity[];
   /** One record (the default), several (a table's selection) or none (the module's toolbar). */
   readonly target?: ActionTarget;
 };
 
-/** An action of the business besides New, Edit and Delete: the definition names it, the backend does it. */
+/** An action of the business besides New, Edit and Delete: the definition names it and says what it does. */
 function action<E extends AnyEntity, const P extends FieldMap = {}>(
   entity: E,
   name: string,
   options: ActionOptions<E, P> = {},
 ): ActionSpec<E, P> {
-  const { params, confirm = false, when, changes = [], target = 'one' } = options;
+  const { params, confirm = false, when, run, changes = [], target = 'one' } = options;
 
   return Object.freeze({
     kind: 'action',
@@ -152,5 +181,6 @@ function action<E extends AnyEntity, const P extends FieldMap = {}>(
     changes: [entity, ...changes.filter((each) => each !== entity)],
     ...(params === undefined ? {} : { params }),
     ...(when === undefined ? {} : { when }),
+    ...(run === undefined ? {} : { run }),
   });
 }
