@@ -341,6 +341,58 @@ describe('a record that is edited in its place', () => {
     expect(contentOf(model.state())).toBe('Name: Ada');
   });
 
+  it('asks before its page is left with changes', async () => {
+    const { kit, confirm } = setUp();
+    const model = await opened(kit, { entity: person, id: 'p1', fields: ['name'] });
+    const form = edited(kit, model);
+
+    router.navigate('/a');
+    expect(router.state().path).toBe('/a');
+
+    form.core.change('name', 'Other');
+    confirm.mockResolvedValueOnce({ canceled: true });
+    router.navigate('/b');
+    await vi.waitFor(() => expect(confirm).toHaveBeenCalledOnce());
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(router.state().path).toBe('/a');
+    expect(model.state().kind).toBe('form');
+
+    router.navigate('/b');
+    await vi.waitFor(() => expect(router.state().path).toBe('/b'));
+    expect(contentOf(model.state())).toBe('Name: Ada');
+  });
+
+  it('asks nothing once nobody shows it', async () => {
+    const { kit, confirm } = setUp();
+    const model = await opened(kit, { entity: person, id: 'p1', fields: ['name'] });
+
+    edited(kit, model).core.change('name', 'Other');
+    ends.forEach((end) => end());
+    router.navigate('/c');
+    expect(router.state().path).toBe('/c');
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it('is left once it is saved, not when that fails', async () => {
+    const { kit, data, confirm } = setUp();
+    const model = await opened(kit, { entity: person, id: 'p1', fields: ['name'] });
+    const update = vi.spyOn(data, 'update').mockRejectedValueOnce(new Error('off'));
+
+    edited(kit, model).core.change('name', 'Other');
+    void model.save();
+    router.navigate('/d');
+    await vi.waitFor(() => expect(model.state()).toMatchObject({ kind: 'form', submitting: false }));
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(router.state().path).not.toBe('/d');
+
+    void model.save();
+    router.navigate('/d');
+    await vi.waitFor(() => expect(router.state().path).toBe('/d'));
+    expect(update).toHaveBeenCalledTimes(2);
+    expect(confirm).not.toHaveBeenCalled();
+    expect(contentOf(model.state())).toBe('Name: Other');
+  });
+
   it('starts anew with another record, and says when there is none', async () => {
     const { kit } = setUp();
     const model = await opened(kit, { entity: organization, id: 'o1', fields: ['name'] });

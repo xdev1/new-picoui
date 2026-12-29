@@ -199,7 +199,7 @@ function actionsOf<C>(
       disabled: record.can['remove'] === false,
       run: async () => {
         if (await flows.remove(entity, [record])) {
-          router.navigate(pathFrom(module));
+          router.navigate(pathFrom(module), { unasked: true });
         }
       },
     },

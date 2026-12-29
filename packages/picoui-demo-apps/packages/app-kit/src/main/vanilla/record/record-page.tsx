@@ -81,7 +81,12 @@ function pageOf(kit: ViewKit<Shown>, page: Page, openTab: (key: string) => void)
   // Not a change of a field in a tab.
   const changeTab = (event: Event) => {
     if (event.target === event.currentTarget) {
-      openTab((event.target as TabsElement).value);
+      const tabs = event.target as TabsElement;
+      const { value } = tabs;
+
+      // The path chooses the tab: the user may stay at the one with unsaved changes.
+      tabs.value = page.tab;
+      openTab(value);
     }
   };
 

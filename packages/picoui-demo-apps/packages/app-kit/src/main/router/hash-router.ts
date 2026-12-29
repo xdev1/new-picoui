@@ -1,4 +1,4 @@
-export type { HashRouter, HashRouterOptions, RouterState };
+export type { HashRouter, HashRouterOptions, LeaveGuard, RouterState };
 export { createHashRouter };
 
 /** Where the app is; a new object with each change. */
@@ -10,12 +10,30 @@ type RouterState = {
   readonly canForward: boolean;
 };
 
+/** Something on the page that leaving it would lose: unsaved changes. */
+type LeaveGuard = {
+  /** Whether there is something to lose now. */
+  isNeeded(): boolean;
+  /** Asks the user; `true`: it may go. */
+  ask(): Promise<boolean>;
+  /** Gives it up, once every guard's question was answered with yes. */
+  discard(): void;
+};
+
 type HashRouter = {
   /** The state; the same object until it changes. */
   state(): RouterState;
   subscribe(listener: () => void): () => void;
-  /** Opens a path: a new entry of the browser's history, or in place of the current one. */
-  navigate(path: string, options?: { readonly replace?: boolean }): void;
+  /**
+   * Opens a path: a new entry of the browser's history, or in place of the current one. `unasked`: without the guards'
+   * questions, as what they guard is gone (a deleted record).
+   */
+  navigate(path: string, options?: { readonly replace?: boolean; readonly unasked?: boolean }): void;
+  /**
+   * Asks before the app leaves its path, by itself or by the browser, and before the browser closes or reloads the page
+   * (its own question). Returns the function that ends it.
+   */
+  guard(guard: LeaveGuard): () => void;
   back(): void;
   forward(): void;
   /** The address of a path, for a link: the hash. */
@@ -52,6 +70,8 @@ let runCount = 0;
  * - The browser's Back and Forward, a link to a hash and a typed one move the app. A hash with another start is not
  *   the app's.
  * - Hidden, the app moves without the browser; shown again (a cockpit's page, a tab panel), it writes its path.
+ * - A path is left only once nothing on it would be lost (`guard()`). The browser has moved already when it tells: it
+ *   is brought back when the user stays. While they are asked, nothing else moves the app.
  * - After a reload the marks in the browser's entries still say where the app's history goes back to.
  */
 function createHashRouter({ prefix, element, start = '/' }: HashRouterOptions = {}): HashRouter {
@@ -125,19 +145,87 @@ function createHashRouter({ prefix, element, start = '/' }: HashRouterOptions = 
     }
   };
 
+  const guards = new Set<LeaveGuard>();
+  let asking = false;
+  // The browser went to another entry of the app, which the app has not followed yet.
+  let isAhead = false;
+  let ended = false;
+
+  const neededGuards = () => [...guards].filter((guard) => guard.isNeeded());
+
+  const mayLeave = async () => {
+    for (const guard of neededGuards()) {
+      if (!(await guard.ask())) {
+        return false;
+      }
+    }
+
+    return true;
+  };
+
+  // `move` runs at once where nothing would be lost.
+  const leave = async (move: () => void) => {
+    if (asking) {
+      return;
+    }
+
+    if (neededGuards().length === 0) {
+      move();
+
+      return;
+    }
+
+    asking = true;
+
+    const yes = await mayLeave().finally(() => {
+      asking = false;
+    });
+
+    if (ended) {
+      return;
+    }
+
+    const ahead = isAhead;
+
+    isAhead = false;
+
+    if (yes) {
+      neededGuards().forEach((guard) => guard.discard());
+      (ahead ? follow : move)();
+    } else if (ahead) {
+      bringBack();
+    }
+  };
+
+  // The browser to the app's current entry.
+  const bringBack = () => {
+    if (pathInHash() === undefined) {
+      return;
+    }
+
+    const mark = markInHistory();
+
+    if (mark === undefined) {
+      // A link or a typed hash: the entry after the current one.
+      history.go(-1);
+    } else if (mark.run === run && mark.index !== index) {
+      history.go(index - mark.index);
+    } else {
+      // Nobody knows where the current one is: this one becomes it.
+      run = newRun(index);
+      entries[index] = { path: pathNow(), run };
+      write(false);
+      changed();
+    }
+  };
+
   const add = (path: string, entryRun: string | undefined) => {
     index += 1;
     entries.length = index;
     entries[index] = { path, run: entryRun };
   };
 
-  const navigate = (path: string, { replace = false } = {}) => {
-    const next = resolved(path);
-
-    if (next === pathNow()) {
-      return;
-    }
-
+  const goTo = (next: string, replace: boolean) => {
     const hidden = isHidden();
 
     if (replace) {
@@ -151,6 +239,18 @@ function createHashRouter({ prefix, element, start = '/' }: HashRouterOptions = 
     }
 
     changed();
+  };
+
+  const navigate = (path: string, { replace = false, unasked = false } = {}) => {
+    const next = resolved(path);
+
+    if (unasked) {
+      neededGuards().forEach((guard) => guard.discard());
+    }
+
+    if (next !== pathNow()) {
+      void leave(() => goTo(next, replace));
+    }
   };
 
   const step = (by: -1 | 1) => {
@@ -191,6 +291,25 @@ function createHashRouter({ prefix, element, start = '/' }: HashRouterOptions = 
       return;
     }
 
+    isAhead = resolved(inHash) !== pathNow();
+
+    if (isAhead) {
+      void leave(() => {
+        isAhead = false;
+        follow();
+      });
+    } else {
+      follow();
+    }
+  };
+
+  const follow = () => {
+    const inHash = pathInHash();
+
+    if (inHash === undefined) {
+      return;
+    }
+
     const path = resolved(inHash);
     const mark = markInHistory();
     const known = mark === undefined ? undefined : entries[mark.index];
@@ -211,6 +330,12 @@ function createHashRouter({ prefix, element, start = '/' }: HashRouterOptions = 
     }
 
     changed();
+  };
+
+  const onBeforeUnload = (event: BeforeUnloadEvent) => {
+    if (neededGuards().length > 0) {
+      event.preventDefault();
+    }
   };
 
   // The app's place in the page is shown when it is chosen: the page has just written its bare prefix then.
@@ -240,6 +365,7 @@ function createHashRouter({ prefix, element, start = '/' }: HashRouterOptions = 
   }
 
   window.addEventListener('popstate', onPopState);
+  window.addEventListener('beforeunload', onBeforeUnload);
 
   return {
     state: () => state,
@@ -249,12 +375,19 @@ function createHashRouter({ prefix, element, start = '/' }: HashRouterOptions = 
       return () => void listeners.delete(listener);
     },
     navigate,
-    back: () => step(-1),
-    forward: () => step(1),
+    guard: (guard) => {
+      guards.add(guard);
+
+      return () => void guards.delete(guard);
+    },
+    back: () => void leave(() => step(-1)),
+    forward: () => void leave(() => step(1)),
     hrefOf: hashOf,
     destroy: () => {
+      ended = true;
       observer.disconnect();
       window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('beforeunload', onBeforeUnload);
     },
   };
 }

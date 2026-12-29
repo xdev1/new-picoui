@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Fragment, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 
+import type { TabsElement } from 'picoui';
 import { Button, PageHeader, Stack, StatusView, Tab, TabPanel, Tabs } from 'picoui/react';
 
 import type { PageContent, RecordPageOptions } from '../../record/record-page.js';
@@ -19,6 +20,7 @@ type RecordPageProps = RecordPageOptions<ReactNode>;
 function RecordPage(props: RecordPageProps): ReactElement | null {
   const kit = useViewKit();
   const [model] = useState(() => createRecordPage(kit, props));
+  const tabs = useRef<TabsElement>(null);
 
   model.update(kit, props);
 
@@ -40,6 +42,15 @@ function RecordPage(props: RecordPageProps): ReactElement | null {
     case 'own':
       return <>{page.content}</>;
   }
+
+  // The path chooses the tab: the user may stay at the one with unsaved changes.
+  const changeTab = (key: string) => {
+    if (tabs.current !== null) {
+      tabs.current.value = page.tab;
+    }
+
+    model.openTab(key);
+  };
 
   return (
     <Stack>
@@ -69,7 +80,7 @@ function RecordPage(props: RecordPageProps): ReactElement | null {
           ))}
         </p>
       )}
-      <Tabs className="app-kit__record-tabs" value={page.tab} onChange={model.openTab}>
+      <Tabs ref={tabs} className="app-kit__record-tabs" value={page.tab} onChange={changeTab}>
         {page.tabs.map(({ key, label, icon }) => (
           <Tab key={key} value={key}>
             {icon}

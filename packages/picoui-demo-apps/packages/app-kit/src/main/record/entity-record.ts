@@ -107,11 +107,33 @@ function createEntityRecord<C>(kit: ViewKit<C>, options: EntityRecordOptions<C>)
   let current = { kit, options };
   let editing: PreparedForm<C> | undefined;
   let openTabs: OpenTabs = new Map();
+  let saving: Promise<boolean> | undefined;
+  let unguard: (() => void) | undefined;
+
+  const hasChanges = () => editing !== undefined && (saving !== undefined || editing.form.changed());
+
+  // While the form is shown, its page is not left with changes in it, unless the user says so.
+  const guard = () => {
+    const isShown = editing !== undefined && listeners.size > 0;
+
+    if (isShown) {
+      unguard ??= current.kit.router.guard({
+        isNeeded: hasChanges,
+        // What is being saved is no longer to be given up: it goes once that is done.
+        ask: () => saving ?? current.kit.flows.askDiscard(),
+        discard: () => showNow(undefined),
+      });
+    } else {
+      unguard?.();
+      unguard = undefined;
+    }
+  };
 
   const setEditing = (next: PreparedForm<C> | undefined) => {
     editing?.form.release();
     editing = next;
     formState.to([next], () => next?.form ?? noForm);
+    guard();
   };
 
   const tell = () => listeners.forEach((listener) => listener());
@@ -186,10 +208,12 @@ function createEntityRecord<C>(kit: ViewKit<C>, options: EntityRecordOptions<C>)
       const ends = [loaded.subscribe(listener), formState.subscribe(listener)];
 
       listeners.add(listener);
+      guard();
 
       return () => {
         ends.forEach((end) => end());
         listeners.delete(listener);
+        guard();
       };
     },
     openTab: (part, tab) => {
@@ -207,11 +231,20 @@ function createEntityRecord<C>(kit: ViewKit<C>, options: EntityRecordOptions<C>)
     save: async () => {
       const saved = editing;
 
-      if (saved === undefined) {
+      if (saved === undefined || saving !== undefined) {
         return;
       }
 
-      const { ok } = await saved.form.requestSubmit();
+      const submitted = saved.form.requestSubmit();
+      const isDone = submitted.then(({ ok }) => ok);
+
+      saving = isDone;
+
+      const { ok } = await submitted.finally(() => {
+        if (saving === isDone) {
+          saving = undefined;
+        }
+      });
 
       if (!ok) {
         // Once the form has rendered: it takes no focus while it is saved.
@@ -228,7 +261,7 @@ function createEntityRecord<C>(kit: ViewKit<C>, options: EntityRecordOptions<C>)
         return;
       }
 
-      if ((!given.form.changed() || await current.kit.flows.askDiscard()) && given === editing) {
+      if ((!hasChanges() || await current.kit.flows.askDiscard()) && given === editing) {
         showNow(undefined);
       }
     },

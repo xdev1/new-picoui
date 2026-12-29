@@ -182,6 +182,10 @@ framework or in React, on a backend behind a port. The board manager is its firs
   - `fields`: the fields it shows, in their order. Edited, each has the form field of its type (a field's `render` is
     only for showing it), a group as a whole.
   - Without `fields`: the title and the fields of the module's page (else every field), and the module's form.
+  - Unsaved changes are not lost by leaving: a link, a tab of the page, Back and Forward (the app's and the browser's) ask
+    first ("Discard your changes?"), closing or reloading the page by the browser's own question. While it is being saved
+    the app waits, and stays when that fails. Another page of the page the app is in (its `[hidden]`) asks nothing: the
+    form stays there.
   - Another `id` starts anew: a form that is open is given up without a question.
   ```tsx
   <EntityRecord entity={meeting} id={id} fields={['title', 'board', 'start']} />;
@@ -515,6 +519,9 @@ framework or in React, on a backend behind a port. The board manager is its firs
     parts: no patterns, no route table.
   - `hash-router.ts` (`createHashRouter`): the app's place in the page's hash, in step with the browser's history. It
     keeps a history of its own, whose Back and Forward skip the entries of the page's other apps.
+    - `guard({ isNeeded, ask, discard })`: what is asked before a path is left. Without something to lose the app moves at
+      once. The browser's Back has moved already: only when the user stays it is brought back. A deleted record's page is
+      left `unasked`.
 - The URL is the hash (`#/meetings/m1`, with a `hashPrefix` `#board-manager/meetings/m1`): it works on any server,
   XWiki's too.
   - The app writes it only while its element is shown (not inside `[hidden]`), and writes it again when it is shown.
@@ -525,7 +532,7 @@ framework or in React, on a backend behind a port. The board manager is its firs
   a click with a modifier opens a new tab like a link. `RecordLink`, and a `url`'s and an `email`'s value, are
   picoui's `Link`; the kit has no link look of its own.
 - The crumbs from the relations; Back and Forward from the browser's history; a table's page, sort and filters in the
-  query string; a question before leaving unsaved changes; a module's code loaded on its first visit.
+  query string; a module's code loaded on its first visit.
 - Not in it: loading data before a page shows (the kit's queries do that), nested layouts, typed search parameters of
   any shape, server rendering.
 
@@ -586,7 +593,7 @@ framework or in React, on a backend behind a port. The board manager is its firs
 
 - `app-kit/vue`: the entry for Vue on the shared models, the first test of their split from React. To design first: its
   templates, its composables, mounting the app, a page's error, the typed `defineApp` and `entityModule`.
-- The user in the frame, a table's state in the query string, the question before leaving unsaved changes, modules loaded on their first visit.
+- The user in the frame, a table's state in the query string, modules loaded on their first visit.
 - The kit's translations (`locales/`), the i18next adapter.
 
 ## Open
