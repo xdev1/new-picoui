@@ -80,6 +80,8 @@ On top of it:
   like picoui's own (the component library, a field's parts and rules, the themed stylesheets, the texts, the registry;
   `useUiElement` and `createField`; `createComponent` and `createField`). `pico-tiptap` and
   `pico-upload-manager` are built on them.
+  - `useInFormDialog()` of `/react/internal`: whether a component is in the content of `dialogs.form()`, for a form that
+    is itself on a page and the `DialogForm` in a dialog.
 - Not for apps, and no public API: they may change with every version. So such a package needs exactly the version of
   picoui it was released with.
 - Only exports of what is there (`src/main/internal/index.ts`, `react/internal.ts`, `vue/internal.ts`): code that only an add-on
@@ -324,6 +326,8 @@ On top of it:
     - `reveal.ts` (`focusRevealed`, `REVEAL_REQUEST`, internal: the focus on an element that may be in a part
       not shown, which the containers around it show first; the fields', the form validation's and the dialogs'
       for a form's first invalid field, answered by the tabs).
+    - `open-popovers.ts` (`noteOpenPopover`, `closePopoverIn`, internal: the open `popover="auto"`s of the elements,
+      which the dialog closes before itself on Escape; an element that opens one notes it).
     - `home-icon.ts` (`homeIcon`, internal: Tabler's `home` as a CSS image; the cockpit's "Home" and the app
       frame's first crumb).
     - `logo.ts` (`defaultLogoCss`, internal: the default logo, four squares, two of them lighter, as a mask in

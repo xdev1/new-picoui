@@ -3,8 +3,8 @@ import { editableKeys, editedKeys } from 'domain-spec/reading';
 
 import type { DataState, Watch } from '../data/data-cache.js';
 import { recordQuery } from '../data/queries.js';
-import type { FormModel, FormState } from '../form/form.js';
-import type { AnyRecord, ViewKit } from '../shared/view-kit.js';
+import type { FormModel, FormState, SubmitOutcome } from '../form/form.js';
+import type { AnyRecord, Values, ViewKit } from '../shared/view-kit.js';
 import { createKept, createSwitch } from '../shared/watching.js';
 
 export type { EntityFormMode, EntityFormModel, EntityFormOptions, EntityFormState };
@@ -18,7 +18,11 @@ type EntityFormOptions = {
   /** The record; without it, a new one is created. */
   readonly id?: string | undefined;
   /** Only shown, never edited. */
-  readonly fixed?: boolean;
+  readonly viewOnly?: boolean;
+  /** The values a new record gets and its form does not ask for. */
+  readonly fixed?: Values | undefined;
+  /** In a dialog, which asks before it is closed and goes once the form is saved: so the form stays after it. */
+  readonly inDialog?: boolean;
   /** A new record was created. */
   readonly onCreated?: ((record: AnyRecord) => void) | undefined;
   /** A new record was given up. */
@@ -46,11 +50,20 @@ type EntityFormModel<C> = Watch<EntityFormState> & {
   update(kit: ViewKit<C>, options: EntityFormOptions): void;
   /** A field of these is on the page; gives the function that ends it. */
   place(path: string): () => void;
+  /** A form in the content of this one, which goes when this one is edited; gives the function that ends it. */
+  nest(inner: Pick<EntityFormModel<C>, 'giveUp'>): () => void;
+  /** Edits the record; forms in the content with changes ask first. */
   edit(): void;
   /** Checks and saves; done, the record shows again, or the app goes on (`onCreated`). */
-  save(): Promise<void>;
+  save(): Promise<SubmitOutcome>;
+  /** Whether its form has unsaved changes. */
+  changed(): boolean;
   /** Gives the form up; with changes it asks first. */
   cancel(): Promise<void>;
+  /** Likewise, for the form around it; `false`: the user keeps it. What is being saved is waited for. */
+  giveUp(): Promise<boolean>;
+  /** The form's place is gone: what was uploaded and not saved goes. */
+  release(): void;
 };
 
 const pending = { mode: 'pending' } as const;
@@ -79,22 +92,23 @@ function createEntityForm<C>(kit: ViewKit<C>, options: EntityFormOptions): Entit
   const formState = createSwitch<FormState | undefined>(noForm);
   const listeners = new Set<() => void>();
   const placed: string[] = [];
+  const nested = new Set<Pick<EntityFormModel<C>, 'giveUp'>>();
   const keepState = createKept<EntityFormState>();
 
   let current = { kit, options };
   let form: FormModel | undefined;
-  let saving: Promise<boolean> | undefined;
+  let saving: Promise<SubmitOutcome> | undefined;
   let unguard: (() => void) | undefined;
 
   const hasChanges = () => form !== undefined && (saving !== undefined || form.changed());
 
   // While the form is shown, its page is not left with changes in it, unless the user says so.
   const guard = () => {
-    if (form !== undefined && listeners.size > 0) {
+    if (form !== undefined && listeners.size > 0 && current.options.inDialog !== true) {
       unguard ??= current.kit.router.guard({
         isNeeded: hasChanges,
         // What is being saved is no longer to be given up: it goes once that is done.
-        ask: () => saving ?? current.kit.flows.askDiscard(),
+        ask: async () => (saving === undefined ? current.kit.flows.askDiscard() : (await saving).ok),
         discard: () => show(undefined),
       });
     } else {
@@ -120,7 +134,7 @@ function createEntityForm<C>(kit: ViewKit<C>, options: EntityFormOptions): Entit
   const newForm = () =>
     current.kit.flows.createForm(current.options.entity, (record) => {
       created = record;
-    }).form;
+    }, current.options.fixed).form;
 
   const update = (nextKit: ViewKit<C>, nextOptions: EntityFormOptions) => {
     const { cache, data } = nextKit;
@@ -159,10 +173,53 @@ function createEntityForm<C>(kit: ViewKit<C>, options: EntityFormOptions): Entit
     }
   };
 
+  const giveUp = async () => {
+    const given = form;
+
+    if (given === undefined) {
+      return true;
+    }
+
+    if (saving !== undefined) {
+      return (await saving).ok;
+    }
+
+    if (hasChanges() && !(await current.kit.flows.askDiscard())) {
+      return false;
+    }
+
+    if (given === form) {
+      const { id, onCancel } = current.options;
+
+      show(id === undefined && onCancel === undefined ? newForm() : undefined);
+    }
+
+    return true;
+  };
+
+  const startEdit = () => {
+    const { kit: { flows }, options: { entity, viewOnly } } = current;
+    const record = loaded.state().data as AnyRecord | undefined;
+
+    if (record !== undefined && form === undefined && viewOnly !== true && isEditable(entity, record)) {
+      show(flows.editForm(entity, record, editableKeys(entity)).form);
+    }
+  };
+
+  const giveUpNested = async () => {
+    for (const inner of nested) {
+      if (!(await inner.giveUp())) {
+        return false;
+      }
+    }
+
+    return true;
+  };
+
   return {
     update,
     state: () => {
-      const { kit: { texts }, options: { entity, id, fixed = false } } = current;
+      const { kit: { texts }, options: { entity, id, viewOnly = false } } = current;
       const { data, isPending } = loaded.state();
       const record = data as AnyRecord | undefined;
 
@@ -186,10 +243,10 @@ function createEntityForm<C>(kit: ViewKit<C>, options: EntityFormOptions): Entit
         return isPending ? pending : missing;
       }
 
-      return keepState([texts, entity, record, fixed], () => ({
+      return keepState([texts, entity, record, viewOnly], () => ({
         mode: 'view',
         record,
-        editable: !fixed && isEditable(entity, record),
+        editable: !viewOnly && isEditable(entity, record),
       }));
     },
     subscribe: (listener) => {
@@ -211,47 +268,64 @@ function createEntityForm<C>(kit: ViewKit<C>, options: EntityFormOptions): Entit
         placed.splice(placed.indexOf(path), 1);
       };
     },
-    edit: () => {
-      const { kit: { flows }, options: { entity, fixed } } = current;
-      const record = loaded.state().data as AnyRecord | undefined;
+    nest: (inner) => {
+      nested.add(inner);
 
-      if (record !== undefined && form === undefined && fixed !== true && isEditable(entity, record)) {
-        show(flows.editForm(entity, record, editableKeys(entity)).form);
+      return () => nested.delete(inner);
+    },
+    edit: () => {
+      // At once without any: a dialog's form shows before the browser paints.
+      if (nested.size === 0) {
+        startEdit();
+      } else {
+        const { id } = current.options;
+
+        void giveUpNested().then((isFree) => {
+          if (isFree && id === current.options.id) {
+            startEdit();
+          }
+        });
       }
     },
+    giveUp,
     save: async () => {
       const saved = form;
 
       if (saved === undefined || saving !== undefined) {
-        return;
+        return { ok: false };
       }
 
-      const isDone = saved.requestSubmit().then(({ ok }) => ok);
+      saving = saved.requestSubmit();
 
-      saving = isDone;
-
-      const ok = await isDone.finally(() => {
+      const outcome = await saving.finally(() => {
         saving = undefined;
       });
 
-      if (!ok) {
+      if (!outcome.ok) {
         reportLost(saved);
         // Once the form has rendered: it takes no focus while it is saved.
         requestAnimationFrame(saved.focusInvalid);
       } else if (saved === form) {
         // Else it is another record's place by now.
-        const { id, onCreated } = current.options;
+        const { id, onCreated, inDialog } = current.options;
         const record = created;
 
         created = undefined;
-        // Without a place to go to: the next new one.
-        show(id === undefined && onCreated === undefined ? newForm() : undefined);
+
+        if (inDialog !== true) {
+          // Without a place to go to: the next new one.
+          show(id === undefined && onCreated === undefined ? newForm() : undefined);
+        }
 
         if (id === undefined && record !== undefined) {
           onCreated?.(record);
         }
       }
+
+      return outcome;
     },
+    changed: () => form?.changed() ?? false,
+    release: () => form?.release(),
     cancel: async () => {
       const given = form;
 
@@ -259,14 +333,9 @@ function createEntityForm<C>(kit: ViewKit<C>, options: EntityFormOptions): Entit
         return;
       }
 
-      if ((!hasChanges() || await current.kit.flows.askDiscard()) && given === form) {
-        const { id, onCancel } = current.options;
-
-        show(id === undefined && onCancel === undefined ? newForm() : undefined);
-
-        if (id === undefined) {
-          onCancel?.();
-        }
+      // Another record's place by now, or given up already: nothing to say.
+      if (await giveUp() && given !== form && current.options.id === undefined) {
+        current.options.onCancel?.();
       }
     },
   };

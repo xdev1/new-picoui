@@ -1,10 +1,10 @@
 // What is done besides New, Edit and Delete (`../../../../domain-spec/AGENTS.md`, "Actions").
 
-import { action, fields, longText } from 'domain-spec';
+import { action } from 'domain-spec';
 
-import { agendaItem, meeting } from './entities.js';
+import { meeting } from './entities.js';
 
-export { approveMinutes, cancel, markHeld, recordMinutes };
+export { approveMinutes, cancel, markHeld };
 
 const cancel = action(meeting, 'cancel', {
   confirm: 'critical',
@@ -22,13 +22,4 @@ const approveMinutes = action(meeting, 'approveMinutes', {
   confirm: true,
   when: (m) => m.status === 'held' && !m.minutesApproved,
   run: () => ({ minutesApproved: true }),
-});
-
-const recordMinutes = action(agendaItem, 'recordMinutes', {
-  params: fields({
-    minutes: longText({ rows: 8 }),
-    decision: longText({ rows: 3 }),
-  }),
-  // Both named: one left empty is cleared.
-  run: (_item, { minutes, decision }) => ({ minutes, decision }),
 });

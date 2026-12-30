@@ -1,8 +1,8 @@
 import type { AnyEntity } from 'domain-spec';
 import type { FormEvent, ReactElement, ReactNode } from 'react';
-import { isValidElement, useEffect, useId, useRef, useState } from 'react';
+import { isValidElement, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
-import { Alert, Button, PageHeader, StatusView } from 'picoui/react';
+import { Alert, Button, DialogForm, PageHeader, StatusView } from 'picoui/react';
 
 import type { EntityFormOptions } from '../../record/entity-form.js';
 import { createEntityForm } from '../../record/entity-form.js';
@@ -15,7 +15,7 @@ import { Icon } from '../shared/icons.js';
 import { useViewKit } from '../shared/use-view-kit.js';
 import { fieldsOf } from './entity-fields.js';
 import type { ShownForm } from './form-context.js';
-import { FormContext } from './form-context.js';
+import { FormContext, useIsDialogForm } from './form-context.js';
 import { FieldLayout, FormTabs } from './form-tabs.js';
 
 export { EntityForm };
@@ -23,6 +23,9 @@ export { EntityForm };
 /**
  * A record that is shown and edited in one place, with the same fields; without an `id`, a new one. It loads and saves
  * the record itself, and has the buttons in its head: "Edit" and "Delete", or "Cancel" and "Save".
+ *
+ * In the content of a dialog (`dialogs.form()`) the record is edited from the start, and the dialog has the title and the
+ * buttons.
  *
  * ```tsx
  * <EntityForm entity={meeting} id={id} title={(each) => each?.title ?? 'New meeting'}>
@@ -41,17 +44,20 @@ function EntityForm<E extends AnyEntity>(props: EntityFormProps<E>): ReactElemen
 }
 
 function FormView(props: EntityFormProps<AnyEntity>): ReactElement | null {
-  const { entity, id, mode: given, onCreated, onCancel, children } = props;
+  const { entity, id, mode: given, fixed, onCreated, onCancel, children } = props;
+  const inDialog = useIsDialogForm();
   const options: EntityFormOptions = {
     entity,
     id,
-    fixed: given === 'view',
+    viewOnly: given === 'view',
+    fixed: fixed as EntityFormOptions['fixed'],
+    inDialog,
     // The kit's records are untyped, the app's the entity's.
     onCreated: onCreated as EntityFormOptions['onCreated'],
     onCancel,
   };
   const kit = useViewKit();
-  const formId = useId();
+  const ownFormId = useId();
   const [model] = useState(() => createEntityForm(kit, options));
   const element = useRef<HTMLDivElement>(null);
 
@@ -75,20 +81,41 @@ function FormView(props: EntityFormProps<AnyEntity>): ReactElement | null {
     shown.current = mode;
   }, [mode]);
 
+  // Before the browser paints the record's values.
+  useLayoutEffect(() => {
+    if (inDialog && mode === 'view') {
+      model.edit();
+    }
+  }, [inDialog, mode, model]);
+
+  useEffect(() => model.release, [model]);
+
+  // Its place may go when the form around it is edited (a tab that is only there while the record shows).
+  const around = useContext(FormContext)?.model;
+
+  useEffect(() => around?.nest(model), [around, model]);
+
+  // There from the start: the dialog asks it.
+  const placed = (content: ReactElement | null) =>
+    inDialog ? <DialogForm confirm={confirm} dirty={model.changed}>{content}</DialogForm> : content;
+
+  const confirm = () => (mode === 'create' || mode === 'edit' ? model.save() : { ok: mode !== 'pending' });
+
   if (state.mode === 'pending') {
-    return null;
+    return placed(null);
   }
 
   if (state.mode === 'missing') {
-    return (
+    return placed(
       <StatusView
         kind="not-found"
         heading={kit.texts.kit('notFoundTitle')}
         message={kit.texts.kit('notFoundMessage')}
-      />
+      />,
     );
   }
 
+  const formId = inDialog ? undefined : ownFormId;
   const context: ShownForm = { kit, entity, model, state, formId };
   const isForm = state.mode !== 'view';
   const content = children(fieldsOf(entity) as never);
@@ -98,23 +125,27 @@ function FormView(props: EntityFormProps<AnyEntity>): ReactElement | null {
     void model.save();
   };
 
-  return (
+  return placed(
     <div ref={element} className="app-kit__entity-form">
-      <PageHeader
-        className="app-kit__entity-head"
-        heading={props.title(state.record as never)}
-        actions={isForm
-          ? <FormButtons context={context} />
-          : <ViewButtons context={context} {...props} />}
-      />
-      {isForm && <form ref={state.form.attach} id={formId} hidden noValidate onSubmit={submit} />}
-      {isForm && state.formError !== undefined && <Alert tone="danger">{state.formError}</Alert>}
+      {!inDialog && (
+        <PageHeader
+          className="app-kit__entity-head"
+          heading={props.title(state.record as never)}
+          actions={isForm
+            ? <FormButtons context={context} />
+            : <ViewButtons context={context} {...props} />}
+        />
+      )}
+      {isForm && (inDialog
+        ? <span ref={state.form.attach} hidden />
+        : <form ref={state.form.attach} id={formId} hidden noValidate onSubmit={submit} />)}
+      {isForm && !inDialog && state.formError !== undefined && <Alert tone="danger">{state.formError}</Alert>}
       <div className="app-kit__entity-content" inert={isForm && state.submitting}>
         <FormContext value={context}>
           {hasTabs(content) ? content : <FieldLayout>{content}</FieldLayout>}
         </FormContext>
       </div>
-    </div>
+    </div>,
   );
 }
 
@@ -131,7 +162,14 @@ function FormButtons({ context: { kit: { texts }, model, state, formId } }: Butt
       <Button type="button" size="small" disabled={isSubmitting} onClick={() => void model.cancel()}>
         {texts.kit('cancel')}
       </Button>
-      <Button form={formId} variant="primary" size="small" aria-disabled={isSubmitting}>{texts.kit('save')}</Button>
+      <Button
+        {...(formId === undefined ? {} : { form: formId })}
+        variant="primary"
+        size="small"
+        aria-disabled={isSubmitting}
+      >
+        {texts.kit('save')}
+      </Button>
     </>
   );
 }

@@ -1,7 +1,10 @@
-import type { ActionSpec, AnyEntity, FieldPath, RecordOf, SortDirection, WhereOf } from 'domain-spec';
+import type { ActionSpec, AnyEntity, FieldPath, RecordOf, SortDirection, ValuesOf, WhereOf } from 'domain-spec';
 import type { ComponentType, ReactElement, ReactNode } from 'react';
 
+import type { IconContent } from 'picoui';
+
 import type { FieldBindingOf } from '../../form/typed-form.js';
+import type { NumberField } from '../../shared/typed-views.js';
 
 export type {
   EntityFieldProps,
@@ -11,6 +14,7 @@ export type {
   FormTabMode,
   FormTabProps,
   FormTabsProps,
+  TableButton,
   TableColumnView,
 };
 
@@ -34,6 +38,8 @@ type EntityFormProps<E extends AnyEntity> = {
   id?: string | undefined;
   /** `view`: only shown, without "Edit". */
   mode?: 'view';
+  /** The values a new record gets and does not ask for: `{ meeting: record.id }`. */
+  fixed?: Partial<ValuesOf<E['fields']>> | undefined;
   /** The heading, and the record's name in the question before it is deleted; without a record while one is created. */
   title: (record: RecordOf<E> | undefined) => string;
   /** With it there is "Delete"; `onDone`: where to go then. `question`: in place of the kit's. */
@@ -76,6 +82,13 @@ type TableColumnView<E extends AnyEntity> = string | {
   readonly hidden?: boolean;
 };
 
+/** A button of the app's own. */
+type TableButton<A extends readonly unknown[] = []> = {
+  readonly label: string;
+  readonly icon?: IconContent;
+  readonly onClick: (...args: A) => void;
+};
+
 type EntityTableProps<E extends AnyEntity> = {
   entity: E;
   /** The columns in their order, by the fields' paths, each with its heading. */
@@ -83,16 +96,37 @@ type EntityTableProps<E extends AnyEntity> = {
   sort?: FieldPath<E['fields']> | { readonly [P in FieldPath<E['fields']>]?: SortDirection };
   /** Conditions of its own, besides the user's filters. */
   where?: WhereOf<E>;
+  /**
+   * For records with an order of their own, with `where` naming their parent (they are dragged to their places then):
+   * their numbers in a first column, in a group `2.1`.
+   */
+  numbered?: boolean;
+  /**
+   * Likewise: groups by a relation (`by`), whose records have an order within the same parent, the empty ones too. `sum`:
+   * the number whose sum each group's header shows.
+   */
+  group?: { readonly by: keyof E['fields'] & string; readonly sum?: NumberField<E> };
+  /** What an expanded row shows of its record; a row for which there is nothing (`false`, `null`) does not expand. */
+  detail?: (record: RecordOf<E>) => ReactNode;
   /** The heading, after which the number of rows shows. */
   title?: string;
   /** A line below the heading. */
   subtitle?: string;
   /** The name for its saved filters; without it, none are saved. */
   name?: string;
-  /** A double click on a row, and its button "Open". */
+  /** A double click on a row, and its button "Open" ("Download" for a file entity). */
   onOpen?: (record: RecordOf<E>) => void;
-  /** With it there is "New". */
+  /** With it a row has "Edit", where the user may edit it. */
+  onEdit?: (record: RecordOf<E>) => void;
+  /** With it there is "New" ("Add" for a link, "Upload" for a file entity). */
   onNew?: () => void;
   /** Rows can be selected, and "Delete" removes them after a question; those the user may not remove stay. */
   removable?: boolean;
+  /** Buttons of the app's own above the rows. */
+  actions?: readonly TableButton[];
+  /**
+   * Buttons of the app's own in each row, with an icon only that. A double click runs `onOpen`, without it the first of
+   * these, without any `onEdit`.
+   */
+  rowActions?: readonly TableButton<[record: RecordOf<E>]>[];
 };

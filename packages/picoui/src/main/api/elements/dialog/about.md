@@ -9,6 +9,8 @@
   (the native name). Not canceled, the element sets `open` to `false` (then `toggle`); canceled, it stays open (an
   app's "unsaved changes"). Escape is handled on `keydown`: the browser lets a dialog refuse its close request only
   once per activation.
+  - An Escape while a popover of this package is open in the dialog (a date field's calendar, the popover element,
+    the event calendar's) closes only that one, the one opened last first (`shared/open-popovers.ts`).
 - `closedBy` (`closedby`, `DialogClosedBy`, reflected), as on the native `<dialog>`: `closerequest` (the default:
   Escape and ×), `any` (also a click on the backdrop), `none` (nothing, and no × button). Every request goes
   through `cancel`.

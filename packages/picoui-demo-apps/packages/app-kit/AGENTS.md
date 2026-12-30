@@ -177,11 +177,13 @@ first user.
 `EntityForm` and `EntityTable`: the way app-kit is to go (`../domain-spec/DESIGN.md`, "In `app-kit`"), beside the modules'
 descriptions, on today's domain-spec. The board manager's meetings are their first use.
 
-- `<EntityForm entity id title remove actions onCreated onCancel>`, its content a function of the fields' components
+- `<EntityForm entity id fixed title remove actions onCreated onCancel>`, its content a function of the fields' components
   (`<field.title label={t('title')} />`, a group's `field.address.city`): shows the record, edits it in its place, creates one
   without an `id`. Every label is the text itself.
   - The model is `record/entity-form.ts` (`createEntityForm()`), its saving that of the dialogs (`flows.editForm`, `flows.createForm`).
     It has every field that is edited; one with a message that the content leaves out is reported (`console.error`).
+  - A form in the content of another one (the minutes of each agenda item) has a smaller heading, and its head does not stay.
+    With changes in it, "Edit" of the form around it asks first, as its place may go then (`nest()` of the model).
   - The buttons are in its head, which stays while the page scrolls. `actions`: the entity's, while the record shows,
     only those possible for it (no disabled button).
   - The `<form>` is empty and beside the content, which may have forms of its own: the fields and "Save" name it by its id
@@ -194,14 +196,26 @@ descriptions, on today's domain-spec. The board manager's meetings are their fir
     record only the shown tab is rendered, of a form all.
     - `name`: the tab's part of the path (`#/meetings/m1/agenda`) on a record page that is a component of the app's; the first tab, and one
       without a name, has the record's own path. While the record is edited the path stays, as leaving it would ask for the changes.
-  - A new record: `onCreated` and `onCancel` say where to go; without them the next new one starts.
+  - A new record: `onCreated` and `onCancel` say where to go; without them the next new one starts. `fixed`: the values it gets and
+    does not ask for (its parent's id).
+  - The same form in a dialog of the app's, picoui's own: `dialogs.form({ title, content: <DocumentForm id={id} />, buttons })`. There it
+    has no head: the title and the buttons are the dialog's, `title`, `remove`, `actions` and `onCancel` do nothing. The record is edited from
+    the start, the dialog's button saves it, and `onCreated` runs before the dialog closes. No dialog and no hook of the kit's.
+    - It knows by picoui's `useInFormDialog()` (`picoui/react/internal`) and is the dialog's `DialogForm`; the dialog's `<form>` is
+      around it, so it has none of its own.
   - A refused delete is a toast, as everywhere in the kit.
-- `<EntityTable entity columns onOpen onNew removable>`: the entity's list with its headings given, and only the buttons it
-  is told: "Open", "New", and with `removable` "Delete" for the selected rows, after the kit's question. A column is a heading, or
+- `<EntityTable entity columns onOpen onEdit onNew removable>`: the entity's list with its headings given, and only the buttons it
+  is told: "Open", "Edit", "New" (a link's "Add"; a file's "Upload" and "Download"), what they do being the app's (a page, a form in a dialog), and with `removable` "Delete" for the selected rows, after the kit's question. A column is a heading, or
   `{ label, render, hidden }`.
+  - `detail`: what an expanded row shows, a function of the record; one for which it gives nothing does not expand. A function, unlike
+    `columns`: the table sorts and filters by the columns, the detail is only content.
+  - Records with an order of their own whose parent `where` names are dragged to their places, with no prop for it; `numbered` and
+    `group={{ by: 'section', sum: 'duration' }}` as in "Records with an order". There is no "Manage": the groups' own table is the app's.
+  - `actions` and `rowActions`: the app's own buttons above the rows and in each row (`label`, `icon`, `onClick`). A double click runs
+    `onOpen`, else the first of `rowActions`, else `onEdit`.
 - `entityModule(…, { create })`: the page of a new record, `#/meetings/new`.
 - Not there: a related record's field (`'board.name'`, `show`), which needs the new domain-spec; the right to create ("New" shows with
-  `onNew`); the buttons at the bottom in a dialog.
+  `onNew`).
 
 ## Records with an order (decided)
 
@@ -354,6 +368,7 @@ What an action is: `domain-spec`.
       left `unasked`.
 - The URL is the hash (`#/meetings/m1`, with a `hashPrefix` `#board-manager/meetings/m1`): it works on any server,
   XWiki's too.
+  - The `AppRoot` has the router of its `AppRouter`, so the content of the dialogs, which picoui's root renders, has it too.
   - The app writes it only while its element is shown (not inside `[hidden]`), and writes it again when it is shown.
   - Without a start page `/` is the first module's path.
 - A page that throws shows an error in its place (`page-boundary.tsx`); the frame stays, and another path tries again.

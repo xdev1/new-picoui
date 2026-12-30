@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from 'react';
-import { useContext, useMemo } from 'react';
+import { useMemo } from 'react';
 
 import { FileUpload, useDialogs, useToasts } from 'picoui/react';
 
@@ -7,7 +7,6 @@ import { moduleOf } from '../../app/modules.js';
 import type { FlowOptionsOf, KitFlows, RecordFlowsOf } from '../../record/flows.js';
 import { createRecordFlows } from '../../record/flows.js';
 import type { FormContentProps } from '../api/index.js';
-import { RouterContext } from '../app/use-router.js';
 import { useChanges } from '../data/queries.js';
 import { useFormDialog } from '../form/open-form.js';
 import { RecordList } from '../list/entity-list.js';
@@ -35,7 +34,6 @@ function useKitFlows(): KitFlows<ReactNode> {
   const openForm = useFormDialog();
   const changes = useChanges();
   const { app, files } = useKit();
-  const router = useContext(RouterContext);
 
   return useMemo(
     () =>
@@ -48,15 +46,12 @@ function useKitFlows(): KitFlows<ReactNode> {
         openForm,
         formOf: (entity) => moduleOf(app, entity)?.[1].form,
         showUpload: (view) => <FileUpload multiple previews required {...view} />,
-        // A dialog's content is rendered outside the AppRouter.
         showList: (list) => (
-          <RouterContext value={router}>
-            <div className="app-kit__drawer">
-              <RecordList {...list} />
-            </div>
-          </RouterContext>
+          <div className="app-kit__drawer">
+            <RecordList {...list} />
+          </div>
         ),
       }),
-    [app, changes, dialogs, files, openForm, router, texts, toasts],
+    [app, changes, dialogs, files, openForm, texts, toasts],
   );
 }

@@ -2,11 +2,13 @@ import type { AnyEntity } from 'domain-spec';
 import type { ReactNode } from 'react';
 import { createContext, useContext } from 'react';
 
+import { useInFormDialog } from 'picoui/react/internal';
+
 import type { EntityFormModel, EntityFormState } from '../../record/entity-form.js';
 import type { ViewKit } from '../../shared/view-kit.js';
 
 export type { ShownForm };
-export { FormContext, useFormContext };
+export { FormContext, useFormContext, useIsDialogForm };
 
 /** What the fields and the tabs in a form's content need of it. */
 type ShownForm = {
@@ -14,8 +16,8 @@ type ShownForm = {
   readonly entity: AnyEntity;
   readonly model: EntityFormModel<ReactNode>;
   readonly state: Exclude<EntityFormState, { readonly mode: 'pending' | 'missing' }>;
-  /** The id of the `<form>` beside the content. */
-  readonly formId: string;
+  /** The id of the `<form>` beside the content; none in a dialog, whose own is around it. */
+  readonly formId: string | undefined;
 };
 
 const FormContext = createContext<ShownForm | undefined>(undefined);
@@ -29,4 +31,11 @@ function useFormContext(what: string): ShownForm {
   }
 
   return context;
+}
+
+/** Whether an `EntityForm` is the form of the dialog it is in, not one in another form's content. */
+function useIsDialogForm(): boolean {
+  const isNested = useContext(FormContext) !== undefined;
+
+  return useInFormDialog() && !isNested;
 }

@@ -1,15 +1,17 @@
 import type { DataProvider, FileStore } from 'domain-spec';
 import type { ReactElement, ReactNode } from 'react';
-import { useEffect, useInsertionEffect, useMemo } from 'react';
+import { useEffect, useInsertionEffect, useMemo, useState } from 'react';
 
 import type { I18nAdapter, Theme } from 'picoui/react';
 import { AppRoot as UiRoot } from 'picoui/react';
 
 import type { SavedFilterStore, UserProvider } from '../../api/index.js';
 import { createDataCache } from '../../data/data-cache.js';
+import type { HashRouter } from '../../router/hash-router.js';
 import { addKitStyles } from '../../shared/kit-styles.js';
 import type { AppSpec } from '../api/index.js';
 import { KitContext } from '../shared/context.js';
+import { RouterContext, SetRouterContext } from './use-router.js';
 
 export type { AppRootProps };
 export { AppRoot };
@@ -42,6 +44,9 @@ function AppRoot({ app, data, files, user, savedFilters, i18n, theme, children }
   // biome-ignore lint/correctness/useExhaustiveDependencies: what one backend gave is not another's.
   const cache = useMemo(() => createDataCache(domain), [domain, data]);
 
+  // Here, as the content of the dialogs is rendered outside the AppRouter.
+  const [router, setRouter] = useState<HashRouter>();
+
   useInsertionEffect(() => addKitStyles(document), []);
   useEffect(() => cache.connect(), [cache]);
 
@@ -52,9 +57,13 @@ function AppRoot({ app, data, files, user, savedFilters, i18n, theme, children }
 
   return (
     <KitContext.Provider value={value}>
-      <UiRoot {...(i18n === undefined ? {} : { i18n })} {...(theme === undefined ? {} : { theme })}>
-        {children}
-      </UiRoot>
+      <SetRouterContext value={setRouter}>
+        <RouterContext value={router}>
+          <UiRoot {...(i18n === undefined ? {} : { i18n })} {...(theme === undefined ? {} : { theme })}>
+            {children}
+          </UiRoot>
+        </RouterContext>
+      </SetRouterContext>
     </KitContext.Provider>
   );
 }

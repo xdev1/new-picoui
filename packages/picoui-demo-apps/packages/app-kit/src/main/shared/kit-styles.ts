@@ -97,7 +97,21 @@ const kitCss = /* css */ `
     background: var(--ui-background-color);
   }
 
-  .app-kit__entity-fields:not(:has(.app-kit__table)) {
+  /* A form in the content of another one (an entry of a list): only the page's head stays. */
+  .app-kit__entity-content .app-kit__entity-form {
+    gap: 0.25rem;
+  }
+
+  .app-kit__entity-content .app-kit__entity-head {
+    position: static;
+
+    &::part(heading) {
+      font-size: var(--ui-large-font-size);
+    }
+  }
+
+  /* On a page; in a dialog, where it has no head, the form is as wide as the dialog. */
+  .app-kit__entity-head ~ .app-kit__entity-content .app-kit__entity-fields:not(:has(.app-kit__table)) {
     max-inline-size: 820px;
   }
 

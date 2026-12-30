@@ -11,8 +11,8 @@ export { EntityTable };
 
 /**
  * An entity's records as picoui's data table, its columns named with their headings: sorted, filtered and searched by
- * the backend, loaded again after a change. It opens and creates nothing itself (`onOpen`,
- * `onNew`); with `removable` it deletes the selected ones.
+ * the backend, loaded again after a change. It opens, edits and creates nothing itself
+ * (`onOpen`, `onEdit`, `onNew`); with `removable` it deletes the selected ones.
  *
  * ```tsx
  * <EntityTable
@@ -23,7 +23,7 @@ export { EntityTable };
  * ```
  */
 function EntityTable<E extends AnyEntity>(props: EntityTableProps<E>): ReactElement | null {
-  const { columns, sort, onOpen, onNew, removable, ...options } = props;
+  const { columns, sort, onOpen, onEdit, onNew, removable, actions, rowActions, group, ...options } = props;
   const entries = Object.entries(columns as Readonly<Record<string, TableColumnView<E>>>)
     .map(([path, view]) => ({ path, ...(typeof view === 'string' ? { label: view } : view) }));
 
@@ -34,7 +34,9 @@ function EntityTable<E extends AnyEntity>(props: EntityTableProps<E>): ReactElem
     hidden: entries.flatMap(({ path, hidden }) => (hidden === true ? [path] : [])),
     headings: Object.fromEntries(entries.map(({ path, label }) => [path, label])),
     sort: sortOf(sort as ListSortOption | undefined),
-    buttons: { onNew, onOpen, removable },
+    group: group?.by,
+    sum: group?.sum,
+    buttons: { onNew, onOpen, onEdit, removable, actions, rowActions },
   } as unknown as EntityListOptions<ReactNode>;
 
   return <RecordList {...list} />;

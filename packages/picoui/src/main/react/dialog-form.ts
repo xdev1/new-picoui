@@ -4,10 +4,13 @@ import { createContext, createElement, Fragment, useContext, useLayoutEffect } f
 import type { DialogFormBox } from '../wrappers/overlays.js';
 import type { DialogFormProps } from './api/index.js';
 
-export { DialogForm, DialogFormContext };
+export { DialogForm, DialogFormContext, useInFormDialog };
 
 // Around the content of a form dialog only.
 const DialogFormContext = createContext<DialogFormBox | null>(null);
+
+/** Whether a component is in the content of a form dialog, where a `DialogForm` may be. */
+const useInFormDialog = (): boolean => useContext(DialogFormContext) !== null;
 
 /**
  * The form in the content of a form dialog (`dialogs.form()`) that confirms the dialog itself: for a form whose

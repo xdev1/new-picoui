@@ -8,6 +8,7 @@ import { FieldParts, setAttribute, takeFocus, UserInvalid } from '../shared/fiel
 import { fieldProps, placeholderProp } from '../shared/field-props.js';
 import type { LabelsPlacement } from '../shared/form-layout-channel.js';
 import { labelsOfParent, noLayout, showLabels, syncLabels } from '../shared/form-layout-channel.js';
+import { noteOpenPopover } from '../shared/open-popovers.js';
 import { pickerThemeOf } from '../shared/picker-theme.js';
 import { createLocalizer, FALLBACK_LOCALE } from '../shared/texts.js';
 import { formatDateValue } from './format-date-value.js';
@@ -379,6 +380,7 @@ class DateFieldElement extends faceComponent({
   #open(): void {
     if (!this.#isDisabled() && 'showPopover' in this.#popup && !this.#isOpen()) {
       this.#popup.showPopover();
+      noteOpenPopover(this.#popup);
     }
   }
 

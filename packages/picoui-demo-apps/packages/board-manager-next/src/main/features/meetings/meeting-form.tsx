@@ -1,21 +1,27 @@
 import type { RecordTabProps } from 'app-kit';
-import { EntityForm, EntityList, FormTab, FormTabs, useNavigateTo } from 'app-kit';
+import { EntityForm, EntityTable, FormTab, FormTabs, useNavigateTo, useRecordFlows } from 'app-kit';
 import type { ReactElement } from 'react';
-import { TbNotes } from 'react-icons/tb';
 
-import { FormSection } from 'picoui/react';
+import { FormSection, useDialogs } from 'picoui/react';
 
-import { approveMinutes, cancel, markHeld, recordMinutes } from '../../domain/actions.js';
-import { agendaItem, document, meeting } from '../../domain/entities.js';
+import { approveMinutes, cancel, markHeld } from '../../domain/actions.js';
+import { document, meeting } from '../../domain/entities.js';
 import { useText } from '../../shared/texts/use-text.js';
+import { AgendaTab } from '../agenda/agenda-tab.js';
 import { MinutesTab } from '../minutes/minutes-tab.js';
+import { DocumentForm } from './document-form.js';
 
 export { MeetingForm };
 
 type MeetingProps = RecordTabProps<typeof meeting>;
 
+type MeetingFormProps = Partial<MeetingProps> & {
+  /** The board of a new one, which it does not ask for then. */
+  board?: string;
+};
+
 /** A meeting, shown and edited, with its agenda, its minutes and its documents; without a record, a new one. */
-function MeetingForm({ record }: Partial<MeetingProps>): ReactElement {
+function MeetingForm({ record, board }: MeetingFormProps): ReactElement {
   const t = useText();
   const navigateTo = useNavigateTo();
 
@@ -23,6 +29,7 @@ function MeetingForm({ record }: Partial<MeetingProps>): ReactElement {
     <EntityForm
       entity={meeting}
       id={record?.id}
+      fixed={board === undefined ? undefined : { board }}
       title={(each) => each?.title ?? t('newMeeting')}
       actions={[cancel, markHeld, approveMinutes]}
       remove={{ onDone: () => navigateTo(meeting) }}
@@ -51,7 +58,7 @@ function MeetingForm({ record }: Partial<MeetingProps>): ReactElement {
           </FormTab>
           {record && (
             <FormTab name="agenda" label={t('agenda')} modes={['view']}>
-              <MeetingAgenda record={record} />
+              <AgendaTab record={record} />
             </FormTab>
           )}
           {record && (
@@ -70,38 +77,34 @@ function MeetingForm({ record }: Partial<MeetingProps>): ReactElement {
   );
 }
 
-function MeetingAgenda({ record }: MeetingProps) {
-  const t = useText();
-
-  return (
-    <EntityList
-      entity={agendaItem}
-      title={t('agenda')}
-      subtitle={t('meetingAgendaSubtitle')}
-      where={{ meeting: record.id }}
-      fixed={{ meeting: record.id }}
-      columns={['title', 'presenter', 'duration', 'recorded']}
-      group="section"
-      numbered
-      sum="duration"
-      detail={['description', 'minutes', 'decision']}
-      actions={[{ action: recordMinutes, icon: <TbNotes />, width: 'extraWide', maximizable: true }]}
-    />
-  );
-}
-
 function MeetingDocuments({ record }: MeetingProps) {
   const t = useText();
+  const dialogs = useDialogs();
+  const flows = useRecordFlows();
 
   return (
-    <EntityList
+    <EntityTable
       entity={document}
       title={t('documents')}
       subtitle={t('meetingDocumentsSubtitle')}
       where={{ meeting: record.id }}
-      fixed={{ meeting: record.id }}
-      columns={['name', 'type', 'size', 'uploadedBy', 'uploadedAt']}
       sort="uploadedAt"
+      columns={{
+        name: t('name'),
+        type: t('type'),
+        size: t('size'),
+        uploadedBy: t('uploadedBy'),
+        uploadedAt: t('uploadedAt'),
+      }}
+      onNew={() => flows.upload(document, { meeting: record.id })}
+      onOpen={(each) => flows.download(each)}
+      onEdit={({ id }) =>
+        dialogs.form({
+          title: t('editDocument'),
+          content: <DocumentForm id={id} />,
+          buttons: { confirm: t('save') },
+        })}
+      removable
     />
   );
 }

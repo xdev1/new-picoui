@@ -1,11 +1,12 @@
 import type { RecordTabProps } from 'app-kit';
-import { EntityForm, EntityList, FormTab, FormTabs, useNavigateTo } from 'app-kit';
+import { EntityForm, EntityTable, FormTab, FormTabs, useNavigateTo } from 'app-kit';
 import type { ReactElement } from 'react';
 
-import { FormSection } from 'picoui/react';
+import { FormSection, useDialogs } from 'picoui/react';
 
 import { organization, person } from '../../domain/entities.js';
 import { useText } from '../../shared/texts/use-text.js';
+import { MemberForm } from '../members/member-form.js';
 
 export { OrganizationForm };
 
@@ -51,17 +52,30 @@ function OrganizationForm({ record }: Partial<OrganizationProps>): ReactElement 
 
 function OrganizationPeople({ record }: OrganizationProps) {
   const t = useText();
+  const navigateTo = useNavigateTo();
+  const dialogs = useDialogs();
 
   return (
-    <EntityList
+    <EntityTable
       entity={person}
       title={t('people')}
       subtitle={t('organizationPeopleSubtitle', { title: record.name })}
       where={{ organization: record.id }}
-      fixed={{ organization: record.id }}
-      columns={['name', 'email', 'boards', 'roles']}
-      hidden={['email']}
       sort="name"
+      columns={{
+        name: t('name'),
+        email: { label: t('email'), hidden: true },
+        boards: t('boards'),
+        roles: t('roles'),
+      }}
+      onNew={() =>
+        dialogs.form({
+          title: t('newMember'),
+          content: <MemberForm organization={record.id} />,
+          buttons: { confirm: t('save') },
+        })}
+      onOpen={({ id }) => navigateTo(person, id)}
+      removable
     />
   );
 }

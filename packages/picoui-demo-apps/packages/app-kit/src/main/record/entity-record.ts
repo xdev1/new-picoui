@@ -372,7 +372,9 @@ const isSwitch = (before: EntityRecordState<unknown>['kind'] | undefined, now: E
 function focusAfterSwitch(element: Element): void {
   // Once picoui's elements have rendered.
   requestAnimationFrame(() => {
-    const fields = [...(element.querySelector('form')?.elements ?? [])];
+    // In a dialog the form is the dialog's.
+    const form = element.querySelector('form') ?? element.closest('form');
+    const fields = [...(form?.elements ?? [])].filter((each) => element.contains(each));
     // A group of fields is one of the form's elements too, and so is "Save", which may be before them.
     const isField = (each: Element) =>
       each.localName !== 'fieldset' && (each as HTMLButtonElement).type !== 'submit'

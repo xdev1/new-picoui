@@ -4,6 +4,7 @@ import { ButtonElement } from '../button/button-element.js';
 import { component, createHost } from '../shared/component.js';
 import { elementOf, isFilled, slotOf } from '../shared/elements.js';
 import { isSubmitButton } from '../shared/implicit-submit.js';
+import { closePopoverIn } from '../shared/open-popovers.js';
 import { createRegistry } from '../shared/registry.js';
 import { createLocalizer } from '../shared/texts.js';
 import { TooltipElement } from '../tooltip/tooltip-element.js';
@@ -200,11 +201,15 @@ class DialogElement extends component({
 
     // Escape closes by the key itself, not by the native `cancel` event: the browser lets a dialog refuse a close
     // request only once per user activation, so the next Escape (after "Keep editing", say) would close it with no
-    // `cancel` to prevent. Left alone when something inside handled the key already (an open list, a date picker).
+    // `cancel` to prevent. Left alone when something inside handled the key already (an open list); an open popover
+    // inside (a date field's calendar) is closed first, not the dialog.
     this.#surface.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && !event.defaultPrevented && !event.isComposing) {
         event.preventDefault();
-        this.#requestClose();
+
+        if (!closePopoverIn(this.#surface)) {
+          this.#requestClose();
+        }
       }
     });
 

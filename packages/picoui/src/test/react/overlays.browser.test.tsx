@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { I18nAdapter, TextFieldElement } from '../../main/index.js';
 import type { DialogFormResult, DialogsController, ToastsController } from '../../main/react/index.js';
 import { AppRoot, DialogForm, TextField, useDialogs, useToasts } from '../../main/react/index.js';
+import { useInFormDialog } from '../../main/react/internal.js';
 import { createTheme } from '../../main/themes/index.js';
 import {
   click,
@@ -246,6 +247,26 @@ describe('the dialogs and toasts of an AppRoot', () => {
     await click('OK');
 
     expect(await handle).toMatchObject({ canceled: false, action: 'confirm', dontAskAgain: true });
+  });
+
+  it('a component knows whether it is in the content of a form dialog', async () => {
+    const { dialogs } = await mount();
+    const Probe = () => <p className="probe">{String(useInFormDialog())}</p>;
+
+    const content = <Probe />;
+
+    for (
+      const [open, expected] of [
+        [() => dialogs.form({ content }), 'true'],
+        [() => dialogs.info({ content }), 'false'],
+      ] as const
+    ) {
+      const handle = open();
+
+      await vi.waitFor(() => expect(document.querySelector('.probe')?.textContent).toBe(expected));
+      handle.abort();
+      await vi.waitFor(() => expect(document.querySelector('.probe')).toBeNull(), { timeout: 3000 });
+    }
   });
 
   it('a DialogForm\'s invalid field gets the focus, also when React renders its error some frames later', async () => {

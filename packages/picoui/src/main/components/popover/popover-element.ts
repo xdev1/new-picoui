@@ -1,5 +1,6 @@
 import type * as api from '../../api/elements/popover/popover-element.js';
 import { component, createHost } from '../shared/component.js';
+import { noteOpenPopover } from '../shared/open-popovers.js';
 import { themedStyles } from '../shared/stylesheet.js';
 
 export { PopoverElement };
@@ -190,6 +191,7 @@ class PopoverElement extends component({
 
     // The trigger as its source: the popover's anchor, and its content next in the Tab order.
     this.#surface.showPopover({ source: trigger as HTMLElement });
+    noteOpenPopover(this.#surface);
   }
 
   #hide(): void {

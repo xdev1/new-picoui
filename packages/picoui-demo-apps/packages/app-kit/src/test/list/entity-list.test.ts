@@ -231,6 +231,38 @@ describe('an entity\'s list', () => {
     expect(kit.flows.remove).toHaveBeenCalledWith(person, rows);
   });
 
+  it('has the app\'s own buttons, and runs one on a double click by what there is', () => {
+    const kit = kitOf();
+    const show = vi.fn();
+    const rowActions = [{ label: 'Show', onClick: show }];
+    const defaultOf = (buttons: object) =>
+      createEntityList(kit, { entity: person, buttons }).state().table.actions
+        .flatMap((action) => ('default' in action && action.default === true ? [action] : []));
+    const onEdit = vi.fn();
+
+    expect(namesOf(createEntityList(kit, {
+      entity: person,
+      buttons: { onEdit, actions: [{ label: 'Import', onClick: vi.fn() }], rowActions },
+    }))).toEqual(['action-0', 'row-action-0', 'edit']);
+
+    expect(defaultOf({ onOpen: vi.fn(), onEdit, rowActions })).toMatchObject([{ key: 'open' }]);
+    expect(defaultOf({ onEdit, rowActions })).toMatchObject([{ key: 'row-action-0' }]);
+    expect(defaultOf({ onEdit })).toMatchObject([{ key: 'edit' }]);
+
+    (defaultOf({ rowActions })[0] as unknown as { onClick(row: unknown): void }).onClick({ id: 'p1' });
+    expect(show).toHaveBeenCalledWith({ id: 'p1' });
+  });
+
+  it('expands a row by what the app renders, and not where that is nothing', () => {
+    const kit = kitOf();
+    const detail = (row: Readonly<Record<string, unknown>>) =>
+      (row['email'] !== undefined && `Mail: ${row['email']}`) as never;
+    const { renderDetail } = createEntityList(kit, { entity: person, detail }).state().table;
+
+    expect(renderDetail?.({ id: 'p1', email: 'a@b.c' } as never)).toBe('Mail: a@b.c');
+    expect(renderDetail?.({ id: 'p2' } as never)).toBeNull();
+  });
+
   it('opens a new record\'s page', async () => {
     const kit = kitOf();
     const list = createEntityList(kit, { entity: person, fixed: { organization: 'o1' } });

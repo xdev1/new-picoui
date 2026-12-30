@@ -22,6 +22,7 @@ export type {
   FormLayoutIn,
   ListActionOf,
   ListViewIn,
+  NumberField,
   PageViewOf,
   RecordLayoutIn,
   RecordTabProps,
@@ -108,7 +109,7 @@ type TabDetails<E extends AnyEntity, C> = ListDetails<E, C> & { readonly actions
 /** A list in a record page's tab: like a module's, with actions. */
 type TabListViewIn<E extends AnyEntity, C> = readonly FieldViewIn<E, C>[] | TabDetails<E, C>;
 
-// The fields whose values are numbers, by name.
+/** The fields whose values are numbers, by name. */
 type NumberField<E extends AnyEntity> = {
   [P in keyof E['fields'] & string]: NonNullable<ValueOf<E['fields'][P]>> extends number ? P : never;
 }[keyof E['fields'] & string];

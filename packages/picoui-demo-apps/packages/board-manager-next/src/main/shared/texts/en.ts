@@ -33,7 +33,6 @@ const en = {
   boardMeetingsSubtitle: 'Open a meeting for its agenda, minutes and documents.',
   boardDeleteNote: ({ meetings }: { meetings: number }, locale: string) =>
     `The meetings (${number(meetings, locale)}), agendas, minutes and documents are deleted too.`,
-  membershipSince: 'Member since',
 
   meetingEnd: 'End',
   meetingItems: 'Agenda items',
@@ -55,17 +54,19 @@ const en = {
     `Approve the minutes of "${title}"?\nThey are final then.`,
   meetingApproveMinutesDone: 'Minutes approved',
 
-  documentUploadedAt: 'Uploaded',
-
   agendaSection: 'Section',
   agendaSectionPlural: 'Sections',
   agendaSectionDeleteNote: 'Its items stay in the agenda.',
   agendaItemDuration: 'Duration',
   agendaItemRecorded: 'Minutes',
-  agendaItemRecordMinutesDone: 'Minutes saved',
-  agendaItemRecordMinutesMinutesHelp: 'What was presented and discussed.',
-  agendaItemRecordMinutesDecisionHelp: 'Leave it empty if nothing was decided.',
+  agendaItemMinutesHelp: 'What was presented and discussed.',
+  agendaItemDecisionHelp: 'Leave it empty if nothing was decided.',
   agendaItemDeleteNote: 'The minutes are deleted too.',
+
+  // Several forms' dialogs.
+  save: 'Save',
+  add: 'Add',
+  close: 'Close',
 
   // The meetings' table and form.
   meetings: 'Meetings',
@@ -85,6 +86,23 @@ const en = {
   sections: 'Sections',
   documents: 'Documents',
 
+  // A meeting's agenda.
+  presenter: 'Presenter',
+  duration: 'Duration',
+  section: 'Section',
+  decision: 'Decision',
+  newAgendaItem: 'New agenda item',
+  editAgendaItem: 'Edit agenda item',
+  newSection: 'New section',
+  editSection: 'Edit section',
+
+  // A meeting's documents.
+  type: 'Type',
+  size: 'Size',
+  uploadedBy: 'Uploaded by',
+  uploadedAt: 'Uploaded',
+  editDocument: 'Rename document',
+
   // The boards' table and form.
   newBoard: 'New board',
   chair: 'Chair',
@@ -97,6 +115,14 @@ const en = {
   organization: 'Organization',
   boards: 'Boards',
   roles: 'Roles',
+
+  // Who is on which board.
+  membership: 'Membership',
+  role: 'Role',
+  since: 'Member since',
+  addMember: 'Add member',
+  addBoard: 'Add board',
+  editMembership: 'Edit membership',
 
   // The organizations' table and form.
   organizations: 'Organizations',

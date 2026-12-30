@@ -1,10 +1,14 @@
 import type { RecordTabProps } from 'app-kit';
-import { EntityForm, EntityList, FormTab, FormTabs, useNavigateTo } from 'app-kit';
+import { EntityForm, EntityTable, FormTab, FormTabs, useNavigateTo } from 'app-kit';
 import type { ReactElement } from 'react';
 
-import { board, meeting, membership, person } from '../../domain/entities.js';
+import { useDialogs } from 'picoui/react';
+
+import { board, membership, person } from '../../domain/entities.js';
 import { useText } from '../../shared/texts/use-text.js';
-import { meetingList } from '../meetings/meeting-list.js';
+import { MeetingForm } from '../meetings/meeting-form.js';
+import { MeetingTable } from '../meetings/meeting-table.js';
+import { MembershipForm } from '../members/membership-form.js';
 
 export { BoardForm };
 
@@ -52,16 +56,18 @@ function BoardForm({ record }: Partial<BoardProps>): ReactElement {
 
 function BoardMeetings({ record }: BoardProps) {
   const t = useText();
+  const dialogs = useDialogs();
 
   return (
-    <EntityList
-      entity={meeting}
-      title={t('meetings')}
+    <MeetingTable
       subtitle={t('boardMeetingsSubtitle')}
       where={{ board: record.id }}
-      fixed={{ board: record.id }}
-      {...meetingList}
-      columns={meetingList.columns.filter((each) => each !== 'board')}
+      onNew={() =>
+        dialogs.form({
+          title: t('newMeeting'),
+          content: <MeetingForm board={record.id} />,
+          buttons: { confirm: t('save') },
+        })}
     />
   );
 }
@@ -69,17 +75,35 @@ function BoardMeetings({ record }: BoardProps) {
 function BoardMembers({ record }: BoardProps) {
   const t = useText();
   const navigateTo = useNavigateTo();
+  const dialogs = useDialogs();
 
   return (
-    <EntityList
+    <EntityTable
       entity={membership}
       title={t('members')}
       where={{ board: record.id }}
-      fixed={{ board: record.id }}
-      columns={['person', 'organization', 'email', 'role', 'since']}
-      hidden={['email']}
       sort="role"
-      open={(each) => navigateTo(person, each.person)}
+      columns={{
+        person: t('person'),
+        organization: t('organization'),
+        email: { label: t('email'), hidden: true },
+        role: t('role'),
+        since: t('since'),
+      }}
+      onNew={() =>
+        dialogs.form({
+          title: t('addMember'),
+          content: <MembershipForm fixed={{ board: record.id }} />,
+          buttons: { confirm: t('add') },
+        })}
+      onOpen={(each) => navigateTo(person, each.person)}
+      onEdit={({ id }) =>
+        dialogs.form({
+          title: t('editMembership'),
+          content: <MembershipForm id={id} />,
+          buttons: { confirm: t('save') },
+        })}
+      removable
     />
   );
 }

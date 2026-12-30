@@ -88,7 +88,7 @@ function InputField({ form, path, label, render }: InputFieldProps): ReactElemen
 
   // After each render: a list has other fields with each of its items.
   useLayoutEffect(() => {
-    if (element.current !== null) {
+    if (element.current !== null && formId !== undefined) {
       linkFields(element.current, formId);
     }
   });

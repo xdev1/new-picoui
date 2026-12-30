@@ -59,7 +59,7 @@ describe('the form of an entity', () => {
   });
 
   it('is not edited where the app only shows it', async () => {
-    const { model } = await loaded({ fixed: true });
+    const { model } = await loaded({ viewOnly: true });
 
     expect(model.state()).toMatchObject({ editable: false });
 
@@ -88,6 +88,30 @@ describe('the form of an entity', () => {
     await model.cancel();
     expect(model.state().mode).toBe('view');
     expect(guards.size).toBe(0);
+  });
+
+  it('is edited only once the forms in its content are given up', async () => {
+    const { model } = await loaded();
+    const inner = await loaded();
+    const end = model.nest(inner.model);
+
+    inner.model.edit();
+    inner.formOf().state().bindings['name']?.onChange('Other');
+
+    vi.mocked(inner.kit.flows.askDiscard).mockResolvedValueOnce(false);
+    model.edit();
+    await vi.waitFor(() => expect(inner.kit.flows.askDiscard).toHaveBeenCalledOnce());
+    expect([model.state().mode, inner.model.state().mode]).toEqual(['view', 'edit']);
+
+    model.edit();
+    await vi.waitFor(() => expect(model.state().mode).toBe('edit'));
+    expect(inner.kit.flows.askDiscard).toHaveBeenCalledTimes(2);
+    expect(inner.model.state().mode).toBe('view');
+
+    await model.cancel();
+    end();
+    model.edit();
+    expect(model.state().mode).toBe('edit');
   });
 
   it('starts with a form without an id, and says when it is given up', async () => {

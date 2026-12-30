@@ -67,8 +67,11 @@ type EntityListOptions<C> = {
   fixed?: Values;
   /** The entity's actions on its rows. */
   actions?: readonly ListActionView[];
-  /** What an expanded row shows of its record; a row whose fields are all empty does not expand. */
-  detail?: readonly FieldViewOf<C>[] | undefined;
+  /**
+   * What an expanded row shows of its record: fields, or what the app renders. A row whose fields are all empty, or for
+   * which the app gives nothing, does not expand.
+   */
+  detail?: readonly FieldViewOf<C>[] | ((row: Row) => C) | undefined;
   /**
    * For records with an order of their own, all of one parent (`where` names it): the relation field whose records are
    * the groups.
@@ -88,14 +91,25 @@ type EntityListOptions<C> = {
   name?: string;
   /** The columns' headings by path, in place of the app's texts of the entity's fields. */
   headings?: Readonly<Record<string, string>>;
-  /** In place of all of the list's own buttons: "New", "Open" and "Delete", each only where it is given. */
+  /** In place of all of the list's own buttons: those that are given, and the app's own. */
   buttons?: ListButtons;
+};
+
+type ListButton<A extends readonly unknown[]> = {
+  readonly label: string;
+  readonly icon?: IconContent;
+  readonly onClick: (...args: A) => void;
 };
 
 type ListButtons = {
   readonly onNew?: (() => void) | undefined;
   readonly onOpen?: ((row: Row) => void) | undefined;
+  readonly onEdit?: ((row: Row) => void) | undefined;
   readonly removable?: boolean | undefined;
+  /** The app's own, above the rows. */
+  readonly actions?: readonly ListButton<[]>[] | undefined;
+  /** The app's own of each row; the first is a double click's where nothing opens. */
+  readonly rowActions?: readonly ListButton<[row: Row]>[] | undefined;
 };
 
 type ListColumn<C> = Omit<TableColumn<Row>, 'render' | 'edit'> & { readonly render: (row: Row) => C };
@@ -320,8 +334,12 @@ function createEntityList<C>(kit: ViewKit<C>, options: EntityListOptions<C>): En
             : buttonsOf(kit, entity, buttons, () => current.options.buttons),
       );
       const renderDetail = keepDetail(
-        [kit, entity, detail],
-        () => (detail === undefined ? undefined : detailOf(kit, entity, detail)),
+        [kit, entity, typeof detail === 'function' ? 'own' : detail],
+        () =>
+          typeof detail === 'function'
+            // Written in a render: the last one is called.
+            ? (row) => ownDetailOf(current.options.detail, row)
+            : detail && detailOf(kit, entity, detail),
       );
       const order = keepOrder(
         [kit, ordered, groups, sum, kind],
@@ -415,6 +433,13 @@ function orderOf<C>(
   return { reorder, ...(grouped ? { groupBy: GROUP_KEY, renderGroup } : {}) };
 }
 
+// `null`: the row does not expand.
+const ownDetailOf = <C>(detail: EntityListOptions<C>['detail'], row: Row): C | null => {
+  const content = typeof detail === 'function' ? detail(row) : null;
+
+  return (content as unknown) === false || content === undefined || (content as unknown) === '' ? null : content;
+};
+
 // The fields of an expanded row that have a value; none: the row does not expand.
 const detailOf = <C>(kit: ViewKit<C>, entity: AnyEntity, detail: readonly FieldViewOf<C>[]) => (row: Row) => {
   const filled = detail.filter((view) => !isEmpty(readPath(row, pathOfView(view))));
@@ -461,7 +486,10 @@ const shownButtons = (buttons: ListButtons | undefined): readonly unknown[] => [
   buttons === undefined,
   buttons?.onNew === undefined,
   buttons?.onOpen === undefined,
+  buttons?.onEdit === undefined,
   buttons?.removable === true,
+  buttons?.actions,
+  buttons?.rowActions,
 ];
 
 // The question before it and its toast are the flow's.
@@ -476,22 +504,41 @@ const deleteAction = <C>({ texts, flows }: ViewKit<C>, entity: AnyEntity): Table
 const buttonsOf = <C>(
   kit: ViewKit<C>,
   entity: AnyEntity,
-  { onNew, onOpen, removable }: ListButtons,
+  { onNew, onOpen, onEdit, removable, actions = [], rowActions = [] }: ListButtons,
   latest: () => ListButtons | undefined,
 ): readonly TableAction<Row>[] => [
   ...(onNew === undefined ? [] : [
     generalAction('new', () => latest()?.onNew?.(), {
-      label: kit.texts.kit('new'),
-      icon: iconImages.add,
+      label: kit.texts.kit(entity.file ? 'upload' : isLink(entity) ? 'add' : 'new'),
+      icon: entity.file ? iconImages.upload : iconImages.add,
       variant: 'primary',
     }),
   ]),
+  ...actions.map(({ label, icon, onClick }, index) =>
+    generalAction(`action-${index}`, () => onClick(), { label, ...iconOf(icon) })
+  ),
   ...(onOpen === undefined ? [] : [
     singleRowAction('open', (row: Row) => latest()?.onOpen?.(row), {
-      icon: iconImages.open,
-      tip: kit.texts.kit('open'),
+      icon: entity.file ? iconImages.download : iconImages.open,
+      tip: kit.texts.kit(entity.file ? 'download' : 'open'),
       show: 'column',
       default: true,
+    }),
+  ]),
+  ...rowActions.map(({ label, icon, onClick }, index) =>
+    singleRowAction(`row-action-${index}`, (row: Row) => onClick(row), {
+      ...(icon === undefined ? { label } : { icon, tip: label }),
+      show: 'both',
+      default: onOpen === undefined && index === 0,
+    })
+  ),
+  ...(onEdit === undefined ? [] : [
+    singleRowAction('edit', (row: Row) => latest()?.onEdit?.(row), {
+      icon: iconImages.edit,
+      tip: kit.texts.kit('edit'),
+      show: 'both',
+      default: onOpen === undefined && rowActions.length === 0,
+      visible: (row) => row.can['edit'] !== false,
     }),
   ]),
   ...(removable === true ? [deleteAction(kit, entity)] : []),

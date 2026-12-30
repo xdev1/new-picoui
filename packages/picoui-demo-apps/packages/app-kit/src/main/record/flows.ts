@@ -72,8 +72,8 @@ type KitFlows<C> = RecordFlowsOf<C> & {
    * dialog's.
    */
   editForm(entity: AnyEntity, record: AnyRecord, layout?: FormLayoutOf<C>): PreparedForm<C>;
-  /** A new record's form outside a dialog, with every field that is edited. */
-  createForm(entity: AnyEntity, onCreated: (created: AnyRecord) => void): PreparedForm<C>;
+  /** A new record's form, with every field that is edited but the `fixed` ones, whose values it gets. */
+  createForm(entity: AnyEntity, onCreated: (created: AnyRecord) => void, fixed?: Values): PreparedForm<C>;
   /** Asks whether unsaved changes may go. */
   askDiscard(): Promise<boolean>;
 };
@@ -307,10 +307,12 @@ function createRecordFlows<C>(kit: FlowsKit<C>): KitFlows<C> {
         files,
       ),
 
-    createForm: (entity, onCreated) =>
+    createForm: (entity, onCreated, fixed = {}) =>
       prepareForm(
         entity,
         {
+          initial: fixed,
+          fixed,
           layout: editedKeys(entity.fields),
           submit: async (values) => {
             const created = await changes.create(entity, values as NewValuesOf<FieldMap>);

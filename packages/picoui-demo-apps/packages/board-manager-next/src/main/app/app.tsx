@@ -34,8 +34,6 @@ const app = defineApp({
     meetings: entityModule(meeting, {
       icon: <TbCalendar />,
       list: MeetingsPage,
-      // In the dialog of "New" on a board's page.
-      form: ['board', 'title', ['start', 'location']],
       page: MeetingForm,
       create: MeetingForm,
     }),

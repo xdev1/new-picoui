@@ -1,10 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
-import { ButtonElement, DialogElement, type TooltipElement } from '../../../main/index.js';
+import {
+  ButtonElement,
+  DateFieldElement,
+  DialogElement,
+  PopoverElement,
+  type TooltipElement,
+} from '../../../main/index.js';
 
 customElements.define('browser-dialog', class extends DialogElement {});
 customElements.define('browser-dialog-button', class extends ButtonElement {});
+customElements.define('browser-dialog-date', class extends DateFieldElement {});
+customElements.define('browser-dialog-popover', class extends PopoverElement {});
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -112,6 +120,40 @@ describe('DialogElement in the browser', () => {
     escape(part('dialog'));
     expect(dialog.open).toBe(false);
     await toggled(dialog, false);
+  });
+
+  it.each([
+    [
+      'a date field\'s calendar',
+      '<browser-dialog-date label="Day" selection-mode="dateTime"></browser-dialog-date>',
+      () => document.querySelector('browser-dialog-date')!.shadowRoot!.querySelector<HTMLElement>('[part="input"]')!,
+    ],
+    [
+      'a popover',
+      '<browser-dialog-popover><button>More</button><p slot="content">Text</p></browser-dialog-popover>',
+      () => document.querySelector<HTMLElement>('browser-dialog-popover > button')!,
+    ],
+  ])('Escape closes %s in it first, then the dialog', async (_name, content, triggerOf) => {
+    const { dialog } = mount(`<browser-dialog heading="Meeting" open>${content}</browser-dialog>`);
+    const cancel = vi.fn();
+    const isOpen = () =>
+      document.querySelector('browser-dialog > *')!.shadowRoot!.querySelector('[popover="auto"]')!.matches(
+        ':popover-open',
+      );
+
+    dialog.addEventListener('cancel', cancel);
+    await toggled(dialog, true);
+    await userEvent.click(triggerOf());
+    await vi.waitFor(() => expect(isOpen()).toBe(true));
+
+    await userEvent.keyboard('{Escape}');
+    await vi.waitFor(() => expect(isOpen()).toBe(false));
+    expect(cancel).not.toHaveBeenCalled();
+    expect(dialog.open).toBe(true);
+
+    await userEvent.keyboard('{Escape}');
+    await toggled(dialog, false);
+    expect(cancel).toHaveBeenCalledOnce();
   });
 
   it('closedby: `none` has no close button and ignores Escape; `any` also closes by the backdrop', async () => {

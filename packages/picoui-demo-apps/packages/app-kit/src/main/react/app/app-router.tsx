@@ -1,12 +1,11 @@
 import type { ComponentType, ReactElement, ReactNode } from 'react';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useContext, useEffect, useState } from 'react';
 
 import type { AppFrameModule } from 'picoui/react';
 import { AppFrame, MenuButton, StatusView } from 'picoui/react';
 
 import type { FramePage } from '../../app/app-frame.js';
 import { createAppFrame } from '../../app/app-frame.js';
-import type { HashRouter } from '../../router/hash-router.js';
 import { createHashRouter } from '../../router/hash-router.js';
 import { pathFrom } from '../../router/paths.js';
 import type { AppSpec } from '../api/index.js';
@@ -19,7 +18,7 @@ import { SettingsIcon } from '../shared/icons.js';
 import { useViewKit } from '../shared/use-view-kit.js';
 import { useKitTexts } from '../texts/use-kit-texts.js';
 import { PageBoundary } from './page-boundary.js';
-import { RouterContext } from './use-router.js';
+import { RouterContext, SetRouterContext } from './use-router.js';
 
 export type { AppRouterProps };
 export { AppRouter };
@@ -37,7 +36,8 @@ type AppRouterProps = {
 /** The app's pages, from its definition, in picoui's app frame (see `createAppFrame()`). */
 function AppRouter({ hashPrefix, element }: AppRouterProps): ReactElement | null {
   const { app } = useKit();
-  const [router, setRouter] = useState<HashRouter | null>(null);
+  const router = useContext(RouterContext);
+  const setRouter = useContext(SetRouterContext);
 
   useEffect(() => {
     if (app === undefined) {
@@ -53,14 +53,13 @@ function AppRouter({ hashPrefix, element }: AppRouterProps): ReactElement | null
 
     setRouter(created);
 
-    return created.destroy;
-  }, [app, hashPrefix, element]);
+    return () => {
+      created.destroy();
+      setRouter(undefined);
+    };
+  }, [app, hashPrefix, element, setRouter]);
 
-  return router === null || app === undefined ? null : (
-    <RouterContext value={router}>
-      <Shell app={app} />
-    </RouterContext>
-  );
+  return router === undefined || app === undefined ? null : <Shell app={app} />;
 }
 
 function Shell({ app }: { app: AppSpec }) {

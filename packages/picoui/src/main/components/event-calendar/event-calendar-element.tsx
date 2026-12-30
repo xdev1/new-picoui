@@ -1,6 +1,7 @@
 /** @jsxRuntime classic */
 /** @jsx h */
 /** @jsxFrag Fragment */
+
 import type * as api from '../../api/elements/event-calendar/event-calendar-element.js';
 import type {
   CalendarChangeDetail,
@@ -20,6 +21,7 @@ import { PopoverElement } from '../popover/popover-element.js';
 import { RadioGroupElement } from '../radio-group/radio-group-element.js';
 import { component, createHost } from '../shared/component.js';
 import { isFilled } from '../shared/elements.js';
+import { noteOpenPopover } from '../shared/open-popovers.js';
 import { createRegistry } from '../shared/registry.js';
 import { createLocalizer, localeOf } from '../shared/texts.js';
 import type { VElement } from '../shared/vdom/types.js';
@@ -499,6 +501,7 @@ class EventCalendarElement extends component({
 
       if (anchor !== null && !this.#drag.dragging) {
         popup.showPopover({ source: anchor });
+        noteOpenPopover(popup);
         popup.anchor = anchor;
       }
     } finally {

@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 
 import type { ButtonElement, DataTableElement, TextFieldElement } from 'picoui';
-import { FormSection, TextField } from 'picoui/react';
+import { FormSection, TextField, useDialogs } from 'picoui/react';
 
 import { board, cancel, domain, meeting, organization } from '../../../../../domain-spec/src/test/model.js';
 import type { FormBinding } from '../../../main/form/form.js';
@@ -328,6 +328,101 @@ describe('FormTabs', () => {
 
     await waitFor(() => expect(fieldOf(container, 'Name')).toBeDefined());
     expect(tabsOf(container)).toEqual([]);
+  });
+});
+
+describe('EntityForm in a dialog', () => {
+  type OpenerProps = { content: ReactNode };
+
+  function Opener({ content }: OpenerProps) {
+    const dialogs = useDialogs();
+
+    return (
+      <button type="button" onClick={() => void dialogs.form({ title: 'A form', content })}>
+        Show
+      </button>
+    );
+  }
+
+  const openDialog = async (content: ReactNode, modules = {}) => {
+    const rendered = renderPage(() => <Opener content={content} />, modules);
+
+    await waitFor(() => expect(rendered.container.querySelector('button')).not.toBeNull());
+    await click(rendered.container.querySelector('button') ?? undefined);
+
+    return rendered;
+  };
+
+  const allOf = (root: ParentNode): readonly Element[] =>
+    [...root.querySelectorAll('*')].flatMap((each) => [
+      each,
+      ...(each.shadowRoot === null ? [] : allOf(each.shadowRoot)),
+    ]);
+
+  // The dialog's own button, which is in its shadow root.
+  const confirm = (container: HTMLElement) =>
+    click(
+      allOf(container).find((each): each is ButtonElement =>
+        each.localName.startsWith('internal-dialogs-button-') && each.textContent?.trim() === 'OK'
+      ),
+    );
+
+  it('edits a record from the start, without buttons of its own, and closes once it is saved', async () => {
+    const { container, data } = await openDialog(<OrganizationForm id="o1" remove={{ onDone: () => {} }} />);
+
+    await waitFor(() => expect(fieldOf(container, 'Its name')?.value).toBe('Acme'));
+
+    expect(buttonOf(container, 'Delete')).toBeUndefined();
+    expect(buttonOf(container, 'Save')).toBeUndefined();
+
+    await type(fieldOf(container, 'Its name'), '');
+    await confirm(container);
+
+    // Refused: it stays.
+    await waitFor(() => expect(fieldOf(container, 'Its name')?.error).not.toBe(''));
+
+    await type(fieldOf(container, 'Its name'), 'Acme Ltd');
+    await confirm(container);
+
+    await waitFor(() => expect(container.querySelector('.app-kit__entity-form')).toBeNull(), { timeout: 3000 });
+    expect((await data.get(organization, 'o1')).name).toBe('Acme Ltd');
+  });
+
+  it('creates a record with the fixed values, which it does not ask for', async () => {
+    const onCreated = vi.fn();
+    const { container } = await openDialog(
+      <EntityForm entity={meeting} fixed={{ board: 'b1' }} title={() => ''} onCreated={onCreated}>
+        {(field) => (
+          <>
+            <field.board label="Board" />
+            <field.title label="Title" />
+            <field.start label="Start" />
+          </>
+        )}
+      </EntityForm>,
+    );
+
+    await waitFor(() => expect(fieldOf(container, 'Title')).toBeDefined());
+
+    const labels = [...container.querySelectorAll<HTMLElement & { label?: string }>('.app-kit__entity-fields *')]
+      .flatMap(({ label }) => label ?? []);
+
+    expect(labels).toEqual(['Title', 'Start']);
+
+    await type(fieldOf(container, 'Title'), 'Kickoff');
+    await act(async () => {
+      const start = [...container.querySelectorAll<HTMLElement & { label?: string; value?: string }>('*')]
+        .find(({ label }) => label === 'Start');
+
+      if (start !== undefined) {
+        start.value = '2027-03-01T09:00';
+        start.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+    await confirm(container);
+
+    await waitFor(() => expect(onCreated).toHaveBeenCalledOnce());
+    expect(onCreated.mock.calls[0]?.[0]).toMatchObject({ title: 'Kickoff', board: 'b1' });
   });
 });
 

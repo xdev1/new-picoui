@@ -18,10 +18,12 @@ manager stays as it is beside it, so the two can be compared.
       `ListCard`s). "Next" and "overdue" go by the day: a meeting of today is a next one until the day is over.
     - `meetings/`: the meetings' table, and a meeting's page, shown, edited and created, on `EntityTable` and `EntityForm` (app-kit's "A form
       and a table in plain React"); `boards/`, `members/` and `organizations/` likewise.
-      The lists in the tabs are `EntityList`s.
+      The lists in the tabs are `EntityTable`s too. What has no page of its own (a membership, a document's name) and a new
+      record of a tab is an `EntityForm` in a dialog.
     - `minutes/`: a held meeting's tab "Minutes", the items' minutes as one document (`useOrderedList`), each
-      item's minutes and decision edited in their place (`EntityRecord`).
-  - The agenda is an `EntityList` in the meeting's form, in groups by its sections, with the action `recordMinutes`.
+      item's minutes and decision edited in their place, by the form that the agenda has in a dialog (`agenda-minutes-form.tsx`).
+    - `agenda/`: a meeting's tab "Agenda", an `EntityTable` in groups by its sections; an item's form, that of its minutes, and the
+      sections' own table (in a drawer).
   - `domain/`: the business (`domain-spec`), no UI: `entities.ts`, `actions.ts` (with what they do), `rules.ts` (the
     computed values, the filters, what a save brings along), `domain.ts` (the entities and the rules as one, by
     `defineDomain`), `countries.ts`.
