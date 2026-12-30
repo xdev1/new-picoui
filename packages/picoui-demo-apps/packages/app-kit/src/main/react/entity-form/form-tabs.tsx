@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Children, isValidElement, useState } from 'react';
+import { Children, Fragment, isValidElement, useState } from 'react';
 
-import { FormLayout, Tab, TabPanel, Tabs } from 'picoui/react';
+import { FormLayout, FormSection, Tab, TabPanel, Tabs } from 'picoui/react';
 
 import { pathFrom, routeOf } from '../../router/paths.js';
 import type { FormTabProps, FormTabsProps } from '../api/index.js';
@@ -95,7 +95,24 @@ const tabsOf = (children: ReactNode): readonly ShownTab[] =>
 
 type FieldLayoutProps = { children: ReactNode };
 
-/** The labels beside the fields, in line. */
-const FieldLayout = ({ children }: FieldLayoutProps) => (
-  <FormLayout className="app-kit__entity-fields" labels="aside-start">{children}</FormLayout>
-);
+/**
+ * The labels beside the fields, in line. The fields before the first section have a layout of their own, so their
+ * labels are only as wide as theirs need.
+ */
+function FieldLayout({ children }: FieldLayoutProps): ReactElement {
+  // The children's keys say their places, so a field stays the same one while others come and go.
+  const items = Children.toArray(isFragment(children) ? children.props.children : children);
+  const first = items.findIndex((item) => isValidElement(item) && item.type === FormSection);
+  const parts = first < 1 ? [items] : [items.slice(0, first), items.slice(first)];
+
+  return (
+    <>
+      {parts.map((part, index) => (
+        <FormLayout key={index} className="app-kit__entity-fields" labels="aside">{part}</FormLayout>
+      ))}
+    </>
+  );
+}
+
+const isFragment = (content: ReactNode): content is ReactElement<{ children?: ReactNode }> =>
+  isValidElement(content) && content.type === Fragment;

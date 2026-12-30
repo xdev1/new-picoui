@@ -10,7 +10,8 @@ import { h } from '../shared/vdom/vdom.js';
 export { DescriptionListElement };
 
 // A grid of two columns, the labels' as wide as the longest label; an entry (a slotted item element) is a subgrid
-// of both. In a narrow list one column: each label above its value.
+// of both, its label at the end of its column (the value places itself). In a narrow list one column: each label
+// above its value, at the start.
 const descriptionListCss = /* css */ `
   :host {
     display: block;
@@ -30,9 +31,17 @@ const descriptionListCss = /* css */ `
     color: var(--ui-text-color);
   }
 
+  ::slotted(*) {
+    justify-items: end;
+  }
+
   @container (width < 17.5em) {
     .list {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    ::slotted(*) {
+      justify-items: normal;
     }
   }
 `;
@@ -40,7 +49,7 @@ const descriptionListCss = /* css */ `
 /**
  * A description list: labels with their values, e.g. a record's fields. Its entries are its item elements
  * (`DescriptionListItemElement`), each a label and, as its content, the value. The labels are in a column as wide
- * as the longest one, the values beside them; in a narrow list each label is above its value. A list for assistive
+ * as the longest one, aligned to its end, the values beside them; in a narrow list each label is above its value. A list for assistive
  * tech.
  *
  * The app registers it under a tag of its choice:

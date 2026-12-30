@@ -37,6 +37,13 @@ function renderPage(content: () => ReactNode, modules = {}): { container: HTMLEl
           start: Temporal.PlainDateTime.from('2027-01-10T09:00'),
           status: 'held',
         },
+        {
+          id: 'm2',
+          title: 'Strategy',
+          board: 'b1',
+          start: Temporal.PlainDateTime.from('2027-02-10T09:00'),
+          status: 'planned',
+        },
       ]),
     ],
   });
@@ -115,6 +122,21 @@ describe('EntityForm', () => {
     expect(buttonOf(container, 'Edit')).toBeUndefined();
   });
 
+  it('lines up the fields before the first section on their own, shown and edited', async () => {
+    const { container } = renderPage(() => <OrganizationForm id="o1" />);
+    const layouts = () => [...container.querySelectorAll<HTMLElement>('.app-kit__entity-fields')];
+
+    await waitFor(() => expect(layouts().map(labelsOf)).toEqual([['Its name'], ['Town', 'People']]));
+
+    const before = layouts();
+
+    await click(buttonOf(container, 'Edit'));
+
+    expect(layouts()).toEqual(before);
+    expect(fieldOf(layouts()[0]!, 'Its name')).toBeDefined();
+    expect(fieldOf(layouts()[1]!, 'Town')).toBeDefined();
+  });
+
   it('has its form beside the content, which names it', async () => {
     const { container } = renderPage(() => <OrganizationForm />);
     const form = await waitFor(() => {
@@ -157,24 +179,30 @@ describe('EntityForm', () => {
   });
 
   it('has the buttons the app and the record allow', async () => {
-    const { container } = renderPage(() => (
+    const form = (id: string) => (
       <EntityForm
         entity={meeting}
-        id="m1"
+        id={id}
         title={(each) => each?.title ?? ''}
         actions={[cancel]}
         mode="view"
       >
         {(field) => <field.title label="Title" />}
       </EntityForm>
-    ));
+    );
+    const planned = renderPage(() => form('m2')).container;
 
-    await waitFor(() => expect(buttonOf(container, 'Cancel')).toBeDefined());
+    await waitFor(() => expect(buttonOf(planned, 'Cancel')).toBeDefined());
 
-    // It was held: too late.
-    expect(buttonOf(container, 'Cancel')?.disabled).toBe(true);
-    expect(buttonOf(container, 'Delete')).toBeUndefined();
-    expect(buttonOf(container, 'Edit')).toBeUndefined();
+    expect(buttonOf(planned, 'Delete')).toBeUndefined();
+    expect(buttonOf(planned, 'Edit')).toBeUndefined();
+
+    const held = renderPage(() => form('m1')).container;
+
+    await waitFor(() => expect(labelsOf(held)).toEqual(['Title']));
+
+    // Too late.
+    expect(buttonOf(held, 'Cancel')).toBeUndefined();
   });
 
   it('takes a field of the app\'s own', async () => {

@@ -101,6 +101,11 @@ const kitCss = /* css */ `
     max-inline-size: 820px;
   }
 
+  /* The sections, below the fields before them: as far as within one layout. */
+  .app-kit__entity-fields + .app-kit__entity-fields {
+    margin-block-start: 1rem;
+  }
+
   /* An entity's first records in a card: an entry has its start, its title above its subtitle, its end. */
   .app-kit__card,
   .app-kit__card-list {
@@ -185,8 +190,8 @@ const kitCss = /* css */ `
 
   /* A section's heading among the values, like picoui's form section's. */
   .app-kit__record-heading {
-    margin-block-start: 0.5rem;
-    padding-block-end: 0.25rem;
+    margin-block-start: 1rem;
+    padding-block-end: 0.125rem;
     border-block-end: 1px solid var(--ui-divider-color);
 
     &::part(label) {
@@ -198,7 +203,9 @@ const kitCss = /* css */ `
     }
 
     > * {
-      font-size: var(--ui-large-font-size);
+      color: color-mix(in srgb, var(--ui-muted-text-color) 75%, var(--ui-text-color));
+      font-size: calc(0.93 * var(--ui-font-size));
+      font-weight: normal;
     }
   }
 
@@ -253,8 +260,15 @@ const kitCss = /* css */ `
     font-size: var(--ui-font-size);
   }
 
-  .app-kit__record-value-label {
+  .app-kit__record-value-label,
+  .app-kit__form-files-label {
     font-weight: 600;
+  }
+
+  /* Beside what they name, the labels are at the end of their column, like the fields'. */
+  :is(.app-kit__record-layout, .app-kit__entity-fields):state(aside)
+    :is(.app-kit__record-value-label, .app-kit__form-files-label) {
+    text-align: end;
   }
 
   .app-kit__form-row {
@@ -270,10 +284,6 @@ const kitCss = /* css */ `
     grid-template-columns: subgrid;
     row-gap: 0.25rem;
     font-size: var(--ui-font-size);
-  }
-
-  .app-kit__form-files-label {
-    font-weight: 600;
   }
 
   .app-kit__form-files-body {

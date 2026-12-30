@@ -25,8 +25,10 @@ const descriptionListItemCss = /* css */ `
     display: none;
   }
 
+  /* Where the label is in its column, the list says. */
   .item {
     display: contents;
+    justify-items: inherit;
   }
 
   .label {
@@ -36,6 +38,7 @@ const descriptionListItemCss = /* css */ `
   }
 
   .value {
+    justify-self: stretch;
     min-width: 0;
     font-size: var(--ui-font-size);
     line-height: 1.5;

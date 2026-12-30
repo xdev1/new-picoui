@@ -158,12 +158,11 @@ function ViewButtons({ context, actions = [], remove, title }: ViewButtonsProps)
 
   return (
     <>
-      {actions.map((action) => (
+      {actions.filter((action) => isAllowed(action, record)).map((action) => (
         <Button
           key={action.name}
           type="button"
           size="small"
-          disabled={!isAllowed(action, record)}
           onClick={() => void flows.run(action, [record])}
         >
           {actionLabel(texts, action)}

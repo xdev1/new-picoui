@@ -19,17 +19,17 @@ const formSectionCss = /* css */ `
     display: none;
   }
 
+  /* Quieter than the fields' labels, which are as large and in the text color. */
   .header {
     grid-column: 1 / -1;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.5em;
-    min-height: 1.75em;
-    margin-top: 0.5em;
-    padding-bottom: 0.25em;
+    margin-top: 1em;
+    padding-bottom: 0.125em;
     border-bottom: 1px solid var(--ui-divider-color);
-    color: var(--ui-text-color);
+    color: color-mix(in srgb, var(--ui-muted-text-color) 75%, var(--ui-text-color));
   }
 
   .header[hidden] {
@@ -37,8 +37,9 @@ const formSectionCss = /* css */ `
   }
 
   .heading {
-    font-size: var(--ui-large-font-size);
-    font-weight: 600;
+    font-size: calc(0.93 * var(--ui-font-size));
+    font-weight: normal;
+    line-height: 1.3;
   }
 
   .actions {

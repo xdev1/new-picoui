@@ -38,7 +38,7 @@ type EntityFormProps<E extends AnyEntity> = {
   title: (record: RecordOf<E> | undefined) => string;
   /** With it there is "Delete"; `onDone`: where to go then. `question`: in place of the kit's. */
   remove?: { readonly question?: (record: RecordOf<E>) => string; readonly onDone: () => void };
-  /** The entity's actions, as buttons while the record shows. */
+  /** The entity's actions, as buttons while the record shows; one that is not possible for it is not there. */
   actions?: readonly ActionSpec<E>[];
   /** A new record was created: where to go then. Without it, the next new one. */
   onCreated?: (record: RecordOf<E>) => void;

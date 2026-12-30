@@ -126,7 +126,7 @@ function RecordView(options: EntityRecordOptions<ReactNode>): ReactElement | nul
                 openTabs={openTabs}
                 onOpenTab={model.openTab}
                 showGrid={({ columns, sections }, last) => (
-                  <FormLayout className="app-kit__record-layout" labels="aside-start" data-columns={columns}>
+                  <FormLayout className="app-kit__record-layout" labels="aside" data-columns={columns}>
                     <fieldset role="presentation" className="app-kit__record-form" inert={submitting}>
                       {sections.map((section) => <EditedSection key={section.key} form={form} section={section} />)}
                     </fieldset>

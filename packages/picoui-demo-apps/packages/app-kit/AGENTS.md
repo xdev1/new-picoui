@@ -182,11 +182,14 @@ descriptions, on today's domain-spec. The board manager's meetings are their fir
   without an `id`. Every label is the text itself.
   - The model is `record/entity-form.ts` (`createEntityForm()`), its saving that of the dialogs (`flows.editForm`, `flows.createForm`).
     It has every field that is edited; one with a message that the content leaves out is reported (`console.error`).
-  - The buttons are in its head, which stays while the page scrolls. `actions`: the entity's, while the record shows.
+  - The buttons are in its head, which stays while the page scrolls. `actions`: the entity's, while the record shows,
+    only those possible for it (no disabled button).
   - The `<form>` is empty and beside the content, which may have forms of its own: the fields and "Save" name it by its id
     (`form`), a field's elements after each of its renders (`linkFields()`), so also those of `render`.
   - A field is in a `FormSection` without a heading, which passes the form layout on; a field that does not change is still a value,
     in a new record nothing.
+  - The fields before the first `FormSection` (itself among the content's children) have a form layout of their own, so their label column
+    is only as wide as their labels; all from there on share one.
   - `FormTabs` reads its `FormTab`s, its direct children, and is itself the whole content: then each tab has its own form layout. Of a
     record only the shown tab is rendered, of a form all.
     - `name`: the tab's part of the path (`#/meetings/m1/agenda`) on a record page that is a component of the app's; the first tab, and one

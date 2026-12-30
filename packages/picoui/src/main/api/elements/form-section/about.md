@@ -1,7 +1,8 @@
 # The form section
 
 - `FormSectionElement` (`<ui-form-section>`): a section of a form: a header (the part `header`, a line below it) of
-  its heading (`heading`, reflected; the part `heading`, the large text size) and its actions at the end (the slot
+  its heading (`heading`, reflected; the part `heading`: muted, a bit smaller
+  than the fields' labels, as the line sets the section apart) and its actions at the end (the slot
   `actions`, e.g. a small subtle button), above its fields (the default slot). No header without a heading and
   actions.
 - No box (`display: contents`): its header and fields are items of the form layout's grid, the header across both

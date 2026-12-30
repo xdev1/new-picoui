@@ -4,7 +4,7 @@ Labels with their values, e.g. a record's fields: the labels in one column, each
 
 ## Labels and values
 
-An entry is a label and its value. The labels are one column, as wide as the longest of them.
+An entry is a label and its value. The labels are one column, as wide as the longest of them, aligned to its end.
 
 ```html example
 <ui-description-list>

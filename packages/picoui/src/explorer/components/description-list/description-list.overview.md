@@ -28,7 +28,7 @@ When not:
 
 ## Features
 
-- **Labels in one column**, as wide as the longest. See [Labels and values](#description-list/labels-and-values).
+- **Labels in one column**, as wide as the longest, aligned to its end. See [Labels and values](#description-list/labels-and-values).
 - **Any value**: a text, a badge, a link. See [Any value](#description-list/any-value).
 - **With a heading** in a card. See [In a card](#description-list/in-a-card).
 - **Labels above their values** in a narrow list. See [Narrow](#description-list/narrow).
