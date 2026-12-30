@@ -1,5 +1,5 @@
 import type { FilePickerElement } from '../../components/file-picker/file-picker-element.js';
-import type { FilePickerSelectDetail } from '../../index.js';
+import type { FilePickerSelectDetail, OptionalValues } from '../../index.js';
 
 export type { FilePickerAnswer, FilePickerHandle, FilePickerOptions };
 
@@ -7,7 +7,7 @@ export type { FilePickerAnswer, FilePickerHandle, FilePickerOptions };
  * What a file picker of `useFilePicker()` is like: the element's properties of the same names, each
  * optional; one left out is the element's default.
  */
-type FilePickerOptions = Partial<
+type FilePickerOptions = OptionalValues<
   Pick<
     FilePickerElement,
     | 'heading'

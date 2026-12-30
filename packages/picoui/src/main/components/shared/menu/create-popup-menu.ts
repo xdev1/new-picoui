@@ -15,7 +15,7 @@ import type { MenuHeader } from './menu-header.js';
 import { headerOf, menuHeaderSlot } from './menu-header.js';
 import { adoptSheet } from './placement.js';
 import { getPopupTheme } from './popup-styles.js';
-import type { PopupMenu, PopupMenuConfig, PopupMenuSettings } from './types.js';
+import type { PopupMenu, PopupMenuConfig } from './types.js';
 
 export { createPopupMenu };
 
@@ -223,7 +223,7 @@ function createPopupMenu(config: PopupMenuConfig): PopupMenu {
     close: (returnFocus) => root.menu.close(returnFocus),
     toggle: () => root.menu.toggle(),
 
-    update(changes: Partial<PopupMenuSettings>) {
+    update(changes) {
       const { items: newItems, sheet: newSheet, ...rest } = changes;
 
       const sheetChanged = newSheet !== undefined && newSheet !== sheets;

@@ -1,14 +1,14 @@
+import { inMemoryProvider, seed } from 'domain-spec';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { agendaItem, board, domain, membership, organization, person } from '../../../../domain-spec/src/test/model.js';
 import type { DataCache, Watch } from '../../main/data/data-cache.js';
 import { createDataCache } from '../../main/data/data-cache.js';
 import { changesOf } from '../../main/data/data-changes.js';
 import type { DataQuery } from '../../main/data/queries.js';
 import { listQuery, ownQuery, recordQuery } from '../../main/data/queries.js';
-import { inMemoryProvider, seed } from '../../main/index.js';
 import { watchRelationOptions } from '../../main/list/relation-options.js';
 import { createRowSource, findRequests } from '../../main/list/row-source.js';
-import { agendaItem, board, domain, membership, organization, person } from '../model.js';
 
 let cache: DataCache;
 let ends: (() => void)[] = [];

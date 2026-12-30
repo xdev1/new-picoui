@@ -2,8 +2,8 @@ import type {
   AnyTableController,
   TableController,
   TableControllerOptions,
-  TableControllerUpdate,
 } from '../../api/elements/data-table/data-table.js';
+import { withoutUndefined } from '../shared/utils.js';
 import type { TableModel } from './state/table-model.js';
 
 export type { ControllerLink };
@@ -52,6 +52,7 @@ function createDataTableController<Row>(options: TableControllerOptions<Row>): T
     update: (changes) => {
       const previous = link.options;
 
+      // The given options only: an `undefined` one must not hide the one the table has.
       link.options = { ...previous, ...withoutUndefined(changes) };
       link.model?.optionsChanged(previous);
     },
@@ -60,11 +61,6 @@ function createDataTableController<Row>(options: TableControllerOptions<Row>): T
   links.set(controller, link as unknown as ControllerLink<never>);
 
   return controller;
-}
-
-// The given options only: an `undefined` one must not hide the one the table has.
-function withoutUndefined<Row>(changes: TableControllerUpdate<Row>): TableControllerUpdate<Row> {
-  return Object.fromEntries(Object.entries(changes).filter(([, value]) => value !== undefined));
 }
 
 // The link of a controller; anything else is a `TypeError`.

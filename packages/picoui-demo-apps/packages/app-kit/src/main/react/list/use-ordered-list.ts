@@ -1,6 +1,6 @@
+import type { AnyEntity, WhereOf } from 'domain-spec';
 import { useMemo } from 'react';
 
-import type { AnyEntity, WhereOf } from '../../api/index.js';
 import { keyText } from '../../data/data-cache.js';
 import type { GroupedRecords } from '../../list/ordered-list.js';
 import { watchOrdered } from '../../list/ordered-list.js';

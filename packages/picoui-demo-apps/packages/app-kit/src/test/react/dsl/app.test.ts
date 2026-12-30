@@ -1,8 +1,8 @@
+import { defineDomain } from 'domain-spec';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
-import { defineDomain } from '../../../main/index.js';
-import { defineApp, entityModule, page, related } from '../../../main/react/index.js';
-import { board, domain, meeting, membership, organization, person } from '../../model.js';
+import { board, domain, meeting, membership, organization, person } from '../../../../../domain-spec/src/test/model.js';
+import { defineApp, entityModule, page, related } from '../../../main/index.js';
 import { app } from '../app-model.js';
 
 describe('an app\'s modules', () => {

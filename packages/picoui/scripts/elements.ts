@@ -194,7 +194,7 @@ function typeCell({ text, resolved }: ElementType): string {
 }
 
 // An entry without the keys that have no value: the manifest leaves them out.
-function compact<T extends object>(entry: T): T {
+function compact<T extends object>(entry: { [K in keyof T]: T[K] | undefined }): T {
   return Object.fromEntries(Object.entries(entry).filter(([, value]) => value !== undefined)) as T;
 }
 
@@ -549,7 +549,9 @@ function elementType(checker: Checker, type: Type): ElementType {
 // A prop's type as declared: the type of the symbol has `| undefined` for an optional prop, and an alias in a union is
 // lost (`ReactNode | undefined` is written out).
 function declaredType(checker: Checker, prop: TypeSymbol, project: Project): ElementType {
-  const declaration = prop.valueDeclaration?.resolve(project) as
+  // A prop of a mapped type (`ElementProps`) has its declaration only in the list; one of a union has several.
+  const [first, ...others] = prop.declarations ?? [];
+  const declaration = (prop.valueDeclaration ?? (others.length === 0 ? first : undefined))?.resolve(project) as
     | { type?: Parameters<Checker['getTypeFromTypeNode']>[0] }
     | undefined;
 

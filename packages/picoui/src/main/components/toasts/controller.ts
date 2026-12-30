@@ -85,8 +85,8 @@ interface Toast {
   // The provider it belongs to (its theme and texts); none: the one the stack is in.
   provider: ProviderHandle | undefined;
   type: ToastType;
-  title?: ToastContent | false;
-  icon?: ToastContent | false;
+  title: ToastContent | false | undefined;
+  icon: ToastContent | false | undefined;
   message: ToastContent;
   duration: number;
   removing: boolean;

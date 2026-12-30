@@ -1,6 +1,10 @@
+import type { AnyAction, AnyEntity, AnyFieldSpec, DataProvider, SortDirection } from 'domain-spec';
+import { fieldAt, groupTargetOf, isEmpty, isLink, ownFilterOf, readPath } from 'domain-spec/reading';
+
 import type {
   BuiltInFilter,
   FieldOption,
+  IconContent,
   RowGroup,
   RowMove,
   RowSource,
@@ -20,15 +24,12 @@ import {
   textFilter,
 } from 'picoui';
 
-import type { AnyAction, AnyEntity, AnyFieldSpec, DataProvider, SortDirection } from '../api/index.js';
 import type { Watch } from '../data/data-cache.js';
 import { keyText } from '../data/data-cache.js';
 import type { ActionDialog } from '../record/flows.js';
 import { formatValue } from '../record/value-content.js';
 import { iconImages } from '../shared/icon-images.js';
-import { fieldAt, groupTargetOf, isLink, ownFilterOf } from '../shared/model.js';
 import type { EntityListIn } from '../shared/typed-views.js';
-import { isEmpty, readPath } from '../shared/values.js';
 import type { Values, ViewKit } from '../shared/view-kit.js';
 import { isAllowed, pathOfRecord, showField, shownField } from '../shared/view-kit.js';
 import type { FieldViewOf, ListActionView, ListSort, ListSortOption } from '../shared/views.js';
@@ -47,7 +48,7 @@ import { noSavedFilters, watchSavedFilters } from './saved-filters.js';
 export type { EntityListModel, EntityListOptions, EntityListState };
 export { createEntityList, listOptionsOf };
 
-/** What an entity's list shows, for any stack: `C` is what the stack renders. */
+/** What an entity's list shows: `C` is what is rendered. */
 type EntityListOptions<C> = {
   entity: AnyEntity;
   /**
@@ -85,6 +86,16 @@ type EntityListOptions<C> = {
   subtitle?: string | undefined;
   /** The list's name for its saved filters (`AppRoot`'s `savedFilters`); without it, none are saved. */
   name?: string;
+  /** The columns' headings by path, in place of the app's texts of the entity's fields. */
+  headings?: Readonly<Record<string, string>>;
+  /** In place of all of the list's own buttons: "New", "Open" and "Delete", each only where it is given. */
+  buttons?: ListButtons;
+};
+
+type ListButtons = {
+  readonly onNew?: (() => void) | undefined;
+  readonly onOpen?: ((row: Row) => void) | undefined;
+  readonly removable?: boolean | undefined;
 };
 
 type ListColumn<C> = Omit<TableColumn<Row>, 'render' | 'edit'> & { readonly render: (row: Row) => C };
@@ -94,7 +105,7 @@ type BuiltInFilters = Readonly<
   Record<string, BuiltInFilter | { readonly label: string; readonly filter: BuiltInFilter }>
 >;
 
-/** The list as picoui's table takes it, in every stack. Each part stays the same object while nothing of it changed. */
+/** The list as picoui's table takes it. Each part stays the same object while nothing of it changed. */
 type EntityListState<C> = {
   /**
    * `loading`: nothing to show yet, as it is not known whether there are groups. Another one of the two others is
@@ -262,7 +273,7 @@ function createEntityList<C>(kit: ViewKit<C>, options: EntityListOptions<C>): En
     state: () => {
       const { kit, options } = current;
       const { cache, data, texts } = kit;
-      const { entity, fixed, actions = noActions, open, title, subtitle, sum } = options;
+      const { entity, fixed, actions = noActions, open, title, subtitle, sum, headings, buttons } = options;
       const { columns: views, paths, hidden, sort, filters: named, detail } = viewOf();
       const where = keepWhere([keyText([options.where])], () => options.where ?? noValues);
       const ordered = orderedOf();
@@ -290,19 +301,23 @@ function createEntityList<C>(kit: ViewKit<C>, options: EntityListOptions<C>): En
             options: ordered,
           })));
       const columns = keepColumns(
-        [kit, entity, views, hidden, ordered?.numbered],
+        [kit, entity, views, hidden, ordered?.numbered, keyText([headings])],
         () => [
           ...(ordered?.numbered === true ? [numberColumn(kit)] : []),
-          ...columnsOf(kit, entity, views, hidden, ordered !== undefined),
+          ...columnsOf(kit, entity, views, hidden, ordered !== undefined, headings),
         ],
       );
       const filters = keepFilters(
         [entity, paths, named, where, texts, data, found, ordered],
         () => (ordered === undefined ? filtersOf(entity, paths, named, where, texts, data, found) : noFilters),
       );
-      const buttons = keepActions(
-        [kit, entity, fixed, actions, open, ordered, kind],
-        () => actionsOf(kit, entity, fixed, actions, open, ordered, kind === 'grouped'),
+      const tableActions = keepActions(
+        [kit, entity, fixed, actions, open, ordered, kind, ...shownButtons(buttons)],
+        () =>
+          buttons === undefined
+            ? actionsOf(kit, entity, fixed, actions, open, ordered, kind === 'grouped')
+            // Functions written in a render: the last ones are called.
+            : buttonsOf(kit, entity, buttons, () => current.options.buttons),
       );
       const renderDetail = keepDetail(
         [kit, entity, detail],
@@ -313,7 +328,19 @@ function createEntityList<C>(kit: ViewKit<C>, options: EntityListOptions<C>): En
         () => (ordered === undefined ? {} : orderOf(kit, ordered, groups ?? [], parts.state, sum, kind === 'grouped')),
       );
 
-      const reasons = [source, columns, filters, buttons, sort, title, subtitle, entity, saved, renderDetail, order];
+      const reasons = [
+        source,
+        columns,
+        filters,
+        tableActions,
+        sort,
+        title,
+        subtitle,
+        entity,
+        saved,
+        renderDetail,
+        order,
+      ];
 
       return keepState([kind, ...reasons], () => ({
         kind,
@@ -321,7 +348,7 @@ function createEntityList<C>(kit: ViewKit<C>, options: EntityListOptions<C>): En
           source,
           columns,
           filters,
-          actions: buttons,
+          actions: tableActions,
           ...(sort === undefined || ordered !== undefined
             ? {}
             : { defaultSort: { key: sort.field, direction: sort.direction } }),
@@ -411,6 +438,7 @@ function columnsOf<C>(
   views: readonly FieldViewOf<C>[],
   hidden: readonly string[],
   ordered: boolean,
+  headings: Readonly<Record<string, string>> = {},
 ): readonly ListColumn<C>[] {
   return views.map((view) => {
     const path = pathOfView(view);
@@ -418,7 +446,7 @@ function columnsOf<C>(
 
     return {
       key: path,
-      header: kit.texts.label(entity.name, path),
+      header: headings[path] ?? kit.texts.label(entity.name, path),
       sortable: !ordered && field !== undefined && !unsorted.has(field.kind),
       hideable: true,
       hidden: hidden.includes(path),
@@ -428,6 +456,46 @@ function columnsOf<C>(
     };
   });
 }
+
+const shownButtons = (buttons: ListButtons | undefined): readonly unknown[] => [
+  buttons === undefined,
+  buttons?.onNew === undefined,
+  buttons?.onOpen === undefined,
+  buttons?.removable === true,
+];
+
+// The question before it and its toast are the flow's.
+const deleteAction = <C>({ texts, flows }: ViewKit<C>, entity: AnyEntity): TableAction<Row> =>
+  multiRowAction('delete', (rows: readonly Row[]) => flows.remove(entity, rows), {
+    label: texts.kit(isLink(entity) ? 'remove' : 'delete'),
+    icon: iconImages.remove,
+    danger: true,
+  });
+
+// The buttons of a list whose app says which ones it has.
+const buttonsOf = <C>(
+  kit: ViewKit<C>,
+  entity: AnyEntity,
+  { onNew, onOpen, removable }: ListButtons,
+  latest: () => ListButtons | undefined,
+): readonly TableAction<Row>[] => [
+  ...(onNew === undefined ? [] : [
+    generalAction('new', () => latest()?.onNew?.(), {
+      label: kit.texts.kit('new'),
+      icon: iconImages.add,
+      variant: 'primary',
+    }),
+  ]),
+  ...(onOpen === undefined ? [] : [
+    singleRowAction('open', (row: Row) => latest()?.onOpen?.(row), {
+      icon: iconImages.open,
+      tip: kit.texts.kit('open'),
+      show: 'column',
+      default: true,
+    }),
+  ]),
+  ...(removable === true ? [deleteAction(kit, entity)] : []),
+];
 
 function actionsOf<C>(
   kit: ViewKit<C>,
@@ -532,16 +600,10 @@ function actionsOf<C>(
     );
   }
 
-  list.push(
-    multiRowAction('delete', (rows: readonly Row[]) => flows.remove(entity, rows), {
-      label: texts.kit(isLink(entity) ? 'remove' : 'delete'),
-      icon: iconImages.remove,
-      danger: true,
-    }),
-  );
+  list.push(deleteAction(kit, entity));
 
   for (const view of views) {
-    const { action, icon, ...dialog }: { action: AnyAction; icon?: string } & ActionDialog = view;
+    const { action, icon, ...dialog }: { action: AnyAction; icon?: IconContent } & ActionDialog = view;
     const label = actionLabel(texts, action);
     const allowed = (row: Row) => isAllowed(action, row);
 
@@ -573,7 +635,7 @@ function actionsOf<C>(
 // By what a list is another one: its paths, or itself where the app renders some of it.
 const reasonsOf = (views: readonly (string | object)[] | undefined): readonly unknown[] => views ?? [undefined];
 
-const iconOf = (icon: string | undefined) => (icon === undefined ? {} : { icon });
+const iconOf = (icon: IconContent | undefined) => (icon === undefined ? {} : { icon });
 
 // A filter by its type for each field the app names, else for each column that may have one; none for a field the list's
 // own conditions fix.

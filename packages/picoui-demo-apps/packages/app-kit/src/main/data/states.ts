@@ -1,4 +1,5 @@
-import type { AnyEntity, FindResult, RecordOf } from '../api/index.js';
+import type { AnyEntity, FindResult, RecordOf } from 'domain-spec';
+
 import type { DataState } from './data-cache.js';
 
 export type { ListState, RecordState };

@@ -1,8 +1,8 @@
+import { choice, date, fields, group, number, text } from 'domain-spec';
 import { describe, expect, it } from 'vitest';
 
 import { createFormCore } from '../../main/form/form-core.js';
 import { leavesOf } from '../../main/form/leaves.js';
-import { choice, date, fields, group, number, text } from '../../main/index.js';
 
 const signup = fields({
   name: text({ required: true, minLength: 2 }),

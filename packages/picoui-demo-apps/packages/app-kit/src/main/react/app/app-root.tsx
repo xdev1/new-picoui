@@ -1,10 +1,11 @@
+import type { DataProvider, FileStore } from 'domain-spec';
 import type { ReactElement, ReactNode } from 'react';
 import { useEffect, useInsertionEffect, useMemo } from 'react';
 
 import type { I18nAdapter, Theme } from 'picoui/react';
 import { AppRoot as UiRoot } from 'picoui/react';
 
-import type { DataProvider, FileStore, SavedFilterStore, UserProvider } from '../../api/index.js';
+import type { SavedFilterStore, UserProvider } from '../../api/index.js';
 import { createDataCache } from '../../data/data-cache.js';
 import { addKitStyles } from '../../shared/kit-styles.js';
 import type { AppSpec } from '../api/index.js';

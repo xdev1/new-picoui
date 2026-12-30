@@ -19,6 +19,7 @@ import type {
   FormCloseAttempt,
   FormDialogResult,
   MessageDialogResult,
+  OptionalValues,
   PromptDialogResult,
 } from '../../index.js';
 
@@ -86,7 +87,7 @@ type ProgressDialogConfigOf<C> = WithContent<ElementProgressDialogConfig, C>;
 
 /** The element's `DialogHandle`; `update()` takes content `C`. */
 type DialogHandleOf<C, R> = Omit<ElementDialogHandle<R>, 'update'> & {
-  update(patch: Partial<DialogViewConfigOf<C>>): void;
+  update(patch: OptionalValues<DialogViewConfigOf<C>>): void;
 };
 
 /** The element's `FormDialogHandle`; `update()` takes content `C`. */
@@ -98,7 +99,7 @@ type FormDialogHandleOf<
 
 /** The element's `ProgressDialogHandle`; `update()` takes content `C`. */
 type ProgressDialogHandleOf<C> = Omit<ElementProgressDialogHandle, 'update'> & {
-  update(patch: Partial<ProgressDialogViewConfigOf<C>>): void;
+  update(patch: OptionalValues<ProgressDialogViewConfigOf<C>>): void;
 };
 
 // The element's dialog methods, with content `C`: the same dialogs and answers.

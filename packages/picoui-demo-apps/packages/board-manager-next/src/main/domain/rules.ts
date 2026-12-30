@@ -1,7 +1,7 @@
-// What the business does by itself (`../../../../app-kit/AGENTS.md`, "The rules").
+// What the business does by itself (`../../../../domain-spec/AGENTS.md`, "The rules").
 
-import type { EntityRules, RecordStore } from 'app-kit';
-import { computedValues, entityFilters, onSave } from 'app-kit';
+import type { EntityRules, RecordStore } from 'domain-spec';
+import { computedValues, entityFilters, onSave } from 'domain-spec';
 
 import { agendaItem, board, meeting, membership, person, roles } from './entities.js';
 
@@ -13,6 +13,9 @@ const LAST_ITEM = 'Any other business';
 // How long a meeting takes, by its items.
 const durationOf = (record: { readonly id: string }, records: RecordStore) =>
   records.all(agendaItem).reduce((sum, each) => (each.meeting === record.id ? sum + each.duration : sum), 0);
+
+const isBeforeToday = (time: Temporal.PlainDateTime) =>
+  Temporal.PlainDate.compare(time, Temporal.Now.plainDateISO()) < 0;
 
 /** The computed values, the filters, and what a save brings along. */
 const rules: readonly EntityRules[] = [
@@ -28,7 +31,7 @@ const rules: readonly EntityRules[] = [
     nextMeeting: (record, records) =>
       records
         .all(meeting)
-        .filter((each) => each.board === record.id && each.status === 'planned')
+        .filter((each) => each.board === record.id && each.status === 'planned' && !isBeforeToday(each.start))
         .map((each) => each.start)
         .sort(Temporal.PlainDateTime.compare)[0],
   }),

@@ -1,3 +1,4 @@
+import type { OptionalValues } from '../../common/optional-values.js';
 import type { TableActions } from './actions.js';
 import type { EditField, TableColumns, TableFilters } from './columns.js';
 import type { TableContent, TextContent } from './content.js';
@@ -13,34 +14,34 @@ type TableControllerOptions<Row> = {
   /** Loads a page of rows: the table itself never sorts, filters or pages. */
   source: RowSource<Row>;
   /** The row's field that is its key (default `'id'`). */
-  rowKey?: keyof Row & string;
+  rowKey?: keyof Row & string | undefined;
   columns: TableColumns<Row>;
   /** An i18n key prefix for the headers of columns without one (`'people.columns'`). */
-  labels?: string;
-  filters?: TableFilters;
-  actions?: TableActions<Row>;
+  labels?: string | undefined;
+  filters?: TableFilters | undefined;
+  actions?: TableActions<Row> | undefined;
   /**
    * The details of a row, shown below it; nothing (`null`, `undefined`, `''`) for a row without.
    */
-  renderDetail?: (row: Row) => TableContent | null | undefined;
+  renderDetail?: ((row: Row) => TableContent | null | undefined) | undefined;
   /** Groups the rows of the page: a row's field, or a function. */
-  groupBy?: GroupBy<Row>;
+  groupBy?: GroupBy<Row> | undefined;
   /** The content of a group's header, in place of its key and count. */
-  renderGroup?: (group: RowGroup<Row>) => TableContent;
+  renderGroup?: ((group: RowGroup<Row>) => TableContent) | undefined;
   /** The user moves rows; the app saves the new order. Turns column sorting off. */
-  reorder?: ReorderRows<Row>;
+  reorder?: ReorderRows<Row> | undefined;
   /** Saves an edited row (`editRow()`). */
-  saveRow?: SaveRow<Row>;
+  saveRow?: SaveRow<Row> | undefined;
   /** Creates a new row (`addRow()`). */
-  createRow?: CreateRow<Row>;
+  createRow?: CreateRow<Row> | undefined;
   /** Fields of the edit form that are no columns. */
-  editFields?: readonly EditField<Row>[];
-  defaultSort?: { key: keyof Row & string; direction: SortDirection };
-  defaultFilters?: Record<string, FilterValue>;
-  title?: TextContent;
-  subtitle?: TextContent;
+  editFields?: readonly EditField<Row>[] | undefined;
+  defaultSort?: { key: keyof Row & string; direction: SortDirection } | undefined;
+  defaultFilters?: Record<string, FilterValue> | undefined;
+  title?: TextContent | undefined;
+  subtitle?: TextContent | undefined;
   /** What an empty table shows, in place of the library's text. */
-  empty?: TextContent;
+  empty?: TextContent | undefined;
 };
 
 /**
@@ -73,7 +74,7 @@ type TableController<Row> = {
  * What `update()` of a controller takes: any of its options, except those that count only at the
  * start (`defaultSort`, `defaultFilters`) and the rows' identity (`rowKey`).
  */
-type TableControllerUpdate<Row> = Partial<
+type TableControllerUpdate<Row> = OptionalValues<
   Omit<TableControllerOptions<Row>, 'rowKey' | 'defaultSort' | 'defaultFilters'>
 >;
 

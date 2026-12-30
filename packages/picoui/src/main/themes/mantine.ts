@@ -1,3 +1,4 @@
+import type { OptionalValues } from '../api/common/optional-values.js';
 import type { Theme } from '../api/common/theme.js';
 import { themeWith } from './theme-with.js';
 
@@ -54,6 +55,6 @@ const mantineTheme: Theme = {
  * (`--mantine-color-body`, …), each with Mantine's own value as the fallback, so it also works without it. The given
  * keys on top, like `createTheme()`. The font is the page's.
  */
-function createMantineTheme(theme: Partial<Theme> = {}): Theme {
+function createMantineTheme(theme: OptionalValues<Theme> = {}): Theme {
   return themeWith(mantineTheme, theme);
 }

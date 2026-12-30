@@ -82,6 +82,60 @@ const kitCss = /* css */ `
     max-inline-size: 820px;
   }
 
+  /* A record's form: its head stays while the content scrolls. */
+  .app-kit__entity-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .app-kit__entity-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-block-end: 0.5rem;
+    background: var(--ui-background-color);
+  }
+
+  .app-kit__entity-fields:not(:has(.app-kit__table)) {
+    max-inline-size: 820px;
+  }
+
+  /* An entity's first records in a card: an entry has its start, its title above its subtitle, its end. */
+  .app-kit__card,
+  .app-kit__card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    font-size: var(--ui-font-size);
+    list-style: none;
+  }
+
+  .app-kit__card-entry {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .app-kit__card-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* One line, cut with an ellipsis. */
+  .app-kit__card-line {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .app-kit__card-note {
+    margin: 0;
+    color: var(--ui-muted-text-color);
+  }
+
   /* A record in a view of the app's own: its fields or its form, and the buttons below. */
   .app-kit__record {
     display: flex;
@@ -311,10 +365,19 @@ const kitCss = /* css */ `
 
   /* An icon of the app's that picoui draws: an image, or what its framework renders. */
   .app-kit__own-icon {
+    display: inline-block;
+    flex: none;
     width: 1.125em;
     height: 1.125em;
 
     &[data-fill] {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    > svg {
+      display: block;
       width: 100%;
       height: 100%;
     }

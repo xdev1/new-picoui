@@ -124,15 +124,15 @@ type QuickSearchItem = {
   /** Its text; searched, and ranked by where the typed text is in it. */
   label: string;
   /** A second line, muted; searched too. */
-  description?: string;
+  description?: string | undefined;
   /** Before the label, in the accent; without one, none. */
-  icon?: IconContent;
+  icon?: IconContent | undefined;
   /** The heading of its section; searched too. Without one, under no heading. */
-  group?: string;
+  group?: string | undefined;
   /** Where it leads: opened by script when the user chooses it, unless `select` is canceled. */
-  href?: string;
+  href?: string | undefined;
   /** What choosing it does; with one, the element fires no `select` and opens no `href`. */
-  onSelect?: () => void;
+  onSelect?: (() => void) | undefined;
 };
 
 /**

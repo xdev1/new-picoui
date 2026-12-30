@@ -1,9 +1,9 @@
+import type { FieldMap, ValuesOf } from 'domain-spec';
 import type { FormEvent, ReactElement, ReactNode } from 'react';
 import { useState } from 'react';
 
 import { DialogForm as UiDialogForm } from 'picoui/react';
 
-import type { FieldMap, ValuesOf } from '../../api/index.js';
 import type { FormModel, FormOptions } from '../../form/form.js';
 import { createForm, nested } from '../../form/form.js';
 import type { FieldsOf, FormBindings, FormProps, FormSource, UseFormOptions, UseFormResult } from '../api/index.js';

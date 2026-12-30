@@ -1,9 +1,9 @@
+import { relationsTo } from 'domain-spec/reading';
 import type { ComponentType, ReactNode } from 'react';
 import { useMemo } from 'react';
 
 import { moduleOf } from '../../app/modules.js';
 import { gridOf } from '../../record/placed-fields.js';
-import { relationsTo } from '../../shared/model.js';
 import type { AnyRecord, ViewKit } from '../../shared/view-kit.js';
 import { useRouter } from '../app/use-router.js';
 import { useBackend } from '../data/queries.js';

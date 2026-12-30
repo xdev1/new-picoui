@@ -1,4 +1,5 @@
-import type { AnyEntity, SeedRecords, StoredFilter } from 'app-kit';
+import type { StoredFilter } from 'app-kit';
+import type { AnyEntity, SeedRecords } from 'domain-spec';
 
 import { board, organization } from '../../../domain/entities.js';
 

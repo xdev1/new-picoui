@@ -1,5 +1,13 @@
-import { defineApp, entityModule, listOf } from '../../main/react/index.js';
-import { approve, board, cancel, domain, meeting, organization, person } from '../model.js';
+import {
+  approve,
+  board,
+  cancel,
+  domain,
+  meeting,
+  organization,
+  person,
+} from '../../../../domain-spec/src/test/model.js';
+import { defineApp, entityModule, listOf } from '../../main/index.js';
 
 export { app };
 

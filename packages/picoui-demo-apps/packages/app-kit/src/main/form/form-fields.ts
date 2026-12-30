@@ -1,6 +1,7 @@
+import type { AnyEntity, AnyFieldSpec, DataProvider, WhereOf } from 'domain-spec';
+
 import type { FieldOption, FileItem, TextFieldElement, UploadFunction } from 'picoui';
 
-import type { AnyEntity, AnyFieldSpec, DataProvider, WhereOf } from '../api/index.js';
 import { isList, textKey } from '../shared/utils.js';
 import type { BlocksOf, FormItemOf, FormLayoutOf, RowsOf, SectionOf } from '../shared/views.js';
 import { isBeside, isSection, pathOfView, runsOf } from '../shared/views.js';
@@ -13,7 +14,7 @@ import type { FormLeaf } from './leaves.js';
 export type { FieldKind, FieldSettings, FormField };
 export { formFieldsOf, selectNameOnFocus };
 
-/** Which of picoui's fields shows a field of a form: a stack has a component for each. */
+/** Which of picoui's fields shows a field of a form: `FormFields` has a component for each. */
 type FieldKind =
   | 'text'
   /** A file's name: a text field with `selectNameOnFocus()`. */
@@ -59,7 +60,7 @@ type FormItem = {
   readonly remove: () => void;
 };
 
-/** The properties of picoui's field besides its binding, named as in every stack. */
+/** The properties of picoui's field besides its binding, named as in React. */
 type FieldSettings = {
   readonly disabled: boolean;
   readonly description?: string;
@@ -75,7 +76,7 @@ type FieldSettings = {
 
 type FormTab<C> = { readonly key: string; readonly label: string; readonly fields: readonly FormField<C>[] };
 
-/** What a form shows, in its order. `C` is what the stack renders. */
+/** What a form shows, in its order. `C` is what is rendered. */
 type FormField<C> =
   | {
     readonly kind: 'field';

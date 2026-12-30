@@ -44,7 +44,7 @@ const demoApps = [
   {
     id: 'board-manager-next',
     title: 'Board manager (app-kit)',
-    description: 'The board manager again, described in app-kit\'s DSL',
+    description: 'The board manager again, described with domain-spec, on app-kit',
     icon: icon(
       `<path d='M3 4h18M4 4v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4M12 16v4M9 20h6M8 12l3-3l2 2l3-3'/>`,
     ),

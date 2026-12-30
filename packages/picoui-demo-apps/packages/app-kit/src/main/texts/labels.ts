@@ -1,6 +1,7 @@
+import type { AnyAction, AnyEntity, AnyFieldSpec, BaseRecord } from 'domain-spec';
+
 import type { FieldOption } from 'picoui';
 
-import type { AnyAction, AnyEntity, AnyFieldSpec, BaseRecord } from '../api/index.js';
 import type { KitTexts } from './texts.js';
 
 export { actionLabel, addLabel, choiceLabel, choiceOptions, LONG_CHOICE, recordTitle };

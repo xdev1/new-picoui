@@ -1,15 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { board, domain, organization, person } from '../../../../domain-spec/src/test/model.js';
 import type { AppFrameModel, AppFrameState } from '../../main/app/app-frame.js';
 import { createAppFrame } from '../../main/app/app-frame.js';
 import { pathOf } from '../../main/app/modules.js';
 import { createDefinitions } from '../../main/dsl/app.js';
 import type { HashRouter } from '../../main/router/hash-router.js';
 import { createHashRouter } from '../../main/router/hash-router.js';
-import { board, domain, organization, person } from '../model.js';
 import { viewKitOf } from '../view-kit.js';
 
-// The frame without a framework: its components are objects.
+// The frame without React: its components are objects.
 
 const { defineApp, entityModule, page } = createDefinitions<string>((value) => 'setup' in value);
 

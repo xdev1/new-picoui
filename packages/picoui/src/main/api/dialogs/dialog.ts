@@ -5,6 +5,7 @@
 // per-dialog config and result types.
 // -------------------------------------------------------------------
 
+import type { OptionalValues } from '../common/optional-values.js';
 import type { DialogSurface, DialogWidth } from '../elements/dialog/dialog-element.js';
 import type { DialogContent } from './content.js';
 import type { FormDialogData } from './form-dialog-data.js';
@@ -434,9 +435,10 @@ interface ProgressDialogHandle {
   readonly signal: AbortSignal;
   /**
    * Re-render with a patched view: the bar's value, a text, a title. Omitted fields keep
-   * their value. No-op once disposed, canceled or replaced by the scope's next dialog.
+   * their value, one that is `undefined` is not set any more. No-op once disposed, canceled or
+   * replaced by the scope's next dialog.
    */
-  update(patch: Partial<ProgressDialogViewConfig>): void;
+  update(patch: OptionalValues<ProgressDialogViewConfig>): void;
   /** The task is over: closes the dialog (in a scope, see above). */
   dispose(): void;
   /** The same as {@link dispose}, so the handle works with `using`. */
@@ -789,14 +791,15 @@ interface DialogHandle<R> extends PromiseLike<R> {
   abort(): void;
   /**
    * Re-render the open dialog with patched view config — a new title, relabelled buttons,
-   * different content. Omitted fields keep their current value.
+   * different content. Omitted fields keep their current value, one that is `undefined` is not set
+   * any more.
    *
    * Only {@link DialogViewConfig} fields are accepted: behavioural options live one level
    * down (`abortSignal`, `validate`) and are fixed once the dialog is open. A slot whose
    * value is unchanged is not re-projected, so relabelling a button cannot disturb the
    * caller's content or anything the user has typed into it. No-op once settled.
    */
-  update(patch: Partial<DialogViewConfig>): void;
+  update(patch: OptionalValues<DialogViewConfig>): void;
 }
 
 /**

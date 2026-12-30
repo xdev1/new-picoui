@@ -1,8 +1,8 @@
+import type { AnyEntity, DataProvider, FindQuery } from 'domain-spec';
 import { useMemo, useRef, useSyncExternalStore } from 'react';
 
 import type { RowPage, RowQuery, RowSource } from 'picoui/react';
 
-import type { AnyEntity, DataProvider, FindQuery } from '../../api/index.js';
 import type { DataCache, DataState, Watch } from '../../data/data-cache.js';
 import { keyText } from '../../data/data-cache.js';
 import type { DataChanges } from '../../data/data-changes.js';

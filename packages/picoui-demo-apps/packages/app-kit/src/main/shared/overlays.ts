@@ -2,7 +2,7 @@ import type { DialogWidth, FormAttempt, FormCloseAttempt } from 'picoui';
 
 export type { ViewDialogs, ViewToasts };
 
-// What the flows use of picoui's dialogs and toasts; every stack's have it, with its content `C`.
+// What the flows use of picoui's dialogs and toasts; `C` is their content.
 
 type FormDialogConfig<C> = {
   title: string;

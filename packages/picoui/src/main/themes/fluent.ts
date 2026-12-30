@@ -1,3 +1,4 @@
+import type { OptionalValues } from '../api/common/optional-values.js';
 import type { Theme } from '../api/common/theme.js';
 import { themeWith } from './theme-with.js';
 
@@ -53,6 +54,6 @@ const fluentTheme: Theme = {
  * given keys on top, like `createTheme()`. Fluent UI sets its properties on its `FluentProvider`, not on the page:
  * the app root belongs inside it. The font is the page's.
  */
-function createFluentTheme(theme: Partial<Theme> = {}): Theme {
+function createFluentTheme(theme: OptionalValues<Theme> = {}): Theme {
   return themeWith(fluentTheme, theme);
 }

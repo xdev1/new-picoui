@@ -36,7 +36,7 @@ import { useKitTexts } from '../texts/use-kit-texts.js';
 import { modelOf } from './use-form.js';
 
 export type { FormFieldsProps };
-export { FieldItems, FormFields };
+export { FieldItems, FormFields, fieldView };
 
 type FormFieldsProps = {
   /** What `useForm` gave. */

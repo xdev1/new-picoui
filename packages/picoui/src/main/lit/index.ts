@@ -35,6 +35,7 @@ export type * from '../api/common/icon.js';
 export type * from '../api/common/layout.js';
 export type { MenuEntry, MenuItem, MenuPlacement, MenuSection, SubmenuItem } from '../api/common/menu.js';
 export type * from '../api/common/option-group.js';
+export type * from '../api/common/optional-values.js';
 export type * from '../api/common/theme.js';
 export type {
   ButtonRole,

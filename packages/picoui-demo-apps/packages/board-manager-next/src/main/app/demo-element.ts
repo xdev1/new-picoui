@@ -1,4 +1,4 @@
-import { appElement } from 'app-kit/react';
+import { appElement } from 'app-kit';
 
 import './board-manager-next.css';
 import { createPorts } from '../infra/in-memory/ports.js';

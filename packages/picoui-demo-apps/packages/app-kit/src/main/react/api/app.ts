@@ -1,8 +1,7 @@
+import type { AnyAction, AnyEntity, BaseRecord, DomainSpec } from 'domain-spec';
 import type { ComponentType, ReactElement, ReactNode } from 'react';
 
-import type { DomainSpec } from '../../api/domain.js';
-import type { AnyAction, AnyEntity, BaseRecord } from '../../api/entity.js';
-import type { AppTexts } from '../../api/texts.js';
+import type { AppTexts } from '../../api/index.js';
 import type {
   EntityModuleViewOf,
   FieldViewIn,
@@ -110,6 +109,7 @@ type EntityModuleSpec = {
     readonly actions: readonly AnyAction[];
     readonly tabs?: Readonly<Record<string, RecordComponent | ListTabSpec | RelatedTabSpec>>;
   };
+  readonly create?: ComponentType;
 };
 
 /** A page of the app's own (`page()`), with the pages below it by their path. */

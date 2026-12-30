@@ -6,43 +6,11 @@
   color: var(--ui-muted-text-color);
 }
 
-/* One line, cut with an ellipsis. */
-.board-manager-next__line {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.board-manager-next__icon {
-  display: block;
-  width: 1.25em;
-  height: 1.25em;
-  background: currentColor;
-  mask: center / contain no-repeat;
-}
-
 .board-manager-next__tab-panel {
   padding-top: 1rem;
 }
 
-/* A meeting of the start page: its day, its title above its board, how far away it is. */
-.board-manager-next__meeting,
-.board-manager-next__entry {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.board-manager-next__entry {
-  gap: 0.5rem;
-}
-
-.board-manager-next__meeting-text {
-  flex: 1;
-  min-width: 0;
-}
-
+/* The day of a meeting of the start page. */
 .board-manager-next__date {
   display: flex;
   flex: none;

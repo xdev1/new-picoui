@@ -1,6 +1,6 @@
-// What is done besides New, Edit and Delete (`../../../../app-kit/AGENTS.md`, "Actions").
+// What is done besides New, Edit and Delete (`../../../../domain-spec/AGENTS.md`, "Actions").
 
-import { action, fields, longText } from 'app-kit';
+import { action, fields, longText } from 'domain-spec';
 
 import { agendaItem, meeting } from './entities.js';
 

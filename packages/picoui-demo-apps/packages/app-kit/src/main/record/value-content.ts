@@ -1,9 +1,9 @@
+import type { AnyEntity, AnyFieldSpec, BaseRecord, FieldMap, FileRef, NumberFormat, RecordRef } from 'domain-spec';
+import { fieldAt, isEmpty, readPath } from 'domain-spec/reading';
+
 import type { BadgeTone } from 'picoui';
 
-import type { AnyEntity, AnyFieldSpec, BaseRecord, FieldMap, FileRef, NumberFormat, RecordRef } from '../api/index.js';
-import { fieldAt } from '../shared/model.js';
 import { textKey } from '../shared/utils.js';
-import { isEmpty, readPath } from '../shared/values.js';
 import { choiceLabel } from '../texts/labels.js';
 import type { KitTexts } from '../texts/texts.js';
 

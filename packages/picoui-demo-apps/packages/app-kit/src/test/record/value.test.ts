@@ -1,24 +1,11 @@
+import { belongsTo, choice, date, email, entity, fields, files, list, longText, number, text, url } from 'domain-spec';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  belongsTo,
-  choice,
-  date,
-  email,
-  entity,
-  fields,
-  files,
-  list,
-  longText,
-  number,
-  text,
-  url,
-} from '../../main/index.js';
+import { board, meeting, person } from '../../../../domain-spec/src/test/model.js';
 import type { ValueLinks } from '../../main/record/value-content.js';
 import { valueContentOf } from '../../main/record/value-content.js';
 import { ValueElement } from '../../main/record/value-element.js';
 import { createTexts } from '../../main/texts/texts.js';
-import { board, meeting, person } from '../model.js';
 
 const note = entity('note', {
   fields: {

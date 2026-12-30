@@ -1,6 +1,7 @@
+import type { FileRef, FileStore } from 'domain-spec';
+
 import type { FileItem, UploadFunction } from 'picoui';
 
-import type { FileRef, FileStore } from '../api/index.js';
 import type { FormCore } from './form-core.js';
 
 export type { FormFiles };

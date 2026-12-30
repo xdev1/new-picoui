@@ -1,4 +1,4 @@
-import { useTexts } from 'app-kit/react';
+import { useTexts } from 'app-kit';
 import { useCallback } from 'react';
 
 import type { en } from './en.js';

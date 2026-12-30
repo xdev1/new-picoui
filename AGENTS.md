@@ -64,8 +64,10 @@ applies to the whole repository:
   (`pico-upload-manager`), an npm workspace. See its `AGENTS.md`.
 - `packages/picoui-demo-apps`: optional, whole React apps, which the package's explorer finds and shows; an npm workspace. See its
   `AGENTS.md`.
-  - `packages/app-kit` in it: `app-kit`, what such an app needs beyond picoui (entities described in TypeScript, a data
-    provider for any backend, its router); a private npm workspace. See its `AGENTS.md`.
+  - `packages/domain-spec` in it: `domain-spec`, how the business of an app is described in TypeScript (entities, actions,
+    rules, the ports to a backend), without any view or library; a private npm workspace. See its `AGENTS.md`.
+  - `packages/app-kit` in it: `app-kit`, what such an app needs beyond picoui (the views of a domain, its forms, its
+    router); a private npm workspace. See its `AGENTS.md`.
   - `packages/board-manager-next` in it: the board manager again, on `app-kit`; a private npm workspace. See its
     `AGENTS.md`.
 - `packages/pico-apps`: pico:apps, a shell for independent apps, built together with it or loaded by their URL; a private
@@ -102,7 +104,7 @@ All in the root; they run the package's.
   - Published by the workflow `.github/workflows/pages.yml`, started by hand only ("Run workflow"), never by a
     push; the repository's Pages source is "GitHub Actions".
 - `npm run routes`: the route tree of the demo app with file-based routes, after a change of its route files.
-- `npm run typecheck` (every workspace), `npm test` (picoui's: jsdom and plain Node; pico-apps': plain Node; app-kit's: `npm test` in its folder), `npm run test:browser` (Chromium, by Playwright; picoui's, each add-on's, pico-apps' and App Desk's, on its backend in the page's memory).
+- `npm run typecheck` (every workspace), `npm test` (picoui's: jsdom and plain Node; pico-apps': plain Node; app-kit's and domain-spec's: `npm test` in their folders), `npm run test:browser` (Chromium, by Playwright; picoui's, each add-on's, pico-apps' and App Desk's, on its backend in the page's memory).
 - `npm run format`: Biome's organize imports, then dprint; `npm run format:check`: both checks.
 - `npm run elements`: the reference of the elements, from their declarations (the package's
   `src/main/api/elements/`): their Custom Elements Manifest and a Markdown page, into the package's

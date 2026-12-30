@@ -1,7 +1,16 @@
-import type { DialogWidth } from 'picoui';
+import type {
+  ActionSpec,
+  AnyEntity,
+  FieldPath,
+  RecordOf,
+  SortDirection,
+  ValueOf,
+  ValuesOf,
+  WhereOf,
+} from 'domain-spec';
 
-import type { ActionSpec, AnyEntity, RecordOf, SortDirection, WhereOf } from '../api/entity.js';
-import type { FieldPath, ValueOf, ValuesOf } from '../api/fields.js';
+import type { DialogWidth, IconContent } from 'picoui';
+
 import type { FormBindings } from '../form/typed-form.js';
 import type { LayoutOf } from './views.js';
 
@@ -20,8 +29,8 @@ export type {
   TabListViewIn,
 };
 
-// How an app describes the views of an entity `E`, typed by its fields, for any stack: `C` is what
-// the stack renders. Each stack's entry gives them its own content and components. What the kit
+// How an app describes the views of an entity `E`, typed by its fields: `C` is what is rendered
+// (`react/api/` fills it in). What the kit
 // reads of them, untyped, is in `views.ts`.
 
 type Editable<E extends AnyEntity> = {
@@ -83,13 +92,13 @@ type ListDetails<E extends AnyEntity, C> = {
 };
 
 /**
- * An action on a list's records: itself, or with how it shows: with an `icon` (a CSS image) it is a
- * button of each row too, not only of the toolbar; `width` and `maximizable` are its form's
- * dialog's.
+ * An action on a list's records: itself, or with how it shows: with an `icon` (a CSS image, or a
+ * framework's) it is a button of each row too, not only of the toolbar; `width` and `maximizable`
+ * are its form's dialog's.
  */
 type ListActionOf<E extends AnyEntity> = ActionSpec<E> | {
   readonly action: ActionSpec<E>;
-  readonly icon?: string;
+  readonly icon?: IconContent;
   readonly width?: DialogWidth;
   readonly maximizable?: boolean;
 };
@@ -164,7 +173,7 @@ type RecordTabProps<E extends AnyEntity> = { readonly record: RecordOf<E> };
  * A module's record page: its overview's fields alone, or the fields below its title that have a
  * value, its overview (its fields, all without it, or a component of the app's), the actions in its
  * header, and its tabs in their order, by their key, which is their path. Without `tabs`: one per
- * relation that points to the entity. `Part` is a stack's component that gets a record.
+ * relation that points to the entity. `Part` is a component that gets a record.
  */
 type PageViewOf<E extends AnyEntity, C, Part, Tab> = RecordLayoutIn<E, C> | {
   readonly subtitle?: readonly FieldViewIn<E, C>[];
@@ -186,4 +195,6 @@ type EntityModuleViewOf<E extends AnyEntity, C, Icon, List, Form, Page> = {
   readonly form?: FormLayoutIn<E, C> | Form;
   /** A component: the whole page of a record, which the kit has loaded. */
   readonly page?: Page;
+  /** The page of a new record, a component (`meetings`: `#/meetings/new`); without it, there is none. */
+  readonly create?: List;
 };

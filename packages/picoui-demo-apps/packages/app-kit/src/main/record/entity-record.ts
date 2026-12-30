@@ -1,9 +1,10 @@
-import type { AnyEntity } from '../api/index.js';
+import type { AnyEntity } from 'domain-spec';
+import { editableKeys, fieldPaths } from 'domain-spec/reading';
+
 import type { DataState, Watch } from '../data/data-cache.js';
 import { recordQuery } from '../data/queries.js';
 import type { FormModel, FormState } from '../form/form.js';
 import type { PreparedForm } from '../form/open-form.js';
-import { editableKeys, fieldPaths } from '../shared/model.js';
 import type { EntityRecordIn } from '../shared/typed-views.js';
 import type { AnyRecord, ShownField, ViewKit } from '../shared/view-kit.js';
 import { isViews, shownFields } from '../shared/view-kit.js';
@@ -16,7 +17,7 @@ import { recordPartsOf } from './placed-fields.js';
 export type { EntityRecordModel, EntityRecordOptions, EntityRecordState, FormEntry };
 export { createEntityRecord, focusAfterSwitch, isSwitch, recordOptionsOf };
 
-/** Which record a part of a view shows, and what of it, for any stack: `C` is what the stack renders. */
+/** Which record a part of a view shows, and what of it: `C` is what is rendered. */
 type EntityRecordOptions<C> = {
   entity: AnyEntity;
   id: string;
@@ -39,7 +40,7 @@ type FormParts<C> =
 /** The tabs the user opened, by their part (see `openTabOf()`). */
 type OpenTabs = ReadonlyMap<string, string>;
 
-/** The record as a stack renders it; the same object while nothing of it changed. */
+/** The record as it is rendered; the same object while nothing of it changed. */
 type EntityRecordState<C> =
   | { readonly kind: 'pending' }
   | { readonly kind: 'missing' }
@@ -372,8 +373,11 @@ function focusAfterSwitch(element: Element): void {
   // Once picoui's elements have rendered.
   requestAnimationFrame(() => {
     const fields = [...(element.querySelector('form')?.elements ?? [])];
-    // A group of fields is one of the form's elements too.
-    const first = fields.find((each) => each.localName !== 'fieldset' && each.closest('[hidden]') === null)
+    // A group of fields is one of the form's elements too, and so is "Save", which may be before them.
+    const isField = (each: Element) =>
+      each.localName !== 'fieldset' && (each as HTMLButtonElement).type !== 'submit'
+      && each.closest('[hidden]') === null;
+    const first = fields.find(isField)
       ?? element.querySelector('[data-edit]');
 
     (first as HTMLElement | null)?.focus();

@@ -1,15 +1,24 @@
+import { inMemoryProvider, seed } from 'domain-spec';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { inMemoryProvider, seed } from '../../main/index.js';
+import {
+  approve,
+  board,
+  cancel,
+  domain,
+  meeting,
+  membership,
+  organization,
+  person,
+} from '../../../../domain-spec/src/test/model.js';
 import type { RecordPageModel, RecordPageOptions, RecordPageState } from '../../main/record/record-page.js';
 import { createRecordPage } from '../../main/record/record-page.js';
 import type { HashRouter } from '../../main/router/hash-router.js';
 import { createHashRouter } from '../../main/router/hash-router.js';
 import type { ViewKit } from '../../main/shared/view-kit.js';
-import { approve, board, cancel, domain, meeting, membership, organization, person } from '../model.js';
 import { viewKitOf } from '../view-kit.js';
 
-// The page without a framework: its content is a text.
+// The page without React: its content is a text.
 
 type Page = Extract<RecordPageState<string>, { kind: 'page' }>;
 

@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
+import { board, domain, meeting, organization, person } from '../../../../domain-spec/src/test/model.js';
 import { createDefinitions } from '../../main/dsl/app.js';
-import { board, domain, meeting, organization, person } from '../model.js';
 
-// A stack whose components are objects, as Vue's are.
+// Its components are objects here.
 const { defineApp, entityModule, listOf, page, related } = createDefinitions<string>((value) => 'setup' in value);
 
 const component = { setup: () => {} };
 
-describe('the definitions of a stack', () => {
+describe('the definitions of an app', () => {
   it('take each place left out, described or as a component', () => {
     const app = defineApp({
       domain,

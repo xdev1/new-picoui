@@ -1,18 +1,18 @@
+import { DataError, fields, inMemoryProvider, number, seed, text } from 'domain-spec';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { FormAttempt, FormCloseAttempt } from 'picoui';
 
+import { agendaItem, domain, meeting, organization, person } from '../../../../domain-spec/src/test/model.js';
 import type { FormModel } from '../../main/form/form.js';
 import { createForm } from '../../main/form/form.js';
 import { formFieldsOf } from '../../main/form/form-fields.js';
 import type { FormDialogOptions } from '../../main/form/open-form.js';
 import { createOpenForm, prepareForm } from '../../main/form/open-form.js';
-import { DataError, fields, inMemoryProvider, number, seed, text } from '../../main/index.js';
 import type { ViewDialogs } from '../../main/shared/overlays.js';
 import { createTexts } from '../../main/texts/texts.js';
-import { agendaItem, domain, meeting, organization, person } from '../model.js';
 
-// The forms without a framework: their content is a text, their dialogs a list of what the user does.
+// The forms without React: their content is a text, their dialogs a list of what the user does.
 
 const texts = createTexts(undefined, {});
 const room = fields({ name: text({ required: true }), seats: number({ step: 5 }) });

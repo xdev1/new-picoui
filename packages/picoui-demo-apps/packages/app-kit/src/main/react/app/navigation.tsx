@@ -1,9 +1,9 @@
+import type { AnyEntity } from 'domain-spec';
 import type { ComponentType, ReactElement, ReactNode } from 'react';
 import { useCallback } from 'react';
 
 import { Link } from 'picoui/react';
 
-import type { AnyEntity } from '../../api/index.js';
 import { pathOf } from '../../app/modules.js';
 import { useKit } from '../shared/context.js';
 import { useRouter } from './use-router.js';

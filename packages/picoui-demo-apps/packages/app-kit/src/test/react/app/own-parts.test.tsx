@@ -1,11 +1,11 @@
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import type { DataProvider } from 'domain-spec';
+import { belongsTo, defineDomain, entity, inMemoryProvider, seed, text } from 'domain-spec';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { DataTable, useDataTableController } from 'picoui/react';
 
-import type { DataProvider } from '../../../main/index.js';
-import { belongsTo, defineDomain, entity, inMemoryProvider, seed, text } from '../../../main/index.js';
-import type { RecordTabProps } from '../../../main/react/index.js';
+import type { RecordTabProps } from '../../../main/index.js';
 import {
   AppRoot,
   AppRouter,
@@ -16,7 +16,7 @@ import {
   page,
   related,
   useDataSource,
-} from '../../../main/react/index.js';
+} from '../../../main/index.js';
 
 const team = entity('team', { fields: { name: text({ required: true }) }, title: 'name' });
 

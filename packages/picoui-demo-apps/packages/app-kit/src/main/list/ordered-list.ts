@@ -1,10 +1,11 @@
+import type { AnyEntity, DataProvider, FindQuery, FindResult, MovePosition, RecordOf } from 'domain-spec';
+import { groupTargetOf } from 'domain-spec/reading';
+
 import type { RowMove } from 'picoui';
 
-import type { AnyEntity, DataProvider, FindQuery, FindResult, MovePosition, RecordOf } from '../api/index.js';
 import type { DataCache, Watch } from '../data/data-cache.js';
 import type { DataQuery } from '../data/queries.js';
 import { entityKey, isBelow, listQuery } from '../data/queries.js';
-import { groupTargetOf } from '../shared/model.js';
 import type { AnyRecord, Values } from '../shared/view-kit.js';
 import { createKept } from '../shared/watching.js';
 import { recordTitle } from '../texts/labels.js';

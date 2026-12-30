@@ -80,6 +80,9 @@ for each element: `AGENTS.md`.
 - "Not set" in plain objects (configs, items) and React props: an optional field, left out (`maxFiles?: number`), so
   `undefined`. `null` only for an argument that is always passed and explicitly has no value. Never a magic number (`-1`,
   `NaN`). An element's properties: see "Custom elements".
+  - `exactOptionalPropertyTypes` is on: `label?: string` may be left out, but not be given as `undefined`. Where an app may
+    pass on what it does not have, the type says so (`label?: string | undefined`): options, items, a change of some values
+    (`OptionalValues<Theme>`). The React components' own props have it by `ElementProps`.
 - Class members are public or `#private`, never the TypeScript `private` or `protected`.
 - `readonly` where useful: arrays in public types (`readonly T[]`), class fields that are never reassigned. Not for props or
   local variables.

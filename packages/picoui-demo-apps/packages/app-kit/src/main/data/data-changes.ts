@@ -7,7 +7,8 @@ import type {
   ParamsOf,
   RecordOf,
   ValuesOf,
-} from '../api/index.js';
+} from 'domain-spec';
+
 import type { DataCache } from './data-cache.js';
 
 export type { DataChanges };

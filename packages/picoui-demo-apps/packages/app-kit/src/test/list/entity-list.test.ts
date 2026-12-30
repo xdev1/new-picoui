@@ -1,18 +1,26 @@
+import { inMemoryProvider, seed } from 'domain-spec';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { FilterValue } from 'picoui';
 
+import {
+  board,
+  cancel,
+  domain,
+  meeting,
+  membership,
+  organization,
+  person,
+} from '../../../../domain-spec/src/test/model.js';
 import type { SavedFilterStore } from '../../main/api/index.js';
-import { inMemoryProvider, seed } from '../../main/index.js';
 import type { EntityListModel } from '../../main/list/entity-list.js';
 import { createEntityList, listOptionsOf } from '../../main/list/entity-list.js';
 import type { HashRouter } from '../../main/router/hash-router.js';
 import { createHashRouter } from '../../main/router/hash-router.js';
 import type { ViewKit } from '../../main/shared/view-kit.js';
-import { board, cancel, domain, meeting, membership, organization, person } from '../model.js';
 import { plainPage, viewKitOf } from '../view-kit.js';
 
-// The list without a framework: its content is a text.
+// The list without React: its content is a text.
 
 let router: HashRouter;
 let ends: (() => void)[] = [];
@@ -55,7 +63,7 @@ describe('an entity\'s list', () => {
     expect(keys(kitOf(listed(['name', 'email'])), ['email'])).toEqual(['email']);
   });
 
-  it('shows a value as the stack\'s content, or what the app renders', async () => {
+  it('shows a value as content, or what the app renders', async () => {
     const list = createEntityList(kitOf(), {
       entity: person,
       columns: ['organization', { field: 'name', render: ({ name }: { name: string }) => `${name}!` }],
@@ -207,6 +215,20 @@ describe('an entity\'s list', () => {
     expect(namesOf(createEntityList(kit, { entity: membership, open: () => {} })))
       .toEqual(['new', 'open', 'edit', 'delete']);
     expect(namesOf(createEntityList(kit, { entity: meeting, actions: [cancel] }))).toContain('cancel');
+  });
+
+  it('has only the buttons it is told, and deletes the selected records', () => {
+    const kit = kitOf();
+    const told = { onNew: vi.fn(), onOpen: vi.fn(), removable: true };
+    const list = createEntityList(kit, { entity: person, buttons: told });
+    const remove = list.state().table.actions.find((action) => 'key' in action && action.key === 'delete');
+    const rows = [{ id: 'p1' }, { id: 'p2' }];
+
+    expect(namesOf(createEntityList(kit, { entity: person, buttons: {} }))).toEqual([]);
+    expect(namesOf(list)).toEqual(['new', 'open', 'delete']);
+
+    (remove as unknown as { onClick(rows: readonly unknown[]): void }).onClick(rows);
+    expect(kit.flows.remove).toHaveBeenCalledWith(person, rows);
   });
 
   it('opens a new record\'s page', async () => {

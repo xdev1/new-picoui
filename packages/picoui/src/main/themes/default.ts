@@ -1,3 +1,4 @@
+import type { OptionalValues } from '../api/common/optional-values.js';
 import type { Theme } from '../api/common/theme.js';
 import { themeWith } from './theme-with.js';
 
@@ -49,6 +50,6 @@ const defaultTheme: Theme = {
  * keys on top (an `undefined` key hides nothing): a new object each call. A `borderColor` without a
  * `fieldBorderBottomColor` is the whole frame's.
  */
-function createTheme(theme: Partial<Theme> = {}): Theme {
+function createTheme(theme: OptionalValues<Theme> = {}): Theme {
   return themeWith(defaultTheme, theme);
 }

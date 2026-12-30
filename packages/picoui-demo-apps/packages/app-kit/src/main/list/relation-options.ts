@@ -1,9 +1,10 @@
+import type { AnyEntity, DataProvider } from 'domain-spec';
+import { fieldAt, ownFilterOf } from 'domain-spec/reading';
+
 import type { FieldOption } from 'picoui';
 
-import type { AnyEntity, DataProvider } from '../api/index.js';
 import type { DataCache, Watch } from '../data/data-cache.js';
 import { listQuery } from '../data/queries.js';
-import { fieldAt, ownFilterOf } from '../shared/model.js';
 import { recordTitle } from '../texts/labels.js';
 
 export type { RelationOptions };

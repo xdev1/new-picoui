@@ -1,9 +1,9 @@
+import type { AnyEntity } from 'domain-spec';
 import type { FormEvent, ReactElement, ReactNode } from 'react';
 import { Fragment, useEffect, useRef, useState } from 'react';
 
 import { Alert, Button, DescriptionListItem, FormActions, FormLayout, FormSection, StatusView } from 'picoui/react';
 
-import type { AnyEntity } from '../../api/index.js';
 import type { FormModel } from '../../form/form.js';
 import type { EntityRecordOptions, FormEntry } from '../../record/entity-record.js';
 import { createEntityRecord, focusAfterSwitch, isSwitch, recordOptionsOf } from '../../record/entity-record.js';

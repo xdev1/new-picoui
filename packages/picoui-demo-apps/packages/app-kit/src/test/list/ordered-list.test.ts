@@ -1,9 +1,3 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
-import type { RowGroup, RowMove, TableAction } from 'picoui';
-
-import { createDataCache } from '../../main/data/data-cache.js';
-import { createDefinitions } from '../../main/dsl/app.js';
 import {
   action,
   belongsTo,
@@ -16,7 +10,13 @@ import {
   onSave,
   seed,
   text,
-} from '../../main/index.js';
+} from 'domain-spec';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { RowGroup, RowMove, TableAction } from 'picoui';
+
+import { createDataCache } from '../../main/data/data-cache.js';
+import { createDefinitions } from '../../main/dsl/app.js';
 import type { EntityListModel, EntityListOptions } from '../../main/list/entity-list.js';
 import { createEntityList } from '../../main/list/entity-list.js';
 import type { RecordRow } from '../../main/list/row-source.js';

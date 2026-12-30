@@ -1,8 +1,9 @@
+import type { DataProvider, FileStore } from 'domain-spec';
 import { createContext, useContext } from 'react';
 
 import type { I18nAdapter } from 'picoui/react';
 
-import type { DataProvider, FileStore, SavedFilterStore, UserProvider } from '../../api/index.js';
+import type { SavedFilterStore, UserProvider } from '../../api/index.js';
 import type { DataCache } from '../../data/data-cache.js';
 import type { AppSpec } from '../api/index.js';
 

@@ -1,20 +1,20 @@
+import { inMemoryProvider, seed } from 'domain-spec';
+import { relationsTo } from 'domain-spec/reading';
 import { vi } from 'vitest';
 
+import { domain, organization, person } from '../../../domain-spec/src/test/model.js';
 import { createDataCache } from '../main/data/data-cache.js';
 import { prepareForm } from '../main/form/open-form.js';
-import { inMemoryProvider, seed } from '../main/index.js';
 import type { HashRouter } from '../main/router/hash-router.js';
-import { relationsTo } from '../main/shared/model.js';
 import type { ViewKit, ViewModule } from '../main/shared/view-kit.js';
 import { createTexts } from '../main/texts/texts.js';
-import { domain, organization, person } from './model.js';
 
 export { plainPage, viewKitOf };
 
 /** A module's record page of which nothing is said. */
 const plainPage: ViewModule<string>['page'] = { subtitle: [], actions: [] };
 
-/** The views' kit without a framework: its content is a text; modules for organizations and people only. */
+/** The views' kit without React: its content is a text; modules for organizations and people only. */
 function viewKitOf(router: HashRouter, parts: Partial<ViewKit<string>> = {}): ViewKit<string> {
   const texts = createTexts(undefined, {});
 
@@ -39,6 +39,7 @@ function viewKitOf(router: HashRouter, parts: Partial<ViewKit<string>> = {}): Vi
       manage: vi.fn(async () => {}),
       editForm: (entity, record, layout) =>
         prepareForm(entity, { initial: record, ...(layout ? { layout } : {}) }, texts),
+      createForm: (entity) => prepareForm(entity, {}, texts),
       askDiscard: vi.fn(async () => true),
     },
     savedFilters: undefined,

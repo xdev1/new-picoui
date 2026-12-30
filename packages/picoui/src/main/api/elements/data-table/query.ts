@@ -24,7 +24,7 @@ type FilterValue = string | number | boolean | null | readonly FilterValue[] | {
 type RowQuery = {
   page: number;
   pageSize: number;
-  sort?: ColumnSort;
+  sort?: ColumnSort | undefined;
   search: string;
   filters: Record<string, FilterValue>;
 };

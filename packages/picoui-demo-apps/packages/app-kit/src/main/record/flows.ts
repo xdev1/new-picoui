@@ -1,5 +1,3 @@
-import type { FileItem, UploadFunction } from 'picoui';
-
 import type {
   AnyAction,
   AnyEntity,
@@ -9,16 +7,18 @@ import type {
   MovePosition,
   NewValuesOf,
   ValuesOf,
-} from '../api/index.js';
+} from 'domain-spec';
+import { DataError } from 'domain-spec';
+import { editableKeys, editedKeys, isEmpty, isLink } from 'domain-spec/reading';
+
+import type { FileItem, UploadFunction } from 'picoui';
+
 import type { DataChanges } from '../data/data-changes.js';
-import { DataError } from '../data/data-error.js';
 import type { FormDialogOptions, OpenForm, PreparedForm } from '../form/open-form.js';
 import { prepareForm } from '../form/open-form.js';
 import type { EntityListOptions } from '../list/entity-list.js';
-import { editableKeys, isLink } from '../shared/model.js';
 import type { ViewDialogs, ViewToasts } from '../shared/overlays.js';
 import { isList, textKey } from '../shared/utils.js';
-import { isEmpty } from '../shared/values.js';
 import type { AnyRecord, Values } from '../shared/view-kit.js';
 import type { FormLayoutOf } from '../shared/views.js';
 import { actionLabel, addLabel, recordTitle } from '../texts/labels.js';
@@ -29,7 +29,7 @@ export { createRecordFlows };
 
 /**
  * What a form's flow says besides the entity's own: values set and not shown, start values, its fields (or a content of
- * the app's own), its title. `P` is a stack's type of that content's component.
+ * the app's own), its title. `P` is the type of that content's component.
  */
 type FlowOptionsOf<C, P extends object = object> = {
   readonly layout?: FormLayoutOf<C>;
@@ -50,8 +50,8 @@ type RecordFlowsOf<C, P extends object = object> = {
   upload(entity: AnyEntity, fixed?: Values): Promise<boolean>;
   /** "Edit": the record's form in a dialog, then `update`; a link's own fields only, a file's name. */
   edit(entity: AnyEntity, record: AnyRecord, options?: FlowOptionsOf<C, P>): Promise<boolean>;
-  /** "Delete" (a link: "Remove"): a question, then `remove`. */
-  remove(entity: AnyEntity, records: readonly AnyRecord[]): Promise<boolean>;
+  /** "Delete" (a link: "Remove"): a question (`question`: in place of the kit's), then `remove`. */
+  remove(entity: AnyEntity, records: readonly AnyRecord[], question?: string): Promise<boolean>;
   /** "Download" of a file entity's record. */
   download(record: AnyRecord): Promise<void>;
   /**
@@ -72,6 +72,8 @@ type KitFlows<C> = RecordFlowsOf<C> & {
    * dialog's.
    */
   editForm(entity: AnyEntity, record: AnyRecord, layout?: FormLayoutOf<C>): PreparedForm<C>;
+  /** A new record's form outside a dialog, with every field that is edited. */
+  createForm(entity: AnyEntity, onCreated: (created: AnyRecord) => void): PreparedForm<C>;
   /** Asks whether unsaved changes may go. */
   askDiscard(): Promise<boolean>;
 };
@@ -83,7 +85,7 @@ type UploadView = {
   readonly onChange: (items: readonly FileItem[]) => void;
 };
 
-/** What the flows need of their app and their stack. */
+/** What the flows need of their app and of React. */
 type FlowsKit<C> = {
   readonly texts: KitTexts;
   readonly changes: DataChanges;
@@ -113,7 +115,7 @@ function sumsOf(entity: AnyEntity, records: readonly AnyRecord[]): Record<string
   return sums;
 }
 
-/** The flows of records: what the views' buttons do, in every stack. */
+/** The flows of records: what the views' buttons do. */
 function createRecordFlows<C>(kit: FlowsKit<C>): KitFlows<C> {
   const { texts, changes, files, dialogs, toasts, openForm, showUpload, showList } = kit;
 
@@ -156,6 +158,9 @@ function createRecordFlows<C>(kit: FlowsKit<C>): KitFlows<C> {
 
   const reportSaved = (entity: AnyEntity, saved: AnyRecord) =>
     toasts.success(texts.kit('saved', { title: recordTitle(entity, saved) }));
+
+  const reportCreated = (entity: AnyEntity, created: AnyRecord) =>
+    toasts.success(texts.kit(isLink(entity) ? 'added' : 'created', { title: recordTitle(entity, created) }));
 
   // An error of a change that has no dialog to show it in.
   const report = (error: unknown) => {
@@ -203,7 +208,7 @@ function createRecordFlows<C>(kit: FlowsKit<C>): KitFlows<C> {
         return undefined;
       }
 
-      toasts.success(texts.kit(isLink(entity) ? 'added' : 'created', { title: recordTitle(entity, created) }));
+      reportCreated(entity, created);
 
       return created;
     },
@@ -302,6 +307,22 @@ function createRecordFlows<C>(kit: FlowsKit<C>): KitFlows<C> {
         files,
       ),
 
+    createForm: (entity, onCreated) =>
+      prepareForm(
+        entity,
+        {
+          layout: editedKeys(entity.fields),
+          submit: async (values) => {
+            const created = await changes.create(entity, values as NewValuesOf<FieldMap>);
+
+            reportCreated(entity, created);
+            onCreated(created);
+          },
+        },
+        texts,
+        files,
+      ),
+
     async askDiscard() {
       using scope = dialogs.scope();
 
@@ -314,7 +335,7 @@ function createRecordFlows<C>(kit: FlowsKit<C>): KitFlows<C> {
       return !canceled;
     },
 
-    async remove(entity, chosen) {
+    async remove(entity, chosen, question) {
       // Of several chosen ones, those that may go.
       const records = chosen.filter((record) => record.can['remove'] !== false);
 
@@ -336,7 +357,9 @@ function createRecordFlows<C>(kit: FlowsKit<C>): KitFlows<C> {
         const note = texts.app(textKey(entity.name, 'deleteNote'), sumsOf(entity, records));
 
         const answer = await scope.confirm({
-          title: one
+          title: question !== undefined
+            ? question
+            : one
             ? texts.kit(linked ? 'removeQuestion' : 'deleteQuestion', { title })
             : texts.kit(linked ? 'removeManyQuestion' : 'deleteManyQuestion', { count: records.length }),
           content: linked

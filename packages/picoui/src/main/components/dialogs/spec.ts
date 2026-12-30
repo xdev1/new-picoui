@@ -16,7 +16,7 @@ interface DialogButtonView {
   /** A built-in button's role, or `"action"` for a button of the dialog's own. */
   role: ButtonRole | 'action';
   /** The key of a button of the dialog's own (`role: "action"`). */
-  action?: string;
+  action?: string | undefined;
   variant: DialogButtonVariant;
   /** In the danger color. */
   danger: boolean;
@@ -119,7 +119,7 @@ interface DialogProps {
    * The note the library renders inside its own box, or null for none. Plain data, not a
    * slot: the box is shadow chrome.
    */
-  note: { title?: string; message: string; tone: 'error' | 'question' } | null;
+  note: { title?: string | undefined; message: string; tone: 'error' | 'question' } | null;
   /**
    * Whether a question is asked (FormAttempt.ask): its text is the note (tone
    * "question", or "error" with `danger`), `buttons` are its two answers, and the body
@@ -127,7 +127,7 @@ interface DialogProps {
    */
   asking: boolean;
   /** The header title shown in place of the dialog's own (FormAskConfig.title). */
-  askTitle?: string;
+  askTitle?: string | undefined;
   /**
    * The user dismissed the note (by typing, or by pressing a button). The note itself is
    * spec state — the controller drops it and re-renders. The element has already played

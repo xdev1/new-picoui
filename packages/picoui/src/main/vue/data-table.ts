@@ -134,7 +134,7 @@ function useDataTableSelection<Row>(controller: TableController<Row>): Readonly<
 const SlotCellContent = defineComponent({
   name: 'SlotCellContent',
   props: {
-    render: { type: Function as PropType<Slot>, default: undefined },
+    render: { type: Function as PropType<Slot | undefined>, default: undefined },
     row: { type: null as unknown as PropType<unknown>, required: true },
   },
   setup(props) {

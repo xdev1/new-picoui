@@ -1,7 +1,7 @@
-import type { FilterValue } from 'picoui';
+import type { AnyEntity } from 'domain-spec';
+import { fieldAt, ownFilterOf } from 'domain-spec/reading';
 
-import type { AnyEntity } from '../api/index.js';
-import { fieldAt, ownFilterOf } from '../shared/model.js';
+import type { FilterValue } from 'picoui';
 
 export { whereOf };
 

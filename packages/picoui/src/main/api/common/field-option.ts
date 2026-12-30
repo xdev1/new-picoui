@@ -7,9 +7,9 @@ type FieldOption = {
   /** What the user sees: in the list, in the input, on a chip. */
   label: string;
   /** A second line in the list, dimmed. */
-  description?: string;
+  description?: string | undefined;
   /** Cannot be picked; the keyboard skips it. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 };
 
 /**

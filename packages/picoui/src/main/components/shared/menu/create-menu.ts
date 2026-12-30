@@ -1,4 +1,5 @@
 import type { Menu, MenuConfig, MenuPlacement, MenuSettings, MenuState } from '../../../api/common/menu.js';
+import type { OptionalValues } from '../../../api/common/optional-values.js';
 import { withoutUndefined } from '../utils.js';
 import { edgeEnabled, matchByPrefix, stepEnabled } from './items.js';
 import { adoptStyles } from './placement.js';
@@ -136,7 +137,7 @@ function createMenu<T>(config: MenuConfig<T>): Menu<T> {
 
   // --- settings ---------------------------------------------------------------------------------------------------
 
-  function withDefaults(changes: Partial<MenuSettings<T>>, base?: Settings<T>): Settings<T> {
+  function withDefaults(changes: OptionalValues<MenuSettings<T>>, base?: Settings<T>): Settings<T> {
     return {
       getLabel: (item: T) => String(item),
       isDisabled: () => false,

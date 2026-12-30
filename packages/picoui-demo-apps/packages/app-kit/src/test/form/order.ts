@@ -1,15 +1,4 @@
-import {
-  belongsTo,
-  choice,
-  defineDomain,
-  entity,
-  fields,
-  files,
-  list,
-  number,
-  onlyIf,
-  text,
-} from '../../main/index.js';
+import { belongsTo, choice, defineDomain, entity, fields, files, list, number, onlyIf, text } from 'domain-spec';
 
 export { domain, order, product };
 

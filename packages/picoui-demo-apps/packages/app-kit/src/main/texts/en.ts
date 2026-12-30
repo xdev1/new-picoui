@@ -89,6 +89,11 @@ const en = {
   actionDone: ({ action }: { action: string }) => `${action}: done.`,
   notFoundTitle: () => 'Not found',
   notFoundMessage: () => 'There is no such record. It may have been deleted.',
+  // A card of an entity's first records.
+  noRecords: () => 'Nothing here.',
+  andMore: ({ count }: { count: number }, locale: string) => `and ${number(count, locale)} more`,
+  loadFailed: () => 'This could not be loaded.',
+  tryAgain: () => 'Try again',
   removeLink: () => 'Only the assignment is removed, both records stay.',
   yes: () => 'Yes',
   no: () => 'No',

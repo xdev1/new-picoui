@@ -1,5 +1,6 @@
 import type { ItemContent } from './content.js';
 import type { IconContent } from './icon.js';
+import type { OptionalValues } from './optional-values.js';
 
 export type {
   Menu,
@@ -129,7 +130,7 @@ type Menu<T> = {
    */
   toggleItemMenu: (index: number) => void;
   /** Changes settings live (an `undefined` field changes nothing). */
-  update: (settings: Partial<MenuSettings<T>>) => void;
+  update: (settings: OptionalValues<MenuSettings<T>>) => void;
   /** Gives the elements back as they were. */
   destroy: () => void;
 };

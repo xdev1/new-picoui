@@ -1,3 +1,4 @@
+import type { OptionalValues } from '../api/optional-values.js';
 import type { DatePickerTheme } from '../api/theme.js';
 import { withoutUndefined } from '../utils.js';
 
@@ -55,6 +56,6 @@ const defaultTheme: DatePickerTheme = {
  * createDatePickerTheme({ cellSelectedBackgroundColor: 'royalblue', buttonBorderRadius: '0' });
  * ```
  */
-function createDatePickerTheme(theme: Partial<DatePickerTheme> = {}): DatePickerTheme {
+function createDatePickerTheme(theme: OptionalValues<DatePickerTheme> = {}): DatePickerTheme {
   return { ...defaultTheme, ...withoutUndefined(theme) };
 }

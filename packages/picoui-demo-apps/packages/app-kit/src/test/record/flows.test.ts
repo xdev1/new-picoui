@@ -1,13 +1,13 @@
+import { action, DataError, fields, longText } from 'domain-spec';
 import { describe, expect, it, vi } from 'vitest';
 
+import { agendaItem, meeting } from '../../../../domain-spec/src/test/model.js';
 import type { FormDialogOptions } from '../../main/form/open-form.js';
-import { action, DataError, fields, longText } from '../../main/index.js';
 import type { FlowsKit } from '../../main/record/flows.js';
 import { createRecordFlows } from '../../main/record/flows.js';
 import { createTexts } from '../../main/texts/texts.js';
-import { agendaItem, meeting } from '../model.js';
 
-// The flows without a framework: their content is a text.
+// The flows without React: their content is a text.
 
 const rename = action(agendaItem, 'rename', { params: fields({ title: longText(), reason: longText() }) });
 

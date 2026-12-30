@@ -1,6 +1,7 @@
+import type { AnyEntity, BaseRecord, DataProvider, FindQuery } from 'domain-spec';
+
 import type { RowPage, RowQuery } from 'picoui';
 
-import type { AnyEntity, BaseRecord, DataProvider, FindQuery } from '../api/index.js';
 import type { DataCache } from '../data/data-cache.js';
 import type { DataKey, DataQuery } from '../data/queries.js';
 import { entityKey, isBelow, listQuery, ownKey } from '../data/queries.js';

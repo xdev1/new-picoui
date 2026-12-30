@@ -1,4 +1,8 @@
-import type { AnyAction, AnyEntity, BaseRecord, DataProvider, FileRef, SavedFilterStore } from '../api/index.js';
+import type { AnyAction, AnyEntity, BaseRecord, DataProvider, FileRef } from 'domain-spec';
+import type { Relation } from 'domain-spec/reading';
+import { isAsked, isEmpty, readPath } from 'domain-spec/reading';
+
+import type { SavedFilterStore } from '../api/index.js';
 import type { DataCache } from '../data/data-cache.js';
 import type { FormModel } from '../form/form.js';
 import type { FormContent } from '../form/open-form.js';
@@ -8,9 +12,6 @@ import { valueContentOf } from '../record/value-content.js';
 import type { HashRouter } from '../router/hash-router.js';
 import { pathFrom } from '../router/paths.js';
 import type { KitTexts } from '../texts/texts.js';
-import { isAsked } from './conditions.js';
-import type { Relation } from './model.js';
-import { isEmpty, readPath } from './values.js';
 import type { FieldViewOf, ListViewOf, RecordLayoutOf, RecordPageView } from './views.js';
 import { pathOfView } from './views.js';
 
@@ -34,8 +35,8 @@ type ViewModule<C> = {
 };
 
 /**
- * What the models of the views need of their app and their stack; the same object until something of it is another
- * one. `C` is what the stack renders.
+ * What the models of the views need of their app and of React; the same object until something of it is another
+ * one. `C` is what is rendered.
  */
 type ViewKit<C> = {
   readonly data: DataProvider;
@@ -48,15 +49,15 @@ type ViewKit<C> = {
   moduleOf(entity: AnyEntity): ViewModule<C> | undefined;
   /** The relations of the domain that point to an entity. */
   relationsTo(entity: AnyEntity): readonly Relation[];
-  /** A value as the stack's content. */
+  /** A value as content. */
   show(content: ValueContent): C;
   /** Fields with their labels, one below the other. */
   showFields(fields: readonly ShownField<C>[]): C;
-  /** A form as the stack's content; it attaches the form to an element of the content. */
+  /** A form as content; it attaches the form to an element of the content. */
   showForm(form: FormModel, content: FormContent<C>): C;
   /** Where a file is to be had. */
   urlOf(file: FileRef): string | undefined;
-  /** A component of the app's that shows a record, as the stack's content; only the stack knows what it is. */
+  /** A component of the app's that shows a record, as content. */
   showRecord(component: object, record: AnyRecord): C;
 };
 

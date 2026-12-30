@@ -1,6 +1,8 @@
-import type { AnyAction, AnyEntity, AppTexts, BaseRecord, DomainSpec } from '../api/index.js';
+import type { AnyAction, AnyEntity, BaseRecord, DomainSpec } from 'domain-spec';
+import { groupTargetOf, relationsTo } from 'domain-spec/reading';
+
+import type { AppTexts } from '../api/index.js';
 import type { AnyModuleOf, AppSpecOf, EntityModuleOf, PageModuleOf } from '../app/app-spec.js';
-import { groupTargetOf, relationsTo } from '../shared/model.js';
 import { isEntity, isList } from '../shared/utils.js';
 import type {
   FieldViewOf,
@@ -17,7 +19,7 @@ import { OVERVIEW, sortOf } from '../shared/views.js';
 export type { Definitions, ListOption, RelatedOption, TabOption };
 export { createDefinitions };
 
-// The places of a description as an app writes them, for any stack. An `object` is a component of the app's.
+// The places of a description as an app writes them. An `object` is a component of the app's.
 
 type ListDetails<C> = {
   readonly columns?: readonly FieldViewOf<C>[];
@@ -57,6 +59,7 @@ type EntityModuleOption<C> = {
   readonly list?: ListOption<C> | object;
   readonly form?: object;
   readonly page?: RecordPageOption<C> | object;
+  readonly create?: object;
 };
 
 type PageOption<C> = { readonly icon?: string | C; readonly pages?: Readonly<Record<string, object>> };
@@ -70,7 +73,7 @@ type AppOption<C> = {
   readonly texts?: AppTexts;
 };
 
-/** What describes an app; a stack exports each with the types of its components. */
+/** What describes an app; `react/dsl/app.ts` exports each with React's types. */
 type Definitions<C> = {
   defineApp(options: AppOption<C>): AppSpecOf<C>;
   entityModule(entity: AnyEntity, view?: EntityModuleOption<C>): EntityModuleOf<C>;
@@ -84,12 +87,12 @@ type Definitions<C> = {
 };
 
 /**
- * What describes an app in a stack: each form an app may write becomes the one the kit reads. Only the stack knows
- * what a component is (`isComponent`).
+ * What describes an app: each form an app may write becomes the one the kit reads. `isComponent`
+ * says what a component is.
  */
 function createDefinitions<C>(isComponent: (value: object) => boolean): Definitions<C> {
   const entityModule: Definitions<C>['entityModule'] = (entity, view = {}) => {
-    const { icon, list = {}, form, page = {} } = view;
+    const { icon, list = {}, form, page = {}, create } = view;
 
     return Object.freeze({
       kind: 'entity',
@@ -100,6 +103,7 @@ function createDefinitions<C>(isComponent: (value: object) => boolean): Definiti
       page: isComponent(page)
         ? { component: page, subtitle: [], actions: [] }
         : recordPageSpec(page as RecordPageOption<C>),
+      ...(create === undefined ? {} : { create }),
     });
   };
 

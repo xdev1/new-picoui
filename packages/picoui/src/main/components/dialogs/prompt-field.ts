@@ -1,3 +1,4 @@
+import type { OptionalValues } from '../../api/common/optional-values.js';
 import type { PromptDialogConfig } from '../../api/dialogs/dialog.js';
 import { createRegistry } from '../shared/registry.js';
 import { TextFieldElement } from '../text-field/text-field-element.js';
@@ -9,7 +10,9 @@ const PROMPT_FIELD_NAME = 'value';
 
 const textFieldTag = createRegistry('dialogs-text-field', () => class extends TextFieldElement {});
 
-type PromptField = Pick<PromptDialogConfig, 'label' | 'value' | 'placeholder' | 'required' | 'maxLength'>;
+type PromptField = OptionalValues<
+  Pick<PromptDialogConfig, 'label' | 'value' | 'placeholder' | 'required' | 'maxLength'>
+>;
 
 // The text field of a prompt (`DialogMethods.prompt`): the package's, with the focus when the dialog opens and its
 // text selected, so typing replaces it.

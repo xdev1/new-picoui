@@ -1,4 +1,5 @@
-import type { AnyEntity } from '../api/index.js';
+import type { AnyEntity } from 'domain-spec';
+
 import { pathFrom } from '../router/paths.js';
 import { isEntity } from '../shared/utils.js';
 import type { AppSpecOf } from './app-spec.js';

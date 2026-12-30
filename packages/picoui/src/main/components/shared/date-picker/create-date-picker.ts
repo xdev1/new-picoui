@@ -1,4 +1,5 @@
 import type { DatePicker, DatePickerCalendarSize, DatePickerConfig, DatePickerProperties } from './api/date-picker.js';
+import type { OptionalValues } from './api/optional-values.js';
 import { TemporalCalendar } from './calendar/temporal-calendar.js';
 import { PickerModel } from './model/picker-model.js';
 import { selectionModes } from './model/selection-modes.js';
@@ -207,7 +208,7 @@ function checkedProperties(properties: DatePickerProperties): DatePickerProperti
 }
 
 // The properties that are given: an `undefined` one changes nothing, and the config's other keys are no properties.
-function givenProperties(changes: Partial<DatePickerProperties>): Partial<DatePickerProperties> {
+function givenProperties(changes: OptionalValues<DatePickerProperties>): Partial<DatePickerProperties> {
   return Object.fromEntries(
     Object.entries(withoutUndefined(changes)).filter(([key]) => Object.hasOwn(defaultProperties, key)),
   );

@@ -4,6 +4,7 @@
 // adapter, routes button clicks, aborts, and the form retry/interaction flow.
 // -------------------------------------------------------------------
 
+import type { OptionalValues } from '../../../api/common/optional-values.js';
 import type { DialogContent } from '../../../api/dialogs/content.js';
 import type {
   ConfirmDialogResult,
@@ -306,7 +307,7 @@ function createSettlement<R>(onSettle?: () => void): Settlement<R> {
 // contract asks for, so everything here is checked by the compiler.
 function handleOf<R>(
   settlement: Settlement<R>,
-  update: (patch: Partial<DialogViewConfig>) => void,
+  update: (patch: OptionalValues<DialogViewConfig>) => void,
 ): DialogHandle<R> {
   return {
     get pending() {
@@ -424,7 +425,7 @@ function createDialogScope(
     spec: OpenDialogSpec,
     settlement: Settlement<unknown>,
     answer: DialogAnswer,
-  ): (patch: Partial<DialogViewConfig>) => void {
+  ): (patch: OptionalValues<DialogViewConfig>) => void {
     clearTimeout(spinnerTimer);
 
     const cleanupSignal = settlement.cleanup;
@@ -504,7 +505,7 @@ function createDialogScope(
     // never left hanging.
     let question: {
       note: ResolvedNote;
-      title?: string;
+      title: string | undefined;
       views: DialogButtonView[];
       // The user's cancel: Escape, the close button, a newer question.
       dismiss: () => void;

@@ -1,6 +1,7 @@
+import type { AnyEntity } from 'domain-spec';
+
 import type { AppFrameNav, MenuEntry } from 'picoui';
 
-import type { AnyEntity } from '../api/index.js';
 import type { DataState, Watch } from '../data/data-cache.js';
 import { recordQuery } from '../data/queries.js';
 import type { EntityListOptions } from '../list/entity-list.js';
@@ -13,7 +14,7 @@ import type { AnyRecord, ViewKit } from '../shared/view-kit.js';
 import { createKept, createSwitch } from '../shared/watching.js';
 import { recordTitle } from '../texts/labels.js';
 import type { KitTexts } from '../texts/texts.js';
-import type { AppSpecOf } from './app-spec.js';
+import type { AppSpecOf, EntityModuleOf } from './app-spec.js';
 import { createFrameNav, frameNavMenu } from './frame-nav.js';
 
 export type { AppFrameModel, AppFrameState, FrameCrumb, FrameModule, FramePage };
@@ -60,6 +61,9 @@ type AppFrameModel<C> = Watch<AppFrameState<C>> & {
 
 // The start page's id among the frame's modules: no module's path.
 const HOME = '/';
+
+// In place of an id: the page of a new record.
+const NEW = 'new';
 
 // In place of a title that is not loaded.
 const LOADING = '…';
@@ -155,8 +159,11 @@ const moduleAt = <C>(app: AppSpecOf<C>, { module }: Route) =>
 function shownEntity<C>(app: AppSpecOf<C>, route: Route): AnyEntity | undefined {
   const module = moduleAt(app, route);
 
-  return module?.kind === 'entity' && route.id !== undefined ? module.entity : undefined;
+  return module?.kind === 'entity' && route.id !== undefined && !isNew(module, route) ? module.entity : undefined;
 }
+
+const isNew = <C>(module: EntityModuleOf<C>, { id, tab }: Route) =>
+  module.create !== undefined && id === NEW && tab === undefined;
 
 function modulesOf<C>(texts: KitTexts, { home, modules }: AppSpecOf<C>): readonly FrameModule<C>[] {
   const iconOf = (icon: string | C | undefined) => (icon === undefined ? {} : { icon });
@@ -204,9 +211,17 @@ function crumbsOf<C>(
   const { label, href } = current;
   const { module: key = '', id } = route;
 
+  const titleOf = () => {
+    if (module.kind === 'page') {
+      return texts.label(key, id ?? '');
+    }
+
+    return isNew(module, route) ? texts.kit('newRecord', { entity: texts.entity(module.entity) }) : title;
+  };
+
   return [
     { label, href },
-    ...(id === undefined ? [] : [{ label: module.kind === 'entity' ? title : texts.label(key, id) }]),
+    ...(id === undefined ? [] : [{ label: titleOf() }]),
   ];
 }
 
@@ -240,6 +255,10 @@ function pageOf<C>(texts: KitTexts, app: AppSpecOf<C>, route: Route): FramePage<
   }
 
   const { entity, page, list: { component, ...list } } = module;
+
+  if (isNew(module, route)) {
+    return own(module.create);
+  }
 
   if (id !== undefined) {
     return { kind: 'record', key: `${key}/${id}`, record: { module: key, entity, page, id, tab } };

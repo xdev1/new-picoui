@@ -17,7 +17,7 @@ type PlacedSection<Item> = {
   readonly fields: readonly PlacedField<Item>[];
 };
 
-/** Fields as a stack puts them into one grid, so the labels of every row and section are in line. */
+/** Fields as they are put into one grid, so the labels of every row and section are in line. */
 type PlacedGrid<Item> = {
   readonly key: string;
   /** The most fields side by side; more than three go on in the next line. */

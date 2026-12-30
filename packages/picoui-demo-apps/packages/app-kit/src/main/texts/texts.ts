@@ -1,6 +1,8 @@
+import type { AnyEntity, FieldMessage } from 'domain-spec';
+
 import type { I18nAdapter } from 'picoui';
 
-import type { AnyEntity, AppTexts, FieldMessage } from '../api/index.js';
+import type { AppTexts } from '../api/index.js';
 import { humanize, textKey } from '../shared/utils.js';
 import { en } from './en.js';
 

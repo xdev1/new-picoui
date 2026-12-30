@@ -1,7 +1,8 @@
+import type { AnyEntity, FieldMap, FileStore } from 'domain-spec';
+import { editedKeys } from 'domain-spec/reading';
+
 import type { DialogWidth } from 'picoui';
 
-import type { AnyEntity, FieldMap, FileStore } from '../api/index.js';
-import { editedKeys } from '../shared/model.js';
 import type { ViewDialogs } from '../shared/overlays.js';
 import { isEntity } from '../shared/utils.js';
 import type { FormLayoutOf } from '../shared/views.js';
@@ -18,18 +19,18 @@ type Values = Readonly<Record<string, unknown>>;
 /** What a form's dialog shows: the form's fields, or a component of the app's that gets the form. */
 type FormContent<C> = {
   readonly layout: FormLayoutOf<C>;
-  /** An `object` for this code: only the stack knows what it is. */
+  /** An `object` for this code. */
   readonly component?: object | undefined;
   readonly fixed: Values;
 };
 
-/** What a form's dialog needs of its app and its stack. */
+/** What a form's dialog needs of its app and of React. */
 type FormDialogKit<C> = {
   readonly texts: KitTexts;
   readonly dialogs: ViewDialogs<C>;
   /** The files' port, for the fields with files. */
   readonly files?: FileStore | undefined;
-  /** A form as the stack's content; it attaches the form to an element of the content. */
+  /** A form as content; it attaches the form to an element of the content. */
   showForm(form: FormModel, content: FormContent<C>): C;
 };
 

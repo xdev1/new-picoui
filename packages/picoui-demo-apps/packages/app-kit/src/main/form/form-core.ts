@@ -1,6 +1,6 @@
-import type { FieldMessage } from '../api/index.js';
-import { withoutUnasked } from '../shared/conditions.js';
-import { readPath, sameValue } from '../shared/values.js';
+import type { FieldMessage } from 'domain-spec';
+import { readPath, sameValue, withoutUnasked } from 'domain-spec/reading';
+
 import type { FormLeaf } from './leaves.js';
 import { checkLeaf, mapOf, newItem, shownValue, typedValues } from './leaves.js';
 

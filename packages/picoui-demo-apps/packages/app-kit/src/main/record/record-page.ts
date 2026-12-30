@@ -1,13 +1,13 @@
-import type { AnyAction, AnyEntity, SortDirection } from '../api/index.js';
+import type { AnyAction, AnyEntity, SortDirection } from 'domain-spec';
+import type { Relation } from 'domain-spec/reading';
+import { fieldPaths, isEmpty, readPath } from 'domain-spec/reading';
+
 import type { DataState, Watch } from '../data/data-cache.js';
 import { recordQuery } from '../data/queries.js';
 import type { EntityListOptions } from '../list/entity-list.js';
 import { pathFrom } from '../router/paths.js';
 import type { IconName } from '../shared/icon-images.js';
-import type { Relation } from '../shared/model.js';
-import { fieldPaths } from '../shared/model.js';
 import { textKey } from '../shared/utils.js';
-import { isEmpty, readPath } from '../shared/values.js';
 import type { AnyRecord, ShownField, ViewKit } from '../shared/view-kit.js';
 import { isAllowed, isViews, pathOfRecord, shownField } from '../shared/view-kit.js';
 import type { FieldViewOf, ListTabView, RecordPageView, RelatedTabView } from '../shared/views.js';
@@ -47,7 +47,7 @@ type PageContent<C> =
   | { readonly kind: 'list'; readonly list: EntityListOptions<C> }
   | { readonly kind: 'own'; readonly content: C };
 
-/** The page as a stack renders it; the same object while nothing of it changed. */
+/** The page as it is rendered; the same object while nothing of it changed. */
 type RecordPageState<C> =
   | { readonly kind: 'pending' }
   | { readonly kind: 'missing' }

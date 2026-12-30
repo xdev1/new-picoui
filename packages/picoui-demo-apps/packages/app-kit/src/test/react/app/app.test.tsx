@@ -1,9 +1,9 @@
 import { cleanup, render, waitFor } from '@testing-library/react';
+import { inMemoryProvider, seed } from 'domain-spec';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { inMemoryProvider, seed } from '../../../main/index.js';
-import { AppRoot, AppRouter } from '../../../main/react/index.js';
-import { board, domain, meeting, membership, organization, person } from '../../model.js';
+import { board, domain, meeting, membership, organization, person } from '../../../../../domain-spec/src/test/model.js';
+import { AppRoot, AppRouter } from '../../../main/index.js';
 import { app } from '../app-model.js';
 
 function renderApp(hash: string) {

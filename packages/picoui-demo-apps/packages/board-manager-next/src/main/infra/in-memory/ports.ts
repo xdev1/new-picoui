@@ -1,5 +1,7 @@
-import type { DataProvider, FileStore, SavedFilterStore } from 'app-kit';
-import { inMemoryFiles, inMemoryProvider, localSavedFilters } from 'app-kit';
+import type { SavedFilterStore } from 'app-kit';
+import { localSavedFilters } from 'app-kit';
+import type { DataProvider, FileStore } from 'domain-spec';
+import { inMemoryFiles, inMemoryProvider } from 'domain-spec';
 
 import { domain } from '../../domain/domain.js';
 import { CURRENT_USER, records } from './seed/records.js';

@@ -1,4 +1,4 @@
-import type { AnyEntity } from '../api/index.js';
+import type { AnyEntity } from 'domain-spec';
 
 export { humanize, isEntity, isList, textKey, withoutUndefined };
 

@@ -19,8 +19,6 @@ const en = {
     'Everyone who can be on a board. Add them to a board, or remove them from one, on the page of the board.',
   organizationsSubtitle: 'The organizations the members belong to. Open one for its address and its people.',
 
-  organizationAddressZipCode: 'ZIP code',
-  organizationPeople: 'People',
   organizationPeopleSubtitle: ({ title }: { title: string }) => `The people of ${title}. A new one belongs to it.`,
   organizationDeleteNote: ({ people }: { people: number }, locale: string) =>
     people === 0 ? '' : `This leaves ${counted(people, 'person', 'people', locale)} without an organization.`,
@@ -32,7 +30,6 @@ const en = {
   personDeleteNote: ({ boards }: { boards: number }, locale: string) =>
     boards === 0 ? '' : `This also removes them from ${counted(boards, 'board', 'boards', locale)}.`,
 
-  boardNextMeeting: 'Next meeting',
   boardMeetingsSubtitle: 'Open a meeting for its agenda, minutes and documents.',
   boardDeleteNote: ({ meetings }: { meetings: number }, locale: string) =>
     `The meetings (${number(meetings, locale)}), agendas, minutes and documents are deleted too.`,
@@ -70,6 +67,50 @@ const en = {
   agendaItemRecordMinutesDecisionHelp: 'Leave it empty if nothing was decided.',
   agendaItemDeleteNote: 'The minutes are deleted too.',
 
+  // The meetings' table and form.
+  meetings: 'Meetings',
+  newMeeting: 'New meeting',
+  overview: 'Overview',
+  schedule: 'Schedule',
+  state: 'State',
+  board: 'Board',
+  title: 'Title',
+  start: 'Start',
+  end: 'End',
+  location: 'Location',
+  status: 'Status',
+  minutes: 'Minutes',
+  agenda: 'Agenda',
+  agendaItems: 'Agenda items',
+  sections: 'Sections',
+  documents: 'Documents',
+
+  // The boards' table and form.
+  newBoard: 'New board',
+  chair: 'Chair',
+  nextMeeting: 'Next meeting',
+
+  // The members' table and form.
+  members: 'Members',
+  newMember: 'New member',
+  email: 'Email',
+  organization: 'Organization',
+  boards: 'Boards',
+  roles: 'Roles',
+
+  // The organizations' table and form.
+  organizations: 'Organizations',
+  newOrganization: 'New organization',
+  name: 'Name',
+  description: 'Description',
+  website: 'Website',
+  address: 'Address',
+  street: 'Street',
+  zipCode: 'ZIP code',
+  city: 'City',
+  country: 'Country',
+  people: 'People',
+
   // The minutes as one document.
   ownMinutesTitle: ({ title }: { title: string }) => `Minutes of the ${title}`,
   ownMinutesMembers: ({ names }: { names: string }) => `Members: ${names}`,
@@ -90,18 +131,22 @@ const en = {
   ownHomeOrganizations: ({ count }: Count, locale: string) => counted(count, 'organization', 'organizations', locale),
   ownHomeUpNext: 'Up next',
   ownHomeAttention: 'Attention',
-  ownHomeNextMeetings: 'Next meetings',
-  ownHomeNoPlanned: 'No planned meetings.',
-  ownHomeToApprove: 'Minutes to approve',
-  ownHomeAllApproved: 'All minutes are approved.',
-  ownHomeOverdue: 'Overdue meetings',
-  ownHomeOverdueHint: 'Planned, but the date has passed: held or cancelled?',
-  ownHomeNoUpcoming: 'Boards without a planned meeting',
-  ownHomeNoUpcomingHint: 'Nothing is planned for them.',
-  ownHomeNoChair: 'Boards without a chair',
-  ownHomeNoChairHint: 'No member has the role Chair.',
-  ownHomeNoOrganization: 'People without an organization',
-  ownHomeNoOrganizationHint: 'Not assigned to any organization.',
-  ownHomeAllGood: 'Nothing to do.',
-  ownHomeMore: ({ count }: Count, locale: string) => `and ${number(count, locale)} more`,
+
+  // Its cards.
+  meetingUpcoming: 'Next meetings',
+  meetingUpcomingEmpty: 'No planned meetings.',
+  meetingToApprove: 'Minutes to approve',
+  meetingToApproveEmpty: 'All minutes are approved.',
+  meetingOverdue: 'Overdue meetings',
+  meetingOverdueHelp: 'Planned, but the date has passed: held or cancelled?',
+  meetingOverdueEmpty: 'Nothing to do.',
+  boardNothingPlanned: 'Boards without a planned meeting',
+  boardNothingPlannedHelp: 'Nothing is planned for them.',
+  boardNothingPlannedEmpty: 'Nothing to do.',
+  boardNoChair: 'Boards without a chair',
+  boardNoChairHelp: 'No member has the role Chair.',
+  boardNoChairEmpty: 'Nothing to do.',
+  personNoOrganization: 'People without an organization',
+  personNoOrganizationHelp: 'Not assigned to any organization.',
+  personNoOrganizationEmpty: 'Nothing to do.',
 } as const satisfies AppTexts;

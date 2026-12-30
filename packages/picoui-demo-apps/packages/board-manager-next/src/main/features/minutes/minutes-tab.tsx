@@ -1,5 +1,5 @@
-import type { GroupedRecords, RecordTabProps } from 'app-kit/react';
-import { EntityRecord, useList, useOrderedList, useTexts } from 'app-kit/react';
+import type { GroupedRecords, RecordTabProps } from 'app-kit';
+import { EntityRecord, useList, useOrderedList, useTexts } from 'app-kit';
 import type { ReactElement } from 'react';
 
 import { Badge, Heading, Stack, Text } from 'picoui/react';

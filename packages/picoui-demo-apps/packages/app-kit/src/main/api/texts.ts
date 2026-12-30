@@ -10,6 +10,8 @@ export type { AppTexts };
  * Texts that show only where there is one: `boardsSubtitle` (below a module's list's title), `boardMeetingsSubtitle`
  * (a tab's list, `{ title }`), `agendaItemMinutesHelp` (a form field's description), `boardDeleteNote` (what a delete
  * takes along: `{ count }` and the sums of the records' numbers), `meetingCancelQuestion`, `meetingCancelDone` and
- * `meetingCancelKeep` (an action's question and toast, `{ title }`, and the button that does not do it).
+ * `meetingCancelKeep` (an action's question and toast, `{ title }`, and the button that does not do it),
+ * `meetingUpcomingHelp` and `meetingUpcomingEmpty` (a card's line below its heading, and what it says without records;
+ * `ListCard`, by its `textKey`).
  */
 type AppTexts = Readonly<Record<string, string | ((params: never, locale: string) => string)>>;

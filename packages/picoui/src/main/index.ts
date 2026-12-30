@@ -101,6 +101,7 @@ export type * from './api/common/icon.js';
 export type * from './api/common/layout.js';
 export type * from './api/common/menu.js';
 export type * from './api/common/option-group.js';
+export type * from './api/common/optional-values.js';
 export type * from './api/common/texts.js';
 export type * from './api/common/theme.js';
 export type * from './api/dialogs/content.js';

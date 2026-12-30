@@ -1,8 +1,9 @@
+import { choice, defineDomain, entity, inMemoryProvider, onlyIf, seed, text } from 'domain-spec';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { board, domain, meeting, membership, organization, person } from '../../../../domain-spec/src/test/model.js';
 import { createDataCache } from '../../main/data/data-cache.js';
 import { changesOf } from '../../main/data/data-changes.js';
-import { choice, defineDomain, entity, inMemoryProvider, onlyIf, seed, text } from '../../main/index.js';
 import type { EntityRecordModel, EntityRecordOptions, EntityRecordState } from '../../main/record/entity-record.js';
 import { createEntityRecord } from '../../main/record/entity-record.js';
 import type { FlowsKit } from '../../main/record/flows.js';
@@ -12,10 +13,9 @@ import type { HashRouter } from '../../main/router/hash-router.js';
 import { createHashRouter } from '../../main/router/hash-router.js';
 import type { ViewKit } from '../../main/shared/view-kit.js';
 import { createTexts } from '../../main/texts/texts.js';
-import { board, domain, meeting, membership, organization, person } from '../model.js';
 import { plainPage, viewKitOf } from '../view-kit.js';
 
-// The record without a framework: its content is a text; its form is in no document.
+// The record without React: its content is a text; its form is in no document.
 
 let router: HashRouter;
 let ends: (() => void)[] = [];

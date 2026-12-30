@@ -1,10 +1,12 @@
-import type { AnyEntity, AppTexts, DomainSpec } from '../api/index.js';
+import type { AnyEntity, DomainSpec } from 'domain-spec';
+
+import type { AppTexts } from '../api/index.js';
 import type { FieldViewOf, ListViewOf, RecordPageView } from '../shared/views.js';
 
 export type { AnyModuleOf, AppSpecOf, EntityModuleOf, PageModuleOf };
 
-// An app as its description is read, for any stack: `C` is what the stack renders. An `object` that is nothing else
-// is a component of the app's: only the stack knows what it is. An icon is a CSS image or the stack's content.
+// An app as its description is read: `C` is what is rendered. An `object` that is nothing else
+// is a component of the app's: its kind is React's matter. An icon is a CSS image or content.
 
 /** An entity's module: its list and its record pages. */
 type EntityModuleOf<C> = {
@@ -16,6 +18,8 @@ type EntityModuleOf<C> = {
   /** Its fields in their order, or a component. */
   readonly form: object;
   readonly page: RecordPageView<C>;
+  /** The page of a new record (`/meetings/new`), a component. */
+  readonly create?: object;
 };
 
 /** A page of the app's own, with the pages below it by their path. */

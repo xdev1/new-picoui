@@ -17,8 +17,8 @@ export {
 
 // What a provider gives: what it leaves out is none (English, the default theme).
 type UiContextValue = {
-  i18n?: I18nAdapter;
-  theme?: Theme;
+  i18n?: I18nAdapter | undefined;
+  theme?: Theme | undefined;
 };
 
 // `provider`: the provider element that answers.

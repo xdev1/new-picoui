@@ -1,7 +1,8 @@
-import type { DialogWidth } from 'picoui';
+import type { AnyAction, AnyEntity, BaseRecord, SortDirection } from 'domain-spec';
+import { fieldAt, fieldPaths } from 'domain-spec/reading';
 
-import type { AnyAction, AnyEntity, BaseRecord, SortDirection } from '../api/index.js';
-import { fieldAt, fieldPaths } from './model.js';
+import type { DialogWidth, IconContent } from 'picoui';
+
 import { isList } from './utils.js';
 
 export type {
@@ -26,7 +27,7 @@ export type {
 };
 export { completeList, isBeside, isSection, isTab, itemsOf, mapLayout, OVERVIEW, pathOfView, runsOf, sortOf };
 
-// How a place shows an entity, for any stack: `C` is what the stack renders (React's `ReactNode`).
+// How a place shows an entity: `C` is what is rendered (React's `ReactNode`).
 
 /** A field a place shows: its path, or its path and what the app shows of the record instead. */
 type FieldViewOf<C> = string | {
@@ -76,12 +77,12 @@ type ListViewOf<View> = {
 };
 
 /**
- * An action on a list's records: itself, or with how it shows. With an `icon` (a CSS image) it is a button of each row
- * too; `width` and `maximizable` are its form's dialog's.
+ * An action on a list's records: itself, or with how it shows. With an `icon` (a CSS image, or a framework's) it is a
+ * button of each row too; `width` and `maximizable` are its form's dialog's.
  */
 type ListActionView = AnyAction | {
   readonly action: AnyAction;
-  readonly icon?: string;
+  readonly icon?: IconContent;
   readonly width?: DialogWidth;
   readonly maximizable?: boolean;
 };
@@ -115,8 +116,7 @@ type ListTabView<C> = {
 };
 
 /**
- * A record's page as an app describes it. An `object` that is nothing else is a component of the app's: only the stack
- * knows what it is.
+ * A record's page as an app describes it. An `object` that is nothing else is a component of the app's.
  */
 type RecordPageView<C> = {
   /** In place of the whole page. */

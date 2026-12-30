@@ -1,4 +1,5 @@
-import { sameValue } from '../shared/values.js';
+import { sameValue } from 'domain-spec/reading';
+
 import type { FormModel } from './form.js';
 import type { FormCore, Values } from './form-core.js';
 import type { FormLeaf } from './leaves.js';
@@ -74,7 +75,7 @@ function createFormList(
     return items;
   };
 
-  // Once the stack has rendered.
+  // Once it is rendered.
   const focusLater = (name: string) => requestAnimationFrame(() => focus(name));
 
   return {

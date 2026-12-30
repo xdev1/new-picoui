@@ -1,3 +1,4 @@
+import { DataError, inMemoryFiles } from 'domain-spec';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { FileItem } from 'picoui';
@@ -5,7 +6,6 @@ import type { FileItem } from 'picoui';
 import type { FormModel, FormOptions } from '../../main/form/form.js';
 import { createForm } from '../../main/form/form.js';
 import { formFieldsOf } from '../../main/form/form-fields.js';
-import { DataError, inMemoryFiles } from '../../main/index.js';
 import { createTexts } from '../../main/texts/texts.js';
 import { order } from './order.js';
 

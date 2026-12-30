@@ -1,10 +1,10 @@
 import { act, renderHook } from '@testing-library/react';
+import { DataError, fields, number, password, text } from 'domain-spec';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 
+import { organization } from '../../../../../domain-spec/src/test/model.js';
 import type { FormBinding } from '../../../main/form/form.js';
-import { DataError, fields, number, password, text } from '../../../main/index.js';
-import { useForm } from '../../../main/react/index.js';
-import { organization } from '../../model.js';
+import { useForm } from '../../../main/index.js';
 
 const login = fields({ username: text({ required: true }), password: password({ required: true }), pin: number() });
 
@@ -15,7 +15,7 @@ describe('useForm', () => {
     expectTypeOf(result.current.field.username).toEqualTypeOf<FormBinding<string>>();
     expectTypeOf(result.current.field.pin).toEqualTypeOf<FormBinding<number | null>>();
     expectTypeOf(result.current.values()).toEqualTypeOf<
-      { readonly username: string; readonly password: string; readonly pin?: number } | undefined
+      { readonly username: string; readonly password: string; readonly pin?: number | undefined } | undefined
     >();
   });
 
@@ -68,6 +68,7 @@ describe('useForm', () => {
 
     expect(result.current.field.name.label).toBe('Name');
     expect(result.current.field.address.city.value).toBe('');
+    expectTypeOf(result.current.field.address).not.toHaveProperty('town');
 
     await act(() => result.current.requestSubmit());
 

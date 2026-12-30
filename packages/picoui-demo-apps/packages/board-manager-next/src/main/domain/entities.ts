@@ -1,4 +1,4 @@
-// The entities in app-kit's DSL (`../../../../app-kit/AGENTS.md`, "Entities", "Forms"). All in one file: they name each
+// The entities (`../../../../domain-spec/AGENTS.md`, "Entities", "Fields"). All in one file: they name each
 // other.
 
 import {
@@ -18,7 +18,7 @@ import {
   number,
   text,
   url,
-} from 'app-kit';
+} from 'domain-spec';
 
 import { countries, countryName } from './countries.js';
 

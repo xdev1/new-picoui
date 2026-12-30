@@ -1,4 +1,4 @@
-import type { AnyEntity, DataProvider, FindQuery, FindResult, RecordOf } from '../api/index.js';
+import type { AnyEntity, DataProvider, FindQuery, FindResult, RecordOf } from 'domain-spec';
 
 export type { DataKey, DataQuery };
 export { entityKey, isBelow, listQuery, ownKey, ownQuery, recordQuery, touches };

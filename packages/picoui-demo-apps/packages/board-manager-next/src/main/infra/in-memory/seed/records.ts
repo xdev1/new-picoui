@@ -1,5 +1,5 @@
-import type { FileRef, SeedRecords } from 'app-kit';
-import { seed } from 'app-kit';
+import type { FileRef, SeedRecords } from 'domain-spec';
+import { seed } from 'domain-spec';
 
 import type { Country } from '../../../domain/countries.js';
 import {

@@ -10,6 +10,7 @@
     "packages/pico-tiptap",
     "packages/pico-upload-manager",
     "packages/picoui-demo-apps",
+    "packages/picoui-demo-apps/packages/domain-spec",
     "packages/picoui-demo-apps/packages/app-kit",
     "packages/picoui-demo-apps/packages/board-manager-next",
     "packages/pico-apps",

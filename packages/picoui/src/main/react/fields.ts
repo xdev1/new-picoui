@@ -104,7 +104,7 @@ const DateField: (props: DateFieldProps) => ReactNode = createField<DateFieldEle
 );
 
 // React's name of the prop is `autoComplete`.
-function withAutocomplete<P extends { autoComplete?: string }>(props: P): P {
+function withAutocomplete<P extends { autoComplete?: string | undefined }>(props: P): P {
   return { ...props, autocomplete: props.autoComplete };
 }
 

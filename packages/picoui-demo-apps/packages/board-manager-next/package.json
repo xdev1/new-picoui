@@ -15,9 +15,11 @@
   },
   "dependencies": {
     "app-kit": "*",
+    "domain-spec": "*",
     "picoui": "*",
     "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "react-dom": "^19.3.0",
+    "react-icons": "^5.7.0"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",

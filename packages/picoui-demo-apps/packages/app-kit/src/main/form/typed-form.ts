@@ -1,9 +1,10 @@
-import type { AnyEntity, FieldMap, ValueOf, ValuesOf } from '../api/index.js';
+import type { AnyEntity, FieldMap, ValueOf, ValuesOf } from 'domain-spec';
+
 import type { FormBinding, SubmitOutcome } from './form.js';
 
 export type { FieldBindingOf, FieldsOf, FormBindings, FormParts, FormSettings, FormSource };
 
-// A form's types by its fields, for any stack.
+// A form's types by its fields.
 
 /** What a form is made of: fields (`fields({ … })`), or an entity's. */
 type FormSource = FieldMap | AnyEntity;
@@ -44,7 +45,7 @@ type FormSettings<F> = {
   submit?: (values: ValuesOf<F>) => unknown;
 };
 
-/** What every stack's form gives. */
+/** What a form gives. */
 type FormParts<F> = {
   /** The fields' bindings; new with each change. */
   readonly field: FormBindings<F>;

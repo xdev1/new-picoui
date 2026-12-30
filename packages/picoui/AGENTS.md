@@ -558,7 +558,7 @@ On top of it:
   - The renderer (`addContentRenderer()`, internal): the first that `matches` renders into the container, and unmounts when the place
     stays out of the document (a move is none). No renderer: a warning.
   - `mountContent()` (in `picoui/internal`): the same renderers in a container a package beside this one gives, for a content
-    of its own (`app-kit`'s views without a framework).
+    of its own.
 - A framework's is rendered by the component of the element it is in (a portal, a `<Teleport>`): everything around the
   component reaches it. In an element no component made (`<ui-nav-tree>` in JSX) by a root of its own, without contexts. All
   changes of a tick are one.

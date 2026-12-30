@@ -1,9 +1,9 @@
+import type { AnyEntity } from 'domain-spec';
 import type { ReactElement, ReactNode } from 'react';
 import { useState } from 'react';
 
 import { DataTable, useDataTableController } from 'picoui/react';
 
-import type { AnyEntity } from '../../api/index.js';
 import type { EntityListOptions, EntityListState } from '../../list/entity-list.js';
 import { createEntityList, listOptionsOf } from '../../list/entity-list.js';
 import type { RecordRow } from '../../list/row-source.js';

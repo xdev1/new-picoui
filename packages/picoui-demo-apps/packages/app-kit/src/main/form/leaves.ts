@@ -1,8 +1,8 @@
+import type { AnyFieldSpec, FieldMap, FieldMessage } from 'domain-spec';
+import { isEmpty, readPath } from 'domain-spec/reading';
 import { z } from 'zod';
 
-import type { AnyFieldSpec, FieldMap, FieldMessage } from '../api/index.js';
 import { withoutUndefined } from '../shared/utils.js';
-import { isEmpty, readPath } from '../shared/values.js';
 
 export type { FormLeaf };
 export { checkLeaf, leavesOf, mapOf, newItem, shownValue, typedValues };

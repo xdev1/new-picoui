@@ -1,4 +1,5 @@
 import type { I18nAdapter } from './i18n.js';
+import type { OptionalValues } from './optional-values.js';
 import type { DatePickerTheme } from './theme.js';
 
 export type { DatePicker, DatePickerCalendarSize, DatePickerConfig, DatePickerProperties, DatePickerSelectionMode };
@@ -66,23 +67,23 @@ type DatePickerProperties = {
  * The config of `createDatePicker()`: the properties, the value at the start, the calendar system, the i18n, the
  * look, the change listener.
  */
-type DatePickerConfig = Partial<DatePickerProperties> & {
+type DatePickerConfig = OptionalValues<DatePickerProperties> & {
   /**
    * The calendar system, by its id in `Intl` (`gregory`, `persian`, `hebrew`, `buddhist`, `islamic-umalqura`, …);
    * `gregory` by default. Its months, quarters and years are the sheets', and the value's (`1405-09`); a day and a
    * week are ISO 8601's in every calendar. Only here: another calendar is another picker.
    */
-  calendar?: string;
+  calendar?: string | undefined;
   /** The value at the start; `''` by default. */
-  value?: string;
+  value?: string | undefined;
   /** The locale and the texts; en-US and English without one. */
-  i18n?: I18nAdapter;
+  i18n?: I18nAdapter | undefined;
   /** The look; the picker's own without one (`createDatePickerTheme()`). Only here: a new theme is a new picker. */
-  theme?: DatePickerTheme;
+  theme?: DatePickerTheme | undefined;
   /** CSS after the picker's own, in its shadow root. */
-  styles?: string;
+  styles?: string | undefined;
   /** After a change by the user (never after `value` or `update`). */
-  onChange?: (value: string) => void;
+  onChange?: ((value: string) => void) | undefined;
 };
 
 /** A date picker, made by `createDatePicker()`: rendered into a container, or to a string on the server. */
@@ -93,7 +94,7 @@ type DatePicker = {
    */
   value: string;
   /** Changes properties (an undefined key changes nothing). */
-  update: (properties: Partial<DatePickerProperties>) => void;
+  update: (properties: OptionalValues<DatePickerProperties>) => void;
   /** Back to the month of today. */
   resetView: () => void;
   /** Into the container's shadow root (the server's, else a new one); renders again by itself after every change. */

@@ -1,9 +1,9 @@
+import type { ValuesOf } from 'domain-spec';
 import type { ComponentType, ReactNode } from 'react';
 import { useCallback, useMemo } from 'react';
 
 import { useDialogs } from 'picoui/react';
 
-import type { ValuesOf } from '../../api/index.js';
 import type { FormModel } from '../../form/form.js';
 import type { FormContent, FormDialogOptions, OpenForm as OpenAnyForm } from '../../form/open-form.js';
 import { createOpenForm } from '../../form/open-form.js';

@@ -11,7 +11,7 @@ export type { DialogButtonView } from './spec.js';
 export type { DialogMount, ResolvedNote };
 
 interface ResolvedNote {
-  title?: string;
+  title?: string | undefined;
   message: string;
   /** See DialogNoteRender.tone. */
   tone: 'error' | 'question';

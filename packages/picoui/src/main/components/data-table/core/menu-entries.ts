@@ -26,7 +26,11 @@ function menuEntriesOf<Row>(
   return sections.filter((section) => section.length > 0).map((section) => ({ items: section }));
 }
 
-function lookOf(item: { label?: string | (() => string); tip?: string | (() => string); icon?: IconContent }) {
+function lookOf(item: {
+  label?: string | (() => string) | undefined;
+  tip?: string | (() => string) | undefined;
+  icon?: IconContent | undefined;
+}) {
   const label = item.label ?? item.tip;
 
   return { label: label === undefined ? '' : textOf(label), ...(item.icon === undefined ? {} : { icon: item.icon }) };

@@ -203,7 +203,7 @@ class Dialog extends DialogElementBase {
   #noteBoxEl: HTMLElement | null = null;
   #noteIconEl: HTMLElement | null = null;
   #noteTone: 'error' | 'question' | null = null;
-  #note: { title?: string; message: string } | null = null;
+  #note: { title?: string | undefined; message: string } | null = null;
   #noteAnim: Animation | null = null;
   // The change between the form and a question (see #morphQuestion): its content's fade.
   #morphAnim: Animation | null = null;

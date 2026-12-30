@@ -1,8 +1,8 @@
 import type { QueryObserverOptions } from '@tanstack/query-core';
 import { hashKey, notifyManager, QueryClient, QueryObserver } from '@tanstack/query-core';
+import type { AnyEntity, DomainSpec } from 'domain-spec';
+import { relationsTo } from 'domain-spec/reading';
 
-import type { AnyEntity, DomainSpec } from '../api/index.js';
-import { relationsTo } from '../shared/model.js';
 import type { DataKey, DataQuery } from './queries.js';
 import { touches } from './queries.js';
 
@@ -13,7 +13,7 @@ export { createDataCache, keyText };
 type DataState<T> = { readonly data: T | undefined; readonly isPending: boolean; readonly error: unknown };
 
 /**
- * Something that is followed while it is subscribed to. A framework's part of the kit needs no more to show it: it
+ * Something that is followed while it is subscribed to. A component needs no more to show it: it
  * subscribes, and renders the state again after each change.
  */
 type Watch<T> = {

@@ -1,6 +1,7 @@
+import type { AnyEntity, BaseRecord, DomainSpec, WhereOf } from 'domain-spec';
 import type { ComponentType, ReactNode } from 'react';
 
-import type { AnyEntity, AppTexts, BaseRecord, DomainSpec, WhereOf } from '../../api/index.js';
+import type { AppTexts } from '../../api/index.js';
 import type { RelatedOption, TabOption } from '../../dsl/app.js';
 import { createDefinitions } from '../../dsl/app.js';
 import type {

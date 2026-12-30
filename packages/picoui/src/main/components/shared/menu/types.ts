@@ -1,5 +1,6 @@
 import type { I18nAdapter } from '../../../api/common/i18n.js';
 import type { Menu, MenuEntry, MenuPlacement } from '../../../api/common/menu.js';
+import type { OptionalValues } from '../../../api/common/optional-values.js';
 import type { Theme } from '../../../api/common/theme.js';
 
 export type { PopupMenu, PopupMenuConfig, PopupMenuSettings };
@@ -37,15 +38,15 @@ type PopupMenuConfig = PopupMenuSettings & {
   /** What the popup is placed at. Default: the trigger. */
   anchorElement?: HTMLElement;
   /** The package's theme, the look of the menu and its submenus. Default: the default theme. */
-  theme?: Theme;
+  theme?: Theme | undefined;
   /** The library's texts ("Back to …" in a sheet) and the locale. Without: English. */
-  i18n?: I18nAdapter;
+  i18n?: I18nAdapter | undefined;
 };
 
 /** A menu of the library's popup, from `createPopupMenu()`: its submenus are its own. */
 type PopupMenu = Pick<Menu<never>, 'open' | 'openAt' | 'close' | 'toggle'> & {
   /** Changes settings; an `undefined` field changes nothing. */
-  update: (settings: Partial<PopupMenuSettings>) => void;
+  update: (settings: OptionalValues<PopupMenuSettings>) => void;
   /** Destroys the menu and its submenus and removes their popups (the container is left empty). */
   destroy: () => void;
 };

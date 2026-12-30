@@ -1,10 +1,10 @@
 import { act, cleanup, render, waitFor } from '@testing-library/react';
+import { action, belongsTo, defineDomain, entity, inMemoryProvider, seed, text } from 'domain-spec';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { TextField } from 'picoui/react';
 
-import { belongsTo, defineDomain, entity, inMemoryProvider, seed, text } from '../../../main/index.js';
-import type { AppSpec, FormContentProps, RecordTabProps } from '../../../main/react/index.js';
+import type { AppSpec, FormContentProps, RecordTabProps } from '../../../main/index.js';
 import {
   AppRoot,
   AppRouter,
@@ -12,9 +12,10 @@ import {
   entityModule,
   page,
   RecordLink,
+  related,
   useNavigateTo,
   useRecordFlows,
-} from '../../../main/react/index.js';
+} from '../../../main/index.js';
 
 const team = entity('team', { fields: { name: text({ required: true }), city: text() }, title: 'name' });
 
@@ -204,5 +205,32 @@ describe('the places of a description', () => {
       expect([...document.body.querySelectorAll('*')].some((each) => (each as { label?: unknown }).label === 'Where?'))
         .toBe(true)
     );
+  });
+});
+
+describe('an icon that is an element', () => {
+  const Star = ({ name }: { name: string }) => <svg data-icon={name} />;
+
+  it('shows for the app, a module and an action on each row', async () => {
+    const praise = action(player, 'praise', { run: () => undefined });
+    const app = defineApp({
+      domain,
+      title: 'Teams',
+      icon: <Star name="app" />,
+      modules: {
+        teams: entityModule(team, {
+          icon: <Star name="module" />,
+          page: { tabs: { players: related(player, { actions: [{ action: praise, icon: <Star name="action" /> }] }) } },
+        }),
+        players: player,
+      },
+    });
+    const container = renderApp(app, '#/teams/t1/players');
+
+    await waitFor(() => {
+      for (const name of ['app', 'module', 'action']) {
+        expect(container.querySelector(`[data-icon="${name}"]`), name).not.toBeNull();
+      }
+    });
   });
 });

@@ -1,10 +1,11 @@
+import type { AnyEntity, AnyFieldSpec, FieldMap, FieldMessage, FileRef, FileStore, RecordRef } from 'domain-spec';
+import { DataError } from 'domain-spec';
+import { readPath } from 'domain-spec/reading';
+
 import { focusRevealed } from 'picoui/internal';
 
-import type { AnyEntity, AnyFieldSpec, FieldMap, FieldMessage, FileRef, FileStore, RecordRef } from '../api/index.js';
 import type { Watch } from '../data/data-cache.js';
-import { DataError } from '../data/data-error.js';
 import { isEntity, textKey, withoutUndefined } from '../shared/utils.js';
-import { readPath } from '../shared/values.js';
 import { createKept } from '../shared/watching.js';
 import type { KitTexts } from '../texts/texts.js';
 import type { FormCore } from './form-core.js';
@@ -17,11 +18,11 @@ import type { FormLeaf } from './leaves.js';
 import { leavesOf } from './leaves.js';
 
 export type { FormBinding, FormModel, FormOptions, FormState, SubmitOutcome };
-export { bindingNow, createForm, formOf, nested };
+export { createForm, formOf, nested };
 
 type Values = Readonly<Record<string, unknown>>;
 
-/** A field's binding, as picoui's fields take it in every stack. */
+/** A field's binding, as picoui's fields take it. */
 type FormBinding<V = unknown> = {
   value: V;
   onChange: (value: V) => void;
@@ -52,7 +53,7 @@ type FormOptions = {
 /** How a submit went: done, or not (invalid, refused; `error`: the form's message). */
 type SubmitOutcome = { readonly ok: true } | { readonly ok: false; readonly error?: string };
 
-/** The form as a stack renders it; the same object while nothing of it changed. */
+/** The form as it is rendered; the same object while nothing of it changed. */
 type FormState = {
   /** The fields' bindings by path (`address.city`). */
   readonly bindings: Readonly<Record<string, FormBinding>>;
@@ -63,7 +64,7 @@ type FormState = {
   readonly formError: string | undefined;
 };
 
-/** A form of fields or of an entity, for any stack. */
+/** A form of fields or of an entity. */
 type FormModel = Watch<FormState> & {
   readonly core: FormCore;
   readonly entity: AnyEntity | undefined;
@@ -105,13 +106,6 @@ const origins = new WeakMap<object, { readonly form: FormModel; readonly path: s
 
 /** The form a binding is of; `undefined` for another form engine's. */
 const formOf = (binding: object): FormModel | undefined => origins.get(binding)?.form;
-
-/** The binding of the same field as it is now. */
-function bindingNow<B extends object>(binding: B): B {
-  const origin = origins.get(binding);
-
-  return (origin?.form.state().bindings[origin.path] as B | undefined) ?? binding;
-}
 
 /** A form that is an item of a list in another one: its place there, and whether it is a new one. */
 type ItemPlace = { readonly prefix: () => string; readonly fresh: boolean };
