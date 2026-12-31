@@ -172,7 +172,7 @@ class Reader {
         return async (row) =>
           (await this.evaluator.matches(entity, row, byPath, this.#rights))
           && everyOf(named, ({ condition: filter, given: value }) =>
-            this.evaluator.holds(filter, { entity, row }, { given: value }));
+            this.evaluator.holds(filter, { entity, row }, { given: value }, this.#rights));
       }
     }
   }

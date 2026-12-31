@@ -1,9 +1,10 @@
-import type { AnyEntity, DomainData, FieldData, Fields, Problem } from '../api/index.js';
+import type { AnyEntity, DomainData, Fields, Problem } from '../api/index.js';
 import { and, conditionOf, not, or } from '../dsl/conditions.js';
 import { singleOf, targetOf } from '../reading/fields.js';
 import { fieldsToJson, valueToJson } from '../reading/json.js';
 import { fieldAt } from '../reading/paths.js';
 import { isObject, readFields, readValue } from '../reading/read.js';
+import { isPath } from './paths.js';
 
 export type { Json };
 export {
@@ -14,6 +15,7 @@ export {
   recordFromJson,
   recordToJson,
   relatedFromJson,
+  sentFields,
   WireError,
 };
 
@@ -121,39 +123,66 @@ function conditionFromJson(domain: DomainData, entity: string, json: unknown): u
   return condition;
 }
 
+const operators = ['empty', 'in', 'not', 'contains', 'min', 'max'];
+
 // What is asked of one path: a value, or an operator with its values. A named filter's value is read by its type.
 function askedFromJson(domain: DomainData, entity: string, path: string, asked: unknown, problems: Problem[]): unknown {
-  const field = Object.hasOwn(domain.filters[entity] ?? {}, path) || path === 'id' || path.endsWith('.id')
-    ? undefined
-    : fieldIn(domain, entity, path);
+  const filters = domain.filters[entity] ?? {};
+
+  if (Object.hasOwn(filters, path)) {
+    const { ok } = filters[path]?.type.parse(asked) as { ok: boolean };
+
+    if (!ok) {
+      problems.push({ field: `where.${path}`, code: 'type' });
+    }
+
+    return asked;
+  }
+
+  if (!isPath(domain, entity, path)) {
+    problems.push({ field: `where.${path}`, code: 'unknown' });
+
+    return asked;
+  }
+
+  const field = fieldAt(domain.model, entity, path);
   const one = (value: unknown): unknown =>
-    field !== undefined && timed.includes(field.kind) && typeof value === 'string'
+    timed.includes(field.kind) && typeof value === 'string'
       ? readValue(singleOf(field), value, `where.${path}`, problems)
       : value;
 
-  if (!isObject(asked) || 'ref' in asked) {
+  if (!isObject(asked)) {
     return one(asked);
+  }
+
+  const names = Object.keys(asked);
+  const isOne = names.length === 1 || (names.length === 2 && names.every((name) => name === 'min' || name === 'max'));
+
+  // One way to ask at a time; a reference is the description's, but the business's day as a limit.
+  if (!isOne || names.some((name) => !operators.includes(name)) || ('in' in asked && !Array.isArray(asked['in']))) {
+    problems.push({ field: `where.${path}`, code: 'type' });
+
+    return {};
   }
 
   return Object.fromEntries(
     Object.entries(asked).map(([operator, value]) => [
       operator,
-      operator === 'in' && Array.isArray(value)
-        ? value.map(one)
-        : ['not', 'min', 'max'].includes(operator) && !isObject(value)
-        ? one(value)
-        : value,
+      Array.isArray(value) ? value.map(one) : isObject(value) ? value : one(value),
     ]),
   );
 }
 
-// The engine says what is wrong with a path that is none.
-function fieldIn(domain: DomainData, entity: string, path: string): FieldData | undefined {
-  try {
-    return fieldAt(domain.model, entity, path);
-  } catch {
-    return undefined;
-  }
+/**
+ * A record's fields as they are sent: as JSON, and a group without any value as `{}`. So the other
+ * end tells it from a group that was not asked for, or that the user may not see.
+ */
+function sentFields(fields: Fields, values: Values): Json {
+  const empty = Object.entries(fields)
+    .filter(([name, field]) => field.kind === 'group' && isObject(values[name]))
+    .map(([name]) => [name, {}]);
+
+  return { ...Object.fromEntries(empty), ...fieldsToJson(fields, values) };
 }
 
 /** A record as JSON, with what a user's has besides its fields: `hidden`, `related`, `can`. */
@@ -163,7 +192,7 @@ function recordToJson(domain: DomainData, entity: AnyEntity, record: Values): Js
   return {
     id,
     version,
-    ...fieldsToJson(entity.fields, values),
+    ...sentFields(entity.fields, values),
     ...(Array.isArray(hidden) && hidden.length > 0 ? { hidden } : {}),
     ...(isObject(related) && Object.keys(related).length > 0
       ? {
@@ -181,7 +210,7 @@ const targetIn = (domain: DomainData, entity: AnyEntity, relation: string): AnyE
 
 function relatedToJson(domain: DomainData, entity: AnyEntity, relation: string, other: unknown): unknown {
   const target = targetIn(domain, entity, relation);
-  const one = (each: unknown) => (isObject(each) ? { id: each['id'], ...fieldsToJson(target.fields, each) } : each);
+  const one = (each: unknown) => (isObject(each) ? { id: each['id'], ...sentFields(target.fields, each) } : each);
 
   return Array.isArray(other) ? other.map(one) : one(other);
 }

@@ -560,6 +560,16 @@ describe('files', () => {
     await data.discard([gone, own]);
 
     expect(await data.create(document, { meeting: m1, file: gone })).toMatchObject(refused);
+    // An upload is one record's, also for the engine's own code within one change.
+    const twice = await upload(anna, backend);
+    const both = backend.transaction(async (tx) => {
+      await tx.create(document, { meeting: m1, file: twice });
+      await tx.create(document, { meeting: m1, file: twice });
+    });
+
+    await expect(both).rejects.toMatchObject({ error: { problems: [{ field: 'file', code: 'file' }] } });
+    expect(await data.create(document, { meeting: m1, file: twice })).toMatchObject({ ok: true });
+
     // One that a record has stays.
     const { records } = await data.find(document);
 

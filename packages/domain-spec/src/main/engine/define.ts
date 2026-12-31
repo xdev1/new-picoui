@@ -223,13 +223,37 @@ function checkEngine({ domain, handlers, access, provided }: Engine): void {
     }
   }
 
-  for (const [entity, { as, fields = {}, openFields = [] }] of access) {
-    if (as !== undefined && targetOf(fieldAt(domain.model, entity, as)) === undefined) {
+  // The entity whose records say the rights of an entity's.
+  const parentOf = (entity: string) => {
+    const as = access.get(entity)?.as;
+
+    return as === undefined ? undefined : targetOf(fieldAt(domain.model, entity, as));
+  };
+
+  for (const [entity, { as, fields = {}, actions = {}, openFields = [] }] of access) {
+    if (as !== undefined && parentOf(entity) === undefined) {
       throw new Error(`The rights for "${entity}": "${as}" is no relation.`);
     }
 
+    // A record would be asked for its own rights, without an end.
+    for (let parent = parentOf(entity), seen = [entity]; parent !== undefined; parent = parentOf(parent)) {
+      if (seen.includes(parent)) {
+        throw new Error(`The rights for "${entity}": \`as\` leads back to "${parent}", so nobody says them.`);
+      }
+
+      seen.push(parent);
+    }
+
+    for (const name of Object.keys(actions)) {
+      if (!Object.hasOwn(domain.actions[entity] ?? {}, name)) {
+        throw new Error(`The rights for "${entity}": it has no action "${name}".`);
+      }
+    }
+
     for (const [name, { read }] of Object.entries(fields)) {
-      if (read !== undefined && !fieldAt(domain.model, entity, name).restricted) {
+      const field = fieldAt(domain.model, entity, name);
+
+      if (read !== undefined && !field.restricted) {
         throw new Error(`The rights for "${entity}": "${name}" is not restricted, so its readers cannot be said.`);
       }
     }

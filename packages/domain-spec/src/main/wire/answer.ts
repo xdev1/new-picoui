@@ -2,8 +2,9 @@ import type { AnyEntity, Data, DomainData, Fields, WriteResult } from '../api/in
 import { targetOf } from '../reading/fields.js';
 import { fieldsToJson } from '../reading/json.js';
 import { isObject } from '../reading/read.js';
+import { askedIds, askedInclude, askedObject, askedPlace, askedQuery, askedShown, askedText, refuse } from './asked.js';
 import type { Json } from './codec.js';
-import { conditionFromJson, entityOf, recordToJson, WireError } from './codec.js';
+import { conditionFromJson, entityOf, recordToJson, sentFields, WireError } from './codec.js';
 import type { WireResponse } from './requests.js';
 
 export { answer };
@@ -25,7 +26,8 @@ type AnyData = {
 
 /**
  * The backend's end of the wire: carries a request out with a user's data provider, and gives its
- * answer as JSON. What does not fit the domain is answered as `invalid`; a bug throws.
+ * answer as JSON. What does not fit the domain is answered as `invalid`, so nothing a client sends
+ * throws; a bug does.
  */
 async function answer(data: Data, request: unknown): Promise<WireResponse> {
   try {
@@ -39,6 +41,9 @@ async function answer(data: Data, request: unknown): Promise<WireResponse> {
   }
 }
 
+// A record's values or an action's parameters: an object, which the engine checks by the fields.
+const askedValues = (value: unknown, field: string): Json => (isObject(value) ? value : refuse(field));
+
 async function answerOf(data: AnyData, request: Json): Promise<WireResponse> {
   const { domain } = data;
   const entity = entityOf(domain, request['entity']);
@@ -48,9 +53,9 @@ async function answerOf(data: AnyData, request: Json): Promise<WireResponse> {
 
   switch (request['call']) {
     case 'find': {
-      const { where, ...query } = isObject(request['query']) ? request['query'] : {};
+      const { where } = askedObject(request['query'], 'query');
       const page = await data.find(entity, {
-        ...query,
+        ...askedQuery(domain, entity, request['query']),
         ...(where === undefined ? {} : { where: conditionFromJson(domain, entity.name, where) }),
       });
 
@@ -58,48 +63,79 @@ async function answerOf(data: AnyData, request: Json): Promise<WireResponse> {
     }
 
     case 'get': {
-      const found = await data.get(entity, request['id'], { include: request['include'] ?? {} });
+      const include = askedInclude(domain, entity, request['include']);
+      const found = await data.get(entity, askedText(request['id'], 'id'), { include });
 
       return { ok: true, value: found === undefined ? null : record(found) };
     }
 
     case 'choices': {
-      const target = entityOf(domain, targetOf((entity.fields as Fields)[String(request['field'])]));
-      const page = await data.choices(entity, request['field'], request['query']);
+      const field = askedText(request['field'], 'field');
+      const relation = Object.hasOwn(entity.fields, field) ? (entity.fields as Fields)[field] : undefined;
+      const target = targetOf(relation) === undefined
+        ? refuse('field', 'unknown')
+        : entityOf(domain, targetOf(relation));
+      const { id, values, show, search, page: part, ...other } = askedObject(request['query'], 'query');
+
+      if (Object.keys(other).length > 0 || (search !== undefined && typeof search !== 'string')) {
+        refuse('query');
+      }
+
+      const page = await data.choices(entity, field, {
+        ...(id === undefined ? {} : { id: askedText(id, 'query.id') }),
+        values: askedObject(values, 'query.values'),
+        show: askedShown(target.fields, show, 'query.show'),
+        ...(search === undefined ? {} : { search }),
+        ...askedQuery(domain, target, part === undefined ? {} : { page: part }),
+      });
 
       return {
         ok: true,
         value: {
           ...page,
-          records: page.records.map((each) => ({ id: each['id'], ...fieldsToJson(target.fields, each) })),
+          records: page.records.map((each) => ({ id: each['id'], ...sentFields(target.fields, each) })),
         },
       };
     }
 
     case 'create':
-      return written(await data.create(entity, request['values']), record);
+      return written(await data.create(entity, askedValues(request['values'], 'values')), record);
 
     case 'update': {
-      const { id, changes, version } = request;
+      const { version } = request;
+      const options = version === undefined ? {} : { version: askedText(version, 'version') };
 
-      return written(await data.update(entity, id, changes, version === undefined ? {} : { version }), record);
+      return written(
+        await data.update(entity, askedText(request['id'], 'id'), askedValues(request['changes'], 'changes'), options),
+        record,
+      );
     }
 
     case 'remove':
-      return written(await data.remove(entity, request['ids']), () => undefined);
+      return written(await data.remove(entity, askedIds(request['ids'], 'ids')), () => undefined);
 
     case 'move':
-      return written(await data.move(entity, request['id'], request['to']), () => undefined);
+      if (entity.order === undefined) {
+        refuse('call', 'unknown');
+      }
+
+      return written(
+        await data.move(entity, askedText(request['id'], 'id'), askedPlace(request['to'])),
+        () => undefined,
+      );
 
     case 'run': {
       const { action: name, ids, params } = request;
-      const action = typeof name === 'string' ? domain.actions[entity.name]?.[name] : undefined;
+      // Not what an object inherits (`constructor`).
+      const actions = domain.actions[entity.name] ?? {};
+      const action = typeof name === 'string' && Object.hasOwn(actions, name) ? actions[name] : undefined;
 
       if (action === undefined) {
         throw new WireError([{ field: 'action', code: 'unknown' }]);
       }
 
-      const args = [...(action.on === 'entity' ? [] : [ids]), ...(params === undefined ? [] : [params])];
+      const on = action.on === 'entity' ? [] : [typeof ids === 'string' ? ids : askedIds(ids, 'ids')];
+      const args = [...on, ...(params === undefined ? [] : [askedValues(params, 'params')])];
       const one = (value: unknown) => (isObject(value) ? fieldsToJson(action.result, value) : undefined);
 
       return written(await data.run(action, ...args), (value) => (Array.isArray(value) ? value.map(one) : one(value)));

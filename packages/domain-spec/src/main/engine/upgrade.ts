@@ -74,6 +74,14 @@ function formOf(field: InstalledField): string {
   return multiple ? `list of ${one}s` : one;
 }
 
+// The fields within a group, a file, a list's parts or a state's, by their names: one of a name is the
+// same in every state.
+function partsOf(field: InstalledField): InstalledFields {
+  const within = isObject(field['states']) ? Object.values(field['states']) : [field['fields']];
+
+  return Object.assign({}, ...within.map((fields) => installedFields({ fields })));
+}
+
 /**
  * What changes for a backend from the installed domain to the model as it is, for its upgrade.
  * Without an installed domain everything is new.
@@ -81,7 +89,8 @@ function formOf(field: InstalledField): string {
  * - Worked out: a new entity, a new stored field.
  * - By a step: an installed entity or stored field that the model no longer has (`rename()`,
  *   `drop()`); without its step it is refused.
- * - Always refused: a field whose values are kept in another form (a text that is a number now).
+ * - Always refused: a field whose values are kept in another form (a text that is a number now),
+ *   also one within a group, a list or a state.
  */
 function changesOf(installed: InstalledDomain, model: Model, steps: readonly UpgradeStep[] = []): DomainChanges {
   const before = isObject(installed) && isObject(installed['entities']) ? installed['entities'] : {};
@@ -127,11 +136,27 @@ function changesOf(installed: InstalledDomain, model: Model, steps: readonly Upg
     const old = installedFields(entities.get(entity));
     const renamed = new Set<string>();
 
+    const same = (path: string, was: InstalledField, is: InstalledField) => {
+      if (formOf(was) !== formOf(is)) {
+        refused.push(`"${entity}.${path}" was a ${formOf(was)} and is a ${formOf(is)} now: its values cannot be kept.`);
+
+        return;
+      }
+
+      const parts = partsOf(is);
+
+      for (const [name, part] of Object.entries(partsOf(was))) {
+        if (Object.hasOwn(parts, name)) {
+          same(`${path}.${name}`, part, parts[name] as InstalledField);
+        }
+      }
+    };
+
     const kept = (to: string, was: InstalledField) => {
       const is = fields[to];
 
-      if (is !== undefined && formOf(was) !== formOf(is)) {
-        refused.push(`"${entity}.${to}" was a ${formOf(was)} and is a ${formOf(is)} now: its values cannot be kept.`);
+      if (is !== undefined) {
+        same(to, was, is);
       }
     };
 

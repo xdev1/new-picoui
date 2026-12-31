@@ -298,6 +298,10 @@ class Evaluator {
         throw new Error(`The condition on "${path}" is undefined. An empty field is \`{ empty: true }\`.`);
       }
 
+      if (isPlain(wanted) && Object.values(wanted).some((each) => isRef(each) && each.ref !== 'today')) {
+        throw new Error(`The condition on "${path}": a reference is all that is asked of a field, but \`today\`.`);
+      }
+
       const value = await this.valueAt(entity, row, path, viewer);
 
       // A reference to an empty field finds nothing.

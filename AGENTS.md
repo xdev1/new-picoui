@@ -63,9 +63,8 @@ applies to the whole repository:
 - `packages/pico-upload-manager`: a table of files with their upload, download, renaming and deleting
   (`pico-upload-manager`), an npm workspace. See its `AGENTS.md`.
 - `packages/domain-spec`: `domain-spec`, how the business of an app is described in TypeScript (entities, actions,
-  rules, the engine that runs them, the ports to a store and a store in Supabase), without any view, and with a library only
-  in a backend's entry; an npm workspace, built like the published ones, but private and no part of a release. See its
-  `AGENTS.md`.
+  rules, the engine that runs them and the ports to a store), without any view and without a library; an npm
+  workspace, built like the published ones, but private and no part of a release. See its `AGENTS.md`.
 - `packages/picoui-demo-apps`: optional, whole React apps, which the package's explorer finds and shows; an npm workspace. See its
   `AGENTS.md`.
   - `packages/app-kit` in it: `app-kit`, what such an app needs beyond picoui (the views of a domain, its forms, its
@@ -82,7 +81,9 @@ applies to the whole repository:
   (`old-date-picker/`: a date picker core with the API of the package's, its source, tests and messages;
   `js-element/`: a small library for custom elements written as functions with hooks, rendered with JSX (a
   patched copy of Superfine, MIT), `lit-html` or `uhtml`, its own repository's files (source, demos, test,
-  build setup, README) without the lock files).
+  build setup, README) without the lock files;
+  `domain-spec/supabase/`: a store and the files of `domain-spec` in Supabase, with the SQL that installs and upgrades
+  its tables and policies, its notes (`about.md`) and, beside it, its test).
 - The root: the workspace (`package.json`, the lock file), `.npmrc` (`ignore-scripts=true`, `min-release-age=7`),
   `.editorconfig`, `biome.json`.
 

@@ -18,7 +18,7 @@ import type {
 } from '../api/index.js';
 import { builtInCodes } from '../reading/check.js';
 import { fieldsOf, targetOf } from '../reading/fields.js';
-import { fieldAt, isQueryable } from '../reading/paths.js';
+import { fieldAt, isQueryable, partsOf } from '../reading/paths.js';
 
 export { defineDomain };
 
@@ -116,6 +116,7 @@ function defineDomain<
   });
 
   checkQueries(domain);
+  checkCycles(domain);
 
   return domain;
 }
@@ -249,6 +250,70 @@ function checkQueries(domain: DomainData): void {
       const target = targetOf(fieldAt(model, entity, name)) ?? '';
 
       checkCondition(`The choices of "${entity}.${name}"`, condition, { own: target, from: entity });
+    }
+  }
+}
+
+// The fields of a record a condition asks for, each with its entity.
+function fieldsIn(condition: Condition, entity: string): readonly (readonly [string, string])[] {
+  if (condition.kind === 'not') {
+    return fieldsIn(condition.condition, entity);
+  }
+
+  if ('conditions' in condition) {
+    return condition.conditions.flatMap((each) => fieldsIn(each, entity));
+  }
+
+  const asked = condition.kind === 'exists' ? condition.entity : entity;
+
+  return Object.keys(condition.where).map((path) => [asked, partsOf(path)[0]] as const);
+}
+
+// No value of other records is computed from itself. What a function reads only it knows.
+function checkCycles({ model, formulas }: DomainData): void {
+  const keyOf = (entity: string, name: string) => `${entity}.${name}`;
+
+  const needs = (entity: string, name: string): readonly (readonly [string, string])[] => {
+    const formula = formulas[entity]?.[name];
+
+    if (formula === undefined || formula.kind === 'derived' || formula.kind === 'provided') {
+      return [];
+    }
+
+    if (formula.kind === 'through') {
+      const [first, rest] = partsOf(formula.path);
+      const target = targetOf(fieldAt(model, entity, first));
+
+      return [[entity, first], ...(target === undefined ? [] : [[target, partsOf(rest)[0]] as const])];
+    }
+
+    return [
+      ...('of' in formula ? [[formula.entity, formula.of] as const] : []),
+      ...(formula.where === undefined ? [] : fieldsIn(formula.where, formula.entity)),
+    ];
+  };
+
+  const done = new Set<string>();
+
+  const visit = (entity: string, name: string, way: readonly string[]): void => {
+    const key = keyOf(entity, name);
+
+    if (way.includes(key)) {
+      throw new Error(`A formula is computed from itself: ${[...way.slice(way.indexOf(key)), key].join(' → ')}.`);
+    }
+
+    if (!done.has(key)) {
+      for (const [other, field] of needs(entity, name)) {
+        visit(other, field, [...way, key]);
+      }
+
+      done.add(key);
+    }
+  };
+
+  for (const [entity, own] of Object.entries(formulas)) {
+    for (const name of Object.keys(own)) {
+      visit(entity, name, []);
     }
   }
 }

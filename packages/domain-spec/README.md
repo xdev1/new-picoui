@@ -24,8 +24,6 @@ const data = inMemory(engine).dataFor({ id: 'anna' });
 - `domain-spec`: what an app describes its business with.
 - `domain-spec/engine`: the engine (the rights, the rules, the handlers), what runs it on a store, and a store in memory.
 - `domain-spec/wire`: the calls as JSON, between the views and a backend elsewhere.
-- `domain-spec/supabase`: a store and the files in Supabase, and the SQL that installs and upgrades its tables, with the
-  engine's rights as policies. It needs `@supabase/supabase-js`.
 - `domain-spec/reading`: what a kit of views reads a domain with.
 
 Node 26 or newer, or a browser with `Temporal`. License: MIT.

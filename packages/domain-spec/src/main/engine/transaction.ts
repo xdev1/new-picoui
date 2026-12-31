@@ -15,7 +15,7 @@ import type {
 import { actionKey } from '../dsl/domain-for.js';
 import { checkFields, checkRecord } from '../reading/check.js';
 import { isBlank, sameValue } from '../reading/compare.js';
-import { defaultOf, isUnique, targetOf } from '../reading/fields.js';
+import { isUnique, startOf, targetOf } from '../reading/fields.js';
 import { leavesOf } from '../reading/leaves.js';
 import { partsOf } from '../reading/paths.js';
 import { isObject, readFields, readValue } from '../reading/read.js';
@@ -59,6 +59,8 @@ class Transaction {
   readonly keptFiles = new Set<string>();
   /** The files no record has any more. */
   readonly droppedFiles = new Set<string>();
+  // The uploads that became a record's file in this transaction: a second place takes none of them.
+  readonly #placed = new Set<string>();
   readonly #engine: Engine;
   readonly #user: unknown;
   readonly #files: FileStore;
@@ -166,7 +168,7 @@ class Transaction {
   async checkSeed(entity: string): Promise<void> {
     for (const row of await this.#rows.all(entity)) {
       await this.#checkValues(entity, row);
-      await this.#checkOthers(entity, row, Object.keys(this.#fieldsOf(entity)), undefined);
+      await this.#checkOthers(entity, row, Object.keys(this.#fieldsOf(entity)), undefined, {});
     }
   }
 
@@ -183,7 +185,7 @@ class Transaction {
     await this.#checkValues(entity, row);
     await this.#rows.put(entity, row);
     await this.#checkRights(entity, row, Object.keys(named), user, 'create');
-    await this.#checkOthers(entity, row, Object.keys(fields), user);
+    await this.#checkOthers(entity, row, Object.keys(fields), user, named);
     await this.#checkChoices(entity, row, Object.keys(fields));
 
     await this.#follow(['create', 'save'], entity, row.id, undefined, chain);
@@ -236,7 +238,7 @@ class Transaction {
     await this.#checkValues(entity, next);
     await this.#rows.put(entity, next);
     await this.#checkRights(entity, next, changed, user, 'update');
-    await this.#checkOthers(entity, next, all, user);
+    await this.#checkOthers(entity, next, all, user, named);
     await this.#checkChoices(entity, next, all);
     this.#noteDropped(entity, row, next);
 
@@ -380,10 +382,10 @@ class Transaction {
     }
 
     const [target, given = {}] = (action.on === 'entity' ? [undefined, ...args] : args) as [unknown, RowValues?];
-    const params = this.#filled(action.params, await this.#taken(action.params, given, undefined, user));
+    const params = this.#filled(action.params, await this.#taken(action.params, given, undefined, user, false));
 
     invalid(checkFields(action.params, params));
-    invalid(await this.#missing(action.params, params, Object.keys(params), user));
+    invalid(await this.#missing(action.params, params, Object.keys(params), user, params));
 
     const call = async (data: object) =>
       this.#resultOf(action, await this.#call(actionKey(action), chain, handler.handle, { ...data, params }));
@@ -486,6 +488,8 @@ class Transaction {
     given: RowValues,
     before: RowValues | undefined,
     by: UserRights | 'seed' | undefined,
+    // An action's parameters are no record: a file among them is still to be placed, by its handler.
+    isRecord = true,
   ): Promise<RowValues> {
     const names = Object.keys(given);
     const own = Object.fromEntries(
@@ -512,7 +516,7 @@ class Transaction {
     }
 
     if (by !== 'seed') {
-      problems.push(...(await this.#takeFiles(own, values, before ?? {}, by)));
+      problems.push(...(await this.#takeFiles(own, values, before ?? {}, by, isRecord)));
     }
 
     invalid(problems);
@@ -541,6 +545,7 @@ class Transaction {
     values: RowValues,
     before: RowValues,
     user: UserRights | undefined,
+    isRecord: boolean,
   ): Promise<readonly Problem[]> {
     const filesOf = (all: RowValues) =>
       [...leavesOf(fields, all)].filter(({ field }) => field.kind === 'file').map(({ path, value }) => ({
@@ -553,13 +558,22 @@ class Transaction {
 
     for (const { path, value } of filesOf(values)) {
       const id = String(value['id']);
-      const known = own.get(id) ?? (await this.#files.staged(id, user?.userId));
+      const kept = own.get(id);
+      // An upload is one file of one record: its content goes with that record.
+      const staged = kept === undefined && !this.#placed.has(id)
+        ? await this.#files.staged(id, user?.userId)
+        : undefined;
+      const known = kept ?? staged;
 
       if (known === undefined) {
         problems.push({ field: path, code: 'file' });
       } else {
         Object.assign(value, known, { name: value['name'] });
         this.keptFiles.add(id);
+
+        if (staged !== undefined && isRecord) {
+          this.#placed.add(id);
+        }
       }
     }
 
@@ -579,9 +593,7 @@ class Transaction {
   }
 
   #startOf(field: FieldData, name: string): unknown {
-    const start = defaultOf(field);
-
-    return isRef(start) ? this.#engine.domain.today() : readValue(field, start, name, []);
+    return readValue(field, startOf(field, this.#engine.domain.today), name, []);
   }
 
   // The values with what the rules before the save give; theirs may be read-only fields.
@@ -639,13 +651,14 @@ class Transaction {
     row: Row,
     changed: readonly string[],
     user: UserRights | undefined,
+    named: RowValues,
   ): Promise<void> {
     const fields = this.#fieldsOf(entity);
     const { link = [] } = this.#evaluator.entity(entity);
     const unique = changed.filter((name) => isUnique(fields[name]) && !isBlank(row.values[name]));
 
     invalid([
-      ...(await this.#missing(fields, row.values, changed, user)),
+      ...(await this.#missing(fields, row.values, changed, user, named)),
       ...(await filterBy(unique, (name) => this.#isTaken(entity, row, [name]))).map((field) => ({
         field,
         code: 'unique',
@@ -671,19 +684,23 @@ class Transaction {
     );
   }
 
+  // A user names only a record they may: `named` is what they gave, not what a default or a rule
+  // set.
   async #missing(
     fields: Fields,
     values: RowValues,
     changed: readonly string[],
     user: UserRights | undefined,
+    named: RowValues,
   ): Promise<readonly Problem[]> {
     const problems: Problem[] = [];
 
     for (const { path, field, value, top } of leavesOf(fields, values)) {
       if (field.kind === 'belongsTo' && !field.computed && changed.includes(top)) {
         const other = await this.#rows.get(field.target, value);
+        const isUsers = Object.hasOwn(named, top) && sameValue(named[top], values[top]);
 
-        if (other === undefined || (await user?.mayName(field.target, other)) === false) {
+        if (other === undefined || (isUsers && (await user?.mayName(field.target, other)) === false)) {
           problems.push({ field: path, code: 'notFound' });
         }
       }

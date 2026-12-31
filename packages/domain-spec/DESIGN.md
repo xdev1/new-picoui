@@ -11,7 +11,7 @@ First the decisions, then the board manager written with them, then what writing
   - A backend: an engine on a store, somewhere; what the views talk to.
 - So everything both read, and everything a list is sorted or filtered by, can run on a database.
 - An app's description fits several backends, and the views do not know which one answers: a Node server with PostgreSQL,
-  Supabase, a backend in PHP, XWiki, and others. Two ways to be one:
+  a backend in PHP, XWiki, and others. Two ways to be one:
   - A store for the engine (`Store`, `FileStore`; see "The engine"): only where the rows and the files are kept is the
     backend's.
   - A server of its own, in any language, that answers the calls as JSON (see "Between the views and the backend").
@@ -57,6 +57,11 @@ First the decisions, then the board manager written with them, then what writing
   a text. A check or an error named like a built-in code, and an error named like a check or twice, throw in `defineDomain`.
 - Every field takes `readOnly` and `restricted`, also a `group`, a `list` and a `oneOf`; `required` where it can be empty
   (not a boolean, a group, a list or a state). A list's limits are `minItems` and `maxItems`.
+  - Only a field of the record itself is `restricted`, `unique` or computed: one within a group, a list or a state that
+    says so throws when its entity is made. Who may see a part of a record is said for the group, the list or the state as a whole.
+  - `password()` is for an action's parameters and a form: an entity with one throws, as no record keeps a password.
+  - Limits that leave no value (`min` above `max`), a choice's value twice and a default that is no value of its field throw
+    there too.
 - A field's data is one of a union by its `kind`: only a relation has a `target`, only a choice its `values`. Several values
   (`multiple`) are a choice's and a relation's, so also a value type's over a choice, and of no other.
 - The codes of the built-in checks: `required`, `type`, `choice`, `email`, `url`, `minLength`, `maxLength`, `min`, `max`, `minItems`,
@@ -68,6 +73,8 @@ First the decisions, then the board manager written with them, then what writing
   (`related.board?.name`, `find()`), so a second word for it would only add one. JSON knows only `null`: the adapter translates.
 - A field that is not `required` may be empty, and its type says so (`location?: string`). A `default` is a new record's start
   value, no promise that there is one.
+  - A group that a new record is not given has its fields' defaults. One that is given is taken as it is, like a state and
+    a list's part: a change sets these as a whole.
 - A change names the fields it changes, like Kotlin's `copy()`:
 
 |                       | `create`                   | `update`       |
@@ -98,7 +105,8 @@ First the decisions, then the board manager written with them, then what writing
 - A condition is the state's name (`where: { status: 'held' }`), one on a state's field a path
   (`'status.minutes': 'draft'`), which finds only records in that state.
   - `{ empty: true }` too: those in that state whose field is empty, not the records in another one.
-  - Two states with a field of the same name: the path finds both, `status: 'held'` beside it only the one.
+  - Two states with a field of the same name: the path finds both, `status: 'held'` beside it only the one. So it is the
+    same kind of field in both (a text, a choice of the same values, a relation to the same entity), else `entity()` throws.
   - A sort by such a path takes the records in another state as empty.
 - A form shows the state, and below it only the fields of the chosen one.
   - What was typed in another state stays while the form is open, so choosing back brings it back. Only the chosen state is
@@ -135,6 +143,8 @@ First the decisions, then the board manager written with them, then what writing
 - A part that is only saved with the whole is a `list` (an invoice's lines). What is changed, linked or allowed on its own is
   an entity.
 - No field is named `id`, `version`, `hidden`, `related` or `can`: a record has these itself.
+- A name (an entity's, a field's, an action's, a filter's, a check's) has letters, digits and `_`, a letter first: it is a
+  part of a path (`address.city`) and of an action's key (`meeting.cancel`). Any other throws.
 - An entity has no title: what a record is called is the views' matter, and is said at each place (see "In `app-kit`").
 
 ## Files
@@ -155,9 +165,9 @@ First the decisions, then the board manager written with them, then what writing
   model's.
 - Each of these is a function that gives a value, and registers nothing. `defineDomain` gets them all, so what an app has is seen in
   one place.
-- A path (`'board.name'`, `'address.city'`, `'status.minutes'`) is a field of the record, also one within a group or a state, as
-  deep as they nest, or such a field of a related record: one relation, not a chain of them. The compiler checks it and
-  knows its value's type.
+- A path (`'board.name'`, `'address.city'`, `'status.minutes'`) is a field of the record, also one within a group or a state
+  (one level: not a group's group, and nothing within a list), or such a field of a related record: one relation, not a chain
+  of them. The compiler checks it and knows its value's type.
 
 ## What a query brings along
 
@@ -334,6 +344,8 @@ const { meeting } = domain.entities;
   - `derived((record) => …)`: a function of the record itself. It runs everywhere, also while a form is filled in. No list
     is sorted or filtered by it.
   - `provided()`: the engine computes it in its own way.
+  - A value of other records that needs itself (a sum of values that are read from that sum) throws in `defineDomain`, with
+    the way round. What a `derived` function reads only it knows: that is found when it is computed.
 - "Today" is the business's: `defineDomain({ timeZone: 'Europe/Berlin' })`, and `domain.today()` in the engine, in the rules and in
   the views. So everybody sees the same next meeting, and a test sets the day (by `Temporal.Now.plainDateISO`). `today` in a condition is
   that day (see "What a query brings along").
@@ -368,6 +380,8 @@ const { meeting } = domain.entities;
     that is asked for. So the user is who they are, and brings no lists of what they belong to.
   - `{ as: 'meeting' }`: the rights of the record a relation names. Who may read the meeting may read its items; who may change it
     may create, change and delete them. A single right can be another one (`{ as: 'meeting', actions: { … } }`).
+    - `as` never leads back to an entity (an employee's rights as their boss's, an item's as its meeting's and the meeting's as
+      an item's): `defineEngine` throws, as nobody would say these rights.
   - `include`, a search and a sort by a path follow the related record's rights: one the user may not read is not in `related`,
     its id stays.
   - `openFields: ['name']`: fields everybody sees, also of a record they may not read otherwise. So a person's name shows
@@ -422,7 +436,7 @@ allow(employee, {
 - A computed field of a restricted one (`sum`, `min`, `max`, `first`, `collect`, `through`) must be `restricted` too, else it is a type
   error: a department's sum of salaries does not give them away by accident. `derived` needs no mark: it is computed from what
   the user sees.
-- A filter by it finds only the records whose value the user may see, a sort takes the others as empty: nobody finds a value out
+- A filter by it, also a named one of the description (`filter()`), finds only the records whose value the user may see, a sort takes the others as empty: nobody finds a value out
   by trying.
 
 ## The engine
@@ -462,93 +476,10 @@ allow(employee, {
   - `matches(entity, row, where)` and `sorted(entity, rows, sort)` answer a stored query for a store that keeps its rows itself;
     `storeContract(make)` checks any store against them, and its transactions.
 - The files' contents have a port of their own (`FileStore`): `stage`, `staged`, `keep`, `remove`, `url`.
-
-## A store in Supabase
-
-- An entry of its own, `domain-spec/supabase`, the only one with a library (`@supabase/supabase-js`, an optional peer): the
-  store and the files by the client the app made, so with its user's login. The engine runs where the client does, a browser too.
-  ```ts
-  const backend = connect(engine, {
-    store: supabaseStore(client, domain.model),
-    files: supabaseFiles(client, { bucket: 'documents' }),
-  });
-  ```
-- `supabaseUpgrade(engine, { prefix, bucket, user, installed, steps })`: the SQL that installs the engine's domain in a
-  database, or brings what is installed there to it (see "Installing and upgrading" below): the tables, the functions, the
-  files' table and bucket, the policies.
-- A table per entity (its name in snake case, after the `prefix`): `id`, `_version`, `_position`, `_seq` (the order the rows were
-  first put in), a column per field the store is asked by (`isCompared(field)`), with its type (a number `double precision`, a
-  day `date`, a time `time`, a moment `timestamptz`, a date with its time `timestamp`, several values an array), and `_rest`, the
-  other fields together as JSON (a group, a list, a state, a file). An index per relation.
-  - So the database sorts, filters and pages on real columns, a policy or a constraint can name them, and another tool reads a
-    normal table.
-- A query is one call of a database function (`_rows`, `_count`), which writes the SQL of a stored query: not the REST API's own
-  filters, which cannot sort a text without regard to its case or a choice by its list. A text's order is a collation of its own
-  (ICU: `en`, without regard to case and accents, digits by their number), the one the engine compares with.
-- A transaction's changes are collected and sent at its end as one call (`_apply`): all of them are kept, or none. What it put, it
-  reads: a query within it is the database's rows with its own changes put in.
-  - A row it read gets its version checked when it is written: changed by somebody else meanwhile, the whole is a `conflict`.
-  - What is read is not one moment's: each question is a request of its own.
-- The files: the contents in a bucket of Supabase Storage, each under its id; what is known of each, and whether it is still
-  staged, in a table (`_files`). An address is a signed one, which works for an hour (`urlLifetime`).
-- Without a `user`, who is logged in reads and changes every table: the rights are only the engine's.
-- With a `user`: the engine's rights as the tables' policies, so the database refuses what the engine would, also to who calls
-  it past the engine. `open` of the upgrade's answer has what the database does not guard, a sentence each.
-  ```ts
-  const { sql, refused, open } = supabaseUpgrade(engine, {
-    user: {
-      id: '(select id from person where account = auth.uid())',
-      isAdmin: { sql: `coalesce((auth.jwt() -> 'app_metadata' ->> 'admin')::boolean, false)`, values: [true, false] },
-    },
-  });
-  ```
-  - `user`: who asks, as the database knows it: per value of the engine's user that a right reads, the SQL that gives it.
-    - A text: a value the rights compare records with (`{ person: user.id }`).
-    - With `values`: one the rights' own code decides by (`user.isAdmin || …`), with every value it may have: a right is asked
-      once for each combination of them, and the policy has a part for each.
-  - A policy each for reading, creating, changing and deleting; a change only of a row that may be read, and as the row is
-    before and after it, as in the engine.
-  - A right's conditions are written as SQL on the columns: the fields, a path through one record, `exists()` with `own`,
-    `today`, `and`, `or`, `not`. Rights of the record another one belongs to (`as`): a row is read where its record is, and
-    changed where that record may be changed.
-  - A right that names what is no column (a computed field, a filter, a state), or whose function fails without a real user,
-    stays open: who is logged in may, and `open` says so. Where reading cannot be said, a change is still guarded by its own right.
-  - Never guarded, the engine's alone: the rights of single fields and of actions (named in `open`), the rules, the handlers,
-    the checks. So a rule writes as the user: what it writes, the policies must allow that user.
-  - A refused write is `forbidden`, like the engine's own refusal. A transaction's rows are written those first that others
-    point to, and deleted last: a policy asks for the row a row belongs to.
-- Installing and upgrading: one operation, `supabaseUpgrade()`. It gives `{ sql, refused, open }`; the app runs the SQL as the
-  database's owner in one transaction (a migration file is one), with whatever it has.
-  ```ts
-  const { sql, refused } = supabaseUpgrade(engine, {
-    installed, // select domain from _installed; left out where nothing is installed
-    steps: [rename('meeting.topic', 'title'), drop('meeting.room')],
-  });
-  ```
-  - The database keeps the domain it has, as JSON (`domainToJson`), in the one row of `_installed`, which only its owner
-    reads. The SQL writes the new one at its end, and fails at its start where the database has another domain than
-    `installed`: an upgrade is never run twice, or from a wrong start.
-  - What changes is worked out from the two domains by the engine's `changesOf(installed, model, steps)`, for every backend
-    alike; this entry writes the changes as SQL.
-  - Worked out: a new entity (its table), a new stored field (its column), a field that has a column now or no longer (its
-    values are moved), the functions and the policies (always written anew).
-  - By a step (`rename()`, `drop()` of `domain-spec/engine`): an installed entity or stored field that the domain no longer
-    has. A field's entity by its name of now. Without its step it is refused: `refused` names it, and `sql` is empty.
-    - A step whose name is not installed, or is still in the domain, does nothing: the steps may stay in the code.
-  - Always refused: a field whose values are kept in another form (a text that is a number now). The kinds of one text (a
-    text, a long text, an email, an address, a choice, a relation) are one form.
-- What a table refuses itself, of what its entity's fields say (written with every upgrade, so always the domain's):
-  - A required field left empty; a unique value a second time, a link's pair too (empty values as often as wanted); a
-    relation to a record that is not there, and the deleting of a record that is still pointed to.
-  - So the gap between the engine's question and its write is closed (two users who both found a name free), and who writes
-    past the engine is refused too.
-  - Only the fields with a column of their own, and no relation of several values. A choice's list, a number's limits and a
-    check that is a function are the engine's alone; so is what a deleted record does to those that point to it.
-  - An empty field and a missing target are refused in the rows written from then on: a row that is there stays, and is
-    refused when it is next written as it is, as by the engine. A unique value needs a table without doubles: with some, the
-    upgrade's SQL fails and changes nothing.
-  - A refused write is a `conflict`: asked again, the engine's own check answers ("already taken"). A relation's target is
-    asked at the transaction's end, so the order of its rows does not matter.
+- `changesOf(installed, model, steps)`: what changes for a backend from the domain it has installed (as `domainToJson` gave
+  it) to the domain of now: new entities and stored fields worked out, a renamed or dropped one by a step (`rename()`,
+  `drop()`), a field whose values are kept in another form refused, also one within a group, a list or a state. A backend
+  writes the changes in its own way.
 - Queries:
   - A search finds the records that have each word in one of the fields. Empty values are last, in both directions.
   - Without a `sort`: an entity's own order, else its `sort`, else as the records were created.
@@ -559,8 +490,12 @@ allow(employee, {
   - `move(entity, id, { before | after, changes })`: a place and the values it brings (its section) in one step. A place alone changes
     no version.
   - `onRemove` runs before its record is deleted. A relation within a group, a list or a state always holds the other record.
+  - A relation's record must be there, and one the user names must be one they may name. What a default or a rule sets is not
+    the user's: it may name a record they may not read.
   - A refusal ends the whole transaction, also where a rule caught it.
 - Files: `upload` stages one until a record names it, `discard` gives it up, `fileUrl` is its address.
+  - An upload becomes the file of one record, at one place: a second one that names it is refused (`file`), also within
+    one change. An action's parameters are no place: its handler gives the file to a record.
 - `provide(entity, { field: function })`: the values of `provided()` fields. The function may be `async`; what it gets and finds is
   without such values, so they never ask each other without end.
 
@@ -580,9 +515,13 @@ allow(employee, {
   asks for records by those they may not read.
 - At run time every condition is the same data (`Condition`: `where`, `exists`, `and`, `or`, `not`), also the one of a
   formula.
+  - What `and()`, `or()`, `not()` and `exists()` gave is told from conditions by field (whose names are the app's, `kind`
+    too) by a mark: a registered symbol (`Symbol.for`), so two copies of the package know each other's.
 - A filter that is no field is described, not programmed:
   `({ own, given }) => exists(membership, { board: own('board'), person: given })`, "there is a membership with this meeting's
   board and the asked person". `own` is a field of the record, `given` the filter's value; combined by `not`, `and`, `or`.
+  - A reference is all that is asked of a field (`{ person: given }`), not a limit of it (`{ salary: { min: given } }`: a
+    type error, and it throws when asked); only `today` is one.
   - The function is called once, when it is defined, and gives the description. It is one so that `own` and `given` have the types
     of this place: a wrong field is an error at its condition.
 - So a database runs it within the query, and a server in another language reads it.
@@ -610,11 +549,15 @@ allow(employee, {
     `remoteData` throws on a refusal, as the data provider's do.
   - Values as in `toJson`: a day and a time as their texts, an empty field left out. In `changes`, `null` empties a field (a
     field left out stays as it is).
+    - A record's group without any value is sent as `{}`: a group that is left out was not asked for, or is hidden.
   - A condition in its tagged form (`{ kind: 'and', conditions }`, `{ kind: 'where', where }`), a value in it coded by the
     field at its path, a named filter's by its type; `today` stays a reference, which the engine resolves.
   - A record: `id`, `version`, its fields, `hidden` and `related` where there are some, and `can`.
   - Each end checks what it reads: an unknown call, entity, action or field's type is answered as `invalid`, with the place as
     the problem's field (`where.start`). The rights and the rules are the engine's, as without the wire.
+    - `answer()` checks the whole request before the engine gets it: its parts' types (`ids`, `sort`, `page`: `type`), the
+      paths of `where` and `sort`, the names in `include` and `show`, a key of the query, a `move` of an entity without an
+      `order` (`unknown`), a named filter's value and the operators (`type`). So nothing a client sends throws.
   - Files are not sent as JSON: `upload`, `discard` and `fileUrl` are the app's transport's, given as `remoteData`'s third
     argument; without them they throw.
 - `domainToJson(domain)`: what a domain describes, as JSON, for a server in another language or a tool: the entities with their
@@ -1001,15 +944,6 @@ const lines = records.map(({ title, related }) => `${title}, ${related.board?.na
   dialog, an action's parameters, an order with groups. A typo in a field, in `show`, in `title` or in a column is a type error, and so
   is a relation without `show` and a choice without `labels`.
 - The board manager's boards, meetings with their actions, members and organizations run on all of it in a browser: the list, a record's page with its people, creating, deleting.
-- The store in Supabase keeps the store's contract and runs the board manager with the same records as the one in memory, against a
-  real instance (`src/test/supabase.test.ts`): the queries, the changes with their rules, a conflict, a file.
-- An upgrade there keeps the rows of a renamed entity and field, takes a dropped field and entity away, adds what is new, and
-  cannot be run twice.
-- Its tables refuse a unique value that somebody else took between the engine's question and its write, a row past the engine
-  without a required value or to a record that is not there, and leave a row alone that was there before.
-  - With the rights as policies, each of three users gets from the database what the engine alone gives, and who writes past
-    the engine is refused.
-  - A list of five meetings is 4 requests, one meeting 5. Not tried yet: a database far away.
 
 ## What writing it showed
 

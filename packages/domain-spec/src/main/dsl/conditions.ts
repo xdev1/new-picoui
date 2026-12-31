@@ -18,13 +18,12 @@ export { and, conditionOf, exists, not, or, ownRef, refTo, today };
  */
 const today: Today = Object.freeze({ ref: 'today' });
 
-// Told from the conditions by field, whose names are the app's.
-const made = new WeakSet<object>();
+// What `and()`, `or()`, `not()` and `exists()` gave is told by this mark from the conditions by field, whose
+// names are the app's (`kind` too). A registered symbol: two copies of the package know each other's.
+const made = Symbol.for('domain-spec.condition');
 
 function node<N extends Condition>(condition: N): N {
-  made.add(condition);
-
-  return Object.freeze(condition);
+  return Object.freeze(Object.defineProperty(condition, made, { value: true }));
 }
 
 /**
@@ -36,7 +35,7 @@ function conditionOf(written: unknown): Condition {
     throw new TypeError('A condition is an object of fields, or what `and()`, `or()`, `not()` or `exists()` gave.');
   }
 
-  return made.has(written) ? written as Condition : node({ kind: 'where', where: written as AnyWhere });
+  return Object.hasOwn(written, made) ? written as Condition : node({ kind: 'where', where: written as AnyWhere });
 }
 
 /** There is a record of the entity for which these hold. */

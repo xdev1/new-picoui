@@ -27,6 +27,7 @@ import type {
   WhereWithRefs,
 } from '../api/index.js';
 import { conditionOf, ownRef, refTo } from './conditions.js';
+import { checkDescribed, checkName } from './described.js';
 
 export { actionKey, domainFor };
 
@@ -91,15 +92,18 @@ function domainFor<M extends EntityMap>(model: Model<M>) {
       name: X,
       type: FilterType<V>,
       condition: (refs: { own: OwnRef<M, E>; given: Ref<V> }) => WhereTree<WhereWithRefs<E> | Existence>,
-    ): FilterDefinition<NameOf<E>, X, V> =>
-      Object.freeze({
+    ): FilterDefinition<NameOf<E>, X, V> => {
+      checkName('The filter', name);
+
+      return Object.freeze({
         entity: nameOf(entity) as NameOf<E>,
         name,
         type,
         condition: conditionOf(
           condition({ own: ownRef as unknown as OwnRef<M, E>, given: Object.freeze({ ref: 'given' }) }),
         ),
-      }),
+      });
+    },
 
     /**
      * Which records the relations of an entity may point to: `own` is the candidate's, `from` the
@@ -126,7 +130,11 @@ function domainFor<M extends EntityMap>(model: Model<M>) {
       name: string,
       fields: readonly K[],
       test: (values: { readonly [P in K]: FieldValue<E['fields'][P]> }) => boolean,
-    ): CheckDefinition => Object.freeze({ entity: nameOf(entity), name, fields, test }),
+    ): CheckDefinition => {
+      checkName('The check', name);
+
+      return Object.freeze({ entity: nameOf(entity), name, fields, test });
+    },
 
     /**
      * What is done with a record besides creating, changing and deleting it; a handler on the
@@ -147,6 +155,8 @@ function domainFor<M extends EntityMap>(model: Model<M>) {
       const { on, params, result, when } = (options ?? {}) as ActionOptions<E, P, R, 'record'>;
 
       nameOf(entity);
+      checkName('The action', name);
+      checkDescribed(`The action "${name}"`, { ...params, ...result });
 
       if (reservedActions.includes(name)) {
         throw new Error(`No action is named "${name}", as every record has that right.`);

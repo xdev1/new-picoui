@@ -1,17 +1,28 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  and,
   belongsTo,
   checkRecord,
+  choice,
+  computed,
+  count,
+  date,
   defineDomain,
   defineModel,
   domainFor,
   entity,
+  group,
   id,
   link,
+  list,
+  number,
   oneOf,
+  sum,
   text,
+  through,
 } from '../main/index.js';
+import { conditionToJson } from '../main/wire/codec.js';
 import { BoardId, computedFields, domain, meeting, membership, model, PersonId } from './board-manager.js';
 
 const timeZone = 'Europe/Berlin';
@@ -43,6 +54,22 @@ describe('the domain of the board manager', () => {
       where: { meeting: { ref: 'from', path: 'meeting' } },
     });
     expect(domain.choices['membership']?.['person']).toMatchObject({ kind: 'not', condition: { kind: 'exists' } });
+  });
+
+  it('knows a combination of conditions that another copy of the package made', () => {
+    const mark = Symbol.for('domain-spec.condition');
+    const other = Object.defineProperty({ kind: 'or', conditions: [] }, mark, { value: true });
+
+    expect(conditionToJson(other)).toEqual({ kind: 'or', conditions: [] });
+    expect(conditionToJson(and({ kind: 'x' }))).toEqual({
+      kind: 'and',
+      conditions: [{ kind: 'where', where: { kind: 'x' } }],
+    });
+    // Conditions by field, of which one is named `kind`.
+    expect(conditionToJson({ kind: 'or', conditions: [] })).toEqual({
+      kind: 'where',
+      where: { kind: 'or', conditions: [] },
+    });
   });
 
   it('has a link with its two records first, which go with it', () => {
@@ -132,6 +159,92 @@ describe('a wrong description', () => {
     expect(all(...computedFields, ...(first === undefined ? [] : [first]))).toThrow(
       'There are two: formulas of "organization"',
     );
+  });
+
+  it('has a name that is none', () => {
+    const { action, check, filter } = domainFor(model);
+
+    expect(() => id('a.b')).toThrow('The entity "a.b": a name has letters');
+    expect(() => entity(id('a'), { fields: { 'first.name': text() } })).toThrow('the field "first.name"');
+    expect(() => entity(id('a'), { fields: { address: group({ 'zip code': text() }) } })).toThrow('"zip code"');
+    expect(() => action(meeting, 'cancel:all')).toThrow('The action "cancel:all"');
+    expect(() => filter(meeting, 'of.person', PersonId, () => ({}))).toThrow('The filter "of.person"');
+    expect(() => check(meeting, '', ['title'], () => true)).toThrow('The check ""');
+  });
+
+  it('says within a group, a list or a state what only a field of the record is', () => {
+    const within = (field: ReturnType<typeof text>) => [
+      () => entity(id('a'), { fields: { address: group({ city: field }) } }),
+      () => entity(id('a'), { fields: { lines: list({ city: field }) } }),
+      () => entity(id('a'), { fields: { state: oneOf({ open: { city: field } }) } }),
+    ];
+
+    for (const make of within(text({ restricted: true }) as never)) {
+      expect(make).toThrow('.city" is `restricted`, which only a field of the record itself is');
+    }
+
+    for (const make of within(text({ unique: true }))) {
+      expect(make).toThrow('.city" is `unique`');
+    }
+
+    for (const make of within(computed(text()) as never)) {
+      expect(make).toThrow('.city" is computed');
+    }
+
+    // A read-only field and a default are a field's within, too.
+    expect(() => entity(id('a'), { fields: { address: group({ city: text({ readOnly: true, default: 'x' }) }) } }))
+      .not.toThrow();
+  });
+
+  it('has limits that leave no value, a value twice, or a default that is none', () => {
+    const a = (field: ReturnType<typeof text>) => () => entity(id('a'), { fields: { name: field } });
+
+    expect(a(number({ min: 5, max: 1 }) as never)).toThrow('"name" has a `min` above its `max`');
+    expect(a(text({ minLength: 5, maxLength: 1 }))).toThrow('a `minLength` above its `maxLength`');
+    expect(a(list({ x: text() }, { minItems: 2, maxItems: 1 }) as never)).toThrow('a `minItems` above its `maxItems`');
+    expect(a(choice(['x', 'x']) as never)).toThrow('"name" has a value twice');
+    expect(a(number({ max: 10, default: 50 }) as never)).toThrow('the default of "name" is no value of it (max)');
+    expect(a(text({ default: 'abc', check: { short: (value) => value.length < 3 } }))).toThrow('(short)');
+    expect(a(group({ size: number({ min: 1, default: 0 }) }) as never)).toThrow('the default of "name.size"');
+    expect(() => domainFor(model).action(meeting, 'move', { params: { to: number({ min: 1, default: 0 }) } })).toThrow(
+      'The action "move": the default of "to"',
+    );
+    expect(a(date({ default: Temporal.PlainDate.from('2027-01-01') }) as never)).not.toThrow();
+  });
+
+  it('has a field of another kind in two states', () => {
+    const states = (by: ReturnType<typeof text>) => () =>
+      entity(id('a'), { fields: { state: oneOf({ held: { by: text() }, cancelled: { by } }) } });
+
+    expect(states(number() as never)).toThrow('"state.by" is another kind of field in two states');
+    expect(states(text({ required: true }))).not.toThrow();
+  });
+
+  it('has a formula that is computed from itself', () => {
+    const [AId, BId] = [id('a'), id('b')];
+    const a = entity(AId, { fields: { total: computed(number({ required: true })) } });
+    const b = entity(BId, { fields: { a: belongsTo(AId), part: computed(number()), size: number() } });
+    const both = defineModel([a, b]);
+    const { formulas } = domainFor(both);
+    const domainOf = (part: Parameters<typeof formulas<typeof b>>[1]['part']) => () =>
+      defineDomain({
+        model: both,
+        timeZone,
+        formulas: [formulas(a, { total: sum(b, 'a', 'part') }), formulas(b, { part })],
+      });
+
+    expect(domainOf(through('a.total'))).toThrow('A formula is computed from itself: a.total → b.part → a.total.');
+    expect(domainOf(through('size'))).not.toThrow();
+    expect(() =>
+      defineDomain({
+        model: both,
+        timeZone,
+        formulas: [
+          formulas(a, { total: count(b, 'a', { where: { part: { min: 1 } } }) }),
+          formulas(b, { part: through('a.total') }),
+        ],
+      })
+    ).toThrow('computed from itself');
   });
 
   it('has a time zone that is none', () => {

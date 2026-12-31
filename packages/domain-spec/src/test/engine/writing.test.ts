@@ -324,7 +324,7 @@ describe('a small domain', () => {
       parent: belongsTo(NodeId),
       done: boolean(),
       size: number({ default: 1 }),
-      address: group({ city: text(), code: text({ readOnly: true }) }),
+      address: group({ city: text(), code: text({ readOnly: true }), country: text({ default: 'DE' }) }),
       lines: list({ node: belongsTo(NodeId, { onDelete: 'cascade' }), count: number({ min: 1 }) }),
       state: oneOf({ open: {}, closed: { by: choice(['a', 'b'], { required: true }) } }, { default: 'open' }),
     },
@@ -358,7 +358,11 @@ describe('a small domain', () => {
   it('gives a new record what a field has without a value', async () => {
     const created = valueOf(await dataWith().dataFor('me').create(node, values));
 
-    expect(created).toMatchObject({ done: false, size: 1, address: {}, lines: [], state: { is: 'open' } });
+    expect(created).toMatchObject({ done: false, size: 1, lines: [], state: { is: 'open' } });
+    // A group's fields have their defaults too, where the group is not given.
+    expect(created.address).toEqual({ country: 'DE' });
+    expect(valueOf(await dataWith().dataFor('me').create(node, { ...values, address: { city: 'Ulm' } })).address)
+      .toEqual({ city: 'Ulm' });
   });
 
   it('keeps a read-only field in a group', async () => {

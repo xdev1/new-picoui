@@ -1,11 +1,14 @@
 import type { Field, Id, IdType, Named, Problem, Result, ValueType } from '../api/index.js';
 import { checkValue } from '../reading/check.js';
 import { isEmpty, readValue } from '../reading/read.js';
+import { checkName } from './described.js';
 
 export { id, valueType };
 
 /** The id of an entity, as a type of its own: another entity's id in its place is a type error. */
 function id<const N extends string>(name: N): IdType<N> {
+  checkName('The entity', name);
+
   const parse = (value: unknown): Result<Id<N>> =>
     typeof value === 'string' && value !== ''
       ? { ok: true, value: value as Id<N> }

@@ -2,7 +2,7 @@
   "name": "domain-spec",
   "version": "0.0.1-SNAPSHOT",
   "private": true,
-  "description": "The business of an app described in TypeScript: its entities, actions and rules, the engine that runs them, the ports to a store, and their adapters. No view.",
+  "description": "The business of an app described in TypeScript: its entities, actions and rules, the engine that runs them, and the ports to a store. No view.",
   "license": "MIT",
   "sideEffects": false,
   "type": "module",
@@ -26,11 +26,6 @@
       "source": "./src/main/wire/index.ts",
       "types": "./dist/types/wire/index.d.ts",
       "default": "./dist/wire.js"
-    },
-    "./supabase": {
-      "source": "./src/main/supabase/index.ts",
-      "types": "./dist/types/supabase/index.d.ts",
-      "default": "./dist/supabase.js"
     }
   },
   "files": [
@@ -45,20 +40,11 @@
     "format:check": "dprint check"
   },
   "devDependencies": {
-    "@supabase/supabase-js": "^2.0.0",
     "@types/node": "^24.13.5",
     "dprint": "^0.57.4",
     "typescript": "^7.0.2",
     "vite": "^8.3.0",
     "vitest": "^5.0.1"
-  },
-  "peerDependencies": {
-    "@supabase/supabase-js": "^2.0.0"
-  },
-  "peerDependenciesMeta": {
-    "@supabase/supabase-js": {
-      "optional": true
-    }
   },
   "engines": {
     "node": ">=26"

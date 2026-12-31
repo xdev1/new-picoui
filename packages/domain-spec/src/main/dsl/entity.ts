@@ -1,6 +1,7 @@
 import type { AnyEntity, Entity, Field, Fields, Id, IdType, Model, ModelOf, Sort, ValueTraits } from '../api/index.js';
 import { fieldsOf } from '../reading/fields.js';
 import { orderOf } from '../reading/paths.js';
+import { checkDescribed } from './described.js';
 import { belongsTo } from './fields.js';
 
 export { defineModel, entity, link };
@@ -88,6 +89,32 @@ function checkNames(name: string, fields: Fields): void {
   if (reserved !== undefined) {
     throw new Error(`The entity "${name}": no field is named "${reserved}", as every record has it.`);
   }
+
+  checkDescribed(`The entity "${name}"`, fields);
+
+  const secret = passwordIn(fields);
+
+  if (secret !== undefined) {
+    throw new Error(
+      `The entity "${name}": "${secret}" is a password, which no record keeps: it is an action's parameter.`,
+    );
+  }
+}
+
+// The first password among the fields, also within a group, a list or a state: its path.
+function passwordIn(fields: Fields, path = ''): string | undefined {
+  for (const [name, field] of Object.entries(fields)) {
+    const within = field.kind === 'oneOf' ? Object.values(field.states) : [fieldsOf(field) ?? {}];
+    const found = field.kind === 'password'
+      ? `${path}${name}`
+      : within.map((each) => passwordIn(each, `${path}${name}.`)).find((each) => each !== undefined);
+
+    if (found !== undefined) {
+      return found;
+    }
+  }
+
+  return undefined;
 }
 
 /** The entities together: whatever looks from one into another gets them (`formulas(model, …)`). */
