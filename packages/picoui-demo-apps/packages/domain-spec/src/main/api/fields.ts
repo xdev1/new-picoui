@@ -1,37 +1,35 @@
-import type { AnyEntity } from './entity.js';
+import type { Named, Result } from './values.js';
 
 export type {
-  AnyFieldSpec,
-  BelongsToOptions,
-  ChoiceOptions,
-  ChoiceTone,
-  DateTimeOptions,
-  FieldCheck,
+  BareState,
+  CommonOptions,
+  ComputedKeys,
+  Field,
+  FieldData,
   FieldKind,
-  FieldMap,
-  FieldOptions,
-  FieldPath,
-  FieldPresence,
-  FieldSpec,
-  FileRef,
-  FilesOptions,
-  GroupOptions,
-  InputFieldMap,
-  ListOptions,
-  NewValuesOf,
+  Fields,
+  FieldValue,
+  Flag,
+  FreeKeys,
+  InnerOf,
+  Many,
   NumberFormat,
-  NumberOptions,
   OnDelete,
-  OnlyIfCondition,
-  RecordValuesOf,
-  TextOptions,
-  ValueOf,
-  ValuesOf,
+  Presence,
+  PresenceIn,
+  PresenceOf,
+  RestrictedKeys,
+  SecretIn,
+  SeenValues,
+  StateOf,
+  States,
+  ValueCheck,
+  Values,
+  ValueType,
 };
 
-declare const valueType: unique symbol;
+declare const type: unique symbol;
 
-/** The kinds of fields: what decides a field's form field, its column, its filter, its sort and its check. */
 type FieldKind =
   | 'text'
   | 'longText'
@@ -44,175 +42,171 @@ type FieldKind =
   | 'date'
   | 'dateTime'
   | 'time'
-  | 'files'
+  | 'instant'
   | 'belongsTo'
-  | 'count'
   | 'group'
-  | 'list';
+  | 'list'
+  | 'oneOf'
+  | 'file';
 
 /**
- * Whether a field has a value: `always` (a boolean, a list, a group, a choice of several), `required` (the mark `*`),
- * or `optional` (`undefined` while empty).
+ * Whether a field has a value: `required` always, and a new record needs it; `initial` always, a new record has one by
+ * itself (a default, an empty list); `optional` maybe.
  */
-type FieldPresence = 'always' | 'required' | 'optional';
+type Presence = 'required' | 'initial' | 'optional';
 
-/** What a number counts, for how it shows: bytes (`1.4 MB`), minutes (`45 min`), money of a currency (`€12.50`). */
+/** What a number means, not how it looks. */
 type NumberFormat = 'bytes' | 'minutes' | { readonly currency: string };
 
-/** What a deleted record does to the records that belong to it: refuse, delete them too, or clear their field. */
+/** What a deleted record does to those that point to it: refuse, delete them too, or empty their field. */
 type OnDelete = 'restrict' | 'cascade' | 'clear';
 
-/**
- * A rule of the app's own: the message (a text key of the app's, or a text) when the value is wrong, else
- * `undefined`. Called only with a value (not while empty), with the form's other values.
- */
-type FieldCheck<V> = (value: V, values: Readonly<Record<string, unknown>>) => string | undefined;
+/** A check of one value: a code of what is wrong (the key of its text), or `undefined`. Not called without a value. */
+type ValueCheck<V> = (value: V) => string | undefined;
 
-/** Whether a field is asked for, by the other values of its form or its record (`onlyIf()`). */
-type OnlyIfCondition = (values: Readonly<Record<string, unknown>>) => boolean;
-
-/** A file as the files' port knows it (`FileStore`). */
-type FileRef = {
-  readonly id: string;
-  readonly name: string;
-  readonly type: string;
-  readonly size: number;
-  readonly uploadedBy: string;
-  readonly uploadedAt: Temporal.Instant;
-};
-
-/**
- * A field of a form or an entity: what a builder (`text()`, `belongsTo()`, …) gives. `V` is its value's type, `P`
- * whether it has one, `C` whether the backend computes it (read only, never in a form).
- */
-type FieldSpec<V = unknown, P extends FieldPresence = FieldPresence, C extends boolean = boolean> = {
+/** A field as it is read at run time. */
+type FieldData = {
   readonly kind: FieldKind;
-  readonly presence: P;
-  readonly computed: C;
-  /** Shown, never edited (e.g. a status an action sets). */
+  /** It may not be empty. */
+  readonly required: boolean;
+  readonly computed: boolean;
+  /** Set by the server's own code only. */
   readonly readOnly: boolean;
-  /** The value of a new record. */
-  readonly default?: V;
-  /** Unique among the entity's records: the backend checks it. */
+  /** Unique among the entity's records. */
   readonly unique: boolean;
-  /** A text's limits. */
+  /** Not everybody who reads the record sees it. */
+  readonly restricted: boolean;
+  /** A list of values. */
+  readonly multiple: boolean;
+  /** A new record's value. */
+  readonly default?: unknown;
+  readonly check?: ValueCheck<never>;
+  /** The name of its value type. */
+  readonly valueType?: string;
   readonly minLength?: number;
   readonly maxLength?: number;
-  /** The lines a long text's field has at least. */
-  readonly rows?: number;
-  /** A number's limits and step. */
   readonly min?: number;
   readonly max?: number;
   readonly step?: number;
   readonly format?: NumberFormat;
-  /** A choice's values, in their order (a choice sorts by it). */
+  /** A choice's values, in their order. */
   readonly values?: readonly string[];
-  /** A choice's badge per value. */
-  readonly tones?: Readonly<Record<string, ChoiceTone>>;
-  /** A choice or a relation of several values. */
-  readonly multiple: boolean;
-  /** A date and time with its time zone (`Temporal.ZonedDateTime`). */
-  readonly zone: boolean;
-  /** A relation's or a count's other entity. */
-  readonly target?: () => AnyEntity;
-  /** A count's field of the other entity that points here. */
-  readonly via?: string;
+  /** A date and time with its time zone. */
+  readonly zone?: boolean;
+  /** A relation's other entity, by its name. */
+  readonly target?: string;
   readonly onDelete?: OnDelete;
-  /** A group's or a list's fields. */
-  readonly fields?: FieldMap;
-  /** A group whose fields' `required` always counts, not only once one of them is filled. */
-  readonly requiredGroup?: boolean;
-  /** A list's and files' limits, a list's look. */
+  /** The name of the other direction, where two fields point to the same entity. */
+  readonly inverse?: string;
+  /** A group's, a list's or a file's fields. */
+  readonly fields?: Fields;
+  /** The fields of each state. */
+  readonly states?: States;
   readonly minItems?: number;
   readonly maxItems?: number;
-  readonly display?: 'table' | 'stack';
-  /** A choice's label per value, where the app's texts are not its source. */
-  label?(value: string, locale: string): string;
-  check?(value: V, values: Readonly<Record<string, unknown>>): string | undefined;
-  /** Only asked for while this holds (`onlyIf()`): else it has no value, and shows nowhere. */
-  readonly onlyIf?: OnlyIfCondition;
-  /** Only for the types: the value's type. */
-  readonly [valueType]?: V;
 };
-
-/** Any field. */
-type AnyFieldSpec = FieldSpec<unknown, FieldPresence, boolean>;
-
-/** Fields by their names: a form's or an entity's (`fields({ … })`). */
-type FieldMap = Readonly<Record<string, AnyFieldSpec>>;
-
-/** Fields a form edits: none computed. */
-type InputFieldMap = Readonly<Record<string, FieldSpec<unknown, FieldPresence, false>>>;
-
-/** Options of every field type. */
-type FieldOptions<V> = {
-  required?: boolean;
-  default?: V;
-  readOnly?: boolean;
-  unique?: boolean;
-  check?: FieldCheck<V>;
-};
-
-type TextOptions = FieldOptions<string> & { minLength?: number; maxLength?: number; rows?: number };
-
-type NumberOptions = FieldOptions<number> & {
-  min?: number;
-  max?: number;
-  step?: number;
-  format?: NumberFormat;
-};
-
-/** What a choice's value means, as the color of its badge. */
-type ChoiceTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
-
-type ChoiceOptions<V extends string> = FieldOptions<V> & {
-  multiple?: boolean;
-  tones?: Partial<Record<V, ChoiceTone>>;
-  /** The label of a value, in place of the app's texts: a country's name by `Intl`. */
-  label?: (value: V, locale: string) => string;
-};
-
-type DateTimeOptions<V> = FieldOptions<V> & { zone?: boolean };
-
-type BelongsToOptions = FieldOptions<string> & { multiple?: boolean; onDelete?: OnDelete };
-
-type FilesOptions = FieldOptions<readonly FileRef[]> & { max?: number };
-
-type GroupOptions = { required?: boolean };
-
-type ListOptions = { min?: number; max?: number; display?: 'table' | 'stack' };
-
-/** A field's value. */
-type ValueOf<S> = S extends FieldSpec<infer V, FieldPresence, boolean> ? V : never;
-
-type Simplify<T> = { [K in keyof T]: T[K] } & {};
-
-type KeysWith<F, P> = { [K in keyof F]: F[K] extends { readonly presence: P } ? K : never }[keyof F];
-
-type Present<F> = { readonly [K in KeysWith<F, 'always' | 'required'>]: ValueOf<F[K]> };
-
-type Optional<F> = { readonly [K in KeysWith<F, 'optional'>]?: ValueOf<F[K]> | undefined };
-
-type Editable<F> = { [K in keyof F as F[K] extends { readonly computed: false } ? K : never]: F[K] };
-
-/** The values of a form: its fields' values, an optional field's may be missing. */
-type ValuesOf<F> = Simplify<Present<Editable<F>> & Optional<Editable<F>>>;
 
 /**
- * The values of a new record: those of a form, where only the required ones are needed (a boolean, a list, a group get
- * their empty value; a field its default).
+ * A field: `V` its value, `P` whether it has one, `C` whether it is computed, `G` the fields within it (a group's), `S`
+ * whether it is restricted.
  */
-type NewValuesOf<F> = Simplify<
-  & { readonly [K in KeysWith<Editable<F>, 'required'>]: ValueOf<F[K]> }
-  & { readonly [K in KeysWith<Editable<F>, 'always' | 'optional'>]?: ValueOf<F[K]> | undefined }
->;
+type Field<
+  // biome-ignore lint/suspicious/noExplicitAny: a field of any value, in both directions of its functions.
+  V = any,
+  P extends Presence = Presence,
+  C extends boolean = boolean,
+  // biome-ignore lint/suspicious/noExplicitAny: likewise.
+  G = any,
+  S extends boolean = boolean,
+> = FieldData & {
+  readonly [type]: {
+    readonly value: V;
+    readonly presence: P;
+    readonly computed: C;
+    readonly inner: G;
+    readonly secret: S;
+  };
+};
 
-/** The values of a record: those of a form and the computed ones. */
-type RecordValuesOf<F> = Simplify<Present<F> & Optional<F>>;
+type Fields = Readonly<Record<string, Field>>;
 
-/** The paths of the fields: their names, and a group's fields as `group.field`. */
-type FieldPath<F> = {
-  [K in keyof F & string]: F[K] extends { readonly kind: 'group'; readonly fields?: infer G }
-    ? K | `${K}.${keyof G & string}`
-    : K;
-}[keyof F & string];
+type FieldValue<F extends Field> = F[typeof type]['value'];
+
+/** The fields within a field (a group's, a state's), `never` without any. */
+type InnerOf<F extends Field> = F[typeof type]['inner'];
+
+type PresenceIn<F extends Field> = F[typeof type]['presence'];
+
+type SecretIn<F extends Field> = F[typeof type]['secret'];
+
+/** Of an option that was given or not: `false` unless it is `true`. */
+type Flag<S> = [S] extends [true] ? true : false;
+
+type KeysWith<F extends Fields, What extends 'presence' | 'computed' | 'secret', X> = {
+  [K in keyof F]: F[K][typeof type][What] extends X ? K : never;
+}[keyof F];
+
+type ComputedKeys<F extends Fields> = KeysWith<F, 'computed', true>;
+
+type FreeKeys<F extends Fields> = KeysWith<F, 'computed', false>;
+
+type RestrictedKeys<F extends Fields> = KeysWith<F, 'secret', true>;
+
+/** The values of fields, the computed ones too. */
+type Values<F extends Fields> =
+  & {
+    readonly [K in keyof F as F[K][typeof type]['presence'] extends 'optional' ? never : K]: FieldValue<F[K]>;
+  }
+  & {
+    readonly [K in keyof F as F[K][typeof type]['presence'] extends 'optional' ? K : never]?:
+      | FieldValue<F[K]>
+      | undefined;
+  };
+
+/** The values as a user sees them: a restricted one may be hidden. */
+type SeenValues<F extends Fields> =
+  & Pick<Values<F>, Exclude<keyof Values<F>, RestrictedKeys<F>>>
+  & { readonly [K in RestrictedKeys<F>]?: FieldValue<F[K]> | undefined };
+
+type States = Readonly<Record<string, Fields>>;
+
+type StateOf<S extends States> = { [K in keyof S]: { readonly is: K } & Values<S[K]> }[keyof S];
+
+/** The states that need no value: only one of them can be a new record's. */
+type BareState<S extends States> = { [K in keyof S]: object extends Values<S[K]> ? K : never }[keyof S];
+
+type PresenceOf<R, D> = R extends true ? ([D] extends [undefined] ? 'required' : 'initial') : 'optional';
+
+type Many<M, X> = M extends true ? readonly X[] : X;
+
+/** The options of every field; each of the type's own is a parameter, so the others are typed by their place. */
+type CommonOptions<R extends boolean, S extends boolean> = {
+  /** It may not be empty. */
+  required?: R;
+  /** Set by the server's own code only. */
+  readOnly?: boolean;
+  /** Not everybody who reads the record sees it: the server's access says who. */
+  restricted?: S;
+};
+
+/** A type of the app's own, with its check: as a field (`Role({ required: true })`), and for its values. */
+type ValueType<N extends string, X> = {
+  <
+    const R extends boolean = false,
+    const D extends X | undefined = undefined,
+    const M extends boolean = false,
+    const S extends boolean = false,
+  >(
+    options?: CommonOptions<R, S> & { unique?: boolean; default?: D; multiple?: M },
+  ): Field<
+    Many<M, Named<N, X>>,
+    M extends true ? (R extends true ? 'required' : 'initial') : PresenceOf<R, D>,
+    false,
+    never,
+    Flag<S>
+  >;
+  /** A value of the app's own code; a wrong one throws. */
+  of(value: X): Named<N, X>;
+  /** A value from outside. */
+  parse(value: unknown): Result<Named<N, X>>;
+};

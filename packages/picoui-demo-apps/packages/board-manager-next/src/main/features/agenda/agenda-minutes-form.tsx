@@ -1,27 +1,30 @@
 import { EntityForm } from 'app-kit';
 import type { ReactElement } from 'react';
 
-import { agendaItem } from '../../domain/entities.js';
-import { useText } from '../../shared/texts/use-text.js';
+import { domain } from '../../domain/domain.js';
+import type { AgendaItemId } from '../../domain/ids.js';
+import { texts } from '../../shared/texts.js';
 
 export { AgendaMinutesForm };
 
 type AgendaMinutesFormProps = {
-  id: string;
-  /** Its heading, where it is not in a dialog. */
-  title?: string;
+  id: AgendaItemId;
+  /** Its number, where it is not in a dialog. */
+  number?: string;
 };
 
 /** What was discussed and decided about an item. */
-function AgendaMinutesForm({ id, title }: AgendaMinutesFormProps): ReactElement {
-  const t = useText();
-
+function AgendaMinutesForm({ id, number }: AgendaMinutesFormProps): ReactElement {
   return (
-    <EntityForm entity={agendaItem} id={id} title={(each) => title ?? each?.title ?? ''}>
+    <EntityForm
+      entity={domain.entities.agendaItem}
+      id={id}
+      title={(item) => [number, item?.title].filter(Boolean).join(' ')}
+    >
       {(field) => (
         <>
-          <field.minutes label={t('minutes')} />
-          <field.decision label={t('decision')} />
+          <field.minutes label={texts.minutes} description={texts.minutesHelp} />
+          <field.decision label={texts.decision} description={texts.decisionHelp} />
         </>
       )}
     </EntityForm>

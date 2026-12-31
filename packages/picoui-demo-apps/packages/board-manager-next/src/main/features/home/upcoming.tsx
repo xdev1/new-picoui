@@ -1,35 +1,48 @@
 import type { ListCardProps } from 'app-kit';
-import { ListCard, useTexts } from 'app-kit';
+import { ListCard, PathLink } from 'app-kit';
+import { fromToday } from 'domain-spec';
 import type { ReactElement } from 'react';
 
 import { Badge, Column, Columns } from 'picoui/react';
 
-import { meeting } from '../../domain/entities.js';
+import { domain } from '../../domain/domain.js';
+import { dateTimeText, texts } from '../../shared/texts.js';
 
 export { Upcoming };
+
+const { meeting } = domain.entities;
 
 /** The meetings that come next, and those whose minutes wait for approval. */
 function Upcoming(): ReactElement {
   const shown = {
     entity: meeting,
+    include: { board: ['name'] },
     limit: 6,
-    start: ({ start }) => <DateTile date={start.toPlainDate()} />,
-    subtitle: ['board', 'start'],
-    end: ({ start }) => <DaysUntil date={start.toPlainDate()} />,
-  } as const satisfies ListCardProps<typeof meeting>;
+    start: ({ start }) => start && <DateTile date={start.toPlainDate()} />,
+    title: ({ id, title }) => <PathLink to={`/meetings/${id}`}>{title}</PathLink>,
+    subtitle: ({ related, start }) => `${related.board?.name} · ${start && dateTimeText(start)}`,
+    end: ({ start }) => start && <DaysUntil date={start.toPlainDate()} />,
+  } as const satisfies Partial<ListCardProps<typeof meeting>>;
 
   return (
     <Columns>
       <Column spanLarge={6}>
         <ListCard
           {...shown}
-          textKey="meetingUpcoming"
-          where={{ status: 'planned', start: { min: Temporal.Now.plainDateISO().toPlainDateTime() } }}
+          heading={texts.nextMeetings}
+          empty={texts.noNextMeetings}
+          where={{ status: 'planned', start: fromToday }}
           sort="start"
         />
       </Column>
       <Column spanLarge={6}>
-        <ListCard {...shown} textKey="meetingToApprove" where={{ minutes: 'draft' }} sort={{ start: 'desc' }} />
+        <ListCard
+          {...shown}
+          heading={texts.minutesToApprove}
+          empty={texts.noMinutesToApprove}
+          where={{ 'status.minutes': 'draft' }}
+          sort={{ start: 'desc' }}
+        />
       </Column>
     </Columns>
   );
@@ -38,19 +51,16 @@ function Upcoming(): ReactElement {
 type DateProps = { date: Temporal.PlainDate };
 
 function DateTile({ date }: DateProps) {
-  const { locale } = useTexts();
-
   return (
     <div className="board-manager-next__date">
-      <span className="board-manager-next__month">{date.toLocaleString(locale, { month: 'short' })}</span>
+      <span className="board-manager-next__month">{date.toLocaleString('en-US', { month: 'short' })}</span>
       <span className="board-manager-next__day">{date.day}</span>
     </div>
   );
 }
 
-function DaysUntil({ date }: DateProps) {
-  const { locale } = useTexts();
-  const { days } = Temporal.Now.plainDateISO().until(date, { largestUnit: 'days' });
+const relativeDays = new Intl.RelativeTimeFormat('en-US', { numeric: 'auto' });
 
-  return <Badge>{new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(days, 'day')}</Badge>;
+function DaysUntil({ date }: DateProps) {
+  return <Badge>{relativeDays.format(domain.today().until(date).days, 'day')}</Badge>;
 }

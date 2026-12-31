@@ -134,7 +134,13 @@ function SavedFiltersFooter<Row>({ context, saved }: SavedProps<Row>) {
           class="data-table__save-filter"
           type="button"
           variant="subtle"
-          onclick={() => drawer.nameFilter({ name: '', shared: false })}
+          onclick={(event: Event) => {
+            const root = (event.currentTarget as HTMLElement).getRootNode() as ShadowRoot;
+
+            drawer.nameFilter({ name: '', shared: false });
+            // Rendered in the microtask before this one; the button, which had the focus, is gone then.
+            queueMicrotask(() => root.querySelector<HTMLElement>('.data-table__save-name')?.focus());
+          }}
         >
           <Icon name="save" />
           {text('tableSaveFilter', null)}

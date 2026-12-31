@@ -1,4 +1,17 @@
-/* The app's own components (the start page, the minutes), on the theme's values. */
+/* The app's own components, on the theme's values. */
+
+/* The long texts with their line breaks. */
+.board-manager-next__agenda-detail {
+  white-space: pre-line;
+}
+
+/* The minutes as a document. */
+.board-manager-next__document {
+  max-width: 820px;
+  padding: 1.25rem;
+  border: 1px solid var(--ui-divider-color);
+  border-radius: var(--ui-button-border-radius);
+}
 
 .board-manager-next__muted {
   margin: 0;
@@ -31,17 +44,4 @@
 .board-manager-next__day {
   font-size: 1.125rem;
   font-weight: 700;
-}
-
-/* The minutes as a document. */
-.board-manager-next__document {
-  max-width: 820px;
-  padding: 1.25rem;
-  border: 1px solid var(--ui-divider-color);
-  border-radius: var(--ui-button-border-radius);
-}
-
-/* The long texts with their line breaks. */
-.board-manager-next__agenda-detail {
-  white-space: pre-line;
 }

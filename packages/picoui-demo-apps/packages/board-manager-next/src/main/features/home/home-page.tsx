@@ -1,50 +1,57 @@
-import { useNavigateTo, useTexts } from 'app-kit';
-import type { AnyEntity } from 'domain-spec';
+import { useList, useRouter } from 'app-kit';
+import { fromToday } from 'domain-spec';
 import type { ReactElement } from 'react';
-import { useState } from 'react';
 import type { IconType } from 'react-icons';
 import { TbBuilding, TbCalendar, TbLayoutBoard, TbUsers } from 'react-icons/tb';
 
 import { CardButton, Column, Columns, PageHeader, Stack, Tab, TabPanel, Tabs } from 'picoui/react';
 
-import { board, meeting, organization, person } from '../../domain/entities.js';
-import { useText } from '../../shared/texts/use-text.js';
+import { domain } from '../../domain/domain.js';
+import { texts } from '../../shared/texts.js';
 import { Attention } from './attention.js';
 import { Upcoming } from './upcoming.js';
-import { useCounts } from './use-counts.js';
 
 export { HomePage };
 
+const { board, meeting, organization, person } = domain.entities;
+
+// Only the number of the records.
+const page = { offset: 0, limit: 0 } as const;
+
 /** The start page: a way into each module, the meetings that come next or wait for approval, and what needs a look. */
 function HomePage(): ReactElement | null {
-  const t = useText();
-  const counts = useCounts();
-  const [tab, setTab] = useState('next');
+  const boards = useList(board, { page });
+  const planned = useList(meeting, { where: { status: 'planned', start: fromToday }, page });
+  const meetings = useList(meeting, { page });
+  const people = useList(person, { page });
+  const organizations = useList(organization, { page });
 
-  if (counts === undefined) {
+  if ([boards, planned, meetings, people, organizations].some(({ isPending }) => isPending)) {
     return null;
   }
 
   return (
     <Stack>
-      <PageHeader heading={t('ownHomeTitle')} subheading={t('ownHomeIntro')} />
+      <PageHeader heading={texts.overview} subheading={texts.homeSubtitle} />
       <Columns>
-        <ModuleCard entity={board} icon={TbLayoutBoard} description={t('ownHomeBoards', { count: counts.boards })} />
+        <ModuleCard path="/boards" label={texts.boards} icon={TbLayoutBoard} count={texts.boardCount(boards.total)} />
         <ModuleCard
-          entity={meeting}
+          path="/meetings"
+          label={texts.meetings}
           icon={TbCalendar}
-          description={t('ownHomeMeetings', { planned: counts.planned, total: counts.meetings })}
+          count={texts.meetingCount(planned.total, meetings.total)}
         />
-        <ModuleCard entity={person} icon={TbUsers} description={t('ownHomePeople', { count: counts.people })} />
+        <ModuleCard path="/members" label={texts.members} icon={TbUsers} count={texts.personCount(people.total)} />
         <ModuleCard
-          entity={organization}
+          path="/organizations"
+          label={texts.organizations}
           icon={TbBuilding}
-          description={t('ownHomeOrganizations', { count: counts.organizations })}
+          count={texts.organizationCount(organizations.total)}
         />
       </Columns>
-      <Tabs value={tab} onChange={setTab}>
-        <Tab value="next">{t('ownHomeUpNext')}</Tab>
-        <Tab value="attention">{t('ownHomeAttention')}</Tab>
+      <Tabs>
+        <Tab value="next">{texts.upNext}</Tab>
+        <Tab value="attention">{texts.attention}</Tab>
         <TabPanel value="next" className="board-manager-next__tab-panel">
           <Upcoming />
         </TabPanel>
@@ -56,19 +63,18 @@ function HomePage(): ReactElement | null {
   );
 }
 
-type ModuleCardProps = { entity: AnyEntity; icon: IconType; description: string };
+type ModuleCardProps = { path: string; label: string; icon: IconType; count: string };
 
-function ModuleCard({ entity, icon: Icon, description }: ModuleCardProps) {
-  const texts = useTexts();
-  const navigateTo = useNavigateTo();
+function ModuleCard({ path, label, icon: Icon, count }: ModuleCardProps) {
+  const { navigate } = useRouter();
 
   return (
     <Column spanMedium={6} spanLarge={3}>
       <CardButton
-        heading={texts.entity(entity, true)}
-        description={description}
+        heading={label}
+        description={count}
         icon={<Icon size="1.25em" display="block" />}
-        onClick={() => navigateTo(entity)}
+        onClick={() => navigate(path)}
       />
     </Column>
   );

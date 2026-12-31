@@ -3,54 +3,55 @@ import type { ReactElement } from 'react';
 
 import { useDialogs } from 'picoui/react';
 
-import { agendaSection } from '../../domain/entities.js';
-import { useText } from '../../shared/texts/use-text.js';
+import { domain } from '../../domain/domain.js';
+import type { AgendaSectionId, MeetingId } from '../../domain/ids.js';
+import { texts } from '../../shared/texts.js';
 
 export { AgendaSections };
 
-type AgendaSectionsProps = { meeting: string };
-
 /** The sections of a meeting's agenda, in their order. */
-function AgendaSections({ meeting }: AgendaSectionsProps): ReactElement {
-  const t = useText();
+function AgendaSections({ meeting }: { meeting: MeetingId }): ReactElement {
   const dialogs = useDialogs();
 
   return (
     <EntityTable
-      entity={agendaSection}
+      entity={domain.entities.agendaSection}
       where={{ meeting }}
-      columns={{ title: t('title') }}
+      columns={{ title: texts.title }}
       numbered
       onNew={() =>
         dialogs.form({
-          title: t('newSection'),
+          title: texts.newSection,
           content: <SectionForm meeting={meeting} />,
-          buttons: { confirm: t('save') },
+          buttons: { confirm: texts.save },
         })}
       onEdit={({ id }) =>
         dialogs.form({
-          title: t('editSection'),
+          title: texts.editSection,
           content: <SectionForm id={id} />,
-          buttons: { confirm: t('save') },
+          buttons: { confirm: texts.save },
         })}
       removable
     />
   );
 }
 
-type SectionFormProps = { id?: string; meeting?: string };
+type SectionFormProps = {
+  /** Without it, a new one. */
+  id?: AgendaSectionId;
+  /** The meeting of a new one. */
+  meeting?: MeetingId;
+};
 
 function SectionForm({ id, meeting }: SectionFormProps) {
-  const t = useText();
-
   return (
     <EntityForm
-      entity={agendaSection}
+      entity={domain.entities.agendaSection}
       id={id}
-      fixed={meeting === undefined ? undefined : { meeting }}
-      title={(each) => each?.title ?? t('newSection')}
+      fixed={meeting && { meeting }}
+      title={(section) => section?.title ?? texts.newSection}
     >
-      {(field) => <field.title label={t('title')} />}
+      {(field) => <field.title label={texts.title} />}
     </EntityForm>
   );
 }

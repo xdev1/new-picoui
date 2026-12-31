@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { I18nAdapter, NumberFieldElement } from '../../main/index.js';
 import { AppRootElement, TextFieldElement } from '../../main/index.js';
 import { AppRoot, DataTable, NumberField, useDataTableController } from '../../main/react/index.js';
+import { useI18n } from '../../main/react/internal.js';
 import { createTheme } from '../../main/themes/index.js';
 import type { Person } from '../components/data-table/fixture.js';
 import { find, peopleSource, settle } from '../components/data-table/fixture.js';
@@ -117,5 +118,31 @@ describe('AppRoot and React\'s tree', () => {
 
     expect(shown(document.getElementById('inside'))).toBe('1.234,5');
     expect(shown(document.getElementById('outside'))).toBe('1,234.5');
+  });
+});
+
+describe('useI18n', () => {
+  const Locale = () => <output>{useI18n()?.currentLocale() ?? 'none'}</output>;
+  const shownLocale = () => document.querySelector('output')!.textContent;
+
+  it('is the adapter of the nearest AppRoot that has one', () => {
+    const view = (inner?: I18nAdapter) => (
+      <AppRoot i18n={german}>
+        <AppRoot {...(inner && { i18n: inner })}>
+          <Locale />
+        </AppRoot>
+      </AppRoot>
+    );
+
+    const { rerender } = render(view());
+    expect(shownLocale()).toBe('de-DE');
+
+    rerender(view(french));
+    expect(shownLocale()).toBe('fr-FR');
+  });
+
+  it('is none without an AppRoot', () => {
+    render(<Locale />);
+    expect(shownLocale()).toBe('none');
   });
 });

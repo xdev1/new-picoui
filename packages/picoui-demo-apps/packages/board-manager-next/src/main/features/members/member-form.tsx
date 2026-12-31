@@ -1,113 +1,89 @@
-import type { RecordTabProps } from 'app-kit';
-import { EntityForm, EntityTable, FormTab, FormTabs, useNavigateTo } from 'app-kit';
+import { EntityForm, FormTab, FormTabs, PathLink, useRouter } from 'app-kit';
 import type { ReactElement } from 'react';
+import { Fragment } from 'react';
 
 import { useDialogs } from 'picoui/react';
 
-import { board, membership, person } from '../../domain/entities.js';
-import { useText } from '../../shared/texts/use-text.js';
+import { domain } from '../../domain/domain.js';
+import type { OrganizationId, PersonId } from '../../domain/ids.js';
+import { roleNames, texts } from '../../shared/texts.js';
 import { MeetingForm } from '../meetings/meeting-form.js';
 import { MeetingTable } from '../meetings/meeting-table.js';
-import { MembershipForm } from './membership-form.js';
+import { MemberBoards } from './member-boards.js';
 
 export { MemberForm };
 
-type MemberProps = RecordTabProps<typeof person>;
-
-type MemberFormProps = Partial<MemberProps> & {
+type MemberFormProps = {
+  /** Without it, a new one. */
+  id?: PersonId | undefined;
   /** The organization of a new one, which it does not ask for then. */
-  organization?: string;
+  organization?: OrganizationId;
 };
 
-/** A member, shown and edited, with their boards and the meetings of these; without a record, a new one. */
-function MemberForm({ record, organization }: MemberFormProps): ReactElement {
-  const t = useText();
-  const navigateTo = useNavigateTo();
+/** A member, shown and edited, with their boards and the meetings of these. */
+function MemberForm({ id, organization }: MemberFormProps): ReactElement {
+  const { navigate } = useRouter();
+  const dialogs = useDialogs();
 
   return (
     <EntityForm
-      entity={person}
-      id={record?.id}
-      fixed={organization === undefined ? undefined : { organization }}
-      title={(each) => each?.name ?? t('newMember')}
-      remove={{ onDone: () => navigateTo(person) }}
-      onCreated={({ id }) => navigateTo(person, id)}
-      onCancel={() => navigateTo(person)}
+      entity={domain.entities.person}
+      id={id}
+      fixed={organization && { organization }}
+      title={(person) => person?.name ?? texts.newMember}
+      remove={{ onDone: () => navigate('/members') }}
+      onCreated={(person) => organization === undefined && navigate(`/members/${person.id}`)}
+      onCancel={() => navigate('/members')}
     >
       {(field) => (
         <FormTabs>
-          <FormTab name="overview" label={t('overview')}>
-            <field.name label={t('name')} />
-            <field.email label={t('email')} />
-            <field.organization label={t('organization')} />
-            <field.boards label={t('boards')} />
-            <field.roles label={t('roles')} />
+          <FormTab name="overview" label={texts.overview}>
+            <field.name label={texts.name} />
+            <field.email label={texts.email} />
+            {organization === undefined && (
+              <field.organization
+                label={texts.organization}
+                show="name"
+                renderValue={({ related }) =>
+                  related.organization && (
+                    <PathLink to={`/organizations/${related.organization.id}`}>{related.organization.name}</PathLink>
+                  )}
+              />
+            )}
+            <field.boards
+              label={texts.boards}
+              show="name"
+              renderValue={({ related }) =>
+                related.boards?.map((board, index) => (
+                  <Fragment key={board.id}>
+                    {index > 0 && ', '}
+                    <PathLink to={`/boards/${board.id}`}>{board.name}</PathLink>
+                  </Fragment>
+                ))}
+            />
+            <field.roles label={texts.roles} labels={roleNames} />
           </FormTab>
-          {record && (
-            <FormTab name="boards" label={t('boards')} modes={['view']}>
-              <MemberBoards record={record} />
+          {id && (
+            <FormTab name="boards" label={texts.boards} modes={['view']}>
+              <MemberBoards person={id} />
             </FormTab>
           )}
-          {record && (
-            <FormTab name="meetings" label={t('meetings')} modes={['view']}>
-              <MemberMeetings record={record} />
+          {id && (
+            <FormTab name="meetings" label={texts.meetings} modes={['view']}>
+              <MeetingTable
+                subtitle={texts.memberMeetingsSubtitle}
+                where={{ attendee: id }}
+                onNew={() =>
+                  dialogs.form({
+                    title: texts.newMeeting,
+                    content: <MeetingForm />,
+                    buttons: { confirm: texts.save },
+                  })}
+              />
             </FormTab>
           )}
         </FormTabs>
       )}
     </EntityForm>
-  );
-}
-
-function MemberBoards({ record }: MemberProps) {
-  const t = useText();
-  const navigateTo = useNavigateTo();
-  const dialogs = useDialogs();
-
-  return (
-    <EntityTable
-      entity={membership}
-      title={t('boards')}
-      subtitle={t('personBoardsSubtitle')}
-      where={{ person: record.id }}
-      sort="role"
-      columns={{
-        board: t('board'),
-        role: t('role'),
-        since: t('since'),
-      }}
-      onNew={() =>
-        dialogs.form({
-          title: t('addBoard'),
-          content: <MembershipForm fixed={{ person: record.id }} />,
-          buttons: { confirm: t('add') },
-        })}
-      onOpen={(each) => navigateTo(board, each.board)}
-      onEdit={({ id }) =>
-        dialogs.form({
-          title: t('editMembership'),
-          content: <MembershipForm id={id} />,
-          buttons: { confirm: t('save') },
-        })}
-      removable
-    />
-  );
-}
-
-function MemberMeetings({ record }: MemberProps) {
-  const t = useText();
-  const dialogs = useDialogs();
-
-  return (
-    <MeetingTable
-      subtitle={t('personMeetingsSubtitle', { title: record.name })}
-      where={{ attendee: record.id }}
-      onNew={() =>
-        dialogs.form({
-          title: t('newMeeting'),
-          content: <MeetingForm />,
-          buttons: { confirm: t('save') },
-        })}
-    />
   );
 }

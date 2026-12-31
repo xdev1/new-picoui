@@ -2,7 +2,7 @@
   "name": "board-manager-next",
   "version": "0.0.0",
   "private": true,
-  "description": "The board manager again, built on app-kit: its business described in app-kit's DSL.",
+  "description": "The board manager again, built on app-kit, its business described with domain-spec.",
   "license": "MIT",
   "type": "module",
   "exports": {

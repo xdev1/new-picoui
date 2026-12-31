@@ -65,6 +65,11 @@ manager, its tests and the explorer so far.
   `numberRangeFilter()`, `booleanFilter()`) and editors (`textColumnEditor()`, `selectColumnEditor()`,
   `dateColumnEditor()`) are opaque values the table renders with its fields; an app's own is a function that returns
   its control.
+  - An autocomplete filter's `optionsOf(values)`: the options of values that were not chosen in its list (a saved
+    filter's, a default one's), for their labels, on the pill and in the field. Asked once per value; "…" meanwhile. The
+    label is not part of the filter's value, so a renamed record shows its new name. Without it, or without an answer,
+    the value itself shows.
+  - "Save as…" gives the name field the focus.
   - A text filter's match modes (`matchModes`: contains, starts with, ends with): this package's select field,
     `subtle`, in the text field's slot `start`, as high as the frame with a line after it. No native control in the
     table. The first focus of the filter is the text, not the select.

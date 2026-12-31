@@ -1,7 +1,6 @@
-# domain-spec: the next design
+# domain-spec: the design
 
-A draft: nothing of it is built. What there is today is in `AGENTS.md`. First the decisions, then the board manager written
-with them, then what writing it showed and what is open.
+First the decisions, then the board manager written with them, then what writing it showed. The code's layout is in `AGENTS.md`.
 
 ## Who reads it
 
@@ -41,6 +40,9 @@ with them, then what writing it showed and what is open.
   the entity (`check(meeting, 'endAfterStart', ['start', 'end'], ({ start, end }) => …)`):
   - It runs only when all its fields have a value. Its message is at the last one.
   - Its name is the key of its text, and the error's code from the server.
+- A field's own `check` gives such a code too, or `undefined`.
+- The codes of the built-in checks: `required`, `type`, `choice`, `email`, `url`, `minLength`, `maxLength`, `min`, `max`, `minItems`,
+  `maxItems`. One message per field, the first. `step` is no rule, only how a form counts.
 
 ## No value
 
@@ -105,13 +107,24 @@ with them, then what writing it showed and what is open.
 
 ## Entities and relations
 
-- `entity(BoardId, { fields, order, file })`. A relation names the other one's id: `belongsTo(BoardId)`.
+- `entity(BoardId, { fields, order })`. A relation names the other one's id: `belongsTo(BoardId)`.
 - A relation is said once, where the id is kept. The other direction is a query; `defineDomain` knows who points to whom.
   `inverse: 'writtenTasks'` names it where two fields point to the same entity.
 - Many to many is always a `link`, an entity of its own: a pair is there once, and removing it removes only the assignment.
 - A part that is only saved with the whole is a `list` (an invoice's lines). What is changed, linked or allowed on its own is
   an entity.
+- No field is named `id`, `version`, `hidden`, `related` or `can`: a record has these itself.
 - An entity has no title: what a record is called is the views' matter, and is said at each place (see "In `app-kit`").
+
+## Files
+
+- A file is a field like any other: `file: file({ required: true })`. So an entity may have several (`contract`, `invoice`), and none
+  is a file itself.
+- Its value is read like a group's: `name`, `type`, `size`, `uploadedAt`, `uploadedBy`. A table and a form name them by a path
+  (`'file.name'`, `<field.file.name label={t('name')} />`).
+  - Only `name` can be changed (to rename it), the others are the server's.
+- That "New" uploads several files at once, a record each, does not follow from the entity: the app says it in `onNew`, by an
+  `UploadForm` in a dialog (see "In `app-kit`").
 
 ## The model and what is beside it
 
@@ -127,6 +140,8 @@ with them, then what writing it showed and what is open.
 - A relation's value is the id. What a query needs of the related records it says: `include: { customer: ['name'] }`. They are in
   `related`, with exactly these fields: `invoice.customer` stays the id, `invoice.related.customer?.name` is the name.
 - A sort and a condition take a path: `sort: 'customer.name'`, `where: { 'customer.name': { contains: 'x' } }`.
+- `{ not: 'cancelled' }`: every other value, and none at all. So `'status.minutes': { not: 'approved' }` finds the planned meetings too,
+  which have no minutes. Of several values none is this one.
 - `search(model, person, ['name', 'email', 'organization.name'])`: the fields a typed text is looked for in.
 
 ### In `app-kit`
@@ -135,9 +150,15 @@ A table and a form are a component each. They take the entity from the domain, a
 the records its relations point to; `meeting` alone knows only their ids.
 
 ```tsx
-import { EntityForm, EntityTable, FormTab, FormTabs } from 'app-kit';
+import { DataRoot, EntityForm, EntityTable, FormTab, FormTabs } from 'app-kit';
 
 const { meeting } = domain.entities;
+
+<DataRoot data={data}>
+  <AppRoot i18n={i18n}>
+    <App />
+  </AppRoot>
+</DataRoot>
 
 <EntityTable
   entity={meeting}
@@ -177,6 +198,13 @@ const { meeting } = domain.entities;
 
 - Where the data is loaded from and saved to, a provider around the app says, once: `<DataRoot data={data}>`. It does nothing else:
   the menu, the router and the pages are the app's.
+  - It is around picoui's `AppRoot`, not in it: the `AppRoot` renders the dialogs' contents, which have forms too.
+  - After each change everything that is shown is loaded again: a rule may have changed any record, so nothing says what depends on what.
+  - For views of the app's own: `useList(meeting, { where, sort })` and `useRecord(meeting, id, include)` follow the records,
+    `useData<typeof data>()` changes them, `useErrorText()` says why a change was refused.
+- The path is the app's, by `<RouterRoot prefix="…">` around the `AppRoot` too: `useRouter()` gives it in parts (`['meetings', 'm1']`) and
+  `navigate`, `back`, `forward`, and `<PathLink to="/boards/b1">` leads to one. Which page a path shows is a component of the app's, in picoui's `AppFrame`: no list of routes.
+  A form with changes asks before its path is left.
 - `EntityForm` shows a record and lets the user change it, with the same fields. It has the buttons, and changes between the two by
   itself: "Edit" and "Delete" while it shows, "Cancel" and "Save" while it is edited. Without an `id` it starts with editing, and
   creates a record.
@@ -193,6 +221,9 @@ const { meeting } = domain.entities;
   - `label` is the text itself, `t` the app's own translation: no key is made of names.
   - A relation says by `show` which field of the other record is seen, also in its choice; saved is the id. There is no name of an
     entity that counts everywhere.
+  - A choice says what its values are called (`labels`: a record of them, or a function), as no key is made for them; with
+    `tones` they are badges. A state likewise; its own fields are `field.status.cancelled.reason`.
+  - `renderValue` shows the value in the app's own way while it is not edited.
   - `render` for a field of the app's own: `<field.duration label={t('duration')} render={(bind) => <Slider bind={bind} />} />`.
 - `FormTab`'s `modes`: when the tab is there (`create`, `view`, `edit`), always without it. With one tab left, only its content shows.
   When the shown tab goes, the first one shows.
@@ -210,9 +241,47 @@ const { meeting } = domain.entities;
     render: ({ related }) => <CustomerName {...related.customer} />,
   },
   ```
+  A choice's column has `labels` too.
+- `include`: what the functions of a form or a table (`title`, `actions`, `detail`) read of related records.
+- `fixed`: the values a new record gets and the form does not ask for (`{ meeting: id }`).
+- `actions` of a form is a function of the record that gives JSX: `(meeting) => meeting.can.cancel && <Button …>`. An action without
+  parameters is run by `data.run(markHeld, id)`; the parameters of one are a form in a dialog:
+  ```tsx
+  dialogs.form({
+    title: t('cancelMeeting'),
+    content: <ActionForm action={cancel} id={id}>{(field) => <field.reason label={t('reason')} />}</ActionForm>,
+  });
+  ```
+- Several files at once, a record each, are a form in a dialog too. `save` makes the record of one; a refused one ends it, and the
+  next try saves those that are missing. What no record took is discarded with the dialog:
+  ```tsx
+  dialogs.form({
+    title: t('uploadDocuments'),
+    content: <UploadForm label={t('documents')} save={(file) => data.create(document, { meeting, file })} />,
+  });
+  ```
 - A table opens nothing itself: a double click on a row calls `onOpen` with its record, the button "New" calls `onNew`. The button is
   there only with `onNew`, and only when the user may create a record.
+- `ListCard`: an entity's first records in a card, for a start page, with their number in all. `where`, `sort` and `limit` say which;
+  `start`, `title`, `subtitle` and `end` are functions of the record that give any content, `heading`, `help` and `empty` texts:
+  ```tsx
+  <ListCard
+    entity={meeting}
+    heading={t('nextMeetings')}
+    where={{ status: 'planned', start: fromToday }}
+    sort="start"
+    include={{ board: ['name'] }}
+    title={({ id, title }) => <PathLink to={`/meetings/${id}`}>{title}</PathLink>}
+    subtitle={({ related }) => related.board?.name}
+  />;
+  ```
+- `savedFilters`: the user names filters and sets them again. `useSavedFilters('board-manager-next:meetings')` keeps them in the browser.
 - `removable`: rows can be selected, and "Delete" removes them after a question. Editing is the form's.
+  - In an ordered list only while the user may delete one of the rows; the handles to move them only while they may
+    change one.
+  - The app says what goes with them, as only it has the words: `question` gets the records that go, and what it counts is a computed
+    field of them. It is the form's `question`, for several records:
+    `removable={{ question: (boards) => texts.deleteBoards(boards) }}`.
 
 ## Computed fields
 
@@ -225,12 +294,14 @@ const { meeting } = domain.entities;
 - The formulas:
   - Of other records, described and not programmed: `count`, `sum`, `min`, `max`, `first`, `collect`. A database can compute
     them, so a list can be sorted and filtered by them.
+  - `first`, `min` and `max` may find none, and the record `through` goes to may be missing: so they are not for a computed field
+    that is `required`.
   - `through('person.organization')`: the value of a related record, a path.
   - `derived((record) => …)`: a function of the record itself. It runs everywhere, also while a form is filled in. No list
     is sorted or filtered by it.
   - `provided()`: the server computes it in its own way.
 - "Today" is the business's: `defineDomain({ timeZone: 'Europe/Berlin' })`, and `domain.today()` on the server, in the rules and in
-  the views. So everybody sees the same next meeting, and a test sets the day. `fromToday` in a formula is a condition from
+  the views. So everybody sees the same next meeting, and a test sets the day (by `Temporal.Now.plainDateISO`). `fromToday` in a formula is a condition from
   that day on.
   - A time zone per customer: later, given by the server.
 
@@ -252,7 +323,17 @@ const { meeting } = domain.entities;
   - `openFields: ['name']`: fields everybody sees, also of a record they may not read otherwise. So a person's name shows
     everywhere, the rest does not.
   - `fields: { name: { write } }`: a field that fewer may change than the record.
-- The user's type is the app's: `const allow = allowFor<User>()`. `defineServer` checks that it is the one its `user` gives.
+  - Who may not read a record may not change it. A change needs the right before and after it: nobody moves a record to where they
+    may not write.
+  - An action nobody named in the rights is forbidden; with `as` it follows the right to change the other record.
+- `can` of a record: `update`, `remove`, `locked` (the fields the user may not change) and each action by its name (the right and its
+  `when`). `can.create` comes with a list, for records like those it asks for.
+- The user's type is the app's: `const { allow, handle, onCreate, onSave, onRemove } = serverFor<User>()`, once in an app.
+  `defineServer` checks that all of them are for the same one.
+- A rule and a handler get the `user` who asked for the change, also in what it brings along (`approvedBy: user?.id`). `undefined`:
+  the server's own code. It is only to be noted: `tx` still needs no right.
+- Computed values are the same for everybody. Only `derived` is computed from what the user sees. The named filters and the
+  choices count every record, also one the user may not read.
 
 ## Restricted fields
 
@@ -286,9 +367,37 @@ allow(domain, employee, {
 - A filter by it finds only the records whose value the user may see, a sort takes the others as empty: nobody finds a value out
   by trying.
 
+## The server
+
+- An entry of its own, `domain-spec/server`: the views import nothing of it.
+- `defineServer({ domain, access, handlers, rules, provided, userId })`. `userId(user)`: what the server notes a user by (a file's
+  `uploadedBy`); only an app with files needs it.
+- `inMemory(server, { seed })` runs it for demos and tests: `dataFor(user)` is what a user reads and changes, `transaction(run)` a
+  change by the server's own code.
+  - Transactions run one after the other. A rule has its `tx`, never `dataFor`: that would wait for the rule itself.
+  - `seed(entity, records)`: the first records, with ids of their own. They may set read-only fields and call no rules, and are checked
+    at the start.
+- Queries:
+  - A search finds the records that have each word in one of the fields. Empty values are last, in both directions.
+  - Without a `sort`: an entity's own order, else its link's `sort`, else as the records were created.
+  - `choices(entity, field, { id, values, show, search, page })`: the records a form offers for a relation, for the values it has now.
+- Writes:
+  - A change that changes nothing is none: no rule, the same version. An unchanged value may be named, also of a read-only field.
+  - `update(…, { version })`: a `conflict` when somebody changed the record since. Without `version` the last one wins.
+  - `move(entity, id, { before | after, changes })`: a place and the values it brings (its section) in one step. A place alone changes
+    no version.
+  - `onRemove` runs before its record is deleted. A relation within a group, a list or a state always holds the other record.
+  - A refusal ends the whole transaction, also where a rule caught it.
+- Files: `upload` stages one until a record names it, `discard` gives it up, `fileUrl` is its address.
+- `provide(domain, entity, { field: function })`: the values of `provided()` fields. The function may be `async`; what it gets and finds is
+  without such values, so they never ask each other without end.
+
 ## Errors
 
 - A write gives a result; its error has one of the fixed kinds: `invalid`, `conflict`, `forbidden`, `notPossible`, `notFound`.
+  - `invalid` names each field with a code. Those only the server gives: `unknown`, `readOnly`, `notFound`, `unique`, `choice`, `file`,
+    and a rule's own.
+  - `notPossible` says why: `state` (an action's `when`), or `inUse` (with the `entity` that holds the record, and how many).
 - The network and bugs throw. `get` gives `undefined` for a record that is not there or may not be seen.
 - Within a transaction everything throws, so nothing is half done.
 
@@ -309,7 +418,8 @@ allow(domain, employee, {
 ## Between the views and the server
 
 - JSON over HTTP, by a small adapter of `domain-spec`'s own: the data provider's few functions, the same for every entity
-  (`find`, `get`, `create`, `update`, `remove`, `move`, `run`). So a server in any language can answer.
+  (`find`, `get`, `choices`, `create`, `update`, `remove`, `move`, `run`, and the files'). So a server in any language can answer.
+  - It says who the user is: a function of the request, the app's. Not built yet.
 - No tRPC: the types come from the description already. An app may use it, or anything else, beside it for what is no entity and
   no action.
 
@@ -426,8 +536,10 @@ const agendaItem = entity(AgendaItemId, {
 });
 
 const document = entity(DocumentId, {
-  file: true,
-  fields: { meeting: belongsTo(MeetingId, { required: true, onDelete: 'cascade' }) },
+  fields: {
+    meeting: belongsTo(MeetingId, { required: true, onDelete: 'cascade' }),
+    file: file({ required: true }),
+  },
 });
 ```
 
@@ -501,6 +613,7 @@ const filters = [
 ```ts
 const choices = [
   choicesOf(model, membership, {
+    board: ({ own, from }) => not(exists(membership, { board: own('id'), person: from('person') })),
     person: ({ own, from }) => not(exists(membership, { person: own('id'), board: from('board') })),
   }),
   choicesOf(model, agendaItem, {
@@ -541,6 +654,14 @@ const domain = defineDomain({
   choices,
   actions: [cancel, markHeld, approveMinutes, recordMinutes],
 });
+```
+
+### On the server: `user.ts`
+
+```ts
+type User = { id: PersonId; isAdmin: boolean; boards: readonly BoardId[]; chairedBoards: readonly BoardId[] };
+
+const { allow, handle, onCreate, onSave } = serverFor<User>();
 ```
 
 ### On the server: `handlers.ts`
@@ -621,12 +742,11 @@ const rules = [
 The board manager has no rights today; these are made up, to see how they read.
 
 ```ts
-type User = { id: PersonId; isAdmin: boolean; boards: readonly BoardId[]; chairedBoards: readonly BoardId[] };
-
 const ofOwnBoards = ({ user }: { user: User }) => user.isAdmin || { board: { in: user.boards } };
 const ofChairedBoards = ({ user }: { user: User }) => user.isAdmin || { board: { in: user.chairedBoards } };
 
-const allow = allowFor<User>();
+// The agenda is what the minutes are written in: once they are approved, nobody changes it.
+const ofOpenMinutes = { 'meeting.status.minutes': { not: 'approved' } } as const;
 
 const access = [
   allow(domain, [organization, person, board], {
@@ -639,17 +759,22 @@ const access = [
     write: ofChairedBoards,
     actions: { cancel: ofChairedBoards, markHeld: ofChairedBoards, approveMinutes: ofChairedBoards },
   }),
-  // An agenda belongs to its meeting: who may read or change that one, may read or change these.
-  allow(domain, [agendaSection, agendaItem, document], { as: 'meeting' }),
+  // Who may read or change the meeting, may read or change its documents.
+  allow(domain, document, { as: 'meeting' }),
+  allow(domain, [agendaSection, agendaItem], {
+    read: ({ user }) => user.isAdmin || { 'meeting.board': { in: user.boards } },
+    write: ({ user }) =>
+      user.isAdmin ? ofOpenMinutes : { ...ofOpenMinutes, 'meeting.board': { in: user.chairedBoards } },
+  }),
 ];
 ```
 
 ### On the server: `server.ts`
 
-`userOf` is the app's: who sent the request.
-
 ```ts
-const server = defineServer({ domain, user: userOf, handlers, rules, access });
+const server = defineServer({ domain, access, handlers, rules, userId: (user: User) => user.id });
+
+const data = inMemory(server, { seed: seeds }).dataFor(currentUser);
 ```
 
 ### In a view
@@ -666,13 +791,17 @@ const lines = records.map(({ title, related }) => `${title}, ${related.board?.na
 
 ## What is proven
 
-- The board manager above compiles as it stands here, against the types of the functions alone: nothing of it runs yet.
-- 82 deliberate mistakes (a path with a typo, another entity's id, a missing formula or handler, a state without its fields, a
-  formula of a wrong type, a restricted field read without asking, …) are each a type error. For a typo in `own` or `from`
-  the message is hard to read, though at the right condition.
-- The compiler needs 0.07 s for 8 entities, 0.8 s for 50, 2.5 s for 100 (TypeScript 7). Not measured: the editor's completion.
-- Not tried yet: a write's result outside a transaction, and `app-kit`'s table. Of its form only the types
-  are tried: a typo in a field, in `show` or in `title` is a type error, and so is a relation without `show`.
+- The description of the board manager above compiles and runs (`src/test/`): 44 deliberate mistakes (a path with a typo,
+  another entity's id, a missing formula, a formula of a wrong type, a restricted field read without asking, …) are each a type
+  error, for the right reason. For a typo in `own` or `from` the message is hard to read, though at the right condition.
+- The compiler needs 0.3 s for 50 entities, 0.9 s for 100 (TypeScript 7). Not measured: the editor's completion.
+- The server's part (handlers, rules, access, queries) runs as it stands here, in memory (`src/test/server/`): the queries, the
+  writes with their rules, and three users with different rights. Another 44 deliberate mistakes are type errors for the right reason.
+- `app-kit`'s form and table run on the server in memory, in jsdom (`../app-kit/src/test/`): showing, editing, creating, the refusals, a
+  dialog, an action's parameters, an order with groups. A typo in a field, in `show`, in `title` or in a column is a type error, and so
+  is a relation without `show` and a choice without `labels`.
+- The board manager's boards, meetings with their actions, members and organizations run on all of it in a browser: the list, a record's page with its people, creating, deleting.
+- Not tried yet: a server on a database.
 
 ## What writing it showed
 
@@ -683,4 +812,4 @@ const lines = records.map(({ title, related }) => `${title}, ${related.board?.na
 
 ## Open
 
-- Files, an order of its own and the search: written above as they are today, not discussed.
+- Nothing that keeps it from being built.

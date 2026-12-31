@@ -1,10 +1,4 @@
-import type { QueryObserverOptions } from '@tanstack/query-core';
 import { hashKey, notifyManager, QueryClient, QueryObserver } from '@tanstack/query-core';
-import type { AnyEntity, DomainSpec } from 'domain-spec';
-import { relationsTo } from 'domain-spec/reading';
-
-import type { DataKey, DataQuery } from './queries.js';
-import { touches } from './queries.js';
 
 export type { DataCache, DataState, Watch };
 export { createDataCache, keyText };
@@ -12,29 +6,25 @@ export { createDataCache, keyText };
 /** Data as it loads: `undefined` while it loads the first time, and when that failed (`error`). */
 type DataState<T> = { readonly data: T | undefined; readonly isPending: boolean; readonly error: unknown };
 
-/**
- * Something that is followed while it is subscribed to. A component needs no more to show it: it
- * subscribes, and renders the state again after each change.
- */
+/** Something that is followed while it is subscribed to. */
 type Watch<T> = {
   /** The state; the same object until it changes. */
   state(): T;
   subscribe(listener: () => void): () => void;
 };
 
-/** The data of an app as it was loaded, shared by all its views. */
+type Load<T> = (signal: AbortSignal) => Promise<T>;
+
+/** What was loaded, shared by all views. A key says everything its load depends on. */
 type DataCache = {
-  /**
-   * Follows the data of a query: loaded when it is subscribed to and not there yet (or old), and again after a change.
-   * Another key is another watch.
-   */
-  watch<T>(query: DataQuery<T>): Watch<DataState<T>>;
-  /** The data of a query, once: what is there and not old, else loaded. */
-  load<T>(query: DataQuery<T>): Promise<T>;
-  /** Tells the key of each data that a change made old. */
-  onStale(listener: (key: DataKey) => void): () => void;
-  /** Loads again what depends on the entities: at once what is watched, the rest when it is asked for. */
-  refresh(entities: readonly AnyEntity[]): Promise<void>;
+  /** Follows data: loaded when it is subscribed to and not there yet (or old), and again after a change. */
+  watch<T>(key: readonly unknown[], load: Load<T>): Watch<DataState<T>>;
+  /** Data, once: what is there and not old, else loaded. */
+  load<T>(key: readonly unknown[], load: Load<T>): Promise<T>;
+  /** Tells that all of it is old. */
+  onStale(listener: () => void): () => void;
+  /** Loads what is watched again, the rest when it is asked for. */
+  refresh(): Promise<void>;
   /** Follows the network (what is old loads again once it is back), until the function it returns is called. */
   connect(): () => void;
 };
@@ -42,31 +32,32 @@ type DataCache = {
 const STALE_TIME = 30_000;
 
 /** A key as a text: the same for equal keys. */
-const keyText = (key: DataKey): string => hashKey(key);
+const keyText = (key: readonly unknown[]): string => hashKey(key);
 
-/** The cache of an app's data: TanStack Query's core, of which nothing outside this file knows. */
-function createDataCache(domain: DomainSpec): DataCache {
+/**
+ * The cache of the data, TanStack Query's core, of which nothing outside this file knows.
+ *
+ * A change makes all of it old: the server's rules and formulas may have changed any other record, which no view can know.
+ */
+function createDataCache(): DataCache {
   const client = new QueryClient({
     defaultOptions: { queries: { refetchOnWindowFocus: false, staleTime: STALE_TIME } },
   });
+  const listeners = new Set<() => void>();
 
   return {
-    watch: (query) => watchOf(client, query),
-    load: (query) =>
-      client.fetchQuery({
-        queryKey: query.key,
-        queryFn: ({ signal }) => query.load(signal),
-      }),
-    onStale: (listener) =>
-      client.getQueryCache().subscribe((event) => {
-        if (event.type === 'updated' && event.action.type === 'invalidate') {
-          listener(event.query.queryKey);
-        }
-      }),
-    refresh: async (entities) => {
-      const names = affectedBy(domain, entities);
+    watch: (key, load) => watchOf(client, key, load),
+    load: (key, load) => client.fetchQuery({ queryKey: key, queryFn: ({ signal }) => load(signal) }),
+    onStale: (listener) => {
+      listeners.add(listener);
 
-      await client.invalidateQueries({ predicate: ({ queryKey }) => touches(queryKey, names) });
+      return () => void listeners.delete(listener);
+    },
+    refresh: async () => {
+      const done = client.invalidateQueries();
+
+      listeners.forEach((listener) => listener());
+      await done;
     },
     connect: () => {
       client.mount();
@@ -76,15 +67,13 @@ function createDataCache(domain: DomainSpec): DataCache {
   };
 }
 
-function watchOf<T>(client: QueryClient, query: DataQuery<T>): Watch<DataState<T>> {
-  const options: QueryObserverOptions<T> = {
-    queryKey: query.key,
-    queryFn: ({ signal }) => query.load(signal),
+function watchOf<T>(client: QueryClient, key: readonly unknown[], load: Load<T>): Watch<DataState<T>> {
+  const observer = new QueryObserver<T>(client, {
+    queryKey: key,
+    queryFn: ({ signal }) => load(signal),
     // The state says that it loads before the first subscription has started it: no failure of an earlier load.
     _optimisticResults: 'optimistic',
-    ...(query.once ? { retry: false } : {}),
-  };
-  const observer = new QueryObserver<T>(client, options);
+  });
   let state: DataState<T> | undefined;
 
   return {
@@ -106,14 +95,4 @@ function watchOf<T>(client: QueryClient, query: DataQuery<T>): Watch<DataState<T
       return end;
     },
   };
-}
-
-// The entities, those their relations point to (their counts, their computed values) and those that point to them
-// (their titles).
-function affectedBy(domain: DomainSpec, entities: readonly AnyEntity[]): ReadonlySet<string> {
-  return new Set(entities.flatMap((entity) => [
-    entity.name,
-    ...Object.values(entity.fields).flatMap((field) => field.target?.().name ?? []),
-    ...relationsTo(domain, entity).map((relation) => relation.entity.name),
-  ]));
 }

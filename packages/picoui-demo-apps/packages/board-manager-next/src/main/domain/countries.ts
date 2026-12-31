@@ -1,5 +1,5 @@
 export type { Country };
-export { countries, countryName };
+export { countries };
 
 /** The countries of an address: their ISO 3166-1 alpha-2 codes. */
 // dprint-ignore
@@ -21,15 +21,3 @@ const countries = [
 ] as const;
 
 type Country = (typeof countries)[number];
-
-const names = new Map<string, Intl.DisplayNames>();
-
-/** A country's name in a language, by its code. */
-function countryName(code: string, locale: string): string {
-  const inLocale = names.getOrInsertComputed(
-    locale,
-    () => new Intl.DisplayNames([locale], { type: 'region', fallback: 'code' }),
-  );
-
-  return inLocale.of(code) ?? code;
-}

@@ -8,7 +8,13 @@ import type { Theme } from '../index.js';
 import { AppRootElement } from '../index.js';
 import type { AppRootProps } from './api/index.js';
 import { createReactOverlays, OverlaysContext } from './overlays.js';
-import { ProviderContext, ServerUiConfigContext, useProviderAssignment } from './ui-config-context.js';
+import {
+  I18nContext,
+  ProviderContext,
+  ServerUiConfigContext,
+  useI18n,
+  useProviderAssignment,
+} from './ui-config-context.js';
 
 export { AppRoot };
 
@@ -54,11 +60,17 @@ function AppRoot({ i18n, theme, children }: AppRootProps): ReactNode {
   // Dialogs still open have nobody to answer them, and the toasts' stack is outside React's tree.
   useEffect(() => () => overlays.dispose(), [overlays]);
 
+  const outerI18n = useI18n();
+
   const provided = createElement(
-    OverlaysContext.Provider,
-    { value: overlays },
-    children,
-    ...entries.map((entry) => createPortal(entry.content, entry.container, String(entry.id))),
+    I18nContext.Provider,
+    { value: i18n ?? outerI18n },
+    createElement(
+      OverlaysContext.Provider,
+      { value: overlays },
+      children,
+      ...entries.map((entry) => createPortal(entry.content, entry.container, String(entry.id))),
+    ),
   );
 
   const outer = useContext(ServerUiConfigContext);

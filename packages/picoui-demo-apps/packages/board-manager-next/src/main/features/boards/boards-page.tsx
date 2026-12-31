@@ -1,34 +1,34 @@
-import { EntityTable, useNavigateTo } from 'app-kit';
+import { EntityTable, useRouter, useSavedFilters } from 'app-kit';
 import type { ReactElement } from 'react';
 
-import { board } from '../../domain/entities.js';
-import { useText } from '../../shared/texts/use-text.js';
+import { domain } from '../../domain/domain.js';
+import { texts } from '../../shared/texts.js';
 
 export { BoardsPage };
 
 /** All boards and committees, by their names. */
 function BoardsPage(): ReactElement {
-  const t = useText();
-  const navigateTo = useNavigateTo();
+  const { navigate } = useRouter();
+  const savedFilters = useSavedFilters('board-manager-next:boards');
 
   return (
     <EntityTable
-      entity={board}
-      title={t('boards')}
-      subtitle={t('boardsSubtitle')}
-      name="boards"
+      entity={domain.entities.board}
+      title={texts.boards}
+      subtitle={texts.boardsSubtitle}
       sort="name"
       columns={{
-        name: t('name'),
-        description: { label: t('description'), hidden: true },
-        chair: t('chair'),
-        members: t('members'),
-        meetings: t('meetings'),
-        nextMeeting: t('nextMeeting'),
+        name: texts.name,
+        description: { label: texts.description, hidden: true },
+        'chair.name': texts.chair,
+        members: texts.members,
+        meetings: texts.meetings,
+        nextMeeting: texts.nextMeeting,
       }}
-      onOpen={({ id }) => navigateTo(board, id)}
-      onNew={() => navigateTo(board, 'new')}
-      removable
+      onOpen={({ id }) => navigate(`/boards/${id}`)}
+      onNew={() => navigate('/boards/new')}
+      savedFilters={savedFilters}
+      removable={{ question: texts.deleteBoards }}
     />
   );
 }

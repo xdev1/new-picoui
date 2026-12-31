@@ -1,5 +1,5 @@
 export type { Route };
-export { pathFrom, routeOf };
+export { partsOf, pathFrom, routeOf };
 
 /** What a path leads to: nothing (the start page), a module, what is below it (a record, a page), a record's tab. */
 type Route = {
@@ -14,9 +14,11 @@ type Route = {
 const pathFrom = (...parts: readonly (string | undefined)[]): string =>
   `/${parts.filter((part) => part !== undefined).map(encodeURIComponent).join('/')}`;
 
-/** The parts of a path (`/meetings/m1/agenda`). */
+const partsOf = (path: string): readonly string[] => path.split('/').filter((part) => part !== '').map(decoded);
+
+/** What a path leads to (`/meetings/m1/agenda`). */
 function routeOf(path: string): Route {
-  const [module, id, tab, more] = path.split('/').filter((part) => part !== '').map(decoded);
+  const [module, id, tab, more] = partsOf(path);
 
   if (more !== undefined) {
     return { lost: true };

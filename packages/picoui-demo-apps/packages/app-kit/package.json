@@ -2,7 +2,7 @@
   "name": "app-kit",
   "version": "0.0.0",
   "private": true,
-  "description": "An app in React on picoui, made from the description of its business (domain-spec): its forms, tables, pages, routes and flows.",
+  "description": "The forms, tables and paths of an app in React on picoui, from the description of its business (domain-spec).",
   "license": "MIT",
   "sideEffects": false,
   "type": "module",
@@ -31,16 +31,14 @@
     "react-dom": "^19.3.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.0",
-    "vitest": "^5.0.1",
-    "zod": "^4.6.7"
+    "vitest": "^5.0.1"
   },
   "peerDependencies": {
     "@tanstack/query-core": "^5.108.6",
     "domain-spec": "*",
     "picoui": "*",
     "react": "^19.3.0",
-    "react-dom": "^19.3.0",
-    "zod": "^4.6.7"
+    "react-dom": "^19.3.0"
   },
   "engines": {
     "node": ">=26"

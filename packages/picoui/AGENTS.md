@@ -82,6 +82,8 @@ On top of it:
   `pico-upload-manager` are built on them.
   - `useInFormDialog()` of `/react/internal`: whether a component is in the content of `dialogs.form()`, for a form that
     is itself on a page and the `DialogForm` in a dialog.
+  - `useI18n()` of `/react/internal`: the adapter of the `AppRoot`s around a component, for a package whose React components
+    have texts of their own (`app-kit`). A provider element outside React's tree is not asked.
 - Not for apps, and no public API: they may change with every version. So such a package needs exactly the version of
   picoui it was released with.
 - Only exports of what is there (`src/main/internal/index.ts`, `react/internal.ts`, `vue/internal.ts`): code that only an add-on

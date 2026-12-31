@@ -196,6 +196,26 @@ describe('the filters as a dialog', () => {
     expect(rowKeys(table).length).toBeGreaterThan(0);
   });
 
+  it.each(['table', 'dialog'])(
+    'give the name of a saved filter the focus with `filter-placement="%s"`',
+    async (place) => {
+      const { table } = await mountWithFilters({ 'filter-placement': place });
+
+      table.savedFilters = { items: [], save: () => {}, remove: () => {} };
+      await openFilters(table);
+
+      if (place === 'dialog') {
+        await openDialog();
+      }
+
+      const root = () => (place === 'dialog' ? filtersOf() : table.shadowRoot!);
+
+      await typeInto(root().querySelector<TextFieldElement>('[data-filter-key="name"] [data-filter-control]')!, 'Ada');
+      await click(root().querySelector<HTMLElement>('.data-table__save-filter')!);
+      expect(root().activeElement?.className).toContain('data-table__save-name');
+    },
+  );
+
   it('go with their table, and refuse another place', async () => {
     const { table } = await mountWithFilters({ 'filter-placement': 'drawer' });
 

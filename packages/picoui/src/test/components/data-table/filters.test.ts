@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { DataTableElement, FilterValue, SavedFilter, SelectFieldElement } from '../../../main/index.js';
 import {
+  autocompleteFilter,
   booleanFilter,
   createDataTableController,
   numberRangeFilter,
@@ -314,6 +315,55 @@ describe('the filter pills', () => {
     await click(find(table, '[data-filter-pill="city"] .data-table__pill-main'));
 
     expect(inside(table).querySelector('[data-filter-drawer]')).not.toBeNull();
+  });
+});
+
+describe('an autocomplete filter', () => {
+  const cities = [{ value: 'c1', label: 'Paris' }, { value: 'c2', label: 'Berlin' }];
+  const mountWithCities = async (optionsOf: (values: readonly string[]) => Promise<typeof cities>, city: string[]) => {
+    const { source } = peopleSource();
+    const filter = autocompleteFilter({ load: async () => cities, optionsOf, multiple: true });
+
+    return mountTable({ source, columns, filters: { city: filter }, defaultFilters: { city } });
+  };
+
+  it('asks once for the labels of values nobody chose', async () => {
+    const optionsOf = vi.fn(async (values: readonly string[]) => cities.filter(({ value }) => values.includes(value)));
+    const { table } = await mountWithCities(optionsOf, ['c1']);
+
+    expect(texts(table, '.data-table__pill')).toEqual(['City:Paris']);
+
+    table.savedFilters = {
+      items: [{ id: 's', name: 'Both', filters: { city: ['c1', 'c2', 'gone'] } }],
+      save: () => {},
+      remove: () => {},
+    };
+    await openDrawer(table);
+
+    const menu = find<HTMLElement & { items: readonly { onSelect: () => void }[] }>(
+      table,
+      '.data-table__saved-filters',
+    );
+
+    menu.items[0]?.onSelect();
+    await settle();
+
+    const field = find<HTMLElement & { selectedOptions: readonly { label: string }[] }>(
+      table,
+      '[data-filter-key="city"] [data-filter-control]',
+    );
+
+    expect(field.selectedOptions.map(({ label }) => label)).toEqual(['Paris', 'Berlin', 'gone']);
+    expect(optionsOf.mock.calls).toEqual([[['c1']], [['c2', 'gone']]]);
+  });
+
+  it('shows the value where its label cannot be loaded', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { table } = await mountWithCities(() => Promise.reject(new Error('offline')), ['c1']);
+
+    expect(texts(table, '.data-table__pill')).toEqual(['City:c1']);
+    expect(logged).toHaveBeenCalled();
+    logged.mockRestore();
   });
 });
 

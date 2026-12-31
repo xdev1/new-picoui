@@ -2,7 +2,7 @@ import type { RowPage, RowQuery } from '../../../main/index.js';
 import { localPage } from '../../../main/index.js';
 
 export type { Employee, Task };
-export { departments, employees, loadEmployees, newEmployee, statuses, tasks };
+export { departments, employees, loadEmployees, newEmployee, peopleById, searchPeople, statuses, tasks };
 
 type Employee = {
   id: string;
@@ -129,4 +129,15 @@ async function loadEmployees(query: RowQuery, signal: AbortSignal): Promise<RowP
   }
 
   return localPage(employees, query, { search: ['name', 'email', 'city'] });
+}
+
+const personOf = ({ id, name }: Employee) => ({ value: id, label: name });
+
+// The made-up server's people as options: those a typed text finds, and those of the given ids.
+async function searchPeople(query: string) {
+  return employees.filter(({ name }) => name.toLowerCase().includes(query.toLowerCase())).slice(0, 20).map(personOf);
+}
+
+async function peopleById(ids: readonly string[]) {
+  return employees.filter(({ id }) => ids.includes(id)).map(personOf);
 }

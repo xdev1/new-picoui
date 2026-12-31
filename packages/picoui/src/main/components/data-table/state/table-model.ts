@@ -8,6 +8,7 @@ import type {
 } from '../../../api/elements/data-table/data-table.js';
 import type {
   ColumnSort,
+  FieldOption,
   GroupBy,
   I18nAdapter,
   MenuEntry,
@@ -44,6 +45,7 @@ import { createLayout, withoutHidden } from '../core/layout.js';
 import { menuEntriesOf } from '../core/menu-entries.js';
 import { gridOf } from '../core/table-grid.js';
 import { localeOf } from '../core/texts.js';
+import { builtInFilterOf, selectedValuesOf } from '../filters.js';
 import { ColumnState } from './column-state.js';
 import type { Filters } from './filter-drawer-state.js';
 import { FilterDrawerState } from './filter-drawer-state.js';
@@ -185,6 +187,9 @@ class TableModel<Row> {
   // them.
   readonly #filterLabels = new Map<string, Map<string, string>>();
 
+  // The values whose labels an autocomplete filter was asked for, by filter key: each once.
+  readonly #askedLabels = new Map<string, Set<string>>();
+
   // What the app rendered for a row (cells, details), by row object: asked once per row, so a node keeps its state.
   #content = new Map<Row, Map<string, TableContent | null | undefined>>();
 
@@ -238,7 +243,10 @@ class TableModel<Row> {
       apply: (filters) => this.applyFilters(filters),
       savedFilters: () => host.settings().savedFilters,
       saveFailedText: () => this.#text()('tableSaveFilterFailed', null),
-      changed: () => this.#changed(),
+      changed: () => {
+        this.#askFilterLabels(this.drawer.draft);
+        this.#changed();
+      },
     });
 
     if (options.reorder !== undefined && hasSortableColumn(options.columns)) {
@@ -255,6 +263,7 @@ class TableModel<Row> {
   // The first load, and the source's reports of its changes.
   start(): void {
     this.#listenToSource();
+    this.#askFilterLabels(this.#filters);
     this.#load();
   }
 
@@ -380,6 +389,7 @@ class TableModel<Row> {
     if (!sameValue(this.#filters, filters)) {
       this.#resetView();
       this.#page = 1;
+      this.#askFilterLabels(filters);
       this.#filters = filters;
       this.#load();
     }
@@ -465,6 +475,57 @@ class TableModel<Row> {
     }
 
     this.#filterLabels.set(key, labels);
+  }
+
+  // Asks the autocomplete filters for the labels of the values nobody chose in them (a saved filter's, a default one's).
+  // Until they are there a value shows as "…", without one as itself.
+  #askFilterLabels(filters: Filters): void {
+    for (const [key, value] of Object.entries(filters)) {
+      const filter = this.#host.options().filters?.[key];
+      const spec = filter && builtInFilterOf(typeof filter === 'object' && 'filter' in filter ? filter.filter : filter);
+
+      if (spec?.kind !== 'autocomplete' || spec.settings.optionsOf === undefined) {
+        continue;
+      }
+
+      const asked = this.#askedLabels.get(key) ?? new Set<string>();
+      const labels = this.#filterLabels.get(key) ?? new Map<string, string>();
+      const values = selectedValuesOf(value).filter((each) => !asked.has(each) && !labels.has(each));
+
+      if (values.length === 0) {
+        continue;
+      }
+
+      this.#askedLabels.set(key, asked);
+      this.#filterLabels.set(key, labels);
+
+      for (const each of values) {
+        asked.add(each);
+        labels.set(each, '…');
+      }
+
+      void this.#loadFilterLabels(spec.settings.optionsOf, values, labels);
+    }
+  }
+
+  async #loadFilterLabels(
+    optionsOf: (values: readonly string[]) => Promise<readonly FieldOption[]>,
+    values: readonly string[],
+    labels: Map<string, string>,
+  ): Promise<void> {
+    let options: readonly FieldOption[] = [];
+
+    try {
+      options = await optionsOf(values);
+    } catch (error) {
+      console.error(error);
+    }
+
+    for (const value of values) {
+      labels.set(value, options.find((option) => option.value === value)?.label ?? value);
+    }
+
+    this.#host.render();
   }
 
   filterLabelsOf(key: string): ReadonlyMap<string, string> {

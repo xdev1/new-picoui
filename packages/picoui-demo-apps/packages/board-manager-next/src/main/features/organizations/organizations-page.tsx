@@ -1,33 +1,33 @@
-import { EntityTable, useNavigateTo } from 'app-kit';
+import { EntityTable, useRouter, useSavedFilters } from 'app-kit';
 import type { ReactElement } from 'react';
 
-import { organization } from '../../domain/entities.js';
-import { useText } from '../../shared/texts/use-text.js';
+import { domain } from '../../domain/domain.js';
+import { countryName, texts } from '../../shared/texts.js';
 
 export { OrganizationsPage };
 
 /** All organizations, by their names. */
 function OrganizationsPage(): ReactElement {
-  const t = useText();
-  const navigateTo = useNavigateTo();
+  const { navigate } = useRouter();
+  const savedFilters = useSavedFilters('board-manager-next:organizations');
 
   return (
     <EntityTable
-      entity={organization}
-      title={t('organizations')}
-      subtitle={t('organizationsSubtitle')}
-      name="organizations"
+      entity={domain.entities.organization}
+      title={texts.organizations}
+      subtitle={texts.organizationsSubtitle}
       sort="name"
       columns={{
-        name: t('name'),
-        description: { label: t('description'), hidden: true },
-        'address.city': t('city'),
-        'address.country': t('country'),
-        website: t('website'),
-        people: t('people'),
+        name: texts.name,
+        description: { label: texts.description, hidden: true },
+        'address.city': texts.city,
+        'address.country': { label: texts.country, labels: countryName },
+        website: texts.website,
+        people: texts.people,
       }}
-      onOpen={({ id }) => navigateTo(organization, id)}
-      onNew={() => navigateTo(organization, 'new')}
+      onOpen={({ id }) => navigate(`/organizations/${id}`)}
+      onNew={() => navigate('/organizations/new')}
+      savedFilters={savedFilters}
       removable
     />
   );

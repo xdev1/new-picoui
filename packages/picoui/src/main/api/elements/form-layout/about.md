@@ -18,7 +18,6 @@
   `::slotted`); a field in a `<div>` keeps its label above. The layout tells its
   children (an internal method), and a field connected later asks its parents (through its sections). The fields show it as custom states
   (`labels-aside`, `labels-start`, `aside-control`), which their stylesheets follow: no attribute on the field.
-- A field's control takes the columns after the label's, so a page's CSS may give the layout more than two
-  (`app-kit`'s rows).
+- A field's control takes the columns after the label's, so a page's CSS may give the layout more than two.
 - No several columns, `colspan`, rows or responsive steps until a form needs them.
 - React: `FormLayout` (`labels`, `children`, `ref`); on the server only its children.

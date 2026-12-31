@@ -650,6 +650,106 @@ const controller = useDataTableController({
 </template>
 ```
 
+## Filters by an id
+
+`autocompleteFilter()` loads its options while the user types, and the source gets their values, here ids. A default or a
+saved filter has only the ids: `optionsOf` gives their options, so the table shows the names.
+
+```html example
+<ui-data-table page-size="5"></ui-data-table>
+```
+
+```ts example
+import { autocompleteFilter, createDataTableController, localSource } from 'picoui';
+import 'picoui/data-table';
+
+import { employees, peopleById, searchPeople } from './data.js';
+
+document.querySelector('ui-data-table')!.controller = createDataTableController({
+  source: localSource(employees, { search: [] }),
+  columns: [
+    { key: 'name' },
+    { key: 'department' },
+    { key: 'city' },
+  ],
+  filters: {
+    id: {
+      label: 'Person',
+      filter: autocompleteFilter({
+        load: searchPeople,
+        optionsOf: peopleById,
+        multiple: true,
+      }),
+    },
+  },
+  defaultFilters: { id: [employees[0]!.id] },
+});
+```
+
+```tsx example
+import { autocompleteFilter, DataTable, localSource, useDataTableController } from 'picoui/react';
+
+import { employees, peopleById, searchPeople } from './data.js';
+
+const source = localSource(employees, { search: [] });
+
+function Example() {
+  const controller = useDataTableController({
+    source,
+    columns: [
+      { key: 'name' },
+      { key: 'department' },
+      { key: 'city' },
+    ],
+    filters: {
+      id: {
+        label: 'Person',
+        filter: autocompleteFilter({
+          load: searchPeople,
+          optionsOf: peopleById,
+          multiple: true,
+        }),
+      },
+    },
+    defaultFilters: { id: [employees[0]!.id] },
+  });
+
+  return <DataTable controller={controller} pageSize={5} />;
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { autocompleteFilter, DataTable, localSource, useDataTableController } from 'picoui/vue';
+
+import { employees, peopleById, searchPeople } from './data.js';
+
+const controller = useDataTableController({
+  source: localSource(employees, { search: [] }),
+  columns: [
+    { key: 'name' },
+    { key: 'department' },
+    { key: 'city' },
+  ],
+  filters: {
+    id: {
+      label: 'Person',
+      filter: autocompleteFilter({
+        load: searchPeople,
+        optionsOf: peopleById,
+        multiple: true,
+      }),
+    },
+  },
+  defaultFilters: { id: [employees[0]!.id] },
+});
+</script>
+
+<template>
+  <DataTable :controller="controller" :page-size="5" />
+</template>
+```
+
 ## Saved filters
 
 With `savedFilters`, the user can save the filters under a name. Where they are stored is the app's: here only in memory.

@@ -1,25 +1,16 @@
-// What is done besides New, Edit and Delete (`../../../../domain-spec/AGENTS.md`, "Actions").
+import { action, longText } from 'domain-spec';
 
-import { action } from 'domain-spec';
-
-import { meeting } from './entities.js';
+import { meeting } from './meeting.js';
 
 export { approveMinutes, cancel, markHeld };
 
 const cancel = action(meeting, 'cancel', {
-  confirm: 'critical',
-  when: (m) => m.status === 'planned',
-  run: () => ({ status: 'cancelled' }),
+  params: { reason: longText({ required: true }) },
+  when: ({ status }) => status.is === 'planned',
 });
 
-const markHeld = action(meeting, 'markHeld', {
-  confirm: true,
-  when: (m) => m.status === 'planned',
-  run: () => ({ status: 'held' }),
-});
+const markHeld = action(meeting, 'markHeld', { when: ({ status }) => status.is === 'planned' });
 
 const approveMinutes = action(meeting, 'approveMinutes', {
-  confirm: true,
-  when: (m) => m.status === 'held' && !m.minutesApproved,
-  run: () => ({ minutesApproved: true }),
+  when: ({ status }) => status.is === 'held' && status.minutes === 'draft',
 });

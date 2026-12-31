@@ -1,32 +1,32 @@
-import { EntityTable, useNavigateTo } from 'app-kit';
+import { EntityTable, useRouter, useSavedFilters } from 'app-kit';
 import type { ReactElement } from 'react';
 
-import { person } from '../../domain/entities.js';
-import { useText } from '../../shared/texts/use-text.js';
+import { domain } from '../../domain/domain.js';
+import { roleNames, texts } from '../../shared/texts.js';
 
 export { MembersPage };
 
 /** Everyone who can be on a board, by their names. */
 function MembersPage(): ReactElement {
-  const t = useText();
-  const navigateTo = useNavigateTo();
+  const { navigate } = useRouter();
+  const savedFilters = useSavedFilters('board-manager-next:members');
 
   return (
     <EntityTable
-      entity={person}
-      title={t('members')}
-      subtitle={t('membersSubtitle')}
-      name="members"
+      entity={domain.entities.person}
+      title={texts.members}
+      subtitle={texts.membersSubtitle}
       sort="name"
       columns={{
-        name: t('name'),
-        organization: t('organization'),
-        email: { label: t('email'), hidden: true },
-        boards: t('boards'),
-        roles: t('roles'),
+        name: texts.name,
+        'organization.name': texts.organization,
+        email: { label: texts.email, hidden: true },
+        'boards.name': texts.boards,
+        roles: { label: texts.roles, labels: roleNames },
       }}
-      onOpen={({ id }) => navigateTo(person, id)}
-      onNew={() => navigateTo(person, 'new')}
+      onOpen={({ id }) => navigate(`/members/${id}`)}
+      onNew={() => navigate('/members/new')}
+      savedFilters={savedFilters}
       removable
     />
   );

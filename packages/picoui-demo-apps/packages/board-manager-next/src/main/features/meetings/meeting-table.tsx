@@ -1,38 +1,48 @@
 import type { EntityTableProps } from 'app-kit';
-import { EntityTable, useNavigateTo } from 'app-kit';
+import { EntityTable, useRouter } from 'app-kit';
 import type { ReactElement } from 'react';
 
-import { meeting } from '../../domain/entities.js';
-import { useText } from '../../shared/texts/use-text.js';
+import { domain } from '../../domain/domain.js';
+import { minutesNames, minutesTones, statusNames, statusTones, texts } from '../../shared/texts.js';
 
 export { MeetingTable };
 
-type MeetingTableProps = Pick<EntityTableProps<typeof meeting>, 'subtitle' | 'name' | 'where' | 'onNew'>;
+type MeetingTableProps = Pick<
+  EntityTableProps<typeof domain.entities.meeting>,
+  'subtitle' | 'where' | 'savedFilters' | 'onNew'
+>;
 
 /** The meetings, the latest first: all of them, or those of a board or a member. */
-function MeetingTable({ where, ...props }: MeetingTableProps): ReactElement {
-  const t = useText();
-  const navigateTo = useNavigateTo();
+function MeetingTable({ where = {}, ...props }: MeetingTableProps): ReactElement {
+  const { navigate } = useRouter();
 
   return (
     <EntityTable
-      entity={meeting}
-      title={t('meetings')}
-      {...(where && { where })}
+      entity={domain.entities.meeting}
+      title={texts.meetings}
+      where={where}
       sort={{ start: 'desc' }}
       columns={{
-        start: t('start'),
-        title: t('title'),
+        start: texts.start,
+        title: texts.title,
         // On a board's page all are the board's.
-        ...(where?.board === undefined && { board: t('board') }),
-        location: { label: t('location'), hidden: true },
-        status: t('status'),
-        minutes: t('minutes'),
-        items: t('agendaItems'),
-        documents: { label: t('documents'), hidden: true },
+        ...(where.board === undefined && { 'board.name': texts.board }),
+        location: { label: texts.location, hidden: true },
+        status: {
+          label: texts.status,
+          labels: statusNames,
+          tones: statusTones,
+        },
+        'status.minutes': {
+          label: texts.minutes,
+          labels: minutesNames,
+          tones: minutesTones,
+        },
+        items: texts.agendaItems,
+        documents: { label: texts.documents, hidden: true },
       }}
-      onOpen={({ id }) => navigateTo(meeting, id)}
-      removable
+      onOpen={({ id }) => navigate(`/meetings/${id}`)}
+      removable={{ question: texts.deleteMeetings }}
       {...props}
     />
   );

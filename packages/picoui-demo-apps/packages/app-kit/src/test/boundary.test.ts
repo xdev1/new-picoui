@@ -6,13 +6,19 @@ const main = resolve(import.meta.dirname, '../main');
 const react = join(main, 'react');
 
 // What the models of the views may load.
-const libraries = ['domain-spec', 'domain-spec/reading', 'zod', '@tanstack/query-core', 'picoui', 'picoui/internal'];
+const libraries = [
+  'domain-spec',
+  'domain-spec/reading',
+  '@tanstack/query-core',
+  'picoui',
+  'picoui/internal',
+];
 
-const isInside = (folder: string, path: string) => !relative(folder, path).startsWith('..');
+const isInside = (path: string) => !relative(react, path).startsWith('..');
 
 it('has React only in `react/`: the models of the views import nothing of it', () => {
   const imports = readdirSync(main, { recursive: true, encoding: 'utf8' })
-    .filter((file) => /\.tsx?$/.test(file) && !isInside(react, join(main, file)) && file !== 'index.ts')
+    .filter((file) => /\.tsx?$/.test(file) && !isInside(join(main, file)) && file !== 'index.ts')
     .flatMap((file) =>
       [...readFileSync(join(main, file), 'utf8').matchAll(/^(?:import|export)[^;']*'([^']+)';/gm)]
         .map(([, specifier = '']) => ({ file, specifier }))
@@ -20,7 +26,7 @@ it('has React only in `react/`: the models of the views import nothing of it', (
 
   const wrong = imports.filter(({ file, specifier }) =>
     specifier.startsWith('.')
-      ? isInside(react, resolve(main, dirname(file), specifier))
+      ? isInside(resolve(main, dirname(file), specifier))
       : !libraries.includes(specifier)
   );
 

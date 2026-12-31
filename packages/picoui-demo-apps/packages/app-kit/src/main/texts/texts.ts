@@ -1,13 +1,11 @@
-import type { AnyEntity, FieldMessage } from 'domain-spec';
+import type { Problem, WriteError } from 'domain-spec';
 
 import type { I18nAdapter } from 'picoui';
 
-import type { AppTexts } from '../api/index.js';
-import { humanize, textKey } from '../shared/utils.js';
 import { en } from './en.js';
 
-export type { KitTextKey, KitTexts };
-export { createTexts };
+export type { ViewTexts };
+export { createViewTexts };
 
 /** The namespace of the kit's texts for the adapter. */
 const KIT_NAMESPACE = 'appKit';
@@ -19,22 +17,39 @@ type KitTextKey = keyof typeof en;
 
 type Params = Readonly<Record<string, unknown>>;
 
-/** The texts in the adapter's language: the kit's, the app's labels and texts, the backend's messages. */
-type KitTexts = {
+/** The texts the views have of their own, in the adapter's language. */
+type ViewTexts = {
   readonly locale: string;
-  /** A text of the kit's. */
   kit(key: KitTextKey, params?: Params): string;
-  /** A text of the app's by its key; `null` when there is none. */
-  app(key: string, params?: Params): string | null;
-  /** A label of the app's by its parts (`organization`, `address.city`), else the last part made readable. */
-  label(...parts: readonly string[]): string;
-  /** An entity's name, one or several. */
-  entity(entity: AnyEntity, plural?: boolean): string;
-  /** A message of the backend or a check: a key of the kit's, else of the app's, else the text itself. */
-  message(message: FieldMessage): string;
+  /** What is wrong with a value: the kit's text, else the app's, whose key is the code. */
+  problem(problem: Problem): string;
+  /** Why a change was refused. */
+  error(error: WriteError): string;
 };
 
-function createTexts(adapter: I18nAdapter | undefined, master: AppTexts): KitTexts {
+type Known = readonly [key: KitTextKey, count?: 'min' | 'max'];
+
+// The codes of `domain-spec`; `count`: the limit is a text's or a list's number.
+const known: Readonly<Record<string, Known>> = {
+  required: ['required'],
+  choice: ['choice'],
+  email: ['email'],
+  url: ['url'],
+  minLength: ['textMin', 'min'],
+  maxLength: ['textMax', 'max'],
+  min: ['numberMin'],
+  max: ['numberMax'],
+  minItems: ['listMin', 'min'],
+  maxItems: ['listMax', 'max'],
+  unique: ['unique'],
+  notFound: ['notFound'],
+  type: ['invalid'],
+  file: ['invalid'],
+  unknown: ['invalid'],
+  readOnly: ['forbidden'],
+};
+
+function createViewTexts(adapter: I18nAdapter | undefined): ViewTexts {
   const locale = adapter?.currentLocale() ?? DEFAULT_LOCALE;
 
   const kit = (key: KitTextKey, params: Params = {}) => {
@@ -43,28 +58,29 @@ function createTexts(adapter: I18nAdapter | undefined, master: AppTexts): KitTex
     return adapter?.translate(KIT_NAMESPACE, key, params, locale) ?? text(params, locale);
   };
 
-  // The app's own English text: as it is, or a function of its values.
-  const english = (key: string, params: Params) => {
-    const text = master[key];
+  const problem = ({ code, params = {} }: Problem) => {
+    const [key, count] = Object.hasOwn(known, code) ? known[code] ?? [] : [];
 
-    return typeof text === 'function'
-      ? (text as (values: Params, locale: string) => string)(params, locale)
-      : text ?? null;
+    return key === undefined
+      ? adapter?.translate(null, code, params, locale) ?? code
+      : kit(key, count === undefined ? params : { count: params[count] });
   };
-
-  const app = (key: string, params: Params = {}) =>
-    adapter?.translate(null, key, params, locale) ?? english(key, params);
-
-  const label = (...parts: readonly string[]) =>
-    app(textKey(...parts)) ?? humanize(parts.at(-1)?.split('.').at(-1) ?? '');
 
   return {
     locale,
     kit,
-    app,
-    label,
-    entity: (entity, plural = false) =>
-      plural ? (app(textKey(entity.name, 'plural')) ?? `${humanize(entity.name)}s`) : label(entity.name),
-    message: ({ key, params }) => (key in en ? kit(key as KitTextKey, params) : (app(key, params) ?? key)),
+    problem,
+    error: (error) => {
+      switch (error.kind) {
+        case 'invalid':
+          return error.problems[0] === undefined ? kit('invalid') : problem(error.problems[0]);
+
+        case 'notPossible':
+          return kit(error.code === 'inUse' ? 'removeRestricted' : 'actionNotPossible');
+
+        default:
+          return kit(error.kind);
+      }
+    },
   };
 }

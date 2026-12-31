@@ -32,6 +32,11 @@ type NumberRangeFilterValue = { from?: number; to?: number };
 
 type AutocompleteFilterSettings = {
   load: FieldOptionLoader;
+  /**
+   * The options of values that were not chosen in the list: of a saved or a default filter. Asked
+   * once per value, for its label; without it, and for a value it does not give, the value shows.
+   */
+  optionsOf?: (values: readonly string[]) => Promise<readonly FieldOption[]>;
   multiple?: boolean;
   minQueryLength?: number;
   maxChips?: number;

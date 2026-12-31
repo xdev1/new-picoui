@@ -1,16 +1,21 @@
-import { useNavigateTo } from 'app-kit';
+import { useRouter, useSavedFilters } from 'app-kit';
 import type { ReactElement } from 'react';
 
-import { meeting } from '../../domain/entities.js';
-import { useText } from '../../shared/texts/use-text.js';
+import { texts } from '../../shared/texts.js';
 import { MeetingTable } from './meeting-table.js';
 
 export { MeetingsPage };
 
-/** All meetings. */
+/** The meetings of all boards. */
 function MeetingsPage(): ReactElement {
-  const t = useText();
-  const navigateTo = useNavigateTo();
+  const { navigate } = useRouter();
+  const savedFilters = useSavedFilters('board-manager-next:meetings');
 
-  return <MeetingTable name="meetings" subtitle={t('meetingsSubtitle')} onNew={() => navigateTo(meeting, 'new')} />;
+  return (
+    <MeetingTable
+      subtitle={texts.meetingsSubtitle}
+      savedFilters={savedFilters}
+      onNew={() => navigate('/meetings/new')}
+    />
+  );
 }

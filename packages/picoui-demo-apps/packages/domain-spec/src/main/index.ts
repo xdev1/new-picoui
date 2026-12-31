@@ -1,66 +1,63 @@
-// The entry `domain-spec`: how the business of an app is described, the ports to its backend, and their adapters in memory.
-
-import { DataError } from './data/data-error.js';
-import { inMemoryProvider, seed } from './data/in-memory.js';
-import { inMemoryFiles } from './data/in-memory-files.js';
-import { defineDomain } from './dsl/domain.js';
-import { action, entity, link } from './dsl/entity.js';
-import {
+export type {
+  Action,
+  Changes,
+  Condition,
+  Data,
+  Domain,
+  DomainEntity,
+  Entity,
+  Field,
+  FieldName,
+  Fields,
+  FileValue,
+  Id,
+  IdType,
+  InitialValues,
+  Model,
+  NumberFormat,
+  OnDelete,
+  Page,
+  PageOf,
+  Path,
+  PathOf,
+  Problem,
+  Query,
+  RecordOf,
+  Result,
+  SeenRecordOf,
+  UserRecord,
+  ValueOf,
+  Values,
+  ValueType,
+  ViewRecordOf,
+  ViewWhereOf,
+  WhereOf,
+  WriteError,
+  WriteResult,
+} from './api/index.js';
+export { and, choicesOf, exists, filter, fromToday, not, or } from './dsl/conditions.js';
+export { action, check, defineDomain, search } from './dsl/domain.js';
+export { defineModel, entity, link } from './dsl/entity.js';
+export {
   belongsTo,
   boolean,
   choice,
   computed,
-  count,
   date,
   dateTime,
   email,
-  fields,
-  files,
+  file,
   group,
   list,
   longText,
   number,
-  onlyIf,
+  oneOf,
   password,
   text,
   time,
   url,
 } from './dsl/fields.js';
-import { allowChanges, checkSave, computedValues, entityFilters, onRemove, onSave } from './dsl/rules.js';
-
-export type * from './api/index.js';
-export {
-  action,
-  allowChanges,
-  belongsTo,
-  boolean,
-  checkSave,
-  choice,
-  computed,
-  computedValues,
-  count,
-  DataError,
-  date,
-  dateTime,
-  defineDomain,
-  email,
-  entity,
-  entityFilters,
-  fields,
-  files,
-  group,
-  inMemoryFiles,
-  inMemoryProvider,
-  link,
-  list,
-  longText,
-  number,
-  onlyIf,
-  onRemove,
-  onSave,
-  password,
-  seed,
-  text,
-  time,
-  url,
-};
+export { collect, count, derived, first, formulas, max, min, provided, sum, through } from './dsl/formulas.js';
+export { id, valueType } from './dsl/value-types.js';
+export { checkFields, checkRecord } from './reading/check.js';
+export { fromJson, toJson } from './reading/json.js';

@@ -1,29 +1,25 @@
-import type { RecordOf } from 'domain-spec';
+import type { ViewRecordOf } from 'domain-spec';
 import type { ReactElement } from 'react';
 
 import { DescriptionList, DescriptionListItem } from 'picoui/react';
 
-import type { agendaItem } from '../../domain/entities.js';
-import { useText } from '../../shared/texts/use-text.js';
+import type { domain } from '../../domain/domain.js';
+import { texts } from '../../shared/texts.js';
 
 export { AgendaDetail, hasDetail };
 
-type AgendaItem = RecordOf<typeof agendaItem>;
+type AgendaItem = ViewRecordOf<typeof domain.entities.agendaItem>;
 
 const hasDetail = ({ description, minutes, decision }: AgendaItem): boolean =>
   Boolean(description || minutes || decision);
 
-type AgendaDetailProps = { item: AgendaItem };
-
 /** An item's long texts, those it has. */
-function AgendaDetail({ item: { description, minutes, decision } }: AgendaDetailProps): ReactElement {
-  const t = useText();
-
+function AgendaDetail({ item: { description, minutes, decision } }: { item: AgendaItem }): ReactElement {
   return (
     <DescriptionList className="board-manager-next__agenda-detail">
-      {description && <DescriptionListItem label={t('description')}>{description}</DescriptionListItem>}
-      {minutes && <DescriptionListItem label={t('minutes')}>{minutes}</DescriptionListItem>}
-      {decision && <DescriptionListItem label={t('decision')}>{decision}</DescriptionListItem>}
+      {description && <DescriptionListItem label={texts.description}>{description}</DescriptionListItem>}
+      {minutes && <DescriptionListItem label={texts.minutes}>{minutes}</DescriptionListItem>}
+      {decision && <DescriptionListItem label={texts.decision}>{decision}</DescriptionListItem>}
     </DescriptionList>
   );
 }
