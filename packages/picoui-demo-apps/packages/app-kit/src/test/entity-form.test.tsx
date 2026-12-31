@@ -93,6 +93,25 @@ describe('a record that shows', () => {
     expect(labelsOf(container)).not.toContain('Reason');
   });
 
+  it('waits for the business\'s day, which is asked once', async () => {
+    const data = backendOf().dataFor(admin);
+    const about = vi.fn(data.about).mockRejectedValueOnce(new Error('offline'));
+
+    const view = render(
+      <DataRoot data={{ ...data, about } as typeof data}>
+        <AppRoot>
+          <MeetingForm id="m1" />
+          <MeetingForm />
+        </AppRoot>
+      </DataRoot>,
+    );
+
+    expect(fieldOf(view.container, 'Title')).toBeUndefined();
+    await waitFor(() => expect(fieldOf(view.container, 'Title')).toBeDefined(), { timeout: 3000 });
+    // The one that failed, and the one all have.
+    expect(about).toHaveBeenCalledTimes(2);
+  });
+
   it('asks for what the fields show, once', async () => {
     const data = backendOf().dataFor(admin);
     const get = vi.fn(data.get);
@@ -366,11 +385,19 @@ describe('a record that is deleted', () => {
     expect(labelsOf(container)).toContain('Name');
   });
 
-  it('stays when the server refuses it, which the form says', async () => {
+  it.each(
+    [
+      [
+        { kind: 'notPossible', code: 'inUse', params: { entity: 'person', count: 1 } },
+        'other records still refer to it',
+      ],
+      // The app's own mistake: no word of what was wrong with the request.
+      [{ kind: 'malformed', code: 'shape', at: 'ids' }, 'Something went wrong. Please try again.'],
+    ] as const,
+  )('stays when the server refuses it, which the form says (%o)', async (error, told) => {
     const onDone = vi.fn();
     const data = backendOf().dataFor(admin);
-    const remove = async () =>
-      ({ ok: false, error: { kind: 'notPossible', code: 'inUse', params: { entity: 'person', count: 1 } } }) as const;
+    const remove = async () => ({ ok: false, error }) as const;
 
     const { container } = render(
       <DataRoot data={{ ...data, remove } as typeof data}>
@@ -384,7 +411,7 @@ describe('a record that is deleted', () => {
     await click(buttonOf(container, 'Delete'));
     await confirm('Delete');
 
-    await waitFor(() => expect(container.textContent).toContain('other records still refer to it'));
+    await waitFor(() => expect(container.textContent).toContain(told));
     expect(onDone).not.toHaveBeenCalled();
   });
 });

@@ -4,22 +4,37 @@ The business of an app described in TypeScript: its entities, its actions and it
 and so does the engine that runs it: one description, no second one for the server. No view and no look of its own, and
 no dependency.
 
-```sh
-npm install domain-spec
-```
+A workspace of this repository, not published: an app here names it in its `package.json` (`"domain-spec": "*"`).
 
 ```ts
-import { defineDomain, defineModel, entity, id, text } from 'domain-spec';
-import { defineEngine, inMemory } from 'domain-spec/engine';
+import { boolean, defineDomain, defineModel, domainFor, entity, id, text } from 'domain-spec';
+import { defineEngine, engineFor, inMemory } from 'domain-spec/engine';
 
 const BoardId = id('board');
-const board = entity(BoardId, { fields: { name: text({ required: true, unique: true }) } });
+const board = entity(BoardId, {
+  fields: { name: text({ required: true, unique: true }), closed: boolean({ readOnly: true }) },
+});
+const model = defineModel([board]);
 
-const domain = defineDomain({ model: defineModel([board]), timeZone: 'Europe/Berlin' });
-const engine = defineEngine({ domain, access: [], userId: (user: { id: string }) => user.id });
+// Only an open board can be closed.
+const close = domainFor(model).action(board, 'close', { when: { closed: false } });
+const domain = defineDomain({ model, actions: [close] });
 
-const data = inMemory(engine).dataFor({ id: 'anna' });
+type User = { id: string; isAdmin: boolean };
+
+const { allow, handle } = engineFor<typeof domain, User>();
+const isAdmin = ({ user }: { user: User }) => user.isAdmin;
+
+const engine = defineEngine({
+  domain,
+  access: [allow(board, { read: () => true, write: isAdmin, actions: { close: isAdmin } })],
+  handlers: [handle(close, ({ record, tx }) => tx.update(board, record.id, { closed: true }))],
+});
+
+const data = inMemory(engine, { timeZone: 'Europe/Berlin' }).dataFor({ id: 'anna', isAdmin: true });
 ```
+
+A server runs the same engine on its own store: `connect(engine, { store, files, timeZone })`.
 
 - `domain-spec`: what an app describes its business with.
 - `domain-spec/engine`: the engine (the rights, the rules, the handlers), what runs it on a store, and a store in memory.

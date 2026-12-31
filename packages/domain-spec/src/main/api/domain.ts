@@ -1,3 +1,4 @@
+import type { CheckedCondition } from './checked.js';
 import type { Condition, Existence, OwnRef, WhereTree, WhereWithRefs } from './conditions.js';
 import type {
   AnyEntity,
@@ -27,7 +28,10 @@ export type {
   Complete,
   Derived,
   Domain,
+  DomainAction,
   DomainData,
+  DomainFilter,
+  DomainFormula,
   FilterDefinition,
   FilterType,
   Formula,
@@ -157,7 +161,7 @@ type Action<
   /** What it gives back; without fields, nothing. */
   readonly result: R;
   /** Whether it is possible for a record as it is. */
-  readonly when?: (record: SeenRecordOf<E>) => boolean;
+  readonly when?: Condition;
 };
 
 /** An action of any entity. */
@@ -168,7 +172,7 @@ type AnyAction = {
   readonly on: ActionTarget;
   readonly params: Fields;
   readonly result: Fields;
-  readonly when?: (record: never) => boolean;
+  readonly when?: Condition;
 };
 
 /** An action in the types: `meeting.cancel` of a record, `meeting:import` of the entity. */
@@ -190,23 +194,31 @@ type Complete<Need, Have, Message extends string> = [Exclude<Need, Have>] extend
 
 type ByEntity<T> = Readonly<Record<string, T>>;
 
-/** A domain as it is read at run time: everything by the entity's name. */
+type WithChecked<F> = F extends OtherRecords ? Omit<F, 'where'> & { readonly where?: CheckedCondition } : F;
+
+/** A formula of a domain: its condition is checked. */
+type DomainFormula = WithChecked<FormulaData>;
+
+/** A filter of a domain: its condition is checked. */
+type DomainFilter = Pick<FilterDefinition, 'entity' | 'name' | 'type'> & { readonly condition: CheckedCondition };
+
+/** An action of a domain: its condition is checked. */
+type DomainAction = Omit<AnyAction, 'when'> & { readonly when?: CheckedCondition };
+
+/** A domain as it is read at run time: everything by the entity's name, every condition checked. */
 type DomainData = {
   readonly kind: 'domain';
   readonly model: Model;
-  readonly timeZone: string;
-  readonly formulas: ByEntity<Readonly<Record<string, FormulaData>>>;
+  readonly formulas: ByEntity<Readonly<Record<string, DomainFormula>>>;
   readonly search: ByEntity<readonly string[]>;
-  readonly filters: ByEntity<Readonly<Record<string, FilterDefinition>>>;
-  readonly choices: ByEntity<Readonly<Record<string, Condition>>>;
+  readonly filters: ByEntity<Readonly<Record<string, DomainFilter>>>;
+  readonly choices: ByEntity<Readonly<Record<string, CheckedCondition>>>;
   readonly checks: ByEntity<readonly CheckDefinition[]>;
-  readonly actions: ByEntity<Readonly<Record<string, AnyAction>>>;
+  readonly actions: ByEntity<Readonly<Record<string, DomainAction>>>;
   /** The codes a rule or a handler refuses with, as the app named them. */
   readonly errors: readonly string[];
   /** Every code of what can be wrong: the built-in ones, the checks' names, the `errors`. Each has a text. */
   readonly codes: readonly string[];
-  /** The business's day, the same for everybody. */
-  today(): Temporal.PlainDate;
 };
 
 declare const known: unique symbol;

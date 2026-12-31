@@ -1,5 +1,6 @@
 import type { FieldData, Fields, Problem, StateFieldData } from '../api/index.js';
 import { isMany, singleOf } from './fields.js';
+import { ownOf } from './own.js';
 
 export { initialValue, isEmpty, isObject, readFields, readValue };
 
@@ -73,6 +74,9 @@ function readOne(field: FieldData, input: unknown, path: string, problems: Probl
     case 'email':
     case 'url':
     case 'password':
+      // A letter with an accent has one form, however it was typed.
+      return typeof input === 'string' ? input.normalize('NFC') : wrong(path, problems);
+
     case 'choice':
     case 'belongsTo':
       return typeof input === 'string' ? input : wrong(path, problems);
@@ -144,7 +148,7 @@ function readState({ states }: StateFieldData, input: unknown, path: string, pro
     return wrong(path, problems);
   }
 
-  const fields = Object.hasOwn(states, is) ? states[is] : undefined;
+  const fields = ownOf(states, is);
 
   if (fields === undefined) {
     problems.push({ field: path, code: 'choice' });

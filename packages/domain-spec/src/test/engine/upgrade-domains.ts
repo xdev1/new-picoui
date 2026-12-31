@@ -24,7 +24,6 @@ const sooner = defineDomain({
     }),
     entity(PlaceId, { fields: { name: text() } }),
   ]),
-  timeZone: 'Europe/Berlin',
 });
 
 const TodoId = id('todo');
@@ -40,7 +39,6 @@ const todo = entity(TodoId, {
 
 const later = defineDomain({
   model: defineModel([todo, entity(id('label'), { fields: { name: text(), todo: belongsTo(TodoId) } })]),
-  timeZone: 'Europe/Berlin',
 });
 
 const soonerEngine = defineEngine({ domain: sooner, access: [], userId: (user: User) => user.id });

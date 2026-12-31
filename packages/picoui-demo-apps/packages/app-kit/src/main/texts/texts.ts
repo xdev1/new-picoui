@@ -45,7 +45,6 @@ const known: Readonly<Record<string, Known>> = {
   notFound: ['notFound'],
   type: ['invalid'],
   file: ['invalid'],
-  unknown: ['invalid'],
   readOnly: ['forbidden'],
 };
 
@@ -77,6 +76,10 @@ function createViewTexts(adapter: I18nAdapter | undefined): ViewTexts {
 
         case 'notPossible':
           return kit(error.code === 'inUse' ? 'removeRestricted' : 'actionNotPossible');
+
+        // The app's mistake, of which its user can change nothing.
+        case 'malformed':
+          return kit('failed');
 
         default:
           return kit(error.kind);

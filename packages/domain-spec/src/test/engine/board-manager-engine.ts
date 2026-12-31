@@ -25,7 +25,7 @@ import {
 } from '../board-manager.js';
 
 export type { User };
-export { access, admin, anna, backendOf, ben, engine, handlers, LAST_ITEM, rules, seeds };
+export { access, admin, anna, backendOf, ben, engine, handlers, LAST_ITEM, rules, seeds, times };
 
 // The engine of the board manager of DESIGN.md.
 
@@ -159,7 +159,10 @@ const seeds: readonly Seeds[] = [
   ]),
 ];
 
-const backendOf = () => inMemory(engine, { seed: seeds });
+/** The business's time in the tests: the morning of January 10, 2027. */
+const times = { timeZone: 'Europe/Berlin', clock: () => Temporal.Instant.from('2027-01-10T08:00:00Z') };
+
+const backendOf = () => inMemory(engine, { seed: seeds, ...times });
 
 const admin: User = { id: carlaId, isAdmin: true };
 const anna: User = { id: annaId, isAdmin: false };

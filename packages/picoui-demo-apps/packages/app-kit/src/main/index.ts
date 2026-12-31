@@ -20,7 +20,7 @@ export type {
   UploadFormProps,
 } from './react/api.js';
 export type { DataRootProps, Found } from './react/data.js';
-export { DataRoot, useData, useErrorText, useList, useRecord } from './react/data.js';
+export { DataRoot, useData, useErrorText, useList, useRecord, useToday } from './react/data.js';
 export { EntityForm } from './react/entity-form.js';
 export { EntityTable } from './react/entity-table.js';
 export { FormTab, FormTabs } from './react/form-tabs.js';

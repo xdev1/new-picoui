@@ -51,6 +51,8 @@ type RuleData<M extends EntityMap, X extends FilterDefinition, E extends AnyEnti
   readonly record: RecordOf<E>;
   /** Who asked for the change this is a part of; `undefined`: the engine's own code. */
   readonly user: U | undefined;
+  /** The business's day, the same throughout the change. */
+  readonly today: Temporal.PlainDate;
   readonly tx: Records<M, X>;
   readonly reject: Reject<E, C>;
 };
@@ -93,6 +95,9 @@ function engineFor<D extends Domain<any, any, any, any>, U>() {
     /**
      * Carries an action out, within a transaction: all it changes is saved, or nothing. What it
      * gives back is the action's `result`; one of the entity as a whole has no `record`.
+     *
+     * It may run more than once for one change, like every rule: it changes nothing but through
+     * `tx`.
      */
     handle: <E extends AnyEntity, N extends string, P extends Fields, R extends Fields, O extends ActionTarget>(
       action: ActionOf<E, N, P, R, O>,
@@ -104,7 +109,7 @@ function engineFor<D extends Domain<any, any, any, any>, U>() {
     /**
      * What a record gets before it is saved, new (`before` is `undefined`) or changed: the changes
      * it gives, also of `readOnly` fields, are part of the same write. Its `values` are not checked
-     * yet.
+     * yet. It may run more than once for one change.
      */
     beforeSave: <E extends AnyEntity>(
       entity: E,
@@ -117,17 +122,26 @@ function engineFor<D extends Domain<any, any, any, any>, U>() {
       ) => Changes<E['fields']> | undefined | void | Promise<Changes<E['fields']> | undefined | void>,
     ): Rule<U> => ruleOf('beforeSave', entity, run),
 
-    /** What a new record brings along, within its transaction. */
+    /**
+     * What a new record brings along, within its transaction. It may run more than once for one
+     * change.
+     */
     onCreate: <E extends AnyEntity>(entity: E, run: (data: RuleData<M, X, E, U, C>) => unknown): Rule<U> =>
       ruleOf('create', entity, run),
 
-    /** What a new or changed record brings along; `before` is `undefined` for a new one. */
+    /**
+     * What a new or changed record brings along; `before` is `undefined` for a new one. It may run
+     * more than once for one change.
+     */
     onSave: <E extends AnyEntity>(
       entity: E,
       run: (data: RuleData<M, X, E, U, C> & { readonly before: RecordOf<E> | undefined }) => unknown,
     ): Rule<U> => ruleOf('save', entity, run),
 
-    /** What a record that is deleted brings along, also one that goes with another. */
+    /**
+     * What a record that is deleted brings along, also one that goes with another. It may run more
+     * than once for one change.
+     */
     onRemove: <E extends AnyEntity>(entity: E, run: (data: RuleData<M, X, E, U, C>) => unknown): Rule<U> =>
       ruleOf('remove', entity, run),
 
@@ -142,9 +156,10 @@ type EngineOptions<
   X extends FilterDefinition,
   A extends string,
   U,
+  C extends string,
   H extends readonly Handler<string, U>[],
 > = {
-  domain: Domain<M, X, A>;
+  domain: Domain<M, X, A, C>;
   /** Who may do what: what no entity's rights allow is forbidden. */
   access: readonly Access<U>[];
   /** One for each action. */
@@ -156,16 +171,17 @@ type EngineOptions<
   userId?: (user: U) => string;
 };
 
-/** A domain with what only the engine knows. A backend runs it: `inMemory(engine)`. */
+/** A domain with what only the engine knows. A backend runs it: `inMemory()`, `connect()`. */
 function defineEngine<
   M extends EntityMap,
   X extends FilterDefinition,
   A extends string,
   U,
+  C extends string,
   const H extends readonly Handler<string, U>[] = readonly [],
 >(
-  options: EngineOptions<M, X, A, U, H> & ([A] extends [never] ? unknown : { handlers: unknown }),
-): Engine<M, X, A, U> {
+  options: EngineOptions<M, X, A, U, C, H> & ([A] extends [never] ? unknown : { handlers: unknown }),
+): Engine<M, X, A, U, C> {
   const { domain, access, rules = [], provided = [], userId } = options;
   const handlers = (options.handlers ?? []) as unknown as readonly Handler[];
 
@@ -177,7 +193,7 @@ function defineEngine<
     return entity;
   };
 
-  const engine: Engine<M, X, A, U> = Object.freeze({
+  const engine: Engine<M, X, A, U, C> = Object.freeze({
     domain,
     handlers: once('handlers of', handlers.map((each) => [each.key, each])),
     rules: rules.filter(({ entity }) => known(entity)),

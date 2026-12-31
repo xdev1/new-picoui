@@ -1,10 +1,12 @@
-import type { AnyEntity, Data, DomainData, Fields, WriteResult } from '../api/index.js';
+import type { About, AnyEntity, Data, DomainData, Fields, WriteResult } from '../api/index.js';
+import { QueryError } from '../reading/check-condition.js';
 import { targetOf } from '../reading/fields.js';
 import { fieldsToJson } from '../reading/json.js';
+import { ownOf } from '../reading/own.js';
 import { isObject } from '../reading/read.js';
 import { askedIds, askedInclude, askedObject, askedPlace, askedQuery, askedShown, askedText, refuse } from './asked.js';
 import type { Json } from './codec.js';
-import { conditionFromJson, entityOf, recordToJson, sentFields, WireError } from './codec.js';
+import { entityOf, recordToJson, sentFields, WireError } from './codec.js';
 import type { WireResponse } from './requests.js';
 
 export { answer };
@@ -14,6 +16,7 @@ type Values = Readonly<Record<string, unknown>>;
 // The data provider as it is called at run time.
 type AnyData = {
   readonly domain: DomainData;
+  about(): Promise<About>;
   find(entity: AnyEntity, query: object): Promise<{ records: readonly Values[]; total: number; can: Values }>;
   get(entity: AnyEntity, id: unknown, options: object): Promise<Values | undefined>;
   choices(entity: AnyEntity, field: unknown, query: unknown): Promise<{ records: readonly Values[]; total: number }>;
@@ -26,15 +29,19 @@ type AnyData = {
 
 /**
  * The backend's end of the wire: carries a request out with a user's data provider, and gives its
- * answer as JSON. What does not fit the domain is answered as `invalid`, so nothing a client sends
- * throws; a bug does.
+ * answer as JSON. What does not fit the domain is answered as `malformed`, so nothing a client
+ * sends throws; a bug does.
  */
 async function answer(data: Data, request: unknown): Promise<WireResponse> {
   try {
     return await answerOf(data as unknown as AnyData, isObject(request) ? request : {});
   } catch (error) {
     if (error instanceof WireError) {
-      return { ok: false, error: { kind: 'invalid', problems: error.problems } };
+      return { ok: false, error: { kind: 'malformed', code: 'shape', at: error.problems[0]?.field ?? '' } };
+    }
+
+    if (error instanceof QueryError) {
+      return { ok: false, error: { kind: 'malformed', code: error.code, at: error.at } };
     }
 
     throw error;
@@ -46,6 +53,13 @@ const askedValues = (value: unknown, field: string): Json => (isObject(value) ? 
 
 async function answerOf(data: AnyData, request: Json): Promise<WireResponse> {
   const { domain } = data;
+
+  if (request['call'] === 'about') {
+    const { timeZone, today } = await data.about();
+
+    return { ok: true, value: { timeZone, today: String(today) } };
+  }
+
   const entity = entityOf(domain, request['entity']);
   const record = (values: Values) => recordToJson(domain, entity, values);
   const written = <V>(result: WriteResult<V>, toJson: (value: V) => unknown): WireResponse =>
@@ -53,11 +67,7 @@ async function answerOf(data: AnyData, request: Json): Promise<WireResponse> {
 
   switch (request['call']) {
     case 'find': {
-      const { where } = askedObject(request['query'], 'query');
-      const page = await data.find(entity, {
-        ...askedQuery(domain, entity, request['query']),
-        ...(where === undefined ? {} : { where: conditionFromJson(domain, entity.name, where) }),
-      });
+      const page = await data.find(entity, askedQuery(domain, entity, request['query']));
 
       return { ok: true, value: { ...page, records: page.records.map(record) } };
     }
@@ -71,7 +81,7 @@ async function answerOf(data: AnyData, request: Json): Promise<WireResponse> {
 
     case 'choices': {
       const field = askedText(request['field'], 'field');
-      const relation = Object.hasOwn(entity.fields, field) ? (entity.fields as Fields)[field] : undefined;
+      const relation = ownOf(entity.fields as Fields, field);
       const target = targetOf(relation) === undefined
         ? refuse('field', 'unknown')
         : entityOf(domain, targetOf(relation));
@@ -126,9 +136,7 @@ async function answerOf(data: AnyData, request: Json): Promise<WireResponse> {
 
     case 'run': {
       const { action: name, ids, params } = request;
-      // Not what an object inherits (`constructor`).
-      const actions = domain.actions[entity.name] ?? {};
-      const action = typeof name === 'string' && Object.hasOwn(actions, name) ? actions[name] : undefined;
+      const action = typeof name === 'string' ? ownOf(ownOf(domain.actions, entity.name), name) : undefined;
 
       if (action === undefined) {
         throw new WireError([{ field: 'action', code: 'unknown' }]);

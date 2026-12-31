@@ -1,10 +1,20 @@
-import type { AnyEntity, DomainData, Fields, Problem } from '../api/index.js';
-import { and, conditionOf, not, or } from '../dsl/conditions.js';
+import type {
+  AnyEntity,
+  CheckedCondition,
+  CheckedOperand,
+  DomainData,
+  FieldData,
+  Fields,
+  Problem,
+} from '../api/index.js';
+import { and, conditionOf, not, or, today } from '../dsl/conditions.js';
+import type { OperandReader } from '../reading/check-condition.js';
+import { checkCondition, QueryError, queryScope, readOperand } from '../reading/check-condition.js';
 import { singleOf, targetOf } from '../reading/fields.js';
 import { fieldsToJson, valueToJson } from '../reading/json.js';
-import { fieldAt } from '../reading/paths.js';
+import { ownOf } from '../reading/own.js';
 import { isObject, readFields, readValue } from '../reading/read.js';
-import { isPath } from './paths.js';
+import { plain } from './plain.js';
 
 export type { Json };
 export {
@@ -53,22 +63,12 @@ function entityOf(domain: DomainData, name: unknown): AnyEntity {
 function changesToJson(fields: Fields, values: Values): Json {
   return Object.fromEntries(
     Object.entries(values).map(([name, value]) => {
-      const field = Object.hasOwn(fields, name) ? fields[name] : undefined;
+      const field = ownOf(fields, name);
 
       return [name, field === undefined ? value : valueToJson(field, value) ?? null];
     }),
   );
 }
-
-// A text for a day or a time, all else as it is.
-const plain = (value: unknown): unknown =>
-  Array.isArray(value)
-    ? value.map(plain)
-    : isObject(value) && Object.getPrototypeOf(value) === Object.prototype
-    ? Object.fromEntries(Object.entries(value).map(([name, each]) => [name, plain(each)]))
-    : typeof value === 'object' && value !== null
-    ? String(value)
-    : value;
 
 /** A query's condition as JSON: always its tagged form, a day or a time as a text. */
 function conditionToJson(written: unknown): Json {
@@ -87,18 +87,29 @@ function conditionToJson(written: unknown): Json {
   }
 }
 
-const timed = ['date', 'dateTime', 'time', 'instant'];
+const timedKinds = ['date', 'dateTime', 'time', 'instant'];
 
-/** A query's condition from JSON, as it is written in code: the values by the fields at their paths. */
-function conditionFromJson(domain: DomainData, entity: string, json: unknown): unknown {
+// A day or a time is read from its text; all else is in JSON as a record has it.
+const readJson: OperandReader = (field: FieldData, written, at) => {
   const problems: Problem[] = [];
-  const read = (each: unknown): unknown => {
+  const value = timedKinds.includes(field.kind) && typeof written === 'string'
+    ? readValue(singleOf(field), written, at, problems)
+    : written;
+
+  if (problems.length > 0) {
+    throw new QueryError('value', at, `The condition on "${at}": "${String(written)}" is no ${field.kind}.`);
+  }
+
+  return readOperand(field, value, at);
+};
+
+/** A query's condition from JSON, as in code: checked, each value read by the field at its path. */
+function conditionFromJson(domain: DomainData, entity: string, json: unknown): unknown {
+  const read = (each: unknown): object => {
     const { kind, where, condition, conditions } = isObject(each) ? each : {};
 
     if (kind === 'where' && isObject(where)) {
-      return Object.fromEntries(
-        Object.entries(where).map(([path, asked]) => [path, askedFromJson(domain, entity, path, asked, problems)]),
-      );
+      return where;
     }
 
     if (kind === 'not') {
@@ -109,68 +120,54 @@ function conditionFromJson(domain: DomainData, entity: string, json: unknown): u
       return (kind === 'and' ? and : or)(...conditions.map(read));
     }
 
-    problems.push({ field: 'where', code: 'type' });
-
-    return {};
+    throw new WireError([{ field: 'where', code: 'type' }]);
   };
 
-  const condition = read(json);
-
-  if (problems.length > 0) {
-    throw new WireError(problems);
-  }
-
-  return condition;
+  return writtenOf(checkCondition(domain, entity, read(json), queryScope, readJson));
 }
 
-const operators = ['empty', 'in', 'not', 'contains', 'min', 'max'];
+// A checked condition of a query as it is written.
+function writtenOf(condition: CheckedCondition): object {
+  switch (condition.kind) {
+    case 'compare':
+      return { [condition.path]: writtenOperand(condition) };
 
-// What is asked of one path: a value, or an operator with its values. A named filter's value is read by its type.
-function askedFromJson(domain: DomainData, entity: string, path: string, asked: unknown, problems: Problem[]): unknown {
-  const filters = domain.filters[entity] ?? {};
+    case 'empty':
+      return { [condition.path]: { empty: true } };
 
-  if (Object.hasOwn(filters, path)) {
-    const { ok } = filters[path]?.type.parse(asked) as { ok: boolean };
+    case 'filter':
+      return { [condition.name]: condition.given };
 
-    if (!ok) {
-      problems.push({ field: `where.${path}`, code: 'type' });
-    }
+    case 'not':
+      return not(writtenOf(condition.condition));
 
-    return asked;
+    case 'and':
+      return and(...condition.conditions.map(writtenOf));
+
+    case 'or':
+      return or(...condition.conditions.map(writtenOf));
+
+    case 'exists':
+      throw new Error('A query has no `exists()`.');
   }
+}
 
-  if (!isPath(domain, entity, path)) {
-    problems.push({ field: `where.${path}`, code: 'unknown' });
+const limitOf = (operand: CheckedOperand) => (operand.kind === 'values' ? operand.values[0] : today);
 
-    return asked;
+function writtenOperand({ operator, with: operand }: Extract<CheckedCondition, { kind: 'compare' }>): unknown {
+  switch (operator) {
+    case 'equals':
+      return operand.kind === 'values' && operand.values.length !== 1 ? { in: operand.values } : limitOf(operand);
+
+    case 'contains':
+      return { contains: limitOf(operand) };
+
+    case 'atLeast':
+      return { min: limitOf(operand) };
+
+    case 'atMost':
+      return { max: limitOf(operand) };
   }
-
-  const field = fieldAt(domain.model, entity, path);
-  const one = (value: unknown): unknown =>
-    timed.includes(field.kind) && typeof value === 'string'
-      ? readValue(singleOf(field), value, `where.${path}`, problems)
-      : value;
-
-  if (!isObject(asked)) {
-    return one(asked);
-  }
-
-  const names = Object.keys(asked);
-  const isOne = names.length === 1 || (names.length === 2 && names.every((name) => name === 'min' || name === 'max'));
-
-  // One way to ask at a time; a reference is the description's, but the business's day as a limit.
-  if (!isOne || names.some((name) => !operators.includes(name)) || ('in' in asked && !Array.isArray(asked['in']))) {
-    problems.push({ field: `where.${path}`, code: 'type' });
-
-    return {};
-  }
-
-  return Object.fromEntries(
-    Object.entries(asked).map(([operator, value]) => [
-      operator,
-      Array.isArray(value) ? value.map(one) : isObject(value) ? value : one(value),
-    ]),
-  );
 }
 
 /**

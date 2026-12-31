@@ -1,26 +1,75 @@
-import type { Model, Store, StoredCondition, StoredQuery, StoredRow } from '../api/index.js';
+import type {
+  Model,
+  Store,
+  StoreAnswer,
+  StoredRow,
+  StoreOperand,
+  StoreOperator,
+  StoreQuery,
+  StoreReader,
+  StoreTest,
+  StoreTransaction,
+  StoreType,
+  StoreValue,
+} from '../api/index.js';
 import { defineModel, entity } from '../dsl/entity.js';
-import { belongsTo, boolean, choice, date, number, text } from '../dsl/fields.js';
-import { id } from '../dsl/value-types.js';
-import { matches, sorted } from './stored.js';
+import {
+  belongsTo,
+  boolean,
+  choice,
+  date,
+  dateTime,
+  file,
+  group,
+  list,
+  number,
+  oneOf,
+  text,
+  time,
+} from '../dsl/fields.js';
+import { id as idOf } from '../dsl/value-types.js';
+import { isObject } from '../reading/read.js';
+import { answerQuery } from './reference.js';
+import { StoreConflict } from './store-conflict.js';
+import { UPLOAD, uploadStates } from './system.js';
+import { always, compare, constant, id, never } from './tests.js';
 
 export { storeContract };
 
-const ThingId = id('thing');
+const ThingId = idOf('thing');
+const PartId = idOf('part');
+
+const sizes = ['small', 'medium', 'large'] as const;
+const states = { open: {}, closed: { reason: text() } } as const;
 
 const thing = entity(ThingId, {
   fields: {
     name: text(),
-    size: number(),
+    count: number(),
     day: date(),
-    kind: choice(['small', 'medium', 'large']),
+    at: time(),
+    start: dateTime(),
+    zoned: dateTime({ zone: true }),
+    size: choice(sizes),
     done: boolean(),
-    parent: belongsTo(ThingId),
+    status: oneOf(states),
     tags: choice(['red', 'green', 'blue'], { multiple: true }),
+    address: group({ city: text(), floor: number() }),
+    attached: file(),
   },
 });
 
-const model = defineModel([thing]);
+const part = entity(PartId, {
+  fields: {
+    name: text(),
+    thing: belongsTo(ThingId),
+    price: number(),
+    open: boolean(),
+    lines: list({ thing: belongsTo(ThingId), amount: number() }),
+  },
+});
+
+const model = defineModel([thing, part]);
 
 const row = (key: string, position: number, values: StoredRow['values']): StoredRow => ({
   id: key,
@@ -29,58 +78,231 @@ const row = (key: string, position: number, values: StoredRow['values']): Stored
   values,
 });
 
-const first = [
-  row('a', 0, { name: 'Pear', size: 3, day: '2027-03-01', kind: 'large', done: true, tags: ['red'] }),
-  row('b', 1, { name: 'apple', size: 10, day: '2027-01-15', kind: 'small', parent: 'a', tags: ['green', 'blue'] }),
-  row('c', 0, { name: 'Fig', kind: 'medium', parent: 'a', done: false }),
-  row('d', 2, { size: 3, day: '2026-12-31', kind: 'small', parent: 'b', tags: [] }),
-  row('e', 1, { name: 'Apple pie', size: -1, day: '2027-01-15', done: true }),
+const things = [
+  row('a', 0, {
+    name: 'Pear',
+    count: 3,
+    day: '2027-03-01',
+    at: '09:00:00',
+    start: '2027-03-01T10:00:00.5',
+    zoned: '2027-01-01T10:00:00+01:00[Europe/Berlin]',
+    size: 'large',
+    done: true,
+    status: { is: 'closed', reason: 'Sold' },
+    tags: ['red'],
+    address: { city: 'Bonn', floor: 2 },
+    attached: { id: 'f1', uploadedAt: '2027-01-01T10:00:00.5Z' },
+  }),
+  row('B', 1, {
+    name: 'äpfel 10',
+    count: 10,
+    day: '2027-01-15',
+    at: '09:00:00.5',
+    start: '2027-03-01T10:00:00',
+    zoned: '2027-01-01T09:00:00+00:00[UTC]',
+    size: 'small',
+    status: { is: 'open' },
+    tags: ['green', 'blue'],
+    attached: { id: 'f2', uploadedAt: '2027-01-01T10:00:00Z' },
+  }),
+  row('c', 0, { name: 'Apfel 9', size: 'medium', done: false, address: { floor: -1 } }),
+  row('d', 2, { count: 3, day: '2026-12-31', size: 'small', tags: [], name: '' }),
+  row('e', 1, { name: 'PEAR', count: -1, day: '2027-01-15', done: true }),
 ];
 
-const where = (asked: Record<string, unknown>): StoredCondition => ({ kind: 'where', where: asked });
-
-const conditions: readonly StoredCondition[] = [
-  where({}),
-  where({ id: 'c' }),
-  where({ name: 'Fig' }),
-  where({ parent: 'a' }),
-  where({ parent: 'a', kind: 'small' }),
-  where({ size: 3 }),
-  where({ done: true }),
-  where({ tags: 'blue' }),
-  where({ kind: { in: ['small', 'large'] } }),
-  where({ id: { in: ['a', 'e', 'x'] } }),
-  where({ kind: { not: 'small' } }),
-  where({ name: { empty: true } }),
-  where({ tags: { empty: false } }),
-  where({ name: { contains: 'APPLE' } }),
-  where({ size: { min: 3 } }),
-  where({ size: { min: 0, max: 3 } }),
-  where({ day: { max: '2027-01-15' } }),
-  where({ day: { min: '2027-01-15', max: '2027-01-15' } }),
-  { kind: 'not', condition: where({ parent: 'a' }) },
-  { kind: 'or', conditions: [where({ size: 10 }), where({ done: true })] },
-  { kind: 'and', conditions: [where({ parent: 'a' }), { kind: 'not', condition: where({ kind: 'small' }) }] },
-  { kind: 'or', conditions: [] },
-  { kind: 'and', conditions: [] },
+const parts = [
+  row('p1', 1, {
+    name: 'Bolt',
+    thing: 'a',
+    price: 3,
+    lines: [{ thing: 'c', amount: 1 }, {}, { thing: 'B' }, { thing: 'x' }],
+  }),
+  row('p2', 0, { name: 'Nut', thing: 'a', price: 5, open: true, lines: [] }),
+  row('p3', 2, { name: 'bolt', thing: 'B', price: 3, lines: [{ thing: 'a' }, { thing: 'c', amount: 4 }] }),
+  row('p4', 0, { name: 'Pin', thing: 'x', open: true }),
 ];
 
-const sorts: readonly NonNullable<StoredQuery['sort']>[] = [
-  [],
-  [['name', 'asc']],
-  [['name', 'desc']],
-  [['size', 'asc']],
-  [['size', 'desc'], ['name', 'asc']],
-  [['day', 'desc']],
-  [['kind', 'asc']],
-  [['done', 'desc']],
-  [['id', 'desc']],
+const field = (path: string, type: StoreType, many = false): StoreValue => ({
+  kind: 'field',
+  path: path.split('.'),
+  type,
+  many,
+});
+
+const outer = (up: number, value: StoreValue): StoreOperand => ({ kind: 'outer', up, value });
+const and = (...tests: readonly StoreTest[]): StoreTest => ({ kind: 'and', tests });
+const or = (...tests: readonly StoreTest[]): StoreTest => ({ kind: 'or', tests });
+const not = (test: StoreTest): StoreTest => ({ kind: 'not', test });
+const equals = (value: StoreValue, ...values: readonly unknown[]) => compare(value, 'equals', constant(values));
+
+const name = field('name', 'text');
+const count = field('count', 'number');
+const price = field('price', 'number');
+const tags = field('tags', { rank: ['red', 'green', 'blue'] }, true);
+const ofThing = field('thing', 'key');
+const isPart = compare(ofThing, 'equals', outer(1, id));
+
+const partsOf = (
+  take: Extract<StoreValue, { kind: 'others' }>['take'],
+  more: Partial<Extract<StoreValue, { kind: 'others' }>> = {},
+): StoreValue => ({ kind: 'others', entity: 'part', where: isPart, take, ...more });
+
+const related = (by: StoreValue, value: StoreValue, where?: StoreTest): StoreValue => ({
+  kind: 'related',
+  by,
+  entity: 'thing',
+  value,
+  ...(where === undefined ? {} : { where }),
+});
+
+// Values of each type, each with one to compare it with.
+const compared: readonly (readonly [StoreValue, unknown])[] = [
+  [id, 'a'],
+  [name, 'Pear'],
+  [name, 'ÄPFEL 10'],
+  [count, 3],
+  [field('done', 'boolean'), true],
+  [field('done', 'boolean'), false],
+  [field('day', 'date'), '2027-01-15'],
+  [field('at', 'time'), '09:00'],
+  [field('start', 'dateTime'), '2027-03-01T10:00'],
+  [field('zoned', 'zonedDateTime'), '2027-01-01T09:00:00+00:00[UTC]'],
+  [field('attached.uploadedAt', 'instant'), '2027-01-01T10:00:00.000Z'],
+  [field('size', { rank: sizes }), 'medium'],
+  [field('status.is', { rank: Object.keys(states) }), 'closed'],
+  [field('address.city', 'text'), 'bonn'],
+  [tags, 'green'],
+  [partsOf('count'), 1],
+  [partsOf('sum', { of: price }), 3],
 ];
 
-const idsOf = (rows: readonly StoredRow[]) => rows.map((each) => each.id).join(' ');
+const operators: readonly StoreOperator[] = ['equals', 'contains', 'atLeast', 'atMost', 'under'];
+
+const thingTests: readonly StoreTest[] = [
+  always,
+  never,
+  ...compared.flatMap(([value, other]) => [
+    ...operators.map((operator) => compare(value, operator, constant([other]))),
+    { kind: 'empty', value } as const,
+  ]),
+  compare(name, 'contains', constant(['apf'])),
+  equals(id),
+  equals(id, 'a', 'e', 'x'),
+  equals(tags, 'red', 'blue'),
+  { kind: 'empty', value: field('address', 'json') },
+  not(equals(count, 3)),
+  or(equals(count, 10), equals(field('done', 'boolean'), true)),
+  and(equals(count, 3), not(equals(name, 'pear'))),
+  // Without a value, not even itself.
+  compare(count, 'equals', outer(0, count)),
+  { kind: 'exists', entity: 'part', where: isPart },
+  { kind: 'exists', entity: 'part', where: and(isPart, equals(field('open', 'boolean'), true)) },
+  { kind: 'exists', entity: 'part', where: compare(field('lines.thing', 'key', true), 'equals', outer(1, id)) },
+  // Things with a part of the price that a part of another thing has.
+  {
+    kind: 'exists',
+    entity: 'part',
+    where: and(isPart, {
+      kind: 'exists',
+      entity: 'part',
+      where: and(compare(price, 'equals', outer(1, price)), not(compare(ofThing, 'equals', outer(2, id)))),
+    }),
+  },
+];
+
+const byPrice = [{ value: price, direction: 'desc' }] as const;
+
+const thingValues: Readonly<Record<string, StoreValue | StoreTest>> = {
+  id,
+  name,
+  city: field('address.city', 'text'),
+  address: field('address', 'json'),
+  tags,
+  count: partsOf('count'),
+  sum: partsOf('sum', { of: price }),
+  min: partsOf('min', { of: price }),
+  max: partsOf('max', { of: price }),
+  first: partsOf('first', { of: name }),
+  dearest: partsOf('first', { of: name, sort: byPrice }),
+  collected: partsOf('collect', { of: name, sort: byPrice }),
+  prices: partsOf('collect', { of: price }),
+  open: partsOf('collect', { of: name, where: and(isPart, equals(field('open', 'boolean'), true)) }),
+  guarded: { kind: 'guarded', where: equals(field('done', 'boolean'), true), value: name },
+  isThree: equals(count, 3),
+};
+
+const others = field('lines.thing', 'key', true);
+
+const partValues: Readonly<Record<string, StoreValue | StoreTest>> = {
+  thing: related(ofThing, name),
+  sum: related(ofThing, partsOf('sum', { of: price })),
+  done: related(ofThing, name, equals(field('done', 'boolean'), true)),
+  others: related(others, name),
+  tags: related(others, tags),
+  larger: related(others, id, compare(count, 'atLeast', outer(1, price))),
+  amounts: field('lines.amount', 'number', true),
+  lines: field('lines', 'json'),
+};
+
+const sortedBy = (...values: readonly StoreValue[]): readonly StoreQuery[] =>
+  (['asc', 'desc'] as const).map((direction) => ({
+    entity: 'thing',
+    sort: values.map((value) => ({ value, direction })),
+  }));
+
+const queries: readonly StoreQuery[] = [
+  { entity: 'thing' },
+  { entity: 'part' },
+  ...thingTests.map((where) => ({ entity: 'thing', where, total: true })),
+  ...compared.flatMap(([value]) => sortedBy(value)),
+  ...sortedBy(count, name),
+  { entity: 'part', sort: [{ value: related(ofThing, name), direction: 'asc' }] },
+  { entity: 'part', where: compare(related(others, name), 'contains', constant(['apfel'])) },
+  { entity: 'thing', select: thingValues },
+  { entity: 'part', select: partValues },
+  {
+    entity: 'thing',
+    where: compare(count, 'atLeast', constant([0])),
+    sort: [{ value: count, direction: 'desc' }],
+    page: { offset: 1, limit: 1 },
+    select: { name },
+    total: true,
+  },
+  { entity: 'thing', page: { offset: 4, limit: 10 }, total: true },
+  { entity: 'thing', page: { offset: 9, limit: 10 }, total: true },
+];
+
+const pause = async () => {
+  for (let index = 0; index < 5; index += 1) {
+    await new Promise((resolve) => setTimeout(resolve));
+  }
+};
+
+// As the engine does: again, where another transaction came between.
+async function changed(store: Store, run: (tx: StoreTransaction) => Promise<void>, tries = 5): Promise<void> {
+  try {
+    await store.transaction(run);
+  } catch (error) {
+    if (tries <= 1 || !(error instanceof StoreConflict)) {
+      throw error;
+    }
+
+    await changed(store, run, tries - 1);
+  }
+}
+
+const idsOf = ({ rows }: StoreAnswer) => rows.map((each) => each.row.id).join(' ');
+
+// The names of an object in one order: a store may give another one.
+const textOf = (value: unknown): string =>
+  JSON.stringify(
+    value,
+    (_, each: unknown) =>
+      isObject(each) ? Object.fromEntries(Object.entries(each).toSorted(([a], [b]) => (a < b ? -1 : 1))) : each,
+  ) ?? '';
 
 function expectSame(found: unknown, expected: unknown, what: string): void {
-  const [given, wanted] = [JSON.stringify(found), JSON.stringify(expected)];
+  const [given, wanted] = [textOf(found), textOf(expected)];
 
   if (given !== wanted) {
     throw new Error(`The store is not right: ${what}. It gave ${given}, not ${wanted}.`);
@@ -88,58 +310,39 @@ function expectSame(found: unknown, expected: unknown, what: string): void {
 }
 
 /**
- * Checks a store against what the engine asks of one: the rows it keeps, its queries (as `matches()`
- * and `sorted()` answer them) and its transactions. Throws what it finds wrong first; for the tests
+ * Checks a store against what the engine asks of one: the answers to its queries (as
+ * `answerQuery()` gives them) and its transactions. Throws what it finds wrong first; for the tests
  * of a store.
  *
  * ```ts
  * await storeContract((model) => postgresStore(pool, model));
  * ```
  *
- * `make` gives an empty store for a model, another one with each call.
+ * `make` gives an empty store for a model, another one with each call. Its texts are compared in
+ * the locale `en`.
  */
 async function storeContract(make: (model: Model) => Store | Promise<Store>): Promise<void> {
   const store = await make(model);
+  const thingsOf = async (reader: StoreReader) => idsOf(await reader.rows({ entity: 'thing' }));
 
   await store.transaction(async (tx) => {
-    for (const each of first) {
+    for (const each of things) {
       await tx.put('thing', each);
     }
 
-    expectSame(idsOf(await tx.rows('thing')), 'a b c d e', 'a transaction reads what it put');
+    for (const each of parts) {
+      await tx.put('part', each);
+    }
+
+    expectSame(await thingsOf(tx), 'a c B e d', 'a transaction reads what it put');
   });
 
   await store.read(async (reader) => {
-    expectSame(await reader.get('thing', 'b'), first[1], 'a row is read as it was put');
-    expectSame(await reader.get('thing', 'x'), undefined, 'no row of an unknown id');
-    expectSame(idsOf(await reader.rows('thing')), 'a b c d e', 'rows without a query, as they were first put');
-    expectSame(await reader.count('thing'), 5, 'the count of all rows');
+    for (const query of queries) {
+      const expected = answerQuery((name) => (name === 'thing' ? things : parts), query);
 
-    for (const condition of conditions) {
-      const asked = JSON.stringify(condition);
-      const fitting = first.filter((each) => matches(thing, each, condition));
-
-      expectSame(idsOf(await reader.rows('thing', { where: condition })), idsOf(fitting), `the rows of ${asked}`);
-      expectSame(await reader.count('thing', { where: condition }), fitting.length, `the count of ${asked}`);
+      expectSame(await reader.rows(query), expected, `the answer to ${JSON.stringify(query)}`);
     }
-
-    for (const sort of sorts) {
-      expectSame(
-        idsOf(await reader.rows('thing', { sort })),
-        idsOf(sorted(thing, first, sort)),
-        `the order of ${JSON.stringify(sort)}`,
-      );
-    }
-
-    const query = {
-      where: where({ size: { min: 0 } }),
-      sort: [['size', 'desc']],
-      page: { offset: 1, limit: 2 },
-    } as const;
-
-    expectSame(idsOf(await reader.rows('thing', query)), 'a d', 'a page of sorted rows');
-    expectSame(await reader.count('thing', query), 3, 'a count, whatever the page');
-    expectSame(idsOf(await reader.rows('thing', { page: { offset: 4, limit: 10 } })), 'e', 'the last page');
   });
 
   const failure = new Error('given up');
@@ -155,21 +358,74 @@ async function storeContract(make: (model: Model) => Store | Promise<Store>): Pr
   expectSame(thrown === failure, true, 'a transaction throws what its function threw');
 
   await store.transaction(async (tx) => {
-    expectSame(idsOf(await tx.rows('thing')), 'a b c d e', 'nothing is kept of a transaction that threw');
+    expectSame(await thingsOf(tx), 'a c B e d', 'nothing is kept of a transaction that threw');
 
-    await tx.put('thing', { ...row('b', 5, { name: 'Banana' }), version: 'v-b2' });
+    await tx.put('thing', { ...row('B', 5, { name: 'Banana' }), version: 'v-B2' });
     await tx.delete('thing', 'c');
     await tx.delete('thing', 'x');
-    await tx.put('thing', row('g', 0, { name: 'New', parent: 'b' }));
+    await tx.put('part', row('p5', 0, { name: 'New', thing: 'B' }));
 
-    expectSame((await tx.get('thing', 'b'))?.version, 'v-b2', 'a transaction reads a row it changed');
-    expectSame(await tx.get('thing', 'c'), undefined, 'a transaction does not read a row it deleted');
-    expectSame(idsOf(await tx.rows('thing', { where: where({ parent: 'b' }) })), 'd g', 'a query in a transaction');
+    const { rows } = await tx.rows({
+      entity: 'thing',
+      where: equals(id, 'B', 'c'),
+      select: { parts: partsOf('count') },
+    });
+
+    expectSame(
+      rows,
+      [{ row: { ...row('B', 5, { name: 'Banana' }), version: 'v-B2' }, selected: { parts: 2 } }],
+      'a transaction reads what it changed',
+    );
   });
 
   await store.read(async (reader) => {
-    expectSame(idsOf(await reader.rows('thing')), 'a b d e g', 'a changed row keeps its place, a new one is last');
-    expectSame(await reader.count('thing', { where: where({ name: 'Banana' }) }), 1, 'a changed row is found as it is');
-    expectSame(idsOf(await reader.rows('thing', { where: where({ parent: 'a' }) })), '', 'no row of a changed value');
+    expectSame(await thingsOf(reader), 'a e d B', 'a transaction is kept');
+
+    // Longer than the change beside it.
+    await store.transaction((tx) => tx.delete('thing', 'e'));
+
+    expectSame(await thingsOf(reader), 'a e d B', 'the reads are of one moment');
   });
+
+  expectSame(await store.read(thingsOf), 'a d B', 'the next reads are of a later one');
+
+  const upload = row('f1', 0, { name: 'plan.txt', uploadedAt: '2027-01-10T08:00:00Z', state: 'staged' });
+  const state: StoreValue = { kind: 'field', path: ['state'], type: { rank: uploadStates }, many: false };
+
+  await store.transaction((tx) => tx.put(UPLOAD, upload));
+  expectSame(
+    (await store.read((reader) => reader.rows({ entity: UPLOAD, where: equals(state, 'staged') }))).rows,
+    [{ row: upload, selected: {} }],
+    'it keeps the rows of the engine too (`storedModelOf`)',
+  );
+
+  const named = { entity: 'thing', where: equals(name, 'Only'), total: true } as const;
+
+  await Promise.all(['g', 'h'].map((key) =>
+    changed(store, async (tx) => {
+      const { total } = await tx.rows(named);
+
+      await pause();
+
+      if (total === 0) {
+        await tx.put('thing', row(key, 9, { name: 'Only' }));
+      }
+    })
+  ));
+
+  expectSame((await store.read((reader) => reader.rows(named))).total, 1, 'two transactions at once make one row');
+
+  const ofA = { entity: 'thing', where: equals(id, 'a') } as const;
+  const countOf = async (reader: StoreReader) => Number((await reader.rows(ofA)).rows[0]?.row.values['count']);
+
+  await Promise.all([1, 2].map(() =>
+    changed(store, async (tx) => {
+      const now = await countOf(tx);
+
+      await pause();
+      await tx.put('thing', row('a', 0, { count: now + 1 }));
+    })
+  ));
+
+  expectSame(await store.read(countOf), 5, 'of two transactions at once, none is lost');
 }

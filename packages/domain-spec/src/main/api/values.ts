@@ -32,8 +32,8 @@ type BuiltInParams = {
 };
 
 /**
- * The codes every app has: of the fields' own checks, and those only an engine gives (`unknown`,
- * `readOnly`, `notFound`, `unique`, `file`).
+ * The codes every app has: of the fields' own checks, and those only an engine gives (`readOnly`,
+ * `notFound`, `unique`, `file`).
  */
 type BuiltInCode =
   | keyof BuiltInParams
@@ -42,7 +42,6 @@ type BuiltInCode =
   | 'choice'
   | 'email'
   | 'url'
-  | 'unknown'
   | 'readOnly'
   | 'notFound'
   | 'unique'

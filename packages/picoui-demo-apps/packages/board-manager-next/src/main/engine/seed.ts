@@ -14,7 +14,10 @@ import { person } from '../domain/person.js';
 import { ItemDuration, Role } from '../domain/values.js';
 import type { User } from './user.js';
 
-export { currentUser, seeds };
+export { currentUser, seeds, TIME_ZONE };
+
+/** The business's. */
+const TIME_ZONE = 'Europe/Berlin';
 
 // The first records: made up but stable (a seeded random generator), with dates relative to today.
 
@@ -359,7 +362,7 @@ function seeds(): readonly Seeds[] {
 
   let nextId = 1;
   const id = (prefix: string) => `${prefix}${nextId++}`;
-  const now = Temporal.Now.plainDateTimeISO();
+  const now = Temporal.Now.plainDateTimeISO(TIME_ZONE);
 
   // The organizations have ids of their own (`o1`, ...), so the ids of everything else do not change with them.
   const organizations = organizationSeeds.map((each, index) => ({
@@ -541,7 +544,7 @@ function seeds(): readonly Seeds[] {
 
       // The documents: the invitation always, the board pack and the presentations once the agenda is complete, and
       // the minutes once the meeting is held.
-      const start = each.start.toZonedDateTime(Temporal.Now.timeZoneId()).toInstant();
+      const start = each.start.toZonedDateTime(TIME_ZONE).toInstant();
       const uploadedBefore = (days: number) =>
         start.subtract({ hours: days * 24 }).subtract({ milliseconds: Math.floor(random() * 3600_000) });
       const uploader = secretary?.id ?? currentUser.id;

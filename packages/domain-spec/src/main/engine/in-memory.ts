@@ -1,5 +1,5 @@
 import type { AnyEntity, Engine, EntityMap, FilterDefinition, SeedRecord, Seeds } from '../api/index.js';
-import type { Backend } from './connect.js';
+import type { Backend, Times } from './connect.js';
 import { backendOf } from './connect.js';
 import { memoryFiles, memoryStore } from './memory-store.js';
 
@@ -10,17 +10,29 @@ function seed<E extends AnyEntity>({ name: entity }: E, records: readonly SeedRe
   return Object.freeze({ entity, records });
 }
 
+type InMemoryOptions = Times & {
+  /** The first records. */
+  readonly seed?: readonly Seeds[];
+  /** Whose order the texts have: `en` by default. */
+  readonly locale?: string;
+};
+
 /**
  * Runs an engine in memory, for demos and tests: what is changed stays until the page is left.
  *
  * ```ts
- * const backend = inMemory(engine, { seed: [seed(board, [{ id: 'b1', name: 'Supervisory board' }])] });
+ * const backend = inMemory(engine, {
+ *   seed: [seed(board, [{ id: 'b1', name: 'Supervisory board' }])],
+ *   timeZone: 'Europe/Berlin',
+ * });
  * const data = backend.dataFor(user);
  * ```
  */
 function inMemory<M extends EntityMap, X extends FilterDefinition, A extends string, U>(
   engine: Engine<M, X, A, U>,
-  { seed: seeds = [] }: { seed?: readonly Seeds[] } = {},
+  { seed: seeds = [], locale, ...times }: InMemoryOptions,
 ): Backend<M, X, A, U> {
-  return backendOf(engine, { store: memoryStore(engine.domain.model), files: memoryFiles() }, seeds);
+  const store = memoryStore(engine.domain.model, locale === undefined ? {} : { locale });
+
+  return backendOf(engine, { ...times, store, files: memoryFiles() }, seeds);
 }

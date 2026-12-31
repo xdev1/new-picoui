@@ -17,11 +17,12 @@ First the decisions, then the board manager written with them, then what writing
   - A server of its own, in any language, that answers the calls as JSON (see "Between the views and the backend").
 - The engine is TypeScript, and runs wherever that does: in a browser, in Node, in a function of a cloud. For a server in
   another language:
-  - The entities, the formulas of other records, the filters and the choices are data, which it reads.
+  - The entities, the formulas of other records, the filters, the choices and the actions' `when` are data, which it reads.
   - The rules, the handlers and the access are written once, in its language: the views never run them. A backend in memory for
     demos and tests needs them in TypeScript too.
-  - The functions both sides need (`checks`, a field's `check`, `when`, `derived`) depend on the record's values alone: no other
-    data, no call, no clock. So they run anywhere, or are easily written again, with test cases both have to pass.
+  - The functions both sides need (`checks`, a field's `check`, `derived`) depend on the record's values alone: no other
+    data, no call, no clock. So they run anywhere. A backend in another language has each written by hand, by its
+    name in the description.
 - What the engine never needs is not in it: a choice's colors (`tones`) and its values' labels, a long text's `rows`, how a list is
   shown, what a record is called. These are the views'. A unit stays (`format: 'minutes'`):
   it says what the number means.
@@ -140,11 +141,14 @@ First the decisions, then the board manager written with them, then what writing
     they are sorted by where nothing else is said. A `link` takes both too.
 - A relation is said once, where the id is kept. The other direction is a query; `defineDomain` knows who points to whom.
 - Many to many is always a `link`, an entity of its own: a pair is there once, and removing it removes only the assignment.
+  - So `entity()` refuses a `belongsTo` of several values that is kept, also within a group, a list or a state. A computed one
+    (`collect`) and an action's parameter may have several.
 - A part that is only saved with the whole is a `list` (an invoice's lines). What is changed, linked or allowed on its own is
   an entity.
 - No field is named `id`, `version`, `hidden`, `related` or `can`: a record has these itself.
 - A name (an entity's, a field's, an action's, a filter's, a check's) has letters, digits and `_`, a letter first: it is a
-  part of a path (`address.city`) and of an action's key (`meeting.cancel`). Any other throws.
+  part of a path (`address.city`) and of an action's key (`meeting.cancel`). Any other throws, and so does one that every
+  object of JavaScript has (`constructor`).
 - An entity has no title: what a record is called is the views' matter, and is said at each place (see "In `app-kit`").
 
 ## Files
@@ -154,6 +158,16 @@ First the decisions, then the board manager written with them, then what writing
 - Its value is read like a group's: `name`, `type`, `size`, `uploadedAt`, `uploadedBy`. A table and a form name them by a path
   (`'file.name'`, `<field.file.name label={t('name')} />`).
   - Only `name` can be changed (to rename it), the others are the engine's.
+- An upload is a row that the engine keeps beside the records (`_upload`: the name, the type, the size, the time, the user), and
+  its state: `staged` (no record has it yet), `kept` (one has it), `dropped` (its content is to go).
+  - A save that takes a file makes it `kept` in its own transaction: a save that fails leaves it `staged`. Only the user's own
+    upload is taken, by one record. All but the name is that of the row, whatever the client sent.
+  - A file that a record gives up (another one, none, the record deleted) is `dropped` in that transaction, and so is one that
+    is given back by `discard()`. Its content is removed once that is saved, then its row.
+  - A file in an action's parameters stays `staged` until the handler writes it into a record.
+- The file store (`FileStore`) only keeps contents by their ids: `put`, `remove`, `url`.
+- `backend.sweep({ stagedFor })`: removes what is left: the contents that could not be removed then, and the uploads that no
+  record took for a day (or `stagedFor`). A server calls it now and then.
 - That "New" uploads several files at once, a record each, does not follow from the entity: the app says it in `onNew`, by an
   `UploadForm` in a dialog (see "In `app-kit`").
 
@@ -245,6 +259,7 @@ const { meeting } = domain.entities;
   - It is around picoui's `AppRoot`, not in it: the `AppRoot` renders the dialogs' contents, which have forms too.
   - After each change everything that is shown is loaded again: a rule may have changed any record, so nothing says what depends on what.
   - For views of the app's own: `useList(meeting, { where, sort })` and `useRecord(meeting, id, include)` follow the records,
+    `useToday()` has the business's day (asked once and kept; the forms take it too),
     `useData<typeof data>()` changes them, `useErrorText()` says why a change was refused.
 - The path is the app's, by `<RouterRoot prefix="…">` around the `AppRoot` too: `useRouter()` gives it in parts (`['meetings', 'm1']`) and
   `navigate`, `back`, `forward`, and `<PathLink to="/boards/b1">` leads to one. Which page a path shows is a component of the app's, in picoui's `AppFrame`: no list of routes.
@@ -346,10 +361,7 @@ const { meeting } = domain.entities;
   - `provided()`: the engine computes it in its own way.
   - A value of other records that needs itself (a sum of values that are read from that sum) throws in `defineDomain`, with
     the way round. What a `derived` function reads only it knows: that is found when it is computed.
-- "Today" is the business's: `defineDomain({ timeZone: 'Europe/Berlin' })`, and `domain.today()` in the engine, in the rules and in
-  the views. So everybody sees the same next meeting, and a test sets the day (by `Temporal.Now.plainDateISO`). `today` in a condition is
-  that day (see "What a query brings along").
-  - A time zone per customer: later, given by the engine.
+- `today` in a condition or a default is the business's day (see "The day and the clock"), so everybody sees the same next meeting.
 
 ## Rules, actions, access
 
@@ -358,7 +370,7 @@ const { meeting } = domain.entities;
 - A change through `tx` is checked and calls the rules of what it changes, like any other. Two things differ: it needs no right
   (it acts for the system), and it may set `readOnly` fields.
   - Rules that call each other without end: a fixed limit, at which the transaction ends with an error that names them.
-- `beforeSave(meeting, ({ id, values, before, user, tx, reject }) => changes)` runs before the checks and the write, for a new
+- `beforeSave(meeting, ({ id, values, before, user, today, tx, reject }) => changes)` runs before the checks and the write, for a new
   record (`before` is `undefined`) and a changed one. The changes it gives are part of the same write: one version, `onSave`
   once. They may be `readOnly` fields, and are checked like any value.
   - Its `values` are not checked yet, so each may be missing.
@@ -372,6 +384,8 @@ const { meeting } = domain.entities;
     another one is a type error.
   - `on: 'entity'`: an action of the entity as a whole (an import), `run(importMeetings, params)`. It has no record and no
     `when`.
+  - `when`: the condition under which it is possible, of the record: `{ status: 'planned' }`. One that asks for other records
+    is a function that gives it, called once, for its `own`: `({ own }) => exists(agendaItem, { meeting: own('id') })`.
   - Several records in one step: `run(cancel, [m1, m2], params)`. The handler is called for each in its turn, in one
     transaction: all of them or none. The result is a list.
 - Access is a condition per entity and operation: `true`, `false`, or a `where`, which goes into the query. So pages and totals
@@ -407,6 +421,20 @@ const { meeting } = domain.entities;
 - Computed values are the same for everybody. Only `derived` is computed from what the user sees. The named filters and the
   choices count every record, also one the user may not read.
 
+## Who sees what
+
+The engine reads in one of three ways, and plans a store's query by it (`Planner`):
+
+| Read by                                                                                       | The records          | A restricted field  |
+| --------------------------------------------------------------------------------------------- | -------------------- | ------------------- |
+| `engine`: a formula, an access answer, a rule, a handler, a provider, the engine's own checks | all                  | always              |
+| `described`: a named filter, a choice's condition, an action's `when`                         | all                  | as the user sees it |
+| `asked`: a user's `where`, `sort`, search and `include`, the fields of a record a user gets   | those the user reads | as the user sees it |
+
+- "As the user sees it": by the field's `read` answer. Who does not see it reads it as empty.
+- "Those the user reads", over a relation: the related record's `read` answer, but for its `openFields`.
+- The engine's own code (`tx`) reads everything, whatever the place.
+
 ## Restricted fields
 
 A field that not everybody who reads the record may see says so itself. Who may see it, the engine's access says.
@@ -427,14 +455,15 @@ allow(employee, {
 ```
 
 - In a view its value is `number | undefined`, although it is `required`: the compiler asks for the case that it is not there. The
-  same in an action's `when` and in a `derived` formula, as these run in the views too.
+  same in a `derived` formula, as it runs in the views too.
 - `required` is about saving: `create` needs it, and it cannot be emptied.
 - The record's `hidden` names the restricted fields this user may not see, so hidden is not taken for empty.
 - The engine's own code (rules, handlers, `tx`) sees everything: there `salary` is a `number`.
 - Without a `read` for it nobody sees it. A `read` for a field that is not `restricted` is a type error, so no field is missing
   without the views knowing.
 - A computed field of a restricted one (`sum`, `min`, `max`, `first`, `collect`, `through`) must be `restricted` too, else it is a type
-  error: a department's sum of salaries does not give them away by accident. `derived` needs no mark: it is computed from what
+  error, and `defineDomain` refuses it, also where only the formula's `where` reads it: a department's sum of salaries does not give
+  them away by accident. `derived` needs no mark: it is computed from what
   the user sees.
 - A filter by it, also a named one of the description (`filter()`), finds only the records whose value the user may see, a sort takes the others as empty: nobody finds a value out
   by trying.
@@ -444,45 +473,53 @@ allow(employee, {
 - An entry of its own, `domain-spec/engine`: the views import nothing of it.
 - `defineEngine({ domain, access, handlers, rules, provided, userId })`. `userId(user)`: what the engine notes a user by (a file's
   `uploadedBy`); only an app with files needs it.
-- `connect(engine, { store, files })` runs it on a store: `dataFor(user)` is what a user reads and changes, `transaction(run)` a
+- `connect(engine, { store, files, timeZone })` runs it on a store: `dataFor(user)` is what a user reads and changes, `transaction(run)` a
   change by the engine's own code.
   ```ts
-  const backend = connect(engine, { store: postgresStore(pool, domain.model), files: s3Files(bucket) });
+  const backend = connect(engine, {
+    store: postgresStore(pool, domain.model),
+    files: s3Files(bucket),
+    timeZone: 'Europe/Berlin',
+  });
   ```
   - A rule has its `tx`, never `dataFor`: with a store whose transactions run one after the other that would wait for the rule itself.
-- `inMemory(engine, { seed })` is the same on a store in memory (`memoryStore(model)`, `memoryFiles()`), for demos and tests.
+- `inMemory(engine, { seed, timeZone, locale })` is the same on a store in memory (`memoryStore(model, { locale })`, `memoryFiles()`), for
+  demos and tests.
   - `seed(entity, records)`: the first records, with ids of their own. They may set read-only fields and call no rules, and are checked
     before anything else is done: wrong ones are told by whatever is asked first.
-- The store (`Store`) only keeps the records. The rights, the rules, the checks and the computed values are worked out by the
-  engine, the same on every store.
-  - `read(run)`: the rows as they are at one moment, for one request. `transaction(run)`: a change kept as a whole, or not at all
-    if `run` throws; how it is kept apart from others is the store's.
-  - In both: `get(entity, id)`, `rows(entity, query)`, `count(entity, query)`. A transaction also has `put(entity, row)` and
-    `delete(entity, id)`.
-  - A row: `id`, `version`, `position` (its place under its parent) and `values`, the stored fields as JSON as on the wire. The
-    ids and the versions are made by the engine, the conflict of two changes is its check.
-  - A stored query (`StoredQuery`) is the part of a query the store answers itself, exactly: `where` (the conditions' tagged form,
-    over stored fields of the entity and its `id`, the values as JSON), `sort` (an empty value last, what is equal by `position`, then
-    as first put) and `page`.
-    - Stored: a text, a number, a choice, a relation, a boolean, a day, and a time whose texts are in its order (not one with a
-      zone). Not: a computed field, another record's, a group, a list, a state, a filter of the entity, the search, a field the
-      user may not see, a time against `today`.
-    - Of a query's conditions the store gets those it answers (of an `and`, its parts), and the engine asks the rest of each
-      record it gives. Only a query that is all the store's, with its sort and the user's right to read, is paged by the store.
-    - The engine asks the same way for what it needs itself: the records a relation points from, a unique value.
-    - What is asked for one row each (a record by its id, the rows that point to a record) and comes at the same moment is
-      asked together, as one query with `{ in }`: the records of a list are worked out at once, so a list costs the store a
-      question per kind, not per record.
-  - `matches(entity, row, where)` and `sorted(entity, rows, sort)` answer a stored query for a store that keeps its rows itself;
-    `storeContract(make)` checks any store against them, and its transactions.
-- The files' contents have a port of their own (`FileStore`): `stage`, `staged`, `keep`, `remove`, `url`.
+- The store (`Store`) only keeps the rows: of the model's entities, and of the engine's own, whose names start with `_`
+  (`storedModelOf(model)`: both). The rights, the rules, the checks and the computed values are the engine's, the same on
+  every store.
+  - `read(run)`: reads of one moment, for one request. `transaction(run)`: reads and writes, all of them kept or, if `run`
+    throws, none; a read sees the writes before it.
+    - Serializable: what it reads and writes is as if the transactions ran one after the other. A store that cannot end one
+      so throws a `StoreConflict`, from any call within it or at its end, and has changed nothing. It does not run it again
+      itself.
+  - In both: `rows(query)`, the answer to a query. A transaction also has `put(entity, row)` and `delete(entity, id)`.
+  - A row: `id`, `version`, `position` and `values`, the stored fields as JSON as on the wire. The ids, the versions and the
+    positions are made by the engine, the conflict of two changes is its check.
+    - The `position` is the place under the parent (the entity's `order`); without one it is when the record was made, so
+      such records come as they were created.
+  - The store answers the whole of a query (see "What a store's query means"): the conditions, the search, the sort, the
+    page, the number of all, the computed values and what the user may do with each record. The engine asks no record
+    alone what a list asks.
+    - A list is one query, and one more for each relation that is included. So are a record, and the choices of a relation.
+    - What a function makes (`derived()`, `provided()`) is the engine's: of a record that was read.
+    - What is asked for one row each at the same moment (records by their ids) is asked together, as one query.
+    - Within a request or a transaction an answer is kept until a row it was made of may have changed.
+  - A store is beside its database: its reads and writes within `run` are awaited one by one. A database reached per
+    request over HTTP is no store; there the backend is on the server and the views reach it by `domain-spec/wire`.
+  - `storeContract(make)` checks any store: its answers against those of `answerQuery`, and its transactions.
+- The files' contents have a port of their own (`FileStore`): `put`, `remove`, `url`.
 - `changesOf(installed, model, steps)`: what changes for a backend from the domain it has installed (as `domainToJson` gave
   it) to the domain of now: new entities and stored fields worked out, a renamed or dropped one by a step (`rename()`,
-  `drop()`), a field whose values are kept in another form refused, also one within a group, a list or a state. A backend
+  `drop()`), a field whose values are kept in another form refused, also one within a group, a list or a state, and an
+  installed domain of another `format` as a whole. A backend
   writes the changes in its own way.
 - Queries:
   - A search finds the records that have each word in one of the fields. Empty values are last, in both directions.
-  - Without a `sort`: an entity's own order, else its `sort`, else as the records were created.
+  - Without a `sort`: by the entity's `sort`, where it has one. What is equal by the sort: by the records' places (the entity's
+    `order`), without an `order` as they were created; at last by the id.
   - `choices(entity, field, { id, values, show, search, page })`: the records a form offers for a relation, for the values it has now.
 - Writes:
   - A change that changes nothing is none: no rule, the same version. An unchanged value may be named, also of a read-only field.
@@ -493,18 +530,106 @@ allow(employee, {
   - A relation's record must be there, and one the user names must be one they may name. What a default or a rule sets is not
     the user's: it may name a record they may not read.
   - A refusal ends the whole transaction, also where a rule caught it.
-- Files: `upload` stages one until a record names it, `discard` gives it up, `fileUrl` is its address.
+- Files: `upload` stages one until a record names it, `discard` gives it up, `fileUrl(entity, id, path)` is its address, by the path of
+  its field, also within a group (`contract.scan`).
   - An upload becomes the file of one record, at one place: a second one that names it is refused (`file`), also within
     one change. An action's parameters are no place: its handler gives the file to a record.
 - `provide(entity, { field: function })`: the values of `provided()` fields. The function may be `async`; what it gets and finds is
   without such values, so they never ask each other without end.
 
+## Two changes at once
+
+- A change is made on the records as they are, as if it was the only one: the store's transactions are serializable. So
+  a unique value is there once, and nothing that a check or a rule read is another one when the change is saved.
+- Where the store throws a `StoreConflict`, the engine runs the whole change again, at most three times; then the write is
+  refused as a `conflict`, and `Backend.transaction` throws it.
+- So a handler, a rule and the function of `Backend.transaction` may run more than once for one change. They change nothing
+  but through `tx`.
+- Two users who edit the same record: `update(…, { version })` refuses the second one (`conflict`). Without a `version`
+  the last change counts.
+
+## The day and the clock
+
+- The time zone and the clock are the backend's, not the domain's: `connect(engine, { store, files, timeZone, clock })`. A
+  backend per customer has the customer's time zone. An unknown one throws a `RangeError` there.
+  - `clock: () => Temporal.Instant`, the computer's by default; a test gives its own.
+- The clock is read once for a request, and once for each try of a change. All in it is of that moment: `today` in a condition
+  and as a default, an upload's time, a new record's place. So a change that goes past midnight has one day.
+- A handler and a rule get the day as `today`. A view asks for it: `const { today, timeZone } = await data.about()`.
+
+## What a store's query means
+
+A store answers a whole query (`StoreQuery`, `domain-spec/engine`): the rows a test holds for, in an order, a page of
+them, their number, and more values per row. A plan is data, so a store in another language reads it. What it means is one
+function, `answerQuery`; a store that cannot work a query out itself calls it over its rows.
+
+- A value is a list: none, one or several.
+  - `id`: the row's id.
+  - `field`: what is at the path; `undefined`, `null`, `''` and `[]` are none; a list is its values that are not
+    none. Where a name of the path meets a list of parts (a list field), the rest is read of each part: all of them
+    in one list.
+  - `related`: for each id of `by`, in their order, the row of `entity` with it (none where there is no such row, or
+    its `where` does not hold for it), then its `value`; all of them in one list. Within `where` and `value`, that
+    row is the row, and the row around is `up` 1.
+  - `others`: over the rows of `entity` for which `where` holds (the row around is `up` 1). `count`: their number,
+    always one value. The others read `of` of each row, without the none: `sum` their sum, 0 of none; `min` and `max`
+    the least and the greatest by the type's order, none of none; `first` the first and `collect` all of them, in the
+    order of `sort`, then of the rows' `position`, then of their ids; `collect` has an equal value once.
+  - `guarded`: the value where the test holds for the row, else none.
+- A value's type: a `field`'s is given; `id` is `key`; `related` and `guarded` have their value's; `count` and `sum`
+  are `number`, the other `others` have their `of`'s.
+- A test has two answers, yes and no; a value that is none is no error.
+  - `equals`: one of the value's is equal to one of the operand's. `contains`, `atLeast`, `atMost`, `under` (less
+    than): one of the value's and one of the operand's are so. None on either side: no.
+  - `empty`: the value is none.
+  - `exists`: there is a row of `entity` for which `where` holds (the row around is `up` 1).
+  - `and` of none: yes. `or` of none: no.
+- The rows of an answer: those the `where` holds for; in the order of the sort's keys, a key by the first of its
+  values, none last in both directions; equal ones by their `position`, then by their ids' code units; then the page.
+  `total` counts before the page.
+- `selected`: a value that is not `many` as its one value or `undefined`, a `many` one as a list, a test as a
+  boolean. `many`: a `field`'s is given; a `related` is when its `by` or its `value` is; `collect` is; `guarded` as
+  its value.
+
+How the types compare (`StoreType`):
+
+| Type                       | Equal                         | Order                                                               | A part (`contains`)           |
+| -------------------------- | ----------------------------- | ------------------------------------------------------------------- | ----------------------------- |
+| `text`                     | their folds are               | the locale's collation, without case and accents, digits as numbers | the fold has the other's fold |
+| `key`                      | exactly                       | by code units                                                       | no                            |
+| `number`                   | as numbers                    | as numbers                                                          | no                            |
+| `boolean`                  | the same                      | `false` first                                                       | no                            |
+| `date`, `time`, `dateTime` | the same moment of their kind | by time                                                             | no                            |
+| `instant`, `zonedDateTime` | the same instant              | by the instant                                                      | no                            |
+| `{ rank }`                 | exactly                       | by the place in the list                                            | no                            |
+| `json`                     | not compared                  | not compared                                                        | no                            |
+
+- The fold of a text: `text.normalize('NFKD').replace(/\p{M}+/gu, '').toLowerCase()`.
+- The collation: `new Intl.Collator(locale, { sensitivity: 'base', numeric: true })`, the Unicode collation of the
+  locale at its first level, which a database with ICU has too.
+- A store may keep what it needs to answer so (a folded copy of a text, an instant beside a zoned time). What it
+  answers is the table's.
+
 ## Errors
 
-- A write gives a result; its error has one of the fixed kinds: `invalid`, `conflict`, `forbidden`, `notPossible`, `notFound`.
-  - `invalid` names each field with a code. Those only the engine gives: `unknown`, `readOnly`, `notFound`, `unique`, `choice`, `file`,
-    and a rule's own.
-  - `notPossible` says why: `state` (an action's `when`), or `inUse` (with the `entity` that holds the record, and how many).
+- A write gives a result; its error has one of the fixed kinds, asked in this order, the first that applies:
+  1. `malformed`: what was asked is no request of this domain: its shape, a name in it (`code`, and the place `at`). The
+     client's mistake, not the user's: a view shows a general error, no field's.
+  2. `notFound`: the record is not there, or the user may not read it.
+  3. `forbidden`: the user may not do this to it.
+  4. `conflict`: the version is not the record's.
+  5. `notPossible`: `state` (an action's `when` does not hold), or `inUse` (with the `entity` that holds the record, and how
+     many).
+  6. `invalid`: the values or the parameters, each field with a code. Those only the engine gives: `readOnly`, `notFound`,
+     `unique`, `choice`, `file`, and a rule's own.
+- So a refusal tells nothing of a record to who may not know it, and nothing of values to who may not change them.
+  - An action with several records asks 2 to 5 of each, then its parameters once.
+  - `move` asks the right to change its record, and to read the one it goes beside.
+  - `create`: `forbidden` first where the user may create none at all. A right that depends on the values is asked of valid
+    ones, so it comes last.
+- In process `malformed` is an exception, a `QueryError`: there it is a programmer's mistake. Over the wire it is an answer (see
+  "Between the views and the backend"). A wrong query of a rule, a handler or an access answer is the server's fault: a
+  plain error, never `malformed`.
 - The network and bugs throw. `get` gives `undefined` for a record that is not there or may not be seen.
 - Within a transaction everything throws, so nothing is half done.
 
@@ -513,15 +638,34 @@ allow(employee, {
 - One language everywhere: conditions by path, combined by `and`, `or`, `not`. In the description (a filter, the choices, the
   access) also `exists(entity, { … })`: there is another record. Not in a query: there it is a filter's name, so nobody
   asks for records by those they may not read.
-- At run time every condition is the same data (`Condition`: `where`, `exists`, `and`, `or`, `not`), also the one of a
-  formula.
+- A condition is written in the short forms (`{ status: 'planned', start: { min: today } }`) and read in one form, the checked
+  one (`CheckedCondition`): `compare` (a path, an operator, what it is compared with), `empty`, `filter`, `exists`, `not`, `and`,
+  `or`. So is a query (`CheckedQuery`), with its sort, its page and what it brings along.
+  - `checkCondition` and `checkQuery` (`domain-spec/reading`) are the only code that reads the short forms. Everything else, the
+    engine and a server in another language, reads the checked one.
+  - What is wrong is refused there, as a `QueryError` with a `code` and the place (`at`): the conditions of the description
+    in `defineDomain`, an answer of the access when it is first asked, a query's when it is asked. Refused are a path that is none, that
+    a function works out, within a list's parts or to a password; an operator the field does not have; a value of another
+    kind than the field's; a reference its place does not have.
+  - What a condition may use is its place's (`ConditionScope`):
+
+    | Where               | References              | `exists()` | A filter by its name |
+    | ------------------- | ----------------------- | ---------- | -------------------- |
+    | a formula's `where` | `today`                 | yes        | no                   |
+    | a named filter      | `own`, `given`, `today` | yes        | no                   |
+    | a choice            | `own`, `from`, `today`  | yes        | no                   |
+    | an action's `when`  | `own`, `today`          | yes        | no                   |
+    | an access answer    | `own`, `today`          | yes        | no                   |
+    | a query's `where`   | `today`                 | no         | yes                  |
+
+  - A restricted field is asked as the user sees it: who does not see it asks by an empty value.
   - What `and()`, `or()`, `not()` and `exists()` gave is told from conditions by field (whose names are the app's, `kind`
     too) by a mark: a registered symbol (`Symbol.for`), so two copies of the package know each other's.
 - A filter that is no field is described, not programmed:
   `({ own, given }) => exists(membership, { board: own('board'), person: given })`, "there is a membership with this meeting's
   board and the asked person". `own` is a field of the record, `given` the filter's value; combined by `not`, `and`, `or`.
   - A reference is all that is asked of a field (`{ person: given }`), not a limit of it (`{ salary: { min: given } }`: a
-    type error, and it throws when asked); only `today` is one.
+    type error, and `defineDomain` refuses it); only `today` is one.
   - The function is called once, when it is defined, and gives the description. It is one so that `own` and `given` have the types
     of this place: a wrong field is an error at its condition.
 - So a database runs it within the query, and a server in another language reads it.
@@ -546,23 +690,30 @@ allow(employee, {
   - A request is one object per function, named by `call` (`find`, `get`, `choices`, `create`, `update`, `remove`, `move`,
     `run`): `{ call: 'update', entity: 'meeting', id, changes, version }`. An action is named as its entity has it.
   - A response: `{ ok: true, value }` or `{ ok: false, error }`, the error a write's refusal as it is. A reading function of
-    `remoteData` throws on a refusal, as the data provider's do.
+    `remoteData` throws a `QueryError` for one that is `malformed`, as the data provider in process does; a write gives it as its
+    result.
   - Values as in `toJson`: a day and a time as their texts, an empty field left out. In `changes`, `null` empties a field (a
     field left out stays as it is).
     - A record's group without any value is sent as `{}`: a group that is left out was not asked for, or is hidden.
   - A condition in its tagged form (`{ kind: 'and', conditions }`, `{ kind: 'where', where }`), a value in it coded by the
     field at its path, a named filter's by its type; `today` stays a reference, which the engine resolves.
   - A record: `id`, `version`, its fields, `hidden` and `related` where there are some, and `can`.
-  - Each end checks what it reads: an unknown call, entity, action or field's type is answered as `invalid`, with the place as
-    the problem's field (`where.start`). The rights and the rules are the engine's, as without the wire.
-    - `answer()` checks the whole request before the engine gets it: its parts' types (`ids`, `sort`, `page`: `type`), the
-      paths of `where` and `sort`, the names in `include` and `show`, a key of the query, a `move` of an entity without an
-      `order` (`unknown`), a named filter's value and the operators (`type`). So nothing a client sends throws.
+  - Nothing a client sends makes `answer()` throw: what is no request of the domain is answered as `malformed`, with the
+    place (`at`: `where.start`). What it throws is a fault of the server. The rights and the rules are the engine's, as
+    without the wire.
+    - The code `shape`: the request's parts (`ids`, `sort`, `page`), an unknown call, entity or action, a name in `show`, a key of
+      the query, a `move` of an entity without an `order`. Else the query's own (`checkQuery`), and `path` for a field that is
+      none.
+    - A value of another type than its field's is the user's to correct: `invalid`, at the field (`type`).
   - Files are not sent as JSON: `upload`, `discard` and `fileUrl` are the app's transport's, given as `remoteData`'s third
     argument; without them they throw.
 - `domainToJson(domain)`: what a domain describes, as JSON, for a server in another language or a tool: the entities with their
-  fields, the formulas, the filters, the checks, the actions, the error codes. A function (a computed field's, a check's test, an
-  action's `when`) is `{ kind: 'function' }`: it is code, written again where it is needed. No way back from it to a domain.
+  fields, the formulas, the search, the filters, the choices, the checks, the actions, the error codes. No way back from it to a
+  domain.
+  - `format`: the number of its form. A later form that a reader of this one would take wrongly has the next number, and
+    `changesOf` refuses an installed domain of a form it does not know.
+  - A function (a computed field's, a check's test) is `{ kind: 'function' }`: it is code, which a backend in another language
+    has written by hand, under the function's name there.
 - No tRPC: the types come from the description already. An app may use it, or anything else, beside it for what is no entity and
   no action.
 
@@ -771,13 +922,13 @@ const choices = [
 ```ts
 const cancel = action(meeting, 'cancel', {
   params: { reason: longText({ required: true }) },
-  when: ({ status }) => status.is === 'planned',
+  when: { status: 'planned' },
 });
 
-const markHeld = action(meeting, 'markHeld', { when: ({ status }) => status.is === 'planned' });
+const markHeld = action(meeting, 'markHeld', { when: { status: 'planned' } });
 
 const approveMinutes = action(meeting, 'approveMinutes', {
-  when: ({ status }) => status.is === 'held' && status.minutes === 'draft',
+  when: { status: 'held', 'status.minutes': 'draft' },
 });
 
 const recordMinutes = action(agendaItem, 'recordMinutes', {
@@ -790,7 +941,6 @@ const recordMinutes = action(agendaItem, 'recordMinutes', {
 ```ts
 const domain = defineDomain({
   model,
-  timeZone: 'Europe/Berlin',
   formulas: computedFields,
   search: searches,
   filters,
@@ -917,7 +1067,7 @@ const access = [
 ```ts
 const engine = defineEngine({ domain, access, handlers, rules, userId: (user: User) => user.id });
 
-const data = inMemory(engine, { seed: seeds }).dataFor(currentUser);
+const data = inMemory(engine, { seed: seeds, timeZone: 'Europe/Berlin' }).dataFor(currentUser);
 ```
 
 ### In a view

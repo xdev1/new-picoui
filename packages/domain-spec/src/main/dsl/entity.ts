@@ -1,5 +1,18 @@
-import type { AnyEntity, Entity, Field, Fields, Id, IdType, Model, ModelOf, Sort, ValueTraits } from '../api/index.js';
+import type {
+  AnyEntity,
+  Entity,
+  Field,
+  FieldData,
+  Fields,
+  Id,
+  IdType,
+  Model,
+  ModelOf,
+  Sort,
+  ValueTraits,
+} from '../api/index.js';
 import { fieldsOf } from '../reading/fields.js';
+import { ownOf } from '../reading/own.js';
 import { orderOf } from '../reading/paths.js';
 import { checkDescribed } from './described.js';
 import { belongsTo } from './fields.js';
@@ -29,7 +42,7 @@ function entity<const N extends string, F extends Fields>(
 
 // How an entity's records are ordered, checked.
 function placesOf(name: string, fields: Fields, order: string | undefined, sort: Sort | undefined) {
-  if (order !== undefined && fields[order]?.kind !== 'belongsTo') {
+  if (order !== undefined && ownOf(fields, order)?.kind !== 'belongsTo') {
     throw new Error(`The entity "${name}": its order "${order}" is no relation.`);
   }
 
@@ -92,22 +105,28 @@ function checkNames(name: string, fields: Fields): void {
 
   checkDescribed(`The entity "${name}"`, fields);
 
-  const secret = passwordIn(fields);
+  const secret = pathOf(fields, ({ kind }) => kind === 'password');
 
   if (secret !== undefined) {
     throw new Error(
       `The entity "${name}": "${secret}" is a password, which no record keeps: it is an action's parameter.`,
     );
   }
+
+  const several = pathOf(fields, (field) => field.kind === 'belongsTo' && field.multiple && !field.computed);
+
+  if (several !== undefined) {
+    throw new Error(`The entity "${name}": "${several}" points to several records. Many to many is a \`link\`.`);
+  }
 }
 
-// The first password among the fields, also within a group, a list or a state: its path.
-function passwordIn(fields: Fields, path = ''): string | undefined {
+// The path of the first such field, also within a group, a list or a state.
+function pathOf(fields: Fields, isIt: (field: FieldData) => boolean, path = ''): string | undefined {
   for (const [name, field] of Object.entries(fields)) {
     const within = field.kind === 'oneOf' ? Object.values(field.states) : [fieldsOf(field) ?? {}];
-    const found = field.kind === 'password'
+    const found = isIt(field)
       ? `${path}${name}`
-      : within.map((each) => passwordIn(each, `${path}${name}.`)).find((each) => each !== undefined);
+      : within.map((each) => pathOf(each, isIt, `${path}${name}.`)).find((each) => each !== undefined);
 
     if (found !== undefined) {
       return found;

@@ -5,6 +5,7 @@ export type { WireRequest, WireResponse, WireSend };
 
 /** What one end asks of the other, as JSON: one of the data provider's functions with what it takes. */
 type WireRequest =
+  | { readonly call: 'about' }
   | { readonly call: 'find'; readonly entity: string; readonly query?: Json }
   | { readonly call: 'get'; readonly entity: string; readonly id: string; readonly include?: Json }
   | { readonly call: 'choices'; readonly entity: string; readonly field: string; readonly query: Json }

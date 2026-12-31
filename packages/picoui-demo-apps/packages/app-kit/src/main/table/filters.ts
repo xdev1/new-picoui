@@ -43,6 +43,9 @@ function filterKindOf({ field, relation, name, isQueryable }: ColumnSpec) {
 const isObject = (value: FilterValue | undefined): value is Values =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+// A range without a start and an end asks nothing.
+const isUnlimited = (value: Values) => [value['from'], value['to']].every((each) => (each ?? '') === '');
+
 /** The values of the table's filters as conditions of a query. */
 function whereOf(columns: readonly ColumnSpec[], filters: Values): Readonly<Record<string, unknown>> {
   const result: Record<string, unknown> = {};
@@ -66,14 +69,14 @@ function whereOf(columns: readonly ColumnSpec[], filters: Values): Readonly<Reco
         break;
 
       case 'number':
-        if (isObject(value)) {
+        if (isObject(value) && !isUnlimited(value)) {
           result[path] = range(value['from'] ?? undefined, value['to'] ?? undefined);
         }
 
         break;
 
       case 'date':
-        if (isObject(value)) {
+        if (isObject(value) && !isUnlimited(value)) {
           result[path] = dateRange(field, value);
         }
 

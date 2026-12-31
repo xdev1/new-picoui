@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import type { Data } from '../../main/index.js';
 import { and, exists, not, or, today } from '../../main/index.js';
@@ -15,12 +15,6 @@ import {
   person,
 } from '../board-manager.js';
 import { admin, anna, backendOf, ben } from './board-manager-engine.js';
-
-beforeEach(() => {
-  vi.spyOn(Temporal.Now, 'plainDateISO').mockReturnValue(Temporal.PlainDate.from('2027-01-10'));
-});
-
-afterEach(() => vi.restoreAllMocks());
 
 const idsOf = ({ records }: { records: readonly { id: string }[] }) => records.map(({ id }) => id);
 
@@ -109,7 +103,7 @@ describe('a query', () => {
   it('refuses what no query asks', async () => {
     await expect(find({ where: exists(membership, {}) as never })).rejects.toThrow('filter');
     await expect(find({ where: { title: { not: 'Budget', in: ['Audit'] } } })).rejects.toThrow('one thing at a time');
-    await expect(find({ where: { title: { min: today } } })).rejects.toThrow('today');
+    await expect(find({ where: { title: { min: today } } })).rejects.toThrow('`min` asks one number');
   });
 
   it('asks for a state by its name, and for its fields only in it', async () => {

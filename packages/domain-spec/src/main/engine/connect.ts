@@ -1,6 +1,8 @@
 import type {
   AnyAction,
   AnyEntity,
+  AnyInclude,
+  AnyQuery,
   Data,
   Engine,
   EntityMap,
@@ -13,25 +15,44 @@ import type {
   UploadOptions,
   WriteResult,
 } from '../api/index.js';
+import { checkQuery } from '../reading/check-condition.js';
+import { ownOf } from '../reading/own.js';
 import { DataError } from './data-error.js';
-import { Evaluator } from './evaluate.js';
-import type { AnyChoicesQuery, AnyInclude, AnyQuery } from './reader.js';
+import { ListRights } from './list-rights.js';
+import type { Moment } from './plan.js';
+import type { AnyChoicesQuery } from './reader.js';
 import { Reader } from './reader.js';
 import { UserRights } from './rights.js';
 import type { RowValues } from './rows.js';
 import { Rows } from './rows.js';
+import { StoreConflict } from './store-conflict.js';
+import { storedModelOf } from './system.js';
 import type { AnyPlace } from './transaction.js';
 import { Transaction } from './transaction.js';
+import { Uploads } from './uploads.js';
 
-export type { Backend };
+export type { Backend, Times };
 export { backendOf, connect };
 
 type Backend<M extends EntityMap, X extends FilterDefinition, A extends string, U> = {
   /** The records as a user sees and changes them. Not for a rule: it has its `tx`. */
   dataFor(user: U): Data<M, X, A>;
-  /** A change by the engine's own code (a job of the night): all of it is saved, or nothing. */
+  /**
+   * A change by the engine's own code (a job of the night): all of it is saved, or nothing. `run`
+   * may be called more than once, where another change came between; it changes nothing but
+   * through `tx`.
+   */
   transaction<R>(run: (tx: Records<M, X>) => Promise<R>): Promise<R>;
+  /**
+   * Clears what is left of files that no record has: those a record gave up whose contents could
+   * not be removed then, and uploads that were in no record for `stagedFor` (a day by default).
+   * Gives their number. For the app's server to call now and then.
+   */
+  sweep(options?: { readonly stagedFor?: Temporal.Duration }): Promise<number>;
 };
+
+// How often a change is tried where others come between.
+const TRANSACTION_TRIES = 3;
 
 type Places = {
   /** Where the records are kept. */
@@ -40,51 +61,108 @@ type Places = {
   readonly files: FileStore;
 };
 
+type Times = {
+  /** The business's: `today` is its day, for everybody. */
+  readonly timeZone: string;
+  /** What time it is: the computer's clock by default; a test gives its own. */
+  readonly clock?: () => Temporal.Instant;
+};
+
 /**
  * Runs an engine on a store: the rights, the rules, the checks and the computed values are worked
  * out here, the store only keeps the records.
  *
  * ```ts
- * const backend = connect(engine, { store: memoryStore(domain.model), files: memoryFiles() });
+ * const backend = connect(engine, {
+ *   store: memoryStore(domain.model),
+ *   files: memoryFiles(),
+ *   timeZone: 'Europe/Berlin',
+ * });
  * const data = backend.dataFor(user);
  * ```
  */
 function connect<M extends EntityMap, X extends FilterDefinition, A extends string, U>(
   engine: Engine<M, X, A, U>,
-  places: Places,
+  options: Places & Times,
 ): Backend<M, X, A, U> {
-  return backendOf(engine, places, []);
+  return backendOf(engine, options, []);
 }
 
 /** A backend whose store starts with first records: they are there before anything else is done. */
 function backendOf<M extends EntityMap, X extends FilterDefinition, A extends string, U>(
   given: Engine<M, X, A, U>,
-  { store, files }: Places,
+  { store, files, timeZone, clock = Temporal.Now.instant }: Places & Times,
   seeds: readonly Seeds[],
 ): Backend<M, X, A, U> {
   const engine = given as unknown as Engine;
-  const { model } = engine.domain;
+  const model = storedModelOf(engine.domain.model);
+
+  // An unknown time zone throws here, not at the first use.
+  Temporal.Instant.fromEpochMilliseconds(0).toZonedDateTimeISO(timeZone);
+
+  let last = 0;
+
+  // Each after the one before, also of the same moment.
+  const nextPlace = ({ now }: Moment) => {
+    last = Math.max(last + 1, Number(now.epochNanoseconds / 1000n));
+
+    return last;
+  };
+
+  // Asked once for each request and each try of a change: its day stays the same throughout.
+  const momentOf = (): Moment => {
+    const now = clock();
+
+    return { now, today: now.toZonedDateTimeISO(timeZone).toPlainDate(), timeZone };
+  };
+
+  const tried = async <R>(run: () => Promise<R>, tries = TRANSACTION_TRIES): Promise<R> => {
+    try {
+      return await run();
+    } catch (error) {
+      if (tries > 1 && error instanceof StoreConflict) {
+        return tried(run, tries - 1);
+      }
+
+      throw error;
+    }
+  };
 
   const changed = async <R>(run: (transaction: Transaction) => Promise<R>, user?: U): Promise<R> => {
-    const done = await store.transaction(async (rows) => {
-      const transaction = new Transaction(engine, new Rows(model, rows), files, user);
+    const done = await tried(() =>
+      store.transaction(async (rows) => {
+        const moment = momentOf();
+        const transaction = new Transaction(engine, {
+          rows: new Rows(model, rows),
+          moment,
+          nextPlace: () => nextPlace(moment),
+          user,
+        });
 
-      try {
-        const value = await run(transaction);
+        try {
+          const value = await run(transaction);
 
-        transaction.check();
+          transaction.check();
 
-        return { value, kept: [...transaction.keptFiles], dropped: [...transaction.droppedFiles] };
-      } finally {
-        transaction.end();
-      }
-    });
+          return { value, dropped: [...transaction.uploads.dropped] };
+        } finally {
+          transaction.end();
+        }
+      })
+    );
 
-    // Once the records are saved.
-    await files.keep(done.kept);
-    await files.remove(done.dropped);
+    if (done.dropped.length > 0) {
+      // The records are saved: what goes wrong now is no matter of theirs, and left to `sweep()`.
+      await clear(done.dropped).catch(() => {});
+    }
 
     return done.value;
+  };
+
+  // The contents first: a row is there as long as something of its file may be.
+  const clear = async (ids: readonly string[]): Promise<void> => {
+    await files.remove(ids);
+    await tried(() => store.transaction((rows) => new Uploads(new Rows(model, rows)).forget(ids)));
   };
 
   const ready = seeds.length === 0 ? Promise.resolve() : changed(async (transaction) => {
@@ -113,17 +191,14 @@ function backendOf<M extends EntityMap, X extends FilterDefinition, A extends st
 
     // On the records as they are at one moment.
     const read = async <R>(
-      run: (reader: Reader, rights: UserRights) => Promise<R>,
+      run: (reader: Reader) => Promise<R>,
       signal?: AbortSignal,
     ): Promise<R> => {
       await ready;
 
-      const result = await store.read((rows) => {
-        const evaluator = new Evaluator(engine.domain, new Rows(model, rows));
-        const rights = new UserRights(engine, user, evaluator, userId());
-
-        return run(new Reader(engine, evaluator, rights), rights);
-      });
+      const result = await store.read((rows) =>
+        run(new Reader(engine, new Rows(model, rows), momentOf(), new UserRights(engine, user, userId())))
+      );
 
       signal?.throwIfAborted();
 
@@ -131,16 +206,20 @@ function backendOf<M extends EntityMap, X extends FilterDefinition, A extends st
     };
 
     const write = async <R>(
-      run: (transaction: Transaction, rights: UserRights) => Promise<R>,
+      run: (transaction: Transaction, reader: Reader) => Promise<R>,
     ): Promise<WriteResult<R>> => {
       try {
         return {
           ok: true,
-          value: await transact((transaction) => run(transaction, transaction.rights(userId())), user),
+          value: await transact((transaction) => run(transaction, transaction.readerOf(userId())), user),
         };
       } catch (error) {
         if (error instanceof DataError) {
           return { ok: false, error: error.error };
+        }
+
+        if (error instanceof StoreConflict) {
+          return { ok: false, error: { kind: 'conflict' } };
         }
 
         throw error;
@@ -156,11 +235,18 @@ function backendOf<M extends EntityMap, X extends FilterDefinition, A extends st
     return {
       domain: engine.domain,
 
+      async about(signal?: AbortSignal) {
+        signal?.throwIfAborted();
+
+        return { timeZone, today: momentOf().today };
+      },
+
       find: ({ name }: AnyEntity, query: AnyQuery = {}, signal?: AbortSignal) =>
-        read(async (reader, rights) => {
+        read(async (reader) => {
+          const rights = new ListRights(engine, reader);
           const page = await reader.find(name, query);
-          const where = query.where ?? {};
-          const actions = Object.values(engine.domain.actions[name] ?? {}).filter(({ on }) => on === 'entity');
+          const { where } = checkQuery(engine.domain, name, query);
+          const actions = Object.values(ownOf(engine.domain.actions, name) ?? {}).filter(({ on }) => on === 'entity');
           const can: Record<string, boolean> = {};
 
           for (const each of actions) {
@@ -177,53 +263,61 @@ function backendOf<M extends EntityMap, X extends FilterDefinition, A extends st
         read((reader) => reader.choices(name, field, query), signal),
 
       create: ({ name }: AnyEntity, values: RowValues) =>
-        write(async (transaction, rights) => {
-          const id = await transaction.create(name, values, rights);
+        write(async (transaction, reader) => {
+          const id = await transaction.create(name, values, reader);
 
-          return transaction.seen(name, id, rights);
+          return reader.changed(name, id);
         }),
 
       update: ({ name }: AnyEntity, id: string, changes: RowValues, { version }: { version?: string } = {}) =>
-        write(async (transaction, rights) => {
-          await transaction.update(name, id, changes, rights, [], version);
+        write(async (transaction, reader) => {
+          await transaction.update(name, id, changes, reader, [], version);
 
-          return transaction.seen(name, id, rights);
+          return reader.changed(name, id);
         }),
 
       remove: ({ name }: AnyEntity, ids: readonly string[]) =>
-        done((transaction, rights) => transaction.remove(name, ids, rights)),
+        done((transaction, reader) => transaction.remove(name, ids, reader)),
 
       move: ({ name }: AnyEntity, id: string, to: AnyPlace) =>
-        done((transaction, rights) => transaction.move(name, id, to, rights)),
+        done((transaction, reader) => transaction.move(name, id, to, reader)),
 
       run: (action: AnyAction, ...args: readonly unknown[]) =>
-        write((transaction, rights) => transaction.run(action, args, rights)),
+        write((transaction, reader) => transaction.run(action, args, reader)),
 
       async upload(file: File, options?: UploadOptions) {
-        const id = userId();
+        const user = userId();
 
-        if (id === undefined) {
+        if (user === undefined) {
           throw new Error('An upload notes whose it is: `defineEngine({ userId })`.');
         }
 
-        return files.stage(file, id, options);
+        const id = crypto.randomUUID();
+        const value = await transact((transaction) => transaction.upload(id, file, user));
+
+        try {
+          await files.put(id, file, options);
+        } catch (error) {
+          await transact(({ uploads }) => uploads.drop(id)).catch(() => {});
+
+          throw error;
+        }
+
+        return value;
       },
 
       async discard(all: readonly FileValue[]) {
-        const own: string[] = [];
-
-        for (const { id } of all) {
-          if ((await files.staged(id, userId() ?? '')) !== undefined) {
-            own.push(id);
+        await transact(async ({ uploads }) => {
+          for (const { id } of all) {
+            if ((await uploads.staged(id, { userId: userId() })) !== undefined) {
+              await uploads.drop(id);
+            }
           }
-        }
-
-        await files.remove(own);
+        });
       },
 
-      async fileUrl({ name }: AnyEntity, id: string, field: string) {
-        const record = await read((reader) => reader.get(name, id));
-        const file = record?.[field] as FileValue | undefined;
+      async fileUrl({ name }: AnyEntity, id: string, path: string) {
+        const file = await read((reader) => reader.file(name, id, path));
 
         return file && files.url(file.id);
       },
@@ -234,5 +328,28 @@ function backendOf<M extends EntityMap, X extends FilterDefinition, A extends st
     dataFor,
     transaction: <R>(run: (tx: Records<M, X>) => Promise<R>) =>
       transact((transaction) => run(transaction.records() as unknown as Records<M, X>)),
+
+    async sweep({ stagedFor = Temporal.Duration.from({ hours: 24 }) } = {}) {
+      await ready;
+
+      const before = momentOf().now.toZonedDateTimeISO(timeZone).subtract(stagedFor).toInstant();
+      // Those of now, in a transaction: a save at the same time takes a staged file, or it finds
+      // none.
+      const left = await tried(() =>
+        store.transaction(async (rows) => {
+          const uploads = new Uploads(new Rows(model, rows));
+
+          await uploads.dropStaged(before);
+
+          return uploads.leftOver();
+        })
+      );
+
+      if (left.length > 0) {
+        await clear(left);
+      }
+
+      return left.length;
+    },
   });
 }

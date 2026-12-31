@@ -1,5 +1,6 @@
 import type { AnyEntity, DomainChange, DomainChanges, InstalledDomain, Model, UpgradeStep } from '../api/index.js';
-import { storedFieldsOf } from './stored.js';
+import { DOMAIN_FORMAT } from '../wire/domain-json.js';
+import { storedFieldsOf } from './rows.js';
 
 export { changesOf, drop, rename };
 
@@ -63,7 +64,7 @@ function installedFields(entity: unknown): InstalledFields {
 }
 
 // What a field's values are kept as, in words: fields of the same form keep their values.
-function formOf(field: InstalledField): string {
+function storedFormOf(field: InstalledField): string {
   const { kind, zone, multiple } = field;
   const one = kind === 'dateTime'
     ? zone ? 'date and time with its zone' : 'date and time'
@@ -90,10 +91,16 @@ function partsOf(field: InstalledField): InstalledFields {
  * - By a step: an installed entity or stored field that the model no longer has (`rename()`,
  *   `drop()`); without its step it is refused.
  * - Always refused: a field whose values are kept in another form (a text that is a number now),
- *   also one within a group, a list or a state.
+ *   also one within a group, a list or a state; an installed domain of another `format`.
  */
 function changesOf(installed: InstalledDomain, model: Model, steps: readonly UpgradeStep[] = []): DomainChanges {
-  const before = isObject(installed) && isObject(installed['entities']) ? installed['entities'] : {};
+  if (installed !== undefined && installed.format !== DOMAIN_FORMAT) {
+    const format = (installed.format as unknown) === undefined ? 'no format' : `the format ${installed.format}`;
+
+    return { changes: [], refused: [`The installed domain has ${format}; this version reads ${DOMAIN_FORMAT}.`] };
+  }
+
+  const before = isObject(installed?.entities) ? installed.entities : {};
   const now = model.entities as Readonly<Record<string, AnyEntity>>;
   const changes: DomainChange[] = [];
   const refused: string[] = [];
@@ -137,8 +144,10 @@ function changesOf(installed: InstalledDomain, model: Model, steps: readonly Upg
     const renamed = new Set<string>();
 
     const same = (path: string, was: InstalledField, is: InstalledField) => {
-      if (formOf(was) !== formOf(is)) {
-        refused.push(`"${entity}.${path}" was a ${formOf(was)} and is a ${formOf(is)} now: its values cannot be kept.`);
+      if (storedFormOf(was) !== storedFormOf(is)) {
+        refused.push(
+          `"${entity}.${path}" was a ${storedFormOf(was)} and is a ${storedFormOf(is)} now: its values cannot be kept.`,
+        );
 
         return;
       }

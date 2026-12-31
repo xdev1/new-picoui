@@ -11,7 +11,6 @@ export { domain };
 
 const domain = defineDomain({
   model,
-  timeZone: 'Europe/Berlin',
   formulas: computedFields,
   search: searches,
   filters,

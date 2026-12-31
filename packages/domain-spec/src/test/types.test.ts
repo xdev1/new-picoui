@@ -62,7 +62,7 @@ const employee = entity(EmployeeId, {
 });
 
 const company = defineModel([department, employee]);
-const { formulas, search, filter, choicesOf, check } = domainFor(model);
+const { formulas, search, filter, choicesOf, check, action } = domainFor(model);
 
 describe('an entity of the domain', () => {
   type Meeting = typeof domain.entities.meeting;
@@ -124,7 +124,7 @@ describe('the types', () => {
       }),
     ];
 
-    expect(defineDomain({ model: company, timeZone: 'Europe/Berlin', formulas: all }).formulas['employee'])
+    expect(defineDomain({ model: company, formulas: all }).formulas['employee'])
       .toBeDefined();
   });
 
@@ -213,9 +213,9 @@ function mistakes(record: RecordOf<typeof meeting>) {
   // @ts-expect-error: a condition on a state that is not there
   min(meeting, 'board', 'start', { where: { status: 'plannd' } });
   // @ts-expect-error: entities without their formulas
-  defineDomain({ model, timeZone: 'Europe/Berlin', formulas: [formulas(agendaItem, { recorded: provided() })] });
+  defineDomain({ model, formulas: [formulas(agendaItem, { recorded: provided() })] });
   // @ts-expect-error: no formulas at all
-  defineDomain({ model, timeZone: 'Europe/Berlin' });
+  defineDomain({ model });
 
   // Paths and conditions
   // @ts-expect-error: a related record's field with a typo
@@ -248,8 +248,10 @@ function mistakes(record: RecordOf<typeof meeting>) {
   domainFor(company).formulas(employee, { bossPay: provided(), yearly: through('boss.salary') });
   // @ts-expect-error: a function that takes the salary for given
   domainFor(company).formulas(employee, { bossPay: provided(), yearly: derived(({ salary }) => salary * 12) });
-  // @ts-expect-error: an action that takes the salary for given
-  domainFor(company).action(employee, 'raise', { when: ({ salary }) => salary > 1 });
+  // @ts-expect-error: a state that is none
+  action(meeting, 'x', { when: { status: 'plannd' } });
+  // @ts-expect-error: a field that is within no state
+  action(meeting, 'x', { when: { 'status.minuts': 'draft' } });
 
   return { plainId, otherId, plainNumber, labelOf };
 }

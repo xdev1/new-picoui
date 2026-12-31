@@ -77,6 +77,19 @@ describe('the changes from an installed domain', () => {
     );
   });
 
+  it('are refused as a whole where the installed form is another one, or not told', () => {
+    const { format, ...without } = installed;
+
+    expect(format).toBe(1);
+    expect(changesOf({ ...installed, format: 2 }, later.model)).toEqual({
+      changes: [],
+      refused: ['The installed domain has the format 2; this version reads 1.'],
+    });
+    expect(changesOf(without as never, later.model).refused).toEqual([
+      'The installed domain has no format; this version reads 1.',
+    ]);
+  });
+
   it('take no step that names neither an entity nor a field', () => {
     expect(() => drop('a.b.c')).toThrow('A step names an entity');
     expect(() => rename('task.topic', 'task.subject')).toThrow('The new name is a name alone');

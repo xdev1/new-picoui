@@ -1,20 +1,19 @@
-import type { AnyEntity, DomainData, Fields } from '../api/index.js';
-import { targetOf } from '../reading/fields.js';
+import type { AnyEntity, AnyQuery, DomainData, Fields } from '../api/index.js';
+import { checkQuery } from '../reading/check-condition.js';
 import { isObject } from '../reading/read.js';
 import type { Json } from './codec.js';
-import { WireError } from './codec.js';
-import { isPath } from './paths.js';
+import { conditionFromJson, WireError } from './codec.js';
 
 export { askedIds, askedInclude, askedObject, askedPlace, askedQuery, askedShown, askedText, refuse };
 
-/** What was sent is no request of the domain: answered as `invalid`. */
+/** What was sent is no request of the domain: answered as `malformed`. */
 function refuse(field: string, code = 'type'): never {
   throw new WireError([{ field, code }]);
 }
 
 const isText = (value: unknown): value is string => typeof value === 'string';
 
-const isCount = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && value >= 0;
+const isNumber = (value: unknown): value is number => typeof value === 'number';
 
 function askedText(value: unknown, field: string): string {
   return isText(value) ? value : refuse(field);
@@ -29,13 +28,6 @@ function askedIds(value: unknown, field: string): readonly string[] {
   return Array.isArray(value) && value.every(isText) ? value : refuse(field);
 }
 
-const relationOf = (domain: DomainData, entity: AnyEntity, name: string): Fields | undefined => {
-  const fields = entity.fields as Fields;
-  const target = Object.hasOwn(fields, name) ? targetOf(fields[name]) : undefined;
-
-  return target === undefined ? undefined : domain.model.entities[target]?.fields as Fields | undefined;
-};
-
 /** The fields of another record that are shown. */
 function askedShown(fields: Fields, value: unknown, field: string): readonly string[] {
   const names = askedIds(value, field);
@@ -45,46 +37,21 @@ function askedShown(fields: Fields, value: unknown, field: string): readonly str
 
 /** The related records a query asks for: by relation, the fields of each. */
 function askedInclude(domain: DomainData, entity: AnyEntity, value: unknown): Json {
-  const include = askedObject(value, 'include');
-
-  for (const [name, shown] of Object.entries(include)) {
-    const target = relationOf(domain, entity, name);
-
-    if (target === undefined) {
-      refuse(`include.${name}`, 'unknown');
-    }
-
-    askedShown(target, shown, `include.${name}`);
-  }
-
-  return include;
+  return askedQuery(domain, entity, value === undefined ? {} : { include: value })['include'] as Json | undefined ?? {};
 }
 
-function checkPage(page: unknown): void {
-  if (page !== undefined && !(isObject(page) && isCount(page['offset']) && isCount(page['limit']))) {
-    refuse('page');
-  }
-}
-
-function checkSort(domain: DomainData, entity: AnyEntity, sort: unknown): void {
-  const entries = sort === undefined ? [] : Array.isArray(sort) ? sort : [sort];
-
-  for (const each of entries) {
-    const path = isObject(each) && ['asc', 'desc'].includes(String(each['direction'])) ? each['by'] : each;
-
-    if (!isText(path)) {
+function checkSort(sort: unknown): void {
+  for (const each of [sort ?? []].flat()) {
+    if (!isText(each) && !(isObject(each) && isText(each['by']))) {
       refuse('sort');
     }
-
-    if (!isPath(domain, entity.name, path)) {
-      refuse('sort', 'unknown');
-    }
   }
 }
 
-/** A query without its `where`, which is read by the fields (`conditionFromJson`). */
+/** A query, checked, as it is written in code: its conditions with the values their fields have. */
 function askedQuery(domain: DomainData, entity: AnyEntity, value: unknown): Json {
-  const { where: _, search, sort, page, include, ...other } = askedObject(value, 'query');
+  const { where, ...query } = askedObject(value, 'query');
+  const { search, sort, page, include, ...other } = query;
   const unknown = Object.keys(other)[0];
 
   if (unknown !== undefined) {
@@ -95,15 +62,24 @@ function askedQuery(domain: DomainData, entity: AnyEntity, value: unknown): Json
     refuse('search');
   }
 
-  checkSort(domain, entity, sort);
-  checkPage(page);
+  checkSort(sort);
 
-  return {
-    ...(search === undefined ? {} : { search }),
-    ...(sort === undefined ? {} : { sort }),
-    ...(page === undefined ? {} : { page }),
-    ...(include === undefined ? {} : { include: askedInclude(domain, entity, include) }),
+  if (page !== undefined && !(isObject(page) && isNumber(page['offset']) && isNumber(page['limit']))) {
+    refuse('page');
+  }
+
+  for (const [name, shown] of Object.entries(askedObject(include, 'include'))) {
+    askedIds(shown, `include.${name}`);
+  }
+
+  const asked = {
+    ...query,
+    ...(where === undefined ? {} : { where: conditionFromJson(domain, entity.name, where) }),
   };
+
+  checkQuery(domain, entity.name, asked as AnyQuery);
+
+  return asked;
 }
 
 /** Where a record is moved to: before or after another one, with what changes along. */

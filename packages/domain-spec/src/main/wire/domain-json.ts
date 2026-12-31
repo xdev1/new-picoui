@@ -1,21 +1,24 @@
-import type { DomainData } from '../api/index.js';
-import type { Json } from './codec.js';
+import type { DomainData, DomainJson } from '../api/index.js';
+import { plain } from './plain.js';
 
-export { domainToJson };
+export { DOMAIN_FORMAT, domainToJson };
+
+/** The form `domainToJson()` gives. */
+const DOMAIN_FORMAT = 1;
 
 // In the place of what cannot be sent: a server in another language writes it itself.
 const isFunction = Object.freeze({ kind: 'function' });
 
 /**
  * The description as JSON, for a server in another language and for tools: the entities with their
- * fields, formulas, search, filters, choices, checks, actions, the codes and the time zone. A
- * function (a `derived` formula, a check's test, an action's `when`) is `{ kind: 'function' }`.
+ * fields, formulas, search, filters, choices, checks, actions and the codes, and the `format` of
+ * all of it. A function (a `derived` formula, a check's test) is `{ kind: 'function' }`.
  */
-function domainToJson(domain: DomainData): Json {
-  const { model, timeZone, formulas, search, filters, choices, checks, actions, errors, codes } = domain;
+function domainToJson(domain: DomainData): DomainJson {
+  const { model, formulas, search, filters, choices, checks, actions, errors, codes } = domain;
 
   return plain({
-    timeZone,
+    format: DOMAIN_FORMAT,
     entities: Object.fromEntries(
       Object.values(model.entities).map(({ kind: _, id: __, ...entity }) => [entity.name, entity]),
     ),
@@ -33,7 +36,7 @@ function domainToJson(domain: DomainData): Json {
     actions: byEntity(actions, ({ kind: _, entity: __, ...action }) => action),
     errors,
     codes,
-  }) as Json;
+  }, special) as DomainJson;
 }
 
 const byEntity = <T>(all: Readonly<Record<string, Readonly<Record<string, T>>>>, read: (each: T) => unknown) =>
@@ -44,27 +47,15 @@ const byEntity = <T>(all: Readonly<Record<string, Readonly<Record<string, T>>>>,
     ]),
   );
 
-// Only what JSON has: a day or a time as its text, an id's type by its name, no function.
-function plain(value: unknown): unknown {
+// No function, and an id's type by its name.
+function special(value: unknown): unknown {
   if (typeof value === 'function') {
     return isFunction;
   }
 
-  if (typeof value !== 'object' || value === null) {
-    return value;
-  }
+  const { kind, name, parse } = typeof value === 'object' && value !== null
+    ? value as { kind?: unknown; name?: unknown; parse?: unknown }
+    : {};
 
-  if (Array.isArray(value)) {
-    return value.map(plain);
-  }
-
-  if (Object.getPrototypeOf(value) !== Object.prototype) {
-    return String(value);
-  }
-
-  const { kind, name } = value as { kind?: unknown; name?: unknown };
-
-  return kind === 'id'
-    ? { kind, name }
-    : Object.fromEntries(Object.entries(value).map(([key, each]) => [key, plain(each)]));
+  return kind === 'id' && typeof parse === 'function' ? { kind, name } : undefined;
 }

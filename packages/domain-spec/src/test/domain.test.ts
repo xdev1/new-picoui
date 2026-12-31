@@ -18,14 +18,13 @@ import {
   list,
   number,
   oneOf,
+  provided,
   sum,
   text,
   through,
 } from '../main/index.js';
 import { conditionToJson } from '../main/wire/codec.js';
 import { BoardId, computedFields, domain, meeting, membership, model, PersonId } from './board-manager.js';
-
-const timeZone = 'Europe/Berlin';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -39,19 +38,61 @@ describe('the domain of the board manager', () => {
       entity: 'meeting',
       by: 'board',
       of: 'start',
-      where: { kind: 'where', where: { status: 'planned', start: { min: { ref: 'today' } } } },
+      where: {
+        kind: 'and',
+        conditions: [
+          { kind: 'compare', path: 'status', operator: 'equals', with: { kind: 'values', values: ['planned'] } },
+          { kind: 'compare', path: 'start', operator: 'atLeast', with: { kind: 'today' } },
+        ],
+      },
     });
+  });
+
+  it('lets nothing restricted out by a computed field', () => {
+    const TeamId = id('team');
+    const EmployeeId = id('employee');
+    const team = entity(TeamId, { fields: { name: text(), total: computed(number({ required: true })) } });
+    const employee = entity(EmployeeId, {
+      fields: {
+        team: belongsTo(TeamId),
+        boss: belongsTo(EmployeeId, { onDelete: 'clear' }),
+        salary: number({ restricted: true }),
+        bossSalary: computed(number()),
+      },
+    });
+    const company = defineModel([team, employee]);
+    const { formulas } = domainFor(company);
+    const of = (total: unknown, bossSalary: unknown = provided()) => () =>
+      defineDomain({
+        model: company,
+        formulas: [formulas(team, { total } as never), formulas(employee, { bossSalary } as never)],
+      } as never);
+
+    expect(of(count(employee, 'team'))).not.toThrow();
+    expect(of(sum(employee, 'team', 'salary'))).toThrow(
+      'The formula "total" of "team" reads the restricted "employee.salary": it has to be restricted too.',
+    );
+    expect(of(count(employee, 'team', { where: { salary: { min: 5 } } }))).toThrow('restricted "employee.salary"');
+    expect(of(count(employee, 'team'), through('boss.salary'))).toThrow('The formula "bossSalary" of "employee"');
   });
 
   it('has its conditions as data', () => {
     expect(JSON.parse(JSON.stringify(domain.filters['meeting']?.['attendee']?.condition))).toEqual({
       kind: 'exists',
       entity: 'membership',
-      where: { board: { ref: 'own', path: 'board' }, person: { ref: 'given' } },
+      where: {
+        kind: 'and',
+        conditions: [
+          { kind: 'compare', path: 'board', operator: 'equals', with: { kind: 'ref', ref: 'own', path: 'board' } },
+          { kind: 'compare', path: 'person', operator: 'equals', with: { kind: 'given' } },
+        ],
+      },
     });
     expect(domain.choices['agendaItem']?.['section']).toEqual({
-      kind: 'where',
-      where: { meeting: { ref: 'from', path: 'meeting' } },
+      kind: 'compare',
+      path: 'meeting',
+      operator: 'equals',
+      with: { kind: 'ref', ref: 'from', path: 'meeting' },
     });
     expect(domain.choices['membership']?.['person']).toMatchObject({ kind: 'not', condition: { kind: 'exists' } });
   });
@@ -88,14 +129,6 @@ describe('the domain of the board manager', () => {
     }]);
     expect(checkRecord(domain, meeting, { ...values, title: 'x', start: start.add({ hours: 6 }) })).toEqual([]);
     expect(checkRecord(domain, meeting, { ...values, start })).toEqual([{ field: 'title', code: 'required' }]);
-  });
-
-  it('knows the business\'s day', () => {
-    vi.spyOn(Temporal.Now, 'plainDateISO').mockImplementation((zone) =>
-      Temporal.Instant.from('2027-01-01T23:30:00Z').toZonedDateTimeISO(zone ?? 'UTC').toPlainDate()
-    );
-
-    expect(domain.today().toString()).toBe('2027-01-02');
   });
 });
 
@@ -134,13 +167,13 @@ describe('a wrong description', () => {
     const plain = defineModel([a]);
     const wrong = defineModel([entity(id('a'), { fields: { name: text({ check: { required: () => true } }) } })]);
 
-    expect(defineDomain({ model: plain, timeZone, errors: ['busy'] }).codes).toEqual(
+    expect(defineDomain({ model: plain, errors: ['busy'] }).codes).toEqual(
       expect.arrayContaining(['required', 'unique', 'short', 'busy']),
     );
-    expect(() => defineDomain({ model: wrong, timeZone })).toThrow('"required" is a built-in code');
-    expect(() => defineDomain({ model: plain, timeZone, errors: ['min'] })).toThrow('"min" is a built-in code');
-    expect(() => defineDomain({ model: plain, timeZone, errors: ['short'] })).toThrow('two: the code "short"');
-    expect(() => defineDomain({ model: plain, timeZone, errors: ['busy', 'busy'] })).toThrow('two: the code "busy"');
+    expect(() => defineDomain({ model: wrong })).toThrow('"required" is a built-in code');
+    expect(() => defineDomain({ model: plain, errors: ['min'] })).toThrow('"min" is a built-in code');
+    expect(() => defineDomain({ model: plain, errors: ['short'] })).toThrow('two: the code "short"');
+    expect(() => defineDomain({ model: plain, errors: ['busy', 'busy'] })).toThrow('two: the code "busy"');
   });
 
   it('has two entities of a name, or a relation to none', () => {
@@ -153,7 +186,7 @@ describe('a wrong description', () => {
 
   it('has a computed field without a formula, or formulas twice', () => {
     const [first, ...rest] = computedFields;
-    const all = (...given: typeof computedFields) => () => defineDomain({ model, timeZone, formulas: given });
+    const all = (...given: typeof computedFields) => () => defineDomain({ model, formulas: given });
 
     expect(all(...rest)).toThrow('"people" has no formula');
     expect(all(...computedFields, ...(first === undefined ? [] : [first]))).toThrow(
@@ -170,6 +203,32 @@ describe('a wrong description', () => {
     expect(() => action(meeting, 'cancel:all')).toThrow('The action "cancel:all"');
     expect(() => filter(meeting, 'of.person', PersonId, () => ({}))).toThrow('The filter "of.person"');
     expect(() => check(meeting, '', ['title'], () => true)).toThrow('The check ""');
+  });
+
+  it('has a name that every object has', () => {
+    const { action, check, filter } = domainFor(model);
+
+    for (const name of ['constructor', 'toString', 'valueOf', 'hasOwnProperty']) {
+      const told = `"${name}": every object of JavaScript has that name already`;
+
+      expect(() => id(name)).toThrow(told);
+      expect(() => entity(id('a'), { fields: { [name]: text() } })).toThrow(told);
+      expect(() => entity(id('a'), { fields: { address: group({ [name]: text() }) } })).toThrow(told);
+      expect(() => action(meeting, name)).toThrow(told);
+      expect(() => filter(meeting, name, PersonId, () => ({}))).toThrow(told);
+      expect(() => check(meeting, name, ['title'], () => true)).toThrow(told);
+    }
+  });
+
+  it('keeps several records in one relation, which a link is for', () => {
+    const several = belongsTo(BoardId, { multiple: true });
+    const told = 'points to several records. Many to many is a `link`.';
+
+    expect(() => entity(id('a'), { fields: { boards: several } })).toThrow(`"boards" ${told}`);
+    expect(() => entity(id('a'), { fields: { lines: list({ boards: several }) } })).toThrow(`"lines.boards" ${told}`);
+    // Worked out of the links, and an action's parameter: neither is kept.
+    expect(() => entity(id('a'), { fields: { boards: computed(several) } })).not.toThrow();
+    expect(() => domainFor(model).action(meeting, 'invite', { params: { boards: several } })).not.toThrow();
   });
 
   it('says within a group, a list or a state what only a field of the record is', () => {
@@ -229,7 +288,6 @@ describe('a wrong description', () => {
     const domainOf = (part: Parameters<typeof formulas<typeof b>>[1]['part']) => () =>
       defineDomain({
         model: both,
-        timeZone,
         formulas: [formulas(a, { total: sum(b, 'a', 'part') }), formulas(b, { part })],
       });
 
@@ -238,18 +296,11 @@ describe('a wrong description', () => {
     expect(() =>
       defineDomain({
         model: both,
-        timeZone,
         formulas: [
           formulas(a, { total: count(b, 'a', { where: { part: { min: 1 } } }) }),
           formulas(b, { part: through('a.total') }),
         ],
       })
     ).toThrow('computed from itself');
-  });
-
-  it('has a time zone that is none', () => {
-    const plain = defineModel([entity(id('a'), { fields: { name: text() } })]);
-
-    expect(() => defineDomain({ model: plain, timeZone: 'Europe/Berlinn' })).toThrow(RangeError);
   });
 });

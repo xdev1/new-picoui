@@ -1,6 +1,7 @@
 import type { AnyEntity, FieldData, Fields, Problem, RecordOf, Result, SeenRecordOf } from '../api/index.js';
 import { checkFields } from './check.js';
 import { isMany, singleOf } from './fields.js';
+import { ownOf } from './own.js';
 import { isObject, readFields } from './read.js';
 
 export { fieldsToJson, fromJson, toJson, valueToJson };
@@ -60,7 +61,7 @@ function valueToJson(field: FieldData, value: unknown): unknown {
     case 'oneOf': {
       const state = value as Values;
 
-      return { is: state['is'], ...fieldsToJson(field.states[String(state['is'])] ?? {}, state) };
+      return { is: state['is'], ...fieldsToJson(ownOf(field.states, String(state['is'])) ?? {}, state) };
     }
 
     default:
@@ -79,7 +80,7 @@ function fromJson<E extends AnyEntity>(entity: E, input: unknown): Result<SeenRe
   const { id, version } = input;
 
   const hidden = (Array.isArray(input['hidden']) ? input['hidden'] : [])
-    .filter((name) => entity.fields[name]?.restricted === true);
+    .filter((name) => ownOf(entity.fields as Fields, name)?.restricted === true);
 
   for (const [field, value] of Object.entries({ id, version })) {
     if (typeof value !== 'string' || value === '') {

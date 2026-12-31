@@ -17,17 +17,24 @@ engine alike, and a backend in memory for demos and tests. No view and no look: 
 
 - `domain-spec`: what an app describes its business with, and the types of the data.
 - `domain-spec/engine`: the engine's part (the handlers, the rules, the access, `defineEngine`), what runs it on a store (`connect`,
-  the ports `Store` and `FileStore`, `storeContract`), the store in memory (`inMemory`), and what changes for a backend from an
+  the ports `Store` and `FileStore`, `StoreConflict`, `storeContract`), what a store's query means (`answerQuery`, `fitsTest`, the texts' rules
+  `foldText` and `textRules`), what a store keeps the rows of (`storedModelOf`), the store in memory (`inMemory`), and what changes for a backend from an
   installed domain to the one of now (`changesOf`, with the steps `rename` and `drop`). No view imports it.
-- `domain-spec/reading`: what a kit of views reads a domain with (`app-kit`). No app needs it.
+- `domain-spec/reading`: what a kit of views reads a domain with (`app-kit`), and what checks a condition and a query
+  (`checkCondition`, `checkQuery`, `QueryError`). No app needs it.
 - `domain-spec/wire`: the data provider's calls as JSON, between the views and a backend (`remoteData`, `answer`), and a domain
   as JSON (`domainToJson`). It imports nothing of the engine.
 
 ## The code
 
-- `src/main/`: `api/` (the public types, a file per topic), `dsl/` (the builders; `described.ts`: what they refuse), `reading/` (the checks, the compare, the paths,
-  `toJson`, `fromJson`), `engine/` (the builders of the engine, what works a request out on a store, and the store in memory),
+- `src/main/`: `api/` (the public types, a file per topic), `dsl/` (the builders; `described.ts`: what they refuse), `reading/` (the checks, `check-condition.ts`: the only reader of a condition's short forms, the compare, the paths,
+  `toJson`, `fromJson`), `engine/` (the builders of the engine, what works a request out on a store, and the store in memory; below),
   `wire/` (the JSON form of the calls, its two ends, what a request is checked by, the domain as JSON).
+  - `engine/`: `plan.ts` (`Planner`: what the domain says as a store's query, as who asks may see it; `tests.ts` its parts),
+    `reference.ts` (`answerQuery`), `rows.ts` (the store's rows for one request), `reader.ts` (the records, their choices),
+    `record-view.ts` (a record's fields as an object), `rights.ts` (what the access says of a user), `list-rights.ts` (what
+    a user can do beside a list), `draft-row.ts` (a form's values as a row), `transaction.ts` (a change with its rules),
+    `connect.ts`, `store-contract.ts`, `system.ts` (the entities the engine keeps for itself), `uploads.ts` (the files, a row each).
 - Tests: Vitest in plain Node, also for the types. `npm test` in the folder. `src/test/board-manager.ts` and
   `src/test/engine/board-manager-engine.ts` are the design's example, which `app-kit`'s tests use too.
 

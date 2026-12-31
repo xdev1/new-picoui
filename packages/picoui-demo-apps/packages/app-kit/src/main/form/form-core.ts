@@ -63,7 +63,7 @@ type FormCoreOptions = {
   /** The defaults of whole fields (a state's), by their names. */
   readonly defaults?: Values;
   /** The business's day, for a field that starts with it. */
-  readonly today: () => Temporal.PlainDate;
+  readonly today: Temporal.PlainDate;
 };
 
 function createFormCore({ places, start, isNew, check, defaults = {}, today }: FormCoreOptions): FormCore {

@@ -24,7 +24,7 @@ const defaultOf = (field: FieldData): unknown => ('default' in field ? field.def
  * A new record's value: its default, `today` as the day it is; a group's is made of its fields'.
  * `undefined` without any.
  */
-function startOf(field: FieldData, today: () => Temporal.PlainDate): unknown {
+function startOf(field: FieldData, today: Temporal.PlainDate): unknown {
   const start = defaultOf(field);
 
   if (field.kind === 'group' && start === undefined) {
@@ -35,7 +35,7 @@ function startOf(field: FieldData, today: () => Temporal.PlainDate): unknown {
     return inner.length === 0 ? undefined : Object.fromEntries(inner);
   }
 
-  return typeof start === 'object' && start !== null && 'ref' in start ? today() : start;
+  return typeof start === 'object' && start !== null && 'ref' in start ? today : start;
 }
 
 /** Whether a value is there once among the entity's records. */

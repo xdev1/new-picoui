@@ -23,6 +23,8 @@ export type {
   ViewWhereOf,
 } from '../api/index.js';
 export { builtInCodes, checkFields, checkRecord } from './check.js';
+export type { OperandReader, QueryErrorCode } from './check-condition.js';
+export { checkCondition, checkQuery, conditionOperators, QueryError } from './check-condition.js';
 export { isBlank, sameValue } from './compare.js';
 export { fieldsOf, isMany, singleOf, startOf, targetOf } from './fields.js';
 export { fieldAt, isQueryable, orderOf, partsOf } from './paths.js';

@@ -1,8 +1,9 @@
 import type { AnyEntity, BuiltInCode, DomainData, FieldData, Fields, Problem } from '../api/index.js';
 import { isMany, singleOf } from './fields.js';
+import { ownOf } from './own.js';
 import { isEmpty, isObject } from './read.js';
 
-export { builtInCodes, checkFields, checkRecord, checkValue };
+export { builtInCodes, checkFields, checkRecord, checkTogether, checkValue };
 
 /** The codes every app has, each the key of a text. */
 const builtInCodes = [
@@ -17,7 +18,6 @@ const builtInCodes = [
   'max',
   'minItems',
   'maxItems',
-  'unknown',
   'readOnly',
   'notFound',
   'unique',
@@ -38,8 +38,8 @@ const emailPattern =
   /^[a-z\d.!#$%&'*+/=?^_`{|}~-]+@[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?(?:\.[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?)*$/i;
 
 /**
- * What is wrong with the values of a record: each field's own check, then the checks of several fields, each only when all
- * its fields have a value and none of them is wrong. Its message is at the last of them.
+ * What is wrong with the values of a record: each field's own check, then the checks of several
+ * fields.
  */
 function checkRecord(
   domain: DomainData,
@@ -48,19 +48,28 @@ function checkRecord(
   options?: CheckOptions,
 ): readonly Problem[] {
   const problems = checkFields(entity.fields, values, options);
-  const isWrong = (name: string) => problems.some(({ field }) => field === name || field.startsWith(`${name}.`));
-  const further: Problem[] = [];
 
-  for (const { name, fields, test } of domain.checks[entity.name] ?? []) {
+  return [...problems, ...checkTogether(domain, entity.name, values, problems)];
+}
+
+/**
+ * The checks of several fields, each only when all its fields have a value and none of them is
+ * among the `problems`. Its message is at the last of them.
+ */
+function checkTogether(
+  domain: DomainData,
+  entity: string,
+  values: Values,
+  problems: readonly Problem[] = [],
+): readonly Problem[] {
+  const isWrong = (name: string) => problems.some(({ field }) => field === name || field.startsWith(`${name}.`));
+
+  return (ownOf(domain.checks, entity) ?? []).flatMap(({ name, fields, test }) => {
     const last = fields.at(-1);
     const isAsked = fields.every((each) => !isEmpty(values[each]) && !isWrong(each));
 
-    if (last !== undefined && isAsked && !test(values as never)) {
-      further.push({ field: last, code: name });
-    }
-  }
-
-  return [...problems, ...further];
+    return last !== undefined && isAsked && !test(values as never) ? [{ field: last, code: name }] : [];
+  });
 }
 
 /** What is wrong with the values of the fields, one problem per field at most. */
@@ -94,7 +103,7 @@ function checkValue(field: FieldData, value: unknown, path: string): readonly Pr
     case 'oneOf': {
       const values = asValues(value);
 
-      return checkFields(field.states[String(values['is'])] ?? {}, values, { path: `${path}.` });
+      return checkFields(ownOf(field.states, String(values['is'])) ?? {}, values, { path: `${path}.` });
     }
 
     case 'list':

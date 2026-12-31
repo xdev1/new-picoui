@@ -3,6 +3,7 @@ export type {
   Answer,
   DomainChange,
   DomainChanges,
+  DomainJson,
   Engine,
   FileStore,
   Handler,
@@ -12,22 +13,34 @@ export type {
   SeedRecord,
   Seeds,
   Store,
-  StoredCondition,
-  StoredQuery,
+  StoreAnswer,
+  StoreAnswerRow,
   StoredRow,
-  StoredSort,
-  StoredWhere,
+  StoreOperand,
+  StoreOperator,
+  StoreQuery,
   StoreReader,
+  StoreSortKey,
+  StoreTest,
   StoreTransaction,
+  StoreType,
+  StoreValue,
   UpgradeStep,
   ValuesProvider,
 } from '../api/index.js';
+export { QueryError } from '../reading/check-condition.js';
 export type { Backend } from './connect.js';
 export { connect } from './connect.js';
 export { DataError } from './data-error.js';
 export { defineEngine, engineFor } from './define.js';
 export { inMemory, seed } from './in-memory.js';
 export { memoryFiles, memoryStore } from './memory-store.js';
+export type { RowSource } from './reference.js';
+export { answerQuery, fitsTest, isMany, typeOf } from './reference.js';
+export { storedFieldsOf } from './rows.js';
+export { StoreConflict } from './store-conflict.js';
 export { storeContract } from './store-contract.js';
-export { isCompared, matches, sorted, storedFieldsOf } from './stored.js';
+export { storedModelOf } from './system.js';
+export type { TextRules } from './texts.js';
+export { foldText, textRules } from './texts.js';
 export { changesOf, drop, rename } from './upgrade.js';

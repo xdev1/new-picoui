@@ -52,6 +52,8 @@ type HandlerData<
   /** Who runs the action; `undefined`: the engine's own code. */
   readonly user: U | undefined;
   readonly params: Values<P>;
+  /** The business's day, the same throughout the change. */
+  readonly today: Temporal.PlainDate;
   readonly tx: Records<M, X>;
   readonly reject: Reject<E, C>;
 };
@@ -155,14 +157,18 @@ type ValuesProvider = {
   readonly values: Readonly<Record<string, (data: never) => unknown>>;
 };
 
-/** A domain with what only the engine knows; any backend runs it. */
+/**
+ * A domain with what only the engine knows, `C` the codes its own code refuses with; any backend
+ * runs it.
+ */
 type Engine<
   M extends EntityMap = EntityMap,
   X extends FilterDefinition = FilterDefinition,
   A extends string = string,
   U = never,
+  C extends string = string,
 > = {
-  readonly domain: Domain<M, X, A>;
+  readonly domain: Domain<M, X, A, C>;
   readonly handlers: ReadonlyMap<string, Handler>;
   readonly rules: readonly Rule[];
   readonly access: ReadonlyMap<string, RightsData>;

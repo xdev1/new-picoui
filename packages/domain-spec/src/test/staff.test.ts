@@ -39,7 +39,6 @@ const { filter } = domainFor(model);
 
 const domain = defineDomain({
   model,
-  timeZone: 'Europe/Berlin',
   filters: [filter(employee, 'earns', Amount, ({ given }) => ({ salary: given }))],
 });
 
@@ -65,7 +64,7 @@ const clerk: User = { id: 'clerk', isManager: false };
 const manager: User = { id: 'manager', isManager: true };
 
 const backendOf = (rules: readonly Rule<User>[] = []) =>
-  inMemory(defineEngine({ domain, access, rules }), { seed: seeds });
+  inMemory(defineEngine({ domain, access, rules }), { seed: seeds, timeZone: 'UTC' });
 
 const namesOf = (page: { readonly records: readonly { readonly name: string }[] }) =>
   page.records.map(({ name }) => name);
@@ -109,15 +108,10 @@ describe('the rights of another record', () => {
 });
 
 describe('a condition', () => {
-  it('has a reference as all that is asked of a field', async () => {
-    const least = defineDomain({
-      model,
-      timeZone: 'Europe/Berlin',
-      filters: [filter(employee, 'earns', Amount, ({ given }) => ({ salary: { min: given } }) as never)],
-    });
-    const data = inMemory(defineEngine({ domain: least, access }), { seed: seeds }).dataFor(manager);
+  it('has a reference as all that is asked of a field', () => {
+    const least = filter(employee, 'earns', Amount, ({ given }) => ({ salary: { min: given } }) as never);
 
-    await expect(data.find(employee, { where: { earns: Amount.of(900) } })).rejects.toThrow(
+    expect(() => defineDomain({ model, filters: [least] })).toThrow(
       'a reference is all that is asked of a field',
     );
   });
@@ -139,10 +133,7 @@ describe('the wire', () => {
     return { direct, ask, remote: remoteData(domain, ask) };
   };
 
-  const invalid = (field: string, code: string) => ({
-    ok: false,
-    error: { kind: 'invalid', problems: [{ field, code }] },
-  });
+  const malformed = (at: string, code: string) => ({ ok: false, error: { kind: 'malformed', code, at } });
 
   it('gives an empty group as the engine does', async () => {
     const { direct, remote } = ends(manager);
@@ -151,34 +142,34 @@ describe('the wire', () => {
     expect((await remote.get(office, OfficeId.of('o1')))?.address).toEqual({});
   });
 
-  it('answers what is no request of the domain as invalid', async () => {
+  it('answers what is no request of the domain as malformed', async () => {
     const { ask } = ends(manager);
     const find = (query: unknown) => ask({ call: 'find', entity: 'employee', query });
     const where = (asked: unknown) => find({ where: { kind: 'where', where: asked } });
 
-    expect(await find({ sort: 5 })).toEqual(invalid('sort', 'type'));
-    expect(await find({ sort: 'nothing' })).toEqual(invalid('sort', 'unknown'));
-    expect(await find({ page: { offset: -1, limit: 10 } })).toEqual(invalid('page', 'type'));
-    expect(await find({ include: { name: [] } })).toEqual(invalid('include.name', 'unknown'));
-    expect(await find({ include: { office: ['nothing'] } })).toEqual(invalid('include.office', 'unknown'));
-    expect(await find({ limit: 3 })).toEqual(invalid('query.limit', 'unknown'));
-    expect(await where({ nothing: 1 })).toEqual(invalid('where.nothing', 'unknown'));
-    expect(await where({ name: { like: 'A' } })).toEqual(invalid('where.name', 'type'));
-    expect(await where({ name: { in: 'Ann' } })).toEqual(invalid('where.name', 'type'));
-    expect(await where({ earns: 'much' })).toEqual(invalid('where.earns', 'type'));
-    expect(await ask({ call: 'get', entity: 'employee' })).toEqual(invalid('id', 'type'));
-    expect(await ask({ call: 'create', entity: 'employee' })).toEqual(invalid('values', 'type'));
-    expect(await ask({ call: 'update', entity: 'employee', id: 'e1' })).toEqual(invalid('changes', 'type'));
-    expect(await ask({ call: 'remove', entity: 'employee' })).toEqual(invalid('ids', 'type'));
+    expect(await find({ sort: 5 })).toEqual(malformed('sort', 'shape'));
+    expect(await find({ sort: 'nothing' })).toEqual(malformed('sort', 'path'));
+    expect(await find({ page: { offset: -1, limit: 10 } })).toEqual(malformed('page', 'page'));
+    expect(await find({ include: { name: [] } })).toEqual(malformed('include.name', 'include'));
+    expect(await find({ include: { office: ['nothing'] } })).toEqual(malformed('include.office', 'include'));
+    expect(await find({ limit: 3 })).toEqual(malformed('query.limit', 'shape'));
+    expect(await where({ nothing: 1 })).toEqual(malformed('where.nothing', 'path'));
+    expect(await where({ name: { like: 'A' } })).toEqual(malformed('where.name', 'operator'));
+    expect(await where({ name: { in: 'Ann' } })).toEqual(malformed('where.name', 'value'));
+    expect(await where({ earns: 'much' })).toEqual(malformed('where.earns', 'value'));
+    expect(await ask({ call: 'get', entity: 'employee' })).toEqual(malformed('id', 'shape'));
+    expect(await ask({ call: 'create', entity: 'employee' })).toEqual(malformed('values', 'shape'));
+    expect(await ask({ call: 'update', entity: 'employee', id: 'e1' })).toEqual(malformed('changes', 'shape'));
+    expect(await ask({ call: 'remove', entity: 'employee' })).toEqual(malformed('ids', 'shape'));
     expect(await ask({ call: 'move', entity: 'employee', id: 'e1', to: { before: 'e2' } })).toEqual(
-      invalid('call', 'unknown'),
+      malformed('call', 'shape'),
     );
-    expect(await ask({ call: 'run', entity: 'employee', action: 'constructor' })).toEqual(invalid('action', 'unknown'));
+    expect(await ask({ call: 'run', entity: 'employee', action: 'constructor' })).toEqual(malformed('action', 'shape'));
     expect(await ask({ call: 'choices', entity: 'employee', field: 'name', query: {} })).toEqual(
-      invalid('field', 'unknown'),
+      malformed('field', 'shape'),
     );
     expect(await ask({ call: 'choices', entity: 'employee', field: 'boss', query: { values: {}, show: ['x'] } }))
-      .toEqual(invalid('query.show', 'unknown'));
+      .toEqual(malformed('query.show', 'shape'));
   });
 
   it('still answers a request that is one', async () => {

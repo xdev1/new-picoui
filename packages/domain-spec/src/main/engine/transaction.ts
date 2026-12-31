@@ -1,32 +1,39 @@
 import type {
   AnyEntity,
+  AnyInclude,
+  AnyQuery,
   AnyRecords,
-  AnyWhere,
-  Condition,
   Engine,
   FieldData,
   Fields,
-  FileStore,
+  FileValue,
   Handler,
   Problem,
-  Ref,
   Rule,
+  StoreTest,
 } from '../api/index.js';
 import { actionKey } from '../dsl/domain-for.js';
-import { checkFields, checkRecord } from '../reading/check.js';
+import { checkFields, checkTogether } from '../reading/check.js';
+import { QueryError } from '../reading/check-condition.js';
 import { isBlank, sameValue } from '../reading/compare.js';
 import { isUnique, startOf, targetOf } from '../reading/fields.js';
-import { leavesOf } from '../reading/leaves.js';
+import { valueToJson } from '../reading/json.js';
+import { leavesOf, relationsOf } from '../reading/leaves.js';
+import { ownOf } from '../reading/own.js';
 import { partsOf } from '../reading/paths.js';
 import { isObject, readFields, readValue } from '../reading/read.js';
-import { DataError, invalid } from './data-error.js';
-import { everyOf, filterBy, someOf } from './each.js';
-import { Evaluator } from './evaluate.js';
-import type { AnyInclude, AnyQuery } from './reader.js';
-import { Reader } from './reader.js';
+import { DataError, invalid, ofEngine } from './data-error.js';
+import { ListRights } from './list-rights.js';
+import type { Moment } from './plan.js';
+import { editedPaths, Reader } from './reader.js';
+import { isMany, typeOf } from './reference.js';
+import type { Right } from './rights.js';
 import { UserRights } from './rights.js';
 import type { Row, Rows, RowValues } from './rows.js';
-import { storedValues } from './stored.js';
+import { StoreConflict } from './store-conflict.js';
+import type { Answer } from './tests.js';
+import { all, compare, constant, not, id as rowId, testOf } from './tests.js';
+import { Uploads } from './uploads.js';
 
 export type { AnyPlace };
 export { Transaction };
@@ -43,10 +50,17 @@ type Pointer = {
   readonly onDelete: 'restrict' | 'cascade' | 'clear';
 };
 
+type Circumstances = {
+  readonly rows: Rows;
+  readonly moment: Moment;
+  /** The place of a new record without a parent: after all before it. */
+  readonly nextPlace: () => number;
+  /** Who asked for the change; `undefined`: the engine's own code. */
+  readonly user: unknown;
+};
+
 // Rules that call each other are ended there.
 const MAX_CHAIN = 25;
-
-const isRef = (value: unknown): value is Ref => typeof value === 'object' && value !== null && 'ref' in value;
 
 /**
  * A change with all its rules, in a transaction of the store. Whatever is refused throws, and who made the transaction
@@ -55,31 +69,27 @@ const isRef = (value: unknown): value is Ref => typeof value === 'object' && val
  * What a user asks for (`user`) needs the right; what the engine's own code does (`records()`) needs none.
  */
 class Transaction {
-  /** The uploads the records have now. */
-  readonly keptFiles = new Set<string>();
-  /** The files no record has any more. */
-  readonly droppedFiles = new Set<string>();
-  // The uploads that became a record's file in this transaction: a second place takes none of them.
-  readonly #placed = new Set<string>();
+  readonly uploads: Uploads;
   readonly #engine: Engine;
   readonly #user: unknown;
-  readonly #files: FileStore;
   readonly #rows: Rows;
-  readonly #evaluator: Evaluator;
+  readonly #moment: Moment;
+  readonly #nextPlace: () => number;
+  // The engine's own: every record, every field.
   readonly #reader: Reader;
   // The records that are being deleted: a rule of theirs is called once.
   readonly #going = new Set<string>();
   #isDone = false;
-  #failure: DataError | undefined;
+  #failure: DataError | StoreConflict | undefined;
 
-  /** `user`: who asked for the change; `undefined`: the engine's own code. */
-  constructor(engine: Engine, rows: Rows, files: FileStore, user?: unknown) {
+  constructor(engine: Engine, { rows, moment, nextPlace, user }: Circumstances) {
     this.#engine = engine;
     this.#user = user;
-    this.#files = files;
     this.#rows = rows;
-    this.#evaluator = new Evaluator(engine.domain, rows);
-    this.#reader = new Reader(engine, this.#evaluator);
+    this.uploads = new Uploads(rows);
+    this.#moment = moment;
+    this.#nextPlace = nextPlace;
+    this.#reader = new Reader(engine, rows, moment);
   }
 
   /** Throws what a rule was refused, also where it caught that: a change is made as a whole or not at all. */
@@ -94,21 +104,9 @@ class Transaction {
     this.#isDone = true;
   }
 
-  /** The rights of who asked for the change. */
-  rights = (userId: string | undefined): UserRights =>
-    new UserRights(this.#engine, this.#user, this.#evaluator, userId);
-
-  /** A record after the user's change, as they see it. */
-  async seen(entity: string, id: string, user: UserRights): Promise<RowValues> {
-    const row = await this.#rows.get(entity, id);
-
-    // A rule deleted it.
-    if (row === undefined) {
-      throw new DataError({ kind: 'notFound' });
-    }
-
-    return new Reader(this.#engine, this.#evaluator, user).record(entity, row);
-  }
+  /** The records as who asked for the change sees them, with their rights. */
+  readerOf = (userId: string | undefined): Reader =>
+    new Reader(this.#engine, this.#rows, this.#moment, new UserRights(this.#engine, this.#user, userId));
 
   /** What the engine's own code gets as `tx`. */
   records(chain: Chain = []): AnyRecords {
@@ -117,7 +115,13 @@ class Transaction {
         throw new Error('The transaction is over. A rule or a handler waits for all its changes (`await`).');
       }
 
-      return run(...args);
+      try {
+        return await run(...args);
+      } catch (error) {
+        this.#failure ??= error instanceof StoreConflict ? error : undefined;
+
+        throw error;
+      }
     };
 
     const change = <A extends readonly unknown[], R>(run: (...args: A) => Promise<R>) =>
@@ -152,9 +156,16 @@ class Transaction {
     } as unknown as AnyRecords;
   }
 
+  /** Notes an uploaded file, which no record has yet. */
+  upload = (id: string, file: File, by: string): Promise<FileValue> =>
+    this.uploads.stage(id, file, by, this.#moment, this.#nextPlace());
+
   /** A first record as it is given: no rule is called for it. Checked by `checkSeed()`, once all are there. */
   async seed(entity: string, { id, ...given }: RowValues): Promise<void> {
     const fields = this.#fieldsOf(entity);
+
+    this.#ownNames(entity, fields, given);
+
     const values = this.#filled(fields, await this.#taken(fields, given, undefined, 'seed'));
     const row = await this.#newRow(entity, values, typeof id === 'string' ? id : crypto.randomUUID());
 
@@ -166,14 +177,23 @@ class Transaction {
   }
 
   async checkSeed(entity: string): Promise<void> {
-    for (const row of await this.#rows.all(entity)) {
-      await this.#checkValues(entity, row);
+    for (const { row } of (await this.#rows.rows({ entity })).rows) {
+      this.#checkFields(entity, row);
+      await this.#checkTogether(entity, row.id);
       await this.#checkOthers(entity, row, Object.keys(this.#fieldsOf(entity)), undefined, {});
     }
   }
 
-  async create(entity: string, given: RowValues, user?: UserRights, chain: Chain = []): Promise<string> {
+  async create(entity: string, given: RowValues, user?: Reader, chain: Chain = []): Promise<string> {
     const fields = this.#fieldsOf(entity);
+
+    askedNames(fields, given, 'values');
+
+    // Whatever the record would be. What depends on its values is asked once they are right.
+    if (user?.planner.may('create', entity) === false) {
+      throw new DataError({ kind: 'forbidden' });
+    }
+
     const named = await this.#taken(fields, given, undefined, user);
     const id = crypto.randomUUID();
     const row = await this.#newRow(
@@ -182,11 +202,13 @@ class Transaction {
       id,
     );
 
-    await this.#checkValues(entity, row);
+    this.#checkFields(entity, row);
     await this.#rows.put(entity, row);
-    await this.#checkRights(entity, row, Object.keys(named), user, 'create');
+    await this.#checkTogether(entity, id);
     await this.#checkOthers(entity, row, Object.keys(fields), user, named);
     await this.#checkChoices(entity, row, Object.keys(fields));
+    await this.#checkRights(entity, id, Object.keys(named), user, 'create');
+    await this.#dropGone(entity, [named], row.values);
 
     await this.#follow(['create', 'save'], entity, row.id, undefined, chain);
 
@@ -197,34 +219,52 @@ class Transaction {
     entity: string,
     id: string,
     given: RowValues,
-    user?: UserRights,
+    user?: Reader,
     chain: Chain = [],
     version?: string,
   ): Promise<void> {
-    const row = await this.#allowed(entity, id, user, 'update');
+    const reader = user ?? this.#reader;
+    const own = this.#fieldsOf(entity);
+
+    askedNames(own, given, 'changes');
+
+    const { row, holds } = await this.#allowed(entity, id, user, 'update', {
+      ...Object.fromEntries(
+        Object.keys(given).filter((name) => own[name]?.restricted).map((
+          name,
+        ) => [`sees:${name}`, reader.planner.sees(entity, name)]),
+      ),
+      ...Object.fromEntries(
+        Object.keys(given).map((name) => [`change:${name}`, reader.planner.mayChange(entity, name)]),
+      ),
+    });
+
+    // Before anything is compared: that a hidden value stays the same would tell it.
+    if (Object.keys(given).some((name) => holds[`sees:${name}`] === false)) {
+      throw new DataError({ kind: 'forbidden' });
+    }
+
+    const { values: named, problems } = await this.#read(own, given, row.values, user);
+    // One that could not be read is not the one before.
+    const isWrong = (name: string) => problems.some(({ field }) => partsOf(field)[0] === name);
+    const changed = Object.keys(named).filter((name) => isWrong(name) || !sameValue(row.values[name], named[name]));
+
+    if (changed.some((name) => holds[`change:${name}`] === false)) {
+      throw new DataError({ kind: 'forbidden' });
+    }
 
     if (version !== undefined && version !== row.version) {
       throw new DataError({ kind: 'conflict' });
     }
 
-    // Before anything is compared: that a hidden value stays the same would tell it.
-    if (await someOf(Object.keys(given), (name) => this.#isHidden(entity, row, name, user))) {
-      throw new DataError({ kind: 'forbidden' });
-    }
-
-    const named = await this.#taken(this.#fieldsOf(entity), given, row.values, user);
-    const changed = Object.keys(named).filter((name) => !sameValue(row.values[name], named[name]));
+    invalid(problems);
 
     if (changed.length === 0) {
       return;
     }
 
-    if (user !== undefined && !(await everyOf(changed, (name) => user.mayChange(entity, row, name)))) {
-      throw new DataError({ kind: 'forbidden' });
-    }
-
     const before = await this.#before(entity, row);
-    const { order } = this.#evaluator.entity(entity);
+    const { order } = this.#entity(entity);
     const values = await this.#prepared(entity, id, { ...row.values, ...named }, before, chain);
     // With what the rules before the save changed.
     const all = Object.keys(values).filter((name) => !sameValue(row.values[name], values[name]));
@@ -235,21 +275,22 @@ class Transaction {
       values,
     };
 
-    await this.#checkValues(entity, next);
+    this.#checkFields(entity, next);
     await this.#rows.put(entity, next);
-    await this.#checkRights(entity, next, changed, user, 'update');
+    await this.#checkTogether(entity, id);
     await this.#checkOthers(entity, next, all, user, named);
     await this.#checkChoices(entity, next, all);
-    this.#noteDropped(entity, row, next);
+    await this.#checkRights(entity, id, changed, user, 'update');
+    await this.#dropGone(entity, [row.values, named], next.values);
 
     await this.#follow(['save'], entity, id, before, chain);
   }
 
-  async remove(entity: string, ids: readonly string[], user?: UserRights, chain: Chain = []): Promise<void> {
+  async remove(entity: string, ids: readonly string[], user?: Reader, chain: Chain = []): Promise<void> {
     const start: { entity: string; row: Row }[] = [];
 
     for (const id of new Set(ids)) {
-      start.push({ entity, row: await this.#allowed(entity, id, user, 'remove') });
+      start.push({ entity, row: (await this.#allowed(entity, id, user, 'remove')).row });
     }
 
     const told = new Set<string>();
@@ -275,12 +316,12 @@ class Transaction {
     }
 
     const goes = new Set(going.map(keyOf));
-    const pointers: (Pointer & { readonly id: string })[] = [];
+    const pointers: Pointer[] = [];
 
     for (const { entity: target, row } of going) {
       for (const each of await this.#pointersTo(target, row.id)) {
         if (!goes.has(keyOf(each))) {
-          pointers.push({ ...each, id: row.id });
+          pointers.push(each);
         }
       }
     }
@@ -305,23 +346,21 @@ class Transaction {
       }
     }
 
-    for (const { entity: other, row: { id: otherId }, name, id } of pointers) {
+    for (const { entity: other, row: { id: otherId }, name } of pointers) {
       const row = await this.#rows.get(other, otherId);
 
       if (row !== undefined) {
-        const value = row.values[name];
-
         await this.#rows.put(other, {
           ...row,
           version: crypto.randomUUID(),
-          values: { ...row.values, [name]: Array.isArray(value) ? value.filter((each) => each !== id) : undefined },
+          values: { ...row.values, [name]: undefined },
         });
       }
     }
 
     for (const { entity: name, row } of going) {
       await this.#rows.delete(name, row.id);
-      this.#noteDropped(name, row);
+      await this.#dropGone(name, [row.values]);
     }
 
     for (const { entity: name, id, before } of cleared.values()) {
@@ -329,16 +368,18 @@ class Transaction {
     }
   }
 
-  async move(entity: string, id: string, to: AnyPlace, user?: UserRights, chain: Chain = []): Promise<void> {
-    const { order } = this.#evaluator.entity(entity);
+  async move(entity: string, id: string, to: AnyPlace, user?: Reader, chain: Chain = []): Promise<void> {
+    const { order } = this.#entity(entity);
 
     if (order === undefined) {
-      throw new Error(`"${entity}" has no \`order\`: its records have no places.`);
+      throw new QueryError('order', 'entity', `"${entity}" has no \`order\`: its records have no places.`);
     }
 
-    if (to.changes === undefined) {
-      await this.#allowed(entity, id, user, 'update');
-    } else {
+    askedNames(this.#fieldsOf(entity), to.changes ?? {}, 'to.changes');
+    await this.#allowed(entity, id, user, 'update');
+    await this.#allowed(entity, to.before ?? to.after, user, 'read');
+
+    if (to.changes !== undefined) {
       await this.update(entity, id, to.changes, user, chain);
     }
 
@@ -353,7 +394,7 @@ class Transaction {
       return;
     }
 
-    const others = (await this.#siblingsOf(entity, row.values)).filter((each) => each.id !== id);
+    const others = (await this.#siblingsOf(entity, row.values) ?? []).filter((each) => each.id !== id);
     const index = others.findIndex((each) => each.id === other.id) + (to.before === undefined ? 1 : 0);
 
     // A place is no change of the record: its version stays, so nobody who edits it gets a conflict.
@@ -371,59 +412,72 @@ class Transaction {
   async run(
     { entity: { name: entity }, name }: Handler['action'],
     args: readonly unknown[],
-    user?: UserRights,
+    user?: Reader,
     chain: Chain = [],
   ): Promise<unknown> {
-    const action = this.#engine.domain.actions[entity]?.[name];
+    const action = ownOf(ownOf(this.#engine.domain.actions, entity), name);
     const handler = action && this.#engine.handlers.get(actionKey(action));
 
     if (action === undefined || handler === undefined) {
-      throw new Error(`There is no action "${entity}.${name}".`);
+      throw new QueryError('action', 'action', `There is no action "${entity}.${name}".`);
     }
 
     const [target, given = {}] = (action.on === 'entity' ? [undefined, ...args] : args) as [unknown, RowValues?];
-    const params = this.#filled(action.params, await this.#taken(action.params, given, undefined, user, false));
 
-    invalid(checkFields(action.params, params));
-    invalid(await this.#missing(action.params, params, Object.keys(params), user, params));
+    askedNames(action.params, given, 'params');
 
-    const call = async (data: object) =>
+    const paramsOf = async () => {
+      const params = this.#filled(action.params, await this.#taken(action.params, given, undefined, user, false));
+
+      invalid(checkFields(action.params, params));
+      invalid(await this.#missing(action.params, params, Object.keys(params), user, params));
+
+      return params;
+    };
+    const call = async (params: RowValues, data: object = {}) =>
       this.#resultOf(action, await this.#call(actionKey(action), chain, handler.handle, { ...data, params }));
 
     if (action.on === 'entity') {
-      if ((await user?.mayRunOn(entity, name)) === false) {
+      if (user !== undefined && !(await new ListRights(this.#engine, user).mayRunOn(entity, name))) {
         throw new DataError({ kind: 'forbidden' });
       }
 
-      return call({});
+      return call(await paramsOf());
     }
 
-    const results: unknown[] = [];
+    const { planner } = user ?? this.#reader;
+    const mayRun = async (id: unknown) => {
+      const { holds } = await this.#allowed(entity, id, user, { action: name }, {
+        possible: planner.possible(entity, name),
+      });
 
-    for (const id of [target].flat()) {
-      // As it is now: an action before may have changed it.
-      const row = await this.#rows.get(entity, id);
-
-      if (row === undefined || (await user?.reads(entity, row)) === false) {
-        throw new DataError({ kind: 'notFound' });
-      }
-
-      if ((await user?.may({ action: name }, entity, row)) === false) {
-        throw new DataError({ kind: 'forbidden' });
-      }
-
-      if (!(await new Reader(this.#engine, this.#evaluator, user).isPossible(entity, row, name))) {
+      if (!holds.possible) {
         throw new DataError({ kind: 'notPossible', code: 'state' });
       }
+    };
+    const ids = [target].flat();
 
-      results.push(await call({ record: await this.#reader.record(entity, row) }));
+    for (const id of ids) {
+      await mayRun(id);
+    }
+
+    const params = await paramsOf();
+    const results: unknown[] = [];
+
+    for (const [index, id] of ids.entries()) {
+      // As it is now: the action before may have changed it.
+      if (index > 0) {
+        await mayRun(id);
+      }
+
+      results.push(await call(params, { record: await this.#reader.existing(entity, String(id)) }));
     }
 
     return Array.isArray(target) ? results : results[0];
   }
 
   // What a handler gave back, as the action describes it. A wrong one is the engine's own mistake.
-  #resultOf(action: Handler['action'], given: unknown): RowValues | undefined {
+  #resultOf(action: Omit<Handler['action'], 'when'>, given: unknown): RowValues | undefined {
     if (Object.keys(action.result).length === 0) {
       return undefined;
     }
@@ -442,76 +496,96 @@ class Transaction {
     return result;
   }
 
-  // The record, if the user may change it.
-  async #allowed(
+  // The record, if the user may do it with it, and what else is asked about it.
+  async #allowed<N extends string = never>(
     entity: string,
-    id: string,
-    user: UserRights | undefined,
-    change: 'update' | 'remove',
-  ): Promise<Row> {
-    const row = await this.#rows.get(entity, id);
+    id: unknown,
+    user: Reader | undefined,
+    right: Right,
+    more: Readonly<Record<N, Answer>> = {} as Readonly<Record<N, Answer>>,
+  ): Promise<{ readonly row: Row; readonly holds: Readonly<Record<N, boolean>> }> {
+    const reader = user ?? this.#reader;
+    const found = await reader.ask<string>(entity, id, {
+      ...more,
+      reads: reader.planner.may('read', entity),
+      may: reader.planner.may(right, entity),
+    });
 
-    if (row === undefined || (await user?.reads(entity, row)) === false) {
+    if (!found?.holds['reads']) {
       throw new DataError({ kind: 'notFound' });
     }
 
-    if ((await user?.may(change, entity, row)) === false) {
+    if (!found.holds['may']) {
       throw new DataError({ kind: 'forbidden' });
     }
 
-    return row;
+    return found as { row: Row; holds: Readonly<Record<N, boolean>> };
   }
 
   // Also as it is after the change: nobody moves a record to where they may not write.
   async #checkRights(
     entity: string,
-    row: Row,
+    id: string,
     named: readonly string[],
-    user: UserRights | undefined,
+    user: Reader | undefined,
     change: 'create' | 'update',
   ): Promise<void> {
-    if (
-      user !== undefined
-      && !((await user.may(change, entity, row)) && (await everyOf(named, (name) => user.mayChange(entity, row, name))))
-    ) {
+    if (user === undefined) {
+      return;
+    }
+
+    const { planner } = user;
+    const isAllowed = all([
+      planner.may(change, entity),
+      ...named.map((name) => planner.mayChange(entity, name)),
+    ]);
+
+    if (!(await user.ask(entity, id, { isAllowed }))?.holds.isAllowed) {
       throw new DataError({ kind: 'forbidden' });
     }
   }
 
-  async #isHidden(entity: string, row: Row, name: string, user: UserRights | undefined): Promise<boolean> {
-    return this.#fieldsOf(entity)[name]?.restricted === true && (await user?.sees(entity, row, name)) === false;
-  }
-
-  // The values that were given, read and with the files' own data. An emptied one is among them.
+  // The values that were given, all of them right.
   async #taken(
     fields: Fields,
     given: RowValues,
     before: RowValues | undefined,
-    by: UserRights | 'seed' | undefined,
-    // An action's parameters are no record: a file among them is still to be placed, by its handler.
+    by: Reader | 'seed' | undefined,
     isRecord = true,
   ): Promise<RowValues> {
-    const names = Object.keys(given);
-    const own = Object.fromEntries(
-      names.flatMap((name) => (Object.hasOwn(fields, name) ? [[name, fields[name] as FieldData]] : [])),
-    ) as Fields;
-    const problems: Problem[] = names
-      .filter((name) => !Object.hasOwn(own, name))
-      .map((field) => ({ field, code: 'unknown' }));
+    const { values, problems } = await this.#read(fields, given, before, by, isRecord);
 
+    invalid(problems);
+
+    return values;
+  }
+
+  // The values that were given, read and with the files' own data, and what is wrong with them. An
+  // emptied one is among them.
+  async #read(
+    fields: Fields,
+    given: RowValues,
+    before: RowValues | undefined,
+    by: Reader | 'seed' | undefined,
+    // An action's parameters are no record: a file among them is still to be placed, by its
+    // handler.
+    isRecord = true,
+  ): Promise<{ readonly values: RowValues; readonly problems: readonly Problem[] }> {
+    const own = Object.fromEntries(Object.keys(given).map((name) => [name, fields[name] as FieldData])) as Fields;
+    const problems: Problem[] = [];
     const read = readFields(own, given, '', problems);
     const values = Object.fromEntries(Object.keys(own).map((name) => [name, read[name]]));
 
     for (const [name, { computed, readOnly }] of Object.entries(own)) {
       // One that stays as it is may be named.
-      const isRefused = computed || (readOnly && by instanceof UserRights);
+      const isRefused = computed || (readOnly && by instanceof Reader);
 
       if (isRefused && !(before !== undefined && !computed && sameValue(before[name], values[name]))) {
         problems.push({ field: name, code: 'readOnly' });
       }
     }
 
-    if (by instanceof UserRights) {
+    if (by instanceof Reader) {
       problems.push(...this.#readOnlyWithin(own, values, before ?? {}));
     }
 
@@ -519,9 +593,16 @@ class Transaction {
       problems.push(...(await this.#takeFiles(own, values, before ?? {}, by, isRecord)));
     }
 
-    invalid(problems);
+    return { values, problems };
+  }
 
-    return values;
+  // Of what the engine's own code gives: a wrong name is its mistake, not the caller's.
+  #ownNames(entity: string, fields: Fields, given: RowValues): void {
+    const name = unknownIn(fields, given);
+
+    if (name !== undefined) {
+      throw new Error(`The entity "${entity}" has no field "${name}".`);
+    }
   }
 
   // A read-only field in a group stays as it is, although the group is given as a whole.
@@ -544,7 +625,7 @@ class Transaction {
     fields: Fields,
     values: RowValues,
     before: RowValues,
-    user: UserRights | undefined,
+    user: Reader | undefined,
     isRecord: boolean,
   ): Promise<readonly Problem[]> {
     const filesOf = (all: RowValues) =>
@@ -560,8 +641,8 @@ class Transaction {
       const id = String(value['id']);
       const kept = own.get(id);
       // An upload is one file of one record: its content goes with that record.
-      const staged = kept === undefined && !this.#placed.has(id)
-        ? await this.#files.staged(id, user?.userId)
+      const staged = kept === undefined
+        ? await this.uploads.staged(id, user && { userId: user.rights?.userId })
         : undefined;
       const known = kept ?? staged;
 
@@ -569,10 +650,10 @@ class Transaction {
         problems.push({ field: path, code: 'file' });
       } else {
         Object.assign(value, known, { name: value['name'] });
-        this.keptFiles.add(id);
 
+        // So a second place takes it no more.
         if (staged !== undefined && isRecord) {
-          this.#placed.add(id);
+          await this.uploads.keep(id);
         }
       }
     }
@@ -593,7 +674,7 @@ class Transaction {
   }
 
   #startOf(field: FieldData, name: string): unknown {
-    return readValue(field, startOf(field, this.#engine.domain.today), name, []);
+    return readValue(field, startOf(field, this.#moment.today), name, []);
   }
 
   // The values with what the rules before the save give; theirs may be read-only fields.
@@ -609,8 +690,11 @@ class Transaction {
     for (const { run } of this.#rulesOf(['beforeSave'], entity)) {
       const changes = await this.#call(`beforeSave ${entity}`, chain, run, { id, values: now, before });
 
-      if (typeof changes === 'object' && changes !== null) {
-        now = { ...now, ...(await this.#taken(this.#fieldsOf(entity), changes as RowValues, now, undefined)) };
+      if (isObject(changes)) {
+        const fields = this.#fieldsOf(entity);
+
+        this.#ownNames(entity, fields, changes);
+        now = { ...now, ...(await this.#taken(fields, changes, now, undefined)) };
       }
     }
 
@@ -621,28 +705,51 @@ class Transaction {
     return { id, version: crypto.randomUUID(), position: await this.#endOf(entity, values), values };
   }
 
-  async #siblingsOf(entity: string, values: RowValues): Promise<readonly Row[]> {
-    const { order } = this.#evaluator.entity(entity);
+  // The records with the same parent, in their order; none without a parent.
+  async #siblingsOf(entity: string, values: RowValues): Promise<readonly Row[] | undefined> {
+    const { order } = this.#entity(entity);
     const parent = order === undefined ? undefined : values[order];
 
-    return order === undefined || typeof parent !== 'string'
-      ? []
-      : (await this.#rows.pointingTo(entity, order, parent)).toSorted((a, b) => a.position - b.position);
+    if (order === undefined || typeof parent !== 'string') {
+      return undefined;
+    }
+
+    const { rows } = await this.#rows.rows({
+      entity,
+      where: compare(this.#reader.planner.value(entity, order, 'engine'), 'equals', constant([parent])),
+    });
+
+    return rows.map(({ row }) => row);
   }
 
-  #endOf = async (entity: string, values: RowValues): Promise<number> =>
-    ((await this.#siblingsOf(entity, values)).at(-1)?.position ?? -1) + 1;
+  async #endOf(entity: string, values: RowValues): Promise<number> {
+    const siblings = await this.#siblingsOf(entity, values);
 
-  // Each field's own check, then those of several fields.
-  async #checkValues(entity: string, row: Row): Promise<void> {
+    return siblings === undefined ? this.#nextPlace() : (siblings.at(-1)?.position ?? -1) + 1;
+  }
+
+  // Each field's own check; where one is wrong, with those of several fields that are not.
+  #checkFields(entity: string, { values }: Row): void {
     const fields = this.#fieldsOf(entity);
-    const skip = Object.keys(fields).filter((name) => fields[name]?.computed);
-    const isRight = checkFields(fields, row.values, { skip }).length === 0;
+    const problems = checkFields(fields, values, {
+      skip: Object.keys(fields).filter((name) => fields[name]?.computed),
+    });
 
-    // The computed values only of a record that is right: a function of its start needs one.
-    const values = isRight ? await this.#evaluator.view(entity, row) : row.values;
+    invalid(
+      problems.length === 0
+        ? []
+        : [...problems, ...checkTogether(this.#engine.domain, entity, values, problems)],
+    );
+  }
 
-    invalid(checkRecord(this.#engine.domain, this.#evaluator.entity(entity), values, { skip }));
+  // The checks of several fields, also computed ones: of a record that is right, else a function of
+  // them could not be asked.
+  async #checkTogether(entity: string, id: string): Promise<void> {
+    const { domain } = this.#engine;
+
+    if ((ownOf(domain.checks, entity) ?? []).length > 0) {
+      invalid(checkTogether(domain, entity, await this.#reader.view(entity, id)));
+    }
   }
 
   // What depends on the other records: that a relation's is there, and that a unique value is.
@@ -650,19 +757,22 @@ class Transaction {
     entity: string,
     row: Row,
     changed: readonly string[],
-    user: UserRights | undefined,
+    user: Reader | undefined,
     named: RowValues,
   ): Promise<void> {
     const fields = this.#fieldsOf(entity);
-    const { link = [] } = this.#evaluator.entity(entity);
-    const unique = changed.filter((name) => isUnique(fields[name]) && !isBlank(row.values[name]));
+    const { link = [] } = this.#entity(entity);
+    const taken: Problem[] = [];
+
+    for (const field of changed.filter((name) => isUnique(fields[name]) && !isBlank(row.values[name]))) {
+      if (await this.#isTaken(entity, row, [field])) {
+        taken.push({ field, code: 'unique' });
+      }
+    }
 
     invalid([
       ...(await this.#missing(fields, row.values, changed, user, named)),
-      ...(await filterBy(unique, (name) => this.#isTaken(entity, row, [name]))).map((field) => ({
-        field,
-        code: 'unique',
-      })),
+      ...taken,
       // A pair is there once.
       ...(changed.some((name) => link.includes(name)) && (await this.#isTaken(entity, row, link))
         ? [{ field: link.at(-1) ?? '', code: 'unique' }]
@@ -670,18 +780,31 @@ class Transaction {
     ]);
   }
 
-  // Whether another record has a row's values of these fields. The store is asked for those it compares itself.
+  // Whether another record has a row's values of these fields.
   async #isTaken(entity: string, row: Row, names: readonly string[]): Promise<boolean> {
-    const values = Object.fromEntries(names.map((name) => [name, row.values[name]]));
-    const where = storedValues(this.#engine.domain, this.#evaluator.entity(entity), values, { seesRestricted: true });
-    const isAll = Object.keys(where).length === names.length && names.every((name) => !isBlank(values[name]));
-    const others = isAll
-      ? await this.#rows.query(entity, { where: { kind: 'where', where } })
-      : await this.#rows.all(entity);
+    const fields = this.#fieldsOf(entity);
+    const asked = names.map((name) => {
+      const value = this.#reader.planner.value(entity, name, 'engine');
+      // Of a list or a state a store compares only a part.
+      const isWhole = !isMany(value) && typeOf(value) !== 'json' && fields[name]?.kind !== 'oneOf';
 
-    return others.some((each) =>
-      each.id !== row.id && names.every((name) => sameValue(each.values[name], row.values[name]))
-    );
+      return { name, value, isWhole };
+    });
+    const isSame = asked.map(({ name, value, isWhole }): StoreTest | true => {
+      const own = row.values[name];
+
+      return isBlank(own)
+        ? { kind: 'empty', value }
+        : !isWhole || compare(value, 'equals', constant([valueToJson(fields[name] as FieldData, own)]));
+    });
+    const further = asked.filter(({ isWhole }) => !isWhole);
+    const { rows } = await this.#rows.rows({
+      entity,
+      where: testOf(all([...isSame, not(compare(rowId, 'equals', constant([row.id])))])),
+      ...(further.length === 0 ? { page: { offset: 0, limit: 1 } } : {}),
+    });
+
+    return rows.some(({ row: other }) => further.every(({ name }) => sameValue(other.values[name], row.values[name])));
   }
 
   // A user names only a record they may: `named` is what they gave, not what a default or a rule
@@ -690,17 +813,20 @@ class Transaction {
     fields: Fields,
     values: RowValues,
     changed: readonly string[],
-    user: UserRights | undefined,
+    user: Reader | undefined,
     named: RowValues,
   ): Promise<readonly Problem[]> {
     const problems: Problem[] = [];
 
     for (const { path, field, value, top } of leavesOf(fields, values)) {
       if (field.kind === 'belongsTo' && !field.computed && changed.includes(top)) {
-        const other = await this.#rows.get(field.target, value);
         const isUsers = Object.hasOwn(named, top) && sameValue(named[top], values[top]);
+        const { planner } = user ?? this.#reader;
+        const other = await this.#reader.ask(field.target, value, {
+          mayName: !isUsers || planner.mayName(field.target),
+        });
 
-        if (other === undefined || (isUsers && (await user?.mayName(field.target, other)) === false)) {
+        if (!other?.holds.mayName) {
           problems.push({ field: path, code: 'notFound' });
         }
       }
@@ -711,23 +837,33 @@ class Transaction {
 
   // Only where a value the choice depends on changes: an item whose presenter left the board can still be edited.
   async #checkChoices(entity: string, row: Row, changed: readonly string[]): Promise<void> {
-    const choices = Object.entries(this.#engine.domain.choices[entity] ?? {})
-      .filter(([name, condition]) => [name, ...namesFrom(condition)].some((each) => changed.includes(each)));
+    const { planner } = this.#reader;
+    const without = { entity, id: row.id };
+    const wrong: string[] = [];
 
-    if (choices.length === 0) {
-      return;
+    for (const [name, condition] of Object.entries(ownOf(this.#engine.domain.choices, entity) ?? {})) {
+      const paths = editedPaths(condition);
+      const target = targetOf(this.#fieldsOf(entity)[name]);
+
+      if (
+        target === undefined || ![name, ...paths.map((each) => partsOf(each)[0])].some((each) => changed.includes(each))
+      ) {
+        continue;
+      }
+
+      const own = await this.#rows.byId(entity, row.id, {
+        select: Object.fromEntries(paths.map((path) => [path, planner.value(entity, path, 'engine', { without })])),
+      });
+      const from = new Map(paths.map((path) => [path, valuesOf(own?.selected[path])]));
+      const fits = planner.test(target, condition, 'described', { from, without });
+      const chosen = await this.#rows.byIds(target, [row.values[name]].flat(), { select: { fits } });
+
+      if ([...chosen.values()].some(({ selected }) => selected['fits'] !== true)) {
+        wrong.push(name);
+      }
     }
 
-    const others = this.#evaluator.without(entity, row.id);
-
-    const wrong = await filterBy(choices, ([name]) =>
-      someOf([row.values[name]].flat(), async (id) => {
-        const other = await this.#rows.get(targetOf(this.#fieldsOf(entity)[name]) ?? '', id);
-
-        return other !== undefined && !(await others.mayPointTo(entity, row, name, other));
-      }));
-
-    invalid(wrong.map(([field]) => ({ field, code: 'choice' })));
+    invalid(wrong.map((field) => ({ field, code: 'choice' })));
   }
 
   // Those that go with the given ones, by `cascade`.
@@ -762,40 +898,36 @@ class Transaction {
     const pointers: Pointer[] = [];
 
     for (const { name: entity, fields } of Object.values(this.#engine.domain.model.entities)) {
-      for (const [name, field] of Object.entries(fields as Fields)) {
-        if (field.computed) {
+      for (const { path, field } of relationsOf(fields as Fields)) {
+        if (field.target !== target) {
           continue;
         }
 
-        if (field.kind === 'belongsTo') {
-          const rows = field.target === target ? await this.#rows.pointingTo(entity, name, id) : [];
+        const { rows } = await this.#rows.rows({
+          entity,
+          where: compare({ kind: 'field', path, type: 'key', many: true }, 'equals', constant([id])),
+        });
+        const [name = ''] = path;
+        const onDelete = path.length === 1 ? field.onDelete : 'restrict';
 
-          pointers.push(...rows.map((row) => ({ entity, row, name, onDelete: field.onDelete })));
-        } else if ('fields' in field || 'states' in field) {
-          const rows = (await this.#rows.all(entity)).filter((row) =>
-            [...leavesOf({ [name]: field }, row.values)].some((leaf) =>
-              targetOf(leaf.field) === target && leaf.value === id
-            )
-          );
-
-          pointers.push(...rows.map((row) => ({ entity, row, name, onDelete: 'restrict' as const })));
-        }
+        pointers.push(...rows.map(({ row }) => ({ entity, row, name, onDelete })));
       }
     }
 
     return pointers;
   }
 
-  #noteDropped(entity: string, before: Row, after?: Row): void {
-    const filesOf = ({ values }: Row) =>
+  // The files a record had, or was given, and does not have now.
+  async #dropGone(entity: string, before: readonly RowValues[], after: RowValues = {}): Promise<void> {
+    const filesOf = (values: RowValues) =>
       [...leavesOf(this.#fieldsOf(entity), values)]
         .filter(({ field }) => field.kind === 'file')
         .map(({ value }) => String((value as RowValues)['id']));
-    const kept = new Set(after === undefined ? [] : filesOf(after));
+    const kept = new Set(filesOf(after));
 
-    for (const id of filesOf(before)) {
+    for (const id of new Set(before.flatMap(filesOf))) {
       if (!kept.has(id)) {
-        this.droppedFiles.add(id);
+        await this.uploads.drop(id);
       }
     }
   }
@@ -805,7 +937,9 @@ class Transaction {
 
   // The record before a change, where a rule asks for it.
   async #before(entity: string, row: Row): Promise<RowValues | undefined> {
-    return this.#rulesOf(['save', 'beforeSave'], entity).length === 0 ? undefined : this.#reader.record(entity, row);
+    return this.#rulesOf(['save', 'beforeSave'], entity).length === 0
+      ? undefined
+      : this.#reader.existing(entity, row.id);
   }
 
   async #follow(
@@ -816,14 +950,14 @@ class Transaction {
     chain: Chain,
   ): Promise<void> {
     for (const { kind, run } of this.#rulesOf(kinds, entity)) {
-      const row = await this.#rows.get(entity, id);
+      const record = await this.#reader.get(entity, id);
 
       // A rule before deleted it.
-      if (row === undefined) {
+      if (record === undefined) {
         return;
       }
 
-      await this.#call(`${kind} ${entity}`, chain, run, { record: await this.#reader.record(entity, row), before });
+      await this.#call(`${kind} ${entity}`, chain, run, { record, before });
     }
   }
 
@@ -837,27 +971,37 @@ class Transaction {
     const reject = (field: string, code: string, params?: RowValues) =>
       invalid([{ field, code, ...(params === undefined ? {} : { params }) }]);
 
-    return run({ ...data, user: this.#user, tx: this.records(next), reject } as never);
+    return ofEngine(
+      name,
+      () => run({ ...data, user: this.#user, today: this.#moment.today, tx: this.records(next), reject } as never),
+    );
   }
 
-  #fieldsOf(entity: string): Fields {
-    return this.#evaluator.entity(entity).fields as Fields;
+  #entity(name: string): AnyEntity {
+    const found = ownOf(this.#engine.domain.model.entities, name);
+
+    if (found === undefined) {
+      throw new QueryError('entity', 'entity', `The entity "${name}" is not in the model.`);
+    }
+
+    return found;
+  }
+
+  #fieldsOf = (entity: string): Fields => this.#entity(entity).fields as Fields;
+}
+
+const unknownIn = (fields: Fields, given: RowValues): string | undefined =>
+  Object.keys(given).find((name) => !Object.hasOwn(fields, name));
+
+// The names that a caller gives: before anything is said of the record.
+function askedNames(fields: Fields, given: RowValues, at: string): void {
+  const name = unknownIn(fields, given);
+
+  if (name !== undefined) {
+    throw new QueryError('path', `${at}.${name}`, `There is no field "${name}".`);
   }
 }
 
-// The fields of the edited record a choice depends on.
-function namesFrom(condition: Condition): readonly string[] {
-  switch (condition.kind) {
-    case 'where':
-    case 'exists':
-      return Object.values(condition.where as AnyWhere)
-        .filter(isRef)
-        .flatMap(({ ref, path = '' }) => (ref === 'from' ? [partsOf(path)[0]] : []));
-
-    case 'not':
-      return namesFrom(condition.condition);
-
-    default:
-      return condition.conditions.flatMap(namesFrom);
-  }
-}
+// What was selected of a row, as a list.
+const valuesOf = (selected: unknown): readonly unknown[] =>
+  Array.isArray(selected) ? selected : isBlank(selected) ? [] : [selected];

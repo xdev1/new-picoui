@@ -16,7 +16,7 @@ export { HomePage };
 const { board, meeting, organization, person } = domain.entities;
 
 // Only the number of the records.
-const page = { offset: 0, limit: 0 } as const;
+const page = { offset: 0, limit: 1 } as const;
 
 /** The start page: a way into each module, the meetings that come next or wait for approval, and what needs a look. */
 function HomePage(): ReactElement | null {

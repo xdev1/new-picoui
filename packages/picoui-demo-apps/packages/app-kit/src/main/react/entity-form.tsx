@@ -31,6 +31,7 @@ import { FormContext, useIsDialogForm } from './form-context.js';
 import { FormContent } from './form-tabs.js';
 import { Icon } from './icon.js';
 import { RouterContext } from './router-context.js';
+import { LoadFailed, WithToday } from './with-today.js';
 
 export { EntityForm, failureText, useFormState };
 
@@ -56,7 +57,11 @@ function EntityForm<E extends DomainEntity>(props: EntityFormProps<E>): ReactEle
   const { entity, id } = props;
 
   // Another record is another form. Untyped from here on: the record and the fields are the entity's.
-  return <FormView key={`${entity.name}/${id ?? ''}`} {...props as unknown as AnyFormProps} />;
+  return (
+    <WithToday>
+      {(today) => <FormView key={`${entity.name}/${id ?? ''}`} {...props as unknown as AnyFormProps} today={today} />}
+    </WithToday>
+  );
 }
 
 type AnyFormProps =
@@ -81,18 +86,21 @@ const withNeed = (needs: Needs, relation: string, show: string): Needs =>
 /** The form while a record is edited or created. */
 type Editing = { readonly form: FieldsForm; readonly record: AnyRecord | undefined };
 
-function editingOf(data: AnyData, entity: DomainEntity, record: AnyRecord | undefined, fixed: Values): Editing {
+function editingOf(
+  data: AnyData,
+  entity: DomainEntity,
+  record: AnyRecord | undefined,
+  fixed: Values,
+  today: Temporal.PlainDate,
+): Editing {
   const kept = record === undefined ? Object.keys(fixed) : [...record.hidden, ...record.can.locked];
   const all = Object.entries(entity.fields as Fields);
   // Not checked: what no form can change.
   const skip = [...all.filter(([, field]) => field.computed || field.readOnly).map(([name]) => name), ...kept];
   const defaults = Object.fromEntries(
-    all.filter(([, field]) => !field.computed && startOf(field, data.domain.today) !== undefined).map((
-      [name, field],
-    ) => [
-      name,
-      startOf(field, data.domain.today),
-    ]),
+    all.filter(([, field]) => !field.computed)
+      .map(([name, field]) => [name, startOf(field, today)])
+      .filter(([, value]) => value !== undefined),
   );
 
   const core = createFormCore({
@@ -100,7 +108,7 @@ function editingOf(data: AnyData, entity: DomainEntity, record: AnyRecord | unde
     start: record ?? fixed,
     isNew: record === undefined,
     defaults,
-    today: data.domain.today,
+    today,
     check: (values) => checkRecord(data.domain, entity, values, { skip }),
   });
 
@@ -127,9 +135,10 @@ function useFormState(form: FieldsForm | undefined): {
 const failureText = (texts: ViewTexts, failure: Failure): string =>
   failure === 'failed' ? texts.kit('failed') : texts.error(failure);
 
-function FormView(props: AnyFormProps): ReactElement | null {
-  const { entity, id, mode: given, include = noNeeds, fixed = noValues, title, onCreated, onCancel, children } = props;
-  const { any: data, cache } = useViewData();
+function FormView(props: AnyFormProps & { today: Temporal.PlainDate }): ReactElement | null {
+  const { entity, id, mode: given, include = noNeeds, fixed = noValues, title, today, onCreated, onCancel, children } =
+    props;
+  const { any: data } = useViewData();
   const texts = useViewTexts();
   const toasts = useToasts();
   const askDiscard = useDiscardQuestion(texts);
@@ -168,7 +177,7 @@ function FormView(props: AnyFormProps): ReactElement | null {
   const record = last.current ?? undefined;
 
   const [editing, setEditing] = useState(
-    () => (id === undefined ? editingOf(data, entity, undefined, fixed) : undefined),
+    () => (id === undefined ? editingOf(data, entity, undefined, fixed, today) : undefined),
   );
   const [refusal, setRefusal] = useState<Failure>();
   const form = editing?.form;
@@ -187,12 +196,12 @@ function FormView(props: AnyFormProps): ReactElement | null {
     return () => void nested.current.delete(inner);
   }, []);
 
-  const startAgain = () => setEditing(id === undefined ? editingOf(data, entity, undefined, fixed) : undefined);
+  const startAgain = () => setEditing(id === undefined ? editingOf(data, entity, undefined, fixed, today) : undefined);
 
   const startEdit = () => {
     if (record !== undefined && canEdit) {
       setRefusal(undefined);
-      setEditing(editingOf(data, entity, record, noValues));
+      setEditing(editingOf(data, entity, record, noValues, today));
     }
   };
 
@@ -381,15 +390,7 @@ function FormView(props: AnyFormProps): ReactElement | null {
     }
 
     if (loaded.error !== null) {
-      return placed(
-        <StatusView
-          kind="error"
-          heading={texts.kit('loadFailed')}
-          message=""
-          actionLabel={texts.kit('tryAgain')}
-          onAction={() => void cache.refresh()}
-        />,
-      );
+      return placed(<LoadFailed />);
     }
   }
 

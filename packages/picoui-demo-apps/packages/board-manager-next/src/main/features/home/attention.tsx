@@ -1,4 +1,4 @@
-import { ListCard, PathLink } from 'app-kit';
+import { ListCard, PathLink, useToday } from 'app-kit';
 import type { ReactElement } from 'react';
 
 import { Avatar, Column, Columns } from 'picoui/react';
@@ -12,22 +12,25 @@ const { board, meeting, person } = domain.entities;
 
 /** What needs a look: data that is probably incomplete or overdue. */
 function Attention(): ReactElement {
-  const endOfYesterday = domain.today().toPlainDateTime().subtract({ nanoseconds: 1 });
+  const { today } = useToday();
+  const endOfYesterday = today?.toPlainDateTime().subtract({ nanoseconds: 1 });
 
   return (
     <Columns>
       <Column spanLarge={6}>
-        <ListCard
-          entity={meeting}
-          heading={texts.overdueMeetings}
-          help={texts.overdueMeetingsHelp}
-          empty={texts.nothingToDo}
-          where={{ status: 'planned', start: { max: endOfYesterday } }}
-          sort="start"
-          include={{ board: ['name'] }}
-          title={({ id, title }) => <PathLink to={`/meetings/${id}`}>{title}</PathLink>}
-          subtitle={({ related, start }) => `${related.board?.name} · ${start && dateTimeText(start)}`}
-        />
+        {endOfYesterday !== undefined && (
+          <ListCard
+            entity={meeting}
+            heading={texts.overdueMeetings}
+            help={texts.overdueMeetingsHelp}
+            empty={texts.nothingToDo}
+            where={{ status: 'planned', start: { max: endOfYesterday } }}
+            sort="start"
+            include={{ board: ['name'] }}
+            title={({ id, title }) => <PathLink to={`/meetings/${id}`}>{title}</PathLink>}
+            subtitle={({ related, start }) => `${related.board?.name} · ${start && dateTimeText(start)}`}
+          />
+        )}
       </Column>
       <Column spanLarge={6}>
         <ListCard

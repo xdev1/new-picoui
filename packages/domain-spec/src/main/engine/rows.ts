@@ -1,8 +1,22 @@
-import type { Model, StoredQuery, StoredRow, StoreReader, StoreTransaction } from '../api/index.js';
-import { rowOf, storedFieldsOf, storedOf } from './stored.js';
+import type {
+  AnyEntity,
+  Fields,
+  Model,
+  StoreAnswer,
+  StoredRow,
+  StoreQuery,
+  StoreReader,
+  StoreTest,
+  StoreTransaction,
+} from '../api/index.js';
+import { QueryError } from '../reading/check-condition.js';
+import { fieldsToJson } from '../reading/json.js';
+import { ownOf } from '../reading/own.js';
+import { isObject, readFields } from '../reading/read.js';
+import { all, constant, id as rowId, testOf } from './tests.js';
 
-export type { Row, RowValues };
-export { Rows };
+export type { Answered, AnsweredRows, Row, RowQuestion, RowValues };
+export { Rows, storedFieldsOf, storedOf };
 
 type RowValues = Readonly<Record<string, unknown>>;
 
@@ -10,147 +24,131 @@ type RowValues = Readonly<Record<string, unknown>>;
 type Row = {
   readonly id: string;
   readonly version: string;
-  /** Its place among the records of the same parent. */
+  /** Its place among the records of the same parent, or when it was made. */
   readonly position: number;
   readonly values: RowValues;
 };
 
-type Hidden = { readonly entity: string; readonly id: string };
+/** A row with what was asked of it besides, in its stored form. */
+type Answered = { readonly row: Row; readonly selected: RowValues };
 
-// The questions of one kind that came at the same moment, and the one answer to all of them: its
-// rows by the id each was asked for, so finding one's own costs no look through all of them.
-type Batch = { readonly ids: string[]; readonly answer: Promise<ReadonlyMap<unknown, readonly StoredRow[]>> };
+type AnsweredRows = { readonly rows: readonly Answered[]; readonly total: number };
+
+/** What is asked of rows that are named by their ids. */
+type RowQuestion = Pick<StoreQuery, 'select'> & {
+  /** Only those it holds for. */
+  readonly where?: StoreTest;
+};
+
+// The questions of one kind that came at the same moment, and the one answer to all of them.
+type Batch = { readonly ids: Set<string>; readonly answer: Promise<ReadonlyMap<string, Answered>> };
+
+const storedFields = new WeakMap<AnyEntity, Fields>();
+const rows = new WeakMap<StoredRow, Row>();
+
+/** The fields of an entity that are stored: not the computed ones. */
+function storedFieldsOf(entity: AnyEntity): Fields {
+  return storedFields.getOrInsertComputed(
+    entity,
+    () => Object.fromEntries(Object.entries(entity.fields as Fields).filter(([, { computed }]) => !computed)) as Fields,
+  );
+}
+
+// A stored row with its values read. The same one for the same stored row.
+const rowOf = (fields: Fields, stored: StoredRow): Row =>
+  rows.getOrInsertComputed(
+    stored,
+    () => Object.freeze({ ...stored, values: readFields(fields, stored.values, '', []) }),
+  );
+
+const storedOf = (fields: Fields, row: Row): StoredRow =>
+  Object.freeze({ ...row, values: fieldsToJson(fields, row.values) });
 
 /**
- * The rows of a store for one request or one transaction. What was asked is kept until a row of its
- * entity changes, so the same question costs the store one answer.
- *
- * Questions for one row each (a record by its id, the rows that point to a record) that come at
- * the same moment are asked together, as one query for all of them: a list of records costs the
- * store a question per kind, not per record.
+ * The rows of a store for one request or one transaction. An answer is kept until a row it was made
+ * of may have changed, so the same question costs the store one answer.
  */
 class Rows {
   readonly #model: Model;
   readonly #store: StoreReader | StoreTransaction;
-  readonly #hidden: Hidden | undefined;
-  readonly #byId = new Map<string, Map<string, Promise<Row | undefined>>>();
-  readonly #found = new Map<string, Map<string, Promise<readonly Row[]>>>();
+  // Each with the entities it was made of.
+  readonly #answers = new Map<string, { readonly of: ReadonlySet<string>; readonly answer: Promise<unknown> }>();
   readonly #batches = new Map<string, Batch>();
 
-  constructor(model: Model, store: StoreReader | StoreTransaction, hidden?: Hidden) {
+  constructor(model: Model, store: StoreReader | StoreTransaction) {
     this.#model = model;
     this.#store = store;
-    this.#hidden = hidden;
   }
 
-  get(entity: string, id: unknown): Promise<Row | undefined> {
-    const fields = this.#fieldsOf(entity);
+  /** The answer to a query, its rows read. Without a `total` it is that of the rows given. */
+  rows(query: StoreQuery): Promise<AnsweredRows> {
+    const fields = storedFieldsOf(this.#entity(query.entity));
 
-    if (typeof id !== 'string' || (this.#hidden?.entity === entity && this.#hidden.id === id)) {
+    return this.#kept(JSON.stringify(query), query, async () => {
+      const { rows: found, total = found.length }: StoreAnswer = await this.#store.rows(query);
+
+      return { rows: found.map(({ row, selected }) => ({ row: rowOf(fields, row), selected })), total };
+    });
+  }
+
+  /** The rows with these ids, by them. */
+  async byIds(
+    entity: string,
+    ids: Iterable<unknown>,
+    { select, where }: RowQuestion = {},
+  ): Promise<ReadonlyMap<string, Answered>> {
+    const asked = [...new Set(ids)].filter((each) => typeof each === 'string');
+
+    if (asked.length === 0) {
+      return new Map();
+    }
+
+    const { rows: found } = await this.rows({
+      entity,
+      where: testOf(all([
+        { kind: 'compare', value: rowId, operator: 'equals', with: constant(asked) },
+        where ?? true,
+      ])),
+      ...(select === undefined ? {} : { select }),
+    });
+
+    return new Map(found.map((each) => [each.row.id, each]));
+  }
+
+  /** The row with an id. What is asked at the same moment is one query. */
+  byId(entity: string, id: unknown, question: RowQuestion = {}): Promise<Answered | undefined> {
+    this.#entity(entity);
+
+    if (typeof id !== 'string') {
       return Promise.resolve(undefined);
     }
 
-    return this.#byId
-      .getOrInsertComputed(entity, () => new Map())
-      .getOrInsertComputed(id, async () => {
-        const [stored] = await this.#together(
-          `get ${entity}`,
-          id,
-          async (ids) => {
-            const [first = ''] = ids;
+    const kind = JSON.stringify([entity, question]);
 
-            if (ids.length === 1) {
-              const one = await this.#store.get(entity, first);
+    return this.#kept(`${id} ${kind}`, { entity, ...question }, async () => {
+      const batch = this.#batches.getOrInsertComputed(kind, () => {
+        const ids = new Set<string>();
+        const answer = new Promise<void>((resolve) => queueMicrotask(resolve)).then(() => {
+          this.#batches.delete(kind);
 
-              return one === undefined ? [] : [one];
-            }
+          return this.byIds(entity, ids, question);
+        });
 
-            return this.#store.rows(entity, { where: { kind: 'where', where: { id: { in: ids } } } });
-          },
-          (each) => [each.id],
-        );
-
-        return stored && rowOf(fields, stored);
-      });
-  }
-
-  /** The rows a stored query finds. */
-  query(entity: string, query: StoredQuery = {}): Promise<readonly Row[]> {
-    const fields = this.#fieldsOf(entity);
-
-    return this.#found
-      .getOrInsertComputed(entity, () => new Map())
-      .getOrInsertComputed(JSON.stringify(query), async () => {
-        const rows = (await this.#store.rows(entity, query)).map((stored) => rowOf(fields, stored));
-
-        return this.#hidden?.entity === entity ? rows.filter(({ id }) => id !== this.#hidden?.id) : rows;
-      });
-  }
-
-  count(entity: string, query: StoredQuery = {}): Promise<number> {
-    return this.#store.count(entity, query);
-  }
-
-  /** All rows of an entity, in the order they were created. */
-  all(entity: string): Promise<readonly Row[]> {
-    return this.query(entity);
-  }
-
-  /** The rows whose relation `field` points to a record. */
-  pointingTo(entity: string, field: string, id: string): Promise<readonly Row[]> {
-    const fields = this.#fieldsOf(entity);
-    const where = (asked: unknown): StoredQuery => ({ where: { kind: 'where', where: { [field]: asked } } });
-
-    return this.#found
-      .getOrInsertComputed(entity, () => new Map())
-      .getOrInsertComputed(JSON.stringify(where(id)), async () => {
-        const found = await this.#together(
-          `rows ${entity} ${field}`,
-          id,
-          (ids) => this.#store.rows(entity, where(ids.length === 1 ? ids[0] : { in: ids })),
-          (stored) => [stored.values[field]].flat(),
-        );
-
-        return found
-          .filter((stored) => !(this.#hidden?.entity === entity && this.#hidden.id === stored.id))
-          .map((stored) => rowOf(fields, stored));
-      });
-  }
-
-  // One answer for all that ask the same kind of question before the next moment; each gets the
-  // rows that have its id among their `keysOf`.
-  async #together(
-    kind: string,
-    id: string,
-    ask: (ids: readonly string[]) => Promise<readonly StoredRow[]>,
-    keysOf: (row: StoredRow) => readonly unknown[],
-  ): Promise<readonly StoredRow[]> {
-    const batch = this.#batches.getOrInsertComputed(kind, () => {
-      const ids: string[] = [];
-      const answer = new Promise<void>((resolve) => queueMicrotask(resolve)).then(async () => {
-        this.#batches.delete(kind);
-
-        const byKey = new Map<unknown, StoredRow[]>();
-
-        for (const row of await ask([...new Set(ids)])) {
-          for (const key of new Set(keysOf(row))) {
-            byKey.getOrInsertComputed(key, () => []).push(row);
-          }
-        }
-
-        return byKey;
+        return { ids, answer };
       });
 
-      return { ids, answer };
+      batch.ids.add(id);
+
+      return (await batch.answer).get(id);
     });
+  }
 
-    batch.ids.push(id);
-
-    return (await batch.answer).get(id) ?? [];
+  async get(entity: string, id: unknown): Promise<Row | undefined> {
+    return (await this.byId(entity, id))?.row;
   }
 
   async put(entity: string, row: Row): Promise<void> {
-    await this.#changing().put(entity, storedOf(this.#fieldsOf(entity), row));
+    await this.#changing().put(entity, storedOf(storedFieldsOf(this.#entity(entity)), row));
     this.#forget(entity);
   }
 
@@ -159,9 +157,10 @@ class Rows {
     this.#forget(entity);
   }
 
-  /** The same rows but one. */
-  without(entity: string, id: string): Rows {
-    return new Rows(this.#model, this.#store, { entity, id });
+  #kept<R>(key: string, question: object, ask: () => Promise<R>): Promise<R> {
+    return this.#answers
+      .getOrInsertComputed(key, () => ({ of: entitiesOf(question), answer: ask() }))
+      .answer as Promise<R>;
   }
 
   #changing(): StoreTransaction {
@@ -173,17 +172,37 @@ class Rows {
   }
 
   #forget(entity: string): void {
-    this.#byId.delete(entity);
-    this.#found.delete(entity);
+    for (const [key, { of }] of this.#answers) {
+      if (of.has(entity)) {
+        this.#answers.delete(key);
+      }
+    }
   }
 
-  #fieldsOf(entity: string) {
-    const found = this.#model.entities[entity];
+  #entity(name: string): AnyEntity {
+    const found = ownOf(this.#model.entities, name);
 
     if (found === undefined) {
-      throw new Error(`The entity "${entity}" is not in the model.`);
+      throw new QueryError('entity', 'entity', `The entity "${name}" is not in the model.`);
     }
 
-    return storedFieldsOf(found);
+    return found;
   }
+}
+
+// Every entity a query reads: its own, and those of its tests and values.
+function entitiesOf(question: unknown, found = new Set<string>()): ReadonlySet<string> {
+  if (Array.isArray(question)) {
+    for (const each of question) {
+      entitiesOf(each, found);
+    }
+  } else if (isObject(question)) {
+    if (typeof question['entity'] === 'string') {
+      found.add(question['entity']);
+    }
+
+    entitiesOf(Object.values(question), found);
+  }
+
+  return found;
 }

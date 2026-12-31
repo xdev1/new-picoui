@@ -9,6 +9,8 @@ import type {
   Problem,
   WriteResult,
 } from '../api/index.js';
+import type { QueryErrorCode } from '../reading/check-condition.js';
+import { QueryError } from '../reading/check-condition.js';
 import { targetOf } from '../reading/fields.js';
 import { isObject, readFields } from '../reading/read.js';
 import type { Json } from './codec.js';
@@ -40,9 +42,11 @@ function remoteData<M extends EntityMap, X extends FilterDefinition, A extends s
     signal?.throwIfAborted();
 
     if (!response.ok) {
-      throw response.error.kind === 'invalid'
-        ? new WireError(response.error.problems)
-        : new Error(`The backend refused: ${response.error.kind}.`);
+      const { error } = response;
+
+      throw error.kind === 'malformed'
+        ? new QueryError(error.code as QueryErrorCode, error.at, `The backend refused "${error.at}": ${error.code}.`)
+        : new Error(`The backend refused: ${error.kind}.`);
     }
 
     return response.value;
@@ -67,6 +71,12 @@ function remoteData<M extends EntityMap, X extends FilterDefinition, A extends s
 
   return {
     domain,
+
+    async about(signal?: AbortSignal) {
+      const { timeZone, today } = await read({ call: 'about' }, signal) as { timeZone: string; today: string };
+
+      return { timeZone, today: Temporal.PlainDate.from(today) };
+    },
 
     async find(entity: AnyEntity, { where, ...query }: Json = {}, signal?: AbortSignal) {
       const asked = { ...query, ...(where === undefined ? {} : { where: conditionToJson(where) }) };

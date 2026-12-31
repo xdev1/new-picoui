@@ -12,10 +12,11 @@ import type {
   Sort,
   TargetName,
 } from './entity.js';
-import type { Fields, FieldValue, FreeKeys, PresenceIn, Values, WritableKeys } from './fields.js';
+import type { Fields, FieldValue, FreeKeys, InnerOf, PresenceIn, Values, WritableKeys } from './fields.js';
 import type { Id, Problem } from './values.js';
 
 export type {
+  About,
   ActionName,
   Changes,
   ChoicesQuery,
@@ -23,6 +24,7 @@ export type {
   Draft,
   EntityActionName,
   EntityRights,
+  FilePath,
   FileValue,
   FiltersOf,
   Include,
@@ -43,8 +45,16 @@ export type {
   WriteResult,
 };
 
-/** Why a write was refused. The network and bugs throw. */
+/**
+ * Why a write was refused, in the order it is asked: `malformed`, `notFound`, `forbidden`,
+ * `conflict`, `notPossible`, `invalid`. The network and bugs throw.
+ */
 type WriteError =
+  /**
+   * What was asked is no request of this domain: the client's mistake, not the user's. `at` is its
+   * place (`changes.titel`). Only from a backend elsewhere: in process it is thrown (`QueryError`).
+   */
+  | { readonly kind: 'malformed'; readonly code: string; readonly at: string }
   /** Something is wrong with the values, each at its field. */
   | { readonly kind: 'invalid'; readonly problems: readonly Problem[] }
   /** Somebody else changed the record since it was read. */
@@ -126,7 +136,9 @@ type Query<M extends EntityMap, E extends AnyEntity, I, X extends FilterDefiniti
   readonly where?: WhereTree<WhereOf<M, E> & FiltersOf<X, E>>;
   /** A typed text: each of its words is in one of the entity's `search` fields. */
   readonly search?: string;
-  /** Without one: the records' own order, else their entity's `sort`, else as they were created. */
+  /**
+   * Without one: their entity's `sort`, then their places (its `order`), else as they were created.
+   */
   readonly sort?: Sort<Path<M, E>>;
   readonly page?: { readonly offset: number; readonly limit: number };
   readonly include?: I;
@@ -186,37 +198,37 @@ type None = Readonly<Record<never, never>>;
 
 /** The records, for the engine's own code: it sees everything, and whatever is refused throws. */
 type Records<M extends EntityMap, X extends FilterDefinition> = {
-  find<E extends AnyEntity, const I extends Include<M, E> = None>(
+  find<E extends M[keyof M], const I extends Include<M, E> = None>(
     entity: E,
     query?: Query<M, E, I, X>,
   ): Promise<Page<RecordOf<E> & Related<M, E, I, false>>>;
-  get<E extends AnyEntity, const I extends Include<M, E> = None>(
+  get<E extends M[keyof M], const I extends Include<M, E> = None>(
     entity: E,
     id: Id<NameOf<E>>,
     options?: { readonly include?: I },
   ): Promise<RecordOf<E> & Related<M, E, I, false>>;
-  create<E extends AnyEntity>(entity: E, values: InitialValues<E['fields']>): Promise<RecordOf<E>>;
-  update<E extends AnyEntity>(entity: E, id: Id<NameOf<E>>, changes: Changes<E['fields']>): Promise<RecordOf<E>>;
+  create<E extends M[keyof M]>(entity: E, values: InitialValues<E['fields']>): Promise<RecordOf<E>>;
+  update<E extends M[keyof M]>(entity: E, id: Id<NameOf<E>>, changes: Changes<E['fields']>): Promise<RecordOf<E>>;
   /** All of them or none. */
-  remove<E extends AnyEntity>(entity: E, ids: readonly Id<NameOf<E>>[]): Promise<void>;
+  remove<E extends M[keyof M]>(entity: E, ids: readonly Id<NameOf<E>>[]): Promise<void>;
   /** To a place among its parent's records, with `changes` in one step (its group). */
-  move<E extends AnyEntity>(
+  move<E extends M[keyof M]>(
     entity: E,
     id: Id<NameOf<E>>,
     to: Place<E> & { readonly changes?: Changes<E['fields']> },
   ): Promise<void>;
   /** With an entity as a whole. */
-  run<E extends AnyEntity, P extends Fields, R extends Fields>(
+  run<E extends M[keyof M], P extends Fields, R extends Fields>(
     action: ActionOn<'entity', E, P, R>,
     ...params: Params<P>
   ): Promise<ResultOf<R>>;
   /** With several records, each in its turn: all of them or none. */
-  run<E extends AnyEntity, P extends Fields, R extends Fields>(
+  run<E extends M[keyof M], P extends Fields, R extends Fields>(
     action: ActionOn<'record', E, P, R>,
     ids: readonly Id<NameOf<E>>[],
     ...params: Params<P>
   ): Promise<readonly ResultOf<R>[]>;
-  run<E extends AnyEntity, P extends Fields, R extends Fields>(
+  run<E extends M[keyof M], P extends Fields, R extends Fields>(
     action: ActionOn<'record', E, P, R>,
     id: Id<NameOf<E>>,
     ...params: Params<P>
@@ -243,17 +255,29 @@ type FileValue = {
   readonly uploadedBy: string;
 };
 
+/** The path of a field that is a file, also of one within a group. */
+type FilePath<F extends Fields> = {
+  [K in keyof F & string]: [FieldValue<F[K]>] extends [FileValue] ? K
+    : [InnerOf<F[K]>] extends [never] ? never
+    : FieldValue<F[K]> extends { readonly is: unknown } ? never
+    : `${K}.${FilePath<InnerOf<F[K]>>}`;
+}[keyof F & string];
+
 type UploadOptions = {
   readonly signal?: AbortSignal;
   /** A fraction from 0 to 1. */
   readonly onProgress?: (fraction: number) => void;
 };
 
+type About = { readonly timeZone: string; readonly today: Temporal.PlainDate };
+
 /** The records as one user sees and changes them: what the views have. A write gives a result, all else throws. */
 type Data<M extends EntityMap = EntityMap, X extends FilterDefinition = FilterDefinition, A extends string = string> = {
   /** The business it is of: the views read it here. */
   readonly domain: Domain<M, X, A>;
-  find<E extends AnyEntity, const I extends Include<M, E> = None>(
+  /** The backend's time zone and its day, the same for everybody. */
+  about(signal?: AbortSignal): Promise<About>;
+  find<E extends M[keyof M], const I extends Include<M, E> = None>(
     entity: E,
     query?: Query<M, E, I, X>,
     signal?: AbortSignal,
@@ -264,50 +288,50 @@ type Data<M extends EntityMap = EntityMap, X extends FilterDefinition = FilterDe
     }
   >;
   /** `undefined`: it is not there, or this user may not see it. */
-  get<E extends AnyEntity, const I extends Include<M, E> = None>(
+  get<E extends M[keyof M], const I extends Include<M, E> = None>(
     entity: E,
     id: Id<NameOf<E>>,
     options?: { readonly include?: I },
     signal?: AbortSignal,
   ): Promise<UserRecord<M, E, A, I> | undefined>;
   /** The records a relation of a record that is edited may point to. */
-  choices<E extends AnyEntity, K extends RelationName<M, E>, const S extends string>(
+  choices<E extends M[keyof M], K extends RelationName<M, E>, const S extends string>(
     entity: E,
     field: K,
     query: ChoicesQuery<E, M[TargetName<M, E['fields'][K]>], S>,
     signal?: AbortSignal,
   ): Promise<Page<RelatedRecord<M, E, K, readonly S[], true>>>;
-  create<E extends AnyEntity>(
+  create<E extends M[keyof M]>(
     entity: E,
     values: UserInitialValues<E['fields']>,
   ): Promise<WriteResult<UserRecord<M, E, A>>>;
   /** With the `version` that was read, a change somebody else made meanwhile is a `conflict`. */
-  update<E extends AnyEntity>(
+  update<E extends M[keyof M]>(
     entity: E,
     id: Id<NameOf<E>>,
     changes: UserChanges<E['fields']>,
     options?: { readonly version?: string },
   ): Promise<WriteResult<UserRecord<M, E, A>>>;
   /** All of them or none. */
-  remove<E extends AnyEntity>(entity: E, ids: readonly Id<NameOf<E>>[]): Promise<WriteResult<undefined>>;
+  remove<E extends M[keyof M]>(entity: E, ids: readonly Id<NameOf<E>>[]): Promise<WriteResult<undefined>>;
   /** To a place among its parent's records, with `changes` in one step (its group). */
-  move<E extends AnyEntity>(
+  move<E extends M[keyof M]>(
     entity: E,
     id: Id<NameOf<E>>,
     to: Place<E> & { readonly changes?: UserChanges<E['fields']> },
   ): Promise<WriteResult<undefined>>;
   /** With an entity as a whole. */
-  run<E extends AnyEntity, P extends Fields, R extends Fields>(
+  run<E extends M[keyof M], P extends Fields, R extends Fields>(
     action: ActionOn<'entity', E, P, R>,
     ...params: Params<P>
   ): Promise<WriteResult<ResultOf<R>>>;
   /** With several records, each in its turn: all of them or none. */
-  run<E extends AnyEntity, P extends Fields, R extends Fields>(
+  run<E extends M[keyof M], P extends Fields, R extends Fields>(
     action: ActionOn<'record', E, P, R>,
     ids: readonly Id<NameOf<E>>[],
     ...params: Params<P>
   ): Promise<WriteResult<readonly ResultOf<R>[]>>;
-  run<E extends AnyEntity, P extends Fields, R extends Fields>(
+  run<E extends M[keyof M], P extends Fields, R extends Fields>(
     action: ActionOn<'record', E, P, R>,
     id: Id<NameOf<E>>,
     ...params: Params<P>
@@ -316,6 +340,13 @@ type Data<M extends EntityMap = EntityMap, X extends FilterDefinition = FilterDe
   upload(file: File, options?: UploadOptions): Promise<FileValue>;
   /** Gives uploaded files up that no record was saved with. */
   discard(files: readonly FileValue[]): Promise<void>;
-  /** Where a record's file is loaded from; `undefined` like `get`, or without a file. */
-  fileUrl<E extends AnyEntity>(entity: E, id: Id<NameOf<E>>, field: FieldName<E>): Promise<string | undefined>;
+  /**
+   * Where a record's file is loaded from, by the path of its field (`file`, `contract.file`);
+   * `undefined` like `get`, or without a file.
+   */
+  fileUrl<E extends M[keyof M]>(
+    entity: E,
+    id: Id<NameOf<E>>,
+    path: FilePath<E['fields']>,
+  ): Promise<string | undefined>;
 };

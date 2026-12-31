@@ -29,13 +29,12 @@ import {
   BoardId,
   board,
   cancel,
-  document,
   MeetingId,
   meeting,
   organization,
   recordMinutes,
 } from '../board-manager.js';
-import { admin, anna, backendOf, ben } from './board-manager-engine.js';
+import { anna, backendOf, ben, times } from './board-manager-engine.js';
 
 const forbidden = { ok: false, error: { kind: 'forbidden' } };
 const notFound = { ok: false, error: { kind: 'notFound' } };
@@ -112,7 +111,7 @@ describe('the rights of the board manager', () => {
     const EntryId = id('entry');
     const list = entity(ListId, { fields: { state: text() } });
     const entry = entity(EntryId, { fields: { list: belongsTo(ListId, { required: true }) } });
-    const own = defineDomain({ model: defineModel([list, entry]), timeZone: 'UTC' });
+    const own = defineDomain({ model: defineModel([list, entry]) });
     const { allow } = engineFor<typeof own, object>();
     const backend = inMemory(
       defineEngine({
@@ -124,7 +123,7 @@ describe('the rights of the board manager', () => {
           allow(entry, { read: () => true, write: () => ({ 'list.state': { not: 'closed' } }) }),
         ],
       }),
-      { seed: [seed(list, [{ id: 'l1' }, { id: 'l2', state: 'closed' }])] },
+      { ...times, seed: [seed(list, [{ id: 'l1' }, { id: 'l2', state: 'closed' }])] },
     );
     const data = backend.dataFor({});
     const canCreate = async (each: string) => (await data.find(entry, { where: { list: ListId.of(each) } })).can.create;
@@ -138,7 +137,7 @@ describe('the rights of the board manager', () => {
   it('are each change\'s own, where it has one', async () => {
     const NoteId = id('note');
     const note = entity(NoteId, { fields: { owner: text({ required: true }), text: text() } });
-    const own = defineDomain({ model: defineModel([note]), timeZone: 'UTC' });
+    const own = defineDomain({ model: defineModel([note]) });
     const { allow } = engineFor<typeof own, { name: string; isAdmin?: boolean }>();
     const backend = inMemory(
       defineEngine({
@@ -152,7 +151,7 @@ describe('the rights of the board manager', () => {
           }),
         ],
       }),
-      { seed: [seed(note, [{ id: 'n1', owner: 'ann' }])] },
+      { ...times, seed: [seed(note, [{ id: 'n1', owner: 'ann' }])] },
     );
     const n1 = NoteId.of('n1');
     const [ann, bob, admin] = [{ name: 'ann' }, { name: 'bob' }, { name: 'root', isAdmin: true }].map(backend.dataFor);
@@ -173,7 +172,7 @@ describe('the rights of the board manager', () => {
     const share = entity(ShareId, {
       fields: { note: belongsTo(NoteId, { required: true, onDelete: 'cascade' }), reader: text({ required: true }) },
     });
-    const own = defineDomain({ model: defineModel([note, share]), timeZone: 'UTC' });
+    const own = defineDomain({ model: defineModel([note, share]) });
     const { allow } = engineFor<typeof own, { name: string }>();
     const backend = inMemory(
       defineEngine({
@@ -191,6 +190,7 @@ describe('the rights of the board manager', () => {
         ],
       }),
       {
+        ...times,
         seed: [
           seed(note, [{ id: 'n1', owner: 'ann' }, { id: 'n2', owner: 'ann', state: 'draft' }, {
             id: 'n3',
@@ -245,11 +245,10 @@ describe('restricted fields', () => {
   const model = defineModel([department, employee]);
   const raise = domainFor(model).action(employee, 'raise', {
     params: { by: number({ required: true }) },
-    when: ({ salary }) => salary !== undefined,
+    when: { salary: { empty: false } },
   });
   const domain = defineDomain({
     model,
-    timeZone: 'UTC',
     formulas: [
       domainFor(model).formulas(department, { cost: sum(employee, 'department', 'salary') }),
       domainFor(model).formulas(employee, {
@@ -296,6 +295,7 @@ describe('restricted fields', () => {
   });
   const backend = () =>
     inMemory(engine, {
+      ...times,
       seed: [
         seed(department, [{ id: 'd1', name: 'Sales' }]),
         seed(employee, [
@@ -330,7 +330,8 @@ describe('restricted fields', () => {
     const names = ({ records }: { records: readonly { name: string }[] }) => records.map(({ name }) => name);
 
     expect(names(await data.find(employee, { where: { salary: { min: 0 } } }))).toEqual(['Anna']);
-    expect(names(await data.find(employee, { where: { salary: { empty: true } } }))).toEqual([]);
+    // Who does not see it asks by an empty value.
+    expect(names(await data.find(employee, { where: { salary: { empty: true } } }))).toEqual(['Carla']);
     expect(names(await data.find(employee, { search: '300' }))).toEqual([]);
     expect(names(await data.find(employee, { sort: [{ by: 'salary', direction: 'desc' }] }))).toEqual([
       'Anna',
@@ -355,7 +356,7 @@ describe('restricted fields', () => {
     const data = all.dataFor(own);
 
     expect(await data.run(raise, e1, { by: 5 })).toMatchObject({ ok: true });
-    // `when` runs with what the user sees, as in the views.
+    // `when` asks what the user sees.
     expect(await data.run(raise, e3, { by: 5 })).toEqual({ ok: false, error: { kind: 'notPossible', code: 'state' } });
     expect(await all.transaction((tx) => tx.get(employee, e1))).toMatchObject({ salary: 105, yearly: 1260 });
   });
@@ -370,7 +371,7 @@ describe('restricted fields', () => {
     });
     expect((await data.get(employee, e1, { include: { boss: ['name', 'note'] } }))?.related.boss).toBeUndefined();
     expect((await data.find(employee, { where: { 'boss.name': 'Ben' } })).total).toBe(1);
-    expect((await data.find(employee, { where: { 'boss.note': { empty: true } } })).total).toBe(1);
+    expect((await data.find(employee, { where: { 'boss.note': { empty: true } } })).total).toBe(2);
     expect((await data.choices(employee, 'boss', { values: {}, show: ['name'] })).total).toBe(3);
     expect((await data.choices(employee, 'boss', { values: {}, show: ['note'] })).total).toBe(2);
     expect(await data.update(employee, e3, { boss: e2 })).toMatchObject({ ok: true });
@@ -390,17 +391,22 @@ describe('an action', () => {
   const model = defineModel([note]);
   const { action } = domainFor(model);
   const copy = action(note, 'copy', { result: { copy: belongsTo(NoteId, { required: true }) } });
-  const finish = action(note, 'finish', { when: ({ done }) => !done });
+  const finish = action(note, 'finish', { when: { done: { not: true } } });
+  // Only while another note has the same text.
+  const merge = action(note, 'merge', {
+    when: ({ own }) => exists(note, { text: own('text'), done: true }),
+  });
   const load = action(note, 'load', {
     on: 'entity',
     params: { count: number({ required: true }) },
     result: { made: number({ required: true }) },
   });
-  const domain = defineDomain({ model, timeZone: 'UTC', actions: [copy, finish, load] });
+  const domain = defineDomain({ model, actions: [copy, finish, merge, load] });
   const { allow, handle } = engineFor<typeof domain, { name: string }>();
   const handlers = [
     handle(copy, async ({ record, tx }) => ({ copy: (await tx.create(note, { text: record.text })).id })),
     handle(finish, ({ record, tx }) => tx.update(note, record.id, { done: true })),
+    handle(merge, ({ record, tx }) => tx.remove(note, [record.id])),
     handle(load, async ({ params: { count }, tx }) => {
       for (let index = 0; index < count; index += 1) {
         await tx.create(note, { text: `note ${index}` });
@@ -421,11 +427,15 @@ describe('an action', () => {
           actions: {
             copy: () => true,
             finish: () => true,
+            merge: () => true,
             load: isAdmin,
           },
         })],
       }),
-      { seed: [seed(note, [{ id: 'n1', text: 'a' }, { id: 'n2', text: 'b' }, { id: 'n3', text: 'c', done: true }])] },
+      {
+        ...times,
+        seed: [seed(note, [{ id: 'n1', text: 'a' }, { id: 'n2', text: 'b' }, { id: 'n3', text: 'c', done: true }])],
+      },
     );
   const [n1, n2, n3] = ['n1', 'n2', 'n3'].map(NoteId.of) as [NoteId, NoteId, NoteId];
 
@@ -439,6 +449,15 @@ describe('an action', () => {
     expect(await data.run(finish, n1)).toEqual({ ok: true, value: undefined });
   });
 
+  it('asks for other records by its `when`', async () => {
+    const data = backendOf().dataFor({ name: 'ann' });
+
+    expect((await data.find(note)).records.map(({ can }) => can.merge)).toEqual([false, false, true]);
+    expect(await data.run(merge, n1)).toEqual({ ok: false, error: { kind: 'notPossible', code: 'state' } });
+    expect(await data.update(note, n1, { text: 'c' })).toMatchObject({ ok: true, value: { can: { merge: true } } });
+    expect(await data.run(merge, n1)).toEqual({ ok: true, value: undefined });
+  });
+
   it('is the entity\'s own, with its right beside `create`', async () => {
     const backend = backendOf();
     const admin = backend.dataFor({ name: 'admin' });
@@ -450,7 +469,7 @@ describe('an action', () => {
     expect(await ann.run(load, { count: 2 })).toEqual(forbidden);
     expect(await admin.run(load, { count: 2 })).toEqual({ ok: true, value: { made: 2 } });
     expect((await admin.find(note)).total).toBe(5);
-    expect(() => action(note, 'x', { on: 'entity', when: () => true } as never)).toThrow('no record says `when`');
+    expect(() => action(note, 'x', { on: 'entity', when: { done: true } } as never)).toThrow('no record says `when`');
   });
 
   it('is run with several records, all of them or none', async () => {
@@ -464,7 +483,7 @@ describe('an action', () => {
 
   it('tells a handler that gave no right result', async () => {
     const wrong = handle(copy, (() => ({})) as never);
-    const data = backendOf([wrong, handlers[1], handlers[2]] as never).dataFor({ name: 'ann' });
+    const data = backendOf([wrong, ...handlers.slice(1)] as never).dataFor({ name: 'ann' });
 
     await expect(data.run(copy, n1)).rejects.toThrow('gave no right result: copy required');
   });
@@ -474,10 +493,10 @@ describe('an engine', () => {
   const AId = id('a');
   const a = entity(AId, { fields: { name: text({ required: true }), doc: file({ required: true }) } });
   const model = defineModel([a]);
-  const domain = defineDomain({ model, timeZone: 'UTC' });
+  const domain = defineDomain({ model });
 
   it('forbids what nobody said', async () => {
-    const data = inMemory(defineEngine({ domain, access: [] })).dataFor('me' as never);
+    const data = inMemory(defineEngine({ domain, access: [] }), times).dataFor('me' as never);
 
     expect((await data.find(a)).total).toBe(0);
     expect((await data.find(a)).can.create).toBe(false);
@@ -486,7 +505,7 @@ describe('an engine', () => {
 
   it('is refused when something is missing or there twice', () => {
     const act = domainFor(model).action(a, 'act');
-    const withAction = defineDomain({ model, timeZone: 'UTC', actions: [act] });
+    const withAction = defineDomain({ model, actions: [act] });
     const { allow, handle } = engineFor<typeof withAction, string>();
     const all = allow(a, { read: () => true });
     const run = handle(act, () => {});
@@ -499,80 +518,5 @@ describe('an engine', () => {
     );
     expect(() => defineEngine({ domain, access: [all, all] })).toThrow('There are two: rights for "a"');
     expect(() => domainFor(model).action(a, 'update')).toThrow('No action is named "update"');
-  });
-});
-
-describe('files', () => {
-  const upload = (user: typeof anna, backend = backendOf()) =>
-    backend.dataFor(user).upload(new File(['hello'], 'plan.txt', { type: 'text/plain' }));
-
-  it('are uploaded, saved with a record and loaded by who may read it', async () => {
-    const backend = backendOf();
-    const data = backend.dataFor(anna);
-    const file = await upload(anna, backend);
-    const created = await data.create(document, {
-      meeting: m1,
-      file: { ...file, name: 'Plan', size: 1, uploadedBy: 'x' },
-    });
-
-    if (!created.ok) {
-      throw new Error(created.error.kind);
-    }
-
-    // Only its name is the user's.
-    expect(created.value.file).toEqual({ ...file, name: 'Plan' });
-
-    const url = await data.fileUrl(document, created.value.id, 'file');
-
-    expect(await (await fetch(url ?? '')).text()).toBe('hello');
-    expect(await backend.dataFor(admin).fileUrl(document, created.value.id, 'file')).toBe(url);
-    expect(await backend.dataFor({ ...admin, isAdmin: false }).fileUrl(document, created.value.id, 'file'))
-      .toBeUndefined();
-
-    const { id: documentId } = created.value;
-
-    expect(await data.update(document, documentId, { file: { ...created.value.file, name: '' } })).toMatchObject({
-      error: { problems: [{ field: 'file.name', code: 'required' }] },
-    });
-    expect(await data.update(document, documentId, { file: { ...created.value.file, name: 'B' } })).toMatchObject({
-      value: { file: { name: 'B', size: 5 } },
-    });
-
-    expect(await data.remove(document, [documentId])).toMatchObject({ ok: true });
-    await expect(fetch(url ?? '')).rejects.toThrow();
-  });
-
-  it('are not another user\'s, nor another record\'s, nor discarded ones', async () => {
-    const backend = backendOf();
-    const data = backend.dataFor(anna);
-    const refused = { error: { problems: [{ field: 'file', code: 'file' }] } };
-    const of = await upload(admin, backend);
-
-    expect(await data.create(document, { meeting: m1, file: of })).toMatchObject(refused);
-
-    const own = await upload(anna, backend);
-
-    expect(await data.create(document, { meeting: m1, file: own })).toMatchObject({ ok: true });
-    expect(await data.create(document, { meeting: m1, file: own })).toMatchObject(refused);
-
-    const gone = await upload(anna, backend);
-
-    await data.discard([gone, own]);
-
-    expect(await data.create(document, { meeting: m1, file: gone })).toMatchObject(refused);
-    // An upload is one record's, also for the engine's own code within one change.
-    const twice = await upload(anna, backend);
-    const both = backend.transaction(async (tx) => {
-      await tx.create(document, { meeting: m1, file: twice });
-      await tx.create(document, { meeting: m1, file: twice });
-    });
-
-    await expect(both).rejects.toMatchObject({ error: { problems: [{ field: 'file', code: 'file' }] } });
-    expect(await data.create(document, { meeting: m1, file: twice })).toMatchObject({ ok: true });
-
-    // One that a record has stays.
-    const { records } = await data.find(document);
-
-    expect(await data.fileUrl(document, records[0]?.id as never, 'file')).toBeDefined();
   });
 });

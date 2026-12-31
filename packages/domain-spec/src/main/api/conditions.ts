@@ -17,7 +17,7 @@ export type {
   WhereWithRefs,
 };
 
-/** The business's day (`defineDomain`'s time zone), known only when the condition is asked. */
+/** The business's day (in the backend's time zone), known only when the condition is asked. */
 type Today = { readonly ref: 'today' };
 
 type Timed = Temporal.PlainDate | Temporal.PlainDateTime | Temporal.ZonedDateTime | Temporal.Instant;

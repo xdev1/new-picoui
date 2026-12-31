@@ -1,37 +1,23 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { backendOf as backendWith } from '../../main/engine/connect.js';
-import type { Store, StoredQuery, StoreReader } from '../../main/engine/index.js';
+import type { Store, StoreQuery, StoreReader } from '../../main/engine/index.js';
 import { connect, memoryFiles, memoryStore, storeContract } from '../../main/engine/index.js';
 import { today } from '../../main/index.js';
 import { agendaItem, BoardId, board, domain, MeetingId, meeting, membership, person } from '../board-manager.js';
-import { admin, anna, backendOf, ben, engine, seeds } from './board-manager-engine.js';
-
-beforeEach(() => {
-  vi.spyOn(Temporal.Now, 'plainDateISO').mockReturnValue(Temporal.PlainDate.from('2027-01-10'));
-});
-
-afterEach(() => vi.restoreAllMocks());
-
-type Asked = { call: 'rows' | 'count'; entity: string; query: StoredQuery | undefined };
+import { admin, anna, backendOf, ben, engine, seeds, times } from './board-manager-engine.js';
 
 // A store that keeps nothing but JSON, as one with a database does, and notes what it is asked.
 function jsonStore() {
   const inner = memoryStore(domain.model);
-  const asked: Asked[] = [];
-  const copy = <T>(value: T): T => (value === undefined ? value : JSON.parse(JSON.stringify(value)));
+  const asked: StoreQuery[] = [];
+  const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 
   const reading = (reader: StoreReader): StoreReader => ({
-    get: async (entity, id) => copy(await reader.get(entity, id)),
-    rows: async (entity, query) => {
-      asked.push({ call: 'rows', entity, query });
+    rows: async (query) => {
+      asked.push(query);
 
-      return copy(await reader.rows(entity, query));
-    },
-    count: (entity, query) => {
-      asked.push({ call: 'count', entity, query });
-
-      return reader.count(entity, query);
+      return copy(await reader.rows(copy(query)));
     },
   });
 
@@ -43,7 +29,7 @@ function jsonStore() {
       ),
   };
 
-  return { store, asked, backend: backendWith(engine, { store, files: memoryFiles() }, seeds) };
+  return { store, asked, backend: backendWith(engine, { store, files: memoryFiles(), ...times }, seeds) };
 }
 
 const b1 = BoardId.of('b1');
@@ -59,14 +45,15 @@ describe('a store', () => {
     const wrong = (model: Parameters<typeof memoryStore>[0]): Store => {
       const store = memoryStore(model);
       const unsorted = (reader: StoreReader): StoreReader => ({
-        ...reader,
-        rows: (entity, { sort: _, ...query }: StoredQuery = {}) => reader.rows(entity, query),
+        rows: ({ sort: _, ...query }) => reader.rows(query),
       });
 
       return { ...store, read: (run) => store.read((reader) => run(unsorted(reader))) };
     };
 
-    await expect(storeContract(wrong)).rejects.toThrow('The store is not right: the order of []');
+    await expect(storeContract(wrong)).rejects.toThrow(
+      'The store is not right: the answer to {"entity":"thing","sort"',
+    );
   });
 
   it('of JSON alone gives the same records as the one in memory', async () => {
@@ -122,82 +109,39 @@ describe('a store', () => {
     expect((await backend.dataFor(ben).update(board, b1, { name: 'x' })).ok).toBe(false);
   });
 
-  it('answers all of a query of stored fields, with its page', async () => {
+  it('is asked the whole of a query', async () => {
     const { backend, asked } = jsonStore();
-    const data = backend.dataFor(admin);
-
-    await data.find(meeting);
-    asked.length = 0;
-
-    const page = await data.find(meeting, {
-      where: { board: b1, start: { min: Temporal.PlainDateTime.from('2027-01-01T00:00') } },
-      sort: [{ by: 'title', direction: 'desc' }],
-      page: { offset: 0, limit: 1 },
-    });
-    const direct = await backendOf().dataFor(admin).find(meeting, {
-      where: { board: b1, start: { min: Temporal.PlainDateTime.from('2027-01-01T00:00') } },
-      sort: [{ by: 'title', direction: 'desc' }],
-      page: { offset: 0, limit: 1 },
-    });
-
-    expect(page.records.map((each) => each.title)).toEqual(direct.records.map((each) => each.title));
-    expect(page.total).toBe(direct.total);
-    const stored = { kind: 'where', where: { board: 'b1', start: { min: '2027-01-01T00:00:00' } } };
-
-    expect(asked.filter((each) => each.entity === 'meeting')).toEqual([
+    const queries = [
       {
-        call: 'rows',
-        entity: 'meeting',
-        query: { where: stored, sort: [['title', 'desc']], page: { offset: 0, limit: 1 } },
+        where: { board: b1, start: { min: Temporal.PlainDateTime.from('2027-01-01T00:00') } },
+        sort: [{ by: 'title', direction: 'desc' }],
+        page: { offset: 0, limit: 1 },
       },
-      { call: 'count', entity: 'meeting', query: { where: stored } },
-    ]);
-  });
+      { where: { board: b1 }, search: 'budget', page: { offset: 0, limit: 1 } },
+      { where: { board: b1, items: { min: 1 } } },
+      { where: { 'board.name': 'Supervisory board' } },
+      { where: { board: b1, attendee: anna.id } },
+      { where: { board: b1 }, sort: 'items' },
+      { where: { start: { min: today } } },
+    ];
 
-  it('answers the stored part of any other query, and the engine the rest', async () => {
-    const { backend, asked } = jsonStore();
-    const ofMeetings = () =>
-      asked.filter((each) => each.entity === 'meeting').map(({ call, query }) => ({ call, query }));
-    const ask = async (user: typeof anna, query: object) => {
-      await backend.dataFor(user).find(meeting);
-      asked.length = 0;
+    for (const user of [admin, anna]) {
+      for (const query of queries as unknown as Parameters<ReturnType<typeof backend.dataFor>['find']>[1][]) {
+        await backend.dataFor(user).find(board);
+        asked.length = 0;
 
-      const found = await backend.dataFor(user).find(meeting, query as never);
-      const expected = await backendOf().dataFor(user).find(meeting, query as never);
+        const found = await backend.dataFor(user).find(meeting, query as never);
+        const expected = await backendOf().dataFor(user).find(meeting, query as never);
 
-      expect(found.records.map((each) => each.id)).toEqual(expected.records.map((each) => each.id));
-      expect(found.total).toBe(expected.total);
-
-      return ofMeetings();
-    };
-    const ofBoard = { kind: 'where', where: { board: 'b1' } };
-
-    // A search, a computed field, another record's field, a filter of the entity: not the store's.
-    expect(await ask(admin, { where: { board: b1 }, search: 'budget', page: { offset: 0, limit: 1 } })).toEqual([
-      { call: 'rows', query: { where: ofBoard } },
-    ]);
-    expect(await ask(admin, { where: { board: b1, items: { min: 1 } } })).toEqual([{
-      call: 'rows',
-      query: { where: ofBoard },
-    }]);
-    expect(await ask(admin, { where: { 'board.name': 'Supervisory board' } })).toEqual([{ call: 'rows', query: {} }]);
-    expect(await ask(admin, { where: { board: b1, attendee: anna.id } })).toEqual([
-      { call: 'rows', query: { where: ofBoard } },
-    ]);
-    expect(await ask(admin, { where: { board: b1 }, sort: 'items' })).toEqual([{
-      call: 'rows',
-      query: { where: ofBoard },
-    }]);
-    // The day it is: a time is not compared with it as a text.
-    expect(await ask(admin, { where: { start: { min: today } } })).toEqual([{ call: 'rows', query: {} }]);
-    // A right that asks other records.
-    expect(await ask(anna, { where: { board: b1 }, page: { offset: 0, limit: 1 } })).toEqual([
-      { call: 'rows', query: { where: ofBoard } },
-    ]);
+        expect(asked.filter((each) => each.entity === 'meeting')).toHaveLength(1);
+        expect(found.records.map((each) => each.id)).toEqual(expected.records.map((each) => each.id));
+        expect(found.total).toBe(expected.total);
+      }
+    }
   });
 
   it('is run by `connect`, with its files', async () => {
-    const backend = connect(engine, { store: memoryStore(domain.model), files: memoryFiles() });
+    const backend = connect(engine, { store: memoryStore(domain.model), files: memoryFiles(), ...times });
     const data = backend.dataFor(admin);
 
     expect((await data.find(board)).total).toBe(0);

@@ -17,6 +17,7 @@ import { componentsOf } from './fields.js';
 import type { ShownForm } from './form-context.js';
 import { FormContext } from './form-context.js';
 import { FormContent } from './form-tabs.js';
+import { WithToday } from './with-today.js';
 
 export { ActionForm };
 
@@ -35,7 +36,12 @@ function ActionForm<E extends AnyEntity, X extends string, P extends Fields>(
   props: ActionFormProps<E, X, P>,
 ): ReactElement {
   // Untyped from here on: the parameters are the action's.
-  const { action, id, start, children } = props as unknown as AnyActionFormProps;
+  return <WithToday>{(today) => <ActionView {...props as unknown as AnyActionFormProps} today={today} />}</WithToday>;
+}
+
+function ActionView(
+  { action, id, start, children, today }: AnyActionFormProps & { today: Temporal.PlainDate },
+): ReactElement {
   const { data, any } = useViewData();
   const texts = useViewTexts();
   const [form] = useState((): FieldsForm => {
@@ -43,7 +49,7 @@ function ActionForm<E extends AnyEntity, X extends string, P extends Fields>(
       places: placesOf(action.params).filter(({ isReadOnly }) => !isReadOnly),
       start: start ?? {},
       isNew: true,
-      today: any.domain.today,
+      today,
       check: (values) => checkFields(action.params, values),
     });
 

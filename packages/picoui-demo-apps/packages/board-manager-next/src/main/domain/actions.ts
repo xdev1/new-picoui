@@ -9,11 +9,11 @@ const { action } = domainFor(model);
 
 const cancel = action(meeting, 'cancel', {
   params: { reason: longText({ required: true }) },
-  when: ({ status }) => status.is === 'planned',
+  when: { status: 'planned' },
 });
 
-const markHeld = action(meeting, 'markHeld', { when: ({ status }) => status.is === 'planned' });
+const markHeld = action(meeting, 'markHeld', { when: { status: 'planned' } });
 
 const approveMinutes = action(meeting, 'approveMinutes', {
-  when: ({ status }) => status.is === 'held' && status.minutes === 'draft',
+  when: { status: 'held', 'status.minutes': 'draft' },
 });

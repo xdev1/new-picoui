@@ -2,13 +2,14 @@ import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import { defineEngine, engineFor, inMemory, seed } from '../../main/engine/index.js';
 import type { Data } from '../../main/index.js';
-import { and, belongsTo, defineDomain, domainFor, exists, not, or, today } from '../../main/index.js';
+import { and, belongsTo, defineDomain, domainFor, entity, exists, id, not, or, text, today } from '../../main/index.js';
 import {
   approveMinutes,
   BoardId,
   board,
   cancel,
   computedFields,
+  document,
   domain,
   MeetingId,
   markHeld,
@@ -146,6 +147,24 @@ async function mistakes(other: Data) {
   expectTypeOf(await data.run(copyMeeting, [m1])).toExtend<{ ok: boolean }>();
   // @ts-expect-error: a code the domain's errors do not have
   onSave(meeting, ({ reject }) => reject('title', 'boardBusi'));
+  // Right: the engine knows its domain's codes, for what is written with it.
+  engineFor<typeof engine.domain, User>().onSave(meeting, ({ reject }) => reject('title', 'boardBusy'));
+  // @ts-expect-error: a code they do not have, likewise
+  engineFor<typeof engine.domain, User>().onSave(meeting, ({ reject }) => reject('title', 'boardBusi'));
+
+  // Entities and files
+  const stranger = entity(id('stranger'), { fields: { name: text({ required: true }) } });
+
+  // @ts-expect-error: an entity of another model
+  await data.find(stranger);
+  // @ts-expect-error: a new record of one
+  await data.create(stranger, { name: 'x' });
+  // @ts-expect-error: one of the engine's own code
+  onSave(meeting, ({ tx }) => tx.find(stranger));
+  // Right: the field that is a file.
+  await data.fileUrl(document, 'd1' as never, 'file');
+  // @ts-expect-error: a field that is none
+  await data.fileUrl(document, 'd1' as never, 'meeting');
   // @ts-expect-error: a sort by an object, whose keys have no order
   await data.find(meeting, { sort: { start: 'desc' } });
   // Right: several, the first one first.
@@ -204,9 +223,9 @@ async function mistakes(other: Data) {
   // @ts-expect-error: a handler for another type of a user
   defineEngine({ domain, access, handlers: [...handlers, forOthers.handle(cancel, () => {})] });
   // @ts-expect-error: a user of another type
-  inMemory(engine).dataFor({ id: PersonId.of('p1') });
+  inMemory(engine, { timeZone: 'UTC' }).dataFor({ id: PersonId.of('p1') });
 
-  const plain = defineDomain({ model, timeZone: 'UTC', formulas: computedFields });
+  const plain = defineDomain({ model, formulas: computedFields });
 
   // Right: without actions there are no handlers.
   defineEngine({ domain: plain, access: [] });

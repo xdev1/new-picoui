@@ -1,5 +1,5 @@
 import type { ListCardProps } from 'app-kit';
-import { ListCard, PathLink } from 'app-kit';
+import { ListCard, PathLink, useToday } from 'app-kit';
 import { today } from 'domain-spec';
 import type { ReactElement } from 'react';
 
@@ -62,5 +62,7 @@ function DateTile({ date }: DateProps) {
 const relativeDays = new Intl.RelativeTimeFormat('en-US', { numeric: 'auto' });
 
 function DaysUntil({ date }: DateProps) {
-  return <Badge>{relativeDays.format(domain.today().until(date).days, 'day')}</Badge>;
+  const { today } = useToday();
+
+  return today && <Badge>{relativeDays.format(today.until(date).days, 'day')}</Badge>;
 }

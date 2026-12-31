@@ -1,7 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import type { Rule } from '../../main/engine/index.js';
-import { DataError, defineEngine, engineFor, inMemory, seed } from '../../main/engine/index.js';
+import { DataError, defineEngine, engineFor, inMemory, QueryError, seed } from '../../main/engine/index.js';
 import type { WriteResult } from '../../main/index.js';
 import {
   belongsTo,
@@ -29,22 +29,19 @@ import {
   BoardId,
   board,
   cancel,
+  domain,
   MeetingId,
   markHeld,
   meeting,
   membership,
+  OrganizationId,
   organization,
   PersonId,
   person,
   recordMinutes,
 } from '../board-manager.js';
-import { admin, anna, backendOf } from './board-manager-engine.js';
-
-beforeEach(() => {
-  vi.spyOn(Temporal.Now, 'plainDateISO').mockReturnValue(Temporal.PlainDate.from('2027-01-10'));
-});
-
-afterEach(() => vi.restoreAllMocks());
+import type { User } from './board-manager-engine.js';
+import { access, admin, anna, backendOf, ben, handlers, seeds, times } from './board-manager-engine.js';
 
 const [m1, m3] = [MeetingId.of('m1'), MeetingId.of('m3')];
 const start = Temporal.PlainDateTime.from('2027-04-01T10:00');
@@ -120,8 +117,7 @@ describe('a new record', () => {
     expect(problemsOf(await data.create(meeting, { ...values, title: 'x', start, board: BoardId.of('b9') }))).toEqual([
       'board notFound',
     ]);
-    expect(problemsOf(await data.create(meeting, { ...values, start: 'x', items: 3, other: 1 } as never))).toEqual([
-      'other unknown',
+    expect(problemsOf(await data.create(meeting, { ...values, start: 'x', items: 3 } as never))).toEqual([
       'start type',
       'items readOnly',
     ]);
@@ -298,7 +294,6 @@ describe('an action', () => {
     const data = backendOf().dataFor(anna);
 
     expect(problemsOf(await data.run(cancel, m1, { reason: '' }))).toEqual(['reason required']);
-    expect(problemsOf(await data.run(cancel, m1, { reason: 'x', why: 'y' } as never))).toEqual(['why unknown']);
     expect((await data.get(meeting, m1))?.status.is).toBe('planned');
   });
 
@@ -311,6 +306,89 @@ describe('an action', () => {
 
     expect(item).toMatchObject({ minutes: 'All fine', recorded: true });
     expect(item).not.toHaveProperty('decision');
+  });
+});
+
+describe('a refusal', () => {
+  const none = MeetingId.of('none');
+  const m2 = MeetingId.of('m2');
+  // Ben is a member of the board of m1, not its chair, and none of the board of m5.
+  const m5 = MeetingId.of('m5');
+
+  const refusalOf = async (write: Promise<WriteResult<unknown>>) => {
+    const result = await write.catch((error: unknown) => error);
+
+    if (result instanceof QueryError) {
+      return 'malformed';
+    }
+
+    const { ok, error } = result as { ok: false; error: { kind: string } };
+
+    return ok ? 'none' : error.kind;
+  };
+
+  it('of a changed record is the first that applies', async () => {
+    const [bens, annas] = [backendOf().dataFor(ben), backendOf().dataFor(anna)];
+    const old = { version: 'old' };
+
+    expect(await refusalOf(bens.update(meeting, none, { other: 1 } as never))).toBe('malformed');
+    expect(await refusalOf(bens.update(meeting, m5, { title: '' }))).toBe('notFound');
+    expect(await refusalOf(bens.update(meeting, m1, { title: '' }, old))).toBe('forbidden');
+    expect(await refusalOf(annas.update(meeting, m1, { title: '' }, old))).toBe('conflict');
+    expect(await refusalOf(annas.update(meeting, m1, { title: '' }))).toBe('invalid');
+  });
+
+  it('of an action is the first that applies', async () => {
+    const [bens, annas] = [backendOf().dataFor(ben), backendOf().dataFor(anna)];
+
+    expect(await refusalOf(bens.run(cancel, none, { why: 'x' } as never))).toBe('malformed');
+    expect(await refusalOf(bens.run(cancel, m5, { reason: '' }))).toBe('notFound');
+    // Held already, so it is not possible either.
+    expect(await refusalOf(bens.run(cancel, m3, { reason: '' }))).toBe('forbidden');
+    expect(await refusalOf(annas.run(cancel, m3, { reason: '' }))).toBe('notPossible');
+    expect(await refusalOf(annas.run(cancel, m1, { reason: '' }))).toBe('invalid');
+    // Of several: each record's own, then the parameters.
+    expect(await refusalOf(annas.run(cancel, [m1, m2, m3], { reason: '' }))).toBe('notPossible');
+    expect(await refusalOf(annas.run(cancel, [m1, m2], { reason: '' }))).toBe('invalid');
+  });
+
+  it('of a record that is moved or deleted is the first that applies', async () => {
+    const [bens, admins] = [backendOf().dataFor(ben), backendOf().dataFor(admin)];
+    const [i1, i2, i9] = ['i1', 'i2', 'i9'].map((each) => AgendaItemId.of(each)) as [never, never, never];
+
+    expect(await refusalOf(bens.move(agendaItem, i9, { before: i1, changes: { other: 1 } as never }))).toBe(
+      'malformed',
+    );
+    expect(await refusalOf(bens.move(agendaItem, i9, { before: i1 }))).toBe('notFound');
+    expect(await refusalOf(bens.move(agendaItem, i1, { before: i2, changes: { title: '' } }))).toBe('forbidden');
+    expect(await refusalOf(admins.move(agendaItem, i1, { before: i2, changes: { title: '' } }))).toBe('invalid');
+    expect(await refusalOf(bens.remove(organization, [OrganizationId.of('none')]))).toBe('notFound');
+    expect(await refusalOf(bens.remove(organization, [OrganizationId.of('o1')]))).toBe('forbidden');
+  });
+
+  it('of a new record is about the right first, unless its values decide', async () => {
+    const [bens, admins] = [backendOf().dataFor(ben), backendOf().dataFor(admin)];
+    const values = { board: BoardId.of('b1'), title: '', start };
+
+    expect(await refusalOf(bens.create(board, { name: '', other: 1 } as never))).toBe('malformed');
+    expect(await refusalOf(bens.create(board, { name: '' }))).toBe('forbidden');
+    expect(await refusalOf(admins.create(board, { name: '' }))).toBe('invalid');
+    // Whether he may depends on the board.
+    expect(await refusalOf(bens.create(meeting, values))).toBe('invalid');
+    expect(await refusalOf(bens.create(meeting, { ...values, title: 'x' }))).toBe('forbidden');
+  });
+
+  it('of a query the engine\'s own code asks wrongly is no caller\'s mistake', async () => {
+    const rule = engineFor<typeof domain, User>().beforeSave(board, async ({ tx }) => {
+      await tx.find(meeting, { where: { nothing: 1 } as never });
+
+      return {};
+    });
+    const wrong = inMemory(defineEngine({ domain, access, handlers, rules: [rule] }), { seed: seeds, ...times });
+    const asked = wrong.dataFor(admin).update(board, BoardId.of('b1'), { name: 'x' });
+
+    await expect(asked).rejects.toThrow('nothing');
+    await expect(asked).rejects.not.toBeInstanceOf(QueryError);
   });
 });
 
@@ -330,13 +408,13 @@ describe('a small domain', () => {
     },
   });
   const note = entity(NoteId, { fields: { node: belongsTo(NodeId, { onDelete: 'cascade' }), text: longText() } });
-  const domain = defineDomain({ model: defineModel([node, note]), timeZone: 'UTC', errors: ['taken', 'tooMuch'] });
+  const domain = defineDomain({ model: defineModel([node, note]), errors: ['taken', 'tooMuch'] });
   const { allow, beforeSave, onCreate, onRemove, onSave } = engineFor<typeof domain, string>();
   const everybody = allow([node, note], { read: () => true, write: () => true });
   const dataWith = (
     rules: readonly Rule<string>[] = [],
     seeds: Parameters<typeof seed<typeof node>>[1] = [],
-  ) => inMemory(defineEngine({ domain, access: [everybody], rules }), { seed: [seed(node, seeds)] });
+  ) => inMemory(defineEngine({ domain, access: [everybody], rules }), { seed: [seed(node, seeds)], ...times });
   const values = { name: 'x' };
 
   it('tells a rule who asked for the change, also in what it brings along', async () => {
@@ -394,6 +472,18 @@ describe('a small domain', () => {
     expect(await data.remove(node, [NodeId.of('n3')])).toEqual(inUse);
     // Both at once.
     expect(await data.remove(node, [n1, NodeId.of('n2')])).toMatchObject({ ok: true });
+  });
+
+  it('tells who may not delete a record nothing of those that hold it', async () => {
+    const mine = allow([node, note], { read: () => true, write: ({ user }) => user === 'me' });
+    const n1 = NodeId.of('n1');
+    const backend = inMemory(defineEngine({ domain, access: [mine] }), {
+      seed: [seed(node, [{ id: 'n1', name: 'a' }, { id: 'n2', name: 'b', parent: n1 }])],
+      ...times,
+    });
+
+    expect(await backend.dataFor('you').remove(node, [n1])).toMatchObject({ error: { kind: 'forbidden' } });
+    expect(await backend.dataFor('me').remove(node, [n1])).toMatchObject({ error: { kind: 'notPossible' } });
   });
 
   it('lets a rule set values before the save, in the same write', async () => {
@@ -537,6 +627,6 @@ describe('a small domain', () => {
     const model = defineModel([node, note]);
     const wrong = domainFor(model).filter(node, 'name', NodeId, ({ own }) => exists(note, { node: own('id') }));
 
-    expect(() => defineDomain({ model, timeZone: 'UTC', filters: [wrong] })).toThrow('named like a field');
+    expect(() => defineDomain({ model, filters: [wrong] })).toThrow('named like a field');
   });
 });

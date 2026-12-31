@@ -23,7 +23,7 @@ import { createViewTexts } from '../texts/texts.js';
 import type { IncludeOf, ListQuery } from './api.js';
 
 export type { AnyData, DataRootProps, Found };
-export { DataRoot, useData, useErrorText, useList, useQuery, useRecord, useViewData, useViewTexts, useWatch };
+export { DataRoot, useData, useErrorText, useList, useQuery, useRecord, useToday, useViewData, useViewTexts, useWatch };
 
 /** The data without its types, for what works with any entity. */
 type AnyData = {
@@ -31,7 +31,7 @@ type AnyData = {
   find(entity: DomainEntity, query: object, signal?: AbortSignal): Promise<PageOf<DomainEntity>>;
   get(entity: DomainEntity, id: string, options: object, signal?: AbortSignal): Promise<object | undefined>;
   choices(entity: DomainEntity, field: string, query: object, signal?: AbortSignal): ReturnType<Data['choices']>;
-} & Pick<Data, 'create' | 'update' | 'remove' | 'move' | 'run' | 'upload' | 'discard' | 'fileUrl'>;
+} & Pick<Data, 'about' | 'create' | 'update' | 'remove' | 'move' | 'run' | 'upload' | 'discard' | 'fileUrl'>;
 
 type ViewData = { readonly data: Data; readonly any: AnyData; readonly cache: DataCache };
 
@@ -132,6 +132,16 @@ function useQuery<T>(
 
 /** `isPending`: it loads the first time; `error`: that failed. */
 type Found<T> = { readonly isPending: boolean; readonly error: unknown } & T;
+
+/**
+ * The business's day, the same for everybody; `undefined` while it loads. It is asked once and
+ * kept.
+ */
+function useToday(): Found<{ readonly today: Temporal.PlainDate | undefined }> {
+  const { data, isPending, error } = useQuery(['about'], (data) => data.about());
+
+  return { today: data?.today, isPending, error };
+}
 
 /** The records a query finds, followed: they are loaded again after each change. */
 function useList<E extends DomainEntity>(

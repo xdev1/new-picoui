@@ -7,7 +7,7 @@ import { createRoot } from 'react-dom/client';
 import { AppRoot } from 'picoui/react';
 
 import { engine } from '../engine/engine.js';
-import { currentUser, seeds } from '../engine/seed.js';
+import { currentUser, seeds, TIME_ZONE } from '../engine/seed.js';
 import { App } from './app.js';
 import './board-manager-next.css';
 
@@ -21,7 +21,7 @@ class BoardManagerNextDemo extends HTMLElement {
   #root: Root | undefined;
 
   connectedCallback(): void {
-    const data = inMemory(engine, { seed: seeds() }).dataFor(currentUser);
+    const data = inMemory(engine, { seed: seeds(), timeZone: TIME_ZONE }).dataFor(currentUser);
 
     this.#root = createRoot(this);
     this.#root.render(

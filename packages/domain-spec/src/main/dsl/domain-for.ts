@@ -22,7 +22,7 @@ import type {
   Path,
   Ref,
   SearchDefinition,
-  SeenRecordOf,
+  WhereOf,
   WhereTree,
   WhereWithRefs,
 } from '../api/index.js';
@@ -36,14 +36,17 @@ const reservedActions = ['create', 'update', 'remove', 'locked'];
 
 type None = Readonly<Record<never, never>>;
 
-type ActionOptions<E extends AnyEntity, P, R, O> =
+type ActionOptions<M extends EntityMap, E extends AnyEntity, P, R, O> =
   & { params?: P; result?: R }
-  & (O extends 'entity' ? { on: O } : { on?: O; when?: (record: SeenRecordOf<E>) => boolean });
+  & (O extends 'entity' ? { on: O } : { on?: O; when?: When<M, E> | ((refs: { own: OwnRef<M, E> }) => When<M, E>) });
+
+type When<M extends EntityMap, E extends AnyEntity> = WhereTree<WhereOf<M, E> | Existence>;
 
 type AnyChoice = (refs: { own: unknown; from: unknown }) => object;
 
 /** An action's key among all of a domain: `meeting.cancel` of a record, `meeting:import` of the entity. */
-const actionKey = ({ entity, name, on }: AnyAction): string => `${entity.name}${on === 'entity' ? ':' : '.'}${name}`;
+const actionKey = ({ entity, name, on }: Pick<AnyAction, 'entity' | 'name' | 'on'>): string =>
+  `${entity.name}${on === 'entity' ? ':' : '.'}${name}`;
 
 /**
  * What is said about a model's entities is written with its builders:
@@ -140,6 +143,14 @@ function domainFor<M extends EntityMap>(model: Model<M>) {
      * What is done with a record besides creating, changing and deleting it; a handler on the
      * engine carries it out. With `on: 'entity'` it is run with the entity as a whole (an import),
      * so it has no `when`. Its `result` is what the handler gives back.
+     *
+     * `when` is the condition under which it is possible, of the record; a function where it asks
+     * for other records: it is called once.
+     *
+     * ```ts
+     * action(meeting, 'cancel', { when: { status: 'planned' } });
+     * action(meeting, 'close', { when: ({ own }) => exists(item, { meeting: own('id') }) });
+     * ```
      */
     action: <
       E extends AnyEntity,
@@ -150,9 +161,9 @@ function domainFor<M extends EntityMap>(model: Model<M>) {
     >(
       entity: E,
       name: X,
-      options?: ActionOptions<E, P, R, O>,
+      options?: ActionOptions<M, E, P, R, O>,
     ): Action<E, X, P, R, O> => {
-      const { on, params, result, when } = (options ?? {}) as ActionOptions<E, P, R, 'record'>;
+      const { on, params, result, when } = (options ?? {}) as ActionOptions<M, E, P, R, 'record'>;
 
       nameOf(entity);
       checkName('The action', name);
@@ -173,7 +184,11 @@ function domainFor<M extends EntityMap>(model: Model<M>) {
         on: (on ?? 'record') as O,
         params: params ?? {} as P,
         result: result ?? {} as R,
-        ...(when === undefined ? {} : { when }),
+        ...(when === undefined
+          ? {}
+          : {
+            when: conditionOf(typeof when === 'function' ? when({ own: ownRef as unknown as OwnRef<M, E> }) : when),
+          }),
       });
     },
   });

@@ -8,10 +8,17 @@ export { checkDescribed, checkName };
 // A name is a part of a path (`address.city`) and of an action's key (`meeting.cancel`, `meeting:import`).
 const namePattern = /^[A-Za-z][A-Za-z\d_]*$/;
 
-/** Throws for a name that is none: letters, digits and `_`, a letter first. */
+/**
+ * Throws for a name that is none: letters, digits and `_`, a letter first; and for one that every
+ * object has already.
+ */
 function checkName(what: string, name: string): void {
   if (!namePattern.test(name)) {
     throw new Error(`${what} "${name}": a name has letters, digits and "_", a letter first.`);
+  }
+
+  if (name in Object.prototype) {
+    throw new Error(`${what} "${name}": every object of JavaScript has that name already.`);
   }
 }
 
@@ -54,7 +61,7 @@ function checkStates(owner: string, path: string, states: Readonly<Record<string
       const other = seen.get(name);
 
       // A path names the field of every state that has it: they are sorted and compared as one.
-      if (other !== undefined && formOf(other) !== formOf(field)) {
+      if (other !== undefined && stateFormOf(other) !== stateFormOf(field)) {
         throw new Error(`${owner}: "${path}.${name}" is another kind of field in two states.`);
       }
 
@@ -63,7 +70,7 @@ function checkStates(owner: string, path: string, states: Readonly<Record<string
   }
 }
 
-const formOf = (field: FieldData): string =>
+const stateFormOf = (field: FieldData): string =>
   JSON.stringify([
     field.kind,
     isMany(field),

@@ -225,6 +225,8 @@ Ten sentences that hold when the plan is done. Each step says which one it bring
 
 ### A1. The checked form of a condition and of a query
 
+Done.
+
 Brings sentence 1 and 2. Fixes F3.
 
 Add `src/main/api/checked.ts` (types, exported by the main entry):
@@ -392,6 +394,8 @@ Done when: `grep -rn "limitNames\|isRef\|namesIn\|valuesIn\|namesFrom" src/main`
 
 ### A2. An action's `when` is a condition
 
+Done.
+
 Brings sentence 2. Fixes F7.
 
 ```ts
@@ -412,6 +416,8 @@ Tests: the actions' tests of today; one for a `when` with `exists()`; `domainToJ
 Consumers: `board-manager-next/src/main/domain/actions.ts` (three `when`), `src/test/board-manager.ts` (three).
 
 ### A3. The store's query, and what it means
+
+Done.
 
 Brings sentence 3 and 6. Fixes F5, prepares F1. Nothing of the engine uses it yet.
 
@@ -595,6 +601,8 @@ Done when: the new tests pass; no file of `src/main` but these three imports the
 
 ### A4. The engine plans
 
+Done.
+
 Brings sentence 4 and 5. Fixes F4. Still beside the engine of today.
 
 Add `src/main/engine/plan.ts`: a class `Planner`, made per request.
@@ -704,6 +712,8 @@ gets `restricted` at that computed field.
 
 ### A5. The switch
 
+Done.
+
 Brings sentence 3 and 4. Fixes F1 and F11's first half. The largest step: the engine reads through the plan, the old
 form of the port goes.
 
@@ -789,6 +799,8 @@ Done when: `grep -rn "rows.all\|filterBy\|pageOf" src/main/engine` finds nothing
 
 ### A6. Two changes at once
 
+Done.
+
 Brings sentence 7. Fixes F2.
 
 - The port's text for `transaction`, in `api/store.ts` and `DESIGN.md`: "Serializable: what it reads and writes is as
@@ -814,6 +826,8 @@ end of every transaction: every write of the board manager's tests still gives i
 store that always throws: `conflict`.
 
 ### A7. The day, the time zone and the clock are the backend's
+
+Done.
 
 Brings sentence 8. Fixes F6.
 
@@ -855,6 +869,8 @@ Consumers:
 - `src/test/board-manager.ts` and every test that makes a backend.
 
 ### A8. A file's upload is a row
+
+Done.
 
 Brings sentence 9. Fixes F8's files.
 
@@ -903,6 +919,8 @@ Consumers: `board-manager-next` (`memoryFiles` is the same call); a file store o
 
 ### A9. Refusals: one order, and nothing a client sends throws
 
+Done.
+
 Brings sentence 10. Fixes F9.
 
 - `api/data.ts`: a new refusal, `{ readonly kind: 'malformed'; readonly code: string; readonly at: string }`: what was
@@ -933,6 +951,8 @@ Consumers: `app-kit` where it shows a write's refusal (a `switch` over `WriteErr
 
 ### A10. The description as JSON has a format
 
+Done.
+
 Fixes F10's first point.
 
 - `wire/domain-json.ts`: `DOMAIN_FORMAT = 1`; `domainToJson` gives `{ format: 1, entities, formulas, search, filters,
@@ -947,6 +967,8 @@ Fixes F10's first point.
 Tests: `src/test/engine/upgrade.test.ts`: the format, an unknown one, none.
 
 ### A11. Smaller repairs
+
+Done.
 
 Fixes F12. Each with its test.
 
