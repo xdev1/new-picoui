@@ -1,4 +1,4 @@
-import { search } from 'domain-spec';
+import { domainFor } from 'domain-spec';
 
 import { agendaItem } from './agenda.js';
 import { meeting } from './meeting.js';
@@ -7,8 +7,10 @@ import { person } from './person.js';
 
 export { searches };
 
+const { search } = domainFor(model);
+
 const searches = [
-  search(model, person, ['name', 'email', 'organization.name']),
-  search(model, meeting, ['title', 'board.name', 'location']),
-  search(model, agendaItem, ['title', 'presenter.name', 'description', 'decision']),
+  search(person, ['name', 'email', 'organization.name']),
+  search(meeting, ['title', 'board.name', 'location']),
+  search(agendaItem, ['title', 'presenter.name', 'description', 'decision']),
 ];

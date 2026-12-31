@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AppRoot } from 'picoui/react';
 
-import { domain, MeetingId } from '../../../domain-spec/src/test/board-manager.js';
-import { admin, backendOf } from '../../../domain-spec/src/test/server/board-manager-server.js';
+import { domain, MeetingId } from '../../../../../domain-spec/src/test/board-manager.js';
+import { admin, backendOf } from '../../../../../domain-spec/src/test/engine/board-manager-engine.js';
 import { DataRoot, ListCard, useData } from '../main/index.js';
 import { click, renderView } from './view.js';
 

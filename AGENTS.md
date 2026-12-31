@@ -62,10 +62,12 @@ applies to the whole repository:
   `AGENTS.md`.
 - `packages/pico-upload-manager`: a table of files with their upload, download, renaming and deleting
   (`pico-upload-manager`), an npm workspace. See its `AGENTS.md`.
+- `packages/domain-spec`: `domain-spec`, how the business of an app is described in TypeScript (entities, actions,
+  rules, the engine that runs them, the ports to a store and a store in Supabase), without any view, and with a library only
+  in a backend's entry; an npm workspace, built like the published ones, but private and no part of a release. See its
+  `AGENTS.md`.
 - `packages/picoui-demo-apps`: optional, whole React apps, which the package's explorer finds and shows; an npm workspace. See its
   `AGENTS.md`.
-  - `packages/domain-spec` in it: `domain-spec`, how the business of an app is described in TypeScript (entities, actions,
-    rules, the ports to a backend), without any view or library; a private npm workspace. See its `AGENTS.md`.
   - `packages/app-kit` in it: `app-kit`, what such an app needs beyond picoui (the views of a domain, its forms, its
     router); a private npm workspace. See its `AGENTS.md`.
   - `packages/board-manager-next` in it: the board manager again, on `app-kit`; a private npm workspace. See its
@@ -96,6 +98,7 @@ All in the root; they run the package's.
   with the page.
 - `npm run build`: typecheck and build the library, with its type declarations and the UMD file, into
   `packages/picoui/dist/`; then `pico-chartjs`, `pico-tiptap` and `pico-upload-manager`, which need its types.
+  Then `domain-spec`, into its own `dist/`.
 - `npm run build:pages` (`scripts/pages.ts`): the site for GitHub Pages, into `dist/pages/`: the explorer at its
   root (the package's `npm run build:explorer`), App Desk's demo in `app-desk/` (on its backend in the page's
   memory), and a `404.html` for App Desk's paths (see its `AGENTS.md`).

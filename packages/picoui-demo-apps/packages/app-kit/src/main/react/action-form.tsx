@@ -1,5 +1,5 @@
 import type { AnyEntity, DomainEntity, Fields } from 'domain-spec/reading';
-import { checkFields } from 'domain-spec/reading';
+import { checkFields, targetOf } from 'domain-spec/reading';
 import type { ReactElement, ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 
@@ -43,6 +43,7 @@ function ActionForm<E extends AnyEntity, X extends string, P extends Fields>(
       places: placesOf(action.params).filter(({ isReadOnly }) => !isReadOnly),
       start: start ?? {},
       isNew: true,
+      today: any.domain.today,
       check: (values) => checkFields(action.params, values),
     });
 
@@ -64,7 +65,7 @@ function ActionForm<E extends AnyEntity, X extends string, P extends Fields>(
     need: () => {},
     nest: () => () => {},
     choices: (field, { show, search, page }, signal) => {
-      const target = any.domain.model.entities[action.params[field]?.target ?? ''] as DomainEntity;
+      const target = any.domain.model.entities[targetOf(action.params[field]) ?? ''] as DomainEntity;
       const [name = ''] = show;
 
       return any.find(

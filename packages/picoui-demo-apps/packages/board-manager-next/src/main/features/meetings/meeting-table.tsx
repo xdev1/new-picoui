@@ -21,12 +21,12 @@ function MeetingTable({ where = {}, ...props }: MeetingTableProps): ReactElement
       entity={domain.entities.meeting}
       title={texts.meetings}
       where={where}
-      sort={{ start: 'desc' }}
+      sort={[{ by: 'start', direction: 'desc' }]}
       columns={{
         start: texts.start,
         title: texts.title,
         // On a board's page all are the board's.
-        ...(where.board === undefined && { 'board.name': texts.board }),
+        ...(!('board' in where) && { 'board.name': texts.board }),
         location: { label: texts.location, hidden: true },
         status: {
           label: texts.status,

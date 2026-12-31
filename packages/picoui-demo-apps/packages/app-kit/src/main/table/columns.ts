@@ -1,5 +1,5 @@
 import type { DomainData, DomainEntity, FieldData, Fields } from 'domain-spec/reading';
-import { fieldAt, isQueryable, partsOf } from 'domain-spec/reading';
+import { fieldAt, isQueryable, partsOf, targetOf } from 'domain-spec/reading';
 
 import type { ChoiceLook } from '../value/value-text.js';
 
@@ -47,9 +47,9 @@ function columnsOf(
   return Object.entries(views).map(([path, view]) => {
     const field = fieldAt(domain.model, entity.name, path);
     const [first, rest] = partsOf(path);
-    const isRelation = (entity.fields as Fields)[first]?.target !== undefined;
+    const isRelation = targetOf((entity.fields as Fields)[first]) !== undefined;
 
-    if (field.target !== undefined || whole.has(field.kind)) {
+    if (targetOf(field) !== undefined || whole.has(field.kind)) {
       throw new Error(`app-kit: "${path}" of "${entity.name}" is no column; name a field of it ("${path}.name").`);
     }
 

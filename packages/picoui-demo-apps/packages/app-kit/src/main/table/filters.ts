@@ -119,7 +119,9 @@ const startOfDay = { hour: 0 } as const;
 const endOfDay = { hour: 23, minute: 59, second: 59, millisecond: 999 } as const;
 
 // The days from the start of the first to the end of the last, for a moment those of the user's time zone.
-function dateRange({ kind, zone }: ColumnSpec['field'], value: Values): object {
+function dateRange(field: ColumnSpec['field'], value: Values): object {
+  const { kind } = field;
+  const zone = field.kind === 'dateTime' && field.zone;
   const day = (text: FilterValue | undefined) =>
     typeof text === 'string' && text !== '' ? Temporal.PlainDate.from(text) : undefined;
   const from = day(value['from']);

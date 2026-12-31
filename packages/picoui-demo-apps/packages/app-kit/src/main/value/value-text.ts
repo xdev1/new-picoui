@@ -1,6 +1,6 @@
 import type { NumberFormat } from 'domain-spec';
 import type { FieldData } from 'domain-spec/reading';
-import { isBlank } from 'domain-spec/reading';
+import { isBlank, singleOf } from 'domain-spec/reading';
 
 import type { BadgeTone } from 'picoui';
 
@@ -42,7 +42,7 @@ function valueText(field: FieldData, value: unknown, texts: ViewTexts, look: Cho
   }
 
   if (Array.isArray(value)) {
-    return value.map((each) => valueText({ ...field, multiple: false }, each, texts, look)).join(', ');
+    return value.map((each) => valueText(singleOf(field), each, texts, look)).join(', ');
   }
 
   const { locale } = texts;

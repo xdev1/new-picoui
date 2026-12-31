@@ -15,8 +15,8 @@ import {
   MeetingId,
   meeting,
   OrganizationId,
-} from '../../../domain-spec/src/test/board-manager.js';
-import { admin, anna, backendOf, ben } from '../../../domain-spec/src/test/server/board-manager-server.js';
+} from '../../../../../domain-spec/src/test/board-manager.js';
+import { admin, anna, backendOf, ben } from '../../../../../domain-spec/src/test/engine/board-manager-engine.js';
 import type { EntityFormProps } from '../main/index.js';
 import { ActionForm, DataRoot, EntityForm, FormTab, FormTabs, UploadForm, useList, useRecord } from '../main/index.js';
 import { RouterContext } from '../main/react/router-context.js';
@@ -369,7 +369,8 @@ describe('a record that is deleted', () => {
   it('stays when the server refuses it, which the form says', async () => {
     const onDone = vi.fn();
     const data = backendOf().dataFor(admin);
-    const remove = async () => ({ ok: false, error: { kind: 'notPossible', code: 'inUse' } }) as const;
+    const remove = async () =>
+      ({ ok: false, error: { kind: 'notPossible', code: 'inUse', params: { entity: 'person', count: 1 } } }) as const;
 
     const { container } = render(
       <DataRoot data={{ ...data, remove } as typeof data}>

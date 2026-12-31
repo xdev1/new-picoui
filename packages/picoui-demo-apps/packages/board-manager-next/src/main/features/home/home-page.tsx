@@ -1,5 +1,5 @@
 import { useList, useRouter } from 'app-kit';
-import { fromToday } from 'domain-spec';
+import { today } from 'domain-spec';
 import type { ReactElement } from 'react';
 import type { IconType } from 'react-icons';
 import { TbBuilding, TbCalendar, TbLayoutBoard, TbUsers } from 'react-icons/tb';
@@ -21,7 +21,7 @@ const page = { offset: 0, limit: 0 } as const;
 /** The start page: a way into each module, the meetings that come next or wait for approval, and what needs a look. */
 function HomePage(): ReactElement | null {
   const boards = useList(board, { page });
-  const planned = useList(meeting, { where: { status: 'planned', start: fromToday }, page });
+  const planned = useList(meeting, { where: { status: 'planned', start: { min: today } }, page });
   const meetings = useList(meeting, { page });
   const people = useList(person, { page });
   const organizations = useList(organization, { page });

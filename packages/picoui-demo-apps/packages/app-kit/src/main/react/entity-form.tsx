@@ -1,5 +1,5 @@
-import type { DomainEntity } from 'domain-spec/reading';
-import { checkRecord } from 'domain-spec/reading';
+import type { DomainEntity, Fields } from 'domain-spec/reading';
+import { checkRecord, startOf } from 'domain-spec/reading';
 import type { FormEvent, ReactElement, ReactNode } from 'react';
 import {
   useCallback,
@@ -83,13 +83,15 @@ type Editing = { readonly form: FieldsForm; readonly record: AnyRecord | undefin
 
 function editingOf(data: AnyData, entity: DomainEntity, record: AnyRecord | undefined, fixed: Values): Editing {
   const kept = record === undefined ? Object.keys(fixed) : [...record.hidden, ...record.can.locked];
-  const all = Object.entries(entity.fields as Readonly<Record<string, FieldLike>>);
+  const all = Object.entries(entity.fields as Fields);
   // Not checked: what no form can change.
   const skip = [...all.filter(([, field]) => field.computed || field.readOnly).map(([name]) => name), ...kept];
   const defaults = Object.fromEntries(
-    all.filter(([, field]) => !field.computed && field.default !== undefined).map(([name, field]) => [
+    all.filter(([, field]) => !field.computed && startOf(field, data.domain.today) !== undefined).map((
+      [name, field],
+    ) => [
       name,
-      field.default,
+      startOf(field, data.domain.today),
     ]),
   );
 
@@ -98,13 +100,12 @@ function editingOf(data: AnyData, entity: DomainEntity, record: AnyRecord | unde
     start: record ?? fixed,
     isNew: record === undefined,
     defaults,
+    today: data.domain.today,
     check: (values) => checkRecord(data.domain, entity, values, { skip }),
   });
 
   return { form: createFieldsForm(entity.name, core, data), record };
 }
-
-type FieldLike = { readonly computed: boolean; readonly readOnly: boolean; readonly default?: unknown };
 
 const noChanges = () => () => {};
 const noValues: Values = {};

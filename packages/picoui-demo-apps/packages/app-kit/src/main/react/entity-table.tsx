@@ -1,5 +1,7 @@
 import type { WriteResult } from 'domain-spec';
-import type { DomainEntity } from 'domain-spec/reading';
+import { and } from 'domain-spec';
+import type { DomainEntity, FieldData, Sort } from 'domain-spec/reading';
+import { isMany, orderOf } from 'domain-spec/reading';
 import type { ReactElement, ReactNode } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -65,7 +67,7 @@ function EntityTable<E extends DomainEntity>(props: EntityTableProps<E>): ReactE
 
 type Values = Readonly<Record<string, unknown>>;
 
-type SortValue = string | Readonly<Record<string, 'asc' | 'desc'>>;
+type SortValue = Sort<string>;
 
 type AnyTableProps =
   & Pick<
@@ -136,9 +138,10 @@ function PagedTable(props: AnyTableProps): ReactElement {
 
   const load = async ({ filters, search, sort: chosen, page, pageSize }: RowQuery, signal: AbortSignal) => {
     const isDefault = chosen?.key === defaultSort?.key && chosen?.direction === defaultSort?.direction;
-    const order = isDefault ? sort : chosen && { [chosen.key]: chosen.direction };
+    const order = isDefault ? sort : chosen && [{ by: chosen.key, direction: chosen.direction }];
     const query = {
-      where: { ...whereOf(specs, filters), ...where },
+      // The table's own conditions may be combined ones.
+      where: and(whereOf(specs, filters), where),
       ...(search.trim() === '' ? {} : { search }),
       ...(order === undefined ? {} : { sort: order }),
       page: { offset: (page - 1) * pageSize, limit: pageSize },
@@ -201,7 +204,7 @@ function useReload(controller: { reload(): void }, text: string): void {
 }
 
 const firstOf = (sort: SortValue | undefined) => {
-  const [first] = typeof sort === 'string' ? [[sort, 'asc'] as const] : Object.entries(sort ?? {});
+  const [first] = orderOf(sort);
 
   return first && { key: first[0], direction: first[1] };
 };
@@ -396,11 +399,15 @@ const numberColumn = {
 
 const narrowKinds = new Set(['number', 'boolean']);
 
+// The values a filter offers: a choice's, or a state's names.
+const optionsOf = (field: FieldData): readonly string[] =>
+  field.kind === 'choice' ? field.values : field.kind === 'oneOf' ? Object.keys(field.states) : [];
+
 // A column's share of the table's width, by what its values need.
 const widthOf = ({ field, relation }: ColumnSpec) =>
   narrowKinds.has(field.kind)
     ? 0.8
-    : relation === undefined && (field.multiple || field.kind === 'text' || field.kind === 'longText')
+    : relation === undefined && (isMany(field) || field.kind === 'text' || field.kind === 'longText')
     ? 2
     : 1.3;
 
@@ -444,7 +451,7 @@ function useFilters(
   );
   const options = shown.map((spec) => ({
     spec,
-    options: (spec.field.values ?? Object.keys(spec.field.states ?? {}))
+    options: optionsOf(spec.field)
       .map((value) => ({ value, label: labelOf(spec.labels, value) })),
   }));
   const text = JSON.stringify(options.map(({ spec: { path }, options }) => [path, options]));

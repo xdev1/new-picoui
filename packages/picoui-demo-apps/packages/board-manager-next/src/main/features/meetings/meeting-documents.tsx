@@ -39,7 +39,7 @@ function MeetingDocuments({ meeting }: { meeting: MeetingId }): ReactElement {
       title={texts.documents}
       subtitle={texts.documentsSubtitle}
       where={{ meeting }}
-      sort={{ 'file.uploadedAt': 'desc' }}
+      sort={[{ by: 'file.uploadedAt', direction: 'desc' }]}
       columns={{
         'file.name': texts.name,
         'file.type': {

@@ -30,7 +30,7 @@ function placesOf(fields: Fields): readonly Place[] {
     const within = (inner: Fields, state?: string) =>
       Object.entries(inner)
         // A relation within another field cannot be asked for its records.
-        .filter(([, each]) => each.fields === undefined && each.states === undefined && each.target === undefined)
+        .filter(([, each]) => !['group', 'file', 'list', 'oneOf', 'belongsTo'].includes(each.kind))
         .map(([name, each]) => ({
           path: state === undefined ? `${top}.${name}` : `${top}.${state}.${name}`,
           field: each,
@@ -45,15 +45,25 @@ function placesOf(fields: Fields): readonly Place[] {
         return [];
 
       case 'group':
-        return within(field.fields ?? {});
+        return within(field.fields);
 
       case 'file':
-        return [{ path: top, field, top, isReadOnly: isTopReadOnly }, ...within(field.fields ?? {})];
+        return [{ path: top, field, top, isReadOnly: isTopReadOnly }, ...within(field.fields)];
 
       case 'oneOf': {
-        const states = field.states ?? {};
-        const { states: _, default: __, ...common } = field;
-        const name = { ...common, kind: 'choice', values: Object.keys(states) } as const;
+        const { states } = field;
+        const { required, computed, readOnly, restricted } = field;
+        const values = Object.keys(states);
+        const name: FieldData = {
+          required,
+          computed,
+          readOnly,
+          restricted,
+          unique: false,
+          kind: 'choice',
+          values,
+          multiple: false,
+        };
 
         return [
           { path: `${top}.is`, field: name, top, inner: 'is', isReadOnly: isTopReadOnly },

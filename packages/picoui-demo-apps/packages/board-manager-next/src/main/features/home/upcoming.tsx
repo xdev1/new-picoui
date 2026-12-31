@@ -1,6 +1,6 @@
 import type { ListCardProps } from 'app-kit';
 import { ListCard, PathLink } from 'app-kit';
-import { fromToday } from 'domain-spec';
+import { today } from 'domain-spec';
 import type { ReactElement } from 'react';
 
 import { Badge, Column, Columns } from 'picoui/react';
@@ -31,7 +31,7 @@ function Upcoming(): ReactElement {
           {...shown}
           heading={texts.nextMeetings}
           empty={texts.noNextMeetings}
-          where={{ status: 'planned', start: fromToday }}
+          where={{ status: 'planned', start: { min: today } }}
           sort="start"
         />
       </Column>
@@ -41,7 +41,7 @@ function Upcoming(): ReactElement {
           heading={texts.minutesToApprove}
           empty={texts.noMinutesToApprove}
           where={{ 'status.minutes': 'draft' }}
-          sort={{ start: 'desc' }}
+          sort={[{ by: 'start', direction: 'desc' }]}
         />
       </Column>
     </Columns>

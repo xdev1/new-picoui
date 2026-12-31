@@ -1,4 +1,4 @@
-import { collect, count, derived, first, formulas, fromToday, min, sum, through } from 'domain-spec';
+import { collect, count, derived, domainFor, first, min, sum, through, today } from 'domain-spec';
 
 import { agendaItem, agendaSection } from './agenda.js';
 import { board } from './board.js';
@@ -11,32 +11,34 @@ import { person } from './person.js';
 
 export { computedFields };
 
+const { formulas } = domainFor(model);
+
 const computedFields = [
-  formulas(model, organization, {
+  formulas(organization, {
     people: count(person, 'organization'),
   }),
-  formulas(model, person, {
+  formulas(person, {
     boards: collect(membership, 'person', 'board'),
     roles: collect(membership, 'person', 'role'),
   }),
-  formulas(model, board, {
+  formulas(board, {
     chair: first(membership, 'board', 'person', { where: { role: 'chair' } }),
     members: count(membership, 'board'),
     meetings: count(meeting, 'board'),
-    nextMeeting: min(meeting, 'board', 'start', { where: { status: 'planned', start: fromToday } }),
+    nextMeeting: min(meeting, 'board', 'start', { where: { status: 'planned', start: { min: today } } }),
   }),
-  formulas(model, membership, {
+  formulas(membership, {
     organization: through('person.organization'),
     email: through('person.email'),
   }),
-  formulas(model, meeting, {
+  formulas(meeting, {
     duration: sum(agendaItem, 'meeting', 'duration'),
     end: derived(({ start, duration }) => start.add({ minutes: duration })),
     sections: count(agendaSection, 'meeting'),
     items: count(agendaItem, 'meeting'),
     documents: count(document, 'meeting'),
   }),
-  formulas(model, agendaItem, {
+  formulas(agendaItem, {
     recorded: derived(({ minutes, decision }) => minutes !== undefined || decision !== undefined),
   }),
 ];

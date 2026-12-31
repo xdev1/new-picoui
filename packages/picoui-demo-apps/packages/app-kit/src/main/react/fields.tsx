@@ -1,4 +1,5 @@
 import type { FieldData, Fields } from 'domain-spec/reading';
+import { isMany, targetOf } from 'domain-spec/reading';
 import type { ComponentType, ReactElement, ReactNode } from 'react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 
@@ -114,7 +115,7 @@ function FieldView({ place, ...props }: ViewProps): ReactElement | null {
   const { show } = props;
 
   useLayoutEffect(() => {
-    if (field.target !== undefined && show !== undefined && place.inner === undefined) {
+    if (targetOf(field) !== undefined && show !== undefined && place.inner === undefined) {
       need(top, show);
     }
   }, [need, top, field, show, place]);
@@ -158,7 +159,7 @@ function PlainValue({ context, record, place, show, labels, tones }: ValueFieldP
   const { top, inner, field, state } = place;
   const target = useTargetField(field, show);
 
-  if (field.target !== undefined) {
+  if (targetOf(field) !== undefined) {
     return relatedOf(record, top).map((each) => valueText(target, each[show ?? ''], texts)).join(', ') || '–';
   }
 
@@ -173,7 +174,8 @@ const relatedOf = (record: AnyRecord | undefined, relation: string) =>
   [record?.related[relation] ?? []].flat() as unknown as readonly (Values & { readonly id: string })[];
 
 // The field of the other record a relation shows.
-function useTargetField({ target }: FieldData, show = ''): FieldData {
+function useTargetField(field: FieldData, show = ''): FieldData {
+  const target = targetOf(field);
   const { any } = useViewData();
   const fields = target === undefined ? undefined : any.domain.model.entities[target]?.fields as Fields | undefined;
 
@@ -201,7 +203,8 @@ function InputField(props: InputFieldProps): ReactElement {
 
   const message = core.message(path);
   // Money is typed without its currency, which the label names.
-  const shownLabel = typeof field.format === 'object' ? `${label} (${field.format.currency})` : label;
+  const currency = field.kind === 'number' && typeof field.format === 'object' ? field.format.currency : undefined;
+  const shownLabel = currency === undefined ? label : `${label} (${currency})`;
 
   const bind = {
     value: core.value(path),
@@ -224,8 +227,11 @@ function InputField(props: InputFieldProps): ReactElement {
   return <FormSection ref={element} role="presentation">{content}</FormSection>;
 }
 
-const limitsOf = ({ min, max, minLength, maxLength }: FieldData) =>
-  Object.fromEntries(Object.entries({ min, max, minLength, maxLength }).filter(([, limit]) => limit !== undefined));
+const limitNames = ['min', 'max', 'minLength', 'maxLength'];
+
+// The limits a field's kind has, for its input.
+const limitsOf = (field: FieldData) =>
+  Object.fromEntries(Object.entries(field).filter(([name, limit]) => limitNames.includes(name) && limit !== undefined));
 
 // So many values are a list to choose from, more are found by typing.
 const LONG_CHOICE = 15;
@@ -234,7 +240,9 @@ type FittingFieldProps = InputFieldProps & { bind: AnyBinding };
 
 function FittingField(props: FittingFieldProps): ReactElement {
   const { place: { path, top, field, inner }, bind, description, rows, labels } = props;
-  const { kind, step, multiple } = field;
+  const { kind } = field;
+  const step = field.kind === 'number' ? field.step : undefined;
+  const multiple = isMany(field);
   const common = { bind, description };
 
   switch (kind) {
@@ -323,7 +331,7 @@ function RelationField({ context, form, place, show = '', bind, description }: F
       minQueryLength={0}
       selectedOptions={selectedOptions}
       load={load}
-      {...(field.multiple ? { multiple: true } : {})}
+      {...(isMany(field) ? { multiple: true } : {})}
     />
   );
 }

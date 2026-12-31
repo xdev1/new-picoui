@@ -1,4 +1,5 @@
 import type { FieldData } from 'domain-spec/reading';
+import { isMany } from 'domain-spec/reading';
 
 export { shownValue, typedValue };
 
@@ -6,7 +7,7 @@ const minutes = { smallestUnit: 'minute' } as const;
 
 /** A value as its picoui field has it: `''`, `null`, `false` or `[]` while empty, a date as the picker's text. */
 function shownValue(field: FieldData, value: unknown): unknown {
-  if (field.multiple) {
+  if (isMany(field)) {
     return Array.isArray(value) ? value : [];
   }
 
@@ -40,7 +41,7 @@ function shownValue(field: FieldData, value: unknown): unknown {
 
 /** The typed value of what a picoui field has; `undefined` while empty. */
 function typedValue(field: FieldData, shown: unknown): unknown {
-  if (field.multiple || field.kind === 'boolean' || field.kind === 'file') {
+  if (isMany(field) || field.kind === 'boolean' || field.kind === 'file') {
     return shown;
   }
 

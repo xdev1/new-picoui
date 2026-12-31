@@ -1,5 +1,5 @@
 import type { Problem, WriteError } from 'domain-spec';
-import { sameValue } from 'domain-spec/reading';
+import { sameValue, startOf } from 'domain-spec/reading';
 
 import { shownValue, typedValue } from '../value/shown-value.js';
 import type { Place, Values } from './places.js';
@@ -62,9 +62,11 @@ type FormCoreOptions = {
   readonly check: (values: Values) => readonly Problem[];
   /** The defaults of whole fields (a state's), by their names. */
   readonly defaults?: Values;
+  /** The business's day, for a field that starts with it. */
+  readonly today: () => Temporal.PlainDate;
 };
 
-function createFormCore({ places, start, isNew, check, defaults = {} }: FormCoreOptions): FormCore {
+function createFormCore({ places, start, isNew, check, defaults = {}, today }: FormCoreOptions): FormCore {
   const first: Values = isNew ? { ...defaults, ...start } : start;
   const byPath = new Map(places.map((place) => [place.path, place]));
   const initial = Object.fromEntries(places.map((place) => {
@@ -73,7 +75,7 @@ function createFormCore({ places, start, isNew, check, defaults = {} }: FormCore
     // A state the record is not in starts with its fields' defaults too.
     const isFresh = isNew || (place.state !== undefined && (first[place.top] as Values)?.['is'] !== place.state);
 
-    return [place.path, shownValue(place.field, given === undefined && isFresh ? place.field.default : given)];
+    return [place.path, shownValue(place.field, given === undefined && isFresh ? startOf(place.field, today) : given)];
   }));
   const tops = [...new Set(places.map(({ top }) => top))];
 

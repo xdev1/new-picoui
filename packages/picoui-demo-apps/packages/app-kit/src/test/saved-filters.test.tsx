@@ -1,7 +1,7 @@
 import { act, cleanup, waitFor } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
 
-import { domain } from '../../../domain-spec/src/test/board-manager.js';
+import { domain } from '../../../../../domain-spec/src/test/board-manager.js';
 import { EntityTable, useSavedFilters } from '../main/index.js';
 import { renderView, tableOf } from './view.js';
 

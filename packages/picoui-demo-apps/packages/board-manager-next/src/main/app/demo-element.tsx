@@ -1,13 +1,13 @@
 import { DataRoot, RouterRoot } from 'app-kit';
-import { inMemory } from 'domain-spec/server';
+import { inMemory } from 'domain-spec/engine';
 import { StrictMode } from 'react';
 import type { Root } from 'react-dom/client';
 import { createRoot } from 'react-dom/client';
 
 import { AppRoot } from 'picoui/react';
 
-import { currentUser, seeds } from '../server/seed.js';
-import { server } from '../server/server.js';
+import { engine } from '../engine/engine.js';
+import { currentUser, seeds } from '../engine/seed.js';
 import { App } from './app.js';
 import './board-manager-next.css';
 
@@ -21,7 +21,7 @@ class BoardManagerNextDemo extends HTMLElement {
   #root: Root | undefined;
 
   connectedCallback(): void {
-    const data = inMemory(server, { seed: seeds() }).dataFor(currentUser);
+    const data = inMemory(engine, { seed: seeds() }).dataFor(currentUser);
 
     this.#root = createRoot(this);
     this.#root.render(

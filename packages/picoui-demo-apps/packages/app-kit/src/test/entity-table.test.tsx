@@ -1,8 +1,8 @@
 import { act, cleanup, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { agendaItem, BoardId, domain, MeetingId, meeting } from '../../../domain-spec/src/test/board-manager.js';
-import { anna, ben } from '../../../domain-spec/src/test/server/board-manager-server.js';
+import { agendaItem, BoardId, domain, MeetingId, meeting } from '../../../../../domain-spec/src/test/board-manager.js';
+import { anna, ben } from '../../../../../domain-spec/src/test/engine/board-manager-engine.js';
 import { EntityTable, useData } from '../main/index.js';
 import type { ColumnSpec } from '../main/table/columns.js';
 import { columnsOf, needsOf } from '../main/table/columns.js';

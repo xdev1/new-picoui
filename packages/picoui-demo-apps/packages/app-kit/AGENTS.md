@@ -6,7 +6,7 @@
 - picoui's conventions apply (`../../../picoui/CONVENTIONS.md`).
 - A workspace of the root, private (`"private": true`), never published under this name.
 - `package.json`'s `exports` point to the source: the apps read it as it is, with no build.
-- What an app writes with it, and what was decided for it: `../domain-spec/DESIGN.md`, "In `app-kit`".
+- What an app writes with it, and what was decided for it: `../../../domain-spec/DESIGN.md`, "In `app-kit`".
 
 ## The entry
 

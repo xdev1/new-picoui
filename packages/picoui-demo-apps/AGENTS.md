@@ -28,7 +28,7 @@ Optional: without this package the explorer has no such group, and everything el
 ## The kit
 
 The package `app-kit` (`packages/app-kit/`, a workspace of the root) is what the apps will be built on, their business described with
-`domain-spec` (`packages/domain-spec/`): the decisions are in their `AGENTS.md`. The board manager, the file center, the organizer and the time tracker are on the kit below; board-manager-next is built on it.
+`domain-spec` (`../domain-spec/`, a package of its own beside this one): the decisions are in their `AGENTS.md`. The board manager, the file center, the organizer and the time tracker are on the kit below; board-manager-next is built on it.
 
 What an app needs on top of picoui (`src/main/kit/`, shared by the apps), their own code and no part of picoui:
 `AppRoot` (picoui's root with the adapter of the app's i18next, the saved filters' store, the tables' defaults), `AppFrame`

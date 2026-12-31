@@ -4,8 +4,8 @@ import type { ReactNode } from 'react';
 import type { ButtonElement, DataTableElement } from 'picoui';
 import { AppRoot } from 'picoui/react';
 
-import type { User } from '../../../domain-spec/src/test/server/board-manager-server.js';
-import { admin, backendOf } from '../../../domain-spec/src/test/server/board-manager-server.js';
+import type { User } from '../../../../../domain-spec/src/test/engine/board-manager-engine.js';
+import { admin, backendOf } from '../../../../../domain-spec/src/test/engine/board-manager-engine.js';
 import { DataRoot } from '../main/index.js';
 
 export { buttonOf, choose, click, fieldOf, inDialogs, labelsOf, renderView, submit, tableOf, type, valuesOf };
