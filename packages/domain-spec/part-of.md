@@ -36,17 +36,60 @@ const agendaItem = entity(AgendaItemId, {
 });
 ```
 
-- It is short for `belongsTo(id, { required: true, onDelete: 'cascade' })`: the same field, the same type of its value.
-  The engine, the stores, the conditions, the formulas and `app-kit` need no change.
-- Its options are those of `belongsTo` without `required`, `onDelete` and `multiple`, which it says itself: `readOnly`
-  (a part that never moves to another whole), `unique` (at most one part per whole), `restricted`.
+- The difference is what happens when the other record is deleted:
+  - `partOf`: this record goes with it (`cascade`).
+  - `belongsTo`: this record lives on its own. Deleting the other one is refused (`restrict`, the default), or empties
+    the field (`clear`).
+- `cascade` is said by `partOf` only: `onDelete` of `belongsTo` takes `'restrict' | 'clear'`, so there is one way to write
+  each, and `tsc` refuses the other.
+- A part is `required` by default, unlike every other field. One that may be a part of different wholes says
+  `required: false`:
+  ```ts
+  const comment = entity(CommentId, {
+    fields: {
+      meeting: partOf(MeetingId, { required: false }),
+      task: partOf(TaskId, { required: false }),
+    },
+  });
+  ```
+- Its other options: `readOnly` (a part that never moves to another whole), `unique` (at most one part per whole),
+  `restricted`. No `onDelete` and no `multiple`.
+- The field's data stays that of a `belongsTo` with `onDelete: 'cascade'`, which so always means a part: no mark of its own
+  (an overview of the model reads it from there). The engine, the stores, the conditions, the formulas, `app-kit` and the
+  saved data need no change.
 - Only at the top of an entity: within a group, a list or a state a relation holds the other record whatever its
-  `onDelete`, so a part there would not go with its whole. `entity()` refuses it there.
-- `belongsTo` stays as it is, for every reference. Its `cascade` stays too: for a record that goes with another one, but
-  may be without any.
+  `onDelete`. `entity()` and `link()` refuse `partOf` there, and `onDelete: 'clear'` too, which is accepted today and does
+  nothing.
 - Beside `list`: a `list` has parts without a life of their own, saved with the whole; `partOf` is for parts that are
   records themselves.
-- A `link` says it for both of its sides already, and stays as it is.
+- A `link` is a part of both of its sides: it is built with `partOf`, and behaves as it does today.
+
+## `belongsTo` becomes `refersTo`
+
+Proposed too, as a step of its own after `partOf`:
+
+```ts
+const agendaItem = entity(AgendaItemId, {
+  fields: {
+    meeting: partOf(MeetingId),
+    presenter: refersTo(PersonId, { onDelete: 'clear' }),
+  },
+  order: 'meeting',
+});
+```
+
+- Why: in plain English an agenda item "belongs to" its meeting too, so beside `partOf` the name blurs the difference. And
+  a presenter is nothing that an item belongs to. `partOf` and `refersTo` say which is which without an explanation.
+- Against: `belongsTo` is known from other libraries (Rails, Laravel, Sequelize). But there it means both, the part and
+  the reference.
+- Only the name changes: the options, the types and the behavior stay. No `belongsTo` is kept beside it.
+- The field's `kind` becomes `'relation'`, not `'refersTo'`: both builders make it, and `DESIGN.md` calls both a relation.
+  `onDelete: 'cascade'` says which one it is.
+- The `kind` is in the domain as JSON (`domainToJson`), so `DOMAIN_FORMAT` goes up. The records do not have it: no saved
+  data changes.
+- It takes a mechanical replacement: `domain-spec` with its tests and `DESIGN.md`, two places in `app-kit`
+  (`form/places.ts`, `react/fields.tsx`), the domain of `board-manager-next`, and the unused store in
+  `boxroom/domain-spec/supabase/`.
 
 ## What it does not do
 
@@ -60,21 +103,18 @@ const agendaItem = entity(AgendaItemId, {
 
 ## For and against
 
-- For: the definition says what is meant, in one word; `required` and `cascade` cannot be set apart by mistake.
-- Against: a second way to write the same relation. To keep it one way each, `entity()` could refuse a `belongsTo` with
-  both `required` and `cascade`.
+- For: the definition says what is meant, in one word, and a part is never written by its options.
+- Against: `required` has another default here than in every other field.
 
 ## What it takes
 
-- `src/main/dsl/fields.ts`: `partOf`, built on `belongsTo`; exported by the main entry.
-- `src/main/dsl/entity.ts`: the refusal within a group, a list or a state.
-- The tests: the field, its type, the refusal.
+- `src/main/dsl/fields.ts`: `partOf`, and `belongsTo` without `cascade`; `partOf` exported by the main entry.
+- `src/main/dsl/entity.ts`: `link` with `partOf`; the refusals within a group, a list or a state.
+- The tests: the field, its types, the refusals.
 - The places that say it by options today: four in `board-manager-next` (`meeting.ts`, `document.ts`, two in
-  `agenda.ts`), the tests' board manager, the example of `DESIGN.md`.
-- `DESIGN.md`, "Entities and relations": the rule.
+  `agenda.ts`), the tests that use `cascade`, the example of `DESIGN.md`.
+- `DESIGN.md`, "Entities and relations": the rule. This file goes then.
 
 ## Open
 
-- Whether `belongsTo` with `required` and `cascade` is refused then. Proposed: yes.
-- Whether the field's data notes that it is a part (`part: true`), so an overview of the model can show it. The refusal
-  within a group needs such a mark anyway. Proposed: yes.
+- Both proposals: `partOf`, and the name `refersTo`.

@@ -78,7 +78,7 @@ function readOne(field: FieldData, input: unknown, path: string, problems: Probl
       return typeof input === 'string' ? input.normalize('NFC') : wrong(path, problems);
 
     case 'choice':
-    case 'belongsTo':
+    case 'relation':
       return typeof input === 'string' ? input : wrong(path, problems);
 
     case 'number':

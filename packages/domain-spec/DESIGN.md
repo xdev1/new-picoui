@@ -136,15 +136,29 @@ First the decisions, then the board manager written with them, then what writing
 
 ## Entities and relations
 
-- `entity(BoardId, { fields, order, sort })`. A relation names the other one's id: `belongsTo(BoardId)`.
+- `entity(BoardId, { fields, order, sort })`.
   - `order`: its records have an order of their own among those of the same parent, the relation named. `sort`: the fields
     they are sorted by where nothing else is said. A `link` takes both too.
+- A relation names the other one's id, and is one of two, by what becomes of the record when the other one is deleted:
+  - `partOf(MeetingId)`: the record is a part of the other one and goes with it (a meeting's agenda item).
+    - Required where nothing else is said, unlike every other field. `required: false`: a part of one of several wholes (a
+      comment on a meeting or on a task; that it has exactly one of them is a rule's to say, `beforeSave`), or of a tree
+      (`parent: partOf(FolderId, { required: false })`: a root has none).
+    - No `onDelete` and no `multiple`.
+  - `refersTo(PersonId)`: a reference, each of the two lives on its own (an item's presenter). Deleting the other record is
+    refused (`onDelete: 'restrict'`, the default), or empties the field (`'clear'`; not a required one's: `tsc` refuses it).
+  - So each is written in one way: `onDelete` has no `cascade`, which `partOf` alone says.
+  - Nothing else follows from being a part: the rights are said by `allow(…, { as })`, the order by `order`.
+  - Only a field that a record keeps as its own says it. `partOf` and `onDelete: 'clear'` throw for a computed field, for an
+    action's parameter or result, and within a group, a list or a state: there a relation always holds the other record.
+  - The field's data is of one `kind`, `relation`, for both; a part is the one with `onDelete: 'cascade'`.
 - A relation is said once, where the id is kept. The other direction is a query; `defineDomain` knows who points to whom.
 - Many to many is always a `link`, an entity of its own: a pair is there once, and removing it removes only the assignment.
-  - So `entity()` refuses a `belongsTo` of several values that is kept, also within a group, a list or a state. A computed one
+  A link is a part of both of its records.
+  - So `entity()` refuses a `refersTo` of several values that is kept, also within a group, a list or a state. A computed one
     (`collect`) and an action's parameter may have several.
 - A part that is only saved with the whole is a `list` (an invoice's lines). What is changed, linked or allowed on its own is
-  an entity.
+  an entity, a part by `partOf`.
 - No field is named `id`, `version`, `hidden`, `related` or `can`: a record has these itself.
 - A name (an entity's, a field's, an action's, a filter's, a check's) has letters, digits and `_`, a letter first: it is a
   part of a path (`address.city`) and of an action's key (`meeting.cancel`). Any other throws, and so does one that every
@@ -344,7 +358,7 @@ const { meeting } = domain.entities;
 
 ## Computed fields
 
-- The entity says only a computed field's type: `chair: computed(belongsTo(PersonId))`. Its formula is beside the entity, in
+- The entity says only a computed field's type: `chair: computed(refersTo(PersonId))`. Its formula is beside the entity, in
   `formulas(board, { chair: … })`. A computed field without a formula, one of another type, and an entity whose formulas
   `defineDomain` does not get are type errors.
   - A value that is always there says so, a count or a sum: `computed(number({ required: true }))`.
@@ -380,7 +394,7 @@ const { meeting } = domain.entities;
 - An action is described for both (`params`, `result`, `when`) and carried out by a handler in the engine. An action without a
   handler is a type error. Whether the views ask first is `app-kit`'s.
   - `result`: fields like `params`; what the handler gives back, checked, and what `run` gives:
-    `action(meeting, 'duplicate', { result: { copy: belongsTo(MeetingId, { required: true }) } })`. A handler that gives
+    `action(meeting, 'duplicate', { result: { copy: refersTo(MeetingId, { required: true }) } })`. A handler that gives
     another one is a type error.
   - `on: 'entity'`: an action of the entity as a whole (an import), `run(importMeetings, params)`. It has no record and no
     `when`.
@@ -506,8 +520,8 @@ allow(employee, {
     alone what a list asks.
     - A list is one query, and one more for each relation that is included. So are a record, and the choices of a relation.
     - What a function makes (`derived()`, `provided()`) is the engine's: of a record that was read.
-    - What goes along with a deleted record is found level by level: a query per relation for all records of a level, however
-      many these are. A rule of a deleted record is called for each, those of a level before those of the next.
+    - What goes along with a deleted record (its parts, and theirs) is found level by level: a query per relation for all
+      records of a level, however many these are. A rule of a deleted record is called for each, those of a level before those of the next.
     - What is asked for one row each at the same moment (records by their ids) is asked together, as one query.
     - Within a request or a transaction an answer is kept until a row it was made of may have changed.
   - A store is beside its database: its reads and writes within `run` are awaited one by one. A database reached per
@@ -762,8 +776,8 @@ const person = entity(PersonId, {
   fields: {
     name: text({ required: true }),
     email: email({ required: true }),
-    organization: belongsTo(OrganizationId, { onDelete: 'clear' }),
-    boards: computed(belongsTo(BoardId, { multiple: true })),
+    organization: refersTo(OrganizationId, { onDelete: 'clear' }),
+    boards: computed(refersTo(BoardId, { multiple: true })),
     roles: computed(Role({ multiple: true })),
   },
 });
@@ -772,7 +786,7 @@ const board = entity(BoardId, {
   fields: {
     name: text({ required: true }),
     description: longText(),
-    chair: computed(belongsTo(PersonId)),
+    chair: computed(refersTo(PersonId)),
     members: computed(number({ required: true })),
     meetings: computed(number({ required: true })),
     nextMeeting: computed(dateTime()),
@@ -784,7 +798,7 @@ const membership = link(MembershipId, {
   fields: {
     role: Role({ required: true, default: 'member' }),
     since: date({ readOnly: true, default: today }),
-    organization: computed(belongsTo(OrganizationId)),
+    organization: computed(refersTo(OrganizationId)),
     email: computed(email()),
   },
   sort: 'role',
@@ -792,7 +806,7 @@ const membership = link(MembershipId, {
 
 const meeting = entity(MeetingId, {
   fields: {
-    board: belongsTo(BoardId, { required: true, onDelete: 'cascade' }),
+    board: partOf(BoardId),
     title: text({ required: true }),
     start: dateTime({ required: true }),
     location: text({ default: 'Board room, headquarters' }),
@@ -811,7 +825,7 @@ const meeting = entity(MeetingId, {
 
 const agendaSection = entity(AgendaSectionId, {
   fields: {
-    meeting: belongsTo(MeetingId, { required: true, onDelete: 'cascade' }),
+    meeting: partOf(MeetingId),
     title: text({ required: true }),
   },
   order: 'meeting',
@@ -819,10 +833,10 @@ const agendaSection = entity(AgendaSectionId, {
 
 const agendaItem = entity(AgendaItemId, {
   fields: {
-    meeting: belongsTo(MeetingId, { required: true, onDelete: 'cascade' }),
+    meeting: partOf(MeetingId),
     title: text({ required: true }),
-    section: belongsTo(AgendaSectionId, { onDelete: 'clear' }),
-    presenter: belongsTo(PersonId, { onDelete: 'clear' }),
+    section: refersTo(AgendaSectionId, { onDelete: 'clear' }),
+    presenter: refersTo(PersonId, { onDelete: 'clear' }),
     duration: ItemDuration({ required: true, default: 15 }),
     description: longText(),
     minutes: longText(),
@@ -834,7 +848,7 @@ const agendaItem = entity(AgendaItemId, {
 
 const document = entity(DocumentId, {
   fields: {
-    meeting: belongsTo(MeetingId, { required: true, onDelete: 'cascade' }),
+    meeting: partOf(MeetingId),
     file: file({ required: true }),
   },
 });

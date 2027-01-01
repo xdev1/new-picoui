@@ -803,7 +803,7 @@ class Transaction {
     const problems: Problem[] = [];
 
     for (const { path, field, value, top } of leavesOf(fields, values)) {
-      if (field.kind === 'belongsTo' && !field.computed && changed.includes(top)) {
+      if (field.kind === 'relation' && !field.computed && changed.includes(top)) {
         const isUsers = Object.hasOwn(named, top) && sameValue(named[top], values[top]);
         const { planner } = user ?? this.#reader;
         const other = await this.#reader.ask(field.target, value, {
@@ -888,7 +888,8 @@ class Transaction {
     return { going: [...going.values()], pointers: found.filter((each) => !going.has(keyOf(each))) };
   }
 
-  // Within a group, a list or a state a relation holds the other record, whatever its `onDelete`.
+  // Who points to the records. Within a group, a list or a state a relation always holds the other
+  // record: there it says nothing else (`restrict`).
   async #pointersTo(target: string, ids: readonly string[]): Promise<readonly Pointer[]> {
     const pointers: Pointer[] = [];
 
@@ -903,9 +904,8 @@ class Transaction {
           where: compare({ kind: 'field', path, type: 'key', many: true }, 'equals', constant(ids)),
         });
         const [name = ''] = path;
-        const onDelete = path.length === 1 ? field.onDelete : 'restrict';
 
-        pointers.push(...rows.map(({ row }) => ({ entity, row, name, onDelete })));
+        pointers.push(...rows.map(({ row }) => ({ entity, row, name, onDelete: field.onDelete })));
       }
     }
 

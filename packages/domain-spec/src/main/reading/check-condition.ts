@@ -115,7 +115,7 @@ function isValueOf(field: FieldData, value: unknown): boolean {
     case 'oneOf':
       return typeof value === 'string' && Object.hasOwn(field.states, value);
 
-    case 'belongsTo':
+    case 'relation':
       return typeof value === 'string';
 
     default: {

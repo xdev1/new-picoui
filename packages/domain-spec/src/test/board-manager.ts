@@ -1,5 +1,4 @@
 import {
-  belongsTo,
   boolean,
   choice,
   collect,
@@ -24,6 +23,8 @@ import {
   not,
   number,
   oneOf,
+  partOf,
+  refersTo,
   sum,
   text,
   through,
@@ -90,8 +91,8 @@ const person = entity(PersonId, {
   fields: {
     name: text({ required: true }),
     email: email({ required: true }),
-    organization: belongsTo(OrganizationId, { onDelete: 'clear' }),
-    boards: computed(belongsTo(BoardId, { multiple: true })),
+    organization: refersTo(OrganizationId, { onDelete: 'clear' }),
+    boards: computed(refersTo(BoardId, { multiple: true })),
     roles: computed(Role({ multiple: true })),
   },
 });
@@ -100,7 +101,7 @@ const board = entity(BoardId, {
   fields: {
     name: text({ required: true }),
     description: longText(),
-    chair: computed(belongsTo(PersonId)),
+    chair: computed(refersTo(PersonId)),
     members: computed(number({ required: true })),
     meetings: computed(number({ required: true })),
     nextMeeting: computed(dateTime()),
@@ -112,7 +113,7 @@ const membership = link(MembershipId, {
   fields: {
     role: Role({ required: true, default: 'member' }),
     since: date({ readOnly: true, default: today }),
-    organization: computed(belongsTo(OrganizationId)),
+    organization: computed(refersTo(OrganizationId)),
     email: computed(email()),
   },
   sort: 'role',
@@ -120,7 +121,7 @@ const membership = link(MembershipId, {
 
 const meeting = entity(MeetingId, {
   fields: {
-    board: belongsTo(BoardId, { required: true, onDelete: 'cascade' }),
+    board: partOf(BoardId),
     title: text({ required: true }),
     start: dateTime({ required: true }),
     location: text({ default: 'Board room, headquarters' }),
@@ -139,7 +140,7 @@ const meeting = entity(MeetingId, {
 
 const agendaSection = entity(AgendaSectionId, {
   fields: {
-    meeting: belongsTo(MeetingId, { required: true, onDelete: 'cascade' }),
+    meeting: partOf(MeetingId),
     title: text({ required: true }),
   },
   order: 'meeting',
@@ -147,10 +148,10 @@ const agendaSection = entity(AgendaSectionId, {
 
 const agendaItem = entity(AgendaItemId, {
   fields: {
-    meeting: belongsTo(MeetingId, { required: true, onDelete: 'cascade' }),
+    meeting: partOf(MeetingId),
     title: text({ required: true }),
-    section: belongsTo(AgendaSectionId, { onDelete: 'clear' }),
-    presenter: belongsTo(PersonId, { onDelete: 'clear' }),
+    section: refersTo(AgendaSectionId, { onDelete: 'clear' }),
+    presenter: refersTo(PersonId, { onDelete: 'clear' }),
     duration: ItemDuration({ required: true, default: 15 }),
     description: longText(),
     minutes: longText(),
@@ -162,7 +163,7 @@ const agendaItem = entity(AgendaItemId, {
 
 const document = entity(DocumentId, {
   fields: {
-    meeting: belongsTo(MeetingId, { required: true, onDelete: 'cascade' }),
+    meeting: partOf(MeetingId),
     file: file({ required: true }),
   },
 });

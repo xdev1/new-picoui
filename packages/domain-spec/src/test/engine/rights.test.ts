@@ -4,7 +4,6 @@ import { defineEngine, engineFor, inMemory, seed } from '../../main/engine/index
 import type { ValueOf } from '../../main/index.js';
 import {
   and,
-  belongsTo,
   boolean,
   computed,
   defineDomain,
@@ -18,7 +17,9 @@ import {
   not,
   number,
   or,
+  partOf,
   provided,
+  refersTo,
   sum,
   text,
   through,
@@ -110,7 +111,7 @@ describe('the rights of the board manager', () => {
     const ListId = id('list');
     const EntryId = id('entry');
     const list = entity(ListId, { fields: { state: text() } });
-    const entry = entity(EntryId, { fields: { list: belongsTo(ListId, { required: true }) } });
+    const entry = entity(EntryId, { fields: { list: refersTo(ListId, { required: true }) } });
     const own = defineDomain({ model: defineModel([list, entry]) });
     const { allow } = engineFor<typeof own, object>();
     const backend = inMemory(
@@ -170,7 +171,7 @@ describe('the rights of the board manager', () => {
     const ShareId = id('share');
     const note = entity(NoteId, { fields: { owner: text({ required: true }), state: text() } });
     const share = entity(ShareId, {
-      fields: { note: belongsTo(NoteId, { required: true, onDelete: 'cascade' }), reader: text({ required: true }) },
+      fields: { note: partOf(NoteId), reader: text({ required: true }) },
     });
     const own = defineDomain({ model: defineModel([note, share]) });
     const { allow } = engineFor<typeof own, { name: string }>();
@@ -234,8 +235,8 @@ describe('restricted fields', () => {
       name: text({ required: true }),
       note: text(),
       grade: number(),
-      department: belongsTo(DepartmentId),
-      boss: belongsTo(EmployeeId, { onDelete: 'clear' }),
+      department: refersTo(DepartmentId),
+      boss: refersTo(EmployeeId, { onDelete: 'clear' }),
       salary: number({ required: true, restricted: true }),
       yearly: computed(number()),
       bossYearly: computed(number()),
@@ -390,7 +391,7 @@ describe('an action', () => {
   const note = entity(NoteId, { fields: { text: text({ required: true }), done: boolean() } });
   const model = defineModel([note]);
   const { action } = domainFor(model);
-  const copy = action(note, 'copy', { result: { copy: belongsTo(NoteId, { required: true }) } });
+  const copy = action(note, 'copy', { result: { copy: refersTo(NoteId, { required: true }) } });
   const finish = action(note, 'finish', { when: { done: { not: true } } });
   // Only while another note has the same text.
   const merge = action(note, 'merge', {

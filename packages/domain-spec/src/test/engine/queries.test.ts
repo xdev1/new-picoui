@@ -4,7 +4,6 @@ import { backendOf } from '../../main/engine/connect.js';
 import type { Store, StoreQuery } from '../../main/engine/index.js';
 import { defineEngine, engineFor, inMemory, memoryFiles, memoryStore, seed } from '../../main/engine/index.js';
 import {
-  belongsTo,
   computed,
   defineDomain,
   defineModel,
@@ -18,6 +17,7 @@ import {
   max,
   number,
   oneOf,
+  refersTo,
   text,
   through,
 } from '../../main/index.js';
@@ -95,11 +95,11 @@ describe('a record', () => {
   const step = entity(StepId, {
     fields: {
       name: text({ required: true }),
-      next: belongsTo(StepId, { onDelete: 'clear' }),
+      next: refersTo(StepId, { onDelete: 'clear' }),
       size: number(),
       status,
-      address: group({ near: belongsTo(StepId) }),
-      lines: list({ step: belongsTo(StepId) }),
+      address: group({ near: refersTo(StepId) }),
+      lines: list({ step: refersTo(StepId) }),
       double: computed(number()),
       nextDouble: computed(number()),
       nextStatus: computed(status),

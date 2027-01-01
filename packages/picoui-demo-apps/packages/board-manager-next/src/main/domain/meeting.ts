@@ -1,4 +1,4 @@
-import { belongsTo, choice, computed, dateTime, entity, longText, number, oneOf, text } from 'domain-spec';
+import { choice, computed, dateTime, entity, longText, number, oneOf, partOf, text } from 'domain-spec';
 
 import { BoardId, MeetingId } from './ids.js';
 
@@ -6,7 +6,7 @@ export { meeting };
 
 const meeting = entity(MeetingId, {
   fields: {
-    board: belongsTo(BoardId, { required: true, onDelete: 'cascade' }),
+    board: partOf(BoardId),
     title: text({ required: true }),
     start: dateTime({ required: true }),
     location: text({ default: 'Board room, headquarters' }),

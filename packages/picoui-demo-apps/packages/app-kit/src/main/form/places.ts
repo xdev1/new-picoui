@@ -30,7 +30,7 @@ function placesOf(fields: Fields): readonly Place[] {
     const within = (inner: Fields, state?: string) =>
       Object.entries(inner)
         // A relation within another field cannot be asked for its records.
-        .filter(([, each]) => !['group', 'file', 'list', 'oneOf', 'belongsTo'].includes(each.kind))
+        .filter(([, each]) => !['group', 'file', 'list', 'oneOf', 'relation'].includes(each.kind))
         .map(([name, each]) => ({
           path: state === undefined ? `${top}.${name}` : `${top}.${state}.${name}`,
           field: each,

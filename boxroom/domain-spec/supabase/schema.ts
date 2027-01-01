@@ -61,7 +61,7 @@ function tableSql(model: Model, entity: string, options: SupabaseOptions): strin
   const table = namesOf(options).table(entity);
 
   // A relation is followed from its other end: the rows that point to a record.
-  const indexes = columns.filter(({ field }) => model.entities[entity]?.fields[field]?.kind === 'belongsTo').map((
+  const indexes = columns.filter(({ field }) => model.entities[entity]?.fields[field]?.kind === 'relation').map((
     each,
   ) =>
     `create index if not exists ${quoted(`${table}_${each.name}`)} on ${quoted(table)}`

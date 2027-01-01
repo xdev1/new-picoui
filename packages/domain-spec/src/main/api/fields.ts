@@ -57,7 +57,10 @@ type Presence = 'required' | 'initial' | 'optional';
 /** What a number means, not how it looks. */
 type NumberFormat = 'bytes' | 'minutes' | { readonly currency: string };
 
-/** What a deleted record does to those that point to it: refuse, delete them too, or empty their field. */
+/**
+ * What a deleted record does to those that point to it: refuse, delete them too (its parts), or
+ * empty their field.
+ */
 type OnDelete = 'restrict' | 'cascade' | 'clear';
 
 /**
@@ -111,9 +114,10 @@ type ChoiceFieldData = ValueFieldData & {
 };
 
 type RelationFieldData = ValueFieldData & {
-  readonly kind: 'belongsTo';
+  readonly kind: 'relation';
   /** The other entity, by its name. */
   readonly target: string;
+  /** `cascade`: this record is a part of the other one (`partOf`). */
   readonly onDelete: OnDelete;
   /** A list of records. */
   readonly multiple: boolean;

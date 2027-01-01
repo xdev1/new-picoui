@@ -3,7 +3,7 @@ import { checkValue } from '../reading/check.js';
 import { defaultOf, isMany, isUnique } from '../reading/fields.js';
 import { readValue } from '../reading/read.js';
 
-export { checkDescribed, checkName };
+export { checkDescribed, checkName, checkOnDelete };
 
 // A name is a part of a path (`address.city`) and of an action's key (`meeting.cancel`, `meeting:import`).
 const namePattern = /^[A-Za-z][A-Za-z\d_]*$/;
@@ -24,8 +24,9 @@ function checkName(what: string, name: string): void {
 
 /**
  * Throws for fields that say what cannot be: a name that is none, limits that leave no value, a
- * default that is no value of its field, and within a group, a list or a state what only a field
- * of the record itself can be (`restricted`, `unique`, computed).
+ * default that is no value of its field, within a group, a list or a state what only a field
+ * of the record itself can be (`restricted`, `unique`, computed), and there and in a computed
+ * field what only a relation that a record keeps as its own says (`checkOnDelete`).
  */
 function checkDescribed(owner: string, fields: Fields, within = ''): void {
   for (const [name, field] of Object.entries(fields)) {
@@ -35,6 +36,9 @@ function checkDescribed(owner: string, fields: Fields, within = ''): void {
 
     if (within !== '') {
       checkInner(owner, path, field);
+      checkOnDelete(owner, path, field, 'is within another field');
+    } else if (field.computed) {
+      checkOnDelete(owner, path, field, 'is computed');
     }
 
     checkLimits(owner, path, field);
@@ -74,7 +78,7 @@ const stateFormOf = (field: FieldData): string =>
   JSON.stringify([
     field.kind,
     isMany(field),
-    field.kind === 'belongsTo' ? field.target : field.kind === 'choice' ? field.values : '',
+    field.kind === 'relation' ? field.target : field.kind === 'choice' ? field.values : '',
   ]);
 
 function checkInner(owner: string, path: string, field: FieldData): void {
@@ -83,6 +87,22 @@ function checkInner(owner: string, path: string, field: FieldData): void {
   if (refused !== '') {
     throw new Error(`${owner}: "${path}" is ${refused}, which only a field of the record itself is.`);
   }
+}
+
+/**
+ * Throws for a relation that says what becomes of its record when the other one is deleted
+ * (`partOf`, `onDelete: 'clear'`) where that is nothing: `why` no record keeps it as its own field.
+ */
+function checkOnDelete(owner: string, path: string, field: FieldData, why: string): void {
+  if (field.kind !== 'relation' || field.onDelete === 'restrict') {
+    return;
+  }
+
+  const what = field.onDelete === 'cascade'
+    ? 'it is no part of another record (`partOf`)'
+    : 'nothing clears it (`onDelete`)';
+
+  throw new Error(`${owner}: "${path}" ${why}, so ${what}.`);
 }
 
 function checkLimits(owner: string, path: string, field: FieldData): void {

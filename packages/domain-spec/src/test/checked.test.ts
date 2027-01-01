@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import type { ConditionScope } from '../main/index.js';
 import {
   and,
-  belongsTo,
   boolean,
   choice,
   computed,
@@ -26,6 +25,7 @@ import {
   oneOf,
   or,
   provided,
+  refersTo,
   text,
   through,
   time,
@@ -60,7 +60,7 @@ const task = entity(TaskId, {
     level: choice(['low', 'high']),
     tags: choice(['a', 'b', 'c'], { multiple: true }),
     status: oneOf({ open: {}, closed: { reason: text() } }),
-    team: belongsTo(TeamId),
+    team: refersTo(TeamId),
     steps: list({ name: text() }),
     paper: file(),
     teamName: computed(text()),

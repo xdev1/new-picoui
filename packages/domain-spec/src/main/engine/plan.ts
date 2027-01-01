@@ -481,7 +481,7 @@ function storeTypeOf(field: FieldData): StoreType {
       return 'text';
 
     case 'password':
-    case 'belongsTo':
+    case 'relation':
       return 'key';
 
     case 'choice':

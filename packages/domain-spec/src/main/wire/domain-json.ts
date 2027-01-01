@@ -4,7 +4,7 @@ import { plain } from './plain.js';
 export { DOMAIN_FORMAT, domainToJson };
 
 /** The form `domainToJson()` gives. */
-const DOMAIN_FORMAT = 1;
+const DOMAIN_FORMAT = 2;
 
 // In the place of what cannot be sent: a server in another language writes it itself.
 const isFunction = Object.freeze({ kind: 'function' });

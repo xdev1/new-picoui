@@ -1,5 +1,5 @@
 import { defineEngine, engineFor } from '../../main/engine/index.js';
-import { belongsTo, boolean, defineDomain, defineModel, entity, id, longText, number, text } from '../../main/index.js';
+import { boolean, defineDomain, defineModel, entity, id, longText, number, refersTo, text } from '../../main/index.js';
 
 export { later, laterEngine, sooner, soonerEngine };
 
@@ -19,7 +19,7 @@ const sooner = defineDomain({
         room: text(),
         note: longText(),
         done: boolean(),
-        place: belongsTo(PlaceId),
+        place: refersTo(PlaceId),
       },
     }),
     entity(PlaceId, { fields: { name: text() } }),
@@ -38,7 +38,7 @@ const todo = entity(TodoId, {
 });
 
 const later = defineDomain({
-  model: defineModel([todo, entity(id('label'), { fields: { name: text(), todo: belongsTo(TodoId) } })]),
+  model: defineModel([todo, entity(id('label'), { fields: { name: text(), todo: refersTo(TodoId) } })]),
 });
 
 const soonerEngine = defineEngine({ domain: sooner, access: [], userId: (user: User) => user.id });

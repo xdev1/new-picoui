@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   and,
-  belongsTo,
   checkRecord,
   choice,
   computed,
@@ -18,7 +17,9 @@ import {
   list,
   number,
   oneOf,
+  partOf,
   provided,
+  refersTo,
   sum,
   text,
   through,
@@ -54,8 +55,8 @@ describe('the domain of the board manager', () => {
     const team = entity(TeamId, { fields: { name: text(), total: computed(number({ required: true })) } });
     const employee = entity(EmployeeId, {
       fields: {
-        team: belongsTo(TeamId),
-        boss: belongsTo(EmployeeId, { onDelete: 'clear' }),
+        team: refersTo(TeamId),
+        boss: refersTo(EmployeeId, { onDelete: 'clear' }),
         salary: number({ restricted: true }),
         bossSalary: computed(number()),
       },
@@ -141,6 +142,45 @@ describe('the order of an entity\'s records', () => {
   });
 });
 
+describe('a relation', () => {
+  const FolderId = id('folder');
+
+  it('is a part, which goes with its whole and has one where nothing else is said', () => {
+    expect(partOf(FolderId)).toMatchObject({ kind: 'relation', target: 'folder', required: true, onDelete: 'cascade' });
+    expect(partOf(FolderId, { required: false, unique: true })).toMatchObject({
+      required: false,
+      unique: true,
+      onDelete: 'cascade',
+    });
+    // Whatever it is given: a part of one record, which goes with it.
+    expect(partOf(FolderId, { multiple: true, onDelete: 'clear' } as never)).toMatchObject({
+      multiple: false,
+      onDelete: 'cascade',
+    });
+  });
+
+  it('is a reference, which lives on its own', () => {
+    expect(refersTo(FolderId)).toMatchObject({
+      kind: 'relation',
+      target: 'folder',
+      required: false,
+      onDelete: 'restrict',
+    });
+    expect(refersTo(FolderId, { onDelete: 'clear' })).toMatchObject({ required: false, onDelete: 'clear' });
+    expect(refersTo(FolderId, { required: true, onDelete: 'restrict' })).toMatchObject({ required: true });
+  });
+
+  it('is either for an order, and a tree of parts has a root', () => {
+    const folder = entity(FolderId, {
+      fields: { name: text(), parent: partOf(FolderId, { required: false }) },
+      order: 'parent',
+    });
+
+    expect(folder).toMatchObject({ order: 'parent' });
+    expect(() => defineModel([folder])).not.toThrow();
+  });
+});
+
 describe('a wrong description', () => {
   it('names a record\'s own name, or `is` in a state', () => {
     expect(() => entity(id('a'), { fields: { version: text() } })).toThrow('no field is named "version"');
@@ -178,7 +218,7 @@ describe('a wrong description', () => {
 
   it('has two entities of a name, or a relation to none', () => {
     const a = entity(id('a'), { fields: { name: text() } });
-    const b = entity(id('b'), { fields: { state: oneOf({ open: { other: belongsTo(id('c')) } }) } });
+    const b = entity(id('b'), { fields: { state: oneOf({ open: { other: refersTo(id('c')) } }) } });
 
     expect(() => defineModel([a, a])).toThrow('Two entities are named "a"');
     expect(() => defineModel([b])).toThrow('"state.other" points to "c"');
@@ -221,7 +261,7 @@ describe('a wrong description', () => {
   });
 
   it('keeps several records in one relation, which a link is for', () => {
-    const several = belongsTo(BoardId, { multiple: true });
+    const several = refersTo(BoardId, { multiple: true });
     const told = 'points to several records. Many to many is a `link`.';
 
     expect(() => entity(id('a'), { fields: { boards: several } })).toThrow(`"boards" ${told}`);
@@ -255,6 +295,53 @@ describe('a wrong description', () => {
       .not.toThrow();
   });
 
+  it('says what becomes of a record with another one where no record keeps the relation as its own', () => {
+    const FolderId = id('folder');
+    const part = partOf(FolderId) as never;
+    const cleared = refersTo(FolderId, { onDelete: 'clear' }) as never;
+    const a = (field: ReturnType<typeof text>) => () => entity(id('a'), { fields: { folder: field } });
+    const within = (field: ReturnType<typeof text>) => [
+      a(group({ folder: field }) as never),
+      a(list({ folder: field }) as never),
+      a(oneOf({ open: { folder: field } }) as never),
+    ];
+    const { action } = domainFor(model);
+
+    for (const make of within(part)) {
+      expect(make).toThrow(
+        'The entity "a": "folder.folder" is within another field, so it is no part of another record (`partOf`).',
+      );
+    }
+
+    for (const make of within(cleared)) {
+      expect(make).toThrow('"folder.folder" is within another field, so nothing clears it (`onDelete`).');
+    }
+
+    expect(a(computed(part) as never)).toThrow('"folder" is computed, so it is no part of another record (`partOf`).');
+    expect(a(computed(cleared) as never)).toThrow('"folder" is computed, so nothing clears it (`onDelete`).');
+    expect(() => action(meeting, 'file', { params: { folder: part } })).toThrow(
+      'The action "file": "folder" is kept in no record, so it is no part of another record (`partOf`).',
+    );
+    expect(() => action(meeting, 'file', { result: { folder: cleared } })).toThrow(
+      'The action "file": "folder" is kept in no record, so nothing clears it (`onDelete`).',
+    );
+
+    // A reference is one everywhere.
+    const reference = refersTo(FolderId) as never;
+
+    expect(() => [...within(reference), a(computed(reference) as never)].map((make) => make())).not.toThrow();
+    expect(() => action(meeting, 'file', { params: { folder: reference }, result: { folder: reference } })).not
+      .toThrow();
+  });
+
+  it('clears a relation that is required', () => {
+    const boss = refersTo(id('a'), { required: true, onDelete: 'clear' } as never);
+
+    expect(() => defineModel([entity(id('a'), { fields: { boss } })])).toThrow(
+      'The entity "a": "boss" is required, so nothing clears it (`onDelete`).',
+    );
+  });
+
   it('has limits that leave no value, a value twice, or a default that is none', () => {
     const a = (field: ReturnType<typeof text>) => () => entity(id('a'), { fields: { name: field } });
 
@@ -282,7 +369,7 @@ describe('a wrong description', () => {
   it('has a formula that is computed from itself', () => {
     const [AId, BId] = [id('a'), id('b')];
     const a = entity(AId, { fields: { total: computed(number({ required: true })) } });
-    const b = entity(BId, { fields: { a: belongsTo(AId), part: computed(number()), size: number() } });
+    const b = entity(BId, { fields: { a: refersTo(AId), part: computed(number()), size: number() } });
     const both = defineModel([a, b]);
     const { formulas } = domainFor(both);
     const domainOf = (part: Parameters<typeof formulas<typeof b>>[1]['part']) => () =>

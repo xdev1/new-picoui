@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import type { Rule } from '../main/engine/index.js';
 import { changesOf, defineEngine, engineFor, inMemory, seed } from '../main/engine/index.js';
 import {
-  belongsTo,
   defineDomain,
   defineModel,
   domainFor,
@@ -12,6 +11,7 @@ import {
   id,
   number,
   password,
+  refersTo,
   text,
   valueType,
 } from '../main/index.js';
@@ -29,8 +29,8 @@ const employee = entity(EmployeeId, {
   fields: {
     name: text({ required: true }),
     salary: Amount({ required: true, restricted: true }),
-    office: belongsTo(OfficeId),
-    boss: belongsTo(EmployeeId),
+    office: refersTo(OfficeId),
+    boss: refersTo(EmployeeId),
   },
 });
 

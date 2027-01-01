@@ -2,7 +2,6 @@ import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import type { Data, RecordOf, SeenRecordOf, ValueOf, ViewRecordOf, ViewWhereOf } from '../main/index.js';
 import {
-  belongsTo,
   choice,
   collect,
   computed,
@@ -19,7 +18,9 @@ import {
   min,
   number,
   oneOf,
+  partOf,
   provided,
+  refersTo,
   sum,
   text,
   through,
@@ -53,8 +54,8 @@ const department = entity(DepartmentId, {
 const employee = entity(EmployeeId, {
   fields: {
     name: text({ required: true }),
-    department: belongsTo(DepartmentId, { required: true }),
-    boss: belongsTo(EmployeeId),
+    department: refersTo(DepartmentId, { required: true }),
+    boss: refersTo(EmployeeId),
     salary: number({ required: true, restricted: true }),
     bossPay: computed(number({ restricted: true })),
     yearly: computed(number()),
@@ -101,6 +102,24 @@ describe('the types', () => {
     expectTypeOf<Meeting['status']['is']>().toEqualTypeOf<'planned' | 'held' | 'cancelled'>();
     expectTypeOf<Extract<Meeting['status'], { is: 'held' }>['minutes']>().toEqualTypeOf<'draft' | 'approved'>();
     expectTypeOf(domain.entities.meeting.name).toEqualTypeOf<'meeting'>();
+  });
+
+  it('take a part for one that is always there, unless it says otherwise', () => {
+    const FolderId = id('folder');
+    const folder = entity(FolderId, {
+      fields: {
+        parent: partOf(FolderId, { required: false }),
+        department: partOf(DepartmentId, { readOnly: true }),
+        owner: refersTo(EmployeeId, { onDelete: 'clear' }),
+      },
+    });
+
+    type Folder = RecordOf<typeof folder>;
+
+    expectTypeOf<Folder['parent']>().toEqualTypeOf<ValueOf<typeof FolderId> | undefined>();
+    expectTypeOf<Folder['department']>().toEqualTypeOf<ValueOf<typeof DepartmentId>>();
+    expectTypeOf<Folder['owner']>().toEqualTypeOf<ValueOf<typeof EmployeeId> | undefined>();
+    expectTypeOf<RecordOf<typeof membership>['board']>().toEqualTypeOf<ValueOf<typeof BoardId>>();
   });
 
   it('say that a restricted field may be hidden from a user', () => {
@@ -167,7 +186,15 @@ function mistakes(record: RecordOf<typeof meeting>) {
   // @ts-expect-error: a default whose state needs a value
   oneOf({ a: {}, b: { x: text({ required: true }) } }, { default: 'b' });
   // @ts-expect-error: an order by a field that is not there
-  entity(id('x'), { fields: { parent: belongsTo(BoardId) }, order: 'parnt' });
+  entity(id('x'), { fields: { parent: refersTo(BoardId) }, order: 'parnt' });
+  // @ts-expect-error: what goes with the other record is a part of it (`partOf`)
+  refersTo(BoardId, { onDelete: 'cascade' });
+  // @ts-expect-error: nothing clears a required field
+  refersTo(BoardId, { required: true, onDelete: 'clear' });
+  // @ts-expect-error: a part always goes with its whole
+  partOf(BoardId, { onDelete: 'clear' });
+  // @ts-expect-error: a part of one record
+  partOf(BoardId, { multiple: true });
 
   // States
   // @ts-expect-error: a state's field without asking for the state

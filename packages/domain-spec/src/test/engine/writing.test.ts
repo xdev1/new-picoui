@@ -4,7 +4,6 @@ import type { Rule } from '../../main/engine/index.js';
 import { DataError, defineEngine, engineFor, inMemory, QueryError, seed } from '../../main/engine/index.js';
 import type { WriteResult } from '../../main/index.js';
 import {
-  belongsTo,
   boolean,
   choice,
   defineDomain,
@@ -18,6 +17,8 @@ import {
   longText,
   number,
   oneOf,
+  partOf,
+  refersTo,
   text,
 } from '../../main/index.js';
 import {
@@ -399,15 +400,15 @@ describe('a small domain', () => {
   const node = entity(NodeId, {
     fields: {
       name: text({ required: true }),
-      parent: belongsTo(NodeId),
+      parent: refersTo(NodeId),
       done: boolean(),
       size: number({ default: 1 }),
       address: group({ city: text(), code: text({ readOnly: true }), country: text({ default: 'DE' }) }),
-      lines: list({ node: belongsTo(NodeId, { onDelete: 'cascade' }), count: number({ min: 1 }) }),
+      lines: list({ node: refersTo(NodeId), count: number({ min: 1 }) }),
       state: oneOf({ open: {}, closed: { by: choice(['a', 'b'], { required: true }) } }, { default: 'open' }),
     },
   });
-  const note = entity(NoteId, { fields: { node: belongsTo(NodeId, { onDelete: 'cascade' }), text: longText() } });
+  const note = entity(NoteId, { fields: { node: partOf(NodeId, { required: false }), text: longText() } });
   const domain = defineDomain({ model: defineModel([node, note]), errors: ['taken', 'tooMuch'] });
   const { allow, beforeSave, onCreate, onRemove, onSave } = engineFor<typeof domain, string>();
   const everybody = allow([node, note], { read: () => true, write: () => true });
@@ -438,8 +439,8 @@ describe('a small domain', () => {
     const task = entity(TaskId, {
       fields: {
         name: text({ required: true }),
-        after: belongsTo(TaskId, { onDelete: 'clear' }),
-        instead: belongsTo(TaskId, { onDelete: 'clear' }),
+        after: refersTo(TaskId, { onDelete: 'clear' }),
+        instead: refersTo(TaskId, { onDelete: 'clear' }),
       },
     });
     const tasks = defineDomain({ model: defineModel([task]) });
@@ -507,7 +508,7 @@ describe('a small domain', () => {
     const inUse = { ok: false, error: { kind: 'notPossible', code: 'inUse', params: { entity: 'node', count: 1 } } };
 
     expect(await data.remove(node, [n1])).toEqual(inUse);
-    // Within a list it holds it, whatever its `onDelete`.
+    // Within a list it holds it.
     expect(await data.remove(node, [NodeId.of('n3')])).toEqual(inUse);
     // Both at once.
     expect(await data.remove(node, [n1, NodeId.of('n2')])).toMatchObject({ ok: true });

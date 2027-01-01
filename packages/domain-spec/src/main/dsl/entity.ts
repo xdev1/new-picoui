@@ -15,7 +15,7 @@ import { fieldsOf } from '../reading/fields.js';
 import { ownOf } from '../reading/own.js';
 import { orderOf } from '../reading/paths.js';
 import { checkDescribed } from './described.js';
-import { belongsTo } from './fields.js';
+import { partOf } from './fields.js';
 
 export { defineModel, entity, link };
 
@@ -42,7 +42,7 @@ function entity<const N extends string, F extends Fields>(
 
 // How an entity's records are ordered, checked.
 function placesOf(name: string, fields: Fields, order: string | undefined, sort: Sort | undefined) {
-  if (order !== undefined && ownOf(fields, order)?.kind !== 'belongsTo') {
+  if (order !== undefined && ownOf(fields, order)?.kind !== 'relation') {
     throw new Error(`The entity "${name}": its order "${order}" is no relation.`);
   }
 
@@ -79,9 +79,7 @@ function link<const N extends string, const B extends Pair, F extends Fields = R
     throw new Error(`The link "${id.name}" is between two records, not ${names.length}.`);
   }
 
-  const pair = Object.fromEntries(
-    Object.entries(between).map(([name, target]) => [name, belongsTo(target, { required: true, onDelete: 'cascade' })]),
-  );
+  const pair = Object.fromEntries(Object.entries(between).map(([name, target]) => [name, partOf(target)]));
   const all = { ...pair, ...fields };
 
   checkNames(id.name, all);
@@ -113,7 +111,7 @@ function checkNames(name: string, fields: Fields): void {
     );
   }
 
-  const several = pathOf(fields, (field) => field.kind === 'belongsTo' && field.multiple && !field.computed);
+  const several = pathOf(fields, (field) => field.kind === 'relation' && field.multiple && !field.computed);
 
   if (several !== undefined) {
     throw new Error(`The entity "${name}": "${several}" points to several records. Many to many is a \`link\`.`);
@@ -150,7 +148,7 @@ function defineModel<const L extends readonly AnyEntity[]>(entities: L): Model<M
 
   for (const each of entities) {
     for (const [name, field] of Object.entries(each.fields as Fields)) {
-      if (field.kind === 'belongsTo' && field.required && field.onDelete === 'clear') {
+      if (field.kind === 'relation' && field.required && field.onDelete === 'clear') {
         throw new Error(`The entity "${each.name}": "${name}" is required, so nothing clears it (\`onDelete\`).`);
       }
     }
@@ -171,7 +169,7 @@ const relationsOf = (fields: Fields, path = ''): readonly (readonly [string, str
     const within = field.kind === 'oneOf' ? Object.values(field.states) : [fieldsOf(field) ?? {}];
 
     return [
-      ...(field.kind === 'belongsTo' ? [[`${path}${name}`, field.target] as const] : []),
+      ...(field.kind === 'relation' ? [[`${path}${name}`, field.target] as const] : []),
       ...within.flatMap((each) => relationsOf(each, `${path}${name}.`)),
     ];
   });

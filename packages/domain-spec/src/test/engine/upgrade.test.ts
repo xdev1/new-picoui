@@ -48,7 +48,7 @@ describe('the changes from an installed domain', () => {
       { kind: 'dropEntity', entity: 'place' },
       { kind: 'renameField', entity: 'todo', from: 'topic', to: 'subject', installed: expect.anything() },
       { kind: 'dropField', entity: 'todo', field: 'room', installed: expect.objectContaining({ kind: 'text' }) },
-      { kind: 'dropField', entity: 'todo', field: 'place', installed: expect.objectContaining({ kind: 'belongsTo' }) },
+      { kind: 'dropField', entity: 'todo', field: 'place', installed: expect.objectContaining({ kind: 'relation' }) },
       { kind: 'addField', entity: 'todo', field: 'points' },
       { kind: 'addEntity', entity: 'label' },
     ]);
@@ -80,13 +80,13 @@ describe('the changes from an installed domain', () => {
   it('are refused as a whole where the installed form is another one, or not told', () => {
     const { format, ...without } = installed;
 
-    expect(format).toBe(1);
-    expect(changesOf({ ...installed, format: 2 }, later.model)).toEqual({
+    expect(format).toBe(2);
+    expect(changesOf({ ...installed, format: 1 }, later.model)).toEqual({
       changes: [],
-      refused: ['The installed domain has the format 2; this version reads 1.'],
+      refused: ['The installed domain has the format 1; this version reads 2.'],
     });
     expect(changesOf(without as never, later.model).refused).toEqual([
-      'The installed domain has no format; this version reads 1.',
+      'The installed domain has no format; this version reads 2.',
     ]);
   });
 

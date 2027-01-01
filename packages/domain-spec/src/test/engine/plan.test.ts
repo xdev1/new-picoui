@@ -8,7 +8,6 @@ import { Planner } from '../../main/engine/plan.js';
 import { UserRights } from '../../main/engine/rights.js';
 import {
   and,
-  belongsTo,
   collect,
   computed,
   dateTime,
@@ -22,6 +21,7 @@ import {
   link,
   not,
   number,
+  refersTo,
   text,
   today,
 } from '../../main/index.js';
@@ -114,8 +114,8 @@ describe('a plan', () => {
       zoned: dateTime({ zone: true }),
       attached: file(),
       size: number({ restricted: true }),
-      next: belongsTo(NoteId, { onDelete: 'clear' }),
-      others: computed(belongsTo(NoteId, { multiple: true })),
+      next: refersTo(NoteId, { onDelete: 'clear' }),
+      others: computed(refersTo(NoteId, { multiple: true })),
     },
   });
   const pair = link(id('pair'), { between: { from: NoteId, to: NoteId } });

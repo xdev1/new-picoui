@@ -17,7 +17,7 @@ type Leaf = {
 type Relation = {
   /** The names that lead to it (`lines`, `product`). */
   readonly path: readonly string[];
-  readonly field: Extract<FieldData, { kind: 'belongsTo' }>;
+  readonly field: Extract<FieldData, { kind: 'relation' }>;
 };
 
 type Values = Readonly<Record<string, unknown>>;
@@ -60,7 +60,7 @@ function* relationsOf(fields: Fields, path: readonly string[] = []): Generator<R
 
     const own = [...path, name];
 
-    if (field.kind === 'belongsTo') {
+    if (field.kind === 'relation') {
       yield { path: own, field };
     }
 

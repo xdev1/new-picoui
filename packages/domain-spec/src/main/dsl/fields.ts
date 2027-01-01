@@ -11,7 +11,6 @@ import type {
   InnerOf,
   Many,
   NumberFormat,
-  OnDelete,
   PresenceIn,
   PresenceOf,
   RestrictedIn,
@@ -25,7 +24,6 @@ import type {
 } from '../api/index.js';
 
 export {
-  belongsTo,
   boolean,
   choice,
   computed,
@@ -38,7 +36,9 @@ export {
   longText,
   number,
   oneOf,
+  partOf,
   password,
+  refersTo,
   text,
   time,
   url,
@@ -197,28 +197,58 @@ function time<
   return fieldOf({ ...ofValue, ...options, kind: 'time' });
 }
 
-type RelationOptions<R extends boolean, M, S extends boolean, W extends boolean> = ValueOptions<R, S, W> & {
+/** The options of both relations. */
+type RelationOptions<R extends boolean, S extends boolean, W extends boolean> = ValueOptions<R, S, W> & {
   unique?: boolean;
-  multiple?: M;
-  /** What happens here when the other record is deleted: `restrict` (the default) refuses it. */
-  onDelete?: OnDelete;
 };
 
-/** Another record, by its id. */
-function belongsTo<
+type ReferenceOptions<R extends boolean, M, S extends boolean, W extends boolean> = RelationOptions<R, S, W> & {
+  multiple?: M;
+  /**
+   * What happens here when the other record is deleted: `restrict` (the default) refuses it,
+   * `clear` empties this field, so not a required one. A record that goes with the other one is a
+   * part of it (`partOf`).
+   */
+  onDelete?: R extends true ? 'restrict' : 'restrict' | 'clear';
+};
+
+/** Another record, by its id: a reference, each of the two lives on its own. */
+function refersTo<
   const N extends string,
   const R extends boolean = false,
   const M extends boolean = false,
   const S extends boolean = false,
   const W extends boolean = false,
->(target: IdType<N>, options?: RelationOptions<R, M, S, W>): OneOrMany<Id<N>, R, undefined, M, S, W> {
+>(target: IdType<N>, options?: ReferenceOptions<R, M, S, W>): OneOrMany<Id<N>, R, undefined, M, S, W> {
   return fieldOf({
     ...ofValue,
     multiple: false,
     onDelete: 'restrict',
     ...options,
-    kind: 'belongsTo',
+    kind: 'relation',
     target: target.name,
+  });
+}
+
+/**
+ * The record this one is a part of, by its id: it goes with it when that one is deleted. Required
+ * where nothing else is said: `required: false` for a part of one of several wholes, or of a tree
+ * (`parent: partOf(FolderId, { required: false })`).
+ */
+function partOf<
+  const N extends string,
+  const R extends boolean = true,
+  const S extends boolean = false,
+  const W extends boolean = false,
+>(target: IdType<N>, options?: RelationOptions<R, S, W>): Single<Id<N>, R, undefined, S, W> {
+  return fieldOf({
+    ...ofValue,
+    required: true,
+    ...options,
+    kind: 'relation',
+    target: target.name,
+    multiple: false,
+    onDelete: 'cascade',
   });
 }
 

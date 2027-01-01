@@ -53,7 +53,6 @@ export { defineDomain } from './dsl/domain.js';
 export { domainFor } from './dsl/domain-for.js';
 export { defineModel, entity, link } from './dsl/entity.js';
 export {
-  belongsTo,
   boolean,
   choice,
   computed,
@@ -66,7 +65,9 @@ export {
   longText,
   number,
   oneOf,
+  partOf,
   password,
+  refersTo,
   text,
   time,
   url,

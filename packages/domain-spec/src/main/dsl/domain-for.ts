@@ -27,7 +27,7 @@ import type {
   WhereWithRefs,
 } from '../api/index.js';
 import { conditionOf, ownRef, refTo } from './conditions.js';
-import { checkDescribed, checkName } from './described.js';
+import { checkDescribed, checkName, checkOnDelete } from './described.js';
 
 export { actionKey, domainFor };
 
@@ -167,7 +167,13 @@ function domainFor<M extends EntityMap>(model: Model<M>) {
 
       nameOf(entity);
       checkName('The action', name);
-      checkDescribed(`The action "${name}"`, { ...params, ...result });
+      const given: Fields = { ...params, ...result };
+
+      checkDescribed(`The action "${name}"`, given);
+
+      for (const [key, field] of Object.entries(given)) {
+        checkOnDelete(`The action "${name}"`, key, field, 'is kept in no record');
+      }
 
       if (reservedActions.includes(name)) {
         throw new Error(`No action is named "${name}", as every record has that right.`);

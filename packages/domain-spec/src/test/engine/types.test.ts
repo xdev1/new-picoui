@@ -2,7 +2,7 @@ import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import { defineEngine, engineFor, inMemory, seed } from '../../main/engine/index.js';
 import type { Data } from '../../main/index.js';
-import { and, belongsTo, defineDomain, domainFor, entity, exists, id, not, or, text, today } from '../../main/index.js';
+import { and, defineDomain, domainFor, entity, exists, id, not, or, refersTo, text, today } from '../../main/index.js';
 import {
   approveMinutes,
   BoardId,
@@ -120,7 +120,7 @@ async function mistakes(other: Data) {
   // Handlers and rules
   const { allow, beforeSave, handle, onCreate, onSave, provide } = engineFor<typeof domain, User>();
   const { action } = domainFor(model);
-  const copyMeeting = action(meeting, 'copy', { result: { copy: belongsTo(MeetingId, { required: true }) } });
+  const copyMeeting = action(meeting, 'copy', { result: { copy: refersTo(MeetingId, { required: true }) } });
   const importMeetings = action(meeting, 'import', { on: 'entity' });
 
   // @ts-expect-error: the user, not asked whether there is one

@@ -14,7 +14,6 @@ import type {
 } from '../api/index.js';
 import { defineModel, entity } from '../dsl/entity.js';
 import {
-  belongsTo,
   boolean,
   choice,
   date,
@@ -24,6 +23,7 @@ import {
   list,
   number,
   oneOf,
+  refersTo,
   text,
   time,
 } from '../dsl/fields.js';
@@ -62,10 +62,10 @@ const thing = entity(ThingId, {
 const part = entity(PartId, {
   fields: {
     name: text(),
-    thing: belongsTo(ThingId),
+    thing: refersTo(ThingId),
     price: number(),
     open: boolean(),
-    lines: list({ thing: belongsTo(ThingId), amount: number() }),
+    lines: list({ thing: refersTo(ThingId), amount: number() }),
   },
 });
 

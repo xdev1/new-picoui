@@ -278,7 +278,7 @@ function FittingField(props: FittingFieldProps): ReactElement {
         : <SelectField {...common} options={options} />;
     }
 
-    case 'belongsTo':
+    case 'relation':
       return <RelationField {...props} />;
 
     case 'file':

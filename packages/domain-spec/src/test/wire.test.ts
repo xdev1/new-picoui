@@ -243,7 +243,7 @@ describe('the domain as JSON', () => {
     expect(json).toMatchObject({
       format: DOMAIN_FORMAT,
       entities: {
-        meeting: { name: 'meeting', fields: { board: { kind: 'belongsTo', target: 'board', required: true } } },
+        meeting: { name: 'meeting', fields: { board: { kind: 'relation', target: 'board', required: true } } },
         membership: { fields: { since: { kind: 'date', readOnly: true, default: { ref: 'today' } } } },
       },
       formulas: { agendaItem: { recorded: { kind: 'derived', compute: { kind: 'function' } } } },

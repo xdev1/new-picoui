@@ -994,7 +994,7 @@ Fixes F8's second half; step A6 needs it for everything that leaves the store.
 ```ts
 const { job, perform } = engineFor<typeof domain, User>();
 
-const meetingCanceled = job('meetingCanceled', { params: { meeting: belongsTo(MeetingId, { required: true }) } });
+const meetingCanceled = job('meetingCanceled', { params: { meeting: refersTo(MeetingId, { required: true }) } });
 
 handle(cancel, async ({ record, tx }) => {
   await tx.update(meeting, record.id, { status: { is: 'canceled' } });

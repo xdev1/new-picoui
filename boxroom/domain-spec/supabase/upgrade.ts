@@ -100,7 +100,7 @@ function supabaseUpgrade(engine: Engine<any, any, any, any>, options: UpgradeOpt
   const columnOfField = (name: string, field: FieldData) => (isCompared(field) ? columnOf(name, field) : undefined);
   // Only a relation's column has an index, with the table's and the column's names in its own.
   const indexDrop = (entity: string, name: string, field: FieldData) =>
-    field.kind === 'belongsTo'
+    field.kind === 'relation'
       ? [`drop index if exists ${quoted(`${names.table(entity)}_${columnOf(name, field).name}`)};`]
       : [];
 

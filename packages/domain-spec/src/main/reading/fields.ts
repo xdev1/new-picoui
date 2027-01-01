@@ -3,15 +3,15 @@ import type { FieldData, Fields } from '../api/index.js';
 export { defaultOf, fieldsOf, isMany, isUnique, singleOf, startOf, targetOf };
 
 /** Whether a field has a list of values: a choice or a relation with `multiple`. */
-const isMany = (field: FieldData): boolean => (field.kind === 'choice' || field.kind === 'belongsTo') && field.multiple;
+const isMany = (field: FieldData): boolean => (field.kind === 'choice' || field.kind === 'relation') && field.multiple;
 
 /** The field of one of a list's values. */
 const singleOf = (field: FieldData): FieldData =>
-  field.kind === 'choice' || field.kind === 'belongsTo' ? { ...field, multiple: false } : field;
+  field.kind === 'choice' || field.kind === 'relation' ? { ...field, multiple: false } : field;
 
 /** The entity a relation points to, by its name; `undefined` for any other field. */
 const targetOf = (field: FieldData | undefined): string | undefined =>
-  field?.kind === 'belongsTo' ? field.target : undefined;
+  field?.kind === 'relation' ? field.target : undefined;
 
 /** The fields within a group, a file or a list's parts; `undefined` for any other field. */
 const fieldsOf = (field: FieldData): Fields | undefined =>
