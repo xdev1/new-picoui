@@ -4,16 +4,16 @@ import type { Store, StoredRow } from '../../main/engine/index.js';
 import { connect, drop, memoryFiles, rename, storeContract } from '../../main/engine/index.js';
 import { postgresStore, upgradePostgres } from '../../main/postgres/index.js';
 import { board, domain, meeting, organization } from '../board-manager.js';
-import { admin, engine, times } from './board-manager-engine.js';
+import { admin, engine, times } from '../engine/board-manager-engine.js';
+import { later, sooner } from '../engine/upgrade-domains.js';
 import { databaseUrl, newSchema, owner, pool } from './postgres-database.js';
-import { later, sooner } from './upgrade-domains.js';
 
 const row = (id: string, values: StoredRow['values']): StoredRow => ({ id, version: 'v1', position: 0, values });
 const all = async (store: Store, entity: string) =>
   (await store.read((reader) => reader.rows({ entity }))).rows.map((each) => each.row);
 
 it('has no tenant without a name', () => {
-  for (const tenant of ['', 'a\0', undefined as never]) {
+  for (const tenant of ['', 'a\0', 'Acme', undefined as never]) {
     expect(() => postgresStore(owner, domain.model, { tenant })).toThrow(RangeError);
   }
 });
@@ -182,7 +182,7 @@ describe.skipIf(databaseUrl === undefined)('a store in PostgreSQL', () => {
     const { storeOf } = await installed();
 
     await Promise.all(Array.from({ length: 8 }, async (_, index) => {
-      const store = storeOf(`tenant ${index}`);
+      const store = storeOf(`tenant-${index}`);
 
       for (let id = 0; id < 10; id += 1) {
         await store.transaction(async (tx) => {

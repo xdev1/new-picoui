@@ -1,4 +1,14 @@
-import type { FileStore, Model, Store, StoredRow, StoreReader, StoresByTenant, UploadOptions } from '../api/index.js';
+import type {
+  AddressedFile,
+  FileStore,
+  Model,
+  Store,
+  StoredRow,
+  StoreReader,
+  StoresByTenant,
+  UploadOptions,
+} from '../api/index.js';
+import { checkedTenant } from './checked-id.js';
 import { answerQuery } from './reference.js';
 import { storedModelOf } from './system.js';
 import { textRules } from './texts.js';
@@ -110,7 +120,7 @@ function memoryStore(model: Model, { locale }: MemoryOptions = {}): Store {
 function memoryStores(model: Model, options: MemoryOptions = {}): StoresByTenant {
   const stores = new Map<string, Store>();
 
-  return (tenant) => stores.getOrInsertComputed(tenant, () => memoryStore(model, options));
+  return (tenant) => stores.getOrInsertComputed(checkedTenant(tenant), () => memoryStore(model, options));
 }
 
 /** The contents of files in memory, each with an object URL as its address. */
@@ -118,27 +128,30 @@ function memoryFiles(): FileStore {
   const contents = new Map<string, Blob>();
   const urls = new Map<string, string>();
 
+  const forget = (id: string) => {
+    const url = urls.get(id);
+
+    if (url !== undefined) {
+      URL.revokeObjectURL(url);
+    }
+
+    urls.delete(id);
+    contents.delete(id);
+  };
+
   return Object.freeze({
     async put(id: string, file: File, { signal, onProgress }: UploadOptions = {}) {
       signal?.throwIfAborted();
       onProgress?.(1);
+      forget(id);
       contents.set(id, file);
     },
 
     async remove(ids: readonly string[]) {
-      for (const id of ids) {
-        const url = urls.get(id);
-
-        if (url !== undefined) {
-          URL.revokeObjectURL(url);
-        }
-
-        urls.delete(id);
-        contents.delete(id);
-      }
+      ids.forEach(forget);
     },
 
-    async url(id: string) {
+    async url({ id }: AddressedFile) {
       const content = contents.get(id);
 
       return content && urls.getOrInsertComputed(id, () => URL.createObjectURL(content));

@@ -1,17 +1,9 @@
-import type {
-  Fields,
-  Model,
-  PostgresPool,
-  PostgresStoreOptions,
-  Store,
-  StoreAnswer,
-  StoredRow,
-  StoreQuery,
-  StoreReader,
-} from '../api/index.js';
+import type { Fields, Model, Store, StoreAnswer, StoredRow, StoreQuery, StoreReader } from '../api/index.js';
+import { checkedTenant } from '../engine/checked-id.js';
 import { storedFieldsOf } from '../engine/rows.js';
 import { storedModelOf } from '../engine/system.js';
 import { ownOf } from '../reading/own.js';
+import type { PostgresPool, PostgresStoreOptions } from './api.js';
 import { keysOf, storable } from './keys.js';
 import type { Ask } from './session.js';
 import { inTransaction } from './session.js';
@@ -44,10 +36,8 @@ export { postgresStore };
  * The store checks no membership: who asks is this tenant's user is the app's to know.
  */
 function postgresStore(pool: PostgresPool, model: Model, { tenant, schema = 'public' }: PostgresStoreOptions): Store {
-  // The setting of a transaction that named no tenant is an empty text: it is never one.
-  if (typeof tenant !== 'string' || tenant === '' || tenant !== storable(tenant)) {
-    throw new RangeError('A tenant is a text that is not empty.');
-  }
+  // Never an empty text: that is the setting of a transaction that named no tenant.
+  checkedTenant(tenant);
 
   const turn = `domain-spec ${JSON.stringify([schema, tenant])}`;
   const stored = storedModelOf(model);

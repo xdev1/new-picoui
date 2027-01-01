@@ -22,10 +22,25 @@
       "types": "./dist/types/engine/index.d.ts",
       "default": "./dist/engine.js"
     },
+    "./disk": {
+      "source": "./src/main/disk/index.ts",
+      "types": "./dist/types/disk/index.d.ts",
+      "default": "./dist/disk.js"
+    },
+    "./file-system": {
+      "source": "./src/main/file-system/index.ts",
+      "types": "./dist/types/file-system/index.d.ts",
+      "default": "./dist/file-system.js"
+    },
     "./postgres": {
       "source": "./src/main/postgres/index.ts",
       "types": "./dist/types/postgres/index.d.ts",
       "default": "./dist/postgres.js"
+    },
+    "./s3": {
+      "source": "./src/main/s3/index.ts",
+      "types": "./dist/types/s3/index.d.ts",
+      "default": "./dist/s3.js"
     },
     "./wire": {
       "source": "./src/main/wire/index.ts",

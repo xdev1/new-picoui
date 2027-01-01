@@ -11,9 +11,11 @@ const imports = files.flatMap((file) =>
     .map(([, specifier = '']) => ({ file, specifier }))
 );
 
-it('imports nothing but its own files: no library, no picoui', () => {
+it('imports nothing but its own files: no library, no picoui, Node only for the disk', () => {
   const outside = imports
     .filter(({ specifier }) => !/^\.\.?\//.test(specifier))
+    // A folder on the server is reached by Node alone.
+    .filter(({ file, specifier }) => !(/^disk[\\/]/.test(file) && specifier.startsWith('node:')))
     .map(({ file, specifier }) => `${file}: ${specifier}`);
 
   expect(files.length).toBeGreaterThan(0);

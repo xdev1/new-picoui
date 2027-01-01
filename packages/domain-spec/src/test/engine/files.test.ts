@@ -274,8 +274,8 @@ describe('files', () => {
 
     expect(await data.update(document, created.value.id, { file: two })).toMatchObject({ ok: true });
     expect((await rows()).map(({ id, values }) => [id, values['state']])).toEqual([[two.id, 'kept']]);
-    expect(await contents.url(one.id)).toBeUndefined();
-    expect(await contents.url(two.id)).toBeDefined();
+    expect(await contents.url(one)).toBeUndefined();
+    expect(await contents.url(two)).toBeDefined();
   });
 
   it('are swept later where their contents could not be removed', async () => {
@@ -306,7 +306,7 @@ describe('files', () => {
 
     expect(await backend.sweep()).toBe(1);
     expect(await states()).toEqual([]);
-    expect(await contents.url(file.id)).toBeUndefined();
+    expect(await contents.url(file)).toBeUndefined();
     expect(await backend.sweep()).toBe(0);
   });
 
@@ -327,7 +327,7 @@ describe('files', () => {
 
     expect(await backend.sweep()).toBe(1);
     expect((await rows()).map(({ id }) => id)).toEqual([kept.id, young.id]);
-    expect(await contents.url(old.id)).toBeUndefined();
+    expect(await contents.url(old)).toBeUndefined();
     expect(await backend.sweep({ stagedFor: Temporal.Duration.from({ hours: 1 }) })).toBe(1);
   });
 

@@ -1,5 +1,5 @@
-import type { PostgresClient, PostgresPool } from '../api/index.js';
 import { StoreConflict } from '../engine/store-conflict.js';
+import type { PostgresClient, PostgresPool } from './api.js';
 
 export type { Ask };
 export { inTransaction };

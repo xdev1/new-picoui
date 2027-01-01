@@ -1,4 +1,4 @@
-import type { UpgradeStep } from './upgrade.js';
+import type { UpgradeStep } from '../api/index.js';
 
 export type { PostgresClient, PostgresPool, PostgresStoreOptions, PostgresUpgradeOptions };
 
@@ -22,7 +22,7 @@ type PostgresPlace = {
 };
 
 type PostgresStoreOptions = PostgresPlace & {
-  /** Whose rows these are: any text that is not empty. An app without tenants gives always the same. */
+  /** Whose rows these are: the tenant's id. An app without tenants gives always the same. */
   readonly tenant: string;
 };
 

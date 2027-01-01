@@ -180,6 +180,8 @@ First the decisions, then the board manager written with them, then what writing
     is given back by `discard()`. Its content is removed once that is saved, then its row.
   - A file in an action's parameters stays `staged` until the handler writes it into a record.
 - The file store (`FileStore`) only keeps contents by their ids: `put`, `remove`, `url`.
+  - `url(file)` gets the file's name of now and its type, which a download has: the place knows neither.
+  - It is one tenant's, like the store (see "Tenants"). `fileStoreContract` checks any file store, also that.
 - `backend.sweep({ stagedFor })`: removes what is left: the contents that could not be removed then, and the uploads that no
   record took for a day (or `stagedFor`). A server calls it now and then.
 - That "New" uploads several files at once, a record each, does not follow from the entity: the app says it in `onNew`, by an
@@ -563,10 +565,12 @@ allow(employee, {
   const backendOf = (tenant: Tenant) =>
     connect(engine, {
       store: postgresStore(pool, domain.model, { tenant: tenant.id }),
-      files: filesOf(tenant.id),
+      files: files.storeOf(tenant.id),
       timeZone: tenant.timeZone,
     });
   ```
+- A tenant's id has 1 to 64 small letters, digits, `.`, `_` and `-`, and begins and ends with a letter or a digit (`acme`, `acme.com`, a
+  UUID); every store throws for another one. So it is the name of a folder and a part of an address as it is.
 - The store adds the tenant to all it reads, writes and deletes. So the ids, the unique values, the first records, what a
   filter counts and `sweep()` are each tenant's own.
 - Who asks is a user of this tenant: the app's server checks that before it takes the backend.
@@ -599,6 +603,84 @@ allow(employee, {
   does nothing where the domain is there already, so an app may call it at each start, also several servers at once.
   - The pool's user owns the tables. An app that reads with another role grants it the rights itself.
   - The order of the texts (`locale`) is a collation it makes, the same for all tenants.
+
+## The files on the disk
+
+- `domain-spec/disk`: `diskFiles({ folder, url, secret, urlLifetime })`, one for all tenants: `storeOf(tenant)` is a tenant's file store,
+  `serve(request)` what the app's server answers with at `url`, one route for all.
+  ```ts
+  const files = diskFiles({ folder: '/var/lib/app/files', url: '/files', secret });
+  ```
+  - `serve` takes a `Request` and gives a `Response`, the web's own types: the app's server brings its requests to that form.
+- An address names the tenant, the file, its name and type and until when it works (an hour by default), signed with
+  the secret (HMAC). Who may read the record is given one (`fileUrl`); who has it reads that file without a login, so it ends soon.
+- `serve` shows a picture, a PDF, a plain text, a sound and a video in the browser. All else is a download, above all HTML and
+  SVG: their scripts would run as a page of the app. It gives parts (`Range`), which a video needs.
+- A folder per tenant, a file per id, named as they are. A file's id has the form of a tenant's (the engine gives UUIDs), another one
+  throws: so no name leads out of the folder.
+- A content is written beside its place and moved there when it is whole and on the disk.
+- Several servers need the same folder and the same secret. A backup has the database and the folder, the database first: a file
+  without a record is no harm, a record without its file is.
+- What signs the addresses and answers at them (`serving/`) knows no disk: every file store whose place has no addresses of its own
+  has the same.
+
+## The files in S3
+
+- `domain-spec/s3`: `s3Files({ endpoint, region, bucket, credentials, urlLifetime })`, one for all tenants, in a bucket of Amazon S3 or of
+  a storage with its interface. `storeOf(tenant)` is a tenant's file store.
+  ```ts
+  const files = s3Files({
+    endpoint: 'https://s3.eu-central-1.amazonaws.com',
+    region: 'eu-central-1',
+    bucket: 'app-files',
+    credentials,
+  });
+  ```
+- No `serve`: a browser gets a file from the storage itself, by an address the storage checks (signed, an hour by default, seven
+  days at most). As on the disk, who has the address reads that file without a login.
+- A content is at `<bucket>/<tenant>/<id>`, the ids checked as on the disk. That name is all that keeps the tenants apart: the
+  credentials are the app's, for the whole bucket. The bucket is not open to the public.
+- The credentials may read, write, delete and list (`s3:ListBucket`): without the last, the storage answers "forbidden" for a file that
+  is not there, and `url` throws. A function gives credentials that change (a role's); an address ends with them.
+- The type and the name are in the address, not at the content, so a renamed file needs no copy. What is shown and what is a
+  download is as on the disk.
+- No library: the signature (AWS Signature Version 4) is made with the web's own `crypto`.
+- A file is one request: at most 5 GB, and its progress is told only at the end. More needs S3's multipart upload, left out to keep
+  this small and without a library; an app that needs it writes a `FileStore` on Amazon's (`@aws-sdk/lib-storage`, Apache License 2.0).
+- A request is made three times where the storage is busy or not reached. Another refusal is thrown with the storage's code.
+- The bucket is in the path of the address, never in its host: every storage takes that form.
+
+## Folders and files by paths
+
+- `domain-spec/file-system`: `fileSystem(data, { folder, document })`, short forms of the data's own calls, for an app whose folders and
+  files are two of its entities:
+  ```ts
+  const folder = entity(FolderId, {
+    fields: { name: text({ required: true }), parent: partOf(FolderId, { required: false }) },
+  });
+  const document = entity(DocumentId, { fields: { folder: partOf(FolderId), file: file({ required: true }) } });
+
+  const fs = fileSystem(data, { folder, document });
+
+  await fs.createFolder('/Contracts/2027');
+  await fs.write('/Contracts/2027/plan.pdf', file);
+  await fs.list('/Contracts', { recursive: true, kind: 'file' });
+  ```
+  - The fields have these names. Both entities may have more; another required one needs a default, or `write` and `createFolder` are
+    refused. With `folder` required there are no files at the top.
+- Only short forms: it works on any `Data`, also one elsewhere (`remoteData`), with the user's rights, and no file store knows a folder.
+  So a folder that is moved is one changed record.
+- A path is a text, always a whole one: there is no current folder, as a server has many users at once. `.` and `..` throw.
+- What is found is a `FileEntry`, by its `kind` a folder or a file, with its `record`. `type` is the content's, and `uploadedAt` and
+  `uploadedBy` are of the content, which may be younger than the record. It has no methods but a folder's `resolve`, which only makes a path.
+  - In the place of a path it stands for its record, by its id, also where that was moved meanwhile.
+- `list` asks level by level: two queries for each, however many folders it has. Its filters are functions of an entry, which run on
+  what was loaded; over very many files `data.find` is faster. A folder left out by `folderFilter` is not gone through.
+- `createFolder` makes the missing ones above, too, a record each: not all or none. `write` makes none.
+- `move` takes the whole new path, and replaces nothing.
+- A name is looked for as every text: whatever its case and its accents; the one that is written so first.
+- No rule of the domain: who changes the records by `data` may give two the same name in a folder (a path then finds the one that was
+  there first), or a folder itself as its parent.
 
 ## Two changes at once
 

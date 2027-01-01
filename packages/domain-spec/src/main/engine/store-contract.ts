@@ -36,7 +36,7 @@ import { StoreConflict } from './store-conflict.js';
 import { UPLOAD, uploadStates } from './system.js';
 import { always, compare, constant, id, never } from './tests.js';
 
-export { storeContract };
+export { expectSame, storeContract };
 
 const ThingId = idOf('thing');
 const PartId = idOf('part');
@@ -328,11 +328,7 @@ function expectSame(found: unknown, expected: unknown, what: string): void {
  * of a store.
  *
  * ```ts
- * await storeContract(async (domain) => {
- *   await upgradePostgres(pool, domain);
- *
- *   return (tenant) => postgresStore(pool, domain.model, { tenant });
- * });
+ * await storeContract(({ model }) => memoryStores(model));
  * ```
  *
  * `make` gives the stores of an empty place for a domain, one for each tenant it is asked for. Their

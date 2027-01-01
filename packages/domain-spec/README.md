@@ -37,24 +37,31 @@ const data = inMemory(engine, { timeZone: 'Europe/Berlin' }).dataFor({ id: 'anna
 A server runs the same engine on its own store, here in PostgreSQL, with a backend for each tenant:
 
 ```ts
+import { diskFiles } from 'domain-spec/disk';
 import { connect } from 'domain-spec/engine';
 import { postgresStore, upgradePostgres } from 'domain-spec/postgres';
 import { Pool } from 'pg';
 
 const pool = new Pool({ connectionString });
+const files = diskFiles({ folder: '/var/lib/app/files', url: '/files', secret });
 
 await upgradePostgres(pool, domain); // makes the tables, or brings them to the domain
 
 const backendOf = (tenant: string) =>
   connect(engine, {
     store: postgresStore(pool, domain.model, { tenant }),
-    files: filesOf(tenant),
+    files: files.storeOf(tenant),
     timeZone: 'Europe/Berlin',
   });
+
+// The app's server at `/files`: files.serve(request)
 ```
 
 - `domain-spec`: what an app describes its business with.
 - `domain-spec/engine`: the engine (the rights, the rules, the handlers), what runs it on a store, and a store in memory.
+- `domain-spec/disk`: the files in a folder of the server.
+- `domain-spec/s3`: the files in a bucket of S3, or of a storage with its interface.
+- `domain-spec/file-system`: folders and files by their paths, like a file system.
 - `domain-spec/postgres`: a store in PostgreSQL, for one tenant or many.
 - `domain-spec/wire`: the calls as JSON, between the views and a backend elsewhere.
 - `domain-spec/reading`: what a kit of views reads a domain with.

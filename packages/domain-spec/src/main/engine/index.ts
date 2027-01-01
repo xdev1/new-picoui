@@ -1,11 +1,13 @@
 export type {
   Access,
+  AddressedFile,
   Answer,
   DomainChange,
   DomainChanges,
   DomainJson,
   Engine,
   FileStore,
+  FileStoresByTenant,
   Handler,
   InstalledDomain,
   Records,
@@ -34,6 +36,7 @@ export type { Backend } from './connect.js';
 export { connect } from './connect.js';
 export { DataError } from './data-error.js';
 export { defineEngine, engineFor } from './define.js';
+export { fileStoreContract } from './file-store-contract.js';
 export { inMemory, seed } from './in-memory.js';
 export { memoryFiles, memoryStore, memoryStores } from './memory-store.js';
 export type { RowSource } from './reference.js';

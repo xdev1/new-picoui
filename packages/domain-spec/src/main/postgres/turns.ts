@@ -1,4 +1,4 @@
-import type { PostgresPool } from '../api/index.js';
+import type { PostgresPool } from './api.js';
 
 export { inTurn };
 

@@ -166,7 +166,7 @@ const times = { timeZone: 'Europe/Berlin', clock: () => Temporal.Instant.from('2
 // With a database named, the tests run on it, each backend for a tenant of its own.
 const storeOf = process.env['DOMAIN_SPEC_POSTGRES'] === undefined
   ? undefined
-  : await (await import('./postgres-database.js')).storesOf(domain);
+  : await (await import('../postgres/postgres-database.js')).storesOf(domain);
 
 const backendOf = () =>
   storeOf === undefined

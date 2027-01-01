@@ -319,7 +319,7 @@ function backendOf<M extends EntityMap, X extends FilterDefinition, A extends st
       async fileUrl({ name }: AnyEntity, id: string, path: string) {
         const file = await read((reader) => reader.file(name, id, path));
 
-        return file && files.url(file.id);
+        return file && files.url(file);
       },
     } as unknown as Data<M, X, A>;
   };

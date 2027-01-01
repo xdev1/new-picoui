@@ -1,14 +1,8 @@
-import type {
-  AnyEntity,
-  DomainChange,
-  DomainData,
-  InstalledDomain,
-  PostgresPool,
-  PostgresUpgradeOptions,
-} from '../api/index.js';
+import type { AnyEntity, DomainChange, DomainData, InstalledDomain } from '../api/index.js';
 import { storedModelOf } from '../engine/system.js';
 import { changesOf } from '../engine/upgrade.js';
 import { domainToJson } from '../wire/domain-json.js';
+import type { PostgresPool, PostgresUpgradeOptions } from './api.js';
 import type { Ask } from './session.js';
 import { inTransaction } from './session.js';
 import {
