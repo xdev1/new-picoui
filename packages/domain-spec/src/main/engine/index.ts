@@ -21,6 +21,7 @@ export type {
   StoreQuery,
   StoreReader,
   StoreSortKey,
+  StoresByTenant,
   StoreTest,
   StoreTransaction,
   StoreType,
@@ -34,7 +35,7 @@ export { connect } from './connect.js';
 export { DataError } from './data-error.js';
 export { defineEngine, engineFor } from './define.js';
 export { inMemory, seed } from './in-memory.js';
-export { memoryFiles, memoryStore } from './memory-store.js';
+export { memoryFiles, memoryStore, memoryStores } from './memory-store.js';
 export type { RowSource } from './reference.js';
 export { answerQuery, fitsTest, isMany, typeOf } from './reference.js';
 export { storedFieldsOf } from './rows.js';

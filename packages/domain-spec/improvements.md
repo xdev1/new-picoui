@@ -1028,6 +1028,9 @@ perform each job once; a failing job ends as `failed`.
 
 ### B2. The proof: a store on PostgreSQL
 
+Done. As the entry `domain-spec/postgres`, without a dependency, and with a lock per tenant in place of `serializable`:
+`DESIGN.md`, "The store in PostgreSQL".
+
 Fixes F11. A package of its own beside this one, private; its name and its one dependency (a PostgreSQL client)
 are the user's to allow. `boxroom/domain-spec/supabase/` has a store on the former port, with its tables and its
 upgrade: to read, not to copy.

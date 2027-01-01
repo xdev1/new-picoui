@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import type { DomainData } from '../../main/api/index.js';
 import { backendOf as backendWith } from '../../main/engine/connect.js';
 import type { Store, StoreQuery, StoreReader } from '../../main/engine/index.js';
-import { connect, memoryFiles, memoryStore, storeContract } from '../../main/engine/index.js';
+import { connect, memoryFiles, memoryStore, memoryStores, storeContract } from '../../main/engine/index.js';
 import { today } from '../../main/index.js';
 import { agendaItem, BoardId, board, domain, MeetingId, meeting, membership, person } from '../board-manager.js';
 import { admin, anna, backendOf, ben, engine, seeds, times } from './board-manager-engine.js';
@@ -51,11 +52,11 @@ const texts = (value: unknown) => JSON.parse(JSON.stringify(value));
 
 describe('a store', () => {
   it('in memory keeps the contract', async () => {
-    await storeContract(memoryStore);
+    await storeContract(({ model }) => memoryStores(model));
   });
 
   it('that sorts wrongly does not', async () => {
-    const wrong = (model: Parameters<typeof memoryStore>[0]): Store => {
+    const wrong = ({ model }: DomainData) => (): Store => {
       const store = memoryStore(model);
       const unsorted = (reader: StoreReader): StoreReader => ({
         rows: ({ sort: _, ...query }) => reader.rows(query),
@@ -67,6 +68,23 @@ describe('a store', () => {
     await expect(storeContract(wrong)).rejects.toThrow(
       'The store is not right: the answer to {"entity":"thing","sort"',
     );
+  });
+
+  it('whose tenants share their rows does not', async () => {
+    const shared = ({ model }: DomainData) => {
+      const store = memoryStore(model);
+
+      return () => store;
+    };
+
+    await expect(storeContract(shared)).rejects.toThrow('a tenant has nothing of another one');
+  });
+
+  it('in memory is the same one for a tenant each time', () => {
+    const storeOf = memoryStores(domain.model);
+
+    expect(storeOf('acme')).toBe(storeOf('acme'));
+    expect(storeOf('acme')).not.toBe(storeOf('zeta'));
   });
 
   it('of JSON alone gives the same records as the one in memory', async () => {

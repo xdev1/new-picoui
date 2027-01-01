@@ -1,5 +1,6 @@
+import { backendOf as backendWith } from '../../main/engine/connect.js';
 import type { Seeds } from '../../main/engine/index.js';
-import { defineEngine, engineFor, inMemory, seed } from '../../main/engine/index.js';
+import { defineEngine, engineFor, inMemory, memoryFiles, seed } from '../../main/engine/index.js';
 import type { Ref, ValueOf } from '../../main/index.js';
 import { exists } from '../../main/index.js';
 import {
@@ -162,7 +163,15 @@ const seeds: readonly Seeds[] = [
 /** The business's time in the tests: the morning of January 10, 2027. */
 const times = { timeZone: 'Europe/Berlin', clock: () => Temporal.Instant.from('2027-01-10T08:00:00Z') };
 
-const backendOf = () => inMemory(engine, { seed: seeds, ...times });
+// With a database named, the tests run on it, each backend for a tenant of its own.
+const storeOf = process.env['DOMAIN_SPEC_POSTGRES'] === undefined
+  ? undefined
+  : await (await import('./postgres-database.js')).storesOf(domain);
+
+const backendOf = () =>
+  storeOf === undefined
+    ? inMemory(engine, { seed: seeds, ...times })
+    : backendWith(engine, { store: storeOf(crypto.randomUUID()), files: memoryFiles(), ...times }, seeds);
 
 const admin: User = { id: carlaId, isAdmin: true };
 const anna: User = { id: annaId, isAdmin: false };

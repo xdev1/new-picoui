@@ -1,5 +1,5 @@
 import type {
-  Model,
+  DomainData,
   Store,
   StoreAnswer,
   StoredRow,
@@ -7,11 +7,13 @@ import type {
   StoreOperator,
   StoreQuery,
   StoreReader,
+  StoresByTenant,
   StoreTest,
   StoreTransaction,
   StoreType,
   StoreValue,
 } from '../api/index.js';
+import { defineDomain } from '../dsl/domain.js';
 import { defineModel, entity } from '../dsl/entity.js';
 import {
   boolean,
@@ -69,7 +71,7 @@ const part = entity(PartId, {
   },
 });
 
-const model = defineModel([thing, part]);
+const domain = defineDomain({ model: defineModel([thing, part]) });
 
 const row = (key: string, position: number, values: StoredRow['values']): StoredRow => ({
   id: key,
@@ -120,6 +122,17 @@ const parts = [
   row('p2', 0, { name: 'Nut', thing: 'a', price: 5, open: true, lines: [] }),
   row('p3', 2, { name: 'bolt', thing: 'B', price: 3, lines: [{ thing: 'a' }, { thing: 'c', amount: 4 }] }),
   row('p4', 0, { name: 'Pin', thing: 'x', open: true }),
+];
+
+// Another tenant's rows, with the ids of the first one's: an answer that has one of them differs.
+const otherThings = [
+  ...things.map((each) => row(each.id, 9, { name: 'Foreign pear', count: 10, done: true, tags: ['red', 'blue'] })),
+  row('x', 0, { name: 'Foreign apple', count: 3, day: '2027-01-15', size: 'small' }),
+];
+
+const otherParts = [
+  ...parts.map((each) => row(each.id, 9, { name: 'Foreign', thing: 'e', price: 100, open: true })),
+  row('p9', 0, { name: 'Foreign bolt', thing: 'a', price: 3, open: true, lines: [{ thing: 'd' }] }),
 ];
 
 const field = (path: string, type: StoreType, many = false): StoreValue => ({
@@ -315,14 +328,21 @@ function expectSame(found: unknown, expected: unknown, what: string): void {
  * of a store.
  *
  * ```ts
- * await storeContract((model) => postgresStore(pool, model));
+ * await storeContract(async (domain) => {
+ *   await upgradePostgres(pool, domain);
+ *
+ *   return (tenant) => postgresStore(pool, domain.model, { tenant });
+ * });
  * ```
  *
- * `make` gives an empty store for a model, another one with each call. Its texts are compared in
- * the locale `en`.
+ * `make` gives the stores of an empty place for a domain, one for each tenant it is asked for. Their
+ * texts are compared in the locale `en`.
  */
-async function storeContract(make: (model: Model) => Store | Promise<Store>): Promise<void> {
-  const store = await make(model);
+async function storeContract(make: (domain: DomainData) => StoresByTenant | Promise<StoresByTenant>): Promise<void> {
+  const storeOf = await make(domain);
+  const [store, other] = [storeOf('one'), storeOf('two')];
+  const all = { things: { entity: 'thing' }, parts: { entity: 'part' } } as const;
+  const rowsOf = ({ rows }: StoreAnswer) => rows.map((each) => each.row);
   const thingsOf = async (reader: StoreReader) => idsOf(await reader.rows({ entity: 'thing' }));
 
   await store.transaction(async (tx) => {
@@ -330,6 +350,13 @@ async function storeContract(make: (model: Model) => Store | Promise<Store>): Pr
     await tx.put('part', parts);
 
     expectSame(await thingsOf(tx), 'a c B e d', 'a transaction reads what it put');
+  });
+
+  await other.transaction(async (tx) => {
+    expectSame(rowsOf(await tx.rows(all.things)), [], 'a tenant has nothing of another one');
+
+    await tx.put('thing', otherThings);
+    await tx.put('part', otherParts);
   });
 
   await store.read(async (reader) => {
@@ -402,6 +429,19 @@ async function storeContract(make: (model: Model) => Store | Promise<Store>): Pr
     [{ row: upload, selected: {} }],
     'it keeps the rows of the engine too (`storedModelOf`)',
   );
+
+  await other.read(async (reader) => {
+    for (const [query, rows] of [[all.things, otherThings], [all.parts, otherParts]] as const) {
+      const expected = rowsOf(answerQuery(() => rows, query));
+
+      expectSame(rowsOf(await reader.rows(query)), expected, 'a tenant keeps its rows, whatever another one writes');
+    }
+
+    expectSame(rowsOf(await reader.rows({ entity: UPLOAD })), [], 'a tenant has no file of another one');
+  });
+
+  await other.transaction((tx) => tx.delete('thing', ['a', 'B']));
+  expectSame(await store.read(thingsOf), 'a d B', 'a tenant deletes none of another one\'s rows');
 
   const named = { entity: 'thing', where: equals(name, 'Only'), total: true } as const;
 

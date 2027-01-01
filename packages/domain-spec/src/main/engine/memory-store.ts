@@ -1,9 +1,9 @@
-import type { FileStore, Model, Store, StoredRow, StoreReader, UploadOptions } from '../api/index.js';
+import type { FileStore, Model, Store, StoredRow, StoreReader, StoresByTenant, UploadOptions } from '../api/index.js';
 import { answerQuery } from './reference.js';
 import { storedModelOf } from './system.js';
 import { textRules } from './texts.js';
 
-export { memoryFiles, memoryStore };
+export { memoryFiles, memoryStore, memoryStores };
 
 /** The stored rows of every entity. */
 class Tables {
@@ -96,6 +96,21 @@ function memoryStore(model: Model, { locale }: MemoryOptions = {}): Store {
       return result;
     },
   });
+}
+
+/**
+ * The stores of several tenants in memory: a tenant's is the same one each time, and has nothing of
+ * the others.
+ *
+ * ```ts
+ * const storeOf = memoryStores(domain.model);
+ * const backend = connect(engine, { store: storeOf('acme'), files, timeZone });
+ * ```
+ */
+function memoryStores(model: Model, options: MemoryOptions = {}): StoresByTenant {
+  const stores = new Map<string, Store>();
+
+  return (tenant) => stores.getOrInsertComputed(tenant, () => memoryStore(model, options));
 }
 
 /** The contents of files in memory, each with an object URL as its address. */

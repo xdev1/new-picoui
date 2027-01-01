@@ -14,7 +14,7 @@ import type { TextRules } from './texts.js';
 import { textRules } from './texts.js';
 
 export type { RowSource };
-export { answerQuery, fitsTest, isMany, typeOf };
+export { answerQuery, fitsTest, isMany, isValue, typeOf };
 
 /** All rows of an entity, in any order. The same list as long as none of them changed. */
 type RowSource = (entity: string) => readonly StoredRow[];

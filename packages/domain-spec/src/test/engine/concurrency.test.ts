@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import type { DomainData } from '../../main/api/index.js';
 import { backendOf as backendWith } from '../../main/engine/connect.js';
 import type { Store, StoreTransaction } from '../../main/engine/index.js';
 import { connect, memoryFiles, memoryStore, StoreConflict, storeContract } from '../../main/engine/index.js';
@@ -141,7 +142,7 @@ describe('two changes at once', () => {
 
   it('are what the contract of a store asks for', async () => {
     // Reads as they were at its start, all writes at its end: what came between is not seen.
-    const forgetful = (model: Parameters<typeof memoryStore>[0]): Store => {
+    const forgetful = ({ model }: DomainData) => (): Store => {
       const inner = memoryStore(model);
 
       return {

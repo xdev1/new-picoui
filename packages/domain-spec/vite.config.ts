@@ -9,6 +9,7 @@ export default defineConfig({
         index: 'src/main/index.ts',
         reading: 'src/main/reading/index.ts',
         engine: 'src/main/engine/index.ts',
+        postgres: 'src/main/postgres/index.ts',
         wire: 'src/main/wire/index.ts',
       },
       formats: ['es'],

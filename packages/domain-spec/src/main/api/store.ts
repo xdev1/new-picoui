@@ -1,7 +1,7 @@
 import type { UploadOptions } from './data.js';
 import type { StoreAnswer, StoreQuery } from './store-query.js';
 
-export type { FileStore, Store, StoredRow, StoreReader, StoreTransaction };
+export type { FileStore, Store, StoredRow, StoreReader, StoresByTenant, StoreTransaction };
 
 /**
  * A record as a store keeps it: its own values as JSON (a day and a time as their texts, an empty
@@ -31,6 +31,9 @@ type StoreTransaction = StoreReader & {
 /**
  * Where the records are kept. The rules, the rights and the computed values are not its matter.
  *
+ * It is one tenant's: where several share a place, it reads, writes and deletes that tenant's rows
+ * alone, and the same id may be there once for each.
+ *
  * It keeps the rows of the model's entities and of the engine's own: `storedModelOf(model)` has
  * both.
  */
@@ -47,9 +50,12 @@ type Store = {
   transaction<R>(run: (transaction: StoreTransaction) => Promise<R>): Promise<R>;
 };
 
+/** The stores of one place, each a tenant's. */
+type StoresByTenant = (tenant: string) => Store;
+
 /**
- * Where the contents of files are kept. Which files there are, whose, and whether a record has one
- * is noted by the engine, in the `Store`.
+ * Where the contents of files are kept, one tenant's like a `Store`. Which files there are,
+ * whose, and whether a record has one is noted by the engine, in the `Store`.
  */
 type FileStore = {
   /** Keeps a file's content under the id. */

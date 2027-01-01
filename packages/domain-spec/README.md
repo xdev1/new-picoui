@@ -34,10 +34,28 @@ const engine = defineEngine({
 const data = inMemory(engine, { timeZone: 'Europe/Berlin' }).dataFor({ id: 'anna', isAdmin: true });
 ```
 
-A server runs the same engine on its own store: `connect(engine, { store, files, timeZone })`.
+A server runs the same engine on its own store, here in PostgreSQL, with a backend for each tenant:
+
+```ts
+import { connect } from 'domain-spec/engine';
+import { postgresStore, upgradePostgres } from 'domain-spec/postgres';
+import { Pool } from 'pg';
+
+const pool = new Pool({ connectionString });
+
+await upgradePostgres(pool, domain); // makes the tables, or brings them to the domain
+
+const backendOf = (tenant: string) =>
+  connect(engine, {
+    store: postgresStore(pool, domain.model, { tenant }),
+    files: filesOf(tenant),
+    timeZone: 'Europe/Berlin',
+  });
+```
 
 - `domain-spec`: what an app describes its business with.
 - `domain-spec/engine`: the engine (the rights, the rules, the handlers), what runs it on a store, and a store in memory.
+- `domain-spec/postgres`: a store in PostgreSQL, for one tenant or many.
 - `domain-spec/wire`: the calls as JSON, between the views and a backend elsewhere.
 - `domain-spec/reading`: what a kit of views reads a domain with.
 

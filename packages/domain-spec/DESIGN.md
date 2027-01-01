@@ -491,7 +491,7 @@ allow(employee, {
   change by the engine's own code.
   ```ts
   const backend = connect(engine, {
-    store: postgresStore(pool, domain.model),
+    store: postgresStore(pool, domain.model, { tenant: 'acme' }),
     files: s3Files(bucket),
     timeZone: 'Europe/Berlin',
   });
@@ -553,6 +553,52 @@ allow(employee, {
     one change. An action's parameters are no place: its handler gives the file to a record.
 - `provide(entity, { field: function })`: the values of `provided()` fields. The function may be `async`; what it gets and finds is
   without such values, so they never ask each other without end.
+
+## Tenants
+
+- A tenant is a customer of the app: one of several whose data is apart. The domain does not know of it: no entity, rule or
+  right names a tenant, so none can forget it.
+- A backend per tenant, on a store and a file store that are that tenant's:
+  ```ts
+  const backendOf = (tenant: Tenant) =>
+    connect(engine, {
+      store: postgresStore(pool, domain.model, { tenant: tenant.id }),
+      files: filesOf(tenant.id),
+      timeZone: tenant.timeZone,
+    });
+  ```
+- The store adds the tenant to all it reads, writes and deletes. So the ids, the unique values, the first records, what a
+  filter counts and `sweep()` are each tenant's own.
+- Who asks is a user of this tenant: the app's server checks that before it takes the backend.
+- The tenants have one domain and one upgrade. There is no query over several of them: a job of the night runs for each.
+- `storeContract` checks it of every store, with two tenants that have rows of the same ids. In memory:
+  `memoryStores(model)` gives a tenant's store by its name.
+
+## The store in PostgreSQL
+
+- `domain-spec/postgres`: `postgresStore(pool, model, { tenant, schema })` and `upgradePostgres(pool, domain, { steps, schema,
+  locale })`. Without a library: the pool is the app's, of `pg` or of the same form. An app without tenants always names the same one.
+- A table per entity, for all tenants: `tenant_id` and `id` (together the key), `version`, `position`, `values` (JSON) and
+  `keys`: the fold of each text and a sortable text of each day and time, which the store writes and compares by. The database's own
+  time types know no nanoseconds and no zone's name.
+  - A relation of one record has a column of its own, made by the database from `values`, with an index: under a policy the
+    database uses no index on an expression over JSON.
+  - No foreign keys and no unique indexes: both are the engine's checks, and a store takes the rows as they come.
+- Two locks between the tenants:
+  - Each statement names the tenant.
+  - Row level security, forced also on the tables' owner: a policy compares `tenant_id` with the setting `app.tenant_id`, which each
+    transaction sets for itself alone. Without it no row shows. A superuser and a role with `BYPASSRLS` pass it, so the
+    pool's user is neither.
+- The transactions of a tenant run one after the other, by a lock in the database, also those of several servers. Within a
+  server they wait for their turn without a connection, so a busy tenant does not take the pool from the others.
+  - Not the database's `serializable`: it notes what was read by the page or the table, so tenants that share a table
+    would be each other's conflicts.
+  - A read waits for none: it sees the moment it began (`repeatable read`).
+- A text's NUL and half a character have no place in the database: each is kept as `U+FFFD`.
+- `upgradePostgres` makes the tables, or brings them from the installed domain to this one by `changesOf()`, in one transaction. It
+  does nothing where the domain is there already, so an app may call it at each start, also several servers at once.
+  - The pool's user owns the tables. An app that reads with another role grants it the rights itself.
+  - The order of the texts (`locale`) is a collation it makes, the same for all tenants.
 
 ## Two changes at once
 
