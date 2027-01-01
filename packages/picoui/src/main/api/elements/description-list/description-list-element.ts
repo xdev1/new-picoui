@@ -6,6 +6,6 @@ export type { DescriptionListElement };
  *
  * @tagname ui-description-list
  * @slot - The entries: its item elements.
- * @csspart list - The grid of the entries.
+ * @csspart base - The grid of the entries.
  */
 declare class DescriptionListElement extends HTMLElement {}

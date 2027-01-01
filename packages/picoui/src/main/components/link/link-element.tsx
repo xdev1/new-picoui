@@ -159,7 +159,7 @@ class LinkElement extends component({
     return (
       <a
         class="link"
-        part="link"
+        part="base"
         href={this.href}
         target={this.target === '' ? undefined : this.target}
         rel={this.rel === '' ? undefined : this.rel}

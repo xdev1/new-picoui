@@ -6,7 +6,7 @@ export type { AvatarElement, AvatarShape, AvatarSize };
  *
  * @tagname ui-avatar
  * @slot - In place of the initials, e.g. an icon. A picture that loads covers it.
- * @csspart avatar - The circle or the square.
+ * @csspart base - The circle or the square.
  * @csspart image - The picture.
  */
 declare class AvatarElement extends HTMLElement {

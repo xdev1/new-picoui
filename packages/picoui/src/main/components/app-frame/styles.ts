@@ -207,7 +207,7 @@ const appFrameCss = /* css */ `
     padding-inline: 0;
   }
 
-  .collapse::part(button) {
+  .collapse::part(base) {
     width: 2em;
     height: 2em;
     min-height: 0;
@@ -253,7 +253,7 @@ const appFrameCss = /* css */ `
   .rail-item,
   .rail-home,
   .rail-toggle,
-  .rail-folder::part(button) {
+  .rail-folder::part(base) {
     /* No grid: the line of text in the package's button would be a row of it, above the icon. */
     display: flex;
     align-items: center;
@@ -273,13 +273,13 @@ const appFrameCss = /* css */ `
   .rail-item:hover,
   .rail-home:hover,
   .rail-toggle:hover,
-  .rail-folder:hover::part(button) {
+  .rail-folder:hover::part(base) {
     background: color-mix(in srgb, var(--ui-text-color) 4%, transparent);
     color: var(--ui-text-color);
   }
 
   .rail-item[aria-current],
-  .rail-folder[data-current]::part(button) {
+  .rail-folder[data-current]::part(base) {
     background: color-mix(in srgb, var(--ui-accent-color) 11%, transparent);
     color: var(--ui-accent-color);
   }
@@ -503,7 +503,7 @@ const appFrameCss = /* css */ `
     min-width: 0;
   }
 
-  .switcher::part(button) {
+  .switcher::part(base) {
     padding-inline: 0.375em;
     color: inherit;
     font-size: inherit;
@@ -538,7 +538,7 @@ const appFrameCss = /* css */ `
   }
 
   .tab,
-  .tab-folder::part(button) {
+  .tab-folder::part(base) {
     position: relative;
     display: flex;
     align-items: center;
@@ -564,7 +564,7 @@ const appFrameCss = /* css */ `
   }
 
   .tab:hover,
-  .tab-folder:hover::part(button) {
+  .tab-folder:hover::part(base) {
     background: var(--ui-hover-background-color);
     color: var(--ui-text-color);
   }
@@ -572,7 +572,7 @@ const appFrameCss = /* css */ `
   /* The current module, and the folder that has it: in the accent, on a light ground of it. No line below it: the
      tabs of the app's page may be right below the header. */
   .tab[aria-current],
-  .tab-folder[data-current]::part(button) {
+  .tab-folder[data-current]::part(base) {
     background: color-mix(in srgb, var(--ui-accent-color) 11%, transparent);
     color: var(--ui-accent-color);
   }
@@ -589,7 +589,7 @@ const appFrameCss = /* css */ `
     min-width: 0;
   }
 
-  .modules-menu::part(button) {
+  .modules-menu::part(base) {
     gap: 0.45em;
     font-weight: 600;
   }
@@ -625,7 +625,7 @@ const appFrameCss = /* css */ `
     flex: none;
   }
 
-  .step::part(button) {
+  .step::part(base) {
     width: 2em;
     height: 2em;
     min-height: 0;
@@ -734,7 +734,7 @@ const appFrameCss = /* css */ `
       display: none;
     }
 
-    .modules-menu::part(button) {
+    .modules-menu::part(base) {
       width: 2.6em;
       height: 2.6em;
       padding: 0;

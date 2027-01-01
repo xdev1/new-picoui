@@ -22,7 +22,7 @@
   scrolled out of view. The anchor's name is the shadow tree's own, set through `::slotted(*)`: an `anchor-name` the
   app gives the trigger itself wins, and the tooltip is not placed then.
 - The look: the data table's tooltip (the theme's text and background colors swapped, the small text size), at most
-  `20em` wide, a longer text wraps. No theme keys of its own, no texts. The part `tooltip`.
+  `20em` wide, a longer text wraps. No theme keys of its own, no texts. The part `base`.
 - A line break in `text` (`\n`) starts a new line (`white-space: pre-line`); the trigger's attribute has the text in
   one line, a space for each break.
 - No `placement`, no delay to set, no arrow until a page needs them.

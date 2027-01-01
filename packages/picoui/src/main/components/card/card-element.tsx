@@ -138,7 +138,7 @@ function cardView(
     onSlotChange === undefined ? undefined : (event: Event) => onSlotChange(name, event);
 
   return (
-    <div class="card" part="card">
+    <div class="card" part="base">
       <div class="header" part="header" hidden={heading === '' && !filled.actions}>
         {heading === '' ? null : <span class="heading" part="heading">{heading}</span>}
         <span class="actions">

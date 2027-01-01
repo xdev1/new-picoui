@@ -7,7 +7,7 @@ export type { TimelineElement };
  *
  * @tagname ui-timeline
  * @slot - The entries: timeline item elements.
- * @csspart timeline - The box around the entries.
+ * @csspart base - The box around the entries.
  */
 declare class TimelineElement extends HTMLElement {
   /**

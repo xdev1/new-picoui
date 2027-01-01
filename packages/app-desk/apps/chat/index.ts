@@ -255,7 +255,7 @@ class ChatApp extends LitElement {
       margin-inline-end: 0.375rem;
     }
 
-    .write::part(button) {
+    .write::part(base) {
       width: 100%;
       white-space: nowrap;
     }
@@ -388,7 +388,7 @@ class ChatApp extends LitElement {
     }
 
     /* Pressed while the filter shows. */
-    .filter-switch[aria-pressed='true']::part(button) {
+    .filter-switch[aria-pressed='true']::part(base) {
       background: color-mix(in srgb, var(--ui-color-accent, currentcolor) 14%, transparent);
       color: var(--ui-color-accent, currentcolor);
     }
@@ -810,7 +810,7 @@ class ChatApp extends LitElement {
 
     /* A touch screen: the button to send is as large as the field is high. */
     @media (pointer: coarse) {
-      .composer ui-button::part(button) {
+      .composer ui-button::part(base) {
         min-width: 2.75rem;
         min-height: 2.75rem;
       }

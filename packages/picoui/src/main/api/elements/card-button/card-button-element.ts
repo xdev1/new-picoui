@@ -7,7 +7,7 @@ export type { CardButtonElement, CardButtonNavigateDetail };
  * @tagname ui-card-button
  * @slot icon - The icon before the texts. Without one, the heading's initials.
  * @slot end - At the end of the heading's line, e.g. a badge with a count. Nothing to click.
- * @csspart card-button - The button, the whole card button.
+ * @csspart base - The button, the whole card button.
  * @csspart icon - The icon's box.
  * @csspart heading - The title.
  * @csspart description - The description.

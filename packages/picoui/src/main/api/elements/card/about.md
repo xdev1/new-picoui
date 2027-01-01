@@ -13,7 +13,7 @@
   The heading is a text, not a heading of the page's outline: the card does not know its level.
 - The look from the package's theme, no keys of its own: `backgroundColor`, a frame in `dividerColor`,
   `popupBorderRadius`, no shadow; the padding `1em`, the heading bold in the host's text size. The content has the
-  host's text size (`largeFontSize`). The part `card` is the surface. No texts.
+  host's text size (`largeFontSize`). The part `base` is the surface. No texts.
 - Not in it: variants (a shadow, no frame), a padding to set (content to the card's edge, e.g. a table), a
   subheading, an image on top, a collapsible body, until a page needs them.
 - React: `Card` (`heading`, `actions` by `rowSlot`, `footer`: a `ReactNode` in a `<span slot="footer">`,

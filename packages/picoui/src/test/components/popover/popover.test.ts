@@ -13,7 +13,7 @@ function mount(html: string): { popover: PopoverElement; trigger: HTMLElement; s
   return {
     popover,
     trigger: popover.firstElementChild as HTMLElement,
-    surface: popover.shadowRoot!.querySelector<HTMLElement>('[part="popover"]')!,
+    surface: popover.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!,
   };
 }
 
@@ -30,7 +30,7 @@ describe('PopoverElement', () => {
 
     popover.label = '';
 
-    expect(popover.shadowRoot!.querySelector('[part="popover"]')!.hasAttribute('aria-label')).toBe(false);
+    expect(popover.shadowRoot!.querySelector('[part="base"]')!.hasAttribute('aria-label')).toBe(false);
   });
 
   it('reflects `open`', () => {

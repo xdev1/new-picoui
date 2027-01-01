@@ -449,7 +449,7 @@ class QuickSearchElement extends component({
         <span class="probe" aria-hidden="true" />
         <dialog
           class="dialog"
-          part="dialog"
+          part="base"
           data-appearance={this.appearance}
           data-anchored={this.anchor === null ? undefined : ''}
           aria-label={this.label === '' ? text('quickSearchLabel', null) : this.label}

@@ -317,7 +317,7 @@ ${defaultLogoCss}${userHeaderCss}
     min-width: 0;
   }
 
-  .user::part(button) {
+  .user::part(base) {
     justify-content: flex-start;
     gap: 0.625em;
     width: 100%;
@@ -358,8 +358,8 @@ ${defaultLogoCss}${userHeaderCss}
     margin-inline-start: auto;
   }
 
-  .action::part(button),
-  .icon-button::part(button) {
+  .action::part(base),
+  .icon-button::part(base) {
     width: 2em;
     height: 2em;
     min-height: 0;
@@ -368,8 +368,8 @@ ${defaultLogoCss}${userHeaderCss}
     font-size: var(--ui-large-font-size);
   }
 
-  .action:hover::part(button),
-  .icon-button:hover::part(button) {
+  .action:hover::part(base),
+  .icon-button:hover::part(base) {
     color: var(--ui-text-color);
   }
 
@@ -433,7 +433,7 @@ ${defaultLogoCss}${userHeaderCss}
 
   /* The tooltips, on the navigation's ground like the top bar's: a light one (the theme's, on a dark surface) would not show
      below the head line on a light page. */
-  .tooltip::part(tooltip) {
+  .tooltip::part(base) {
     border: 1px solid var(--ui-divider-color);
     background-color: var(--ui-dark-background-color);
     color: var(--ui-text-color);
@@ -455,7 +455,7 @@ ${defaultLogoCss}${userHeaderCss}
     margin-inline-start: 0.25em;
   }
 
-  .pinned-user::part(button) {
+  .pinned-user::part(base) {
     min-height: 0;
     padding: 0.125em;
     font-size: var(--ui-large-font-size);

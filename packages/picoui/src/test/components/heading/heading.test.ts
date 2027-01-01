@@ -40,8 +40,24 @@ describe('HeadingElement', () => {
 
     heading.level = 1;
     expect(heading.getAttribute('level')).toBe('1');
+    // @ts-expect-error A level is one of 1 to 6: also a compile error.
     expect(() => (heading.level = 7)).toThrow(RangeError);
+    // @ts-expect-error Likewise.
     expect(() => (heading.level = 1.5)).toThrow(RangeError);
+  });
+
+  it('has no size of its own by default, and reflects one; an invalid one throws, an invalid attribute is none', () => {
+    const heading = mount('<plain-heading level="1" size="9">Board</plain-heading>');
+
+    expect(heading.size).toBeNull();
+
+    heading.size = 3;
+    expect([heading.getAttribute('size'), heading.level]).toEqual(['3', 1]);
+    // @ts-expect-error A size is a level, one of 1 to 6: also a compile error.
+    expect(() => (heading.size = 0)).toThrow(RangeError);
+
+    heading.size = null;
+    expect(heading.hasAttribute('size')).toBe(false);
   });
 
   it('is a heading of its level for assistive tech', () => {
@@ -51,6 +67,13 @@ describe('HeadingElement', () => {
     expect([internalsOf.get(heading)?.role, internalsOf.get(heading)?.ariaLevel]).toEqual(['heading', '3']);
 
     heading.level = 1;
+    void heading.shadowRoot;
+    expect(internalsOf.get(heading)?.ariaLevel).toBe('1');
+  });
+
+  it('keeps its level for assistive tech, whatever its size', () => {
+    const heading = mount('<plain-heading level="1" size="4">Board</plain-heading>');
+
     void heading.shadowRoot;
     expect(internalsOf.get(heading)?.ariaLevel).toBe('1');
   });

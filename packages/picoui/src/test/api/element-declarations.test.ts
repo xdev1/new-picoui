@@ -90,6 +90,10 @@ describe('the elements\' declarations (src/main/api/elements)', () => {
       expect(ownMembers(type).filter((name) => !names.has(name))).toEqual([]);
     });
 
+    it('names no part after the element: the part of its main box is `base`', () => {
+      expect(declaration.parts.map(({ name }) => name)).not.toContain(tag.slice('ui-'.length));
+    });
+
     it('describes the element and each of its members, slots, parts and events', () => {
       const { props, methods, slots, parts, events } = declaration;
       const described = [...props, ...methods, ...slots, ...parts, ...events];

@@ -244,7 +244,7 @@ class CardButtonElement extends component({
     return (
       <button
         class="card-button"
-        part="card-button"
+        part="base"
         type="button"
         disabled={disabled}
         aria-labelledby={heading === '' ? undefined : HEADING_ID}

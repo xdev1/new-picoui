@@ -6,7 +6,7 @@ export type { LinkElement, LinkNavigateDetail };
  *
  * @tagname ui-link
  * @slot - The link's text; without an `href`, the app's own `<a>`.
- * @csspart link - The element's own `<a>`, only with an `href`.
+ * @csspart base - The element's own `<a>`, only with an `href`.
  * @fires {CustomEvent<LinkNavigateDetail>} navigate - A plain click on the link (no modifier key,
  *   no `target`), only with an `href`; cancelable (`detail.href`): a router cancels it and
  *   navigates itself, else the browser follows the link.

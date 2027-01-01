@@ -25,7 +25,7 @@
 - For assistive tech a list of items (`role="list"`, `role="listitem"` of their internals), the list named by its
   `label` (an attribute, reflected); an item is read as its heading, its time, its content. The marker is
   decoration: the text says what the tone means, not the color alone.
-- The look from the package's theme, no keys of its own. Parts: the timeline's `timeline`; the item's `marker`,
+- The look from the package's theme, no keys of its own. Parts: the timeline's `base`; the item's `marker`,
   `connector`, `heading`, `time`, `body`. No texts.
 - Not in it: a horizontal timeline, entries on alternating sides, a column on the other side of the line, entries
   up to an index highlighted (the progress of steps is another component), dashed lines, sizes to set, entries

@@ -34,7 +34,7 @@ describe('LinkElement', () => {
     const anchor = anchorOf(link)!;
 
     expect(anchor.getAttribute('href')).toBe('/boards/b1');
-    expect(anchor.getAttribute('part')).toBe('link');
+    expect(anchor.getAttribute('part')).toBe('base');
     expect(anchor.hasAttribute('target')).toBe(false);
     expect(anchor.hasAttribute('rel')).toBe(false);
     expect(anchor.querySelector('slot')!.assignedNodes()[0]!.textContent).toBe('Board 1');

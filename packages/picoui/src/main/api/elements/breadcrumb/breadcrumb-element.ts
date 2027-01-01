@@ -9,7 +9,7 @@ export type { BreadcrumbElement, BreadcrumbItem, BreadcrumbNavigateDetail };
  * @tagname ui-breadcrumb
  * @slot - The entries as markup: item elements (`<ui-breadcrumb-item>`), never shown themselves.
  * @slot item-<index> - In place of the label of the entry at that index (a name that is loaded).
- * @csspart breadcrumb - The navigation around the list.
+ * @csspart base - The navigation around the list.
  * @csspart list - The list of the entries.
  * @csspart item - An entry, with the separator before it.
  * @csspart crumb - An entry's button, or its text.

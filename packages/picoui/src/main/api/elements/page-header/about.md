@@ -3,7 +3,7 @@
 - `PageHeaderElement` (`<ui-page-header>`): the header of a page: its title
   (`heading`, an `h2`, the part `heading`) with its badges after it (the slot `badges`, e.g. a status in a
   `<ui-badge>`), its subtitle below, muted (`subheading`, the part `subheading`), and its actions at the end of the line (the slot `actions`,
-  e.g. buttons). Each part only when given. A block (the part `header`).
+  e.g. buttons). Each part only when given. A block (the part `base`).
 - `heading` and `subheading` are texts (attributes, reflected); what is more than a text is the app's, in the slots.
 - In a narrow header the actions wrap below the title (a flex row that wraps: no script, no query). Not selectable,
   like the toolbars. The look from the package's theme, no keys of its own; no texts.

@@ -157,7 +157,7 @@ class AvatarElement extends component({
     this.#internals.ariaHidden = name === '' ? 'true' : null;
 
     return (
-      <span class="avatar" part="avatar" data-size={size} data-shape={shape}>
+      <span class="avatar" part="base" data-size={size} data-shape={shape}>
         {pictured
           ? (
             <img

@@ -21,7 +21,7 @@
   (the node focused last, else the selected one, else the first); the arrows up and down through the nodes that
   show, right expands or moves to the first child, left collapses or moves to the parent, Home and End.
 - A render builds the list anew and gives the focus back to its node. The look from the package's theme, no keys of
-  its own; no texts. The part `tree`.
+  its own; no texts. The part `base`.
 - React: `TreeView` (`nodes`, `label`, `selected` and `expanded` controlled only when given, `onSelect(id)`,
   `onToggle(expanded)`, `ref`); on the server nothing.
 - Tests: `src/test/components/tree-view/tree-view.test.ts`, `src/test/react/tree-view.test.tsx`. Explorer: the page

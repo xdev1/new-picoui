@@ -389,7 +389,7 @@ const gridCss = /* css */ `
   .data-table__header-cell > .data-table__chevron {
     margin-block: -1em;
 
-    & .data-table__icon-button::part(button) {
+    & .data-table__icon-button::part(base) {
       padding-block: 0.125em;
       padding-inline: 0.25em;
     }
@@ -402,7 +402,7 @@ const gridCss = /* css */ `
     margin-block: -1em;
     margin-inline: 0.25em -0.5em;
 
-    & .data-table__icon-button::part(button) {
+    & .data-table__icon-button::part(base) {
       padding-block: 0.125em;
       padding-inline: 0.25em;
     }

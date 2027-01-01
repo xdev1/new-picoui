@@ -98,7 +98,7 @@ class PopoverElement extends component({
 
     this.#surface = document.createElement('div');
     this.#surface.className = 'popover';
-    this.#surface.setAttribute('part', 'popover');
+    this.#surface.setAttribute('part', 'base');
     this.#surface.setAttribute('popover', 'auto');
     this.#surface.setAttribute('role', 'dialog');
     this.#surface.append(content);

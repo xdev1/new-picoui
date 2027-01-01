@@ -24,7 +24,7 @@ function mount(html: string): { popover: PopoverElement; trigger: HTMLElement; s
   return {
     popover,
     trigger: popover.firstElementChild as HTMLElement,
-    surface: popover.shadowRoot!.querySelector<HTMLElement>('[part="popover"]')!,
+    surface: popover.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!,
   };
 }
 

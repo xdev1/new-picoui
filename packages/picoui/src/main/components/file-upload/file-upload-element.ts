@@ -299,7 +299,7 @@ class FileUploadElement extends faceComponent<FileUploadValues, FileUploadEvents
     this.#clear = button({ class: 'clear', part: 'clear-button' });
     this.#listHeader = create('div', { class: 'list-header', hidden: '' }, [this.#clear, this.#uploadAll]);
     this.#list = create('ul', { class: 'list', part: 'list', hidden: '' });
-    this.#root = create('div', { class: 'root', part: 'root' }, [dropzone, this.#listHeader, this.#list]);
+    this.#root = create('div', { class: 'root', part: 'base' }, [dropzone, this.#listHeader, this.#list]);
     this.#tooltip = create('div', { class: 'tooltip', part: 'tooltip', popover: 'manual', role: 'tooltip' });
     this.#dialogImage = create('img', { alt: '' });
     this.#dialogClose = create('button', { type: 'button', class: 'icon-button dialog-close' }, [

@@ -6,7 +6,7 @@ export type { PaginationAppearance, PaginationChangeDetail, PaginationElement };
  * the numbers (`page`, `pageSize`, `total`) and shows the items of the page itself.
  *
  * @tagname ui-pagination
- * @csspart pagination - The whole row.
+ * @csspart base - The whole row.
  * @csspart range - The range of the items shown.
  * @csspart pager - The navigation: previous, the pages, next.
  * @csspart page - A page's button.

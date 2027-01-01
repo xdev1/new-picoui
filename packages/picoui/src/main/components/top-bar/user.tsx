@@ -39,7 +39,7 @@ const userHeaderOf = (user: TopBarUser, avatarTag: string): VElement => (
 const userHeaderCss = /* css */ `
   /* The user's avatar: 2em with the border of the button it is in. On the dark ground a stronger tint than the
      avatar's own, which is made for a page and would not show here. */
-  .avatar::part(avatar) {
+  .avatar::part(base) {
     width: calc(2em - 2px);
     height: calc(2em - 2px);
     background: color-mix(in srgb, var(--ui-accent-color) 35%, var(--ui-dark-background-color));

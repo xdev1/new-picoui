@@ -124,7 +124,7 @@ class PageHeaderElement extends component({
     );
 
     return (
-      <header class="header" part="header">
+      <header class="header" part="base">
         <div class="main">{titles}</div>
         <slot name="actions" class="actions" />
       </header>

@@ -28,4 +28,14 @@ describe('TextElement', () => {
     expect(text.getAttribute('size')).toBe('small');
     expect(() => (text.size = 'tiny' as never)).toThrow(RangeError);
   });
+
+  it('is neutral by default, and reflects its tone; an invalid one throws, an invalid attribute is the default', () => {
+    const text = mount('<plain-text tone="loud">Note</plain-text>');
+
+    expect(text.tone).toBe('neutral');
+
+    text.tone = 'muted';
+    expect(text.getAttribute('tone')).toBe('muted');
+    expect(() => (text.tone = 'info' as never)).toThrow(RangeError);
+  });
 });

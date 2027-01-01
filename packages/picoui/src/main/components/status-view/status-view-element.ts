@@ -183,7 +183,7 @@ const statusViewCss = /* css */ `
     display: block;
   }
 
-  .screen .action::part(button) {
+  .screen .action::part(base) {
     width: 100%;
     justify-content: center;
     min-height: 2.6em;

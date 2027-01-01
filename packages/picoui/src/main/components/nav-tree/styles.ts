@@ -575,7 +575,7 @@ ${navTreeBadgeCss}
     }
   }
 
-  .item-action[aria-pressed='true']::part(button) {
+  .item-action[aria-pressed='true']::part(base) {
     background-color: color-mix(in srgb, var(--ui-accent-color) 18%, transparent);
     color: var(--ui-accent-color);
   }
@@ -586,8 +586,8 @@ ${navTreeBadgeCss}
     height: 1em;
   }
 
-  .row-menu::part(button),
-  .item-action::part(button) {
+  .row-menu::part(base),
+  .item-action::part(base) {
     width: 1.5em;
     height: 1.5em;
     min-height: 0;
@@ -699,8 +699,8 @@ ${navTreeBadgeCss}
       }
     }
 
-    .row-menu::part(button),
-    .item-action::part(button) {
+    .row-menu::part(base),
+    .item-action::part(base) {
       width: 2.25em;
       height: 2.25em;
     }

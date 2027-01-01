@@ -28,7 +28,7 @@ body {
 .shell__search-box {
   margin-inline-end: 0.5rem;
 
-  &::part(button) {
+  &::part(base) {
     font-weight: normal;
   }
 }

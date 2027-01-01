@@ -8,7 +8,7 @@ export type { QuickSearchAppearance, QuickSearchElement, QuickSearchItem, QuickS
  * its own: the app opens it by `open`, e.g. from a button of its header.
  *
  * @tagname ui-quick-search
- * @csspart dialog - The dialog's surface.
+ * @csspart base - The dialog's surface.
  * @csspart input - The field.
  * @csspart list - The entries.
  * @csspart heading - A section's heading.

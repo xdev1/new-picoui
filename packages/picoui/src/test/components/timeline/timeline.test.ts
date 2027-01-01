@@ -40,12 +40,12 @@ describe('TimelineElement and TimelineItemElement', () => {
     const timeline = document.querySelector('plain-timeline') as TimelineElement;
     const [list, item] = attach.mock.results.map((result) => result.value as ElementInternals);
 
-    expect(partOf(timeline, 'timeline')).not.toBeNull();
+    expect(partOf(timeline, 'base')).not.toBeNull();
     expect([list!.role, list!.ariaLabel, item!.role]).toEqual(['list', 'History', 'listitem']);
 
     timeline.label = '';
 
-    expect(partOf(timeline, 'timeline')).not.toBeNull();
+    expect(partOf(timeline, 'base')).not.toBeNull();
     expect(list!.ariaLabel).toBeNull();
   });
 

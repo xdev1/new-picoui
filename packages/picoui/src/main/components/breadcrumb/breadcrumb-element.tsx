@@ -229,7 +229,7 @@ function breadcrumbView(
   const text = createLocalizer(i18n);
 
   return (
-    <nav class="breadcrumb" part="breadcrumb" aria-label={label === '' ? text('breadcrumbLabel', null) : label}>
+    <nav class="breadcrumb" part="base" aria-label={label === '' ? text('breadcrumbLabel', null) : label}>
       <ol class="list" part="list">
         {items.map((item, index) => (
           <li class="item" part="item">{crumbOf(item, index, index === items.length - 1, onGo)}</li>

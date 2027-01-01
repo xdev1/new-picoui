@@ -77,7 +77,7 @@ class TimelineElement extends component({
     this.#internals.ariaLabel = this.label === '' ? null : this.label;
 
     return (
-      <div class="timeline" part="timeline">
+      <div class="timeline" part="base">
         {/* Items came or went: whether one has an icon may have changed. */}
         <slot onslotchange={() => this[syncEntries]()} />
       </div>

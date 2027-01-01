@@ -7,7 +7,7 @@ export type { PageHeaderElement };
  * @tagname ui-page-header
  * @slot badges - After the title (e.g. a status, as badges).
  * @slot actions - At the end of the line (e.g. buttons); in a narrow header below the title.
- * @csspart header - The whole header.
+ * @csspart base - The whole header.
  * @csspart heading - The title.
  * @csspart subheading - The subtitle.
  */

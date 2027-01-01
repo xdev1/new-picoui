@@ -266,7 +266,7 @@ describe('form association', () => {
       await flush();
       fieldset.disabled = true;
 
-      expect(element.shadowRoot!.querySelector('[part="root"]')!.hasAttribute('inert')).toBe(true);
+      expect(element.shadowRoot!.querySelector('[part="base"]')!.hasAttribute('inert')).toBe(true);
       expect(element.disabled).toBe(false);
       expect(element.willValidate).toBe(false);
       expect(values()).toEqual([]);
@@ -277,7 +277,7 @@ describe('form association', () => {
 
       fieldset.disabled = false;
 
-      expect(element.shadowRoot!.querySelector('[part="root"]')!.hasAttribute('inert')).toBe(false);
+      expect(element.shadowRoot!.querySelector('[part="base"]')!.hasAttribute('inert')).toBe(false);
       expect(values()).toEqual(['id-a']);
     });
 

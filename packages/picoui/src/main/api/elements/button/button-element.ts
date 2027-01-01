@@ -7,7 +7,7 @@ export type { ButtonElement, ButtonSize, ButtonType, ButtonVariant };
  *
  * @tagname ui-button
  * @slot - The button's content: text, icons.
- * @csspart button - The native button inside.
+ * @csspart base - The native button inside.
  */
 declare class ButtonElement extends FormAssociatedElement {
   /**

@@ -133,6 +133,12 @@ for each element: `AGENTS.md`.
   `src/main/api/elements/` (its description, properties with their defaults and attributes, methods, slots, parts and
   events; no implementation), which the element's class implements. The class's config says nothing of it again. See
   `AGENTS.md`, "The elements' declarations".
+- The part of an element's main box is named `base`, in every element: the one inner box that draws its look (a
+  badge's pill, a card's surface, a button's native button, a dialog's surface, the file upload's frame). So an app
+  styles any of them without looking the name up: `ui-card::part(base)`. The other parts are named after what they
+  are (`header`, `heading`, `footer`).
+  - None where there is no such box: an element that is its own box (the heading, the text, the layout elements),
+    and one whose look is several boxes side by side (the tabs' list and panels).
 - "Not set": a property returns the value with its meaning; `null` only where no value exists.
   - `string`: `''`. `boolean`: `false`, the attribute missing. A set of values: its default (`density`: `'normal'`).
   - `number` with a meaning for "not set" (a limit, a count): that value as the default, no minimum `0`, no maximum

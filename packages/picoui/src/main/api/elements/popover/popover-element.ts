@@ -8,7 +8,7 @@ export type { PopoverElement };
  * @tagname ui-popover
  * @slot - The trigger: one element, e.g. a button; no box of its own.
  * @slot content - What the popover shows.
- * @csspart popover - The surface.
+ * @csspart base - The surface.
  * @fires {Event} toggle - It opened or closed, by the user or the app; `open` says which.
  */
 declare class PopoverElement extends HTMLElement {

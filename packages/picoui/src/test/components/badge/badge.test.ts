@@ -14,7 +14,7 @@ function mount(html: string): BadgeElement {
   return document.body.firstElementChild as BadgeElement;
 }
 
-const toneOf = (badge: BadgeElement) => badge.shadowRoot!.querySelector<HTMLElement>('[part="badge"]')!.dataset['tone'];
+const toneOf = (badge: BadgeElement) => badge.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!.dataset['tone'];
 
 describe('BadgeElement', () => {
   it('shows its content in its tone, neutral without one, and reflects it', () => {
@@ -32,7 +32,7 @@ describe('BadgeElement', () => {
 
   it('shows its tone as its appearance says: filled without one, the default for an invalid attribute', () => {
     const badge = mount('<plain-badge appearance="dot">Active</plain-badge>');
-    const appearanceOf = () => badge.shadowRoot!.querySelector<HTMLElement>('[part="badge"]')!.dataset['appearance'];
+    const appearanceOf = () => badge.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!.dataset['appearance'];
 
     expect([badge.appearance, appearanceOf()]).toEqual(['dot', 'dot']);
 

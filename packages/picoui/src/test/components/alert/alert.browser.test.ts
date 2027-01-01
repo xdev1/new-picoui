@@ -35,7 +35,7 @@ const partOf = (alert: AlertElement, part: string) => alert.shadowRoot!.querySel
 describe('AlertElement in the browser', () => {
   it('is a block with a frame and its tone\'s icon; the icon before the message, the actions after it', async () => {
     const alert = await mount('tone="warning" heading="Not approved"');
-    const box = getComputedStyle(partOf(alert, 'alert'));
+    const box = getComputedStyle(partOf(alert, 'base'));
     const icon = partOf(alert, 'icon');
     const left = (element: Element) => element.getBoundingClientRect().left;
 
@@ -73,7 +73,7 @@ describe('AlertElement in the browser', () => {
   });
 
   it('is a strip with only a line below it as a banner', async () => {
-    const box = getComputedStyle(partOf(await mount('banner'), 'alert'));
+    const box = getComputedStyle(partOf(await mount('banner'), 'base'));
 
     expect([box.borderTopWidth, box.borderLeftWidth, box.borderBottomWidth]).toEqual(['0px', '0px', '1px']);
     expect(box.borderTopLeftRadius).toBe('0px');

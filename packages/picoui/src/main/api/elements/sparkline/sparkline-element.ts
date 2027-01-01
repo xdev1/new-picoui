@@ -10,7 +10,7 @@ export type { SparklineAppearance, SparklineCurve, SparklineElement, SparklineTo
  * (`values="3 5 4 8"`), which counts while the property `values` is empty.
  *
  * @tagname ui-sparkline
- * @csspart sparkline - The drawing.
+ * @csspart base - The drawing.
  * @csspart line - The line.
  * @csspart fill - The area below the line; not with the appearance `line`.
  */

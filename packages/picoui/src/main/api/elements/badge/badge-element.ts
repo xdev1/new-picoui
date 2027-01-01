@@ -6,7 +6,7 @@ export type { BadgeAppearance, BadgeElement, BadgeTone };
  *
  * @tagname ui-badge
  * @slot - The badge's content: a short text, icons.
- * @csspart badge - The pill.
+ * @csspart base - The pill.
  */
 declare class BadgeElement extends HTMLElement {
   /**

@@ -40,7 +40,7 @@ type DatePickerCalendarSize = 'default' | 'minimal' | 'maximal';
  * field: in a form, use the date field.
  *
  * @tagname ui-date-picker
- * @csspart calendar - The box of the calendar.
+ * @csspart base - The box of the calendar.
  * @fires {Event} change - The user picked or cleared a value.
  */
 declare class DatePickerElement extends HTMLElement {

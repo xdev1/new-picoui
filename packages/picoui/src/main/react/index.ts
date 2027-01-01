@@ -193,6 +193,7 @@ export type {
 } from '../api/elements/file-upload/file-upload-element.js';
 export type { FlankSide } from '../api/elements/flank/flank-element.js';
 export type { FormLayoutLabels } from '../api/elements/form-layout/form-layout-element.js';
+export type { HeadingLevel } from '../api/elements/heading/heading-element.js';
 export type { LinkNavigateDetail } from '../api/elements/link/link-element.js';
 export type {
   ListDetailAction,
@@ -230,7 +231,7 @@ export type {
 export type { SplitPanelOrientation, SplitPanelPane } from '../api/elements/split-panel/split-panel-element.js';
 export type { StatusViewKind, StatusViewLayout } from '../api/elements/status-view/status-view-element.js';
 export type { TabsAlign, TabsOrientation } from '../api/elements/tabs/tabs-element.js';
-export type { TextSize } from '../api/elements/text/text-element.js';
+export type { TextSize, TextTone } from '../api/elements/text/text-element.js';
 export type { TimelineTone } from '../api/elements/timeline-item/timeline-item-element.js';
 export type { TopBarAction, TopBarUser } from '../api/elements/top-bar/top-bar-element.js';
 export type { TreeViewNode, TreeViewSelectDetail } from '../api/elements/tree-view/tree-view-element.js';

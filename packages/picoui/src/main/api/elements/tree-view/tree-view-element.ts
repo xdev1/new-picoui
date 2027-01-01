@@ -8,7 +8,7 @@ export type { TreeViewElement, TreeViewNode, TreeViewSelectDetail };
  * A tree of nodes of any depth, one of them selected: folders, categories, an outline.
  *
  * @tagname ui-tree-view
- * @csspart tree - The list of the top nodes.
+ * @csspart base - The list of the top nodes.
  * @fires {CustomEvent<TreeViewSelectDetail>} select - The user chose a node (`detail.id`);
  *   canceled, it is not selected.
  * @fires {Event} toggle - The user expanded or collapsed a node; `expanded` has the new list.

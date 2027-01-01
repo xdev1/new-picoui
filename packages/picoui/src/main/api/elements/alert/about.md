@@ -12,7 +12,7 @@
 - The look from the package's theme, no keys of its own: a frame and a light ground mixed from the tone's color and
   `backgroundColor`, the icon in the tone's color, the texts in `textColor` and `fontSize`, `popupBorderRadius`.
   The box has the tone's color as its `color`, which the frame, the ground and the icon take: a tone is one rule.
-  The part `alert` is the box.
+  The part `base` is the box.
 - The icons: Tabler's `info-circle`, `circle-check`, `alert-triangle`, `alert-circle` (and `x`, the close button's),
   each a CSS image drawn as a mask. Decorative (`aria-hidden`): the message says what the tone means, not the color or the icon alone.
 - `banner` (a boolean attribute, reflected): a strip across its container, no frame around it and no round corners,

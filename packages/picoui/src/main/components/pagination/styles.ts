@@ -82,7 +82,7 @@ const paginationCss = /* css */ `
 
   /* Previous and next: fully round and small, like the page numbers (one row of circles). A disabled one is only
      faded. */
-  .arrow::part(button) {
+  .arrow::part(base) {
     box-sizing: border-box;
     width: 1.7em;
     height: 1.7em;
@@ -91,7 +91,7 @@ const paginationCss = /* css */ `
     justify-content: center;
   }
 
-  .arrow[disabled]::part(button) {
+  .arrow[disabled]::part(base) {
     background-color: transparent;
     opacity: 0.4;
     cursor: not-allowed;

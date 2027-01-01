@@ -6,7 +6,7 @@ export type { TooltipElement };
  *
  * @tagname ui-tooltip
  * @slot - The trigger: one element, e.g. a button; no box of its own.
- * @csspart tooltip - The box with the text.
+ * @csspart base - The box with the text.
  */
 declare class TooltipElement extends HTMLElement {
   /**

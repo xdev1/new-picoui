@@ -62,8 +62,8 @@ ${screenCss}
     display: block;
   }
 
-  .submit::part(button),
-  .provider::part(button) {
+  .submit::part(base),
+  .provider::part(base) {
     width: 100%;
     justify-content: center;
     gap: 0.6em;
@@ -121,8 +121,8 @@ ${screenCss}
 
   /* Narrow or touch: bigger targets. */
   @media (max-width: 30em), (pointer: coarse) {
-    .submit::part(button),
-    .provider::part(button) {
+    .submit::part(base),
+    .provider::part(base) {
       min-height: 3.15em;
     }
   }

@@ -12,8 +12,7 @@ function mount(html: string): DatePickerElement {
 }
 
 // The picker's shadow root, inside the element's.
-const pickerRootOf = (element: DatePickerElement) =>
-  element.shadowRoot!.querySelector('[part="calendar"]')!.shadowRoot!;
+const pickerRootOf = (element: DatePickerElement) => element.shadowRoot!.querySelector('[part="base"]')!.shadowRoot!;
 
 // The element's render (reading its shadow root runs it), then the picker's, which renders a change in a microtask.
 async function rendered(element: DatePickerElement): Promise<void> {

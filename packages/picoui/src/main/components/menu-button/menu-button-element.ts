@@ -99,7 +99,7 @@ class MenuButtonElement extends component({
     this.#button = document.createElement('button');
     this.#button.className = 'button';
     this.#button.type = 'button';
-    this.#button.setAttribute('part', 'button');
+    this.#button.setAttribute('part', 'base');
 
     const chevron = document.createElement('span');
 

@@ -35,7 +35,7 @@ describe('AlertElement', () => {
     const alert = mount('<plain-alert>The minutes are not approved yet.</plain-alert>');
 
     expect(alert.tone).toBe('info');
-    expect(partOf(alert, 'alert')!.dataset.tone).toBe('info');
+    expect(partOf(alert, 'base')!.dataset.tone).toBe('info');
     expect(partOf(alert, 'icon')!.getAttribute('aria-hidden')).toBe('true');
     expect(partOf(alert, 'content')!.querySelector('slot')!.assignedNodes()[0]!.textContent).toBe(
       'The minutes are not approved yet.',
@@ -57,12 +57,12 @@ describe('AlertElement', () => {
   it('takes a tone as an attribute and a property; an invalid attribute is the default, an invalid property throws', () => {
     const alert = mount('<plain-alert tone="warning"></plain-alert>');
 
-    expect(partOf(alert, 'alert')!.dataset.tone).toBe('warning');
+    expect(partOf(alert, 'base')!.dataset.tone).toBe('warning');
 
     alert.tone = 'danger';
 
     expect(alert.getAttribute('tone')).toBe('danger');
-    expect(partOf(alert, 'alert')!.dataset.tone).toBe('danger');
+    expect(partOf(alert, 'base')!.dataset.tone).toBe('danger');
 
     alert.setAttribute('tone', 'loud');
 

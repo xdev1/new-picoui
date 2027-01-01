@@ -39,7 +39,7 @@ describe('CardElement', () => {
 
     await settle();
 
-    expect(partOf(card, 'card')).not.toBeNull();
+    expect(partOf(card, 'base')).not.toBeNull();
     expect(partOf(card, 'body')!.querySelector('slot')!.assignedElements()[0]!.textContent).toBe('Content');
     expect(partOf(card, 'header')!.hidden).toBe(true);
     expect(partOf(card, 'footer')!.hidden).toBe(true);

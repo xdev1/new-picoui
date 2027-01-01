@@ -102,8 +102,8 @@ const baseCss = /* css */ `
   }
 
   /* An icon-only button of the table: square. */
-  .data-table__icon-button::part(button),
-  .data-table__action[data-icon-only]::part(button) {
+  .data-table__icon-button::part(base),
+  .data-table__action[data-icon-only]::part(base) {
     padding-inline: 0.5em;
   }
 

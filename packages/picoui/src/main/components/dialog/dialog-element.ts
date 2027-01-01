@@ -188,7 +188,7 @@ class DialogElement extends component({
 
     this.#content = elementOf('div', 'dialog-content', this.#header, this.#body, this.#footer);
 
-    this.#surface.setAttribute('part', 'dialog');
+    this.#surface.setAttribute('part', 'base');
     this.#surface.tabIndex = -1;
     this.#surface.setAttribute('aria-describedby', 'body');
     this.#surface.append(this.#content);

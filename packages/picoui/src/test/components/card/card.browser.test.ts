@@ -26,7 +26,7 @@ describe('CardElement in the browser', () => {
 
     await frames();
 
-    const surface = card.shadowRoot!.querySelector<HTMLElement>('[part="card"]')!;
+    const surface = card.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!;
     const top = (part: string) => card.shadowRoot!.querySelector(`[part="${part}"]`)!.getBoundingClientRect().top;
 
     expect(card.getBoundingClientRect().width).toBe(400);

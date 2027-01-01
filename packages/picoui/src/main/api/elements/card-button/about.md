@@ -14,7 +14,7 @@
   (`location.assign()`). A button, not a link (see "The nav tree"). Without an `href` a plain button: the app listens
   to `click`, and there is no `navigate`.
 - `disabled` (a boolean attribute, reflected): no click (also not one on its slotted content), no focus, dimmed.
-- A native `<button type="button">` in the shadow root (`delegatesFocus`, the part `card-button`), named by the
+- A native `<button type="button">` in the shadow root (`delegatesFocus`, the part `base`), named by the
   heading; the description and the slot `end` describe it (`aria-labelledby`, `aria-describedby`, ids of the same
   shadow root). The icon is decoration.
 - A block that fills its container (`height: 100%`): in a grid's row the card buttons are as high as the highest. The
@@ -22,7 +22,7 @@
 - The look from the package's theme, no keys of its own: `fieldBackgroundColor`, a frame in `dividerColor`,
   `popupBorderRadius`; under the pointer the frame in the accent with a small shadow (none with reduced motion); the
   button's focus ring. The heading in `fontSize`, bold; the description muted in `smallFontSize`. Parts:
-  `card-button`, `icon`, `heading`, `description`. No texts.
+  `base`, `icon`, `heading`, `description`. No texts.
 - Not in it: a menu of its own (⋯), a selected state, a picture on top, free content, until a page needs them.
 - React: `CardButton` (`heading`, `description`, `href`, `disabled`; `icon`: a `ReactNode` in a `<span slot>`,
   `endContent` by `rowSlot`; `onNavigate(href)`: the app's router, with it the element's `navigate` is canceled;

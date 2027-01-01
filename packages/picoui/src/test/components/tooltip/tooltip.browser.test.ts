@@ -18,7 +18,7 @@ function mount(html: string): { tooltip: TooltipElement; trigger: HTMLElement; b
   return {
     tooltip,
     trigger: tooltip.firstElementChild as HTMLElement,
-    box: tooltip.shadowRoot!.querySelector<HTMLElement>('[part="tooltip"]')!,
+    box: tooltip.shadowRoot!.querySelector<HTMLElement>('[part="base"]')!,
   };
 }
 

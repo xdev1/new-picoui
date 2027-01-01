@@ -124,7 +124,7 @@ function queries(element: FileUploadElement) {
     shadow,
     ui,
     input,
-    root: shadow.querySelector<HTMLElement>('[part="root"]')!,
+    root: shadow.querySelector<HTMLElement>('[part="base"]')!,
     dropzone: shadow.querySelector<HTMLElement>('[part="dropzone"]')!,
     choose: (...files: File[]) => fireEvent.change(input, { target: { files } }),
     rowOf: (name: string) => ui.getByText(name).closest('li')!,
@@ -1122,7 +1122,7 @@ describe('file upload element', () => {
 
       expect(upload).not.toHaveBeenCalled();
       expect(ui.queryByRole('list', { hidden: true })?.hidden).toBe(true);
-      expect(shadow.querySelector('[part="root"]')?.hasAttribute('inert')).toBe(true);
+      expect(shadow.querySelector('[part="base"]')?.hasAttribute('inert')).toBe(true);
     });
   });
 

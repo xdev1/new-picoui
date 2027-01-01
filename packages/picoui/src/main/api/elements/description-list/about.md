@@ -5,7 +5,7 @@
   (an attribute, reflected) and, as its content (the default slot), the value: a text, or anything else (a badge, a
   link).
 - Only item elements, no `items` property: the values are content of the app's, not data of the list's.
-- A grid of two columns (the part `list`): the labels' as wide as the longest label, each at its end, next to its value
+- A grid of two columns (the part `base`): the labels' as wide as the longest label, each at its end, next to its value
   (like a form layout's labels aside), the values in the rest; an
   entry is a subgrid of both, its label and its value on one baseline. A value's long word wraps.
 - Narrower than `17.5em` (the list's own width, a container query): one column, each label above its value, at the start.

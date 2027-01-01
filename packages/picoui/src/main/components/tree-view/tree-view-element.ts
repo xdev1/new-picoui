@@ -234,7 +234,7 @@ class TreeViewElement extends component({
 
     this.#tree = document.createElement('ul');
     this.#tree.setAttribute('role', 'tree');
-    this.#tree.setAttribute('part', 'tree');
+    this.#tree.setAttribute('part', 'base');
     this.#tree.addEventListener('click', (event) => this.#onClick(event));
     this.#tree.addEventListener('keydown', (event) => this.#onKeyDown(event));
     this.#tree.addEventListener('focusin', (event) => this.#onFocusIn(event));

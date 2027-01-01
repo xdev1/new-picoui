@@ -329,14 +329,14 @@ describe('the Vue components of the elements', () => {
     expect(seen).toEqual(['lunch', 'month', '2027-01-01']);
   });
 
-  it('give the heading its level and the text its size, with their content', () => {
-    const heading = mount<HeadingElement>(() => h(Heading, { level: 3 }, { default: () => 'Board' }));
+  it('give the heading its level and its size, the text its size and its tone, with their content', () => {
+    const heading = mount<HeadingElement>(() => h(Heading, { level: 1, size: 3 }, { default: () => 'Board' }));
 
-    expect([heading.level, heading.textContent]).toEqual([3, 'Board']);
+    expect([heading.level, heading.size, heading.textContent]).toEqual([1, 3, 'Board']);
 
-    const text = mount<TextElement>(() => h(Text, { size: 'large' }, { default: () => 'Note' }));
+    const text = mount<TextElement>(() => h(Text, { size: 'large', tone: 'muted' }, { default: () => 'Note' }));
 
-    expect([text.size, text.textContent]).toEqual(['large', 'Note']);
+    expect([text.size, text.tone, text.textContent]).toEqual(['large', 'muted', 'Note']);
   });
 
   it('give the split panel its panes, bind `position`, and tell its own `change` only', async () => {

@@ -13,7 +13,7 @@
   - A tooltip is this package's tooltip element around its trigger (`internal-top-bar-tooltip-<n>`,
     `shared/tooltip.ts`: `withTooltip`), never a `title`: an entry's description, an action's label, the user's
     name. The cockpit's, the nav tree's and the app frame's likewise, each under its own tag. The top bar's and
-    the cockpit's are on the bar's ground with a line around them (`::part(tooltip)`): the theme's, light on a dark
+    the cockpit's are on the bar's ground with a line around them (`::part(base)`): the theme's, light on a dark
     surface, would not show below the bar on a light page.
   - A group: an entry (its icon, its name, a chevron) that opens a two-pane menu. The icon from `groups`
     (`NavTreeGroup`: `name`, `icon?`; found by its name), in the accent like the items'; without one, none.

@@ -31,7 +31,8 @@
 - Forms (the login's rule): a submit button in the footer without a form of its own submits the body's first
   `<form>` (`requestSubmit()`), after the click's whole dispatch, so the app's listener cancels it.
 - The look from the package's theme, the controller's, no keys of its own; its entrance and closing animated (none
-  with reduced motion). Parts: `dialog`, `header`, `heading`, `subheading`, `body`, `footer`, `close`, `maximize`.
+  with reduced motion). Parts: `base` (the surface), `header`, `heading`, `subheading`, `body`, `footer`, `close`,
+  `maximize`.
   Texts: `dialogLabelClose`, `dialogLabelMaximize`, `dialogLabelRestore`. The header's buttons are this package's
   (`internal-dialog-button-<n>`), each with its name as a tooltip, this package's too
   (`internal-dialog-tooltip-<n>`), never a `title`.

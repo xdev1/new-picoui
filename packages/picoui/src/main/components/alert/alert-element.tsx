@@ -114,7 +114,7 @@ const alertCss = /* css */ `
     margin: -0.125em -0.25em -0.125em 0;
   }
 
-  .close::part(button) {
+  .close::part(base) {
     width: 1.75em;
     height: 1.75em;
     min-height: 0;
@@ -211,7 +211,7 @@ class AlertElement extends component({
     this.#internals.role = tone === 'warning' || tone === 'danger' ? 'alert' : 'status';
 
     return (
-      <div class="alert" part="alert" data-tone={tone}>
+      <div class="alert" part="base" data-tone={tone}>
         <span class="icon" part="icon" aria-hidden="true" />
         <div class="text">
           {heading === '' ? null : <div class="heading" part="heading">{heading}</div>}

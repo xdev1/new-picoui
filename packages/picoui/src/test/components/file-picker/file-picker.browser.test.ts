@@ -353,7 +353,7 @@ it('uploads a file into the folder shown, lists the entries again and chooses th
   await shows(picker, ['Draft.txt']);
 
   transfer.items.add(new File(['Hello'], 'Notes.txt', { type: 'text/plain' }));
-  inside(picker, '.upload').shadowRoot!.querySelector('[part~="root"]')!.dispatchEvent(
+  inside(picker, '.upload').shadowRoot!.querySelector('[part~="base"]')!.dispatchEvent(
     new DragEvent('drop', { dataTransfer: transfer, bubbles: true, cancelable: true }),
   );
 

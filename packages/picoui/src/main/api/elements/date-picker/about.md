@@ -23,7 +23,7 @@
     (ISO 8601), a month, a quarter and a year are the calendar's own (`1405-09`), so the app changes such a value
     with the calendar.
   - `change` (bubbling) on each change by the user; a value set by the app fires none.
-  - The core rendered once into its shadow root (the part `calendar`, as wide as `maxSheetCount` sheets, at most the
+  - The core rendered once into its shadow root (the part `base`, as wide as `maxSheetCount` sheets, at most the
     element's), its theme and texts the provider's; a prop change is the core's `update()`, a new theme or adapter
     a new core with the value and the props.
   - React: `DatePicker` (its props as properties, `value` when given, `onChange(value)`, `ref`); on the server

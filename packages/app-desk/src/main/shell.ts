@@ -152,13 +152,13 @@ class DeskShell extends LitElement {
       margin-inline-end: 0.5rem;
     }
 
-    .search-box::part(button) {
+    .search-box::part(base) {
       border-color: transparent;
       background: color-mix(in srgb, currentcolor 8%, transparent);
       font-weight: normal;
     }
 
-    .search-box::part(button):hover {
+    .search-box::part(base):hover {
       background: color-mix(in srgb, currentcolor 14%, transparent);
     }
 

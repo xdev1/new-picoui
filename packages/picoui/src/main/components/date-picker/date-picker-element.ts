@@ -115,7 +115,7 @@ class DatePickerElement extends component({
 
     this.#calendar = document.createElement('div');
     this.#calendar.className = 'calendar';
-    this.#calendar.setAttribute('part', 'calendar');
+    this.#calendar.setAttribute('part', 'base');
     // The host made the shadow root for the stylesheet.
     this.shadowRoot!.append(this.#calendar);
 

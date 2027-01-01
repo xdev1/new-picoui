@@ -404,7 +404,7 @@
 }
 
 /* Its buttons have only an icon: as wide as high, so the icons are close together too. */
-.organizer__toolbar-end ::part(button) {
+.organizer__toolbar-end ::part(base) {
   padding-inline: 0.5em;
 }
 

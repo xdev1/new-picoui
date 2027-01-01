@@ -155,7 +155,7 @@ class ButtonElement extends faceComponent({
     return (
       <button
         class="button"
-        part="button"
+        part="base"
         type="button"
         disabled={this.#isDisabled()}
         // Only an icon, no text: on a touch screen it keeps its size (the stylesheet's rule).

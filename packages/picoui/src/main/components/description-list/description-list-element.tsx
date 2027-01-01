@@ -72,7 +72,7 @@ class DescriptionListElement extends component({
 
   #render(): VElement {
     return (
-      <div class="list" part="list">
+      <div class="list" part="base">
         <slot />
       </div>
     );

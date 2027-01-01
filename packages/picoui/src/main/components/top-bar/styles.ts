@@ -252,7 +252,7 @@ ${defaultLogoCss}
     height: 100%;
   }
 
-  .more::part(button) {
+  .more::part(base) {
     height: 100%;
     padding: 0 0.9em;
     border-radius: 0;
@@ -261,7 +261,7 @@ ${defaultLogoCss}
     font-weight: 500;
   }
 
-  .more[data-current]::part(button) {
+  .more[data-current]::part(base) {
     color: var(--ui-text-color);
     font-weight: 600;
   }
@@ -274,7 +274,7 @@ ${defaultLogoCss}
     gap: 0.25em;
   }
 
-  .action::part(button) {
+  .action::part(base) {
     width: 2em;
     height: 2em;
     min-height: 0;
@@ -283,7 +283,7 @@ ${defaultLogoCss}
     font-size: var(--ui-large-font-size);
   }
 
-  .action:hover::part(button) {
+  .action:hover::part(base) {
     color: var(--ui-text-color);
   }
 
@@ -300,7 +300,7 @@ ${defaultLogoCss}
     margin-inline-start: 0.375em;
   }
 
-  .user::part(button) {
+  .user::part(base) {
     min-height: 0;
     padding: 0;
     border-radius: 50%;
@@ -336,7 +336,7 @@ ${defaultLogoCss}
 
   /* The tooltips, on the bar's ground like its menus: a light one (the theme's, on a dark surface) would not show
      below the bar on a light page. */
-  .tooltip::part(tooltip) {
+  .tooltip::part(base) {
     border: 1px solid var(--ui-divider-color);
     background-color: var(--ui-dark-background-color);
     color: var(--ui-text-color);
@@ -540,7 +540,7 @@ ${defaultLogoCss}
     opacity: 1;
   }
 
-  .item-action::part(button) {
+  .item-action::part(base) {
     width: 1.75em;
     height: 1.75em;
     min-height: 0;
@@ -549,11 +549,11 @@ ${defaultLogoCss}
     font-size: var(--ui-large-font-size);
   }
 
-  .item-action:hover::part(button) {
+  .item-action:hover::part(base) {
     color: var(--ui-text-color);
   }
 
-  .item-action[aria-pressed='true']::part(button) {
+  .item-action[aria-pressed='true']::part(base) {
     background-color: color-mix(in srgb, var(--ui-accent-color) 18%, transparent);
     color: var(--ui-accent-color);
   }

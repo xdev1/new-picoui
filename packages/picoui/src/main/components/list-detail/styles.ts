@@ -155,7 +155,7 @@ const listDetailCss = /* css */ `
     margin-inline-end: -0.375em;
   }
 
-  .group-action::part(button) {
+  .group-action::part(base) {
     width: 1.5em;
     height: 1.5em;
     min-height: 0;
@@ -305,7 +305,7 @@ const listDetailCss = /* css */ `
     }
   }
 
-  .row-menu::part(button) {
+  .row-menu::part(base) {
     width: 1.5em;
     height: 1.5em;
     min-height: 0;

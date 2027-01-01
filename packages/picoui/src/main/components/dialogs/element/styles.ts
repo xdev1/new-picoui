@@ -65,41 +65,41 @@ const dialogCss = /* css */ `
   }
 
   /* Form dialogs get a bit more room, so labelled fields aren't cramped. */
-  :host([data-dialog-type="form"][data-surface="dialog"][data-width="default"]:not([data-maximized])) .shell::part(dialog) {
+  :host([data-dialog-type="form"][data-surface="dialog"][data-width="default"]:not([data-maximized])) .shell::part(base) {
     min-width: min(calc(100dvw - 4em), 26em);
   }
 
   /* A progress dialog: a bit wider, so its bar is no stub. */
-  :host([data-dialog-type="progress"][data-surface="dialog"][data-width="default"]:not([data-maximized])) .shell::part(dialog) {
+  :host([data-dialog-type="progress"][data-surface="dialog"][data-width="default"]:not([data-maximized])) .shell::part(base) {
     min-width: min(calc(100dvw - 4em), 26em);
   }
 
   /* With details (technical text: a response, a stack trace): wider, so their lines break less. */
-  :host([data-details][data-surface="dialog"][data-width="default"]:not([data-maximized])) .shell::part(dialog) {
+  :host([data-details][data-surface="dialog"][data-width="default"]:not([data-maximized])) .shell::part(base) {
     min-width: min(calc(100dvw - 4em), 28em);
   }
 
   /* A dialog as wide as its buttons leaves no room between a link button and the others: a bit wider, so four
      buttons and that distance fit. */
-  :host([data-link-buttons][data-surface="dialog"][data-width="default"]:not([data-maximized])) .shell::part(dialog) {
+  :host([data-link-buttons][data-surface="dialog"][data-width="default"]:not([data-maximized])) .shell::part(base) {
     max-width: min(calc(100dvw - 4em), 29em);
   }
 
   /* A question in place of the content: the dialog is only as wide as the question needs, not the form's floor. */
-  :host([data-asking]:not([data-surface="drawer"])) .shell::part(dialog) {
+  :host([data-asking]:not([data-surface="drawer"])) .shell::part(base) {
     width: fit-content;
     min-width: 0;
   }
 
   /* The morph between the form and a question (data-morphing, see #morphQuestion in element.ts): no scrollbars
      while the box changes its size, and nothing outside the box. */
-  :host([data-morphing]) .shell::part(dialog),
+  :host([data-morphing]) .shell::part(base),
   :host([data-morphing]) .shell::part(body) {
     overflow: hidden;
   }
 
   /* The round placeholder: a spinner in a circle, no header and no footer (it has no content for them). */
-  :host([data-spinner]) .shell::part(dialog) {
+  :host([data-spinner]) .shell::part(base) {
     min-width: 0;
     width: 3.25em;
     height: 3.25em;
@@ -501,19 +501,19 @@ const dialogCss = /* css */ `
     position: relative;
   }
 
-  .action-button::part(button) {
+  .action-button::part(base) {
     min-width: 5em;
     padding: 0.5em 1.25em;
   }
 
   /* A link button keeps the padding (the others' height and baseline, room to click), not the least width. So
      its focus ring is on its edge, like the others'. */
-  .action-button[variant='link']::part(button) {
+  .action-button[variant='link']::part(base) {
     min-width: 0;
     margin-inline: 0;
   }
 
-  .action-button[variant='link']::part(button):focus-visible {
+  .action-button[variant='link']::part(base):focus-visible {
     outline-offset: var(--ui-focus-ring-offset);
   }
 

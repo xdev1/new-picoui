@@ -155,7 +155,7 @@ class SparklineElement extends component({
     this.#internals.ariaHidden = label === '' ? 'true' : null;
 
     return (
-      <svg class="sparkline" part="sparkline" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <svg class="sparkline" part="base" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         {appearance === 'gradient' && (
           <defs>
             <linearGradient id={GRADIENT_ID} x1="0" y1="0" x2="0" y2="1">

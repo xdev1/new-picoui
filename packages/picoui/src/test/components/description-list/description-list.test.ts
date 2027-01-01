@@ -50,7 +50,7 @@ describe('DescriptionListElement', () => {
       </plain-description-list>
     `);
 
-    const entries = partOf(list, 'list')!.querySelector('slot')!.assignedElements();
+    const entries = partOf(list, 'base')!.querySelector('slot')!.assignedElements();
 
     expect(entries.map((entry) => entry.textContent)).toEqual(['Planned', 'Berlin']);
   });

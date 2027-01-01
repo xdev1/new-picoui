@@ -88,7 +88,7 @@ describe('AvatarElement', () => {
 
   it('has a size and a shape, the default for an invalid attribute', () => {
     const { avatar } = mount('<plain-avatar size="huge" shape="star"></plain-avatar>');
-    const box = () => partOf(avatar, 'avatar')!;
+    const box = () => partOf(avatar, 'base')!;
 
     expect([avatar.size, avatar.shape]).toEqual(['medium', 'circle']);
     expect([box().dataset['size'], box().dataset['shape']]).toEqual(['medium', 'circle']);

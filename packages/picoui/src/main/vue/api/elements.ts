@@ -342,7 +342,7 @@ type AlertProps = ElementProps<AlertElement, 'tone' | 'heading' | 'banner' | 'cl
 };
 
 /** The props of `Heading`; its content is its text. */
-type HeadingProps = ElementProps<HeadingElement, 'level'>;
+type HeadingProps = ElementProps<HeadingElement, 'level' | 'size'>;
 
 /** The props of `Stack`; its content is its children. */
 type StackProps = ElementProps<StackElement, 'gap' | 'align'>;
@@ -369,7 +369,7 @@ type ColumnProps = ElementProps<
 type CenterProps = ElementProps<CenterElement, 'maxWidth' | 'gutter'>;
 
 /** The props of `Text`; its content is the text. */
-type TextProps = ElementProps<TextElement, 'size'>;
+type TextProps = ElementProps<TextElement, 'size' | 'tone'>;
 
 /** The props of the menu button; its content is the button's. */
 type MenuButtonProps = ElementProps<

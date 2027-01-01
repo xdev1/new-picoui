@@ -101,13 +101,13 @@ pre {
     display: none;
   }
 
-  &::part(button) {
+  &::part(base) {
     border-color: transparent;
     background: color-mix(in srgb, currentcolor 8%, transparent);
     font-weight: normal;
   }
 
-  &::part(button):hover {
+  &::part(base):hover {
     background: color-mix(in srgb, currentcolor 14%, transparent);
   }
 }

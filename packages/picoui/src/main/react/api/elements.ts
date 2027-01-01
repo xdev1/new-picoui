@@ -66,6 +66,7 @@ import type {
   FormSectionElement,
   GridElement,
   HeadingElement,
+  HeadingLevel,
   I18nAdapter,
   IconContent,
   LayoutAlign,
@@ -125,6 +126,7 @@ import type {
   TextElement,
   TextFieldElement,
   TextSize,
+  TextTone,
   Theme,
   TimelineElement,
   TimelineItemElement,
@@ -407,7 +409,8 @@ type SparklineProps = ElementProps<SparklineElement, {
  * name.
  */
 type HeadingProps = ElementProps<HeadingElement, {
-  level?: number;
+  level?: HeadingLevel;
+  size?: HeadingLevel | null;
   /** The heading's text. */
   children?: ReactNode;
 }>;
@@ -418,6 +421,7 @@ type HeadingProps = ElementProps<HeadingElement, {
  */
 type TextProps = ElementProps<TextElement, {
   size?: TextSize;
+  tone?: TextTone;
   /** The text, with any inline content. */
   children?: ReactNode;
 }>;

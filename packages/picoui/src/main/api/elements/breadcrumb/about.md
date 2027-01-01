@@ -1,7 +1,7 @@
 # The breadcrumb
 
 - `BreadcrumbElement` (`<ui-breadcrumb>`): the way to the current page, one line: the pages above it, each a step
-  back, then the current one. A `<nav>` (the part `breadcrumb`) with a list (`list`) of its entries (`item`, each
+  back, then the current one. A `<nav>` (the part `base`) with a list (`list`) of its entries (`item`, each
   with the separator before it, a chevron), an entry a button or text (`crumb`). Rendered with `shared/vdom/` (JSX).
 - Its entries, two ways (like the select field's options):
   - `items` (a property: `BreadcrumbItem`, `label`, `href?`, `icon?`: before the label, in its color, see "Icons

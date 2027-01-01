@@ -67,7 +67,7 @@
 - The look from the package's theme, no keys of its own: the dialog `backgroundColor`, a frame in `dividerColor`,
   `popupBorderRadius`, `popupBoxShadow`; the highlighted entry on `hoverBackgroundColor`; the icons in the accent;
   the focus ring on the field's row, inside the frame. It fades in with a small move down (none with reduced
-  motion). The parts: `dialog`, `input`, `list`, `heading`, `option`, `status`, `footer`.
+  motion). The parts: `base` (the dialog), `input`, `list`, `heading`, `option`, `status`, `footer`.
 - Texts: `quickSearchLabel`, `quickSearchPlaceholder`, `quickSearchRecent`, `quickSearchLoading`, `quickSearchNoMatches`,
   `quickSearchLoadError`, `quickSearchCount` (`{ count }`), `quickSearchHintMove`, `quickSearchHintSelect`,
   `quickSearchHintClose`, `quickSearchKeyCtrl`, `quickSearchKeyAlt`, `quickSearchKeyShift`.

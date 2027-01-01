@@ -8,7 +8,7 @@ export type { CardElement };
  * @slot - The card's content.
  * @slot actions - At the end of the header, e.g. a small button or a badge.
  * @slot footer - Below the content, after a line; only with content.
- * @csspart card - The surface with its frame.
+ * @csspart base - The surface with its frame.
  * @csspart header - The line of the heading and the actions.
  * @csspart heading - The heading's text.
  * @csspart body - The box around the content.

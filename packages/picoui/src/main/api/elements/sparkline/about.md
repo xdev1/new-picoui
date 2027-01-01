@@ -25,7 +25,7 @@
   ("Revenue, rising for six months"); without one it is hidden from them: the number beside it says it.
 - The look from the package's theme, no keys of its own: the line in the tone's color (`success` and `warning` the
   badge's fixed colors), the area in the same color, lighter. In forced colors the system's text color. Parts:
-  `sparkline`, `line`, `fill`. No texts.
+  `base`, `line`, `fill`. No texts.
 - `path.ts` (no DOM): the values as an SVG path in a drawing of 100 by 100.
 - Not in it: a mark on the last value, a line of a target or of zero, bars, a color per value, a tooltip, an
   animation, until a page needs them.

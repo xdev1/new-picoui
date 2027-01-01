@@ -42,7 +42,7 @@ describe('TooltipElement', () => {
     vi.advanceTimersByTime(1);
 
     expect(isShown(tooltip)).toBe(true);
-    expect(tooltip.shadowRoot!.querySelector('[part="tooltip"]')!.textContent).toBe('Delete the board');
+    expect(tooltip.shadowRoot!.querySelector('[part="base"]')!.textContent).toBe('Delete the board');
 
     pointer(trigger, 'pointerout', { relatedTarget: document.body });
 
@@ -206,6 +206,6 @@ describe('TooltipElement', () => {
     );
 
     expect(trigger.getAttribute('aria-description')).toBe('Saves the board Ctrl S');
-    expect(tooltip.shadowRoot!.querySelector('[part="tooltip"]')!.textContent).toBe('Saves the board\nCtrl S');
+    expect(tooltip.shadowRoot!.querySelector('[part="base"]')!.textContent).toBe('Saves the board\nCtrl S');
   });
 });

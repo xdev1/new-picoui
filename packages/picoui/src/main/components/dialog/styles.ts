@@ -281,7 +281,7 @@ const dialogCss = /* css */ `
   }
 
   /* A subtle button of the package as it is, with only its icon: as wide as high. */
-  .header-button::part(button) {
+  .header-button::part(base) {
     padding-inline: 0.5em;
     color: inherit;
   }

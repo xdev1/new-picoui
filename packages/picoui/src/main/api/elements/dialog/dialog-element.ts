@@ -34,7 +34,7 @@ type DialogClosedBy = 'any' | 'closerequest' | 'none';
  * @slot actions - At the end of the header, before the close button: small actions of the content.
  * @slot footer - One row below the body, its content at the end: the dialog's buttons. A submit
  *   button there without a form of its own submits the body's first form.
- * @csspart dialog - The surface.
+ * @csspart base - The surface.
  * @csspart header - The line of the icon, the headings, the actions and the header's buttons.
  * @csspart heading - The heading.
  * @csspart subheading - The subheading, below the heading.

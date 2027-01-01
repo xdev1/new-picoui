@@ -1,7 +1,7 @@
 # The button
 
 - After the design language's `.ui-button`: a native `<button type="button">` in the shadow root (`delegatesFocus`, the
-  part `button`) around the element's content (the default slot: text, icons).
+  part `base`) around the element's content (the default slot: text, icons).
 - `type`: `submit` (the default, like a `<button>`), `reset`, `button`; `variant`: `secondary` (the default),
   `primary`, `subtle`, `link`; `danger` (below); `size`: `small`, `medium` (the default), `large` (only the text size, the
   padding in `em` follows it). As high as a field of the same text size (32px at 14px), also with only an icon. A missing or invalid attribute is the default; an invalid property throws a

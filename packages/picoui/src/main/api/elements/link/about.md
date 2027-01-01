@@ -3,7 +3,7 @@
 - `LinkElement` (`<ui-link>`): a link in the theme's look. Inline, and no font size of its own (an exception to "every
   host has `largeFontSize`", like the layout elements): it has the size of the text around it.
 - One element, two forms; `href` decides who owns the `<a>`:
-  - With an `href` (an attribute, reflected): the element's own `<a>` in its shadow root (the part `link`,
+  - With an `href` (an attribute, reflected): the element's own `<a>` in its shadow root (the part `base`,
     `delegatesFocus`), with `target` and `rel` (attributes, reflected, `''`: none), its content the link's text.
   - Without one: only the look, for the `<a>` in its content (`::slotted(a)`): an app's own link, e.g. a router's link
     component (typed routes, preloading), which no event of ours replaces. `target` and `rel` do nothing then, and

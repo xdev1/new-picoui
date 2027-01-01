@@ -34,7 +34,7 @@
   "Page 4", the current one `aria-current="page"`. A `<nav>` named by `label`, else by the text
   `paginationLabel`.
 - The look from the package's theme, no keys of its own: muted texts in `fontSize`, the page numbers in
-  `textColor`, under the pointer a translucent tint of it (the subtle button's). Parts: `pagination`, `range`,
+  `textColor`, under the pointer a translucent tint of it (the subtle button's). Parts: `base`, `range`,
   `pager`, `page`, `page-size`. Its controls: `internal-pagination-button-<n>`, `-menu-button-`, `-tooltip-`.
 - Texts: `paginationLabel`, `paginationPrevious`, `paginationNext`, `paginationGoToPage` (`{ page }`),
   `paginationPageOf` (`{ page, pages }`), `paginationItemRange` (`{ from, to, total }`), `paginationItem`

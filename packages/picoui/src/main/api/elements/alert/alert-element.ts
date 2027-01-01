@@ -9,7 +9,7 @@ export type { AlertElement, AlertTone };
  * @slot - The message: a text, links.
  * @slot actions - At the end of the alert, e.g. a small button.
  * @fires {Event} close - The user clicked its close button; cancelable: canceled, the alert stays.
- * @csspart alert - The box with its frame.
+ * @csspart base - The box with its frame.
  * @csspart icon - The tone's icon.
  * @csspart heading - The heading's text.
  * @csspart content - The box around the message.

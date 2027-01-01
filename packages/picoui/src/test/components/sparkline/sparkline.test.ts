@@ -43,7 +43,7 @@ describe('SparklineElement', () => {
   it('draws nothing without values', () => {
     const { sparkline } = mount('<plain-sparkline></plain-sparkline>');
 
-    expect(partOf(sparkline, 'sparkline')!.namespaceURI).toBe('http://www.w3.org/2000/svg');
+    expect(partOf(sparkline, 'base')!.namespaceURI).toBe('http://www.w3.org/2000/svg');
     expect([partOf(sparkline, 'line'), partOf(sparkline, 'fill')]).toEqual([null, null]);
   });
 

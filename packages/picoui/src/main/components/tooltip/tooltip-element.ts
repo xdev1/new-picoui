@@ -105,7 +105,7 @@ class TooltipElement extends component({
 
     this.#box = document.createElement('div');
     this.#box.className = 'tooltip';
-    this.#box.setAttribute('part', 'tooltip');
+    this.#box.setAttribute('part', 'base');
     this.#popup.append(this.#box);
 
     // The host made the shadow root for the stylesheet.

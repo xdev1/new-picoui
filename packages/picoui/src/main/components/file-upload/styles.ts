@@ -436,12 +436,12 @@ button {
 
 /* A row's buttons: the package's subtle buttons, square, the icon muted until hovered. */
 .action-button {
-  &::part(button) {
+  &::part(base) {
     padding-inline: 0.5em;
     color: var(--ui-muted-text-color);
   }
 
-  &:hover::part(button) {
+  &:hover::part(base) {
     color: var(--ui-text-color);
   }
 

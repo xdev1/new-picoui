@@ -24,7 +24,7 @@
   over an attribute the app set, taken back when the trigger changes and when disconnected.
 - The look from the package's theme, no keys of its own: `backgroundColor`, a frame in `dividerColor`,
   `popupBorderRadius`, `popupBoxShadow`, the padding `1em`; the content has the host's text size
-  (`largeFontSize`). The part `popover`. No texts.
+  (`largeFontSize`). The part `base`: the surface. No texts.
 - Not in it: opening on hover, an arrow, a backdrop, a `placement`, a sheet on a phone, until a page needs them.
 - React: `Popover` (`open` controlled only when given, `onToggle(open)`, `label`, `content`: a `ReactNode` in a
   `<span slot="content">`, `children` the trigger, `ref`); on the server only its children. Vue: `Popover`,

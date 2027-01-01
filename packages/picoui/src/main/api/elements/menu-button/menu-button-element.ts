@@ -9,7 +9,7 @@ export type { MenuButtonElement };
  *
  * @tagname ui-menu-button
  * @slot - The button's content: text, icons.
- * @csspart button - The native button inside.
+ * @csspart base - The native button inside.
  * @csspart chevron - The chevron at its end (a host hides it, e.g. for an icon-only button in a
  *   narrow layout).
  * @csspart menu - Every popup of its menu.

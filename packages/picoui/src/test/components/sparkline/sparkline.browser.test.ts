@@ -25,7 +25,7 @@ describe('SparklineElement in the browser', () => {
 
     sparkline.style.cssText = 'width: 200px; height: 50px';
 
-    expect(partOf(sparkline, 'sparkline').getBoundingClientRect()).toMatchObject({ width: 200, height: 50 });
+    expect(partOf(sparkline, 'base').getBoundingClientRect()).toMatchObject({ width: 200, height: 50 });
   });
 
   it('keeps its line inside its box, whatever its size', () => {

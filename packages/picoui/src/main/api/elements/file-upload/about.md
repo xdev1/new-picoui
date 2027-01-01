@@ -105,7 +105,7 @@ the package's (its `AGENTS.md`); this file adds the file upload's own.
     `dividerColor`, the frame's radius `popupBorderRadius`, the progress and the drop target `accentColor`, a
     thumbnail `hoverBackgroundColor`, the statuses `done` in the badge's fixed success color, `error` and `rejected`
     in `dangerColor`; the tooltip the data table's (the text and the background colors swapped).
-  - Parts: `label`, `error`, `root`, `dropzone`, `browse-button`, `limits`, `upload-all-button`, `clear-button`,
+  - Parts: `label`, `error`, `base` (the frame), `dropzone`, `browse-button`, `limits`, `upload-all-button`, `clear-button`,
     `list`, `row` (plus `row-<status>`, e.g. `row-error`), `thumbnail`, `name`, `size`, `progress`, `status`,
     `actions`, `action-button`, `tooltip`.
   - Properties set before the element is defined (e.g. by a framework) are taken over when it is upgraded.
@@ -136,12 +136,12 @@ the package's (its `AGENTS.md`); this file adds the file upload's own.
   - The vertical padding (`densityPadding` in `styles.ts`): rows 0.286em, 0.571em, 1.143em (the data table's
     4px, 8px, 16px at 14px), the drop line 0.571em, 0.857em, 1.429em.
   - A missing or unknown attribute is `normal`, an invalid property throws a `RangeError`. The element puts the value
-    on `root` as `data-density`. A change only sets that attribute: the list is not rendered again, and there is no
+    on `base` as `data-density`. A change only sets that attribute: the list is not rendered again, and there is no
     `change` event.
 - `dropzonePosition`: `'top' | 'bottom'` (type `FileUploadDropzonePosition`), where the dropzone (the line with
   "Browse", the part `dropzone`) is: below the list (`bottom`, the default) or above it; the attribute
   `dropzone-position`, reflected. A missing or invalid attribute is `bottom`, an invalid property throws a
-  `RangeError`. On `root` as `data-dropzone-position`; only CSS (the grid's areas, the list's line on the dropzone's
+  `RangeError`. On `base` as `data-dropzone-position`; only CSS (the grid's areas, the list's line on the dropzone's
   side), the DOM order and so the Tab order stay. In the explorer: the view "Layout".
 - A plain `change` event (like `<input>`, bubbling): it only says that the list changed (see `change` below). The app
   reads the list from the read-only property `items` (`readonly FileItem[]`, not `files`, to avoid confusion with
@@ -166,7 +166,7 @@ These are the first proposals behind the element. Each one can be changed.
 
 - Adding files:
   - A "Browse" button (which opens the file dialog) and drag and drop. The whole element is the drop target (also the
-    list). While files are dragged over it, `data-dragging` is set on `root` and the whole element is highlighted.
+    list). While files are dragged over it, `data-dragging` is set on `base` and the whole element is highlighted.
   - One layout (`fontSize` scales it): a table with one line per file (thumbnail, name, size, progress bar, status,
     actions; the columns of all rows line up via subgrid), and below it (or above it, `dropzonePosition`) one line (the dropzone) with a small arrow, the
     prompt, "Browse", the hints (right) and "Upload all". Empty, only that line is shown, about as high as an input.
@@ -278,7 +278,7 @@ These are the first proposals behind the element. Each one can be changed.
     - The React and Vue components' `label` is a text (the attribute).
     - Error (decided): the `error` attribute (reflected to `error`) or the
       `error` slot, shown below the frame (part `error`, `role="alert"`, the danger color; the frame gets the danger color
-      too, `data-invalid` on `root`) and `aria-invalid` on the element. Like every field's `error` (the package's `AGENTS.md`,
+      too, `data-invalid` on `base`) and `aria-invalid` on the element. Like every field's `error` (the package's `AGENTS.md`,
       "The error of the app's form"): the element's first error, a custom error, before `setCustomValidity()`'s,
       until the app empties it. The React and Vue components'
       `error` is a text (the attribute).
@@ -306,7 +306,7 @@ These are the first proposals behind the element. Each one can be changed.
 
 - Decide the contract for `styles` (the extra CSS in the shadow root): which selectors an app may rely on. Proposal so
   far: only the parts (`[part~='…']`), the documented state attributes (`data-status` on rows, `data-dragging` and
-  `inert` on `root`) and `:host(…)` with our attributes are stable; class names and DOM structure stay internal. Then
+  `inert` on `base`) and `:host(…)` with our attributes are stable; class names and DOM structure stay internal. Then
   also change the explorer's `styles` to use a part.
 - Form association (`ElementInternals`, decided): the element becomes a form control.
   - Value (decided): for each `done` file, the string its upload resolved with (e.g. a server id), one `FormData` entry

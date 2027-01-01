@@ -26,7 +26,7 @@ function mount(
   const dialog = document.querySelector<DialogElement>('browser-dialog')!;
   const part = (name: string) => dialog.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`)!;
 
-  return { dialog, surface: part('dialog') as HTMLDialogElement, part };
+  return { dialog, surface: part('base') as HTMLDialogElement, part };
 }
 
 // Waits until the modal dialog is open or closed.
@@ -109,7 +109,7 @@ describe('DialogElement in the browser', () => {
     });
     await toggled(dialog, true);
 
-    escape(part('dialog'));
+    escape(part('base'));
     part('close').click();
     await new Promise((resolve) => setTimeout(resolve, 50));
 
@@ -117,7 +117,7 @@ describe('DialogElement in the browser', () => {
     expect(dialog.open).toBe(true);
 
     keep = false;
-    escape(part('dialog'));
+    escape(part('base'));
     expect(dialog.open).toBe(false);
     await toggled(dialog, false);
   });
@@ -223,9 +223,7 @@ describe('DialogElement in the browser', () => {
     await vi.waitFor(() => expect(dialog.hasAttribute('maximized')).toBe(true));
     await vi.waitFor(() => expect(part('maximize').getAttribute('aria-label')).toBe('Restore'));
 
-    await vi.waitFor(() =>
-      expect(part('dialog').getBoundingClientRect().width).toBeGreaterThan(window.innerWidth - 100)
-    );
+    await vi.waitFor(() => expect(part('base').getBoundingClientRect().width).toBeGreaterThan(window.innerWidth - 100));
   });
 
   it('shows the names of the header\'s buttons as this package\'s tooltips', async () => {
@@ -254,7 +252,7 @@ describe('DialogElement in the browser', () => {
 
     await toggled(dialog, true);
     await vi.waitFor(() => {
-      const box = part('dialog').getBoundingClientRect();
+      const box = part('base').getBoundingClientRect();
 
       expect(Math.round(box.height)).toBe(window.innerHeight);
       expect(Math.round(box.right)).toBe(window.innerWidth);

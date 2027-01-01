@@ -22,7 +22,7 @@
 - The look from the package's theme, no keys of its own: a light tint of the accent (14% of it on
   `backgroundColor`), the initials and an icon in the accent, a bit stronger. One color for all: none per person
   (a color made of a name says nothing, and not every one is readable). In forced colors a line around it.
-  The part `avatar`. No texts.
+  The part `base`. No texts.
 - Inline, in the middle of its line, and never squeezed in a flex row (`flex: none`).
 - Not in it: a dot for a state (who is online), a group of avatars that overlap, a color per name, a click of
   its own (a button around it), until a page needs them.

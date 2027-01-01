@@ -10,7 +10,7 @@ afterEach(() => {
 
 // The tops of the weeks of each sheet: of the first cell with a day in each row.
 function weekTopsOf(element: DatePickerElement): number[][] {
-  const root = element.shadowRoot!.querySelector('[part="calendar"]')!.shadowRoot!;
+  const root = element.shadowRoot!.querySelector('[part="base"]')!.shadowRoot!;
 
   return [...root.querySelectorAll('[role="grid"]')].map((grid) =>
     [...grid.querySelectorAll('[role="row"]')]

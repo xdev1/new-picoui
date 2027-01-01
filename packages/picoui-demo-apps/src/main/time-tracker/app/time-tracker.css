@@ -111,7 +111,7 @@
   flex: 0 1 13rem;
 }
 
-.time-tracker__toggle[aria-pressed='true']::part(button) {
+.time-tracker__toggle[aria-pressed='true']::part(base) {
   background-color: color-mix(in srgb, var(--ui-accent-color) 14%, transparent);
   color: var(--ui-accent-color);
 }

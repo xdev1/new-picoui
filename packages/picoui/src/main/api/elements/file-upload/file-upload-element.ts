@@ -23,7 +23,7 @@ export type {
  * @slot error - An error text below it; the `error` attribute by default.
  * @csspart label - Its own label.
  * @csspart error - The error text below the frame.
- * @csspart root - The frame around the drop area and the list.
+ * @csspart base - The frame around the drop area and the list.
  * @csspart dropzone - The drop area with its icon, text and "Browse".
  * @csspart browse-button - The "Browse" button.
  * @csspart limits - The hints in the drop area.

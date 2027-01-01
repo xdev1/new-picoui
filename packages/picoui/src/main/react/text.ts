@@ -10,14 +10,16 @@ export { Text };
 
 // The props that become properties of the element, with the value for "not set".
 const propertyDefaults = constant(
-  { size: 'medium' } as const satisfies Partial<Record<keyof TextElement, unknown>>,
+  { size: 'medium', tone: 'neutral' } as const satisfies Partial<Record<keyof TextElement, unknown>>,
 );
 
 const tagOf = createRegistry('text', () => class extends TextElement {});
 
 /**
- * The React component of the text (`TextElement`): a text, e.g. a paragraph, in one of the theme's three text sizes. Its element class is registered on the first render
- * on the client, under a tag of its own (`internal-text-1`, …); on the server it renders only its children.
+ * The React component of the text (`TextElement`): a text, e.g. a paragraph, in one of the theme's
+ * three text sizes and in the color of its tone. Its element class is registered on the first
+ * render on the client, under a tag of its own (`internal-text-1`, …); on the server it renders
+ * only its children.
  */
 function Text(props: TextProps): ReactNode {
   const render = useUiElement<TextElement>(tagOf, props, {

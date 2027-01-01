@@ -212,7 +212,7 @@ class PaginationElement extends component({
     };
 
     return (
-      <div class="pagination" part="pagination" data-appearance={appearance}>
+      <div class="pagination" part="base" data-appearance={appearance}>
         {this.showRange && total > 0 && !rangeIsMenu && <span class="range" part="range">{range}</span>}
         <div class="side">
           {rangeIsMenu && sizeMenu(range, 'bottom-end')}

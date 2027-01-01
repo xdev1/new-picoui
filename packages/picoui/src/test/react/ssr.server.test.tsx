@@ -102,7 +102,7 @@ describe('Breadcrumb on a server', () => {
     const html = renderToString(<Breadcrumb items={items} compact />);
 
     expect(html.startsWith('<internal-breadcrumb-1 compact="" defer-hydration="">')).toBe(true);
-    expect(html).toContain('<nav class="breadcrumb" part="breadcrumb" aria-label="Breadcrumb">');
+    expect(html).toContain('<nav class="breadcrumb" part="base" aria-label="Breadcrumb">');
     expect(html.match(/<li class="item" part="item">/g)).toHaveLength(3);
     expect(html).toContain('<button class="crumb" part="crumb" type="button">');
     expect(html).toContain('<slot name="item-1">Boards</slot>');

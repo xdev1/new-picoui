@@ -5,6 +5,9 @@ together (a family, an element with its items) is one step.
 
 - Reviewed: the declaration in `src/main/api/elements/`, and the React and the Vue component (`src/main/react/api/`,
   `src/main/vue/api/`).
+- How a step goes: the agent lists the component's whole API (its properties, slots, parts and events) and says what
+  it thinks of each (fine, else what it would change, a line each, each change with an example of the app's code
+  before and after, which uses every property), then the user says what they think.
 - A step is checked once its API is agreed on and its changes are made. Decisions go into the component's `about.md`.
 
 ## What to look at
@@ -20,7 +23,7 @@ together (a family, an element with its items) is one step.
 
 ## 1. Texts and displays
 
-- [ ] Heading, text: `ui-heading`, `ui-text`
+- [x] Heading, text: `ui-heading`, `ui-text`
 - [ ] Badge: `ui-badge`
 - [ ] Avatar: `ui-avatar`
 - [ ] Meter: `ui-meter`

@@ -147,7 +147,7 @@ class BadgeElement extends component({
 
   #render(): VElement {
     return (
-      <span class="badge" part="badge" data-tone={this.tone} data-appearance={this.appearance}>
+      <span class="badge" part="base" data-tone={this.tone} data-appearance={this.appearance}>
         <slot />
       </span>
     );

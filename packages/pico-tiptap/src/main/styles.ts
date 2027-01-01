@@ -33,14 +33,14 @@ const fieldCss = /* css */ `
     }
   }
 
-  .tool::part(button) {
+  .tool::part(base) {
     width: 2.15em;
     padding-inline: 0;
     border-radius: var(--ui-border-radius);
   }
 
   /* As wide as its longest text, so the toolbar stays as it is while the cursor moves. */
-  .tool-text::part(button) {
+  .tool-text::part(base) {
     width: 8.5em;
     justify-content: flex-start;
     padding-inline: 0.6em;
@@ -51,12 +51,12 @@ const fieldCss = /* css */ `
     margin-inline-start: auto;
   }
 
-  .tool-menu::part(button) {
+  .tool-menu::part(base) {
     padding-inline: 0.45em;
     border-radius: var(--ui-border-radius);
   }
 
-  .tool[aria-pressed='true']::part(button) {
+  .tool[aria-pressed='true']::part(base) {
     background-color: color-mix(in srgb, var(--ui-accent-color) 14%, transparent);
     color: var(--ui-accent-color);
   }
@@ -158,7 +158,7 @@ const blockCss = /* css */ `
     color: var(--ui-muted-text-color);
   }
 
-  .handle-button::part(button) {
+  .handle-button::part(base) {
     width: 1.75em;
     padding: 0.125em 0;
     border-radius: var(--ui-border-radius);
@@ -170,11 +170,11 @@ const blockCss = /* css */ `
     touch-action: none;
   }
 
-  .grip::part(button) {
+  .grip::part(base) {
     cursor: grab;
   }
 
-  .handle[data-dragging] .grip::part(button) {
+  .handle[data-dragging] .grip::part(base) {
     cursor: grabbing;
   }
 

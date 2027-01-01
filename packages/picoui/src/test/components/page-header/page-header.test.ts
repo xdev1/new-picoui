@@ -48,7 +48,7 @@ describe('PageHeaderElement', () => {
     const actions = header.shadowRoot!.querySelector<HTMLSlotElement>('slot[name="actions"]')!;
 
     expect(badges.previousElementSibling).toBe(part(header, 'heading'));
-    expect(actions.parentElement).toBe(part(header, 'header'));
-    expect(part(header, 'header')?.lastElementChild).toBe(actions);
+    expect(actions.parentElement).toBe(part(header, 'base'));
+    expect(part(header, 'base')?.lastElementChild).toBe(actions);
   });
 });
