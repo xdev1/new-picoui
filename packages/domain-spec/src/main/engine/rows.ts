@@ -147,14 +147,22 @@ class Rows {
     return (await this.byId(entity, id))?.row;
   }
 
-  async put(entity: string, row: Row): Promise<void> {
-    await this.#changing().put(entity, storedOf(storedFieldsOf(this.#entity(entity)), row));
-    this.#forget(entity);
+  /** Writes rows; without any, the store is not called. */
+  async put(entity: string, rows: readonly Row[]): Promise<void> {
+    const fields = storedFieldsOf(this.#entity(entity));
+
+    if (rows.length > 0) {
+      await this.#changing().put(entity, rows.map((row) => storedOf(fields, row)));
+      this.#forget(entity);
+    }
   }
 
-  async delete(entity: string, id: string): Promise<void> {
-    await this.#changing().delete(entity, id);
-    this.#forget(entity);
+  /** Deletes the rows with these ids; without any, the store is not called. */
+  async delete(entity: string, ids: readonly string[]): Promise<void> {
+    if (ids.length > 0) {
+      await this.#changing().delete(entity, ids);
+      this.#forget(entity);
+    }
   }
 
   #kept<R>(key: string, question: object, ask: () => Promise<R>): Promise<R> {

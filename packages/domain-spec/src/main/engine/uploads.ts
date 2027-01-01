@@ -50,7 +50,7 @@ class Uploads {
       },
     };
 
-    await this.#rows.put(UPLOAD, row);
+    await this.#rows.put(UPLOAD, [row]);
 
     return fileOf(row);
   }
@@ -66,12 +66,12 @@ class Uploads {
 
   /** A record has it now. */
   async keep(id: string): Promise<void> {
-    await this.#become(id, 'kept');
+    await this.#become([id], 'kept');
   }
 
-  /** No record has it any more, or it was given up. */
-  async drop(id: string): Promise<void> {
-    if (await this.#become(id, 'dropped')) {
+  /** No record has them any more, or they were given up. */
+  async drop(ids: readonly string[]): Promise<void> {
+    for (const { id } of await this.#become(ids, 'dropped')) {
       this.dropped.add(id);
     }
   }
@@ -83,9 +83,7 @@ class Uploads {
       where: { kind: 'and', tests: [isIn('staged'), compare(uploadedAt, 'under', constant([String(before)]))] },
     });
 
-    for (const { row } of rows) {
-      await this.drop(row.id);
-    }
+    await this.drop(rows.map(({ row }) => row.id));
   }
 
   /** All files whose contents are still to go. */
@@ -95,25 +93,19 @@ class Uploads {
 
   /** Forgets files whose contents are gone. */
   async forget(ids: readonly string[]): Promise<void> {
-    for (const id of ids) {
-      await this.#rows.delete(UPLOAD, id);
-    }
+    await this.#rows.delete(UPLOAD, ids);
   }
 
-  // Whether it is one: a file of a first record was never uploaded.
-  async #become(id: string, next: UploadState): Promise<boolean> {
-    const row = await this.#rows.get(UPLOAD, id);
-
-    if (row === undefined) {
-      return false;
-    }
-
-    await this.#rows.put(UPLOAD, {
+  // Gives those that are there: a file of a first record was never uploaded.
+  async #become(ids: readonly string[], next: UploadState): Promise<readonly Row[]> {
+    const rows = [...(await this.#rows.byIds(UPLOAD, ids)).values()].map(({ row }) => ({
       ...row,
       version: crypto.randomUUID(),
       values: { ...row.values, state: next },
-    });
+    }));
 
-    return true;
+    await this.#rows.put(UPLOAD, rows);
+
+    return rows;
   }
 }

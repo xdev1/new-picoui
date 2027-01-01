@@ -22,9 +22,10 @@ type StoreReader = {
 };
 
 type StoreTransaction = StoreReader & {
-  /** Writes a row, new or in the place of the one with its id. */
-  put(entity: string, row: StoredRow): Promise<void>;
-  delete(entity: string, id: string): Promise<void>;
+  /** Writes rows, each new or in the place of the one with its id. No id is among them twice. */
+  put(entity: string, rows: readonly StoredRow[]): Promise<void>;
+  /** Deletes the rows with these ids; one that is not there is no error. */
+  delete(entity: string, ids: readonly string[]): Promise<void>;
 };
 
 /**

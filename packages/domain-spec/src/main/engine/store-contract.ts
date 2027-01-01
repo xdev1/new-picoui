@@ -326,13 +326,8 @@ async function storeContract(make: (model: Model) => Store | Promise<Store>): Pr
   const thingsOf = async (reader: StoreReader) => idsOf(await reader.rows({ entity: 'thing' }));
 
   await store.transaction(async (tx) => {
-    for (const each of things) {
-      await tx.put('thing', each);
-    }
-
-    for (const each of parts) {
-      await tx.put('part', each);
-    }
+    await tx.put('thing', things);
+    await tx.put('part', parts);
 
     expectSame(await thingsOf(tx), 'a c B e d', 'a transaction reads what it put');
   });
@@ -348,8 +343,8 @@ async function storeContract(make: (model: Model) => Store | Promise<Store>): Pr
   const failure = new Error('given up');
   const thrown = await store
     .transaction(async (tx) => {
-      await tx.put('thing', row('f', 0, { name: 'Lost' }));
-      await tx.delete('thing', 'a');
+      await tx.put('thing', [row('f', 0, { name: 'Lost' })]);
+      await tx.delete('thing', ['a']);
 
       throw failure;
     })
@@ -360,10 +355,19 @@ async function storeContract(make: (model: Model) => Store | Promise<Store>): Pr
   await store.transaction(async (tx) => {
     expectSame(await thingsOf(tx), 'a c B e d', 'nothing is kept of a transaction that threw');
 
-    await tx.put('thing', { ...row('B', 5, { name: 'Banana' }), version: 'v-B2' });
-    await tx.delete('thing', 'c');
-    await tx.delete('thing', 'x');
-    await tx.put('part', row('p5', 0, { name: 'New', thing: 'B' }));
+    await tx.put('thing', []);
+    await tx.delete('thing', []);
+
+    expectSame(await thingsOf(tx), 'a c B e d', 'a write of no rows changes nothing');
+
+    // One that is there and new ones, together; one of the deleted is not there.
+    await tx.put('thing', [
+      { ...row('B', 5, { name: 'Banana' }), version: 'v-B2' },
+      row('y', 6, { name: 'Yes' }),
+      row('z', 7, { name: 'Zero' }),
+    ]);
+    await tx.delete('thing', ['c', 'x', 'y', 'z']);
+    await tx.put('part', [row('p5', 0, { name: 'New', thing: 'B' })]);
 
     const { rows } = await tx.rows({
       entity: 'thing',
@@ -382,7 +386,7 @@ async function storeContract(make: (model: Model) => Store | Promise<Store>): Pr
     expectSame(await thingsOf(reader), 'a e d B', 'a transaction is kept');
 
     // Longer than the change beside it.
-    await store.transaction((tx) => tx.delete('thing', 'e'));
+    await store.transaction((tx) => tx.delete('thing', ['e']));
 
     expectSame(await thingsOf(reader), 'a e d B', 'the reads are of one moment');
   });
@@ -392,7 +396,7 @@ async function storeContract(make: (model: Model) => Store | Promise<Store>): Pr
   const upload = row('f1', 0, { name: 'plan.txt', uploadedAt: '2027-01-10T08:00:00Z', state: 'staged' });
   const state: StoreValue = { kind: 'field', path: ['state'], type: { rank: uploadStates }, many: false };
 
-  await store.transaction((tx) => tx.put(UPLOAD, upload));
+  await store.transaction((tx) => tx.put(UPLOAD, [upload]));
   expectSame(
     (await store.read((reader) => reader.rows({ entity: UPLOAD, where: equals(state, 'staged') }))).rows,
     [{ row: upload, selected: {} }],
@@ -408,7 +412,7 @@ async function storeContract(make: (model: Model) => Store | Promise<Store>): Pr
       await pause();
 
       if (total === 0) {
-        await tx.put('thing', row(key, 9, { name: 'Only' }));
+        await tx.put('thing', [row(key, 9, { name: 'Only' })]);
       }
     })
   ));
@@ -423,7 +427,7 @@ async function storeContract(make: (model: Model) => Store | Promise<Store>): Pr
       const now = await countOf(tx);
 
       await pause();
-      await tx.put('thing', row('a', 0, { count: now + 1 }));
+      await tx.put('thing', [row('a', 0, { count: now + 1 })]);
     })
   ));
 

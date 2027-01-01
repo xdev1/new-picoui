@@ -495,7 +495,8 @@ allow(employee, {
     - Serializable: what it reads and writes is as if the transactions ran one after the other. A store that cannot end one
       so throws a `StoreConflict`, from any call within it or at its end, and has changed nothing. It does not run it again
       itself.
-  - In both: `rows(query)`, the answer to a query. A transaction also has `put(entity, row)` and `delete(entity, id)`.
+  - In both: `rows(query)`, the answer to a query. A transaction also has `put(entity, rows)` and `delete(entity, ids)`:
+    several at once, so what goes with a record, and the places of a move, are one write per entity.
   - A row: `id`, `version`, `position` and `values`, the stored fields as JSON as on the wire. The ids, the versions and the
     positions are made by the engine, the conflict of two changes is its check.
     - The `position` is the place under the parent (the entity's `order`); without one it is when the record was made, so
@@ -505,6 +506,8 @@ allow(employee, {
     alone what a list asks.
     - A list is one query, and one more for each relation that is included. So are a record, and the choices of a relation.
     - What a function makes (`derived()`, `provided()`) is the engine's: of a record that was read.
+    - What goes along with a deleted record is found level by level: a query per relation for all records of a level, however
+      many these are. A rule of a deleted record is called for each, those of a level before those of the next.
     - What is asked for one row each at the same moment (records by their ids) is asked together, as one query.
     - Within a request or a transaction an answer is kept until a row it was made of may have changed.
   - A store is beside its database: its reads and writes within `run` are awaited one by one. A database reached per

@@ -298,7 +298,7 @@ function backendOf<M extends EntityMap, X extends FilterDefinition, A extends st
         try {
           await files.put(id, file, options);
         } catch (error) {
-          await transact(({ uploads }) => uploads.drop(id)).catch(() => {});
+          await transact(({ uploads }) => uploads.drop([id])).catch(() => {});
 
           throw error;
         }
@@ -310,7 +310,7 @@ function backendOf<M extends EntityMap, X extends FilterDefinition, A extends st
         await transact(async ({ uploads }) => {
           for (const { id } of all) {
             if ((await uploads.staged(id, { userId: userId() })) !== undefined) {
-              await uploads.drop(id);
+              await uploads.drop([id]);
             }
           }
         });

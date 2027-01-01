@@ -23,13 +23,23 @@ class Tables {
   /** A copy to change: the rows themselves are shared. */
   copy = (): Tables => new Tables(this.#rows, this.#lists);
 
-  put(entity: string, row: StoredRow): void {
-    this.#table(entity).set(row.id, row);
+  put(entity: string, rows: readonly StoredRow[]): void {
+    const table = this.#table(entity);
+
+    for (const row of rows) {
+      table.set(row.id, row);
+    }
+
     this.#lists.delete(entity);
   }
 
-  delete(entity: string, id: string): void {
-    this.#table(entity).delete(id);
+  delete(entity: string, ids: readonly string[]): void {
+    const table = this.#table(entity);
+
+    for (const id of ids) {
+      table.delete(id);
+    }
+
     this.#lists.delete(entity);
   }
 
@@ -72,8 +82,8 @@ function memoryStore(model: Model, { locale }: MemoryOptions = {}): Store {
         const copy = tables.copy();
         const value = await run({
           ...readerOf(copy),
-          put: async (entity, row) => copy.put(entity, row),
-          delete: async (entity, id) => copy.delete(entity, id),
+          put: async (entity, rows) => copy.put(entity, rows),
+          delete: async (entity, ids) => copy.delete(entity, ids),
         });
 
         tables = copy;

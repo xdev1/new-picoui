@@ -43,9 +43,9 @@ type AnyPlace = { readonly before?: string; readonly after?: string; readonly ch
 /** The rules that led to a change, outermost first. */
 type Chain = readonly string[];
 
-type Pointer = {
-  readonly entity: string;
-  readonly row: Row;
+type Found = { readonly entity: string; readonly row: Row };
+
+type Pointer = Found & {
   readonly name: string;
   readonly onDelete: 'restrict' | 'cascade' | 'clear';
 };
@@ -61,6 +61,8 @@ type Circumstances = {
 
 // Rules that call each other are ended there.
 const MAX_CHAIN = 25;
+
+const keyOf = ({ entity, row }: Found): string => `${entity} ${row.id}`;
 
 /**
  * A change with all its rules, in a transaction of the store. Whatever is refused throws, and who made the transaction
@@ -173,7 +175,7 @@ class Transaction {
       throw new Error(`Two first records of "${entity}" have the id "${row.id}".`);
     }
 
-    await this.#rows.put(entity, row);
+    await this.#rows.put(entity, [row]);
   }
 
   async checkSeed(entity: string): Promise<void> {
@@ -203,7 +205,7 @@ class Transaction {
     );
 
     this.#checkFields(entity, row);
-    await this.#rows.put(entity, row);
+    await this.#rows.put(entity, [row]);
     await this.#checkTogether(entity, id);
     await this.#checkOthers(entity, row, Object.keys(fields), user, named);
     await this.#checkChoices(entity, row, Object.keys(fields));
@@ -276,7 +278,7 @@ class Transaction {
     };
 
     this.#checkFields(entity, next);
-    await this.#rows.put(entity, next);
+    await this.#rows.put(entity, [next]);
     await this.#checkTogether(entity, id);
     await this.#checkOthers(entity, next, all, user, named);
     await this.#checkChoices(entity, next, all);
@@ -287,16 +289,11 @@ class Transaction {
   }
 
   async remove(entity: string, ids: readonly string[], user?: Reader, chain: Chain = []): Promise<void> {
-    const start: { entity: string; row: Row }[] = [];
-
-    for (const id of new Set(ids)) {
-      start.push({ entity, row: (await this.#allowed(entity, id, user, 'remove')).row });
-    }
-
+    const allowed = await Promise.all(ids.map((id) => this.#allowed(entity, id, user, 'remove')));
+    const start = new Set(allowed.map(({ row }) => row.id));
     const told = new Set<string>();
-    const keyOf = (each: { entity: string; row: Row }) => `${each.entity} ${each.row.id}`;
 
-    let going = await this.#goingWith(start);
+    let { going, pointers } = await this.#goingWith(entity, start);
 
     // What a rule changes may take others along.
     for (let next = going; next.length > 0; next = going.filter((each) => !told.has(keyOf(each)))) {
@@ -312,18 +309,7 @@ class Transaction {
         }
       }
 
-      going = await this.#goingWith(start);
-    }
-
-    const goes = new Set(going.map(keyOf));
-    const pointers: Pointer[] = [];
-
-    for (const { entity: target, row } of going) {
-      for (const each of await this.#pointersTo(target, row.id)) {
-        if (!goes.has(keyOf(each))) {
-          pointers.push(each);
-        }
-      }
+      ({ going, pointers } = await this.#goingWith(entity, start));
     }
 
     const inUse = pointers.find(({ onDelete }) => onDelete !== 'clear');
@@ -334,37 +320,34 @@ class Transaction {
       throw new DataError({ kind: 'notPossible', code: 'inUse', params: { entity: inUse.entity, count } });
     }
 
-    const cleared = new Map<string, { entity: string; id: string; before: RowValues | undefined }>();
+    // A record may point there by several of its relations.
+    const cleared = [...Map.groupBy(pointers, keyOf).values()].flatMap(([first, ...others]) =>
+      first === undefined ? [] : [{ ...first, names: [first, ...others].map(({ name }) => name) }]
+    );
+    const before = new Map<string, RowValues | undefined>();
 
-    for (const pointer of pointers) {
-      const key = keyOf(pointer);
-
-      if (!cleared.has(key)) {
-        const before = await this.#before(pointer.entity, pointer.row);
-
-        cleared.set(key, { entity: pointer.entity, id: pointer.row.id, before });
-      }
+    for (const each of cleared) {
+      before.set(keyOf(each), await this.#before(each.entity, each.row));
     }
 
-    for (const { entity: other, row: { id: otherId }, name } of pointers) {
-      const row = await this.#rows.get(other, otherId);
-
-      if (row !== undefined) {
-        await this.#rows.put(other, {
+    for (const [name, all] of Map.groupBy(cleared, (each) => each.entity)) {
+      await this.#rows.put(
+        name,
+        all.map(({ row, names }) => ({
           ...row,
           version: crypto.randomUUID(),
-          values: { ...row.values, [name]: undefined },
-        });
-      }
+          values: { ...row.values, ...Object.fromEntries(names.map((each) => [each, undefined])) },
+        })),
+      );
     }
 
-    for (const { entity: name, row } of going) {
-      await this.#rows.delete(name, row.id);
-      await this.#dropGone(name, [row.values]);
+    for (const [name, all] of Map.groupBy(going, (each) => each.entity)) {
+      await this.#rows.delete(name, all.map(({ row }) => row.id));
+      await this.#dropGone(name, all.map(({ row }) => row.values));
     }
 
-    for (const { entity: name, id, before } of cleared.values()) {
-      await this.#follow(['save'], name, id, before, chain);
+    for (const each of cleared) {
+      await this.#follow(['save'], each.entity, each.row.id, before.get(keyOf(each)), chain);
     }
   }
 
@@ -398,11 +381,12 @@ class Transaction {
     const index = others.findIndex((each) => each.id === other.id) + (to.before === undefined ? 1 : 0);
 
     // A place is no change of the record: its version stays, so nobody who edits it gets a conflict.
-    for (const [position, each] of others.toSpliced(index, 0, row).entries()) {
-      if (each.position !== position) {
-        await this.#rows.put(entity, { ...each, position });
-      }
-    }
+    await this.#rows.put(
+      entity,
+      others.toSpliced(index, 0, row).flatMap((each, position) =>
+        each.position === position ? [] : [{ ...each, position }]
+      ),
+    );
   }
 
   /**
@@ -866,35 +850,46 @@ class Transaction {
     invalid(wrong.map((field) => ({ field, code: 'choice' })));
   }
 
-  // Those that go with the given ones, by `cascade`.
+  // The given ones with those that go along by `cascade`, and who else points to any of them. Level by level: a query
+  // per relation for all records of a level, however many these are.
   async #goingWith(
-    start: readonly { entity: string; row: Row }[],
-  ): Promise<readonly { entity: string; row: Row }[]> {
-    const all = new Map<string, { entity: string; row: Row }>();
-    const add = async (entity: string, id: string): Promise<void> => {
-      const row = await this.#rows.get(entity, id);
-      const key = `${entity} ${id}`;
+    entity: string,
+    ids: Iterable<string>,
+  ): Promise<{ readonly going: readonly Found[]; readonly pointers: readonly Pointer[] }> {
+    const going = new Map<string, Found>();
+    const found: Pointer[] = [];
 
-      if (row !== undefined && !all.has(key)) {
-        all.set(key, { entity, row });
+    let level: readonly Found[] = [...(await this.#rows.byIds(entity, ids)).values()].map(({ row }) => ({
+      entity,
+      row,
+    }));
 
-        for (const each of await this.#pointersTo(entity, id)) {
-          if (each.onDelete === 'cascade') {
-            await add(each.entity, each.row.id);
-          }
-        }
+    while (level.length > 0) {
+      const next: Pointer[] = [];
+
+      for (const each of level) {
+        going.set(keyOf(each), each);
       }
-    };
 
-    for (const { entity, row } of start) {
-      await add(entity, row.id);
+      for (const [target, all] of Map.groupBy(level, (each) => each.entity)) {
+        next.push(...await this.#pointersTo(target, all.map(({ row }) => row.id)));
+      }
+
+      found.push(...next);
+      level = [
+        ...new Map(
+          next
+            .filter((each) => each.onDelete === 'cascade' && !going.has(keyOf(each)))
+            .map((each) => [keyOf(each), { entity: each.entity, row: each.row }]),
+        ).values(),
+      ];
     }
 
-    return [...all.values()];
+    return { going: [...going.values()], pointers: found.filter((each) => !going.has(keyOf(each))) };
   }
 
   // Within a group, a list or a state a relation holds the other record, whatever its `onDelete`.
-  async #pointersTo(target: string, id: string): Promise<readonly Pointer[]> {
+  async #pointersTo(target: string, ids: readonly string[]): Promise<readonly Pointer[]> {
     const pointers: Pointer[] = [];
 
     for (const { name: entity, fields } of Object.values(this.#engine.domain.model.entities)) {
@@ -905,7 +900,7 @@ class Transaction {
 
         const { rows } = await this.#rows.rows({
           entity,
-          where: compare({ kind: 'field', path, type: 'key', many: true }, 'equals', constant([id])),
+          where: compare({ kind: 'field', path, type: 'key', many: true }, 'equals', constant(ids)),
         });
         const [name = ''] = path;
         const onDelete = path.length === 1 ? field.onDelete : 'restrict';
@@ -925,11 +920,7 @@ class Transaction {
         .map(({ value }) => String((value as RowValues)['id']));
     const kept = new Set(filesOf(after));
 
-    for (const id of new Set(before.flatMap(filesOf))) {
-      if (!kept.has(id)) {
-        await this.uploads.drop(id);
-      }
-    }
+    await this.uploads.drop(before.flatMap(filesOf).filter((id) => !kept.has(id)));
   }
 
   #rulesOf = (kinds: readonly Rule['kind'][], entity: string) =>

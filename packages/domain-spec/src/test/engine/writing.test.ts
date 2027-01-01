@@ -433,6 +433,45 @@ describe('a small domain', () => {
     expect(calls).toEqual(['node me', 'note me', 'node undefined', 'note undefined']);
   });
 
+  it('empties every relation of a record that pointed to what is deleted, and tells its rules once', async () => {
+    const TaskId = id('task');
+    const task = entity(TaskId, {
+      fields: {
+        name: text({ required: true }),
+        after: belongsTo(TaskId, { onDelete: 'clear' }),
+        instead: belongsTo(TaskId, { onDelete: 'clear' }),
+      },
+    });
+    const tasks = defineDomain({ model: defineModel([task]) });
+    const of = engineFor<typeof tasks, string>();
+    const told: string[] = [];
+    const [a, b, c] = ['a', 'b', 'c'].map(TaskId.of) as [
+      ReturnType<typeof TaskId.of>,
+      ReturnType<typeof TaskId.of>,
+      ReturnType<typeof TaskId.of>,
+    ];
+    const data = inMemory(
+      defineEngine({
+        domain: tasks,
+        access: [of.allow(task, { read: () => true, write: () => true })],
+        rules: [
+          of.onSave(task, ({ record, before }) => told.push(`${record.id}: ${before?.after} ${before?.instead}`)),
+        ],
+      }),
+      {
+        seed: [seed(task, [{ id: a, name: 'A' }, { id: b, name: 'B' }, { id: c, name: 'C', after: a, instead: b }])],
+        ...times,
+      },
+    ).dataFor('me');
+
+    valueOf(await data.remove(task, [a, b]));
+
+    const left = await data.get(task, c);
+
+    expect([left?.name, left?.after, left?.instead]).toEqual(['C', undefined, undefined]);
+    expect(told).toEqual(['c: a b']);
+  });
+
   it('gives a new record what a field has without a value', async () => {
     const created = valueOf(await dataWith().dataFor('me').create(node, values));
 

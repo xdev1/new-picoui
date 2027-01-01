@@ -11,6 +11,7 @@ import { admin, anna, backendOf, ben, engine, seeds, times } from './board-manag
 function jsonStore() {
   const inner = memoryStore(domain.model);
   const asked: StoreQuery[] = [];
+  const written: string[] = [];
   const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 
   const reading = (reader: StoreReader): StoreReader => ({
@@ -25,11 +26,23 @@ function jsonStore() {
     read: (run) => inner.read((reader) => run(reading(reader))),
     transaction: (run) =>
       inner.transaction((tx) =>
-        run({ ...reading(tx), put: (entity, row) => tx.put(entity, copy(row)), delete: tx.delete })
+        run({
+          ...reading(tx),
+          put: (entity, rows) => {
+            written.push(entity);
+
+            return tx.put(entity, copy(rows));
+          },
+          delete: (entity, ids) => {
+            written.push(entity);
+
+            return tx.delete(entity, ids);
+          },
+        })
       ),
   };
 
-  return { store, asked, backend: backendWith(engine, { store, files: memoryFiles(), ...times }, seeds) };
+  return { store, asked, written, backend: backendWith(engine, { store, files: memoryFiles(), ...times }, seeds) };
 }
 
 const b1 = BoardId.of('b1');
@@ -138,6 +151,38 @@ describe('a store', () => {
         expect(found.total).toBe(expected.total);
       }
     }
+  });
+
+  it('is asked and written as often for many records that go with one as for few', async () => {
+    const { backend, asked, written } = jsonStore();
+    const data = backend.dataFor(admin);
+
+    const callsFor = async (count: number) => {
+      const made = await data.create(board, { name: `With ${count}` });
+      const id = made.ok ? made.value.id : b1;
+
+      for (let i = 0; i < count; i++) {
+        const start = Temporal.PlainDateTime.from('2027-03-01T10:00').add({ days: i });
+        const held = await data.create(meeting, { board: id, title: `Meeting ${i}`, start });
+
+        for (const title of held.ok ? ['One', 'Two'] : []) {
+          await data.create(agendaItem, { meeting: held.ok ? held.value.id : m1, title });
+        }
+      }
+
+      asked.length = 0;
+      written.length = 0;
+
+      expect(await data.remove(board, [id])).toMatchObject({ ok: true });
+      expect((await data.find(meeting, { where: { board: id } })).total).toBe(0);
+
+      return [asked.length, written.length];
+    };
+
+    const few = await callsFor(1);
+
+    expect(await callsFor(6)).toEqual(few);
+    expect(few[1]).toBeLessThanOrEqual(4);
   });
 
   it('is run by `connect`, with its files', async () => {
