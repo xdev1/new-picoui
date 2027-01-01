@@ -1,9 +1,40 @@
 export type { Person };
-export { importRows, loadPerson, savePerson, updatePerson, uploadPart };
+export { createPerson, importRows, loadPerson, renameFile, savePerson, updatePerson, uploadPart };
 
 // The made-up server of the dialogs' examples: every call takes a moment.
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// The number of the person created last.
+let lastPerson = 100;
+
+/** Creates a person, until `signal` stops it, and gives its number. The name "taken" is refused: it throws. */
+async function createPerson(name: string, signal: AbortSignal): Promise<number> {
+  await Promise.race([wait(1500), stopped(signal)]);
+
+  if (name.toLowerCase() === 'taken') {
+    throw new Error('This name is taken.');
+  }
+
+  lastPerson += 1;
+
+  return lastPerson;
+}
+
+/** Renames a file, until `signal` stops it. The name "taken.pdf" is refused: it throws. */
+async function renameFile(name: string, signal: AbortSignal): Promise<void> {
+  await Promise.race([wait(1500), stopped(signal)]);
+
+  if (name.toLowerCase() === 'taken.pdf') {
+    throw new Error('A file of this name is there already.');
+  }
+}
+
+// Rejects once the signal is aborted.
+const stopped = (signal: AbortSignal) =>
+  new Promise<never>((_resolve, reject) => {
+    signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+  });
 
 /** Saves a person; gives what went wrong, or `null`. The name "taken" is refused. */
 async function savePerson(name: string): Promise<string | null> {

@@ -4,16 +4,20 @@ import type {
   DecideDialogResult,
   DialogDontAskAgainConfig,
   ConfirmDialogConfig as ElementConfirmDialogConfig,
+  DecideDialogConfig as ElementDecideDialogConfig,
   DialogConfig as ElementDialogConfig,
   DialogHandle as ElementDialogHandle,
   DialogScope as ElementDialogScope,
   DialogsController as ElementDialogsController,
   DialogViewConfig as ElementDialogViewConfig,
+  FormAttemptsConfig as ElementFormAttemptsConfig,
   FormDialogConfig as ElementFormDialogConfig,
+  FormProcessConfig as ElementFormProcessConfig,
   ProgressDialogConfig as ElementProgressDialogConfig,
   ProgressDialogHandle as ElementProgressDialogHandle,
   ProgressDialogViewConfig as ElementProgressDialogViewConfig,
   PromptDialogConfig as ElementPromptDialogConfig,
+  PromptProcessConfig as ElementPromptProcessConfig,
   FormAttempt,
   FormAttemptOf,
   FormCloseAttempt,
@@ -25,6 +29,7 @@ import type {
 
 export type {
   ConfirmDialogConfigOf,
+  DecideDialogConfigOf,
   DialogConfigOf,
   DialogFormConfirm,
   DialogFormResult,
@@ -32,12 +37,15 @@ export type {
   DialogScopeOf,
   DialogsControllerOf,
   DialogViewConfigOf,
+  FormAttemptsConfigOf,
+  FormAttemptsHandleOf,
   FormDialogConfigOf,
-  FormDialogHandleOf,
+  FormProcessConfigOf,
   ProgressDialogConfigOf,
   ProgressDialogHandleOf,
   ProgressDialogViewConfigOf,
   PromptDialogConfigOf,
+  PromptProcessConfigOf,
 };
 
 // The dialogs' API with a framework's content `C` in place of DOM nodes, for its wrappers.
@@ -73,11 +81,41 @@ type ConfirmDialogConfigOf<C, A extends string = never, R extends ButtonRole = '
   C
 >;
 
+/** The element's `DecideDialogConfig`, with content `C`. */
+type DecideDialogConfigOf<C, A extends string = never> = WithContent<ElementDecideDialogConfig<A>, C>;
+
+// What `answerRequired` means for a decide dialog's types: no text for a Cancel that is not there.
+type AnswerRequired<Q extends boolean> =
+  & { answerRequired?: Q }
+  & ([Q] extends [true] ? { buttons?: { cancel?: never } } : unknown);
+
 /** The element's `PromptDialogConfig`, with content `C`. */
 type PromptDialogConfigOf<C> = WithContent<ElementPromptDialogConfig, C>;
 
+/** The element's `PromptProcessConfig`, with content `C`. */
+type PromptProcessConfigOf<C, R = unknown> = WithContent<ElementPromptProcessConfig<R>, C>;
+
+// What a prompt without `process` must not have: the options that need it.
+type WithoutPromptProcess = {
+  [K in Exclude<keyof ElementPromptProcessConfig, keyof ElementPromptDialogConfig>]?: never;
+};
+
 /** The element's `FormDialogConfig`, with content `C`: the form's fields are its `content`. */
 type FormDialogConfigOf<C, A extends string = never> = WithContent<ElementFormDialogConfig<A>, C>;
+
+/** The element's `FormProcessConfig`, with content `C`. */
+type FormProcessConfigOf<C, A extends string = never, R = unknown> = WithContent<ElementFormProcessConfig<A, R>, C>;
+
+/** The element's `FormAttemptsConfig`, with content `C`. */
+type FormAttemptsConfigOf<C, A extends string = never> = WithContent<ElementFormAttemptsConfig<A>, C>;
+
+// What a form dialog without `process` must not have: the options that need it.
+type WithoutFormProcess = { [K in Exclude<keyof ElementFormProcessConfig, keyof ElementFormDialogConfig>]?: never };
+
+// With `guardClose` the loop decides about closing: no `confirmDiscard` beside it.
+type GuardClose<G extends boolean> =
+  & { guardClose?: G }
+  & ([G] extends [false] ? unknown : { confirmDiscard?: never });
 
 /** The element's `ProgressDialogViewConfig`, with content `C`. */
 type ProgressDialogViewConfigOf<C> = WithContent<ElementProgressDialogViewConfig, C>;
@@ -90,8 +128,8 @@ type DialogHandleOf<C, R> = Omit<ElementDialogHandle<R>, 'update'> & {
   update(patch: OptionalValues<DialogViewConfigOf<C>>): void;
 };
 
-/** The element's `FormDialogHandle`; `update()` takes content `C`. */
-type FormDialogHandleOf<
+/** The element's `FormAttemptsHandle`; `update()` takes content `C`. */
+type FormAttemptsHandleOf<
   C,
   A extends string = never,
   T extends FormAttempt<string> | FormCloseAttempt = FormAttempt<A>,
@@ -119,14 +157,19 @@ type DialogMethods<C> = {
   confirm<A extends string = never>(
     config: ConfirmDialogConfigOf<C, A> & DialogDontAskAgainConfig,
   ): DialogHandleOf<C, ConfirmDialogResult<Exclude<A, ButtonRole>>>;
-  decide<A extends string = never>(
-    config: ConfirmDialogConfigOf<C, A, 'confirm' | 'decline' | 'cancel'> & DialogDontAskAgainConfig,
-  ): DialogHandleOf<C, DecideDialogResult<Exclude<A, ButtonRole>>>;
-  form<A extends string = never, G extends boolean = false>(
-    config: FormDialogConfigOf<C, A> & { guardClose?: G },
-  ): FormDialogHandleOf<C, Exclude<A, ButtonRole>, FormAttemptOf<G, Exclude<A, ButtonRole>>>;
+  decide<A extends string = never, Q extends boolean = false>(
+    config: DecideDialogConfigOf<C, A> & AnswerRequired<Q>,
+  ): DialogHandleOf<C, DecideDialogResult<Exclude<A, ButtonRole>, Q>>;
+  form<A extends string = never, R = undefined>(
+    config: FormProcessConfigOf<C, A, R> | (FormDialogConfigOf<C, A> & WithoutFormProcess),
+  ): DialogHandleOf<C, FormDialogResult<Exclude<A, ButtonRole>, R>>;
+  formAttempts<A extends string = never, G extends boolean = false>(
+    config: FormAttemptsConfigOf<C, A> & GuardClose<G>,
+  ): FormAttemptsHandleOf<C, Exclude<A, ButtonRole>, FormAttemptOf<G, Exclude<A, ButtonRole>>>;
   progress(config: ProgressDialogConfigOf<C>): ProgressDialogHandleOf<C>;
-  prompt(config: PromptDialogConfigOf<C>): DialogHandleOf<C, PromptDialogResult>;
+  prompt<R = undefined>(
+    config: PromptProcessConfigOf<C, R> | (PromptDialogConfigOf<C> & WithoutPromptProcess),
+  ): DialogHandleOf<C, PromptDialogResult<R>>;
 };
 
 /**

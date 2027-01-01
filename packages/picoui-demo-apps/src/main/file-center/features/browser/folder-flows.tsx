@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useDialogs, useToasts } from '../../../kit/dialogs/index.js';
 import type { FileItem } from '../../../kit/upload/index.js';
 import { FileUpload } from '../../../kit/upload/index.js';
-import type { Folder, MediaFile } from '../../domain/index.js';
+import type { Folder } from '../../domain/index.js';
 import { countText } from '../../shared/lib/format.js';
 import { MoveForm } from './components/move-form.js';
 import { NameForm } from './components/name-form.js';
@@ -212,8 +212,7 @@ function useUploadFilesFlow(folder: Folder) {
 
   return async () => {
     let items: readonly FileItem[] = [];
-    let committed: readonly MediaFile[] = [];
-    const drawer = dialogs.form({
+    const answer = await dialogs.form({
       surface: 'drawer',
       title: `Upload to "${folder.name}"`,
       content: (
@@ -229,24 +228,17 @@ function useUploadFilesFlow(folder: Folder) {
         />
       ),
       buttons: { confirm: 'Apply' },
+      process: ({ data }) => service.commit(data.strings('files')),
+      errorText,
     });
 
-    for await (const attempt of drawer) {
-      try {
-        committed = await service.commit(attempt.data.strings('files'));
-        attempt.accept();
-      } catch (error) {
-        attempt.reject(errorText(error));
-      }
-    }
-
-    if ((await drawer).canceled) {
+    if (answer.canceled) {
       service.discard(items.flatMap((item) => (item.result === undefined ? [] : [item.result])));
       return;
     }
 
     await changed();
-    toasts.success(`${countText(committed.map((file) => file.name), 'files')} uploaded`);
+    toasts.success(`${countText(answer.result.map((file) => file.name), 'files')} uploaded`);
   };
 }
 

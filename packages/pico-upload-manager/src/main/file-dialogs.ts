@@ -1,54 +1,47 @@
 import type { DialogsController } from 'picoui';
-import { TextFieldElement } from 'picoui';
-import { createRegistry } from 'picoui/internal';
 
 import { messageOf } from './downloads.js';
 import type { Localizer } from './texts/localizer.js';
 
 export { askToDelete, renameByDialog };
 
-const textFieldTag = createRegistry('upload-manager-text-field', () => class extends TextFieldElement {});
-
 /**
- * Asks for a file's new name; the dialog stays open until `rename` did it, a refusal is its note. Gives the new name,
- * `undefined` when nothing changed.
+ * Asks for a file's new name, the old one selected without its extension; the dialog stays open until `rename` did
+ * it, a refusal is its note. Gives the new name, `undefined` when nothing changed.
  */
 async function renameByDialog(
-  dialogs: DialogsController,
+  dialogs: Pick<DialogsController, 'prompt'>,
   { name, rename, text }: { name: string; rename: (newName: string) => Promise<void>; text: Localizer },
 ): Promise<string | undefined> {
-  const field = nameField(name, text('renameName', null));
+  const dot = name.lastIndexOf('.');
 
-  const form = dialogs.form({
+  const answer = await dialogs.prompt({
     title: text('renameTitle', null),
-    content: field,
+    label: text('renameName', null),
+    value: name,
+    selection: [0, dot > 0 ? dot : name.length],
     buttons: { confirm: text('rename', null) },
-  });
+    process: async (attempt) => {
+      const newName = attempt.value.trim();
 
-  let renamed: string | undefined;
+      if (newName === '') {
+        attempt.reject(text('renameEmpty', null));
 
-  for await (const attempt of form) {
-    const newName = field.value.trim();
-
-    if (newName === '') {
-      attempt.reject(text('renameEmpty', null));
-
-      continue;
-    }
-
-    try {
-      if (newName !== name) {
-        await rename(newName);
-        renamed = newName;
+        return undefined;
       }
 
-      attempt.accept();
-    } catch (error) {
-      attempt.reject(messageOf(error));
-    }
-  }
+      if (newName === name) {
+        return undefined;
+      }
 
-  return renamed;
+      await rename(newName);
+
+      return newName;
+    },
+    errorText: messageOf,
+  });
+
+  return answer.canceled ? undefined : answer.result;
 }
 
 /** The question before files are deleted; gives whether the user wants it. */
@@ -69,26 +62,6 @@ async function askToDelete(
   });
 
   return !answer.canceled;
-}
-
-// With the focus once the dialog opens, the name selected without its extension.
-function nameField(name: string, label: string): TextFieldElement {
-  const field = document.createElement(textFieldTag()) as TextFieldElement;
-  const dot = name.lastIndexOf('.');
-
-  field.name = 'name';
-  field.label = label;
-  field.value = name;
-  field.setAttribute('autofocus', '');
-
-  // After the dialog focused it, which selects the whole text.
-  field.addEventListener(
-    'focus',
-    () => requestAnimationFrame(() => field.setSelectionRange(0, dot > 0 ? dot : name.length)),
-    { once: true },
-  );
-
-  return field;
 }
 
 function fileList(question: string, names: readonly string[]): HTMLElement {

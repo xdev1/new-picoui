@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { AppRootElement as AppRootType, FileUploadElement, MenuEntry } from 'picoui';
+import type { AppRootElement as AppRootType, FileUploadElement, MenuEntry, TextFieldElement } from 'picoui';
 import { AppRootElement } from 'picoui';
 import { createTheme } from 'picoui/themes';
 
@@ -395,7 +395,7 @@ describe('the upload', () => {
 });
 
 describe('rename and delete', () => {
-  it('renames in a form dialog, the service\'s refusal its note; no Rename without the service\'s rename', async () => {
+  it('renames in a prompt, the service\'s refusal its note; no Rename without the service\'s rename', async () => {
     const rename = vi.fn((_name: string, newName: string) =>
       newName === 'taken.pdf' ? Promise.reject(new Error('The name is taken.')) : Promise.resolve()
     );
@@ -404,9 +404,11 @@ describe('rename and delete', () => {
     press(buttonOf(manager, 'Rename'));
     await openDialog();
 
-    const field = document.querySelector<HTMLElement & { value: string }>('form [name="name"]')!;
+    const field = document.querySelector<TextFieldElement>('form [name="value"]')!;
 
+    // The name is selected without its extension: typing keeps it.
     expect(field.value).toBe('a.pdf');
+    await vi.waitFor(() => expect([field.selectionStart, field.selectionEnd]).toEqual([0, 1]));
     field.value = 'taken.pdf';
     await clickDialogButton('Rename');
     await vi.waitFor(() => expect(noteText()).toBe('The name is taken.'));

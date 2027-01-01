@@ -5,6 +5,7 @@
 // -------------------------------------------------------------------
 
 import type { I18nAdapter } from '../../index.js';
+import type { FormChanges } from './form-changes.js';
 import type { DialogSpec } from './spec.js';
 
 export type { DialogButtonView } from './spec.js';
@@ -43,4 +44,6 @@ interface DialogMount {
   focusFirstInvalid(): void;
   /** The focus as on open (see Dialog.focusStart). */
   focusStart(): void;
+  /** Whether the user changes the form of the dialog on screen, watched until `signal` aborts. */
+  watchFormChanges(signal: AbortSignal): FormChanges;
 }

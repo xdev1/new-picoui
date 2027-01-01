@@ -58,7 +58,7 @@ function useChanges(host: AppHost, onChanged: () => void) {
       // Once the form is there.
       let hasChanges = () => false;
 
-      const dialog = dialogs.form({
+      const dialog = dialogs.formAttempts({
         surface: 'drawer',
         title,
         content: createElement(

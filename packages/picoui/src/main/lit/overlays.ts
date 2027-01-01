@@ -59,7 +59,7 @@ function overlaysOf(host: Element | undefined): Overlays<LitContent> {
     // The one of the place they are mounted in.
     provider: undefined,
     sharedToasts: null,
-    // No `DialogForm`: a form dialog's loop asks the form itself.
+    // No `DialogForm`: a form dialog's `process` or loop asks the form itself.
     withForm: (content) => content,
   });
 

@@ -16,7 +16,8 @@ type AnyFormAttempt = FormAttempt<string> | FormCloseAttempt;
 interface AttemptQueue {
   push(attempt: AnyFormAttempt): void;
   end(): void;
-  iterator(): AsyncIterator<AnyFormAttempt>;
+  // `onLeave`: the loop was left before the queue ended (`break`, `return`, an error thrown in it).
+  iterator(onLeave: () => void): AsyncIterator<AnyFormAttempt>;
 }
 
 function createAttemptQueue(): AttemptQueue {
@@ -44,7 +45,7 @@ function createAttemptQueue(): AttemptQueue {
       ended = true;
       deliver({ value: undefined, done: true });
     },
-    iterator() {
+    iterator(onLeave) {
       return {
         next() {
           const next = buffer.shift();
@@ -57,6 +58,12 @@ function createAttemptQueue(): AttemptQueue {
           return new Promise<IteratorResult<AnyFormAttempt>>((resolve) => {
             waiting = resolve;
           });
+        },
+        // What `for await` calls when its loop is left early.
+        return() {
+          if (!ended) onLeave();
+
+          return Promise.resolve({ value: undefined, done: true });
         },
       };
     },

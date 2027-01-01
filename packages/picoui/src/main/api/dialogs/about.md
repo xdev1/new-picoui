@@ -12,12 +12,72 @@ and elements, built on the dialog element (`<ui-dialog>`, see "The dialog").
   if (!answer.canceled) { … }
   ```
 - The controller (`DialogsController`): `info`, `success`, `warn`, `error` (messages), `confirm`, `decide`
-  (questions), `prompt` (one text: a form dialog with a text field of this package, `internal-dialogs-text-field-<n>`,
-  as wide as the dialog, focused and its text selected; `label`, `value`, `placeholder`, `required`, `maxLength`; the answer's `value` the
-  text; other fields or a check of the text: `form`), `form` (its content in a `<form>`; the answer's `data` a `FormDialogData`; `for await` its handle to
-  accept or reject each submit, `reject(message)` keeps it open with a note, `reject()` without one; `ask()`, `askDiscard()`, `guardClose`,
-  `createAnother`, `validate`, `disableInvalidConfirm`), `progress` (`update`, `signal`, `using`), `scope()` (several
-  dialogs on one modal surface), `abortAll()`. A dialog never rejects: canceled and aborted are answers.
+  (questions), `prompt` (one text; see "The prompt" below), `form` and `formAttempts` (its content in a `<form>`; the
+  answer's `data` a `FormDialogData`; `validate`, `nativeValidation`, `disableInvalidConfirm`; see "The form dialogs"
+  below), `progress` (`update`, `signal`, `using`), `scope()` (several dialogs on one modal surface), `abortAll()`. A
+  dialog never rejects: canceled and aborted are answers.
+- A question the user must answer (`answerRequired: true` of a decide dialog): no Cancel, no close button, and Escape
+  does nothing. Its answer is canceled only by an abort (`abort()`, a signal, a disposed scope). TypeScript refuses a
+  text for Cancel there (`buttons.cancel`). Only `decide`: a confirm dialog's Cancel is its "no".
+- The prompt: a form dialog with a text field of this package (`internal-dialogs-text-field-<n>`), as wide as the
+  dialog, focused; `label`, `value`, `placeholder`, `required`, `maxLength`; the answer's `value` the text. Other
+  fields or a check of the text: `form`.
+  - `selection: [start, end]`: what of the text is selected when the dialog opens, two positions between its
+    characters, as for an input's `setSelectionRange()` (`[0, 6]`: "report" of "report.pdf"; `[8, 8]`: nothing, the
+    caret there). Without it, all of the text. Past the text's end: its end. Anything but two whole numbers of at
+    least 0, the first not after the second, throws a `RangeError`.
+    - Selected once, when the dialog gives the field the focus; not again after a refused `process`: the user goes on
+      where they were.
+  - `process` and `errorText`, as a form's (below): the prompt stays open until its work is done. Its attempt is a
+    `PromptAttempt`: `value` (the text), `signal`, `accept(value?)`, `reject(note?)`, `ask()`, `askDiscard()`. No
+    loop of its own: a prompt that needs one is a form.
+- The form dialogs, two methods by what the caller does with the dialog:
+  - `form` is awaited. It closes with the first valid submit; with `process` it stays open, its button spinning,
+    until that is done. Its handle has nothing to loop over.
+    ```ts
+    const answer = await dialogs.form({
+      title: 'New customer',
+      content,
+      process: ({ data }) => save(data),
+      errorText: 'The customer could not be saved.',
+    });
+
+    if (!answer.canceled) {
+      open(answer.result); // what `save()` gave
+    }
+    ```
+  - `formAttempts` is looped over (`for await`): each valid submit is an attempt (`FormAttempt`) the loop answers,
+    `accept()` (the dialog closes as confirmed) or `reject(note?)` (it stays open, with the note); `ask()` and
+    `askDiscard()` ask in the dialog first. With `guardClose` the loop also gets the requests to close
+    (`FormCloseAttempt`). The handle is awaited after the loop, for the answer.
+  - `process` is the loop's short form and nothing else: it gets the loop's `FormAttempt`, so it has no words of its
+    own. Done, the attempt is accepted; thrown or rejected, it is refused with the note of `errorText`.
+    - What it returns (or resolves with) is the answer's `result`, typed by it; `undefined` without `process`. Of a
+      dialog with "Create another": the result of the submit that closed it.
+    - `attempt.reject(note)` in it refuses at once, with that note; an error thrown after it is reported, not shown.
+    - `attempt.accept(data)` in it only names the data of the answer: the dialog still closes when `process` is
+      done, so the answer always has its result.
+  - `errorText`: a text, or a function that makes it from the error; without it the text `dialogSubmitFailed`. An error
+    that no function got is reported (`reportError()`); a function decides itself about an error it does not know.
+  - `createAnother`: with `process` or in `formAttempts`, as the next record needs someone who takes its submit.
+  - `confirmDiscard` (`false` by default): a request to close a form the user changed asks first ("Discard your
+    changes?", the dialogs' discard question); an unchanged one closes at once.
+    - Changed: the form's values are others than before the user's first key or press in the dialog, so what a
+      framework renders and what the app loads into the fields is no change, and a text typed and taken back is
+      none either. A change the values do not show (a field without a `name`) counts, and cannot be taken back.
+    - The next record of "Create another" starts anew.
+    - Not in a prompt, and not beside `guardClose`: there the loop decides about closing.
+  - TypeScript refuses what has no effect: a loop over `form()`, `guardClose` in `form`, `createAnother` and
+    `errorText` without `process`, `process` in `formAttempts`, `confirmDiscard` beside `guardClose`.
+  - The first answer of an attempt counts. A loop that is left while its dialog is open (`break`, an error thrown in
+    it) aborts the dialog: nobody would answer it any more.
+  - A request to close (Cancel, Escape, the close button) while a submit is not answered yet does not close the
+    dialog: it aborts the attempt's `signal` (which the app passes on to its save), Cancel spins, and the dialog waits
+    for the attempt's answer. So the answer never says "canceled" about a record that was saved.
+    - `accept()`: the dialog closes as confirmed, also with "Create another" checked.
+    - `reject()`: the close goes on as any other (with `guardClose` as the loop's next attempt); no note is shown.
+    - An error `process` throws after the signal was aborted is neither shown nor reported.
+    - A second request meanwhile does nothing. An abort (`abort()`, a signal, a disposed scope) closes at once.
 - A class, made with `new`, like Lit's reactive controllers: `host` (optional) is the element whose dialogs they
   are. No config: no theme, no adapter, no texts, no place to mount, and no defaults for its dialogs: what a dialog
   is like is said per dialog (`icon`: the built-in one of its type by default, which messages and questions have,
@@ -86,7 +146,9 @@ and elements, built on the dialog element (`<ui-dialog>`, see "The dialog").
 - Layout of `src/main/components/dialogs/`: `controller/` (the controller, the buttons of each kind, the form's
   flow and its attempts), `element/` (the controller's dialog element with its stylesheet and icons; `mount.ts`: a
   scope's element in the page), `renderer.ts` (a spec into the element), `spec.ts` and `view.ts` (what the controller
-  hands the element, internal), `form-data.ts` (`FormDialogData`), `texts.ts`, `dom.ts`. The API types:
+  hands the element, internal), `form-data.ts` (`FormDialogData`), `form-changes.ts` (`watchFormChanges`: whether
+  the user changed a form, for `confirmDiscard`), `prompt-field.ts` (the prompt's text field and its selection),
+  `texts.ts`, `dom.ts`. The API types:
   `src/main/api/dialogs/` (`dialog.ts`, `content.ts`, `form-dialog-data.ts`: `FormDialogData` declared, which the
   class of `form-data.ts` implements); `DialogSurface` and `DialogWidth` are in the dialog element's declaration.
 - Its code keeps the long comments of where it comes from: they explain the timing of the animations, the focus and

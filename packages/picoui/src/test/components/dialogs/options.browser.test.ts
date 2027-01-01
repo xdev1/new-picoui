@@ -139,7 +139,7 @@ describe('dialog options', () => {
   it('headerActions: the app\'s controls before the close button, gone without any and while a question is asked', async () => {
     const dialogs = new DialogsController();
     const action = h('button', { type: 'button' }, 'Refresh');
-    const form = dialogs.form({
+    const form = dialogs.formAttempts({
       title: 'Edit',
       headerActions: action,
       content: h('input', { name: 'name' }),

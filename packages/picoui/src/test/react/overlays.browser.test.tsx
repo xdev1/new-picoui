@@ -2,6 +2,7 @@ import { createContext, useContext, useState } from 'react';
 import type { Root } from 'react-dom/client';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 import type { I18nAdapter, TextFieldElement } from '../../main/index.js';
 import type { DialogFormResult, DialogsController, ToastsController } from '../../main/react/index.js';
@@ -9,6 +10,7 @@ import { AppRoot, DialogForm, TextField, useDialogs, useToasts } from '../../mai
 import { useInFormDialog } from '../../main/react/internal.js';
 import { createTheme } from '../../main/themes/index.js';
 import {
+  buttonLabels,
   click,
   clickFooterCheckbox,
   closed,
@@ -41,13 +43,14 @@ function Grab({ into }: GrabProps) {
   return null;
 }
 
-// An app in an `AppRoot`, with a context of its own; its dialogs and toasts.
-async function mount(): Promise<Controllers> {
+// An app in an `AppRoot`, with a context of its own; its dialogs and toasts. `onUncaughtError`: for an error a render
+// is expected to throw.
+async function mount(onUncaughtError?: (error: unknown) => void): Promise<Controllers> {
   const into: Partial<Controllers> = {};
   const host = document.createElement('div');
 
   document.body.append(host);
-  root = createRoot(host);
+  root = createRoot(host, onUncaughtError === undefined ? {} : { onUncaughtError });
 
   root.render(
     <Company value="Acme">
@@ -126,6 +129,29 @@ function LateErrorForm() {
   );
 }
 
+// A form that confirms its dialog and knows nothing of its own changes.
+function PlainForm() {
+  return (
+    <DialogForm confirm={() => ({ ok: true })}>
+      <TextField className="plain" name="name" label="Name" defaultValue="Audit" />
+    </DialogForm>
+  );
+}
+
+// Types at the end of a field's text, as the user does.
+async function typeInto(selector: string, keys: string): Promise<void> {
+  const field = await vi.waitFor(() => {
+    const found = document.querySelector<TextFieldElement>(selector);
+
+    expect(found).not.toBeNull();
+
+    return found!;
+  });
+
+  await userEvent.click(field.shadowRoot!.querySelector('input')!);
+  await userEvent.keyboard(`{End}${keys}`);
+}
+
 // Whether an element is inside the `AppRoot`'s provider element.
 function inAppRoot(element: Element): boolean {
   for (let each: Element | null = element; each !== null; each = each.parentElement) {
@@ -195,6 +221,191 @@ describe('the dialogs and toasts of an AppRoot', () => {
     if (!answer.canceled) {
       expect(answer.data.string('name')).toBe('Audit');
     }
+  });
+
+  it('a form dialog with `process` stays open until the save worked', async () => {
+    const { dialogs } = await mount();
+    const saved: string[] = [];
+    const handle = dialogs.form({
+      title: 'New board',
+      content: <TextField name="name" label="Name" defaultValue="Audit" />,
+      process: async ({ data }) => {
+        saved.push(data.string('name', ''));
+
+        if (saved.length === 1) {
+          throw new Error('The name is taken.');
+        }
+      },
+      errorText: (error) => (error as Error).message,
+    });
+
+    await openDialog();
+    await vi.waitFor(() => expect(document.querySelector('[name="name"]')).not.toBeNull());
+    await click('OK');
+    await vi.waitFor(() => expect(noteText()).toBe('The name is taken.'));
+    expect(handle.pending).toBe(true);
+
+    await click('OK');
+    expect(await handle).toMatchObject({ canceled: false, action: 'confirm' });
+    expect(saved).toEqual(['Audit', 'Audit']);
+  });
+
+  it('the answer has what `process` returned as its `result`, a prompt\'s too', async () => {
+    const { dialogs } = await mount();
+    const created = dialogs.form({
+      title: 'New board',
+      content: <TextField name="name" label="Name" defaultValue="Audit" />,
+      process: async ({ data }) => ({ id: 7, name: data.string('name', '') }),
+    });
+
+    await openDialog();
+    await vi.waitFor(() => expect(document.querySelector('[name="name"]')).not.toBeNull());
+    await click('OK');
+
+    const answer = await created;
+
+    expect(answer).toMatchObject({ canceled: false, result: { id: 7, name: 'Audit' } });
+    if (!answer.canceled) {
+      const id: number = answer.result.id;
+
+      expect(id).toBe(7);
+    }
+
+    await closed();
+
+    const renamed = dialogs.prompt({
+      title: <b>Rename board</b>,
+      value: 'Audit',
+      selection: [0, 2],
+      process: ({ value }) => value.length,
+    });
+
+    await openDialog();
+    await click('OK');
+
+    const text = await renamed;
+
+    expect(text).toMatchObject({ canceled: false, value: 'Audit', result: 5 });
+    if (!text.canceled) {
+      const length: number = text.result;
+
+      expect(length).toBe(5);
+    }
+  });
+
+  it('a form dialog with `confirmDiscard` asks before the user\'s input is lost', async () => {
+    const { dialogs } = await mount();
+    const clean = dialogs.form({
+      content: <TextField className="plain" name="name" label="Name" defaultValue="Audit" />,
+      confirmDiscard: true,
+    });
+
+    await openDialog();
+    await click('Cancel');
+    expect(await clean).toEqual({ canceled: true, aborted: false });
+    await closed();
+
+    const changed = dialogs.form({
+      content: <TextField className="plain" name="name" label="Name" defaultValue="Audit" />,
+      confirmDiscard: true,
+    });
+
+    await openDialog();
+    await typeInto('.plain', '!');
+    await click('Cancel');
+    await vi.waitFor(() => expect(buttonLabels()).toEqual(['Discard', 'Keep editing']));
+    expect(changed.pending).toBe(true);
+    await click('Discard');
+    expect(await changed).toEqual({ canceled: true, aborted: false });
+  });
+
+  it('a DialogForm without `dirty` leaves the question to its dialog\'s `confirmDiscard`', async () => {
+    const { dialogs } = await mount();
+    const handle = dialogs.form({ content: <PlainForm />, confirmDiscard: true });
+
+    await openDialog();
+    await vi.waitFor(() => expect(form()!.noValidate).toBe(true));
+    await typeInto('.plain', '!');
+    await click('Cancel');
+    await vi.waitFor(() => expect(buttonLabels()).toEqual(['Discard', 'Keep editing']));
+    await click('Keep editing');
+    await vi.waitFor(() => expect(buttonLabels()).toEqual(['OK', 'Cancel']));
+
+    await click('OK');
+    expect(await handle).toMatchObject({ canceled: false, action: 'confirm' });
+  });
+
+  it('a decide dialog with `answerRequired` has no Cancel; the types of what has no effect', async () => {
+    const { dialogs } = await mount();
+    const handle = dialogs.decide({ content: <b>Keep the draft?</b>, answerRequired: true });
+
+    await openDialog();
+    expect(buttonLabels()).toEqual(['Yes', 'No']);
+    await click('Yes');
+
+    const answer = await handle;
+
+    expect(answer).toMatchObject({ canceled: false, action: 'confirm' });
+    if (answer.canceled) {
+      const wasAborted: true = answer.aborted;
+
+      void wasAborted;
+    }
+
+    const check = (): void => {
+      const content = <TextField name="name" />;
+
+      // @ts-expect-error: there is no Cancel to name
+      void dialogs.decide({ content, answerRequired: true, buttons: { cancel: 'Later' } });
+      // @ts-expect-error: `errorText` needs `process`
+      void dialogs.form({ content, errorText: 'Not saved.' });
+      // @ts-expect-error: `errorText` needs `process`
+      void dialogs.prompt({ errorText: 'Not renamed.' });
+      // @ts-expect-error: with `guardClose` the loop decides about closing
+      void dialogs.formAttempts({ content, guardClose: true, confirmDiscard: true });
+
+      void dialogs.form({ content }).then((result) => {
+        if (!result.canceled) {
+          // @ts-expect-error: no `process`, no result
+          const none: number = result.result;
+
+          void none;
+        }
+      });
+    };
+
+    expect(typeof check).toBe('function');
+  });
+
+  it('a form dialog\'s attempts are looped over: its submits, and with `guardClose` its requests to close', async () => {
+    const { dialogs } = await mount();
+    const kinds: string[] = [];
+    const handle = dialogs.formAttempts({
+      title: 'New board',
+      content: <TextField name="name" label="Name" defaultValue="Audit" />,
+      guardClose: true,
+    });
+
+    void (async () => {
+      for await (const attempt of handle) {
+        kinds.push(attempt.kind);
+
+        if (attempt.kind === 'close') {
+          attempt.reject();
+        } else {
+          attempt.accept();
+        }
+      }
+    })();
+
+    await openDialog();
+    await click('Cancel');
+    await vi.waitFor(() => expect(kinds).toEqual(['close']));
+    expect(handle.pending).toBe(true);
+
+    await click('OK');
+    expect(await handle).toMatchObject({ canceled: false, action: 'confirm' });
+    expect(kinds).toEqual(['close', 'submit']);
   });
 
   it('a scope\'s dialogs take React content too', async () => {
@@ -373,6 +584,18 @@ describe('the dialogs and toasts of an AppRoot', () => {
     await click('Cancel');
     await click('Discard');
     expect(await changed).toEqual({ canceled: true, aborted: false });
+  });
+
+  it('a DialogForm in a dialog with `process` throws: one of the two saves', async () => {
+    const errors: unknown[] = [];
+    const { dialogs } = await mount((error) => errors.push(error));
+
+    void dialogs.form({
+      content: <DialogForm confirm={() => ({ ok: true })} />,
+      process: () => {},
+    });
+
+    await vi.waitFor(() => expect(String(errors[0])).toContain('has no process'));
   });
 
   it('a DialogForm outside a form dialog throws', () => {

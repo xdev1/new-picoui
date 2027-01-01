@@ -316,7 +316,7 @@ class UploadManagerElement extends component({
       return;
     }
 
-    const form = this.#dialogs.form({
+    const form = this.#dialogs.formAttempts({
       surface: 'drawer',
       title,
       content: this.#upload,

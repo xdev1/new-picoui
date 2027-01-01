@@ -53,8 +53,8 @@ How code, styles, texts and docs are written: picoui's `CONVENTIONS.md` (`packag
 
 ## Dialogs and toasts
 
-- Renaming: a form dialog, the name selected without its extension; it stays open until the service did it, a refusal is
-  its note. Deleting asks first, and names several files.
+- Renaming: the dialogs' prompt, the name selected without its extension (`selection`); it stays open until the
+  service did it (`process`), a refusal is its note. Deleting asks first, and names several files.
 - Both in the provider the element is in. The dialogs are the element's and go with it; the toasts are one stack for all
   managers in a provider (`toasts.ts`), else they would lie over one another.
 - The texts: the namespace `uiUploadManager`, the English master in `texts/en.ts`, the messages in `locales/`.

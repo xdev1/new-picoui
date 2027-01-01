@@ -151,6 +151,7 @@ const en = {
   dialogButtonKeepEditing: (_params: null) => 'Keep editing',
   dialogTitleUnsavedChanges: (_params: null) => 'Unsaved changes',
   dialogHintEscapeDiscards: (_params: null) => 'Press Esc to discard them.',
+  dialogSubmitFailed: (_params: null) => 'That did not work. Please try again.',
   dialogLoading: (_params: null) => 'Loading',
   // The toasts: the close button's name, and the types' words (their automatic titles).
   toastDismiss: (_params: null) => 'Dismiss notification',

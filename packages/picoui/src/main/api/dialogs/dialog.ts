@@ -14,6 +14,7 @@ export type {
   ButtonRole,
   ConfirmDialogConfig,
   ConfirmDialogResult,
+  DecideDialogConfig,
   DecideDialogResult,
   DialogAborted,
   DialogAnswered,
@@ -33,17 +34,22 @@ export type {
   FormAskResult,
   FormAttempt,
   FormAttemptOf,
+  FormAttemptsConfig,
+  FormAttemptsHandle,
   FormCloseAttempt,
+  FormDialogAnswered,
   FormDialogConfig,
-  FormDialogHandle,
   FormDialogResult,
+  FormProcessConfig,
   MessageDialogResult,
   ProgressDialogConfig,
   ProgressDialogHandle,
   ProgressDialogViewConfig,
+  PromptAttempt,
   PromptDialogAnswered,
   PromptDialogConfig,
   PromptDialogResult,
+  PromptProcessConfig,
 };
 
 type DialogType =
@@ -74,8 +80,8 @@ interface DialogButton {
   /**
    * Form dialogs only. Default `true`: it submits like the confirm button (native
    * validation, {@link FormDialogConfig.validate}). `false` skips that; the result carries the
-   * form's data either way. A form that confirms itself (`<Form confirm>`) is not run for
-   * a button of its own: the caller handles it from the result.
+   * form's data either way. A form that confirms itself (`<DialogForm confirm>`) is not run
+   * for a button of its own: the caller handles it from the result.
    */
   validate?: boolean;
 }
@@ -248,6 +254,37 @@ interface ConfirmDialogConfig<
   critical?: boolean;
 }
 
+/** The config of {@link DialogMethods.decide}: a question with two answers, Yes and No. */
+interface DecideDialogConfig<A extends string = never>
+  extends ConfirmDialogConfig<A, 'confirm' | 'decline' | 'cancel'>, DialogDontAskAgainConfig
+{
+  /**
+   * Whether the user must answer. Default `false`: Cancel, the close button and Escape leave the
+   * question open. With `true` the dialog has none of them, and Escape does nothing: it ends only
+   * with Yes, No or a button of its own (or by an abort). For a question with no third way, whose
+   * answers are both safe:
+   *
+   * ```ts
+   * const answer = await dialogs.decide({
+   *   content: "Mia changed this record too. Keep your version?",
+   *   buttons: { confirm: "Keep mine", decline: "Take theirs" },
+   *   answerRequired: true,
+   * });
+   * ```
+   *
+   * Typed: with `answerRequired: true` the answer is never a {@link DialogDismissed}, and
+   * `buttons` has no `cancel`.
+   *
+   * Behavioural, so it is not part of {@link DialogViewConfig}: fixed once the dialog is open.
+   */
+  answerRequired?: boolean;
+}
+
+// What `answerRequired` means for a decide dialog's types: no text for a Cancel that is not there.
+type AnswerRequired<Q extends boolean> =
+  & { answerRequired?: Q }
+  & ([Q] extends [true] ? { buttons?: { cancel?: never } } : unknown);
+
 /**
  * The config of {@link DialogMethods.prompt}: what a confirming dialog shows around its content
  * (`title`, `intro`, `outro`, `buttons` for the texts of Confirm and Cancel, `width`, …), and its
@@ -263,16 +300,63 @@ interface PromptDialogConfig extends Omit<ConfirmDialogConfig, 'content' | 'deta
   required?: boolean;
   /** The most characters the user can type. Default: no limit. */
   maxLength?: number;
+  /**
+   * What of the text is selected when the dialog opens: from `start` to `end`, two positions
+   * between its characters, as the input's `setSelectionRange(start, end)` takes them. Default:
+   * all of it, so typing replaces it.
+   *
+   * ```ts
+   * selection: [0, 11]; // "report-2026" of "report-2026.pdf": typing keeps the extension
+   * selection: [8, 8]; // nothing, the caret after "https://": typing goes on from there
+   * ```
+   *
+   * Whole numbers from 0 on, `start` at most `end` (else a `RangeError`); an `end` behind the
+   * text is the text's end.
+   */
+  selection?: readonly [start: number, end: number];
 }
 
+/**
+ * The config of {@link DialogMethods.prompt} for a text that is processed while its dialog is
+ * open: the prompt's config, and `process`.
+ */
+interface PromptProcessConfig<R = unknown> extends PromptDialogConfig {
+  /**
+   * Called with each valid submit, in place of closing the dialog: it does what the text is for
+   * (renames, creates). The dialog stays open, its button spinning, until it is done; what it
+   * returns is the answer's `result`. As {@link FormProcessConfig.process}, with the text in place
+   * of the form's data (see {@link PromptAttempt}).
+   *
+   * ```ts
+   * const answer = await dialogs.prompt({
+   *   title: "Rename folder",
+   *   label: "Name",
+   *   value: folder.name,
+   *   process: ({ value, signal }) => renameFolder(folder.id, value, signal),
+   * });
+   * ```
+   */
+  process: (attempt: PromptAttempt) => R | Promise<R>;
+  /** See {@link FormProcessConfig.errorText}. */
+  errorText?: string | ((error: unknown) => string);
+}
+
+// What a prompt without `process` must not have: the options that need it.
+type WithoutPromptProcess = { [K in Exclude<keyof PromptProcessConfig, keyof PromptDialogConfig>]?: never };
+
+/**
+ * What every form dialog takes ({@link DialogMethods.form}, {@link DialogMethods.formAttempts}):
+ * a confirming dialog's config, whose `content` is the form's fields, and how the form is
+ * validated.
+ */
 interface FormDialogConfig<A extends string = never> extends Omit<ConfirmDialogConfig<A>, 'details'> {
   /**
    * The caller's check of the form (e.g. a schema). Run when a confirm-type button is
    * clicked, after native constraint validation
    * (`reportValidity()`) passes and before the attempt is submitted. Return `false` to
-   * keep the dialog open - unlike `reject()`, which is for server-round-trip results,
-   * this is for a caller-owned validation library (Zod, Valibot, ...) that native HTML5
-   * constraints can't express.
+   * keep the dialog open - unlike {@link FormAttempt.reject}, which is for server-round-trip
+   * results, this is for a caller-owned validation library (Zod, Valibot, ...) that native
+   * HTML5 constraints can't express.
    *
    * With {@link FormDialogConfig.nativeValidation} set to `false` there is no native pass
    * to clear first, and this is the only verdict on the form.
@@ -344,33 +428,132 @@ interface FormDialogConfig<A extends string = never> extends Omit<ConfirmDialogC
    */
   disableInvalidConfirm?: boolean;
   /**
-   * Whether Cancel, Escape and the close button only *ask* to close. Default `false`: they
-   * close the dialog at once. With `true`, while the handle is iterated (`for await`), each
-   * of them is handed to the loop as a {@link FormCloseAttempt} instead, and the caller
-   * decides: `accept()` closes the dialog as canceled, `reject()` keeps it open with
-   * everything typed. The case it exists for is unsaved changes ("Discard your changes?").
+   * Whether the dialog asks before the user's input is lost. Default `false`: Cancel, Escape
+   * and the close button close it at once. With `true`, and with changes, they ask "Discard your
+   * changes?" first (the question of {@link FormAttempt.askDiscard}), and the dialog stays open
+   * unless the user discards.
    *
-   * Only the caller knows whether something would be lost. Without `guardClose` (or without
-   * a loop) the dialog never asks; with it the loop decides. An abort (`abort()`, a signal,
-   * a disposed scope) never asks.
+   * With changes: the form's values (its `FormData`) are others than before the user's first
+   * key or click in the dialog, so what is typed and taken back is no change. A field without a
+   * name is not in the form's values: once the user changed one, that counts.
+   *
+   * An abort (`abort()`, a signal, a disposed scope) never asks. Not beside
+   * {@link FormAttemptsConfig.guardClose}, where the loop decides.
+   *
+   * Behavioural, so it is not part of {@link DialogViewConfig}: fixed once the dialog is open.
+   */
+  confirmDiscard?: boolean;
+}
+
+/**
+ * The config of {@link DialogMethods.form} for a form that is processed while its dialog is open:
+ * the form dialog's config, and `process`.
+ */
+interface FormProcessConfig<A extends string = never, R = unknown> extends FormDialogConfig<A> {
+  /**
+   * Called with each valid submit, in place of closing the dialog: it does what the form is for
+   * (saves, sends, imports). The dialog stays open, its button spinning, until the returned promise
+   * settles:
+   *
+   * - Fulfilled: the dialog closes as confirmed; its answer has the form's data, and what
+   *   `process` returned as its `result`.
+   * - Rejected, or an error thrown: the dialog stays open with everything typed and shows a note
+   *   (see {@link FormProcessConfig.errorText}). The user corrects and submits again, or cancels.
+   *
+   * ```ts
+   * const answer = await dialogs.form({
+   *   title: "New customer",
+   *   content,
+   *   process: ({ data }) => createCustomer(data),
+   *   errorText: "The customer could not be saved.",
+   * });
+   *
+   * if (!answer.canceled) openCustomer(answer.result.id);
+   * ```
+   *
+   * The short form of the loop of {@link DialogMethods.formAttempts}: it gets that loop's
+   * {@link FormAttempt}, and the attempt is answered for it when it is done. The same as:
+   *
+   * ```ts
+   * for await (const attempt of dialogs.formAttempts(config)) {
+   *   try {
+   *     result = await process(attempt);
+   *     attempt.accept();
+   *   } catch (error) {
+   *     attempt.reject(errorText(error));
+   *   }
+   * }
+   * ```
+   *
+   * What it may say itself through the attempt:
+   *
+   * - `attempt.reject("The name is taken.")`: a refusal that is no error. The dialog stays open
+   *   with that note, and nothing more is answered for this submit.
+   * - `attempt.accept(data)`: other data for the answer. The dialog still closes when `process`
+   *   is done, with its result.
+   * - `attempt.ask(…)`: a question first.
+   *
+   * When the user asks to close the dialog while it runs, {@link FormAttempt.signal} is aborted,
+   * and an error thrown after that is neither shown nor reported: the close goes on.
+   */
+  process: (attempt: FormAttempt<Exclude<A, ButtonRole>>) => R | Promise<R>;
+  /**
+   * The note's text when {@link FormProcessConfig.process} fails: a text, or a function that
+   * makes it from the error. Default: a general text of the library's (translated).
+   *
+   * An error that no function got is reported (`reportError()`: the console, the app's error
+   * tracking), as the text does not tell it. A function decides itself what to do with an error
+   * it does not know.
+   */
+  errorText?: string | ((error: unknown) => string);
+  /**
+   * See {@link FormAttemptsConfig.createAnother}: the next submit is `process`'s again. The
+   * answer's `result` is that of the submit that closed the dialog.
+   */
+  createAnother?: boolean;
+}
+
+/**
+ * The config of {@link DialogMethods.formAttempts}: the form dialog's config, and what needs a
+ * loop.
+ */
+interface FormAttemptsConfig<A extends string = never> extends FormDialogConfig<A> {
+  /**
+   * Whether Cancel, Escape and the close button only *ask* to close. Default `false`: they
+   * close the dialog at once. With `true` each of them is handed to the loop as a
+   * {@link FormCloseAttempt} instead, and the caller decides: `accept()` closes the dialog as
+   * canceled, `reject()` keeps it open with everything typed. The case it exists for is unsaved
+   * changes ("Discard your changes?").
+   *
+   * With it the loop decides, by what only the caller knows. Where the plain question is enough
+   * ("Discard your changes?", asked with changes), the dialog asks by itself:
+   * {@link FormDialogConfig.confirmDiscard}. An abort (`abort()`, a signal, a disposed scope)
+   * never asks.
    *
    * Behavioural, so it is not part of {@link DialogViewConfig}: fixed once the dialog is
    * open. Typed: with `guardClose: true` the loop gets `FormAttempt | FormCloseAttempt`.
    */
   guardClose?: boolean;
   /**
-   * Whether the footer has a "Create another" checkbox (the text `labelCreateAnother`),
+   * Whether the footer has a "Create another" checkbox (the text `dialogLabelCreateAnother`),
    * unchecked when the dialog opens. Default `false`. While it is checked,
    * {@link FormAttempt.accept} does not close the dialog: the form is reset (`form.reset()`,
    * which fires its `reset` event), a note is removed, the focus goes to the first field,
-   * and the loop gets the next submit. So it needs the loop (`for await`): a form that is
-   * only awaited closes on its first submit. {@link FormAttempt.another} tells the caller
-   * whether it was checked, e.g. to reset form state of its own (controlled fields).
+   * and the loop gets the next submit. {@link FormAttempt.another} tells the caller whether it
+   * was checked, e.g. to reset form state of its own (controlled fields).
    *
    * Behavioural, so it is not part of {@link DialogViewConfig}: fixed once the dialog is open.
    */
   createAnother?: boolean;
 }
+
+// What a form dialog without `process` must not have: the options that need it.
+type WithoutFormProcess = { [K in Exclude<keyof FormProcessConfig, keyof FormDialogConfig>]?: never };
+
+// With `guardClose` the loop decides about closing: no `confirmDiscard` beside it.
+type GuardClose<G extends boolean> =
+  & { guardClose?: G }
+  & ([G] extends [false] ? unknown : { confirmDiscard?: never });
 
 /**
  * What a progress dialog paints, and what its `update()` changes: the view of the other
@@ -466,70 +649,102 @@ interface DialogMethods {
   confirm<A extends string = never>(
     config: ConfirmDialogConfig<A> & DialogDontAskAgainConfig,
   ): DialogHandle<ConfirmDialogResult<Exclude<A, ButtonRole>>>;
-  decide<A extends string = never>(
-    config: ConfirmDialogConfig<A, 'confirm' | 'decline' | 'cancel'> & DialogDontAskAgainConfig,
-  ): DialogHandle<DecideDialogResult<Exclude<A, ButtonRole>>>;
+  decide<A extends string = never, Q extends boolean = false>(
+    config: DecideDialogConfig<A> & AnswerRequired<Q>,
+  ): DialogHandle<DecideDialogResult<Exclude<A, ButtonRole>, Q>>;
   /**
-   * A form dialog. One method covers both submission styles, because
-   * {@link FormDialogHandle} is awaitable *and* async-iterable:
+   * A form dialog, awaited for its answer. Its `content` is the form's fields, the answer has
+   * their values (`data`, a {@link FormDialogData}).
    *
    * ```ts
-   * // optimistic — resolves on the first valid submit and closes
-   * const result = await dialogs.form({ title: "Edit customer", content });
+   * // It closes with the first valid submit: the caller goes on with the data.
+   * const answer = await dialogs.form({ title: "Edit customer", content });
    *
-   * // pessimistic — stays open, with the user's input intact, until the server agrees
-   * const form = dialogs.form({ title: "Edit customer", content });
-   * for await (const attempt of form) {
-   *   (await save(attempt.data)) ? attempt.accept() : attempt.reject("Name taken");
-   * }
+   * // With `process` it stays open, with the user's input, until that is done.
+   * const answer = await dialogs.form({
+   *   title: "Edit customer",
+   *   content,
+   *   process: ({ data }) => save(data),
+   * });
    * ```
    *
-   * Awaiting without iterating auto-accepts the first valid submit, so the short form
-   * needs no separate method.
-   *
-   * With {@link FormDialogConfig.guardClose}, the loop also gets the requests to close:
+   * `errorText` and `createAnother` only with `process` (see {@link FormProcessConfig}). Its
+   * handle is not looped over: a form whose submits and requests to close the caller answers one
+   * by one is {@link DialogMethods.formAttempts}.
+   */
+  form<A extends string = never, R = undefined>(
+    config: FormProcessConfig<A, R> | (FormDialogConfig<A> & WithoutFormProcess),
+  ): DialogHandle<FormDialogResult<Exclude<A, ButtonRole>, R>>;
+  /**
+   * A form dialog whose submits the caller answers one by one, in a loop over its handle (see
+   * {@link FormAttemptsHandle}): it stays open, with the user's input, until an attempt is
+   * accepted.
    *
    * ```ts
-   * const form = dialogs.form({ title: "Edit customer", content, guardClose: true });
-   * for await (const attempt of form) {
+   * const dialog = dialogs.formAttempts({ title: "Edit customer", content });
+   *
+   * for await (const attempt of dialog) {
+   *   (await save(attempt.data)) ? attempt.accept() : attempt.reject("The name is taken.");
+   * }
+   *
+   * const answer = await dialog;
+   * ```
+   *
+   * With {@link FormAttemptsConfig.guardClose}, the loop also gets the requests to close:
+   *
+   * ```ts
+   * const dialog = dialogs.formAttempts({ title: "Edit customer", content, guardClose: true });
+   *
+   * for await (const attempt of dialog) {
    *   if (attempt.kind === "close") {
    *     const discard = !changed || (await attempt.askDiscard());
    *     discard ? attempt.accept() : attempt.reject();
    *   } else {
-   *     (await save(attempt.data)) ? attempt.accept() : attempt.reject("Name taken");
+   *     (await save(attempt.data)) ? attempt.accept() : attempt.reject("The name is taken.");
    *   }
    * }
    * ```
+   *
+   * A plain save needs no loop: {@link DialogMethods.form} with `process`.
    */
-  form<A extends string = never, G extends boolean = false>(
-    config: FormDialogConfig<A> & { guardClose?: G },
-  ): FormDialogHandle<Exclude<A, ButtonRole>, FormAttemptOf<G, Exclude<A, ButtonRole>>>;
+  formAttempts<A extends string = never, G extends boolean = false>(
+    config: FormAttemptsConfig<A> & GuardClose<G>,
+  ): FormAttemptsHandle<Exclude<A, ButtonRole>, FormAttemptOf<G, Exclude<A, ButtonRole>>>;
   /**
    * A progress dialog for a task of the caller's: a bar, determinate or not, optionally
    * with Cancel. See {@link ProgressDialogHandle}.
    */
   progress(config: ProgressDialogConfig): ProgressDialogHandle;
   /**
-   * Asks for one text: a form dialog with a text field, focused when it opens (its text selected);
-   * Enter confirms. The answer has the text as `value`. More than one text field's worth (other
-   * fields, a check on the server): {@link DialogMethods.form}.
+   * Asks for one text: a form dialog with a text field, focused when it opens (its text selected,
+   * or the part `selection` says); Enter confirms. The answer has the text as `value`. More than
+   * one text field's worth (other fields): {@link DialogMethods.form}.
    *
    * ```ts
+   * // It closes with the first valid submit: the caller goes on with the text.
+   * const answer = await dialogs.prompt({ title: "New tag", label: "Name", required: true });
+   *
+   * // With `process` it stays open, with the user's text, until that is done.
    * const answer = await dialogs.prompt({
    *   title: "Rename file",
    *   label: "Name",
    *   value: file.name,
-   *   required: true,
+   *   selection: [0, file.name.lastIndexOf(".")],
+   *   process: ({ value }) => rename(file, value),
    * });
-   * if (!answer.canceled) rename(file, answer.value);
    * ```
+   *
+   * `errorText` only with `process` (see {@link PromptProcessConfig}).
    */
-  prompt(config: PromptDialogConfig): DialogHandle<PromptDialogResult>;
+  prompt<R = undefined>(
+    config: PromptProcessConfig<R> | (PromptDialogConfig & WithoutPromptProcess),
+  ): DialogHandle<PromptDialogResult<R>>;
 }
 
 /**
- * What a form dialog's loop gets: submits only, or with `guardClose: true` (or a `boolean`
- * that may be true) the requests to close too. Not distributed, so `boolean` gives the union.
+ * What the loop of {@link DialogMethods.formAttempts} gets: submits only, or with
+ * `guardClose: true` (or a `boolean` that may be true) the requests to close too. Not
+ * distributed, so `boolean` gives the union.
  */
 type FormAttemptOf<G extends boolean, A extends string = never> = [G] extends [false] ? FormAttempt<A>
   : FormAttempt<A> | FormCloseAttempt;
@@ -631,27 +846,43 @@ type ConfirmDialogResult<A extends string = never> =
   | DialogQuestionAnswered<'confirm' | A>
   | DialogDismissed
   | DialogAborted;
-type DecideDialogResult<A extends string = never> =
+/** `Q`: whether the answer is required (see {@link DecideDialogConfig.answerRequired}). */
+type DecideDialogResult<A extends string = never, Q extends boolean = false> =
   | DialogQuestionAnswered<'confirm' | 'decline' | A>
-  | DialogDismissed
+  | ([Q] extends [true] ? never : DialogDismissed)
   | DialogAborted;
+
 /** A prompt confirmed: the field's text. */
-interface PromptDialogAnswered {
+interface PromptDialogAnswered<R = undefined> {
   /** See {@link DialogAnswered.canceled}. */
   canceled: false;
   action: 'confirm';
   /** The text of the field, as typed (`''` for an empty one). */
   value: string;
+  /** What {@link PromptProcessConfig.process} returned; `undefined` without one. */
+  result: R;
 }
 
-type PromptDialogResult = PromptDialogAnswered | DialogDismissed | DialogAborted;
+type PromptDialogResult<R = undefined> = PromptDialogAnswered<R> | DialogDismissed | DialogAborted;
 
-type FormDialogResult<A extends string = never> =
-  | DialogAnswered<'confirm' | A, FormDialogData>
+/** A form dialog confirmed: the form's data. */
+interface FormDialogAnswered<A extends string = never, R = undefined>
+  extends DialogAnswered<'confirm' | A, FormDialogData>
+{
+  /** What {@link FormProcessConfig.process} returned; `undefined` without one. */
+  result: R;
+}
+
+type FormDialogResult<A extends string = never, R = undefined> =
+  | FormDialogAnswered<A, R>
   | DialogDismissed
   | DialogAborted;
 
-/** One submission of a form dialog while iterating for retry (see {@link DialogMethods.form}). */
+/**
+ * One valid submit of a form dialog, for the caller to answer: what the loop of
+ * {@link DialogMethods.formAttempts} gets, and {@link FormProcessConfig.process}. The first
+ * answer (`accept()` or `reject()`) counts.
+ */
 interface FormAttempt<A extends string = never> {
   /** Tells it apart from a {@link FormCloseAttempt} in a loop with `guardClose`. */
   readonly kind: 'submit';
@@ -660,10 +891,25 @@ interface FormAttempt<A extends string = never> {
   readonly data: FormDialogData;
   /**
    * Whether the "Create another" checkbox was checked at the submit (see
-   * {@link FormDialogConfig.createAnother}): then {@link FormAttempt.accept} keeps the
+   * {@link FormAttemptsConfig.createAnother}): then {@link FormAttempt.accept} keeps the
    * dialog open. Always `false` without one.
    */
   readonly another: boolean;
+  /**
+   * Aborted when the save should stop: the user asked to close the dialog while the attempt is
+   * not answered yet (Cancel, Escape, the close button), or the dialog was aborted. Pass it on to
+   * the save's request: `save(attempt.data, { signal: attempt.signal })`.
+   *
+   * The user's request does not close the dialog at once (Cancel spins meanwhile): it waits for
+   * the attempt's answer, so the dialog's answer never says "canceled" about a record that was
+   * saved.
+   *
+   * - `accept()`: the save was done all the same. The dialog closes as confirmed, also with
+   *   "Create another" checked.
+   * - `reject()`: nothing was saved. The close goes on as any other (with `guardClose` as a
+   *   {@link FormCloseAttempt}); a note is not shown.
+   */
+  readonly signal: AbortSignal;
   /**
    * Accept the submission: resolve the dialog and close it. Pass data to resolve with
    * something other than what was collected — normalised or server-completed values, say.
@@ -695,6 +941,28 @@ interface FormAttempt<A extends string = never> {
    * says so ("Press Esc to discard them.", only with a keyboard); the close button and Enter answer
    * Keep editing.
    */
+  askDiscard(): Promise<boolean>;
+}
+
+/**
+ * One valid submit of a prompt, for {@link PromptProcessConfig.process}: a {@link FormAttempt}
+ * with the text in place of the form's data.
+ */
+interface PromptAttempt {
+  /** The text of the field, as typed. */
+  readonly value: string;
+  /** See {@link FormAttempt.signal}. */
+  readonly signal: AbortSignal;
+  /**
+   * See {@link FormAttempt.accept}; a text given here is the answer's `value` (a normalised one,
+   * say).
+   */
+  accept(value?: string): void;
+  /** See {@link FormAttempt.reject}. */
+  reject(note?: string | { message: string; title?: string }): void;
+  /** See {@link FormAttempt.ask}. */
+  ask<A extends string = never>(config: FormAskConfig<A>): Promise<FormAskResult<A>>;
+  /** See {@link FormAttempt.askDiscard}. */
   askDiscard(): Promise<boolean>;
 }
 
@@ -748,8 +1016,9 @@ type FormAskResult<A extends string = never> =
 
 /**
  * A request to close a form dialog (Cancel, Escape or the close button), handed to the loop
- * with {@link FormDialogConfig.guardClose}. Until it is answered, further requests to close
- * are dropped; a submit still works.
+ * with {@link FormAttemptsConfig.guardClose}. Until it is answered, further requests to close
+ * are dropped; a submit still works. A request while a submit is not answered yet comes after
+ * that answer, and only if it was `reject()` (see {@link FormAttempt.signal}).
  */
 interface FormCloseAttempt {
   readonly kind: 'close';
@@ -803,11 +1072,15 @@ interface DialogHandle<R> extends PromiseLike<R> {
 }
 
 /**
- * A form dialog's handle: everything {@link DialogHandle} has, plus async iteration over
- * submit attempts. `for await` it to intercept each submit and accept/reject (retry with
- * a note); await it for the final result once the loop ends.
+ * The handle of {@link DialogMethods.formAttempts}: everything {@link DialogHandle} has, and the
+ * dialog's attempts to loop over (`for await`). The loop ends when the dialog does; await the
+ * handle for its answer then.
+ *
+ * The loop is what answers the dialog: each attempt gets its `accept()` or `reject()`, and a
+ * loop that is left while the dialog is open (`break`, `return`, an error thrown in it) aborts
+ * the dialog. Without a loop, the first valid submit is accepted.
  */
-type FormDialogHandle<
+type FormAttemptsHandle<
   A extends string = never,
   T extends FormAttempt<string> | FormCloseAttempt = FormAttempt<A>,
 > = DialogHandle<FormDialogResult<A>> & AsyncIterable<T>;

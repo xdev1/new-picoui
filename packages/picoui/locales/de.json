@@ -131,6 +131,7 @@
   "dialogButtonKeepEditing": "Weiter bearbeiten",
   "dialogTitleUnsavedChanges": "Nicht gespeicherte Änderungen",
   "dialogHintEscapeDiscards": "Mit Esc werden sie verworfen.",
+  "dialogSubmitFailed": "Das hat nicht funktioniert. Bitte versuchen Sie es erneut.",
   "dialogLoading": "Wird geladen",
   "toastDismiss": "Benachrichtigung ausblenden",
   "toastInfo": "Information",

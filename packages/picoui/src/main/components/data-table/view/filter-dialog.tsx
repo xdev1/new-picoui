@@ -1,7 +1,7 @@
 /** @jsxRuntime classic */
 /** @jsx h */
 /** @jsxFrag Fragment */
-import type { DialogsController, FormDialogHandle, TableFilterPlacement, Theme } from '../../../index.js';
+import type { DialogHandle, DialogsController, FormDialogResult, TableFilterPlacement, Theme } from '../../../index.js';
 import { createDialogsController } from '../../dialogs/controller/controller.js';
 import type { VElement } from '../../shared/vdom/types.js';
 import { h, render } from '../../shared/vdom/vdom.js';
@@ -21,7 +21,7 @@ type DialogTexts = { title: string; apply: string; cancel: string };
 
 // A dialog on screen: its handle, the roots the table renders into, and the texts it was given last.
 type OpenDialog = {
-  handle: FormDialogHandle;
+  handle: DialogHandle<FormDialogResult>;
   content: HTMLElement;
   root: ShadowRoot;
   actions: HTMLElement;

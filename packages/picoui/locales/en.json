@@ -131,6 +131,7 @@
   "dialogButtonKeepEditing": "Keep editing",
   "dialogTitleUnsavedChanges": "Unsaved changes",
   "dialogHintEscapeDiscards": "Press Esc to discard them.",
+  "dialogSubmitFailed": "That did not work. Please try again.",
   "dialogLoading": "Loading",
   "toastDismiss": "Dismiss notification",
   "toastInfo": "Information",

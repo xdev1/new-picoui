@@ -8,7 +8,6 @@ import type { OptionalValues } from '../../../api/common/optional-values.js';
 import type { DialogContent } from '../../../api/dialogs/content.js';
 import type {
   ConfirmDialogResult,
-  DecideDialogResult,
   DialogAborted,
   DialogAnswered,
   DialogConfig,
@@ -19,19 +18,25 @@ import type {
   DialogType,
   DialogViewConfig,
   FormAskResult,
+  FormAttempt,
+  FormAttemptsConfig,
+  FormAttemptsHandle,
   FormDialogConfig,
-  FormDialogHandle,
   FormDialogResult,
+  FormProcessConfig,
   MessageDialogResult,
   ProgressDialogHandle,
+  PromptAttempt,
   PromptDialogConfig,
   PromptDialogResult,
+  PromptProcessConfig,
 } from '../../../api/dialogs/dialog.js';
 import { overlayTarget, overlayTargetOf } from '../../shared/ui-context.js';
 import { constant } from '../../shared/utils.js';
 import { defaultDialogIcon } from '../element/icons.js';
 import { mountDialog } from '../element/mount.js';
 import { BUTTON_SPINNER_DELAY_MS, SPINNER_DIALOG_DELAY_MS } from '../element/styles.js';
+import type { FormChanges } from '../form-changes.js';
 import { FormDialogData } from '../form-data.js';
 import { createPromptField, PROMPT_FIELD_NAME } from '../prompt-field.js';
 import type { DialogSpec } from '../spec.js';
@@ -79,11 +84,20 @@ function createDialogsController(config: DialogsMountConfig = {}): DialogsContro
 
   // Direct (non-scoped) calls open a throwaway scope and dispose it once the dialog
   // settles. The handle is returned as-is — `.then()` would give back a bare promise and
-  // drop `update`, `abort` and (for forms) the async iterator.
+  // drop `update`, `abort` and (for a form's attempts) the async iterator.
   const oneShot = <H extends PromiseLike<unknown>>(run: (scope: DialogScope) => H): H => {
     const scope = openScope();
-    const handle = run(scope);
     const dispose = (): void => scope.dispose();
+    let handle: H;
+
+    try {
+      handle = run(scope);
+    } catch (error) {
+      // A config the dialog refuses (a `RangeError`): no scope stays behind, which would show its spinner.
+      dispose();
+      throw error;
+    }
+
     void Promise.resolve(handle).then(dispose, dispose);
     return handle;
   };
@@ -103,6 +117,7 @@ function createDialogsController(config: DialogsMountConfig = {}): DialogsContro
     confirm: (c) => oneShot((s) => s.confirm(c)),
     decide: (c) => oneShot((s) => s.decide(c)),
     form: (c) => oneShot((s) => s.form(c)),
+    formAttempts: (c) => oneShot((s) => s.formAttempts(c)),
     prompt: (c) => oneShot((s) => s.prompt(c)),
     progress: (c) => {
       const scope = openScope();
@@ -153,6 +168,8 @@ type AnyDialogConfig = Omit<DialogConfig, 'buttons'> & {
   cancelable?: boolean;
   /** See DialogDontAskAgainConfig.dontAskAgain. */
   dontAskAgain?: boolean;
+  /** See DecideDialogConfig.answerRequired. */
+  answerRequired?: boolean;
 };
 
 interface OpenDialogSpec {
@@ -164,13 +181,23 @@ interface OpenDialogSpec {
   allowsForm: boolean;
   /** Whether the dialog has the "Don't ask again" checkbox (not critical, no form, no progress). */
   dontAskAgain: boolean;
+  /** Whether the user must answer (DecideDialogConfig.answerRequired): no Cancel, no close button, no Escape. */
+  answerRequired: boolean;
   /** The default title's key, where it is not the dialog type's (a prompt). */
   titleKey?: DialogsTextKey;
 }
 
 // How a dialog is answered: a message, confirm or decide dialog resolves its result, a
-// form dialog goes through its flow.
-type DialogAnswer = { resolve: (result: AnyDialogResult) => void } | { formFlow: FormFlow };
+// form dialog goes through its flow (`onRestart`: its form was reset for the next record).
+type DialogAnswer =
+  | { resolve: (result: AnyDialogResult) => void }
+  | { formFlow: FormFlow; onRestart: () => void };
+
+// What a form dialog's `process` is, whatever it returns.
+type AnyProcess = (attempt: FormAttempt<string>) => unknown;
+
+// The note of a failed `process`: a text, or a function that makes it from the error.
+type ErrorText = FormProcessConfig['errorText'];
 
 const dismissed: DialogDismissed = constant({ canceled: true, aborted: false });
 const aborted: DialogAborted = constant({ canceled: true, aborted: true });
@@ -196,9 +223,78 @@ function answerOf(button: ButtonConfig): DialogAnswered<string> | DialogDismisse
     : { canceled: false, action, data: undefined };
 }
 
+// A form dialog's config as the controller reads it: the options of `form` and of `formAttempts`.
+type AnyFormConfig = FormDialogConfig & Pick<FormAttemptsConfig, 'guardClose' | 'createAnother'>;
+
 // The form options of a form dialog's config.
-function formConfig(spec: OpenDialogSpec): FormDialogConfig {
-  return spec.config as FormDialogConfig;
+function formConfig(spec: OpenDialogSpec): AnyFormConfig {
+  return spec.config as AnyFormConfig;
+}
+
+// The short form of a form dialog's loop (FormProcessConfig.process): each submit goes to `process`, and is
+// answered for it once it is done: accepted, with what it returned as the answer's result (`onResult`), or
+// rejected with the note of its error.
+async function processSubmits(
+  attempts: AsyncIterable<AnyFormAttempt>,
+  process: AnyProcess,
+  errorText: ErrorText,
+  defaultErrorText: () => string,
+  onResult: (result: unknown) => void,
+): Promise<void> {
+  // The note of a failed save. An error that no function of the app's got is the developer's to see.
+  const noteOf = (error: unknown): string => {
+    if (typeof errorText !== 'function') {
+      reportError(error);
+      return errorText ?? defaultErrorText();
+    }
+
+    try {
+      return errorText(error);
+    } catch (broken) {
+      reportError(broken);
+      return defaultErrorText();
+    }
+  };
+
+  for await (const attempt of attempts) {
+    // Without `guardClose` there are only submits.
+    if (attempt.kind !== 'submit') continue;
+
+    // What `process` says itself: a refusal, at once, and other data for the answer, which waits until it is done
+    // (the answer has what `process` returns).
+    let refused = false;
+    let replacement: FormDialogData | undefined;
+
+    const given: FormAttempt<string> = {
+      ...attempt,
+      accept(data) {
+        replacement = data ?? replacement;
+      },
+      reject(note) {
+        refused = true;
+        attempt.reject(note);
+      },
+    };
+
+    try {
+      const result = await process(given);
+
+      if (!refused) {
+        onResult(result);
+        attempt.accept(replacement);
+      }
+    } catch (error) {
+      if (refused) {
+        // It refused and failed after that: nothing of it is the user's to see.
+        reportError(error);
+      } else if (attempt.signal.aborted) {
+        // The user asked to close meanwhile, which stopped the save: its error is neither shown nor reported.
+        attempt.reject();
+      } else {
+        attempt.reject(noteOf(error));
+      }
+    }
+  }
 }
 
 // Only form-bearing dialogs can turn it off; everything else has no form to validate, so
@@ -430,6 +526,7 @@ function createDialogScope(
 
     const cleanupSignal = settlement.cleanup;
     const formFlow = 'formFlow' in answer ? answer.formFlow : null;
+    const onRestart = 'formFlow' in answer ? answer.onRestart : noop;
 
     // An answer says whether "Don't ask again" was checked (Cancel and an abort are no answers).
     const resolve = 'resolve' in answer
@@ -472,7 +569,8 @@ function createDialogScope(
     // is the affordance; this flag is the rule.
     //
     // Only validating buttons claim it. Cancel, Escape and the close button stay live, so
-    // a slow validator or server cannot trap the user in the dialog.
+    // a slow validator or server cannot trap the user in the dialog. (While a submit is with
+    // the caller, they abort its signal and wait for its answer: see FormAttempt.signal.)
     let busy = false;
 
     // The note (see FormAttempt.reject) is view state of this dialog, so it
@@ -593,6 +691,7 @@ function createDialogScope(
       if (cleanupSignal.aborted) return;
       note = null;
       mount?.getForm()?.reset();
+      onRestart();
       rerender();
       mount?.focusStart();
     };
@@ -667,6 +766,12 @@ function createDialogScope(
     };
 
     const onButtonClick = (button: ButtonConfig, index: number): void => {
+      // A request to close that waits for a submit's answer (see FormAttempt.signal) is not made
+      // twice: its Cancel spins already.
+      if (button.role === 'cancel' && formFlow?.closeWaits()) {
+        return;
+      }
+
       // Claimed before the spinner timer even starts, so the guard covers the window
       // the delayed `inert` cannot. A dropped click starts no timer either, so it
       // leaves no flash behind.
@@ -761,8 +866,9 @@ function createDialogScope(
         ? { label: getText('dialogLabelCreateAnother'), checked: createAnother }
         : null;
 
-    // A progress dialog the user cannot stop has no close button, and Escape does nothing.
-    const closable = spec.dialogType !== 'progress' || spec.config.cancelable === true;
+    // A progress dialog the user cannot stop has no close button, and Escape does nothing. Nor has a question
+    // that must be answered (DecideDialogConfig.answerRequired).
+    const closable = spec.dialogType === 'progress' ? spec.config.cancelable === true : !spec.answerRequired;
 
     const progressView = (): { value: number | null; status: string } | null => {
       if (spec.dialogType !== 'progress') return null;
@@ -908,34 +1014,97 @@ function createDialogScope(
       escapeConfirms: true,
     }).then((result) => !result.canceled);
 
-  // Form dialogs return a FormDialogHandle: awaiting it auto-accepts the first valid
-  // submit; `for await` intercepts each submit so the caller can accept() or reject()
-  // (the latter keeping the same dialog open and showing a note). `iterating` flips only
-  // when someone actually starts a `for await`. The flow works with any action; the
-  // method's types say which.
-  function openForm<A extends string, T extends AnyFormAttempt>(spec: OpenDialogSpec): FormDialogHandle<A, T> {
+  // A form dialog: its handle, and its attempts for a loop. While nobody loops, the first valid
+  // submit is accepted at once; a loop gets each submit to accept() or reject() (the latter
+  // keeping the same dialog open and showing a note). `iterating` flips only when someone
+  // actually asks for the attempts. The flow works with any action; the methods' types say which.
+  // `resultOf`: what the answer's `result` is (what the dialog's `process` returned).
+  function openForm(spec: OpenDialogSpec, resultOf: () => unknown = () => undefined): {
+    handle: DialogHandle<FormDialogResult<string, unknown>>;
+    attempts: () => AsyncIterator<AnyFormAttempt>;
+  } {
     const queue = createAttemptQueue();
-    const settlement = createSettlement<FormDialogResult<string>>(() => queue.end());
+    const settlement = createSettlement<FormDialogResult<string, unknown>>(() => queue.end());
+    const confirmDiscard = formConfig(spec).confirmDiscard === true;
     let iterating = false;
+
+    // Whether the user changed the form: watched only for a dialog that asks before it discards.
+    let changes: FormChanges | null = null;
 
     const formFlow = createFormFlow({
       guardClose: () => formConfig(spec).guardClose === true,
+      confirmDiscard: () => confirmDiscard,
+      isChanged: () => changes?.changed() ?? false,
       queue,
       isIterating: () => iterating,
-      settle: (result) => settlement.settle(result),
+      settle: (result) => settlement.settle(result.canceled ? result : { ...result, result: resultOf() }),
       askDiscard,
     });
 
-    const update = showDialog(spec, settlement, { formFlow });
+    const update = showDialog(spec, settlement, { formFlow, onRestart: () => changes?.reset() });
 
-    // Object.assign keeps the handle's `pending` getter.
-    const handle: FormDialogHandle<string, AnyFormAttempt> = Object.assign(handleOf(settlement, update), {
-      [Symbol.asyncIterator]: () => {
+    // Not for a dialog that was aborted before it opened: it has no element.
+    if (confirmDiscard && !settlement.settled) {
+      changes = ensureMount().watchFormChanges(settlement.cleanup);
+    }
+
+    return {
+      handle: handleOf(settlement, update),
+      attempts: () => {
         iterating = true;
-        return queue.iterator();
+        // A loop that is left while the dialog is open answers nothing any more: the dialog goes.
+        return queue.iterator(() => settlement.abort.abort());
       },
-    });
-    return handle as FormDialogHandle<A, T>;
+    };
+  }
+
+  // A form dialog that is only awaited, its attempts answered here for its `process` (none: the first valid
+  // submit closes it). The answer's `result` is what the `process` of the submit that closed it returned.
+  function openProcessedForm(
+    spec: OpenDialogSpec,
+    process: AnyProcess | undefined,
+    errorText: ErrorText,
+  ): DialogHandle<FormDialogResult<string, unknown>> {
+    let processed: unknown;
+    const { handle, attempts } = openForm(spec, () => processed);
+
+    if (process !== undefined) {
+      void processSubmits(
+        { [Symbol.asyncIterator]: attempts },
+        process,
+        errorText,
+        () => getText('dialogSubmitFailed'),
+        (result) => {
+          processed = result;
+        },
+      );
+    }
+
+    return handle;
+  }
+
+  // A form that is only awaited (DialogMethods.form).
+  function openAwaitedForm<A extends string, R>(
+    formConfig: AnyDialogConfig & { process?: AnyProcess; errorText?: ErrorText },
+  ): DialogHandle<FormDialogResult<A, R>> {
+    const handle = openProcessedForm(open('form', formConfig), formConfig.process, formConfig.errorText);
+
+    return handle as DialogHandle<FormDialogResult<A, R>>;
+  }
+
+  // A form whose attempts the caller loops over (DialogMethods.formAttempts).
+  function openFormAttempts<A extends string, T extends AnyFormAttempt>(
+    formConfig: AnyDialogConfig,
+  ): FormAttemptsHandle<A, T> {
+    const { handle, attempts } = openForm(open('form', formConfig));
+
+    // Object.assign keeps the handle's `pending` getter. No `process`, so the answer's result is `undefined`.
+    const iterable: FormAttemptsHandle<string, AnyFormAttempt> = Object.assign(
+      handle as DialogHandle<FormDialogResult<string>>,
+      { [Symbol.asyncIterator]: attempts },
+    );
+
+    return iterable as FormAttemptsHandle<A, T>;
   }
 
   // A progress dialog: a task of the caller's, which ends it by disposing the handle. A
@@ -964,14 +1133,41 @@ function createDialogScope(
   }
 
   // A prompt: a form dialog whose content is one text field of this package; its answer is the field's text.
-  function openPrompt(promptConfig: PromptDialogConfig): DialogHandle<PromptDialogResult> {
-    const { label, value, placeholder, required, maxLength, ...dialogConfig } = promptConfig;
-    const field = createPromptField({ label, value, placeholder, required, maxLength });
+  function openPrompt<R>(
+    promptConfig: PromptDialogConfig & Partial<Pick<PromptProcessConfig, 'process' | 'errorText'>>,
+  ): DialogHandle<PromptDialogResult<R>> {
+    const { label, value, placeholder, required, maxLength, selection, process, errorText, ...dialogConfig } =
+      promptConfig;
 
-    const form = openForm<never, AnyFormAttempt>({
-      ...open('form', { ...dialogConfig, content: field }),
-      titleKey: 'dialogTitlePrompt',
+    const field = createPromptField({ label, value, placeholder, required, maxLength, selection });
+    const textOf = (data: FormDialogData): string => data.string(PROMPT_FIELD_NAME, '');
+
+    // The text `process` gave the answer in place of the typed one (PromptAttempt.accept).
+    let replacement: string | undefined;
+
+    // The form's attempt as a prompt's: the text in place of the form's data.
+    const processText = process && ((attempt: FormAttempt<string>): unknown => {
+      const given: PromptAttempt = {
+        value: textOf(attempt.data),
+        signal: attempt.signal,
+        accept(text) {
+          replacement = text ?? replacement;
+        },
+        reject: (note) => attempt.reject(note),
+        ask: (askConfig) => attempt.ask(askConfig),
+        askDiscard: () => attempt.askDiscard(),
+      };
+
+      replacement = undefined;
+
+      return process(given);
     });
+
+    const form = openProcessedForm(
+      { ...open('form', { ...dialogConfig, content: field }), titleKey: 'dialogTitlePrompt' },
+      processText,
+      errorText,
+    );
 
     return {
       get pending() {
@@ -982,10 +1178,15 @@ function createDialogScope(
       update: ({ content: _content, details: _details, ...patch }) => form.update(patch),
       then: (onFulfilled, onRejected) =>
         form
-          .then((result): PromptDialogResult =>
+          .then((result): PromptDialogResult<R> =>
             result.canceled
               ? result
-              : { canceled: false, action: 'confirm', value: result.data.string(PROMPT_FIELD_NAME, '') }
+              : {
+                canceled: false,
+                action: 'confirm',
+                value: replacement ?? textOf(result.data),
+                result: result.result as R,
+              }
           )
           .then(onFulfilled, onRejected),
     };
@@ -996,13 +1197,17 @@ function createDialogScope(
     // A progress dialog has its Cancel only when the user may stop it.
     const builtIn = dialogType === 'progress' && !dialogConfig.cancelable ? [] : builtInButtons(dialogType, critical);
     const optOut = !critical && dialogType !== 'form' && dialogType !== 'progress';
+    // A question that must be answered has no Cancel (DecideDialogConfig.answerRequired).
+    const answerRequired = dialogType === 'decide' && dialogConfig.answerRequired === true;
+    const shown = answerRequired ? builtIn.filter((button) => button.role !== 'cancel') : builtIn;
     return {
       dialogType,
       critical,
       config: dialogConfig,
-      buttons: withOwnButtons(builtIn, dialogConfig.buttons),
+      buttons: withOwnButtons(shown, dialogConfig.buttons),
       dontAskAgain: optOut && dialogConfig.dontAskAgain === true,
       allowsForm: dialogType === 'form',
+      answerRequired,
     };
   };
 
@@ -1012,9 +1217,10 @@ function createDialogScope(
     warn: (c) => openDialog<MessageDialogResult>(open('warn', c)),
     error: (c) => openDialog<MessageDialogResult>(open('error', c)),
     confirm: (c) => openDialog<ConfirmDialogResult>(open('confirm', c)),
-    decide: (c) => openDialog<DecideDialogResult>(open('decide', c)),
-    form: (c) => openForm(open('form', c)),
-    prompt: openPrompt,
+    decide: (c) => openDialog(open('decide', c)),
+    form: (c) => openAwaitedForm(c as AnyDialogConfig & { process?: AnyProcess; errorText?: ErrorText }),
+    formAttempts: (c) => openFormAttempts(c),
+    prompt: (c) => openPrompt(c as PromptDialogConfig & Partial<Pick<PromptProcessConfig, 'process' | 'errorText'>>),
     progress: (c) => openProgress(open('progress', c)),
 
     dispose(): void {

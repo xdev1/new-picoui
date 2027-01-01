@@ -1,10 +1,19 @@
 import { html } from 'lit';
 import { describe, expect, it, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { z } from 'zod';
 
 import type { TextFieldElement } from '../../main/index.js';
 import { DialogsController, FormController, ToastsController } from '../../main/lit/index.js';
-import { click, closed, dialogHost, form as formOf, openDialog } from '../components/dialogs/helpers.js';
+import {
+  buttonLabels,
+  click,
+  closed,
+  dialogHost,
+  form as formOf,
+  noteText,
+  openDialog,
+} from '../components/dialogs/helpers.js';
 import { deepAll } from '../deep-all.js';
 import type { TestElement } from './helpers.js';
 import { mount } from './helpers.js';
@@ -85,12 +94,83 @@ describe('the dialogs with Lit content', () => {
     expect(await answer).toMatchObject({ aborted: true });
   });
 
+  it('keep a form with `process` open until the save worked', async () => {
+    const { dialogs } = await mountApp();
+    let tries = 0;
+    const handle = dialogs.form({
+      title: 'New person',
+      content: html`<ui-text-field name="name" value="Jane"></ui-text-field>`,
+      buttons: { confirm: 'Create' },
+      process: async () => {
+        tries++;
+
+        if (tries === 1) {
+          throw new Error('The name is taken.');
+        }
+      },
+      errorText: (error) => (error as Error).message,
+    });
+
+    await openDialog();
+    await click('Create');
+    await vi.waitFor(() => expect(noteText()).toBe('The name is taken.'));
+    expect(handle.pending).toBe(true);
+
+    await click('Create');
+
+    const answer = await handle;
+
+    expect(answer.canceled).toBe(false);
+    expect(!answer.canceled && answer.data.string('name')).toBe('Jane');
+    await closed();
+  });
+
+  it('answer with what `process` returned, and ask before the user\'s input is lost', async () => {
+    const { dialogs } = await mountApp();
+    const created = dialogs.form({
+      title: 'New person',
+      content: html`<ui-text-field name="name" value="Jane"></ui-text-field>`,
+      process: ({ data }) => ({ id: 7, name: data.string('name', '') }),
+    });
+
+    await openDialog();
+    await click('OK');
+
+    const answer = await created;
+
+    expect(answer).toMatchObject({ canceled: false, result: { id: 7, name: 'Jane' } });
+    if (!answer.canceled) {
+      const id: number = answer.result.id;
+
+      expect(id).toBe(7);
+    }
+
+    await closed();
+
+    const guarded = dialogs.form({
+      title: 'New person',
+      content: html`<ui-text-field name="name" value="Jane"></ui-text-field>`,
+      confirmDiscard: true,
+    });
+
+    await openDialog();
+    await userEvent.click(
+      formOf()!.querySelector<TextFieldElement>('ui-text-field')!.shadowRoot!.querySelector('input')!,
+    );
+    await userEvent.keyboard('{End}!');
+    await click('Cancel');
+    await vi.waitFor(() => expect(buttonLabels()).toEqual(['Discard', 'Keep editing']));
+    await click('Discard');
+    expect(await guarded).toEqual({ canceled: true, aborted: false });
+    await closed();
+  });
+
   it('have a form of a `FormController`, which the dialog\'s loop asks', async () => {
     const { root, host, dialogs } = await mountApp();
     const onSubmit = vi.fn();
     const form = new FormController(host, z.object({ first: z.string().optional(), name: z.string() }), { onSubmit });
 
-    const handle = dialogs.form({
+    const handle = dialogs.formAttempts({
       title: 'New person',
       nativeValidation: false,
       content: html`

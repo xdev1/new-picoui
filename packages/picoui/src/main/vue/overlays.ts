@@ -90,7 +90,7 @@ const DialogFormContent = defineComponent({
 /**
  * The form in the content of a form dialog (`dialogs.form()`) that confirms the dialog itself: for a form whose
  * state is in the content. It renders only its content (the dialog has the `<form>`). Outside the content of a form
- * dialog it throws.
+ * dialog it throws, and in a dialog with `process`: one of the two does the work.
  */
 const DialogForm = defineComponent({
   name: 'DialogForm',

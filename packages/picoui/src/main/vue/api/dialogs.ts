@@ -1,6 +1,7 @@
 import type { ButtonRole, FormAttempt, FormCloseAttempt } from '../../index.js';
 import type {
   ConfirmDialogConfigOf,
+  DecideDialogConfigOf,
   DialogConfigOf,
   DialogFormConfirm,
   DialogFormResult,
@@ -8,17 +9,21 @@ import type {
   DialogScopeOf,
   DialogsControllerOf,
   DialogViewConfigOf,
+  FormAttemptsConfigOf,
+  FormAttemptsHandleOf,
   FormDialogConfigOf,
-  FormDialogHandleOf,
+  FormProcessConfigOf,
   ProgressDialogConfigOf,
   ProgressDialogHandleOf,
   ProgressDialogViewConfigOf,
   PromptDialogConfigOf,
+  PromptProcessConfigOf,
 } from '../../wrappers/api/index.js';
 import type { VueContent } from './content.js';
 
 export type {
   ConfirmDialogConfig,
+  DecideDialogConfig,
   DialogConfig,
   DialogFormConfirm,
   DialogFormProps,
@@ -27,12 +32,15 @@ export type {
   DialogScope,
   DialogsController,
   DialogViewConfig,
+  FormAttemptsConfig,
+  FormAttemptsHandle,
   FormDialogConfig,
-  FormDialogHandle,
+  FormProcessConfig,
   ProgressDialogConfig,
   ProgressDialogHandle,
   ProgressDialogViewConfig,
   PromptDialogConfig,
+  PromptProcessConfig,
 };
 
 /** The element's `DialogViewConfig`, with Vue content. */
@@ -48,11 +56,23 @@ type ConfirmDialogConfig<A extends string = never, R extends ButtonRole = 'confi
   R
 >;
 
+/** The element's `DecideDialogConfig`, with Vue content. */
+type DecideDialogConfig<A extends string = never> = DecideDialogConfigOf<VueContent, A>;
+
 /** The element's `PromptDialogConfig`, with Vue content. */
 type PromptDialogConfig = PromptDialogConfigOf<VueContent>;
 
+/** The element's `PromptProcessConfig`, with Vue content. */
+type PromptProcessConfig<R = unknown> = PromptProcessConfigOf<VueContent, R>;
+
 /** The element's `FormDialogConfig`, with Vue content: the form's fields are its `content`. */
 type FormDialogConfig<A extends string = never> = FormDialogConfigOf<VueContent, A>;
+
+/** The element's `FormProcessConfig`, with Vue content. */
+type FormProcessConfig<A extends string = never, R = unknown> = FormProcessConfigOf<VueContent, A, R>;
+
+/** The element's `FormAttemptsConfig`, with Vue content. */
+type FormAttemptsConfig<A extends string = never> = FormAttemptsConfigOf<VueContent, A>;
 
 /** The element's `ProgressDialogViewConfig`, with Vue content. */
 type ProgressDialogViewConfig = ProgressDialogViewConfigOf<VueContent>;
@@ -63,11 +83,11 @@ type ProgressDialogConfig = ProgressDialogConfigOf<VueContent>;
 /** The element's `DialogHandle`; `update()` takes Vue content. */
 type DialogHandle<R> = DialogHandleOf<VueContent, R>;
 
-/** The element's `FormDialogHandle`; `update()` takes Vue content. */
-type FormDialogHandle<
+/** The element's `FormAttemptsHandle`; `update()` takes Vue content. */
+type FormAttemptsHandle<
   A extends string = never,
   T extends FormAttempt<string> | FormCloseAttempt = FormAttempt<A>,
-> = FormDialogHandleOf<VueContent, A, T>;
+> = FormAttemptsHandleOf<VueContent, A, T>;
 
 /** The element's `ProgressDialogHandle`; `update()` takes Vue content. */
 type ProgressDialogHandle = ProgressDialogHandleOf<VueContent>;

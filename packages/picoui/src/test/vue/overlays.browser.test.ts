@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import type { InjectionKey } from 'vue';
 import { createApp, defineComponent, h, inject, nextTick, provide, ref } from 'vue';
 
@@ -6,7 +7,7 @@ import type { I18nAdapter, TextFieldElement } from '../../main/index.js';
 import { createTheme } from '../../main/themes/index.js';
 import type { DialogFormResult, DialogsController, ToastsController } from '../../main/vue/index.js';
 import { AppRoot, DialogForm, TextField, useDialogs, useToasts } from '../../main/vue/index.js';
-import { click, closed, dialogHost, form, noteText, openDialog } from '../components/dialogs/helpers.js';
+import { buttonLabels, click, closed, dialogHost, form, noteText, openDialog } from '../components/dialogs/helpers.js';
 import { mount, unmount } from './helpers.js';
 
 const companyKey: InjectionKey<string> = Symbol('company');
@@ -160,6 +161,125 @@ describe('the Vue dialogs and toasts', () => {
 
     expect(result.canceled).toBe(false);
     expect(!result.canceled && result.data.string('guest')).toBe('Ada');
+    await closed();
+  });
+
+  it('keep a form dialog with `process` open until the save worked', async () => {
+    const { dialogs } = mountApp();
+    const saved: string[] = [];
+    const handle = dialogs.form({
+      title: 'Guest',
+      content: () => h(TextField, { class: 'name', name: 'guest' }),
+      process: async ({ data }) => {
+        saved.push(data.string('guest', ''));
+
+        if (saved.length === 1) {
+          throw new Error('The list is full.');
+        }
+      },
+      errorText: (error) => (error as Error).message,
+    });
+
+    await openDialog();
+    await type('Ada');
+    await click('OK');
+    await vi.waitFor(() => expect(noteText()).toBe('The list is full.'));
+    expect(handle.pending).toBe(true);
+
+    await click('OK');
+    expect(await handle).toMatchObject({ canceled: false, action: 'confirm' });
+    expect(saved).toEqual(['Ada', 'Ada']);
+    await closed();
+  });
+
+  it('answer with what `process` returned, a prompt\'s too', async () => {
+    const { dialogs } = mountApp();
+    const created = dialogs.form({
+      title: 'Guest',
+      content: () => h(TextField, { class: 'name', name: 'guest' }),
+      process: async ({ data }) => ({ seat: 12, guest: data.string('guest', '') }),
+    });
+
+    await openDialog();
+    await type('Ada');
+    await click('OK');
+
+    const answer = await created;
+
+    expect(answer).toMatchObject({ canceled: false, result: { seat: 12, guest: 'Ada' } });
+    if (!answer.canceled) {
+      const seat: number = answer.result.seat;
+
+      expect(seat).toBe(12);
+    }
+
+    await closed();
+
+    const renamed = dialogs.prompt({ value: 'Ada', process: ({ value }) => value.length });
+
+    await openDialog();
+    await click('OK');
+    expect(await renamed).toMatchObject({ canceled: false, value: 'Ada', result: 3 });
+    await closed();
+  });
+
+  it('ask before the user\'s input is lost, with `confirmDiscard`', async () => {
+    const { dialogs } = mountApp();
+    const handle = dialogs.form({
+      title: 'Guest',
+      content: () => h(TextField, { class: 'name', name: 'guest' }),
+      confirmDiscard: true,
+    });
+
+    await openDialog();
+
+    const input = await vi.waitFor(() => {
+      const found = document.querySelector<TextFieldElement>('.name')?.shadowRoot?.querySelector('input');
+
+      expect(found).toBeDefined();
+
+      return found!;
+    });
+
+    await userEvent.click(input);
+    await userEvent.keyboard('Ada');
+    await click('Cancel');
+    await vi.waitFor(() => expect(buttonLabels()).toEqual(['Discard', 'Keep editing']));
+    expect(handle.pending).toBe(true);
+
+    await click('Discard');
+    expect(await handle).toEqual({ canceled: true, aborted: false });
+    await closed();
+  });
+
+  it('hand a form dialog\'s attempts to a loop', async () => {
+    const { dialogs } = mountApp();
+    const names: string[] = [];
+    const handle = dialogs.formAttempts({
+      title: 'Guest',
+      content: () => h(TextField, { class: 'name', name: 'guest' }),
+    });
+
+    void (async () => {
+      for await (const attempt of handle) {
+        names.push(attempt.data.string('guest', ''));
+
+        if (names.length === 1) {
+          attempt.reject('The list is full.');
+        } else {
+          attempt.accept();
+        }
+      }
+    })();
+
+    await openDialog();
+    await type('Ada');
+    await click('OK');
+    await vi.waitFor(() => expect(noteText()).toBe('The list is full.'));
+
+    await click('OK');
+    expect(await handle).toMatchObject({ canceled: false, action: 'confirm' });
+    expect(names).toEqual(['Ada', 'Ada']);
     await closed();
   });
 

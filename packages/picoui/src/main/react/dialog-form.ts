@@ -15,7 +15,7 @@ const useInFormDialog = (): boolean => useContext(DialogFormContext) !== null;
 /**
  * The form in the content of a form dialog (`dialogs.form()`) that confirms the dialog itself: for a form whose
  * state is in the content (a form engine's hook). It renders only its children (the dialog has the `<form>`).
- * Outside the content of a form dialog it throws.
+ * Outside the content of a form dialog it throws, and in a dialog with `process`: one of the two does the work.
  */
 function DialogForm({ confirm, dirty, children }: DialogFormProps): ReactElement {
   const box = useContext(DialogFormContext);

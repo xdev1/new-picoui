@@ -1,6 +1,7 @@
 // The mount layer: one container with the dialog element of a scope in it, its renderer, and the event wiring, for
 // the spinner placeholder and every real dialog alike (they are the same element).
 
+import { watchFormChanges } from '../form-changes.js';
 import { createDialogRenderer } from '../renderer.js';
 import type { DialogSpec } from '../spec.js';
 import type { DialogMount } from '../view.js';
@@ -93,5 +94,8 @@ function mountDialog(id: string, requestRender: () => void, target: ParentNode):
 
     focusFirstInvalid: () => host.focusFirstInvalid(),
     focusStart: () => host.focusStart(),
+
+    // Not while the dialog before is still on screen (a swap): its form is not this dialog's.
+    watchFormChanges: (signal) => watchFormChanges(container, () => host.getForm(), signal, () => !swapping),
   };
 }

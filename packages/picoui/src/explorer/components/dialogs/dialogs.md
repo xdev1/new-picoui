@@ -597,6 +597,99 @@ async function close() {
 </template>
 ```
 
+## Decide: answer required
+
+With `answerRequired` the question must be answered: no Cancel, no close button, and Escape does nothing. So the answer
+is one of the two, here what becomes of an unsent message.
+
+```html example
+<ui-button>Close message</ui-button>
+<p>Result: <output>–</output></p>
+```
+
+```ts example
+import { DialogsController } from 'picoui';
+import 'picoui/button';
+
+const dialogs = new DialogsController();
+const output = document.querySelector('output')!;
+
+document.querySelector('ui-button')!.addEventListener('click', async () => {
+  const answer = await dialogs.decide({
+    title: 'Unsent message',
+    content: 'Keep the message as a draft?',
+    answerRequired: true,
+  });
+
+  // Canceled is only an abort here: the user cannot leave the question open.
+  if (!answer.canceled) {
+    output.value = answer.action === 'confirm' ? 'Kept as a draft' : 'Deleted';
+  }
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { Button, useDialogs } from 'picoui/react';
+
+function Example() {
+  const dialogs = useDialogs();
+  const [result, setResult] = useState('–');
+
+  const close = async () => {
+    const answer = await dialogs.decide({
+      title: 'Unsent message',
+      content: 'Keep the message as a draft?',
+      answerRequired: true,
+    });
+
+    // Canceled is only an abort here: the user cannot leave the question open.
+    if (!answer.canceled) {
+      setResult(answer.action === 'confirm' ? 'Kept as a draft' : 'Deleted');
+    }
+  };
+
+  return (
+    <>
+      <Button onClick={close}>Close message</Button>
+      <p>
+        Result: <output>{result}</output>
+      </p>
+    </>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, useDialogs } from 'picoui/vue';
+
+const dialogs = useDialogs();
+const result = ref('–');
+
+async function close() {
+  const answer = await dialogs.decide({
+    title: 'Unsent message',
+    content: 'Keep the message as a draft?',
+    answerRequired: true,
+  });
+
+  // Canceled is only an abort here: the user cannot leave the question open.
+  if (!answer.canceled) {
+    result.value = answer.action === 'confirm' ? 'Kept as a draft' : 'Deleted';
+  }
+}
+</script>
+
+<template>
+  <Button @click="close">Close message</Button>
+  <p>Result: <output>{{ result }}</output></p>
+</template>
+```
+
 ## Don't ask again
 
 With `dontAskAgain` a question has a checkbox, and its answer says whether the user checked it. The app keeps that with
@@ -732,7 +825,9 @@ function reset() {
 
 ## Prompt
 
-Asks for one text: the answer's `value`.
+Asks for one text: the answer's `value`. `selection` says what of the text is selected when the dialog opens, as two
+positions between its characters: here the name without its extension, so typing keeps ".pdf". Without it, all of the
+text.
 
 ```html example
 <ui-button>Rename</ui-button>
@@ -751,6 +846,7 @@ document.querySelector('ui-button')!.addEventListener('click', async () => {
     title: 'Rename file',
     label: 'Name',
     value: 'report.pdf',
+    selection: [0, 6],
     required: true,
     buttons: { confirm: 'Rename' },
   });
@@ -773,6 +869,7 @@ function Example() {
       title: 'Rename file',
       label: 'Name',
       value: 'report.pdf',
+      selection: [0, 6],
       required: true,
       buttons: { confirm: 'Rename' },
     });
@@ -805,8 +902,111 @@ async function rename() {
     title: 'Rename file',
     label: 'Name',
     value: 'report.pdf',
+    selection: [0, 6],
     required: true,
     buttons: { confirm: 'Rename' },
+  });
+
+  result.value = answer.canceled ? 'Not renamed' : answer.value;
+}
+</script>
+
+<template>
+  <Button @click="rename">Rename</Button>
+  <p>Result: <output>{{ result }}</output></p>
+</template>
+```
+
+## Prompt: saving
+
+With `process` the prompt does its work before it closes, like a form: it stays open, its button spinning, until the
+file is renamed, and keeps the text when that fails. The name "taken.pdf" fails here.
+
+```html example
+<ui-button>Rename</ui-button>
+<p>Result: <output>–</output></p>
+```
+
+```ts example
+import { DialogsController } from 'picoui';
+import 'picoui/button';
+
+import { renameFile } from './server.js';
+
+const dialogs = new DialogsController();
+const output = document.querySelector('output')!;
+
+document.querySelector('ui-button')!.addEventListener('click', async () => {
+  const answer = await dialogs.prompt({
+    title: 'Rename file',
+    label: 'Name',
+    value: 'report.pdf',
+    required: true,
+    buttons: { confirm: 'Rename' },
+    process: ({ value, signal }) => renameFile(value, signal),
+    errorText: (error) => (error instanceof Error ? error.message : String(error)),
+  });
+
+  output.value = answer.canceled ? 'Not renamed' : answer.value;
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { Button, useDialogs } from 'picoui/react';
+
+import { renameFile } from './server.js';
+
+function Example() {
+  const dialogs = useDialogs();
+  const [result, setResult] = useState('–');
+
+  const rename = async () => {
+    const answer = await dialogs.prompt({
+      title: 'Rename file',
+      label: 'Name',
+      value: 'report.pdf',
+      required: true,
+      buttons: { confirm: 'Rename' },
+      process: ({ value, signal }) => renameFile(value, signal),
+      errorText: (error) => (error instanceof Error ? error.message : String(error)),
+    });
+
+    setResult(answer.canceled ? 'Not renamed' : answer.value);
+  };
+
+  return (
+    <>
+      <Button onClick={rename}>Rename</Button>
+      <p>
+        Result: <output>{result}</output>
+      </p>
+    </>
+  );
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, useDialogs } from 'picoui/vue';
+
+import { renameFile } from './server.js';
+
+const dialogs = useDialogs();
+const result = ref('–');
+
+async function rename() {
+  const answer = await dialogs.prompt({
+    title: 'Rename file',
+    label: 'Name',
+    value: 'report.pdf',
+    required: true,
+    buttons: { confirm: 'Rename' },
+    process: ({ value, signal }) => renameFile(value, signal),
+    errorText: (error) => (error instanceof Error ? error.message : String(error)),
   });
 
   result.value = answer.canceled ? 'Not renamed' : answer.value;
@@ -934,10 +1134,260 @@ async function create() {
 </template>
 ```
 
+## Form: unsaved changes
+
+With `confirmDiscard` the dialog asks before what the user typed is lost: Cancel, Escape and the close button ask
+"Discard your changes?" first. Without changes it closes at once, also when something was typed and taken back.
+
+```html example
+<ui-button>New person</ui-button>
+<p>Result: <output>–</output></p>
+<template>
+  <ui-form-layout>
+    <ui-text-field name="name" label="Name" required></ui-text-field>
+    <ui-email-field name="email" label="Email"></ui-email-field>
+  </ui-form-layout>
+</template>
+```
+
+```ts example
+import { DialogsController } from 'picoui';
+import 'picoui/button';
+import 'picoui/email-field';
+import 'picoui/form-layout';
+import 'picoui/text-field';
+
+const dialogs = new DialogsController();
+const output = document.querySelector('output')!;
+const fields = document.querySelector('template')!;
+
+document.querySelector('ui-button')!.addEventListener('click', async () => {
+  const answer = await dialogs.form({
+    title: 'New person',
+    content: fields.content.cloneNode(true),
+    confirmDiscard: true,
+  });
+
+  output.value = answer.canceled ? 'Canceled' : answer.data.string('name', '');
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { Button, EmailField, FormLayout, TextField, useDialogs } from 'picoui/react';
+
+function PersonFields() {
+  return (
+    <FormLayout>
+      <TextField name="name" label="Name" required />
+      <EmailField name="email" label="Email" />
+    </FormLayout>
+  );
+}
+
+function Example() {
+  const dialogs = useDialogs();
+  const [result, setResult] = useState('–');
+
+  const create = async () => {
+    const answer = await dialogs.form({
+      title: 'New person',
+      content: <PersonFields />,
+      confirmDiscard: true,
+    });
+
+    setResult(answer.canceled ? 'Canceled' : answer.data.string('name', ''));
+  };
+
+  return (
+    <>
+      <Button onClick={create}>New person</Button>
+      <p>
+        Result: <output>{result}</output>
+      </p>
+    </>
+  );
+}
+```
+
+```vue example person-fields.vue
+<script setup lang="ts">
+import { EmailField, FormLayout, TextField } from 'picoui/vue';
+</script>
+
+<template>
+  <FormLayout>
+    <TextField name="name" label="Name" required />
+    <EmailField name="email" label="Email" />
+  </FormLayout>
+</template>
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, useDialogs } from 'picoui/vue';
+
+import PersonFields from './person-fields.vue';
+
+const dialogs = useDialogs();
+const result = ref('–');
+
+async function create() {
+  const answer = await dialogs.form({
+    title: 'New person',
+    content: PersonFields,
+    confirmDiscard: true,
+  });
+
+  result.value = answer.canceled ? 'Canceled' : answer.data.string('name', '');
+}
+</script>
+
+<template>
+  <Button @click="create">New person</Button>
+  <p>Result: <output>{{ result }}</output></p>
+</template>
+```
+
 ## Saving
 
-When saving may fail, loop over the dialog: each submit is an `attempt`, accepted or rejected with a message. The dialog
-stays open until one is accepted. The name "taken" is refused here.
+With `process` the dialog does its work before it closes: it stays open, its button spinning, until the person is
+saved. What `process` returns is the answer's `result`, here the new person's number. When it fails, the dialog keeps
+what was typed and shows `errorText`: a text, or a function of the error; without it a general text. The name "taken"
+fails here. A Cancel while it saves stops the save (`signal`), and the dialog closes once that is answered.
+
+```html example
+<ui-button>New person</ui-button>
+<p>Result: <output>–</output></p>
+<template>
+  <ui-form-layout>
+    <ui-text-field name="name" label="Name" required></ui-text-field>
+    <ui-email-field name="email" label="Email"></ui-email-field>
+  </ui-form-layout>
+</template>
+```
+
+```ts example
+import { DialogsController } from 'picoui';
+import 'picoui/button';
+import 'picoui/email-field';
+import 'picoui/form-layout';
+import 'picoui/text-field';
+
+import { createPerson } from './server.js';
+
+const dialogs = new DialogsController();
+const output = document.querySelector('output')!;
+const fields = document.querySelector('template')!;
+
+document.querySelector('ui-button')!.addEventListener('click', async () => {
+  const answer = await dialogs.form({
+    title: 'New person',
+    content: fields.content.cloneNode(true),
+    buttons: { confirm: 'Save' },
+    process: ({ data, signal }) => createPerson(data.string('name', ''), signal),
+    errorText: (error) => (error instanceof Error ? error.message : String(error)),
+  });
+
+  output.value = answer.canceled ? 'Canceled' : `Saved as person ${answer.result}`;
+});
+```
+
+```tsx example
+import { useState } from 'react';
+
+import { Button, EmailField, FormLayout, TextField, useDialogs } from 'picoui/react';
+
+import { createPerson } from './server.js';
+
+function PersonFields() {
+  return (
+    <FormLayout>
+      <TextField name="name" label="Name" required />
+      <EmailField name="email" label="Email" />
+    </FormLayout>
+  );
+}
+
+function Example() {
+  const dialogs = useDialogs();
+  const [result, setResult] = useState('–');
+
+  const create = async () => {
+    const answer = await dialogs.form({
+      title: 'New person',
+      content: <PersonFields />,
+      buttons: { confirm: 'Save' },
+      process: ({ data, signal }) => createPerson(data.string('name', ''), signal),
+      errorText: (error) => (error instanceof Error ? error.message : String(error)),
+    });
+
+    setResult(answer.canceled ? 'Canceled' : `Saved as person ${answer.result}`);
+  };
+
+  return (
+    <>
+      <Button onClick={create}>New person</Button>
+      <p>
+        Result: <output>{result}</output>
+      </p>
+    </>
+  );
+}
+```
+
+```vue example person-fields.vue
+<script setup lang="ts">
+import { EmailField, FormLayout, TextField } from 'picoui/vue';
+</script>
+
+<template>
+  <FormLayout>
+    <TextField name="name" label="Name" required />
+    <EmailField name="email" label="Email" />
+  </FormLayout>
+</template>
+```
+
+```vue example
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { Button, useDialogs } from 'picoui/vue';
+
+import PersonFields from './person-fields.vue';
+import { createPerson } from './server.js';
+
+const dialogs = useDialogs();
+const result = ref('–');
+
+async function create() {
+  const answer = await dialogs.form({
+    title: 'New person',
+    content: PersonFields,
+    buttons: { confirm: 'Save' },
+    process: ({ data, signal }) => createPerson(data.string('name', ''), signal),
+    errorText: (error) => (error instanceof Error ? error.message : String(error)),
+  });
+
+  result.value = answer.canceled ? 'Canceled' : `Saved as person ${answer.result}`;
+}
+</script>
+
+<template>
+  <Button @click="create">New person</Button>
+  <p>Result: <output>{{ result }}</output></p>
+</template>
+```
+
+## Attempts
+
+`formAttempts` is the long form of `process`: a loop over the dialog, in which each submit is an `attempt`, accepted or
+rejected with a message. With `guardClose` the loop also gets the requests to close, and may ask first. The name "taken"
+is refused here.
 
 ```html example
 <ui-button>New person</ui-button>
@@ -964,13 +1414,21 @@ const output = document.querySelector('output')!;
 const fields = document.querySelector('template')!;
 
 document.querySelector('ui-button')!.addEventListener('click', async () => {
-  const dialog = dialogs.form({
+  const dialog = dialogs.formAttempts({
     title: 'New person',
     content: fields.content.cloneNode(true),
     buttons: { confirm: 'Save' },
+    guardClose: true,
   });
 
   for await (const attempt of dialog) {
+    if (attempt.kind === 'close') {
+      const discard = await attempt.askDiscard();
+
+      discard ? attempt.accept() : attempt.reject();
+      continue;
+    }
+
     const error = await savePerson(attempt.data.string('name', ''));
 
     if (error === null) {
@@ -1007,13 +1465,21 @@ function Example() {
   const [result, setResult] = useState('–');
 
   const create = async () => {
-    const dialog = dialogs.form({
+    const dialog = dialogs.formAttempts({
       title: 'New person',
       content: <PersonFields />,
       buttons: { confirm: 'Save' },
+      guardClose: true,
     });
 
     for await (const attempt of dialog) {
+      if (attempt.kind === 'close') {
+        const discard = await attempt.askDiscard();
+
+        discard ? attempt.accept() : attempt.reject();
+        continue;
+      }
+
       const error = await savePerson(attempt.data.string('name', ''));
 
       if (error === null) {
@@ -1065,13 +1531,21 @@ const dialogs = useDialogs();
 const result = ref('–');
 
 async function create() {
-  const dialog = dialogs.form({
+  const dialog = dialogs.formAttempts({
     title: 'New person',
     content: PersonFields,
     buttons: { confirm: 'Save' },
+    guardClose: true,
   });
 
   for await (const attempt of dialog) {
+    if (attempt.kind === 'close') {
+      const discard = await attempt.askDiscard();
+
+      discard ? attempt.accept() : attempt.reject();
+      continue;
+    }
+
     const error = await savePerson(attempt.data.string('name', ''));
 
     if (error === null) {
@@ -1095,7 +1569,7 @@ async function create() {
 
 ## Create another
 
-With `createAnother` the user can enter several in a row: while its checkbox is checked, an accepted form is emptied and
+With `createAnother` the user can enter several in a row: while its checkbox is checked, a saved form is emptied and
 stays open.
 
 ```html example
@@ -1122,16 +1596,15 @@ const fields = document.querySelector('template')!;
 
 document.querySelector('ui-button')!.addEventListener('click', async () => {
   const names: string[] = [];
-  const dialog = dialogs.form({
+
+  await dialogs.form({
     title: 'New person',
     content: fields.content.cloneNode(true),
     createAnother: true,
+    process: ({ data }) => {
+      names.push(data.string('name', ''));
+    },
   });
-
-  for await (const attempt of dialog) {
-    names.push(attempt.data.string('name', ''));
-    attempt.accept();
-  }
 
   output.value = names.join(', ') || 'None';
 });
@@ -1157,16 +1630,15 @@ function Example() {
 
   const create = async () => {
     const names: string[] = [];
-    const dialog = dialogs.form({
+
+    await dialogs.form({
       title: 'New person',
       content: <PersonFields />,
       createAnother: true,
+      process: ({ data }) => {
+        names.push(data.string('name', ''));
+      },
     });
-
-    for await (const attempt of dialog) {
-      names.push(attempt.data.string('name', ''));
-      attempt.accept();
-    }
 
     setResult(names.join(', ') || 'None');
   };
@@ -1208,16 +1680,15 @@ const result = ref('–');
 
 async function create() {
   const names: string[] = [];
-  const dialog = dialogs.form({
+
+  await dialogs.form({
     title: 'New person',
     content: PersonFields,
     createAnother: true,
+    process: ({ data }) => {
+      names.push(data.string('name', ''));
+    },
   });
-
-  for await (const attempt of dialog) {
-    names.push(attempt.data.string('name', ''));
-    attempt.accept();
-  }
 
   result.value = names.join(', ') || 'None';
 }

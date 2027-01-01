@@ -1075,9 +1075,8 @@ class Dialog extends DialogElementBase {
   // BUTTON_SPINNER_DELAY_MS. What this adds is that the user can see it.
   //
   // Cancel is exempt, so a slow handler cannot trap the user in the dialog; unless cancel
-  // is the busy one itself, in which case there is nothing left to click. (No path
-  // currently gets a spinner onto cancel — it settles immediately — but a caller's own
-  // action button could, and the rule should not depend on that.)
+  // is the busy one itself, in which case there is nothing left to click: a request to
+  // close that waits for a submit's answer (see FormAttempt.signal).
   #syncButtonsInert(props: DialogProps, nowBusy: boolean): void {
     this.#buttonEls.forEach((el, index) => {
       const button = props.buttons[index];

@@ -112,6 +112,61 @@ describe('confirm and decide', () => {
     expect(await result).toEqual({ canceled: false, action: 'decline', data: undefined, dontAskAgain: false });
   });
 
+  it('decide with `answerRequired`: no Cancel, no close button, and Escape does nothing', async () => {
+    const result = controller().decide({ content: 'Keep the draft?', answerRequired: true });
+
+    await openDialog();
+    expect(buttonLabels()).toEqual(['Yes', 'No']);
+    expect(closeButton()!.hidden).toBe(true);
+
+    press('Escape');
+    await tick();
+    expect(result.pending).toBe(true);
+    expect(nativeDialog()!.open).toBe(true);
+
+    await click('No');
+
+    const answer = await result;
+
+    expect(answer).toMatchObject({ canceled: false, action: 'decline' });
+    if (answer.canceled) {
+      // Canceled is only an abort then.
+      const wasAborted: true = answer.aborted;
+
+      void wasAborted;
+    }
+  });
+
+  it('decide with `answerRequired`: an abort still ends it, and its own buttons are answers too', async () => {
+    const dialogs = controller();
+    const stopped = dialogs.decide({ content: '?', answerRequired: true });
+
+    await openDialog();
+    stopped.abort();
+    expect(await stopped).toEqual({ canceled: true, aborted: true });
+    await closed();
+
+    const compared = dialogs.decide({
+      content: '?',
+      answerRequired: true,
+      buttons: { compare: 'Show changes' },
+    });
+
+    await openDialog();
+    expect(buttonLabels()).toEqual(['Yes', 'No', 'Show changes']);
+    await click('Show changes');
+    expect(await compared).toMatchObject({ canceled: false, action: 'compare' });
+
+    const check = (): void => {
+      // @ts-expect-error: there is no Cancel to name
+      void dialogs.decide({ content: '?', answerRequired: true, buttons: { cancel: 'Later' } });
+      // @ts-expect-error: only a decide dialog must be answered
+      void dialogs.confirm({ content: '?', answerRequired: true });
+    };
+
+    expect(typeof check).toBe('function');
+  });
+
   it('buttons relabel the built-in ones', async () => {
     const result = controller().confirm({
       critical: true,

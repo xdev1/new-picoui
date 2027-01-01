@@ -126,7 +126,7 @@ function useManageSectionsFlow(meeting: Meeting): () => Promise<void> {
 
   return async () => {
     let draft: SectionDraft = sections.map((section) => ({ id: section.id, title: section.title }));
-    const drawer = dialogs.form({
+    const answer = await dialogs.form({
       surface: 'drawer',
       title: t('meetings.sections.title'),
       content: (
@@ -140,14 +140,12 @@ function useManageSectionsFlow(meeting: Meeting): () => Promise<void> {
         />
       ),
       buttons: { confirm: t('meetings.sections.apply') },
+      process: async () => {
+        await service.saveSections(meeting.id, draft);
+      },
     });
 
-    for await (const attempt of drawer) {
-      await service.saveSections(meeting.id, draft);
-      attempt.accept();
-    }
-
-    if ((await drawer).canceled) {
+    if (answer.canceled) {
       return;
     }
 

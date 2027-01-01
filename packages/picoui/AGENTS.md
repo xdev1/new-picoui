@@ -723,15 +723,17 @@ On top of it:
   - The content of a dialog or toast goes once its container left the document (looked at twice a second, only
     while there is content): a dialog that closes still shows it.
   - Its types: the React entry's own where the content differs (`DialogContent`, `DialogViewConfig`, `DialogConfig`,
-    `ConfirmDialogConfig`, `PromptDialogConfig`, `FormDialogConfig`, `ProgressDialogConfig`,
-    `ProgressDialogViewConfig`, `DialogHandle`, `FormDialogHandle`, `ProgressDialogHandle`, `DialogsController`,
+    `ConfirmDialogConfig`, `DecideDialogConfig`, `PromptDialogConfig`, `PromptProcessConfig`, `FormDialogConfig`,
+    `FormProcessConfig`, `FormAttemptsConfig`,
+    `ProgressDialogConfig`, `ProgressDialogViewConfig`, `DialogHandle`, `FormAttemptsHandle`, `ProgressDialogHandle`,
+    `DialogsController`,
     `DialogScope`; `ToastContent`, `ToastAction`, `ToastOptions`, `ToastSpec`, `ToastHandle`, `ToastsController`,
     without `destroy()`; `DialogFormProps`, `DialogFormConfirm`, `DialogFormResult`), the main entry's for the rest
     (the answers, the buttons, `FormDialogData`).
-  - `DialogForm` (`confirm`, `dirty`, `children`; `dialog-form.ts`): in the content of a form dialog, for a form
-    that confirms its dialog itself: its state is in the content (a form engine's hook), the handle with the loop
-    has the caller. It renders only its children (the dialog has the `<form>`); outside a form dialog's content it
-    throws.
+  - `DialogForm` (`confirm`, `dirty`, `children`; `dialog-form.ts`): in the content of a form dialog
+    (`dialogs.form()`), for a form that confirms its dialog itself: its state is in the content (a form engine's
+    hook), not with the dialog's caller. It renders only its children (the dialog has the `<form>`). It throws
+    outside a form dialog's content, and in a dialog with `process`: one of the two does the work.
     ```tsx
     <DialogForm confirm={form.requestSubmit} dirty={form.isDirty}>
       <TextField bind={form.field.name} />
@@ -741,10 +743,11 @@ On top of it:
       dialog closes as confirmed), `{ ok: false }` (it stays, the focus on the form's first invalid field), `{ ok:
       false, error }` (it stays, with `error` as its note). The button spins meanwhile. One that throws: the dialog
       stays, the error is reported (`reportError`).
-    - `dirty()`: with changes, a request to close asks first (the dialogs' discard question).
-    - With one, `dialogs.form()` runs the handle's loop itself (the app does not iterate it then), the dialog's form
-      has `novalidate` (the form validates itself) and `guardClose`: the React part sets both on the dialog's
-      config, which the controller reads where it uses them.
+    - `dirty()`: with changes, a request to close asks first (the dialogs' discard question). Without it, the
+      dialog's `confirmDiscard` decides, by the fields' values.
+    - With one, `dialogs.form()` answers the dialog's attempts itself (for that the element's dialog is one of
+      `formAttempts`, whose loop is the wrappers'), the dialog's form has `novalidate` (the form validates itself)
+      and `guardClose`: the wrappers set both on the dialog's config, which the controller reads where it uses them.
   - No config of the dialogs: what a dialog is like is said per dialog (see "The dialogs"). The toasts' is
     `toasts.configure()`.
   - Tests: `src/test/react/overlays.browser.test.tsx`. Explorer: the page "Dialogs" (its view "Form component": `DialogForm`),
@@ -843,7 +846,8 @@ provider of its own (`<ui-app-root>`).
     controller's life.
   - `submitting`, `valid`, `formError`, `reset()`, `isDirty()`, `requestSubmit()`. The options count when it is made.
   - A submit that fails focuses the first bound field with a message, also by `requestSubmit()`: in a dialog, whose
-    loop asks the form (`nativeValidation: false`, `const { ok, error } = await form.requestSubmit()`). No `DialogForm`.
+    `process` or loop (`formAttempts`) asks the form (`nativeValidation: false`, `const { ok, error } = await
+    form.requestSubmit()`). No `DialogForm`.
   - The language of its own message (`valueMissing`) is that of the fields' provider.
 - `bind(binding)`: the directive for a field of another form engine, a `FieldBinding`. A `FormController`'s field is one
   by itself, with the same rules:

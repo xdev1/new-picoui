@@ -281,25 +281,25 @@ class DeskWorkspacesPage extends LitElement {
   /** Asks for a new tenant's name, address and settings, makes it and opens it; a failed try keeps the dialog. */
   async #create() {
     const fields = newTenantFields();
-    const form = this.#dialogs.form({
+
+    const answer = await this.#dialogs.form({
       title: 'Create workspace',
       width: 'medium',
       content: fields.element,
       buttons: { confirm: 'Create' },
-    });
+      process: async () => {
+        const tenant = fields.read();
 
-    for await (const attempt of form) {
-      const tenant = fields.read();
-
-      try {
         await backend().tenants.create(tenant);
 
-        attempt.accept();
-        this.dispatchEvent(new Event('desk-change'));
-        this.#open(tenant.slug);
-      } catch (error) {
-        attempt.reject(messageOf(error));
-      }
+        return tenant.slug;
+      },
+      errorText: messageOf,
+    });
+
+    if (!answer.canceled) {
+      this.dispatchEvent(new Event('desk-change'));
+      this.#open(answer.result);
     }
   }
 }

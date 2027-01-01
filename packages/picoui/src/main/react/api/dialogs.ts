@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { ButtonRole, FormAttempt, FormCloseAttempt } from '../../index.js';
 import type {
   ConfirmDialogConfigOf,
+  DecideDialogConfigOf,
   DialogConfigOf,
   DialogFormConfirm,
   DialogFormResult,
@@ -10,16 +11,20 @@ import type {
   DialogScopeOf,
   DialogsControllerOf,
   DialogViewConfigOf,
+  FormAttemptsConfigOf,
+  FormAttemptsHandleOf,
   FormDialogConfigOf,
-  FormDialogHandleOf,
+  FormProcessConfigOf,
   ProgressDialogConfigOf,
   ProgressDialogHandleOf,
   ProgressDialogViewConfigOf,
   PromptDialogConfigOf,
+  PromptProcessConfigOf,
 } from '../../wrappers/api/index.js';
 
 export type {
   ConfirmDialogConfig,
+  DecideDialogConfig,
   DialogConfig,
   DialogContent,
   DialogFormConfirm,
@@ -29,12 +34,15 @@ export type {
   DialogScope,
   DialogsController,
   DialogViewConfig,
+  FormAttemptsConfig,
+  FormAttemptsHandle,
   FormDialogConfig,
-  FormDialogHandle,
+  FormProcessConfig,
   ProgressDialogConfig,
   ProgressDialogHandle,
   ProgressDialogViewConfig,
   PromptDialogConfig,
+  PromptProcessConfig,
 };
 
 /**
@@ -58,11 +66,23 @@ type ConfirmDialogConfig<A extends string = never, R extends ButtonRole = 'confi
   R
 >;
 
+/** The element's `DecideDialogConfig`, with React content. */
+type DecideDialogConfig<A extends string = never> = DecideDialogConfigOf<DialogContent, A>;
+
 /** The element's `PromptDialogConfig`, with React content. */
 type PromptDialogConfig = PromptDialogConfigOf<DialogContent>;
 
+/** The element's `PromptProcessConfig`, with React content. */
+type PromptProcessConfig<R = unknown> = PromptProcessConfigOf<DialogContent, R>;
+
 /** The element's `FormDialogConfig`, with React content: the form's fields are its `content`. */
 type FormDialogConfig<A extends string = never> = FormDialogConfigOf<DialogContent, A>;
+
+/** The element's `FormProcessConfig`, with React content. */
+type FormProcessConfig<A extends string = never, R = unknown> = FormProcessConfigOf<DialogContent, A, R>;
+
+/** The element's `FormAttemptsConfig`, with React content. */
+type FormAttemptsConfig<A extends string = never> = FormAttemptsConfigOf<DialogContent, A>;
 
 /** The element's `ProgressDialogViewConfig`, with React content. */
 type ProgressDialogViewConfig = ProgressDialogViewConfigOf<DialogContent>;
@@ -73,11 +93,11 @@ type ProgressDialogConfig = ProgressDialogConfigOf<DialogContent>;
 /** The element's `DialogHandle`; `update()` takes React content. */
 type DialogHandle<R> = DialogHandleOf<DialogContent, R>;
 
-/** The element's `FormDialogHandle`; `update()` takes React content. */
-type FormDialogHandle<
+/** The element's `FormAttemptsHandle`; `update()` takes React content. */
+type FormAttemptsHandle<
   A extends string = never,
   T extends FormAttempt<string> | FormCloseAttempt = FormAttempt<A>,
-> = FormDialogHandleOf<DialogContent, A, T>;
+> = FormAttemptsHandleOf<DialogContent, A, T>;
 
 /** The element's `ProgressDialogHandle`; `update()` takes React content. */
 type ProgressDialogHandle = ProgressDialogHandleOf<DialogContent>;

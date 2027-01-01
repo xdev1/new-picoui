@@ -40,7 +40,7 @@ async function askForLink(
   const confirm = text('linkApply', null);
   const remove = { text: text('linkRemove', null), variant: 'link', danger: true, validate: false } as const;
 
-  const dialog = dialogs.form<'remove'>({
+  const dialog = dialogs.formAttempts<'remove'>({
     title: text('link', null),
     content,
     // Only a link that is there can be removed.

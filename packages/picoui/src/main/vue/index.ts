@@ -122,8 +122,10 @@ export type {
   FormAttempt,
   FormAttemptOf,
   FormCloseAttempt,
+  FormDialogAnswered,
   FormDialogResult,
   MessageDialogResult,
+  PromptAttempt,
   PromptDialogAnswered,
   PromptDialogResult,
 } from '../api/dialogs/dialog.js';

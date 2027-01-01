@@ -68,7 +68,17 @@ type Config = Readonly<Record<string, unknown>>;
 // The places of a dialog that take content.
 const dialogPlaces = ['title', 'subtitle', 'headerActions', 'icon', 'intro', 'content', 'outro', 'details'] as const;
 
-const dialogMethodNames = ['info', 'success', 'warn', 'error', 'confirm', 'decide', 'form', 'prompt'] as const;
+const dialogMethodNames = [
+  'info',
+  'success',
+  'warn',
+  'error',
+  'confirm',
+  'decide',
+  'form',
+  'formAttempts',
+  'prompt',
+] as const;
 
 const toastTypes = ['info', 'success', 'warn', 'error', 'loading'] as const;
 
@@ -137,14 +147,23 @@ function dialogMethods<C>(
 ): Pick<DialogsControllerOf<C>, (typeof dialogMethodNames)[number] | 'progress'> {
   const open = (method: (typeof dialogMethodNames)[number]) => (config: Config) => {
     const group = portals.group('div');
+    // Only the content of `form()` may have a `DialogForm`.
     const form = method === 'form' ? createDialogFormLink(withForm) : undefined;
     const elementConfig = dialogConfigOf<Config, C>(group, config, form?.wrap);
+    let handle: DialogHandleLike;
 
-    form?.takeOver(elementConfig);
+    if (form !== undefined && config.process === undefined) {
+      // A `DialogForm` answers its dialog's attempts: the element's dialog is one of attempts, which nobody else loops
+      // over. Without a `DialogForm` nobody does, and it closes with the first valid submit.
+      form.takeOver(elementConfig);
 
-    const handle = (target()[method] as (config: Config) => DialogHandleLike)(elementConfig);
+      const attempts = target().formAttempts(elementConfig) as unknown as FormHandleLike;
 
-    form?.serve(handle as FormHandleLike, elementConfig);
+      form.serve(attempts, elementConfig);
+      handle = attempts;
+    } else {
+      handle = (target()[method] as (config: Config) => DialogHandleLike)(elementConfig);
+    }
 
     // A dialog never rejects.
     void handle.then(() => group.release());
@@ -156,8 +175,8 @@ function dialogMethods<C>(
       abort: () => handle.abort(),
       update: (patch: Config) => handle.update(dialogConfigOf(group, patch, form?.wrap)),
       then: handle.then.bind(handle),
-      ...(Symbol.asyncIterator in handle
-        ? { [Symbol.asyncIterator]: () => (handle as AsyncIterable<unknown>)[Symbol.asyncIterator]() }
+      ...(method === 'formAttempts'
+        ? { [Symbol.asyncIterator]: () => (handle as FormHandleLike)[Symbol.asyncIterator]() }
         : {}),
     };
   };
@@ -203,7 +222,11 @@ type DialogFormLink<C> = {
 
 function createDialogFormLink<C>(withForm: OverlaysConfig<C>['withForm']): DialogFormLink<C> {
   let serving = false;
-  let start = (): void => {};
+
+  // Until the dialog serves its form (see `serve`). A dialog with `process` never does: it does the work itself.
+  let start = (): void => {
+    throw new Error('<DialogForm> confirms its dialog itself: its dialog (dialogs.form()) has no process.');
+  };
 
   const box: DialogFormBox = {
     confirm: undefined,
@@ -261,10 +284,11 @@ function createDialogFormLink<C>(withForm: OverlaysConfig<C>['withForm']): Dialo
             nativeValidation = value;
           },
         },
-        // A request to close comes here, for the form's `dirty`.
+        // A request to close comes here, for the form's `dirty`. A form without one leaves it to the dialog (its
+        // `confirmDiscard`).
         guardClose: {
           enumerable: true,
-          get: () => (serving ? true : guardClose),
+          get: () => (serving && box.dirty !== undefined ? true : guardClose),
           set: (value: unknown) => {
             guardClose = value;
           },
