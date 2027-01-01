@@ -32,7 +32,7 @@ function ListHead({ title, count, searchLabel, text, onTextChange, children }: L
         label={searchLabel}
         placeholder={searchLabel}
         clearable
-        start={<span className="organizer__search-icon">{appIcons.search}</span>}
+        startContent={<span className="organizer__search-icon">{appIcons.search}</span>}
         value={text}
         onChange={onTextChange}
       />

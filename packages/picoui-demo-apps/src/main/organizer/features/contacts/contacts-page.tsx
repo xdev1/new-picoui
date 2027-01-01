@@ -204,7 +204,7 @@ function ContactsPage() {
         items={shown.map((each) => contactItem(each, actions))}
         selected={selected}
         onSelect={setSelected}
-        top={
+        topContent={
           <ListHead
             title={title}
             count={isPending ? 'Loading…' : `${shown.length} ${shown.length === 1 ? 'contact' : 'contacts'}`}
@@ -213,7 +213,7 @@ function ContactsPage() {
             onTextChange={setText}
           />
         }
-        empty={
+        emptyContent={
           <StatusView
             kind="empty"
             heading="No contact selected"

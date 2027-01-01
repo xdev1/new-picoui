@@ -63,8 +63,10 @@ const TextField: (props: TextFieldProps) => ReactNode = createField<TextFieldEle
     defaults: textDefaults,
     adapt: withAutocomplete,
     // The slot `start`: a wrapper of the app's nodes, so they are one slotted element.
-    children: ({ start }) =>
-      start === undefined || start === null ? null : createElement('span', { slot: 'start' }, start),
+    children: ({ startContent }) =>
+      startContent === undefined || startContent === null
+        ? null
+        : createElement('span', { slot: 'start' }, startContent),
   },
 );
 

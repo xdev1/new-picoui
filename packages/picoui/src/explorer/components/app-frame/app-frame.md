@@ -534,7 +534,7 @@ function Example() {
             <path d="M4 9h8M12 15h8M12 4v16" />
           </svg>
         }
-        end={<Button size="small">Feedback</Button>}
+        endContent={<Button size="small">Feedback</Button>}
       >
         <main className="app-page">{href}</main>
       </AppFrame>

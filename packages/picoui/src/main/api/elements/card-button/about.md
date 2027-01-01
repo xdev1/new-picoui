@@ -24,9 +24,9 @@
   button's focus ring. The heading in `fontSize`, bold; the description muted in `smallFontSize`. Parts:
   `card-button`, `icon`, `heading`, `description`. No texts.
 - Not in it: a menu of its own (⋯), a selected state, a picture on top, free content, until a page needs them.
-- React: `CardButton` (`heading`, `description`, `href`, `disabled`; `icon`: a `ReactNode` in a `<span slot>`, `end`
-  by `rowSlot`; `onNavigate(href)`: the app's router, with it the element's `navigate` is canceled; `onClick` React's
-  own; `ref`); on the server nothing. Vue: `CardButton`, its slots `icon` and `end`, `@navigate`.
+- React: `CardButton` (`heading`, `description`, `href`, `disabled`; `icon`: a `ReactNode` in a `<span slot>`,
+  `endContent` by `rowSlot`; `onNavigate(href)`: the app's router, with it the element's `navigate` is canceled;
+  `onClick` React's own; `ref`); on the server nothing. Vue: `CardButton`, its slots `icon` and `end`, `@navigate`.
 - Tests: `src/test/components/card-button/` (`card-button.test.ts`; `card-button.browser.test.ts`: the height in a
   grid, the focus), `src/test/react/card-button.test.tsx`, `src/test/vue/elements.test.ts`. Explorer: the page "Card
   button" in "Navigation" (`src/explorer/components/card-button/card-button.md`, see "Pages written in Markdown").

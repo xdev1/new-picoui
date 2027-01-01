@@ -120,7 +120,7 @@ function AccountsPage() {
         items={accounts.map((each) => accountItem(each, source.services, actions))}
         selected={selected}
         onSelect={setSelected}
-        top={
+        topContent={
           <div className="organizer__list-head">
             <div className="organizer__row">
               <h2 className="organizer__title">Accounts</h2>
@@ -134,7 +134,7 @@ function AccountsPage() {
             </Button>
           </div>
         }
-        empty={
+        emptyContent={
           <StatusView
             kind="empty"
             heading="No account selected"

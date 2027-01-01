@@ -15,7 +15,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 describe('AppFrame', () => {
   it('sets the element\'s properties, and renders the icon, the end and the content', async () => {
     const { container } = render(
-      <AppFrame heading="Board Manager" modules={modules} active="boards" icon={<svg />} end={<b>End</b>}>
+      <AppFrame heading="Board Manager" modules={modules} active="boards" icon={<svg />} endContent={<b>End</b>}>
         <main>Content</main>
       </AppFrame>,
     );

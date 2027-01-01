@@ -104,8 +104,8 @@
 - Texts: `appFrameClose`, `appFrameModules`, `appFrameHome`, `appFrameBack`, `appFrameForward`,
   `appFrameBackTo` (`{ page }`), `appFrameForwardTo` (`{ page }`).
 - React: `AppFrame` (`heading`, `nav`, `collapsed` (controlled only when given), `onToggle(collapsed)`, `modules`,
-  `active`, `homeHref`, `switcher`, `activeSwitcherItem`, `back`,
-  `forward`, `children`, `ref`; `icon` and `end`: a `ReactNode` in a `<span slot>`; `crumbs`: the React entry's
+  `active`, `homeHref`, `switcher`, `activeSwitcherItem`, `back`, `forward`, `children`, `ref`; `icon` and
+  `endContent`: a `ReactNode` in a `<span slot>`; `crumbs`: the React entry's
   `AppFrameCrumb`, its `label` a `ReactNode`: a text is the element's, anything else in the crumb's slot).
   `closable` with `onClose()`. `onNavigate(href)`, `onBack()`, `onForward()`: the app's router; with one, the
   element's event is canceled. On the server only its children.

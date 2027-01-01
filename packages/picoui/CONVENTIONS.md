@@ -226,6 +226,10 @@ on one page, opened straight from the file system.
 - Function components and hooks only. A component that an entry exports has an explicit return type (`: ReactElement`),
   others none.
 - The props' type is always a named `<Component>Props`, one prop per line, right above the component, which destructures it.
+- A prop that takes the content of a slot is named like the slot where that name says what goes there (`icon`,
+  `actions`, `footer`, `logo`). A slot named after a place or a state (`start`, `end`, `top`, `bottom`, `empty`) says
+  only where or when: its prop has `Content` after the name (`startContent`, `emptyContent`). The slots keep their
+  names, in markup and in Vue.
 - `react`, `react-dom`, `vue` and `lit` are optional peer dependencies: the app has one of each.
 
 ## Versions

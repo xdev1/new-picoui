@@ -25,8 +25,8 @@ describe('ListDetail', () => {
         label="People"
         listWidth="10em"
         selected="a"
-        top="Search"
-        empty="Nothing"
+        topContent="Search"
+        emptyContent="Nothing"
         onSelect={onSelect}
       >
         <p>Anna's page</p>

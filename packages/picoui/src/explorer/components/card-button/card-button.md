@@ -80,12 +80,12 @@ import { Badge, Grid, CardButton } from 'picoui/react';
   <CardButton
     heading="Invoices"
     description="Open and paid invoices of this year."
-    end={<Badge tone="warning">2 open</Badge>}
+    endContent={<Badge tone="warning">2 open</Badge>}
   />
   <CardButton
     heading="Plan"
     description="What the workspace may use."
-    end={<Badge appearance="tinted" tone="info">Team</Badge>}
+    endContent={<Badge appearance="tinted" tone="info">Team</Badge>}
   />
 </Grid>;
 ```

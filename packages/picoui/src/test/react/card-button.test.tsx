@@ -17,7 +17,7 @@ describe('CardButton', () => {
         href="/members"
         disabled
         icon={<i>*</i>}
-        end={<b>2</b>}
+        endContent={<b>2</b>}
       />,
     );
 

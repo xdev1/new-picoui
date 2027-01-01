@@ -282,8 +282,8 @@ function Example() {
       items={items.filter(({ label }) => label.toLowerCase().includes(text.toLowerCase()))}
       selected={selected}
       onSelect={setSelected}
-      top={<TextField label="Search" clearable value={text} onChange={setText} />}
-      empty={<StatusView kind="empty" heading="No message selected" message="Choose one in the list." />}
+      topContent={<TextField label="Search" clearable value={text} onChange={setText} />}
+      emptyContent={<StatusView kind="empty" heading="No message selected" message="Choose one in the list." />}
       style={{ height: '20rem' }}
     >
       <Text>{messages.find(({ id }) => id === selected)?.text}</Text>

@@ -759,7 +759,7 @@ On top of it:
   click is composed); `ref` the element.
 - The text field's props set the element's properties (in a layout effect, only those that changed; a prop that goes gets its
   default); `value` only when given (controlled), `defaultValue` for the start; `autoComplete` sets `autocomplete` (`'off'` when left out).
-  `onChange(value)` on every `input`, `onBlur()` on `focusout`; `ref` the element. `TextField` also `clearable` and `start` (a
+  `onChange(value)` on every `input`, `onBlur()` on `focusout`; `ref` the element. `TextField` also `clearable` and `startContent` (a
   `ReactNode`, rendered into the slot `start` in a `<span slot="start">`). `EmailField` and `PasswordField` have the
   same props without these two, `TextareaField` also `rows` and `maxRows`.
 

@@ -29,7 +29,7 @@ const tagOf = createRegistry('card-button', () => class extends CardButtonElemen
  * server it renders nothing.
  */
 function CardButton(props: CardButtonProps): ReactNode {
-  const { icon, end, onNavigate, ...others } = props;
+  const { icon, endContent, onNavigate, ...others } = props;
 
   const render = useUiElement<CardButtonElement>(tagOf, others, {
     properties: propertyDefaults,
@@ -43,5 +43,5 @@ function CardButton(props: CardButtonProps): ReactNode {
     },
   });
 
-  return render(icon === undefined ? null : <span slot="icon">{icon}</span>, rowSlot('end', end));
+  return render(icon === undefined ? null : <span slot="icon">{icon}</span>, rowSlot('end', endContent));
 }

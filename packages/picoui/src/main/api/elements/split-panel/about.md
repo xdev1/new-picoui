@@ -38,8 +38,8 @@
 - The look from the package's theme, no keys of its own.
 - Not in it: snap points, a pane collapsed by its divider, a divider with content of the app's, more than two
   panes (a split panel in a pane), until a page needs them.
-- React: `SplitPanel` (`start`, `end`: a `ReactNode` each, by `rowSlot`, so the app's content is the pane's own
-  child and may fill it; `position` controlled only when given; `onInput(position)`, `onChange(position)`,
+- React: `SplitPanel` (`startContent`, `endContent`: a `ReactNode` each, by `rowSlot`, so the app's content is the
+  pane's own child and may fill it; `position` controlled only when given; `onInput(position)`, `onChange(position)`,
   `onToggle(single)`; the other props as properties; `ref`); on the server nothing. Vue: `SplitPanel`,
   `v-model:position`, `@change`, `@toggle`, its slots `start` and `end`.
 - Tests: `src/test/components/split-panel/` (`split-panel.test.ts`; `split-panel.browser.test.ts`: the sizes, the

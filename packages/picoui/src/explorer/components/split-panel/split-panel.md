@@ -25,13 +25,13 @@ import { Heading, SplitPanel, Stack, Text } from 'picoui/react';
 <SplitPanel
   className="app-split-panel"
   position="30%"
-  start={
+  startContent={
     <Stack gap="small" className="app-pane">
       <Heading level={3}>Folders</Heading>
       <Text>A third of the width.</Text>
     </Stack>
   }
-  end={
+  endContent={
     <Stack gap="small" className="app-pane">
       <Heading level={3}>Files</Heading>
       <Text>The rest of it.</Text>
@@ -88,13 +88,13 @@ import { Heading, SplitPanel, Stack, Text } from 'picoui/react';
   position="12em"
   min="8em"
   max="60%"
-  start={
+  startContent={
     <Stack gap="small" className="app-pane">
       <Heading level={3}>Folders</Heading>
       <Text>Between 8em and 60%.</Text>
     </Stack>
   }
-  end={
+  endContent={
     <Stack gap="small" className="app-pane">
       <Heading level={3}>Files</Heading>
       <Text>The rest of the width.</Text>
@@ -151,13 +151,13 @@ import { Heading, SplitPanel, Stack, Text } from 'picoui/react';
   primary="end"
   position="14em"
   min="10em"
-  start={
+  startContent={
     <Stack gap="small" className="app-pane">
       <Heading level={3}>Files</Heading>
       <Text>The rest of the width.</Text>
     </Stack>
   }
-  end={
+  endContent={
     <Stack gap="small" className="app-pane">
       <Heading level={3}>Details</Heading>
       <Text>Always 14em wide, until it is dragged.</Text>
@@ -213,13 +213,13 @@ import { Heading, SplitPanel, Stack, Text } from 'picoui/react';
   className="app-split-panel"
   orientation="vertical"
   position="40%"
-  start={
+  startContent={
     <Stack gap="small" className="app-pane">
       <Heading level={3}>Messages</Heading>
       <Text>The upper pane.</Text>
     </Stack>
   }
-  end={
+  endContent={
     <Stack gap="small" className="app-pane">
       <Heading level={3}>Preview</Heading>
       <Text>The lower pane.</Text>
@@ -275,13 +275,13 @@ import { Heading, SplitPanel, Stack, Text } from 'picoui/react';
   className="app-split-panel"
   position="12em"
   disabled
-  start={
+  startContent={
     <Stack gap="small" className="app-pane">
       <Heading level={3}>Folders</Heading>
       <Text>12em wide.</Text>
     </Stack>
   }
-  end={
+  endContent={
     <Stack gap="small" className="app-pane">
       <Heading level={3}>Files</Heading>
       <Text>The rest of the width.</Text>
@@ -369,13 +369,13 @@ function Example() {
           setKept(false);
         }}
         onChange={() => setKept(true)}
-        start={
+        startContent={
           <Stack gap="small" className="app-pane">
             <Heading level={3}>Folders</Heading>
             <Text>Drag the line.</Text>
           </Stack>
         }
-        end={
+        endContent={
           <Stack gap="small" className="app-pane">
             <Heading level={3}>Files</Heading>
             <Text>The rest of the width.</Text>
@@ -475,13 +475,13 @@ function Example() {
       position="12em"
       singleBelow="30em"
       shown={shown}
-      start={
+      startContent={
         <Stack gap="small" className="app-pane">
           <Heading level={3}>Folders</Heading>
           <Button type="button" onClick={() => setShown('end')}>Open "Invoices"</Button>
         </Stack>
       }
-      end={
+      endContent={
         <Stack gap="small" className="app-pane">
           <Heading level={3}>Invoices</Heading>
           <Button type="button" onClick={() => setShown('start')}>Back to the folders</Button>

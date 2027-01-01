@@ -9,7 +9,13 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 describe('SplitPanel', () => {
   it('sets the element\'s properties, and renders the panes\' content into their slots', async () => {
     const { container } = render(
-      <SplitPanel position="15em" min="10em" primary="end" start={<nav>Tree</nav>} end={<main>Table</main>} />,
+      <SplitPanel
+        position="15em"
+        min="10em"
+        primary="end"
+        startContent={<nav>Tree</nav>}
+        endContent={<main>Table</main>}
+      />,
     );
 
     await act(settle);
@@ -58,7 +64,7 @@ describe('SplitPanel', () => {
 
   it('does not take a field\'s `change` in a pane for its own', async () => {
     const onChange = vi.fn();
-    const { container } = render(<SplitPanel onChange={onChange} start={<input />} />);
+    const { container } = render(<SplitPanel onChange={onChange} startContent={<input />} />);
 
     await act(settle);
 

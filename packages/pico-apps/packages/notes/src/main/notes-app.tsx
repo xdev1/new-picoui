@@ -55,7 +55,7 @@ function NotesApp({ host, i18n, store, router, load }: NotesAppProps) {
       <AppFrame
         heading={t('notes')}
         hideBreadcrumb
-        end={
+        endContent={
           <>
             {isUnsaved && (
               <Button size="small" variant="link" danger onClick={() => store.save()}>{t('notSaved')}</Button>
@@ -89,7 +89,9 @@ function NotesApp({ host, i18n, store, router, load }: NotesAppProps) {
             label={t('notes')}
             selected={path}
             onSelect={(id) => router.go(id)}
-            empty={<StatusView kind="empty" heading={t('notes')} message={t(mayWrite ? 'choose' : 'chooseReadOnly')} />}
+            emptyContent={
+              <StatusView kind="empty" heading={t('notes')} message={t(mayWrite ? 'choose' : 'chooseReadOnly')} />
+            }
           >
             {note === undefined
               ? <StatusView kind="not-found" heading={t('notFound')} message={t('notFoundMessage')} />

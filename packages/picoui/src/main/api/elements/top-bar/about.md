@@ -69,7 +69,7 @@
 - Not in it: a search, an app switcher, a kebab menu, item menus, a taskbar; no phone layout of its own (in a narrow
   bar everything is in "More").
 - Texts: `topBarNavigation` (the navigation's name), `topBarMore`, `topBarGeneral`, `topBarAccount` (`{ name }`).
-- React: `TopBar` (its props as properties; `logo`, `end` in a `<span slot>` each; `onNavigate(id, href)` like the
-  nav tree's; `ref`); on the server nothing.
+- React: `TopBar` (its props as properties; `logo`, `endContent` in a `<span slot>` each; `onNavigate(id, href)` like
+  the nav tree's; `ref`); on the server nothing.
 - Tests: `src/test/react/app-frame-family.test.tsx`, `src/test/components/top-bar/` (`top-bar.test.ts`; `top-bar.browser.test.ts`: "More" and the popover need
   layout). Explorer: the page "Top bar" (`src/explorer/components/top-bar/top-bar.md`, see "Pages written in Markdown").

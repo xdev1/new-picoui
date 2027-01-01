@@ -87,7 +87,7 @@
 - Texts: `cockpitNavigation`, `cockpitOpenNavigation`, `cockpitCloseNavigation`, `cockpitFilter`, `cockpitNoMatches`, `cockpitStart`,
   `cockpitOpenItems`, `cockpitClose` (`{ label }`), `cockpitTaskClose`, `cockpitTaskCloseOthers`,
   `cockpitTaskCloseRight`, `cockpitTaskCloseAll`.
-- React: `Cockpit` (its props as properties; `logo`, `end` in a `<span slot>` each; `startPage`: `true`, or an element, the app's own start page (in the slot `start-page`, by `rowSlot`); `children` the app's content;
+- React: `Cockpit` (its props as properties; `logo`, `endContent` in a `<span slot>` each; `startPage`: `true`, or an element, the app's own start page (in the slot `start-page`, by `rowSlot`); `children` the app's content;
   `onNavigate(id, href)` like the nav tree's, `onClose(id)` on `close`; `ref`); on the server only its children.
 - Tests: `src/test/react/app-frame-family.test.tsx`, `src/test/components/cockpit/` (`cockpit.test.ts`; `cockpit.browser.test.ts`: the narrow layout and the
   drawer need layout). Explorer: the page "Cockpit" (`src/explorer/components/cockpit/cockpit.md`, see "Pages written in Markdown").

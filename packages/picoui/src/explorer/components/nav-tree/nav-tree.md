@@ -1273,8 +1273,8 @@ function Example() {
         items={navItems}
         active={active}
         onNavigate={setActive}
-        top={<em>Acme Corporate</em>}
-        bottom="Version 1.2.3"
+        topContent={<em>Acme Corporate</em>}
+        bottomContent="Version 1.2.3"
       />
     </nav>
   );

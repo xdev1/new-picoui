@@ -51,8 +51,19 @@ const sameCrumbs = (a: readonly ElementAppFrameCrumb[], b: readonly ElementAppFr
  * children.
  */
 function AppFrame(props: AppFrameProps): ReactNode {
-  const { icon, end, crumbs = [], collapsed, children, onNavigate, onBack, onForward, onToggle, onClose, ...others } =
-    props;
+  const {
+    icon,
+    endContent,
+    crumbs = [],
+    collapsed,
+    children,
+    onNavigate,
+    onBack,
+    onForward,
+    onToggle,
+    onClose,
+    ...others
+  } = props;
 
   const render = useUiElement<AppFrameElement>(tagOf, others, {
     properties: propertyDefaults,
@@ -100,7 +111,7 @@ function AppFrame(props: AppFrameProps): ReactNode {
 
   return render(
     icon === undefined ? null : createElement('span', { slot: 'icon', key: 'icon' }, icon),
-    rowSlot('end', end),
+    rowSlot('end', endContent),
     ...crumbs.map(({ label }, index) =>
       typeof label === 'string' || typeof label === 'number'
         ? null

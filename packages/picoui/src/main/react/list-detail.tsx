@@ -24,7 +24,7 @@ const tagOf = createRegistry('list-detail', () => class extends ListDetailElemen
  * own (`internal-list-detail-1`, …); on the server it renders only its children.
  */
 function ListDetail(props: ListDetailProps): ReactNode {
-  const { top, empty, children, onSelect, onResize, ...others } = props;
+  const { topContent, emptyContent, children, onSelect, onResize, ...others } = props;
   const { selected } = others;
 
   const render = useUiElement<ListDetailElement>(tagOf, others, {
@@ -43,8 +43,8 @@ function ListDetail(props: ListDetailProps): ReactNode {
   });
 
   return render(
-    top === undefined ? null : <span slot="top" key="top">{top}</span>,
-    empty === undefined ? null : <span slot="empty" key="empty">{empty}</span>,
+    topContent === undefined ? null : <span slot="top" key="top">{topContent}</span>,
+    emptyContent === undefined ? null : <span slot="empty" key="empty">{emptyContent}</span>,
     children,
   );
 }

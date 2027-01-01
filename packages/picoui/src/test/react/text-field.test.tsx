@@ -150,7 +150,9 @@ describe('TextField', () => {
 
 describe('clearable and start', () => {
   it('sets clearable, and renders start into the slot start', () => {
-    const { container, rerender } = render(<TextField clearable start={<button type="button">Contains</button>} />);
+    const { container, rerender } = render(
+      <TextField clearable startContent={<button type="button">Contains</button>} />,
+    );
     const field = fieldIn(container);
     const slotted = field.querySelector('[slot="start"]')!;
 
@@ -165,7 +167,7 @@ describe('clearable and start', () => {
   it('reports its own changes only, but the blur of what is in `start` too', () => {
     const onChange = vi.fn();
     const onBlur = vi.fn();
-    const { container } = render(<TextField start={<input />} onChange={onChange} onBlur={onBlur} />);
+    const { container } = render(<TextField startContent={<input />} onChange={onChange} onBlur={onBlur} />);
     const inner = container.querySelector('input')!;
 
     inner.dispatchEvent(new Event('input', { bubbles: true }));

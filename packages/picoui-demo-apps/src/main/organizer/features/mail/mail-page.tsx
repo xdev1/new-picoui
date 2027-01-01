@@ -251,7 +251,7 @@ function MailPage() {
         data-single={single ? '' : undefined}
         onChange={setSideWidth}
         onToggle={setSingle}
-        start={
+        startContent={
           <aside className="organizer__side" aria-label="Folders">
             <div className="organizer__side-actions">
               <Tooltip text="Check for new messages">
@@ -287,7 +287,7 @@ function MailPage() {
             />
           </aside>
         }
-        end={
+        endContent={
           <ListDetail
             className="organizer__list-detail"
             label={folder?.name ?? 'Messages'}
@@ -297,7 +297,7 @@ function MailPage() {
             items={shown.map((each) => messageItem(each, today, listActions))}
             selected={summary?.id ?? ''}
             onSelect={(id) => setOpened(shown.find((each) => each.id === id))}
-            top={
+            topContent={
               <ListHead
                 title={folder?.name ?? ''}
                 count={listPending && folder !== undefined
@@ -344,7 +344,7 @@ function MailPage() {
                 )}
               </ListHead>
             }
-            empty={
+            emptyContent={
               <StatusView
                 kind="empty"
                 heading="No message selected"

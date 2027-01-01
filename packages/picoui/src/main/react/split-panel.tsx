@@ -31,7 +31,7 @@ const tagOf = createRegistry('split-panel', () => class extends SplitPanelElemen
  * (`internal-split-panel-1`, …); on the server it renders nothing.
  */
 function SplitPanel(props: SplitPanelProps): ReactNode {
-  const { position, start, end, onInput, onChange, onToggle, ...others } = props;
+  const { position, startContent, endContent, onInput, onChange, onToggle, ...others } = props;
 
   const render = useUiElement<SplitPanelElement>(tagOf, others, {
     properties: propertyDefaults,
@@ -49,5 +49,5 @@ function SplitPanel(props: SplitPanelProps): ReactNode {
   });
 
   // Without a box of their own: the app's content is its pane's own child, which may fill the pane.
-  return render(rowSlot('start', start), rowSlot('end', end));
+  return render(rowSlot('start', startContent), rowSlot('end', endContent));
 }

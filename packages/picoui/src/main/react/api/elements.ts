@@ -290,17 +290,17 @@ type TextFieldProps<E extends HTMLElement = TextFieldElement> = ElementProps<E, 
   bind?: FieldBinding<string>;
   clearable?: boolean;
   /** Before the text, inside the input's frame (the slot `start`; the text field only). */
-  start?: ReactNode;
+  startContent?: ReactNode;
 }>;
 
 /** The props of the email field: the text field's, without its own. */
-type EmailFieldProps = Omit<TextFieldProps<EmailFieldElement>, 'clearable' | 'start'>;
+type EmailFieldProps = Omit<TextFieldProps<EmailFieldElement>, 'clearable' | 'startContent'>;
 
 /** The props of the password field: the text field's, without its own. */
-type PasswordFieldProps = Omit<TextFieldProps<PasswordFieldElement>, 'clearable' | 'start'>;
+type PasswordFieldProps = Omit<TextFieldProps<PasswordFieldElement>, 'clearable' | 'startContent'>;
 
 /** The props of the textarea field: the text field's (without its own), and its lines. */
-type TextareaFieldProps = Omit<TextFieldProps<TextareaFieldElement>, 'clearable' | 'start'> & {
+type TextareaFieldProps = Omit<TextFieldProps<TextareaFieldElement>, 'clearable' | 'startContent'> & {
   rows?: number;
   maxRows?: number;
 };
@@ -586,9 +586,9 @@ type ListDetailProps = ElementProps<ListDetailElement, {
   listWidth?: string;
   resizable?: boolean;
   /** Fixed above the list, e.g. a search (in a `<span slot="top">`). */
-  top?: ReactNode;
+  topContent?: ReactNode;
   /** In place of the content while no entry is chosen (in a `<span slot="empty">`). */
-  empty?: ReactNode;
+  emptyContent?: ReactNode;
   /** The chosen entry's content. */
   children?: ReactNode;
   /** The user chose an entry, or went back to the list (`''`). */
@@ -718,7 +718,7 @@ type AppFrameProps = ElementProps<AppFrameElement, {
   forward?: AppFrameStep | null;
   closable?: boolean;
   /** At the end of the header's line, e.g. a user menu (in a `<span slot="end">`). */
-  end?: ReactNode;
+  endContent?: ReactNode;
   /** The app's router navigates to `href`; without it the browser opens the page. */
   onNavigate?: (href: string) => void;
   /** The app's router goes back; without it the browser's history does. */
@@ -854,9 +854,9 @@ type SplitPanelProps = ElementProps<SplitPanelElement, {
   shown?: SplitPanelPane;
   label?: string;
   /** The first pane's content. */
-  start?: ReactNode;
+  startContent?: ReactNode;
   /** The second pane's content. */
-  end?: ReactNode;
+  endContent?: ReactNode;
   /** The user moved the divider: with each step of a drag and each key. */
   onInput?: (position: string) => void;
   /** The user is done moving the divider. */
@@ -933,7 +933,7 @@ type CardButtonProps = ElementProps<CardButtonElement, {
   /** The icon before the texts; without one, the heading's initials. */
   icon?: ReactNode;
   /** At the end of the heading's line, e.g. a badge with a count. */
-  end?: ReactNode;
+  endContent?: ReactNode;
   /** The app's router navigates to `href`; without it the page is opened by script. */
   onNavigate?: (href: string) => void;
 }>;
@@ -1285,9 +1285,9 @@ type NavTreeProps = ElementProps<NavTreeElement, {
   density?: NavTreeDensity;
   selectionAppearance?: SelectionAppearance;
   /** Fixed above the list, below the headline, e.g. a filter (in a `<span slot="top">`). */
-  top?: ReactNode;
+  topContent?: ReactNode;
   /** Fixed below the list, e.g. links (in a `<span slot="bottom">`). */
-  bottom?: ReactNode;
+  bottomContent?: ReactNode;
   /**
    * The app's router: the user chose an item. With it, the element's `navigate` is canceled (no
    * page load).
@@ -1313,7 +1313,7 @@ type TopBarProps = ElementProps<TopBarElement, {
   /** In place of the default logo, before the headline (in a `<span slot="logo">`). */
   logo?: ReactNode;
   /** After the navigation, before the actions and the user (in a `<span slot="end">`). */
-  end?: ReactNode;
+  endContent?: ReactNode;
   /**
    * On top of the user's menu, in place of the avatar, the name and the detail; only to look at (in
    * a `<span slot="user-menu-header">`, without a box of its own).
@@ -1354,7 +1354,7 @@ type CockpitProps = ElementProps<CockpitElement, {
   /** In place of the default logo, before the headline (in a `<span slot="logo">`). */
   logo?: ReactNode;
   /** The app's own in the navigation (in a `<span slot="end">`). */
-  end?: ReactNode;
+  endContent?: ReactNode;
   /**
    * On top of the user's menu, in place of the avatar, the name and the detail; only to look at (in
    * a `<span slot="user-menu-header">`, without a box of its own).

@@ -45,7 +45,7 @@ function SubjectTree(
         folders={isSearching ? shown.map(({ label, icon }) => ({ name: label, icon })) : []}
         active={activePath}
         onNavigate={(_id, href) => onNavigate(href)}
-        top={
+        topContent={
           <Stack gap="small">
             <TextField
               className="configuration__search"

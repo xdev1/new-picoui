@@ -78,7 +78,9 @@ describe('Login', () => {
 describe('NavTree', () => {
   it('sets the element\'s properties; onNavigate is the app\'s router', async () => {
     const onNavigate = vi.fn();
-    const { container } = render(<NavTree items={items} active="home" onNavigate={onNavigate} top={<b>Top</b>} />);
+    const { container } = render(
+      <NavTree items={items} active="home" onNavigate={onNavigate} topContent={<b>Top</b>} />,
+    );
 
     await act(settle);
 

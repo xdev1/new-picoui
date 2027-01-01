@@ -69,7 +69,7 @@ function AppFrame(
       heading={title}
       nav={nav}
       icon={icon}
-      end={actions}
+      endContent={actions}
       switcher={switcher}
       activeSwitcherItem={activeSwitcherItem}
       modules={modules.map((module, index) =>

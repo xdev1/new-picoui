@@ -531,7 +531,7 @@ function Example() {
         actions={actions}
         user={{ name: 'Anna Schmidt', detail: 'Administrator' }}
         userMenu={userMenu}
-        end={<Button size="small">Feedback</Button>}
+        endContent={<Button size="small">Feedback</Button>}
       />
       <p>
         Chosen: <output>{chosen}</output>

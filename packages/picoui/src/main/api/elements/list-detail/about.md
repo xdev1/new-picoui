@@ -53,7 +53,7 @@
 - Not in it: several chosen entries, entries loaded while scrolling, a search of its own
   (the slot `top`), until a page needs them.
 - React: `ListDetail` (`items`, `label`, `listWidth`, `resizable`, `onResize(listWidth)`; `selected` controlled
-  only when given; `top`, `empty` in a `<span slot>` each; `children` the content; `onSelect(id)`, `ref`); on the server only its children. Vue: `ListDetail`,
+  only when given; `topContent`, `emptyContent` in a `<span slot>` each; `children` the content; `onSelect(id)`, `ref`); on the server only its children. Vue: `ListDetail`,
   `v-model:selected`, `v-model:list-width`, its slots `top` and `empty`.
 - Tests: `src/test/components/list-detail/` (`list-detail.test.ts`; `list-detail.browser.test.ts`: the narrow form, the
   scrolling, the focus), `src/test/react/list-detail.test.tsx`, `src/test/vue/elements.test.ts`. Explorer: the page

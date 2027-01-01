@@ -17,9 +17,9 @@ const rows: readonly (readonly [name: string, gap: number, element: (content: Re
   ['PageHeader badges', 8, (content) => <PageHeader heading="Board" badges={content} />],
   ['PageHeader actions', 8, (content) => <PageHeader heading="Board" actions={content} />],
   ['FormSection actions', 8, (content) => <FormSection heading="Address" actions={content} />],
-  ['TopBar end', 4, (content) => <TopBar headline="App" items={[]} end={content} />],
-  ['Cockpit end', 4, (content) => <Cockpit headline="App" nav="top" items={[]} end={content} />],
-  ['AppFrame end', 4, (content) => <AppFrame heading="App" end={content} />],
+  ['TopBar end', 4, (content) => <TopBar headline="App" items={[]} endContent={content} />],
+  ['Cockpit end', 4, (content) => <Cockpit headline="App" nav="top" items={[]} endContent={content} />],
+  ['AppFrame end', 4, (content) => <AppFrame heading="App" endContent={content} />],
 ];
 
 describe('a slot that is a row', () => {

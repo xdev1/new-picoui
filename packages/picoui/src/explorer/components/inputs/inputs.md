@@ -390,7 +390,7 @@ function Example() {
       defaultValue="Smith"
       clearable
       style={{ maxWidth: '24rem' }}
-      start={
+      startContent={
         <SelectField
           variant="subtle"
           options={matches}
