@@ -4,6 +4,7 @@ import type {
   AppRootElement,
   CockpitElement,
   ErrorPlacement,
+  NavTreeBadge,
   NavTreeItem,
   NavTreeNavigateDetail,
   QuickSearchElement,
@@ -385,12 +386,15 @@ const markdownPages = [
   ...morePages,
 ];
 
+// An app or a site that opens in a new tab: an arrow at the end of its entry in the menu.
+const newTabBadge: NavTreeBadge = { text: '↗', tone: 'info', label: 'opens in a new tab' };
+
 // The cockpit's navigation: a page's id is the first segment of its hash (`#inputs`).
 const items: readonly NavTreeItem[] = [
   ...markdownPages.map((page) => ({ ...page, group: COMPONENTS_GROUP })),
   ...demoApps.map((app) => ({ ...app, group: 'Demo apps', folder: undefined })),
-  // Last among the demo apps: these leave the explorer.
-  ...demoLinks.map((link) => ({ ...link, group: 'Demo apps', folder: undefined })),
+  // Last among the demo apps: sites of their own.
+  ...demoLinks.map((link) => ({ ...link, group: 'Demo apps', folder: undefined, standalone: true })),
 ].map(({ id, title, group, folder, description, icon, ...more }) => ({
   id,
   label: title,
@@ -400,6 +404,7 @@ const items: readonly NavTreeItem[] = [
   group,
   ...(folder === undefined ? {} : { folder }),
   description,
+  ...('standalone' in more && more.standalone === true ? { badge: newTabBadge } : {}),
 }));
 
 // The page's settings, each a section of radio items in the menu of the top bar's settings action; the first choice
@@ -446,6 +451,31 @@ const accents = [
 
 // The chosen value of each setting.
 type ExplorerSettings = Record<(typeof settingChoices)[number]['key'] | 'accent', string>;
+
+// The URL's query parameter that shows a demo app alone.
+const STANDALONE_PARAMETER = 'standalone';
+
+// Opens in a new tab what leaves the explorer's frame: an app that is shown alone, or a site beside the explorer's.
+// Whether the id is one of them.
+function openInNewTab(id: string): boolean {
+  let url: string | undefined = demoLinks.find((link) => link.id === id)?.href;
+
+  if (demoApps.some((app) => app.id === id && app.standalone === true)) {
+    const alone = new URL(location.href);
+
+    alone.search = STANDALONE_PARAMETER;
+    alone.hash = id;
+    url = alone.href;
+  }
+
+  if (url === undefined) {
+    return false;
+  }
+
+  window.open(url, '_blank', 'noopener');
+
+  return true;
+}
 
 // The key of the settings in the browser's `localStorage`: the user's own preferences, kept across visits (not in the
 // URL, unlike the stack: a link does not carry them).
@@ -548,6 +578,7 @@ const html = `
 // - The hash names the page (`#inputs`; none, or `#home/…`: the cockpit's start page, the explorer's home), then what is chosen on it (`explorer-page.ts`:
 //   its side and the side's part, `#inputs/textarea`, `#inputs/api`). The stack is the query's (`?stack=react`,
 //   `stack.ts`), chosen in the top bar.
+// - With `?standalone` in the address, a demo app's page is the app alone, without the frame (`?standalone#<id>`).
 // - One page at a time: a page is made when it is shown, and closed when another one or the start page is, with what
 //   was typed on it. So the cockpit has no open items, and no taskbar.
 class UiExplorer extends HTMLElement {
@@ -563,6 +594,17 @@ class UiExplorer extends HTMLElement {
     }
 
     this.classList.add('explorer');
+
+    const standalone = new URLSearchParams(location.search).has(STANDALONE_PARAMETER)
+      ? demoApps.find((app) => app.id === location.hash.slice(1).split('/')[0])
+      : undefined;
+
+    if (standalone !== undefined) {
+      this.#showAlone(standalone);
+
+      return;
+    }
+
     this.innerHTML = html;
 
     const provider = this.querySelector<AppRootElement>('ui-app-root')!;
@@ -592,6 +634,11 @@ class UiExplorer extends HTMLElement {
     search.recent = loadRecent();
     search.addEventListener('select', (event) => {
       const { id } = event.detail;
+
+      // Before the element opens the entry's `href` here.
+      if (openInNewTab(id)) {
+        event.preventDefault();
+      }
 
       if (searchItems.some((item) => item.id === id)) {
         search.recent = [id, ...search.recent.filter((each) => each !== id)].slice(0, RECENT_COUNT);
@@ -739,12 +786,7 @@ class UiExplorer extends HTMLElement {
 
     // The page of an item, shown by the cockpit's own choice (a new entry of the history); `''`: the start page.
     const show = (id: string): void => {
-      const link = demoLinks.find((each) => each.id === id);
-
-      // A site of its own: the explorer is left for it.
-      if (link !== undefined) {
-        location.assign(link.href);
-
+      if (openInNewTab(id)) {
         return;
       }
 
@@ -778,6 +820,22 @@ class UiExplorer extends HTMLElement {
     this.#shown?.page.close();
     this.#shown = undefined;
     this.#cleanups = [];
+  }
+
+  // A demo app without the explorer's frame, in the page's provider, with the look the user chose in the explorer.
+  #showAlone(app: DemoApp): void {
+    this.innerHTML = '<ui-app-root><section class="explorer__app"></section></ui-app-root>';
+
+    const provider = this.querySelector<AppRootElement>('ui-app-root')!;
+    const element = this.querySelector<HTMLElement>('.explorer__app')!;
+    const settings = loadSettings();
+
+    document.title = app.title;
+    document.documentElement.dataset['scheme'] = settings.scheme;
+    provider.theme = applyTheme(settings);
+    // By which the app finds its part of the hash.
+    element.dataset['hashSegment'] = app.id;
+    void showElement(app.load, `ui-${app.id}-demo`, element);
   }
 
   #createPage(cockpit: CockpitElement, item: NavTreeItem): OpenPage {

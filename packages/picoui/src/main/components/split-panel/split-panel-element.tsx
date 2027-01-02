@@ -4,7 +4,7 @@
 import type * as api from '../../api/elements/split-panel/split-panel-element.js';
 import type { SplitPanelOrientation, SplitPanelPane } from '../../index.js';
 import { component, createHost } from '../shared/component.js';
-import { cssLength } from '../shared/layout.js';
+import { cssLength, lengthInUnitOf } from '../shared/layout.js';
 import { createLocalizer } from '../shared/texts.js';
 import type { VElement } from '../shared/vdom/types.js';
 import { h } from '../shared/vdom/vdom.js';
@@ -22,26 +22,6 @@ const LARGE_KEY_STEP = 5;
 
 // A length, or none.
 const optionalLength = (value: string) => value === '' || cssLength(value);
-
-// A size in the unit of a length the app gave (`15em`: `em`), so a drag keeps the app's unit; any other length
-// (`calc(…)`) becomes pixels.
-function inUnitOf(length: string, pixels: number, em: number, whole: number): string {
-  const unit = /^[\d.]+(px|em|rem|%)$/.exec(length.trim())?.[1] ?? 'px';
-  const rounded = (value: number, digits: number) => String(Number(value.toFixed(digits)));
-
-  switch (unit) {
-    case 'em':
-      return `${rounded(pixels / em, 3)}em`;
-    case 'rem':
-      return `${
-        rounded(pixels / (Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16), 3)
-      }rem`;
-    case '%':
-      return whole > 0 ? `${rounded((pixels / whole) * 100, 2)}%` : length;
-    default:
-      return `${rounded(pixels, 0)}px`;
-  }
-}
 
 /**
  * Two panes (the slots `start` and `end`) with a divider between them, which the user drags, or moves with the arrow
@@ -228,7 +208,7 @@ class SplitPanelElement extends component({
     const room = this.#room();
     const before = this.position;
     const set = (size: number) => {
-      this.#moved = inUnitOf(before, Math.max(0, Math.min(size, room)), em, room);
+      this.#moved = lengthInUnitOf(before, Math.max(0, Math.min(size, room)), em, room);
       this.position = this.#moved;
     };
 

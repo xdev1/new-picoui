@@ -26,7 +26,7 @@ const formSectionCss = /* css */ `
     align-items: center;
     justify-content: space-between;
     gap: 0.5em;
-    margin-top: 1em;
+    margin-top: 0.5em;
     padding-bottom: 0.125em;
     border-bottom: 1px solid var(--ui-divider-color);
     color: color-mix(in srgb, var(--ui-muted-text-color) 75%, var(--ui-text-color));

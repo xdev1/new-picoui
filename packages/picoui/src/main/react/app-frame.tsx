@@ -25,7 +25,9 @@ const noLinks = constant<readonly AppFrameLink[]>([]);
 const propertyDefaults = constant(
   {
     heading: '',
+    subheading: '',
     nav: 'tabs',
+    sidebarWidth: '13em',
     active: '',
     homeHref: '/',
     hideBreadcrumb: false,
@@ -61,6 +63,7 @@ function AppFrame(props: AppFrameProps): ReactNode {
     onBack,
     onForward,
     onToggle,
+    onResize,
     onClose,
     ...others
   } = props;
@@ -104,6 +107,7 @@ function AppFrame(props: AppFrameProps): ReactNode {
       },
       toggle: (element) => onToggle?.(element.collapsed),
       close: () => onClose?.(),
+      resize: (element) => onResize?.(element.sidebarWidth),
     },
     // The server has no custom elements: the app's content without its frame.
     server: children,

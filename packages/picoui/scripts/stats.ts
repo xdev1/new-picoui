@@ -136,8 +136,18 @@ type Statistics = QuickStatistics & {
 
 const STATISTICS_FILE = '.generated/stats/stats.json';
 
-// The demo apps' package, beside this one; without it, the statistics have no rows of it.
-const DEMO_APPS = '../picoui-demo-apps';
+// The packages beside this one that have demo apps, found like the explorer finds them: by their `demo-apps.ts`, which
+// here must export `demoApps` (a file with only links to sites has no app of its own). As paths from this package.
+function demoPackagesOf(root: string): string[] {
+  return readdirSync(join(root, '..'))
+    .filter((name) => {
+      const file = join(root, '..', name, 'demo-apps.ts');
+
+      return existsSync(file) && /export \{[^}]*\bdemoApps\b/.test(readFileSync(file, 'utf8'));
+    })
+    .sort()
+    .map((name) => `../${name}`);
+}
 
 // The repository's root, which has the workspace's `package.json`, its lock file and `node_modules`.
 const REPOSITORY = '../..';
@@ -151,7 +161,6 @@ const sources = [
   'package.json',
   'vite.config.ts',
   'vite.umd.config.ts',
-  DEMO_APPS,
   `${REPOSITORY}/package.json`,
   `${REPOSITORY}/package-lock.json`,
 ];
@@ -160,13 +169,13 @@ const sources = [
 const noSources = ['node_modules', '.generated', 'dist', '.git'];
 
 /**
- * The fingerprint of the package's sources (and the demo apps'): a hash of their paths and contents. The same
+ * The fingerprint of the package's sources (and the demo apps' packages'): a hash of their paths and contents. The same
  * as long as no source file changed, came or went.
  */
 function sourceFingerprint(root: string): string {
   const hash = createHash('sha256');
 
-  for (const path of sources.flatMap((source) => filesOf(root, source))) {
+  for (const path of [...sources, ...demoPackagesOf(root)].flatMap((source) => filesOf(root, source))) {
     hash.update(path).update('\0').update(readFileSync(join(root, path))).update('\0');
   }
 
@@ -256,7 +265,6 @@ const projectParts = [
   { name: 'Tests', folder: 'src/test/' },
   { name: 'Explorer', folder: 'src/explorer/' },
   { name: 'Scripts', folder: 'scripts/' },
-  { name: 'Demo apps', folder: `${DEMO_APPS}/` },
 ] as const;
 
 const libraryPartNames = [...libraryParts.map((part) => part.name), otherLibraryPart];
@@ -282,7 +290,8 @@ function componentOf(path: string): string {
 
 /** The lines of code of the project, of the library and of its components. */
 function lineStatistics(root: string): Pick<Statistics, 'project' | 'library' | 'components'> {
-  const counted = ['src', 'scripts', DEMO_APPS]
+  const demoPackages = demoPackagesOf(root);
+  const counted = ['src', 'scripts', ...demoPackages]
     .flatMap((source) => filesOf(root, source))
     // `extensions` is typed as its own names; any extension is checked against it.
     .filter((path) => (sloc.extensions as readonly string[]).includes(extname(path).slice(1)))
@@ -302,7 +311,10 @@ function lineStatistics(root: string): Pick<Statistics, 'project' | 'library' | 
 
   return {
     project: [
-      ...projectParts.map((part) => sum(part.name, within(part.folder))).filter((row) => row.files > 0),
+      ...[
+        ...projectParts.map((part) => sum(part.name, within(part.folder))),
+        sum('Demo apps', demoPackages.flatMap((folder) => within(`${folder}/`))),
+      ].filter((row) => row.files > 0),
       sum('All', counted),
     ],
     library: [

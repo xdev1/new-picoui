@@ -207,6 +207,9 @@ class TableModel<Row> {
     // A table whose rows can be moved has no column sorting: the moved order is the order.
     this.#sort = options.reorder === undefined ? options.defaultSort : undefined;
     this.#filters = initialFilters(options.defaultFilters, options.filters);
+    this.#page = Math.max(1, Math.trunc(options.defaultPage ?? 1));
+    this.#search = (options.defaultSearch ?? '').trim();
+    this.#searchText = this.#search;
 
     this.selection = new RowSelection({
       mode: () => selectionModeOf(host.options().actions ?? []),

@@ -204,6 +204,7 @@
   "appFrameClose": "Schließen",
   "appFrameCollapse": "Navigation einklappen",
   "appFrameExpand": "Navigation ausklappen",
+  "appFrameResize": "Breite der Navigation ändern",
   "splitPanelResize": "Größe ändern",
   "listDetailBack": "Zurück",
   "listDetailResize": "Breite der Liste ändern",

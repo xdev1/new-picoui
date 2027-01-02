@@ -76,9 +76,10 @@ const appFrameCss = /* css */ `
     padding-inline: 1em;
   }
 
-  /* The column of nav="tree": the head on the line's height, the modules on a guide line below its icon (the nav
-     tree's), the button that switches the rail at the bottom; a line at its end. Sticky like the header. While it
-     opens or closes (its width slides, by script) its parts have their final width, and what is outside is cut off. */
+  /* The column of nav="tree": the head on the line's height, with the button that opens and closes it, the modules on
+     a guide line below it (the nav tree's); a line at its end. Sticky like the header. While it
+     opens or closes (its width slides, by script) its parts have their final width, and what is outside is cut off.
+     Its width while open is set inline (sidebarWidth and its limits). */
   .side {
     position: sticky;
     top: 0;
@@ -98,12 +99,54 @@ const appFrameCss = /* css */ `
     width: 3em;
   }
 
-  .side > * {
-    width: calc(13em - 1px);
-  }
-
   .side[data-rail] > * {
     width: calc(3em - 1px);
+  }
+
+  /* The open column's edge: over the column's line, without room of its own; what is grabbed is wider than it (a
+     pseudo-element across it). What marks it is a border and an outline, in whole device pixels. */
+  .divider-anchor {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: none;
+    width: 0;
+  }
+
+  .divider-handle {
+    position: relative;
+    width: 0;
+    margin-inline-start: -1px;
+    border-inline-start: 1px solid transparent;
+    cursor: col-resize;
+    touch-action: none;
+    outline: none;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline: -0.25em;
+    }
+
+    &:hover,
+    &:focus-visible,
+    .frame[data-dragging] & {
+      border-color: var(--ui-accent-color);
+      outline: 1px solid var(--ui-accent-color);
+    }
+  }
+
+  @media (pointer: coarse) {
+    .divider-handle::after {
+      inset-inline: calc(-1.375 * var(--ui-large-font-size));
+    }
+  }
+
+  /* While the edge is dragged, nothing is selected and the content takes no pointer. */
+  .frame[data-dragging] :is(.main, .side) {
+    pointer-events: none;
+    user-select: none;
   }
 
   /* Whatever lies above others in the app's content is below the opened rail. */
@@ -145,6 +188,22 @@ const appFrameCss = /* css */ `
       width: 1.25em;
       height: 1.25em;
     }
+  }
+
+  /* The title above the subheading, both cut where the column is too narrow. */
+  .titles {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+  }
+
+  .subheading {
+    overflow: hidden;
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-small-font-size);
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   /* The rail has no root: a line below the icon, which continues the header's. */
@@ -195,16 +254,19 @@ const appFrameCss = /* css */ `
     min-height: 0;
   }
 
-  .side-foot {
+  /* The button that collapses the column, at the end of its top line; in the rail, which it expands, in the middle. */
+  .collapse-place {
     display: flex;
     flex: none;
-    padding: 0.375em 0.75em;
-    border-top: 1px solid var(--ui-divider-color);
+    margin-inline-start: auto;
   }
 
-  .side[data-rail] .side-foot {
-    justify-content: center;
-    padding-inline: 0;
+  .side[data-rail] .collapse-place {
+    margin-inline-start: 0;
+  }
+
+  .side:not([data-rail]) .side-head:has(.collapse-place) {
+    padding-inline-end: 0.5em;
   }
 
   .collapse::part(base) {
@@ -404,13 +466,6 @@ const appFrameCss = /* css */ `
     height: 1.75em;
     border-radius: var(--ui-button-border-radius);
     color: inherit;
-  }
-
-  button.tile {
-    padding: 0;
-    border: 0;
-    background: none;
-    cursor: pointer;
   }
 
   .tile[hidden] {

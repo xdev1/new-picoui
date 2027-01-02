@@ -96,6 +96,8 @@ A prototype, to find out what App Desk should be. It is as fast to write as poss
   in the page once.
 - The shell works in any folder (Vite's `--base`): `base.ts` (`pathOf()`, `urlOf()`) is the one place that knows
   it; every path elsewhere is the shell's own (`acme/notes`). The manifest's addresses are relative.
+- `demo-apps.ts`: App Desk's entry in picoui's explorer, a link to its demo (`VITE_APP_DESK_URL`) or, with the
+  development server, to `http://localhost:5180/`.
 - The demo: a build with `VITE_BACKEND=in-memory`, part of the repository's site for GitHub Pages (the root's
   `npm run build:pages`), in its folder `app-desk/`.
   - Its catalog's apps are the built modules (`moduleOf()` of `infra/in-memory/index.ts`).

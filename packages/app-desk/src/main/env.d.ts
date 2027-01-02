@@ -3,4 +3,6 @@ interface ImportMetaEnv {
   readonly VITE_BACKEND?: string;
   readonly VITE_SUPABASE_URL?: string;
   readonly VITE_SUPABASE_KEY?: string;
+  /** Where App Desk's demo is, for its entry in picoui's explorer (`demo-apps.ts`). */
+  readonly VITE_APP_DESK_URL?: string;
 }

@@ -1,26 +1,30 @@
 // Lines of code per part of the project (`npm run loc`), a table each for the library, its components, the board
-// demo's apps and the whole project (with the apps' kit as a part of its own). With `--files`, one row per file (`npm run loc:files`).
+// package with demo apps (a row per folder of its `src/`) and the whole project. With `--files`, one row per file (`npm run loc:files`).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import sloc from 'sloc';
 
 type Row = { name: string; files: number; source: number; comment: number; total: number };
 
-// The explorer's whole apps, each in a folder of its own, in the package beside this one (without it, no rows of them).
-const apps = [
-  { name: 'board manager', path: '../picoui-demo-apps/src/main/board-manager/' },
-  { name: 'file center', path: '../picoui-demo-apps/src/main/file-center/' },
-  { name: 'organizer', path: '../picoui-demo-apps/src/main/organizer/' },
-  { name: 'time tracker', path: '../picoui-demo-apps/src/main/time-tracker/' },
-] as const;
+// The packages beside this one that have demo apps, found like the explorer finds them: by their `demo-apps.ts`, which
+// here must export `demoApps` (a file with only links to sites has no app of its own). As paths from this package.
+function demoPackagesOf(root: string): string[] {
+  return readdirSync(join(root, '..'))
+    .filter((name) => {
+      const file = join(root, '..', name, 'demo-apps.ts');
 
-const APP_KIT = '../picoui-demo-apps/src/main/kit/';
+      return existsSync(file) && /export \{[^}]*\bdemoApps\b/.test(readFileSync(file, 'utf8'));
+    })
+    .sort()
+    .map((name) => `../${name}`);
+}
+
+const demoPackages = demoPackagesOf('.').map((path) => ({ name: path.slice('../'.length), path: `${path}/src/` }));
 
 // The parts, in order. Every file belongs to the first part that matches it.
 const parts = [
   { name: 'tests', matches: (path: string) => path.startsWith('src/test/') },
-  ...apps.map((app) => ({ name: app.name, matches: (path: string) => path.startsWith(app.path) })),
-  { name: 'app kit', matches: (path: string) => path.startsWith(APP_KIT) },
+  ...demoPackages.map(({ name, path: folder }) => ({ name, matches: (path: string) => path.startsWith(folder) })),
   { name: 'explorer', matches: (path: string) => path.startsWith('src/explorer/') },
   { name: 'api', matches: (path: string) => path.startsWith('src/main/api/') || path === 'src/main/index.ts' },
   { name: 'combo', matches: (path: string) => path.startsWith('src/main/components/shared/combo/') },
@@ -41,9 +45,9 @@ const parts = [
   { name: 'react, vue, lit (shared)', matches: (path: string) => path.startsWith('src/main/wrappers/') },
 ];
 
-const notLibrary: readonly string[] = ['tests', ...apps.map((app) => app.name), 'app kit', 'explorer', 'other'];
+const notLibrary: readonly string[] = ['tests', ...demoPackages.map(({ name }) => name), 'explorer', 'other'];
 
-const files = ['src', '../picoui-demo-apps/src']
+const files = ['src', ...demoPackages.map(({ path }) => path)]
   .filter((folder) => existsSync(folder))
   .flatMap((folder) => readdirSync(folder, { recursive: true, encoding: 'utf8' }).map((path) => join(folder, path)))
   // `extensions` is typed as its own names; any extension is checked against it.
@@ -110,27 +114,19 @@ if (!process.argv.includes('--files')) {
     sum('all components', components),
   ]);
 
-  // An app without its fake server (`infra/`: no part of the app's client), and that server.
-  const appParts = apps.filter((app) => existsSync(app.path)).map((app) => {
-    const all = stats.filter((item) => item.path.startsWith(app.path));
-    const isInfra = (path: string) => path.startsWith(`${app.path}infra/`);
+  // Each package with demo apps by the folders of its `src/` (of `src/main/`, where it has one).
+  for (const { name, path } of demoPackages) {
+    const all = stats.filter((item) => item.path.startsWith(path));
+    const folderOf = (file: string) => {
+      const [folder = '', ...rest] = file.slice(path.length).replace(/^main\//, '').split('/');
 
-    return {
-      ...app,
-      all,
-      client: all.filter((item) => !isInfra(item.path)),
-      infra: all.filter((item) => isInfra(item.path)),
+      return rest.length === 0 ? '(files)' : folder;
     };
-  });
 
-  // Each app by its folders, its fake server on its own.
-  for (const { name, path, all, client, infra } of appParts) {
-    const folders = [...new Set(client.map((item) => item.path.slice(path.length).split('/')[0] ?? ''))].sort();
+    const folders = [...new Set(all.map((item) => folderOf(item.path)))].sort();
 
     table([
-      ...folders.map((folder) => sum(folder, client.filter((item) => item.path.startsWith(`${path}${folder}/`)))),
-      sum(`${name} (without infra)`, client),
-      sum('infra', infra),
+      ...folders.map((folder) => sum(folder, all.filter((item) => folderOf(item.path) === folder))),
       sum(name, all),
     ]);
   }
@@ -140,11 +136,7 @@ if (!process.argv.includes('--files')) {
     sum('library', library),
     partRow('tests'),
     partRow('explorer'),
-    ...appParts.flatMap(({ name, client, infra }) => [
-      sum(`${name} (without infra)`, client),
-      sum(`${name} infra`, infra),
-    ]),
-    partRow('app kit'),
+    ...demoPackages.map(({ name }) => partRow(name)),
     partRow('other'),
     sum('all', stats),
   ].filter((row) => row.files > 0));

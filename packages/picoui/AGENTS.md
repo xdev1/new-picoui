@@ -946,7 +946,8 @@ its children).
   plain Node (`*.server.test.ts`: what needs no DOM); `npm test` runs `jsdom` and `server`.
 - `npm run loc`: the lines of code per part (`scripts/loc.ts`, with `sloc`: tests, explorer, each field's folder, the
   provider, the registered entries, React, Vue, Lit; the library with and without those three), and a second table per component (its folder of `src/main/components/`; the
-  parts inside `shared/` on their own); `npm run loc:files`: per file. The
+  parts inside `shared/` on their own); a table per sibling package with demo apps (found by its `demo-apps.ts`, as
+  `npm run stats` finds it), a row per folder of its `src/`; `npm run loc:files`: per file. The
   script is checked by `tsconfig.scripts.json` (`npm run typecheck`).
 - `npm run elements` (`scripts/elements.ts`): the reference of the elements, from their declarations in
   `src/main/api/elements/` (see "The elements' declarations"): `.generated/elements/custom-elements.json` (their
@@ -1016,9 +1017,12 @@ its children).
       - `load()` gives the app's custom element class, when its page is opened; registered as `<ui-<id>-demo>`.
       - An app's page is only its element (no sides, no navigation of the page), and the hash after its id is the app's
         own (`#board-manager/boards/b1`): the page neither chooses from it nor changes it.
-      - "App Desk", the last entry (`demoLinks` of `demo-apps.ts`): no page, a link that leaves the explorer for App
-        Desk's demo, a site of its own. Only where the explorer was built as a part of a site that has that demo
-        beside it (`VITE_APP_DESK_URL`, its address there, set by the root's `npm run build:pages`); else no entry.
+      - A package's file may also export `demoLinks` (`DemoLink`): sites of their own, the last entries: no page, a link
+        opened in a new tab and marked like an app that opens alone (below).
+  - A demo app alone: with `?standalone` in the address, the hash's app is the whole page (`?standalone#<id>`),
+    without the frame and the quick search, with the explorer's look settings; the page's title is the app's. For a
+    window of its own. An app with `standalone: true` in `demo-apps.ts` is opened so, in a new tab, by its entry in
+    the menu (marked by a badge, ↗) and in the quick search; typing its hash shows it in the explorer.
   - The router is the explorer's: the cockpit's `navigate` (only its own: the examples inside fire it too, and it bubbles)
     is canceled and the hash set (`pushState`); the hash's first segment is the page (`#inputs`; none: the start
     page), which sets `active`.
@@ -1267,7 +1271,7 @@ its children).
       a duration (the data table's cost of slots) fails there. That run's failures fail nothing; no report does.
 - The home's module "Statistics" shows all of them only while they are up to date, by content, not by time:
   - The file has the fingerprint of the sources it was measured from (`sourceFingerprint`: a hash of the paths and
-    contents of `src/`, `locales/`, `scripts/`, `package.json`, the Vite configs, the demo apps' package and the root's `package.json` and lock file; not
+    contents of `src/`, `locales/`, `scripts/`, `package.json`, the Vite configs, the demo apps' packages and the root's `package.json` and lock file; not
     `node_modules`, `.generated`, `dist`).
   - The explorer's server (a plugin of `vite.config.ts`, `/__stats`) gives the file only while that
     fingerprint is the sources' as they are now (`shownStatistics`); a source changed while the command ran:

@@ -204,6 +204,7 @@
   "appFrameClose": "Close",
   "appFrameCollapse": "Collapse navigation",
   "appFrameExpand": "Expand navigation",
+  "appFrameResize": "Resize the navigation",
   "splitPanelResize": "Resize",
   "listDetailBack": "Back",
   "listDetailResize": "Resize the list",

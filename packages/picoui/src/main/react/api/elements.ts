@@ -704,12 +704,17 @@ type AppFrameProps = ElementProps<AppFrameElement, {
   /** The app's icon, on a tile before the title (in a `<span slot="icon">`). */
   icon?: ReactNode;
   heading?: string;
+  subheading?: string;
   nav?: AppFrameNav;
   /**
    * The column of `nav="tree"` as a rail; controlled only when given, else the user's choice
    * stays.
    */
   collapsed?: boolean;
+  /**
+   * The width of the open column; a change of the prop sets it, else the user's stays.
+   */
+  sidebarWidth?: string;
   modules?: readonly AppFrameModule[];
   active?: string;
   homeHref?: string;
@@ -731,6 +736,8 @@ type AppFrameProps = ElementProps<AppFrameElement, {
   onForward?: () => void;
   /** The user collapsed or expanded the column of `nav="tree"`. */
   onToggle?: (collapsed: boolean) => void;
+  /** The user changed the width of the open column. */
+  onResize?: (sidebarWidth: string) => void;
   /** The user clicked the close button of `closable`. */
   onClose?: () => void;
   /** The app's content, below the header. */

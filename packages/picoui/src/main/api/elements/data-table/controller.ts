@@ -38,6 +38,12 @@ type TableControllerOptions<Row> = {
   editFields?: readonly EditField<Row>[] | undefined;
   defaultSort?: { key: keyof Row & string; direction: SortDirection } | undefined;
   defaultFilters?: Record<string, FilterValue> | undefined;
+  /**
+   * The page the table starts on (default `1`), e.g. of an address; past the last one: the last.
+   */
+  defaultPage?: number | undefined;
+  /** The search the table starts with, also shown in the search field. */
+  defaultSearch?: string | undefined;
   title?: TextContent | undefined;
   subtitle?: TextContent | undefined;
   /** What an empty table shows, in place of the library's text. */
@@ -72,10 +78,11 @@ type TableController<Row> = {
 
 /**
  * What `update()` of a controller takes: any of its options, except those that count only at the
- * start (`defaultSort`, `defaultFilters`) and the rows' identity (`rowKey`).
+ * start (`defaultSort`, `defaultFilters`, `defaultPage`,
+ * `defaultSearch`) and the rows' identity (`rowKey`).
  */
 type TableControllerUpdate<Row> = OptionalValues<
-  Omit<TableControllerOptions<Row>, 'rowKey' | 'defaultSort' | 'defaultFilters'>
+  Omit<TableControllerOptions<Row>, 'rowKey' | 'defaultSort' | 'defaultFilters' | 'defaultPage' | 'defaultSearch'>
 >;
 
 /**

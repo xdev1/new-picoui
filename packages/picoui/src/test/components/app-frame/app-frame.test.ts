@@ -292,14 +292,14 @@ describe('the app frame', () => {
     expect(toggles).toHaveBeenCalledOnce();
     expect(frame.shadowRoot!.querySelector('.tree')).toBeNull();
     expect(frame.shadowRoot!.querySelector('.side-head .title')).toBeNull();
-    // The icon stays on top, the title is in the header's line, before the breadcrumb.
+    // The button is on top, the title is in the header's line, before the breadcrumb.
     expect([...one(frame, '.line').children].slice(0, 3).map((each) => each.classList[0])).toEqual([
       'title',
       'gap',
       'end',
     ]);
     expect(all(frame, '.title').map((title) => title.textContent)).toEqual(['Board Manager']);
-    expect(frame.shadowRoot!.querySelector('.side-head .tile')).not.toBeNull();
+    expect(frame.shadowRoot!.querySelector('.side-head .collapse')).not.toBeNull();
     expect(all(frame, '.rail-item').map((item) => item.getAttribute('aria-label'))).toEqual(['Overview', 'Boards']);
     expect(all(frame, '.rail-initials').map((mark) => mark.textContent)).toEqual(['OV', 'PE']);
 
@@ -309,6 +309,20 @@ describe('the app frame', () => {
     expect(folder.placement).toBe('right-start');
     expect((folder.items as readonly MenuItem[]).map((item) => item.label)).toEqual(['Members', 'Guests']);
     expect(one(frame, '.collapse').getAttribute('aria-label')).toBe('Expand navigation');
+  });
+
+  it('nav="tree": the subheading below the title, in the open column only', async () => {
+    const frame = await mount((each) => {
+      each.nav = 'tree';
+      each.subheading = 'Our boards';
+    });
+
+    expect(one(frame, '.side .titles > .subheading').textContent).toBe('Our boards');
+
+    frame.collapsed = true;
+    await settle();
+
+    expect(frame.shadowRoot!.querySelector('.subheading')).toBeNull();
   });
 
   it('nav="rail": always the rail, whatever `collapsed`', async () => {

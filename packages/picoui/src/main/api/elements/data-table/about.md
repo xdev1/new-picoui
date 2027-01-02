@@ -26,6 +26,8 @@ manager, its tests and the explorer so far.
     `defaultSort`, `defaultFilters`), an `undefined` one changes nothing. Nothing is reset or loaded again (the page,
     the sort, the selection, the hidden columns, the filters stay); only a filter that is no longer defined goes, with
     a load. A new `source` is asked from the next load on: `reload()` for its rows.
+- `defaultPage` and `defaultSearch`, like `defaultSort` and `defaultFilters`, say where a table starts (an app's
+  address). A page past the last one shows the last.
 - The table lives while the element is connected and has a controller: it loads then, and again when put back; without
   a controller the element is empty.
 - Before the first rows are there, their place says "Loading…" (the text `tableLoading`, in the empty state's box, so

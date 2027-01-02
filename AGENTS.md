@@ -62,6 +62,8 @@ applies to the whole repository:
   `AGENTS.md`.
 - `packages/pico-upload-manager`: a table of files with their upload, download, renaming and deleting
   (`pico-upload-manager`), an npm workspace. See its `AGENTS.md`.
+- `packages/pico-crud`: data-driven business apps in React: a record type described once gives its list, page, forms
+  and actions (`pico-crud`, a working name); a private npm workspace. See its `AGENTS.md`.
 - `packages/domain-spec`: `domain-spec`, how the business of an app is described in TypeScript (entities, actions,
   rules, the engine that runs them and the ports to a store), without any view and without a library; an npm
   workspace, built like the published ones, but private and no part of a release. See its `AGENTS.md`.
@@ -92,7 +94,9 @@ applies to the whole repository:
 All in the root; they run the package's.
 
 - `npm install`: one `node_modules` at the root.
-- `npm run dev`: the package's explorer; `npm run explorer`: the same, opened in the browser.
+- `npm run dev` (`scripts/dev.ts`, one process): the package's explorer, and beside it App Desk on its backend in the page's
+  memory (port 5180), which the explorer's menu opens; `npm run explorer`: the same, the explorer opened in the
+  browser.
 - `npm run apps`: pico:apps (`npm run apps -- --open` opens it in the browser).
 - `npm run desk`: App Desk, opened in the browser (port 5180; it needs a running Supabase instance, see its `AGENTS.md`).
 - `npm run desk:memory`: App Desk on its backend in the page's memory (`VITE_BACKEND=in-memory`): no Supabase, the data gone
@@ -117,7 +121,7 @@ All in the root; they run the package's.
   `typecheck` and `test:browser` run it first).
 - `npm run stats`: the project's numbers for the explorer's home (the lines of code, the API, the tests, the
   sizes of what ships), into the package's `.generated/stats/`; it builds the library and runs every test.
-- `npm run loc`: the lines of code, a table each for the library, its components, each of the explorer's apps and the whole
+- `npm run loc`: the lines of code, a table each for the library, its components, each package with demo apps and the whole
   project; `npm run loc:files`: one row per file.
 - `npm run loc:desk`: App Desk's lines of code: its shell, each of its apps and the whole (see its `AGENTS.md`).
 - `npm run release -- 1.2.3` (`scripts/release.ts`), run by the user only: a release by the steps of `CONVENTIONS.md`,

@@ -9,6 +9,7 @@
     "packages/pico-chartjs",
     "packages/pico-tiptap",
     "packages/pico-upload-manager",
+    "packages/pico-crud",
     "packages/domain-spec",
     "packages/picoui-demo-apps",
     "packages/picoui-demo-apps/packages/app-kit",
@@ -21,7 +22,7 @@
     "packages/app-desk"
   ],
   "scripts": {
-    "dev": "npm run dev -w picoui --",
+    "dev": "node scripts/dev.ts",
     "explorer": "npm run dev -- --open",
     "apps": "npm run dev -w pico-apps --",
     "desk": "npm run dev -w app-desk -- --open",

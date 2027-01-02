@@ -14,8 +14,10 @@
   while it holds the active one. The icons: see "Icons and content".
 - `nav` (`AppFrameNav`, reflected; an invalid attribute is `tabs`, an invalid property throws): `tabs` (the default),
   `tree`, `rail` or `auto` (below). `tree`: a column at the frame's start (`13em`, a line at its
-  end, sticky like the header) with the icon and the title (or the switcher) on top, on the line's height, the
-  modules below them, and at the bottom a button that switches the rail; the header's line then has the breadcrumb first, the slot `end`, Back and Forward.
+  end, sticky like the header) with the icon and the title (or the switcher) on top, on the line's height, the button
+  that collapses it at that line's end, the modules below them; the header's line then has the breadcrumb first, the slot `end`, Back and Forward.
+  - `subheading` (reflected): a short text below the title, small and muted, cut with an ellipsis. Only in the open
+    column: the rail and the header's line have no room for it.
   - The modules there are this package's nav tree (`internal-app-frame-nav-tree-<n>`): a link an item, a folder's
     links the items of a folder of its label (`collapsed-folders`: open while it holds the active module, until the
     user opens or closes one). Its `navigate` is the frame's: stopped on the frame (only that of its own nav tree,
@@ -30,36 +32,41 @@
     - Modules without any folder are a plain list: no guide line; the icon and the title are its headline, in the look
       of the nav tree's own (the icon in the accent, a line below, a bit wider than the modules' rows), in line with the
       modules' icons and texts.
-  - The rail has the icon on top (one that opens over the content: three lines, see below), a line below it; the
+  - The rail has on top, a line below it, the button that expands it (one that opens over the content: three lines,
+    see below; one without modules: the icon); the
     title (or the switcher) is in the header's line then, before the breadcrumb.
     - The title is the breadcrumb's first entry there, in place of "Home", in the headline's look with a chevron after
-      it: a button that leads to `homeHref`; on the app's start page (no crumbs) it is text. An app without an icon has a
-      house on top of a rail made by `collapsed`, which leads there too.
+      it: a button that leads to `homeHref`; on the app's start page (no crumbs) it is text. A rail without modules of an
+      app without an icon has a house on top, which leads there too.
     - With a `switcher` the title is that menu's button, so "Home" stays in the breadcrumb, a short vertical line
       between them. With `hideBreadcrumb` the title is only text.
       Too long, the breadcrumb is cut first (the title at half of the line).
   - `collapsed` (reflected): the column as a rail (`3em`): a module its icon (else its label's initials in a
-    frame) with its label as a tooltip, a folder a menu button of its links (`right-start`). The column's button and the
-    app's icon (a button then) switch it: the frame sets `collapsed` and fires `toggle` (a plain `Event`, not
+    frame) with its label as a tooltip, a folder a menu button of its links (`right-start`). The column's button (at the end of its top line; on top of the rail it made) switches it: the frame sets `collapsed` and fires `toggle` (a plain `Event`, not
     bubbling); the app keeps it, the frame stores nothing.
+  - The open column is resizable, always: its edge (the part `divider`) is dragged, or moved with the arrow keys
+    (`1em`, with Shift `5em`; Home and End to the limits); a double click puts it back to the width the app set.
+    `sidebarWidth` (`sidebar-width`, reflected; `13em`) is a CSS length, shown at least `10em` wide and at most half of
+    the frame; the user's moves set it in the unit it has. Then `resize` (a plain `Event`, not bubbling); the app keeps
+    it, the frame stores nothing. The rail and the rail opened over the content are not resizable.
   - Opening and closing it slides (its width, 180 ms, like the nav tree's folders), its modules and the header's title
     and breadcrumb fade in; at once with reduced motion, and where the frame's width or `nav` changes the layout.
   - By the frame's own width (a `ResizeObserver`, in its `em`; unmeasured, as `collapsed` says): below `64em` always
-    the rail (no button at its bottom), below `45em` no column (the tabs' narrow header with its modules' menu).
-  - `rail`: always the rail (from `45em`; below, the tabs' narrow header): no button at its bottom, `collapsed` does
+    the rail, below `45em` no column (the tabs' narrow header with its modules' menu).
+  - `rail`: always the rail (from `45em`; below, the tabs' narrow header): `collapsed` does
     nothing and `toggle` never fires.
   - A rail that always is one (`rail`, and `tree` below `64em`) opens over the content, which stays in its place: the
     three lines on top of it are the button (`appFrameExpand`), the sign users know for a navigation that opens; the
     title beside it leads home. Such a rail does not show the app's icon: between the three lines and the title it
     would be neither a brand nor a control.
     - The three lines turn into an × while it is open (180 ms, at once with reduced motion).
-    - Open, only the modules slide out, as the nav tree (`13em`), below the header's line: the icon, the title and the
+    - Open, only the modules slide out, as the nav tree (`13em`), below the header's line: the title and the
       breadcrumb stay, uncovered.
     - Closed by a choice, the button, Escape, a press or the focus outside; the focus in it goes back to the button.
       The user's for the moment: no property, no event, nothing for the app to keep.
   - `auto`: the column only where it fits open (from `64em`; the user may still collapse it), else the tabs with
     their own narrow steps; no rail of its own. Not the default: `tabs` is.
-  - Texts: `appFrameCollapse`, `appFrameExpand`.
+  - Texts: `appFrameCollapse`, `appFrameExpand`, `appFrameResize`.
 - The title's switcher (`switcher`: `AppFrameLink`s, `activeSwitcherItem`, the attribute `active-switcher-item`):
   with entries the title is a menu button of the apps as radio items, this one checked; without, text.
 - The breadcrumb: this package's (`internal-app-frame-breadcrumb-<n>`, see "The breadcrumb"), its entries "Home"
@@ -101,7 +108,7 @@
     headline.
 - Not in it: a link to a cockpit around it, a
   description in the switcher's entries, the names of the pages of Back and Forward as slots.
-- Texts: `appFrameClose`, `appFrameModules`, `appFrameHome`, `appFrameBack`, `appFrameForward`,
+- Texts: `appFrameResize`, `appFrameClose`, `appFrameModules`, `appFrameHome`, `appFrameBack`, `appFrameForward`,
   `appFrameBackTo` (`{ page }`), `appFrameForwardTo` (`{ page }`).
 - React: `AppFrame` (`heading`, `nav`, `collapsed` (controlled only when given), `onToggle(collapsed)`, `modules`,
   `active`, `homeHref`, `switcher`, `activeSwitcherItem`, `back`, `forward`, `children`, `ref`; `icon` and

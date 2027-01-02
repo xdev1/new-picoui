@@ -239,6 +239,67 @@ const controller = useDataTableController({
 </template>
 ```
 
+## Start page and search
+
+`defaultPage` and `defaultSearch` say where a table starts, e.g. as the page's address has it. The search field shows
+the text.
+
+```html example
+<ui-data-table searchable page-size="5"></ui-data-table>
+```
+
+```ts example
+import { createDataTableController, localSource } from 'picoui';
+import 'picoui/data-table';
+
+import { employees } from './data.js';
+
+document.querySelector('ui-data-table')!.controller = createDataTableController({
+  source: localSource(employees, { search: ['name', 'city'] }),
+  defaultPage: 2,
+  defaultSearch: 'a',
+  columns: [{ key: 'name' }, { key: 'city' }],
+});
+```
+
+```tsx example
+import { DataTable, localSource, useDataTableController } from 'picoui/react';
+
+import { employees } from './data.js';
+
+const source = localSource(employees, { search: ['name', 'city'] });
+
+function Example() {
+  const controller = useDataTableController({
+    source,
+    defaultPage: 2,
+    defaultSearch: 'a',
+    columns: [{ key: 'name' }, { key: 'city' }],
+  });
+
+  return <DataTable controller={controller} searchable pageSize={5} />;
+}
+```
+
+```vue example
+<script setup lang="ts">
+import { DataTable, localSource, useDataTableController } from 'picoui/vue';
+
+import { employees } from './data.js';
+
+const controller = useDataTableController({
+  source: localSource(employees, { search: ['name', 'city'] }),
+  defaultPage: 2,
+  defaultSearch: 'a',
+  columns: [{ key: 'name' }, { key: 'city' }],
+});
+</script>
+
+<template>
+  <DataTable :controller="controller" searchable :page-size="5" />
+</template>
+```
+
 ## Server
 
 A `source` can be any function: it gets the page, the search, the sorting and the filters as a query, and returns the

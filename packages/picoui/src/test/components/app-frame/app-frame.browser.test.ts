@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 import type { AppFrameNav } from '../../../main/index.js';
 import { AppFrameElement } from '../../../main/index.js';
@@ -241,7 +242,7 @@ describe('the app frame\'s column of nav="tree", by its own width', () => {
     expect(frame.shadowRoot!.querySelector<HTMLElement>('.side')!.getBoundingClientRect().width).toBeCloseTo(48, 0);
   });
 
-  it('keeps the icon on top, and the focus on the button that switches the rail', async () => {
+  it('keeps the focus on the column button, which the rail has on top in place of the icon', async () => {
     const frame = await mountTree('1100px');
     const button = () => frame.shadowRoot!.querySelector<HTMLElement>('.collapse')!;
 
@@ -252,8 +253,47 @@ describe('the app frame\'s column of nav="tree", by its own width', () => {
 
       expect(frame.collapsed).toBe(collapsed);
       expect(frame.shadowRoot!.activeElement).toBe(button());
-      expect(shown(frame, '.side-head .tile')).toHaveLength(1);
+      expect(shown(frame, '.side-head .collapse')).toHaveLength(1);
+      expect(shown(frame, '.side-head .tile')).toHaveLength(collapsed ? 0 : 1);
     }
+  });
+
+  it('the open column is resized by its edge: keys, a drag, a double click, within its limits', async () => {
+    const frame = await mountTree('1100px');
+    const side = () => frame.shadowRoot!.querySelector<HTMLElement>('.side')!.getBoundingClientRect();
+    const edge = () => frame.shadowRoot!.querySelector<HTMLElement>('.divider-handle')!;
+    const resized = vi.fn();
+    const press = (key: string) => edge().dispatchEvent(new KeyboardEvent('keydown', { key, cancelable: true }));
+
+    frame.addEventListener('resize', resized);
+    expect(Math.abs(edge().getBoundingClientRect().right - side().right)).toBeLessThanOrEqual(1);
+
+    press('ArrowRight');
+    await frames();
+    expect([frame.sidebarWidth, Math.round(side().width)]).toEqual(['14em', 224]);
+
+    press('Home');
+    await frames();
+    expect(Math.round(side().width)).toBe(160);
+
+    press('End');
+    await frames();
+    expect(Math.round(side().width)).toBe(550);
+
+    edge().dispatchEvent(new MouseEvent('dblclick'));
+    await frames();
+    expect(frame.sidebarWidth).toBe('13em');
+    expect(resized).toHaveBeenCalledTimes(4);
+
+    // Onto the frame itself: its content takes no pointer while the edge is dragged.
+    await userEvent.dragAndDrop(edge(), frame, { targetPosition: { x: 300, y: 100 } });
+    await frames();
+    expect(Math.abs(side().width - 300)).toBeLessThanOrEqual(8);
+    expect(resized).toHaveBeenCalledTimes(5);
+
+    frame.collapsed = true;
+    await frames();
+    expect(edge()).toBeNull();
   });
 
   it('fades the content in when another module is active, not at first', async () => {

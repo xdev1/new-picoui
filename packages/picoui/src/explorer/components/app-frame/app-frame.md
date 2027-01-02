@@ -595,13 +595,16 @@ const switcher: AppFrameLink[] = [
 ## Navigation at the start
 
 With `nav="tree"` the icon, the title and the modules are in a column at the frame's start, a folder opens and closes,
-and the header's line starts with the breadcrumb. The button at the column's bottom makes it a rail of the modules'
+and the header's line starts with the breadcrumb. The button at the top's end makes it a rail of the modules'
 icons (`collapsed`, then `toggle`): then the title is before the breadcrumb. In a frame narrower than `64em` it is
 always a rail, below `45em` the tabs' narrow header takes over.
 
+The open column is resizable: its edge is dragged or moved with the arrow keys, a double click puts it back.
+`subheading` is a short text below the title, only in the open column. `sidebar-width` is its width (`13em`), `resize` tells the user's change, which the app may keep.
+
 ```html example
 <div class="app-window">
-  <ui-app-frame heading="Board Manager" nav="tree" active="members">
+  <ui-app-frame heading="Board Manager" subheading="Sales team" nav="tree" sidebar-width="15em" active="members">
     <main class="app-page">/members</main>
   </ui-app-frame>
 </div>
@@ -638,14 +641,18 @@ import { crumbsOf, modules, moduleOf } from './data.js';
 function Example() {
   const [href, setHref] = useState('/members');
   const [collapsed, setCollapsed] = useState(false);
+  const [sidebarWidth, setSidebarWidth] = useState('15em');
 
   return (
     <div className="app-window">
       <AppFrame
         heading="Board Manager"
+        subheading="Sales team"
         nav="tree"
         collapsed={collapsed}
         onToggle={setCollapsed}
+        sidebarWidth={sidebarWidth}
+        onResize={setSidebarWidth}
         modules={modules}
         active={moduleOf(href)}
         crumbs={crumbsOf(href)}
@@ -668,13 +675,16 @@ import { crumbsOf, modules, moduleOf } from './data.js';
 
 const path = ref('/members');
 const collapsed = ref(false);
+const sidebarWidth = ref('15em');
 </script>
 
 <template>
   <div class="app-window">
     <AppFrame
       v-model:collapsed="collapsed"
+      v-model:sidebar-width="sidebarWidth"
       heading="Board Manager"
+      subheading="Sales team"
       nav="tree"
       :modules="modules"
       :active="moduleOf(path)"
@@ -691,7 +701,7 @@ const collapsed = ref(false);
 
 With `nav="rail"` the modules are always a rail of their icons at the frame's start, their names as tooltips, a folder
 a menu: for a few modules with clear icons, or a frame inside another one with a sidebar. The three lines on top open it
-over the content, with the names, until a module is chosen; such a rail does not show the app's icon.
+over the content, with the names, until a module is chosen. Such a rail does not show the app's icon.
 The title is the breadcrumb's first entry, in place of "Home".
 Below `45em` the tabs' narrow header takes over.
 

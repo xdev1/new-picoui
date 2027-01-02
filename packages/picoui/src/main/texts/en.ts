@@ -233,6 +233,7 @@ const en = {
   appFrameClose: (_params: null) => 'Close',
   appFrameCollapse: (_params: null) => 'Collapse navigation',
   appFrameExpand: (_params: null) => 'Expand navigation',
+  appFrameResize: (_params: null) => 'Resize the navigation',
   // The split panel: its divider's name.
   splitPanelResize: (_params: null) => 'Resize',
   // The list with its detail: the button back to the list, a list without entries, a marked entry (read, not seen), an

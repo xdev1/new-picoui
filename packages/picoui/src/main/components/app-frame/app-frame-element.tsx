@@ -24,6 +24,7 @@ import { iconOf } from '../nav-tree/parts.js';
 import { component, createHost } from '../shared/component.js';
 import { homeIcon } from '../shared/home-icon.js';
 import { initialsOf } from '../shared/initials.js';
+import { cssLength, lengthInUnitOf } from '../shared/layout.js';
 import { createRegistry } from '../shared/registry.js';
 import { createLocalizer } from '../shared/texts.js';
 import { withTooltip } from '../shared/tooltip.js';
@@ -46,6 +47,14 @@ const navs = ['tabs', 'tree', 'rail', 'auto'] as const;
 // tabs), below the second none (the tabs' narrow header).
 const RAIL_WIDTH = 64;
 const NO_TREE_WIDTH = 45;
+
+// The open column's least width (in `em`) and most (a share of the frame's).
+const MIN_SIDEBAR_WIDTH = 10;
+const MAX_SIDEBAR_SHARE = 0.5;
+
+// What an arrow key moves the column's edge by, and with Shift, in `em`.
+const KEY_STEP = 1;
+const LARGE_KEY_STEP = 5;
 
 // How the column of `nav="tree"` shows at the frame's width: as the app chose (`collapsed`), always a rail, or not.
 type TreeBand = 'free' | 'rail' | 'none';
@@ -83,6 +92,11 @@ class AppFrameElement extends component({
       default: '',
       attr: { reflected: true },
     },
+    subheading: {
+      type: String,
+      default: '',
+      attr: { reflected: true },
+    },
     nav: {
       type: String,
       default: 'tabs' as AppFrameNav,
@@ -92,6 +106,12 @@ class AppFrameElement extends component({
     collapsed: {
       type: Boolean,
       default: false,
+      attr: { reflected: true },
+    },
+    sidebarWidth: {
+      type: String,
+      default: '13em',
+      check: (value) => cssLength(value),
       attr: { reflected: true },
     },
     active: {
@@ -154,6 +174,9 @@ class AppFrameElement extends component({
     toggle: {
       type: Event,
     },
+    resize: {
+      type: Event,
+    },
     close: {
       type: Event,
     },
@@ -204,6 +227,19 @@ class AppFrameElement extends component({
   // The modules' width before a render that opens or closes the rail (else `null`).
   #modulesWidthBefore: number | null = null;
 
+  // The width the app gave: where a double click puts the column back. Not one the user's moving set.
+  #givenWidth = '13em';
+
+  #movedWidth: string | undefined;
+
+  // The width of the last render.
+  #renderedWidth = '13em';
+
+  // The width when the drag began (`undefined`: no drag), and how far from the column's edge it was grabbed.
+  #dragStart: string | undefined;
+
+  #grab = 0;
+
   // Ends the listeners of the opened rail.
   #expansion: AbortController | undefined;
 
@@ -219,6 +255,11 @@ class AppFrameElement extends component({
         this.#expand(false);
       },
       hostUpdate: () => {
+        if (this.sidebarWidth !== this.#movedWidth) {
+          this.#givenWidth = this.sidebarWidth;
+          this.#movedWidth = undefined;
+        }
+
         this.#modulesWidthBefore = this.#togglesExpansion()
           ? this.shadowRoot!.querySelector('.side-modules')!.getBoundingClientRect().width
           : null;
@@ -228,6 +269,13 @@ class AppFrameElement extends component({
         this.#renderedNav = this.nav;
         this.#renderedBand = this.#band;
         this.#slideColumn();
+        this.#describeDivider();
+
+        // Another width of the column is another room for the header.
+        if (this.sidebarWidth !== this.#renderedWidth) {
+          this.#renderedWidth = this.sidebarWidth;
+          this.#measure();
+        }
         this.#fadeContent();
 
         if (this.#modulesWidthBefore !== null) {
@@ -412,7 +460,15 @@ class AppFrameElement extends component({
     // The slide before, if it still runs: the width to go to is the stylesheet's.
     side.getAnimations?.().forEach((animation) => animation.cancel());
 
-    side.animate([{ width: `${from}px` }, { width: `${side.getBoundingClientRect().width}px` }], slide);
+    const parts = [...side.children];
+
+    parts.forEach((part) => part.getAnimations?.().forEach((animation) => animation.cancel()));
+
+    const to = side.getBoundingClientRect().width;
+    const inner = { width: `${side.clientWidth}px` };
+
+    side.animate([{ width: `${from}px` }, { width: `${to}px` }], slide);
+    parts.forEach((part) => part.animate([inner, inner], slide));
 
     this.shadowRoot!
       .querySelectorAll('.side .title, .side-modules, .line > :is(.title, .divider, .separator, .crumbs)')
@@ -439,10 +495,150 @@ class AppFrameElement extends component({
     modules.firstElementChild?.animate([{ opacity: 0 }, { opacity: 1 }], slide);
   }
 
-  // The column's button or the app's icon: the app keeps `collapsed`, told by `toggle`.
+  // The column's button: the app keeps `collapsed`, told by `toggle`.
   #toggleCollapsed(): void {
     this.collapsed = !this.collapsed;
     this.dispatchEvent(new Event('toggle'));
+  }
+
+  // The divider's value for assistive tech: the column's share of the frame, in percent.
+  #describeDivider(): void {
+    const divider = this.shadowRoot!.querySelector('.divider-handle');
+    const whole = this.getBoundingClientRect().width;
+
+    if (divider !== null && whole > 0) {
+      divider.setAttribute('aria-valuenow', String(Math.round((this.#sideWidth() / whole) * 100)));
+    }
+  }
+
+  #sideWidth(): number {
+    return this.#sideOf().getBoundingClientRect().width;
+  }
+
+  #em(): number {
+    return Number.parseFloat(getComputedStyle(this).fontSize) || 16;
+  }
+
+  // The column gets a width, within its limits, in the unit the app's has.
+  #resizeColumn(pixels: number): void {
+    const whole = this.getBoundingClientRect().width;
+    const size = Math.max(MIN_SIDEBAR_WIDTH * this.#em(), Math.min(pixels, whole * MAX_SIDEBAR_SHARE));
+
+    this.#movedWidth = lengthInUnitOf(this.sidebarWidth, size, this.#em(), whole);
+    this.sidebarWidth = this.#movedWidth;
+  }
+
+  // Where the pointer is, as the column's width.
+  #widthAt(event: PointerEvent): number {
+    const box = this.getBoundingClientRect();
+
+    return getComputedStyle(this).direction === 'rtl' ? box.right - event.clientX : event.clientX - box.left;
+  }
+
+  // The user is done moving the edge.
+  #resized(before: string): void {
+    if (this.sidebarWidth !== before) {
+      this.dispatchEvent(new Event('resize'));
+    }
+  }
+
+  #onPointerDown(event: PointerEvent): void {
+    if (event.button !== 0) {
+      return;
+    }
+
+    event.preventDefault();
+
+    const divider = event.currentTarget as HTMLElement;
+
+    divider.setPointerCapture(event.pointerId);
+    divider.focus();
+    this.#dragStart = this.sidebarWidth;
+    this.#grab = this.#widthAt(event) - this.#sideWidth();
+    this.#host.requestUpdate();
+  }
+
+  #onPointerMove(event: PointerEvent): void {
+    if (this.#dragStart !== undefined) {
+      this.#resizeColumn(this.#widthAt(event) - this.#grab);
+    }
+  }
+
+  #endDrag(): void {
+    const start = this.#dragStart;
+
+    if (start === undefined) {
+      return;
+    }
+
+    this.#dragStart = undefined;
+    this.#host.requestUpdate();
+    this.#resized(start);
+  }
+
+  #onKeyDown(event: KeyboardEvent): void {
+    if (event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
+
+    const [back, forward] = getComputedStyle(this).direction === 'rtl'
+      ? ['ArrowRight', 'ArrowLeft']
+      : ['ArrowLeft', 'ArrowRight'];
+    const step = (event.shiftKey ? LARGE_KEY_STEP : KEY_STEP) * this.#em();
+
+    const target = event.key === back
+      ? this.#sideWidth() - step
+      : event.key === forward
+      ? this.#sideWidth() + step
+      : event.key === 'Home'
+      ? 0
+      : event.key === 'End'
+      ? this.getBoundingClientRect().width
+      : undefined;
+
+    if (target === undefined) {
+      return;
+    }
+
+    event.preventDefault();
+
+    const before = this.sidebarWidth;
+
+    this.#resizeColumn(target);
+    this.#resized(before);
+  }
+
+  // Back to the width the app gave.
+  #resetWidth(): void {
+    const before = this.sidebarWidth;
+
+    this.sidebarWidth = this.#givenWidth;
+    this.#resized(before);
+  }
+
+  // The column's edge, which the user drags or moves with the keys.
+  #divider(label: string): VElement {
+    return (
+      <div key="divider" class="divider-anchor">
+        <div
+          class="divider-handle"
+          part="divider"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label={label}
+          aria-valuemin="0"
+          aria-valuemax="100"
+          tabindex="0"
+          onpointerdown={(event: PointerEvent) => this.#onPointerDown(event)}
+          onpointermove={(event: PointerEvent) => this.#onPointerMove(event)}
+          onpointerup={() => this.#endDrag()}
+          onpointercancel={() => this.#endDrag()}
+          onlostpointercapture={() => this.#endDrag()}
+          onkeydown={(event: KeyboardEvent) => this.#onKeyDown(event)}
+          ondblclick={() => this.#resetWidth()}
+        />
+      </div>
+    );
   }
 
   // Back or Forward: when nobody canceled the event, a step in the browser's history.
@@ -468,8 +664,10 @@ class AppFrameElement extends component({
         class="frame"
         data-tree={tree ? (rail ? 'rail' : 'open') : undefined}
         data-expanded={expanded ? '' : undefined}
+        data-dragging={this.#dragStart === undefined ? undefined : ''}
       >
         {tree ? this.#side({ rail, expandable, expanded }, active, titleIsHome ? home : null, text) : null}
+        {tree && !rail ? this.#divider(text('appFrameResize', null)) : null}
         <div class="main">
           <header class="header" data-crumbs={this.crumbs.length > 0 && !this.hideBreadcrumb ? '' : undefined}>
             <div class="bar">
@@ -480,7 +678,7 @@ class AppFrameElement extends component({
                   : null}
                 {tree ? breadcrumb : (
                   <>
-                    {this.#tile(false, text)}
+                    {this.#tile()}
                     {this.#title()}
                     {this.modules.length === 0 ? null : (
                       <nav class="modules" aria-label={text('appFrameModules', null)}>
@@ -544,36 +742,30 @@ class AppFrameElement extends component({
     );
   }
 
-  // The app's icon on its tile. In the column, where the app may switch the rail (not in a band that is always a
-  // rail), a button that does.
-  #tile(toggles: boolean, text: ReturnType<typeof createLocalizer>): VElement {
-    const slot = this.#iconSlot();
+  // The app's icon on its tile.
+  #tile(): VElement {
+    return <span class="tile" hidden={!this.#hasIcon} aria-hidden="true">{this.#iconSlot()}</span>;
+  }
 
-    if (!toggles) {
-      return <span class="tile" hidden={!this.#hasIcon} aria-hidden="true">{slot}</span>;
+  // The title with the subheading below it, as the open column shows them.
+  #titles(): VElement | null {
+    if (this.subheading === '') {
+      return this.#title();
     }
 
-    const label = text(this.collapsed ? 'appFrameExpand' : 'appFrameCollapse', null);
-
     return (
-      <button
-        class="tile"
-        type="button"
-        hidden={!this.#hasIcon}
-        aria-label={label}
-        aria-expanded={this.collapsed ? 'false' : 'true'}
-        onclick={() => this.#toggleCollapsed()}
-      >
-        {slot}
-      </button>
+      <div class="titles">
+        {this.#title()}
+        <span class="subheading">{this.subheading}</span>
+      </div>
     );
   }
 
-  // The column of `nav="tree"`: the icon and the title on top (the line's height), the root the modules hang from, and
-  // at the bottom the button that switches the rail (only where the app may). The rail has only the icon on top: the
-  // title is in the header's line; without an icon a house, where the title is the way home (`home`: its name). A rail
-  // that is `expandable` has three lines in the icon's place, the button that opens it, and shows no icon of the app:
-  // `expanded`, the modules are a nav tree over the content.
+  // The column of `nav="tree"`: on top (the line's height) the app's icon and the title, the root the modules hang from,
+  // and at the end of that line the button that collapses it. Its rail has only the button on top, which expands it: the
+  // title is in the header's line. A rail that is `expandable` has three lines there, which open it over the content
+  // (`expanded`). Without a button (a rail without modules) the rail has the icon, or a house where there is none and the
+  // title is the way home (`home`).
   #side(
     { rail, expandable, expanded }: { rail: boolean; expandable: boolean; expanded: boolean },
     active: string,
@@ -581,20 +773,28 @@ class AppFrameElement extends component({
     text: ReturnType<typeof createLocalizer>,
   ): VElement {
     const toggles = !this.#isAlwaysRail() && this.#band === 'free';
+    // The app's icon only where no button takes its place: the open column, and a rail without one.
+    const icon = !expandable && !(toggles && rail);
 
     return (
-      <aside class="side" part="side" data-rail={rail ? '' : undefined} data-expanded={expanded ? '' : undefined}>
+      <aside
+        class="side"
+        part="side"
+        data-rail={rail ? '' : undefined}
+        data-expanded={expanded ? '' : undefined}
+        style={rail ? '' : `width: clamp(${MIN_SIDEBAR_WIDTH}em, ${this.sidebarWidth}, ${MAX_SIDEBAR_SHARE * 100}%)`}
+      >
         <div class="side-head" data-plain={this.modules.some(isFolder) ? undefined : ''}>
-          {expandable ? this.#railToggle(expanded, text) : this.#tile(toggles, text)}
+          {expandable ? this.#railToggle(expanded, text) : null}
           {/* Not shown, but kept, so the frame still knows whether the app has an icon. */}
-          {expandable ? <span hidden>{this.#iconSlot()}</span> : null}
-          {home !== null && !this.#hasIcon && !expandable ? this.#homeButton(home) : null}
-          {rail ? null : this.#title()}
+          {icon ? this.#tile() : <span hidden>{this.#iconSlot()}</span>}
+          {home !== null && !this.#hasIcon && icon ? this.#homeButton(home) : null}
+          {rail ? null : this.#titles()}
+          {toggles ? <span key="collapse" class="collapse-place">{this.#collapseButton(text)}</span> : null}
         </div>
         <nav class="side-modules" aria-label={text('appFrameModules', null)}>
           {rail && !expanded ? this.#rail(active) : this.#navTree(active, !rail)}
         </nav>
-        {toggles ? <div class="side-foot">{this.#collapseButton(text)}</div> : null}
       </aside>
     );
   }

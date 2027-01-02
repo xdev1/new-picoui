@@ -650,6 +650,7 @@ type AppFrameProps =
   & ElementProps<
     AppFrameElement,
     | 'heading'
+    | 'subheading'
     | 'nav'
     | 'active'
     | 'homeHref'
@@ -678,6 +679,11 @@ type AppFrameProps =
      */
     collapsed?: boolean | undefined;
     'onUpdate:collapsed'?: ((collapsed: boolean) => void) | undefined;
+    /**
+     * The width of the open column (`v-model:sidebar-width`); left out, the user's stays.
+     */
+    sidebarWidth?: string | undefined;
+    'onUpdate:sidebarWidth'?: ((sidebarWidth: string) => void) | undefined;
   };
 
 /**

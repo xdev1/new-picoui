@@ -20,6 +20,7 @@ export type {
  * @slot - The app's content, below the header; it fills the rest and scrolls itself.
  * @slot icon - The app's icon, before the title: on the accent, in the column in the text color.
  * @slot end - At the end of the header's line, before Back and Forward (a user menu).
+ * @csspart divider - The open column's edge, which resizes it.
  * @csspart close - The close button of `closable`.
  * @csspart side - The column of the modules at the frame's start (`nav="tree"`), also as a rail.
  * @slot crumb-<index> - In place of the label of the crumb at that index (a name that is loaded).
@@ -28,6 +29,7 @@ export type {
  * @fires {Event} back - The user clicked Back; not canceled, a step back in the browser's history.
  * @fires {Event} forward - The user clicked Forward; not canceled, a step forward in the browser's
  *   history.
+ * @fires {Event} resize - The user changed the column's width (`sidebarWidth`); not bubbling.
  * @fires {Event} close - The user clicked the close button of `closable`; the frame does nothing
  *   itself. Not bubbling.
  * @fires {Event} toggle - The user collapsed or expanded the column of `nav="tree"` (`collapsed`
@@ -71,13 +73,23 @@ declare class AppFrameElement extends HTMLElement {
   hideBreadcrumb: boolean;
 
   /**
+   * A short text below the title, in the open column of `nav="tree"` and `auto` only; `''`: none.
+   *
+   * @default ''
+   * @attr subheading
+   * @reflect
+   */
+  subheading: string;
+
+  /**
    * Where the modules are: `tabs` in the header's line; `tree` in a column at the frame's start,
-   * with the icon and the title on top (the header's line then starts with the breadcrumb). By the
-   * frame's own width: below `64em` the column is a rail, below `45em` it goes (the tabs' narrow
-   * header). `rail`: always the rail (from `45em`), three lines on top of it and the title before
-   * the breadcrumb. A press on the three lines opens a rail that always is one over the content,
-   * with the modules' names, until a choice, Escape or a press outside; such a rail does not show
-   * the app's icon. `auto`: the column where it fits open (from `64em`), else the tabs.
+   * with the icon and the title on top and the button that collapses it at their end (the header's
+   * line then starts with the breadcrumb). By the frame's own width: below `64em` the column is a
+   * rail, below `45em` it goes (the tabs' narrow header). `rail`: always the rail (from `45em`),
+   * the title before the breadcrumb. Three lines on top of a rail that always is one open it over
+   * the content, with the modules' names, until a choice, Escape or a press outside; such a rail
+   * does not show the app's icon. `auto`: the column where it fits open (from `64em`), else the
+   * tabs.
    *
    * @default 'tabs'
    * @attr nav
@@ -87,13 +99,24 @@ declare class AppFrameElement extends HTMLElement {
 
   /**
    * With `nav="tree"` and `auto`: the column as a rail of the modules' icons. Its button
-   * and the app's icon switch it (then `toggle`); the app keeps it.
+   * switches it (then `toggle`); the app keeps it.
    *
    * @default false
    * @attr collapsed
    * @reflect
    */
   collapsed: boolean;
+
+  /**
+   * The width of the open column of `nav="tree"` and `auto`, a CSS length; at least `10em`, at most
+   * half of the frame. The user drags the column's edge, moves it with the arrow keys (Home, End:
+   * the limits) and puts it back with a double click; then `resize`. The app keeps it.
+   *
+   * @default '13em'
+   * @attr sidebar-width
+   * @reflect
+   */
+  sidebarWidth: string;
 
   /**
    * The app's modules: tabs of the header's line; a folder is a tab with a menu.

@@ -73,10 +73,11 @@ type TableControllerOptions<Row> = TableControllerOptionsOf<LitContent, Row>;
 
 /**
  * What `update()` of a controller takes: any of its options, except those that count only at the
- * start (`defaultSort`, `defaultFilters`) and the rows' identity (`rowKey`).
+ * start (`defaultSort`, `defaultFilters`, `defaultPage`,
+ * `defaultSearch`) and the rows' identity (`rowKey`).
  */
 type TableControllerUpdate<Row> = Partial<
-  Omit<TableControllerOptions<Row>, 'rowKey' | 'defaultSort' | 'defaultFilters'>
+  Omit<TableControllerOptions<Row>, 'rowKey' | 'defaultSort' | 'defaultFilters' | 'defaultPage' | 'defaultSearch'>
 >;
 
 /**

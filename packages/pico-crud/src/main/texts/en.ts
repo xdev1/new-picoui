@@ -1,0 +1,30 @@
+export { en };
+
+// The English texts, the master of their translations (`locales/`).
+const en = {
+  new: (_: null) => 'New',
+  newOne: ({ singular }: { singular: string }) => `New ${singular}`,
+  open: (_: null) => 'Open',
+  actions: (_: null) => 'Actions',
+  edit: (_: null) => 'Edit',
+  close: (_: null) => 'Close',
+  delete: (_: null) => 'Delete',
+  save: (_: null) => 'Save',
+  cancel: (_: null) => 'Cancel',
+  yes: (_: null) => 'Yes',
+  no: (_: null) => 'No',
+  none: (_: null) => 'None',
+  details: (_: null) => 'Details',
+  newTitle: ({ label }: { label: string }) => `New: ${label}`,
+  editTitle: ({ title }: { title: string }) => `Edit ${title}`,
+  created: ({ title }: { title: string }) => `“${title}” was created.`,
+  saved: ({ title }: { title: string }) => `“${title}” was saved.`,
+  deleted: (_: null) => 'Deleted.',
+  deleteOne: ({ title }: { title: string }) => `Delete “${title}”?`,
+  deleteSelected: (_: null) => 'Delete the selected records?',
+  deleteNote: (_: null) => 'This cannot be undone.',
+  discardQuestion: (_: null) => 'Discard your changes?',
+  discard: (_: null) => 'Discard',
+  keepEditing: (_: null) => 'Keep editing',
+  failed: (_: null) => 'That did not work. Try again.',
+};

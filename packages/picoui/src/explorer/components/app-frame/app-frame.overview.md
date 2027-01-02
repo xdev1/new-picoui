@@ -54,6 +54,8 @@ When not:
   [Navigation by the width](#app-frame/navigation-by-the-width).
 - **A breadcrumb** from "Home" to the current page, or none. See [Breadcrumb](#app-frame/breadcrumb) and
   [Without a breadcrumb](#app-frame/without-a-breadcrumb).
+- **A resizable sidebar**: drag the open column's edge, or move it with the arrow keys; `sidebar-width` is its width,
+  the event `resize` tells a change. See [Navigation at the start](#app-frame/navigation-at-the-start).
 - **Back and Forward** buttons, named by their pages. See [Back and Forward](#app-frame/back-and-forward).
 - **A close button**, for an app that can be closed where it is shown. See [Closable](#app-frame/closable).
 - **An icon, a switcher and an end**: the app's icon, a menu of the other apps on its title, the app's own content at
