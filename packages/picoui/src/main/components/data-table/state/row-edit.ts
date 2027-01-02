@@ -27,6 +27,8 @@ type RowEditHost<Row> = {
   keyOf: (row: Row) => string;
   // No edit starts meanwhile (a load, the open filters).
   blocked: () => boolean;
+  // Whether the form's fields are valid; each invalid one shows its message.
+  validate: () => boolean;
   // The message of a failed save without one of its own.
   saveFailedText: () => string;
   // The saved row takes the place of the row on the page; a created one comes first on it.
@@ -107,6 +109,10 @@ class RowEditState<Row> {
     if (edit.isNew ? create === undefined : save === undefined || unchanged) {
       this.#set(undefined);
 
+      return;
+    }
+
+    if (!this.#host.validate()) {
       return;
     }
 

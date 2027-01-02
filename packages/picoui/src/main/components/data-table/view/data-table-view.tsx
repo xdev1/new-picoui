@@ -3,13 +3,14 @@
 /** @jsxFrag Fragment */
 import { Fragment, h } from '../../shared/vdom/vdom.js';
 import type { ViewContext } from './context.js';
+import { EditForm } from './edit-form.js';
 import { FilterDrawer } from './filter-drawer.js';
 import { Footer } from './footer.js';
 import { Content, flag, isPresent, Tag } from './parts.js';
 import { TableCards } from './table-cards.js';
 import { TableHeader } from './table-header.js';
 import { TableLines } from './table-lines.js';
-import { Toolbar } from './toolbar.js';
+import { TableHeading, Toolbar } from './toolbar.js';
 
 export { DataTableView };
 
@@ -18,7 +19,7 @@ type Props<Row> = {
   // The id of the theme the stylesheet is scoped to.
 };
 
-// The whole data table: the toolbar (with the filter button and the pills), then the rows (a grid with its header
+// The whole data table: the title, the toolbar (with the filter button and the pills), then the rows (a grid with its header
 // row, or a list of cards) with the loading bar over them and the footer below, and the filter drawer over both. The
 // rows are wrapped in the context menu (the element sets its items for the row or group header clicked).
 function DataTableView<Row>({ context }: Props<Row>) {
@@ -37,9 +38,18 @@ function DataTableView<Row>({ context }: Props<Row>) {
       data-cards={flag(view.cards)}
       data-drawer-open={flag(view.drawer.isOpen)}
     >
+      <TableHeading context={context} />
+      {view.edit !== undefined && (
+        <div class="data-table__form-place">
+          <EditForm key={view.edit.key} context={context} edit={view.edit} />
+        </div>
+      )}
       <Toolbar context={context} />
       <div class="data-table__stack">
-        <div class="data-table__table-area" inert={view.drawer.isOpen && settings.filterPlacement === 'table'}>
+        <div
+          class="data-table__table-area"
+          inert={(view.drawer.isOpen && settings.filterPlacement === 'table') || view.edit !== undefined}
+        >
           <div class="data-table__scroll-area">
             <Tag of="contextMenu" class="data-table__context-menu">
               <div class="data-table__scroller">

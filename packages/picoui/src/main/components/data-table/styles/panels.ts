@@ -457,24 +457,32 @@ const panelsCss = /* css */ `
     min-width: 8em;
   }
 
-  /* The edit form: over the whole width of the grid, in the edited row's place. */
-  .data-table__edit-cell {
-    grid-column: 1 / -1;
-    min-width: 0;
-    border-block-end: 1px solid var(--ui-divider-color);
-    background-color: var(--ui-highlight-background-color);
+  /* The form of a row lies over the toolbar and the rows, from right below the title and the subtitle; nothing
+     moves. */
+  .data-table__form-place {
+    position: relative;
+    z-index: 5;
+    height: 0;
+
+    &[data-sticky] {
+      position: sticky;
+      inset-block-start: 0;
+    }
   }
 
-  .data-table__edit-form {
-    /* Not wider than what is seen of a table that scrolls sideways. */
-    position: sticky;
-    inset-inline-start: 0;
+  /* As wide as the table. */
+  .data-table__form {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
     display: flex;
     flex-direction: column;
     gap: 0.75em;
-    box-sizing: border-box;
-    max-width: 100cqi;
-    padding: 0.75em;
+    padding: 0.55em 0.75em 0.95em;
+    border: 1px solid var(--ui-divider-color);
+    border-radius: var(--ui-border-radius);
+    background-color: var(--ui-background-color);
+    box-shadow: var(--ui-popup-box-shadow);
     animation: data-table-fade-in 0.15s;
   }
 
@@ -484,7 +492,14 @@ const panelsCss = /* css */ `
     gap: 0.75em;
   }
 
-  .data-table__edit-footer {
+  /* The headline, at the start of the line of the buttons. */
+  .data-table__edit-title {
+    margin-inline-end: auto;
+    font-size: var(--ui-large-font-size);
+    font-weight: 600;
+  }
+
+  .data-table__edit-header {
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -493,7 +508,7 @@ const panelsCss = /* css */ `
 
   @media (prefers-reduced-motion: reduce) {
     .data-table__page[data-pending]::after,
-    .data-table__edit-form,
+    .data-table__form,
     .data-table__bar[data-mode='selection'] {
       animation: none;
     }

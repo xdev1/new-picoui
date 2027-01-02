@@ -9,13 +9,12 @@ import type { ViewContext } from './context.js';
 import { ToolbarPager } from './footer.js';
 import { ActionList, Content, flag, Icon, IconButton, isPresent, Tag } from './parts.js';
 
-export { Toolbar };
+export { TableHeading, Toolbar };
 
 type Props<Row> = { context: ViewContext<Row> };
 
-// The top of the table: the title and the subtitle, then the bar, then the pills of the active filters. While rows
-// are selected, the selection bar takes the bar's place, with the same height (nothing below moves).
-function Toolbar<Row>({ context }: Props<Row>) {
+// The title and the subtitle, above everything else of the table.
+function TableHeading<Row>({ context }: Props<Row>) {
   const { view, place } = context;
   const title = view.title === undefined ? undefined : typeof view.title === 'function' ? view.title() : view.title;
   const subtitle = view.subtitle === undefined
@@ -23,29 +22,39 @@ function Toolbar<Row>({ context }: Props<Row>) {
     : typeof view.subtitle === 'function'
     ? view.subtitle()
     : view.subtitle;
-  const heading = isPresent(title) || isPresent(subtitle);
+
+  if (!isPresent(title) && !isPresent(subtitle)) {
+    return null;
+  }
+
+  return (
+    <div class="data-table__heading">
+      {isPresent(title) && (
+        <div class="data-table__title">
+          <Content content={title} place={place} />
+          {/* The total of the last finished load: not before the first one, not after a failed one. */}
+          {view.settings.showTotal && view.loaded && !view.loadFailed && (
+            <span class="data-table__title-total">{view.text('tableTotalCount', { count: view.total })}</span>
+          )}
+        </div>
+      )}
+      {isPresent(subtitle) && (
+        <div class="data-table__subtitle">
+          <Content content={subtitle} place={place} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Below the heading: the bar, then the pills of the active filters. While rows are selected, the selection bar takes
+// the bar's place, with the same height (nothing below moves).
+function Toolbar<Row>({ context }: Props<Row>) {
+  const { view } = context;
 
   return (
     // While a row is edited, the toolbar is blocked too (also the search box and the filter button).
     <div class="data-table__toolbar" inert={view.edit !== undefined} data-blocked={flag(view.edit !== undefined)}>
-      {heading && (
-        <div class="data-table__heading">
-          {isPresent(title) && (
-            <div class="data-table__title">
-              <Content content={title} place={place} />
-              {/* The total of the last finished load: not before the first one, not after a failed one. */}
-              {view.settings.showTotal && view.loaded && !view.loadFailed && (
-                <span class="data-table__title-total">{view.text('tableTotalCount', { count: view.total })}</span>
-              )}
-            </div>
-          )}
-          {isPresent(subtitle) && (
-            <div class="data-table__subtitle">
-              <Content content={subtitle} place={place} />
-            </div>
-          )}
-        </div>
-      )}
       {view.selectionActive ? <SelectionBar context={context} /> : <Bar context={context} />}
       <FilterPills context={context} />
     </div>

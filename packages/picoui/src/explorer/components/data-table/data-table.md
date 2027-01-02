@@ -1281,7 +1281,8 @@ const controller = useDataTableController({
 ## Editing
 
 A column with an `edit` is a field of the edit form, and `editFields` are fields that are no columns. `editRow()` opens
-the form for a row, `addRow()` for a new one; `saveRow` and `createRow` save it. A thrown error shows in the form.
+the form for a row, `addRow()` for a new one; `saveRow` and `createRow` save it. A field with `required` is checked first, and
+says so itself; a thrown error shows in the form.
 
 ```html example
 <ui-data-table page-size="5"></ui-data-table>
@@ -1306,16 +1307,10 @@ import { departments, employees, newEmployee } from './data.js';
 
 let rows = employees;
 
-function check({ name }: Employee) {
-  if (name.trim() === '') {
-    throw new Error('The name must not be empty.');
-  }
-}
-
 const controller: TableController<Employee> = createDataTableController({
   source: async (query: RowQuery) => localPage(rows, query, { search: [] }),
   columns: [
-    { key: 'name', edit: textColumnEditor() },
+    { key: 'name', edit: textColumnEditor({ required: true }) },
     {
       key: 'department',
       edit: selectColumnEditor({ options: departments }),
@@ -1328,13 +1323,11 @@ const controller: TableController<Employee> = createDataTableController({
     edit: textColumnEditor(),
   }],
   saveRow: async (row, draft) => {
-    check(draft);
     rows = rows.map((each) => (each.id === row.id ? draft : each));
 
     return draft;
   },
   createRow: async (draft) => {
-    check(draft);
     rows = [draft, ...rows];
 
     return draft;
@@ -1374,12 +1367,6 @@ import { icons } from '../../icons.js';
 import type { Employee } from './data.js';
 import { departments, employees, newEmployee } from './data.js';
 
-function check({ name }: Employee) {
-  if (name.trim() === '') {
-    throw new Error('The name must not be empty.');
-  }
-}
-
 function Example() {
   const rows = useRef<readonly Employee[]>(employees);
 
@@ -1389,7 +1376,7 @@ function Example() {
         search: [],
       }),
     columns: [
-      { key: 'name', edit: textColumnEditor() },
+      { key: 'name', edit: textColumnEditor({ required: true }) },
       {
         key: 'department',
         edit: selectColumnEditor({ options: departments }),
@@ -1402,13 +1389,11 @@ function Example() {
       edit: textColumnEditor(),
     }],
     saveRow: async (row, draft) => {
-      check(draft);
       rows.current = rows.current.map((each) => (each.id === row.id ? draft : each));
 
       return draft;
     },
     createRow: async (draft) => {
-      check(draft);
       rows.current = [draft, ...rows.current];
 
       return draft;
@@ -1450,16 +1435,10 @@ import { departments, employees, newEmployee } from './data.js';
 
 let rows = employees;
 
-function check({ name }: Employee) {
-  if (name.trim() === '') {
-    throw new Error('The name must not be empty.');
-  }
-}
-
 const controller: TableController<Employee> = useDataTableController<Employee>({
   source: async (query: RowQuery) => localPage(rows, query, { search: [] }),
   columns: [
-    { key: 'name', edit: textColumnEditor() },
+    { key: 'name', edit: textColumnEditor({ required: true }) },
     {
       key: 'department',
       edit: selectColumnEditor({ options: departments }),
@@ -1472,13 +1451,11 @@ const controller: TableController<Employee> = useDataTableController<Employee>({
     edit: textColumnEditor(),
   }],
   saveRow: async (row, draft) => {
-    check(draft);
     rows = rows.map((each) => (each.id === row.id ? draft : each));
 
     return draft;
   },
   createRow: async (draft) => {
-    check(draft);
     rows = [draft, ...rows];
 
     return draft;

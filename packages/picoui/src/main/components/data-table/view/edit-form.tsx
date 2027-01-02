@@ -17,49 +17,47 @@ type Props<Row> = {
   edit: RowEdit<Row>;
 };
 
-// The form of the edited row (in its place) or of a new row (at the top of the rows), over the whole width: a field
-// per editor, in as many columns as fit, then the message of a failed save, Cancel and OK ("Add" for a new row).
-// Enter in a text input saves, Escape cancels (see the element's keys). While the draft is saved, the form is blocked
-// and OK turns its icon.
+// The form of the edited or of a new row, over the toolbar and the rows (which stay where they are): on top the
+// headline, the message of a failed save, Cancel and OK ("Add" for a new row), below them a field per editor, in as
+// many columns as fit. Enter in a text input saves, Escape cancels (see the element's keys). While the draft is saved,
+// the form is blocked and OK turns its icon.
 function EditForm<Row>({ context, edit }: Props<Row>) {
   const { view, model } = context;
   const { text } = view;
 
   return (
-    <div role="row" class="data-table__edit-row" data-row-key={edit.key} data-edit-form="">
-      <div role="cell" class="data-table__edit-cell">
-        <div
-          role="group"
-          class="data-table__edit-form"
-          aria-label={text(edit.isNew ? 'tableNewRow' : 'tableEditRow', null)}
-          inert={edit.saving}
+    <div
+      role="group"
+      class="data-table__form"
+      aria-label={text(edit.isNew ? 'tableNewRow' : 'tableEditRow', null)}
+      data-edit-form=""
+      inert={edit.saving}
+    >
+      <div class="data-table__edit-header">
+        <span class="data-table__edit-title">{text(edit.isNew ? 'tableNewRow' : 'tableEditRow', null)}</span>
+        {edit.error !== undefined && <span role="alert" class="data-table__error">{edit.error}</span>}
+        <Tag of="button" type="button" variant="subtle" data-edit-cancel="" onclick={() => model.edit.cancel()}>
+          {text('tableCancelEdit', null)}
+        </Tag>
+        <Tag
+          of="button"
+          type="button"
+          variant="primary"
+          data-edit-save=""
+          data-busy={flag(edit.saving)}
+          aria-busy={String(edit.saving)}
+          onclick={() => model.edit.save()}
         >
-          <div class="data-table__edit-fields">
-            {view.formFields.map((field) => (
-              <div key={field.key} class="data-table__edit-field" data-edit-key={field.key}>
-                <EditorField context={context} edit={edit} field={field} />
-              </div>
-            ))}
+          {edit.saving && <Icon name="refresh" />}
+          {text(edit.isNew ? 'tableConfirmNew' : 'tableConfirmEdit', null)}
+        </Tag>
+      </div>
+      <div class="data-table__edit-fields">
+        {view.formFields.map((field) => (
+          <div key={field.key} class="data-table__edit-field" data-edit-key={field.key}>
+            <EditorField context={context} edit={edit} field={field} />
           </div>
-          <div class="data-table__edit-footer">
-            {edit.error !== undefined && <span role="alert" class="data-table__error">{edit.error}</span>}
-            <Tag of="button" type="button" variant="subtle" data-edit-cancel="" onclick={() => model.edit.cancel()}>
-              {text('tableCancelEdit', null)}
-            </Tag>
-            <Tag
-              of="button"
-              type="button"
-              variant="primary"
-              data-edit-save=""
-              data-busy={flag(edit.saving)}
-              aria-busy={String(edit.saving)}
-              onclick={() => model.edit.save()}
-            >
-              {edit.saving && <Icon name="refresh" />}
-              {text(edit.isNew ? 'tableConfirmNew' : 'tableConfirmEdit', null)}
-            </Tag>
-          </div>
-        </div>
+        ))}
       </div>
     </div>
   );
@@ -122,6 +120,7 @@ function BuiltInEditor({ label, spec, value, change }: BuiltInEditorProps) {
           class="data-table__editor"
           label={label}
           placeholder={spec.settings.placeholder ?? ''}
+          required={spec.settings.required === true}
           value={text}
           oninput={(event: Event) => change(valueOf(event))}
         />
@@ -131,7 +130,7 @@ function BuiltInEditor({ label, spec, value, change }: BuiltInEditorProps) {
       return (
         <Tag
           of="selectField"
-          class="data-table__editor"
+          class="data-table__editor data-table__editor--select"
           label={label}
           // One of its options, always: required, so it has no clear button (its mark is hidden: every editor would
           // need one). A column that may be empty has an option for that (the value `''`).
@@ -149,6 +148,7 @@ function BuiltInEditor({ label, spec, value, change }: BuiltInEditorProps) {
           class="data-table__editor"
           label={label}
           placeholder={spec.settings.placeholder ?? ''}
+          required={spec.settings.required === true}
           value={text}
           onchange={(event: Event) => change(valueOf(event))}
         />

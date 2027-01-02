@@ -96,6 +96,8 @@ type TableModelHost<Row> = {
   pageSize: number;
   // The grid element (`role="table"`), to measure.
   grid: () => HTMLElement | null;
+  // Whether the fields of the row's form are valid; each invalid one shows its message.
+  validate: () => boolean;
   // Something changed: render soon.
   render: () => void;
   selectionChanged: () => void;
@@ -217,6 +219,7 @@ class TableModel<Row> {
     });
 
     this.edit = new RowEditState({
+      validate: () => host.validate(),
       saveRow: () => host.options().saveRow,
       createRow: () => host.options().createRow,
       hasFields: () => this.#formFields(this.#allColumns()).length > 0,

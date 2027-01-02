@@ -15,18 +15,21 @@ const baseCss = /* css */ `
     line-height: 1.4;
   }
 
-  /* While the filters are open, what they will change is gray. */
+  /* While the filters or a row's form are open, what is behind them is gray. */
+  & > .data-table__heading,
   & > .data-table__toolbar,
   & > .data-table__stack > .data-table__table-area {
     transition: filter 250ms ease-out;
   }
 
-  &[data-drawer-open] > .data-table__toolbar,
-  &[data-drawer-open] > .data-table__stack > .data-table__table-area {
+  &:is([data-drawer-open], [data-editing]) > .data-table__heading,
+  &:is([data-drawer-open], [data-editing]) > .data-table__toolbar,
+  &:is([data-drawer-open], [data-editing]) > .data-table__stack > .data-table__table-area {
     filter: grayscale(1) opacity(0.6);
   }
 
   @media (prefers-reduced-motion: reduce) {
+    & > .data-table__heading,
     & > .data-table__toolbar,
     & > .data-table__stack > .data-table__table-area {
       transition: none;
@@ -47,8 +50,8 @@ const baseCss = /* css */ `
     font-size: var(--ui-font-size);
   }
 
-  /* A select editor is required only to have no clear button: no mark beside the other editors' labels. */
-  .data-table__editor::part(required-mark) {
+  /* A select editor is required only to have no clear button: no mark beside its label. */
+  .data-table__editor--select::part(required-mark) {
     display: none;
   }
 
@@ -137,10 +140,10 @@ const baseCss = /* css */ `
     &:empty {
       display: none;
     }
+  }
 
-    &[data-blocked] {
-      opacity: 0.5;
-    }
+  .data-table__heading {
+    margin-block-end: 0.5em;
   }
 
   .data-table__title {

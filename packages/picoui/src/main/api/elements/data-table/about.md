@@ -149,8 +149,14 @@ manager, its tests and the explorer so far.
     side by side would overlap.
 - A double click runs the default action of the row that got its first click, also when the rows moved in between (the
   selection's bar may wrap onto a second line): the second click then does nothing where it lands.
-- Editing: one form at a time below its row (`editRow`), or above the rows (`addRow`); an unchanged row closes without
-  `saveRow`; a failed save keeps the form with the error's message. The table is inert around it.
+- Editing: one form at a time, for an edited row (`editRow`) and a new one (`addRow`) alike, over the toolbar and the
+  rows from right below the title and the subtitle (nothing moves): a box with a shadow, its headline ("New row",
+  "Edit row") on top, Cancel and Add or OK at the end of that line. While the page scrolls it stays at the top, as long
+  as the table is there; not one higher than 80% of the window. An unchanged row closes without `saveRow`; a failed
+  save keeps the form with the error's message. The table is inert around it, gray as while the filters are open.
+  - The fields check themselves, as in any form: a text or date editor with `required` shows its message below the
+    field on OK, Add or Enter, nothing is saved, and the first invalid one takes the focus. An
+    unchanged row closes without a check. An app's own editor is not checked.
   - The select editor always has one of its options: no clear button (its field is `required`, the mark hidden). A
     column that may be empty names that as an option: `{ value: '', label: 'None' }`.
 - Rows are moved by their handle (pointer) or Alt+ArrowUp/ArrowDown (`reorder`), also into another group; no sorting

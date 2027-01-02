@@ -21,6 +21,11 @@ const gridCss = /* css */ `
 
     &[inert] {
       opacity: 0.45;
+
+      /* Faded as a whole: its parts not once more. */
+      & [data-blocked] {
+        opacity: 1;
+      }
     }
   }
 
@@ -57,8 +62,6 @@ const gridCss = /* css */ `
   }
 
   .data-table__scroller {
-    /* The edit form is as wide as what is seen of the rows (cqi). */
-    container-type: inline-size;
     flex: 1;
     min-height: 0;
     overflow: auto;
@@ -79,7 +82,6 @@ const gridCss = /* css */ `
   .data-table__row,
   .data-table__detail-row,
   .data-table__group-row,
-  .data-table__edit-row,
   .data-table__empty-row {
     display: grid;
     grid-template-columns: subgrid;
@@ -238,11 +240,6 @@ const gridCss = /* css */ `
 
     &[data-blocked] {
       opacity: 0.45;
-    }
-
-    /* The edited row gives its place to its form. */
-    &[data-editing] {
-      display: none;
     }
   }
 

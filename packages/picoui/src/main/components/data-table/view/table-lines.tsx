@@ -5,21 +5,19 @@
 import { Fragment, h } from '../../shared/vdom/vdom.js';
 import type { RowGroupEntry } from '../core/grouping.js';
 import type { ViewContext } from './context.js';
-import { EditForm } from './edit-form.js';
 import { ActionList, Content, flag, Icon, IconButton, isPresent, Tag } from './parts.js';
 
 export { CellContent, formatValue, GroupCheckbox, GroupToggle, TableLines };
 
 type Props<Row> = { context: ViewContext<Row> };
 
-// The lines of the grid below the header: a new row's form, then the group headers and the rows. A line is one unit
-// for moving rows (`data-line`): a group header, or a data row with its detail row and, while edited, its form.
+// The lines of the grid below the header: the group headers and the rows. A line is one unit
+// for moving rows (`data-line`): a group header, or a data row with its detail row.
 function TableLines<Row>({ context }: Props<Row>) {
   const { view } = context;
 
   return (
     <>
-      {view.edit?.isNew === true && <EditForm key={view.edit.key} context={context} edit={view.edit} />}
       {view.lines.map((line, lineIndex) => {
         if (line.type === 'group') {
           return line.group === undefined
@@ -55,7 +53,7 @@ function TableLines<Row>({ context }: Props<Row>) {
 
 type RowLineProps<Row> = Props<Row> & { row: Row; line: number; stripe: boolean };
 
-// A data row, its detail row below it, and its edit form in its place while it is edited.
+// A data row and its detail row below it.
 function RowLine<Row>({ context, row, line, stripe }: RowLineProps<Row>) {
   const { view, model, place, drag } = context;
   const { text, grid, selection } = view;
@@ -64,9 +62,6 @@ function RowLine<Row>({ context, row, line, stripe }: RowLineProps<Row>) {
   const detail = model.detailOf(row);
   const expandable = isPresent(detail);
   const expanded = expandable && view.isExpanded(key);
-  const edit = view.edit?.key === key ? view.edit : undefined;
-  // While a row is edited, every row is blocked (the form is not); the others are faded.
-  const otherEdited = view.edit !== undefined && edit === undefined;
 
   return (
     <div role="rowgroup" class="data-table__line" data-line={line}>
@@ -75,8 +70,7 @@ function RowLine<Row>({ context, row, line, stripe }: RowLineProps<Row>) {
         class="data-table__row"
         data-row-key={key}
         inert={view.blocked}
-        data-blocked={flag(otherEdited)}
-        data-editing={flag(edit !== undefined)}
+        data-blocked={flag(view.edit !== undefined)}
         data-selected={flag(selected)}
         data-stripe={flag(view.settings.striped && stripe)}
         aria-selected={selection === 'none' ? undefined : String(selected)}
@@ -173,7 +167,7 @@ function RowLine<Row>({ context, row, line, stripe }: RowLineProps<Row>) {
           class="data-table__detail-row"
           data-row-key={key}
           inert={view.blocked}
-          data-blocked={flag(otherEdited)}
+          data-blocked={flag(view.edit !== undefined)}
           data-selected={flag(selected)}
         >
           <div
@@ -195,7 +189,6 @@ function RowLine<Row>({ context, row, line, stripe }: RowLineProps<Row>) {
           )}
         </div>
       )}
-      {edit !== undefined && <EditForm context={context} edit={edit} />}
     </div>
   );
 }

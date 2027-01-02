@@ -7,7 +7,6 @@ import { Fragment, h } from '../../shared/vdom/vdom.js';
 import type { RowGroupEntry } from '../core/grouping.js';
 import { menuEntriesOf } from '../core/menu-entries.js';
 import type { ViewContext } from './context.js';
-import { EditForm } from './edit-form.js';
 import { ActionList, Content, flag, Icon, IconButton, isPresent, Tag } from './parts.js';
 import { CellContent, formatValue, GroupCheckbox, GroupToggle } from './table-lines.js';
 
@@ -15,13 +14,12 @@ export { TableCards };
 
 type Props<Row> = { context: ViewContext<Row> };
 
-// The rows as cards (a narrow table, or `layout="cards"`): a new row's form, then the group headers and the cards.
+// The rows as cards (a narrow table, or `layout="cards"`): the group headers and the cards.
 function TableCards<Row>({ context }: Props<Row>) {
   const { view, model } = context;
 
   return (
     <>
-      {view.edit?.isNew === true && <EditForm key={view.edit.key} context={context} edit={view.edit} />}
       {view.lines.map((line) => {
         if (line.type === 'group') {
           return line.group === undefined
@@ -44,17 +42,13 @@ type CardProps<Row> = Props<Row> & { row: Row };
 // line), its header as the label and its content as in a cell; the row details at the end. A bar of the actions
 // alone is the card's last line: on top it would read as part of the card before. The same row click, double click, context menu and selection as a
 // grid row (the card is the row: the label, the value and the bar are its direct children, so their free space
-// selects). The edited row is its form.
+// selects).
 //
 // With a column that names its place in a card (`card`), the card is an entry of a list: see `ListCard`.
 function Card<Row>({ context, row }: CardProps<Row>) {
   const { view, model, place } = context;
   const { text, grid, selection } = view;
   const key = model.keyOf(row);
-
-  if (view.edit?.key === key) {
-    return <EditForm context={context} edit={view.edit} />;
-  }
 
   const selected = model.selection.isSelected(key);
   const detail = model.detailOf(row);

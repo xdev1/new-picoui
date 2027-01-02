@@ -45,7 +45,7 @@ When not:
 - **Actions and selection**: for the table, a row, several rows or a group; the selection follows from them. See
   [Actions](#data-table/actions) and [Selection](#data-table/selection).
 - **Details** below a row. See [Details](#data-table/details).
-- **Editing**: a row's form below it, a new row above the rows. See [Editing](#data-table/editing).
+- **Editing**: a row's form, also a new row's, over the table, below its title. See [Editing](#data-table/editing).
 - **Columns of the user**: shown, hidden and ordered by them. See
   [Columns of the user](#data-table/columns-of-the-user).
 - **Groups** and **moving rows**. See [Groups](#data-table/groups) and [Moving rows](#data-table/moving-rows).

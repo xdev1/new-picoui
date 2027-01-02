@@ -11,8 +11,16 @@ type EditorProps<Row> = {
   labelledBy: string;
 };
 
-type TextColumnEditorSettings = { placeholder?: string };
+type TextColumnEditorSettings = {
+  placeholder?: string;
+  /** Saving needs a text: without one the field says so, and nothing is saved. */
+  required?: boolean;
+};
 
 type SelectColumnEditorSettings = { options: readonly (string | FieldOption)[] };
 
-type DateColumnEditorSettings = { placeholder?: string };
+type DateColumnEditorSettings = {
+  placeholder?: string;
+  /** Saving needs a date: without one the field says so, and nothing is saved. */
+  required?: boolean;
+};

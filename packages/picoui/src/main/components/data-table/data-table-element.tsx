@@ -120,6 +120,11 @@ class DataTableElement extends ElementBase {
 
   #editWasOpen: number | undefined;
 
+  // The form of the edited or a new row, while it is open: it stays in view only while it fits the window (`#stickForm`).
+  #form: HTMLElement | null = null;
+
+  readonly #formObserver = new ResizeObserver(() => this.#stickForm());
+
   // The filters as a dialog or a drawer of this package's dialogs (`filterPlacement`: `drawer` or `dialog`).
   readonly #filterDialog = new FilterDialog(
     () => this.#link.theme,
@@ -413,6 +418,7 @@ class DataTableElement extends ElementBase {
       i18n: () => this.#link.i18n,
       pageSize: this.#initialPageSize(),
       grid: () => this.#grid(),
+      validate: () => this.#validateForm(),
       render: () => this.#requestRender(),
       selectionChanged: () => {
         for (const listener of link.selectionListeners) {
@@ -476,6 +482,16 @@ class DataTableElement extends ElementBase {
     return this.#root.querySelector<HTMLElement>('.data-table__grid');
   }
 
+  // The library's editors check themselves (an app's own is its own matter). All of them are asked, so each invalid
+  // one shows its message; the first takes the focus.
+  #validateForm(): boolean {
+    const editors = this.#root.querySelectorAll<HTMLElement & { reportValidity: () => boolean }>(
+      '.data-table__form .data-table__editor',
+    );
+
+    return [...editors].filter((editor) => !editor.reportValidity()).length === 0;
+  }
+
   // A provider's new theme or adapter.
   #configChanged(): void {
     if (this.#model !== undefined) {
@@ -515,8 +531,15 @@ class DataTableElement extends ElementBase {
 
     document.addEventListener('pointerdown', pointerDown, { capture: true });
     document.addEventListener('keydown', escape);
+    const resize = () => this.#stickForm();
+    window.addEventListener('resize', resize);
 
     this.#cleanups = [
+      () => window.removeEventListener('resize', resize),
+      () => {
+        this.#formObserver.disconnect();
+        this.#form = null;
+      },
       listenToRows(root, model),
       listenForTips(root, () => root.querySelector<HTMLElement>('.data-table > .data-table__tooltip')),
       () => observer.disconnect(),
@@ -529,7 +552,7 @@ class DataTableElement extends ElementBase {
 
   // The context menu of a row (or its detail row, or its card) or of a group header: the table's context menu element
   // gets the entries for what was clicked, and opens. Without entries (no actions for it, a control of its own, the
-  // edited row) the browser's own menu shows.
+  // form) the browser's own menu shows.
   #prepareContextMenu(event: MouseEvent): void {
     const menu = this.#root.querySelector<HTMLElement & { items: readonly unknown[] }>('.data-table__context-menu');
     const origin = event.target instanceof Element ? event.target : null;
@@ -722,6 +745,7 @@ class DataTableElement extends ElementBase {
       this.#fillPlaces();
       this.#filterDialog.sync(context, filterDialogView);
       this.#placeDrawer();
+      this.#watchForm();
       this.#moveFocus(context.view);
     };
 
@@ -822,6 +846,30 @@ class DataTableElement extends ElementBase {
 
     // In one step: a page of rows brings many.
     this.append(...added);
+  }
+
+  #watchForm(): void {
+    const form = this.#root.querySelector<HTMLElement>('.data-table__form');
+
+    if (form === this.#form) {
+      return;
+    }
+
+    this.#formObserver.disconnect();
+    this.#form = form;
+
+    if (form !== null) {
+      this.#formObserver.observe(form);
+      this.#stickForm();
+    }
+  }
+
+  // The form stays at the top while the page scrolls, as long as the table is there. Not one that is nearly
+  // as high as the window or higher: stuck, its lower fields could not be scrolled into view.
+  #stickForm(): void {
+    const form = this.#form;
+
+    form?.parentElement?.toggleAttribute('data-sticky', form.offsetHeight <= window.innerHeight * 0.8);
   }
 
   // The filter drawer and the edit form take the focus when they open: the drawer's clicked filter (a pill) or its

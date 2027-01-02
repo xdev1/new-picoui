@@ -27,7 +27,7 @@ const first = allPeople[0] as Person;
 afterEach(() => document.body.replaceChildren());
 
 describe('editing a row', () => {
-  it('opens a form below the row with a field per editable column', async () => {
+  it('opens a form over the table, which is inert, with a field per editable column', async () => {
     const { table, controller } = await mountTable<Person>({
       source: peopleSource().source,
       columns: columns,
@@ -38,12 +38,36 @@ describe('editing a row', () => {
     await settle();
 
     const form = find(table, '[data-edit-form]');
+    expect(form.querySelector('.data-table__edit-title')?.textContent).toBe('Edit row');
 
-    expect(form.dataset['rowKey']).toBe('p1');
+    expect(form.closest('[role="table"]')).toBeNull();
+    expect(find(table, '.data-table__table-area').hasAttribute('inert')).toBe(true);
+    // The edited row stays where it is.
+    expect(find(table, '[role="row"][data-row-key="p1"]')).not.toBeNull();
     expect([...form.querySelectorAll<HTMLElement>('[data-edit-key]')].map((field) => field.dataset['editKey']))
       .toEqual(['name', 'city']);
     expect(find<HTMLInputElement>(form, '[data-edit-key="name"] .data-table__editor').value).toBe('Person 01');
     expect(find<HTMLInputElement>(form, '[data-edit-key="city"] .data-table__editor').value).toBe('Berlin');
+  });
+
+  it('saves nothing while a required field is empty, which says so itself', async () => {
+    const saveRow = vi.fn();
+    const { table, controller } = await mountTable<Person>({
+      source: peopleSource().source,
+      columns: [{ key: 'name', edit: textColumnEditor({ required: true }) }],
+      saveRow,
+    });
+
+    controller.editRow(first);
+    await settle();
+    await typeInto(find(table, '[data-edit-key="name"] .data-table__editor'), '');
+    await click(find(table, '[data-edit-save]'));
+
+    const field = find<HTMLElement & { validity: ValidityState }>(table, '[data-edit-key="name"] .data-table__editor');
+
+    expect(saveRow).not.toHaveBeenCalled();
+    expect(field.validity.valueMissing).toBe(true);
+    expect(field.shadowRoot!.querySelector('[part~="error"]')!.textContent).not.toBe('');
   });
 
   it('saves the draft, shows the saved row and closes the form', async () => {
@@ -238,7 +262,7 @@ describe('editing a row', () => {
 });
 
 describe('adding a row', () => {
-  it('opens the form above the rows, and shows the created row first', async () => {
+  it('opens the form below the title, and shows the created row first', async () => {
     const createRow = vi.fn((draft: Person) => ({ ...draft, id: 'new' }));
     const { table, controller } = await mountTable<Person>({
       source: peopleSource().source,
@@ -249,8 +273,13 @@ describe('adding a row', () => {
     controller.addRow({ id: '', name: '', age: 30, city: 'Paris' });
     await settle();
 
-    expect(find(table, '[data-edit-form]').compareDocumentPosition(find(table, '[role="row"][data-row-key="p1"]')))
-      .toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    const form = find(table, '[data-edit-form]');
+
+    expect(form.closest('[role="table"]')).toBeNull();
+    expect(form.querySelector('.data-table__edit-title')?.textContent).toBe('New row');
+    expect(find(table, '.data-table__table-area').hasAttribute('inert')).toBe(true);
+    expect(find(table, '.data-table__toolbar').hasAttribute('inert')).toBe(true);
+    expect(form.parentElement?.nextElementSibling).toBe(find(table, '.data-table__toolbar'));
 
     await typeInto(find(table, '[data-edit-key="name"] .data-table__editor'), 'Newcomer');
     await click(find(table, '[data-edit-save]'));

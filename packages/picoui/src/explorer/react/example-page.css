@@ -67,7 +67,7 @@
 
 .example-page__example {
   margin-top: 1rem;
-  overflow: hidden;
+  overflow: clip;
   border: 1px solid var(--ui-divider-color);
   border-radius: var(--ui-popup-border-radius);
 }
