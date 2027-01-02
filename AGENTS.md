@@ -174,8 +174,8 @@ Open; nothing of it is decided.
   app's fields (a `<template>`, in React a function per item), a row per item with buttons to remove and move it and
   one to add; its validity (`min`, `max`), the focus after adding and removing, what a screen reader hears.
 
-- The overviews' playgrounds: seven, written by hand (the date picker, the data table, the toasts, the dialogs, the file
-  upload, the nav tree, the cockpit). A generic playground built from what an element's class declares (a control per
+- The overviews' playgrounds: written by hand (the date picker, the data table, the toasts, the dialogs, the file
+  upload, the nav tree, the cockpit, the app frame, the event calendar). A generic playground built from what an element's class declares (a control per
   prop), shown at the mark of a page's overview.
 
 - The explorer's three stacks: each example is written three times (markup, React, Vue); a change of one must be made in

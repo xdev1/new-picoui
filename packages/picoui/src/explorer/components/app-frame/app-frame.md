@@ -600,7 +600,7 @@ icons (`collapsed`, then `toggle`): then the title is before the breadcrumb. In 
 always a rail, below `45em` the tabs' narrow header takes over.
 
 The open column is resizable: its edge is dragged or moved with the arrow keys, a double click puts it back.
-`subheading` is a short text below the title, only in the open column. `sidebar-width` is its width (`13em`), `resize` tells the user's change, which the app may keep.
+`user` and `userMenu` are the signed-in user with their menu, at the column's foot. `subheading` is a short text below the title, only in the open column. `sidebar-width` is its width (`13em`), `resize` tells the user's change, which the app may keep.
 
 ```html example
 <div class="app-window">
@@ -620,6 +620,8 @@ const page = document.querySelector('main')!;
 
 frame.modules = modules;
 frame.crumbs = crumbsOf('/members');
+frame.user = { name: 'Jane Doe', detail: 'Administrator' };
+frame.userMenu = [{ label: 'Profile' }, { label: 'Sign out' }];
 
 frame.addEventListener('navigate', (event) => {
   const { href } = event.detail;
@@ -651,6 +653,8 @@ function Example() {
         nav="tree"
         collapsed={collapsed}
         onToggle={setCollapsed}
+        user={{ name: 'Jane Doe', detail: 'Administrator' }}
+        userMenu={[{ label: 'Profile' }, { label: 'Sign out' }]}
         sidebarWidth={sidebarWidth}
         onResize={setSidebarWidth}
         modules={modules}
@@ -682,6 +686,8 @@ const sidebarWidth = ref('15em');
   <div class="app-window">
     <AppFrame
       v-model:collapsed="collapsed"
+      :user="{ name: 'Jane Doe', detail: 'Administrator' }"
+      :user-menu="[{ label: 'Profile' }, { label: 'Sign out' }]"
       v-model:sidebar-width="sidebarWidth"
       heading="Board Manager"
       subheading="Sales team"

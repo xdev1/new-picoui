@@ -15,7 +15,9 @@ import type {
   NavTreeFolder,
   NavTreeItem,
   NavTreeNavigateDetail,
+  TopBarUser,
 } from '../../index.js';
+import { AvatarElement } from '../avatar/avatar-element.js';
 import { BreadcrumbElement } from '../breadcrumb/breadcrumb-element.js';
 import { ButtonElement } from '../button/button-element.js';
 import { MenuButtonElement } from '../menu-button/menu-button-element.js';
@@ -31,10 +33,12 @@ import { withTooltip } from '../shared/tooltip.js';
 import type { VElement } from '../shared/vdom/types.js';
 import { Fragment, h } from '../shared/vdom/vdom.js';
 import { TooltipElement } from '../tooltip/tooltip-element.js';
+import { avatarOf, userHeaderOf, userMenuOf } from '../top-bar/user.js';
 import { appFrameStyles } from './styles.js';
 
 export { AppFrameElement };
 
+const avatarTag = createRegistry('app-frame-avatar', () => class extends AvatarElement {});
 const breadcrumbTag = createRegistry('app-frame-breadcrumb', () => class extends BreadcrumbElement {});
 const buttonTag = createRegistry('app-frame-button', () => class extends ButtonElement {});
 const menuButtonTag = createRegistry('app-frame-menu-button', () => class extends MenuButtonElement {});
@@ -145,6 +149,14 @@ class AppFrameElement extends component({
       type: String,
       default: '',
       attr: { reflected: true },
+    },
+    user: {
+      type: Object,
+      default: null as TopBarUser | null,
+    },
+    userMenu: {
+      type: Array,
+      default: [] as readonly MenuEntry[],
     },
     back: {
       type: Object,
@@ -694,6 +706,9 @@ class AppFrameElement extends component({
                 <div class="end">
                   <slot name="end" />
                 </div>
+                {tree || this.user === null
+                  ? null
+                  : <div class="header-user">{this.#account(this.user, 'header', text)}</div>}
                 {steps
                   ? (
                     <div class="steps">
@@ -795,6 +810,9 @@ class AppFrameElement extends component({
         <nav class="side-modules" aria-label={text('appFrameModules', null)}>
           {rail && !expanded ? this.#rail(active) : this.#navTree(active, !rail)}
         </nav>
+        {this.user === null
+          ? null
+          : <div class="side-user">{this.#account(this.user, rail ? 'rail' : 'foot', text)}</div>}
       </aside>
     );
   }
@@ -841,6 +859,44 @@ class AppFrameElement extends component({
         <span class="collapse-icon" data-collapsed={this.collapsed ? '' : undefined} aria-hidden="true" />,
       ),
     );
+  }
+
+  // The signed-in user: at the column's foot with the name and the detail, in its rail and at the end of the header's
+  // line only the avatar. With a menu a button that opens it, the name and the detail on top of it.
+  #account(user: TopBarUser, place: 'foot' | 'rail' | 'header', text: ReturnType<typeof createLocalizer>): VElement {
+    const content = [
+      avatarOf(user, avatarTag()),
+      place !== 'foot' ? null : (
+        <span class="account-text">
+          <span class="account-name">{user.name}</span>
+          {user.detail === undefined ? null : <span class="account-detail">{user.detail}</span>}
+        </span>
+      ),
+    ];
+
+    const account = this.userMenu.length === 0
+      ? (
+        <span class="account" data-place={place} role="img" aria-label={user.name}>
+          {content}
+        </span>
+      )
+      : h(
+        menuButtonTag(),
+        {
+          class: 'account',
+          'data-place': place,
+          variant: 'subtle',
+          placement: place === 'foot' ? 'top-start' : place === 'rail' ? 'right-end' : 'bottom-end',
+          chevronless: place !== 'foot',
+          'aria-label': text('topBarAccount', { name: user.name }),
+          items: userMenuOf(user, this.userMenu),
+        },
+        ...content,
+        userHeaderOf(user, avatarTag()),
+      );
+
+    // The column says the name itself.
+    return withTooltip(tooltipTag(), place === 'foot' ? '' : user.name, account);
   }
 
   // The modules as this package's nav tree: a folder a folder of it, which shows open while it has the active module

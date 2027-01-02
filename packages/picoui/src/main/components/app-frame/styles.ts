@@ -1,6 +1,7 @@
 import { svgUrl } from '../nav-tree/styles.js';
 import type { ThemedStyles } from '../shared/component.js';
 import { themedStyles } from '../shared/stylesheet.js';
+import { userHeaderCss } from '../top-bar/user.js';
 
 export { appFrameStyles };
 
@@ -292,6 +293,105 @@ const appFrameCss = /* css */ `
 
   :dir(rtl) .collapse-icon {
     transform: scaleX(-1);
+  }
+
+${userHeaderCss}
+  /* Not on the top bar's dark ground: the avatar on a light tint of the accent, as it is on a page. */
+  .account .avatar::part(base),
+  .user-header .avatar::part(base) {
+    background: color-mix(in srgb, var(--ui-accent-color) 14%, var(--ui-background-color));
+    color: var(--ui-accent-color);
+  }
+
+  /* The signed-in user at the column's foot: in the rail, as in the header's line, only the avatar. */
+  .side-user {
+    display: flex;
+    flex: none;
+    justify-content: center;
+    border-top: 1px solid var(--ui-divider-color);
+  }
+
+  /* Beside the rail the user's menu ends a bit above its button. */
+  .account[data-place='rail']::part(menu) {
+    margin-block-end: 0.5em;
+  }
+
+  .header-user {
+    display: flex;
+    flex: none;
+  }
+
+  .account {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .account[data-place='foot'] {
+    flex: 1;
+  }
+
+  .side-user > .tooltip {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .side-user > .tooltip > .account {
+    justify-content: center;
+  }
+
+  .account[data-place='foot']::part(base) {
+    justify-content: flex-start;
+    gap: 0.625em;
+    width: 100%;
+    height: auto;
+    padding: 0.375em 0.5em;
+    border-radius: 0;
+  }
+
+  .account:not([data-place='foot'])::part(base) {
+    width: 2.25em;
+    height: 2.25em;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+  }
+
+  /* At the button's end, pointing where the menu opens: up, and down while it is open. */
+  .account[data-place='foot']::part(chevron) {
+    margin-inline: auto 0;
+    color: var(--ui-muted-text-color);
+    rotate: 180deg;
+  }
+
+  span.account[data-place='foot'] {
+    gap: 0.625em;
+    padding: 0.375em 0.5em;
+  }
+
+  .account-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+    text-align: start;
+  }
+
+  .account-name,
+  .account-detail {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .account-name {
+    font-size: var(--ui-font-size);
+  }
+
+  .account-detail {
+    color: var(--ui-muted-text-color);
+    font-size: var(--ui-small-font-size);
+    font-weight: 400;
   }
 
   /* The rail: a module its icon, in a square button; the current one (and the folder that has it) in

@@ -2,6 +2,7 @@ import { expect, it, onTestFinished, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
 import type {
+  AppFrameElement,
   ButtonElement,
   CheckboxGroupElement,
   CockpitElement,
@@ -125,6 +126,26 @@ it('opens a chosen item in the cockpit of its playground as a task, and switches
   width!.value = 'narrow (drawer)';
   width!.dispatchEvent(new Event('change'));
   await vi.waitFor(() => expect(cockpit.getBoundingClientRect().width).toBeLessThan(720));
+});
+
+it('shows what the app gives the app frame of its playground, and tells a navigation', async () => {
+  const playground = await mount('app-frame');
+  const frame = playground.querySelector<AppFrameElement>('ui-app-frame')!;
+  const flags = playground.querySelector<CheckboxGroupElement>('ui-checkbox-group')!;
+
+  expect(frame.user?.name).toBe('Anna Schmidt');
+
+  flags.values = ['end'];
+  flags.dispatchEvent(new Event('change'));
+  expect([frame.user, frame.subheading, frame.querySelector('[slot="end"]')?.textContent]).toEqual([
+    null,
+    '',
+    'Feedback',
+  ]);
+
+  frame.dispatchEvent(new CustomEvent('navigate', { detail: { href: '/boards' }, bubbles: true, cancelable: true }));
+  expect(frame.active).toBe('boards');
+  expect(playground.querySelector('[data-part="log"]')!.textContent).toBe('navigate: /boards');
 });
 
 it('edits an event of the event calendar\'s playground after a double click, not after one beside it', async () => {

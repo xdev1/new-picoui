@@ -1,4 +1,6 @@
 import type { IconContent } from '../../common/icon.js';
+import type { MenuEntry } from '../../common/menu.js';
+import type { TopBarUser } from '../top-bar/top-bar-element.js';
 
 export type {
   AppFrameCrumb,
@@ -20,6 +22,7 @@ export type {
  * @slot - The app's content, below the header; it fills the rest and scrolls itself.
  * @slot icon - The app's icon, before the title: on the accent, in the column in the text color.
  * @slot end - At the end of the header's line, before Back and Forward (a user menu).
+ * @slot user-menu-header - In place of the avatar, name and detail on top of the user's menu.
  * @csspart divider - The open column's edge, which resizes it.
  * @csspart close - The close button of `closable`.
  * @csspart side - The column of the modules at the frame's start (`nav="tree"`), also as a rail.
@@ -148,6 +151,21 @@ declare class AppFrameElement extends HTMLElement {
    * @reflect
    */
   activeSwitcherItem: string;
+
+  /**
+   * The signed-in user: at the foot of the column with the name and the detail, in its rail and, in
+   * the layouts without a column, at the end of the header's line the avatar; `null`: none.
+   *
+   * @default null
+   */
+  user: TopBarUser | null;
+
+  /**
+   * The user's menu; `[]`: the user is no button.
+   *
+   * @default []
+   */
+  userMenu: readonly MenuEntry[];
 
   /**
    * Back in the history is possible (its `page` in the tooltip); `null`: not, the button is

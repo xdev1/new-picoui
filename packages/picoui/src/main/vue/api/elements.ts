@@ -658,6 +658,8 @@ type AppFrameProps =
     | 'modules'
     | 'switcher'
     | 'activeSwitcherItem'
+    | 'user'
+    | 'userMenu'
     | 'back'
     | 'forward'
     | 'closable'

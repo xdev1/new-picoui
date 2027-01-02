@@ -723,6 +723,9 @@ type AppFrameProps = ElementProps<AppFrameElement, {
   crumbs?: readonly AppFrameCrumb[];
   switcher?: readonly AppFrameLink[];
   activeSwitcherItem?: string;
+  /** The signed-in user; with `userMenu` a button of its menu. */
+  user?: TopBarUser | null;
+  userMenu?: readonly MenuEntry[];
   back?: AppFrameStep | null;
   forward?: AppFrameStep | null;
   closable?: boolean;

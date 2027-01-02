@@ -1116,7 +1116,8 @@ its children).
         - On a side of their own: the data table's, the toasts' (the controller's config, a button per type),
           the dialogs' (a dialog's type, surface, width and parts; its answer below), the file upload's (its
           attributes, limits, a failing upload, sample files to drop), the nav tree's and the cockpit's (their
-          attributes and data; a navigation the playground follows, as an app's router would), the event calendar's (its
+          attributes and data; a navigation the playground follows, as an app's router would), the app frame's (its
+          navigations, the window's width and what the app gives it), the event calendar's (its
           attributes, a made-up team's events with every feature an app adds,
           `playground/team-calendar.ts`, also the overview's live demo; a double click opens a dialog to edit an event,
           `playground/edit-dialog.ts`; what the element told last below it).

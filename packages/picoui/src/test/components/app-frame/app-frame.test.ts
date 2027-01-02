@@ -325,6 +325,35 @@ describe('the app frame', () => {
     expect(frame.shadowRoot!.querySelector('.subheading')).toBeNull();
   });
 
+  it('the user: at the column\'s foot with the name, in the rail and beside the tabs the avatar', async () => {
+    const frame = await mount((each) => {
+      each.nav = 'tree';
+      each.user = { name: 'Jane Doe', detail: 'Sales' };
+      each.userMenu = [{ label: 'Log out' }];
+    });
+
+    const account = () => one(frame, '.account') as MenuButtonElement;
+
+    expect(account().closest('.side-user')).not.toBeNull();
+    expect(account().querySelector('.account-name')!.textContent).toBe('Jane Doe');
+    expect(account().placement).toBe('top-start');
+    expect(account().getAttribute('aria-label')).toContain('Jane Doe');
+
+    frame.collapsed = true;
+    await settle();
+    expect(account().querySelector('.account-name')).toBeNull();
+    expect(account().placement).toBe('right-end');
+
+    frame.nav = 'tabs';
+    await settle();
+    expect(account().closest('.header-user')).not.toBeNull();
+    expect(all(frame, '.account')).toHaveLength(1);
+
+    frame.userMenu = [];
+    await settle();
+    expect(one(frame, '.account').getAttribute('role')).toBe('img');
+  });
+
   it('nav="rail": always the rail, whatever `collapsed`', async () => {
     const frame = await mount((each) => {
       each.nav = 'rail';

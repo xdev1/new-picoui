@@ -1,0 +1,20 @@
+/* The playground of the page "App frame": only what is its own (the controls: `playground/playground.css`). */
+
+.app-frame-playground__window {
+  height: 30rem;
+
+  /* Below the frame's `64em`: always the rail. */
+  &[data-width='medium'] {
+    width: 56rem;
+  }
+
+  /* Below `37.5em`: a phone's header. */
+  &[data-width='phone'] {
+    width: 24rem;
+  }
+}
+
+.app-frame-playground__log {
+  margin-block: 0.75rem 0;
+  color: var(--ui-muted-text-color);
+}

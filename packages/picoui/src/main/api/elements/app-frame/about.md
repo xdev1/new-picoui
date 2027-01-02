@@ -76,6 +76,11 @@
   breadcrumb's slot of that entry. A click on an entry is the breadcrumb's `navigate`, which is the frame's.
   - `hideBreadcrumb` (`hide-breadcrumb`, reflected): no breadcrumb, for an app without pages below its modules (the
     explorer's home); a phone's header then keeps the icon and the title.
+- The signed-in user (`user`: the top bar's `TopBarUser`, `pinned` without effect; `userMenu`: its menu): in the open
+  column at its foot, the avatar, the name, the `detail` and, with a menu, a chevron at the end that points up; in the rail at its foot, and in the layouts without a
+  column (`tabs`, narrower than `45em`) after the slot `end`, only the avatar, with the name as a tooltip. With a menu
+  a button, the name and the detail on top of the menu (the slot `user-menu-header` replaces them), like the top bar's;
+  without one no button.
 - Back and Forward (`back`, `forward`: `AppFrameStep | null`, `{ page? }`; `null`: not possible, the button
   disabled; both `null`, the default: no buttons): this package's button (`internal-app-frame-button-<n>`), named
   "Back" or "Back to {page}" (also its tooltip: this package's, `internal-app-frame-tooltip-<n>`, see "The top bar").

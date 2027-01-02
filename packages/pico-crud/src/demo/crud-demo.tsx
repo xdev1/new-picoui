@@ -16,7 +16,7 @@ import { StrictMode } from 'react';
 import type { Root } from 'react-dom/client';
 import { createRoot } from 'react-dom/client';
 
-import { AppFrame, AppRoot, MenuButton } from 'picoui/react';
+import { AppFrame, AppRoot } from 'picoui/react';
 
 import type { AnyResource } from '../main/index.js';
 import { crudRoutes } from '../main/index.js';
@@ -52,7 +52,9 @@ const appIcon = (
   />
 );
 
-// The user's menu, at the end of the header's line; its entries only show what would be there.
+// The made-up user and their menu, whose entries only show what would be there.
+const user = { name: 'Jane Doe', detail: 'Sales' };
+
 const userItems = [
   { label: 'Profile', icon: userIcon },
   { label: 'Settings', icon: settingsIcon },
@@ -98,7 +100,8 @@ function Frame(): ReactNode {
       active={`/${first}`}
       crumbs={crumbs}
       onNavigate={(href) => router.history.push(href)}
-      endContent={<MenuButton variant="subtle" placement="bottom-end" items={userItems}>Jane Doe</MenuButton>}
+      user={user}
+      userMenu={userItems}
     >
       {/* A list is as high as the frame, and only its table's rows scroll; any other page scrolls as a whole. */}
       <div style={{ overflow: 'auto', overscrollBehavior: 'none', ...(id === undefined ? { height: '100%' } : {}) }}>

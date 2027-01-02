@@ -8,6 +8,7 @@ import type {
   AppFrameModule,
   AppFrameNavigateDetail,
   AppFrameCrumb as ElementAppFrameCrumb,
+  MenuEntry,
 } from '../index.js';
 import { AppFrameElement } from '../index.js';
 import type { AppFrameProps } from './api/index.js';
@@ -18,6 +19,8 @@ export { AppFrame };
 
 // None: one array each, so an unchanged prop is no change.
 const noModules = constant<readonly AppFrameModule[]>([]);
+
+const noEntries = constant<readonly MenuEntry[]>([]);
 
 const noLinks = constant<readonly AppFrameLink[]>([]);
 
@@ -34,6 +37,8 @@ const propertyDefaults = constant(
     modules: noModules,
     switcher: noLinks,
     activeSwitcherItem: '',
+    user: null,
+    userMenu: noEntries,
     back: null,
     forward: null,
     closable: false,
